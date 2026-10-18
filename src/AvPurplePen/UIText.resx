@@ -3968,4 +3968,31 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="LinuxPrinting_XdgUtilsMissing" xml:space="preserve">
     <value>The PDF file could not be opened, because xdg-utils (which opens files in their default applications) is not installed.</value>
   </data>
+  <data name="MainFrame_publishCoursesMenu_Text" xml:space="preserve">
+    <value>Publish courses...</value>
+  </data>
+  <data name="PublishCoursesDialog_Text" xml:space="preserve">
+    <value>Publish courses</value>
+  </data>
+  <data name="PublishCoursesDialog_advancedSettingsButton_Text" xml:space="preserve">
+    <value>Advanced...</value>
+  </data>
+  <data name="PublishCoursesDialog_coursesGroupBox_Text" xml:space="preserve">
+    <value>Courses</value>
+  </data>
+  <data name="PublishCoursesDialog_fileDirectory_Text" xml:space="preserve">
+    <value>Relative to the folder of the Purple Pen file</value>
+  </data>
+  <data name="PublishCoursesDialog_mapDirectory_Text" xml:space="preserve">
+    <value>Relative to the folder of the map file</value>
+  </data>
+  <data name="PublishCoursesDialog_publishTargetFolderGroupBox_Text" xml:space="preserve">
+    <value>Publish target folder</value>
+  </data>
+  <data name="PublishCoursesDialog_selectDataExchangeFolderButton_Text" xml:space="preserve">
+    <value>Select folder...</value>
+  </data>
+  <data name="MainFrame_publishCoursesToolStripButton_ToolTipText" xml:space="preserve">
+    <value>Publish courses</value>
+  </data>
 </root>
