@@ -12,7 +12,7 @@ Kartan vienti yhden bitin syvyiseksi CMYK-rasteriksi typistää jokaisen musteen
 - [] Muste kantaa typistysmenetelmän, rasteritiheyden ja -kulman vieressä. Menetelmä on valinnainen: kun sitä ei ole määritelty, vienti käyttää oletusmenetelmäänsä.
 - [] Kahdella musteella voi olla sama CMYK-ulkoasu ja eri typistysmenetelmä.
 - [] Nykyinen piirto ei muutu. Typistys on vientireitin asia, eikä se kuulu vaiheisiin 1 ja 2.
-- [] Menetelmä säilyy tuonnin ja viennin kierroksessa niissä muodoissa, jotka osaavat kantaa sen.
+- [] Jokainen koodaus, joka kirjaa mustedataa, kirjaa myös menetelmän. Menetelmä säilyy tuonnin ja viennin kierroksessa.
 - [] Testit kattavat kartan, jossa kaksi mustetta on samalla CMYK-ulkoasulla ja eri menetelmällä, ja jossa niitä käyttävien palettivärien peitot ovat päällekkäin.
 
 **Lisätiedot**
@@ -27,7 +27,7 @@ Kartan vienti yhden bitin syvyiseksi CMYK-rasteriksi typistää jokaisen musteen
 
 - **Menetelmää ei voi kirjata mihinkään yleiseen vektoriformaattiin.** PostScript, PDF, PCL ja PCL XL antavat typistyksen parametrit, ja kaikissa neljässä se on kynnystaulukko tai pistefunktio. SVG, XPS ja CGM eivät anna mitään. Lähin on JDF, joka nimeää menetelmän tyyppinä (`AM`, `FM`, `Hybrid`), mutta se on työmääräin eikä grafiikkaformaatti, ja se nimeää menetelmän työlle eikä värille. Syy ei ole tekninen: virheenhajotuksen voisi määritellä bitilleen kuten PNG:n suodattimet tai CCITT G4 on määritelty. Sitä ei vain ole tehty, koska rasterointi on RIP-valmistajien kilpailuetu ja PostScriptin halftone-malli on valoladonnan AM-rasterista vuodelta 1985.
 
-  Siitä seuraa, että vientimuoto kantaa menetelmän vain omana merkintänään, jonka NotPurplePenin oma vienti kirjoittaa ja oma typistäjä lukee. SVG on siihen kätevin, koska XML-nimiavaruus on tehty juuri tähän; PDF vaatisi optional content groupin tai `/PieceInfo`-rakenteen.
+  Siitä seuraa, että menetelmä on vientimuodossa oma merkintänsä, jonka NotPurplePenin oma vienti kirjoittaa ja oma typistäjä lukee.
 
 - **Mistä tarve tulee.** Kartta tulostetaan laitteelle, joka ottaa yhden bitin syvyisen nelikanavaisen CMYK-rasterin sellaisenaan. Typistys tehdään ennen laitetta, eikä laite typistä mitään. Mittaukset tuon reitin päästä ovat toisessa projektissa (`brother-revisited`, `BSI_PROTOCOL.md` kohdat 3.3.6 ja 7.12).
 
