@@ -295,36 +295,37 @@ namespace PurplePen.MapModel
         };
 
         // The distance from the edges of the operands of a path operation, in tolerances, beyond which a line of its result
-        // is not a piece of an edge. The path operations make short pieces of curves lines: in the yellow of McHugh
-        // Creek.omap, lines up to 0.019 mm long lay up to 0.00045 mm from their curves at the tolerance 0.0001 mm. A line
-        // with which they close a contour wrongly crosses the shape, far from its edges.
-        private const float LineDistanceInTolerances = 10;
+        // is not a piece of an edge. The path operations make short pieces of curves lines, which can lie farther from their
+        // curves than the tolerance: up to 0.00225 mm at the tolerance 0.0001 mm in the black of McHugh Creek.omap. The
+        // lines with which they closed contours wrongly lay 0.1 to 2.6 mm from the edges, in the cliffs of McHugh
+        // Creek.omap and the yellow of TeanawayValley.ocd.
+        private const float LineDistanceInTolerances = 100;
 
         // The result of a path operation on Skia paths whose lines lie on the edges of the paths (Boundaries.Hold): the
         // result of the operation on the paths as they are, or else on the paths under each symmetry of the square in
-        // turn, taken back, until one holds. When none holds, the result on the paths as they are, or else the first
-        // result under a symmetry, or null when there is none. The path operations sweep the plane along an axis, so a
+        // turn, taken back, until one holds. Null when none does. The path operations sweep the plane along an axis, so a
         // symmetry gives them another order of the same edges. Where they assign the windings wrongly, they give no
         // result, or a result whose contour they close with a straight line on no edge of the operands, without a failure:
         // the union of two contour lines of LordHill.ocd gave no result as they were, and a right one turned by 90 or 180
         // degrees; the simplification of the stroke shape of a cliff of McHugh Creek.omap, which turns tighter than the
         // radius of its pen, gave such a line as it was and turned by 90 degrees, and a right result turned by 180 or 270
-        // degrees or reflected.
+        // degrees or reflected. The union of two parts of the yellow of TeanawayValley.ocd gave such a line under each
+        // symmetry.
         // operation: the operation, on the paths in their order.
         // paths: the paths.
         // tolerance: the tolerance of the union, in the coordinates of the paths.
         private static SKPath Operate(Func<SKPath[], SKPath> operation, SKPath[] paths, float tolerance)
         {
             Boundaries boundaries = null;
-            SKPath kept = operation(paths);
-            if (kept != null && (boundaries = new Boundaries(paths, LineDistanceInTolerances * tolerance)).Hold(kept))
-                return kept;
+            SKPath result = operation(paths);
+            if (result != null && (boundaries = new Boundaries(paths, LineDistanceInTolerances * tolerance)).Hold(result))
+                return result;
+            result?.Dispose();
 
             foreach (SKMatrix symmetry in Symmetries) {
                 SKMatrix back;
                 symmetry.TryInvert(out back);
                 SKPath[] moved = new SKPath[paths.Length];
-                SKPath result;
                 try {
                     for (int index = 0; index < paths.Length; ++index) {
                         moved[index] = new SKPath(paths[index]);
@@ -339,16 +340,11 @@ namespace PurplePen.MapModel
                 if (result == null)
                     continue;
                 result.Transform(back);
-                if ((boundaries ?? (boundaries = new Boundaries(paths, LineDistanceInTolerances * tolerance))).Hold(result)) {
-                    kept?.Dispose();
+                if ((boundaries ?? (boundaries = new Boundaries(paths, LineDistanceInTolerances * tolerance))).Hold(result))
                     return result;
-                }
-                if (kept == null)
-                    kept = result;
-                else
-                    result.Dispose();
+                result.Dispose();
             }
-            return kept;
+            return null;
         }
 
         // The edges of Skia paths in the cells of a grid: the lines in pieces no longer than a cell, and the curves halved
