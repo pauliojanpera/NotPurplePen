@@ -120,7 +120,8 @@ namespace PurplePen.MapModel
         // quadratic Bezier curves within the tolerance (MakeConicsQuadratic). The operations unite two conics that lie
         // nearly on one circle wrongly: the round caps of two strokes that meet at a point are such conics, whose centers
         // and radii differ by the rounding of floats, and the union of two contour lines of LordHill.ocd that meet so
-        // left one of them out, without a failure. The same strokes with their conics made quadratic unite right.
+        // left one of them out, without a failure. The same strokes with their conics made quadratic unite right. Each
+        // operation is checked, and done again under a symmetry of the square where it fails (Operate).
         public IReadOnlyList<GraphicsPathPart> Unite(IReadOnlyList<FilledPath> paths, float tolerance)
         {
             if (paths == null)
@@ -132,7 +133,7 @@ namespace PurplePen.MapModel
                     using (SKPath withConics = Skia_GraphicsTarget.GetPath(new List<GraphicsPathPart>(path.Parts), path.FillRule))
                         skPaths.Add(MakeConicsQuadratic(withConics, tolerance));
                 }
-                using (SKPath union = UnitePaths(skPaths) ?? UniteTurned(skPaths)) {
+                using (SKPath union = UnitePaths(skPaths, tolerance)) {
                     if (union == null)
                         return null;
                     // The path operations give a path to be filled under the even-odd rule, whose holes need not wind
@@ -281,42 +282,269 @@ namespace PurplePen.MapModel
             return area + Cross(end, start) / 2;
         }
 
-        // The quarter turns other than none, which take floats to floats exactly: (x, y) to (-y, x), (-x, -y) and (y, -x).
-        private static readonly SKMatrix[] QuarterTurns = {
+        // The symmetries of the square other than none, each of which takes floats to floats exactly: the quarter turns,
+        // (x, y) to (-y, x), (-x, -y) and (y, -x), and the reflections, (x, y) to (-x, y), (x, -y), (y, x) and (-y, -x).
+        private static readonly SKMatrix[] Symmetries = {
             new SKMatrix(0, -1, 0, 1, 0, 0, 0, 0, 1),
             new SKMatrix(-1, 0, 0, 0, -1, 0, 0, 0, 1),
             new SKMatrix(0, 1, 0, -1, 0, 0, 0, 0, 1),
+            new SKMatrix(-1, 0, 0, 0, 1, 0, 0, 0, 1),
+            new SKMatrix(1, 0, 0, 0, -1, 0, 0, 0, 1),
+            new SKMatrix(0, 1, 0, 1, 0, 0, 0, 0, 1),
+            new SKMatrix(0, -1, 0, -1, 0, 0, 0, 0, 1),
         };
 
-        // The union of Skia paths when UnitePaths gives none: the union of the paths turned by a quarter turn, turned
-        // back, for each quarter turn until one gives a union. The path operations sweep the plane along an axis, so a
-        // turn gives them another order of the same edges: the union of two contour lines of LordHill.ocd that failed as
-        // they were was right turned by 90 or 180 degrees. Null when no turn gives a union.
+        // The result of a path operation on Skia paths whose lines lie on the edges of the paths (Boundaries.Hold): the
+        // result of the operation on the paths as they are, or else on the paths under each symmetry of the square in
+        // turn, taken back, until one holds. Null when none does. The path operations sweep the plane along an axis, so a
+        // symmetry gives them another order of the same edges. Where they assign the windings wrongly, they give no result,
+        // or a result whose contour they close with a straight line on no edge of the operands, without a failure: the
+        // union of two contour lines of LordHill.ocd gave no result as they were, and a right one turned by 90 or 180
+        // degrees; the simplification of the stroke shape of a cliff of McHugh Creek.omap, which turns tighter than the
+        // radius of its pen, gave such a line as it was and turned by 90 degrees, and a right result turned by 180 or 270
+        // degrees or reflected.
+        // operation: the operation, on the paths in their order.
         // paths: the paths.
-        private static SKPath UniteTurned(IReadOnlyList<SKPath> paths)
+        // tolerance: the largest distance of a line of the result from the edges of the paths, in their coordinates.
+        private static SKPath Operate(Func<SKPath[], SKPath> operation, SKPath[] paths, float tolerance)
         {
-            foreach (SKMatrix turn in QuarterTurns) {
+            Boundaries boundaries = null;
+            SKPath result = operation(paths);
+            if (result != null && (boundaries = new Boundaries(paths, tolerance)).Hold(result))
+                return result;
+            result?.Dispose();
+
+            foreach (SKMatrix symmetry in Symmetries) {
                 SKMatrix back;
-                turn.TryInvert(out back);
-                List<SKPath> turned = new List<SKPath>(paths.Count);
+                symmetry.TryInvert(out back);
+                SKPath[] moved = new SKPath[paths.Length];
                 try {
-                    foreach (SKPath path in paths) {
-                        SKPath copy = new SKPath(path);
-                        copy.Transform(turn);
-                        turned.Add(copy);
+                    for (int index = 0; index < paths.Length; ++index) {
+                        moved[index] = new SKPath(paths[index]);
+                        moved[index].Transform(symmetry);
                     }
-                    SKPath union = UnitePaths(turned);
-                    if (union != null) {
-                        union.Transform(back);
-                        return union;
-                    }
+                    result = operation(moved);
                 }
                 finally {
-                    foreach (SKPath path in turned)
-                        path.Dispose();
+                    foreach (SKPath path in moved)
+                        path?.Dispose();
                 }
+                if (result == null)
+                    continue;
+                result.Transform(back);
+                if ((boundaries ?? (boundaries = new Boundaries(paths, tolerance))).Hold(result))
+                    return result;
+                result.Dispose();
             }
             return null;
+        }
+
+        // The edges of Skia paths as segments in the cells of a grid: the lines as they are, and the curves as chords
+        // within a quarter of the tolerance. A line of the result of a path operation on the paths is a piece of one of
+        // their edges, so each of its points lies within the tolerance of a segment (Hold).
+        private sealed class Boundaries
+        {
+            private readonly float tolerance;
+            private readonly float cellSize;
+            private readonly Dictionary<long, List<(SKPoint, SKPoint)>> cells = new Dictionary<long, List<(SKPoint, SKPoint)>>();
+
+            // The edges of paths.
+            // paths: the paths.
+            // tolerance: the largest distance of a point of a line of a result from a segment.
+            public Boundaries(SKPath[] paths, float tolerance)
+            {
+                this.tolerance = tolerance;
+                SKRect bounds = SKRect.Empty;
+                foreach (SKPath path in paths)
+                    bounds = bounds.IsEmpty ? path.Bounds : SKRect.Union(bounds, path.Bounds);
+                // At most 1 024 cells across, each at least 256 tolerances wide.
+                cellSize = Math.Max(256 * tolerance, Math.Max(bounds.Width, bounds.Height) / 1024);
+
+                foreach (SKPath path in paths) {
+                    using (SKPath.RawIterator iterator = path.CreateRawIterator()) {
+                        SKPoint[] points = new SKPoint[4];
+                        SKPoint start = SKPoint.Empty, current = SKPoint.Empty;
+                        SKPathVerb verb;
+                        while ((verb = iterator.Next(points)) != SKPathVerb.Done) {
+                            switch (verb) {
+                                case SKPathVerb.Move:
+                                    AddSegment(current, start);
+                                    start = current = points[0];
+                                    break;
+                                case SKPathVerb.Line:
+                                    AddSegment(points[0], points[1]);
+                                    current = points[1];
+                                    break;
+                                case SKPathVerb.Quad:
+                                    AddCurve(points, 3, 1);
+                                    current = points[2];
+                                    break;
+                                case SKPathVerb.Conic:
+                                    AddCurve(points, 3, iterator.ConicWeight());
+                                    current = points[2];
+                                    break;
+                                case SKPathVerb.Cubic:
+                                    AddCurve(points, 4, 1);
+                                    current = points[3];
+                                    break;
+                                case SKPathVerb.Close:
+                                    AddSegment(current, start);
+                                    current = start;
+                                    break;
+                            }
+                        }
+                        AddSegment(current, start);
+                    }
+                }
+            }
+
+            // Whether each line of a path lies on the edges: the points at a quarter, a half and three quarters of each
+            // line, the lines that close its contours included, lie within the tolerance of a segment. A line no longer
+            // than the tolerance is not looked at.
+            // path: the path.
+            public bool Hold(SKPath path)
+            {
+                using (SKPath.RawIterator iterator = path.CreateRawIterator()) {
+                    SKPoint[] points = new SKPoint[4];
+                    SKPoint start = SKPoint.Empty, current = SKPoint.Empty;
+                    SKPathVerb verb;
+                    while ((verb = iterator.Next(points)) != SKPathVerb.Done) {
+                        switch (verb) {
+                            case SKPathVerb.Move:
+                                if (!HoldLine(current, start))
+                                    return false;
+                                start = current = points[0];
+                                break;
+                            case SKPathVerb.Line:
+                                if (!HoldLine(points[0], points[1]))
+                                    return false;
+                                current = points[1];
+                                break;
+                            case SKPathVerb.Quad:
+                            case SKPathVerb.Conic:
+                                current = points[2];
+                                break;
+                            case SKPathVerb.Cubic:
+                                current = points[3];
+                                break;
+                            case SKPathVerb.Close:
+                                if (!HoldLine(current, start))
+                                    return false;
+                                current = start;
+                                break;
+                        }
+                    }
+                    return HoldLine(current, start);
+                }
+            }
+
+            // Whether a line lies on the edges, or is no longer than the tolerance.
+            private bool HoldLine(SKPoint from, SKPoint to)
+            {
+                if (SKPoint.Distance(from, to) <= tolerance)
+                    return true;
+                for (int quarter = 1; quarter <= 3; ++quarter) {
+                    SKPoint point = new SKPoint(from.X + (to.X - from.X) * quarter / 4, from.Y + (to.Y - from.Y) * quarter / 4);
+                    if (!IsNear(point))
+                        return false;
+                }
+                return true;
+            }
+
+            // Whether a point lies within the tolerance of a segment.
+            private bool IsNear(SKPoint point)
+            {
+                List<(SKPoint, SKPoint)> segments;
+                if (!cells.TryGetValue(KeyOf((int)Math.Floor(point.X / cellSize), (int)Math.Floor(point.Y / cellSize)), out segments))
+                    return false;
+                foreach ((SKPoint from, SKPoint to) in segments) {
+                    if (Distance(point, from, to) <= tolerance)
+                        return true;
+                }
+                return false;
+            }
+
+            // Add the chords of a curve, as many as keep each within a quarter of the tolerance of the curve. The second
+            // differences of the control points bound the distance of a chord from its piece of the curve.
+            // points: the control points: three of a quadratic curve or a conic, four of a cubic curve.
+            // count: the number of the control points.
+            // weight: the weight of a conic, or 1.
+            private void AddCurve(SKPoint[] points, int count, float weight)
+            {
+                double secondDifference = Length(points[0], points[1], points[2]);
+                if (count == 4)
+                    secondDifference = 3 * Math.Max(secondDifference, Length(points[1], points[2], points[3]));
+                secondDifference *= Math.Max(1, weight);
+                int pieces = (int)Math.Min(1024, Math.Ceiling(Math.Sqrt(secondDifference / tolerance)) + 1);
+                SKPoint previous = points[0];
+                for (int piece = 1; piece <= pieces; ++piece) {
+                    SKPoint next = PointOf(points, count, weight, (double)piece / pieces);
+                    AddSegment(previous, next);
+                    previous = next;
+                }
+            }
+
+            // Add a segment to the cells that its pieces, no longer than a cell, touch within the tolerance. A segment of
+            // length 0 adds nothing: its point is the end of another.
+            private void AddSegment(SKPoint from, SKPoint to)
+            {
+                if (from == to)
+                    return;
+                int pieces = Math.Max(1, (int)Math.Ceiling(SKPoint.Distance(from, to) / cellSize));
+                SKPoint previous = from;
+                for (int piece = 1; piece <= pieces; ++piece) {
+                    SKPoint next = (piece == pieces) ? to : new SKPoint(from.X + (to.X - from.X) * piece / pieces, from.Y + (to.Y - from.Y) * piece / pieces);
+                    int left = (int)Math.Floor((Math.Min(previous.X, next.X) - tolerance) / cellSize);
+                    int right = (int)Math.Floor((Math.Max(previous.X, next.X) + tolerance) / cellSize);
+                    int top = (int)Math.Floor((Math.Min(previous.Y, next.Y) - tolerance) / cellSize);
+                    int bottom = (int)Math.Floor((Math.Max(previous.Y, next.Y) + tolerance) / cellSize);
+                    for (int x = left; x <= right; ++x) {
+                        for (int y = top; y <= bottom; ++y) {
+                            List<(SKPoint, SKPoint)> segments;
+                            if (!cells.TryGetValue(KeyOf(x, y), out segments)) {
+                                segments = new List<(SKPoint, SKPoint)>();
+                                cells.Add(KeyOf(x, y), segments);
+                            }
+                            segments.Add((previous, next));
+                        }
+                    }
+                    previous = next;
+                }
+            }
+
+            private static long KeyOf(int x, int y)
+            {
+                return ((long)x << 32) | (uint)y;
+            }
+
+            // The length of the second difference of three points: P0 - 2·P1 + P2.
+            private static double Length(SKPoint p0, SKPoint p1, SKPoint p2)
+            {
+                double x = (double)p0.X - 2.0 * p1.X + p2.X, y = (double)p0.Y - 2.0 * p1.Y + p2.Y;
+                return Math.Sqrt(x * x + y * y);
+            }
+
+            // The point of a curve at a parameter.
+            private static SKPoint PointOf(SKPoint[] p, int count, float weight, double t)
+            {
+                double u = 1 - t;
+                if (count == 4) {
+                    return new SKPoint((float)(u * u * u * p[0].X + 3 * u * u * t * p[1].X + 3 * u * t * t * p[2].X + t * t * t * p[3].X),
+                                       (float)(u * u * u * p[0].Y + 3 * u * u * t * p[1].Y + 3 * u * t * t * p[2].Y + t * t * t * p[3].Y));
+                }
+                double a = u * u, b = 2 * weight * u * t, c = t * t, sum = a + b + c;
+                return new SKPoint((float)((a * p[0].X + b * p[1].X + c * p[2].X) / sum), (float)((a * p[0].Y + b * p[1].Y + c * p[2].Y) / sum));
+            }
+
+            // The distance of a point from a segment.
+            private static double Distance(SKPoint point, SKPoint from, SKPoint to)
+            {
+                double dx = (double)to.X - from.X, dy = (double)to.Y - from.Y;
+                double lengthSquared = dx * dx + dy * dy;
+                double t = (lengthSquared == 0) ? 0 : Math.Max(0, Math.Min(1, (((double)point.X - from.X) * dx + ((double)point.Y - from.Y) * dy) / lengthSquared));
+                double x = from.X + t * dx - point.X, y = from.Y + t * dy - point.Y;
+                return Math.Sqrt(x * x + y * y);
+            }
         }
 
         // A copy of a Skia path whose conics are quadratic Bezier curves within a tolerance. Skia estimates the distance of
@@ -409,15 +637,16 @@ namespace PurplePen.MapModel
         }
 
         // The union of Skia paths, each with its fill type: each path made explicit with SKPath.Simplify, and the
-        // explicit paths united by pairs, then the results by pairs, until one is left. Null when an operation gives no
-        // result. The paths are not changed.
+        // explicit paths united by pairs, then the results by pairs, until one is left, each operation as Operate makes
+        // it. Null when an operation gives no result. The paths are not changed.
         // paths: the paths.
-        internal static SKPath UnitePaths(IReadOnlyList<SKPath> paths)
+        // tolerance: the largest distance of a line of the result of an operation from the edges of its operands.
+        internal static SKPath UnitePaths(IReadOnlyList<SKPath> paths, float tolerance)
         {
             List<SKPath> level = new List<SKPath>(paths.Count);
             try {
                 foreach (SKPath path in paths) {
-                    SKPath simple = path.Simplify();
+                    SKPath simple = Operate(operands => operands[0].Simplify(), new SKPath[] { path }, tolerance);
                     if (simple == null)
                         return null;
                     level.Add(simple);
@@ -433,7 +662,8 @@ namespace PurplePen.MapModel
                             level[index] = null;
                             continue;
                         }
-                        SKPath pair = level[index].Op(level[index + 1], SKPathOp.Union);
+                        SKPath pair = Operate(operands => operands[0].Op(operands[1], SKPathOp.Union),
+                                              new SKPath[] { level[index], level[index + 1] }, tolerance);
                         if (pair == null) {
                             foreach (SKPath made in next)
                                 made.Dispose();

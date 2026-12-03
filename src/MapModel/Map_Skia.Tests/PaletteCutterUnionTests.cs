@@ -347,6 +347,35 @@ namespace Map_Skia.Tests
         }
 
         [Test]
+        public void StrokeShapeOfATightCurveUnitesRight()
+        {
+            // A piece of a cliff of McHugh Creek.omap, four cubic Bezier curves stroked 0.2 mm wide with flat caps and miter
+            // joins. The third turns tighter than the radius of the pen, and the path operations of Skia simplified the
+            // stroke shape as it was with a straight line on no edge of it, and turned by 180 degrees right
+            // (Skia_PathGeometry.Operate).
+            List<GraphicsPathPart> parts = new List<GraphicsPathPart> {
+                new GraphicsPathPart(GraphicsPathPartKind.Start, new PointF[] { new PointF(-164.002F, -4.041F) }),
+                new GraphicsPathPart(GraphicsPathPartKind.Beziers, new PointF[] {
+                    new PointF(-163.716F, -3.738F), new PointF(-163.711F, -2.654F), new PointF(-163.1F, -2.713F),
+                    new PointF(-163.089F, -2.714F), new PointF(-162.108F, -3.076F), new PointF(-162.105F, -3.086F),
+                    new PointF(-161.992F, -3.43F), new PointF(-162.642F, -3.24F), new PointF(-162.648F, -3.239F),
+                    new PointF(-163.385F, -3.122F), new PointF(-163.78F, -4.755F), new PointF(-164.057F, -5.032F) }) };
+            using (Skia_PathGeometry pathGeometry = new Skia_PathGeometry())
+            using (SKPath centerline = ToSkPath(parts, AreaFillMode.Winding))
+            using (SKPaint pen = new SKPaint { Style = SKPaintStyle.Stroke, StrokeWidth = 0.2F, StrokeCap = SKStrokeCap.Butt, StrokeJoin = SKStrokeJoin.Miter,
+                                               StrokeMiter = 5 })
+            using (SKPath drawn = new SKPath()) {
+                pen.GetFillPath(centerline, drawn, 250);
+                IReadOnlyList<GraphicsPathPart> strokeShape = pathGeometry.GetStrokeShape(parts, 0.2F, LineCapMode.Flat, LineJoinMode.Miter, 5,
+                                                                                          PaletteCutter.StrokeShapeTolerance);
+                IReadOnlyList<GraphicsPathPart> union = pathGeometry.Unite(new FilledPath[] { new FilledPath(strokeShape, AreaFillMode.Winding) },
+                                                                           PaletteCutter.UnionTolerance);
+                using (SKPath united = ToSkPath(union, AreaFillMode.Winding))
+                    Assert.That(CountThickDifferingSamples(new SKPath[] { drawn }, united, 400), Is.EqualTo(0));
+            }
+        }
+
+        [Test]
         public void UnionOfTheContourLinesOfLordHillIsRight()
         {
             // The brown palette color of LordHill.ocd, whose contour lines phase 0 of the flattening work united wrongly: two
