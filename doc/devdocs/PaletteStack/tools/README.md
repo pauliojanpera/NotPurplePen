@@ -41,9 +41,9 @@ Python 3 with Pillow, git, the GitHub CLI signed in to the repository, and the .
   a map with the geometric conversions of Skia, and checks each union with samples without antialiasing (`all`,
   `unite`). It finds and reduces the cases that Skia unites wrongly (`minimize`, `variants`, `centerline`, `spikes`),
   traces the steps of the union of the largest group of a palette cutter (`halves`, `steps`, `outline`), tries the
-  variants of the simplification of an outline (`strokevariants`, `orientcheck`), and judges the check of the path
-  operations against the samples (`verdicts`). Its commands are in `Program.cs`. Record.md, "The causes of the wrong
-  unions of Skia", gives what it found.
+  variants of the simplification of an outline (`strokevariants`, `orientcheck`) or of a union (`opvariants`), and
+  judges the check of the path operations against the samples (`verdicts`). Its commands are in `Program.cs`.
+  Record.md, "The causes of the wrong unions of Skia", gives what it found.
 - `ticket-009/` holds the check of the choices of ticket 009, a test file for `Map_Skia.Tests` that compares their
   coverage with the drawing (`PatternPrototypeCheck.cs`), and the count of the hatchings and the area patterns of the
   test maps (`CountPatterns.cs`, with its output).

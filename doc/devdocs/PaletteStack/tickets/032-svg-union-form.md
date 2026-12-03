@@ -126,10 +126,15 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
     (`UniteTurned`). Testi `StrokeShapeOfATightCurveUnitesRight`. Neljän kartan tarkistus (`all`) löysi
     sillä uuden virheen: tarkistus toleranssilla 0,0001 mm hylkäsi McHugh Creek.omap:n keltaisessa 8 oikeaa tulosta,
     koska Skia tekee lyhyistä käyränpaloista viivoja enintään 0,00045 mm irti käyrästä, ja puolitusvarakeino jätti
-    9 paksua näytettä väärin (`verdicts`). Korjaus kesken (commitoimatta): viivan raja on kymmenen toleranssia, ja kun
-    mikään symmetria ei läpäise tarkistusta, alkuperäinen tulos jää. Sillä keltaisessa ei ole väärää hylkäystä, ja
-    mustan kolme väärää yksinkertaistusta hylätään. Seuraavaksi neljän kartan tarkistus, paikalliset unionitestit,
-    täysi ajo ja SVG-silmukka.
+    9 paksua näytettä väärin (`verdicts`). e20c0992: viivan raja on kymmenen toleranssia, ja kun mikään symmetria
+    ei läpäise tarkistusta, alkuperäinen tulos jää; 6e40e467 lisää testin
+    `UnionOfTheBlackOfMcHughCreekIsRight`. Sillä LordHill.ocd ja McHugh Creek.omap ovat oikein (32/32 ja 20/20), ja
+    paikalliset unionitestit (10) menevät läpi. TeanawayValley.ocd:n keltainen poikkeaa 2 816 paksussa näytteessä:
+    176 ääriviivan ryhmän viimeinen pariyhdistys on väärä kaikilla symmetrioilla, molemmilla järjestyksillä ja
+    käännetyillä suunnilla (`opvariants`), ja tarkistus hylkää ne kaikki. Korjaus kesken (commitoimatta): kun mikään
+    symmetria ei läpäise, tulosta ei ole, jolloin `PaletteCutter.Union` yhdistää ryhmän puolikkaittain, ja viivan raja
+    on sata toleranssia (0,01 mm), koska Skian lyhyiden käyränpalojen viivat ovat enintään 0,00225 mm irti ja väärät
+    viivat 0,1–2,6 mm. Seuraavaksi neljän kartan tarkistus, unionitestit, täysi ajo ja SVG-silmukka.
 
 - **Hyväksyntä.** @Pauli hyväksyi tämän tiketin, sen istunnon valinnat ja sen ehdottamat nimet 3.12. Istunto kirjoitti
   sen luonnoksena samana päivänä. Haara on `feature/svg-union-form`. Se rakentuu tiketin 030 SVG:n koodaukselle, joten

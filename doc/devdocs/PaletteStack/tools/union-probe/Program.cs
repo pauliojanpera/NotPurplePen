@@ -36,6 +36,8 @@ public static class Program
             return Dump.Run(args[1], float.Parse(args[2]), float.Parse(args[3]));
         if (args[0] == "pen")
             return Pen.Run(args[1], float.Parse(args[2]));
+        if (args[0] == "opvariants")
+            return OpVariants.Run(args[1], args.Length > 2 ? float.Parse(args[2]) : 20);
         if (args[0] == "strokevariants")
             return StrokeVariants.Run(args[1], args.Length > 2 ? float.Parse(args[2]) : 400);
         if (args[0] == "print")
