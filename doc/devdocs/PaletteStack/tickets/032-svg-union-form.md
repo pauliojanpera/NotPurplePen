@@ -63,10 +63,11 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
   `data-h`), asetus dialogissa (en, fi) ja `PaletteCutterUnionTests`. Skian väärien unionien syyt ja korjaukset ovat
   Record.md:n kohdassa "The causes of the wrong unions of Skia". Tehty myös: ääriviivojen suuntaus sisäkkäisyyden
   mukaan (`OrientForNonzero`, 9203ed14), vähimmäispituus (`ShortestStrokedPath`, 0,5 mm, mittaamatta OCADista),
-  uudelleenyritys neljänneskierroksin ja varakeino, ja `UnionFormTests`. Seuraavaksi: kaikkien palettileikkurien
-  tarkistus (`tools/union-probe`: `dotnet build -c Release -p:AppSrc=<worktree>/src -o <bin>`, sitten
-  `UnionProbe.dll all <kartta> 20`), SVG-silmukka ja täysi ajo (`tools/push-wip.sh --base dev <klooni>
-  feature/svg-union-form`). Käännökset muihin kieliin puuttuvat.
+  uudelleenyritys neljänneskierroksin ja varakeino, ja `UnionFormTests`. LordHill.ocd:n kaikki 32 palettileikkuria
+  yhdistyvät oikein (`tools/union-probe`, `UnionProbe.dll all <kartta> 20`). Täysi ajo 1ff6903b:stä
+  (`wip/linux/svg-union-form` 41a44ab5: Tests 47200517041, Build 47200517222) ja SVG-silmukka (`svg/svg-union-form`
+  b2b5ef6b: 47200577668) ovat käynnissä; tulokset luetaan `../SvgDevLoop/wait-run.sh <ajo>`. McHugh Creek.omap:n
+  tarkistus on kesken. Käännökset muihin kieliin puuttuvat.
 
 - **Hyväksyntä.** @Pauli hyväksyi tämän tiketin, sen istunnon valinnat ja sen ehdottamat nimet 3.12. Istunto kirjoitti
   sen luonnoksena samana päivänä. Haara on `feature/svg-union-form`. Se rakentuu tiketin 030 SVG:n koodaukselle, joten
