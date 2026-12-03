@@ -140,6 +140,8 @@ vastaan. Vektoritiedostojen yhteinen rakenne `Map`in sisältöineen on oma tiket
        "Kuvat" syistä.
     3. tiketin 028 alueryppäät
     4. vanhan polun vektorisiveltimet, joita Skian koodaus ei käytä.
+    5. reunapikselit, joiden syytä ei selvitetä: `isomlines`, `isomlines9`, `isomlines_light` ja `isomlines9_light`
+       (81 kukin) sekä `marymoor11_lowerlayers` (1) (päätös 3.12., "The edge pixels of five references of ticket 030").
   - SVG-viennin baselinet (`src/TestFiles/svg_export`) ja selainten tarkistuksen luvut siirtyvät rakenteen mukana, ja
     tiketti kertoo muutokset.
   - Kuvavienti siirtää baselinet, jotka Skian JPEG-kooderi siirtää, kuten haarassa `feature/svg-target` (1088d1295).
@@ -155,10 +157,12 @@ vastaan. Vektoritiedostojen yhteinen rakenne `Map`in sisältöineen on oma tiket
   - Viitekuvien siirtymien syihin kuuluu uuden devin vanha piirto, joka on muuttunut tilan 1088d1295 jälkeen (@Pauli,
     3.12., vaihtoehto A istunnon kysymykseen 25.11., "The causes of the moved references of ticket 030"). Sen
     muuttivat korjaukset 015–021, upstreamin d48f445 ja haaran `dev-next` yhdistämiset, ja kukin niistä siirsi saman
-    kartan alueen Skian baselinea omassa haarassaan täyden ajon kanssa. Ennen kuin kriteeri "Kuvat ja baselinet"
-    täyttyy, istunto etsii syyn viidelle kuvalle, joita mikään commit ei selitä ja joiden Skian baselinet eivät
-    siirtyneet: `isomlines`, `isomlines9`, `isomlines_light` ja `isomlines9_light` (81 pikseliä kukin) sekä
-    `marymoor11_lowerlayers` (1 pikseli).
+    kartan alueen Skian baselinea omassa haarassaan täyden ajon kanssa.
+  - Viiden kuvan siirtymät ovat reunapikseleitä, joiden syytä ei selvitetä (@Pauli, 3.12., vaihtoehto A, "The edge
+    pixels of five references of ticket 030"). Mikään commit ei selitä niitä, eivätkä näiden karttojen Skian
+    baselinet siirtyneet. `isomlines`, `isomlines9`, `isomlines_light` ja `isomlines9_light` siirtyvät 81 pikseliä
+    kukin yhdellä alueella (x 1003–1307, y 862–948), ja kaikki ovat reunoilla. Suurin kanavan ero on 60 (vaaleissa
+    24) asteikolla 0–255. `marymoor11_lowerlayers` siirtyy yhden reunapikselin, jonka ero on 13.
   - Ryppään unionin leikkauspolussa on kunkin ryppään alueen polku alueen oman täyttösäännön mukaan eikä yksi
     nonzero-polku (@Pauli, 25.11., istunnon kysymys toteutuksessa, "The union of an area cluster in SVG"). Yhtenä
     nonzero-polkuna Chromium, Firefox ja WebKit yliarvioivat peiton pikselissä, jossa kahden alueen ääriviivat

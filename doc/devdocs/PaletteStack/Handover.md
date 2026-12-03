@@ -52,9 +52,9 @@ sizes of the layout texts, is approved and not made now: it does not affect the 
 
 ## Next steps
 
-1. Finish ticket [030](tickets/030-svg-encoding.md): find the cause of the five references that no commit explains
-   ([Record.md](Record.md), "The causes of the moved references of ticket 030"), run the tests of the tip again, and
-   mark the criteria. "Toimitettava sovellus" and the merge of `feature/svg-encoding` into `dev` wait on @Pauli.
+1. Finish ticket [030](tickets/030-svg-encoding.md): run the full run and the SVG loop of the tip again on the new
+   `dev`, and mark the criteria "Kuvat ja baselinet" and "Ajot". "Toimitettava sovellus" and the merge of
+   `feature/svg-encoding` into `dev` wait on @Pauli.
 2. The ticket of the union form of the SVG and of the stroke shape comes after ticket 030 ("The union form next"). It
    is not written. Ask its questions early. `Map` gets the stroke shape through Graphics2D (see the decisions below).
 3. The ticket of the common structure of the vector files with the content of `Map`, and of the flag that leaves the
@@ -137,8 +137,8 @@ decisions of the process are in force. [Record.md](Record.md), "Decisions", give
   merges `feature/palette-stack` into it, `feature/multiply-blending` stays out, and `Map_Svg` comes in the SVG
   ticket without the history of `feature/svg-target` (@Pauli, Nov 25).
 - **No users.** NotPurplePen has no users, and only trial releases have been built (@Pauli, Nov 25).
-- **The causes of the moved references of ticket 030.** The old drawing of the new dev, changed after 1088d1295, is
-  one more cause of the criterion "Kuvat ja baselinet". Each moved pixel has one of its causes (@Pauli, Dec 3).
+- **The moved references of ticket 030.** The old drawing of the new dev, changed after 1088d1295, is a cause of the
+  criterion "Kuvat ja baselinet", and the edge pixels of five references have no traced cause (@Pauli, Dec 3).
 - **The stroke shape through Graphics2D.** `Map` gets the stroke shape from an interface of Graphics2D, as it gets
   `ITextMetrics`, and Skia gives it with `SKPaint.GetFillPath` at the precision of the drawing (@Pauli, Dec 3).
 - **The baselines of Course 5 in base** stay upstream's. The epic has its own, and they are up to date.

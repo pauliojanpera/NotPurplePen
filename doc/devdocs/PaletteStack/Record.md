@@ -979,7 +979,19 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
   36c21261d, and to run the SVG loop there. That rewrites the branch.
   - Before the criterion is met, the session finds the cause of the five images that no commit explains. Their Skia
     baselines did not move: `isomlines`, `isomlines9`, `isomlines_light` and `isomlines9_light` (81 pixels each), and
-    `marymoor11_lowerlayers` (1 pixel).
+    `marymoor11_lowerlayers` (1 pixel). "The edge pixels of five references of ticket 030" (Dec 3) replaces this.
+- **The edge pixels of five references of ticket 030** (Dec 3, the question of the session). @Pauli chose option A:
+  the moves of the five references are edge pixels, whose cause is not traced, and the criterion "Kuvat ja baselinet"
+  is met when the new full run of the tip has passed. @Pauli asked whether the accounting of each pixel makes sense
+  for antialiasing, and the session found that the requirement of the earlier entry was its own extension of the
+  decision of Nov 24 on ticket 010. The value of an antialiased edge pixel is the share of the pixel that the shape
+  covers, so it moves with a shift of a fraction of a pixel, with the tolerance of the flattening of a curve and with
+  the way the rasterizer computes the coverage.
+  - The measurements: all 81 moved pixels of `isomlines`, `isomlines9`, `isomlines_light` and `isomlines9_light` lie
+    on edges, in one region (x 1003 to 1307, y 862 to 948), with a largest difference of a channel of 60 (24 in the
+    light ones) on the scale 0 to 255. The one moved pixel of `marymoor11_lowerlayers` lies on an edge, with a
+    difference of 13.
+  - The other option was to trace their cause.
 - **The depth reduction on the four-colour route** (Dec 3, the question of the session on the draft 031). @Pauli chose
   option A4. When the map goes to the process inks, the share of each ink in a process channel is reduced with the
   method of that ink, and the bits of the channel are the union of these reductions. The inks with the same method are

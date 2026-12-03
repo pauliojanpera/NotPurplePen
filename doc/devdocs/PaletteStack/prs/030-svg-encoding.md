@@ -154,7 +154,9 @@ intermediate layer.
 | `template` | 803 | 803 | 0 | 0 | 47471041c |
 | `template2` | 1 146 | 1 146 | 0 | 0 | 682285053 |
 
-  suo, suo2 and hakolaoverprinting_overprinted get their first references.
+  suo, suo2 and hakolaoverprinting_overprinted get their first references. The moves of isomlines, isomlines9,
+  isomlines_light and isomlines9_light (81 pixels each, in one region) and of marymoor11_lowerlayers (1 pixel) are all
+  edge pixels, and no commit of the new dev moved the Skia baselines of these maps. Their cause is not traced.
 * The baselines of the SVG export change with the structure of the encoding and the course object keys. The record
   of a symbol definition lists the palette colors in which the encoding writes it: symbol 23 of Madrona Permanent11
   no longer lists the color 160, in which the export drew nothing of it. The color Red of printarea2 carries no
