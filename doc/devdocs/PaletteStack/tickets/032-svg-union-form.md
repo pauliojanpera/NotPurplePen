@@ -54,7 +54,7 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
   peiton.
 - [ ] Toimitettava sovellus: asetus on Avalonian dialogissa (`CreateSvgCoursesDialog`) käännöksineen, ja @Pauli on
   kokeillut vientiä trial-paketista.
-- [ ] Ajot: täysi ajo (`wip/linux/<nimi>`, `--base dev`) ja SVG-silmukka menevät läpi.
+- [x] Ajot: täysi ajo (`wip/linux/<nimi>`, `--base dev`) ja SVG-silmukka menevät läpi.
 
 **Lisätiedot**
 
@@ -72,8 +72,9 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
     SVG-silmukka 47200577668 (`svg/svg-union-form` b2b5ef6b) antoi 885 läpi, 0 epäonnistunutta, 2 odottavaa ja 16
     selaimelle erotettua. Kärjen 43b1c348 täysi ajo meni läpi (a1a9bae5: Tests 47203846045, Build 47203846166, trial
     4.0.433.220; samat testimäärät), samoin sen SVG-silmukka 47203896104 (89697042: 885 läpi, 0 epäonnistunutta).
-    Kärjen 0b60d560 täysi ajo (8d9e879f: Tests 47217220085, Build 47217220091) ja SVG-silmukka (12978f63:
-    47217260665) ovat käynnissä.
+    Kärjen 0b60d560 täysi ajo meni läpi (8d9e879f: Tests 47217220085, jonka Windows-käännös kaatui ensin
+    web.archive.orgin 503-virheeseen ja meni uudelleenajossa läpi; Build 47217220091, trial 4.0.434.220; Skia 830
+    testiä, muut kuten edellä), samoin sen SVG-silmukka 47217260665 (12978f63: 885 läpi, 0 epäonnistunutta).
 
 - **Istunnon ratkaisut toteutuksessa** (@Pauli, 3.12.: "työn jälkeen kerrot ratkaisut ja korjataan sitten jos on
   tarpeen"):
