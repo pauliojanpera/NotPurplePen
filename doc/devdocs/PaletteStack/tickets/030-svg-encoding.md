@@ -268,9 +268,9 @@ vastaan. Vektoritiedostojen yhteinen rakenne `Map`in sisältöineen on oma tiket
     epäonnistui ryhmässä PurplePen testissä `ExportXmlTestMapExchangeV3`, 1 testi 1 290:stä. Testattu koodi on sama
     kuin kohdassa c04f1fb49, koska 595344c55 muuttaa vain tiedostoa `SvgEncodingTests.cs`, eikä testi ole kaatunut
     muissa ajoissa. Todennäköinen syy on vertailun aikaleimakaava (`ExportXmlVersion3.TestFileExceptionMap`), joka
-    vaatii 4–7 desimaalia, vaikka `XmlConvert` jättää loppunollat pois. Korjaus on haarassa
-    `fix/xml-timestamp-timezone`. Windowsin koonti ja SVG-silmukka kärjessä (45632754426) menivät läpi, ja koepaketti
-    on kärjestä.
+    vaatii 4–7 desimaalia, vaikka `XmlConvert` jättää loppunollat pois. Korjaus (`fix/xml-timestamp-timezone`) on
+    3.12. alkaen haarassa `base` ja sen kautta haarassa `dev` (68b3fa252). Windowsin koonti ja SVG-silmukka kärjessä
+    (45632754426) menivät läpi, ja koepaketti on kärjestä.
   - bd0c94c3f:n täysi ajo (Tests 45627101205, Build 45627100898) epäonnistui ryhmissä Skia
     (`Pass2DoesNotCallTheDrawingCodeOfTheSymbols`, `Roboto`) ja PurplePen (`BitmapCreation1`, 4 ja 5), ja 1ca7a4ab3,
     969f20236 ja c04f1fb49 vastaavat niihin. bd0c94c3f:n silmukassa (45626960318) Firefoxin `teanwest` ja `teanwest11`

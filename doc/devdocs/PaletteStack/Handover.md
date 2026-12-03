@@ -36,10 +36,10 @@ Ticket [027](tickets/027-ocad-blend-mode-tests.md), the tests of OCAD's blend mo
 apply B and α, and [Record.md](Record.md), "The results of ticket 027", what the PDF encoding and the rendering modes
 need of it.
 
-`basewithfixes` is at 78bc360b1, without `fix/overlapping-patterns`. `dev` is the new dev (b0221bdff, Nov 25): the
-old `dev` merged with the strategy `ours` into `dev-next`, whose tree it keeps (a777b4aab: the new `basewithfixes`,
-`base` and `feature/palette-stack`, with the baselines that their merges move). The full run of that tree passed
-(`wip/linux/dev-next`: Tests 45503251403, Build 45503251564; [Record.md](Record.md), "Branches").
+`basewithfixes` is at 55b6b6e3d, without `fix/overlapping-patterns`. `dev` is the new dev: the old `dev` merged with
+the strategy `ours` into `dev-next` (b0221bdff, Nov 25), whose tree it keeps (a777b4aab; `wip/linux/dev-next`: Tests
+45503251403), and since Dec 3 `base` with the timestamp fix of the XML tests (68b3fa252). [Record.md](Record.md),
+"Branches", gives the merges and their runs.
 
 Ticket [030](tickets/030-svg-encoding.md), the SVG export in the new dev with the base form of the SVG encoding, is
 made on `feature/svg-encoding` (595344c55), rooted at `dev` (b0221bdff) and not merged. Its full runs go on
