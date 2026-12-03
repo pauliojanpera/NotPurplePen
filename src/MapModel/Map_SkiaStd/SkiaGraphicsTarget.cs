@@ -316,6 +316,18 @@ namespace PurplePen.MapModel
                         }
                         break;
 
+                    case GraphicsPathPartKind.Quadratics:
+                        for (int i = 0; i < part.Points.Length; i += 2) {
+                            path.QuadTo(part.Points[i].X, part.Points[i].Y, part.Points[i + 1].X, part.Points[i + 1].Y);
+                        }
+                        break;
+
+                    case GraphicsPathPartKind.Conics:
+                        for (int i = 0; i < part.Points.Length; i += 2) {
+                            path.ConicTo(part.Points[i].X, part.Points[i].Y, part.Points[i + 1].X, part.Points[i + 1].Y, part.Weights[i / 2]);
+                        }
+                        break;
+
                     case GraphicsPathPartKind.Close:
                         path.Close();
                         break;

@@ -53,6 +53,7 @@ namespace PurplePen.MapModel
         private readonly float resolution;
         private readonly bool usePatternBrushes;
         private readonly bool patternsWithEachArea;
+        private readonly bool useUnionForm;
         private readonly IEnumerable<SymbolCoverage> symbolCoverages;
         private readonly PaletteSeparation separation;
 
@@ -65,12 +66,14 @@ namespace PurplePen.MapModel
         //   brush is not too coarse (RenderOptions.usePatternBitmaps).
         // patternsWithEachArea: whether each area writes its own pattern fill, and not the area cluster once in its union
         //   (RenderOptions.patternsWithEachArea).
+        // useUnionForm: whether an encoding that has a union form writes each palette cutter as one fill under its union
+        //   (RenderOptions.useUnionForm).
         // symbolCoverages: the palette color coverages of the symbols in the group, in the order of the palette separation.
         //   Pass 2 gives them as the encoding reads them, and calls the cancellation of the drawing between them.
         // separation: the palette separation of the palette color, whose palette cutters give the area clusters of the
         //   palette color coverages.
         internal TransparencyGroup(SymColor color, float opacity, ColorBlendMode blendMode, float resolution, bool usePatternBrushes,
-                                   bool patternsWithEachArea, IEnumerable<SymbolCoverage> symbolCoverages, PaletteSeparation separation)
+                                   bool patternsWithEachArea, bool useUnionForm, IEnumerable<SymbolCoverage> symbolCoverages, PaletteSeparation separation)
         {
             if (color == null)
                 throw new ArgumentNullException(nameof(color));
@@ -85,6 +88,7 @@ namespace PurplePen.MapModel
             this.resolution = resolution;
             this.usePatternBrushes = usePatternBrushes;
             this.patternsWithEachArea = patternsWithEachArea;
+            this.useUnionForm = useUnionForm;
             this.symbolCoverages = symbolCoverages;
             this.separation = separation;
         }
@@ -132,6 +136,14 @@ namespace PurplePen.MapModel
             get { return patternsWithEachArea; }
         }
 
+        // Whether an encoding that has a union form writes each palette cutter of the group as one fill under its union
+        // (PaletteCutter.Union), for the transparency flattening, and not each palette color coverage apart, as the union
+        // form of the SVG export does (RenderOptions.useUnionForm). An encoding without a union form ignores it.
+        public bool UseUnionForm
+        {
+            get { return useUnionForm; }
+        }
+
         // The palette color coverages of the symbols that the rectangle of the drawing can show, in the order of the palette
         // separation. Pass 2 gives them as the encoding reads them, so an encoding reads them once.
         public IEnumerable<SymbolCoverage> SymbolCoverages
@@ -148,6 +160,22 @@ namespace PurplePen.MapModel
         public AreaCluster GetAreaCluster(SymbolCoverage coverage)
         {
             return separation.GetAreaCluster(coverage);
+        }
+
+        // The palette separation of the palette color, whose palette cutters the encoding of the union form numbers.
+        public PaletteSeparation Separation
+        {
+            get { return separation; }
+        }
+
+        // The palette cutter of a palette color coverage of the group. An encoding that writes the union form writes each
+        // palette cutter once, when it reads the first of its palette color coverages that the group gives, and the union of
+        // the palette cutter holds all its palette color coverages, also those that the rectangle of the drawing does not
+        // show.
+        // coverage: a palette color coverage of the group.
+        public PaletteCutter GetPaletteCutter(SymbolCoverage coverage)
+        {
+            return separation.GetPaletteCutter(coverage);
         }
 
         // The blend mode B of a palette color in an overprint mode: Normal in the mode None, the blend mode of the palette

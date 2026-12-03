@@ -21,6 +21,7 @@ public class LinuxTestRunSetup
         services.AddSingleton<IBitmapGraphicsTargetProvider, SkiaBitmapGraphicsTargetProvider>();
         services.AddSingleton<IFontLoader>(SkiaFontLoader.Instance);
         services.AddSingleton<ITextMetrics, Skia_TextMetrics>();
+        services.AddSingleton<IPathGeometry, Skia_PathGeometry>();
         services.AddSingleton<IFileLoaderProvider, SkiaFileLoaderProvider>();
         services.AddSingleton<IPdfWriter, PdfWriter>();
         services.AddSingleton<IPdfConverter, GhostscriptPdfConverter>();

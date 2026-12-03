@@ -31,6 +31,14 @@ namespace PurplePen.MapModel
     //   of the union.
     // The setting for a reader that cannot fill an area with a pattern draws the pattern fills as expansions, each area
     // its own (TransparencyGroup.PatternsWithEachArea), and the runs of dashes dash by dash.
+    // The union form, an option of the export for the transparency flattening (TransparencyGroup.UseUnionForm), writes
+    // each palette cutter of a transparency group once, as one fill under a clip of its union (PaletteCutter.Union): a
+    // group that carries the number of the palette cutter in its palette separation (data-u), and for a hatching or an
+    // area pattern the symbol definition and the place of the coverage prototype (data-s, data-g). Its fill is the color
+    // C, or the pattern fill or the expansion of the coverage prototype, over the bounds of the union. The union keeps the
+    // curves: the quadratic Bezier curves are q and Q, and the conics of the arcs of ellipses are arcs. After the palette
+    // cutters, the hit layer (data-h) holds the palette color coverages as the base form writes them, hidden, so that they
+    // take the hit test of the pointer where they paint and carry the references of the drawn objects.
     // The encoding keeps nothing over the groups: the document holds the definitions, each once.
     public sealed class SvgEncoding : IPaletteStackEncoding
     {
@@ -67,33 +75,127 @@ namespace PurplePen.MapModel
             };
             target.AddEncodedNode(transparencyGroup);
 
-            bool colorRecorded = false;
+            if (group.UseUnionForm) {
+                WriteUnionForm(group, map, transparencyGroup);
+                return;
+            }
+            WriteCoverages(group, group.SymbolCoverages, map, transparencyGroup.Children);
+        }
+
+        // Write palette color coverages of a transparency group as the base form writes them, in their order, each within
+        // the group of its symbol definition. The map's record gets the palette color, the symbol definitions and the symbol
+        // keys of the coverages written.
+        // group: the transparency group.
+        // coverages: its palette color coverages.
+        // map: the record of the map.
+        // nodes: the nodes that get the groups of the symbol definitions.
+        private void WriteCoverages(TransparencyGroup group, IEnumerable<SymbolCoverage> coverages, SvgMapRecord map, List<SvgNode> nodes)
+        {
+            SymColor color = group.Color;
+            int position = PositionOf(color);
             SymDef definitionOfSymbolGroup = null;
             SvgGroup symbolGroup = null;
             HashSet<AreaCluster> writtenClusters = new HashSet<AreaCluster>();
-            foreach (SymbolCoverage coverage in group.SymbolCoverages) {
+            foreach (SymbolCoverage coverage in coverages) {
                 string[] keys;
                 SvgGroup node = WriteCoverage(group, coverage, writtenClusters, out keys);
                 if (node == null || node.Children.Count == 0)
                     continue;
                 foreach (string key in keys)
                     map.RecordSymbolKey(key);
-
-                if (!colorRecorded) {
-                    map.RecordColor(color, position, color.Name, color.CmykColor, color.OverPrint);
-                    colorRecorded = true;
-                }
+                map.RecordColor(color, position, color.Name, color.CmykColor, color.OverPrint);
 
                 SymDef definition = coverage.Symbol.Definition;
                 if (symbolGroup == null || definition != definitionOfSymbolGroup) {
                     SvgSymbolRecord symbol = map.RecordSymbol(definition, definition.SymbolId, definition.Name);
                     symbol.AddColor(position);
                     symbolGroup = new SvgGroup { Identity = "data-s=\"" + SvgNumbers.FormatInteger(symbol.Number) + "\"" };
-                    transparencyGroup.Children.Add(symbolGroup);
+                    nodes.Add(symbolGroup);
                     definitionOfSymbolGroup = definition;
                 }
                 symbolGroup.Children.Add(node);
             }
+        }
+
+        // Write the union form of a transparency group: each palette cutter of its palette color coverages once, in the order
+        // of the first of its coverages that the group gives, as one fill under a clip of its union, and then the hit layer,
+        // the coverages as the base form writes them, hidden: it takes the hit test of the pointer where its elements paint
+        // (pointer-events:painted, which the hidden visibility does not affect) and carries the references of the drawn
+        // objects. The union of a palette cutter holds all its coverages, also those that the rectangle of the drawing does
+        // not show.
+        // group: the transparency group.
+        // map: the record of the map.
+        // transparencyGroup: the node of the transparency group, which gets the fills and the hit layer.
+        private void WriteUnionForm(TransparencyGroup group, SvgMapRecord map, SvgGroup transparencyGroup)
+        {
+            List<SymbolCoverage> coverages = new List<SymbolCoverage>(group.SymbolCoverages);
+            HashSet<PaletteCutter> writtenCutters = new HashSet<PaletteCutter>();
+            foreach (SymbolCoverage coverage in coverages) {
+                PaletteCutter cutter = group.GetPaletteCutter(coverage);
+                if (!writtenCutters.Add(cutter))
+                    continue;
+                SvgGroup node = WriteUnionOfCutter(group, map, cutter);
+                if (node != null)
+                    transparencyGroup.Children.Add(node);
+            }
+
+            SvgGroup hitLayer = new SvgGroup { Identity = "data-h=\"1\"", Style = "visibility:hidden;pointer-events:painted" };
+            WriteCoverages(group, coverages, map, hitLayer.Children);
+            if (hitLayer.Children.Count > 0)
+                transparencyGroup.Children.Add(hitLayer);
+        }
+
+        // Write the union of a palette cutter as one fill under a clip of its union (PaletteCutter.Union), and return its
+        // group, or null when the union is empty. The group carries the number of the palette cutter in its palette
+        // separation (data-u), and for a hatching or an area pattern the symbol definition of the first coverage of the
+        // palette cutter and the place of the coverage prototype in it (data-s, data-g). The fill is the color C, which the
+        // group inherits, or the pattern fill of the configuration of the palette cutter, over the rectangle that bounds the
+        // union, or the expansion of the coverage prototype over that rectangle, as the base form writes the pattern fill of
+        // an area cluster.
+        // group: the transparency group.
+        // map: the record of the map.
+        // cutter: the palette cutter.
+        private SvgGroup WriteUnionOfCutter(TransparencyGroup group, SvgMapRecord map, PaletteCutter cutter)
+        {
+            ClippingObject union = cutter.Union;
+            SvgPathData unionData = Svg_GraphicsTarget.PathOfParts(((PathShape)union.Shape).Parts);
+            if (unionData.IsEmpty)
+                return null;
+
+            SymColor color = group.Color;
+            int position = PositionOf(color);
+            map.RecordColor(color, position, color.Name, color.CmykColor, color.OverPrint);
+            SvgClip clip = target.Document.ClipOf(unionData.ToString(), false);
+            RectangleF bounds = union.Bounds;
+            string identity = "data-u=\"" + SvgNumbers.FormatInteger(IndexOf(group.Separation.Cutters, cutter)) + "\"";
+
+            if (cutter.Prototype == CoveragePrototype.FullCoverage) {
+                SvgGroup fill = new SvgGroup { Identity = identity, Clip = clip };
+                fill.Children.Add(new SvgPath(FillStyle, RectanglePath(bounds)));
+                return fill;
+            }
+
+            SymbolCoverage first = cutter.SymbolCoverages[0];
+            SymDef definition = first.Symbol.Definition;
+            SvgSymbolRecord symbol = map.RecordSymbol(definition, definition.SymbolId, definition.Name);
+            symbol.AddColor(position);
+            identity += " data-s=\"" + SvgNumbers.FormatInteger(symbol.Number) + "\" data-g=\"" + PlaceOfPrototype(definition, cutter.Prototype) + "\"";
+            SvgPattern pattern = UsesPatternFill(group, cutter.Prototype) ? ConfigurationOf(color, cutter, first) : null;
+            SvgGroup patternFill = PatternInClip(group, first, pattern, clip, bounds);
+            patternFill.Identity = identity;
+            return patternFill;
+        }
+
+        // The index of a palette cutter in the palette cutters of its palette separation.
+        // cutters: the palette cutters of the separation.
+        // cutter: the palette cutter.
+        private static int IndexOf(IReadOnlyList<PaletteCutter> cutters, PaletteCutter cutter)
+        {
+            for (int index = 0; index < cutters.Count; ++index) {
+                if (cutters[index] == cutter)
+                    return index;
+            }
+            throw new InvalidOperationException("The palette cutter is not in its palette separation.");
         }
 
         // The position of a palette color in the color table of its map, counting from 0 at the bottom.

@@ -86,6 +86,18 @@ namespace PurplePen.MapModel
             smoothControlY = 2 * y - y2;
         }
 
+        // Draw a quadratic Bezier curve to a point.
+        // x1, y1: the control point.
+        // x, y: the end point.
+        public void QuadTo(long x1, long y1, long x, long y)
+        {
+            WriteShortest(new char[] { 'q', 'Q' },
+                          new long[][] { new long[] { x1 - currentX, y1 - currentY, x - currentX, y - currentY },
+                                         new long[] { x1, y1, x, y } });
+            Bounds.Include(x1, y1);
+            SetCurrentPoint(x, y);
+        }
+
         // Draw an elliptical arc, without rotation, to a point.
         // radiusX, radiusY: the radii of the ellipse.
         // largeArc: whether the arc is the longer of the two between its ends.
@@ -93,10 +105,22 @@ namespace PurplePen.MapModel
         // x, y: the end point.
         public void ArcTo(long radiusX, long radiusY, bool largeArc, bool sweep, long x, long y)
         {
+            ArcTo(radiusX, radiusY, 0, largeArc, sweep, x, y);
+        }
+
+        // Draw an elliptical arc to a point, with the rotation of the axes of its ellipse.
+        // radiusX, radiusY: the radii of the ellipse.
+        // rotation: the angle from the X axis to the first axis of the ellipse, in thousandths of a degree, which the
+        //   data writes in degrees.
+        // largeArc: whether the arc is the longer of the two between its ends.
+        // sweep: whether the arc turns in the direction of positive angles.
+        // x, y: the end point.
+        public void ArcTo(long radiusX, long radiusY, long rotation, bool largeArc, bool sweep, long x, long y)
+        {
             long large = largeArc ? 1 : 0, positive = sweep ? 1 : 0;
             WriteShortest(new char[] { 'a', 'A' },
-                          new long[][] { new long[] { radiusX, radiusY, 0, large, positive, x - currentX, y - currentY },
-                                         new long[] { radiusX, radiusY, 0, large, positive, x, y } });
+                          new long[][] { new long[] { radiusX, radiusY, rotation, large, positive, x - currentX, y - currentY },
+                                         new long[] { radiusX, radiusY, rotation, large, positive, x, y } });
             SetCurrentPoint(x, y);
         }
 
@@ -144,12 +168,24 @@ namespace PurplePen.MapModel
             bool letterLeftOut = letter == repeatableCommand;
             int length = letterLeftOut ? 0 : 1;
             for (int index = 0; index < arguments.Length; ++index) {
-                string number = SvgNumbers.FormatInteger(arguments[index]);
+                string number = FormatArgument(letter, index, arguments[index]);
                 if ((index > 0 || letterLeftOut) && number[0] != '-')
                     ++length;
                 length += number.Length;
             }
             return length;
+        }
+
+        // The text of an argument of a command: the rotation of an arc, which is in thousandths of a degree, in degrees,
+        // and each other argument as an integer.
+        // letter: the command letter.
+        // index: the index of the argument.
+        // value: the argument.
+        private static string FormatArgument(char letter, int index, long value)
+        {
+            if ((letter == 'a' || letter == 'A') && index == 2)
+                return SvgNumbers.FormatDecimal(value / 1000.0, 3);
+            return SvgNumbers.FormatInteger(value);
         }
 
         // Write a command, leaving its letter out when it repeats the command before.
@@ -161,7 +197,7 @@ namespace PurplePen.MapModel
             if (!letterLeftOut)
                 text.Append(letter);
             for (int index = 0; index < arguments.Length; ++index) {
-                string number = SvgNumbers.FormatInteger(arguments[index]);
+                string number = FormatArgument(letter, index, arguments[index]);
                 if ((index > 0 || letterLeftOut) && number[0] != '-')
                     text.Append(' ');
                 text.Append(number);

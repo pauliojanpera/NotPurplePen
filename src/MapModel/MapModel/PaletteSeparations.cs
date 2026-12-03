@@ -193,6 +193,7 @@ namespace PurplePen.MapModel
         private readonly ReadOnlyCollection<SymbolCoverage> symbolCoverages;
         private IReadOnlyList<PaletteCutter> cutters;      // The palette cutters, after the first read made them.
         private Dictionary<SymbolCoverage, AreaCluster> areaClusterOfCoverage;     // After the first read made it.
+        private Dictionary<SymbolCoverage, PaletteCutter> cutterOfCoverage;        // After the first read made it.
 
         // Make a palette separation.
         // map: the map that makes the separation.
@@ -263,6 +264,26 @@ namespace PurplePen.MapModel
 
             AreaCluster areaCluster;
             return made.TryGetValue(coverage, out areaCluster) ? areaCluster : null;
+        }
+
+        // The palette cutter of a palette color coverage of the separation. The first read makes the dictionary of the
+        // palette cutters of all the coverages.
+        // coverage: the palette color coverage.
+        internal PaletteCutter GetPaletteCutter(SymbolCoverage coverage)
+        {
+            map.CheckDerivedValue(madeAt);
+
+            Dictionary<SymbolCoverage, PaletteCutter> made = Volatile.Read(ref cutterOfCoverage);
+            if (made == null) {
+                made = new Dictionary<SymbolCoverage, PaletteCutter>();
+                foreach (PaletteCutter cutter in Cutters) {
+                    foreach (SymbolCoverage member in cutter.SymbolCoverages)
+                        made.Add(member, cutter);
+                }
+                made = Interlocked.CompareExchange(ref cutterOfCoverage, made, null) ?? made;
+            }
+
+            return made[coverage];
         }
 
         // Make the palette cutters: one for each configuration of the palette color coverages, in the order of their first
@@ -353,6 +374,12 @@ namespace PurplePen.MapModel
         private readonly Matrix transformation;
         private readonly IReadOnlyList<SymbolCoverage> symbolCoverages;
         private IReadOnlyList<AreaCluster> areaClusters;   // The area clusters, after the first read made them.
+        private ClippingObject union;            // The union of the clipping objects, after the first read made it.
+
+        // The tolerance of the stroke shapes in the union, in the coordinates of the map: 0.001 mm, one step of the
+        // coordinates that the SVG export writes, so that the approximation of a stroke shape stays within the precision
+        // with which the file writes it.
+        public const float StrokeShapeTolerance = 0.001F;
 
         // Make a palette cutter.
         // map: the map that makes the cutter.
@@ -416,9 +443,77 @@ namespace PurplePen.MapModel
             }
         }
 
+        // The union of the palette cutter: the true union of the clipping objects of its palette color coverages, which
+        // limits where its coverage prototype applies. It is a filled path under the nonzero rule at the identity placement,
+        // whose contours do not cross or overlap, and in which a hole winds against the contour that holds it, so that each
+        // fill rule fills the same points and a reader does not unite the clipping objects again. Its edges are pieces of
+        // the curves of the clipping objects, divided where they cut each other: it keeps the curves. The clipping objects
+        // are those of the coverages (SymbolCoverage.ClippingObjects), at no resolution of a drawing: a filled shape by its
+        // fill rule, a stroked shape as its stroke shapes, a run of dashes as the stroke shapes of its dashes, and a text
+        // run as the outlines of its glyphs (ClippingObject.GetOutlines). The geometric conversions of the map make it
+        // (Map.PathGeometry). It is a derived value of the palette cutter, the same for all channels, which the first read
+        // makes. A map without geometric conversions has no union, and its read is a usage error.
+        public ClippingObject Union
+        {
+            get
+            {
+                map.CheckDerivedValue(madeAt);
+
+                ClippingObject made = Volatile.Read(ref union);
+                if (made == null) {
+                    made = MakeUnion();
+                    made = Interlocked.CompareExchange(ref union, made, null) ?? made;
+                }
+
+                return made;
+            }
+        }
+
         public override string ToString()
         {
             return string.Format("{0}, {1} palette color coverages", prototype, symbolCoverages.Count);
+        }
+
+        // Make the union of the clipping objects. The outlines whose bounds overlap or touch, directly or through others, are
+        // united together, and the unions of these groups, which cannot overlap, are joined into one path.
+        private ClippingObject MakeUnion()
+        {
+            IPathGeometry pathGeometry = map.PathGeometry;
+            if (pathGeometry == null)
+                throw new MapUsageException("The union of a palette cutter needs the geometric conversions of its map (Map.PathGeometry)");
+
+            List<FilledPath> outlines = new List<FilledPath>();
+            foreach (SymbolCoverage coverage in symbolCoverages) {
+                foreach (ClippingObject clippingObject in coverage.ClippingObjects) {
+                    foreach (FilledPath outline in clippingObject.GetOutlines(pathGeometry, StrokeShapeTolerance)) {
+                        if (!outline.Bounds.IsEmpty)
+                            outlines.Add(outline);
+                    }
+                }
+            }
+
+            int[] roots = Connect(outlines.Select(outline => outline.Bounds).ToArray());
+            Dictionary<int, List<FilledPath>> groups = new Dictionary<int, List<FilledPath>>();
+            List<int> order = new List<int>();
+            for (int index = 0; index < outlines.Count; ++index) {
+                List<FilledPath> group;
+                if (!groups.TryGetValue(roots[index], out group)) {
+                    group = new List<FilledPath>();
+                    groups.Add(roots[index], group);
+                    order.Add(roots[index]);
+                }
+                group.Add(outlines[index]);
+            }
+
+            List<GraphicsPathPart> parts = new List<GraphicsPathPart>();
+            foreach (int root in order) {
+                IReadOnlyList<GraphicsPathPart> groupUnion = pathGeometry.Unite(groups[root]);
+                if (groupUnion == null)
+                    throw new InvalidOperationException(string.Format("The geometric conversions of the map gave no union of {0} outlines of {1}", groups[root].Count, this));
+                parts.AddRange(groupUnion);
+            }
+
+            return new FilledShape(new PathShape(parts), AreaFillMode.Winding, Placement.Identity);
         }
 
         // Make the area clusters, as fix/overlapping-patterns groups the areas of a symbol (OverlappingAreas.GroupAreas):

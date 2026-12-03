@@ -62,6 +62,7 @@ namespace PurplePen
             mapDisplay.Printing = true;
             mapDisplay.AntiAliasWhenPrinting = true;
             mapDisplay.AreaPatternsAndDashesAsSeparateShapes = settings.DrawAreaPatternsAndDashesAsSeparateShapes;
+            mapDisplay.UseUnionForm = settings.UseUnionForm;
             mapDisplay.ColorModel = settings.ColorModel;
             if (settings.DontPrintBaseMap)
                 mapDisplay.SetMapFile(MapType.None, null);

@@ -18,22 +18,43 @@ namespace PurplePen.Graphics2D
     [Flags]
     public enum TextEffects { Regular = 0, Bold = 0x1, Italic = 0x2, Underline = 0x4, Strikeout = 0x8}
 
+    // The kinds of the parts of a path. The graphics targets draw the first four. The geometric conversions of a graphics
+    // library (IPathGeometry) also give quadratic Bezier curves and conics, as the paths of the library keep them, and a
+    // channel that takes such a part writes it or converts it.
     public enum GraphicsPathPartKind { 
         Start,    // 1 point
         Lines,    // n points, n >= 1
         Beziers,   // 3n points n >= 1
-        Close     // 0 points
+        Close,     // 0 points
+        Quadratics,     // 2n points, n >= 1: the control point and the end of each quadratic Bezier curve
+        Conics      // 2n points, n >= 1, and n weights: the control point and the end of each conic, a rational
+                    // quadratic Bezier curve, whose weight below 1 gives an arc of an ellipse exactly
     }
 
+    // A part of a path: a start point, lines, curves of one kind, or the close of a figure.
     public struct GraphicsPathPart
     {
         public readonly GraphicsPathPartKind Kind;
         public readonly PointF[] Points;
+        public readonly float[] Weights;    // The weight of each conic of a part of conics, and null for the other kinds.
 
+        // Make a part without weights.
+        // kind: the kind of the part.
+        // points: the points of the part.
         public GraphicsPathPart(GraphicsPathPartKind kind, PointF[] points)
+            : this(kind, points, null)
+        {
+        }
+
+        // Make a part with the weights of its conics.
+        // kind: the kind of the part.
+        // points: the points of the part.
+        // weights: the weight of each conic, for a part of conics, or null.
+        public GraphicsPathPart(GraphicsPathPartKind kind, PointF[] points, float[] weights)
         {
             this.Kind = kind;
             this.Points = points;
+            this.Weights = weights;
         }
     }
 

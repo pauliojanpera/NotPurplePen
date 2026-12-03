@@ -80,6 +80,13 @@ namespace PurplePen.ViewModels
         private bool drawAreaPatternsAndDashesAsSeparateShapes;
 
         /// <summary>
+        /// Whether each palette cutter is written as one fill under its union, for the transparency flattening, with a
+        /// hidden hit layer that keeps the references of the symbols: the union form of the export.
+        /// </summary>
+        [ObservableProperty]
+        private bool useUnionForm;
+
+        /// <summary>
         /// How the map's bitmaps reach the files: 0 = embedded in each file,
         /// 1 = saved beside each file and linked, 2 = left out (B-4).
         /// </summary>
@@ -159,6 +166,7 @@ namespace PurplePen.ViewModels
                     CropLargePrintArea = MultiPageIndex == 0,
                     PrintMapExchangesOnOneMap = MergeParts,
                     DrawAreaPatternsAndDashesAsSeparateShapes = DrawAreaPatternsAndDashesAsSeparateShapes,
+                    UseUnionForm = UseUnionForm,
                     FileCreation = (CoursePdfSettings.PdfFileCreation)FileFormatIndex,
                     ColorModel = (ColorModel)ColorModelIndex,
                     RenderControlDescriptions = RenderControlDescriptions,
@@ -195,6 +203,7 @@ namespace PurplePen.ViewModels
                 MultiPageIndex = value.CropLargePrintArea ? 0 : 1;
                 MergeParts = value.PrintMapExchangesOnOneMap;
                 DrawAreaPatternsAndDashesAsSeparateShapes = value.DrawAreaPatternsAndDashesAsSeparateShapes;
+                UseUnionForm = value.UseUnionForm;
                 FileFormatIndex = (int)value.FileCreation;
                 int colorIndex = (int)value.ColorModel;
                 if (colorIndex < 0) colorIndex = 0;
