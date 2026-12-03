@@ -997,6 +997,22 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
     a device that has a channel for them (B). A2 and A1 need a map of the methods in each channel, and an error
     diffusion bound to its region also where inks of different methods meet side by side. The palette order (A3) is not
     an option, as the reduction sees only the ink separations.
+- **The stroke shape through Graphics2D** (Dec 3, the first question of the session on the ticket of the union form).
+  @Pauli chose option A. Graphics2D gets an interface that gives the stroke shape of a path for a stroke (`Stroke`)
+  and a precision, and Skia implements it with `SKPaint.GetFillPath`. `Map` gets the interface as it gets the text
+  metrics (`ITextMetrics`, in the constructor of `Map`), so MapModel still refers to no library of drawing but
+  Graphics2D. The decision "The coverage of a palette color in SVG" (Nov 25) has `Map` offer the stroke shape as a
+  channel conversion, and the decision of Nov 21 does not let the encoding compute it.
+  - The precision comes from the resolution of the drawing. Phase 0 of the earlier flattening work measured the
+    outline of Skia on a line of 0.35 mm: 0.158 mm wrong at the default precision, 0.0044 mm at 40 for each mm and
+    0.0006 mm at 400.
+  - GDI+ (`GraphicsPath.Widen`) and WPF (`Geometry.GetWidenedPathGeometry`) have a stroke shape of their own, as all
+    three implement `ITextMetrics`. In the port of `Map` to TypeScript, CanvasKit, the build of Skia for the browser,
+    or a library of JavaScript can give it.
+  - The other option was an outline that MapModel computes itself, with the offset curves, the joins and the caps. The
+    offset of a cubic Bezier curve is an algebraic curve of degree 10 (Farouki and Neff 1990), so each implementation
+    approximates it, and the hard cases are the joins, the caps, the miter limit and the curves whose radius is less
+    than half the width of the line.
 - **The place of the SVG encoding** (Nov 24, the question of the session). @Pauli chose: `Map_Svg` of NotPurplePen
   comes to the new dev, and the encoding replaces its path of the palette colors. `Svg_GraphicsTarget` gives an
   encoding (`IPaletteStackEncodingProvider`), as `Skia_GraphicsTarget` gives `SkiaEncoding`, and the SVG encoding

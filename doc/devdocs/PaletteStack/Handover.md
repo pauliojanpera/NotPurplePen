@@ -47,18 +47,16 @@ made on `feature/svg-encoding` (595344c55), rooted at `dev` (b0221bdff) and not 
 full run passed at c04f1fb49, and failed at the tip in a test of the XML export, whose code the tip does not change
 ("Toteutus"). All its criteria are met, except "Kuvat ja baselinet", "Ajot" and "Toimitettava sovellus".
 
-Ticket [029](tickets/029-ocad-float-strings.md), the CMYK shares and the font sizes of the layout texts that the OCAD
-export writes with the error of the float computation, is approved. It is not made now, as it does not affect the
-work that is under way (@Pauli, Nov 24).
+Ticket [029](tickets/029-ocad-float-strings.md), the float errors of the OCAD export in the CMYK shares and the font
+sizes of the layout texts, is approved and not made now: it does not affect the work under way (@Pauli, Nov 24).
 
 ## Next steps
 
 1. Finish ticket [030](tickets/030-svg-encoding.md): find the cause of the five references that no commit explains
    ([Record.md](Record.md), "The causes of the moved references of ticket 030"), run the tests of the tip again, and
    mark the criteria. "Toimitettava sovellus" and the merge of `feature/svg-encoding` into `dev` wait on @Pauli.
-2. The ticket of the union form of the SVG and of the stroke shape is made next after ticket 030 ("The union form
-   next"). It is not written. Ask its questions early, among them how `Map` offers the stroke shape: MapModel does not
-   refer to Skia, which reaches the export only through `Services`.
+2. The ticket of the union form of the SVG and of the stroke shape comes after ticket 030 ("The union form next"). It
+   is not written. Ask its questions early. `Map` gets the stroke shape through Graphics2D (see the decisions below).
 3. The ticket of the common structure of the vector files with the content of `Map`, and of the flag that leaves the
    content out, after the ticket of the union form. Ask its questions early, and give it to @Pauli for approval. The
    PDF ticket uses the same structure.
@@ -141,6 +139,8 @@ decisions of the process are in force. [Record.md](Record.md), "Decisions", give
 - **No users.** NotPurplePen has no users, and only trial releases have been built (@Pauli, Nov 25).
 - **The causes of the moved references of ticket 030.** The old drawing of the new dev, changed after 1088d1295, is
   one more cause of the criterion "Kuvat ja baselinet". Each moved pixel has one of its causes (@Pauli, Dec 3).
+- **The stroke shape through Graphics2D.** `Map` gets the stroke shape from an interface of Graphics2D, as it gets
+  `ITextMetrics`, and Skia gives it with `SKPaint.GetFillPath` at the precision of the drawing (@Pauli, Dec 3).
 - **The baselines of Course 5 in base** stay upstream's. The epic has its own, and they are up to date.
 - **The archiving of a cloud session** runs when @Pauli lets it, as "A cloud session" below tells.
 
