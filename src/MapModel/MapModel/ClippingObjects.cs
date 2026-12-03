@@ -18,8 +18,9 @@ namespace PurplePen.MapModel
     {
         private readonly Shape shape;
         private readonly Placement placement;
+        private readonly bool isSharedShape;
 
-        private protected ClippingObject(Shape shape, Placement placement)
+        private protected ClippingObject(Shape shape, Placement placement, bool isSharedShape)
         {
             if (shape == null)
                 throw new ArgumentNullException(nameof(shape));
@@ -28,6 +29,15 @@ namespace PurplePen.MapModel
 
             this.shape = shape;
             this.placement = placement;
+            this.isSharedShape = isSharedShape;
+        }
+
+        // Whether the clipping object places a shared shape of a glyph: the shape of a part of the glyph, which each
+        // placement of the glyph refers to with the same fill rule or pen (Glyph.MakeClippingObjects). An encoding can
+        // write the shared shapes once, and refer to them at each placement.
+        public bool IsSharedShape
+        {
+            get { return isSharedShape; }
         }
 
         // The shape that is drawn, in its own coordinates. For a filled shape, it is the outline of the area. For a
@@ -56,6 +66,41 @@ namespace PurplePen.MapModel
         // placements of a glyph share the shapes of its parts in this way.
         // placement: the placement.
         internal abstract ClippingObject WithPlacement(Placement placement);
+
+        // The same clipping object as a shared shape of a glyph, which its placements keep (IsSharedShape).
+        internal abstract ClippingObject AsSharedShape();
+
+        // The area that the clipping object covers, as filled paths in the coordinates of the map, at each pose of its
+        // placement: a filled shape is its path with its fill rule, an ellipse and an arc are conics, a text run is the
+        // outlines of its glyphs, and a stroked shape is its stroke shapes (StrokedShape.GetStrokeShapes). The paths keep
+        // the curves of the shapes. The union of a palette cutter unites them (PaletteCutter.Union). It is a channel
+        // conversion, which each call makes again.
+        // pathGeometry: the geometric conversions that make the stroke shapes and the outlines of the glyphs.
+        // tolerance: the largest distance of a stroke shape from the exact stroke shape, in the coordinates of the map.
+        public IReadOnlyList<FilledPath> GetOutlines(IPathGeometry pathGeometry, float tolerance)
+        {
+            if (pathGeometry == null)
+                throw new ArgumentNullException(nameof(pathGeometry));
+
+            List<FilledPath> outlines = new List<FilledPath>();
+            RepeatedPlacement repeated = placement as RepeatedPlacement;
+            if (repeated != null) {
+                foreach (SinglePlacement single in repeated.Expand())
+                    AddOutlinesAt(single, pathGeometry, tolerance, outlines);
+            }
+            else {
+                AddOutlinesAt((SinglePlacement)placement, pathGeometry, tolerance, outlines);
+            }
+            return outlines.AsReadOnly();
+        }
+
+        // Add the outlines of the area that the clipping object covers at a single placement, in the coordinates of the
+        // map.
+        // placement: the single placement.
+        // pathGeometry: the geometric conversions.
+        // tolerance: the largest distance of a stroke shape from the exact one, in the coordinates of the map.
+        // outlines: the list that gets the outlines.
+        private protected abstract void AddOutlinesAt(SinglePlacement placement, IPathGeometry pathGeometry, float tolerance, List<FilledPath> outlines);
     }
 
     // A filled shape: a clipping object that covers the inside of its shape by its fill rule.
@@ -68,7 +113,13 @@ namespace PurplePen.MapModel
         // fillRule: the rule that finds the points that a path encloses.
         // placement: the placement of the shape in the coordinates of the map.
         public FilledShape(Shape shape, AreaFillMode fillRule, Placement placement)
-            : base(shape, placement)
+            : this(shape, fillRule, placement, false)
+        {
+        }
+
+        // Make a filled shape that is a shared shape of a glyph, or not.
+        private FilledShape(Shape shape, AreaFillMode fillRule, Placement placement, bool isSharedShape)
+            : base(shape, placement, isSharedShape)
         {
             if (shape is ArcShape)
                 throw new ArgumentException("An arc is open, and only a stroke covers it.", nameof(shape));
@@ -90,7 +141,22 @@ namespace PurplePen.MapModel
 
         internal override ClippingObject WithPlacement(Placement placement)
         {
-            return new FilledShape(Shape, fillRule, placement);
+            return new FilledShape(Shape, fillRule, placement, IsSharedShape);
+        }
+
+        internal override ClippingObject AsSharedShape()
+        {
+            return new FilledShape(Shape, fillRule, Placement, true);
+        }
+
+        // The outline of a filled shape: its path with its fill rule, an ellipse as conics, and a text run as the outlines
+        // of its glyphs under the nonzero rule.
+        private protected override void AddOutlinesAt(SinglePlacement placement, IPathGeometry pathGeometry, float tolerance, List<FilledPath> outlines)
+        {
+            AreaFillMode rule = (Shape is PathShape || Shape is OffsetPathShape) ? fillRule : AreaFillMode.Winding;
+            IReadOnlyList<GraphicsPathPart> parts = ShapeOutlines.GetParts(Shape, pathGeometry);
+            if (parts.Count > 0)
+                outlines.Add(new FilledPath(ShapeOutlines.Transform(parts, placement.Matrix), rule));
         }
 
         public override string ToString()
@@ -109,7 +175,13 @@ namespace PurplePen.MapModel
         // stroke: the pen that draws along the shape.
         // placement: the placement of the shape in the coordinates of the map.
         public StrokedShape(Shape shape, Stroke stroke, Placement placement)
-            : base(shape, placement)
+            : this(shape, stroke, placement, false)
+        {
+        }
+
+        // Make a stroked shape that is a shared shape of a glyph, or not.
+        private StrokedShape(Shape shape, Stroke stroke, Placement placement, bool isSharedShape)
+            : base(shape, placement, isSharedShape)
         {
             if (stroke == null)
                 throw new ArgumentNullException(nameof(stroke));
@@ -135,7 +207,52 @@ namespace PurplePen.MapModel
 
         internal override ClippingObject WithPlacement(Placement placement)
         {
-            return new StrokedShape(Shape, stroke, placement);
+            return new StrokedShape(Shape, stroke, placement, IsSharedShape);
+        }
+
+        internal override ClippingObject AsSharedShape()
+        {
+            return new StrokedShape(Shape, stroke, Placement, true);
+        }
+
+        // The stroke shapes of the stroked shape: each the outline of the band that the pen covers along a path, a filled
+        // path under the nonzero rule in the coordinates of the shape, at the placement of the shape. The geometric
+        // conversions of a graphics library make them within a tolerance (IPathGeometry.GetStrokeShape), as the offset of a
+        // curve is not a curve of its kind. A run of dashes gives the stroke shape of each dash, as the Skia encoding
+        // expands it (ExpandDashes), an offset path the stroke shape of its offset curve, and a text run the stroke shape
+        // of the outlines of its glyphs. A pen of no width covers nothing, as it draws nothing (D-5). It is a channel
+        // conversion, which each call makes again.
+        // pathGeometry: the geometric conversions.
+        // tolerance: the largest distance of a stroke shape from the exact stroke shape, in the coordinates of the shape.
+        public IReadOnlyList<FilledShape> GetStrokeShapes(IPathGeometry pathGeometry, float tolerance)
+        {
+            if (pathGeometry == null)
+                throw new ArgumentNullException(nameof(pathGeometry));
+
+            List<FilledShape> strokeShapes = new List<FilledShape>();
+            if (stroke.Width == 0)
+                return strokeShapes.AsReadOnly();
+
+            IReadOnlyList<StrokedShape> pieces = (stroke.DashPattern != null) ? ExpandDashes() : new StrokedShape[] { this };
+            foreach (StrokedShape piece in pieces) {
+                IReadOnlyList<GraphicsPathPart> path = ShapeOutlines.GetParts(piece.Shape, pathGeometry);
+                if (path.Count == 0)
+                    continue;
+                Stroke pen = piece.Stroke;
+                IReadOnlyList<GraphicsPathPart> outline = pathGeometry.GetStrokeShape(path, pen.Width, pen.Caps, pen.Join, pen.MiterLimit, tolerance);
+                if (outline.Count > 0)
+                    strokeShapes.Add(new FilledShape(new PathShape(outline), AreaFillMode.Winding, Placement));
+            }
+            return strokeShapes.AsReadOnly();
+        }
+
+        // The stroke shapes at a single placement, in the coordinates of the map. The tolerance in the coordinates of the
+        // shape is the tolerance in those of the map over the largest scale of the placement.
+        private protected override void AddOutlinesAt(SinglePlacement placement, IPathGeometry pathGeometry, float tolerance, List<FilledPath> outlines)
+        {
+            Matrix matrix = placement.Matrix;
+            foreach (FilledShape strokeShape in GetStrokeShapes(pathGeometry, tolerance / ShapeOutlines.GetLargestScale(matrix)))
+                outlines.Add(new FilledPath(ShapeOutlines.Transform(((PathShape)strokeShape.Shape).Parts, matrix), AreaFillMode.Winding));
         }
 
         // The expansion of a run of dashes into single dashes: each a stroked polyline of the pen without dashes, from
@@ -701,7 +818,8 @@ namespace PurplePen.MapModel
 
             List<GraphicsPathPart> copies = new List<GraphicsPathPart>();
             foreach (GraphicsPathPart part in parts)
-                copies.Add(new GraphicsPathPart(part.Kind, (part.Points == null) ? null : (PointF[])part.Points.Clone()));
+                copies.Add(new GraphicsPathPart(part.Kind, (part.Points == null) ? null : (PointF[])part.Points.Clone(),
+                                                (part.Weights == null) ? null : (float[])part.Weights.Clone()));
             this.parts = copies.AsReadOnly();
             this.bounds = GetBoundsOfPoints(EnumerateAllPoints());
         }
