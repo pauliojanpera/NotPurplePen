@@ -119,10 +119,12 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
     ääriviivan suunta käännetään tai se käännetään 180° tai 270° tai peilataan, mutta väärin 90°:n käännöllä, kaikilla
     liitoksilla ja resoluutioskaaloilla 100–4 000 (`strokevariants`). Mustan 12 049 ääriviivasta 3 menee väärin,
     kaikki suljettuja jyrkänteitä, ja käännettyinä oikein; ruskean yksi käännetty ääriviiva ei anna tulosta
-    (`orientcheck`). Virheellisessä tuloksessa on suora viiva, joka ei ole operandien reunalla. Toteutus kesken:
-    `Skia_PathGeometry` tarkistaa jokaisen polkuoperaation tuloksen (sen viivat ovat operandien reunoilla
-    toleranssin sisällä) ja tekee väärän tai puuttuvan tuloksen uudelleen operandit neliön symmetrioilla
-    (käännöt ja peilaukset, tarkat liukuluvuilla) käännettyinä.
+    (`orientcheck`). Virheellisessä tuloksessa on suora viiva, joka ei ole operandien reunalla. ea31cb05 (pushattu,
+    ajamatta): `Skia_PathGeometry.Operate` tarkistaa jokaisen polkuoperaation tuloksen (sen viivat ovat operandien
+    reunoilla toleranssin sisällä) ja tekee väärän tai puuttuvan tuloksen uudelleen operandit neliön symmetrioilla
+    (käännöt ja peilaukset, tarkat liukuluvuilla) käännettyinä; se korvaa koko unionin neljänneskierrokset
+    (`UniteTurned`). Testi `StrokeShapeOfATightCurveUnitesRight`. Seuraavaksi neljän kartan tarkistus
+    (`UnionProbe.dll all <kartta> 20`), paikalliset unionitestit, täysi ajo ja SVG-silmukka.
 
 - **Hyväksyntä.** @Pauli hyväksyi tämän tiketin, sen istunnon valinnat ja sen ehdottamat nimet 3.12. Istunto kirjoitti
   sen luonnoksena samana päivänä. Haara on `feature/svg-union-form`. Se rakentuu tiketin 030 SVG:n koodaukselle, joten
