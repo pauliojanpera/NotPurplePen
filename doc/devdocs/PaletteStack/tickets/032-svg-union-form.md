@@ -58,6 +58,11 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
 
 **Lisätiedot**
 
+- **Epäonnistui** (@Pauli, 3.12.: "tuo 58 minuuttia on liikaa, kun onnistumista ei ole nähty"). Kriteeri "Unioni on
+  oikea" jää täyttymättä: `TeanawayValley.ocd`:n ruskean unioni ei valmistunut 58 minuutissa, ja `teanaway.omap` jäi
+  tarkistamatta. Unionin kesto ja sen lyhentäminen ovat luonnoksessa [033](033-union-duration.md). Haara
+  `feature/svg-union-form` (0b60d560) jää yhdistämättä.
+
 - **Toteutus** (haara `feature/svg-union-form`, 0b60d560, juurtuu haaraan `feature/svg-encoding`, ei yhdistetty):
   - 876c8937 tekee polkugeometrian (`IPathGeometry`, `Skia_PathGeometry`), palettileikkurin unionin
     (`PaletteCutter.Union`), viivamuodon kynänjäljet (`StrokedShape.GetStrokeShapes`), SVG:n unionimuodon ja asetuksen
@@ -112,11 +117,10 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
 
 - **Auki:**
   - Unioni on oikea `LordHill.ocd`:n kaikissa 32 palettileikkurissa, `McHugh Creek.omap`:n kaikissa 20:ssä ja
-    `TeanawayValley.ocd`:n keltaisessa (`UnionProbe.dll all <kartta> 20`). `TeanawayValley.ocd`:n ruskea (3 927
-    peittoa) ja `teanaway.omap` ovat tarkistuksessa. Ruskean 11 068 ääriviivasta 10 828 on yksi ryhmä (1,18 miljoonaa
-    pistettä), ja sen unioni pareittain karttaobjektien järjestyksessä kestää ilman tarkistustakin yli 10 minuuttia
-    (`... timing`). Kesken: yhdistäminen paikallisessa järjestyksessä (Z-järjestys rajojen keskipisteistä,
-    `... timingz`).
+    `TeanawayValley.ocd`:n keltaisessa (`UnionProbe.dll all <kartta> 20`). `TeanawayValley.ocd`:n tarkistus katkesi
+    58 minuutin aikarajaan ruskeassa (3 927 peittoa), jonka 11 068 ääriviivasta 10 828 on yksi ryhmä (1,18 miljoonaa
+    pistettä); sen unioni ilman tarkistusta oli kestänyt yli 10 minuuttia, kun säiliön uudelleenkäynnistys katkaisi
+    mittauksen (`... timing`). `teanaway.omap`:n tarkistus katkesi uudelleenkäynnistykseen. Kesto: tiketti 033.
   - Ääriviiva, joka jää sellaisenaan, kattaa pisteensä vain, jos se on nonzero-säännöllä eikä kierrä negatiivisesti:
     even-odd-alue tai kynänjäljen vastakkaiseen suuntaan kiertävä silmukka voi jättää viereisen puolikkaan pisteitä
     pois. Tarkistetuissa kartoissa niin ei käynyt.
