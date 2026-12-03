@@ -1077,9 +1077,15 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
     0.2 mm, which gives no result. @Pauli: a path shorter than a reasonable minimum length can be left out, as OCAD
     does; the limit is to be measured in OCAD (Dec 3).
   - The results of the path operations fill under the even-odd rule, and their holes need not wind against their
-    outlines. `Unite` turns them with `ToWinding` before `Map` fills them under the nonzero rule. Without it, the holes
-    and the insides of closed contour lines were filled, which the first checks of whole palette cutters took for
-    faults of Skia.
+    outlines. Without a turn of the holes, the holes and the insides of closed contour lines were filled, which the
+    first checks of whole palette cutters took for faults of Skia. `ToWinding` (AsWinding) does not find the nesting
+    where two contours touch at a point, as those of a union can: the union of all 2 271 outlines of the brown palette
+    cutter of LordHill.ocd was right under the even-odd rule (0 thick samples) and wrong after `ToWinding` under the
+    nonzero rule (186 227). `Unite` turns each contour by its depth, the number of the other contours that contain a
+    point of it (`OrientForNonzero`).
+  - When the path operations give no union, `Unite` tries the paths turned by each quarter turn, and where none gives
+    one, `PaletteCutter.Union` keeps the outlines of the group, each made explicit alone. Then 31 of the 32 palette
+    cutters of LordHill.ocd unite right, and none is left without a union; the brown one differs at 45 thick samples.
   - The other options were: an operation with its operands turned by quarter turns, kept where the turns agree (the
     outline of the contour line was wrong at all four turns, and two of them gave the same wrong result); leaving out
     all spikes (it changed 32 outlines of short dashes with bevel joins); a check of the lengths of the pieces next to a

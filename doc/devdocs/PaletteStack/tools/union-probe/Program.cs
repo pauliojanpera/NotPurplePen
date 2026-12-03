@@ -56,23 +56,35 @@ public static class Program
             if (args[0] == "spikes")
                 return Spikes.Run(separations, geometry, args.Length > 2 ? float.Parse(args[2]) : 40);
             if (args[0] == "all") {
-                string allResults = args[2];
-                Directory.CreateDirectory(allResults);
+                // Each palette cutter's union as PaletteCutter.Union makes it, against the outlines of the clipping
+                // objects that it takes: a stroked path shorter than PaletteCutter.ShortestStrokedPath is left out.
                 float allSamples = args.Length > 3 ? float.Parse(args[3]) : 20;
                 Stopwatch total = Stopwatch.StartNew();
-                int cutters = 0;
+                int cutters = 0, wrongCutters = 0;
                 for (int s = 0; s < separations.Count; ++s)
                     for (int c = 0; c < separations[s].Cutters.Count; ++c) {
                         PaletteCutter each = separations[s].Cutters[c];
-                        List<FilledPath> eachOutlines = new List<FilledPath>();
+                        List<SKPath> expected = new List<SKPath>();
                         foreach (SymbolCoverage coverage in each.SymbolCoverages)
-                            foreach (ClippingObject clippingObject in coverage.ClippingObjects)
-                                eachOutlines.AddRange(clippingObject.GetOutlines(geometry, PaletteCutter.StrokeShapeTolerance).Where(o => !o.Bounds.IsEmpty));
-                        Console.Write($"{s}.{c} {separations[s].Color.Name}, {each}: ");
-                        CheckGroups(geometry, eachOutlines, Path.Combine(allResults, $"{s}-{c}"), allSamples);
+                            foreach (ClippingObject clippingObject in coverage.ClippingObjects) {
+                                if (IsShort(clippingObject)) continue;
+                                expected.AddRange(clippingObject.GetOutlines(geometry, PaletteCutter.StrokeShapeTolerance).Where(o => !o.Bounds.IsEmpty).Select(ToSkPath));
+                            }
+                        Stopwatch cutterWatch = Stopwatch.StartNew();
+                        long cutterThick;
+                        try {
+                            using SKPath cutterUnion = Skia(((PathShape)each.Union.Shape).Parts, SKPathFillType.Winding);
+                            cutterThick = CountThick(expected, cutterUnion, allSamples, null);
+                        }
+                        catch (InvalidOperationException e) {
+                            Console.WriteLine($"  {e.Message}");
+                            cutterThick = -1;
+                        }
                         ++cutters;
+                        if (cutterThick != 0) ++wrongCutters;
+                        Console.WriteLine($"{s}.{c} {separations[s].Color.Name}, {each}: {(cutterThick < 0 ? "no union" : cutterThick + " thick samples")}, {cutterWatch.Elapsed.TotalSeconds:F1} s");
                     }
-                Console.WriteLine($"{cutters} palette cutters in {total.Elapsed.TotalSeconds:F1} s");
+                Console.WriteLine($"{wrongCutters} wrong of {cutters} palette cutters in {total.Elapsed.TotalSeconds:F1} s");
                 return 0;
             }
             PaletteCutter cutter = separations[int.Parse(args[2])].Cutters[int.Parse(args[3])];
@@ -89,6 +101,8 @@ public static class Program
             Console.WriteLine($"{outlines.Count} outlines of {cutter.SymbolCoverages.Count} coverages in {watch.Elapsed.TotalSeconds:F1} s");
 
             List<SKPath> paths = outlines.Select(ToSkPath).ToList();
+            if (way == "winding")
+                return Winding.Run(cutter, geometry, args.Length > 6 ? float.Parse(args[6]) : 20);
             if (way == "centerline") {
                 Directory.CreateDirectory(results);
                 return Centerline.Run(cutter, geometry, int.Parse(args[6]), results);
@@ -312,6 +326,26 @@ public static class Program
     {
         System.Reflection.MethodInfo method = typeof(Skia_PathGeometry).GetMethod("MakeConicsQuadratic", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
         return (SKPath)method.Invoke(null, new object[] { path, PaletteCutter.UnionTolerance });
+    }
+
+    // Whether a clipping object is a stroked path shorter than the union takes, measured with SKPathMeasure.
+    static bool IsShort(ClippingObject clippingObject)
+    {
+        System.Reflection.MethodInfo rule = typeof(PaletteCutter).GetMethod("IsShortStrokedPath", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+        if (rule != null)
+            return (bool)rule.Invoke(null, new object[] { clippingObject });
+        StrokedShape stroked = clippingObject as StrokedShape;
+        PathShape path = stroked?.Shape as PathShape;
+        if (path == null) return false;
+        SinglePlacement placement = clippingObject.Placement as SinglePlacement ?? ((RepeatedPlacement)clippingObject.Placement).Expand()[0];
+        float[] e = placement.Matrix.Elements;
+        double sum = e[0] * e[0] + e[1] * e[1] + e[2] * e[2] + e[3] * e[3], det = e[0] * e[3] - e[1] * e[2];
+        double scale = Math.Sqrt((sum + Math.Sqrt(Math.Max(0, sum * sum - 4 * det * det))) / 2);
+        using SKPath skPath = Skia(path.Parts, SKPathFillType.Winding);
+        using SKPathMeasure measure = new SKPathMeasure(skPath, false);
+        double length = 0;
+        do { length += measure.Length; } while (measure.NextContour());
+        return length * scale < PaletteCutter.ShortestStrokedPath;
     }
 
     public static SKPath ToSkPathPublic(FilledPath path)
