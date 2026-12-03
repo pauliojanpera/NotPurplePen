@@ -54,22 +54,26 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
   peiton.
 - [ ] Toimitettava sovellus: asetus on Avalonian dialogissa (`CreateSvgCoursesDialog`) käännöksineen, ja @Pauli on
   kokeillut vientiä trial-paketista.
-- [x] Ajot: täysi ajo (`wip/linux/<nimi>`, `--base dev`) ja SVG-silmukka menevät läpi.
+- [ ] Ajot: täysi ajo (`wip/linux/<nimi>`, `--base dev`) ja SVG-silmukka menevät läpi.
 
 **Lisätiedot**
 
-- **Toteutus** (haara `feature/svg-union-form`, 43b1c348, juurtuu haaraan `feature/svg-encoding`, ei yhdistetty):
+- **Toteutus** (haara `feature/svg-union-form`, 0b60d560, juurtuu haaraan `feature/svg-encoding`, ei yhdistetty):
   - 876c8937 tekee polkugeometrian (`IPathGeometry`, `Skia_PathGeometry`), palettileikkurin unionin
     (`PaletteCutter.Union`), viivamuodon kynänjäljet (`StrokedShape.GetStrokeShapes`), SVG:n unionimuodon ja asetuksen
     Avalonian dialogissa (`CreateSvgCoursesDialog`, englanniksi ja suomeksi).
   - 7c03eef4, bfc7a73b, 71acc7cf, 9203ed14 ja 43b1c348 poistavat Skian väärien unionien syyt (Record.md, "The causes of
     the wrong unions of Skia"). 1ff6903b jättää lyhimmät viivamuodot pois myös siitä, mihin testit unionia vertaavat.
-    Testit ovat `PaletteCutterUnionTests` (8) ja `UnionFormTests` (3).
+    ea31cb05, e20c0992 ja 0b60d560 tarkistavat jokaisen polkuoperaation ja tekevät väärän tuloksen uudelleen neliön
+    symmetrioilla, ja 6e40e467 testaa McHugh Creek.omap:n mustan unionin. Testit ovat `PaletteCutterUnionTests` (10)
+    ja `UnionFormTests` (3).
   - Ajot: 1ff6903b:n täysi ajo meni läpi (`wip/linux/svg-union-form` 41a44ab5, `--base dev`: Tests 47200517041, Build
     47200517222, trial 4.0.432.220; Skia 828, MapModel 423, PurplePen 1 290, PDF 134 ja WPF 76 testiä), ja sen
     SVG-silmukka 47200577668 (`svg/svg-union-form` b2b5ef6b) antoi 885 läpi, 0 epäonnistunutta, 2 odottavaa ja 16
     selaimelle erotettua. Kärjen 43b1c348 täysi ajo meni läpi (a1a9bae5: Tests 47203846045, Build 47203846166, trial
     4.0.433.220; samat testimäärät), samoin sen SVG-silmukka 47203896104 (89697042: 885 läpi, 0 epäonnistunutta).
+    Kärjen 0b60d560 täysi ajo (8d9e879f: Tests 47217220085, Build 47217220091) ja SVG-silmukka (12978f63:
+    47217260665) ovat käynnissä.
 
 - **Istunnon ratkaisut toteutuksessa** (@Pauli, 3.12.: "työn jälkeen kerrot ratkaisut ja korjataan sitten jos on
   tarpeen"):
@@ -85,9 +89,14 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
     kolmiot ovat kynänjäljen sisällä.
   - Alle 0,5 mm:n viivamuodot jäävät unionista pois (`PaletteCutter.ShortestStrokedPath`, @Pauli 3.12.). Arvoa ei ole
     mitattu OCADista.
-  - Kun Skia ei anna unionia, `Unite` yrittää polkuja neljänneskierroksin käännettyinä, ja `PaletteCutter.Union`
-    yhdistää ryhmän puolikkaittain. Ääriviiva, jota mikään unioni ei ota, jää sellaisenaan (`UniteOrKeep`): se on
-    nonzero-säännöllä, joten unioni kattaa sen pisteet.
+  - Skia antaa joskus väärän tuloksen ilman virhettä: se sulkee ääriviivan suoralla viivalla, joka ei ole
+    operandien reunalla. `Skia_PathGeometry.Operate` tarkistaa siksi jokaisen polkuoperaation: tuloksen jokainen viiva
+    on operandien reunalla sadan toleranssin (0,01 mm) sisällä. Skia tekee lyhyistä käyränpaloista viivoja enintään
+    0,00225 mm irti käyrästä, ja väärät viivat ovat olleet 0,1–2,6 mm irti. Puuttuva tai hylätty tulos tehdään
+    uudelleen operandit neliön symmetrioilla (käännöt ja peilaukset, tarkat liukuluvuilla) käännettyinä. Jos mikään ei
+    kelpaa, tulosta ei ole, ja `PaletteCutter.Union` yhdistää ryhmän puolikkaittain (`UniteOrKeep`). Kaksi
+    puolikasta, joita mikään unioni ei ota, jäävät rinnakkain: unioni kattaa niiden pisteet, mutta ei ole siinä
+    eksplisiittinen. Ääriviiva, jota mikään yksinkertaistus ei ota, jää sellaisenaan.
   - Kukin kuvion palettileikkuri on yksi kuviotäyttö palettileikkurin unionin alla, ei alueryppäittäin. Palettileikkurin
     peitoilla on sama kokoonpano, joten yksi kuvio tai yksi laajennus unionin rajojen yli antaa samat viivat kuin
     ryppäät. Kriteeri "Unionimuoto on SVG-viennin asetus" ei siis täyty sanatarkasti.
@@ -101,40 +110,15 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
     ja AvPurplePen rekisteröi `Skia_PathGeometry`n.
 
 - **Auki:**
-  - Unioni on oikea `LordHill.ocd`:n kaikissa 32 palettileikkurissa ja `McHugh Creek.omap`:n 20:stä 19:ssä. Sen musta
-    palettileikkuri (5 298 peittoa) poikkeaa 7 805 paksussa näytteessä, eikä Skia ilmoita virhettä. Todennäköinen syy
-    ovat jyrkänteet, joilla on suorat päät ja terävät liitokset; sitä ei ole jäljitetty. `TeanawayValley.ocd` ja
-    `teanaway.omap` ovat tarkistamatta (`tools/union-probe`, `UnionProbe.dll all <kartta> 20`).
-  - **Kesken** (3.12.): mustan palettileikkurin jäljitys. Sen ääriviivat (12 049 ilman lyhimpiä viivamuotoja)
-    muodostavat 1 499 ryhmää. Skia antaa suurimman ryhmän (2 829 ääriviivaa) unionin ilman virhettä, mutta se poikkeaa
-    11 749 paksussa näytteessä: se täyttää alueen suoraan viivaan asti kuten vaiheen 0 unioni
-    (`UnionProbe.dll unite <kartta> 34 0 <tulokset> halves 20`). Puolitusvarakeino ei siis ole syy. Virheen tekee
-    yhden ääriviivan yksinkertaistus (`... steps 20`): kaikki 2 828 pariyhdistystä ja suuntaus ovat oikein. Ääriviiva
-    on suljetun jyrkänteen (206.1, 180 kuutiollista käyrää, 71 × 39 mm) kynänjälki, kynä 0,2 mm, suorat päät ja
-    terävät liitokset. Skia yksinkertaistaa sen väärin nonzero-säännöllä ja oikein even-odd-säännöllä (`single`).
-    Pienin väärä tapaus on neljä käyrää, joista yksi on hiusneulamutka, jonka säde on pienempi kuin kynän puolileveys
-    (`... outline 1178`): `(-164.002, -4.041)`, `(-163.716, -3.738) (-163.711, -2.654) (-163.1, -2.713)`,
-    `(-163.089, -2.714) (-162.108, -3.076) (-162.105, -3.086)`, `(-161.992, -3.43) (-162.642, -3.24)
-    (-162.648, -3.239)`, `(-163.385, -3.122) (-163.78, -4.755) (-164.057, -5.032)`. Sen yksinkertaistus on oikein, kun
-    ääriviivan suunta käännetään tai se käännetään 180° tai 270° tai peilataan, mutta väärin 90°:n käännöllä, kaikilla
-    liitoksilla ja resoluutioskaaloilla 100–4 000 (`strokevariants`). Mustan 12 049 ääriviivasta 3 menee väärin,
-    kaikki suljettuja jyrkänteitä, ja käännettyinä oikein; ruskean yksi käännetty ääriviiva ei anna tulosta
-    (`orientcheck`). Virheellisessä tuloksessa on suora viiva, joka ei ole operandien reunalla. ea31cb05 (pushattu,
-    ajamatta): `Skia_PathGeometry.Operate` tarkistaa jokaisen polkuoperaation tuloksen (sen viivat ovat operandien
-    reunoilla toleranssin sisällä) ja tekee väärän tai puuttuvan tuloksen uudelleen operandit neliön symmetrioilla
-    (käännöt ja peilaukset, tarkat liukuluvuilla) käännettyinä; se korvaa koko unionin neljänneskierrokset
-    (`UniteTurned`). Testi `StrokeShapeOfATightCurveUnitesRight`. Neljän kartan tarkistus (`all`) löysi
-    sillä uuden virheen: tarkistus toleranssilla 0,0001 mm hylkäsi McHugh Creek.omap:n keltaisessa 8 oikeaa tulosta,
-    koska Skia tekee lyhyistä käyränpaloista viivoja enintään 0,00045 mm irti käyrästä, ja puolitusvarakeino jätti
-    9 paksua näytettä väärin (`verdicts`). e20c0992: viivan raja on kymmenen toleranssia, ja kun mikään symmetria
-    ei läpäise tarkistusta, alkuperäinen tulos jää; 6e40e467 lisää testin
-    `UnionOfTheBlackOfMcHughCreekIsRight`. Sillä LordHill.ocd ja McHugh Creek.omap ovat oikein (32/32 ja 20/20), ja
-    paikalliset unionitestit (10) menevät läpi. TeanawayValley.ocd:n keltainen poikkeaa 2 816 paksussa näytteessä:
-    176 ääriviivan ryhmän viimeinen pariyhdistys on väärä kaikilla symmetrioilla, molemmilla järjestyksillä ja
-    käännetyillä suunnilla (`opvariants`), ja tarkistus hylkää ne kaikki. Korjaus kesken (commitoimatta): kun mikään
-    symmetria ei läpäise, tulosta ei ole, jolloin `PaletteCutter.Union` yhdistää ryhmän puolikkaittain, ja viivan raja
-    on sata toleranssia (0,01 mm), koska Skian lyhyiden käyränpalojen viivat ovat enintään 0,00225 mm irti ja väärät
-    viivat 0,1–2,6 mm. Seuraavaksi neljän kartan tarkistus, unionitestit, täysi ajo ja SVG-silmukka.
+  - Unioni on oikea `LordHill.ocd`:n kaikissa 32 palettileikkurissa, `McHugh Creek.omap`:n kaikissa 20:ssä ja
+    `TeanawayValley.ocd`:n keltaisessa (`UnionProbe.dll all <kartta> 20`). `TeanawayValley.ocd`:n ruskea (3 927
+    peittoa) ja `teanaway.omap` ovat tarkistuksessa; ruskean unioni on kestänyt yli 25 minuuttia.
+  - Ääriviiva, joka jää sellaisenaan, kattaa pisteensä vain, jos se on nonzero-säännöllä eikä kierrä negatiivisesti:
+    even-odd-alue tai kynänjäljen vastakkaiseen suuntaan kiertävä silmukka voi jättää viereisen puolikkaan pisteitä
+    pois. Tarkistetuissa kartoissa niin ei käynyt.
+  - Kuvat: unionimuodon SVG:tä ei ole verrattu Chromiumissa.
+  - Asetuksen teksti on englanniksi ja suomeksi; muut käännökset puuttuvat.
+  - @Pauli ei ole kokeillut vientiä trial-paketista.
 
 - **Hyväksyntä.** @Pauli hyväksyi tämän tiketin, sen istunnon valinnat ja sen ehdottamat nimet 3.12. Istunto kirjoitti
   sen luonnoksena samana päivänä. Haara on `feature/svg-union-form`. Se rakentuu tiketin 030 SVG:n koodaukselle, joten

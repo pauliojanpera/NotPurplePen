@@ -1084,18 +1084,38 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
     cutter of LordHill.ocd was right under the even-odd rule (0 thick samples) and wrong after `ToWinding` under the
     nonzero rule (186 227). `Unite` turns each contour by its depth, the number of the other contours that contain a
     point of it (`OrientForNonzero`).
-  - When the path operations give no union, `Unite` tries the paths turned by each quarter turn, and where none gives
-    one, `PaletteCutter.Union` unites the group by halves, each half the same way down to single outlines, which stay
-    as they are (`UniteOrKeep`, 43b1c348): a stroke shape is under the nonzero rule, so the union holds its points.
-  - The check of all palette cutters (`UnionProbe.dll all <map> 20`, Dec 3): all 32 of LordHill.ocd unite right, and
-    19 of the 20 of McHugh Creek.omap. Its black palette cutter (5 298 coverages) differs at 7 805 thick samples: Skia
-    gives a wrong union there without a failure. The cliffs with flat caps and miter joins, whose outlines Skia
-    simplifies wrongly alone, are the likely cause; it is not traced. The two other maps of phase 0 are not checked.
+  - Tight curves: the stroke shape of a closed cliff of McHugh Creek.omap (206.1: 180 cubic curves, a pen of 0.2 mm,
+    flat caps and miter joins), which turns tighter than the radius of its pen, simplified wrongly without a failure:
+    `Simplify` closed a contour with a straight line 24 mm long and 2.6 mm from the edges, and the union of the black
+    palette cutter differed at 7 805 thick samples. Four of its curves are the smallest case (the test
+    `StrokeShapeOfATightCurveUnitesRight`): its simplification was wrong as it was, turned by 90 degrees, with each
+    join and at each resolution scale from 100 to 4 000, and right turned by 180 or 270 degrees, reflected or
+    reversed. 3 of the 12 049 outlines of the black of McHugh Creek.omap, all closed cliffs, simplified wrongly so.
+  - Each path operation is checked (`Skia_PathGeometry.Operate`; ea31cb05, e20c0992, 0b60d560): each line of its
+    result lies within a hundred tolerances of the edges of its operands (`Boundaries`). The path operations make
+    short pieces of curves lines, up to 0.00225 mm from their curves in the black of McHugh Creek.omap, and the lines
+    with which they closed contours wrongly lay 0.1 to 2.6 mm from the edges. An operation that gives no result, or
+    one that the check refuses, is done again with its operands under each symmetry of the square, the quarter turns
+    and the reflections, which take floats to floats exactly, and its result is taken back. Where none holds, the
+    operation gives no result: the union of two parts of the yellow of TeanawayValley.ocd closed a contour with a line
+    17 mm long under each symmetry, in both orders and with the operands reversed. Then `PaletteCutter.Union` unites
+    the group by halves, each half the same way down to single outlines, which stay as they are (`UniteOrKeep`,
+    43b1c348), and keeps two halves that no union takes side by side. A half that is a union winds 0 or 1 under the
+    nonzero rule, so the union holds the points of both, but is not explicit there. An outline that stays as it is can
+    wind negatively, or be under the even-odd rule, and then a half beside it can take its points out.
+  - The check of all palette cutters (`UnionProbe.dll all <map> 20`, Dec 3, at 0b60d560): all 32 of LordHill.ocd and
+    all 20 of McHugh Creek.omap unite right, and the yellow of TeanawayValley.ocd, which differed at 2 816 thick
+    samples. The brown of TeanawayValley.ocd and teanaway.omap are under way.
   - The other options were: an operation with its operands turned by quarter turns, kept where the turns agree (the
     outline of the contour line was wrong at all four turns, and two of them gave the same wrong result); leaving out
     all spikes (it changed 32 outlines of short dashes with bevel joins); a check of the lengths of the pieces next to a
     spike (the stroker writes very short lines at the joins, so it kept the spikes that fail); leaving out the pieces
-    of length 0 (no effect).
+    of length 0 (no effect); the simplification under the even-odd rule (it leaves out where a stroke shape overlaps
+    itself); each outline turned so that its area is positive (an outline of the brown of LordHill.ocd gave no result
+    turned the other way); a coarser resolution scale of the stroke shapes (scales below 100 simplified the smallest
+    case right, with an outline farther from the stroke than the tolerance); the check within ten tolerances, which
+    refused right results; and keeping the result of an operation as it was where no symmetry holds, which kept the
+    wrong union of the yellow of TeanawayValley.ocd.
 - **The approval of ticket 032** (Dec 3). @Pauli approved [032](tickets/032-svg-union-form.md), the union form of the
   SVG with the union of a palette cutter and the stroke shape, with the choices of the session and the names that it
   proposes (`PaletteCutter.Union`, `IPathGeometry`). The choices of the session: the outlines of the glyphs of a text
