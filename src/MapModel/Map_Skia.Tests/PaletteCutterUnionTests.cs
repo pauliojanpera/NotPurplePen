@@ -390,5 +390,22 @@ namespace Map_Skia.Tests
                     Assert.That(CountThickDifferingSamples(Outlines(cutter, map.PathGeometry), union, 20), Is.EqualTo(0));
             }
         }
+
+        [Test]
+        public void UnionOfTheBlackOfMcHughCreekIsRight()
+        {
+            // The full coverage of the black palette color of McHugh Creek.omap: the path operations of Skia simplified the
+            // stroke shapes of three closed cliffs, which turn tighter than the radius of their pen, with a straight line
+            // across the shape, and the union differed at 7 805 thick samples (Skia_PathGeometry.Operate).
+            string file = TestUtil.GetTestFile("..\\..\\TestFiles\\courseprinting\\McHugh Creek.omap");
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(System.IO.Path.GetDirectoryName(file)), new Skia_PathGeometry());
+            InputOutput.ReadFile(file, map);
+            using (map.Read()) {
+                PaletteSeparation black = map.PaletteSeparations.Single(separation => separation.Color.Name == "Black 100%");
+                PaletteCutter cutter = black.Cutters.Single(each => each.Prototype == CoveragePrototype.FullCoverage);
+                using (SKPath union = UnionPath(cutter, AreaFillMode.Winding))
+                    Assert.That(CountThickDifferingSamples(Outlines(cutter, map.PathGeometry), union, 20), Is.EqualTo(0));
+            }
+        }
     }
 }
