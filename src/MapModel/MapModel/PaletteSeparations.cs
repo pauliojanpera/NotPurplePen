@@ -487,6 +487,28 @@ namespace PurplePen.MapModel
             return string.Format("{0}, {1} palette color coverages", prototype, symbolCoverages.Count);
         }
 
+        // The union of a group of outlines, or where the geometric conversions give none, the unions of its halves, united
+        // when they can be and otherwise kept side by side, down to single outlines, which stay as they are. A stroke shape
+        // is under the nonzero rule, so the result then holds its points, and only an area under the even-odd rule that
+        // the conversions cannot make explicit may fill its holes. The contours may cross only where a union failed.
+        // pathGeometry: the geometric conversions.
+        // group: the outlines.
+        private static IReadOnlyList<GraphicsPathPart> UniteOrKeep(IPathGeometry pathGeometry, IReadOnlyList<FilledPath> group)
+        {
+            IReadOnlyList<GraphicsPathPart> union = pathGeometry.Unite(group, UnionTolerance);
+            if (union != null)
+                return union;
+            if (group.Count == 1)
+                return group[0].Parts;
+
+            int half = group.Count / 2;
+            IReadOnlyList<GraphicsPathPart> first = UniteOrKeep(pathGeometry, group.Take(half).ToList());
+            IReadOnlyList<GraphicsPathPart> second = UniteOrKeep(pathGeometry, group.Skip(half).ToList());
+            IReadOnlyList<GraphicsPathPart> both = pathGeometry.Unite(new FilledPath[] {
+                new FilledPath(first, AreaFillMode.Winding), new FilledPath(second, AreaFillMode.Winding) }, UnionTolerance);
+            return both ?? first.Concat(second).ToList();
+        }
+
         // Whether a clipping object is a stroked path shorter than the shortest that the union takes (ShortestStrokedPath),
         // measured along the path of the shape in the coordinates of the map at its first pose.
         // clippingObject: the clipping object.
@@ -534,19 +556,8 @@ namespace PurplePen.MapModel
             }
 
             List<GraphicsPathPart> parts = new List<GraphicsPathPart>();
-            foreach (int root in order) {
-                IReadOnlyList<GraphicsPathPart> groupUnion = pathGeometry.Unite(groups[root], UnionTolerance);
-                if (groupUnion != null) {
-                    parts.AddRange(groupUnion);
-                    continue;
-                }
-                // The geometric conversions gave no union of the group: its outlines stay as they are, each made explicit
-                // alone where the conversions can, so the union holds the right points, but its contours there may cross.
-                foreach (FilledPath outline in groups[root]) {
-                    IReadOnlyList<GraphicsPathPart> nonzero = pathGeometry.Unite(new FilledPath[] { outline }, UnionTolerance);
-                    parts.AddRange(nonzero ?? outline.Parts);
-                }
-            }
+            foreach (int root in order)
+                parts.AddRange(UniteOrKeep(pathGeometry, groups[root]));
 
             return new FilledShape(new PathShape(parts), AreaFillMode.Winding, Placement.Identity);
         }
