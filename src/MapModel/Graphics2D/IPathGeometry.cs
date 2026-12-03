@@ -78,10 +78,12 @@ namespace PurplePen.Graphics2D
 
         // The union of filled paths: the points that any of the paths encloses, as a path whose contours do not cross or
         // overlap, and in which a hole winds against the contour that holds it, so that each fill rule fills the same
-        // points. Its edges are pieces of the lines and the curves of the paths, divided where they cut each other. It is
-        // null when the library cannot make the union.
+        // points. Its edges are pieces of the lines and the curves of the paths, divided where they cut each other. A
+        // library whose operations cannot unite a kind of curve right makes the curves of that kind curves of another
+        // kind within the tolerance first. It is null when the library cannot make the union.
         // paths: the filled paths.
-        IReadOnlyList<GraphicsPathPart> Unite(IReadOnlyList<FilledPath> paths);
+        // tolerance: the largest distance by which a curve may move, in the coordinates of the paths.
+        IReadOnlyList<GraphicsPathPart> Unite(IReadOnlyList<FilledPath> paths, float tolerance);
 
         // The outlines of the glyphs of a text, which IGraphicsTarget.DrawText draws in a font at a point, in coordinates
         // whose Y axis points down: a path that the nonzero rule fills.

@@ -18,8 +18,9 @@ namespace PurplePen.MapModel
         private readonly Dictionary<(string, float, TextEffects), SkiaFont> fonts = new Dictionary<(string, float, TextEffects), SkiaFont>();
 
         // The stroke shape of a path for a pen without dashes, as the graphics target strokes the path: the outline that
-        // SKPaint.GetFillPath makes with the paint of the pen (Skia_GraphicsTarget.MakePenPaint). Its resolution scale
-        // (ResolutionScaleFor) keeps the outline within the tolerance.
+        // SKPaint.GetFillPath makes with the paint of the pen (Skia_GraphicsTarget.MakePenPaint), without the spikes of its
+        // gentle inner joins (RemoveGentleJoinSpikes). Its resolution scale (ResolutionScaleFor) keeps the outline within
+        // the tolerance.
         public IReadOnlyList<GraphicsPathPart> GetStrokeShape(IReadOnlyList<GraphicsPathPart> path, float width, LineCapMode caps, LineJoinMode join,
                                                               float miterLimit, float tolerance)
         {
@@ -31,8 +32,75 @@ namespace PurplePen.MapModel
             using (SKPath outline = new SKPath()) {
                 if (!pen.GetFillPath(source, outline, ResolutionScaleFor(tolerance)))
                     return Array.Empty<GraphicsPathPart>();
-                return GetParts(outline);
+                using (SKPath withoutSpikes = RemoveGentleJoinSpikes(outline, width / 2))
+                    return GetParts(withoutSpikes);
             }
+        }
+
+        // The largest distance between the ends of the inner offsets at a join whose spike is left out, as a part of the
+        // radius of the pen: a turn of the line of about 29 degrees.
+        private const float GentleJoin = 0.5F;
+
+        // The relative difference within which the lines of a spike are as long as the radius of the pen.
+        private const float RadiusPrecision = 1E-3F;
+
+        // A copy of an outline that the stroker of Skia made, without the spikes of its gentle inner joins. At each join,
+        // the stroker takes the inner side through the point of the path, the pivot, and back (HandleInnerJoin in
+        // SkStrokerPriv: a line to the pivot, and a line to the pivot minus the radius in the direction of the next
+        // piece): a spike A → B → C whose lines are each as long as the radius. Where the line turns little, A and C lie
+        // close together, and the path operations of Skia unite such a spike wrongly: the inner side of a contour line of
+        // LordHill.ocd, between its spikes, became a straight line. A spike whose A and C lie closer than half the radius
+        // is a line A → C: the thin triangle A B C lies within the distance of the radius from B, in the bands of the two
+        // pieces of the line, so the stroke shape does not change. The spikes of the sharper joins stay.
+        // outline: the outline.
+        // radius: half the width of the pen.
+        internal static SKPath RemoveGentleJoinSpikes(SKPath outline, float radius)
+        {
+            List<(SKPathVerb, SKPoint[], float)> verbs = new List<(SKPathVerb, SKPoint[], float)>();
+            using (SKPath.RawIterator iterator = outline.CreateRawIterator()) {
+                SKPoint[] points = new SKPoint[4];
+                SKPathVerb verb;
+                while ((verb = iterator.Next(points)) != SKPathVerb.Done)
+                    verbs.Add((verb, (SKPoint[])points.Clone(), (verb == SKPathVerb.Conic) ? iterator.ConicWeight() : 0));
+            }
+
+            SKPath result = new SKPath();
+            result.FillType = outline.FillType;
+            for (int index = 0; index < verbs.Count; ++index) {
+                (SKPathVerb verb, SKPoint[] points, float weight) = verbs[index];
+                if (verb == SKPathVerb.Line && index + 1 < verbs.Count && verbs[index + 1].Item1 == SKPathVerb.Line) {
+                    SKPoint a = points[0], b = points[1], c = verbs[index + 1].Item2[1];
+                    float ab = SKPoint.Distance(a, b), bc = SKPoint.Distance(b, c);
+                    float turn = (b.X - a.X) * (c.X - b.X) + (b.Y - a.Y) * (c.Y - b.Y);
+                    if (Math.Abs(ab - radius) < radius * RadiusPrecision && Math.Abs(bc - radius) < radius * RadiusPrecision && turn < 0 &&
+                        SKPoint.Distance(a, c) < radius * GentleJoin) {
+                        result.LineTo(c);
+                        ++index;
+                        continue;
+                    }
+                }
+                switch (verb) {
+                    case SKPathVerb.Move:
+                        result.MoveTo(points[0]);
+                        break;
+                    case SKPathVerb.Line:
+                        result.LineTo(points[1]);
+                        break;
+                    case SKPathVerb.Quad:
+                        result.QuadTo(points[1], points[2]);
+                        break;
+                    case SKPathVerb.Conic:
+                        result.ConicTo(points[1], points[2], weight);
+                        break;
+                    case SKPathVerb.Cubic:
+                        result.CubicTo(points[1], points[2], points[3]);
+                        break;
+                    case SKPathVerb.Close:
+                        result.Close();
+                        break;
+                }
+            }
+            return result;
         }
 
         // The resolution scale of SKPaint.GetFillPath that keeps an outline within a tolerance. The stroker of Skia
@@ -48,16 +116,22 @@ namespace PurplePen.MapModel
             return 1 / (4 * tolerance);
         }
 
-        // The union of filled paths, with the path operations of Skia (UnitePaths).
-        public IReadOnlyList<GraphicsPathPart> Unite(IReadOnlyList<FilledPath> paths)
+        // The union of filled paths, with the path operations of Skia (UnitePaths), after the conics of the paths are made
+        // quadratic Bezier curves within the tolerance (MakeConicsQuadratic). The operations unite two conics that lie
+        // nearly on one circle wrongly: the round caps of two strokes that meet at a point are such conics, whose centers
+        // and radii differ by the rounding of floats, and the union of two contour lines of LordHill.ocd that meet so
+        // left one of them out, without a failure. The same strokes with their conics made quadratic unite right.
+        public IReadOnlyList<GraphicsPathPart> Unite(IReadOnlyList<FilledPath> paths, float tolerance)
         {
             if (paths == null)
                 throw new ArgumentNullException(nameof(paths));
 
             List<SKPath> skPaths = new List<SKPath>(paths.Count);
             try {
-                foreach (FilledPath path in paths)
-                    skPaths.Add(Skia_GraphicsTarget.GetPath(new List<GraphicsPathPart>(path.Parts), path.FillRule));
+                foreach (FilledPath path in paths) {
+                    using (SKPath withConics = Skia_GraphicsTarget.GetPath(new List<GraphicsPathPart>(path.Parts), path.FillRule))
+                        skPaths.Add(MakeConicsQuadratic(withConics, tolerance));
+                }
                 using (SKPath union = UnitePaths(skPaths))
                     return (union == null) ? null : GetParts(union);
             }
@@ -65,6 +139,95 @@ namespace PurplePen.MapModel
                 foreach (SKPath skPath in skPaths)
                     skPath.Dispose();
             }
+        }
+
+        // A copy of a Skia path whose conics are quadratic Bezier curves within a tolerance. Skia estimates the distance of
+        // a conic from the 2^n quadratic curves that approximate it (SkConic::computeQuadPOW2): |k·(P0 - 2·P1 + P2)| / 4^n,
+        // where k = (w - 1) / (4·(1 + w)). It makes at most 2^5 of them, so a conic that needs more is divided in halves
+        // first (DivideConic).
+        // path: the path.
+        // tolerance: the largest distance of a quadratic curve from its conic, in the coordinates of the path.
+        internal static SKPath MakeConicsQuadratic(SKPath path, float tolerance)
+        {
+            SKPath result = new SKPath();
+            result.FillType = path.FillType;
+            using (SKPath.RawIterator iterator = path.CreateRawIterator()) {
+                SKPoint[] points = new SKPoint[4];
+                SKPathVerb verb;
+                while ((verb = iterator.Next(points)) != SKPathVerb.Done) {
+                    switch (verb) {
+                        case SKPathVerb.Move:
+                            result.MoveTo(points[0]);
+                            break;
+                        case SKPathVerb.Line:
+                            result.LineTo(points[1]);
+                            break;
+                        case SKPathVerb.Quad:
+                            result.QuadTo(points[1], points[2]);
+                            break;
+                        case SKPathVerb.Conic:
+                            AddConicAsQuadratics(result, points[0], points[1], points[2], iterator.ConicWeight(), tolerance);
+                            break;
+                        case SKPathVerb.Cubic:
+                            result.CubicTo(points[1], points[2], points[3]);
+                            break;
+                        case SKPathVerb.Close:
+                            result.Close();
+                            break;
+                    }
+                }
+            }
+            return result;
+        }
+
+        // The most quadratic curves of a conic that Skia makes, as a power of 2 (SkConic, kMaxConicToQuadPOW2).
+        private const int MostQuadraticsAsPowerOf2 = 5;
+
+        // Add a conic to a path as quadratic Bezier curves within a tolerance.
+        // path: the path, whose last point is the start of the conic.
+        // start, control, end: the points of the conic.
+        // weight: its weight.
+        // tolerance: the largest distance of a quadratic curve from the conic.
+        private static void AddConicAsQuadratics(SKPath path, SKPoint start, SKPoint control, SKPoint end, float weight, float tolerance)
+        {
+            double k = (weight - 1) / (4.0 * (1 + weight));
+            double x = k * (start.X - 2.0 * control.X + end.X), y = k * (start.Y - 2.0 * control.Y + end.Y);
+            double distance = Math.Sqrt(x * x + y * y);
+            int powerOf2 = 0;
+            while (distance > tolerance && powerOf2 <= MostQuadraticsAsPowerOf2) {
+                distance /= 4;
+                ++powerOf2;
+            }
+            if (powerOf2 > MostQuadraticsAsPowerOf2) {
+                SKPoint middle, firstControl, secondControl;
+                float halfWeight;
+                DivideConic(start, control, end, weight, out firstControl, out middle, out secondControl, out halfWeight);
+                AddConicAsQuadratics(path, start, firstControl, middle, halfWeight, tolerance);
+                AddConicAsQuadratics(path, middle, secondControl, end, halfWeight, tolerance);
+                return;
+            }
+
+            SKPoint[] quadratics = SKPath.ConvertConicToQuads(start, control, end, weight, powerOf2);
+            for (int index = 1; index + 1 < quadratics.Length; index += 2)
+                path.QuadTo(quadratics[index], quadratics[index + 1]);
+        }
+
+        // Divide a conic in halves, at its parameter 1/2, by the algorithm of de Casteljau in homogeneous coordinates: the
+        // middle is (P0 + 2w·P1 + P2) / (2 + 2w), the control points of the halves are (P0 + w·P1) / (1 + w) and
+        // (w·P1 + P2) / (1 + w), and the weight of each half is sqrt((1 + w) / 2).
+        // start, control, end: the points of the conic.
+        // weight: its weight.
+        // firstControl, middle, secondControl: receive the control point of the first half, the point between the halves
+        //   and the control point of the second half.
+        // halfWeight: receives the weight of each half.
+        private static void DivideConic(SKPoint start, SKPoint control, SKPoint end, float weight, out SKPoint firstControl, out SKPoint middle,
+                                        out SKPoint secondControl, out float halfWeight)
+        {
+            double w = weight;
+            middle = new SKPoint((float)((start.X + 2 * w * control.X + end.X) / (2 + 2 * w)), (float)((start.Y + 2 * w * control.Y + end.Y) / (2 + 2 * w)));
+            firstControl = new SKPoint((float)((start.X + w * control.X) / (1 + w)), (float)((start.Y + w * control.Y) / (1 + w)));
+            secondControl = new SKPoint((float)((w * control.X + end.X) / (1 + w)), (float)((w * control.Y + end.Y) / (1 + w)));
+            halfWeight = (float)Math.Sqrt((1 + w) / 2);
         }
 
         // The union of Skia paths, each with its fill type: each path made explicit with SKPath.Simplify, and the

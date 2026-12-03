@@ -381,6 +381,11 @@ namespace PurplePen.MapModel
         // with which the file writes it.
         public const float StrokeShapeTolerance = 0.001F;
 
+        // The tolerance of the union for the curves that the geometric conversions cannot unite as they are, in the
+        // coordinates of the map: 0.0001 mm, a tenth of a step of the coordinates that the SVG export writes. The path
+        // operations of Skia make the conics quadratic Bezier curves within it (Skia_PathGeometry.Unite).
+        public const float UnionTolerance = 0.0001F;
+
         // Make a palette cutter.
         // map: the map that makes the cutter.
         // madeAt: the change count of the map.
@@ -507,7 +512,7 @@ namespace PurplePen.MapModel
 
             List<GraphicsPathPart> parts = new List<GraphicsPathPart>();
             foreach (int root in order) {
-                IReadOnlyList<GraphicsPathPart> groupUnion = pathGeometry.Unite(groups[root]);
+                IReadOnlyList<GraphicsPathPart> groupUnion = pathGeometry.Unite(groups[root], UnionTolerance);
                 if (groupUnion == null)
                     throw new InvalidOperationException(string.Format("The geometric conversions of the map gave no union of {0} outlines of {1}", groups[root].Count, this));
                 parts.AddRange(groupUnion);
