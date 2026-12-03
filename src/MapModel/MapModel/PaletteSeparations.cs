@@ -490,7 +490,7 @@ namespace PurplePen.MapModel
         // Whether a clipping object is a stroked path shorter than the shortest that the union takes (ShortestStrokedPath),
         // measured along the path of the shape in the coordinates of the map at its first pose.
         // clippingObject: the clipping object.
-        private static bool IsShortStrokedPath(ClippingObject clippingObject)
+        internal static bool IsShortStrokedPath(ClippingObject clippingObject)
         {
             StrokedShape stroked = clippingObject as StrokedShape;
             PathShape path = (stroked == null) ? null : stroked.Shape as PathShape;

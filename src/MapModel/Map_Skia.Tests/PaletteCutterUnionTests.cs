@@ -106,7 +106,8 @@ namespace Map_Skia.Tests
             return ToSkPath(((PathShape)union.Shape).Parts, fillRule);
         }
 
-        // The outlines of the clipping objects of a palette cutter, as Skia paths in the coordinates of the map.
+        // The outlines of the clipping objects of a palette cutter that its union takes, as Skia paths in the coordinates of
+        // the map: all but the stroked paths shorter than PaletteCutter.ShortestStrokedPath.
         // cutter: the palette cutter.
         // pathGeometry: the geometric conversions.
         static List<SKPath> Outlines(PaletteCutter cutter, IPathGeometry pathGeometry)
@@ -114,6 +115,8 @@ namespace Map_Skia.Tests
             List<SKPath> outlines = new List<SKPath>();
             foreach (SymbolCoverage coverage in cutter.SymbolCoverages) {
                 foreach (ClippingObject clippingObject in coverage.ClippingObjects) {
+                    if (PaletteCutter.IsShortStrokedPath(clippingObject))
+                        continue;
                     foreach (FilledPath outline in clippingObject.GetOutlines(pathGeometry, PaletteCutter.StrokeShapeTolerance))
                         outlines.Add(ToSkPath(outline.Parts, outline.FillRule));
                 }
