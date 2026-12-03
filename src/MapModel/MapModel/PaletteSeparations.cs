@@ -386,6 +386,12 @@ namespace PurplePen.MapModel
         // operations of Skia make the conics quadratic Bezier curves within it (Skia_PathGeometry.Unite).
         public const float UnionTolerance = 0.0001F;
 
+        // The shortest path of a stroked shape that the union takes, in the coordinates of the map: a shorter path is left
+        // out, as OCAD leaves out such paths (@Pauli, Dec 3). The path operations of Skia gave no union of a closed loop of
+        // a cliff of McHugh Creek.omap, 0.15 by 0.08 mm with a pen of 0.2 mm, and about 0.34 mm long. The value is not
+        // measured in OCAD yet.
+        public const float ShortestStrokedPath = 0.5F;
+
         // Make a palette cutter.
         // map: the map that makes the cutter.
         // madeAt: the change count of the map.
@@ -479,6 +485,19 @@ namespace PurplePen.MapModel
             return string.Format("{0}, {1} palette color coverages", prototype, symbolCoverages.Count);
         }
 
+        // Whether a clipping object is a stroked path shorter than the shortest that the union takes (ShortestStrokedPath),
+        // measured along the path of the shape in the coordinates of the map at its first pose.
+        // clippingObject: the clipping object.
+        private static bool IsShortStrokedPath(ClippingObject clippingObject)
+        {
+            StrokedShape stroked = clippingObject as StrokedShape;
+            PathShape path = (stroked == null) ? null : stroked.Shape as PathShape;
+            if (path == null)
+                return false;
+            SinglePlacement placement = clippingObject.Placement as SinglePlacement ?? ((RepeatedPlacement)clippingObject.Placement).Expand()[0];
+            return ShapeOutlines.MeasureLength(path.Parts) * ShapeOutlines.GetLargestScale(placement.Matrix) < ShortestStrokedPath;
+        }
+
         // Make the union of the clipping objects. The outlines whose bounds overlap or touch, directly or through others, are
         // united together, and the unions of these groups, which cannot overlap, are joined into one path.
         private ClippingObject MakeUnion()
@@ -490,6 +509,8 @@ namespace PurplePen.MapModel
             List<FilledPath> outlines = new List<FilledPath>();
             foreach (SymbolCoverage coverage in symbolCoverages) {
                 foreach (ClippingObject clippingObject in coverage.ClippingObjects) {
+                    if (IsShortStrokedPath(clippingObject))
+                        continue;
                     foreach (FilledPath outline in clippingObject.GetOutlines(pathGeometry, StrokeShapeTolerance)) {
                         if (!outline.Bounds.IsEmpty)
                             outlines.Add(outline);

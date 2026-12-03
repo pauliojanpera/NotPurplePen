@@ -106,6 +106,71 @@ namespace PurplePen.MapModel
             return Transform(laidOut, mirror);
         }
 
+        // The length of a path, its curves measured along 16 chords each, which is enough to compare it with a limit.
+        // parts: the parts of the path.
+        internal static double MeasureLength(IReadOnlyList<GraphicsPathPart> parts)
+        {
+            double length = 0;
+            PointF current = PointF.Empty, figureStart = PointF.Empty;
+            foreach (GraphicsPathPart part in parts) {
+                switch (part.Kind) {
+                    case GraphicsPathPartKind.Start:
+                        current = figureStart = part.Points[0];
+                        break;
+                    case GraphicsPathPartKind.Lines:
+                        foreach (PointF point in part.Points) {
+                            length += Distance(current, point);
+                            current = point;
+                        }
+                        break;
+                    case GraphicsPathPartKind.Beziers:
+                    case GraphicsPathPartKind.Quadratics:
+                    case GraphicsPathPartKind.Conics:
+                        int step = (part.Kind == GraphicsPathPartKind.Beziers) ? 3 : 2;
+                        for (int index = 0; index + step - 1 < part.Points.Length; index += step) {
+                            PointF previous = current;
+                            for (int chord = 1; chord <= 16; ++chord) {
+                                PointF point = PointOfCurve(part, index, current, chord / 16.0);
+                                length += Distance(previous, point);
+                                previous = point;
+                            }
+                            current = part.Points[index + step - 1];
+                        }
+                        break;
+                    case GraphicsPathPartKind.Close:
+                        length += Distance(current, figureStart);
+                        current = figureStart;
+                        break;
+                }
+            }
+            return length;
+        }
+
+        // The point of a curve of a part at a parameter: a cubic or quadratic Bezier curve, or a conic, from a start point.
+        // part: the part.
+        // index: the index of the first point of the curve after its start.
+        // start: the start of the curve.
+        // t: the parameter, from 0 to 1.
+        private static PointF PointOfCurve(GraphicsPathPart part, int index, PointF start, double t)
+        {
+            double u = 1 - t;
+            PointF[] p = part.Points;
+            if (part.Kind == GraphicsPathPartKind.Beziers) {
+                return new PointF((float)(u * u * u * start.X + 3 * u * u * t * p[index].X + 3 * u * t * t * p[index + 1].X + t * t * t * p[index + 2].X),
+                                  (float)(u * u * u * start.Y + 3 * u * u * t * p[index].Y + 3 * u * t * t * p[index + 1].Y + t * t * t * p[index + 2].Y));
+            }
+            double w = (part.Kind == GraphicsPathPartKind.Conics) ? part.Weights[index / 2] : 1;
+            double denominator = u * u + 2 * w * u * t + t * t;
+            return new PointF((float)((u * u * start.X + 2 * w * u * t * p[index].X + t * t * p[index + 1].X) / denominator),
+                              (float)((u * u * start.Y + 2 * w * u * t * p[index].Y + t * t * p[index + 1].Y) / denominator));
+        }
+
+        // The distance between two points.
+        private static double Distance(PointF a, PointF b)
+        {
+            return Math.Sqrt((double)(b.X - a.X) * (b.X - a.X) + (double)(b.Y - a.Y) * (b.Y - a.Y));
+        }
+
         // The parts of a path in other coordinates. An affine transformation takes a Bezier curve and a conic to curves of
         // their kinds, whose control points are the transformed control points, and the weights of the conics stay.
         // parts: the parts.

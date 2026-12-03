@@ -132,8 +132,15 @@ namespace PurplePen.MapModel
                     using (SKPath withConics = Skia_GraphicsTarget.GetPath(new List<GraphicsPathPart>(path.Parts), path.FillRule))
                         skPaths.Add(MakeConicsQuadratic(withConics, tolerance));
                 }
-                using (SKPath union = UnitePaths(skPaths))
-                    return (union == null) ? null : GetParts(union);
+                using (SKPath union = UnitePaths(skPaths)) {
+                    if (union == null)
+                        return null;
+                    // The path operations give a path to be filled under the even-odd rule, whose holes need not wind
+                    // against their outlines. Its contours do not cross, so ToWinding (AsWinding of the path operations)
+                    // turns the holes around, and each fill rule then fills the same points.
+                    using (SKPath winding = union.ToWinding())
+                        return (winding == null) ? null : GetParts(winding);
+                }
             }
             finally {
                 foreach (SKPath skPath in skPaths)
