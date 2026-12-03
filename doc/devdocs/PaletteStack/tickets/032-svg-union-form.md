@@ -108,8 +108,15 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
   - **Kesken** (3.12.): mustan palettileikkurin jäljitys. Sen ääriviivat (12 049 ilman lyhimpiä viivamuotoja)
     muodostavat 1 499 ryhmää. Skia antaa suurimman ryhmän (2 829 ääriviivaa) unionin ilman virhettä, mutta se poikkeaa
     11 749 paksussa näytteessä: se täyttää alueen suoraan viivaan asti kuten vaiheen 0 unioni
-    (`UnionProbe.dll unite <kartta> 34 0 <tulokset> halves 20`). Puolitusvarakeino ei siis ole syy. Seuraavaksi
-    selvitetään, mikä `Unite`n vaihe tekee virheen (`... steps 20`: yksinkertaistus, pariyhdistykset ja suuntaus).
+    (`UnionProbe.dll unite <kartta> 34 0 <tulokset> halves 20`). Puolitusvarakeino ei siis ole syy. Virheen tekee
+    yhden ääriviivan yksinkertaistus (`... steps 20`): kaikki 2 828 pariyhdistystä ja suuntaus ovat oikein. Ääriviiva
+    on suljetun jyrkänteen (206.1, 180 kuutiollista käyrää, 71 × 39 mm) kynänjälki, kynä 0,2 mm, suorat päät ja
+    terävät liitokset. Skia yksinkertaistaa sen väärin nonzero-säännöllä ja oikein even-odd-säännöllä (`single`).
+    Pienin väärä tapaus on neljä käyrää, joista yksi on hiusneulamutka, jonka säde on pienempi kuin kynän puolileveys
+    (`... outline 1178`): `(-164.002, -4.041)`, `(-163.716, -3.738) (-163.711, -2.654) (-163.1, -2.713)`,
+    `(-163.089, -2.714) (-162.108, -3.076) (-162.105, -3.086)`, `(-161.992, -3.43) (-162.642, -3.24)
+    (-162.648, -3.239)`, `(-163.385, -3.122) (-163.78, -4.755) (-164.057, -5.032)`. Seuraavaksi kokeillaan, mikä
+    kynänjäljen muoto saa Skian yksinkertaistamaan sen oikein.
 
 - **Hyväksyntä.** @Pauli hyväksyi tämän tiketin, sen istunnon valinnat ja sen ehdottamat nimet 3.12. Istunto kirjoitti
   sen luonnoksena samana päivänä. Haara on `feature/svg-union-form`. Se rakentuu tiketin 030 SVG:n koodaukselle, joten

@@ -15,7 +15,8 @@ using SkiaSharp;
 //   unite <map> <separation index> <cutter index> <results folder> [pairs|groups] [samples per mm]
 // "pairs" unites all outlines by pairs as phase 0 united a run, and checks each operation; "groups" unites the outlines
 // whose bounds are connected, as PaletteCutter.Union does, and checks the result; "halves" traces the union of the
-// largest group by halves (Halves.cs), and "steps" the steps of its union in Skia_PathGeometry.Unite (UniteSteps.cs).
+// largest group by halves (Halves.cs), "steps" the steps of its union in Skia_PathGeometry.Unite (UniteSteps.cs), and
+// "outline" reduces the centerline of one of its outlines that Skia simplifies wrong (Outline.cs).
 public static class Program
 {
     public static int Main(string[] args)
@@ -35,6 +36,8 @@ public static class Program
             return Dump.Run(args[1], float.Parse(args[2]), float.Parse(args[3]));
         if (args[0] == "pen")
             return Pen.Run(args[1], float.Parse(args[2]));
+        if (args[0] == "print")
+            return Dump.PrintFile(args[1]);
         if (args[0] == "single")
             return Single.Run(args[1]);
         if (args[0] == "variants")
@@ -97,6 +100,8 @@ public static class Program
                 return Halves.Run(cutter, geometry, results, samplesPerMm);
             if (way == "steps")
                 return UniteSteps.Run(cutter, geometry, results, samplesPerMm);
+            if (way == "outline")
+                return Outline.Run(cutter, geometry, results, int.Parse(args[6]));
 
             Stopwatch watch = Stopwatch.StartNew();
             List<FilledPath> outlines = new List<FilledPath>();

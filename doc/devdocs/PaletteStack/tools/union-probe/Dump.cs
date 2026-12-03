@@ -18,6 +18,16 @@ public static class Dump
         return 0;
     }
 
+    // Print the verbs of the paths of a binary file.
+    public static int PrintFile(string file)
+    {
+        foreach (SKPath path in Minimize.ReadBinary(file)) {
+            Console.WriteLine($"path, {path.FillType}, {path.PointCount} points:");
+            Print(path);
+        }
+        return 0;
+    }
+
     static void Print(SKPath path)
     {
         using SKPath.RawIterator it = path.CreateRawIterator();
