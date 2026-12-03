@@ -115,8 +115,14 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
     Pienin väärä tapaus on neljä käyrää, joista yksi on hiusneulamutka, jonka säde on pienempi kuin kynän puolileveys
     (`... outline 1178`): `(-164.002, -4.041)`, `(-163.716, -3.738) (-163.711, -2.654) (-163.1, -2.713)`,
     `(-163.089, -2.714) (-162.108, -3.076) (-162.105, -3.086)`, `(-161.992, -3.43) (-162.642, -3.24)
-    (-162.648, -3.239)`, `(-163.385, -3.122) (-163.78, -4.755) (-164.057, -5.032)`. Seuraavaksi kokeillaan, mikä
-    kynänjäljen muoto saa Skian yksinkertaistamaan sen oikein.
+    (-162.648, -3.239)`, `(-163.385, -3.122) (-163.78, -4.755) (-164.057, -5.032)`. Sen yksinkertaistus on oikein, kun
+    ääriviivan suunta käännetään tai se käännetään 180° tai 270° tai peilataan, mutta väärin 90°:n käännöllä, kaikilla
+    liitoksilla ja resoluutioskaaloilla 100–4 000 (`strokevariants`). Mustan 12 049 ääriviivasta 3 menee väärin,
+    kaikki suljettuja jyrkänteitä, ja käännettyinä oikein; ruskean yksi käännetty ääriviiva ei anna tulosta
+    (`orientcheck`). Virheellisessä tuloksessa on suora viiva, joka ei ole operandien reunalla. Toteutus kesken:
+    `Skia_PathGeometry` tarkistaa jokaisen polkuoperaation tuloksen (sen viivat ovat operandien reunoilla
+    toleranssin sisällä) ja tekee väärän tai puuttuvan tuloksen uudelleen operandit neliön symmetrioilla
+    (käännöt ja peilaukset, tarkat liukuluvuilla) käännettyinä.
 
 - **Hyväksyntä.** @Pauli hyväksyi tämän tiketin, sen istunnon valinnat ja sen ehdottamat nimet 3.12. Istunto kirjoitti
   sen luonnoksena samana päivänä. Haara on `feature/svg-union-form`. Se rakentuu tiketin 030 SVG:n koodaukselle, joten

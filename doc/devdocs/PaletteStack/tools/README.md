@@ -40,7 +40,8 @@ Python 3 with Pillow, git, the GitHub CLI signed in to the repository, and the .
 - `union-probe/` is the probe of ticket 032: it unites the outlines of the clipping objects of the palette cutters of
   a map with the geometric conversions of Skia, and checks each union with samples without antialiasing (`all`,
   `unite`). It finds and reduces the cases that Skia unites wrongly (`minimize`, `variants`, `centerline`, `spikes`),
-  and traces the steps of the union of the largest group of a palette cutter (`halves`, `steps`, `outline`). Its commands are in
+  traces the steps of the union of the largest group of a palette cutter (`halves`, `steps`, `outline`), and tries
+  the variants of the simplification of an outline (`strokevariants`, `orientcheck`). Its commands are in
   `Program.cs`. Record.md, "The causes of the wrong unions of Skia", gives what it found.
 - `ticket-009/` holds the check of the choices of ticket 009, a test file for `Map_Skia.Tests` that compares their
   coverage with the drawing (`PatternPrototypeCheck.cs`), and the count of the hatchings and the area patterns of the

@@ -36,6 +36,8 @@ public static class Program
             return Dump.Run(args[1], float.Parse(args[2]), float.Parse(args[3]));
         if (args[0] == "pen")
             return Pen.Run(args[1], float.Parse(args[2]));
+        if (args[0] == "strokevariants")
+            return StrokeVariants.Run(args[1], args.Length > 2 ? float.Parse(args[2]) : 400);
         if (args[0] == "print")
             return Dump.PrintFile(args[1]);
         if (args[0] == "single")
@@ -100,6 +102,8 @@ public static class Program
                 return Halves.Run(cutter, geometry, results, samplesPerMm);
             if (way == "steps")
                 return UniteSteps.Run(cutter, geometry, results, samplesPerMm);
+            if (way == "orientcheck")
+                return OrientCheck.Run(cutter, geometry, results, samplesPerMm);
             if (way == "outline")
                 return Outline.Run(cutter, geometry, results, int.Parse(args[6]));
 
