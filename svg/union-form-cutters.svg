@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:npp="https://pauliojanpera.github.io/NotPurplePen/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="16mm" height="8mm" viewBox="0 0 16 8">
+<metadata>
+<npp:document version="1">
+<npp:map n="1" label="map" views="page">
+<npp:color position="0" name="Green" cmyk=".8,0,1,0"/>
+<npp:symbol n="1" id="402.0" name="Hatched" colors="0"/>
+<npp:symbol n="2" id="401.0" name="Filled" colors="0"/>
+</npp:map>
+</npp:document>
+</metadata>
+<sodipodi:namedview>
+<inkscape:page x="0" y="0" width="16" height="8"/>
+</sodipodi:namedview>
+<defs>
+<color-profile id="cmyk" name="cmyk" xlink:href="data:application/vnd.iccprofile;base64,AAACBAAAAAACEAAAcHJ0ckNNWUtMYWIgB+oACwAEAAAAAAAAYWNzcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPbWAAEAAAAA0y0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEZGVzYwAAALQAAABmY3BydAAAARwAAAAhd3RwdAAAAUAAAAAUQTJCMAAAAVQAAACwZGVzYwAAAAAAAAAMRGV2aWNlIENNWUsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZXh0AAAAAE5vIGNvcHlyaWdodCwgdXNlIGZyZWVseQAAAABYWVogAAAAAAAA9tYAAQAAAADTLW1mdDIAAAAABAMCAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAACAAIAAP//AAD//wAA//8AAP///wCAAX/6AACAAIAA+OZwQN1gAACAAIAAmW/djkN6AACAAIAAinLQ0cXhAACAAIAA5zJNVnEDAACAAIAA3/Awt9D6AACAAIAAS2bETQ/yAACAAIAAAACAAIAAAACAAIAAAAD//wAA//8AAP//"/>
+<clipPath id="b">
+<path d="M4000 0v2000h2000v4000H2000V4000H0V0h4000z"/>
+</clipPath>
+<clipPath id="c">
+<path d="M10000 0h4000v4000h-4000V0z"/>
+</clipPath>
+<clipPath id="e">
+<path d="M-1000-1000h16000v8000H-1000z"/>
+</clipPath>
+<pattern id="d" xlink:href="#f" patternTransform="rotate(45)"/>
+<pattern id="f" patternUnits="userSpaceOnUse" x="-250" y="-250" width="500" height="500" viewBox="-250 -250 500 500">
+<g style="fill:#3f0;fill:#3f0 icc-color(cmyk,.8,0,1,0);stroke:#3f0;stroke:#3f0 icc-color(cmyk,.8,0,1,0)">
+<path style="fill:none;stroke-width:120;stroke-miterlimit:5" d="M-500 0H500"/>
+</g>
+</pattern>
+<g id="a">
+<g data-m="1">
+<g style="fill:#3f0;fill:#3f0 icc-color(cmyk,.8,0,1,0);stroke:#3f0;stroke:#3f0 icc-color(cmyk,.8,0,1,0)" data-c="0">
+<g style="stroke:none" clip-path="url(#b)" data-u="0">
+<path d="M0 0h6000v6000H0z"/>
+</g>
+<g style="fill:url(#d);stroke:none" clip-path="url(#c)" data-u="1" data-s="1" data-g="hatching.0">
+<path d="M10000 0h4000v4000h-4000z"/>
+</g>
+<g style="visibility:hidden;pointer-events:painted" data-h="1">
+<g style="stroke:none;fill-rule:evenodd" data-s="2">
+<path data-k="1" d="M0 0h4000v4000H0V0z"/>
+<path data-k="2" d="M2000 2000h4000v4000H2000V2000z"/>
+</g>
+<g style="fill:url(#d);stroke:none;fill-rule:evenodd" data-s="1">
+<path data-k="3" data-g="hatching.0" d="M10000 0h4000v4000h-4000V0z"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</defs>
+<view id="page" viewBox="0 0 16 8"/>
+<g transform="matrix(.001 0 0-.001 1 7)" clip-path="url(#e)">
+<use xlink:href="#a"/>
+</g>
+</svg>
