@@ -136,16 +136,149 @@ namespace PurplePen.MapModel
                     if (union == null)
                         return null;
                     // The path operations give a path to be filled under the even-odd rule, whose holes need not wind
-                    // against their outlines. Its contours do not cross, so ToWinding (AsWinding of the path operations)
-                    // turns the holes around, and each fill rule then fills the same points.
-                    using (SKPath winding = union.ToWinding())
-                        return (winding == null) ? null : GetParts(winding);
+                    // against their outlines (OrientForNonzero).
+                    return OrientForNonzero(union);
                 }
             }
             finally {
                 foreach (SKPath skPath in skPaths)
                     skPath.Dispose();
             }
+        }
+
+        // The parts of a path that the path operations gave, under the even-odd rule, whose contours do not cross, with each
+        // contour turned so that the nonzero rule fills the points that the even-odd rule fills: a contour winds positively
+        // when an even number of the other contours enclose it, and negatively when an odd number do. The depth of a
+        // contour is the number of the others that contain the middle of its first piece (SKPath.Contains), and its
+        // direction is the sign of its area (SignedArea). ToWinding (AsWinding of the path operations) does not find the
+        // nesting where two contours touch at a point, as the contours of a union can: the union of the contour lines of
+        // LordHill.ocd was right under the even-odd rule and wrong after ToWinding under the nonzero rule.
+        // path: the path.
+        internal static IReadOnlyList<GraphicsPathPart> OrientForNonzero(SKPath path)
+        {
+            List<List<(SKPathVerb, SKPoint[])>> contours = new List<List<(SKPathVerb, SKPoint[])>>();
+            using (SKPath.RawIterator iterator = path.CreateRawIterator()) {
+                SKPoint[] points = new SKPoint[4];
+                SKPathVerb verb;
+                while ((verb = iterator.Next(points)) != SKPathVerb.Done) {
+                    if (verb == SKPathVerb.Move)
+                        contours.Add(new List<(SKPathVerb, SKPoint[])>());
+                    if (verb == SKPathVerb.Conic)
+                        throw new InvalidOperationException("The union has no conics: they are made quadratic first.");
+                    contours[contours.Count - 1].Add((verb, (SKPoint[])points.Clone()));
+                }
+            }
+
+            List<SKPath> contourPaths = new List<SKPath>(contours.Count);
+            try {
+                foreach (List<(SKPathVerb, SKPoint[])> contour in contours)
+                    contourPaths.Add(MakeContour(contour, false));
+                List<GraphicsPathPart> parts = new List<GraphicsPathPart>();
+                for (int index = 0; index < contours.Count; ++index) {
+                    SKPoint inside = MiddleOfFirstPiece(contours[index]);
+                    int depth = 0;
+                    for (int other = 0; other < contours.Count; ++other) {
+                        if (other != index && contourPaths[other].Bounds.Contains(inside) && contourPaths[other].Contains(inside.X, inside.Y))
+                            ++depth;
+                    }
+                    bool positive = SignedArea(contours[index]) > 0;
+                    bool turn = positive != (depth % 2 == 0);
+                    using (SKPath oriented = MakeContour(contours[index], turn))
+                        parts.AddRange(GetParts(oriented));
+                }
+                return parts.AsReadOnly();
+            }
+            finally {
+                foreach (SKPath contourPath in contourPaths)
+                    contourPath.Dispose();
+            }
+        }
+
+        // The path of one contour, closed, in its direction or turned around.
+        // contour: the verbs of the contour, from its move.
+        // turn: whether the path runs the other way.
+        private static SKPath MakeContour(List<(SKPathVerb, SKPoint[])> contour, bool turn)
+        {
+            SKPath path = new SKPath();
+            path.FillType = SKPathFillType.Winding;
+            if (!turn) {
+                foreach ((SKPathVerb verb, SKPoint[] points) in contour) {
+                    switch (verb) {
+                        case SKPathVerb.Move: path.MoveTo(points[0]); break;
+                        case SKPathVerb.Line: path.LineTo(points[1]); break;
+                        case SKPathVerb.Quad: path.QuadTo(points[1], points[2]); break;
+                        case SKPathVerb.Cubic: path.CubicTo(points[1], points[2], points[3]); break;
+                    }
+                }
+                path.Close();
+                return path;
+            }
+
+            // Turned: from the end of the last piece, each piece from its end back to its start.
+            List<(SKPathVerb, SKPoint[])> pieces = contour.FindAll(piece => piece.Item1 == SKPathVerb.Line || piece.Item1 == SKPathVerb.Quad ||
+                                                                                piece.Item1 == SKPathVerb.Cubic);
+            if (pieces.Count == 0)
+                return path;
+            (SKPathVerb lastVerb, SKPoint[] lastPoints) = pieces[pieces.Count - 1];
+            path.MoveTo(lastPoints[(lastVerb == SKPathVerb.Line) ? 1 : (lastVerb == SKPathVerb.Quad) ? 2 : 3]);
+            for (int index = pieces.Count - 1; index >= 0; --index) {
+                (SKPathVerb verb, SKPoint[] points) = pieces[index];
+                switch (verb) {
+                    case SKPathVerb.Line: path.LineTo(points[0]); break;
+                    case SKPathVerb.Quad: path.QuadTo(points[1], points[0]); break;
+                    case SKPathVerb.Cubic: path.CubicTo(points[2], points[1], points[0]); break;
+                }
+            }
+            path.Close();
+            return path;
+        }
+
+        // The point in the middle of the first piece of a contour, which lies on the contour and on no other contour of a
+        // union, whose contours meet only at the ends of pieces.
+        // contour: the verbs of the contour, from its move.
+        private static SKPoint MiddleOfFirstPiece(List<(SKPathVerb, SKPoint[])> contour)
+        {
+            foreach ((SKPathVerb verb, SKPoint[] p) in contour) {
+                switch (verb) {
+                    case SKPathVerb.Line:
+                        return new SKPoint((p[0].X + p[1].X) / 2, (p[0].Y + p[1].Y) / 2);
+                    case SKPathVerb.Quad:
+                        return new SKPoint((p[0].X + 2 * p[1].X + p[2].X) / 4, (p[0].Y + 2 * p[1].Y + p[2].Y) / 4);
+                    case SKPathVerb.Cubic:
+                        return new SKPoint((p[0].X + 3 * p[1].X + 3 * p[2].X + p[3].X) / 8, (p[0].Y + 3 * p[1].Y + 3 * p[2].Y + p[3].Y) / 8);
+                }
+            }
+            return contour[0].Item2[0];
+        }
+
+        // The signed area of a closed contour of lines, quadratic and cubic Bezier curves, which Green's theorem gives
+        // exactly: ½ ∮ (x dy - y dx), for a line (P0 × P1) / 2, for a quadratic curve (2·P0 × P1 + P0 × P2 + 2·P1 × P2) / 6,
+        // and for a cubic curve (6·P0 × P1 + 3·P0 × P2 + P0 × P3 + 3·P1 × P2 + 3·P1 × P3 + 6·P2 × P3) / 20, where × is the
+        // cross product of the points as vectors. The contour is closed by a line to its start.
+        // contour: the verbs of the contour, from its move.
+        private static double SignedArea(List<(SKPathVerb, SKPoint[])> contour)
+        {
+            double Cross(SKPoint a, SKPoint b) => (double)a.X * b.Y - (double)a.Y * b.X;
+            double area = 0;
+            SKPoint start = contour[0].Item2[0], end = start;
+            foreach ((SKPathVerb verb, SKPoint[] p) in contour) {
+                switch (verb) {
+                    case SKPathVerb.Line:
+                        area += Cross(p[0], p[1]) / 2;
+                        end = p[1];
+                        break;
+                    case SKPathVerb.Quad:
+                        area += (2 * Cross(p[0], p[1]) + Cross(p[0], p[2]) + 2 * Cross(p[1], p[2])) / 6;
+                        end = p[2];
+                        break;
+                    case SKPathVerb.Cubic:
+                        area += (6 * Cross(p[0], p[1]) + 3 * Cross(p[0], p[2]) + Cross(p[0], p[3]) + 3 * Cross(p[1], p[2]) + 3 * Cross(p[1], p[3]) +
+                                 6 * Cross(p[2], p[3])) / 20;
+                        end = p[3];
+                        break;
+                }
+            }
+            return area + Cross(end, start) / 2;
         }
 
         // The quarter turns other than none, which take floats to floats exactly: (x, y) to (-y, x), (-x, -y) and (y, -x).
