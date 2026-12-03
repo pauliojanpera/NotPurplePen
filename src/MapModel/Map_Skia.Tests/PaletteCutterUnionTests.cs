@@ -7,6 +7,7 @@ using NUnit.Framework;
 using PurplePen.Graphics2D;
 using PurplePen.MapModel;
 using SkiaSharp;
+using TestingUtils;
 
 namespace Map_Skia.Tests
 {
