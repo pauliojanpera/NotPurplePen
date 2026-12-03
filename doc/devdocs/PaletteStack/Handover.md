@@ -54,8 +54,10 @@ sizes of the layout texts, is approved and not made now: it does not affect the 
 
 1. Finish ticket [030](tickets/030-svg-encoding.md): mark "Toimitettava sovellus" when @Pauli has tried the export
    from the trial package 4.0.431.220. The merge of `feature/svg-encoding` into `dev` is his.
-2. The ticket of the union form of the SVG and of the stroke shape comes after ticket 030 ("The union form next"). It
-   is not written. Ask its questions early. `Map` gets the stroke shape through Graphics2D (see the decisions below).
+2. The ticket of the union form and of the stroke shape comes after ticket 030. It is not written. Its first question:
+   how `Map` builds the union of each palette cutter once and keeps it, so that the flattening does not compute it
+   again. Before it, correct the precision in "The stroke shape through Graphics2D". [Record.md](Record.md), "Findings
+   on the union form" (Dec 3), gives both. Ask the questions one at a time.
 3. The ticket of the common structure of the vector files with the content of `Map`, and of the flag that leaves the
    content out, after the ticket of the union form. Ask its questions early, and give it to @Pauli for approval. The
    PDF ticket uses the same structure.
@@ -70,8 +72,7 @@ A draft is implemented only after @Pauli approves it as a ticket.
 
 ## Waiting on @Pauli
 
-- **Ticket 030.** The export from the trial package `trial-svg-encoding` (4.0.431.220) is not tried. The merge of
-  `feature/svg-encoding` into `dev` is @Pauli's.
+- **Ticket 030.** The export from the trial package 4.0.431.220 is not tried, and the merge into `dev` is @Pauli's.
 - **The scope of the epic.** [Ticket 000](tickets/000-palette-stack.md) is a draft. The transparency flattening is
   outside it. @Pauli returns to it later (Nov 25).
 - **Offering upstream.** No branch is offered upstream yet. @Pauli returns to it later (Nov 25).

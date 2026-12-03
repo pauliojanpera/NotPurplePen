@@ -992,6 +992,23 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
     light ones) on the scale 0 to 255. The one moved pixel of `marymoor11_lowerlayers` lies on an edge, with a
     difference of 13.
   - The other option was to trace their cause.
+- **Findings on the union form** (Dec 3, to handle in the ticket of the union form). The quota of the session ran out,
+  so these are tasks, and not results:
+  - The union form as recorded ("The two forms of the SVG" and "The coverage of a palette color in SVG", Nov 25)
+    leaves the union to the reader: its clipping path holds the palette color coverages as filled shapes, and
+    `AreaCluster.Union` is one path of all the contours with the nonzero rule. So a flattening that reads it computes
+    the union again each time. On Nov 25, @Pauli asked for "the unions of the cutters directly at hand for the
+    flattening, with the outlines designed and built". The first question of the ticket is how `Map` builds the union
+    of each palette cutter once and keeps it as a derived value. The failed path operations of phase 0 of the
+    flattening work are the reason for this work (@Pauli, Dec 3), and the primary objective of section 05 of the
+    specification asks the same.
+  - "The stroke shape through Graphics2D" (Dec 3) says that the precision comes from the resolution of the drawing.
+    That is wrong: the outline of a stroke is an approximation, as the offset of a Bezier curve is not a Bezier curve,
+    and its precision is a geometric tolerance of the conversion. Correct that entry and the handover.
+  - Curves need no handling for a resolution (@Pauli, Dec 3): they are vector geometry, as the edges of the areas are.
+    A hairline is not drawn (D-5), and the dashes shorter than a pixel are a channel conversion at the resolution of a
+    drawing ("The dashes shorter than a pixel", Nov 23), which an output that is independent of the resolution does
+    not choose.
 - **The depth reduction on the four-colour route** (Dec 3, the question of the session on the draft 031). @Pauli chose
   option A4. When the map goes to the process inks, the share of each ink in a process channel is reduced with the
   method of that ink, and the bits of the channel are the union of these reductions. The inks with the same method are
