@@ -56,8 +56,7 @@ sizes of the layout texts, is approved and not made now: it does not affect the 
    from the trial package 4.0.431.220. The merge of `feature/svg-encoding` into `dev` is his.
 2. The ticket of the union form and of the stroke shape comes after ticket 030. It is not written. Its first question:
    how `Map` builds the union of each palette cutter once and keeps it, so that the flattening does not compute it
-   again. Before it, correct the precision in "The stroke shape through Graphics2D". [Record.md](Record.md), "Findings
-   on the union form" (Dec 3), gives both. Ask the questions one at a time.
+   again. [Record.md](Record.md), "Findings on the union form" (Dec 3), gives it. Ask the questions one at a time.
 3. The ticket of the common structure of the vector files with the content of `Map`, and of the flag that leaves the
    content out, after the ticket of the union form. Ask its questions early, and give it to @Pauli for approval. The
    PDF ticket uses the same structure.
@@ -140,7 +139,8 @@ decisions of the process are in force. [Record.md](Record.md), "Decisions", give
 - **The moved references of ticket 030.** The old drawing of the new dev, changed after 1088d1295, is a cause of the
   criterion "Kuvat ja baselinet", and the edge pixels of five references have no traced cause (@Pauli, Dec 3).
 - **The stroke shape through Graphics2D.** `Map` gets the stroke shape from an interface of Graphics2D, as it gets
-  `ITextMetrics`, and Skia gives it with `SKPaint.GetFillPath` at the precision of the drawing (@Pauli, Dec 3).
+  `ITextMetrics`, and Skia gives it with `SKPaint.GetFillPath` (@Pauli, Dec 3). The precision of the stroke shape is a
+  geometric tolerance of the conversion, as the outline of a stroke is an approximation.
 - **The baselines of Course 5 in base** stay upstream's. The epic has its own, and they are up to date.
 - **The archiving of a cloud session** runs when @Pauli lets it, as "A cloud session" below tells.
 

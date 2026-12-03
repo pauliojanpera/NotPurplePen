@@ -1002,9 +1002,6 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
     of each palette cutter once and keeps it as a derived value. The failed path operations of phase 0 of the
     flattening work are the reason for this work (@Pauli, Dec 3), and the primary objective of section 05 of the
     specification asks the same.
-  - "The stroke shape through Graphics2D" (Dec 3) says that the precision comes from the resolution of the drawing.
-    That is wrong: the outline of a stroke is an approximation, as the offset of a Bezier curve is not a Bezier curve,
-    and its precision is a geometric tolerance of the conversion. Correct that entry and the handover.
   - Curves need no handling for a resolution (@Pauli, Dec 3): they are vector geometry, as the edges of the areas are.
     A hairline is not drawn (D-5), and the dashes shorter than a pixel are a channel conversion at the resolution of a
     drawing ("The dashes shorter than a pixel", Nov 23), which an output that is independent of the resolution does
@@ -1032,9 +1029,11 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
   metrics (`ITextMetrics`, in the constructor of `Map`), so MapModel still refers to no library of drawing but
   Graphics2D. The decision "The coverage of a palette color in SVG" (Nov 25) has `Map` offer the stroke shape as a
   channel conversion, and the decision of Nov 21 does not let the encoding compute it.
-  - The precision comes from the resolution of the drawing. Phase 0 of the earlier flattening work measured the
-    outline of Skia on a line of 0.35 mm: 0.158 mm wrong at the default precision, 0.0044 mm at 40 for each mm and
-    0.0006 mm at 400.
+  - The precision is a geometric tolerance of the conversion, as the outline of a stroke is an approximation: the
+    offset of a Bezier curve is not a Bezier curve. The resolution of a drawing does not give it. Until its correction
+    on Dec 3, this entry said that the precision comes from the resolution of the drawing. Phase 0 of the earlier
+    flattening work measured the outline of Skia on a line of 0.35 mm: 0.158 mm wrong at the default precision,
+    0.0044 mm at 40 for each mm and 0.0006 mm at 400.
   - GDI+ (`GraphicsPath.Widen`) and WPF (`Geometry.GetWidenedPathGeometry`) have a stroke shape of their own, as all
     three implement `ITextMetrics`. In the port of `Map` to TypeScript, CanvasKit, the build of Skia for the browser,
     or a library of JavaScript can give it.
