@@ -6,8 +6,15 @@ delivered, this file is the one that applies.
 
 ## When the developer writes
 
-Answer first, and do nothing else until the answer is given: no tool call, no
-agent, no edit. Then do only what was asked.
+When the developer writes, answer and do nothing else. Go on only when the
+developer says so.
+
+This holds in the middle of a turn as well: when the developer addresses you,
+the work in hand stops, and nothing else goes on beside the answer.
+
+## No subagents
+
+The work uses no subagents.
 
 ## There is no Windows machine here
 
