@@ -463,7 +463,9 @@ namespace PurplePen.MapModel
         // fill rule, a stroked shape as its stroke shapes, a run of dashes as the stroke shapes of its dashes, and a text
         // run as the outlines of its glyphs (ClippingObject.GetOutlines). The geometric conversions of the map make it
         // (Map.PathGeometry). It is a derived value of the palette cutter, the same for all channels, which the first read
-        // makes. A map without geometric conversions has no union, and its read is a usage error.
+        // makes. Where the geometric conversions give no union of a group of outlines, the outlines of the group stay as
+        // they are, and only there the contours of the union may cross. A map without geometric conversions has no union,
+        // and its read is a usage error.
         public ClippingObject Union
         {
             get
@@ -534,9 +536,16 @@ namespace PurplePen.MapModel
             List<GraphicsPathPart> parts = new List<GraphicsPathPart>();
             foreach (int root in order) {
                 IReadOnlyList<GraphicsPathPart> groupUnion = pathGeometry.Unite(groups[root], UnionTolerance);
-                if (groupUnion == null)
-                    throw new InvalidOperationException(string.Format("The geometric conversions of the map gave no union of {0} outlines of {1}", groups[root].Count, this));
-                parts.AddRange(groupUnion);
+                if (groupUnion != null) {
+                    parts.AddRange(groupUnion);
+                    continue;
+                }
+                // The geometric conversions gave no union of the group: its outlines stay as they are, each made explicit
+                // alone where the conversions can, so the union holds the right points, but its contours there may cross.
+                foreach (FilledPath outline in groups[root]) {
+                    IReadOnlyList<GraphicsPathPart> nonzero = pathGeometry.Unite(new FilledPath[] { outline }, UnionTolerance);
+                    parts.AddRange(nonzero ?? outline.Parts);
+                }
             }
 
             return new FilledShape(new PathShape(parts), AreaFillMode.Winding, Placement.Identity);

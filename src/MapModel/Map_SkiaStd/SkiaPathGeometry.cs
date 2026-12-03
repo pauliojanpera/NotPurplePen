@@ -132,7 +132,7 @@ namespace PurplePen.MapModel
                     using (SKPath withConics = Skia_GraphicsTarget.GetPath(new List<GraphicsPathPart>(path.Parts), path.FillRule))
                         skPaths.Add(MakeConicsQuadratic(withConics, tolerance));
                 }
-                using (SKPath union = UnitePaths(skPaths)) {
+                using (SKPath union = UnitePaths(skPaths) ?? UniteTurned(skPaths)) {
                     if (union == null)
                         return null;
                     // The path operations give a path to be filled under the even-odd rule, whose holes need not wind
@@ -146,6 +146,44 @@ namespace PurplePen.MapModel
                 foreach (SKPath skPath in skPaths)
                     skPath.Dispose();
             }
+        }
+
+        // The quarter turns other than none, which take floats to floats exactly: (x, y) to (-y, x), (-x, -y) and (y, -x).
+        private static readonly SKMatrix[] QuarterTurns = {
+            new SKMatrix(0, -1, 0, 1, 0, 0, 0, 0, 1),
+            new SKMatrix(-1, 0, 0, 0, -1, 0, 0, 0, 1),
+            new SKMatrix(0, 1, 0, -1, 0, 0, 0, 0, 1),
+        };
+
+        // The union of Skia paths when UnitePaths gives none: the union of the paths turned by a quarter turn, turned
+        // back, for each quarter turn until one gives a union. The path operations sweep the plane along an axis, so a
+        // turn gives them another order of the same edges: the union of two contour lines of LordHill.ocd that failed as
+        // they were was right turned by 90 or 180 degrees. Null when no turn gives a union.
+        // paths: the paths.
+        private static SKPath UniteTurned(IReadOnlyList<SKPath> paths)
+        {
+            foreach (SKMatrix turn in QuarterTurns) {
+                SKMatrix back;
+                turn.TryInvert(out back);
+                List<SKPath> turned = new List<SKPath>(paths.Count);
+                try {
+                    foreach (SKPath path in paths) {
+                        SKPath copy = new SKPath(path);
+                        copy.Transform(turn);
+                        turned.Add(copy);
+                    }
+                    SKPath union = UnitePaths(turned);
+                    if (union != null) {
+                        union.Transform(back);
+                        return union;
+                    }
+                }
+                finally {
+                    foreach (SKPath path in turned)
+                        path.Dispose();
+                }
+            }
+            return null;
         }
 
         // A copy of a Skia path whose conics are quadratic Bezier curves within a tolerance. Skia estimates the distance of
