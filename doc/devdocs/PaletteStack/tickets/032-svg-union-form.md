@@ -123,8 +123,13 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
     ajamatta): `Skia_PathGeometry.Operate` tarkistaa jokaisen polkuoperaation tuloksen (sen viivat ovat operandien
     reunoilla toleranssin sisällä) ja tekee väärän tai puuttuvan tuloksen uudelleen operandit neliön symmetrioilla
     (käännöt ja peilaukset, tarkat liukuluvuilla) käännettyinä; se korvaa koko unionin neljänneskierrokset
-    (`UniteTurned`). Testi `StrokeShapeOfATightCurveUnitesRight`. Seuraavaksi neljän kartan tarkistus
-    (`UnionProbe.dll all <kartta> 20`), paikalliset unionitestit, täysi ajo ja SVG-silmukka.
+    (`UniteTurned`). Testi `StrokeShapeOfATightCurveUnitesRight`. Neljän kartan tarkistus (`all`) löysi
+    sillä uuden virheen: tarkistus toleranssilla 0,0001 mm hylkäsi McHugh Creek.omap:n keltaisessa 8 oikeaa tulosta,
+    koska Skia tekee lyhyistä käyränpaloista viivoja enintään 0,00045 mm irti käyrästä, ja puolitusvarakeino jätti
+    9 paksua näytettä väärin (`verdicts`). Korjaus kesken (commitoimatta): viivan raja on kymmenen toleranssia, ja kun
+    mikään symmetria ei läpäise tarkistusta, alkuperäinen tulos jää. Sillä keltaisessa ei ole väärää hylkäystä, ja
+    mustan kolme väärää yksinkertaistusta hylätään. Seuraavaksi neljän kartan tarkistus, paikalliset unionitestit,
+    täysi ajo ja SVG-silmukka.
 
 - **Hyväksyntä.** @Pauli hyväksyi tämän tiketin, sen istunnon valinnat ja sen ehdottamat nimet 3.12. Istunto kirjoitti
   sen luonnoksena samana päivänä. Haara on `feature/svg-union-form`. Se rakentuu tiketin 030 SVG:n koodaukselle, joten
