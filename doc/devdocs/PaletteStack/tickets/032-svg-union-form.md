@@ -10,65 +10,104 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
 
 **Hyväksymiskriteerit**
 
-- [] Polkugeometria (`IPathGeometry`, ehdotettu nimi): Graphics2D:n rajapinta antaa polun kynänjäljen kynälle
+- [x] Polkugeometria (`IPathGeometry`, ehdotettu nimi): Graphics2D:n rajapinta antaa polun kynänjäljen kynälle
   (`Stroke`) ja geometriselle toleranssille, polkujen unionin käyrineen ja tekstijuosteen (`TextShape`) glyyfien
   ääriviivat. `Map` saa sen konstruktorissaan kuten `ITextMetrics`in, joten MapModel ei viittaa muuhun
   piirtokirjastoon kuin Graphics2D:hen. Skia toteuttaa sen: kynänjäljen `SKPaint.GetFillPath`illa, unionin
   polkuoperaatioillaan (`SKPath.Op`, `SKPath.Simplify`, `SKPath.OpBuilder`) ja glyyfien ääriviivat
   `SKFont.GetGlyphPath`illa. Muut piirtokohteet eivät toteuta sitä tässä tiketissä.
-- [] Kynänjälki on `Map`in kanavamuunnos (päätökset "The coverage of a palette color in SVG" 25.11. ja "The stroke
+- [x] Kynänjälki on `Map`in kanavamuunnos (päätökset "The coverage of a palette color in SVG" 25.11. ja "The stroke
   shape through Graphics2D" 3.12.): viivamuodon (`StrokedShape`) kynänjälki on täytetty ääriviiva, ja katkojuosteen
   kynänjälki on sen katkojen kynänjäljet. Tarkkuus on muunnoksen geometrinen toleranssi. Skian toteutus valitsee
   resoluutioskaalan toleranssista, ja testi mittaa, että ääriviiva pysyy toleranssin sisällä. Toleranssin arvo ja sen
   peruste kirjataan.
-- [] Palettileikkurin unioni (`PaletteCutter.Union`, ehdotettu nimi) on palettileikkurin johdos: ensimmäinen luku
+- [x] Palettileikkurin unioni (`PaletteCutter.Union`, ehdotettu nimi) on palettileikkurin johdos: ensimmäinen luku
   laskee sen, kartan muutos mitätöi sen (`Map.CheckDerivedValue`), ja se on sama kaikille kanaville. Se on
   palettileikkurin leikkausobjektien todellinen unioni (speksin luku 03, "The clipping objects and the union"):
   täytetyt muodot täyttösääntöjensä mukaan, viivamuodot kynänjälkinään, katkojuosteet katkojensa kynänjälkinä ja
   tekstijuosteet glyyfiensä ääriviivoina. Se ei riipu piirron resoluutiosta, vaan ottaa palettiväripeittojen
   leikkausobjektit (`SymbolCoverage.ClippingObjects`), koska käyrät eivät tarvitse resoluutiokäsittelyä (@Pauli,
   3.12.). Testit tarkistavat, että toinen luku antaa saman unionin ja että kartan muutos mitätöi sen.
-- [] Unioni on eksplisiittinen: sen ääriviivat eivät risteä eivätkä ole päällekkäin, ja reikä kiertää vastakkaiseen
+- [x] Unioni on eksplisiittinen: sen ääriviivat eivät risteä eivätkä ole päällekkäin, ja reikä kiertää vastakkaiseen
   suuntaan kuin ääriviiva, jonka sisällä se on. Jokainen täyttösääntö antaa siis saman alueen, eikä lukija laske
   unionia uudelleen.
-- [] Unioni säilyttää käyrät: sen reunat ovat leikkausobjektien käyrien paloja, jotka on jaettu leikkauspisteissä.
+- [ ] Unioni säilyttää käyrät: sen reunat ovat leikkausobjektien käyrien paloja, jotka on jaettu leikkauspisteissä.
   Murtoviivoja ei tehdä, koska ne antavat vääriä muotoja (@Pauli, 3.12.). Vaihe 0 mittasi, että Skian
   polkuoperaatiot säilyttävät kuutiolliset ja neliölliset Bezier-käyrät ja kartioleikkaukset
   (`../../Flattening/Measurements.md`, kysymys 7).
-- [] Unioni on oikea. Tiketti selvittää ensin, miksi vaiheen 0 unioni `LordHill.ocd`:n ruskeista korkeuskäyristä oli
+- [ ] Unioni on oikea. Tiketti selvittää ensin, miksi vaiheen 0 unioni `LordHill.ocd`:n ruskeista korkeuskäyristä oli
   väärä ilman virheilmoitusta, ja kokoaa unionin syötteet, osat ja järjestyksen niin, ettei virhe toistu. Testi
   vertaa unionia leikkausobjekteihinsa näytteillä ilman reunanpehmennystä, kuten vaiheen 0 tarkistus, testikartoilla
   ja vaiheen 0 kartoilla: paksuja eroavia näytteitä ei ole. Se, mitä `Map` tekee, kun Skia ei anna tulosta,
   ratkaistaan syyn selvityksen jälkeen.
-- [] Unionimuoto on SVG-viennin asetus. Palettivärin läpinäkyvyysryhmässä kukin täyden peiton palettileikkuri on yksi
+- [ ] Unionimuoto on SVG-viennin asetus. Palettivärin läpinäkyvyysryhmässä kukin täyden peiton palettileikkuri on yksi
   värin C täyttö, jonka leikkauspolku (`clipPath`) on palettileikkurin unioni yhtenä polkuna. Kuviotäytöt ovat omia
   täyttöjään, ja kunkin alueryppään (`AreaCluster`) kuviotäyttöä leikkaa ryppään alueiden eksplisiittinen unioni,
   jonka `Map` laskee samoin. Käyrät kirjoitetaan muotoa muuttamatta: Bezier-käyrät `Q`- ja `C`-komentoina ja
   kartioleikkaukset elliptisinä kaarina (`A`).
-- [] Osumakerros ja viittaukset: unionimuodossa symbolien palettiväripeittojen muodot ovat piilotettu kerros, jonka
+- [ ] Osumakerros ja viittaukset: unionimuodossa symbolien palettiväripeittojen muodot ovat piilotettu kerros, jonka
   elementit ottavat osoittimen osumatestin (`pointer-events="fill"`) ja kantavat viittaukset kuten perusmuodossa
   (päätös "The back-references of the drawn objects" 25.11.). Unionin täyttö viittaa palettileikkuriinsa ja sen kautta
   palettiväriinsä, peittoprototyyppiinsä ja karttaansa.
-- [] Kuvat: unionimuodon SVG tarkistetaan Chromiumissa Skian koodauksen vaiheen 2 piirtoa vastaan kuten tiketissä
+- [ ] Kuvat: unionimuodon SVG tarkistetaan Chromiumissa Skian koodauksen vaiheen 2 piirtoa vastaan kuten tiketissä
   030. Ero perusmuotoon kirjataan: reunapikseleissä, joissa yhden symbolin osat kohtaavat, unionimuoto antaa unionin
   peiton.
-- [] Toimitettava sovellus: asetus on Avalonian dialogissa (`CreateSvgCoursesDialog`) käännöksineen, ja @Pauli on
+- [ ] Toimitettava sovellus: asetus on Avalonian dialogissa (`CreateSvgCoursesDialog`) käännöksineen, ja @Pauli on
   kokeillut vientiä trial-paketista.
-- [] Ajot: täysi ajo (`wip/linux/<nimi>`, `--base dev`) ja SVG-silmukka menevät läpi.
+- [ ] Ajot: täysi ajo (`wip/linux/<nimi>`, `--base dev`) ja SVG-silmukka menevät läpi.
 
 **Lisätiedot**
 
-- **Kesken** (3.12., kiintiö loppumassa). Haarassa `feature/svg-union-form` on tehty: `IPathGeometry` ja
-  `Skia_PathGeometry`, `PaletteCutter.Union`, `StrokedShape.GetStrokeShapes`, SVG:n unionimuoto (`data-u`, osumakerros
-  `data-h`), asetus dialogissa (en, fi) ja `PaletteCutterUnionTests`. Skian väärien unionien syyt ja korjaukset ovat
-  Record.md:n kohdassa "The causes of the wrong unions of Skia". Tehty myös: ääriviivojen suuntaus sisäkkäisyyden
-  mukaan (`OrientForNonzero`, 9203ed14), vähimmäispituus (`ShortestStrokedPath`, 0,5 mm, mittaamatta OCADista),
-  uudelleenyritys neljänneskierroksin ja varakeino, ja `UnionFormTests`. LordHill.ocd:n kaikki 32 palettileikkuria
-  yhdistyvät oikein (`tools/union-probe`, `UnionProbe.dll all <kartta> 20`), ja McHugh Creek.omap:n 20:stä 19: sen
-  musta poikkeaa 7 805 paksussa näytteessä (Record.md, "The causes of the wrong unions of Skia"). Täysi ajo 1ff6903b:stä
-  (`wip/linux/svg-union-form` 41a44ab5: Tests 47200517041, Build 47200517222) ja SVG-silmukka (`svg/svg-union-form`
-  b2b5ef6b: 47200577668) ovat käynnissä; tulokset luetaan `../SvgDevLoop/wait-run.sh <ajo>`. McHugh Creek.omap:n
-  tarkistus on kesken. Käännökset muihin kieliin puuttuvat.
+- **Toteutus** (haara `feature/svg-union-form`, 43b1c348, juurtuu haaraan `feature/svg-encoding`, ei yhdistetty):
+  - 876c8937 tekee polkugeometrian (`IPathGeometry`, `Skia_PathGeometry`), palettileikkurin unionin
+    (`PaletteCutter.Union`), viivamuodon kynänjäljet (`StrokedShape.GetStrokeShapes`), SVG:n unionimuodon ja asetuksen
+    Avalonian dialogissa (`CreateSvgCoursesDialog`, englanniksi ja suomeksi).
+  - 7c03eef4, bfc7a73b, 71acc7cf, 9203ed14 ja 43b1c348 poistavat Skian väärien unionien syyt (Record.md, "The causes of
+    the wrong unions of Skia"). 1ff6903b jättää lyhimmät viivamuodot pois myös siitä, mihin testit unionia vertaavat.
+    Testit ovat `PaletteCutterUnionTests` (8) ja `UnionFormTests` (3).
+  - Ajot: 1ff6903b:n täysi ajo meni läpi (`wip/linux/svg-union-form` 41a44ab5, `--base dev`: Tests 47200517041, Build
+    47200517222, trial 4.0.432.220; Skia 828, MapModel 423, PurplePen 1 290, PDF 134 ja WPF 76 testiä), ja sen
+    SVG-silmukka 47200577668 (`svg/svg-union-form` b2b5ef6b) antoi 885 läpi, 0 epäonnistunutta, 2 odottavaa ja 16
+    selaimelle erotettua. Kärjen 43b1c348 täysi ajo (a1a9bae5: Tests 47203846045, Build 47203846166) ja SVG-silmukka
+    (89697042: 47203896104) ovat käynnissä; tulokset luetaan `../SvgDevLoop/wait-run.sh <ajo>`.
+
+- **Istunnon ratkaisut toteutuksessa** (@Pauli, 3.12.: "työn jälkeen kerrot ratkaisut ja korjataan sitten jos on
+  tarpeen"):
+  - Kartioleikkaukset (pyöreät päät ja liitokset, ellipsit ja kaaret) tulevat unioniin neliöllisinä Bezier-käyrinä
+    0,0001 mm:n sisällä (`PaletteCutter.UnionTolerance`, kymmenesosa SVG-viennin koordinaattien askeleesta), koska
+    Skia yhdisti väärin kahden lähes saman ympyrän kaaret. Kuutiolliset ja neliölliset käyrät säilyvät sellaisinaan.
+    Kriteeri "Unioni säilyttää käyrät" ei siis täyty sanatarkasti. SVG kirjoittaa kartioleikkauksen elliptisenä
+    kaarena (`Svg_GraphicsTarget.AddConic`), mutta unionissa ei nyt ole kartioleikkauksia.
+  - Kynänjäljen toleranssi on 0,001 mm (`PaletteCutter.StrokeShapeTolerance`), yksi SVG-viennin koordinaattien askel,
+    jolla tiedosto kirjoittaa ääriviivan. Skian resoluutioskaala on 1 / (4 · toleranssi), ja testi
+    `StrokeShapeIsWithinTheTolerance` mittaa ääriviivan poikkeaman.
+  - Kynänjäljestä jäävät pois sisäkulmien piikit, joiden päät ovat alle puolen säteen päässä toisistaan: niiden
+    kolmiot ovat kynänjäljen sisällä.
+  - Alle 0,5 mm:n viivamuodot jäävät unionista pois (`PaletteCutter.ShortestStrokedPath`, @Pauli 3.12.). Arvoa ei ole
+    mitattu OCADista.
+  - Kun Skia ei anna unionia, `Unite` yrittää polkuja neljänneskierroksin käännettyinä, ja `PaletteCutter.Union`
+    yhdistää ryhmän puolikkaittain. Ääriviiva, jota mikään unioni ei ota, jää sellaisenaan (`UniteOrKeep`): se on
+    nonzero-säännöllä, joten unioni kattaa sen pisteet.
+  - Kukin kuvion palettileikkuri on yksi kuviotäyttö palettileikkurin unionin alla, ei alueryppäittäin. Palettileikkurin
+    peitoilla on sama kokoonpano, joten yksi kuvio tai yksi laajennus unionin rajojen yli antaa samat viivat kuin
+    ryppäät. Kriteeri "Unionimuoto on SVG-viennin asetus" ei siis täyty sanatarkasti.
+  - Osumakerros käyttää arvoa `pointer-events:painted`, ei `fill`. Kerroksessa ovat peitot kuten perusmuodossa, ja
+    viivamuoto on siinä polku kynällä: arvolla `fill` sen osuma-alue olisi suljetun polun sisus. Arvo `painted` ottaa
+    täytön ja kynän siellä, missä ne eivät ole `none`, eikä `visibility:hidden` vaikuta siihen.
+  - Glyyfien ääriviivat antaa `EnhancedTypeface.GetTextPath` kuten PDF-kohteessa, ei `SKFont.GetGlyphPath`: samat
+    HarfBuzzin muotoilemat glyyfit samoista fonteista ja korvaavista fonteista kuin Skian piirrossa.
+  - `Map` saa polkugeometrian kolmannessa konstruktorissa (`Map(ITextMetrics, IFileLoader, IPathGeometry)`). Unioni
+    ilman polkugeometriaa heittää `MapUsageException`in. PurplePenCore saa sen palveluista (`Services.PathGeometry`),
+    ja AvPurplePen rekisteröi `Skia_PathGeometry`n.
+
+- **Auki:**
+  - Unioni on oikea `LordHill.ocd`:n kaikissa 32 palettileikkurissa ja `McHugh Creek.omap`:n 20:stä 19:ssä. Sen musta
+    palettileikkuri (5 298 peittoa) poikkeaa 7 805 paksussa näytteessä, eikä Skia ilmoita virhettä. Todennäköinen syy
+    ovat jyrkänteet, joilla on suorat päät ja terävät liitokset; sitä ei ole jäljitetty. `TeanawayValley.ocd` ja
+    `teanaway.omap` ovat tarkistamatta (`tools/union-probe`, `UnionProbe.dll all <kartta> 20`).
+  - Kuvat: unionimuodon SVG:tä ei ole verrattu Chromiumissa.
+  - Asetuksen teksti on englanniksi ja suomeksi; muut käännökset puuttuvat.
+  - @Pauli ei ole kokeillut vientiä trial-paketista.
 
 - **Hyväksyntä.** @Pauli hyväksyi tämän tiketin, sen istunnon valinnat ja sen ehdottamat nimet 3.12. Istunto kirjoitti
   sen luonnoksena samana päivänä. Haara on `feature/svg-union-form`. Se rakentuu tiketin 030 SVG:n koodaukselle, joten
