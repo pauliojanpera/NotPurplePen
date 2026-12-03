@@ -64,7 +64,8 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
   Record.md:n kohdassa "The causes of the wrong unions of Skia". Tehty myös: ääriviivojen suuntaus sisäkkäisyyden
   mukaan (`OrientForNonzero`, 9203ed14), vähimmäispituus (`ShortestStrokedPath`, 0,5 mm, mittaamatta OCADista),
   uudelleenyritys neljänneskierroksin ja varakeino, ja `UnionFormTests`. LordHill.ocd:n kaikki 32 palettileikkuria
-  yhdistyvät oikein (`tools/union-probe`, `UnionProbe.dll all <kartta> 20`). Täysi ajo 1ff6903b:stä
+  yhdistyvät oikein (`tools/union-probe`, `UnionProbe.dll all <kartta> 20`), ja McHugh Creek.omap:n 20:stä 19: sen
+  musta poikkeaa 7 805 paksussa näytteessä (Record.md, "The causes of the wrong unions of Skia"). Täysi ajo 1ff6903b:stä
   (`wip/linux/svg-union-form` 41a44ab5: Tests 47200517041, Build 47200517222) ja SVG-silmukka (`svg/svg-union-form`
   b2b5ef6b: 47200577668) ovat käynnissä; tulokset luetaan `../SvgDevLoop/wait-run.sh <ajo>`. McHugh Creek.omap:n
   tarkistus on kesken. Käännökset muihin kieliin puuttuvat.

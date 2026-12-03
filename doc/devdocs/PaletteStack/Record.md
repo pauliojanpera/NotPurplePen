@@ -1084,8 +1084,12 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
     nonzero rule (186 227). `Unite` turns each contour by its depth, the number of the other contours that contain a
     point of it (`OrientForNonzero`).
   - When the path operations give no union, `Unite` tries the paths turned by each quarter turn, and where none gives
-    one, `PaletteCutter.Union` keeps the outlines of the group, each made explicit alone. Then 31 of the 32 palette
-    cutters of LordHill.ocd unite right, and none is left without a union; the brown one differs at 45 thick samples.
+    one, `PaletteCutter.Union` unites the group by halves, each half the same way down to single outlines, which stay
+    as they are (`UniteOrKeep`, 43b1c348): a stroke shape is under the nonzero rule, so the union holds its points.
+  - The check of all palette cutters (`UnionProbe.dll all <map> 20`, Dec 3): all 32 of LordHill.ocd unite right, and
+    19 of the 20 of McHugh Creek.omap. Its black palette cutter (5 298 coverages) differs at 7 805 thick samples: Skia
+    gives a wrong union there without a failure. The cliffs with flat caps and miter joins, whose outlines Skia
+    simplifies wrongly alone, are the likely cause; it is not traced. The two other maps of phase 0 are not checked.
   - The other options were: an operation with its operands turned by quarter turns, kept where the turns agree (the
     outline of the contour line was wrong at all four turns, and two of them gave the same wrong result); leaving out
     all spikes (it changed 32 outlines of short dashes with bevel joins); a check of the lengths of the pieces next to a
