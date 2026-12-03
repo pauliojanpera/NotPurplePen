@@ -10,8 +10,6 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
 
 **Hyväksymiskriteerit**
 
-<!-- Luonnoksen kriteerit ovat alustavia. -->
-
 - [] Polkugeometria (`IPathGeometry`, ehdotettu nimi): Graphics2D:n rajapinta antaa polun kynänjäljen kynälle
   (`Stroke`) ja geometriselle toleranssille, polkujen unionin käyrineen ja tekstijuosteen (`TextShape`) glyyfien
   ääriviivat. `Map` saa sen konstruktorissaan kuten `ITextMetrics`in, joten MapModel ei viittaa muuhun
@@ -60,8 +58,9 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
 
 **Lisätiedot**
 
-- **Luonnos.** Tätä ei toteuteta. @Pauli hyväksyy sen ensin tiketiksi, joka ei ole enää luonnos, ja vasta sitten se
-  toteutetaan (@Pauli, 21.11. ja 23.11.). Luonnos ei aseta vaatimuksia muulle työlle.
+- **Hyväksyntä.** @Pauli hyväksyi tämän tiketin, sen istunnon valinnat ja sen ehdottamat nimet 3.12. Istunto kirjoitti
+  sen luonnoksena samana päivänä. Haara on `feature/svg-union-form`. Se rakentuu tiketin 030 SVG:n koodaukselle, joten
+  se juurtuu haaraan `feature/svg-encoding`, ellei tiketti 030 ole jo `dev`issä.
 
 - **Lähtökohta.** SVG:llä on kaksi muotoa (@Pauli, 25.11., kysymys 8): "voiko tästä rakentaa kaksitoimisen niin, että
   leikkurien unionit olisivat suoraviivaisesti saatavilla litistämistä varten (ja nämä ääriviivaistamiset mietittynä

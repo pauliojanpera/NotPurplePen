@@ -1055,6 +1055,12 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
   - A piece of a Bezier curve is a Bezier curve of the same degree (de Casteljau). So the edges of the union are
     pieces of the curves of the clipping objects, and only the places of the intersections are computed numerically.
     A polyline changes the shape by up to its tolerance, where no approximation is necessary.
+- **The approval of ticket 032** (Dec 3). @Pauli approved [032](tickets/032-svg-union-form.md), the union form of the
+  SVG with the union of a palette cutter and the stroke shape, with the choices of the session and the names that it
+  proposes (`PaletteCutter.Union`, `IPathGeometry`). The choices of the session: the outlines of the glyphs of a text
+  run come through the same interface, the conics of Skia are written as elliptical arcs, and the explicit union of
+  the areas of an area cluster clips its pattern fill in the union form. Its branch is `feature/svg-union-form`, rooted
+  at `feature/svg-encoding` unless ticket 030 is in `dev` already.
 - **The draft 031 stays a draft** (Dec 3, the question of the session). @Pauli chose option B: the draft 031 stays a
   draft until the ticket of the rendering modes is written, as its reduction reduces the ink separations that only
   that ticket makes. Its part of the model alone would not be reachable: the draft has no criterion that sets the

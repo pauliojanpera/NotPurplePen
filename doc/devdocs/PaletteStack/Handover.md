@@ -54,7 +54,8 @@ sizes of the layout texts, is approved and not made now: it does not affect the 
 
 1. Finish ticket [030](tickets/030-svg-encoding.md): mark "Toimitettava sovellus" when @Pauli has tried the export
    from the trial package 4.0.431.220. The merge of `feature/svg-encoding` into `dev` is his.
-2. The draft [032](tickets/032-svg-union-form.md), the union form of the SVG, comes after ticket 030.
+2. Make ticket [032](tickets/032-svg-union-form.md), the union form of the SVG (approved Dec 3), on
+   `feature/svg-union-form` on top of `feature/svg-encoding`. It starts from the cause of the wrong union of phase 0.
 3. The ticket of the common structure of the vector files with the content of `Map`, and of the flag that leaves the
    content out, after the ticket of the union form. Ask its questions early, and give it to @Pauli for approval. The
    PDF ticket uses the same structure.
@@ -70,7 +71,6 @@ A draft is implemented only after @Pauli approves it as a ticket.
 ## Waiting on @Pauli
 
 - **Ticket 030.** The export from the trial package 4.0.431.220 is not tried, and the merge into `dev` is @Pauli's.
-- **The draft 032.** It is implemented only after @Pauli approves it as a ticket.
 - **The scope of the epic.** [Ticket 000](tickets/000-palette-stack.md) is a draft. The transparency flattening is
   outside it. @Pauli returns to it later (Nov 25).
 - **Offering upstream.** No branch is offered upstream yet. @Pauli returns to it later (Nov 25).
