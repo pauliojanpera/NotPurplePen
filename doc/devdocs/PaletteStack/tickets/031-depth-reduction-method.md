@@ -13,6 +13,7 @@ Kartan vienti yhden bitin syvyiseksi CMYK-rasteriksi typistää jokaisen musteen
 - [] Kahdella musteella voi olla sama CMYK-ulkoasu ja eri typistysmenetelmä.
 - [] Nykyinen piirto ei muutu. Typistys on vientireitin asia, eikä se kuulu vaiheisiin 1 ja 2.
 - [] Jokainen koodaus, joka kirjaa mustedataa, kirjaa myös menetelmän. Menetelmä säilyy tuonnin ja viennin kierroksessa.
+- [] Nelivärireitillä kunkin musteen osuus prosessikanavasta typistetään sen omalla menetelmällä, ja kanavan bitit ovat typistysten unioni. Saman menetelmän musteet yhdistetään ennen typistystä.
 - [] Testit kattavat kartan, jossa kaksi mustetta on samalla CMYK-ulkoasulla ja eri menetelmällä, ja jossa niitä käyttävien palettivärien peitot ovat päällekkäin.
 
 **Lisätiedot**
@@ -23,7 +24,7 @@ Kartan vienti yhden bitin syvyiseksi CMYK-rasteriksi typistää jokaisen musteen
 
 - **Symboliston suunnittelija valitsee symbolille palettivärin** omalla perusteellaan, symbolilajin tai muun kriteerin mukaan (@Pauli). Kun sama ulkoasu tarvitaan kahdella menetelmällä, palettivärit viittaavat eri musteisiin, joilla on sama CMYK-ulkoasu ja eri menetelmä. Kaksi mustetta samalla ulkoasulla on jo nyt mahdollista, koska spottimuste on oma identiteettinsä.
 
-- **Auki: nelivärireitin latistus.** Kun kartta viedään prosessimusteille, spottimusteet muunnetaan C:ksi, M:ksi, Y:ksi ja K:ksi, eikä menetelmä seuraa mukana. Kaksi eri menetelmän mustetta päätyy silloin samaan kanavaan, ja kanavasta typistetään yksi bitti; peittoja ei voi typistää erikseen ja yhdistää jälkikäteen, koska kahden 50 %:n rasterin unioni on noin 75 % eikä 100 %. Musteilla ei ole keskinäistä järjestystä — järjestys on palettivärin ominaisuus (`Priority`) — joten ratkaisusääntö ei tule järjestyksestä.
+- **Nelivärireitti** (@Pauli, 3.12., vaihtoehto A4). Kun kartta viedään prosessimusteille, spottimusteet muunnetaan C:ksi, M:ksi, Y:ksi ja K:ksi, ja useamman musteen osuudet voivat osua samaan kanavaan. Kunkin musteen osuus kanavasta typistetään sen omalla menetelmällä, ja kanavan bitit ovat näiden typistysten unioni. Saman menetelmän musteet yhdistetään ennen typistystä, koska samat kuviot osuisivat piste pisteen päälle. Musteet yhdistyvät kanavaan kertolaskuna, 1 − Π(1 − sᵢ·kᵢ), kuten speksin simuloitu päällepainatus ne yhdistää (luku 04, "The rendering modes"), ja riippumattomien kuvioiden unioni antaa saman odotusarvon: kahden 50 %:n peiton päällekkäisyys on 75 %. Eri menetelmien kuvioiden korrelaatio näkyy päällekkäisyyksissä peiton poikkeamana ja interferenssikuviona, mutta tilanne on äärimmäinen reunatapaus (@Pauli). Typistys ei näin tarvitse palettitietoa, musteiden järjestystä eikä menetelmäkarttaa.
 
 - **Menetelmää ei voi kirjata mihinkään yleiseen vektoriformaattiin.** PostScript, PDF, PCL ja PCL XL antavat typistyksen parametrit, ja kaikissa neljässä se on kynnystaulukko tai pistefunktio. SVG, XPS ja CGM eivät anna mitään. Lähin on JDF, joka nimeää menetelmän tyyppinä (`AM`, `FM`, `Hybrid`), mutta se on työmääräin eikä grafiikkaformaatti, ja se nimeää menetelmän työlle eikä värille. Syy ei ole tekninen: virheenhajotuksen voisi määritellä bitilleen kuten PNG:n suodattimet tai CCITT G4 on määritelty. Sitä ei vain ole tehty, koska rasterointi on RIP-valmistajien kilpailuetu ja PostScriptin halftone-malli on valoladonnan AM-rasterista vuodelta 1985.
 

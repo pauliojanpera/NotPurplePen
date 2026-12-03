@@ -980,6 +980,23 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
   - Before the criterion is met, the session finds the cause of the five images that no commit explains. Their Skia
     baselines did not move: `isomlines`, `isomlines9`, `isomlines_light` and `isomlines9_light` (81 pixels each), and
     `marymoor11_lowerlayers` (1 pixel).
+- **The depth reduction on the four-colour route** (Dec 3, the question of the session on the draft 031). @Pauli chose
+  option A4. When the map goes to the process inks, the share of each ink in a process channel is reduced with the
+  method of that ink, and the bits of the channel are the union of these reductions. The inks with the same method are
+  combined before the reduction, as their patterns would put dot on dot. The inks combine into a channel by
+  multiplication, 1 − Π(1 − sᵢkᵢ), as the simulated overprinting of the specification combines them, and the union of
+  independent patterns gives the same expected value. So the reduction needs no palette color, no order of the inks
+  and no map of the methods.
+  - The draft held that the shares cannot be reduced apart and united, as the union of two screens of 50 % is about
+    75 % and not 100 %. In the model of the inks, 75 % is the value of the channel. 100 % is the sum of the shares,
+    which no model of layers of ink gives.
+  - A correlation of the patterns of different methods shows where the inks overlap, as a wrong coverage and an
+    interference pattern. @Pauli: the overlap is an extreme edge case.
+  - The other options were the method of the ink that alone gives the value of the channel, with the order of
+    `Map.AllInks` (A2) or the default method (A1) where several inks give it, and the methods of the spot inks only on
+    a device that has a channel for them (B). A2 and A1 need a map of the methods in each channel, and an error
+    diffusion bound to its region also where inks of different methods meet side by side. The palette order (A3) is not
+    an option, as the reduction sees only the ink separations.
 - **The place of the SVG encoding** (Nov 24, the question of the session). @Pauli chose: `Map_Svg` of NotPurplePen
   comes to the new dev, and the encoding replaces its path of the palette colors. `Svg_GraphicsTarget` gives an
   encoding (`IPaletteStackEncodingProvider`), as `Skia_GraphicsTarget` gives `SkiaEncoding`, and the SVG encoding
