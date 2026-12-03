@@ -58,6 +58,14 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
 
 **Lisätiedot**
 
+- **Kesken** (3.12., kiintiö loppumassa). Haarassa `feature/svg-union-form` on tehty: `IPathGeometry` ja
+  `Skia_PathGeometry`, `PaletteCutter.Union`, `StrokedShape.GetStrokeShapes`, SVG:n unionimuoto (`data-u`, osumakerros
+  `data-h`), asetus dialogissa (en, fi) ja `PaletteCutterUnionTests`. Skian väärien unionien syyt ja korjaukset ovat
+  Record.md:n kohdassa "The causes of the wrong unions of Skia". Seuraavaksi: commit `ToWinding` (`Unite`),
+  vähimmäispituutta lyhyempien polkujen jättäminen pois (@Pauli, 3.12., arvo mitataan OCADista), kaikkien
+  palettileikkurien tarkistus mittarilla (`tools/union-probe`, `UnionProbe.dll all <kartta> <tulokset> 20`), SVG:n
+  testit, SVG-silmukka ja täysi ajo (`wip/linux/svg-union-form`, `--base dev`). Käännökset muihin kieliin puuttuvat.
+
 - **Hyväksyntä.** @Pauli hyväksyi tämän tiketin, sen istunnon valinnat ja sen ehdottamat nimet 3.12. Istunto kirjoitti
   sen luonnoksena samana päivänä. Haara on `feature/svg-union-form`. Se rakentuu tiketin 030 SVG:n koodaukselle, joten
   se juurtuu haaraan `feature/svg-encoding`, ellei tiketti 030 ole jo `dev`issä.

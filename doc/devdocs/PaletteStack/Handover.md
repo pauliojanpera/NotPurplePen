@@ -31,10 +31,8 @@ these tickets, each with its branch and with its description in `prs/`:
 - 009 the coverage prototypes of the hatchings and the area patterns. The collector is removed.
 - 010 pass 2 and the Skia encoding, with 028, the pattern fill of an area cluster once in the union of its areas.
 
-Ticket [027](tickets/027-ocad-blend-mode-tests.md), the tests of OCAD's blend modes and opacity, is done. Its oracle
-[oracles/ocad-blend-modes.md](oracles/ocad-blend-modes.md) gives how OCAD's view, its PNG export and its PDF export
-apply B and α, and [Record.md](Record.md), "The results of ticket 027", what the PDF encoding and the rendering modes
-need of it.
+Ticket [027](tickets/027-ocad-blend-mode-tests.md), the tests of OCAD's blend modes and opacity, is done: its oracle
+[oracles/ocad-blend-modes.md](oracles/ocad-blend-modes.md), and [Record.md](Record.md), "The results of ticket 027".
 
 `basewithfixes` is at 55b6b6e3d, without `fix/overlapping-patterns`. `dev` is the new dev: the old `dev` merged with
 the strategy `ours` into `dev-next` (b0221bdff, Nov 25), whose tree it keeps (a777b4aab; `wip/linux/dev-next`: Tests
@@ -55,7 +53,8 @@ sizes of the layout texts, is approved and not made now: it does not affect the 
 1. Finish ticket [030](tickets/030-svg-encoding.md): mark "Toimitettava sovellus" when @Pauli has tried the export
    from the trial package 4.0.431.220. The merge of `feature/svg-encoding` into `dev` is his.
 2. Make ticket [032](tickets/032-svg-union-form.md), the union form of the SVG (approved Dec 3), on
-   `feature/svg-union-form` on top of `feature/svg-encoding`. It starts from the cause of the wrong union of phase 0.
+   `feature/svg-union-form` on top of `feature/svg-encoding`. In flight (Dec 3): the ticket's "Kesken" gives what is
+   made and the next commands, and [Record.md](Record.md), "The causes of the wrong unions of Skia", the causes.
 3. The ticket of the common structure of the vector files with the content of `Map`, and of the flag that leaves the
    content out, after the ticket of the union form. Ask its questions early, and give it to @Pauli for approval. The
    PDF ticket uses the same structure.

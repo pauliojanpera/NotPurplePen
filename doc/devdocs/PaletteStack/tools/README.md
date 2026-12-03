@@ -37,6 +37,10 @@ Python 3 with Pillow, git, the GitHub CLI signed in to the repository, and the .
   shows with a trial build.
 - `LinuxMapModelTestRun/` is a project that runs test files of `Test_MapModel` on Linux, as `src/Testing/LinuxTestRun`
   runs those of `PurplePen_Tests`.
+- `union-probe/` is the probe of ticket 032: it unites the outlines of the clipping objects of the palette cutters of
+  a map with the geometric conversions of Skia, and checks each union with samples without antialiasing (`all`,
+  `unite`), and finds and reduces the cases that Skia unites wrongly (`minimize`, `variants`, `centerline`, `spikes`).
+  Its commands are in `Program.cs`. Record.md, "The causes of the wrong unions of Skia", gives what it found.
 - `ticket-009/` holds the check of the choices of ticket 009, a test file for `Map_Skia.Tests` that compares their
   coverage with the drawing (`PatternPrototypeCheck.cs`), and the count of the hatchings and the area patterns of the
   test maps (`CountPatterns.cs`, with its output).

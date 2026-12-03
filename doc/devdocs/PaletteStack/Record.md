@@ -1055,6 +1055,36 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
   - A piece of a Bezier curve is a Bezier curve of the same degree (de Casteljau). So the edges of the union are
     pieces of the curves of the clipping objects, and only the places of the intersections are computed numerically.
     A polyline changes the shape by up to its tolerance, where no approximation is necessary.
+- **The causes of the wrong unions of Skia** (Dec 3, ticket 032, `tools/union-probe/`). The brown palette cutter of
+  LordHill.ocd has 849 palette color coverages and 2 271 outlines at the tolerance 0.001 mm. United by pairs as phase 0
+  united a run, one operation of 2 270 is wrong, at level 7 (318 thick samples at 20 for each mm). The probe reduced it
+  and found three causes; the samples check each operation against its operands, each drawn with its own fill type.
+  - Two pieces of a contour line, 0.14 mm wide with round caps, meet at (4.30, -98.56). The conics of their caps lie
+    nearly on one circle: their centers and radii differ by 0.00001 to 0.00005 mm. `Op`, `OpBuilder` and `Simplify` of
+    the two together leave one out (75 875 thick samples at 400 for each mm). With the conics at the joint made
+    quadratic, in either piece, or with one piece moved 0.0001 mm, the union is right. Half discs of nearly one circle
+    alone unite right, so the case needs the outlines around the caps. `Skia_PathGeometry.Unite` makes all conics
+    quadratic within `PaletteCutter.UnionTolerance` (0.0001 mm).
+  - The stroker takes the inner side of each join through the pivot and back (`HandleInnerJoin` of SkStrokerPriv).
+    `Simplify` of the outline of one contour line (289 pieces) makes its inner side between such spikes a straight
+    line. The smallest case is four cubic curves, 0.14 mm wide with round joins (the test
+    `StrokeShapeOfAWavyLineUnitesRight`), wrong at each resolution scale from 1 to 4 000 and with each join.
+    `Skia_PathGeometry.GetStrokeShape` leaves out the spikes whose ends lie closer than half the radius: their
+    triangles lie within the stroke shape. This changed none of the 12 263 stroke outlines of LordHill.ocd and McHugh
+    Creek.omap (samples at 40 for each mm), and the outlines of LordHill.ocd then all simplify right.
+  - Degenerate strokes: after the two fixes, 4 of the 8 194 stroke outlines of McHugh Creek.omap still simplify
+    wrongly. They are cliffs with flat caps and miter joins; one is a closed loop of 0.15 by 0.08 mm with a pen of
+    0.2 mm, which gives no result. @Pauli: a path shorter than a reasonable minimum length can be left out, as OCAD
+    does; the limit is to be measured in OCAD (Dec 3).
+  - The results of the path operations fill under the even-odd rule, and their holes need not wind against their
+    outlines. `Unite` turns them with `ToWinding` before `Map` fills them under the nonzero rule. Without it, the holes
+    and the insides of closed contour lines were filled, which the first checks of whole palette cutters took for
+    faults of Skia.
+  - The other options were: an operation with its operands turned by quarter turns, kept where the turns agree (the
+    outline of the contour line was wrong at all four turns, and two of them gave the same wrong result); leaving out
+    all spikes (it changed 32 outlines of short dashes with bevel joins); a check of the lengths of the pieces next to a
+    spike (the stroker writes very short lines at the joins, so it kept the spikes that fail); leaving out the pieces
+    of length 0 (no effect).
 - **The approval of ticket 032** (Dec 3). @Pauli approved [032](tickets/032-svg-union-form.md), the union form of the
   SVG with the union of a palette cutter and the stroke shape, with the choices of the session and the names that it
   proposes (`PaletteCutter.Union`, `IPathGeometry`). The choices of the session: the outlines of the glyphs of a text
