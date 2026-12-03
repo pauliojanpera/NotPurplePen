@@ -54,7 +54,7 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
   peiton.
 - [ ] Toimitettava sovellus: asetus on Avalonian dialogissa (`CreateSvgCoursesDialog`) käännöksineen, ja @Pauli on
   kokeillut vientiä trial-paketista.
-- [ ] Ajot: täysi ajo (`wip/linux/<nimi>`, `--base dev`) ja SVG-silmukka menevät läpi.
+- [x] Ajot: täysi ajo (`wip/linux/<nimi>`, `--base dev`) ja SVG-silmukka menevät läpi.
 
 **Lisätiedot**
 
@@ -68,8 +68,8 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
   - Ajot: 1ff6903b:n täysi ajo meni läpi (`wip/linux/svg-union-form` 41a44ab5, `--base dev`: Tests 47200517041, Build
     47200517222, trial 4.0.432.220; Skia 828, MapModel 423, PurplePen 1 290, PDF 134 ja WPF 76 testiä), ja sen
     SVG-silmukka 47200577668 (`svg/svg-union-form` b2b5ef6b) antoi 885 läpi, 0 epäonnistunutta, 2 odottavaa ja 16
-    selaimelle erotettua. Kärjen 43b1c348 täysi ajo (a1a9bae5: Tests 47203846045, Build 47203846166) ja SVG-silmukka
-    (89697042: 47203896104) ovat käynnissä; tulokset luetaan `../SvgDevLoop/wait-run.sh <ajo>`.
+    selaimelle erotettua. Kärjen 43b1c348 täysi ajo meni läpi (a1a9bae5: Tests 47203846045, Build 47203846166, trial
+    4.0.433.220; samat testimäärät), samoin sen SVG-silmukka 47203896104 (89697042: 885 läpi, 0 epäonnistunutta).
 
 - **Istunnon ratkaisut toteutuksessa** (@Pauli, 3.12.: "työn jälkeen kerrot ratkaisut ja korjataan sitten jos on
   tarpeen"):
@@ -105,6 +105,10 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
     palettileikkuri (5 298 peittoa) poikkeaa 7 805 paksussa näytteessä, eikä Skia ilmoita virhettä. Todennäköinen syy
     ovat jyrkänteet, joilla on suorat päät ja terävät liitokset; sitä ei ole jäljitetty. `TeanawayValley.ocd` ja
     `teanaway.omap` ovat tarkistamatta (`tools/union-probe`, `UnionProbe.dll all <kartta> 20`).
+  - **Kesken** (3.12.): mustan palettileikkurin jäljitys. Sen ääriviivat (12 077) muodostavat 1 499 ryhmää, ja Skia
+    yhdistää kaikki muut paitsi suurimman, 2 836 ääriviivaa: siitä se ei anna unionia
+    (`UnionProbe.dll unite <kartta> 34 0 <tulokset> groupcheck 20`), joten `UniteOrKeep` yhdistää sen puolikkaittain.
+    Seuraavaksi selvitetään, missä puolituksen vaiheessa tulos menee vääräksi.
   - Kuvat: unionimuodon SVG:tä ei ole verrattu Chromiumissa.
   - Asetuksen teksti on englanniksi ja suomeksi; muut käännökset puuttuvat.
   - @Pauli ei ole kokeillut vientiä trial-paketista.
