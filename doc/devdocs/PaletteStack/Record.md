@@ -1001,7 +1001,8 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
     flattening, with the outlines designed and built". The first question of the ticket is how `Map` builds the union
     of each palette cutter once and keeps it as a derived value. The failed path operations of phase 0 of the
     flattening work are the reason for this work (@Pauli, Dec 3), and the primary objective of section 05 of the
-    specification asks the same.
+    specification asks the same. The sources answer the question, and the draft 032 gives the work ("The union of a
+    palette cutter through Skia", Dec 3).
   - Curves need no handling for a resolution (@Pauli, Dec 3): they are vector geometry, as the edges of the areas are.
     A hairline is not drawn (D-5), and the dashes shorter than a pixel are a channel conversion at the resolution of a
     drawing ("The dashes shorter than a pixel", Nov 23), which an output that is independent of the resolution does
@@ -1041,6 +1042,19 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
     offset of a cubic Bezier curve is an algebraic curve of degree 10 (Farouki and Neff 1990), so each implementation
     approximates it, and the hard cases are the joins, the caps, the miter limit and the curves whose radius is less
     than half the width of the line.
+- **The union of a palette cutter through Skia** (Dec 3, a question of the session on the ticket of the union form).
+  The session asked how `Map` builds the union of a palette cutter. Its options were Skia's path operations through
+  Graphics2D (A), and a union of polygons on an integer grid with Clipper2, after the curves are made polylines within
+  a geometric tolerance (B). It recommended B, as the predicates on an integer grid are exact. @Pauli: polylines give
+  wrong shapes ("murtoviivat antavat vääriä muotoja"), and Skia already has the tools for the union. The sources
+  answer the question: the specification makes the union a derived value of the palette cutter, "The stroke shape
+  through Graphics2D" gives the model in which `Map` gets the geometry from an interface of Graphics2D that Skia
+  implements, and the wish of Nov 25 makes the union explicit. So the union keeps the curves of the clipping objects,
+  and Skia makes it with its path operations (`SKPath.Op`, `SKPath.Simplify`, `SKPath.OpBuilder`). The draft
+  [032](tickets/032-svg-union-form.md) gives the work, which starts from the cause of the wrong union of phase 0.
+  - A piece of a Bezier curve is a Bezier curve of the same degree (de Casteljau). So the edges of the union are
+    pieces of the curves of the clipping objects, and only the places of the intersections are computed numerically.
+    A polyline changes the shape by up to its tolerance, where no approximation is necessary.
 - **The draft 031 stays a draft** (Dec 3, the question of the session). @Pauli chose option B: the draft 031 stays a
   draft until the ticket of the rendering modes is written, as its reduction reduces the ink separations that only
   that ticket makes. Its part of the model alone would not be reachable: the draft has no criterion that sets the

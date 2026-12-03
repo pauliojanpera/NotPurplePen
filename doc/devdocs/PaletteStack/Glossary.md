@@ -405,6 +405,16 @@ The section "Words that are not names" lists the words that are not used as name
   same region as a clipping path with a path for each area of the cluster, with the fill rule of the area, as SVG
   clips to the union of the children of a clipping path (@Pauli, Nov 25). `fix/overlapping-patterns`
   makes the same path in the old drawing (`OverlappingAreas.Group.GetUnionPathKey`).
+- **`PaletteCutter.Union`** (proposed name) · palettileikkurin unioni · *union of a palette cutter* — The true union of
+  the clipping objects of a palette cutter, as one filled path. Its contours do not cross or overlap, and a hole winds
+  against the contour that holds it, so each fill rule fills the same region and a reader does not compute the union
+  again. Its edges are pieces of the curves of the clipping objects, divided where they cut each other: it keeps the
+  curves, as polylines give wrong shapes (@Pauli, Dec 3). It takes a filled shape by its fill rule, a stroked shape as
+  its stroke shape, a run of dashes as the stroke shapes of its dashes, and a text run as the outlines of its glyphs.
+  It takes the clipping objects of the palette color coverages (`SymbolCoverage.ClippingObjects`), and no resolution
+  of a drawing. It is a derived value of the palette cutter, the same for all channels, which the first read makes.
+  Skia makes it with its path operations, through Graphics2D (`IPathGeometry`, proposed name). The union form of the
+  SVG writes it. The draft 032.
 - **kokoonpano, samanlainen kokoonpano, normaalimuoto, perusalue, siirtosymmetria** · *configuration, equivalent
   configuration, normal form, fundamental domain, translation symmetry* — The palette color, G and the effective affine
   transformation M of a palette color coverage of a symbol. M comes from the `Symbol` and from G. The palette color
@@ -533,6 +543,13 @@ The section "Words that are not names" lists the words that are not used as name
   calls it the stroke shape. PostScript makes its outline with `strokepath`, and Skia with `FillPathWithPaint`. With
   round caps and joins, it is the Minkowski sum of the path and a disk as wide as the pen, that is the area that the
   disk sweeps. METAFONT and MetaPost call its boundary the envelope.
+- **`IPathGeometry`** (proposed name) · polkugeometria · *path geometry* — The interface of Graphics2D that gives `Map`
+  the geometric conversions of a graphics library: the stroke shape of a path for a stroke (`Stroke`) and a geometric
+  tolerance, the union of paths with their curves, and the outlines of the glyphs of a text run. `Map` gets it in its
+  constructor, as it gets the text metrics (`ITextMetrics`), so MapModel refers to no library of drawing but
+  Graphics2D. Skia implements it with `SKPaint.GetFillPath`, its path operations (`SKPath.Op`, `SKPath.Simplify`,
+  `SKPath.OpBuilder`) and `SKFont.GetGlyphPath`. The stroke shape through Graphics2D is @Pauli's decision of Dec 3.
+  The union and the outlines of the glyphs are in the draft 032.
 - **`Stroke`** (work) · kynä · *stroke* — The width (`Width`), the caps (`Caps`), the join (`Join`) and the miter limit
   (`MiterLimit`) of a stroked shape, and the dash pattern and its phase (`DashPattern`, `DashPhase`). The Finnish term
   is *kynä*, as upstream calls the same values a pen (`IGraphicsTarget.CreatePen`). A pen of upstream also has a color
@@ -655,6 +672,14 @@ encodings make themselves.
   graphics target that shares its surface with an encoding gives the encoding to the drawing
   (`IPaletteStackEncodingProvider`). The Skia encoding is `SkiaEncoding`. The SVG encoding is `SvgEncoding` (ticket
   030).
+- **perusmuoto, unionimuoto** · *base form, union form* — The two forms of the SVG export (@Pauli, Nov 25). The base
+  form is the default: the transparency group of a palette color carries its color C, and the palette color coverage
+  of each symbol is its own elements with their pens (ticket 030). The union form is an option of the export for the
+  transparency flattening: each palette cutter is one fill of C under a clipping path that is its union
+  (`PaletteCutter.Union`, proposed name), and a hit layer takes the hit test (the draft 032).
+- **osumakerros** · *hit layer* — In the union form of the SVG, a hidden layer of the shapes of the palette color
+  coverages of the symbols. Its elements take the hit test of the pointer (`pointer-events="fill"`) and carry the
+  references of the drawn objects. The base form needs none, as its drawn elements take the hit test (Nov 25).
 - **piirron resoluutio** · *resolution of a drawing* (`RenderOptions.minResolution`) — The size of a pixel of a
   drawing, in paper coordinates. The screen and the Skia rendering tests give it the size of a pixel. Pass 1 takes no
   resolution. Pass 2 adapts to it: an encoding chooses the clipping objects at the resolution of the drawing, and the
