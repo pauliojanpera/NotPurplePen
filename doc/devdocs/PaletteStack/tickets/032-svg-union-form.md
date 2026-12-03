@@ -105,13 +105,11 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
     palettileikkuri (5 298 peittoa) poikkeaa 7 805 paksussa näytteessä, eikä Skia ilmoita virhettä. Todennäköinen syy
     ovat jyrkänteet, joilla on suorat päät ja terävät liitokset; sitä ei ole jäljitetty. `TeanawayValley.ocd` ja
     `teanaway.omap` ovat tarkistamatta (`tools/union-probe`, `UnionProbe.dll all <kartta> 20`).
-  - **Kesken** (3.12.): mustan palettileikkurin jäljitys. Sen ääriviivat (12 077) muodostavat 1 499 ryhmää, ja Skia
-    yhdistää kaikki muut paitsi suurimman, 2 836 ääriviivaa: siitä se ei anna unionia
-    (`UnionProbe.dll unite <kartta> 34 0 <tulokset> groupcheck 20`), joten `UniteOrKeep` yhdistää sen puolikkaittain.
-    Seuraavaksi selvitetään, missä puolituksen vaiheessa tulos menee vääräksi.
-  - Kuvat: unionimuodon SVG:tä ei ole verrattu Chromiumissa.
-  - Asetuksen teksti on englanniksi ja suomeksi; muut käännökset puuttuvat.
-  - @Pauli ei ole kokeillut vientiä trial-paketista.
+  - **Kesken** (3.12.): mustan palettileikkurin jäljitys. Sen ääriviivat (12 049 ilman lyhimpiä viivamuotoja)
+    muodostavat 1 499 ryhmää. Skia antaa suurimman ryhmän (2 829 ääriviivaa) unionin ilman virhettä, mutta se poikkeaa
+    11 749 paksussa näytteessä: se täyttää alueen suoraan viivaan asti kuten vaiheen 0 unioni
+    (`UnionProbe.dll unite <kartta> 34 0 <tulokset> halves 20`). Puolitusvarakeino ei siis ole syy. Seuraavaksi
+    selvitetään, mikä `Unite`n vaihe tekee virheen (`... steps 20`: yksinkertaistus, pariyhdistykset ja suuntaus).
 
 - **Hyväksyntä.** @Pauli hyväksyi tämän tiketin, sen istunnon valinnat ja sen ehdottamat nimet 3.12. Istunto kirjoitti
   sen luonnoksena samana päivänä. Haara on `feature/svg-union-form`. Se rakentuu tiketin 030 SVG:n koodaukselle, joten
