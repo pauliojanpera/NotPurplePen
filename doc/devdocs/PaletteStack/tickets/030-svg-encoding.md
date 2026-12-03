@@ -132,9 +132,14 @@ vastaan. Vektoritiedostojen yhteinen rakenne `Map`in sisältöineen on oma tiket
   symbolien avaimin sekä ratatiedot rataobjektien avaimin. `Map_Svg.Tests`in testit, jotka koskevat väistyviä
   rakenteita, kirjoitetaan palettipinon käsitteillä, ja muut menevät läpi kuten nyt.
 - [ ] Kuvat ja baselinet:
-  - SVG-vertailun viitekuvat (`src/MapModel/TestFiles/svg_reference`) siirtyvät siellä, missä Skian koodaus piirtää
-    toisin kuin vanha piirto rakenteen säilyttävälle piirtokohteelle: tiketin 010 kriteerin "Kuvat" syyt, tiketin 028
-    alueryppäät ja vanhan polun vektorisiveltimet, joita Skian koodaus ei käytä. Tiketti kertoo kuvat ja syyt.
+  - SVG-vertailun viitekuvat (`src/MapModel/TestFiles/svg_reference`) siirtyvät. Jokainen siirtynyt pikseli selittyy
+    jollakin näistä syistä, ja tiketti kertoo kuvat ja niiden pikselien määrät syittäin (päätökset 24.11. ja 3.12.):
+    1. uuden devin vanha piirto, joka on muuttunut tilan 1088d1295 jälkeen. Tiketti kertoo kustakin kuvasta uuden
+       devin commitit, jotka siirsivät saman kartan alueen Skian baselinea.
+    2. Skian koodaus piirtää toisin kuin vanha piirto rakenteen säilyttävälle piirtokohteelle tiketin 010 kriteerin
+       "Kuvat" syistä.
+    3. tiketin 028 alueryppäät
+    4. vanhan polun vektorisiveltimet, joita Skian koodaus ei käytä.
   - SVG-viennin baselinet (`src/TestFiles/svg_export`) ja selainten tarkistuksen luvut siirtyvät rakenteen mukana, ja
     tiketti kertoo muutokset.
   - Kuvavienti siirtää baselinet, jotka Skian JPEG-kooderi siirtää, kuten haarassa `feature/svg-target` (1088d1295).
@@ -147,6 +152,13 @@ vastaan. Vektoritiedostojen yhteinen rakenne `Map`in sisältöineen on oma tiket
 
 **Lisätiedot**
 - **Päätökset:**
+  - Viitekuvien siirtymien syihin kuuluu uuden devin vanha piirto, joka on muuttunut tilan 1088d1295 jälkeen (@Pauli,
+    3.12., vaihtoehto A istunnon kysymykseen 25.11., "The causes of the moved references of ticket 030"). Sen
+    muuttivat korjaukset 015–021, upstreamin d48f445 ja haaran `dev-next` yhdistämiset, ja kukin niistä siirsi saman
+    kartan alueen Skian baselinea omassa haarassaan täyden ajon kanssa. Ennen kuin kriteeri "Kuvat ja baselinet"
+    täyttyy, istunto etsii syyn viidelle kuvalle, joita mikään commit ei selitä ja joiden Skian baselinet eivät
+    siirtyneet: `isomlines`, `isomlines9`, `isomlines_light` ja `isomlines9_light` (81 pikseliä kukin) sekä
+    `marymoor11_lowerlayers` (1 pikseli).
   - Ryppään unionin leikkauspolussa on kunkin ryppään alueen polku alueen oman täyttösäännön mukaan eikä yksi
     nonzero-polku (@Pauli, 25.11., istunnon kysymys toteutuksessa, "The union of an area cluster in SVG"). Yhtenä
     nonzero-polkuna Chromium, Firefox ja WebKit yliarvioivat peiton pikselissä, jossa kahden alueen ääriviivat
@@ -252,6 +264,13 @@ vastaan. Vektoritiedostojen yhteinen rakenne `Map`in sisältöineen on oma tiket
     (`Map_Skia.Tests` 820, `Map_Svg.Tests`in `CourseSvgBaselineTests` 12, Graphics2D 23, ViewModelit 135, TestUtil 2),
     MapModel 423, PurplePen 1 290, PDF 134, WPF 76 ja PdfConverter 7 sekä projektiot 3 241 (189 ohitettu). Windowsin
     koonti meni läpi ilman virheitä, ja Linuxin koepaketit (AppImage, deb ja rpm) julkaistiin (`trial-svg-encoding`).
+  - Täysi ajo kärjessä 595344c55 (`wip/linux/svg-encoding` kohdassa 7d7311595: Tests 45632793075, Build 45632792879)
+    epäonnistui ryhmässä PurplePen testissä `ExportXmlTestMapExchangeV3`, 1 testi 1 290:stä. Testattu koodi on sama
+    kuin kohdassa c04f1fb49, koska 595344c55 muuttaa vain tiedostoa `SvgEncodingTests.cs`, eikä testi ole kaatunut
+    muissa ajoissa. Todennäköinen syy on vertailun aikaleimakaava (`ExportXmlVersion3.TestFileExceptionMap`), joka
+    vaatii 4–7 desimaalia, vaikka `XmlConvert` jättää loppunollat pois. Korjaus on haarassa
+    `fix/xml-timestamp-timezone`. Windowsin koonti ja SVG-silmukka kärjessä (45632754426) menivät läpi, ja koepaketti
+    on kärjestä.
   - bd0c94c3f:n täysi ajo (Tests 45627101205, Build 45627100898) epäonnistui ryhmissä Skia
     (`Pass2DoesNotCallTheDrawingCodeOfTheSymbols`, `Roboto`) ja PurplePen (`BitmapCreation1`, 4 ja 5), ja 1ca7a4ab3,
     969f20236 ja c04f1fb49 vastaavat niihin. bd0c94c3f:n silmukassa (45626960318) Firefoxin `teanwest` ja `teanwest11`

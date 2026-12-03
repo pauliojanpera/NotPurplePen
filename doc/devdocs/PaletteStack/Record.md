@@ -968,6 +968,18 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
   have the same form, and both carry the content of `Map`, as the self-supporting vector file of section 04 does. If
   it is needed, a flag leaves the content of `Map` out. He asked in turn whether the SVG export is made first, in a
   ticket of its own, before the PDF.
+- **The causes of the moved references of ticket 030** (Dec 3, the question of the session of Nov 25). @Pauli chose
+  option A. The criterion "Kuvat ja baselinet" of ticket 030 gets one more cause: the old drawing of the new dev,
+  which changed after 1088d1295. The fixes 015 to 021, upstream's d48f445 and the merges of `dev-next` changed it.
+  Each of them moved the Skia baseline of the same map area in its own branch, with a full run. The ticket gives the
+  pixels of each image by cause, with the commits of the new dev that moved the Skia baseline of the same map area,
+  as its description does. So each moved pixel has one of the causes of the criterion, as the decision "The causes of
+  the moved pixels of ticket 010" (Nov 24) asks. The old drawing of the new dev moves 383 343 of the 407 377 pixels.
+  The other option was to record the references of the old drawing of the new dev in a commit of their own after
+  36c21261d, and to run the SVG loop there. That rewrites the branch.
+  - Before the criterion is met, the session finds the cause of the five images that no commit explains. Their Skia
+    baselines did not move: `isomlines`, `isomlines9`, `isomlines_light` and `isomlines9_light` (81 pixels each), and
+    `marymoor11_lowerlayers` (1 pixel).
 - **The place of the SVG encoding** (Nov 24, the question of the session). @Pauli chose: `Map_Svg` of NotPurplePen
   comes to the new dev, and the encoding replaces its path of the palette colors. `Svg_GraphicsTarget` gives an
   encoding (`IPaletteStackEncodingProvider`), as `Skia_GraphicsTarget` gives `SkiaEncoding`, and the SVG encoding
