@@ -1013,6 +1013,15 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
     offset of a cubic Bezier curve is an algebraic curve of degree 10 (Farouki and Neff 1990), so each implementation
     approximates it, and the hard cases are the joins, the caps, the miter limit and the curves whose radius is less
     than half the width of the line.
+- **The draft 031 stays a draft** (Dec 3, the question of the session). @Pauli chose option B: the draft 031 stays a
+  draft until the ticket of the rendering modes is written, as its reduction reduces the ink separations that only
+  that ticket makes. Its part of the model alone would not be reachable: the draft has no criterion that sets the
+  method in the application, and the spot color separation of OCAD has no field for it. When the draft is completed,
+  it gets the setting of the method in the Avalonia application, the mark of the method in each format, and entries
+  of the glossary for its words. The other option was to approve it as a ticket now.
+  - The wording of the draft now says that the depth reduction method of an ink takes the place of its halftone screen
+    (`InkScreen`), whose frequency and angle are parameters of the threshold method (@Pauli, Dec 3: "tässähän on
+    tarkoitus juuri korvata rasterikulma eli halftoning kynnysmenetelmä valinnaisella typistysmenetelmällä").
 - **The place of the SVG encoding** (Nov 24, the question of the session). @Pauli chose: `Map_Svg` of NotPurplePen
   comes to the new dev, and the encoding replaces its path of the palette colors. `Svg_GraphicsTarget` gives an
   encoding (`IPaletteStackEncodingProvider`), as `Skia_GraphicsTarget` gives `SkiaEncoding`, and the SVG encoding

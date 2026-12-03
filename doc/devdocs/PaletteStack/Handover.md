@@ -65,7 +65,7 @@ sizes of the layout texts, is approved and not made now: it does not affect the 
 5. The tickets of the Skia abstractions for the runs of dashes and the repeated placements, and of the anti-aliasing
    of the pattern fills in the Skia encoding, which ticket 010 separated, are not written.
 6. The tickets of the rendering modes (the overprinting that the inks simulate, the ink separations and the blend mode
-   by ink) and of one palette stack for all the maps are not written (ticket 010, "Rajaus").
+   by ink) and of one palette stack for all the maps are not written (ticket 010). The draft 031 waits on the first.
 
 A draft is implemented only after @Pauli approves it as a ticket.
 

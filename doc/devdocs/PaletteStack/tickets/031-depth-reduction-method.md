@@ -9,7 +9,7 @@ Kartan vienti yhden bitin syvyiseksi CMYK-rasteriksi typistää jokaisen musteen
 <!-- Luonnoksen kriteerit ovat alustavia. -->
 
 - [] Typistysmenetelmä on oma entiteettinsä, jolla on nimi ja menetelmän omat parametrit. Kynnysmenetelmän parametri on kynnystaulukko tai sen taajuus ja kulma; virheenhajotuksen parametreja ovat kerroinmatriisi, skannausjärjestys ja reunakäsittely.
-- [] Muste kantaa typistysmenetelmän, rasteritiheyden ja -kulman vieressä. Menetelmä on valinnainen: kun sitä ei ole määritelty, vienti käyttää oletusmenetelmäänsä.
+- [] Muste kantaa typistysmenetelmän rasterin (`InkScreen`) tilalla: rasteritiheys ja -kulma ovat kynnysmenetelmän parametreja. Menetelmä on valinnainen: kun sitä ei ole määritelty, vienti käyttää oletusmenetelmäänsä.
 - [] Kahdella musteella voi olla sama CMYK-ulkoasu ja eri typistysmenetelmä.
 - [] Nykyinen piirto ei muutu. Typistys on vientireitin asia, eikä se kuulu vaiheisiin 1 ja 2.
 - [] Jokainen koodaus, joka kirjaa mustedataa, kirjaa myös menetelmän. Menetelmä säilyy tuonnin ja viennin kierroksessa.
@@ -18,9 +18,9 @@ Kartan vienti yhden bitin syvyiseksi CMYK-rasteriksi typistää jokaisen musteen
 
 **Lisätiedot**
 
-- **Luonnos.** Tätä ei toteuteta. @Pauli hyväksyy sen ensin tiketiksi, joka ei ole enää luonnos, ja vasta sitten se toteutetaan (@Pauli, 21.11. ja 23.11.). Luonnos ei aseta vaatimuksia muulle työlle.
+- **Luonnos.** Tätä ei toteuteta. @Pauli hyväksyy sen ensin tiketiksi, joka ei ole enää luonnos, ja vasta sitten se toteutetaan (@Pauli, 21.11. ja 23.11.). Luonnos ei aseta vaatimuksia muulle työlle. Se pysyy luonnoksena, kunnes piirtotilojen tiketti on kirjoitettu, koska typistys käsittelee värierotteluja, jotka vasta se tekee (@Pauli, 3.12.). Kun luonnos täydennetään, siihen tulevat menetelmän asettaminen Avalonian sovelluksessa, menetelmän merkintä kuhunkin tiedostomuotoon ja sanastomerkinnät sen sanoille (typistys, typistysmenetelmä, nelivärireitti, kynnysmenetelmä, virheenhajotus).
 
-- **Typistys lukee menetelmän musteesta.** Se typistää värierottelun, joka on yhden musteen peitto (speksi, luku "The inks"). Muste on siis ainoa entiteetti, joka on läsnä typistyshetkellä, ja se kantaa jo saman lajin tietoa: rasteritiheyden ja -kulman silloin kun ne on määritelty (tiketti [001](001-inks.md)).
+- **Typistys lukee menetelmän musteesta.** Se typistää värierottelun, joka on yhden musteen peitto (speksi, luku "The inks"). Muste on siis ainoa entiteetti, joka on läsnä typistyshetkellä. Se kantaa jo kynnysmenetelmän parametrit, rasteritiheyden ja -kulman, silloin kun ne on määritelty (tiketti [001](001-inks.md)), ja typistysmenetelmä tulee niiden tilalle (@Pauli, 3.12.).
 
 - **Symboliston suunnittelija valitsee symbolille palettivärin** omalla perusteellaan, symbolilajin tai muun kriteerin mukaan (@Pauli). Kun sama ulkoasu tarvitaan kahdella menetelmällä, palettivärit viittaavat eri musteisiin, joilla on sama CMYK-ulkoasu ja eri menetelmä. Kaksi mustetta samalla ulkoasulla on jo nyt mahdollista, koska spottimuste on oma identiteettinsä.
 
