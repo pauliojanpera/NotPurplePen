@@ -104,6 +104,10 @@ public static class Program
                 return Halves.Run(cutter, geometry, results, samplesPerMm);
             if (way == "steps")
                 return UniteSteps.Run(cutter, geometry, results, samplesPerMm);
+            if (way == "timing")
+                return Timing.Run(cutter, geometry);
+            if (way == "timingz")
+                return Timing.Run(cutter, geometry, true, false);
             if (way == "verdicts")
                 return Verdicts.Run(cutter, geometry, results, samplesPerMm);
             if (way == "orientcheck")

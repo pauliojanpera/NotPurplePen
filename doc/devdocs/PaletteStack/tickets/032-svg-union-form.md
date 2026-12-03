@@ -113,7 +113,10 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
 - **Auki:**
   - Unioni on oikea `LordHill.ocd`:n kaikissa 32 palettileikkurissa, `McHugh Creek.omap`:n kaikissa 20:ssä ja
     `TeanawayValley.ocd`:n keltaisessa (`UnionProbe.dll all <kartta> 20`). `TeanawayValley.ocd`:n ruskea (3 927
-    peittoa) ja `teanaway.omap` ovat tarkistuksessa; ruskean unioni on kestänyt yli 25 minuuttia.
+    peittoa) ja `teanaway.omap` ovat tarkistuksessa. Ruskean 11 068 ääriviivasta 10 828 on yksi ryhmä (1,18 miljoonaa
+    pistettä), ja sen unioni pareittain karttaobjektien järjestyksessä kestää ilman tarkistustakin yli 10 minuuttia
+    (`... timing`). Kesken: yhdistäminen paikallisessa järjestyksessä (Z-järjestys rajojen keskipisteistä,
+    `... timingz`).
   - Ääriviiva, joka jää sellaisenaan, kattaa pisteensä vain, jos se on nonzero-säännöllä eikä kierrä negatiivisesti:
     even-odd-alue tai kynänjäljen vastakkaiseen suuntaan kiertävä silmukka voi jättää viereisen puolikkaan pisteitä
     pois. Tarkistetuissa kartoissa niin ei käynyt.
