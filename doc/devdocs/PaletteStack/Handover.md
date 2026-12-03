@@ -44,17 +44,16 @@ the strategy `ours` into `dev-next` (b0221bdff, Nov 25), whose tree it keeps (a7
 Ticket [030](tickets/030-svg-encoding.md), the SVG export in the new dev with the base form of the SVG encoding, is
 made on `feature/svg-encoding` (595344c55), rooted at `dev` (b0221bdff) and not merged. Its full runs go on
 `wip/linux/svg-encoding` with `--base dev`, and its SVG loop on `svg/svg-encoding` (`../SvgDevLoop/README.md`). The
-full run passed at c04f1fb49, and failed at the tip in a test of the XML export, whose code the tip does not change
-("Toteutus"). All its criteria are met, except "Kuvat ja baselinet", "Ajot" and "Toimitettava sovellus".
+full run and the SVG loop of the tip passed on the new `dev` (Dec 3, "Toteutus"), and the trial package is 4.0.431.220.
+All its criteria are met, except "Toimitettava sovellus".
 
 Ticket [029](tickets/029-ocad-float-strings.md), the float errors of the OCAD export in the CMYK shares and the font
 sizes of the layout texts, is approved and not made now: it does not affect the work under way (@Pauli, Nov 24).
 
 ## Next steps
 
-1. Finish ticket [030](tickets/030-svg-encoding.md): run the full run and the SVG loop of the tip again on the new
-   `dev`, and mark the criteria "Kuvat ja baselinet" and "Ajot". "Toimitettava sovellus" and the merge of
-   `feature/svg-encoding` into `dev` wait on @Pauli.
+1. Finish ticket [030](tickets/030-svg-encoding.md): mark "Toimitettava sovellus" when @Pauli has tried the export
+   from the trial package 4.0.431.220. The merge of `feature/svg-encoding` into `dev` is his.
 2. The ticket of the union form of the SVG and of the stroke shape comes after ticket 030 ("The union form next"). It
    is not written. Ask its questions early. `Map` gets the stroke shape through Graphics2D (see the decisions below).
 3. The ticket of the common structure of the vector files with the content of `Map`, and of the flag that leaves the
@@ -71,7 +70,7 @@ A draft is implemented only after @Pauli approves it as a ticket.
 
 ## Waiting on @Pauli
 
-- **Ticket 030.** The export from the trial package `trial-svg-encoding` is not tried. The merge of
+- **Ticket 030.** The export from the trial package `trial-svg-encoding` (4.0.431.220) is not tried. The merge of
   `feature/svg-encoding` into `dev` is @Pauli's.
 - **The scope of the epic.** [Ticket 000](tickets/000-palette-stack.md) is a draft. The transparency flattening is
   outside it. @Pauli returns to it later (Nov 25).

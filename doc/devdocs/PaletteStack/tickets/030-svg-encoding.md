@@ -131,7 +131,7 @@ vastaan. Vektoritiedostojen yhteinen rakenne `Map`in sisältöineen on oma tiket
   muodoille (kuviotäytöt alue kerrallaan ja katkojuosteet katko kerrallaan), kuvatason ja asettelutason objektit
   symbolien avaimin sekä ratatiedot rataobjektien avaimin. `Map_Svg.Tests`in testit, jotka koskevat väistyviä
   rakenteita, kirjoitetaan palettipinon käsitteillä, ja muut menevät läpi kuten nyt.
-- [ ] Kuvat ja baselinet:
+- [x] Kuvat ja baselinet:
   - SVG-vertailun viitekuvat (`src/MapModel/TestFiles/svg_reference`) siirtyvät. Jokainen siirtynyt pikseli selittyy
     jollakin näistä syistä, ja tiketti kertoo kuvat ja niiden pikselien määrät syittäin (päätökset 24.11. ja 3.12.):
     1. uuden devin vanha piirto, joka on muuttunut tilan 1088d1295 jälkeen. Tiketti kertoo kustakin kuvasta uuden
@@ -147,7 +147,7 @@ vastaan. Vektoritiedostojen yhteinen rakenne `Map`in sisältöineen on oma tiket
   - Kuvavienti siirtää baselinet, jotka Skian JPEG-kooderi siirtää, kuten haarassa `feature/svg-target` (1088d1295).
   - Muut kuva- ja tekstibaselinet eivät siirry. Siirtyneet baselinet tallennetaan @Paulin luvalla, jonka hän antaa
     hyväksyessään tiketin.
-- [ ] Ajot: täysi ajo menee läpi (`wip/linux/svg-encoding` valitsimella `--base dev`), Windowsin koonti ja
+- [x] Ajot: täysi ajo menee läpi (`wip/linux/svg-encoding` valitsimella `--base dev`), Windowsin koonti ja
   `CourseSvgBaselineTests` ryhmässä Skia mukaan lukien. SVG-silmukka menee läpi Linuxilla ilman epäonnistuneita
   tapauksia, ja tiketti kertoo, jos odottavat tai selaimelle erotetut tapaukset eroavat tilan 1088d1295 silmukasta.
 - [ ] Toimitettava sovellus: SVG-vienti on Avalonian valikossa ja dialogissa, ja haaran koepaketista voi viedä SVG:n.
@@ -275,6 +275,18 @@ vastaan. Vektoritiedostojen yhteinen rakenne `Map`in sisältöineen on oma tiket
     vaatii 4–7 desimaalia, vaikka `XmlConvert` jättää loppunollat pois. Korjaus (`fix/xml-timestamp-timezone`) on
     3.12. alkaen haarassa `base` ja sen kautta haarassa `dev` (68b3fa252). Windowsin koonti ja SVG-silmukka kärjessä
     (45632754426) menivät läpi, ja koepaketti on kärjestä.
+  - Täysi ajo kärjessä uuden devin päällä meni läpi (`wip/linux/svg-encoding` kohdassa 0fb3bf262 = `dev` 68b3fa252 ja
+    595344c55, valitsimella `--base dev`: Tests 47126087786, Build 47126087846). Ryhmien lokien mukaan kaikki testit
+    ajettiin ja menivät läpi samoin määrin kuin kohdassa c04f1fb49: Skia (`Map_Skia.Tests` 820, `CourseSvgBaselineTests`
+    12, Graphics2D 23, ViewModelit 135, TestUtil 2), MapModel 423, PurplePen 1 290, PDF 134, WPF 76 ja PdfConverter 7
+    sekä projektiot 3 241 (189 ohitettu). Koepaketti 4.0.431.220 (AppImage, deb ja rpm) julkaistiin
+    (`trial-svg-encoding`).
+  - SVG-silmukka kärjessä (`svg/svg-encoding` kohdassa 4066431e0 = `base` 501e1ed92 ja 595344c55, ajo 47126161957):
+    882 tapausta meni läpi, 0 epäonnistui, 2 odottaa kutsuja, joita piirtokohde ei koskaan noudata (`clouds` ja
+    `clouds11`), ja 16 on erotettu selaimelle. Edelliseen kärjen silmukkaan (45632754426) nähden mikään testi ei
+    muuttanut tulostaan, eikä mikään SVG tai mittaus muuttunut. Geometriatarkistus luki 137 911 piirtoa, eikä yksikään
+    ollut sallitun ulkopuolella (enintään 0,993 sallitusta, `LordHill`). Tapauksia on yksi enemmän kuin kohdan
+    c04f1fb49 silmukassa, koska 595344c55 lisää testin.
   - bd0c94c3f:n täysi ajo (Tests 45627101205, Build 45627100898) epäonnistui ryhmissä Skia
     (`Pass2DoesNotCallTheDrawingCodeOfTheSymbols`, `Roboto`) ja PurplePen (`BitmapCreation1`, 4 ja 5), ja 1ca7a4ab3,
     969f20236 ja c04f1fb49 vastaavat niihin. bd0c94c3f:n silmukassa (45626960318) Firefoxin `teanwest` ja `teanwest11`
@@ -294,7 +306,7 @@ vastaan. Vektoritiedostojen yhteinen rakenne `Map`in sisältöineen on oma tiket
     näyttää myös Windowsissa ja Linuxissa; komento `CreateCourseSvgCommand`) ja dialogissa `CreateSvgCoursesDialog`.
     Koepaketin deb (c04f1fb49) kantaa ne, valikon tekstin avaimen, asetuksen uuden tekstin ja `Map_Svg.dll`:n
     koodauksineen; se on tarkistettu paketin kokoonpanojen merkkijonoista. Vientiä koepaketin käyttöliittymästä ei ole
-    kokeiltu, ja se odottaa @Paulia.
+    kokeiltu, ja se odottaa @Paulia. Kokeiltava paketti on 4.0.431.220 (0fb3bf262).
 - **Speksi:** [Specification.md](../Specification.md), luku 04: "Pass 2 and the transparency groups", "The encodings
   and the channels", "The SVG channel" ja "The drawn objects and the files". Luku 03 antaa johdokset ja
   kanavamuunnokset. Nimet ovat [sanastossa](../Glossary.md).

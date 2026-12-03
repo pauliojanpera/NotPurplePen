@@ -64,6 +64,12 @@ intermediate layer.
   `CourseSvgBaselineTests` of `Map_Svg.Tests` 12, Graphics2D 23, the view models 135, TestUtil 2), MapModel 423,
   PurplePen 1 290, PDF 134, WPF 76 and PdfConverter 7, and the projections 3 241 (189 skipped). The Windows build had
   no error, and the trial packages for Linux were published (`trial-svg-encoding`).
+* The full run of the tip on the new dev passed (`wip/linux/svg-encoding` at 0fb3bf262, the merge of `dev` at
+  68b3fa252 and 595344c55: Tests 47126087786, Build 47126087846), with the same numbers of tests in each group as at
+  c04f1fb49. An earlier full run of the tip (Tests 45632793075) failed in `ExportXmlTestMapExchangeV3` on a timestamp
+  that the pattern of the comparison did not take, which `fix/xml-timestamp-timezone` in `dev` corrects.
+* The SVG loop of the tip (run 47126161957): 882 passed, 0 failed, 2 pending, 16 set apart for a browser. No test
+  changed its outcome, and no SVG or measurement changed, against the loop of the tip before (45632754426).
 * The SVG loop of bd0c94c3f (run 45626960318): 881 passed, 2 failed, 2 pending on calls that the target never
   honors, 14 set apart for a browser. The failures were Firefox's images of teanwest and teanwest11, with 32 198
   pixels outside the tolerance where 32 165 and 32 167 were when they were set apart (6e5aaab61). The geometry check
