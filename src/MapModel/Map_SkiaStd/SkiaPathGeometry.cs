@@ -318,6 +318,12 @@ namespace PurplePen.MapModel
         // Creek.omap and the yellow of TeanawayValley.ocd.
         private const float LineDistanceInTolerances = 100;
 
+        // The distance from a contour of the result of a path operation at which the check of its fill takes a point on
+        // each side of the contour, in tolerances: 0.01 mm at the tolerance 0.0001 mm, more than the largest distance of a
+        // line of a result from the curve that it stands for (0.00225 mm), so that each point lies on the same side of the
+        // edges of the operands as of the contour.
+        private const float SideDistanceInTolerances = 100;
+
         // The result of a path operation on Skia paths whose lines lie on the edges of the paths (MakeBoundaries): the
         // result of the operation on the paths as they are, or else on the paths under each exact transformation in turn,
         // the symmetries of the square and then the scalings by powers of two, taken back, until one holds. Null when none
@@ -336,7 +342,8 @@ namespace PurplePen.MapModel
         {
             OutlineIndex boundaries = null;
             SKPath result = operation(paths);
-            if (result != null && (boundaries = MakeBoundaries(paths, LineDistanceInTolerances * tolerance)).HoldsLinesOf(GetParts(result)))
+            if (result != null && (boundaries = MakeBoundaries(paths, LineDistanceInTolerances * tolerance)).HoldsLinesOf(GetParts(result)) &&
+                FillHolds(paths, result, SideDistanceInTolerances * tolerance))
                 return result;
             result?.Dispose();
 
@@ -358,12 +365,91 @@ namespace PurplePen.MapModel
                 if (result == null)
                     continue;
                 result.Transform(back);
-                if ((boundaries ?? (boundaries = MakeBoundaries(paths, LineDistanceInTolerances * tolerance))).HoldsLinesOf(GetParts(result)))
+                if ((boundaries ?? (boundaries = MakeBoundaries(paths, LineDistanceInTolerances * tolerance))).HoldsLinesOf(GetParts(result)) &&
+                    FillHolds(paths, result, SideDistanceInTolerances * tolerance))
                     return result;
                 result.Dispose();
             }
             return null;
         }
+
+        // Whether the result of a path operation, a union or a simplification, fills what its operands fill: at the middle
+        // of each line and curve of the result, a point on each side of it, at a distance along its normal, lies in the
+        // result exactly when it lies in an operand, each with its fill type. A result of more than the most lines and
+        // curves that the check takes is checked at that many of them, evenly spread. The lines of a wrong result can lie
+        // on the edges of the operands and fill a region that no operand fills: the union of five outlines of the brown of
+        // teanwest.ocd filled 0.6 mm² more than its outlines, and a union of the areas of the yellow of TeanawayValley.ocd
+        // one by one filled holes of an area with holes.
+        // operands: the operands.
+        // result: the result.
+        // distance: the distance of the points from the line or the curve.
+        private static bool FillHolds(SKPath[] operands, SKPath result, float distance)
+        {
+            int count = 0;
+            using (SKPath.RawIterator iterator = result.CreateRawIterator()) {
+                SKPoint[] points = new SKPoint[4];
+                SKPathVerb verb;
+                while ((verb = iterator.Next(points)) != SKPathVerb.Done) {
+                    if (verb != SKPathVerb.Move && verb != SKPathVerb.Close)
+                        ++count;
+                }
+            }
+            int step = Math.Max(1, (count + MostCheckedOfFill - 1) / MostCheckedOfFill);
+
+            using (SKPath.RawIterator iterator = result.CreateRawIterator()) {
+                SKPoint[] points = new SKPoint[4];
+                SKPathVerb verb;
+                int index = 0;
+                while ((verb = iterator.Next(points)) != SKPathVerb.Done) {
+                    if (verb == SKPathVerb.Move || verb == SKPathVerb.Close || index++ % step != 0)
+                        continue;
+
+                    // The middle of the line or the curve, and its direction there: the chord of a quadratic curve or of a
+                    // conic, and (P3 + P2 - P1 - P0) of a cubic curve.
+                    SKPoint middle, direction;
+                    switch (verb) {
+                        case SKPathVerb.Line:
+                            middle = new SKPoint((points[0].X + points[1].X) / 2, (points[0].Y + points[1].Y) / 2);
+                            direction = points[1] - points[0];
+                            break;
+                        case SKPathVerb.Quad:
+                            middle = new SKPoint((points[0].X + 2 * points[1].X + points[2].X) / 4, (points[0].Y + 2 * points[1].Y + points[2].Y) / 4);
+                            direction = points[2] - points[0];
+                            break;
+                        case SKPathVerb.Conic:
+                            float w = iterator.ConicWeight();
+                            middle = new SKPoint((points[0].X + 2 * w * points[1].X + points[2].X) / (2 + 2 * w),
+                                                 (points[0].Y + 2 * w * points[1].Y + points[2].Y) / (2 + 2 * w));
+                            direction = points[2] - points[0];
+                            break;
+                        default:
+                            middle = new SKPoint((points[0].X + 3 * points[1].X + 3 * points[2].X + points[3].X) / 8,
+                                                 (points[0].Y + 3 * points[1].Y + 3 * points[2].Y + points[3].Y) / 8);
+                            direction = points[3] + points[2] - points[1] - points[0];
+                            break;
+                    }
+                    float length = direction.Length;
+                    if (!(length > 2 * distance))
+                        continue;
+                    SKPoint normal = new SKPoint(-direction.Y / length * distance, direction.X / length * distance);
+                    foreach (SKPoint side in new SKPoint[] { middle + normal, middle - normal }) {
+                        bool inOperands = false;
+                        foreach (SKPath operand in operands) {
+                            if (operand.Contains(side.X, side.Y)) {
+                                inOperands = true;
+                                break;
+                            }
+                        }
+                        if (result.Contains(side.X, side.Y) != inOperands)
+                            return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        // The most lines and curves of a result at which the check of its fill takes points.
+        private const int MostCheckedOfFill = 4096;
 
         // The edges of the operands of a path operation in an outline index (OutlineIndex), which holds a line of the result
         // of the operation when each of its points lies within the tolerance of an edge, as a line of the result is a piece
