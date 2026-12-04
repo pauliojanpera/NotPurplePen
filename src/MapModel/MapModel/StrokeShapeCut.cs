@@ -27,6 +27,12 @@ namespace PurplePen.MapModel
         // The largest distance of the flattened path of a stroked shape from the path, in the coordinates of the map.
         private const float PathFlatness = 0.002F;
 
+        // The least distance of an end of a cut edge from the ends of the line or the curve of the band that it divides, in
+        // the coordinates of the map. The path operations of Skia take points closer together than a few units in the last
+        // place of their coordinates, about 0.0001 mm in a map of 100 mm, as one point, so an end of a cut edge closer to
+        // an end of its curve than that would move, and the cut edge would no longer be the same in the two unions.
+        private const float VertexDistance = 0.001F;
+
         // A stroked shape whose stroke shape may be cut: its outline, its path and the half width of its pen, in the
         // coordinates of the map.
         internal sealed class Candidate
@@ -296,7 +302,8 @@ namespace PurplePen.MapModel
                             continue;
                         double offset = ((double)at.X - point.X) * normal.X + ((double)at.Y - point.Y) * normal.Y;
                         int which = (offset > 0) ? 0 : 1;
-                        if (Math.Abs(Math.Abs(offset) - radius) > RadiusTolerance || t <= 1E-6 || t >= 1 - 1E-6 || found[which])
+                        if (Math.Abs(Math.Abs(offset) - radius) > RadiusTolerance || found[which] ||
+                            Geometry.Distance(at, side.Start) < VertexDistance || Geometry.Distance(at, side.End) < VertexDistance)
                             return false;
                         found[which] = true;
                         figureAt[which] = figure;

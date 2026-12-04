@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 
 namespace PurplePen.MapModel
 {
@@ -294,6 +295,22 @@ namespace PurplePen.MapModel
             new SKMatrix(0, -1, 0, -1, 0, 0, 0, 0, 1),
         };
 
+        // The scalings by powers of two, nearest to 1 first, each of which takes floats to floats exactly. The path
+        // operations compare some distances with fixed small values, so a scaling gives them another relation of these
+        // values to the shapes.
+        private static readonly SKMatrix[] Scalings = {
+            SKMatrix.CreateScale(2, 2),
+            SKMatrix.CreateScale(0.5F, 0.5F),
+            SKMatrix.CreateScale(4, 4),
+            SKMatrix.CreateScale(0.25F, 0.25F),
+            SKMatrix.CreateScale(8, 8),
+            SKMatrix.CreateScale(0.125F, 0.125F),
+        };
+
+        // The exact transformations under which a path operation is done again: the symmetries of the square, then the
+        // scalings by powers of two.
+        private static readonly SKMatrix[] ExactTransformations = Symmetries.Concat(Scalings).ToArray();
+
         // The distance from the edges of the operands of a path operation, in tolerances, beyond which a line of its result
         // is not a piece of an edge. The path operations make short pieces of curves lines, which can lie farther from their
         // curves than the tolerance: up to 0.00225 mm at the tolerance 0.0001 mm in the black of McHugh Creek.omap. The
@@ -302,15 +319,16 @@ namespace PurplePen.MapModel
         private const float LineDistanceInTolerances = 100;
 
         // The result of a path operation on Skia paths whose lines lie on the edges of the paths (MakeBoundaries): the
-        // result of the operation on the paths as they are, or else on the paths under each symmetry of the square in
-        // turn, taken back, until one holds. Null when none does. The path operations sweep the plane along an axis, so a
-        // symmetry gives them another order of the same edges. Where they assign the windings wrongly, they give no
-        // result, or a result whose contour they close with a straight line on no edge of the operands, without a failure:
-        // the union of two contour lines of LordHill.ocd gave no result as they were, and a right one turned by 90 or 180
-        // degrees; the simplification of the stroke shape of a cliff of McHugh Creek.omap, which turns tighter than the
-        // radius of its pen, gave such a line as it was and turned by 90 degrees, and a right result turned by 180 or 270
-        // degrees or reflected. The union of two parts of the yellow of TeanawayValley.ocd gave such a line under each
-        // symmetry.
+        // result of the operation on the paths as they are, or else on the paths under each exact transformation in turn,
+        // the symmetries of the square and then the scalings by powers of two, taken back, until one holds. Null when none
+        // does. The path operations sweep the plane along an axis, so a symmetry gives them another order of the same
+        // edges. Where they assign the windings wrongly, they give no result, or a result whose contour they close with a
+        // straight line on no edge of the operands, without a failure: the union of two contour lines of LordHill.ocd gave
+        // no result as they were, and a right one turned by 90 or 180 degrees; the simplification of the stroke shape of
+        // a cliff of McHugh Creek.omap, which turns tighter than the radius of its pen, gave such a line as it was and
+        // turned by 90 degrees, and a right result turned by 180 or 270 degrees or reflected. The union of two parts of
+        // the yellow of TeanawayValley.ocd gave such a line under each symmetry, and so did the union of two pieces of
+        // contour lines of FireMountain.ocd, which gave a right result scaled by each power of two from 1/16 to 64.
         // operation: the operation, on the paths in their order.
         // paths: the paths.
         // tolerance: the tolerance of the union, in the coordinates of the paths.
@@ -322,14 +340,14 @@ namespace PurplePen.MapModel
                 return result;
             result?.Dispose();
 
-            foreach (SKMatrix symmetry in Symmetries) {
+            foreach (SKMatrix transformation in ExactTransformations) {
                 SKMatrix back;
-                symmetry.TryInvert(out back);
+                transformation.TryInvert(out back);
                 SKPath[] moved = new SKPath[paths.Length];
                 try {
                     for (int index = 0; index < paths.Length; ++index) {
                         moved[index] = new SKPath(paths[index]);
-                        moved[index].Transform(symmetry);
+                        moved[index].Transform(transformation);
                     }
                     result = operation(moved);
                 }

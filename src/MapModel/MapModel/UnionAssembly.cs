@@ -12,8 +12,8 @@ namespace PurplePen.MapModel
     // outside the union of another. The assembly removes the cut edges between the unions of two clusters and joins
     // their contours, and then leaves out each contour that lies inside the union of another cluster, as a point of the
     // contour shows. Each contour that stays bounds the union with the union on the same side as in the union of its
-    // cluster, so the result is explicit without an orientation of the whole map. Where the cut edges of clusters cannot
-    // be joined, the path operations unite the unions of those clusters.
+    // cluster, so the result is explicit without an orientation of the whole map. Where a cut edge between two clusters
+    // cannot be joined, the two clusters are one: the geometric conversions unite their outlines together.
     internal static class UnionAssembly
     {
         // The largest distance of a curve from its chord in the winding of a union at a point of a contour of another: the
@@ -120,100 +120,117 @@ namespace PurplePen.MapModel
         // The union of a palette cutter from the unions of its outline clusters.
         // unions: the union of each cluster, explicit where the path operations made it.
         // cutEdges: the cut edges between the unions of two clusters.
-        // unite: unites the unions of clusters with the path operations, where their cut edges cannot be joined.
+        // uniteClusters: the union of the outlines of clusters together, which the geometric conversions make, for two
+        //   clusters whose cut edge cannot be joined: Skia can take the ends of a cut edge as other points.
         public static List<GraphicsPathPart> Assemble(IReadOnlyList<IReadOnlyList<GraphicsPathPart>> unions, IReadOnlyList<CutEdge> cutEdges,
-                                                      Func<IReadOnlyList<IReadOnlyList<GraphicsPathPart>>, IReadOnlyList<GraphicsPathPart>> unite)
+                                                      Func<IReadOnlyList<int>, IReadOnlyList<GraphicsPathPart>> uniteClusters)
         {
-            // The clusters whose unions share cut edges, as groups.
-            int[] parent = new int[unions.Count];
-            for (int index = 0; index < unions.Count; ++index)
-                parent[index] = index;
-            foreach (CutEdge edge in cutEdges)
-                Join(parent, edge.First, edge.Second);
-            Dictionary<int, List<int>> groups = new Dictionary<int, List<int>>();
+            // The clusters that are one, as sets whose roots keep the union of all their clusters.
+            int[] merged = new int[unions.Count];
+            IReadOnlyList<GraphicsPathPart>[] unionOf = new IReadOnlyList<GraphicsPathPart>[unions.Count];
+            List<int>[] membersOf = new List<int>[unions.Count];
             for (int index = 0; index < unions.Count; ++index) {
-                int root = Find(parent, index);
-                List<int> group;
-                if (!groups.TryGetValue(root, out group)) {
-                    group = new List<int>();
-                    groups.Add(root, group);
-                }
-                group.Add(index);
-            }
-            Dictionary<int, List<CutEdge>> edgesOfGroup = new Dictionary<int, List<CutEdge>>();
-            foreach (CutEdge edge in cutEdges) {
-                int root = Find(parent, edge.First);
-                List<CutEdge> edges;
-                if (!edgesOfGroup.TryGetValue(root, out edges)) {
-                    edges = new List<CutEdge>();
-                    edgesOfGroup.Add(root, edges);
-                }
-                edges.Add(edge);
+                merged[index] = index;
+                unionOf[index] = unions[index];
+                membersOf[index] = new List<int> { index };
             }
 
-            // The contours of each group, its cut edges joined, and the regions that the contours lie inside or outside.
-            List<Region> regions = new List<Region>();
-            List<Contour> contours = new List<Contour>();
-            for (int index = 0; index < unions.Count; ++index) {
-                int root = Find(parent, index);
-                if (root != index)
-                    continue;
-                List<int> group = groups[root];
-                List<CutEdge> edges;
-                if (!edgesOfGroup.TryGetValue(root, out edges)) {
-                    AddRegion(unions[index], regions, contours);
-                    continue;
+            while (true) {
+                // The cut edges between two sets, and the sets that share cut edges, as groups.
+                List<CutEdge> edges = new List<CutEdge>();
+                foreach (CutEdge edge in cutEdges) {
+                    int first = Find(merged, edge.First), second = Find(merged, edge.Second);
+                    if (first != second)
+                        edges.Add(new CutEdge(first, second, edge.A, edge.B));
                 }
-
-                int firstRegion = regions.Count;
-                List<Contour> groupContours = new List<Contour>();
-                foreach (int cluster in group) {
-                    Region region = new Region(unions[cluster]);
-                    int regionIndex = regions.Count;
-                    regions.Add(region);
-                    foreach (List<PathSegment> figure in region.Figures)
-                        groupContours.Add(new Contour(figure, new HashSet<int> { regionIndex }));
-                }
-                List<Contour> joined = JoinCutEdges(groupContours, edges);
-                if (joined != null) {
-                    contours.AddRange(joined);
-                    continue;
-                }
-
-                // The cut edges cannot be joined: the path operations unite the unions of the group.
-                regions.RemoveRange(firstRegion, regions.Count - firstRegion);
-                List<IReadOnlyList<GraphicsPathPart>> groupUnions = new List<IReadOnlyList<GraphicsPathPart>>();
-                foreach (int cluster in group)
-                    groupUnions.Add(unions[cluster]);
-                AddRegion(unite(groupUnions), regions, contours);
-            }
-
-            // Each contour that lies inside the union of a region that it does not come from is left out.
-            RegionGrid grid = new RegionGrid(regions);
-            List<List<PathSegment>> kept = new List<List<PathSegment>>();
-            foreach (Contour contour in contours) {
-                PointF point = PathCurves.PointAt(contour.Segments[0], 0.5);
-                bool inside = false;
-                foreach (int region in grid.RegionsAt(point)) {
-                    if (!contour.Regions.Contains(region) && regions[region].GetWinding(point) != 0) {
-                        inside = true;
-                        break;
+                int[] parent = (int[])merged.Clone();
+                foreach (CutEdge edge in edges)
+                    Join(parent, edge.First, edge.Second);
+                Dictionary<int, List<int>> groups = new Dictionary<int, List<int>>();
+                Dictionary<int, List<CutEdge>> edgesOfGroup = new Dictionary<int, List<CutEdge>>();
+                for (int index = 0; index < unions.Count; ++index) {
+                    if (Find(merged, index) != index)
+                        continue;
+                    int root = Find(parent, index);
+                    List<int> group;
+                    if (!groups.TryGetValue(root, out group)) {
+                        group = new List<int>();
+                        groups.Add(root, group);
                     }
+                    group.Add(index);
                 }
-                if (!inside)
-                    kept.Add(contour.Segments);
-            }
-            return PathCurves.GetParts(kept);
-        }
+                foreach (CutEdge edge in edges) {
+                    int root = Find(parent, edge.First);
+                    List<CutEdge> groupEdges;
+                    if (!edgesOfGroup.TryGetValue(root, out groupEdges)) {
+                        groupEdges = new List<CutEdge>();
+                        edgesOfGroup.Add(root, groupEdges);
+                    }
+                    groupEdges.Add(edge);
+                }
 
-        // Add the union of a region, and its figures as contours of the region.
-        private static void AddRegion(IReadOnlyList<GraphicsPathPart> union, List<Region> regions, List<Contour> contours)
-        {
-            Region region = new Region(union);
-            int regionIndex = regions.Count;
-            regions.Add(region);
-            foreach (List<PathSegment> figure in region.Figures)
-                contours.Add(new Contour(figure, new HashSet<int> { regionIndex }));
+                // The contours of each group, its cut edges joined, and the regions that the contours lie inside or
+                // outside: the union of each set.
+                List<Region> regions = new List<Region>();
+                List<Contour> contours = new List<Contour>();
+                List<CutEdge> failed = new List<CutEdge>();
+                foreach (KeyValuePair<int, List<int>> group in groups) {
+                    List<Contour> groupContours = new List<Contour>();
+                    foreach (int set in group.Value) {
+                        Region region = new Region(unionOf[set]);
+                        int regionIndex = regions.Count;
+                        regions.Add(region);
+                        foreach (List<PathSegment> figure in region.Figures)
+                            groupContours.Add(new Contour(figure, new HashSet<int> { regionIndex }));
+                    }
+                    List<CutEdge> groupEdges;
+                    if (!edgesOfGroup.TryGetValue(group.Key, out groupEdges)) {
+                        contours.AddRange(groupContours);
+                        continue;
+                    }
+                    List<Contour> joined = JoinCutEdges(groupContours, groupEdges, failed);
+                    if (joined != null)
+                        contours.AddRange(joined);
+                }
+
+                // A cut edge that cannot be joined makes its two sets one, whose union the geometric conversions make from
+                // the outlines of their clusters, and the assembly begins again.
+                if (failed.Count > 0) {
+                    foreach (CutEdge edge in failed) {
+                        int first = Find(merged, edge.First), second = Find(merged, edge.Second);
+                        if (first == second)
+                            continue;
+                        merged[Math.Max(first, second)] = Math.Min(first, second);
+                        int root = Math.Min(first, second), other = Math.Max(first, second);
+                        membersOf[root].AddRange(membersOf[other]);
+                        membersOf[other] = null;
+                        unionOf[other] = null;
+                        unionOf[root] = null;
+                    }
+                    for (int index = 0; index < unions.Count; ++index) {
+                        if (Find(merged, index) == index && unionOf[index] == null)
+                            unionOf[index] = uniteClusters(membersOf[index]);
+                    }
+                    continue;
+                }
+
+                // Each contour that lies inside the union of a region that it does not come from is left out.
+                RegionGrid grid = new RegionGrid(regions);
+                List<List<PathSegment>> kept = new List<List<PathSegment>>();
+                foreach (Contour contour in contours) {
+                    PointF point = PathCurves.PointAt(contour.Segments[0], 0.5);
+                    bool inside = false;
+                    foreach (int region in grid.RegionsAt(point)) {
+                        if (!contour.Regions.Contains(region) && regions[region].GetWinding(point) != 0) {
+                            inside = true;
+                            break;
+                        }
+                    }
+                    if (!inside)
+                        kept.Add(contour.Segments);
+                }
+                return PathCurves.GetParts(kept);
+            }
         }
 
         // A run of the lines and the curves of a contour between two cut edges that are removed: from the end of one cut
@@ -232,10 +249,14 @@ namespace PurplePen.MapModel
             }
         }
 
-        // The contours of a group of clusters with their cut edges removed and joined: the runs between the cut edges of
-        // the contours, each followed by the run that starts at its end. Null where a cut edge is not a line once in each
-        // direction, or the runs do not join one to one.
-        private static List<Contour> JoinCutEdges(List<Contour> contours, List<CutEdge> edges)
+        // The contours of a group of sets of clusters with their cut edges removed and joined: the runs between the cut
+        // edges of the contours, each followed by the run that starts at its end. Null where a cut edge is not a line once
+        // in each direction, which the list of the cut edges that cannot be joined gets, or where the runs do not join one
+        // to one, when the list gets all the cut edges of the group.
+        // contours: the contours of the unions of the sets of the group.
+        // edges: the cut edges between the sets of the group.
+        // failed: the list that gets the cut edges that cannot be joined.
+        private static List<Contour> JoinCutEdges(List<Contour> contours, List<CutEdge> edges, List<CutEdge> failed)
         {
             // The lines between the ends of cut edges.
             HashSet<PointF> ends = new HashSet<PointF>();
@@ -261,14 +282,19 @@ namespace PurplePen.MapModel
 
             // The lines to remove: each cut edge once in each direction.
             HashSet<(int, int)> removed = new HashSet<(int, int)>();
+            int failedBefore = failed.Count;
             foreach (CutEdge edge in edges) {
                 List<(int, int)> forward, backward;
                 if (!lines.TryGetValue((edge.A, edge.B), out forward) || !lines.TryGetValue((edge.B, edge.A), out backward) ||
-                    forward.Count != 1 || backward.Count != 1)
-                    return null;
+                    forward.Count != 1 || backward.Count != 1) {
+                    failed.Add(edge);
+                    continue;
+                }
                 removed.Add(forward[0]);
                 removed.Add(backward[0]);
             }
+            if (failed.Count > failedBefore)
+                return null;
 
             // The runs of the contours between the removed lines, and the contours without one.
             List<Contour> result = new List<Contour>();
@@ -291,7 +317,7 @@ namespace PurplePen.MapModel
                     int index = (first + step) % segments.Count;
                     if (removed.Contains((contour, index))) {
                         if (chain == null || chain.Segments.Count == 0)
-                            return null;
+                            return FailAll(edges, failed);
                         chain.End = segments[index].Start;
                         chain = null;
                         continue;
@@ -303,14 +329,14 @@ namespace PurplePen.MapModel
                     chain.Segments.Add(segments[index]);
                 }
                 if (chain != null)
-                    return null;
+                    return FailAll(edges, failed);
             }
 
             // Each run is followed by the run that starts at its end.
             Dictionary<PointF, Chain> startingAt = new Dictionary<PointF, Chain>();
             foreach (Chain chain in chains) {
                 if (startingAt.ContainsKey(chain.Start))
-                    return null;
+                    return FailAll(edges, failed);
                 startingAt.Add(chain.Start, chain);
             }
             foreach (Chain start in chains) {
@@ -324,13 +350,20 @@ namespace PurplePen.MapModel
                     segments.AddRange(chain.Segments);
                     regions.UnionWith(chain.Regions);
                     if (!startingAt.TryGetValue(chain.End, out chain))
-                        return null;
+                        return FailAll(edges, failed);
                 }
                 if (chain != start)
-                    return null;
+                    return FailAll(edges, failed);
                 result.Add(new Contour(segments, regions));
             }
             return result;
+        }
+
+        // Give all the cut edges of a group as the cut edges that cannot be joined, and no contours.
+        private static List<Contour> FailAll(List<CutEdge> edges, List<CutEdge> failed)
+        {
+            failed.AddRange(edges);
+            return null;
         }
 
         // The regions in the cells of a grid, by their bounds.

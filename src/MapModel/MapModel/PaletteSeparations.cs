@@ -608,7 +608,7 @@ namespace PurplePen.MapModel
                     clusterEdges.Add(new UnionAssembly.CutEdge(clusterOf[edge.First], clusterOf[edge.Second], edge.A, edge.B));
             }
             List<GraphicsPathPart> parts = UnionAssembly.Assemble(unions, clusterEdges,
-                groupUnions => UniteOrKeep(pathGeometry, groupUnions.Select(union => new FilledPath(union, AreaFillMode.Winding)).ToList()));
+                together => UniteOrKeep(pathGeometry, together.SelectMany(cluster => clusters[cluster]).ToList()));
             return new FilledShape(new PathShape(parts), AreaFillMode.Winding, Placement.Identity);
         }
 

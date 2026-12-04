@@ -533,7 +533,7 @@ namespace Map_Skia.Tests
                 List<IReadOnlyList<GraphicsPathPart>> unions = pieces.Outlines
                     .Select(piece => pathGeometry.Unite(new FilledPath[] { piece }, PaletteCutter.UnionTolerance)).ToList();
                 List<UnionAssembly.CutEdge> edges = pieces.Edges.Select(edge => new UnionAssembly.CutEdge(edge.First, edge.Second, edge.A, edge.B)).ToList();
-                List<GraphicsPathPart> assembled = UnionAssembly.Assemble(unions, edges, groupUnions => throw new AssertionException("the cut edges join"));
+                List<GraphicsPathPart> assembled = UnionAssembly.Assemble(unions, edges, together => throw new AssertionException("the cut edges join"));
                 Assert.That(CountFigures(assembled), Is.EqualTo(2), "the outer and the inner contour of the band");
                 using (SKPath expected = ToSkPath(outline.Parts, AreaFillMode.Winding))
                 using (SKPath nonzero = ToSkPath(assembled, AreaFillMode.Winding))
