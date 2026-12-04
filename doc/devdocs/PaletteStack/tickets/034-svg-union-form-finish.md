@@ -10,10 +10,9 @@ käännökset.
   (tiketin 032 kriteeri "Kuvat"). Ero perusmuotoon kirjataan: reunapikseleissä, joissa yhden symbolin osat kohtaavat,
   unionimuoto antaa unionin peiton.
 - [] Käännökset: unionimuodon asetuksen teksti (`CreateSvgCourses_checkBoxUnionForm_Text`, "Write the union form for
-  transparency flattening") on samoissa 27 käännöstiedostossa kuin tiketin 030 asetuksen teksti
-  (`CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text`), käännöstyön termein
-  (`../../Translations/Terms.md`). Tämä on tiketin 032 kriteerin "Toimitettava sovellus" loppuosa: @Pauli kokeili
-  viennin trial-paketista 4.0.438.220.
+  transparency flattening") on käännöstyön 26 käännetyllä kielellä, käännöstyön termein (`../../Translations/Terms.md`).
+  Ca, he, id, ku, vec ja zh-HK eivät ole käännettyjä kieliä (@Pauli, 16.11.). Tämä on tiketin 032 kriteerin
+  "Toimitettava sovellus" loppuosa: @Pauli kokeili viennin trial-paketista 4.0.438.220.
 - [] Tiketti 032: sen kriteerit "Kuvat" ja "Toimitettava sovellus" merkitään, kun tämä tiketti on tehty.
 - [] Ajot: täysi ajo (`wip/linux/<nimi>`, `--base dev`) ja SVG-silmukka menevät läpi.
 
