@@ -1165,6 +1165,10 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
   sum Q of the products of the sizes of the contours, the runs with and without the check, and the comparisons of
   the methods are out of the draft. So is the Z-order: @Pauli objected to a method that does not help, and the top
   level of the union by pairs gets all the contours of a cluster in any order.
+- **The approval of ticket 033** (Dec 4). @Pauli approved [033](tickets/033-union-duration.md), the outline clusters
+  by meetings, the cut of a stroke shape and the assembly of the union, with the choices of the session and the terms
+  that it proposes ("hyväksyn"). Its branch is `feature/union-duration`, rooted at `feature/svg-union-form`
+  (0b60d560).
 - **The draft 031 stays a draft** (Dec 3, the question of the session). @Pauli chose option B: the draft 031 stays a
   draft until the ticket of the rendering modes is written, as its reduction reduces the ink separations that only
   that ticket makes. Its part of the model alone would not be reachable: the draft has no criterion that sets the

@@ -36,8 +36,8 @@ polkuoperaatioita. Kymmenien minuuttien kesto todellisessa kartassa kelpaa, kunh
 
 **Lisätiedot**
 
-- **Luonnos.** Tätä ei toteuteta. @Pauli hyväksyy sen ensin tiketiksi, joka ei ole enää luonnos, ja vasta sitten se
-  toteutetaan (@Pauli, 21.11. ja 23.11.). Luonnos ei aseta vaatimuksia muulle työlle.
+- **Hyväksyntä.** @Pauli hyväksyi tämän tiketin, sen istunnon ratkaisut ja sen ehdottamat termit 4.12. Istunto
+  viimeisteli sen luonnoksesta samana päivänä.
 
 - **Lähtökohta** (tiketti 032, 3.12.): `LordHill.ocd`:n kaikki 32 palettileikkuria yhdistyvät oikein 82 sekunnissa ja
   `McHugh Creek.omap`:n kaikki 20 174 sekunnissa (ruskea 128 s), ja `TeanawayValley.ocd`:n keltainen on oikein.

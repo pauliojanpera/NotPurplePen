@@ -155,6 +155,12 @@ These are @Pauli's decisions of Nov 20 and Nov 21. Glossary.md gives their terms
   `RenderOptions.drawColorsDirectly`.
 - The code names of ticket 030, which the session chose by the rule of Nov 23, and which @Pauli approved with the
   ticket (Nov 25): `SvgEncoding`, `data-k`, `data-g` and `TransparencyGroup.PatternsWithEachArea`.
+- The terms of ticket 033, which the session chose by the rule of Nov 23, and which @Pauli approved with the ticket
+  (Dec 4): *ääriviiva*, *silmukka* · *outline*, *contour*, *ääriviivaryväs* · *outline cluster*,
+  *ääriviivahakemisto* · *outline index*, *polkuoperaatio*, *polkuoperaatioiden tarkistus* · *path operation*,
+  *check of the path operations*, *unioni pareittain* · *union by pairs*, *vapaa kohta*, *kynänjäljen katkaisu*,
+  *katkaisujana* · *free position*, *cut of a stroke shape*, *cut edge*, and *unionin kokoaminen* · *assembly of the
+  union*.
 - The code names that the implementation of ticket 010 adds, which its session chose by the rule of Nov 23 and the
   glossary gives as proposed names (Nov 24): `TransparencyGroup.UsePatternBrushes`, `SymDef.AddDashResolutions`,
   `AreaSymDef.MakePatternTile`, `AreaSymDef.GetPatternBrushPlacement`, `PatternTile.GetBrushPlacement`,

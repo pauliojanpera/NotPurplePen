@@ -52,9 +52,10 @@ Ticket [029](tickets/029-ocad-float-strings.md), the float errors of the OCAD ex
 1. Finish ticket [030](tickets/030-svg-encoding.md): mark "Toimitettava sovellus" when @Pauli has tried the export
    from the trial package 4.0.431.220. The merge of `feature/svg-encoding` into `dev` is his.
 2. Ticket [032](tickets/032-svg-union-form.md) failed (Dec 3): the union of the brown of TeanawayValley.ocd did not
-   finish in 58 minutes. Its branch `feature/svg-union-form` (0b60d560) stays unmerged. The draft
-   [033](tickets/033-union-duration.md), the duration of the union and its methods, is finished for its approval
-   (Dec 4), and waits on it.
+   finish in 58 minutes. Its branch `feature/svg-union-form` (0b60d560) stays unmerged. Ticket
+   [033](tickets/033-union-duration.md), approved on Dec 4, makes the union short: the outline clusters by meetings,
+   the cut of a stroke shape and the assembly of the union. It is implemented next on `feature/union-duration`,
+   rooted at `feature/svg-union-form` (0b60d560).
 3. The ticket of the common structure of the vector files with the content of `Map`, and of the flag that leaves the
    content out, after the ticket of the union form. Ask its questions early, and give it to @Pauli for approval. The
    PDF ticket uses the same structure.
@@ -70,9 +71,7 @@ A draft is implemented only after @Pauli approves it as a ticket.
 ## Waiting on @Pauli
 
 - **Ticket 030.** The export from the trial package 4.0.431.220 is not tried, and the merge into `dev` is @Pauli's.
-- **Ticket 032 and draft 033.** The approval of 033 with the choices of the session that it gives ("Istunnon
-  ratkaisut luonnoksen viimeistelyssä"), and the choices of the implementation of 032 ("Istunnon ratkaisut
-  toteutuksessa").
+- **Ticket 032.** The choices of its implementation ("Istunnon ratkaisut toteutuksessa").
 - **The scope of the epic.** [Ticket 000](tickets/000-palette-stack.md) is a draft. The transparency flattening is
   outside it. @Pauli returns to it later (Nov 25).
 - **Offering upstream.** No branch is offered upstream yet. @Pauli returns to it later (Nov 25).
@@ -143,6 +142,9 @@ decisions of the process are in force. [Record.md](Record.md), "Decisions", give
   as it gets `ITextMetrics`, and Skia gives it with `SKPaint.GetFillPath` (@Pauli, Dec 3). The precision of the stroke
   shape is a geometric tolerance of the conversion, as the outline of a stroke is an approximation. The union of a
   palette cutter keeps the curves, as polylines give wrong shapes, and Skia has the tools for it (@Pauli, Dec 3).
+- **No series of measurements.** A fix is tried first on small and simple maps, and then on the large ones. The
+  session records the duration of each run that it makes, and runs no series of measurements and no comparisons of
+  methods (@Pauli, Dec 4).
 - **The baselines of Course 5 in base** stay upstream's. The epic has its own, and they are up to date.
 - **The archiving of a cloud session** runs when @Pauli lets it, as "A cloud session" below tells.
 

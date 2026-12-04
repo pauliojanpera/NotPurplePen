@@ -422,14 +422,14 @@ The section "Words that are not names" lists the words that are not used as name
   example the stroke shape of a closed path. Ticket 032.
 - **ääriviivaryväs** · *outline cluster* — The outlines of a palette cutter that the path operations unite in one
   union. The outlines of a cluster are connected, directly or through other outlines of the cluster, by bounds that
-  overlap or touch (`PaletteCutter.Connect`, ticket 032), or by outlines that meet (the draft 033). Two outlines meet
+  overlap or touch (`PaletteCutter.Connect`, ticket 032), or by outlines that meet (ticket 033). Two outlines meet
   when they come within the distance of the meeting of each other, which the outline index finds. The assembly of the
   union makes the union of the palette cutter from the unions of its clusters. The term avoids "group", which is the
   transparency group of a palette color, as *alueryväs* does.
 - **ääriviivahakemisto** · *outline index* (work: `Boundaries` of `Skia_PathGeometry`) — The lines and the curves of
   outlines in the cells of a grid: the lines in pieces no longer than a cell, and the curves halved until each piece is
   no larger than a cell. It finds the pieces of outlines near a point. The check of the path operations uses it (ticket
-  032), and the draft 033 uses it to find the meetings of the outlines and the free positions.
+  032), and ticket 033 uses it to find the meetings of the outlines and the free positions.
 - **polkuoperaatio, polkuoperaatioiden tarkistus** · *path operation, check of the path operations* (`SKPath.Op`,
   `SKPath.Simplify`; `Skia_PathGeometry.Operate`) — A path operation of a graphics library gives the union, the
   intersection or the difference of two filled paths, or the simplification of one, as a path whose contours do not
@@ -447,12 +447,12 @@ The section "Words that are not names" lists the words that are not used as name
   pieces at free positions, with a straight line across its band at each: the cut edge. The curves of the band are
   divided at the ends of the cut edge (de Casteljau), so both pieces have the cut edge with the same points, in
   opposite directions. The pieces are in different outline clusters, and the assembly of the union joins them again.
-  The draft 033.
+  Ticket 033.
 - **unionin kokoaminen** · *assembly of the union* — The union of a palette cutter from the unions of its outline
   clusters, without path operations. It removes the cut edges and joins their contours. Then it leaves out each
   contour of the union of a cluster that lies inside the union of another cluster, as a point of the contour shows.
   The outlines of two clusters do not meet, so each contour of one union lies wholly inside or outside the other, and
-  the result is explicit without an orientation of the whole map. The draft 033.
+  the result is explicit without an orientation of the whole map. Ticket 033.
 - **kokoonpano, samanlainen kokoonpano, normaalimuoto, perusalue, siirtosymmetria** · *configuration, equivalent
   configuration, normal form, fundamental domain, translation symmetry* — The palette color, G and the effective affine
   transformation M of a palette color coverage of a symbol. M comes from the `Symbol` and from G. The palette color
