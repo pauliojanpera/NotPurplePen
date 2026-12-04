@@ -443,14 +443,19 @@ jobs:
         name: package-${{ matrix.platform }}
         path: artifact/*
 
+  # The publishing does not wait on the macOS package: the macOS runners are
+  # often short, a job that gets none is cancelled, and the other packages are
+  # published without it. The site keeps offering the newest macOS package that
+  # was built. A run that is cancelled publishes nothing.
   publish:
     name: Publish
-    needs: package
+    needs: [plan, package]
     if: >-
+      !cancelled() && needs.package.result != 'skipped' && (
       github.event.inputs.ref != '' ||
       github.event_name == 'pull_request' ||
       startsWith(github.ref_name, 'wip/') ||
-      github.ref_name == 'master' || github.ref_name == 'dev' || github.ref_name == 'basewithfixes'
+      github.ref_name == 'master' || github.ref_name == 'dev' || github.ref_name == 'basewithfixes')
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -460,6 +465,24 @@ jobs:
       with:
         pattern: package-*
         path: packages
+
+    # Each package that was built is an artifact. Without the macOS package the
+    # build is published with a warning; without any other, it is not.
+    - name: Check the packages
+      shell: bash
+      env:
+        MATRIX: ${{ needs.plan.outputs.matrix }}
+      run: |
+        set -euo pipefail
+        for platform in $(jq -r '.include[].platform' <<< "$MATRIX"); do
+            if [ -d "packages/package-$platform" ]; then continue; fi
+            if [ "$platform" = osx-arm64 ]; then
+                echo "::warning::The macOS package was not built, so this build is published without it."
+            else
+                echo "::error::The package for $platform was not built, so nothing is published."
+                exit 1
+            fi
+        done
 
     - name: Take the publishing script
       uses: actions/checkout@v4
