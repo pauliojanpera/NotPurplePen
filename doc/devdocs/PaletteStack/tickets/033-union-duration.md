@@ -36,6 +36,9 @@ polkuoperaatioita. Kymmenien minuuttien kesto todellisessa kartassa kelpaa, kunh
 
 **Lisätiedot**
 
+- **Yhdistetty deviin** (4.12., 383374cb) yhdessä tiketin 032 kanssa (@Pauli: "ok yhdistetään nyt, niin saadaan pakettia
+  kasaan"). Yhdistämisen puu on täyden ajon 47371852615 puu (61f7da4d).
+
 - **Toteutus** (haara `feature/union-duration`, df43a940, juurtuu haaraan `feature/svg-union-form` 0b60d560, ei
   yhdistetty):
   - 27269719 tekee ääriviivahakemiston (`OutlineIndex`) Graphics2D:hen polun osista, ja sen viivojen ja käyrien

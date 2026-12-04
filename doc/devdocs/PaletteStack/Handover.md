@@ -40,24 +40,19 @@ the strategy `ours` into `dev-next` (b0221bdff, Nov 25), whose tree it keeps (a7
 45503251403), and since Dec 3 `base` with the timestamp fix of the XML tests (68b3fa252). [Record.md](Record.md),
 "Branches", gives the merges and their runs.
 
-Ticket [030](tickets/030-svg-encoding.md), the SVG export in the new dev with the base form of the SVG encoding, is
-made on `feature/svg-encoding` (595344c55), rooted at `dev` (b0221bdff) and not merged. Its full runs go on
-`wip/linux/svg-encoding` with `--base dev`, and its SVG loop on `svg/svg-encoding` (`../SvgDevLoop/README.md`). The
-full run and the SVG loop of the tip passed on the new `dev` (Dec 3, "Toteutus"), and the trial package is 4.0.431.220.
-All its criteria are met, except "Toimitettava sovellus".
-
-Ticket [032](tickets/032-svg-union-form.md), the union form of the SVG, failed on Dec 3. Ticket
-[033](tickets/033-union-duration.md) shortens its union of a palette cutter, and is done on `feature/union-duration`
-(df43a940, rooted at `feature/svg-union-form` 0b60d560, Dec 4). Neither branch is merged.
+Tickets [030](tickets/030-svg-encoding.md), the SVG export with the base form of the SVG encoding,
+[032](tickets/032-svg-union-form.md), its union form, and [033](tickets/033-union-duration.md), the duration of the
+union, are in `dev` (383374cb, Dec 4). The comparison of the union form in Chromium and the translations of its setting
+are left for a ticket of their own.
 
 Ticket [029](tickets/029-ocad-float-strings.md), the float errors of the OCAD export, waits by @Pauli's word (Nov 24).
 
 ## Next steps
 
-1. Finish ticket [030](tickets/030-svg-encoding.md): mark "Toimitettava sovellus" when @Pauli has tried the export
-   from the trial package 4.0.431.220. The merge of `feature/svg-encoding` into `dev` is his.
-2. The ticket of the common structure of the vector files with the content of `Map`, and of the flag that leaves the
+1. The ticket of the common structure of the vector files with the content of `Map`, and of the flag that leaves the
    content out. Ask its questions early, and give it to @Pauli for approval. The PDF ticket uses the same structure.
+2. The ticket of the comparison of the union form in Chromium and of the translations of its setting (ticket 032,
+   "Kuvat" and "Toimitettava sovellus") is not written.
 3. The ticket of the PDF encoding, which ticket 010 separated: the same structure of the vector files. The oracle of
    ticket 027 gives OCAD's appearance of B and α in PDF.
 4. The tickets of the Skia abstractions for the runs of dashes and the repeated placements, and of the anti-aliasing
@@ -69,9 +64,6 @@ A draft is implemented only after @Pauli approves it as a ticket.
 
 ## Waiting on @Pauli
 
-- **Ticket 030.** The export from the trial package 4.0.431.220 is not tried, and the merge into `dev` is @Pauli's.
-- **The union form.** Whether it is continued from `feature/union-duration`, with the open points of ticket 032
-  ("Auki"). The choices of the implementation of tickets 032 and 033 are under "Istunnon ratkaisut toteutuksessa".
 - **The scope of the epic.** [Ticket 000](tickets/000-palette-stack.md) is a draft. The transparency flattening is
   outside it. @Pauli returns to it later (Nov 25).
 - **Offering upstream.** The fix branches (003, 015 to 021) are not offered yet. @Pauli returns to it later (Nov 25).

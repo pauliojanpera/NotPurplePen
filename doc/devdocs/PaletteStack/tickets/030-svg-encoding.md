@@ -150,9 +150,13 @@ vastaan. Vektoritiedostojen yhteinen rakenne `Map`in sisältöineen on oma tiket
 - [x] Ajot: täysi ajo menee läpi (`wip/linux/svg-encoding` valitsimella `--base dev`), Windowsin koonti ja
   `CourseSvgBaselineTests` ryhmässä Skia mukaan lukien. SVG-silmukka menee läpi Linuxilla ilman epäonnistuneita
   tapauksia, ja tiketti kertoo, jos odottavat tai selaimelle erotetut tapaukset eroavat tilan 1088d1295 silmukasta.
-- [ ] Toimitettava sovellus: SVG-vienti on Avalonian valikossa ja dialogissa, ja haaran koepaketista voi viedä SVG:n.
+- [x] Toimitettava sovellus: SVG-vienti on Avalonian valikossa ja dialogissa, ja haaran koepaketista voi viedä SVG:n.
 
 **Lisätiedot**
+- **Yhdistetty deviin** (4.12.). @Pauli kokeili viennin trial-paketista 4.0.438.220, jossa tämän haaran työ on tiketin
+  033 haaran kautta: "4.0.438.220 näytti visuaalisesti toimivan hyvin". Haara yhdistettiin deviin (b6c8001f), jonka puu
+  on täyden ajon 47126087786 puu (0fb3bf26).
+
 - **Päätökset:**
   - Viitekuvien siirtymien syihin kuuluu uuden devin vanha piirto, joka on muuttunut tilan 1088d1295 jälkeen (@Pauli,
     3.12., vaihtoehto A istunnon kysymykseen 25.11., "The causes of the moved references of ticket 030"). Sen

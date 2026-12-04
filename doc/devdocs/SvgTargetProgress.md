@@ -2,6 +2,8 @@
 
 Nov 16, 2026. The sessions that do the work keep this file current.
 
+Dec 4, 2026: `feature/svg-target` is closed. Ticket 030 of the palette-stack work brought `Map_Svg` into `dev` (b6c8001f4), and the work on the SVG export goes on there ([PaletteStack/Handover.md](PaletteStack/Handover.md)). The rest of this file is the history of the SVG target. Its loop, its environment and its tools stay in use.
+
 This file is the status of the SVG target work: its phases, its own decisions, its loop, its gallery and its tools. The handover of the work, with the branches, the process, the tasks and what waits on @Pauli, is [NotPurplePenProgress.md](NotPurplePenProgress.md). The requirements are in [SvgTargetRequirements.md](SvgTargetRequirements.md). The design is in [SvgExportDesign.md](SvgExportDesign.md).
 
 ## Where the work lives

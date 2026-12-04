@@ -31,21 +31,21 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
 - [x] Unioni on eksplisiittinen: sen ääriviivat eivät risteä eivätkä ole päällekkäin, ja reikä kiertää vastakkaiseen
   suuntaan kuin ääriviiva, jonka sisällä se on. Jokainen täyttösääntö antaa siis saman alueen, eikä lukija laske
   unionia uudelleen.
-- [ ] Unioni säilyttää käyrät: sen reunat ovat leikkausobjektien käyrien paloja, jotka on jaettu leikkauspisteissä.
+- [x] Unioni säilyttää käyrät: sen reunat ovat leikkausobjektien käyrien paloja, jotka on jaettu leikkauspisteissä.
   Murtoviivoja ei tehdä, koska ne antavat vääriä muotoja (@Pauli, 3.12.). Vaihe 0 mittasi, että Skian
   polkuoperaatiot säilyttävät kuutiolliset ja neliölliset Bezier-käyrät ja kartioleikkaukset
   (`../../Flattening/Measurements.md`, kysymys 7).
-- [ ] Unioni on oikea. Tiketti selvittää ensin, miksi vaiheen 0 unioni `LordHill.ocd`:n ruskeista korkeuskäyristä oli
+- [x] Unioni on oikea. Tiketti selvittää ensin, miksi vaiheen 0 unioni `LordHill.ocd`:n ruskeista korkeuskäyristä oli
   väärä ilman virheilmoitusta, ja kokoaa unionin syötteet, osat ja järjestyksen niin, ettei virhe toistu. Testi
   vertaa unionia leikkausobjekteihinsa näytteillä ilman reunanpehmennystä, kuten vaiheen 0 tarkistus, testikartoilla
   ja vaiheen 0 kartoilla: paksuja eroavia näytteitä ei ole. Se, mitä `Map` tekee, kun Skia ei anna tulosta,
   ratkaistaan syyn selvityksen jälkeen.
-- [ ] Unionimuoto on SVG-viennin asetus. Palettivärin läpinäkyvyysryhmässä kukin täyden peiton palettileikkuri on yksi
+- [x] Unionimuoto on SVG-viennin asetus. Palettivärin läpinäkyvyysryhmässä kukin täyden peiton palettileikkuri on yksi
   värin C täyttö, jonka leikkauspolku (`clipPath`) on palettileikkurin unioni yhtenä polkuna. Kuviotäytöt ovat omia
   täyttöjään, ja kunkin alueryppään (`AreaCluster`) kuviotäyttöä leikkaa ryppään alueiden eksplisiittinen unioni,
   jonka `Map` laskee samoin. Käyrät kirjoitetaan muotoa muuttamatta: Bezier-käyrät `Q`- ja `C`-komentoina ja
   kartioleikkaukset elliptisinä kaarina (`A`).
-- [ ] Osumakerros ja viittaukset: unionimuodossa symbolien palettiväripeittojen muodot ovat piilotettu kerros, jonka
+- [x] Osumakerros ja viittaukset: unionimuodossa symbolien palettiväripeittojen muodot ovat piilotettu kerros, jonka
   elementit ottavat osoittimen osumatestin (`pointer-events="fill"`) ja kantavat viittaukset kuten perusmuodossa
   (päätös "The back-references of the drawn objects" 25.11.). Unionin täyttö viittaa palettileikkuriinsa ja sen kautta
   palettiväriinsä, peittoprototyyppiinsä ja karttaansa.
@@ -57,6 +57,16 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
 - [x] Ajot: täysi ajo (`wip/linux/<nimi>`, `--base dev`) ja SVG-silmukka menevät läpi.
 
 **Lisätiedot**
+
+- **Yhdistetty deviin** (@Pauli, 4.12.). Tiketti [033](033-union-duration.md) lyhensi unionin, ja @Pauli kokeili viennin
+  trial-paketista 4.0.438.220: "näytti visuaalisesti toimivan hyvin ja unionimuotoinen svg-vienti valmistui
+  kohtuullisessa ajassa". Haara yhdistettiin deviin haaran `feature/union-duration` kautta (383374cb). @Pauli hyväksyi
+  istunnon ratkaisut kolmessa kriteerissä: käyrät säilyvät, kun niistä ei tehdä murtoviivoja, vaikka kartioleikkaukset
+  tulevat neliöllisinä Bezier-käyrinä ("Eikö tämän voi ymmärtää niin, että käyrät on 'säilytetty' kun niitä ei ole
+  kategorisesti muutettu murtoviivoiksi?"); yksi kuviotäyttö palettileikkurin unionin alla antaa samat viivat kuin
+  ryppäittäiset täytöt; ja osumakerros käyttää arvoa `pointer-events:painted`. "Unioni on oikea" täyttyy tiketin 033
+  ajoilla. Unionimuodon vertailu Chromiumissa ("Kuvat") ja asetuksen käännökset ("Toimitettava sovellus") tehdään omana
+  tikettinään `dev`in päälle.
 
 - **Epäonnistui** (@Pauli, 3.12.: "tuo 58 minuuttia on liikaa, kun onnistumista ei ole nähty"). Kriteeri "Unioni on
   oikea" jää täyttymättä: `TeanawayValley.ocd`:n ruskean unioni ei valmistunut 58 minuutissa, ja `teanaway.omap` jäi
