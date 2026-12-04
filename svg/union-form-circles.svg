@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:npp="https://pauliojanpera.github.io/NotPurplePen/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="9mm" height="6mm" viewBox="0 0 9 6">
+<metadata>
+<npp:document version="1">
+<npp:map n="1" label="map" views="page">
+<npp:color position="0" name="Black" cmyk="0,0,0,1"/>
+<npp:symbol n="1" id="501.0" name="Dot" colors="0"/>
+</npp:map>
+</npp:document>
+</metadata>
+<sodipodi:namedview>
+<inkscape:page x="0" y="0" width="9" height="6"/>
+</sodipodi:namedview>
+<defs>
+<color-profile id="cmyk" name="cmyk" xlink:href="data:application/vnd.iccprofile;base64,AAACBAAAAAACEAAAcHJ0ckNNWUtMYWIgB+oACwAEAAAAAAAAYWNzcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPbWAAEAAAAA0y0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEZGVzYwAAALQAAABmY3BydAAAARwAAAAhd3RwdAAAAUAAAAAUQTJCMAAAAVQAAACwZGVzYwAAAAAAAAAMRGV2aWNlIENNWUsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZXh0AAAAAE5vIGNvcHlyaWdodCwgdXNlIGZyZWVseQAAAABYWVogAAAAAAAA9tYAAQAAAADTLW1mdDIAAAAABAMCAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAACAAIAAP//AAD//wAA//8AAP///wCAAX/6AACAAIAA+OZwQN1gAACAAIAAmW/djkN6AACAAIAAinLQ0cXhAACAAIAA5zJNVnEDAACAAIAA3/Awt9D6AACAAIAAS2bETQ/yAACAAIAAAACAAIAAAACAAIAAAAD//wAA//8AAP//"/>
+<clipPath id="b">
+<path d="M1500-1323q41-47 86-91 69-70 145-132 76-62 158-117 82-55 168-101 87-46 178-84 90-37 184-66 94-28 191-48 96-19 194-28 98-10 196-10 98 0 196 10 98 9 194 28 97 20 191 48 94 29 184 66 91 38 178 84 86 46 168 101 82 55 158 117 76 62 145 132 70 69 132 145 62 76 117 158 55 82 101 168 46 87 84 178 37 90 66 184 28 94 48 191 19 96 28 194 10 98 10 196 0 98-10 196-9 98-28 194-20 97-48 191-29 94-66 184-38 91-84 178-46 86-101 168-55 82-117 158-62 76-132 145-69 70-145 132-76 62-158 117-82 55-168 101-87 46-178 84-90 37-184 66-94 28-191 48-96 19-194 28-98 10-196 10-98 0-196-10-98-9-194-28-97-20-191-48-94-29-184-66-91-38-178-84-86-46-168-101-82-55-158-117-76-62-145-132-45-44-86-91-41 47-86 91-69 70-145 132-76 62-158 117-82 55-168 101-87 46-178 84-90 37-184 66-94 28-191 48-96 19-194 28-98 10-196 10-98 0-196-10-98-9-194-28-97-20-191-48-94-29-184-66-91-38-178-84-86-46-168-101-82-55-158-117-76-62-145-132-70-69-132-145-62-76-117-158-55-82-101-168-46-87-84-178-37-90-66-184-28-94-48-191-19-96-28-194-10-98-10-196 0-98 10-196 9-98 28-194 20-97 48-191 29-94 66-184 38-91 84-178 46-86 101-168 55-82 117-158 62-76 132-145 69-70 145-132 76-62 158-117 82-55 168-101 87-46 178-84 90-37 184-66 94-28 191-48 96-19 194-28 98-10 196-10 98 0 196 10 98 9 194 28 97 20 191 48 94 29 184 66 91 38 178 84 86 46 168 101 82 55 158 117 76 62 145 132 45 44 86 91z"/>
+</clipPath>
+<clipPath id="c">
+<path d="M-3000-3000h9000v6000h-9000z"/>
+</clipPath>
+<g id="a">
+<g data-m="1">
+<g style="fill:#000;fill:#000 icc-color(cmyk,0,0,0,1);stroke:#000;stroke:#000 icc-color(cmyk,0,0,0,1)" data-c="0">
+<g style="stroke:none" clip-path="url(#b)" data-u="0">
+<path d="M-2000-2000h7000v4000h-7000z"/>
+</g>
+<g style="visibility:hidden;pointer-events:painted;stroke:none" data-h="1">
+<g data-s="1">
+<circle data-k="1" r="2000"/>
+<circle data-k="2" cx="3000" r="2000"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</defs>
+<view id="page" viewBox="0 0 9 6"/>
+<g transform="matrix(.001 0 0-.001 3 3)" clip-path="url(#c)">
+<use xlink:href="#a"/>
+</g>
+</svg>
