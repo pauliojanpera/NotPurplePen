@@ -26,6 +26,9 @@ namespace PurplePen
         public static IBitmapGraphicsTargetProvider BitmapGraphicsTargetProvider => serviceProvider.GetRequiredService<IBitmapGraphicsTargetProvider>();
         public static IFontLoader FontLoader => serviceProvider.GetRequiredService<IFontLoader>();
         public static ITextMetrics TextMetricsProvider => serviceProvider.GetRequiredService<ITextMetrics>();
+        // The geometric conversions of a graphics library, with which the maps make the stroke shapes and the unions of
+        // the palette cutters, or null on a platform that has none.
+        public static IPathGeometry PathGeometry => serviceProvider.GetService<IPathGeometry>();
         public static IFontSubsetProvider FontSubsetProvider => serviceProvider.GetRequiredService<IFontSubsetProvider>();
         public static IFileLoaderProvider FileLoaderProvider => serviceProvider.GetRequiredService<IFileLoaderProvider>();
         public static IPdfLoadingStatus PdfLoadingUI => serviceProvider.GetRequiredService<IPdfLoadingStatus>();

@@ -148,7 +148,7 @@ namespace PurplePen
         public Map RenderToMap(MapRenderOptions mapRenderOptions)
         {
             // Create the map to render into.
-            Map map = new Map(Services.TextMetricsProvider, null);
+            Map map = new Map(Services.TextMetricsProvider, null, Services.PathGeometry);
             if (Count == 0)
                 return map;
 

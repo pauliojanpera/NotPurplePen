@@ -3910,6 +3910,9 @@ NotPurplePen cannot install this kind of file for you. Open it yourself to insta
   <data name="CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text" xml:space="preserve">
     <value>Draw area patterns and dashed lines as separate shapes</value>
   </data>
+  <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
+    <value>Write the union form for transparency flattening</value>
+  </data>
   <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
     <value>Select a folder for the SVG files</value>
   </data>

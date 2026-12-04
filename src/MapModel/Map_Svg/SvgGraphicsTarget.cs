@@ -1408,16 +1408,19 @@ namespace PurplePen.MapModel
         internal static SvgPathData PathOfParts(IEnumerable<GraphicsPathPart> parts)
         {
             SvgPathData path = new SvgPathData();
+            PointF current = PointF.Empty, figureStart = PointF.Empty;
             foreach (GraphicsPathPart part in parts) {
                 switch (part.Kind) {
                     case GraphicsPathPartKind.Start:
                         path.MoveTo(SvgNumbers.ToSteps(part.Points[0].X), SvgNumbers.ToSteps(part.Points[0].Y));
+                        current = figureStart = part.Points[0];
                         break;
                     case GraphicsPathPartKind.Lines:
                         if (path.IsEmpty)
                             path.MoveTo(0, 0);
                         foreach (PointF point in part.Points)
                             path.LineTo(SvgNumbers.ToSteps(point.X), SvgNumbers.ToSteps(point.Y));
+                        current = part.Points[part.Points.Length - 1];
                         break;
                     case GraphicsPathPartKind.Beziers:
                         if (path.IsEmpty)
@@ -1426,15 +1429,85 @@ namespace PurplePen.MapModel
                             path.CubicTo(SvgNumbers.ToSteps(part.Points[index].X), SvgNumbers.ToSteps(part.Points[index].Y),
                                          SvgNumbers.ToSteps(part.Points[index + 1].X), SvgNumbers.ToSteps(part.Points[index + 1].Y),
                                          SvgNumbers.ToSteps(part.Points[index + 2].X), SvgNumbers.ToSteps(part.Points[index + 2].Y));
+                            current = part.Points[index + 2];
+                        }
+                        break;
+                    case GraphicsPathPartKind.Quadratics:
+                        if (path.IsEmpty)
+                            path.MoveTo(0, 0);
+                        for (int index = 0; index + 1 < part.Points.Length; index += 2) {
+                            path.QuadTo(SvgNumbers.ToSteps(part.Points[index].X), SvgNumbers.ToSteps(part.Points[index].Y),
+                                        SvgNumbers.ToSteps(part.Points[index + 1].X), SvgNumbers.ToSteps(part.Points[index + 1].Y));
+                            current = part.Points[index + 1];
+                        }
+                        break;
+                    case GraphicsPathPartKind.Conics:
+                        if (path.IsEmpty)
+                            path.MoveTo(0, 0);
+                        for (int index = 0; index + 1 < part.Points.Length; index += 2) {
+                            AddConic(path, current, part.Points[index], part.Points[index + 1], part.Weights[index / 2]);
+                            current = part.Points[index + 1];
                         }
                         break;
                     case GraphicsPathPartKind.Close:
                         if (!path.IsEmpty)
                             path.Close();
+                        current = figureStart;
                         break;
                 }
             }
             return path;
+        }
+
+        // Add a conic, a rational quadratic Bezier curve, to a path without changing its shape. A conic whose weight w is
+        // below 1 is an arc of an ellipse, which an arc of SVG writes exactly: its center is C = M + (M - P1)·w²/(1 - w²),
+        // where M is the middle of the chord P0 P2, and P0 = C + a and P2 = C + a·cos θ + b·sin θ for two conjugate radii a
+        // and b of the ellipse, where θ = 2·acos w is the angle of the arc. The radii and the rotation of the axes of the
+        // ellipse are the singular values and the directions of the linear map [a b], and the arc turns in the direction of
+        // positive angles when P1 lies to that side of P0 P2. A conic whose weight is 1 is a quadratic Bezier curve. A conic
+        // whose weight is above 1, an arc of a hyperbola, which SVG cannot write, is divided in halves until the weights of
+        // the halves, which come nearer 1 at each division, are 1 within the precision of a float, and each half is a
+        // quadratic Bezier curve.
+        // path: the path, whose current point is the start of the conic.
+        // start: the start of the conic, P0, in millimetres.
+        // control: its control point, P1.
+        // end: its end, P2.
+        // weight: its weight, w.
+        private static void AddConic(SvgPathData path, PointF start, PointF control, PointF end, float weight)
+        {
+            if (weight >= 1 - 1E-6) {
+                if (weight > 1 + 1E-6) {
+                    // The halves of the conic (de Casteljau, in homogeneous coordinates): the shoulder S at t = 1/2, and the
+                    // control points of the halves, with the weight sqrt((1 + w)/2).
+                    double w = weight;
+                    double sx = (start.X + 2 * w * control.X + end.X) / (2 + 2 * w), sy = (start.Y + 2 * w * control.Y + end.Y) / (2 + 2 * w);
+                    PointF shoulder = new PointF((float)sx, (float)sy);
+                    PointF firstControl = new PointF((float)((start.X + w * control.X) / (1 + w)), (float)((start.Y + w * control.Y) / (1 + w)));
+                    PointF secondControl = new PointF((float)((w * control.X + end.X) / (1 + w)), (float)((w * control.Y + end.Y) / (1 + w)));
+                    float halfWeight = (float)Math.Sqrt((1 + w) / 2);
+                    AddConic(path, start, firstControl, shoulder, halfWeight);
+                    AddConic(path, shoulder, secondControl, end, halfWeight);
+                    return;
+                }
+                path.QuadTo(SvgNumbers.ToSteps(control.X), SvgNumbers.ToSteps(control.Y), SvgNumbers.ToSteps(end.X), SvgNumbers.ToSteps(end.Y));
+                return;
+            }
+
+            double w2 = (double)weight * weight;
+            double middleX = (start.X + (double)end.X) / 2, middleY = (start.Y + (double)end.Y) / 2;
+            double centerX = middleX + (middleX - control.X) * w2 / (1 - w2), centerY = middleY + (middleY - control.Y) * w2 / (1 - w2);
+            double angle = 2 * Math.Acos(Math.Max(0, weight));
+            double ax = start.X - centerX, ay = start.Y - centerY;
+            double bx = (end.X - centerX - ax * Math.Cos(angle)) / Math.Sin(angle), by = (end.Y - centerY - ay * Math.Cos(angle)) / Math.Sin(angle);
+
+            // The axes of the ellipse: the eigenvalues and the eigenvectors of [a b]·[a b]ᵀ.
+            double e00 = ax * ax + bx * bx, e11 = ay * ay + by * by, e01 = ax * ay + bx * by;
+            double mean = (e00 + e11) / 2, half = (e00 - e11) / 2, root = Math.Sqrt(half * half + e01 * e01);
+            long firstRadius = SvgNumbers.ToSteps(Math.Sqrt(mean + root)), secondRadius = SvgNumbers.ToSteps(Math.Sqrt(Math.Max(0, mean - root)));
+            long rotation = (firstRadius == secondRadius) ? 0 : SvgNumbers.RoundHalfUp(Math.Atan2(2 * e01, e00 - e11) / 2 * 180 / Math.PI * 1000);
+            bool sweep = (control.X - (double)start.X) * (end.Y - (double)control.Y) - (control.Y - (double)start.Y) * (end.X - (double)control.X) > 0;
+            path.Bounds.Include(SvgNumbers.ToSteps(control.X), SvgNumbers.ToSteps(control.Y));
+            path.ArcTo(firstRadius, secondRadius, rotation, false, sweep, SvgNumbers.ToSteps(end.X), SvgNumbers.ToSteps(end.Y));
         }
 
         // The path of a rectangle, in steps.

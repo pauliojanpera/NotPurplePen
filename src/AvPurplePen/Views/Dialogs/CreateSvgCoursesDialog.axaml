@@ -208,6 +208,13 @@
                                   Content="{resx:Localize CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text}"
                                   IsChecked="{Binding DrawAreaPatternsAndDashesAsSeparateShapes, Mode=TwoWay}"
                                   Margin="0,4,0,0"/>
+
+                        <!-- "Write the union form for transparency flattening": each palette cutter as one fill
+                             under its union, with a hidden hit layer of the symbols. -->
+                        <CheckBox x:Name="checkBoxUnionForm"
+                                  Content="{resx:Localize CreateSvgCourses_checkBoxUnionForm_Text}"
+                                  IsChecked="{Binding UseUnionForm, Mode=TwoWay}"
+                                  Margin="0,4,0,0"/>
                     </StackPanel>
                 </HeaderedContentControl>
 

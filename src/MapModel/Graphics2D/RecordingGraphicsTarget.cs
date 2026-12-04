@@ -652,13 +652,14 @@ namespace PurplePen.Graphics2D
             fontMap.Clear();
         }
 
-        // Make a deep copy of a list of path parts, including the point arrays.
+        // Make a deep copy of a list of path parts, including the point arrays and the weights of the conics.
         private static List<GraphicsPathPart> CopyParts(List<GraphicsPathPart> parts)
         {
             List<GraphicsPathPart> copy = new List<GraphicsPathPart>(parts.Count);
             foreach (GraphicsPathPart part in parts) {
                 PointF[] points = (part.Points == null) ? null : (PointF[])part.Points.Clone();
-                copy.Add(new GraphicsPathPart(part.Kind, points));
+                float[] weights = (part.Weights == null) ? null : (float[])part.Weights.Clone();
+                copy.Add(new GraphicsPathPart(part.Kind, points, weights));
             }
             return copy;
         }

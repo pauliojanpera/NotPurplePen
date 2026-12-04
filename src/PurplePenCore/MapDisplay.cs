@@ -470,6 +470,10 @@ namespace PurplePen
         // are vectors draws the regular patterns in clip mode, and the hatchings, with pattern brushes.
         public bool AreaPatternsAndDashesAsSeparateShapes { get; set; }
 
+        // Whether an encoding that has a union form writes each palette cutter as one fill under its union, for the
+        // transparency flattening (RenderOptions.useUnionForm): the union form of the SVG export.
+        public bool UseUnionForm { get; set; }
+
         // Whether drawing turns anti-aliasing off because it is for printing: Printing is on and AntiAliasWhenPrinting
         // is off.
         private bool PrintingWithoutAntiAliasing
@@ -562,7 +566,7 @@ namespace PurplePen
                     // Nothing to load.
                 }
                 else if (newMapType == MapType.OCAD) {
-                    loadedMap = new Map(MapUtil.TextMetricsProvider, Services.FileLoaderProvider.GetFileLoaderForDirectory(Path.GetDirectoryName(newFilename)));
+                    loadedMap = new Map(MapUtil.TextMetricsProvider, Services.FileLoaderProvider.GetFileLoaderForDirectory(Path.GetDirectoryName(newFilename)), Services.PathGeometry);
                     loadedMapVersion = InputOutput.ReadFile(newFilename, loadedMap);
                 }
                 else if (newMapType == MapType.Bitmap) {
@@ -883,6 +887,7 @@ namespace PurplePen
             // pattern is then given a clip of one outline for each, and the encoding writes each run of dashes dash by dash
             // (S-7, TransparencyGroup.PatternsWithEachArea).
             renderOptions.patternsWithEachArea = AreaPatternsAndDashesAsSeparateShapes;
+            renderOptions.useUnionForm = UseUnionForm;
 
             renderOptions.showSymbolBounds = showBounds;
             renderOptions.renderTemplates = RenderTemplateOption.MapAndTemplates;

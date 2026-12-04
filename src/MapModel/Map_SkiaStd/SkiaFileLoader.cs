@@ -97,7 +97,7 @@ namespace PurplePen.MapModel
             if (filePath == null)
                 return null;
 
-            Map newMap = new Map(referencingMap.TextMetricsProvider, new Skia_FileLoader(Path.GetDirectoryName(filePath)));
+            Map newMap = new Map(referencingMap.TextMetricsProvider, new Skia_FileLoader(Path.GetDirectoryName(filePath)), referencingMap.PathGeometry);
 
             InputOutput.ReadFile(filePath, newMap);
             return newMap;

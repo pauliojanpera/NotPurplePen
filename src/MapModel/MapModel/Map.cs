@@ -913,6 +913,7 @@ namespace PurplePen.MapModel
         object boundsPenKey = new object();      // pen for drawing symbol bounds.
 
         readonly ITextMetrics textMetricsProvider;
+        readonly IPathGeometry pathGeometry;  // The geometric conversions of a graphics library, or null.
         readonly IFileLoader fileLoader;
 
         public readonly SymColor LayoutColor = new SymColor(SymLayer.Layout);
@@ -1158,9 +1159,20 @@ namespace PurplePen.MapModel
         }
 
         public Map(ITextMetrics textMetricsProvider, IFileLoader fileLoader)
+            : this(textMetricsProvider, fileLoader, null)
+        {
+        }
+
+        // Make a map that makes its derived values with the geometric conversions of a graphics library: the stroke shapes
+        // and the unions of the palette cutters (PaletteCutter.Union).
+        // textMetricsProvider: the metrics of the fonts.
+        // fileLoader: the loader of the files that the map refers to, or null.
+        // pathGeometry: the geometric conversions, or null for a map that makes no derived value with them.
+        public Map(ITextMetrics textMetricsProvider, IFileLoader fileLoader, IPathGeometry pathGeometry)
         {
             this.textMetricsProvider = textMetricsProvider;
             this.fileLoader = fileLoader;
+            this.pathGeometry = pathGeometry;
 
             using (Write()) {
                 Clear();
@@ -1185,7 +1197,7 @@ namespace PurplePen.MapModel
         {
             CheckReadable();
 
-            Map newMap = new Map(textMetricsProvider, fileLoader);
+            Map newMap = new Map(textMetricsProvider, fileLoader, pathGeometry);
 
             using (newMap.Write()) {
                 newMap.mapScale = mapScale;
@@ -1276,6 +1288,13 @@ namespace PurplePen.MapModel
             {
                 return textMetricsProvider;
             }
+        }
+
+        // The geometric conversions of a graphics library, with which the map makes the stroke shapes and the unions of
+        // the palette cutters (PaletteCutter.Union), or null.
+        public IPathGeometry PathGeometry
+        {
+            get { return pathGeometry; }
         }
 
         public IFileLoader FileLoader
@@ -2607,7 +2626,7 @@ namespace PurplePen.MapModel
 
                 List<Symbol> shownSymbols = renderOpts.showSymbolBounds ? new List<Symbol>() : null;
                 TransparencyGroup group = new TransparencyGroup(color, color.Opacity, TransparencyGroup.GetBlendMode(color, renderOpts.overprintMode), renderOpts.minResolution,
-                                                                renderOpts.usePatternBitmaps, renderOpts.patternsWithEachArea,
+                                                                renderOpts.usePatternBitmaps, renderOpts.patternsWithEachArea, renderOpts.useUnionForm,
                                                                 SelectSymbolCoverages(separation, rect, throwOnCancel, shownSymbols),
                                                                 separation);
                 encoding.WriteTransparencyGroup(group);
@@ -3330,6 +3349,11 @@ namespace PurplePen.MapModel
         // encoding that writes dash patterns writes each run of dashes dash by dash, as they are written for a reader that
         // cannot fill an area with a pattern or draw a dash pattern (S-7, TransparencyGroup.PatternsWithEachArea).
         public bool patternsWithEachArea;
+
+        // if true, an encoding that has a union form writes each palette cutter as one fill under its union
+        // (PaletteCutter.Union), for the transparency flattening, as the union form of the SVG export does
+        // (TransparencyGroup.UseUnionForm).
+        public bool useUnionForm;
 
         public RenderOptions Clone()
         {
