@@ -178,14 +178,6 @@ jobs:
             throw "The help compiler is not at $hhc after the install."
         }
 
-    # DotSpatial.Projections.Tests compares the managed projections against the
-    # real proj.4 library. The committed x86 and x64 proj.dll both import
-    # MSVCR100.dll, which is not on the runner, so LoadLibrary fails and the
-    # type initializer throws.
-    #
-    # choco exits zero when the community feed is unreachable and it installs
-    # nothing, so the step checks for the DLL afterwards instead of trusting the
-    # exit code, and installs from Microsoft directly if the feed let it down.
     # msbuild rather than dotnet build: the solution contains the native C++
     # projects that Map_GDIPlus copies into its output.
     - name: Build
@@ -293,13 +285,36 @@ jobs:
         "DOTNET_ROOT=$env:ProgramFiles\dotnet-x64" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
         & "$env:ProgramFiles\dotnet-x64\dotnet.exe" --info | Select-Object -First 6
 
+    # DotSpatial.Projections.Tests compares the managed projections against the
+    # real proj.4 library. The committed x86 and x64 proj.dll both import
+    # MSVCR100.dll, which is not on the runner, so LoadLibrary fails and the
+    # type initializer throws. The installers of the Visual C++ 2010 runtime
+    # are kept on the branch ci-assets of pauliojanpera/windows-fonts and
+    # checked by their SHA-256, as a download from download.microsoft.com once
+    # gave a file that was no valid program. The step checks for the DLL
+    # afterwards rather than trusting the installers' exit codes.
+    - name: Fetch the installers of the Visual C++ 2010 runtime
+      uses: actions/checkout@v4
+      with:
+        repository: pauliojanpera/windows-fonts
+        ref: ci-assets
+        token: ${{ secrets.FONTS_TOKEN }}
+        path: ci-assets
+        sparse-checkout: vcredist2010
+
     - name: Install Visual C++ 2010 runtime
       shell: pwsh
       run: |
-        $base = 'https://download.microsoft.com/download/1/6/5/165255E7-1014-4D0A-B094-B6A430A6BFFC'
+        $expected = @{
+            'vcredist_x64.exe' = 'F3B7A76D84D23F91957AA18456A14B4E90609E4CE8194C5653384ED38DADA6F3'
+            'vcredist_x86.exe' = '99DCE3C841CC6028560830F7866C9CE2928C98CF3256892EF8E6CF755147B0D8'
+        }
         foreach ($installer in 'vcredist_x64.exe', 'vcredist_x86.exe') {
-            $local = Join-Path $env:RUNNER_TEMP $installer
-            Invoke-WebRequest -Uri "$base/$installer" -OutFile $local -UseBasicParsing
+            $local = Join-Path $env:GITHUB_WORKSPACE "ci-assets\vcredist2010\$installer"
+            $hash = (Get-FileHash $local -Algorithm SHA256).Hash
+            if ($hash -ne $expected[$installer]) {
+                throw "$installer has the SHA-256 $hash, not the one that ci-assets records."
+            }
             Start-Process -FilePath $local -ArgumentList '/q', '/norestart' -Wait
         }
 
