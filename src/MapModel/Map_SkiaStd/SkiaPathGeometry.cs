@@ -374,8 +374,10 @@ namespace PurplePen.MapModel
         }
 
         // Whether the result of a path operation, a union or a simplification, fills what its operands fill: at the middle
-        // of each line and curve of the result, a point on each side of it, at a distance along its normal, lies in the
-        // result exactly when it lies in an operand, each with its fill type. A result of more than the most lines and
+        // of each line and curve of the result, a point on each side of it, at a distance along its normal or at twice the
+        // distance, lies in the result exactly when it lies in an operand, each with its fill type. A point that lies on an
+        // edge can be taken as in or out: a right union of three lines of the yellow of TeanawayValley.ocd that lie nearly
+        // on each other failed at the distance, and held at half and at twice it. A result of more than the most lines and
         // curves that the check takes is checked at that many of them, evenly spread. The lines of a wrong result can lie
         // on the edges of the operands and fill a region that no operand fills: the union of five outlines of the brown of
         // teanwest.ocd filled 0.6 mm² more than its outlines, and a union of the areas of the yellow of TeanawayValley.ocd
@@ -432,20 +434,26 @@ namespace PurplePen.MapModel
                     if (!(length > 2 * distance))
                         continue;
                     SKPoint normal = new SKPoint(-direction.Y / length * distance, direction.X / length * distance);
-                    foreach (SKPoint side in new SKPoint[] { middle + normal, middle - normal }) {
-                        bool inOperands = false;
-                        foreach (SKPath operand in operands) {
-                            if (operand.Contains(side.X, side.Y)) {
-                                inOperands = true;
-                                break;
-                            }
-                        }
-                        if (result.Contains(side.X, side.Y) != inOperands)
+                    foreach (SKPoint side in new SKPoint[] { normal, new SKPoint(-normal.X, -normal.Y) }) {
+                        if (!SideHolds(operands, result, middle + side) && !SideHolds(operands, result, middle + side + side))
                             return false;
                     }
                 }
             }
             return true;
+        }
+
+        // Whether a point lies in the result of a path operation exactly when it lies in an operand.
+        private static bool SideHolds(SKPath[] operands, SKPath result, SKPoint point)
+        {
+            bool inOperands = false;
+            foreach (SKPath operand in operands) {
+                if (operand.Contains(point.X, point.Y)) {
+                    inOperands = true;
+                    break;
+                }
+            }
+            return result.Contains(point.X, point.Y) == inOperands;
         }
 
         // The most lines and curves of a result at which the check of its fill takes points.
