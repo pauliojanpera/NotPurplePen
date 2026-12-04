@@ -161,6 +161,10 @@ These are @Pauli's decisions of Nov 20 and Nov 21. Glossary.md gives their terms
   *check of the path operations*, *unioni pareittain* · *union by pairs*, *vapaa kohta*, *kynänjäljen katkaisu*,
   *katkaisujana* · *free position*, *cut of a stroke shape*, *cut edge*, and *unionin kokoaminen* · *assembly of the
   union*.
+- The code names that the implementation of ticket 033 adds, which its session chose by the rule of Nov 23 and the
+  glossary gives as proposed names (Dec 4): `OutlineIndex`, `OutlineIndex.ConnectMeetings`, `PathCurves`,
+  `GraphicsPathSegment`, `PaletteCutter.MeetingDistance`, `StrokeShapeCut`, `StrokeShapeCut.Spacing`, `UnionAssembly`
+  and `IPathGeometry.Subtract`.
 - The code names that the implementation of ticket 010 adds, which its session chose by the rule of Nov 23 and the
   glossary gives as proposed names (Nov 24): `TransparencyGroup.UsePatternBrushes`, `SymDef.AddDashResolutions`,
   `AreaSymDef.MakePatternTile`, `AreaSymDef.GetPatternBrushPlacement`, `PatternTile.GetBrushPlacement`,

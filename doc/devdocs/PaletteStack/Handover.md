@@ -45,28 +45,23 @@ made on `feature/svg-encoding` (595344c55), rooted at `dev` (b0221bdff) and not 
 full run and the SVG loop of the tip passed on the new `dev` (Dec 3, "Toteutus"), and the trial package is 4.0.431.220.
 All its criteria are met, except "Toimitettava sovellus".
 
+Ticket [032](tickets/032-svg-union-form.md), the union form of the SVG, failed on Dec 3. Ticket
+[033](tickets/033-union-duration.md) shortens its union of a palette cutter, and is done on `feature/union-duration`
+(df43a940, rooted at `feature/svg-union-form` 0b60d560, Dec 4). Neither branch is merged.
+
 Ticket [029](tickets/029-ocad-float-strings.md), the float errors of the OCAD export, waits by @Pauli's word (Nov 24).
 
 ## Next steps
 
 1. Finish ticket [030](tickets/030-svg-encoding.md): mark "Toimitettava sovellus" when @Pauli has tried the export
    from the trial package 4.0.431.220. The merge of `feature/svg-encoding` into `dev` is his.
-2. Ticket [032](tickets/032-svg-union-form.md) failed (Dec 3): the union of the brown of TeanawayValley.ocd did not
-   finish in 58 minutes. Its branch `feature/svg-union-form` (0b60d560) stays unmerged. Ticket
-   [033](tickets/033-union-duration.md), approved on Dec 4, is under way on `feature/union-duration` (dbd96d11,
-   rooted at `feature/svg-union-form` 0b60d560): the outline clusters by meetings, the cut of a stroke shape and the
-   assembly of the union are made. `UnionProbe.dll all <map> 20` finds the union right and explicit in each palette
-   cutter of the small maps, `LordHill.ocd` (11 s, was 82 s), `FireMountain.ocd` (10 s) and `McHugh Creek.omap`
-   (30 s, was 174 s). Next: the maps of Teanaway (`teanwest.ocd`, `TeanawayValley.ocd`, `teanaway.omap`), a local run
-   of the new tests of `PaletteCutterUnionTests`, the full run with `--base dev`, the SVG loop and the ticket's notes.
-3. The ticket of the common structure of the vector files with the content of `Map`, and of the flag that leaves the
-   content out, after the ticket of the union form. Ask its questions early, and give it to @Pauli for approval. The
-   PDF ticket uses the same structure.
-4. The ticket of the PDF encoding, which ticket 010 separated: the same structure of the vector files. The oracle of
+2. The ticket of the common structure of the vector files with the content of `Map`, and of the flag that leaves the
+   content out. Ask its questions early, and give it to @Pauli for approval. The PDF ticket uses the same structure.
+3. The ticket of the PDF encoding, which ticket 010 separated: the same structure of the vector files. The oracle of
    ticket 027 gives OCAD's appearance of B and α in PDF.
-5. The tickets of the Skia abstractions for the runs of dashes and the repeated placements, and of the anti-aliasing
+4. The tickets of the Skia abstractions for the runs of dashes and the repeated placements, and of the anti-aliasing
    of the pattern fills in the Skia encoding, which ticket 010 separated, are not written.
-6. The tickets of the rendering modes (the overprinting that the inks simulate, the ink separations and the blend mode
+5. The tickets of the rendering modes (the overprinting that the inks simulate, the ink separations and the blend mode
    by ink) and of one palette stack for all the maps are not written (ticket 010). The draft 031 waits on the first.
 
 A draft is implemented only after @Pauli approves it as a ticket.
@@ -74,7 +69,8 @@ A draft is implemented only after @Pauli approves it as a ticket.
 ## Waiting on @Pauli
 
 - **Ticket 030.** The export from the trial package 4.0.431.220 is not tried, and the merge into `dev` is @Pauli's.
-- **Ticket 032.** The choices of its implementation ("Istunnon ratkaisut toteutuksessa").
+- **The union form.** Whether it is continued from `feature/union-duration`, with the open points of ticket 032
+  ("Auki"). The choices of the implementation of tickets 032 and 033 are under "Istunnon ratkaisut toteutuksessa".
 - **The scope of the epic.** [Ticket 000](tickets/000-palette-stack.md) is a draft. The transparency flattening is
   outside it. @Pauli returns to it later (Nov 25).
 - **Offering upstream.** No branch is offered upstream yet. @Pauli returns to it later (Nov 25).
@@ -109,8 +105,6 @@ decisions of the process are in force. [Record.md](Record.md), "Decisions", give
   tests check the SVG in Chromium against pass 2 with the Skia encoding (ticket 030). The second gives the common
   structure of the vector files with the content of `Map`. The branches of both are rooted at the new dev, `dev`
   (@Pauli, Nov 25).
-- **The union form next.** The union form of the SVG is made next after the base form, as it is important that it
-  is taken into account at once (@Pauli, Nov 25).
 - **The SVG reflects `Map`.** The structure of the SVG reflects the structures of `Map` as directly as possible. These
   structures are designed on the basis of the requirements of the SVG file format (@Pauli, Nov 25).
 - **The two forms of the SVG.** The coverage is the union. The base form is the default: the transparency group of a
@@ -139,8 +133,6 @@ decisions of the process are in force. [Record.md](Record.md), "Decisions", give
   merges `feature/palette-stack` into it, `feature/multiply-blending` stays out, and `Map_Svg` comes in the SVG
   ticket without the history of `feature/svg-target` (@Pauli, Nov 25).
 - **No users.** NotPurplePen has no users, and only trial releases have been built (@Pauli, Nov 25).
-- **The moved references of ticket 030.** The old drawing of the new dev, changed after 1088d1295, is a cause of the
-  criterion "Kuvat ja baselinet", and the edge pixels of five references have no traced cause (@Pauli, Dec 3).
 - **The stroke shape and the union through Graphics2D.** `Map` gets the stroke shape from an interface of Graphics2D,
   as it gets `ITextMetrics`, and Skia gives it with `SKPaint.GetFillPath` (@Pauli, Dec 3). The precision of the stroke
   shape is a geometric tolerance of the conversion, as the outline of a stroke is an approximation. The union of a

@@ -410,49 +410,54 @@ The section "Words that are not names" lists the words that are not used as name
   against the contour that holds it, so each fill rule fills the same region and a reader does not compute the union
   again. Its edges are pieces of the curves of the clipping objects, divided where they cut each other: it keeps the
   curves, as polylines give wrong shapes (@Pauli, Dec 3). It takes a filled shape by its fill rule, a stroked shape as
-  its stroke shape, a run of dashes as the stroke shapes of its dashes, and a text run as the outlines of its glyphs.
-  It takes the clipping objects of the palette color coverages (`SymbolCoverage.ClippingObjects`), and no resolution
-  of a drawing. It is a derived value of the palette cutter, the same for all channels, which the first read makes.
-  Skia makes it with its path operations, through Graphics2D (`IPathGeometry`, proposed name). The union form of the
-  SVG writes it. Ticket 032.
+  its stroke shape, a run of dashes as the stroke shapes of its dashes, and a text run as the outlines of its glyphs. It
+  takes the clipping objects of the palette color coverages (`SymbolCoverage.ClippingObjects`), and no resolution of a
+  drawing. It is a derived value of the palette cutter, the same for all channels, which the first read makes. The path
+  operations of Skia unite each of its outline clusters, through Graphics2D (`IPathGeometry`, proposed name), and the
+  assembly of the union makes it from their unions. The union form of the SVG writes it. Tickets 032 and 033.
 - **ääriviiva, silmukka** · *outline, contour* (`FilledPath`, `ClippingObject.GetOutlines`) — An outline is a filled
   path that a clipping object gives to the union of its palette cutter: a filled shape as its outline with its fill
   rule, a stroked shape as its stroke shape, a run of dashes as the stroke shapes of its dashes, and a text run as the
   outlines of its glyphs. A contour is one closed subpath of a filled path. An outline can have several contours, for
   example the stroke shape of a closed path. Ticket 032.
-- **ääriviivaryväs** · *outline cluster* — The outlines of a palette cutter that the path operations unite in one
-  union. The outlines of a cluster are connected, directly or through other outlines of the cluster, by bounds that
-  overlap or touch (`PaletteCutter.Connect`, ticket 032), or by outlines that meet (ticket 033). Two outlines meet
-  when they come within the distance of the meeting of each other, which the outline index finds. The assembly of the
-  union makes the union of the palette cutter from the unions of its clusters. The term avoids "group", which is the
-  transparency group of a palette color, as *alueryväs* does.
-- **ääriviivahakemisto** · *outline index* (work: `Boundaries` of `Skia_PathGeometry`) — The lines and the curves of
-  outlines in the cells of a grid: the lines in pieces no longer than a cell, and the curves halved until each piece is
-  no larger than a cell. It finds the pieces of outlines near a point. The check of the path operations uses it (ticket
-  032), and ticket 033 uses it to find the meetings of the outlines and the free positions.
+- **ääriviivaryväs** · *outline cluster* (`OutlineIndex.ConnectMeetings`, proposed name) — The outlines of a palette
+  cutter that the path operations unite in one union. The outlines of a cluster meet, directly or through other outlines
+  of the cluster. Two outlines meet when they come within the distance of the meeting of each other, 0.05 mm
+  (`PaletteCutter.MeetingDistance`, proposed name), which the outline index finds. The assembly of the union makes the
+  union of the palette cutter from the unions of its clusters. The term avoids "group", which is the transparency group
+  of a palette color, as *alueryväs* does. Ticket 033.
+- **ääriviivahakemisto** · *outline index* (`OutlineIndex`, proposed name) — The lines and the curves of outlines in the
+  cells of a grid: the lines in pieces no longer than a cell, and the curves halved until each piece is no larger than a
+  cell. It finds the pieces of outlines near a point. It is in Graphics2D, with the geometry of the lines and the curves
+  of a path (`PathCurves`, `GraphicsPathSegment`, proposed names). The check of the path operations uses it, and so do
+  the outline clusters and the cut of a stroke shape, to find the meetings of the outlines and the free positions.
+  Tickets 032 and 033.
 - **polkuoperaatio, polkuoperaatioiden tarkistus** · *path operation, check of the path operations* (`SKPath.Op`,
   `SKPath.Simplify`; `Skia_PathGeometry.Operate`) — A path operation of a graphics library gives the union, the
   intersection or the difference of two filled paths, or the simplification of one, as a path whose contours do not
   cross. The path operations of Skia compare each pair of lines and curves of two contours whose bounds overlap, and
   they find the windings with rays across the contours. The check of the path operations checks each operation of the
-  union: each line of its result lies within a hundred tolerances of the outlines of its operands. An operation that
-  gives no result, or one that the check refuses, is done again with its operands under each symmetry of the square.
-  Ticket 032.
+  union: each line of its result lies within a hundred tolerances of the outlines of its operands, and a point on each
+  side of each of its lines and curves, 0.01 mm from the middle, lies in the result exactly when it lies in an operand.
+  An operation that gives no result, or one that the check refuses, is done again with its operands under each symmetry
+  of the square, and then scaled by 2, 1/2, 4, 1/4, 8 and 1/8. Tickets 032 and 033.
 - **unioni pareittain** · *union by pairs* (`Skia_PathGeometry.UnitePaths`) — The union by pairs unites the paths of a
   list two by two, then the results two by two, until one is left. At each level, the path operations get all the
   contours of their operands again, so the top level gets all the contours of a cluster in any order. Ticket 032.
-- **vapaa kohta, kynänjäljen katkaisu, katkaisujana** · *free position, cut of a stroke shape, cut edge* — A free
-  position is a position along the path (*kohta*) of a stroked shape near which no other outline, and no other part
-  of its own stroke shape, comes. The cut of a stroke shape divides the stroke shape of a long stroked shape into
-  pieces at free positions, with a straight line across its band at each: the cut edge. The curves of the band are
-  divided at the ends of the cut edge (de Casteljau), so both pieces have the cut edge with the same points, in
-  opposite directions. The pieces are in different outline clusters, and the assembly of the union joins them again.
-  Ticket 033.
-- **unionin kokoaminen** · *assembly of the union* — The union of a palette cutter from the unions of its outline
-  clusters, without path operations. It removes the cut edges and joins their contours. Then it leaves out each
-  contour of the union of a cluster that lies inside the union of another cluster, as a point of the contour shows.
-  The outlines of two clusters do not meet, so each contour of one union lies wholly inside or outside the other, and
-  the result is explicit without an orientation of the whole map. Ticket 033.
+- **vapaa kohta, kynänjäljen katkaisu, katkaisujana** · *free position, cut of a stroke shape, cut edge*
+  (`StrokeShapeCut`, proposed name) — A free position is a position along the path (*kohta*) of a stroked shape near
+  which no other outline, and no other part of its own stroke shape, comes: none comes within 0.15 mm of its cut edge,
+  and the band crosses the line of the cut edge there twice only. The cut of a stroke shape divides the stroke shape of
+  a stroked shape whose path is at least 10 mm long into pieces at free positions about 5 mm apart
+  (`StrokeShapeCut.Spacing`, proposed name), with a straight line across its band at each: the cut edge. The curves of
+  the band are divided at the ends of the cut edge (de Casteljau), so both pieces have the cut edge with the same
+  points, in opposite directions. The pieces are in different outline clusters, and the assembly of the union joins them
+  again. Ticket 033.
+- **unionin kokoaminen** · *assembly of the union* (`UnionAssembly`, proposed name) — The union of a palette cutter from
+  the unions of its outline clusters, without path operations. It removes the cut edges and joins their contours. Then
+  it leaves out each contour of the union of a cluster that lies inside the union of another cluster, as a point of the
+  contour shows. The outlines of two clusters do not meet, so each contour of one union lies wholly inside or outside
+  the other, and the result is explicit without an orientation of the whole map. Ticket 033.
 - **kokoonpano, samanlainen kokoonpano, normaalimuoto, perusalue, siirtosymmetria** · *configuration, equivalent
   configuration, normal form, fundamental domain, translation symmetry* — The palette color, G and the effective affine
   transformation M of a palette color coverage of a symbol. M comes from the `Symbol` and from G. The palette color
@@ -583,11 +588,11 @@ The section "Words that are not names" lists the words that are not used as name
   disk sweeps. METAFONT and MetaPost call its boundary the envelope.
 - **`IPathGeometry`** (proposed name) · polkugeometria · *path geometry* — The interface of Graphics2D that gives `Map`
   the geometric conversions of a graphics library: the stroke shape of a path for a stroke (`Stroke`) and a geometric
-  tolerance, the union of paths with their curves, and the outlines of the glyphs of a text run. `Map` gets it in its
-  constructor, as it gets the text metrics (`ITextMetrics`), so MapModel refers to no library of drawing but
-  Graphics2D. Skia implements it with `SKPaint.GetFillPath`, its path operations (`SKPath.Op`, `SKPath.Simplify`,
-  `SKPath.OpBuilder`) and `SKFont.GetGlyphPath`. The stroke shape through Graphics2D is @Pauli's decision of Dec 3.
-  The union and the outlines of the glyphs are in ticket 032.
+  tolerance, the union of paths with their curves, the difference of two paths (`Subtract`, ticket 033), and the
+  outlines of the glyphs of a text run. `Map` gets it in its constructor, as it gets the text metrics (`ITextMetrics`),
+  so MapModel refers to no library of drawing but Graphics2D. Skia implements it with `SKPaint.GetFillPath`, its path
+  operations (`SKPath.Op`, `SKPath.Simplify`, `SKPath.OpBuilder`) and `SKFont.GetGlyphPath`. The stroke shape through
+  Graphics2D is @Pauli's decision of Dec 3. The union and the outlines of the glyphs are in ticket 032.
 - **`Stroke`** (work) · kynä · *stroke* — The width (`Width`), the caps (`Caps`), the join (`Join`) and the miter limit
   (`MiterLimit`) of a stroked shape, and the dash pattern and its phase (`DashPattern`, `DashPhase`). The Finnish term
   is *kynä*, as upstream calls the same values a pen (`IGraphicsTarget.CreatePen`). A pen of upstream also has a color
