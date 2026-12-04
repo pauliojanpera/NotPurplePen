@@ -52,18 +52,13 @@ specification, @Pauli, Nov 18).
 ## Branches
 
 - Each ticket has one branch: `feature/<name>` for a feature, and `fix/<name>` for a fault.
-- A branch is rooted where `base` meets upstream (`git merge-base origin/base upstream/master`, d48f4456), so that it
-  can be offered upstream as it stands. A part that builds on earlier parts is rooted at `feature/palette-stack`. A
-  branch takes nothing from the other branches of the fork.
-- A branch runs in full on `wip/linux/<name>`, on `base` (`tools/push-wip.sh`, @Pauli, Nov 18). `base` holds upstream,
-  the workflows and the test tools of the fork, and not the fixes of `basewithfixes`. A fix that a part needs is merged
-  into `feature/palette-stack`. A branch records on itself only the baselines that it moves.
-- On top of d48f4456, `base` changes only these files in `src/MapModel` and `src/PurplePenCore` (`origin/base` at
-  501e1ed92, Dec 3): the `AssemblyInfo.cs` files, the tests of `src/MapModel`, the strings of `MiscText`,
-  `VersionNumber.cs`, the cache of the PDF conversions (`PdfMapFile.cs`) and the exception map of the tests of the XML
-  export (`ExportXml.cs`). Its other changes are in other folders, for example `src/AvPurplePen`, the tests, the
-  installer and the workflows. So the code of `Map`, of the symbols, of the graphics targets and of the courses is the
-  same at d48f4456 and in `base`.
+- A branch is rooted at `dev`. The work on the palette stack and on `Map_Svg` is the fork's own, and is not offered
+  upstream, as both are far from it (@Pauli, Dec 4).
+- A branch runs in full on `wip/linux/<name>`, which is `dev` with the branch merged in (`tools/push-wip.sh --base
+  dev`). A branch records on itself only the baselines that it moves.
+- A fault of upstream's code that the work finds is fixed on a `fix/` branch, rooted where `base` meets upstream (`git
+  merge-base origin/base upstream/master`), and merged into the branch that needs it (`../NotPurplePenProgress.md`,
+  "Fixes for Purple Pen").
 - A branch is done when its ticket's criteria are met and its full run passed.
 
 ## Pull request descriptions
@@ -75,14 +70,11 @@ specification, @Pauli, Nov 18).
 
 ## The branch of the epic
 
-- `feature/palette-stack` collects the parts that are done, as `feature/svg-target` collects the SVG work.
-- A merge into it names the work that it brings in its subject, and lists the commits in its body, as a merge into a
-  shared branch does. It tells how a conflict was resolved.
-- The trial build of `feature/palette-stack` on the site of NotPurplePen tells what it holds: the message of the commit
-  that a push of `wip/linux/palette-stack` builds lists the ten work branches merged into `feature/palette-stack`
-  last (@Pauli, Nov 19). `tools/push-wip.sh` writes the list into each commit that it makes, and the site shows the
-  message under the commit of the build.
-- `feature/palette-stack` runs in full on `wip/linux/palette-stack`, on `base`.
+- `feature/palette-stack` (0d2148b3) holds pass 1 and pass 2 with the Skia encoding. It is closed: it became the new
+  `dev` on Nov 25, and it takes no new parts (@Pauli, Dec 4). `Map_Svg`, the predecessor of the palette-stack work,
+  comes into `dev` directly, with ticket 030.
+- A merge into `dev` names the work that it brings in its subject, and lists the commits in its body (`CLAUDE.md`,
+  "Merge messages"). It tells how a conflict was resolved.
 
 ## Tracking
 
@@ -93,5 +85,5 @@ specification, @Pauli, Nov 18).
 - A document records as @Pauli's decisions only his decisions, and otherwise the facts that were found. A session
   does not give its own reading, its proposal or the practice of another document as a decision or a rule (@Pauli,
   Nov 18).
-- The work stays out of `../NotPurplePenProgress.md` until `feature/palette-stack` is merged into `dev`. That merge,
-  as all merges into `base`, `basewithfixes`, `dev` and `master`, needs @Pauli's word.
+- `../NotPurplePenProgress.md` tells the state of `dev`, which holds the palette stack since Nov 25. A merge into
+  `base`, `basewithfixes`, `dev` or `master` needs @Pauli's word.

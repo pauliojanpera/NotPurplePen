@@ -20,8 +20,9 @@ work"). When a step is done, the same commit takes its notes out of this file.
 ## The state
 
 `feature/palette-stack` at 0d2148b3 holds pass 1 and pass 2 with the Skia encoding, and its full run passed
-(`wip/linux/palette-stack` at 78770fb2: Tests 45405076724, Build 45405076683). The next steps build on it. It holds
-these tickets, each with its branch and with its description in `prs/`:
+(`wip/linux/palette-stack` at 78770fb2: Tests 45405076724, Build 45405076683). It is closed: it became the new `dev` on
+Nov 25, on which the next steps build (@Pauli, Dec 4). It holds these tickets, each with its branch and with its
+description in `prs/`:
 - 001 the inks, with 002 the color numbers of the Mapper export; 003 the UTF-8 strings of OCAD 11; 004 the opacity
   and the blend mode.
 - 015 to 021: the fixes of the glyph circles and of the dashes of OCAD's lines.
@@ -73,7 +74,7 @@ A draft is implemented only after @Pauli approves it as a ticket.
   ("Auki"). The choices of the implementation of tickets 032 and 033 are under "Istunnon ratkaisut toteutuksessa".
 - **The scope of the epic.** [Ticket 000](tickets/000-palette-stack.md) is a draft. The transparency flattening is
   outside it. @Pauli returns to it later (Nov 25).
-- **Offering upstream.** No branch is offered upstream yet. @Pauli returns to it later (Nov 25).
+- **Offering upstream.** The fix branches (003, 015 to 021) are not offered yet. @Pauli returns to it later (Nov 25).
 
 ## The decisions that bind the next steps
 
@@ -88,8 +89,9 @@ decisions of the process are in force. [Record.md](Record.md), "Decisions", give
 - **Questions early.** When a session prepares a ticket, it asks its questions first, one at a time, and does not first
   test and investigate the whole ticket. After an answer, it can plan and ask again.
 - **The tasks of a session.** A session does not investigate `dev` or other work that nobody gave it.
-- **The base of the full runs** is `base`, with `--base-baselines prs/000-palette-stack-base` for the epic and its
-  parts. A part that builds on earlier parts is rooted at `feature/palette-stack`.
+- **The branches of the work.** A branch is rooted at `dev`, and runs in full on `wip/linux/<name>`, which is `dev` with
+  the branch merged in (`--base dev`). The work on the palette stack and on `Map_Svg` is the fork's own, and is not
+  offered upstream (@Pauli, Dec 4).
 - **A full run without a collecting run** when a change cannot change the drawing.
 - **The OCAD metric is best effort.** The OCAD views and exports come from @Pauli when the work needs them.
 - **The PDF of NotPurplePen** need not and should not be identical in structure with the PDF that OCAD exports.
@@ -140,7 +142,6 @@ decisions of the process are in force. [Record.md](Record.md), "Decisions", give
 - **No series of measurements.** A fix is tried first on small and simple maps, and then on the large ones. The
   session records the duration of each run that it makes, and runs no series of measurements and no comparisons of
   methods (@Pauli, Dec 4).
-- **The baselines of Course 5 in base** stay upstream's. The epic has its own, and they are up to date.
 - **The archiving of a cloud session** runs when @Pauli lets it, as "A cloud session" below tells.
 
 ## How the work is done
@@ -178,7 +179,7 @@ decisions of the process are in force. [Record.md](Record.md), "Decisions", give
     from the baselines of the Windows machine, and some tests need fonts that the branch `linux` lacks.
   - `tools/run-map-tests.sh` runs the files of `Test_MapModel` on Linux, without the renderings that GDI+ draws.
   - A local rendering is no baseline: each baseline comes from a run in GitHub Actions.
-- **Full runs.** `tools/push-wip.sh [--collect] --base-baselines prs/000-palette-stack-base <clone> <branch>`, from
+- **Full runs.** `tools/push-wip.sh [--collect] --base dev <clone> <branch>`, from
   `doc/devdocs/PaletteStack`, pushes `wip/linux/<name>`. With `--collect`, it also pushes a collecting run to
   `experiment/collect-<name>`, whose tests write the image of each comparison that differs beyond its threshold, in
   the artifacts `rendering-differences-<group>`. `record-baselines.py` of `../SvgDevLoop/` records them. A rendering
