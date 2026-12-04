@@ -1,0 +1,28 @@
+# Fetch the installer of HTML Help Workshop once, so that it can be kept where the
+# Tests workflow takes it from. Microsoft no longer serves it. The community package
+# html-help-workshop 1.32.1 downloads it from web.archive.org and checks it by MD5;
+# this workflow takes the same copy, checks the same MD5, prints its SHA-256 and
+# keeps it as an artifact. Retries, as web.archive.org often answers 503.
+name: Fetch the installer of HTML Help Workshop
+on:
+  push:
+    branches: [diag/fetch-htmlhelp]
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and check the installer
+        run: |
+          url='https://web.archive.org/web/20200918004813/https://download.microsoft.com/download/0/A/9/0A939EF6-E31C-430F-A3DF-DFAE7960D564/htmlhelp.exe'
+          for attempt in 1 2 3 4 5 6 7 8; do
+            if curl -fsSL --max-time 300 -o htmlhelp.exe "$url"; then break; fi
+            echo "Attempt $attempt failed."
+            sleep $((attempt * 30))
+          done
+          echo '53899be5da83419d772d5b97e653da7c  htmlhelp.exe' | md5sum -c -
+          sha256sum htmlhelp.exe
+      - name: Keep the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: htmlhelp
+          path: htmlhelp.exe
