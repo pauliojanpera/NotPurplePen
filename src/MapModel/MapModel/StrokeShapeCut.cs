@@ -152,7 +152,7 @@ namespace PurplePen.MapModel
         {
             List<GraphicsPathPart> pathParts = new List<GraphicsPathPart>(candidate.Path);
             bool closed = pathParts.Exists(part => part.Kind == GraphicsPathPartKind.Close);
-            List<PathSegment> pathSegments = GetPathSegments(candidate.Path);
+            List<GraphicsPathSegment> pathSegments = GetPathSegments(candidate.Path);
             if (pathSegments.Count == 0)
                 return null;
 
@@ -161,13 +161,13 @@ namespace PurplePen.MapModel
             List<double> segmentStarts = new List<double>();
             double length = 0;
             flattened.Add(new PathPoint(pathSegments[0].Start, 0));
-            foreach (PathSegment segment in pathSegments) {
+            foreach (GraphicsPathSegment segment in pathSegments) {
                 segmentStarts.Add(length);
                 AddFlattened(segment.Points, segment.Weight, flattened, ref length, 0);
             }
             segmentStarts.Add(length);
 
-            List<List<PathSegment>> figures = PathCurves.GetFigures(candidate.Outline.Parts);
+            List<List<GraphicsPathSegment>> figures = PathCurves.GetFigures(candidate.Outline.Parts);
             float radius = candidate.Radius;
             float window = 2 * radius + clearance;
 
@@ -201,9 +201,9 @@ namespace PurplePen.MapModel
         // The lines and the curves of the one figure of a path, from its start, with the line that closes it when the
         // figure is closed and does not end at its start.
         // path: the parts of the path.
-        private static List<PathSegment> GetPathSegments(IReadOnlyList<GraphicsPathPart> path)
+        private static List<GraphicsPathSegment> GetPathSegments(IReadOnlyList<GraphicsPathPart> path)
         {
-            List<PathSegment> segments = new List<PathSegment>();
+            List<GraphicsPathSegment> segments = new List<GraphicsPathSegment>();
             PointF start = PointF.Empty, current = PointF.Empty;
             foreach (GraphicsPathPart part in path) {
                 switch (part.Kind) {
@@ -213,7 +213,7 @@ namespace PurplePen.MapModel
                     case GraphicsPathPartKind.Lines:
                         foreach (PointF point in part.Points) {
                             if (point != current)
-                                segments.Add(new PathSegment(new PointF[] { current, point }, 1));
+                                segments.Add(new GraphicsPathSegment(new PointF[] { current, point }, 1));
                             current = point;
                         }
                         break;
@@ -225,13 +225,13 @@ namespace PurplePen.MapModel
                             PointF[] points = new PointF[step + 1];
                             points[0] = current;
                             Array.Copy(part.Points, index, points, 1, step);
-                            segments.Add(new PathSegment(points, (part.Kind == GraphicsPathPartKind.Conics) ? part.Weights[index / 2] : 1));
+                            segments.Add(new GraphicsPathSegment(points, (part.Kind == GraphicsPathPartKind.Conics) ? part.Weights[index / 2] : 1));
                             current = points[step];
                         }
                         break;
                     case GraphicsPathPartKind.Close:
                         if (current != start)
-                            segments.Add(new PathSegment(new PointF[] { current, start }, 1));
+                            segments.Add(new GraphicsPathSegment(new PointF[] { current, start }, 1));
                         current = start;
                         break;
                 }
@@ -261,8 +261,8 @@ namespace PurplePen.MapModel
         // near the cut edge; the line through it along the normal of the path crosses the stroke shape twice within the
         // radius and the clearance, about the radius on each side; and no other outline comes within the clearance of the
         // cut edge.
-        private static bool TryCut(PathSegment segment, double arcLength, double length, bool closed, List<PathPoint> flattened,
-                                   List<List<PathSegment>> figures, float radius, float clearance, float window, OutlineIndex others, int self,
+        private static bool TryCut(GraphicsPathSegment segment, double arcLength, double length, bool closed, List<PathPoint> flattened,
+                                   List<List<GraphicsPathSegment>> figures, float radius, float clearance, float window, OutlineIndex others, int self,
                                    out CutAt cut)
         {
             cut = default(CutAt);
@@ -293,7 +293,7 @@ namespace PurplePen.MapModel
             double[] parameterAt = new double[2];
             for (int figure = 0; figure < figures.Count; ++figure) {
                 for (int index = 0; index < figures[figure].Count; ++index) {
-                    PathSegment side = figures[figure][index];
+                    GraphicsPathSegment side = figures[figure][index];
                     if (!PathCurves.BoundsOf(side.Points).IntersectsWith(near))
                         continue;
                     foreach (double t in PathCurves.CrossingsWithLine(side, point, normal, 1E-6)) {
@@ -351,7 +351,7 @@ namespace PurplePen.MapModel
         // a cut and whether it is its end A.
         private sealed class Arc
         {
-            public readonly List<PathSegment> Segments = new List<PathSegment>();
+            public readonly List<GraphicsPathSegment> Segments = new List<GraphicsPathSegment>();
             public int StartCut, EndCut;
             public bool StartIsA, EndIsA;
             public bool Taken;
@@ -360,7 +360,7 @@ namespace PurplePen.MapModel
         // Divide the figures of an outline at the ends of the cuts, and join the arcs between them into pieces, each arc
         // followed by the cut edge from its end to the other end of that cut, and by the arc that starts there. Null when
         // a figure is not cut, or two cuts lie on one conic.
-        private static Pieces Divide(List<List<PathSegment>> figures, List<CutAt> cuts)
+        private static Pieces Divide(List<List<GraphicsPathSegment>> figures, List<CutAt> cuts)
         {
             // The points of division of each figure.
             List<Division>[] divisions = new List<Division>[figures.Count];
@@ -381,18 +381,18 @@ namespace PurplePen.MapModel
 
                 // The lines and the curves of the figure, divided at its points of division in their order, with the index
                 // of the point of division at the start of each piece, or -1.
-                List<PathSegment> divided = new List<PathSegment>();
+                List<GraphicsPathSegment> divided = new List<GraphicsPathSegment>();
                 List<int> divisionAtStart = new List<int>();
                 int next = 0;
                 for (int index = 0; index < figures[figure].Count; ++index) {
-                    PathSegment rest = figures[figure][index];
+                    GraphicsPathSegment rest = figures[figure][index];
                     double done = 0;
                     int startDivision = -1;
                     while (next < points.Count && points[next].Segment == index) {
                         if (rest.Points.Length == 3 && rest.Weight != 1 && done > 0)
                             return null;
                         double t = (points[next].Parameter - done) / (1 - done);
-                        PathSegment before, after;
+                        GraphicsPathSegment before, after;
                         PathCurves.Split(rest, t, out before, out after);
                         divided.Add(before);
                         divisionAtStart.Add(startDivision);
@@ -439,14 +439,14 @@ namespace PurplePen.MapModel
                 if (start.Taken)
                     continue;
                 int piece = pieces.Outlines.Count;
-                List<PathSegment> figure = new List<PathSegment>();
+                List<GraphicsPathSegment> figure = new List<GraphicsPathSegment>();
                 Arc arc = start;
                 while (!arc.Taken) {
                     arc.Taken = true;
                     figure.AddRange(arc.Segments);
                     PointF from = arc.EndIsA ? pointA[arc.EndCut] : pointB[arc.EndCut];
                     PointF to = arc.EndIsA ? pointB[arc.EndCut] : pointA[arc.EndCut];
-                    figure.Add(new PathSegment(new PointF[] { from, to }, 1));
+                    figure.Add(new GraphicsPathSegment(new PointF[] { from, to }, 1));
                     if (arc.EndIsA)
                         pieceOfA[arc.EndCut] = piece;
                     else
@@ -457,7 +457,7 @@ namespace PurplePen.MapModel
                 }
                 if (arc != start)
                     return null;
-                pieces.Outlines.Add(new FilledPath(PathCurves.GetParts(new List<PathSegment>[] { figure }), AreaFillMode.Winding));
+                pieces.Outlines.Add(new FilledPath(PathCurves.GetParts(new List<GraphicsPathSegment>[] { figure }), AreaFillMode.Winding));
             }
 
             // The cut edge of each cut: the piece whose arc ends at A goes from A to B, and the other from B to A.

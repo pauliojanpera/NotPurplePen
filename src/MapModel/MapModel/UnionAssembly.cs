@@ -41,11 +41,11 @@ namespace PurplePen.MapModel
         // A contour of the assembled union: its lines and curves, and the regions whose unions it comes from.
         private sealed class Contour
         {
-            public readonly List<PathSegment> Segments;
+            public readonly List<GraphicsPathSegment> Segments;
             public readonly HashSet<int> Regions;
 
             // Make a contour.
-            public Contour(List<PathSegment> segments, HashSet<int> regions)
+            public Contour(List<GraphicsPathSegment> segments, HashSet<int> regions)
             {
                 Segments = segments;
                 Regions = regions;
@@ -56,9 +56,9 @@ namespace PurplePen.MapModel
         // bounds, and the lines and curves of its figures in horizontal bands, for its winding at a point.
         private sealed class Region
         {
-            public readonly List<List<PathSegment>> Figures;
+            public readonly List<List<GraphicsPathSegment>> Figures;
             public readonly RectangleF Bounds;
-            private readonly List<PathSegment>[] bands;
+            private readonly List<GraphicsPathSegment>[] bands;
             private readonly float bandHeight;
 
             // The number of horizontal bands of a region with many lines and curves.
@@ -70,8 +70,8 @@ namespace PurplePen.MapModel
                 Figures = PathCurves.GetFigures(union);
                 float left = float.MaxValue, top = float.MaxValue, right = float.MinValue, bottom = float.MinValue;
                 int count = 0;
-                foreach (List<PathSegment> figure in Figures) {
-                    foreach (PathSegment segment in figure) {
+                foreach (List<GraphicsPathSegment> figure in Figures) {
+                    foreach (GraphicsPathSegment segment in figure) {
                         RectangleF bounds = PathCurves.BoundsOf(segment.Points);
                         left = Math.Min(left, bounds.Left);
                         top = Math.Min(top, bounds.Top);
@@ -85,14 +85,14 @@ namespace PurplePen.MapModel
                     return;
 
                 bandHeight = Bounds.Height / BandCount;
-                bands = new List<PathSegment>[BandCount];
-                foreach (List<PathSegment> figure in Figures) {
-                    foreach (PathSegment segment in figure) {
+                bands = new List<GraphicsPathSegment>[BandCount];
+                foreach (List<GraphicsPathSegment> figure in Figures) {
+                    foreach (GraphicsPathSegment segment in figure) {
                         RectangleF bounds = PathCurves.BoundsOf(segment.Points);
                         int first = BandOf(bounds.Top), last = BandOf(bounds.Bottom);
                         for (int band = first; band <= last; ++band) {
                             if (bands[band] == null)
-                                bands[band] = new List<PathSegment>();
+                                bands[band] = new List<GraphicsPathSegment>();
                             bands[band].Add(segment);
                         }
                     }
@@ -112,8 +112,8 @@ namespace PurplePen.MapModel
                     return 0;
                 if (bands == null)
                     return PathCurves.GetWinding(Figures, point, WindingFlatness);
-                List<PathSegment> band = bands[BandOf(point.Y)];
-                return (band == null) ? 0 : PathCurves.GetWinding(new List<PathSegment>[] { band }, point, WindingFlatness);
+                List<GraphicsPathSegment> band = bands[BandOf(point.Y)];
+                return (band == null) ? 0 : PathCurves.GetWinding(new List<GraphicsPathSegment>[] { band }, point, WindingFlatness);
             }
         }
 
@@ -180,7 +180,7 @@ namespace PurplePen.MapModel
                         Region region = new Region(unionOf[set]);
                         int regionIndex = regions.Count;
                         regions.Add(region);
-                        foreach (List<PathSegment> figure in region.Figures)
+                        foreach (List<GraphicsPathSegment> figure in region.Figures)
                             groupContours.Add(new Contour(figure, new HashSet<int> { regionIndex }));
                     }
                     List<CutEdge> groupEdges;
@@ -216,7 +216,7 @@ namespace PurplePen.MapModel
 
                 // Each contour that lies inside the union of a region that it does not come from is left out.
                 RegionGrid grid = new RegionGrid(regions);
-                List<List<PathSegment>> kept = new List<List<PathSegment>>();
+                List<List<GraphicsPathSegment>> kept = new List<List<GraphicsPathSegment>>();
                 foreach (Contour contour in contours) {
                     PointF point = PathCurves.PointAt(contour.Segments[0], 0.5);
                     bool inside = false;
@@ -237,7 +237,7 @@ namespace PurplePen.MapModel
         // edge to the start of the next.
         private sealed class Chain
         {
-            public readonly List<PathSegment> Segments = new List<PathSegment>();
+            public readonly List<GraphicsPathSegment> Segments = new List<GraphicsPathSegment>();
             public readonly HashSet<int> Regions;
             public PointF Start, End;
             public bool Taken;
@@ -266,9 +266,9 @@ namespace PurplePen.MapModel
             }
             Dictionary<(PointF, PointF), List<(int, int)>> lines = new Dictionary<(PointF, PointF), List<(int, int)>>();
             for (int contour = 0; contour < contours.Count; ++contour) {
-                List<PathSegment> segments = contours[contour].Segments;
+                List<GraphicsPathSegment> segments = contours[contour].Segments;
                 for (int index = 0; index < segments.Count; ++index) {
-                    PathSegment segment = segments[index];
+                    GraphicsPathSegment segment = segments[index];
                     if (!segment.IsLine || !ends.Contains(segment.Start) || !ends.Contains(segment.End))
                         continue;
                     List<(int, int)> at;
@@ -300,7 +300,7 @@ namespace PurplePen.MapModel
             List<Contour> result = new List<Contour>();
             List<Chain> chains = new List<Chain>();
             for (int contour = 0; contour < contours.Count; ++contour) {
-                List<PathSegment> segments = contours[contour].Segments;
+                List<GraphicsPathSegment> segments = contours[contour].Segments;
                 int first = -1;
                 for (int index = 0; index < segments.Count; ++index) {
                     if (removed.Contains((contour, index))) {
@@ -342,7 +342,7 @@ namespace PurplePen.MapModel
             foreach (Chain start in chains) {
                 if (start.Taken)
                     continue;
-                List<PathSegment> segments = new List<PathSegment>();
+                List<GraphicsPathSegment> segments = new List<GraphicsPathSegment>();
                 HashSet<int> regions = new HashSet<int>();
                 Chain chain = start;
                 while (!chain.Taken) {

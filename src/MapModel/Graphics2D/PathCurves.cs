@@ -6,7 +6,7 @@ namespace PurplePen.Graphics2D
 {
     // A line or a curve of a path, from its start: a line (2 points), a quadratic Bezier curve or a conic (3 points), or a
     // cubic Bezier curve (4 points), and the weight of a conic. A conic of the weight 1 is a quadratic Bezier curve.
-    public readonly struct PathSegment
+    public readonly struct GraphicsPathSegment
     {
         public readonly PointF[] Points;
         public readonly float Weight;
@@ -14,7 +14,7 @@ namespace PurplePen.Graphics2D
         // Make a line or a curve.
         // points: its start and the points after it.
         // weight: the weight of a conic, and 1 for the other kinds.
-        public PathSegment(PointF[] points, float weight)
+        public GraphicsPathSegment(PointF[] points, float weight)
         {
             Points = points;
             Weight = weight;
@@ -49,10 +49,10 @@ namespace PurplePen.Graphics2D
         // last point is not its first, a line from its last point to its first closes it, as a fill closes it. A line of
         // length 0 is left out.
         // parts: the parts of the path.
-        public static List<List<PathSegment>> GetFigures(IReadOnlyList<GraphicsPathPart> parts)
+        public static List<List<GraphicsPathSegment>> GetFigures(IReadOnlyList<GraphicsPathPart> parts)
         {
-            List<List<PathSegment>> figures = new List<List<PathSegment>>();
-            List<PathSegment> figure = null;
+            List<List<GraphicsPathSegment>> figures = new List<List<GraphicsPathSegment>>();
+            List<GraphicsPathSegment> figure = null;
             PointF start = PointF.Empty, current = PointF.Empty;
 
             // Close the figure under way with a line to its start, and keep it if it has a line or a curve.
@@ -61,7 +61,7 @@ namespace PurplePen.Graphics2D
                 if (figure == null)
                     return;
                 if (current != start)
-                    figure.Add(new PathSegment(new PointF[] { current, start }, 1));
+                    figure.Add(new GraphicsPathSegment(new PointF[] { current, start }, 1));
                 if (figure.Count > 0)
                     figures.Add(figure);
                 figure = null;
@@ -72,15 +72,15 @@ namespace PurplePen.Graphics2D
                 switch (part.Kind) {
                     case GraphicsPathPartKind.Start:
                         EndFigure();
-                        figure = new List<PathSegment>();
+                        figure = new List<GraphicsPathSegment>();
                         start = current = part.Points[0];
                         break;
                     case GraphicsPathPartKind.Lines:
                         if (figure == null)
-                            figure = new List<PathSegment>();
+                            figure = new List<GraphicsPathSegment>();
                         foreach (PointF point in part.Points) {
                             if (point != current)
-                                figure.Add(new PathSegment(new PointF[] { current, point }, 1));
+                                figure.Add(new GraphicsPathSegment(new PointF[] { current, point }, 1));
                             current = point;
                         }
                         break;
@@ -88,14 +88,14 @@ namespace PurplePen.Graphics2D
                     case GraphicsPathPartKind.Quadratics:
                     case GraphicsPathPartKind.Conics:
                         if (figure == null)
-                            figure = new List<PathSegment>();
+                            figure = new List<GraphicsPathSegment>();
                         int step = (part.Kind == GraphicsPathPartKind.Beziers) ? 3 : 2;
                         for (int index = 0; index + step - 1 < part.Points.Length; index += step) {
                             PointF[] points = new PointF[step + 1];
                             points[0] = current;
                             Array.Copy(part.Points, index, points, 1, step);
                             float weight = (part.Kind == GraphicsPathPartKind.Conics) ? part.Weights[index / 2] : 1;
-                            figure.Add(new PathSegment(points, weight));
+                            figure.Add(new GraphicsPathSegment(points, weight));
                             current = points[step];
                         }
                         break;
@@ -111,7 +111,7 @@ namespace PurplePen.Graphics2D
         // The parts of a path whose figures are closed lines and curves: a start, a part for each run of lines or curves of
         // one kind, and a close for each figure. A curve whose weight is 1 is a quadratic Bezier curve.
         // figures: the figures, each closed, from the start of its first line or curve.
-        public static List<GraphicsPathPart> GetParts(IEnumerable<IReadOnlyList<PathSegment>> figures)
+        public static List<GraphicsPathPart> GetParts(IEnumerable<IReadOnlyList<GraphicsPathSegment>> figures)
         {
             List<GraphicsPathPart> parts = new List<GraphicsPathPart>();
             List<PointF> points = new List<PointF>();
@@ -127,12 +127,12 @@ namespace PurplePen.Graphics2D
                 weights.Clear();
             }
 
-            foreach (IReadOnlyList<PathSegment> figure in figures) {
+            foreach (IReadOnlyList<GraphicsPathSegment> figure in figures) {
                 if (figure.Count == 0)
                     continue;
                 parts.Add(new GraphicsPathPart(GraphicsPathPartKind.Start, new PointF[] { figure[0].Start }));
                 kind = GraphicsPathPartKind.Start;
-                foreach (PathSegment segment in figure) {
+                foreach (GraphicsPathSegment segment in figure) {
                     GraphicsPathPartKind segmentKind = KindOf(segment);
                     if (segmentKind != kind) {
                         EndRun();
@@ -151,7 +151,7 @@ namespace PurplePen.Graphics2D
 
         // The kind of the part that holds a line or a curve.
         // segment: the line or the curve.
-        private static GraphicsPathPartKind KindOf(PathSegment segment)
+        private static GraphicsPathPartKind KindOf(GraphicsPathSegment segment)
         {
             switch (segment.Points.Length) {
                 case 2:
@@ -253,14 +253,14 @@ namespace PurplePen.Graphics2D
         // segment: the line or the curve.
         // t: the parameter, between 0 and 1.
         // first, second: receive the pieces.
-        public static void Split(PathSegment segment, double t, out PathSegment first, out PathSegment second)
+        public static void Split(GraphicsPathSegment segment, double t, out GraphicsPathSegment first, out GraphicsPathSegment second)
         {
             PointF[] p = segment.Points;
             double u = 1 - t;
             if (p.Length == 2) {
                 PointF at = new PointF((float)(u * p[0].X + t * p[1].X), (float)(u * p[0].Y + t * p[1].Y));
-                first = new PathSegment(new PointF[] { p[0], at }, 1);
-                second = new PathSegment(new PointF[] { at, p[1] }, 1);
+                first = new GraphicsPathSegment(new PointF[] { p[0], at }, 1);
+                second = new GraphicsPathSegment(new PointF[] { at, p[1] }, 1);
                 return;
             }
             if (p.Length == 4) {
@@ -270,8 +270,8 @@ namespace PurplePen.Graphics2D
                 double abcX = u * abX + t * bcX, abcY = u * abY + t * bcY;
                 double bcdX = u * bcX + t * cdX, bcdY = u * bcY + t * cdY;
                 PointF at = new PointF((float)(u * abcX + t * bcdX), (float)(u * abcY + t * bcdY));
-                first = new PathSegment(new PointF[] { p[0], new PointF((float)abX, (float)abY), new PointF((float)abcX, (float)abcY), at }, 1);
-                second = new PathSegment(new PointF[] { at, new PointF((float)bcdX, (float)bcdY), new PointF((float)cdX, (float)cdY), p[3] }, 1);
+                first = new GraphicsPathSegment(new PointF[] { p[0], new PointF((float)abX, (float)abY), new PointF((float)abcX, (float)abcY), at }, 1);
+                second = new GraphicsPathSegment(new PointF[] { at, new PointF((float)bcdX, (float)bcdY), new PointF((float)cdX, (float)cdY), p[3] }, 1);
                 return;
             }
 
@@ -283,16 +283,16 @@ namespace PurplePen.Graphics2D
             double rX = u * q0X + t * q1X, rY = u * q0Y + t * q1Y, rW = u * q0W + t * q1W;
             PointF point = new PointF((float)(rX / rW), (float)(rY / rW));
             double root = Math.Sqrt(rW);
-            first = new PathSegment(new PointF[] { p[0], new PointF((float)(q0X / q0W), (float)(q0Y / q0W)), point }, (float)(q0W / root));
-            second = new PathSegment(new PointF[] { point, new PointF((float)(q1X / q1W), (float)(q1Y / q1W)), p[2] }, (float)(q1W / root));
+            first = new GraphicsPathSegment(new PointF[] { p[0], new PointF((float)(q0X / q0W), (float)(q0Y / q0W)), point }, (float)(q0W / root));
+            second = new GraphicsPathSegment(new PointF[] { point, new PointF((float)(q1X / q1W), (float)(q1Y / q1W)), p[2] }, (float)(q1W / root));
         }
 
         // The point of a line or a curve at a parameter.
         // segment: the line or the curve.
         // t: the parameter, between 0 and 1.
-        public static PointF PointAt(PathSegment segment, double t)
+        public static PointF PointAt(GraphicsPathSegment segment, double t)
         {
-            PathSegment first, second;
+            GraphicsPathSegment first, second;
             Split(segment, t, out first, out second);
             return second.Start;
         }
@@ -378,11 +378,11 @@ namespace PurplePen.Graphics2D
         // figures: the lines and the curves of the figures.
         // point: the point.
         // flatness: the largest distance of a curve from its chord at which the chord stands for it.
-        public static int GetWinding(IEnumerable<IReadOnlyList<PathSegment>> figures, PointF point, double flatness)
+        public static int GetWinding(IEnumerable<IReadOnlyList<GraphicsPathSegment>> figures, PointF point, double flatness)
         {
             int winding = 0;
-            foreach (IReadOnlyList<PathSegment> figure in figures) {
-                foreach (PathSegment segment in figure)
+            foreach (IReadOnlyList<GraphicsPathSegment> figure in figures) {
+                foreach (GraphicsPathSegment segment in figure)
                     winding += CrossingsOf(segment.Points, segment.Weight, point, flatness, 0);
             }
             return winding;
@@ -425,7 +425,7 @@ namespace PurplePen.Graphics2D
         // through: a point of the line.
         // direction: the direction of the line.
         // flatness: the largest distance of a piece from its chord.
-        public static List<double> CrossingsWithLine(PathSegment segment, PointF through, PointF direction, double flatness)
+        public static List<double> CrossingsWithLine(GraphicsPathSegment segment, PointF through, PointF direction, double flatness)
         {
             List<double> crossings = new List<double>();
             AddCrossings(segment.Points, segment.Weight, 0, 1, through, direction, flatness, 0, crossings);
