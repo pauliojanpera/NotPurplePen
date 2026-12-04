@@ -53,9 +53,12 @@ Ticket [029](tickets/029-ocad-float-strings.md), the float errors of the OCAD ex
    from the trial package 4.0.431.220. The merge of `feature/svg-encoding` into `dev` is his.
 2. Ticket [032](tickets/032-svg-union-form.md) failed (Dec 3): the union of the brown of TeanawayValley.ocd did not
    finish in 58 minutes. Its branch `feature/svg-union-form` (0b60d560) stays unmerged. Ticket
-   [033](tickets/033-union-duration.md), approved on Dec 4, makes the union short: the outline clusters by meetings,
-   the cut of a stroke shape and the assembly of the union. It is implemented next on `feature/union-duration`,
-   rooted at `feature/svg-union-form` (0b60d560).
+   [033](tickets/033-union-duration.md), approved on Dec 4, is under way on `feature/union-duration` (dbd96d11,
+   rooted at `feature/svg-union-form` 0b60d560): the outline clusters by meetings, the cut of a stroke shape and the
+   assembly of the union are made. `UnionProbe.dll all <map> 20` finds the union right and explicit in each palette
+   cutter of the small maps, `LordHill.ocd` (11 s, was 82 s), `FireMountain.ocd` (10 s) and `McHugh Creek.omap`
+   (30 s, was 174 s). Next: the maps of Teanaway (`teanwest.ocd`, `TeanawayValley.ocd`, `teanaway.omap`), a local run
+   of the new tests of `PaletteCutterUnionTests`, the full run with `--base dev`, the SVG loop and the ticket's notes.
 3. The ticket of the common structure of the vector files with the content of `Map`, and of the flag that leaves the
    content out, after the ticket of the union form. Ask its questions early, and give it to @Pauli for approval. The
    PDF ticket uses the same structure.

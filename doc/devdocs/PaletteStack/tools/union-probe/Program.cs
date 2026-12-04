@@ -79,18 +79,25 @@ public static class Program
                                 expected.AddRange(clippingObject.GetOutlines(geometry, PaletteCutter.StrokeShapeTolerance).Where(o => !o.Bounds.IsEmpty).Select(ToSkPath));
                             }
                         Stopwatch cutterWatch = Stopwatch.StartNew();
-                        long cutterThick;
+                        long cutterThick, ruleThick = 0;
+                        double unionSeconds = 0;
                         try {
-                            using SKPath cutterUnion = Skia(((PathShape)each.Union.Shape).Parts, SKPathFillType.Winding);
+                            IReadOnlyList<GraphicsPathPart> unionParts = ((PathShape)each.Union.Shape).Parts;
+                            unionSeconds = cutterWatch.Elapsed.TotalSeconds;
+                            using SKPath cutterUnion = Skia(unionParts, SKPathFillType.Winding);
                             cutterThick = CountThick(expected, cutterUnion, allSamples, null);
+                            // The union is explicit: the even-odd rule fills the same samples as the nonzero rule.
+                            using SKPath evenOdd = Skia(unionParts, SKPathFillType.EvenOdd);
+                            ruleThick = CountThick(new List<SKPath> { cutterUnion }, evenOdd, allSamples, null);
                         }
                         catch (InvalidOperationException e) {
                             Console.WriteLine($"  {e.Message}");
                             cutterThick = -1;
                         }
                         ++cutters;
-                        if (cutterThick != 0) ++wrongCutters;
-                        Console.WriteLine($"{s}.{c} {separations[s].Color.Name}, {each}: {(cutterThick < 0 ? "no union" : cutterThick + " thick samples")}, {cutterWatch.Elapsed.TotalSeconds:F1} s");
+                        if (cutterThick != 0 || ruleThick != 0) ++wrongCutters;
+                        Console.WriteLine($"{s}.{c} {separations[s].Color.Name}, {each}: {(cutterThick < 0 ? "no union" : cutterThick + " thick samples")}, " +
+                                          $"{ruleThick} between the fill rules, union {unionSeconds:F1} s, {cutterWatch.Elapsed.TotalSeconds:F1} s");
                     }
                 Console.WriteLine($"{wrongCutters} wrong of {cutters} palette cutters in {total.Elapsed.TotalSeconds:F1} s");
                 return 0;

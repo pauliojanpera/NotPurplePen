@@ -8,7 +8,7 @@ using PurplePen.Graphics2D;
 using PurplePen.MapModel;
 using SkiaSharp;
 
-// The verdicts of the check of the path operations (the Boundaries of Skia_PathGeometry) against the samples: each
+// The verdicts of the check of the path operations (the OutlineIndex of Skia_PathGeometry.Operate) against the samples: each
 // simplification of each outline of a palette cutter, and each union of its groups by pairs, as they are, each with
 // whether its samples are right and whether the check holds it. Saves the operands of the first operations that the
 // check refuses although they are right, and of those that it holds although they are wrong.
@@ -19,8 +19,8 @@ public static class Verdicts
     static readonly MethodInfo connect = typeof(PaletteCutter).GetMethod("Connect", BindingFlags.NonPublic | BindingFlags.Static);
     static readonly MethodInfo getPath = typeof(Skia_GraphicsTarget).GetMethod("GetPath", BindingFlags.NonPublic | BindingFlags.Static);
     static readonly MethodInfo makeConicsQuadratic = typeof(Skia_PathGeometry).GetMethod("MakeConicsQuadratic", BindingFlags.NonPublic | BindingFlags.Static);
-    static readonly Type boundariesType = typeof(Skia_PathGeometry).GetNestedType("Boundaries", BindingFlags.NonPublic);
-    static readonly MethodInfo hold = boundariesType.GetMethod("Hold");
+    static readonly MethodInfo makeBoundaries = typeof(Skia_PathGeometry).GetMethod("MakeBoundaries", BindingFlags.NonPublic | BindingFlags.Static);
+    static readonly MethodInfo getParts = typeof(Skia_PathGeometry).GetMethod("GetParts", BindingFlags.NonPublic | BindingFlags.Static);
 
     static readonly float LineDistance = PaletteCutter.UnionTolerance *
         (float)typeof(Skia_PathGeometry).GetField("LineDistanceInTolerances", BindingFlags.NonPublic | BindingFlags.Static).GetRawConstantValue();
@@ -86,8 +86,8 @@ public static class Verdicts
             return;
         }
         long thick = Program.CountThickPublic(operands.ToList(), result, samplesPerMm, null);
-        object boundaries = Activator.CreateInstance(boundariesType, new object[] { operands, LineDistance });
-        bool held = (bool)hold.Invoke(boundaries, new object[] { result });
+        OutlineIndex boundaries = (OutlineIndex)makeBoundaries.Invoke(null, new object[] { operands, LineDistance });
+        bool held = boundaries.HoldsLinesOf((IReadOnlyList<GraphicsPathPart>)getParts.Invoke(null, new object[] { result }));
         if (thick == 0 && held) { ++heldRight; return; }
         if (thick == 0) ++refusedRight; else if (held) ++heldWrong; else ++refusedWrong;
         string lines = operands.Sum(o => o.PointCount) < 20000 ? Lines(operands, result) : "operands too large to list the lines";
