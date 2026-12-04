@@ -1136,6 +1136,29 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
     the device; tiles that cut the outlines leave seams on the union that are no pieces of the clipping objects; tiles
     as an index group the outlines by the real crossings of their edges; and a long line cut where no other outline
     comes near joins again without seams, as both pieces hold the same edge of the cut.
+- **The choices of the session in the draft 033** (Dec 4). @Pauli asked the session to finish the draft
+  [033](tickets/033-union-duration.md) for its implementation. By the rule "The session resolves matters", the session
+  chose these, which the draft gives with their reasons under "Istunnon ratkaisut luonnoksen viimeistelyssä":
+  - The source of Skia (the branch `chrome/m119`, which SkiaSharp 3.119 builds) gives the cost of its path operations.
+    They compare each pair of lines and curves of two contours whose bounds overlap, and they find the windings with
+    rays across all the contours ahead of each ray. So the trend records the sum Q of the products of the counts of
+    the lines and the curves of the contours whose bounds overlap in one cluster. The series of the maps holds the
+    maps of Teanaway by size (`teanwest.ocd`, `TeanawayClipped.ocd`, `TeanawayValley.ocd`).
+  - The union by pairs in Z-order is measured, but it can make the union slower: it brings the contours that do not
+    merge together at the lower levels, and each level above takes their pairs again.
+  - The cut of a stroke shape goes with the outline clusters by meetings. In the clusters by bounds, the pieces of a
+    cut are in one cluster, and the union by pairs makes the long contour again.
+  - The cut divides the stroke shape across its band, and not the path, so that both pieces have the same cut edge.
+  - The assembly of the union leaves out each contour of a cluster that lies inside the union of another cluster. The
+    draft joined the unions of the clusters side by side, which is right under the nonzero rule, but not explicit where
+    a cluster lies inside another: a mistake of the session of Dec 3, corrected.
+  - The clusters, the order, the cut and the assembly are parts of `PaletteCutter.Union` in `Map`, and their geometry
+    is in Graphics2D. The path geometry (`IPathGeometry`) still gives only the path operations of a graphics library,
+    as the decisions "The stroke shape through Graphics2D" and "The union of a palette cutter through Skia" give it.
+  - The terms of the draft are in [Glossary.md](Glossary.md): *ääriviiva*, *silmukka*, *ääriviivaryväs*,
+    *ääriviivahakemisto*, *polkuoperaatio*, *polkuoperaatioiden tarkistus*, *unioni pareittain*, *Z-järjestys*,
+    *vapaa kohta*, *kynänjäljen katkaisu*, *katkaisujana* and *unionin kokoaminen*. The draft said *ryhmä* and *reuna*
+    alone, which are not terms.
 - **The draft 031 stays a draft** (Dec 3, the question of the session). @Pauli chose option B: the draft 031 stays a
   draft until the ticket of the rendering modes is written, as its reduction reduces the ink separations that only
   that ticket makes. Its part of the model alone would not be reachable: the draft has no criterion that sets the

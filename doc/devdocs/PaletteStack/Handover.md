@@ -53,7 +53,8 @@ Ticket [029](tickets/029-ocad-float-strings.md), the float errors of the OCAD ex
    from the trial package 4.0.431.220. The merge of `feature/svg-encoding` into `dev` is his.
 2. Ticket [032](tickets/032-svg-union-form.md) failed (Dec 3): the union of the brown of TeanawayValley.ocd did not
    finish in 58 minutes. Its branch `feature/svg-union-form` (0b60d560) stays unmerged. The draft
-   [033](tickets/033-union-duration.md), the duration of the union and its methods, waits on @Pauli's approval.
+   [033](tickets/033-union-duration.md), the duration of the union and its methods, is finished for its approval
+   (Dec 4), and waits on it.
 3. The ticket of the common structure of the vector files with the content of `Map`, and of the flag that leaves the
    content out, after the ticket of the union form. Ask its questions early, and give it to @Pauli for approval. The
    PDF ticket uses the same structure.
@@ -69,8 +70,9 @@ A draft is implemented only after @Pauli approves it as a ticket.
 ## Waiting on @Pauli
 
 - **Ticket 030.** The export from the trial package 4.0.431.220 is not tried, and the merge into `dev` is @Pauli's.
-- **Ticket 032 and draft 033.** The approval of 033, and the choices of the implementation of 032 ("Istunnon
-  ratkaisut toteutuksessa").
+- **Ticket 032 and draft 033.** The approval of 033 with the choices of the session that it gives ("Istunnon
+  ratkaisut luonnoksen viimeistelyssä"), and the choices of the implementation of 032 ("Istunnon ratkaisut
+  toteutuksessa").
 - **The scope of the epic.** [Ticket 000](tickets/000-palette-stack.md) is a draft. The transparency flattening is
   outside it. @Pauli returns to it later (Nov 25).
 - **Offering upstream.** No branch is offered upstream yet. @Pauli returns to it later (Nov 25).
