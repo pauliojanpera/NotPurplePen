@@ -85,6 +85,14 @@ namespace PurplePen.Graphics2D
         // tolerance: the largest distance by which a curve may move, in the coordinates of the paths.
         IReadOnlyList<GraphicsPathPart> Unite(IReadOnlyList<FilledPath> paths, float tolerance);
 
+        // The difference of two filled paths: the points that the first path encloses and the second does not, as a path
+        // whose contours do not cross or overlap, and in which a hole winds against the contour that holds it, as Unite
+        // gives a union. It is null when the library cannot make the difference.
+        // minuend: the path from which the other is taken away.
+        // subtrahend: the path that is taken away.
+        // tolerance: the largest distance by which a curve may move, in the coordinates of the paths.
+        IReadOnlyList<GraphicsPathPart> Subtract(FilledPath minuend, FilledPath subtrahend, float tolerance);
+
         // The outlines of the glyphs of a text, which IGraphicsTarget.DrawText draws in a font at a point, in coordinates
         // whose Y axis points down: a path that the nonzero rule fills.
         // text: the text.

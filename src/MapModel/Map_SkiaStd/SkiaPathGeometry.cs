@@ -148,6 +148,43 @@ namespace PurplePen.MapModel
             }
         }
 
+        // The difference of two filled paths, with the path operations of Skia, as Unite makes a union: the conics made
+        // quadratic Bezier curves within the tolerance, each path made explicit with SKPath.Simplify, and each operation
+        // checked and done again under the exact transformations where it fails (Operate). The operations can take one
+        // path from another where they cannot unite the two: of two areas of the yellow 50% of TeanawayValley.ocd, one
+        // with holes under the even-odd rule, no union held under any symmetry of the square at any scale by a power of
+        // two from 1/256 to 256. The other area less the area with holes held under each symmetry at each scale from 1/8
+        // to 8, and the area with holes less the other under none.
+        public IReadOnlyList<GraphicsPathPart> Subtract(FilledPath minuend, FilledPath subtrahend, float tolerance)
+        {
+            if (minuend == null)
+                throw new ArgumentNullException(nameof(minuend));
+            if (subtrahend == null)
+                throw new ArgumentNullException(nameof(subtrahend));
+
+            SKPath[] operands = new SKPath[2];
+            try {
+                FilledPath[] paths = { minuend, subtrahend };
+                for (int index = 0; index < paths.Length; ++index) {
+                    using (SKPath withConics = Skia_GraphicsTarget.GetPath(new List<GraphicsPathPart>(paths[index].Parts), paths[index].FillRule))
+                    using (SKPath quadratic = MakeConicsQuadratic(withConics, tolerance)) {
+                        operands[index] = Operate(each => each[0].Simplify(), new SKPath[] { quadratic }, tolerance, IsInAny);
+                        if (operands[index] == null)
+                            return null;
+                    }
+                }
+                using (SKPath difference = Operate(each => each[0].Op(each[1], SKPathOp.Difference), operands, tolerance, IsInFirstOnly)) {
+                    if (difference == null)
+                        return null;
+                    return OrientForNonzero(difference);
+                }
+            }
+            finally {
+                foreach (SKPath operand in operands)
+                    operand?.Dispose();
+            }
+        }
+
         // The parts of a path that the path operations gave, under the even-odd rule, whose contours do not cross, with each
         // contour turned so that the nonzero rule fills the points that the even-odd rule fills: a contour winds positively
         // when an even number of the other contours enclose it, and negatively when an odd number do. The depth of a
@@ -324,10 +361,10 @@ namespace PurplePen.MapModel
         // edges of the operands as of the contour.
         private const float SideDistanceInTolerances = 100;
 
-        // The result of a path operation on Skia paths whose lines lie on the edges of the paths (MakeBoundaries): the
-        // result of the operation on the paths as they are, or else on the paths under each exact transformation in turn,
-        // the symmetries of the square and then the scalings by powers of two, taken back, until one holds. Null when none
-        // does. The path operations sweep the plane along an axis, so a symmetry gives them another order of the same
+        // The result of a path operation on Skia paths that holds: whose lines lie on the edges of the paths
+        // (MakeBoundaries), and that fills what the operation fills (FillHolds). It is the result of the operation on the
+        // paths as they are, or else on the paths under each exact transformation in turn, the symmetries of the square
+        // and then the scalings by powers of two, taken back, until one holds. Null when none does. The path operations sweep the plane along an axis, so a symmetry gives them another order of the same
         // edges. Where they assign the windings wrongly, they give no result, or a result whose contour they close with a
         // straight line on no edge of the operands, without a failure: the union of two contour lines of LordHill.ocd gave
         // no result as they were, and a right one turned by 90 or 180 degrees; the simplification of the stroke shape of
@@ -337,13 +374,15 @@ namespace PurplePen.MapModel
         // contour lines of FireMountain.ocd, which gave a right result scaled by each power of two from 1/16 to 64.
         // operation: the operation, on the paths in their order.
         // paths: the paths.
-        // tolerance: the tolerance of the union, in the coordinates of the paths.
-        private static SKPath Operate(Func<SKPath[], SKPath> operation, SKPath[] paths, float tolerance)
+        // tolerance: the tolerance of the operation, in the coordinates of the paths.
+        // fills: whether the operation fills a point, from the paths: IsInAny for a union or a simplification, and
+        //   IsInFirstOnly for a difference.
+        private static SKPath Operate(Func<SKPath[], SKPath> operation, SKPath[] paths, float tolerance, Func<SKPath[], SKPoint, bool> fills)
         {
             OutlineIndex boundaries = null;
             SKPath result = operation(paths);
             if (result != null && (boundaries = MakeBoundaries(paths, LineDistanceInTolerances * tolerance)).HoldsLinesOf(GetParts(result)) &&
-                FillHolds(paths, result, SideDistanceInTolerances * tolerance))
+                FillHolds(paths, result, SideDistanceInTolerances * tolerance, fills))
                 return result;
             result?.Dispose();
 
@@ -366,16 +405,16 @@ namespace PurplePen.MapModel
                     continue;
                 result.Transform(back);
                 if ((boundaries ?? (boundaries = MakeBoundaries(paths, LineDistanceInTolerances * tolerance))).HoldsLinesOf(GetParts(result)) &&
-                    FillHolds(paths, result, SideDistanceInTolerances * tolerance))
+                    FillHolds(paths, result, SideDistanceInTolerances * tolerance, fills))
                     return result;
                 result.Dispose();
             }
             return null;
         }
 
-        // Whether the result of a path operation, a union or a simplification, fills what its operands fill: at the middle
-        // of each line and curve of the result, a point on each side of it, at a distance along its normal or at twice the
-        // distance, lies in the result exactly when it lies in an operand, each with its fill type. A point that lies on an
+        // Whether the result of a path operation fills what the operation fills: at the middle of each line and curve of
+        // the result, a point on each side of it, at a distance along its normal or at twice the distance, lies in the
+        // result exactly when the operation fills it, from its operands, each with its fill type. A point that lies on an
         // edge can be taken as in or out: a right union of three lines of the yellow of TeanawayValley.ocd that lie nearly
         // on each other failed at the distance, and held at half and at twice it. A result of more than the most lines and
         // curves that the check takes is checked at that many of them, evenly spread. The lines of a wrong result can lie
@@ -385,7 +424,8 @@ namespace PurplePen.MapModel
         // operands: the operands.
         // result: the result.
         // distance: the distance of the points from the line or the curve.
-        private static bool FillHolds(SKPath[] operands, SKPath result, float distance)
+        // fills: whether the operation fills a point, from the operands.
+        private static bool FillHolds(SKPath[] operands, SKPath result, float distance, Func<SKPath[], SKPoint, bool> fills)
         {
             int count = 0;
             using (SKPath.RawIterator iterator = result.CreateRawIterator()) {
@@ -435,7 +475,7 @@ namespace PurplePen.MapModel
                         continue;
                     SKPoint normal = new SKPoint(-direction.Y / length * distance, direction.X / length * distance);
                     foreach (SKPoint side in new SKPoint[] { normal, new SKPoint(-normal.X, -normal.Y) }) {
-                        if (!SideHolds(operands, result, middle + side) && !SideHolds(operands, result, middle + side + side))
+                        if (!SideHolds(operands, result, middle + side, fills) && !SideHolds(operands, result, middle + side + side, fills))
                             return false;
                     }
                 }
@@ -443,17 +483,27 @@ namespace PurplePen.MapModel
             return true;
         }
 
-        // Whether a point lies in the result of a path operation exactly when it lies in an operand.
-        private static bool SideHolds(SKPath[] operands, SKPath result, SKPoint point)
+        // Whether a point lies in the result of a path operation exactly when the operation fills it, from its operands.
+        private static bool SideHolds(SKPath[] operands, SKPath result, SKPoint point, Func<SKPath[], SKPoint, bool> fills)
         {
-            bool inOperands = false;
-            foreach (SKPath operand in operands) {
-                if (operand.Contains(point.X, point.Y)) {
-                    inOperands = true;
-                    break;
-                }
+            return result.Contains(point.X, point.Y) == fills(operands, point);
+        }
+
+        // Whether a union or a simplification of paths fills a point: whether it lies in any of the paths.
+        private static bool IsInAny(SKPath[] paths, SKPoint point)
+        {
+            foreach (SKPath path in paths) {
+                if (path.Contains(point.X, point.Y))
+                    return true;
             }
-            return result.Contains(point.X, point.Y) == inOperands;
+            return false;
+        }
+
+        // Whether the difference of two paths, the first less the second, fills a point: whether it lies in the first path
+        // and not in the second.
+        private static bool IsInFirstOnly(SKPath[] paths, SKPoint point)
+        {
+            return paths[0].Contains(point.X, point.Y) && !paths[1].Contains(point.X, point.Y);
         }
 
         // The most lines and curves of a result at which the check of its fill takes points.
@@ -574,7 +624,7 @@ namespace PurplePen.MapModel
             List<SKPath> level = new List<SKPath>(paths.Count);
             try {
                 foreach (SKPath path in paths) {
-                    SKPath simple = Operate(operands => operands[0].Simplify(), new SKPath[] { path }, tolerance);
+                    SKPath simple = Operate(operands => operands[0].Simplify(), new SKPath[] { path }, tolerance, IsInAny);
                     if (simple == null)
                         return null;
                     level.Add(simple);
@@ -591,7 +641,7 @@ namespace PurplePen.MapModel
                             continue;
                         }
                         SKPath pair = Operate(operands => operands[0].Op(operands[1], SKPathOp.Union),
-                                              new SKPath[] { level[index], level[index + 1] }, tolerance);
+                                              new SKPath[] { level[index], level[index + 1] }, tolerance, IsInAny);
                         if (pair == null) {
                             foreach (SKPath made in next)
                                 made.Dispose();

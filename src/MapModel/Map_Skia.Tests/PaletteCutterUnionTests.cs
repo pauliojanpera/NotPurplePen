@@ -407,6 +407,23 @@ namespace Map_Skia.Tests
                     Assert.That(CountThickDifferingSamples(Outlines(cutter, map.PathGeometry), union, 20), Is.EqualTo(0));
             }
         }
+
+        [Test]
+        public void UnionOfTheYellow50OfTeanawayValleyIsExplicit()
+        {
+            // The full coverage of the yellow 50% of TeanawayValley.ocd: in an outline cluster of 13 outlines, an area with
+            // holes under the even-odd rule united with no union of the others under any exact transformation, and the
+            // union kept the two side by side, right under the nonzero rule and not explicit. The union of the others less
+            // the area holds (PaletteCutter.AddOrKeep).
+            string file = TestUtil.GetTestFile("openmapper\\TeanawayValley.ocd");
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(System.IO.Path.GetDirectoryName(file)), new Skia_PathGeometry());
+            InputOutput.ReadFile(file, map);
+            using (map.Read()) {
+                PaletteSeparation yellow = map.PaletteSeparations.Single(separation => separation.Color.Name == "Yellow 50%");
+                PaletteCutter cutter = yellow.Cutters.Single(each => each.Prototype == CoveragePrototype.FullCoverage);
+                AssertUnionIsRightUnderBothRules(cutter, map.PathGeometry, 20);
+            }
+        }
         [Test]
         public void AreaInsideAnotherAreaIsLeftOut()
         {

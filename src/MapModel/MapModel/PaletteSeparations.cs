@@ -504,10 +504,10 @@ namespace PurplePen.MapModel
             return string.Format("{0}, {1} palette color coverages", prototype, symbolCoverages.Count);
         }
 
-        // The union of a group of outlines, or where the geometric conversions give none, the unions of its halves, united
-        // when they can be and otherwise kept side by side, down to single outlines, which stay as they are. A stroke shape
-        // is under the nonzero rule, so the result then holds its points, and only an area under the even-odd rule that
-        // the conversions cannot make explicit may fill its holes. The contours may cross only where a union failed.
+        // The union of a group of outlines, or where the geometric conversions give none, the union of its first half with
+        // its second half added (AddOrKeep), down to single outlines, which stay as they are. A stroke shape is under the
+        // nonzero rule, so the result then holds its points, and only an area under the even-odd rule that the conversions
+        // cannot make explicit may fill its holes.
         // pathGeometry: the geometric conversions.
         // group: the outlines.
         private static IReadOnlyList<GraphicsPathPart> UniteOrKeep(IPathGeometry pathGeometry, IReadOnlyList<FilledPath> group)
@@ -520,10 +520,44 @@ namespace PurplePen.MapModel
 
             int half = group.Count / 2;
             IReadOnlyList<GraphicsPathPart> first = UniteOrKeep(pathGeometry, group.Take(half).ToList());
-            IReadOnlyList<GraphicsPathPart> second = UniteOrKeep(pathGeometry, group.Skip(half).ToList());
-            IReadOnlyList<GraphicsPathPart> both = pathGeometry.Unite(new FilledPath[] {
-                new FilledPath(first, AreaFillMode.Winding), new FilledPath(second, AreaFillMode.Winding) }, UnionTolerance);
-            return both ?? first.Concat(second).ToList();
+            return AddOrKeep(pathGeometry, first, group.Skip(half).ToList(), null);
+        }
+
+        // A path with a group of outlines added: the union of the path and the union of the group (UniteOrKeep), or where
+        // the geometric conversions give none, the path with the halves of the group added in turn, so that each outline
+        // that no union with the rest takes is found. Such an outline is kept beside the rest less it, or the rest beside
+        // it less the rest: the two do not overlap, so the result stays explicit there. Where the conversions give no
+        // difference either way, the two are kept as they are, and the contours may overlap. Of the 13 outlines of an
+        // outline cluster of the yellow 50% of TeanawayValley.ocd, the union of each half held, and no union or difference
+        // of the halves held. One area with holes under the even-odd rule did not unite with the union of the other 12,
+        // and that union less the area held.
+        // pathGeometry: the geometric conversions.
+        // path: the path, a union of outlines, or such outlines side by side.
+        // group: the outlines to add.
+        // groupUnion: the union of the group, as UniteOrKeep makes it, or null when it is not made yet.
+        private static IReadOnlyList<GraphicsPathPart> AddOrKeep(IPathGeometry pathGeometry, IReadOnlyList<GraphicsPathPart> path, IReadOnlyList<FilledPath> group,
+                                                              IReadOnlyList<GraphicsPathPart> groupUnion)
+        {
+            if (groupUnion == null)
+                groupUnion = UniteOrKeep(pathGeometry, group);
+            FilledPath rest = new FilledPath(path, AreaFillMode.Winding), added = new FilledPath(groupUnion, AreaFillMode.Winding);
+            IReadOnlyList<GraphicsPathPart> both = pathGeometry.Unite(new FilledPath[] { rest, added }, UnionTolerance);
+            if (both != null)
+                return both;
+
+            if (group.Count > 1) {
+                int half = group.Count / 2;
+                IReadOnlyList<GraphicsPathPart> withFirst = AddOrKeep(pathGeometry, path, group.Take(half).ToList(), null);
+                return AddOrKeep(pathGeometry, withFirst, group.Skip(half).ToList(), null);
+            }
+
+            IReadOnlyList<GraphicsPathPart> restLessIt = pathGeometry.Subtract(rest, added, UnionTolerance);
+            if (restLessIt != null)
+                return restLessIt.Concat(groupUnion).ToList();
+            IReadOnlyList<GraphicsPathPart> itLessRest = pathGeometry.Subtract(added, rest, UnionTolerance);
+            if (itLessRest != null)
+                return path.Concat(itLessRest).ToList();
+            return path.Concat(groupUnion).ToList();
         }
 
         // Whether a clipping object is a stroked path shorter than the shortest that the union takes (ShortestStrokedPath),
