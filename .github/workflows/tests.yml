@@ -140,8 +140,43 @@ jobs:
       with:
         dotnet-version: '10.0.x'
 
+    # The help project (src/Help/Help.csproj) compiles with the help compiler of
+    # HTML Help Workshop. Microsoft no longer serves its installer, and the copy
+    # at web.archive.org that the community package downloads often answers 503.
+    # So the installer is kept on the branch ci-assets of
+    # pauliojanpera/windows-fonts, checked by its SHA-256, and installed as the
+    # package installs it: extracted, with the line of its INF that runs the
+    # updater commented out, and installed from the INF by the 32-bit rundll32.
+    - name: Fetch the installer of HTML Help Workshop
+      uses: actions/checkout@v4
+      with:
+        repository: pauliojanpera/windows-fonts
+        ref: ci-assets
+        token: ${{ secrets.FONTS_TOKEN }}
+        path: ci-assets
+
     - name: Install HTML Help Workshop
-      run: choco install html-help-workshop --no-progress --yes
+      run: |
+        $installer = Join-Path $env:GITHUB_WORKSPACE 'ci-assets\html-help-workshop\htmlhelp.exe'
+        $hash = (Get-FileHash $installer -Algorithm SHA256).Hash
+        if ($hash -ne 'B2B3140D42A818870C1AB13C1C7B8D4536F22BD994FA90AADE89729A6009A3AE') {
+            throw "The installer has the SHA-256 $hash, not the one that ci-assets records."
+        }
+        $extracted = Join-Path $env:RUNNER_TEMP 'htmlhelp'
+        Start-Process -FilePath $installer -ArgumentList "/Q `"/T:$extracted`" /C" -Wait
+        $inf = Join-Path $extracted 'htmlhelp.inf'
+        $fixed = Join-Path $extracted 'htmlhelp_fixed.inf'
+        # Latin-1 keeps each byte of the INF as it is.
+        $latin1 = [System.Text.Encoding]::Latin1
+        $lines = [System.IO.File]::ReadAllLines($inf, $latin1) -replace '^"hhupd.exe /C', ';$0'
+        [System.IO.File]::WriteAllLines($fixed, $lines, $latin1)
+        $rundll = @("$env:SystemRoot\SysWOW64\rundll32.exe", "$env:SystemRoot\System32\rundll32.exe") |
+            Where-Object { Test-Path $_ } | Select-Object -First 1
+        Start-Process -FilePath $rundll -ArgumentList "advpack.dll,LaunchINFSection `"$fixed`",,3,N" -Wait
+        $hhc = Join-Path ${env:ProgramFiles(x86)} 'HTML Help Workshop\hhc.exe'
+        if (-not (Test-Path $hhc)) {
+            throw "The help compiler is not at $hhc after the install."
+        }
 
     # DotSpatial.Projections.Tests compares the managed projections against the
     # real proj.4 library. The committed x86 and x64 proj.dll both import
