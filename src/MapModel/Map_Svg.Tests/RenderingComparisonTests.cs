@@ -112,7 +112,8 @@ namespace Map_Svg.Tests
                 BrowserComparisonTests.Offer(comparisonCase.Name, svgPath, comparisonCase.PixelSize, drawsText, chromium);
             using (reference)
             using (SKBitmap rendering = SKBitmap.Decode(chromium)) {
-                string difference = ImageComparison.DescribeDifference(comparisonCase.Name, reference, rendering, drawsText ? PixelTolerance.Text : PixelTolerance.Default);
+                PixelTolerance tolerance = comparisonCase.UnionForm ? PixelTolerance.UnionForm : drawsText ? PixelTolerance.Text : PixelTolerance.Default;
+                string difference = ImageComparison.DescribeDifference(comparisonCase.Name, reference, rendering, tolerance);
                 if (drawsText) {
                     TextPositionMeasurement positions = await MeasureTextPositionsAsync(comparisonCase, svgPath);
                     if (positions.LargestOffset > TextPositionTolerance) {
