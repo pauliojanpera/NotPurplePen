@@ -392,6 +392,21 @@ namespace PurplePen.MapModel
         // measured in OCAD yet.
         public const float ShortestStrokedPath = 0.5F;
 
+        // The distance within which two outlines meet, in the coordinates of the map: 0.05 mm. The outlines that meet,
+        // directly or through others, are an outline cluster, which the geometric conversions unite. A line of the union
+        // of a cluster lies within a hundred tolerances of the union (0.01 mm) of the outlines that it unites, as the
+        // check of the path operations holds it (Skia_PathGeometry), so the contours of the unions of two clusters lie
+        // more than 0.03 mm apart and do not cross, and the assembly of the union needs no path operation (ticket 033).
+        public const float MeetingDistance = 0.05F;
+
+        // The size of a cell of the outline index of the meetings, in the coordinates of the map: eight distances of the
+        // meeting, so that a cell holds few pieces of outlines.
+        private const float MeetingCellSize = 8 * MeetingDistance;
+
+        // The distance from a cut edge within which no other outline and no other part of the cut stroke shape comes, and
+        // within which the two pieces of the stroke shape at the cut edge do not meet, in the coordinates of the map.
+        private const float CutClearance = 3 * MeetingDistance;
+
         // Make a palette cutter.
         // map: the map that makes the cutter.
         // madeAt: the change count of the map.
@@ -463,9 +478,11 @@ namespace PurplePen.MapModel
         // fill rule, a stroked shape as its stroke shapes, a run of dashes as the stroke shapes of its dashes, and a text
         // run as the outlines of its glyphs (ClippingObject.GetOutlines). The geometric conversions of the map make it
         // (Map.PathGeometry). It is a derived value of the palette cutter, the same for all channels, which the first read
-        // makes. Where the geometric conversions give no union of a group of outlines, the outlines of the group stay as
-        // they are, and only there the contours of the union may cross. A map without geometric conversions has no union,
-        // and its read is a usage error.
+        // makes. The geometric conversions unite each outline cluster: the outlines that meet, directly or through others,
+        // after the long stroke shapes are cut at free positions (StrokeShapeCut), and the assembly of the union joins the
+        // unions of the clusters without path operations (UnionAssembly). Where the geometric conversions give no union of
+        // a group of outlines, the outlines of the group stay as they are, and only there the contours of the union may
+        // cross. A map without geometric conversions has no union, and its read is a usage error.
         public ClippingObject Union
         {
             get
@@ -522,43 +539,76 @@ namespace PurplePen.MapModel
             return ShapeOutlines.MeasureLength(path.Parts) * ShapeOutlines.GetLargestScale(placement.Matrix) < ShortestStrokedPath;
         }
 
-        // Make the union of the clipping objects. The outlines whose bounds overlap or touch, directly or through others, are
-        // united together, and the unions of these groups, which cannot overlap, are joined into one path.
+        // Make the union of the clipping objects. The long stroke shapes are cut at free positions (StrokeShapeCut), the
+        // outlines that meet are united together as outline clusters, and the assembly of the union joins the unions of
+        // the clusters, which do not meet, into one path (UnionAssembly).
         private ClippingObject MakeUnion()
         {
             IPathGeometry pathGeometry = map.PathGeometry;
             if (pathGeometry == null)
                 throw new MapUsageException("The union of a palette cutter needs the geometric conversions of its map (Map.PathGeometry)");
 
+            // The outlines, and for each the stroked shape whose stroke shape it is and may be cut, or null.
             List<FilledPath> outlines = new List<FilledPath>();
+            List<StrokeShapeCut.Candidate> candidates = new List<StrokeShapeCut.Candidate>();
             foreach (SymbolCoverage coverage in symbolCoverages) {
                 foreach (ClippingObject clippingObject in coverage.ClippingObjects) {
                     if (IsShortStrokedPath(clippingObject))
                         continue;
-                    foreach (FilledPath outline in clippingObject.GetOutlines(pathGeometry, StrokeShapeTolerance)) {
-                        if (!outline.Bounds.IsEmpty)
-                            outlines.Add(outline);
+                    List<FilledPath> objectOutlines = clippingObject.GetOutlines(pathGeometry, StrokeShapeTolerance).Where(outline => !outline.Bounds.IsEmpty).ToList();
+                    StrokeShapeCut.Candidate candidate = (objectOutlines.Count == 1) ? StrokeShapeCut.GetCandidate(clippingObject, objectOutlines[0], pathGeometry) : null;
+                    foreach (FilledPath outline in objectOutlines) {
+                        outlines.Add(outline);
+                        candidates.Add(candidate);
                     }
                 }
             }
 
-            int[] roots = Connect(outlines.Select(outline => outline.Bounds).ToArray());
-            Dictionary<int, List<FilledPath>> groups = new Dictionary<int, List<FilledPath>>();
-            List<int> order = new List<int>();
-            for (int index = 0; index < outlines.Count; ++index) {
-                List<FilledPath> group;
-                if (!groups.TryGetValue(roots[index], out group)) {
-                    group = new List<FilledPath>();
-                    groups.Add(roots[index], group);
-                    order.Add(roots[index]);
+            // The pieces of the cut stroke shapes take the places of their outlines.
+            List<OutlineIndex.CutEdge> cutEdges = new List<OutlineIndex.CutEdge>();
+            if (candidates.Exists(candidate => candidate != null)) {
+                OutlineIndex uncut = new OutlineIndex(outlines.Select(outline => outline.Parts).ToList(), CutClearance, MeetingCellSize);
+                List<FilledPath> pieces = new List<FilledPath>(outlines.Count);
+                for (int index = 0; index < outlines.Count; ++index) {
+                    StrokeShapeCut.Pieces cut = (candidates[index] == null) ? null : StrokeShapeCut.Cut(candidates[index], uncut, index, CutClearance);
+                    if (cut == null) {
+                        pieces.Add(outlines[index]);
+                        continue;
+                    }
+                    int first = pieces.Count;
+                    pieces.AddRange(cut.Outlines);
+                    foreach (StrokeShapeCut.Edge edge in cut.Edges)
+                        cutEdges.Add(new OutlineIndex.CutEdge(first + edge.First, first + edge.Second, edge.A, edge.B));
                 }
-                group.Add(outlines[index]);
+                outlines = pieces;
             }
 
-            List<GraphicsPathPart> parts = new List<GraphicsPathPart>();
-            foreach (int root in order)
-                parts.AddRange(UniteOrKeep(pathGeometry, groups[root]));
+            // The outline clusters, in the order of their first outlines, each united by the geometric conversions.
+            OutlineIndex meetings = new OutlineIndex(outlines.Select(outline => outline.Parts).ToList(), MeetingDistance, MeetingCellSize);
+            int[] roots = meetings.ConnectMeetings(cutEdges, CutClearance);
+            Dictionary<int, int> clusterOfRoot = new Dictionary<int, int>();
+            List<List<FilledPath>> clusters = new List<List<FilledPath>>();
+            int[] clusterOf = new int[outlines.Count];
+            for (int index = 0; index < outlines.Count; ++index) {
+                int cluster;
+                if (!clusterOfRoot.TryGetValue(roots[index], out cluster)) {
+                    cluster = clusters.Count;
+                    clusterOfRoot.Add(roots[index], cluster);
+                    clusters.Add(new List<FilledPath>());
+                }
+                clusters[cluster].Add(outlines[index]);
+                clusterOf[index] = cluster;
+            }
+            List<IReadOnlyList<GraphicsPathPart>> unions = clusters.Select(cluster => UniteOrKeep(pathGeometry, cluster)).ToList();
 
+            // The assembly of the union, with the cut edges between the unions of two clusters.
+            List<UnionAssembly.CutEdge> clusterEdges = new List<UnionAssembly.CutEdge>();
+            foreach (OutlineIndex.CutEdge edge in cutEdges) {
+                if (clusterOf[edge.First] != clusterOf[edge.Second])
+                    clusterEdges.Add(new UnionAssembly.CutEdge(clusterOf[edge.First], clusterOf[edge.Second], edge.A, edge.B));
+            }
+            List<GraphicsPathPart> parts = UnionAssembly.Assemble(unions, clusterEdges,
+                groupUnions => UniteOrKeep(pathGeometry, groupUnions.Select(union => new FilledPath(union, AreaFillMode.Winding)).ToList()));
             return new FilledShape(new PathShape(parts), AreaFillMode.Winding, Placement.Identity);
         }
 

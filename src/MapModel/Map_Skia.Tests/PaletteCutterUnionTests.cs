@@ -407,5 +407,153 @@ namespace Map_Skia.Tests
                     Assert.That(CountThickDifferingSamples(Outlines(cutter, map.PathGeometry), union, 20), Is.EqualTo(0));
             }
         }
+        [Test]
+        public void AreaInsideAnotherAreaIsLeftOut()
+        {
+            // A square inside a larger square, whose outlines do not meet: they are outline clusters of their own, and the
+            // assembly of the union leaves out the contour of the smaller, which lies inside the union of the larger.
+            Map map = CreateMap(out SymColor black);
+            using (map.Write())
+                AddFilledAreas(map, black, new SymPathWithHoles(ClosedPath(0, 0, 10, 0, 10, 10, 0, 10), null),
+                               new SymPathWithHoles(ClosedPath(4, 4, 6, 4, 6, 6, 4, 6), null));
+
+            using (map.Read()) {
+                PaletteCutter cutter = FullCoverageCutter(map);
+                Assert.That(CountFigures(((PathShape)cutter.Union.Shape).Parts), Is.EqualTo(1), "the union is the larger square");
+                AssertUnionIsRightUnderBothRules(cutter, map.PathGeometry, 100);
+            }
+        }
+
+        [Test]
+        public void ClusterInTheHoleOfAnotherStays()
+        {
+            // A square in the hole of an area, apart from it: the union keeps the outline of the area, its hole and the
+            // square, and both fill rules fill the same points.
+            Map map = CreateMap(out SymColor black);
+            using (map.Write())
+                AddFilledAreas(map, black, new SymPathWithHoles(ClosedPath(0, 0, 10, 0, 10, 10, 0, 10), new SymPath[] { ClosedPath(3, 3, 7, 3, 7, 7, 3, 7) }),
+                               new SymPathWithHoles(ClosedPath(4, 4, 6, 4, 6, 6, 4, 6), null));
+
+            using (map.Read()) {
+                PaletteCutter cutter = FullCoverageCutter(map);
+                Assert.That(CountFigures(((PathShape)cutter.Union.Shape).Parts), Is.EqualTo(3));
+                AssertUnionIsRightUnderBothRules(cutter, map.PathGeometry, 100);
+            }
+        }
+
+        [Test]
+        public void ClusterThatCoversAHoleClosesIt()
+        {
+            // An area with a hole, and a square whose outline lies in the area and around the hole, apart from both: the
+            // contour of the square lies inside the union of the area, and the hole inside the square, so the assembly
+            // leaves out both, and the union is the outline of the area alone. Side by side, the even-odd rule would leave
+            // the band between the hole and the square empty.
+            Map map = CreateMap(out SymColor black);
+            using (map.Write())
+                AddFilledAreas(map, black, new SymPathWithHoles(ClosedPath(0, 0, 10, 0, 10, 10, 0, 10), new SymPath[] { ClosedPath(3, 3, 7, 3, 7, 7, 3, 7) }),
+                               new SymPathWithHoles(ClosedPath(2, 2, 8, 2, 8, 8, 2, 8), null));
+
+            using (map.Read()) {
+                PaletteCutter cutter = FullCoverageCutter(map);
+                Assert.That(CountFigures(((PathShape)cutter.Union.Shape).Parts), Is.EqualTo(1));
+                AssertUnionIsRightUnderBothRules(cutter, map.PathGeometry, 100);
+            }
+        }
+
+        [Test]
+        public void CutLineJoinsAgain()
+        {
+            // A wavy line 45 mm long, 0.14 mm wide with round caps and joins: its stroke shape is cut into pieces at free
+            // positions about 5 mm apart (StrokeShapeCut), which are outline clusters of their own, and the assembly of the
+            // union joins them again at their cut edges into one outline.
+            Map map = CreateMap(out SymColor black);
+            using (map.Write()) {
+                LineSymDef symdef = new LineSymDef("Contour", "101.0", black, 0.14F, LineJoinMode.Round, LineCapMode.Round);
+                map.AddSymdef(symdef);
+                PointF[] points = Enumerable.Range(0, 46).Select(i => new PointF(i, (float)(2 * Math.Sin(i / 3.0)))).ToArray();
+                map.AddSymbol(new LineSymbol(symdef, new SymPath(points)));
+            }
+
+            using (map.Read()) {
+                PaletteCutter cutter = FullCoverageCutter(map);
+                ClippingObject line = cutter.SymbolCoverages.Single().ClippingObjects.Single();
+                FilledPath outline = line.GetOutlines(map.PathGeometry, PaletteCutter.StrokeShapeTolerance).Single();
+                StrokeShapeCut.Candidate candidate = StrokeShapeCut.GetCandidate(line, outline, map.PathGeometry);
+                Assert.That(candidate, Is.Not.Null, "the line is long enough to cut");
+                OutlineIndex index = new OutlineIndex(new IReadOnlyList<GraphicsPathPart>[] { outline.Parts }, 3 * PaletteCutter.MeetingDistance,
+                                                      8 * PaletteCutter.MeetingDistance);
+                StrokeShapeCut.Pieces pieces = StrokeShapeCut.Cut(candidate, index, 0, 3 * PaletteCutter.MeetingDistance);
+                Assert.That(pieces, Is.Not.Null);
+                Assert.That(pieces.Outlines.Count, Is.EqualTo(9), "eight cuts at multiples of 5 mm");
+
+                IReadOnlyList<GraphicsPathPart> parts = ((PathShape)cutter.Union.Shape).Parts;
+                Assert.That(CountFigures(parts), Is.EqualTo(1), "the pieces join again into one outline");
+                foreach (StrokeShapeCut.Edge edge in pieces.Edges) {
+                    Assert.That(parts.Any(part => part.Points != null && part.Points.Contains(edge.A) && part.Points.Contains(edge.B) &&
+                                                  part.Kind == GraphicsPathPartKind.Lines && IsLineBetween(part, edge.A, edge.B)), Is.False,
+                                "no cut edge stays");
+                }
+                AssertUnionIsRightUnderBothRules(cutter, map.PathGeometry, 100);
+            }
+        }
+
+        // Whether a part of lines holds a line between two points, in either direction.
+        static bool IsLineBetween(GraphicsPathPart part, PointF a, PointF b)
+        {
+            for (int index = 1; index < part.Points.Length; ++index) {
+                if ((part.Points[index - 1] == a && part.Points[index] == b) || (part.Points[index - 1] == b && part.Points[index] == a))
+                    return true;
+            }
+            return false;
+        }
+
+        [Test]
+        public void CutClosedLineJoinsAgain()
+        {
+            // A closed path around a circle of 5 mm, stroked 0.2 mm wide: each cut crosses both contours of its stroke shape,
+            // so the pieces are as many as the cuts, and the assembly of their unions joins them again into the two
+            // contours of the band.
+            List<PointF> corners = Enumerable.Range(0, 72).Select(i => new PointF((float)(5 * Math.Cos(i * Math.PI / 36)), (float)(5 * Math.Sin(i * Math.PI / 36)))).ToList();
+            List<GraphicsPathPart> path = new List<GraphicsPathPart> {
+                new GraphicsPathPart(GraphicsPathPartKind.Start, new PointF[] { corners[0] }),
+                new GraphicsPathPart(GraphicsPathPartKind.Lines, corners.Skip(1).ToArray()),
+                new GraphicsPathPart(GraphicsPathPartKind.Close, null) };
+            StrokedShape stroked = new StrokedShape(new PathShape(path), new Stroke(0.2F, LineCapMode.Flat, LineJoinMode.Miter, 5), Placement.Identity);
+            using (Skia_PathGeometry pathGeometry = new Skia_PathGeometry()) {
+                FilledPath outline = stroked.GetOutlines(pathGeometry, PaletteCutter.StrokeShapeTolerance).Single();
+                StrokeShapeCut.Candidate candidate = StrokeShapeCut.GetCandidate(stroked, outline, pathGeometry);
+                Assert.That(candidate, Is.Not.Null);
+                OutlineIndex index = new OutlineIndex(new IReadOnlyList<GraphicsPathPart>[] { outline.Parts }, 3 * PaletteCutter.MeetingDistance,
+                                                      8 * PaletteCutter.MeetingDistance);
+                StrokeShapeCut.Pieces pieces = StrokeShapeCut.Cut(candidate, index, 0, 3 * PaletteCutter.MeetingDistance);
+                Assert.That(pieces, Is.Not.Null);
+                Assert.That(pieces.Outlines.Count, Is.EqualTo(pieces.Edges.Count), "a closed band has as many pieces as cuts");
+                Assert.That(pieces.Outlines.Count, Is.GreaterThanOrEqualTo(2));
+
+                List<IReadOnlyList<GraphicsPathPart>> unions = pieces.Outlines
+                    .Select(piece => pathGeometry.Unite(new FilledPath[] { piece }, PaletteCutter.UnionTolerance)).ToList();
+                List<UnionAssembly.CutEdge> edges = pieces.Edges.Select(edge => new UnionAssembly.CutEdge(edge.First, edge.Second, edge.A, edge.B)).ToList();
+                List<GraphicsPathPart> assembled = UnionAssembly.Assemble(unions, edges, groupUnions => throw new AssertionException("the cut edges join"));
+                Assert.That(CountFigures(assembled), Is.EqualTo(2), "the outer and the inner contour of the band");
+                using (SKPath expected = ToSkPath(outline.Parts, AreaFillMode.Winding))
+                using (SKPath nonzero = ToSkPath(assembled, AreaFillMode.Winding))
+                using (SKPath evenOdd = ToSkPath(assembled, AreaFillMode.Alternate)) {
+                    Assert.That(CountThickDifferingSamples(new SKPath[] { expected }, nonzero, 200), Is.EqualTo(0));
+                    Assert.That(CountThickDifferingSamples(new SKPath[] { expected }, evenOdd, 200), Is.EqualTo(0));
+                }
+            }
+        }
+
+        // Assert that the union of a palette cutter covers the outlines that it unites under the nonzero rule and under the
+        // even-odd rule, at a number of samples for each millimetre.
+        static void AssertUnionIsRightUnderBothRules(PaletteCutter cutter, IPathGeometry pathGeometry, double samplesPerMillimetre)
+        {
+            List<SKPath> outlines = Outlines(cutter, pathGeometry);
+            using (SKPath nonzero = UnionPath(cutter, AreaFillMode.Winding))
+            using (SKPath evenOdd = UnionPath(cutter, AreaFillMode.Alternate)) {
+                Assert.That(CountThickDifferingSamples(outlines, nonzero, samplesPerMillimetre), Is.EqualTo(0), "the union under the nonzero rule");
+                Assert.That(CountThickDifferingSamples(outlines, evenOdd, samplesPerMillimetre), Is.EqualTo(0), "the union under the even-odd rule");
+            }
+        }
     }
 }

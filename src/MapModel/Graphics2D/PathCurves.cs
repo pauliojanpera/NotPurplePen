@@ -369,8 +369,19 @@ namespace PurplePen.Graphics2D
         // flatness: the largest distance of a curve from its chord at which the chord stands for it.
         public static int GetWinding(IReadOnlyList<GraphicsPathPart> parts, PointF point, double flatness)
         {
+            return GetWinding(GetFigures(parts), point, flatness);
+        }
+
+        // The winding number at a point of the lines and the curves of closed figures, as GetWinding of the parts of a path
+        // counts it. The lines and the curves may be any of those of the figures that cross the ray from the point to the
+        // right, for example those whose bounds reach the height of the point.
+        // figures: the lines and the curves of the figures.
+        // point: the point.
+        // flatness: the largest distance of a curve from its chord at which the chord stands for it.
+        public static int GetWinding(IEnumerable<IReadOnlyList<PathSegment>> figures, PointF point, double flatness)
+        {
             int winding = 0;
-            foreach (List<PathSegment> figure in GetFigures(parts)) {
+            foreach (IReadOnlyList<PathSegment> figure in figures) {
                 foreach (PathSegment segment in figure)
                     winding += CrossingsOf(segment.Points, segment.Weight, point, flatness, 0);
             }
