@@ -362,7 +362,8 @@ namespace PurplePen.MapModel
         private const float SideDistanceInTolerances = 100;
 
         // The result of a path operation on Skia paths that holds: whose lines lie on the edges of the paths
-        // (MakeBoundaries), and that fills what the operation fills (FillHolds). It is the result of the operation on the
+        // (MakeBoundaries), and that fills what the operation fills beside its own lines and curves (FillHolds) and beside
+        // a line or a curve of each contour of the paths (ContoursHold). It is the result of the operation on the
         // paths as they are, or else on the paths under each exact transformation in turn, the symmetries of the square
         // and then the scalings by powers of two, taken back, until one holds. Null when none does. The path operations sweep the plane along an axis, so a symmetry gives them another order of the same
         // edges. Where they assign the windings wrongly, they give no result, or a result whose contour they close with a
@@ -382,7 +383,8 @@ namespace PurplePen.MapModel
             OutlineIndex boundaries = null;
             SKPath result = operation(paths);
             if (result != null && (boundaries = MakeBoundaries(paths, LineDistanceInTolerances * tolerance)).HoldsLinesOf(GetParts(result)) &&
-                FillHolds(paths, result, SideDistanceInTolerances * tolerance, fills))
+                FillHolds(paths, result, SideDistanceInTolerances * tolerance, fills) &&
+                ContoursHold(paths, result, SideDistanceInTolerances * tolerance, fills))
                 return result;
             result?.Dispose();
 
@@ -405,7 +407,8 @@ namespace PurplePen.MapModel
                     continue;
                 result.Transform(back);
                 if ((boundaries ?? (boundaries = MakeBoundaries(paths, LineDistanceInTolerances * tolerance))).HoldsLinesOf(GetParts(result)) &&
-                    FillHolds(paths, result, SideDistanceInTolerances * tolerance, fills))
+                    FillHolds(paths, result, SideDistanceInTolerances * tolerance, fills) &&
+                    ContoursHold(paths, result, SideDistanceInTolerances * tolerance, fills))
                     return result;
                 result.Dispose();
             }
@@ -446,39 +449,108 @@ namespace PurplePen.MapModel
                     if (verb == SKPathVerb.Move || verb == SKPathVerb.Close || index++ % step != 0)
                         continue;
 
-                    // The middle of the line or the curve, and its direction there: the chord of a quadratic curve or of a
-                    // conic, and (P3 + P2 - P1 - P0) of a cubic curve.
                     SKPoint middle, direction;
-                    switch (verb) {
-                        case SKPathVerb.Line:
-                            middle = new SKPoint((points[0].X + points[1].X) / 2, (points[0].Y + points[1].Y) / 2);
-                            direction = points[1] - points[0];
-                            break;
-                        case SKPathVerb.Quad:
-                            middle = new SKPoint((points[0].X + 2 * points[1].X + points[2].X) / 4, (points[0].Y + 2 * points[1].Y + points[2].Y) / 4);
-                            direction = points[2] - points[0];
-                            break;
-                        case SKPathVerb.Conic:
-                            float w = iterator.ConicWeight();
-                            middle = new SKPoint((points[0].X + 2 * w * points[1].X + points[2].X) / (2 + 2 * w),
-                                                 (points[0].Y + 2 * w * points[1].Y + points[2].Y) / (2 + 2 * w));
-                            direction = points[2] - points[0];
-                            break;
-                        default:
-                            middle = new SKPoint((points[0].X + 3 * points[1].X + 3 * points[2].X + points[3].X) / 8,
-                                                 (points[0].Y + 3 * points[1].Y + 3 * points[2].Y + points[3].Y) / 8);
-                            direction = points[3] + points[2] - points[1] - points[0];
-                            break;
-                    }
-                    float length = direction.Length;
-                    if (!(length > 2 * distance))
-                        continue;
-                    SKPoint normal = new SKPoint(-direction.Y / length * distance, direction.X / length * distance);
-                    foreach (SKPoint side in new SKPoint[] { normal, new SKPoint(-normal.X, -normal.Y) }) {
-                        if (!SideHolds(operands, result, middle + side, fills) && !SideHolds(operands, result, middle + side + side, fills))
-                            return false;
-                    }
+                    GetMiddle(verb, points, verb == SKPathVerb.Conic ? iterator.ConicWeight() : 1, out middle, out direction);
+                    if (!SidesHold(operands, result, middle, direction, distance, 2 * distance, fills))
+                        return false;
                 }
+            }
+            return true;
+        }
+
+        // Whether the result of a path operation fills what the operation fills beside a line or a curve of each contour of
+        // its operands: at the middle of the longest line or curve of the contour, a point on each side of it, as FillHolds
+        // takes them, however short the line or the curve is. A result whose lines lie on the edges of the operands, and
+        // which fills beside each of them what the operation fills, can still leave out a whole contour of an operand: the
+        // union of a short cliff and three dots of a vegetation boundary of LordHill.ocd, 0.25 mm wide, two of them on each
+        // other, left out the third. FillHolds does not take the dot, as its conics, made quadratic within the tolerance,
+        // are pieces of 0.012 mm, shorter than twice the distance.
+        // operands: the operands.
+        // result: the result.
+        // distance: the distance of the points from the line or the curve.
+        // fills: whether the operation fills a point, from the operands.
+        private static bool ContoursHold(SKPath[] operands, SKPath result, float distance, Func<SKPath[], SKPoint, bool> fills)
+        {
+            foreach (SKPath operand in operands) {
+                using (SKPath.RawIterator iterator = operand.CreateRawIterator()) {
+                    SKPoint[] points = new SKPoint[4];
+                    SKPathVerb verb;
+                    SKPoint longestMiddle = SKPoint.Empty, longestDirection = SKPoint.Empty;
+                    float longest = 0;
+                    do {
+                        verb = iterator.Next(points);
+                        if (verb == SKPathVerb.Move || verb == SKPathVerb.Close || verb == SKPathVerb.Done) {
+                            // The end of a contour: check beside its longest line or curve.
+                            if (longest > 0 && !SidesHold(operands, result, longestMiddle, longestDirection, distance, 0, fills))
+                                return false;
+                            longest = 0;
+                            continue;
+                        }
+                        SKPoint middle, direction;
+                        GetMiddle(verb, points, verb == SKPathVerb.Conic ? iterator.ConicWeight() : 1, out middle, out direction);
+                        if (direction.Length > longest) {
+                            longest = direction.Length;
+                            longestMiddle = middle;
+                            longestDirection = direction;
+                        }
+                    } while (verb != SKPathVerb.Done);
+                }
+            }
+            return true;
+        }
+
+        // The middle of a line or a curve of a path, and its direction there: the chord of a line, of a quadratic curve or
+        // of a conic, and (P3 + P2 - P1 - P0) of a cubic curve.
+        // verb: the kind of the line or the curve.
+        // points: its points, as the raw iterator of a path gives them.
+        // conicWeight: the weight of a conic.
+        // middle: receives the middle.
+        // direction: receives the direction, whose length the chord gives.
+        private static void GetMiddle(SKPathVerb verb, SKPoint[] points, float conicWeight, out SKPoint middle, out SKPoint direction)
+        {
+            switch (verb) {
+                case SKPathVerb.Line:
+                    middle = new SKPoint((points[0].X + points[1].X) / 2, (points[0].Y + points[1].Y) / 2);
+                    direction = points[1] - points[0];
+                    break;
+                case SKPathVerb.Quad:
+                    middle = new SKPoint((points[0].X + 2 * points[1].X + points[2].X) / 4, (points[0].Y + 2 * points[1].Y + points[2].Y) / 4);
+                    direction = points[2] - points[0];
+                    break;
+                case SKPathVerb.Conic:
+                    float w = conicWeight;
+                    middle = new SKPoint((points[0].X + 2 * w * points[1].X + points[2].X) / (2 + 2 * w),
+                                         (points[0].Y + 2 * w * points[1].Y + points[2].Y) / (2 + 2 * w));
+                    direction = points[2] - points[0];
+                    break;
+                default:
+                    middle = new SKPoint((points[0].X + 3 * points[1].X + 3 * points[2].X + points[3].X) / 8,
+                                         (points[0].Y + 3 * points[1].Y + 3 * points[2].Y + points[3].Y) / 8);
+                    direction = points[3] + points[2] - points[1] - points[0];
+                    break;
+            }
+        }
+
+        // Whether the result of a path operation fills what the operation fills on each side of a line or a curve, at its
+        // middle: the point at the distance along its normal, or the point at twice the distance, lies in the result exactly
+        // when the operation fills it. A line or a curve no longer than the shortest is not checked.
+        // operands: the operands.
+        // result: the result.
+        // middle: the middle of the line or the curve.
+        // direction: its direction there.
+        // distance: the distance of the points from it.
+        // shortest: the length of the direction up to which the line or the curve is not checked.
+        // fills: whether the operation fills a point, from the operands.
+        private static bool SidesHold(SKPath[] operands, SKPath result, SKPoint middle, SKPoint direction, float distance, float shortest,
+                                      Func<SKPath[], SKPoint, bool> fills)
+        {
+            float length = direction.Length;
+            if (!(length > shortest) || !(length > 0))
+                return true;
+            SKPoint normal = new SKPoint(-direction.Y / length * distance, direction.X / length * distance);
+            foreach (SKPoint side in new SKPoint[] { normal, new SKPoint(-normal.X, -normal.Y) }) {
+                if (!SideHolds(operands, result, middle + side, fills) && !SideHolds(operands, result, middle + side + side, fills))
+                    return false;
             }
             return true;
         }
