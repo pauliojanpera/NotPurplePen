@@ -438,11 +438,9 @@ The section "Words that are not names" lists the words that are not used as name
   union: each line of its result lies within a hundred tolerances of the outlines of its operands. An operation that
   gives no result, or one that the check refuses, is done again with its operands under each symmetry of the square.
   Ticket 032.
-- **unioni pareittain, Z-järjestys** · *union by pairs, Z-order* (`Skia_PathGeometry.UnitePaths`) — The union by pairs
-  unites the paths of a list two by two, then the results two by two, until one is left. At each level, the path
-  operations get all the contours of their operands again. The Z-order is the order of the points along the Z-order
-  curve (Morton order), whose index interleaves the bits of the two coordinates, so an aligned block of 4^k places of
-  the order is a square of the grid. The draft 033 orders the outlines of a cluster by the centers of their bounds.
+- **unioni pareittain** · *union by pairs* (`Skia_PathGeometry.UnitePaths`) — The union by pairs unites the paths of a
+  list two by two, then the results two by two, until one is left. At each level, the path operations get all the
+  contours of their operands again, so the top level gets all the contours of a cluster in any order. Ticket 032.
 - **vapaa kohta, kynänjäljen katkaisu, katkaisujana** · *free position, cut of a stroke shape, cut edge* — A free
   position is a position along the path (*kohta*) of a stroked shape near which no other outline, and no other part
   of its own stroke shape, comes. The cut of a stroke shape divides the stroke shape of a long stroked shape into

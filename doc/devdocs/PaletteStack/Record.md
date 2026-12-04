@@ -1141,11 +1141,8 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
   chose these, which the draft gives with their reasons under "Istunnon ratkaisut luonnoksen viimeistelyssä":
   - The source of Skia (the branch `chrome/m119`, which SkiaSharp 3.119 builds) gives the cost of its path operations.
     They compare each pair of lines and curves of two contours whose bounds overlap, and they find the windings with
-    rays across all the contours ahead of each ray. So the trend records the sum Q of the products of the counts of
-    the lines and the curves of the contours whose bounds overlap in one cluster. The series of the maps holds the
-    maps of Teanaway by size (`teanwest.ocd`, `TeanawayClipped.ocd`, `TeanawayValley.ocd`).
-  - The union by pairs in Z-order is measured, but it can make the union slower: it brings the contours that do not
-    merge together at the lower levels, and each level above takes their pairs again.
+    rays across all the contours ahead of each ray. So the union of a cluster grows as the square of its size, and
+    the fix gives the path operations small clusters only.
   - The cut of a stroke shape goes with the outline clusters by meetings. In the clusters by bounds, the pieces of a
     cut are in one cluster, and the union by pairs makes the long contour again.
   - The cut divides the stroke shape across its band, and not the path, so that both pieces have the same cut edge.
@@ -1156,9 +1153,18 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
     is in Graphics2D. The path geometry (`IPathGeometry`) still gives only the path operations of a graphics library,
     as the decisions "The stroke shape through Graphics2D" and "The union of a palette cutter through Skia" give it.
   - The terms of the draft are in [Glossary.md](Glossary.md): *ääriviiva*, *silmukka*, *ääriviivaryväs*,
-    *ääriviivahakemisto*, *polkuoperaatio*, *polkuoperaatioiden tarkistus*, *unioni pareittain*, *Z-järjestys*,
-    *vapaa kohta*, *kynänjäljen katkaisu*, *katkaisujana* and *unionin kokoaminen*. The draft said *ryhmä* and *reuna*
-    alone, which are not terms.
+    *ääriviivahakemisto*, *polkuoperaatio*, *polkuoperaatioiden tarkistus*, *unioni pareittain*, *vapaa kohta*,
+    *kynänjäljen katkaisu*, *katkaisujana* and *unionin kokoaminen*. The draft said *ryhmä* and *reuna* alone, which
+    are not terms.
+- **The draft 033 without series of measurements** (Dec 4). @Pauli did not ask for series of measurements, and he does
+  not want them. His words of Dec 3 ("kestoa pitää testeissä selvittää ensin pienemmillä ja yksinkertaisemmilla
+  kartoilla, jotta saadaan trenditietoa") mean that the fix is tried first on small and simple maps, and then on the
+  large ones. He accepted the proposal of the session ("ok"): the draft makes the fix, that is the outline clusters by
+  meetings, the cut of a stroke shape and the assembly of the union, records the duration of each run that it makes,
+  and is done when the union of the four maps of phase 0 finishes and is right. The trend of the current union, its
+  sum Q of the products of the sizes of the contours, the runs with and without the check, and the comparisons of
+  the methods are out of the draft. So is the Z-order: @Pauli objected to a method that does not help, and the top
+  level of the union by pairs gets all the contours of a cluster in any order.
 - **The draft 031 stays a draft** (Dec 3, the question of the session). @Pauli chose option B: the draft 031 stays a
   draft until the ticket of the rendering modes is written, as its reduction reduces the ink separations that only
   that ticket makes. Its part of the model alone would not be reachable: the draft has no criterion that sets the
