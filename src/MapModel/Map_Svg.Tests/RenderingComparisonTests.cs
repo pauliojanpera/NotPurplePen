@@ -49,6 +49,14 @@ namespace Map_Svg.Tests
             return ComparisonCase.MakeAreaPatternCases();
         }
 
+        // Make the cases of the map areas and of the pattern fills in the union form of the SVG export, which writes each
+        // palette cutter as one fill under its union (ticket 032). Each is compared with the reference image of its case
+        // in the base form, as the Skia encoding draws the two alike.
+        private static IEnumerable<ComparisonCase> UnionFormCases()
+        {
+            return ComparisonCase.MakeMapAreaCases(true).Concat(ComparisonCase.MakeAreaPatternCases(true));
+        }
+
         [TestCaseSource(nameof(DrawingCases))]
         public async Task Drawing(ComparisonCase comparisonCase)
         {
@@ -67,16 +75,24 @@ namespace Map_Svg.Tests
             await CompareWithReferenceAsync(comparisonCase);
         }
 
+        [TestCaseSource(nameof(UnionFormCases))]
+        public async Task UnionForm(ComparisonCase comparisonCase)
+        {
+            await CompareWithReferenceAsync(comparisonCase);
+        }
+
         // Draw a case through the SVG target, render the document in Chromium and compare the image with the case's
         // reference image, and the document's geometry with the case's calls, or end the test as pending. A case with
         // no reference image recorded yet is compared with one rendered now, which goes to the loop's results for
-        // recording, and fails.
+        // recording, and fails. The geometry check reads the elements of the palette color coverages, which the union form
+        // keeps only in its hidden hit layer, under the fills of the unions, and the browser check compares the browsers'
+        // renderings of the base form, so a case in the union form is compared by its image in Chromium alone.
         private static async Task CompareWithReferenceAsync(ComparisonCase comparisonCase)
         {
             string document;
             bool drawsText;
             string geometryDifference;
-            string referencePath = TestUtil.GetTestFile(Path.Combine("svg_reference", comparisonCase.Name + ".png"));
+            string referencePath = TestUtil.GetTestFile(Path.Combine("svg_reference", comparisonCase.ReferenceName + ".png"));
             bool referenceRecorded = File.Exists(referencePath);
             SKBitmap reference;
             using (RecordingGraphicsTarget recording = comparisonCase.Record()) {
@@ -86,13 +102,14 @@ namespace Map_Svg.Tests
 
                 document = WriteDocument(comparisonCase, recording);
                 drawsText = DrawsText(recording.RecordedCallNames, document);
-                geometryDifference = SvgGeometryCheck.Describe(comparisonCase, recording, document, textMetrics);
+                geometryDifference = comparisonCase.UnionForm ? null : SvgGeometryCheck.Describe(comparisonCase, recording, document, textMetrics);
                 reference = referenceRecorded ? SKBitmap.Decode(referencePath) : RenderReferenceForRecording(comparisonCase, recording);
             }
 
             string svgPath = LoopResults.SaveSvg(comparisonCase.Name, document);
             byte[] chromium = await BrowserRenderer.RenderPngAsync(Browser.Chromium, svgPath, comparisonCase.PixelSize);
-            BrowserComparisonTests.Offer(comparisonCase.Name, svgPath, comparisonCase.PixelSize, drawsText, chromium);
+            if (!comparisonCase.UnionForm)
+                BrowserComparisonTests.Offer(comparisonCase.Name, svgPath, comparisonCase.PixelSize, drawsText, chromium);
             using (reference)
             using (SKBitmap rendering = SKBitmap.Decode(chromium)) {
                 string difference = ImageComparison.DescribeDifference(comparisonCase.Name, reference, rendering, drawsText ? PixelTolerance.Text : PixelTolerance.Default);
@@ -192,13 +209,14 @@ namespace Map_Svg.Tests
         }
 
         // Render a case's reference image from its recording, and save it in the loop's results as references/<name>.png,
-        // from where it is recorded into TestFiles/svg_reference.
+        // with the name of the reference image that the case is compared with, from where it is recorded into
+        // TestFiles/svg_reference.
         // comparisonCase: the case.
         // recording: the recording of its drawing.
         private static SKBitmap RenderReferenceForRecording(ComparisonCase comparisonCase, RecordingGraphicsTarget recording)
         {
             SKBitmap reference = comparisonCase.RenderReference(recording);
-            LoopResults.SaveImage(Path.Combine("references", comparisonCase.Name + ".png"), reference);
+            LoopResults.SaveImage(Path.Combine("references", comparisonCase.ReferenceName + ".png"), reference);
             return reference;
         }
 

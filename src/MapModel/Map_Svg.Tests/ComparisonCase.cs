@@ -24,8 +24,16 @@ namespace Map_Svg.Tests
         // The intensity at which the map rendering tests check lightened colors.
         private const float LightenedIntensity = 0.4F;
 
-        // The name of the case, which names its test, its SVG document and its reference image.
+        // The name of the case, which names its test and its SVG document.
         public readonly string Name;
+
+        // The name of the reference image that the case is compared with: the case's own name, or, for a case in the union
+        // form, the name of the same area in the base form, as the Skia encoding draws the two alike.
+        public readonly string ReferenceName;
+
+        // Whether the case's document is written in the union form of the SVG export (RenderOptions.useUnionForm), which
+        // writes each palette cutter as one fill under its union (ticket 032).
+        public readonly bool UnionForm;
 
         // The area of drawing or map coordinates that the image shows.
         public readonly RectangleF Area;
@@ -41,9 +49,12 @@ namespace Map_Svg.Tests
         private readonly Func<IGraphicsTarget, IDisposable> draw;
 
         // Create a case.
-        private ComparisonCase(string name, RectangleF area, Size pixelSize, bool yAxisUp, Func<IGraphicsTarget, IDisposable> draw)
+        private ComparisonCase(string name, string referenceName, bool unionForm, RectangleF area, Size pixelSize, bool yAxisUp,
+                               Func<IGraphicsTarget, IDisposable> draw)
         {
             Name = name;
+            ReferenceName = referenceName;
+            UnionForm = unionForm;
             Area = area;
             PixelSize = pixelSize;
             YAxisUp = yAxisUp;
@@ -54,7 +65,7 @@ namespace Map_Svg.Tests
         public static IEnumerable<ComparisonCase> MakeDrawingCases()
         {
             return DrawingCases.All.Select(drawingCase => new ComparisonCase(
-                drawingCase.Name, drawingCase.Area, new Size(drawingCase.PixelWidth, drawingCase.PixelHeight), false, target => {
+                drawingCase.Name, drawingCase.Name, false, drawingCase.Area, new Size(drawingCase.PixelWidth, drawingCase.PixelHeight), false, target => {
                     drawingCase.Draw(target);
                     return null;
                 }));
@@ -64,6 +75,14 @@ namespace Map_Svg.Tests
         // more at lightened intensity where a check tests lightened colors. A case is named after its descriptor,
         // with "_overprinted" when it blends colors that overprint and "_light" when it is lightened.
         public static IEnumerable<ComparisonCase> MakeMapAreaCases()
+        {
+            return MakeMapAreaCases(false);
+        }
+
+        // Make the cases of MakeMapAreaCases in the base form or in the union form of the SVG export. A case in the union
+        // form is named after its case in the base form with "_union", and is compared with that case's reference image.
+        // unionForm: whether the cases are in the union form.
+        public static IEnumerable<ComparisonCase> MakeMapAreaCases(bool unionForm)
         {
             List<ComparisonCase> cases = new List<ComparisonCase>();
             Dictionary<string, string> settingsByName = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -80,9 +99,9 @@ namespace Map_Svg.Tests
                 }
                 settingsByName.Add(name, settings);
 
-                cases.Add(MakeMapAreaCase(name, check, 1.0F));
+                cases.Add(MakeMapAreaCase(name, check, 1.0F, unionForm));
                 if (check.TestLightenedColor)
-                    cases.Add(MakeMapAreaCase(name + "_light", check, LightenedIntensity));
+                    cases.Add(MakeMapAreaCase(name + "_light", check, LightenedIntensity, unionForm));
             }
 
             return cases;
@@ -94,27 +113,39 @@ namespace Map_Svg.Tests
         // its own pattern origin, as its import tests draw them.
         public static IEnumerable<ComparisonCase> MakeAreaPatternCases()
         {
+            return MakeAreaPatternCases(false);
+        }
+
+        // Make the cases of MakeAreaPatternCases in the base form or in the union form of the SVG export, named as
+        // MakeMapAreaCases names them.
+        // unionForm: whether the cases are in the union form.
+        public static IEnumerable<ComparisonCase> MakeAreaPatternCases(bool unionForm)
+        {
             return new ComparisonCase[] {
-                MakeMapCase("patternorigins", PatternedAreaMap.AreaOfEveryPlacement, new Size(800, 800),
-                            () => PatternedAreaMap.Create(false, AreaSymDef.PatternFillMode.Clip, PatternedAreaMap.SquaresInEveryPlacement)),
-                MakeMapCase("hatchingorigins", PatternedAreaMap.AreaOfEveryPlacement, new Size(800, 800),
-                            () => PatternedAreaMap.CreateHatched(PatternedAreaMap.SquaresInEveryPlacement)),
-                MakeMapCase("rotarea_omap", RectangleF.FromLTRB(-37, -13, -10, 2), new Size(1000, 556),
-                            () => LoadMap(TestUtil.GetTestFile(Path.Combine("openmapper", "rotarea.omap")))),
+                MakeMapCase("patternorigins", unionForm, PatternedAreaMap.AreaOfEveryPlacement, new Size(800, 800),
+                            pathGeometry => PatternedAreaMap.Create(pathGeometry, false, AreaSymDef.PatternFillMode.Clip, PatternedAreaMap.SquaresInEveryPlacement)),
+                MakeMapCase("hatchingorigins", unionForm, PatternedAreaMap.AreaOfEveryPlacement, new Size(800, 800),
+                            pathGeometry => PatternedAreaMap.CreateHatched(pathGeometry, PatternedAreaMap.SquaresInEveryPlacement)),
+                MakeMapCase("rotarea_omap", unionForm, RectangleF.FromLTRB(-37, -13, -10, 2), new Size(1000, 556),
+                            pathGeometry => LoadMap(TestUtil.GetTestFile(Path.Combine("openmapper", "rotarea.omap")), pathGeometry)),
             };
         }
 
         // Make the case of a map's area, drawn as a map area of the map rendering tests is drawn, without blending.
-        // name: the name of the case.
+        // name: the name of the case in the base form.
+        // unionForm: whether the case is in the union form.
         // area: the area of the map that the image shows.
         // pixelSize: the size of the image in pixels.
-        // createMap: creates the map, which the drawing returns for its caller to dispose of.
-        private static ComparisonCase MakeMapCase(string name, RectangleF area, Size pixelSize, Func<Map> createMap)
+        // createMap: creates the map with the geometric conversions that it is given, or with none when it is given null.
+        private static ComparisonCase MakeMapCase(string name, bool unionForm, RectangleF area, Size pixelSize, Func<IPathGeometry, Map> createMap)
         {
-            return new ComparisonCase(name, area, pixelSize, true, target => {
-                Map map = createMap();
-                MapDrawing.DrawMapArea(target, map, area, pixelSize, new RenderOptions(), GraphicsUtil.PatternBrushesAreVectors(target), false, true);
-                return map;
+            return new ComparisonCase(NameInForm(name, unionForm), name, unionForm, area, pixelSize, true, target => {
+                Skia_PathGeometry pathGeometry = unionForm ? new Skia_PathGeometry() : null;
+                Map map = createMap(pathGeometry);
+                RenderOptions renderOptions = new RenderOptions();
+                renderOptions.useUnionForm = unionForm;
+                MapDrawing.DrawMapArea(target, map, area, pixelSize, renderOptions, GraphicsUtil.PatternBrushesAreVectors(target), false, true);
+                return Keep(map, pathGeometry);
             });
         }
 
@@ -122,25 +153,77 @@ namespace Map_Svg.Tests
         // path: the path of the map file.
         internal static Map LoadMap(string path)
         {
-            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(Path.GetDirectoryName(path)));
+            return LoadMap(path, null);
+        }
+
+        // Load a map file as LoadMap does, with the geometric conversions that make its derived values.
+        // path: the path of the map file.
+        // pathGeometry: the geometric conversions, or null.
+        internal static Map LoadMap(string path, IPathGeometry pathGeometry)
+        {
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(Path.GetDirectoryName(path)), pathGeometry);
             InputOutput.ReadFile(path, map);
             return map;
         }
 
+        // The name of a case in a form: its name in the base form, with "_union" in the union form.
+        // name: the name of the case in the base form.
+        // unionForm: whether the case is in the union form.
+        private static string NameInForm(string name, bool unionForm)
+        {
+            return unionForm ? name + "_union" : name;
+        }
+
+        // What the drawing of a map returns for a later playback to read: the map, with the geometric conversions that make
+        // its derived values, disposed of after it, when it has them.
+        // map: the map.
+        // pathGeometry: its geometric conversions, or null.
+        private static IDisposable Keep(Map map, Skia_PathGeometry pathGeometry)
+        {
+            if (pathGeometry == null)
+                return map;
+            return new MapWithPathGeometry(map, pathGeometry);
+        }
+
+        // A map and the geometric conversions that make its derived values, disposed of together, the map first.
+        private sealed class MapWithPathGeometry : IDisposable
+        {
+            private readonly Map map;
+            private readonly Skia_PathGeometry pathGeometry;
+
+            // Keep a map and its geometric conversions.
+            public MapWithPathGeometry(Map map, Skia_PathGeometry pathGeometry)
+            {
+                this.map = map;
+                this.pathGeometry = pathGeometry;
+            }
+
+            // Dispose of the map, and then of its geometric conversions.
+            public void Dispose()
+            {
+                map.Dispose();
+                pathGeometry.Dispose();
+            }
+        }
+
         // Make the case of a check's map area at an intensity.
-        // name: the name of the case.
+        // name: the name of the case in the base form.
         // check: the check whose descriptor, blending and layers the case takes.
         // intensity: the intensity to draw at, which the drawing sets when it is below 1.
-        private static ComparisonCase MakeMapAreaCase(string name, MapRenderingCheck check, float intensity)
+        // unionForm: whether the case is in the union form.
+        private static ComparisonCase MakeMapAreaCase(string name, MapRenderingCheck check, float intensity, bool unionForm)
         {
             RenderingDescriptor descriptor = RenderingDescriptor.Read(check.DescriptorPath);
-            return new ComparisonCase(name, descriptor.MapArea, descriptor.PixelSize, true, target => {
+            return new ComparisonCase(NameInForm(name, unionForm), name, unionForm, descriptor.MapArea, descriptor.PixelSize, true, target => {
                 if (intensity != 1.0F)
                     target.Intensity = intensity;
-                Map map = descriptor.LoadMap();
-                MapDrawing.DrawMapArea(target, map, descriptor.MapArea, descriptor.PixelSize, check.CreateRenderOptions(),
+                Skia_PathGeometry pathGeometry = unionForm ? new Skia_PathGeometry() : null;
+                Map map = descriptor.LoadMap(pathGeometry);
+                RenderOptions renderOptions = check.CreateRenderOptions();
+                renderOptions.useUnionForm = unionForm;
+                MapDrawing.DrawMapArea(target, map, descriptor.MapArea, descriptor.PixelSize, renderOptions,
                                        GraphicsUtil.PatternBrushesAreVectors(target), check.BlendOverprintedColors, true);
-                return map;
+                return Keep(map, pathGeometry);
             });
         }
 
