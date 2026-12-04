@@ -65,8 +65,8 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
   tulevat neliöllisinä Bezier-käyrinä ("Eikö tämän voi ymmärtää niin, että käyrät on 'säilytetty' kun niitä ei ole
   kategorisesti muutettu murtoviivoiksi?"); yksi kuviotäyttö palettileikkurin unionin alla antaa samat viivat kuin
   ryppäittäiset täytöt; ja osumakerros käyttää arvoa `pointer-events:painted`. "Unioni on oikea" täyttyy tiketin 033
-  ajoilla. Unionimuodon vertailu Chromiumissa ("Kuvat") ja asetuksen käännökset ("Toimitettava sovellus") tehdään omana
-  tikettinään `dev`in päälle.
+  ajoilla. Unionimuodon vertailu Chromiumissa ("Kuvat") ja asetuksen käännökset ("Toimitettava sovellus") tehdään
+  tiketissä [034](034-svg-union-form-finish.md).
 
 - **Epäonnistui** (@Pauli, 3.12.: "tuo 58 minuuttia on liikaa, kun onnistumista ei ole nähty"). Kriteeri "Unioni on
   oikea" jää täyttymättä: `TeanawayValley.ocd`:n ruskean unioni ei valmistunut 58 minuutissa, ja `teanaway.omap` jäi

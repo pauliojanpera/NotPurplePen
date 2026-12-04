@@ -1223,6 +1223,12 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
   takes `pointer-events:painted`. The comparison of the union form in Chromium and the translations of its setting go to
   a ticket of their own, rooted at `dev`. `feature/svg-target` is closed, as ticket 030 brought `Map_Svg` into `dev`
   ("The palette-stack branch is closed").
+- **The approval of ticket 034** (Dec 4). @Pauli asked why the session had gone on to other work while the rest of
+  ticket 032 had no ticket. The second half of option A, which he chose for the merge of tickets 032 and 033, was a
+  ticket of its own for the rest. The session merged, left the ticket unwritten, put it after the ticket of the vector
+  files on its own, and offered that ticket instead. @Pauli: "Kirjoita tiketti ja ota se työn alle. Kyllä se on aika
+  selvää, mitä siitä puuttuu. Se mitä 032:sta jäi tekemättä." So ticket [034](tickets/034-svg-union-form-finish.md) is
+  approved, and it is under way on `feature/svg-union-form-finish`, rooted at `dev`.
 - **The draft 031 stays a draft** (Dec 3, the question of the session). @Pauli chose option B: the draft 031 stays a
   draft until the ticket of the rendering modes is written, as its reduction reduces the ink separations that only
   that ticket makes. Its part of the model alone would not be reachable: the draft has no criterion that sets the

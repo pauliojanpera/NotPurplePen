@@ -43,16 +43,17 @@ the strategy `ours` into `dev-next` (b0221bdff, Nov 25), whose tree it keeps (a7
 Tickets [030](tickets/030-svg-encoding.md), the SVG export with the base form of the SVG encoding,
 [032](tickets/032-svg-union-form.md), its union form, and [033](tickets/033-union-duration.md), the duration of the
 union, are in `dev` (383374cb, Dec 4). The comparison of the union form in Chromium and the translations of its setting
-are left for a ticket of their own.
+are ticket [034](tickets/034-svg-union-form-finish.md).
 
 Ticket [029](tickets/029-ocad-float-strings.md), the float errors of the OCAD export, waits by @Pauli's word (Nov 24).
 
 ## Next steps
 
-1. The ticket of the common structure of the vector files with the content of `Map`, and of the flag that leaves the
+1. Ticket [034](tickets/034-svg-union-form-finish.md), the comparison of the union form in Chromium and the translations
+   of its setting, which ticket 032 left undone, is under way on `feature/svg-union-form-finish`, rooted at `dev`
+   (@Pauli, Dec 4).
+2. The ticket of the common structure of the vector files with the content of `Map`, and of the flag that leaves the
    content out. Ask its questions early, and give it to @Pauli for approval. The PDF ticket uses the same structure.
-2. The ticket of the comparison of the union form in Chromium and of the translations of its setting (ticket 032,
-   "Kuvat" and "Toimitettava sovellus") is not written.
 3. The ticket of the PDF encoding, which ticket 010 separated: the same structure of the vector files. The oracle of
    ticket 027 gives OCAD's appearance of B and α in PDF.
 4. The tickets of the Skia abstractions for the runs of dashes and the repeated placements, and of the anti-aliasing
