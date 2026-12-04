@@ -3603,6 +3603,9 @@ Afin d'imprimer des cartes de compétition, nous vous suggérons d'exporter les 
   <data name="CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text" xml:space="preserve">
     <value>Dessiner les motifs surfaciques et les lignes en pointillé en formes séparées</value>
   </data>
+  <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
+    <value>Écrire la forme d'union pour l'aplatissement de la transparence</value>
+  </data>
   <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
     <value>Sélectionner un répertoire pour les fichiers SVG</value>
   </data>
