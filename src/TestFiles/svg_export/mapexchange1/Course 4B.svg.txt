@@ -1,0 +1,315 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:npp="https://pauliojanpera.github.io/NotPurplePen/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="215.9mm" height="279.4mm" viewBox="0 0 215.9 279.4" xml:lang="und">
+<style>
+@font-face{font-family:'Roboto';src:url(data:font/ttf;base64,sha256:19b11f1e01cdee265936de4bcc3ec407d08d6ed3d6f66834668d94984f8eb746)}
+text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white-space:pre}
+</style>
+<metadata>
+<npp:document version="2">
+<npp:map n="1" label="Course 4B" views="Course_4B" map-scale="0" print-scale="0" use-euclidean-metric="0" symbol-key-counter="0">
+<npp:real-world-coords real-world-on="0" real-world-offset-x="0" real-world-offset-y="0" real-world-local-offset-x="0" real-world-local-offset-y="0" real-world-angle="0" real-world-grid-distance="100" paper-grid-distance="10" grid-scale-factor="1" real-world-grid-and-zone="0" epsg="0"/>
+<npp:ink position="0" name="Cyan" appearance="1,0,0,0" is-process-ink="1"/>
+<npp:ink position="1" name="Magenta" appearance="0,1,0,0" is-process-ink="1"/>
+<npp:ink position="2" name="Yellow" appearance="0,0,1,0" is-process-ink="1"/>
+<npp:ink position="3" name="Black" appearance="0,0,0,1" is-process-ink="1"/>
+<npp:color position="0" name="White" ocad-id="44" cmyk="0,0,0,0"/>
+<npp:color position="1" name="Black" ocad-id="0" cmyk="0,0,0,1"/>
+<npp:color position="2" name="Lower purple" ocad-id="12" cmyk=".35,.85,0,0"/>
+<npp:color position="3" name="Purple" ocad-id="11" cmyk=".35,.85,0,0"/>
+<npp:symdef n="1" kind="area" id="890" name="White out" fill-color="0"/>
+<npp:symdef n="2" kind="image" id="-4" name="Layout object" layer="layout"/>
+<npp:symdef n="3" kind="area" id="710" name="Dangerous area">
+<npp:hatch-info hatch-color="3" hatch-width=".25" hatch-spacing=".6" hatch-offset="0" hatch-angle="45" hatch-rotate-mode="always"/>
+<npp:hatch-info hatch-color="3" hatch-width=".25" hatch-spacing=".6" hatch-offset="0" hatch-angle="135" hatch-rotate-mode="always"/>
+</npp:symdef>
+<npp:symdef n="4" kind="point" id="701" name="Start" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="line" color="2" line-width=".35" line-cap="flat" line-join="miter" points="0,4.041 3.5,-2.021 -3.5,-2.021 0,4.041" kinds="NNNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="5" kind="line" id="704" name="Line" line-color="2" thickness=".35" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="6" kind="point" id="702" name="Control point" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".35" circle-diam="6"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="7" kind="point" id="708.0" name="Crossing point" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="line" color="2" line-width=".35" line-cap="flat" line-join="miter" points="-.85,-1.5 -.35,-.65 -.35,.65 -.85,1.5" kinds="NBBN"/>
+<npp:glyph-part kind="line" color="2" line-width=".35" line-cap="flat" line-join="miter" points=".85,-1.5 .35,-.65 .35,.65 .85,1.5" kinds="NBBN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="8" kind="point" id="706" name="Finish" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".35" circle-diam="5"/>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".35" circle-diam="7"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="9" kind="text" id="703.0" name="Control number" preferred-symbol-kind="normal-text" font-name="Roboto" font-size="5.57" font-color="2" line-spacing="5.57" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="left" default-vert-align="top-ascent"/>
+<npp:symbol key="special.4.0/0" symdef="3" kind="area" points="11.50934,78.44894 -1.4552417,60.192684 35.851006,57.811436 34.263504,75.27393 11.50934,78.44894" kinds="NNNNN" last-point-synthesized="1"/>
+<npp:symbol key="control.1.6T.0/0" symdef="4" kind="point" location="56.8,-8.7" rotation="106.0687"/>
+<npp:symbol key="leg.6T.6U.0/0" symdef="5" kind="line" points="52.91784,-9.818231 41.11463,-13.218069" kinds="NN"/>
+<npp:symbol key="control.g.6U.0/0" symdef="6" kind="point" location="38.4,-14"/>
+<npp:symbol key="leg.6U.6V.0/0" symdef="5" kind="line" points="35.587784,-13.731561 19.212217,-12.168439" kinds="NN"/>
+<npp:symbol key="control.p.6V.0/0" symdef="6" kind="point" location="16.4,-11.9"/>
+<npp:symbol key="leg.6V.6W.0/0" symdef="5" kind="line" points="17.924318,-9.521538 26.475681,3.8215382" kinds="NN"/>
+<npp:symbol key="control.f.6W.0/0" symdef="6" kind="point" location="28,6.2"/>
+<npp:symbol key="leg.6W.6X.0/0" symdef="5" kind="line" points="25.179491,6.359222 -6.3794904,8.140778" kinds="NN"/>
+<npp:symbol key="control.k.6X.0/0" symdef="6" kind="point" location="-9.2,8.3"/>
+<npp:symbol key="leg.6X.6Y.0/0" symdef="5" kind="line" points="-7.241075,10.335495 19.541075,38.164505" kinds="NN"/>
+<npp:symbol key="control.m.6Y.0/0" symdef="6" kind="point" location="21.5,40.2"/>
+<npp:symbol key="leg.6Y.6a.0/0" symdef="5" kind="line" points="23.777178,38.52815 42.922825,24.471851" kinds="NN"/>
+<npp:symbol key="control.o.6a.0/0" symdef="6" kind="point" location="45.2,22.8"/>
+<npp:symbol key="leg.6a.6b.0/0" symdef="5" kind="line" points="48.01642,22.579967 87.18358,19.520031" kinds="NN"/>
+<npp:symbol key="control.v.6b.0/0" symdef="6" kind="point" location="90,19.3"/>
+<npp:symbol key="leg.6b.A2.0/0" symdef="5" kind="line" points="92.76141,18.703987 102.198975,16.667023" kinds="NN"/>
+<npp:symbol key="control.1O.A2.0/0" symdef="7" kind="point" location="104.6427,16.139578"/>
+<npp:symbol key="leg.A2.6c.0/0" symdef="5" kind="line" points="106.88107,15.026162 117.270645,9.85816" kinds="NN"/>
+<npp:symbol key="control.1H.6c.0/0" symdef="6" kind="point" location="119.8,8.6"/>
+<npp:symbol key="leg.6c.6d.0/0" symdef="5" kind="line" points="122.51271,7.8114223 125.68729,6.888578" kinds="NN"/>
+<npp:symbol key="control.a.6d.0/0" symdef="6" kind="point" location="128.4,6.1"/>
+<npp:symbol key="leg.6d.6e.0/0" symdef="5" kind="line" points="127.90092,8.880566 124.69907,26.719435" kinds="NN"/>
+<npp:symbol key="control.e.6e.0/0" symdef="6" kind="point" location="124.2,29.5"/>
+<npp:symbol key="leg.6e.6f.0/0" symdef="5" kind="line" points="121.378006,29.369612 96.72199,28.230389" kinds="NN"/>
+<npp:symbol key="control.1G.6f.0/0" symdef="6" kind="point" location="93.9,28.1"/>
+<npp:symbol key="leg.6f.6g.0/0" symdef="5" kind="line" points="91.368225,26.846708 79.58301,21.012732" kinds="NN"/>
+<npp:symbol key="leg.6f.6g.0/1" symdef="5" kind="line" points="76.44629,19.459978 56.231777,9.453292" kinds="NN"/>
+<npp:symbol key="control.s.6g.0/0" symdef="6" kind="point" location="53.7,8.2"/>
+<npp:symbol key="leg.6g.6h.0/0" symdef="5" kind="line" points="52.17463,5.822214 51.82537,5.277786" kinds="NN"/>
+<npp:symbol key="control.c.6h.0/0" symdef="6" kind="point" location="50.3,2.9"/>
+<npp:symbol key="leg.6h.6i.0/0" symdef="5" kind="line" points="51.581017,.38213998 51.692253,.1634991" kinds="NN"/>
+<npp:symbol key="control.2.6i.0/0" symdef="8" kind="point" location="53.2,-2.8"/>
+<npp:symbol key="label.g.6U.0/0" symdef="9" kind="text" location="37.72811,-17.432499">
+<npp:text-line text="1"/>
+</npp:symbol>
+<npp:symbol key="label.p.6V.0/0" symdef="9" kind="text" location="8.714778,-12.091635">
+<npp:text-line text="2"/>
+</npp:symbol>
+<npp:symbol key="label.f.6W.0/0" symdef="9" kind="text" location="32.557537,13.076723">
+<npp:text-line text="3"/>
+</npp:symbol>
+<npp:symbol key="label.k.6X.0/0" symdef="9" kind="text" location="-16.885221,8.108364">
+<npp:text-line text="4"/>
+</npp:symbol>
+<npp:symbol key="label.m.6Y.0/0" symdef="9" kind="text" location="19.044207,50.31759">
+<npp:text-line text="5"/>
+</npp:symbol>
+<npp:symbol key="label.o.6a.0/0" symdef="9" kind="text" location="41.822525,19.37397">
+<npp:text-line text="6"/>
+</npp:symbol>
+<npp:symbol key="label.v.6b.0/0" symdef="9" kind="text" location="86.62252,15.87397">
+<npp:text-line text="7"/>
+</npp:symbol>
+<npp:symbol key="label.1H.6c.0/0" symdef="9" kind="text" location="115.03607,5.453411">
+<npp:text-line text="8"/>
+</npp:symbol>
+<npp:symbol key="label.a.6d.0/0" symdef="9" kind="text" location="131.66321,3.9383397">
+<npp:text-line text="9"/>
+</npp:symbol>
+<npp:symbol key="label.e.6e.0/0" symdef="9" kind="text" location="127.4068,38.397736">
+<npp:text-line text="10"/>
+</npp:symbol>
+<npp:symbol key="label.1G.6f.0/0" symdef="9" kind="text" location="86.89461,38.15894">
+<npp:text-line text="11"/>
+</npp:symbol>
+<npp:symbol key="label.s.6g.0/0" symdef="9" kind="text" location="58.176674,7.79249">
+<npp:text-line text="12"/>
+</npp:symbol>
+<npp:symbol key="label.c.6h.0/0" symdef="9" kind="text" location="39.219627,5.1955533">
+<npp:text-line text="13"/>
+</npp:symbol>
+<npp:course id="4" name="Course 4B" print-scale="10000">
+<npp:control n="1" id="1" kind="start" x="56800" y="-8700"/>
+<npp:control n="2" id="42" code="42" kind="normal" x="38400" y="-14000"/>
+<npp:control n="3" id="51" code="51" kind="normal" x="16400" y="-11900"/>
+<npp:control n="4" id="41" code="41" kind="normal" x="28000" y="6200"/>
+<npp:control n="5" id="46" code="46" kind="normal" x="-9200" y="8300"/>
+<npp:control n="6" id="48" code="48" kind="normal" x="21500" y="40200"/>
+<npp:control n="7" id="50" code="50" kind="normal" x="45200" y="22800"/>
+<npp:control n="8" id="57" code="57" kind="normal" x="90000" y="19300"/>
+<npp:control n="9" id="86" kind="crossing-point" x="104643" y="16140"/>
+<npp:control n="10" id="79" code="79" kind="normal" x="119800" y="8600"/>
+<npp:control n="11" id="36" code="36" kind="normal" x="128400" y="6100"/>
+<npp:control n="12" id="40" code="40" kind="normal" x="124200" y="29500"/>
+<npp:control n="13" id="78" code="78" kind="normal" x="93900" y="28100"/>
+<npp:control n="14" id="54" code="54" kind="normal" x="53700" y="8200"/>
+<npp:control n="15" id="38" code="38" kind="normal" x="50300" y="2900"/>
+<npp:control n="16" id="2" kind="finish" x="53200" y="-2800"/>
+</npp:course>
+<npp:object key="control.1.6T.0" kind="start" controls="1"/>
+<npp:object key="leg.6T.6U.0" kind="leg" controls="1 2"/>
+<npp:object key="leg.6U.6V.0" kind="leg" controls="2 3"/>
+<npp:object key="leg.6V.6W.0" kind="leg" controls="3 4"/>
+<npp:object key="leg.6W.6X.0" kind="leg" controls="4 5"/>
+<npp:object key="leg.6X.6Y.0" kind="leg" controls="5 6"/>
+<npp:object key="leg.6Y.6a.0" kind="leg" controls="6 7"/>
+<npp:object key="leg.6a.6b.0" kind="leg" controls="7 8"/>
+<npp:object key="leg.6b.A2.0" kind="leg" controls="8 9"/>
+<npp:object key="leg.A2.6c.0" kind="leg" controls="9 10"/>
+<npp:object key="leg.6c.6d.0" kind="leg" controls="10 11"/>
+<npp:object key="leg.6d.6e.0" kind="leg" controls="11 12"/>
+<npp:object key="leg.6e.6f.0" kind="leg" controls="12 13"/>
+<npp:object key="leg.6f.6g.0" kind="leg" controls="13 14"/>
+<npp:object key="leg.6g.6h.0" kind="leg" controls="14 15"/>
+<npp:object key="leg.6h.6i.0" kind="leg" controls="15 16"/>
+<npp:object key="control.g.6U.0" kind="control" controls="2"/>
+<npp:object key="control.p.6V.0" kind="control" controls="3"/>
+<npp:object key="control.f.6W.0" kind="control" controls="4"/>
+<npp:object key="control.k.6X.0" kind="control" controls="5"/>
+<npp:object key="control.m.6Y.0" kind="control" controls="6"/>
+<npp:object key="control.o.6a.0" kind="control" controls="7"/>
+<npp:object key="control.v.6b.0" kind="control" controls="8"/>
+<npp:object key="control.1H.6c.0" kind="control" controls="10"/>
+<npp:object key="control.a.6d.0" kind="control" controls="11"/>
+<npp:object key="control.e.6e.0" kind="control" controls="12"/>
+<npp:object key="control.1G.6f.0" kind="control" controls="13"/>
+<npp:object key="control.s.6g.0" kind="control" controls="14"/>
+<npp:object key="control.c.6h.0" kind="control" controls="15"/>
+<npp:object key="control.1O.A2.0" kind="crossing" controls="9"/>
+<npp:object key="control.2.6i.0" kind="finish" controls="16"/>
+<npp:object key="label.g.6U.0" kind="control-number" controls="2"/>
+<npp:object key="label.p.6V.0" kind="control-number" controls="3"/>
+<npp:object key="label.f.6W.0" kind="control-number" controls="4"/>
+<npp:object key="label.k.6X.0" kind="control-number" controls="5"/>
+<npp:object key="label.m.6Y.0" kind="control-number" controls="6"/>
+<npp:object key="label.o.6a.0" kind="control-number" controls="7"/>
+<npp:object key="label.v.6b.0" kind="control-number" controls="8"/>
+<npp:object key="label.1H.6c.0" kind="control-number" controls="10"/>
+<npp:object key="label.a.6d.0" kind="control-number" controls="11"/>
+<npp:object key="label.e.6e.0" kind="control-number" controls="12"/>
+<npp:object key="label.1G.6f.0" kind="control-number" controls="13"/>
+<npp:object key="label.s.6g.0" kind="control-number" controls="14"/>
+<npp:object key="label.c.6h.0" kind="control-number" controls="15"/>
+<npp:object key="special.4.0" kind="dangerous"/>
+</npp:map>
+</npp:document>
+</metadata>
+<sodipodi:namedview>
+<inkscape:page x="0" y="0" width="215.9" height="279.4" inkscape:label="Course 4B"/>
+</sodipodi:namedview>
+<defs>
+<color-profile id="cmyk" name="cmyk" xlink:href="data:application/vnd.iccprofile;base64,sha256:a4cb0af0777cef9b31261a9c8ab71ece6b5eac928efbc59a749e1aa667b43baa"/>
+<clipPath id="g">
+<path d="M-48997-126600h215900v279400H-48997z"/>
+</clipPath>
+<pattern id="e" xlink:href="#h" patternTransform="rotate(45)"/>
+<pattern id="f" xlink:href="#i" patternTransform="rotate(135)"/>
+<pattern id="h" patternUnits="userSpaceOnUse" x="-300" y="-300" width="600" height="600" viewBox="-300 -300 600 600">
+<g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)">
+<path style="fill:none;stroke-width:250;stroke-miterlimit:5" d="M-600 0H600"/>
+</g>
+</pattern>
+<pattern id="i" patternUnits="userSpaceOnUse" x="-300" y="-300" width="600" height="600" viewBox="-300 -300 600 600">
+<g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)">
+<path style="fill:none;stroke-width:250;stroke-miterlimit:5" d="M-600 0H600"/>
+</g>
+</pattern>
+<path id="b" style="fill:none;stroke-width:350;stroke-miterlimit:5" d="M0 4041l3500-6062h-7000L0 4041z"/>
+<g id="c">
+<path style="fill:none;stroke-width:350;stroke-miterlimit:5" d="M-850-1500c500 850 500 2150 0 3000"/>
+<path style="fill:none;stroke-width:350;stroke-miterlimit:5" d="M850-1500c-500 850-500 2150 0 3000"/>
+</g>
+<g id="d">
+<circle style="fill:none;stroke-width:350;stroke-miterlimit:5" r="2325"/>
+<circle style="fill:none;stroke-width:350;stroke-miterlimit:5" r="3325"/>
+</g>
+<g id="a">
+<g data-m="1">
+<g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)" data-c="2">
+<g data-s="4">
+<use data-k="control.1.6T.0/0" xlink:href="#b" transform="translate(56800-8700)rotate(106.069)"/>
+</g>
+<g style="fill:none;stroke-width:350;stroke-linejoin:bevel" data-s="5">
+<path data-k="leg.6T.6U.0/0" d="M52918-9818l-11803-3400"/>
+<path data-k="leg.6U.6V.0/0" d="M35588-13732l-16376 1564"/>
+<path data-k="leg.6V.6W.0/0" d="M17924-9522l8552 13344"/>
+<path data-k="leg.6W.6X.0/0" d="M25179 6359-6379 8141"/>
+<path data-k="leg.6X.6Y.0/0" d="M-7241 10335l26782 27830"/>
+<path data-k="leg.6Y.6a.0/0" d="M23777 38528l19146-14056"/>
+<path data-k="leg.6a.6b.0/0" d="M48016 22580l39168-3060"/>
+<path data-k="leg.6b.A2.0/0" d="M92761 18704l9438-2037"/>
+<path data-k="leg.A2.6c.0/0" d="M106881 15026l10390-5168"/>
+<path data-k="leg.6c.6d.0/0" d="M122513 7811l3174-922"/>
+<path data-k="leg.6d.6e.0/0" d="M127901 8881l-3202 17838"/>
+<path data-k="leg.6e.6f.0/0" d="M121378 29370l-24656-1140"/>
+<path data-k="leg.6f.6g.0/0" d="M91368 26847l-11785-5834"/>
+<path data-k="leg.6f.6g.0/1" d="M76446 19460 56232 9453"/>
+<path data-k="leg.6g.6h.0/0" d="M52175 5822l-350-544"/>
+<path data-k="leg.6h.6i.0/0" d="M51581 382l111-219"/>
+</g>
+<g style="fill:none;stroke-width:350;stroke-miterlimit:5" data-s="6">
+<circle data-k="control.g.6U.0/0" cx="38400" cy="-14000" r="2825"/>
+<circle data-k="control.p.6V.0/0" cx="16400" cy="-11900" r="2825"/>
+<circle data-k="control.f.6W.0/0" cx="28000" cy="6200" r="2825"/>
+<circle data-k="control.k.6X.0/0" cx="-9200" cy="8300" r="2825"/>
+<circle data-k="control.m.6Y.0/0" cx="21500" cy="40200" r="2825"/>
+<circle data-k="control.o.6a.0/0" cx="45200" cy="22800" r="2825"/>
+<circle data-k="control.v.6b.0/0" cx="90000" cy="19300" r="2825"/>
+<circle data-k="control.1H.6c.0/0" cx="119800" cy="8600" r="2825"/>
+<circle data-k="control.a.6d.0/0" cx="128400" cy="6100" r="2825"/>
+<circle data-k="control.e.6e.0/0" cx="124200" cy="29500" r="2825"/>
+<circle data-k="control.1G.6f.0/0" cx="93900" cy="28100" r="2825"/>
+<circle data-k="control.s.6g.0/0" cx="53700" cy="8200" r="2825"/>
+<circle data-k="control.c.6h.0/0" cx="50300" cy="2900" r="2825"/>
+</g>
+<g data-s="7">
+<use data-k="control.1O.A2.0/0" xlink:href="#c" transform="translate(104643 16140)"/>
+</g>
+<g data-s="8">
+<use data-k="control.2.6i.0/0" xlink:href="#d" transform="translate(53200-2800)"/>
+</g>
+<g style="font-size:5.57px;font-family:'Roboto';stroke:none" data-s="9">
+<g transform="matrix(1 0 0-1 37728-17432)" data-k="label.g.6U.0/0">
+<text transform="translate(0 5293)scale(1000)">1</text>
+</g>
+<g transform="matrix(1 0 0-1 8715-12092)" data-k="label.p.6V.0/0">
+<text transform="translate(0 5293)scale(1000)">2</text>
+</g>
+<g transform="matrix(1 0 0-1 32558 13077)" data-k="label.f.6W.0/0">
+<text transform="translate(0 5293)scale(1000)">3</text>
+</g>
+<g transform="matrix(1 0 0-1-16885 8108)" data-k="label.k.6X.0/0">
+<text transform="translate(0 5293)scale(1000)">4</text>
+</g>
+<g transform="matrix(1 0 0-1 19044 50318)" data-k="label.m.6Y.0/0">
+<text transform="translate(0 5293)scale(1000)">5</text>
+</g>
+<g transform="matrix(1 0 0-1 41823 19374)" data-k="label.o.6a.0/0">
+<text transform="translate(0 5293)scale(1000)">6</text>
+</g>
+<g transform="matrix(1 0 0-1 86623 15874)" data-k="label.v.6b.0/0">
+<text transform="translate(0 5293)scale(1000)">7</text>
+</g>
+<g transform="matrix(1 0 0-1 115036 5453)" data-k="label.1H.6c.0/0">
+<text transform="translate(0 5293)scale(1000)">8</text>
+</g>
+<g transform="matrix(1 0 0-1 131663 3938)" data-k="label.a.6d.0/0">
+<text transform="translate(0 5293)scale(1000)">9</text>
+</g>
+<g transform="matrix(1 0 0-1 127407 38398)" data-k="label.e.6e.0/0">
+<text transform="translate(0 5293)scale(1000)" x="0 3.128">10</text>
+</g>
+<g transform="matrix(1 0 0-1 86895 38159)" data-k="label.1G.6f.0/0">
+<text transform="translate(0 5293)scale(1000)" x="0 3.128">11</text>
+</g>
+<g transform="matrix(1 0 0-1 58177 7792)" data-k="label.s.6g.0/0">
+<text transform="translate(0 5293)scale(1000)" x="0 3.128">12</text>
+</g>
+<g transform="matrix(1 0 0-1 39220 5196)" data-k="label.c.6h.0/0">
+<text transform="translate(0 5293)scale(1000)" x="0 3.128">13</text>
+</g>
+</g>
+</g>
+<g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)" data-c="3">
+<g data-s="3">
+<path style="fill:url(#e);stroke:none;fill-rule:evenodd" data-k="special.4.0/0" data-g="hatching.0" d="M11509 78449-1455 60193l37306-2382-1587 17463-22755 3175z"/>
+<path style="fill:url(#f);stroke:none;fill-rule:evenodd" data-k="special.4.0/0" data-g="hatching.1" d="M11509 78449-1455 60193l37306-2382-1587 17463-22755 3175z"/>
+</g>
+</g>
+</g>
+</g>
+</defs>
+<view id="Course_4B" viewBox="0 0 215.9 279.4"/>
+<g transform="matrix(.001 0 0-.001 48.997 152.8)" clip-path="url(#g)">
+<use xlink:href="#a"/>
+</g>
+</svg>
