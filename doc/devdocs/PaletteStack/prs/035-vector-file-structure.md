@@ -29,6 +29,9 @@ branch is rooted at `dev` (a592cc3a7).
   baseline, as the other embedded data is.
 * 8c937c2c2 round-trips a map built with the records that the maps of the rendering checks do not have
   (`MapContentRoundTripTests`).
+* b63f909e8 lets the structured recorder of the SVG tests record a symbol definition as its own key, as the
+  application gives it to the SVG target. The recorder gave the objects of the image and layout layers stand-ins for
+  their symbol definitions, which the target cannot number by their places in the lists of their maps.
 
 The exported files grow by 30.8 % in all, and by 13.7 % with gzip. A page of a large map grows most: the page of
 `printarea2` grows from 0.85 MB to 1.91 MB. The text of the 25 baselines grows from 2.57 MB to 5.20 MB.
