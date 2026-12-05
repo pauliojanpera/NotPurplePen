@@ -382,6 +382,15 @@ namespace PurplePen.MapModel
             get { return document; }
         }
 
+        // Whether the metadata carries the content of each map whose palette colors or objects the document draws
+        // (MapContentWriter), so that the file is a self-supporting vector file, and not only the tables of the palette
+        // colors and the symbol definitions that it draws. The export sets it from its setting; it is off by default.
+        public bool WriteMapContent
+        {
+            get { return document.WritesMapContent; }
+            set { document.WritesMapContent = value; }
+        }
+
         // Begin a drawing of the encoding within the map that is open: close the group of a symbol definition that the
         // objects of the map left open, as the encoding writes its transparency groups around such groups, and return
         // the record of the map.
@@ -463,7 +472,7 @@ namespace PurplePen.MapModel
 
             SvgMapRecord map;
             if (!mapsByKey.TryGetValue(mapKey, out map)) {
-                map = new SvgMapRecord(document.Maps.Count + 1, label);
+                map = new SvgMapRecord(document.Maps.Count + 1, label, mapKey);
                 mapsByKey.Add(mapKey, map);
                 document.Maps.Add(map);
             }

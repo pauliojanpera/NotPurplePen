@@ -87,6 +87,13 @@ namespace PurplePen.ViewModels
         private bool useUnionForm;
 
         /// <summary>
+        /// Whether the files carry the content of each map that they draw, so that they are self-supporting vector
+        /// files: the inks, the palette colors, the symbol definitions, the symbols with their keys and the templates.
+        /// </summary>
+        [ObservableProperty]
+        private bool writeMapContent = true;
+
+        /// <summary>
         /// How the map's bitmaps reach the files: 0 = embedded in each file,
         /// 1 = saved beside each file and linked, 2 = left out (B-4).
         /// </summary>
@@ -167,6 +174,7 @@ namespace PurplePen.ViewModels
                     PrintMapExchangesOnOneMap = MergeParts,
                     DrawAreaPatternsAndDashesAsSeparateShapes = DrawAreaPatternsAndDashesAsSeparateShapes,
                     UseUnionForm = UseUnionForm,
+                    WriteMapContent = WriteMapContent,
                     FileCreation = (CoursePdfSettings.PdfFileCreation)FileFormatIndex,
                     ColorModel = (ColorModel)ColorModelIndex,
                     RenderControlDescriptions = RenderControlDescriptions,
@@ -204,6 +212,7 @@ namespace PurplePen.ViewModels
                 MergeParts = value.PrintMapExchangesOnOneMap;
                 DrawAreaPatternsAndDashesAsSeparateShapes = value.DrawAreaPatternsAndDashesAsSeparateShapes;
                 UseUnionForm = value.UseUnionForm;
+                WriteMapContent = value.WriteMapContent;
                 FileFormatIndex = (int)value.FileCreation;
                 int colorIndex = (int)value.ColorModel;
                 if (colorIndex < 0) colorIndex = 0;

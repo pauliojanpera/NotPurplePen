@@ -2065,6 +2065,35 @@ namespace PurplePen.MapModel
             }
         }
 
+        // The last value of the counter of the symbol keys (NextCounterKey). A self-supporting vector file carries it
+        // (MapContentWriter), so that a map read from the file does not give a value of the counter again, also not the
+        // key of a symbol that was removed.
+        internal long SymbolKeyCounter
+        {
+            get
+            {
+                CheckReadable();
+                return symbolKeyCounter;
+            }
+            set
+            {
+                CheckWritable();
+                symbolKeyCounter = value;
+            }
+        }
+
+        // The loaded template of a template of the map, by the index of the template in Templates, or null when the
+        // template is not loaded. It is the key with which DrawTemplates begins the map of the template on a graphics
+        // target that keeps the structure of what it draws (IStructuredGraphicsTarget.BeginMap).
+        // index: the index of the template.
+        internal object GetLoadedTemplateKey(int index)
+        {
+            CheckReadable();
+            if (loadedTemplates == null || index < 0 || index >= loadedTemplates.Count)
+                return null;
+            return loadedTemplates[index];
+        }
+
         // The next key of the counter of the symbol keys: the text form in base 62 of its next value that is not the key
         // of a symbol of the map. The counter does not give a value again, after a removal or a Clear too.
         SymbolKey NextCounterKey()

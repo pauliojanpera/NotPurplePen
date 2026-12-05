@@ -11,9 +11,12 @@ namespace Map_Svg.Tests
     // A recorder that keeps the structure of what is drawn into it, so that the map code makes its structure calls to
     // it as it does to the SVG target, and plays them back in their places among the drawing calls (DL-4). Played back
     // onto a target that does not keep structure, it draws as the plain recorder does. Like the drawing calls' keys,
-    // the keys of parts, maps and symbol definitions are replaced by objects of the recorder's own, which stand for them
-    // with the same identity, so no key of the caller's is held once recording ends. The palette colors of a map are a
-    // deferred drawing, which the encoding of the target that plays the recording back writes (IDeferredDrawingTarget).
+    // the keys of parts and maps, and a symbol key that is not a symbol definition, are replaced by objects of the
+    // recorder's own, which stand for them with the same identity, so no such key of the caller's is held once recording
+    // ends. A symbol definition stands for itself: the SVG target numbers it by its place in the list of its map, as it
+    // numbers the symbol definitions of the palette colors, which the encoding writes from the map itself. The palette
+    // colors of a map are a deferred drawing, which the encoding of the target that plays the recording back writes
+    // (IDeferredDrawingTarget), so the recording keeps the map until it is disposed (KeepUntilDisposed).
     public sealed class StructuredRecordingGraphicsTarget : RecordingGraphicsTarget, IStructuredGraphicsTarget
     {
         // The objects that stand for the caller's keys, by those keys.
@@ -79,10 +82,11 @@ namespace Map_Svg.Tests
             RecordStructure(target => target.EndMap());
         }
 
-        // Record beginning an object, with the text form of its key.
+        // Record beginning an object, with the text form of its key. A symbol definition is recorded as itself, and
+        // another symbol key as the object that stands for it.
         public void BeginObject(string objectKey, object symbolKey, string symbolId, string symbolName)
         {
-            object symbol = StandInFor(symbolKey);
+            object symbol = symbolKey is SymDef ? symbolKey : StandInFor(symbolKey);
             RecordStructure(target => target.BeginObject(objectKey, symbol, symbolId, symbolName));
         }
 

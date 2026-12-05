@@ -2905,6 +2905,9 @@ Skala mapy określa powiązanie pomiędzy wydrukiem a rzeczywistością.
   <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
     <value>Zapisuj postać sumy do spłaszczania przezroczystości</value>
   </data>
+  <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
+    <value>Zapisuj zawartość map w plikach</value>
+  </data>
   <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
     <value>Wybierz katalog dla plików SVG</value>
   </data>

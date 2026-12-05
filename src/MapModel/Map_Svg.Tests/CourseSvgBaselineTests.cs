@@ -17,7 +17,8 @@ namespace Map_Svg.Tests
     // Exports reference events through the application's SVG export and compares each file's text with a baseline
     // committed in src/TestFiles/svg_export (V-2), so that a change to the written SVG shows in review; the renderings
     // of the comparison decide whether the drawing is right. A baseline holds the file's text with the data of each
-    // embedded font and bitmap replaced by a hash of it, which keeps it small and still changes when the data does.
+    // embedded font and bitmap, and of each image in the content of a map, replaced by a hash of it, which keeps it small
+    // and still changes when the data does.
     // Each event is exported twice and must come out byte for byte the same (V-4), and the baselines are the same for
     // every platform, so the runs on Windows and on Linux check that the export is the same on both. A missing or
     // changed file is written to the loop's results under svg_export/, from where it is committed; and each file's
@@ -80,6 +81,9 @@ namespace Map_Svg.Tests
 
         // The data of an embedded font, bitmap or color profile, and the type it is named with.
         private static readonly Regex EmbeddedData = new Regex("data:([A-Za-z0-9.+/-]+);base64,([A-Za-z0-9+/=]+)", RegexOptions.CultureInvariant);
+
+        // The data of an image of the layout layer in the content of a map (MapContentWriter), as base64 text.
+        private static readonly Regex ContentData = new Regex("(<npp:embedded-data>)([A-Za-z0-9+/=]+)(</npp:embedded-data>)", RegexOptions.CultureInvariant);
 
         // Export courses of an event twice, and compare each file with the other export's and with its baseline.
         // eventName: the name the event's baselines go under.
@@ -190,14 +194,19 @@ namespace Map_Svg.Tests
         }
 
         // The text a file's baseline holds: the file's text, with the data of each embedded font, bitmap and color
-        // profile replaced by the SHA-256 hash of its base64 text.
+        // profile, and of each image in the content of a map, replaced by the SHA-256 hash of its base64 text.
         // text: the text of the file.
         public static string BaselineText(string text)
         {
-            return EmbeddedData.Replace(text, match => {
-                byte[] hash = SHA256.HashData(Encoding.ASCII.GetBytes(match.Groups[2].Value));
-                return "data:" + match.Groups[1].Value + ";base64,sha256:" + Convert.ToHexString(hash).ToLowerInvariant();
-            });
+            text = EmbeddedData.Replace(text, match => "data:" + match.Groups[1].Value + ";base64,sha256:" + Sha256OfBase64(match.Groups[2].Value));
+            return ContentData.Replace(text, match => match.Groups[1].Value + "sha256:" + Sha256OfBase64(match.Groups[2].Value) + match.Groups[3].Value);
+        }
+
+        // The SHA-256 hash of base64 text, in lowercase hexadecimal.
+        // base64: the base64 text.
+        private static string Sha256OfBase64(string base64)
+        {
+            return Convert.ToHexString(SHA256.HashData(Encoding.ASCII.GetBytes(base64))).ToLowerInvariant();
         }
 
         // Where two texts first differ, as the line and its two versions, cut short; or null when they are the same.

@@ -389,7 +389,7 @@ namespace Map_Svg.Tests
                     Assert.IsTrue(keys.Contains((string)carrier.Attribute("data-k")), "the key of a symbol of the map");
                     XElement symbolGroup = carrier.AncestorsAndSelf(Svg + "g").FirstOrDefault(group => group.Attribute("data-s") != null);
                     Assert.IsNotNull(symbolGroup, "within the group of its symbol definition");
-                    XElement record = document.Descendants(Npp + "symbol").Single(symbol => (string)symbol.Attribute("n") == (string)symbolGroup.Attribute("data-s"));
+                    XElement record = document.Descendants(Npp + "symdef").Single(symbol => (string)symbol.Attribute("n") == (string)symbolGroup.Attribute("data-s"));
                     Assert.IsNull(record.Attribute("colors"), "a symbol definition drawn beside the palette colors lists none");
                 }
             }

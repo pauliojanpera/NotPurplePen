@@ -87,7 +87,7 @@ namespace Map_Svg.Tests
                 lines.Add("</style>");
             }
             lines.AddRange(new string[] {
-                "<metadata>", "<npp:document version=\"1\">", "<npp:map n=\"1\" label=\"map\" views=\"page\"/>", "</npp:document>", "</metadata>",
+                "<metadata>", "<npp:document version=\"2\">", "<npp:map n=\"1\" label=\"map\" views=\"page\"/>", "</npp:document>", "</metadata>",
                 InkscapePageOf100By50[0], InkscapePageOf100By50[1], InkscapePageOf100By50[2],
                 "<defs>"
             });
@@ -121,7 +121,7 @@ namespace Map_Svg.Tests
                 lines.Add("</style>");
             }
             lines.AddRange(new string[] {
-                "<metadata>", "<npp:document version=\"1\">", "<npp:map n=\"1\" label=\"map\" views=\"page\"/>", "</npp:document>", "</metadata>",
+                "<metadata>", "<npp:document version=\"2\">", "<npp:map n=\"1\" label=\"map\" views=\"page\"/>", "</npp:document>", "</metadata>",
                 InkscapePageOf100By50[0], InkscapePageOf100By50[1], InkscapePageOf100By50[2],
                 "<defs>", "<clipPath id=\"" + clipId + "\">", "<path d=\"M0 0h100000v50000H0z\"/>", "</clipPath>"
             });
@@ -162,7 +162,7 @@ namespace Map_Svg.Tests
             string expected = string.Join("\n", new string[] {
                 RootOf100By50,
                 "<metadata>",
-                "<npp:document version=\"1\">",
+                "<npp:document version=\"2\">",
                 "<npp:map n=\"1\" label=\"map\" views=\"page\"/>",
                 "</npp:document>",
                 "</metadata>",
@@ -913,7 +913,7 @@ namespace Map_Svg.Tests
             });
             string expected = string.Join("\n", new string[] {
                 RootOf100By50,
-                "<metadata>", "<npp:document version=\"1\">", "<npp:map n=\"1\" label=\"map\" views=\"page\"/>", "</npp:document>", "</metadata>",
+                "<metadata>", "<npp:document version=\"2\">", "<npp:map n=\"1\" label=\"map\" views=\"page\"/>", "</npp:document>", "</metadata>",
                 InkscapePageOf100By50[0], InkscapePageOf100By50[1], InkscapePageOf100By50[2],
                 "<defs>",
                 CmykProfileLine,
@@ -1026,8 +1026,8 @@ namespace Map_Svg.Tests
             });
             StringAssert.Contains(string.Join("\n", new string[] {
                 "<npp:map n=\"1\" label=\"map\" views=\"page\">",
-                "<npp:symbol n=\"1\" id=\"101.0\" name=\"Contour\"/>",
-                "<npp:symbol n=\"2\" id=\"201.0\" name=\"Cliff &amp; &quot;key&quot;\"/>",
+                "<npp:symdef n=\"1\" id=\"101.0\" name=\"Contour\"/>",
+                "<npp:symdef n=\"2\" id=\"201.0\" name=\"Cliff &amp; &quot;key&quot;\"/>",
                 "</npp:map>",
             }) + "\n", document);
             StringAssert.Contains(string.Join("\n", new string[] {
@@ -1055,7 +1055,7 @@ namespace Map_Svg.Tests
                 target.PopBlending();
                 DrawObject(target, brush, "3", image, "", "Image", 6);
             });
-            StringAssert.Contains("<npp:symbol n=\"1\" name=\"Image\"/>\n<npp:symbol n=\"2\" id=\"701.0\" name=\"Start\"/>\n", document);
+            StringAssert.Contains("<npp:symdef n=\"1\" name=\"Image\"/>\n<npp:symdef n=\"2\" id=\"701.0\" name=\"Start\"/>\n", document);
             // The blending closes the group of the first object's symbol, and the group of the third object's symbol is
             // its own. The fill that every element shares sits on the map's group, as the blending declares no fill.
             StringAssert.Contains(string.Join("\n", new string[] {
@@ -1262,7 +1262,7 @@ namespace Map_Svg.Tests
             // The objects drawn here, beside the palette colors, record their symbol and no palette color, which only the
             // encoding of the palette colors records.
             StringAssert.Contains("<npp:map n=\"1\" label=\"map\" views=\"page\">\n" + Tm35finRecord +
-                                  "<npp:symbol n=\"1\" id=\"101.0\" name=\"Contour\"/>\n</npp:map>\n",
+                                  "<npp:symdef n=\"1\" id=\"101.0\" name=\"Contour\"/>\n</npp:map>\n",
                                   WriteGeoreferencedPage(target => DrawTwoObjects(target), tm35finGeoreference));
         }
 
