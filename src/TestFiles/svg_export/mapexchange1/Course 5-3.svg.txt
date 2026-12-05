@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:npp="https://pauliojanpera.github.io/NotPurplePen/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="215.9mm" height="279.4mm" viewBox="0 0 215.9 279.4" xml:lang="und">
+<style>
+@font-face{font-family:'Roboto';src:url(data:font/ttf;base64,sha256:e84a934fd54c4c27ef83f3ab8ae89eb328a39c2dc540d60630e200b2bc31376d)}
+text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white-space:pre}
+</style>
+<metadata>
+<npp:document version="2">
+<npp:map n="1" label="Course 5-3" views="Course_5-3" map-scale="0" print-scale="0" use-euclidean-metric="0" symbol-key-counter="0">
+<npp:real-world-coords real-world-on="0" real-world-offset-x="0" real-world-offset-y="0" real-world-local-offset-x="0" real-world-local-offset-y="0" real-world-angle="0" real-world-grid-distance="100" paper-grid-distance="10" grid-scale-factor="1" real-world-grid-and-zone="0" epsg="0"/>
+<npp:ink position="0" name="Cyan" appearance="1,0,0,0" is-process-ink="1"/>
+<npp:ink position="1" name="Magenta" appearance="0,1,0,0" is-process-ink="1"/>
+<npp:ink position="2" name="Yellow" appearance="0,0,1,0" is-process-ink="1"/>
+<npp:ink position="3" name="Black" appearance="0,0,0,1" is-process-ink="1"/>
+<npp:color position="0" name="White" ocad-id="44" cmyk="0,0,0,0"/>
+<npp:color position="1" name="Black" ocad-id="0" cmyk="0,0,0,1"/>
+<npp:color position="2" name="Lower purple" ocad-id="12" cmyk=".35,.85,0,0"/>
+<npp:color position="3" name="Purple" ocad-id="11" cmyk=".35,.85,0,0"/>
+<npp:symdef n="1" kind="area" id="890" name="White out" fill-color="0"/>
+<npp:symdef n="2" kind="image" id="-4" name="Layout object" layer="layout"/>
+<npp:symdef n="3" kind="point" id="713" name="Refreshment point" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="2" line-width=".35" line-cap="round" line-join="round" points="1.5,1.375 1.5,1.5825 .8275,1.75 0,1.75 -.8275,1.75 -1.5,1.5825 -1.5,1.375 -1.5,1.1675 -.8275,1 0,1 .8275,1 1.5,1.1675 1.5,1.375" kinds="NBBNBBNBBNBBN"/>
+<npp:glyph-part kind="line" color="2" line-width=".35" line-cap="round" line-join="round" points="1,-1.5 1,-1.6375 .551,-1.75 0,-1.75 -.551,-1.75 -1,-1.6375 -1,-1.5" kinds="NBBNBBN"/>
+<npp:glyph-part kind="line" color="2" line-width=".35" line-cap="round" line-join="round" points="1.5,1.375 1,-1.5" kinds="NN"/>
+<npp:glyph-part kind="line" color="2" line-width=".35" line-cap="round" line-join="round" points="-1.5,1.375 -1,-1.5" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="4" kind="area" id="710" name="Dangerous area">
+<npp:hatch-info hatch-color="3" hatch-width=".25" hatch-spacing=".6" hatch-offset="0" hatch-angle="45" hatch-rotate-mode="always"/>
+<npp:hatch-info hatch-color="3" hatch-width=".25" hatch-spacing=".6" hatch-offset="0" hatch-angle="135" hatch-rotate-mode="always"/>
+</npp:symdef>
+<npp:symdef n="5" kind="point" id="702" name="Control point" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".35" circle-diam="6"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="6" kind="line" id="704" name="Line" line-color="2" thickness=".35" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="7" kind="text" id="703.0" name="Control number" preferred-symbol-kind="normal-text" font-name="Roboto" font-size="5.57" font-color="2" line-spacing="5.57" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="left" default-vert-align="top-ascent"/>
+<npp:symbol key="special.2.0/0" symdef="3" kind="point" location="58.07597,42.20101"/>
+<npp:symbol key="special.4.0/0" symdef="4" kind="area" points="11.50934,78.44894 -1.4552417,60.192684 35.851006,57.811436 34.263504,75.27393 11.50934,78.44894" kinds="NNNNN" last-point-synthesized="1"/>
+<npp:symbol key="control.h.9v.0/0" symdef="5" kind="point" location="84,34.5"/>
+<npp:symbol key="leg.9v.9w.0/0" symdef="6" kind="line" points="81.86657,32.648212 55.833427,10.051786" kinds="NN"/>
+<npp:symbol key="control.s.9w.0/0" symdef="5" kind="point" location="53.7,8.2"/>
+<npp:symbol key="label.h.9v.0/0" symdef="7" kind="text" location="88.23965,42.096073">
+<npp:text-line text="13"/>
+</npp:symbol>
+<npp:symbol key="label.s.9w.0/0" symdef="7" kind="text" location="43.204987,7.2890143">
+<npp:text-line text="14"/>
+</npp:symbol>
+<npp:course id="6" name="Course 5" part="3" print-scale="10000">
+<npp:control n="1" id="43" code="43" kind="normal" x="84000" y="34500"/>
+<npp:control n="2" id="54" code="54" kind="normal" x="53700" y="8200"/>
+</npp:course>
+<npp:object key="special.2.0" kind="water"/>
+<npp:object key="control.h.9v.0" kind="control" controls="1"/>
+<npp:object key="control.s.9w.0" kind="control" controls="2"/>
+<npp:object key="leg.9v.9w.0" kind="leg" controls="1 2"/>
+<npp:object key="label.h.9v.0" kind="control-number" controls="1"/>
+<npp:object key="label.s.9w.0" kind="control-number" controls="2"/>
+<npp:object key="special.4.0" kind="dangerous"/>
+</npp:map>
+</npp:document>
+</metadata>
+<sodipodi:namedview>
+<inkscape:page x="0" y="0" width="215.9" height="279.4" inkscape:label="Course 5-3"/>
+</sodipodi:namedview>
+<defs>
+<color-profile id="cmyk" name="cmyk" xlink:href="data:application/vnd.iccprofile;base64,sha256:a4cb0af0777cef9b31261a9c8ab71ece6b5eac928efbc59a749e1aa667b43baa"/>
+<clipPath id="e">
+<path d="M-60202-118350h215900v279400H-60202z"/>
+</clipPath>
+<pattern id="c" xlink:href="#f" patternTransform="rotate(45)"/>
+<pattern id="d" xlink:href="#g" patternTransform="rotate(135)"/>
+<pattern id="f" patternUnits="userSpaceOnUse" x="-300" y="-300" width="600" height="600" viewBox="-300 -300 600 600">
+<g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)">
+<path style="fill:none;stroke-width:250;stroke-miterlimit:5" d="M-600 0H600"/>
+</g>
+</pattern>
+<pattern id="g" patternUnits="userSpaceOnUse" x="-300" y="-300" width="600" height="600" viewBox="-300 -300 600 600">
+<g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)">
+<path style="fill:none;stroke-width:250;stroke-miterlimit:5" d="M-600 0H600"/>
+</g>
+</pattern>
+<g id="b">
+<path style="fill:none;stroke-width:350;stroke-linecap:round;stroke-linejoin:round" d="M1500 1375c0 207-673 375-1500 375s-1500-168-1500-375 673-375 1500-375 1500 168 1500 375z"/>
+<path style="fill:none;stroke-width:350;stroke-linecap:round;stroke-linejoin:round" d="M1000-1500c0-138-449-250-1000-250s-1000 112-1000 250"/>
+<path style="fill:none;stroke-width:350;stroke-linecap:round;stroke-linejoin:round" d="M1500 1375l-500-2875"/>
+<path style="fill:none;stroke-width:350;stroke-linecap:round;stroke-linejoin:round" d="M-1500 1375l500-2875"/>
+</g>
+<g id="a">
+<g data-m="1">
+<g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)" data-c="2">
+<g data-s="3">
+<use data-k="special.2.0/0" xlink:href="#b" transform="translate(58076 42201)"/>
+</g>
+<g style="fill:none;stroke-width:350;stroke-miterlimit:5" data-s="5">
+<circle data-k="control.h.9v.0/0" cx="84000" cy="34500" r="2825"/>
+<circle data-k="control.s.9w.0/0" cx="53700" cy="8200" r="2825"/>
+</g>
+<g style="fill:none;stroke-width:350;stroke-linejoin:bevel" data-s="6">
+<path data-k="leg.9v.9w.0/0" d="M81867 32648 55833 10052"/>
+</g>
+<g style="font-size:5.57px;font-family:'Roboto';stroke:none" data-s="7">
+<g transform="matrix(1 0 0-1 88240 42096)" data-k="label.h.9v.0/0">
+<text transform="translate(0 5293)scale(1000)" x="0 3.128">13</text>
+</g>
+<g transform="matrix(1 0 0-1 43205 7289)" data-k="label.s.9w.0/0">
+<text transform="translate(0 5293)scale(1000)" x="0 3.128">14</text>
+</g>
+</g>
+</g>
+<g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)" data-c="3">
+<g data-s="4">
+<path style="fill:url(#c);stroke:none;fill-rule:evenodd" data-k="special.4.0/0" data-g="hatching.0" d="M11509 78449-1455 60193l37306-2382-1587 17463-22755 3175z"/>
+<path style="fill:url(#d);stroke:none;fill-rule:evenodd" data-k="special.4.0/0" data-g="hatching.1" d="M11509 78449-1455 60193l37306-2382-1587 17463-22755 3175z"/>
+</g>
+</g>
+</g>
+</g>
+</defs>
+<view id="Course_5-3" viewBox="0 0 215.9 279.4"/>
+<g transform="matrix(.001 0 0-.001 60.202 161.05)" clip-path="url(#e)">
+<use xlink:href="#a"/>
+</g>
+</svg>
