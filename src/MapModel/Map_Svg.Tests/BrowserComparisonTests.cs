@@ -392,19 +392,20 @@ namespace Map_Svg.Tests
         }
     }
 
-    // A document set apart for a browser: why the browser draws it otherwise than Chromium, and how many pixels of its
-    // image lay outside the tolerance when it was set apart, which it may not exceed.
+    // A document set apart from the image it is compared with, for a browser or as a known difference of the rendering
+    // comparison (RenderingComparisonTests.KnownDifferences): why its image differs, and how many pixels of its image lay
+    // outside the tolerance when it was set apart, which it may not exceed.
     internal sealed class SetApartDocument
     {
-        // Why the browser draws the document otherwise, beginning with the requirement it falls short of.
+        // Why the image of the document differs, beginning with the requirement it falls short of.
         public readonly string Why;
 
-        // How many pixels of the browser's image lay outside the tolerance when the document was set apart.
+        // How many pixels of the image lay outside the tolerance when the document was set apart.
         public readonly int PixelsOutside;
 
         // Create the record of a document set apart.
-        // why: why the browser draws it otherwise.
-        // pixelsOutside: how many pixels of the browser's image lay outside the tolerance.
+        // why: why its image differs.
+        // pixelsOutside: how many pixels of its image lay outside the tolerance.
         public SetApartDocument(string why, int pixelsOutside)
         {
             Why = why;

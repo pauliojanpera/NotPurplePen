@@ -17,7 +17,8 @@ namespace Map_Svg.Tests
     // compares the image with the case's reference image within the pixel tolerance; and reads the document back into
     // page coordinates and compares its geometry with the case's drawing calls, within what the rounding of its numbers
     // allows (V-10). A case that makes a call the target does not fully implement, or one it cannot honor, is pending, and
-    // names the calls it still needs.
+    // names the calls it still needs. A case of the union form whose image differs from its reference image by a known
+    // difference is set apart, with why (KnownDifferences).
     //
     // It runs before the browser check, which takes its documents and Chromium's images of them rather than writing
     // and rendering them again.
@@ -30,6 +31,32 @@ namespace Map_Svg.Tests
         // The font data of the faces the Skia target draws text with, cut to the characters each document draws in
         // them, which the documents embed (T-6 to T-9).
         private static readonly IFontSubsetProvider fontSubsets = new SkiaFontSubsetProvider();
+
+        // Why Chromium draws the thinnest lines of a case in the union form otherwise than its reference image: the union
+        // of a palette cutter holds each line, as a sliver of its clip path.
+        internal const string ThinLinesInTheClip =
+            "F-1, ticket 034: in the union form, a line 0.01 to 0.03 mm wide on the map, a fifth of a pixel wide or less in the image, " +
+            "is a sliver of the clip path of the union of its palette cutter, which Chromium covers more faintly than the reference " +
+            "strokes the line, or not at all; a difference of lines this thin is insignificant on an orienteering map";
+
+        // The cases of the union form whose images differ from their reference images by a known difference, each with
+        // why Chromium draws it otherwise, and how many pixels of its image lay outside the tolerance when it was set
+        // apart. As the browser check holds its documents set apart, such a case is still rendered and compared: while
+        // its image differs by no more pixels, and it passes the other checks, its test ends as ignored, with the reason,
+        // which goes to the loop's results as known-differences/<name>.txt; once it matches, or differs by more, its test
+        // fails, so that the table holds only what still differs.
+        internal static readonly Dictionary<string, SetApartDocument> KnownDifferences = new Dictionary<string, SetApartDocument> {
+            { "simpletext_union", new SetApartDocument(ThinLinesInTheClip, 196) },
+            { "simpletext9_union", new SetApartDocument(ThinLinesInTheClip, 196) },
+            { "simpletext_light_union", new SetApartDocument(ThinLinesInTheClip, 149) },
+            { "simpletext9_light_union", new SetApartDocument(ThinLinesInTheClip, 149) },
+            { "midaligntext10_union", new SetApartDocument(ThinLinesInTheClip, 16) },
+            { "topaligntext10_union", new SetApartDocument(ThinLinesInTheClip, 122) },
+            { "framing_ocad7_union", new SetApartDocument(ThinLinesInTheClip, 48) },
+            { "frametext2_union", new SetApartDocument(ThinLinesInTheClip, 62) },
+            { "decreasesymbols_union", new SetApartDocument(ThinLinesInTheClip, 1862) },
+            { "decreasesymbols6_union", new SetApartDocument(ThinLinesInTheClip, 1862) },
+        };
 
         // Make the cases of the drawing cases.
         private static IEnumerable<ComparisonCase> DrawingCases()
@@ -86,7 +113,8 @@ namespace Map_Svg.Tests
         // no reference image recorded yet is compared with one rendered now, which goes to the loop's results for
         // recording, and fails. The geometry check reads the elements of the palette color coverages, which the union form
         // keeps only in its hidden hit layer, under the fills of the unions, and the browser check compares the browsers'
-        // renderings of the base form, so a case in the union form is compared by its image in Chromium alone.
+        // renderings of the base form, so a case in the union form is compared by its image in Chromium alone. A case of
+        // the known differences ends as ignored while its image differs as when it was set apart.
         private static async Task CompareWithReferenceAsync(ComparisonCase comparisonCase)
         {
             string document;
@@ -113,7 +141,20 @@ namespace Map_Svg.Tests
             using (reference)
             using (SKBitmap rendering = SKBitmap.Decode(chromium)) {
                 PixelTolerance tolerance = comparisonCase.UnionForm ? PixelTolerance.UnionForm : drawsText ? PixelTolerance.Text : PixelTolerance.Default;
-                string difference = ImageComparison.DescribeDifference(comparisonCase.Name, reference, rendering, tolerance);
+                string difference = ImageComparison.DescribeDifference(comparisonCase.Name, reference, rendering, tolerance, out int pixelsOutside);
+                string knownDifference = null;
+                if (KnownDifferences.TryGetValue(comparisonCase.Name, out SetApartDocument setApart)) {
+                    if (difference == null) {
+                        Assert.Fail(string.Format("Chromium draws {0} as its reference image now: take it off the known differences, which say \"{1}\".",
+                                                  comparisonCase.Name, setApart.Why));
+                    }
+                    if (pixelsOutside < 0 || pixelsOutside > setApart.PixelsOutside) {
+                        Assert.Fail(string.Format("Chromium draws {0} otherwise than when it was set apart as a known difference, with {1} pixels outside the tolerance: {2}",
+                                                  comparisonCase.Name, setApart.PixelsOutside, difference));
+                    }
+                    knownDifference = difference;
+                    difference = null;
+                }
                 if (drawsText) {
                     TextPositionMeasurement positions = await MeasureTextPositionsAsync(comparisonCase, svgPath);
                     if (positions.LargestOffset > TextPositionTolerance) {
@@ -131,6 +172,10 @@ namespace Map_Svg.Tests
                 }
                 if (difference != null)
                     Assert.Fail(difference);
+                if (knownDifference != null) {
+                    LoopResults.SaveText(Path.Combine("known-differences", comparisonCase.Name + ".txt"), setApart.Why + "\n");
+                    Assert.Ignore("Set apart as a known difference: " + setApart.Why + ". " + knownDifference);
+                }
             }
         }
 

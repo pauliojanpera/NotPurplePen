@@ -22,7 +22,19 @@ namespace Map_Svg.Tests
         // tolerance: how far the images may differ.
         public static string DescribeDifference(string name, SKBitmap expected, SKBitmap rendering, PixelTolerance tolerance)
         {
-            return DescribeDifferenceIn("", "Chromium's image", "", name, expected, rendering, tolerance, out int pixelsOutside);
+            return DescribeDifference(name, expected, rendering, tolerance, out int pixelsOutside);
+        }
+
+        // Describe how Chromium's image falls outside the tolerance of the image it should match, or return null when no
+        // pixel does, as the other overload does, and give how many pixels lie outside the tolerance.
+        // name: the name of the case, which names the saved files.
+        // expected: the image to match.
+        // rendering: Chromium's image.
+        // tolerance: how far the images may differ.
+        // pixelsOutside: receives how many pixels lie outside the tolerance, or -1 when the images differ in size.
+        public static string DescribeDifference(string name, SKBitmap expected, SKBitmap rendering, PixelTolerance tolerance, out int pixelsOutside)
+        {
+            return DescribeDifferenceIn("", "Chromium's image", "", name, expected, rendering, tolerance, out pixelsOutside);
         }
 
         // Describe how a browser's image of a document falls outside the tolerance of Chromium's image of the same
