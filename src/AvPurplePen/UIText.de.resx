@@ -3684,6 +3684,9 @@ Zum Drucken der Wettkampfdateien wird empfohlen, sie nach OCAD zu exportieren (�
   <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
     <value>Vereinigungsform für die Transparenzreduzierung schreiben</value>
   </data>
+  <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
+    <value>Inhalt der Karten in die Dateien schreiben</value>
+  </data>
   <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
     <value>Wählen Sie einen Ordner für die SVG-Dateien aus</value>
   </data>

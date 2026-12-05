@@ -3676,6 +3676,9 @@ Til å skrive ut konkuranskekart anbefales at løypene eksporteres til OCAD file
   <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
     <value>Skriv unionsformen for utflating av gjennomsiktighet</value>
   </data>
+  <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
+    <value>Skriv innholdet i kartene inn i filene</value>
+  </data>
   <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
     <value>Velg en mappe for SVG-filene</value>
   </data>

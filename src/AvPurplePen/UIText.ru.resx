@@ -378,4 +378,7 @@
   <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
     <value>Записывать форму объединения для сведения прозрачности</value>
   </data>
+  <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
+    <value>Записывать содержимое карт в файлы</value>
+  </data>
 </root>

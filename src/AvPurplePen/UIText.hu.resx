@@ -3543,6 +3543,9 @@ A versenytérképek nyomtatásához javasolt a pályákat OCAD formátumba expor
   <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
     <value>Unióforma írása az átlátszóság lelapításához</value>
   </data>
+  <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
+    <value>A térképek tartalmának írása a fájlokba</value>
+  </data>
   <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
     <value>Válassza ki az SVG fájlok könyvtárát</value>
   </data>

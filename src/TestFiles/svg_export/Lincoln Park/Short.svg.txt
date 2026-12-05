@@ -4,15 +4,52 @@
 text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white-space:pre}
 </style>
 <metadata>
-<npp:document version="1">
+<npp:document version="2">
 <npp:map n="1" label="LincolnNov12.gif" views="Short"/>
-<npp:map n="2" label="Short" views="Short">
-<npp:color position="2" name="Lower purple" cmyk=".35,.85,0,0"/>
-<npp:symbol n="1" id="701" name="Start" colors="2"/>
-<npp:symbol n="2" id="704" name="Line" colors="2"/>
-<npp:symbol n="3" id="702" name="Control point" colors="2"/>
-<npp:symbol n="4" id="706" name="Finish" colors="2"/>
-<npp:symbol n="5" id="703.0" name="Control number" colors="2"/>
+<npp:map n="2" label="Short" views="Short" map-scale="0" print-scale="0" use-euclidean-metric="0" symbol-key-counter="0">
+<npp:real-world-coords real-world-on="0" real-world-offset-x="0" real-world-offset-y="0" real-world-local-offset-x="0" real-world-local-offset-y="0" real-world-angle="0" real-world-grid-distance="100" paper-grid-distance="10" grid-scale-factor="1" real-world-grid-and-zone="0" epsg="0"/>
+<npp:ink position="0" name="Cyan" appearance="1,0,0,0" is-process-ink="1"/>
+<npp:ink position="1" name="Magenta" appearance="0,1,0,0" is-process-ink="1"/>
+<npp:ink position="2" name="Yellow" appearance="0,0,1,0" is-process-ink="1"/>
+<npp:ink position="3" name="Black" appearance="0,0,0,1" is-process-ink="1"/>
+<npp:color position="0" name="White" ocad-id="44" cmyk="0,0,0,0"/>
+<npp:color position="1" name="Black" ocad-id="0" cmyk="0,0,0,1"/>
+<npp:color position="2" name="Lower purple" ocad-id="12" cmyk=".35,.85,0,0"/>
+<npp:color position="3" name="Purple" ocad-id="11" cmyk=".35,.85,0,0"/>
+<npp:symdef n="1" kind="area" id="890" name="White out" fill-color="0"/>
+<npp:symdef n="2" kind="image" id="-4" name="Layout object" layer="layout"/>
+<npp:symdef n="3" kind="point" id="701" name="Start" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="line" color="2" line-width=".35" line-cap="flat" line-join="miter" points="0,4.041 3.5,-2.021 -3.5,-2.021 0,4.041" kinds="NNNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="4" kind="line" id="704" name="Line" line-color="2" thickness=".35" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="5" kind="point" id="702" name="Control point" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".35" circle-diam="6"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="6" kind="point" id="706" name="Finish" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".35" circle-diam="5"/>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".35" circle-diam="7"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="7" kind="text" id="703.0" name="Control number" preferred-symbol-kind="normal-text" font-name="Roboto" font-size="5.57" font-color="2" line-spacing="5.57" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="left" default-vert-align="top-ascent"/>
+<npp:symbol key="control.1.1.0/0" symdef="3" kind="point" location="140.20718,57.44655" rotation="13.42741"/>
+<npp:symbol key="leg.1.2.0/0" symdef="4" kind="line" points="139.26904,61.376114 128.16426,107.8904" kinds="NN"/>
+<npp:symbol key="control.2.2.0/0" symdef="5" kind="point" location="127.508255,110.63818" gaps="224.4232 330.1188"/>
+<npp:symbol key="leg.2.3.0/0" symdef="4" kind="line" points="124.73941,111.19865 72.37133,121.79886" kinds="NN"/>
+<npp:symbol key="control.3.3.0/0" symdef="5" kind="point" location="69.602486,122.35932" gaps="-32.692505 87.77142"/>
+<npp:symbol key="leg.3.6.0/0" symdef="4" kind="line" points="70.2197,119.60257 81.801735,67.87238 94.321686,60.24954" kinds="NNN"/>
+<npp:symbol key="leg.3.6.0/1" symdef="4" kind="line" points="107.7022,52.102737 131.48128,37.62471" kinds="NN"/>
+<npp:symbol key="control.5.6.0/0" symdef="6" kind="point" location="134.32129,35.895554" gaps="126.475586 231.03027"/>
+<npp:symbol key="label.2.2.0/0" symdef="7" kind="text" location="131.40793,118.7721">
+<npp:text-line text="1"/>
+</npp:symbol>
+<npp:symbol key="label.3.3.0/0" symdef="7" kind="text" location="63.211586,131.20607">
+<npp:text-line text="2"/>
+</npp:symbol>
 <npp:course id="1" name="Short" print-scale="5000">
 <npp:control n="1" id="1" kind="start" x="140207" y="57447"/>
 <npp:control n="2" id="2" code="31" kind="normal" x="127508" y="110638"/>
@@ -48,16 +85,16 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <g id="c">
 <g data-m="2">
 <g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)" data-c="2">
-<g data-s="1">
+<g data-s="3">
 <use data-k="control.1.1.0/0" xlink:href="#d" transform="translate(140207 57447)rotate(13.427)"/>
 </g>
-<g style="fill:none;stroke-width:350;stroke-linejoin:bevel" data-s="2">
+<g style="fill:none;stroke-width:350;stroke-linejoin:bevel" data-s="4">
 <path data-k="leg.1.2.0/0" d="M139269 61376l-11105 46514"/>
 <path data-k="leg.2.3.0/0" d="M124739 111199l-52368 10600"/>
 <path data-k="leg.3.6.0/0" d="M70220 119603l11582-51731 12520-7622"/>
 <path data-k="leg.3.6.0/1" d="M107702 52103l23779-14478"/>
 </g>
-<g style="fill:none;stroke-width:350;stroke-miterlimit:5" data-s="3">
+<g style="fill:none;stroke-width:350;stroke-miterlimit:5" data-s="5">
 <g transform="translate(127508 110638)" data-k="control.2.2.0/0">
 <path d="M2449-1407a2825 2825 0 1 1-4467-570"/>
 </g>
@@ -65,13 +102,13 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <path d="M110 2823a2825 2825 0 1 1 2267-4349"/>
 </g>
 </g>
-<g style="fill:none;stroke-width:350;stroke-miterlimit:5" data-s="4">
+<g style="fill:none;stroke-width:350;stroke-miterlimit:5" data-s="6">
 <g transform="translate(134321 35896)" data-k="control.5.6.0/0">
 <path d="M-1462-1808a2325 2325 0 1 1 80 3678"/>
 <path d="M-2091-2585a3325 3325 0 1 1 114 5259"/>
 </g>
 </g>
-<g style="font-size:5.57px;font-family:'Roboto';stroke:none" data-s="5">
+<g style="font-size:5.57px;font-family:'Roboto';stroke:none" data-s="7">
 <g transform="matrix(1 0 0-1 131408 118772)" data-k="label.2.2.0/0">
 <text transform="translate(0 5293)scale(1000)">1</text>
 </g>

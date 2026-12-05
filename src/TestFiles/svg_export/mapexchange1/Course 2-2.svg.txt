@@ -4,12 +4,87 @@
 text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white-space:pre}
 </style>
 <metadata>
-<npp:document version="1">
-<npp:map n="1" label="Course 2-2" views="Course_2-2">
-<npp:color position="2" name="Lower purple" cmyk=".35,.85,0,0"/>
-<npp:color position="3" name="Purple" cmyk=".35,.85,0,0"/>
-<npp:symbol n="1" id="703.0" name="Control number" colors="2"/>
-<npp:symbol n="2" id="710" name="Dangerous area" colors="3"/>
+<npp:document version="2">
+<npp:map n="1" label="Course 2-2" views="Course_2-2" map-scale="0" print-scale="0" use-euclidean-metric="0" symbol-key-counter="0">
+<npp:real-world-coords real-world-on="0" real-world-offset-x="0" real-world-offset-y="0" real-world-local-offset-x="0" real-world-local-offset-y="0" real-world-angle="0" real-world-grid-distance="100" paper-grid-distance="10" grid-scale-factor="1" real-world-grid-and-zone="0" epsg="0"/>
+<npp:ink position="0" name="Cyan" appearance="1,0,0,0" is-process-ink="1"/>
+<npp:ink position="1" name="Magenta" appearance="0,1,0,0" is-process-ink="1"/>
+<npp:ink position="2" name="Yellow" appearance="0,0,1,0" is-process-ink="1"/>
+<npp:ink position="3" name="Black" appearance="0,0,0,1" is-process-ink="1"/>
+<npp:color position="0" name="White" ocad-id="44" cmyk="0,0,0,0"/>
+<npp:color position="1" name="Black" ocad-id="0" cmyk="0,0,0,1"/>
+<npp:color position="2" name="Lower purple" ocad-id="12" cmyk=".35,.85,0,0"/>
+<npp:color position="3" name="Purple" ocad-id="11" cmyk=".35,.85,0,0"/>
+<npp:symdef n="1" kind="area" id="890" name="White out" fill-color="0"/>
+<npp:symdef n="2" kind="image" id="-4" name="Layout object" layer="layout"/>
+<npp:symdef n="3" kind="point" id="712" name="First aid post" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="area" color="2" points="-.5,1.5 .5,1.5 .5,.5 1.5,.5 1.5,-.5 .5,-.5 .5,-1.5 -.5,-1.5 -.5,-.5 -1.5,-.5 -1.5,.5 -.5,.5 -.5,1.5" kinds="NNNNNNNNNNNNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="4" kind="area" id="710" name="Dangerous area">
+<npp:hatch-info hatch-color="3" hatch-width=".25" hatch-spacing=".6" hatch-offset="0" hatch-angle="45" hatch-rotate-mode="always"/>
+<npp:hatch-info hatch-color="3" hatch-width=".25" hatch-spacing=".6" hatch-offset="0" hatch-angle="135" hatch-rotate-mode="always"/>
+</npp:symdef>
+<npp:symdef n="5" kind="point" id="702" name="Control point" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".35" circle-diam="6"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="6" kind="line" id="704" name="Line" line-color="2" thickness=".35" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="7" kind="point" id="708.0" name="Crossing point" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="line" color="2" line-width=".35" line-cap="flat" line-join="miter" points="-.85,-1.5 -.35,-.65 -.35,.65 -.85,1.5" kinds="NBBN"/>
+<npp:glyph-part kind="line" color="2" line-width=".35" line-cap="flat" line-join="miter" points=".85,-1.5 .35,-.65 .35,.65 .85,1.5" kinds="NBBN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="8" kind="point" id="706" name="Finish" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".35" circle-diam="5"/>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".35" circle-diam="7"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="9" kind="text" id="703.0" name="Control number" preferred-symbol-kind="normal-text" font-name="Roboto" font-size="5.57" font-color="2" line-spacing="5.57" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="left" default-vert-align="top-ascent"/>
+<npp:symbol key="special.3.0/0" symdef="3" kind="point" location="69.453026,.92599297"/>
+<npp:symbol key="special.4.0/0" symdef="4" kind="area" points="11.50934,78.44894 -1.4552417,60.192684 35.851006,57.811436 34.263504,75.27393 11.50934,78.44894" kinds="NNNNN" last-point-synthesized="1"/>
+<npp:symbol key="control.1E.3J.0/0" symdef="5" kind="point" location="5.6,-5.7"/>
+<npp:symbol key="leg.3J.3K.0/0" symdef="6" kind="line" points="4.564999,-3.0714264 .33500078,7.671427" kinds="NN"/>
+<npp:symbol key="control.1A.3K.0/0" symdef="5" kind="point" location="-.7,10.3"/>
+<npp:symbol key="leg.3K.3L.0/0" symdef="6" kind="line" points="2.1184566,10.492167 18.481543,11.607833" kinds="NN"/>
+<npp:symbol key="control.18.3L.0/0" symdef="5" kind="point" location="21.3,11.8"/>
+<npp:symbol key="leg.3L.A1.0/0" symdef="6" kind="line" points="23.338823,13.75546 29.81343,19.96533" kinds="NN"/>
+<npp:symbol key="control.1N.A1.0/0" symdef="7" kind="point" location="31.6177,21.695826"/>
+<npp:symbol key="leg.A1.3M.0/0" symdef="6" kind="line" points="34.10948,21.898396 42.38429,22.571096" kinds="NN"/>
+<npp:symbol key="control.o.3M.0/0" symdef="5" kind="point" location="45.2,22.8"/>
+<npp:symbol key="leg.3M.3N.0/0" symdef="6" kind="line" points="47.990936,23.237385 69.20907,26.562614" kinds="NN"/>
+<npp:symbol key="control.1D.3N.0/0" symdef="5" kind="point" location="72,27"/>
+<npp:symbol key="leg.3N.3O.0/0" symdef="6" kind="line" points="69.7868,25.244335 53.413204,12.255666" kinds="NN"/>
+<npp:symbol key="control.t.3O.0/0" symdef="5" kind="point" location="51.2,10.5"/>
+<npp:symbol key="leg.3O.3P.0/0" symdef="6" kind="line" points="50.867783,7.6946025 50.632217,5.7053976" kinds="NN"/>
+<npp:symbol key="control.c.3P.0/0" symdef="5" kind="point" location="50.3,2.9"/>
+<npp:symbol key="leg.3P.3Q.0/0" symdef="6" kind="line" points="51.581017,.38213998 51.692253,.1634991" kinds="NN"/>
+<npp:symbol key="control.2.3Q.0/0" symdef="8" kind="point" location="53.2,-2.8"/>
+<npp:symbol key="label.1E.3J.0/0" symdef="9" kind="text" location="7.676545,-8.662792">
+<npp:text-line text="4"/>
+</npp:symbol>
+<npp:symbol key="label.1A.3K.0/0" symdef="9" kind="text" location="-7.988645,18.03534">
+<npp:text-line text="5"/>
+</npp:symbol>
+<npp:symbol key="label.18.3L.0/0" symdef="9" kind="text" location="23.376545,8.837207">
+<npp:text-line text="6"/>
+</npp:symbol>
+<npp:symbol key="label.o.3M.0/0" symdef="9" kind="text" location="42.744205,32.917587">
+<npp:text-line text="7"/>
+</npp:symbol>
+<npp:symbol key="label.1D.3N.0/0" symdef="9" kind="text" location="75.89967,35.13392">
+<npp:text-line text="8"/>
+</npp:symbol>
+<npp:symbol key="label.t.3O.0/0" symdef="9" kind="text" location="43.247314,15.55443">
+<npp:text-line text="9"/>
+</npp:symbol>
+<npp:symbol key="label.c.3P.0/0" symdef="9" kind="text" location="39.27527,3.5618587">
+<npp:text-line text="10"/>
+</npp:symbol>
 <npp:course id="2" name="Course 2" part="2" print-scale="10000">
 <npp:control n="1" id="76" code="76" kind="normal" x="5600" y="-5700"/>
 <npp:control n="2" id="72" code="72" kind="normal" x="-700" y="10300"/>
@@ -50,7 +125,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <g id="a">
 <g data-m="1">
 <g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)" data-c="2">
-<g style="font-size:5.57px;font-family:'Roboto';stroke:none" data-s="1">
+<g style="font-size:5.57px;font-family:'Roboto';stroke:none" data-s="9">
 <g transform="matrix(1 0 0-1 42744 32918)" data-k="label.o.3M.0/0">
 <text transform="translate(0 5293)scale(1000)">7</text>
 </g>
@@ -60,7 +135,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 </g>
 </g>
 <g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)" data-c="3">
-<g data-s="2">
+<g data-s="4">
 <path style="fill:url(#b);stroke:none;fill-rule:evenodd" data-k="special.4.0/0" data-g="hatching.0" d="M11509 78449-1455 60193l37306-2382-1587 17463-22755 3175z"/>
 <path style="fill:url(#c);stroke:none;fill-rule:evenodd" data-k="special.4.0/0" data-g="hatching.1" d="M11509 78449-1455 60193l37306-2382-1587 17463-22755 3175z"/>
 </g>

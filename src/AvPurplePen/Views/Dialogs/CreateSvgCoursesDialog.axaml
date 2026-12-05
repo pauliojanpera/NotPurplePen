@@ -215,6 +215,14 @@
                                   Content="{resx:Localize CreateSvgCourses_checkBoxUnionForm_Text}"
                                   IsChecked="{Binding UseUnionForm, Mode=TwoWay}"
                                   Margin="0,4,0,0"/>
+
+                        <!-- "Write the content of the maps into the files": the files carry the inks, the
+                             palette colors, the symbol definitions and the symbols of each map that they draw,
+                             so that they are self-supporting vector files. -->
+                        <CheckBox x:Name="checkBoxWriteMapContent"
+                                  Content="{resx:Localize CreateSvgCourses_checkBoxWriteMapContent_Text}"
+                                  IsChecked="{Binding WriteMapContent, Mode=TwoWay}"
+                                  Margin="0,4,0,0"/>
                     </StackPanel>
                 </HeaderedContentControl>
 

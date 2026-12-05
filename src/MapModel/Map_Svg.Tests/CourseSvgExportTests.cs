@@ -31,12 +31,14 @@ namespace Map_Svg.Tests
             // A page draws in Chromium: its map, and its course in purple. The image has the
             // page's proportions, at 4 pixels to the millimetre.
             string document = File.ReadAllText(Path.Combine(first, files[0]));
-            StringAssert.IsMatch("<npp:map n=\"1\" label=\"LordHill_ver16_2024Jan_scaled.omap\" views=\"[^\"]+\">", document);
+
+            // The record of each map carries the content of the map, whose attributes begin with its scale.
+            StringAssert.IsMatch("<npp:map n=\"1\" label=\"LordHill_ver16_2024Jan_scaled.omap\" views=\"[^\"]+\" map-scale=\"[^\"]+\"[^>]*>", document);
 
             // The course map's record names the view of the page that shows it, and describes the course in the terms
             // and ids of the event's .ppen file, its controls in order, and each of its objects by its key, which the
             // symbol keys of the object's elements carry with an index (CD-1, CD-2).
-            StringAssert.IsMatch("<npp:map n=\"2\" label=\"[^\"]+\" views=\"[^\" ]+\">", document);
+            StringAssert.IsMatch("<npp:map n=\"2\" label=\"[^\"]+\" views=\"[^\" ]+\" map-scale=\"[^\"]+\"[^>]*>", document);
             StringAssert.IsMatch("<npp:course id=\"[23]\" name=\"[^\"]+\" print-scale=\"7500\">\n" +
                                  "<npp:control n=\"1\" id=\"[0-9]+\" kind=\"start\" x=\"-?[0-9]+\" y=\"-?[0-9]+\"/>\n" +
                                  "<npp:control n=\"2\" id=\"[0-9]+\" code=\"[0-9]+\" kind=\"normal\"", document);

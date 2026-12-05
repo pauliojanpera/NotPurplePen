@@ -4,16 +4,105 @@
 text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white-space:pre}
 </style>
 <metadata>
-<npp:document version="1">
-<npp:map n="1" label="Course 4G" views="Course_4G">
-<npp:color position="2" name="Lower purple" cmyk=".35,.85,0,0"/>
-<npp:color position="3" name="Purple" cmyk=".35,.85,0,0"/>
-<npp:symbol n="1" id="701" name="Start" colors="2"/>
-<npp:symbol n="2" id="704" name="Line" colors="2"/>
-<npp:symbol n="3" id="702" name="Control point" colors="2"/>
-<npp:symbol n="4" id="706" name="Finish" colors="2"/>
-<npp:symbol n="5" id="703.0" name="Control number" colors="2"/>
-<npp:symbol n="6" id="710" name="Dangerous area" colors="3"/>
+<npp:document version="2">
+<npp:map n="1" label="Course 4G" views="Course_4G" map-scale="0" print-scale="0" use-euclidean-metric="0" symbol-key-counter="0">
+<npp:real-world-coords real-world-on="0" real-world-offset-x="0" real-world-offset-y="0" real-world-local-offset-x="0" real-world-local-offset-y="0" real-world-angle="0" real-world-grid-distance="100" paper-grid-distance="10" grid-scale-factor="1" real-world-grid-and-zone="0" epsg="0"/>
+<npp:ink position="0" name="Cyan" appearance="1,0,0,0" is-process-ink="1"/>
+<npp:ink position="1" name="Magenta" appearance="0,1,0,0" is-process-ink="1"/>
+<npp:ink position="2" name="Yellow" appearance="0,0,1,0" is-process-ink="1"/>
+<npp:ink position="3" name="Black" appearance="0,0,0,1" is-process-ink="1"/>
+<npp:color position="0" name="White" ocad-id="44" cmyk="0,0,0,0"/>
+<npp:color position="1" name="Black" ocad-id="0" cmyk="0,0,0,1"/>
+<npp:color position="2" name="Lower purple" ocad-id="12" cmyk=".35,.85,0,0"/>
+<npp:color position="3" name="Purple" ocad-id="11" cmyk=".35,.85,0,0"/>
+<npp:symdef n="1" kind="area" id="890" name="White out" fill-color="0"/>
+<npp:symdef n="2" kind="image" id="-4" name="Layout object" layer="layout"/>
+<npp:symdef n="3" kind="area" id="710" name="Dangerous area">
+<npp:hatch-info hatch-color="3" hatch-width=".25" hatch-spacing=".6" hatch-offset="0" hatch-angle="45" hatch-rotate-mode="always"/>
+<npp:hatch-info hatch-color="3" hatch-width=".25" hatch-spacing=".6" hatch-offset="0" hatch-angle="135" hatch-rotate-mode="always"/>
+</npp:symdef>
+<npp:symdef n="4" kind="point" id="701" name="Start" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="line" color="2" line-width=".35" line-cap="flat" line-join="miter" points="0,4.041 3.5,-2.021 -3.5,-2.021 0,4.041" kinds="NNNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="5" kind="line" id="704" name="Line" line-color="2" thickness=".35" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="6" kind="point" id="702" name="Control point" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".35" circle-diam="6"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="7" kind="point" id="706" name="Finish" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".35" circle-diam="5"/>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".35" circle-diam="7"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="8" kind="text" id="703.0" name="Control number" preferred-symbol-kind="normal-text" font-name="Roboto" font-size="5.57" font-color="2" line-spacing="5.57" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="left" default-vert-align="top-ascent"/>
+<npp:symbol key="special.4.0/0" symdef="3" kind="area" points="11.50934,78.44894 -1.4552417,60.192684 35.851006,57.811436 34.263504,75.27393 11.50934,78.44894" kinds="NNNNN" last-point-synthesized="1"/>
+<npp:symbol key="control.1.85.0/0" symdef="4" kind="point" location="56.8,-8.7" rotation="99.86581"/>
+<npp:symbol key="leg.85.86.0/0" symdef="5" kind="line" points="52.819744,-9.392219 45.783222,-10.615961" kinds="NN"/>
+<npp:symbol key="control.q.86.0/0" symdef="6" kind="point" location="43,-11.1"/>
+<npp:symbol key="leg.86.87.0/0" symdef="5" kind="line" points="40.176277,-11.184924 19.223722,-11.815076" kinds="NN"/>
+<npp:symbol key="control.p.87.0/0" symdef="6" kind="point" location="16.4,-11.9"/>
+<npp:symbol key="leg.87.88.0/0" symdef="5" kind="line" points="15.535645,-9.21048 3.374355,28.63048" kinds="NN"/>
+<npp:symbol key="control.l.88.0/0" symdef="6" kind="point" location="2.51,31.32"/>
+<npp:symbol key="leg.88.89.0/0" symdef="5" kind="line" points="5.069037,32.516644 18.940964,39.003357" kinds="NN"/>
+<npp:symbol key="control.m.89.0/0" symdef="6" kind="point" location="21.5,40.2"/>
+<npp:symbol key="leg.89.8A.0/0" symdef="5" kind="line" points="24.10048,39.09631 53.299522,26.703691" kinds="NN"/>
+<npp:symbol key="control.j.8A.0/0" symdef="6" kind="point" location="55.9,25.6"/>
+<npp:symbol key="leg.8A.8B.0/0" symdef="5" kind="line" points="58.719414,25.4224 78.48059,24.1776" kinds="NN"/>
+<npp:symbol key="control.u.8B.0/0" symdef="6" kind="point" location="81.3,24"/>
+<npp:symbol key="leg.8B.8C.0/0" symdef="5" kind="line" points="84.01609,24.776836 126.48391,36.923164" kinds="NN"/>
+<npp:symbol key="control.d.8C.0/0" symdef="6" kind="point" location="129.2,37.7"/>
+<npp:symbol key="leg.8C.8D.0/0" symdef="5" kind="line" points="128.33163,35.011772 120.668365,11.288229" kinds="NN"/>
+<npp:symbol key="control.1H.8D.0/0" symdef="6" kind="point" location="119.8,8.6"/>
+<npp:symbol key="leg.8D.8E.0/0" symdef="5" kind="line" points="117.1412,9.55467 92.658806,18.34533" kinds="NN"/>
+<npp:symbol key="control.v.8E.0/0" symdef="6" kind="point" location="90,19.3"/>
+<npp:symbol key="leg.8E.8F.0/0" symdef="5" kind="line" points="87.175064,19.281536 77.52493,19.218464" kinds="NN"/>
+<npp:symbol key="control.1F.8F.0/0" symdef="6" kind="point" location="74.7,19.2"/>
+<npp:symbol key="leg.8F.8G.0/0" symdef="5" kind="line" points="71.97848,18.442404 30.72152,6.957597" kinds="NN"/>
+<npp:symbol key="control.f.8G.0/0" symdef="6" kind="point" location="28,6.2"/>
+<npp:symbol key="leg.8G.8H.0/0" symdef="5" kind="line" points="30.794567,5.786454 47.505432,3.313546" kinds="NN"/>
+<npp:symbol key="control.c.8H.0/0" symdef="6" kind="point" location="50.3,2.9"/>
+<npp:symbol key="leg.8H.8I.0/0" symdef="5" kind="line" points="51.581017,.38213998 51.692253,.1634991" kinds="NN"/>
+<npp:symbol key="control.2.8I.0/0" symdef="7" kind="point" location="53.2,-2.8"/>
+<npp:symbol key="label.q.86.0/0" symdef="8" kind="text" location="42.32811,-14.532499">
+<npp:text-line text="1"/>
+</npp:symbol>
+<npp:symbol key="label.p.87.0/0" symdef="8" kind="text" location="10.37772,-14.367804">
+<npp:text-line text="2"/>
+</npp:symbol>
+<npp:symbol key="label.l.88.0/0" symdef="8" kind="text" location="-5.3075466,37.74653">
+<npp:text-line text="3"/>
+</npp:symbol>
+<npp:symbol key="label.m.89.0/0" symdef="8" kind="text" location="20.380217,50.31759">
+<npp:text-line text="4"/>
+</npp:symbol>
+<npp:symbol key="label.j.8A.0/0" symdef="8" kind="text" location="56.14979,35.71112">
+<npp:text-line text="5"/>
+</npp:symbol>
+<npp:symbol key="label.u.8B.0/0" symdef="8" kind="text" location="78.84421,34.117588">
+<npp:text-line text="6"/>
+</npp:symbol>
+<npp:symbol key="label.d.8C.0/0" symdef="8" kind="text" location="133.09967,45.83392">
+<npp:text-line text="7"/>
+</npp:symbol>
+<npp:symbol key="label.1H.8D.0/0" symdef="8" kind="text" location="121.87655,5.637207">
+<npp:text-line text="8"/>
+</npp:symbol>
+<npp:symbol key="label.v.8E.0/0" symdef="8" kind="text" location="86.62252,15.87397">
+<npp:text-line text="9"/>
+</npp:symbol>
+<npp:symbol key="label.1F.8F.0/0" symdef="8" kind="text" location="72.464264,15.767502">
+<npp:text-line text="10"/>
+</npp:symbol>
+<npp:symbol key="label.f.8G.0/0" symdef="8" kind="text" location="17.267958,13.292599">
+<npp:text-line text="11"/>
+</npp:symbol>
+<npp:symbol key="label.c.8H.0/0" symdef="8" kind="text" location="54.539642,10.496074">
+<npp:text-line text="12"/>
+</npp:symbol>
 <npp:course id="5" name="Course 4G" print-scale="10000">
 <npp:control n="1" id="1" kind="start" x="56800" y="-8700"/>
 <npp:control n="2" id="52" code="52" kind="normal" x="43000" y="-11100"/>
@@ -101,10 +190,10 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <g id="a">
 <g data-m="1">
 <g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)" data-c="2">
-<g data-s="1">
+<g data-s="4">
 <use data-k="control.1.85.0/0" xlink:href="#b" transform="translate(56800-8700)rotate(99.866)"/>
 </g>
-<g style="fill:none;stroke-width:350;stroke-linejoin:bevel" data-s="2">
+<g style="fill:none;stroke-width:350;stroke-linejoin:bevel" data-s="5">
 <path data-k="leg.85.86.0/0" d="M52820-9392l-7037-1224"/>
 <path data-k="leg.86.87.0/0" d="M40176-11185l-20952-630"/>
 <path data-k="leg.87.88.0/0" d="M15536-9210 3374 28630"/>
@@ -119,7 +208,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <path data-k="leg.8G.8H.0/0" d="M30795 5786l16710-2472"/>
 <path data-k="leg.8H.8I.0/0" d="M51581 382l111-219"/>
 </g>
-<g style="fill:none;stroke-width:350;stroke-miterlimit:5" data-s="3">
+<g style="fill:none;stroke-width:350;stroke-miterlimit:5" data-s="6">
 <circle data-k="control.q.86.0/0" cx="43000" cy="-11100" r="2825"/>
 <circle data-k="control.p.87.0/0" cx="16400" cy="-11900" r="2825"/>
 <circle data-k="control.l.88.0/0" cx="2510" cy="31320" r="2825"/>
@@ -133,10 +222,10 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <circle data-k="control.f.8G.0/0" cx="28000" cy="6200" r="2825"/>
 <circle data-k="control.c.8H.0/0" cx="50300" cy="2900" r="2825"/>
 </g>
-<g data-s="4">
+<g data-s="7">
 <use data-k="control.2.8I.0/0" xlink:href="#c" transform="translate(53200-2800)"/>
 </g>
-<g style="font-size:5.57px;font-family:'Roboto';stroke:none" data-s="5">
+<g style="font-size:5.57px;font-family:'Roboto';stroke:none" data-s="8">
 <g transform="matrix(1 0 0-1 42328-14532)" data-k="label.q.86.0/0">
 <text transform="translate(0 5293)scale(1000)">1</text>
 </g>
@@ -176,7 +265,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 </g>
 </g>
 <g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)" data-c="3">
-<g data-s="6">
+<g data-s="3">
 <path style="fill:url(#d);stroke:none;fill-rule:evenodd" data-k="special.4.0/0" data-g="hatching.0" d="M11509 78449-1455 60193l37306-2382-1587 17463-22755 3175z"/>
 <path style="fill:url(#e);stroke:none;fill-rule:evenodd" data-k="special.4.0/0" data-g="hatching.1" d="M11509 78449-1455 60193l37306-2382-1587 17463-22755 3175z"/>
 </g>

@@ -1818,6 +1818,9 @@ Om wedstrijdkaarten af te drukken, wordt voorgesteld de routes als OCAD bestande
   <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
     <value>Verenigingsvorm voor het afvlakken van transparantie schrijven</value>
   </data>
+  <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
+    <value>Inhoud van de kaarten in de bestanden schrijven</value>
+  </data>
   <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
     <value>Kies een folder voor de SVG bestanden</value>
   </data>
