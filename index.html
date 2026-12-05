@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NotPurplePen downloads</title>
+</head>
+<body>
+    <h1>NotPurplePen</h1>
+    <p>A fork of <a href="https://purple-pen.org">Purple Pen</a>, built for Windows, Linux and macOS.
+       Updated 2026-12-05 16:17:00 UTC.</p>
+    <h2>Releases</h2><p>Offered to installed copies as updates.</p><p>None yet.</p>
+    <h2>Prereleases</h2><p>Offered only to copies that are themselves prereleases.</p><ul><li>4.0.465.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.465.220-beta-linux-appimage-x64.appimage">notpurplepen-4.0.465.220-beta-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.465.220-beta-linux-x64.deb">notpurplepen-4.0.465.220-beta-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.465.220-beta-linux-x64.rpm">notpurplepen-4.0.465.220-beta-linux-x64.rpm</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.465.220-beta-win-x64.exe">notpurplepen-4.0.465.220-beta-win-x64.exe</a> &mdash; win-x64</li></ul><details><summary>Commit <code>cc08dc0ac6a0f21d515845c522792044bf7ae16a</code></summary><pre style="white-space: pre-wrap">Merge fix/svg-loop-differences-of-templates-found-on-linux, the SVG loop&#39;s reference and known differences of the templates found on Linux, into dev
+
+Ticket 040 of the palette-stack work: since ticket 038, the SVG loop on Linux draws the templates that maps name with
+Windows paths, and three cases differed. The reference of recursivetempl moves, as the recursion of its templates
+now goes to the depth limit as on Windows; template2 is a known difference of the rendering comparison, as Chromium
+resamples its sheared photo otherwise at 6 pixels (@Pauli: insignificant); and WebKit&#39;s image of RobotoTest is set
+apart for the shading of a fine pattern tile, the reason WebKitFineTiles. The SVG loop passes.
+
+Record the SVG reference of recursivetempl, whose templates Linux now finds (d7c809b34)
+Set WebKit&#39;s image of RobotoTest apart for its fine pattern tiles (8725c3fdc)
+Hold the difference of template2 as a known difference of the rendering comparison (1c2c1ed8f)
+
+No conflict.</pre></details></li>
+<li>4.0.463.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.463.220-beta-linux-appimage-x64.appimage">notpurplepen-4.0.463.220-beta-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.463.220-beta-linux-x64.deb">notpurplepen-4.0.463.220-beta-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.463.220-beta-linux-x64.rpm">notpurplepen-4.0.463.220-beta-linux-x64.rpm</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.463.220-beta-win-x64.exe">notpurplepen-4.0.463.220-beta-win-x64.exe</a> &mdash; win-x64</li></ul><details><summary>Commit <code>239437da1e170d4bf56adad078b07c47a1fc275d</code></summary><pre style="white-space: pre-wrap">Merge fix/template-names-without-folders, the names of the templates in the SVG without their folders on all platforms, into dev
+
+Ticket 039 of the palette-stack work: Map.LoadVisibleTemplates labels each template with the name of its file without
+its folders, Util.FileNameWithoutFolder, which separates the folders at backslashes and at slashes, so that on Linux
+and macOS the npp:map record of a template that a map made on Windows names with a Windows path holds the name of its
+file, as on Windows and as its npp:template record. FileNameWithoutFolder moves from MapContentWriter to Util. The
+drawing does not change.
+
+Label a template with the name of its file without its folders on all platforms (0afb3aff5)
+
+No conflict.</pre></details></li>
+<li>4.0.461.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.461.220-beta-linux-appimage-x64.appimage">notpurplepen-4.0.461.220-beta-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.461.220-beta-linux-x64.deb">notpurplepen-4.0.461.220-beta-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.461.220-beta-linux-x64.rpm">notpurplepen-4.0.461.220-beta-linux-x64.rpm</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.461.220-beta-win-x64.exe">notpurplepen-4.0.461.220-beta-win-x64.exe</a> &mdash; win-x64</li></ul><details><summary>Commit <code>06a17865200fd6266d0d6a08dc2418c3e91784db</code></summary><pre style="white-space: pre-wrap">Merge fix/backslashes-in-referenced-file-paths, the files that maps name with Windows paths found on Linux and macOS, into dev
+
+Ticket 038 of the palette-stack work: on Linux and macOS, Skia_FileLoader.SearchForFile finds a template or an image
+object beside the map that a map made on Windows names with a Windows path, as on Windows, as it searches a path that
+is not found again with its backslashes as slashes. The fix is rooted at d48f4456, as the fault is upstream&#39;s. The
+drawing on Windows does not change, and the four tests of the content round trip of ticket 035 that failed in the
+local run on Linux pass.
+
+The SVG loop runs on Linux, so its references of the nine cases whose templates or image objects Linux now finds
+move. The merge records them from the loop run 47528985526: template, template_light, template2, template2_light,
+template_fraction1, template_fraction2, RobotoTest, layoutbitmap11 and layoutbitmap11_light.
+
+Find a file that a map names with a Windows path beside the map on all platforms (8224bad0f)
+
+No conflict.</pre></details></li></ul>
+    <h2>Upstream with this fork&rsquo;s build and bug fixes</h2><p>Purple Pen as this fork last took it from upstream, with the bug fixes this fork offers it, built and named so it can be installed beside it. Never offered as an update.</p><ul><li>4.0.450.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.450.220-base-linux-appimage-x64.appimage">notpurplepen-4.0.450.220-base-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.450.220-base-linux-x64.deb">notpurplepen-4.0.450.220-base-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.450.220-base-linux-x64.rpm">notpurplepen-4.0.450.220-base-linux-x64.rpm</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.450.220-base-win-x64.exe">notpurplepen-4.0.450.220-base-win-x64.exe</a> &mdash; win-x64</li></ul><details><summary>Commit <code>0ca49bc9376be45b0edee5d49f9130164ecfbe3c</code></summary><pre style="white-space: pre-wrap">Merge base, which installs the Visual C++ 2010 runtime from copies on windows-fonts, into basewithfixes
+
+Install the Visual C++ 2010 runtime from the copies on ci-assets of windows-fonts, checked by their SHA-256 (bf9a5dad6)
+
+No conflict.</pre></details></li>
+<li>4.0.444.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.444.220-base-linux-appimage-x64.appimage">notpurplepen-4.0.444.220-base-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.444.220-base-linux-x64.deb">notpurplepen-4.0.444.220-base-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.444.220-base-linux-x64.rpm">notpurplepen-4.0.444.220-base-linux-x64.rpm</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.444.220-base-win-x64.exe">notpurplepen-4.0.444.220-base-win-x64.exe</a> &mdash; win-x64</li></ul><details><summary>Commit <code>3d84fd1335083ba79b0ed7bae1fcd27e512eb8f4</code></summary><pre style="white-space: pre-wrap">Merge base, which publishes the packages that were built without the macOS one, into basewithfixes
+
+Publish the packages that were built when the macOS package was not (66c4c6456)
+
+No conflict.</pre></details></li>
+<li>4.0.326.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.326.220-base-linux-appimage-x64.appimage">notpurplepen-4.0.326.220-base-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.326.220-base-linux-x64.deb">notpurplepen-4.0.326.220-base-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.326.220-base-linux-x64.rpm">notpurplepen-4.0.326.220-base-linux-x64.rpm</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.326.220-base-osx-arm64.dmg">notpurplepen-4.0.326.220-base-osx-arm64.dmg</a> &mdash; osx-arm64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.326.220-base-win-x64.exe">notpurplepen-4.0.326.220-base-win-x64.exe</a> &mdash; win-x64</li></ul><details><summary>Commit <code>51bfa47cafce6ed9a4f9dfa6980c3e341228a43c</code></summary><pre style="white-space: pre-wrap">Merge ci/translation-logbook, which copies the branch translation-log into the site under translations/, into basewithfixes
+
+Copy the branch translation-log into the site under translations/ at each publish (d256a9e)
+
+No conflicts.
+
+Co-Authored-By: Claude Opus 5.5 &lt;noreply@anthropic.com&gt;
+Claude-Session: https://claude.ai/code/session_011vA9CqKmFoV7PVJLczeLCs</pre></details></li></ul>
+    <h2>Trial builds</h2><p>A branch as it stands, packaged so it can be installed and tried. Never offered as an update.</p><ul><li>svg-loop-differences-of-templates-found-on-linux, 4.0.464.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-svg-loop-differences-of-templates-found-on-linux/notpurplepen-4.0.464.220-trial-svg-loop-differences-of-templates-found-on-linux-linux-appimage-x64.appimage">notpurplepen-4.0.464.220-trial-svg-loop-differences-of-templates-found-on-linux-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-svg-loop-differences-of-templates-found-on-linux/notpurplepen-4.0.464.220-trial-svg-loop-differences-of-templates-found-on-linux-linux-x64.deb">notpurplepen-4.0.464.220-trial-svg-loop-differences-of-templates-found-on-linux-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-svg-loop-differences-of-templates-found-on-linux/notpurplepen-4.0.464.220-trial-svg-loop-differences-of-templates-found-on-linux-linux-x64.rpm">notpurplepen-4.0.464.220-trial-svg-loop-differences-of-templates-found-on-linux-linux-x64.rpm</a> &mdash; linux-x64</li></ul><details><summary>Commit <code>71adaa1e4cb1f8c976aac0da85cff739b5476ae6</code></summary><pre style="white-space: pre-wrap">Merge fix/svg-loop-differences-of-templates-found-on-linux into dev, for a full run</pre></details></li>
+<li>template-names-without-folders, 4.0.462.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-template-names-without-folders/notpurplepen-4.0.462.220-trial-template-names-without-folders-linux-appimage-x64.appimage">notpurplepen-4.0.462.220-trial-template-names-without-folders-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-template-names-without-folders/notpurplepen-4.0.462.220-trial-template-names-without-folders-linux-x64.deb">notpurplepen-4.0.462.220-trial-template-names-without-folders-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-template-names-without-folders/notpurplepen-4.0.462.220-trial-template-names-without-folders-linux-x64.rpm">notpurplepen-4.0.462.220-trial-template-names-without-folders-linux-x64.rpm</a> &mdash; linux-x64</li></ul><details><summary>Commit <code>78df1fc46c77791083f8f7144672fad5bf142a5f</code></summary><pre style="white-space: pre-wrap">Merge fix/template-names-without-folders into dev, for a full run</pre></details></li>
+<li>backslashes-in-referenced-file-paths, 4.0.460.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-backslashes-in-referenced-file-paths/notpurplepen-4.0.460.220-trial-backslashes-in-referenced-file-paths-linux-appimage-x64.appimage">notpurplepen-4.0.460.220-trial-backslashes-in-referenced-file-paths-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-backslashes-in-referenced-file-paths/notpurplepen-4.0.460.220-trial-backslashes-in-referenced-file-paths-linux-x64.deb">notpurplepen-4.0.460.220-trial-backslashes-in-referenced-file-paths-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-backslashes-in-referenced-file-paths/notpurplepen-4.0.460.220-trial-backslashes-in-referenced-file-paths-linux-x64.rpm">notpurplepen-4.0.460.220-trial-backslashes-in-referenced-file-paths-linux-x64.rpm</a> &mdash; linux-x64</li></ul><details><summary>Commit <code>5a967a6e4a64f4275727982e95aa6e42a3304228</code></summary><pre style="white-space: pre-wrap">Merge fix/backslashes-in-referenced-file-paths, the files that maps name with Windows paths found on Linux and macOS, into dev
+
+Ticket 038 of the palette-stack work: on Linux and macOS, Skia_FileLoader.SearchForFile finds a template or an image
+object beside the map that a map made on Windows names with a Windows path, as on Windows, as it searches a path that
+is not found again with its backslashes as slashes. The fix is rooted at d48f4456, as the fault is upstream&#39;s. The
+drawing on Windows does not change, and the four tests of the content round trip of ticket 035 that failed in the
+local run on Linux pass.
+
+Find a file that a map names with a Windows path beside the map on all platforms (8224bad0f)
+
+No conflict.</pre></details></li>
+<li>one-palette-stack, 4.0.457.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-one-palette-stack/notpurplepen-4.0.457.220-trial-one-palette-stack-linux-appimage-x64.appimage">notpurplepen-4.0.457.220-trial-one-palette-stack-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-one-palette-stack/notpurplepen-4.0.457.220-trial-one-palette-stack-linux-x64.deb">notpurplepen-4.0.457.220-trial-one-palette-stack-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-one-palette-stack/notpurplepen-4.0.457.220-trial-one-palette-stack-linux-x64.rpm">notpurplepen-4.0.457.220-trial-one-palette-stack-linux-x64.rpm</a> &mdash; linux-x64</li></ul><details><summary>Commit <code>595587f589b3af6d0870bc984e762d1dbaa3e11e</code></summary><pre style="white-space: pre-wrap">Merge feature/one-palette-stack into dev, for a full run</pre></details></li></ul>
+    <h2>Notes</h2>
+    <ul>
+        <li>The downloads are served from this repository's releases, not from this site.</li>
+        <li>The .deb and .rpm packages are installed and removed by the system package manager and
+            are not offered as updates from inside the application.</li>
+        <li>The macOS disk image is not signed, so the first launch needs the usual confirmation.</li>
+    </ul>
+</body>
+</html>
