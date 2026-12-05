@@ -63,9 +63,258 @@ public static class Program
 
             if (args[0] == "spikes")
                 return Spikes.Run(separations, geometry, args.Length > 2 ? float.Parse(args[2]) : 40);
+            if (args[0] == "strokes") {
+                // The stroked shapes of each palette cutter by the width of their pens: how many have a pen of no width,
+                // and where the first of them lie.
+                for (int s = 0; s < separations.Count; ++s)
+                    for (int c = 0; c < separations[s].Cutters.Count; ++c) {
+                        List<(ClippingObject clip, Symbol symbol)> hairlines = new List<(ClippingObject, Symbol)>();
+                        foreach (SymbolCoverage coverage in separations[s].Cutters[c].SymbolCoverages)
+                            foreach (ClippingObject clippingObject in coverage.ClippingObjects)
+                                if (clippingObject is StrokedShape stroked && !(stroked.Stroke.Width > 0))
+                                    hairlines.Add((clippingObject, coverage.Symbol));
+                        if (hairlines.Count == 0)
+                            continue;
+                        Console.WriteLine($"{s}.{c} {separations[s].Color.Name}: {hairlines.Count} stroked shapes with a pen of no width");
+                        foreach ((ClippingObject clip, Symbol symbol) in hairlines.Take(5)) {
+                            List<FilledPath> hairlineOutlines = clip.GetOutlines(geometry, PaletteCutter.StrokeShapeTolerance).ToList();
+                            Console.WriteLine($"    {symbol?.Definition?.Name} ({symbol?.Key}): {hairlineOutlines.Count} outlines, " +
+                                              string.Join("; ", hairlineOutlines.Select(o => $"{o.Bounds} {(o.Bounds.IsEmpty ? "empty" : "")}")));
+                        }
+                    }
+                return 0;
+            }
+            if (args[0] == "near") {
+                // The clipping objects near the given pixels of a case's image, as near <map> <area> <width,height> <pixels>,
+                // with the area as the case's file gives it and one pixel "x<tab>y" on each line of the pixels' file: how
+                // many pixels lie within a pixel and a half of a stroked shape whose pen is at most 0.01 mm wide on the
+                // map, how many lie near only other objects, and how many near none, with the pens near them.
+                float[] area = args[2].Split(',').Select(float.Parse).ToArray();
+                int[] size = args[3].Split(',').Select(int.Parse).ToArray();
+                float scale = size[0] / Math.Abs(area[2] - area[0]);
+                PointF center = new PointF((area[0] + area[2]) / 2, (area[1] + area[3]) / 2);
+                List<(string name, float width, SKPath outline)> objects = new List<(string, float, SKPath)>();
+                foreach (PaletteSeparation separation in separations)
+                    foreach (PaletteCutter nearCutter in separation.Cutters)
+                        foreach (SymbolCoverage coverage in nearCutter.SymbolCoverages)
+                            foreach (ClippingObject clippingObject in coverage.ClippingObjects) {
+                                float width = -1;
+                                if (clippingObject is StrokedShape stroked) {
+                                    float[] m = clippingObject.Placement is SinglePlacement single ? single.Matrix.Elements : new float[] { float.NaN, 0, 0, float.NaN };
+                                    width = stroked.Stroke.Width * (float)Math.Sqrt(Math.Abs(m[0] * m[3] - m[1] * m[2]));
+                                }
+                                foreach (FilledPath outline in clippingObject.GetOutlines(geometry, PaletteCutter.StrokeShapeTolerance))
+                                    objects.Add(($"{separation.Color.Name}: {coverage.Symbol?.Definition?.Name}", width, ToSkPath(outline)));
+                            }
+                float reach = 1.5f / scale;
+                int thin = 0, other = 0, none = 0;
+                SortedDictionary<string, int> near = new SortedDictionary<string, int>();
+                foreach (string line in File.ReadAllLines(args[4])) {
+                    string[] xy = line.Split('\t');
+                    float x = center.X + (float.Parse(xy[0]) + 0.5f - size[0] / 2f) / scale;
+                    float y = center.Y - (float.Parse(xy[1]) + 0.5f - size[1] / 2f) / scale;
+                    SKRect square = new SKRect(x - reach, y - reach, x + reach, y + reach);
+                    using SKPath squarePath = new SKPath();
+                    squarePath.AddRect(square);
+                    List<(string name, float width)> nearby = new List<(string, float)>();
+                    foreach ((string name, float width, SKPath outline) in objects) {
+                        if (!outline.Bounds.IntersectsWith(square))
+                            continue;
+                        using SKPath common = squarePath.Op(outline, SKPathOp.Intersect);
+                        if (common != null && !common.IsEmpty)
+                            nearby.Add((name, width));
+                    }
+                    if (nearby.Any(o => o.width >= 0 && o.width <= 0.0105f))
+                        ++thin;
+                    else if (nearby.Count > 0)
+                        ++other;
+                    else
+                        ++none;
+                    foreach ((string name, float width) in nearby.Distinct()) {
+                        string key = width < 0 ? $"{name} (filled)" : $"{name} (pen {width:0.####} mm)";
+                        near[key] = near.TryGetValue(key, out int count) ? count + 1 : 1;
+                    }
+                }
+                Console.WriteLine($"{thin} near a pen of at most 0.01 mm, {other} near only other objects, {none} near none");
+                foreach (KeyValuePair<string, int> entry in near)
+                    Console.WriteLine($"    {entry.Value} near {entry.Key}");
+                return 0;
+            }
+            if (args[0] == "dropped") {
+                // The stroked shapes whose union leaves out the middle of their path: for each, whether its stroke shape
+                // holds that point, whether Skia simplifies the stroke shape with it, and whether the union of the
+                // palette cutter holds it.
+                for (int s = 0; s < separations.Count; ++s)
+                    for (int c = 0; c < separations[s].Cutters.Count; ++c) {
+                        PaletteCutter each = separations[s].Cutters[c];
+                        using SKPath droppedUnion = Skia(((PathShape)each.Union.Shape).Parts, SKPathFillType.Winding);
+                        foreach (SymbolCoverage coverage in each.SymbolCoverages)
+                            foreach (ClippingObject clippingObject in coverage.ClippingObjects) {
+                                if (!(clippingObject is StrokedShape stroked) || !(stroked.Shape is PathShape pathShape) || !(clippingObject.Placement is SinglePlacement single))
+                                    continue;
+                                List<GraphicsPathSegment> segments = PathCurves.GetFigures(pathShape.Parts).SelectMany(figure => figure).ToList();
+                                if (segments.Count == 0)
+                                    continue;
+                                PointF local = PathCurves.PointAt(segments[segments.Count / 2], 0.5);
+                                PointF[] mapped = { local };
+                                single.Matrix.TransformPoints(mapped);
+                                SKPoint middle = new SKPoint(mapped[0].X, mapped[0].Y);
+                                if (droppedUnion.Contains(middle.X, middle.Y))
+                                    continue;
+                                FilledPath outline = clippingObject.GetOutlines(geometry, PaletteCutter.StrokeShapeTolerance).FirstOrDefault();
+                                string inOutline = "no outline", inSimple = "-";
+                                if (outline != null) {
+                                    using SKPath outlinePath = ToSkPath(outline);
+                                    inOutline = outlinePath.Contains(middle.X, middle.Y) ? "holds it" : "leaves it";
+                                    IReadOnlyList<GraphicsPathPart> alone = geometry.Unite(new FilledPath[] { outline }, PaletteCutter.UnionTolerance);
+                                    if (alone == null)
+                                        inSimple = "gives none";
+                                    else {
+                                        using SKPath alonePath = Skia(alone, SKPathFillType.Winding);
+                                        inSimple = alonePath.Contains(middle.X, middle.Y) ? "holds it" : "leaves it";
+                                    }
+                                }
+                                Console.WriteLine($"{s}.{c} {coverage.Symbol?.Definition?.Name} ({coverage.Symbol?.Key}), pen {stroked.Stroke.Width:F3}, middle ({middle.X:F3}, {middle.Y:F3}): " +
+                                                  $"stroke shape {inOutline}, its union alone {inSimple}, the union leaves it");
+                            }
+                    }
+                return 0;
+            }
+            if (args[0] == "where") {
+                // Where the union of one palette cutter differs from the outlines of its clipping objects: the map
+                // coordinates of up to ten thick differing samples, and the clipping objects whose outlines lie there.
+                PaletteCutter target = separations[int.Parse(args[2])].Cutters[int.Parse(args[3])];
+                float whereSamples = args.Length > 4 ? float.Parse(args[4]) : 20;
+                List<(ClippingObject clip, Symbol symbol, FilledPath outline)> all = new List<(ClippingObject, Symbol, FilledPath)>();
+                foreach (SymbolCoverage coverage in target.SymbolCoverages)
+                    foreach (ClippingObject clippingObject in coverage.ClippingObjects)
+                        foreach (FilledPath outline in clippingObject.GetOutlines(geometry, PaletteCutter.StrokeShapeTolerance).Where(o => !o.Bounds.IsEmpty))
+                            all.Add((clippingObject, coverage.Symbol, outline));
+                List<SKPath> outlinePaths = all.Select(each => ToSkPath(each.outline)).ToList();
+                using SKPath whereUnion = Skia(((PathShape)target.Union.Shape).Parts, SKPathFillType.Winding);
+                List<SKPoint> points = new List<SKPoint>();
+                long whereThick = CountThick(outlinePaths, whereUnion, whereSamples, null, points);
+                Console.WriteLine($"{whereThick} thick samples");
+                // The outline clusters by meetings, as PaletteCutter.Union makes them before the cuts of the stroke
+                // shapes: the cluster of the outline that holds the first point, united by itself.
+                if (points.Count > 0) {
+                    OutlineIndex meetings = new OutlineIndex(all.Select(each => each.outline.Parts).ToList(), PaletteCutter.MeetingDistance, 8 * PaletteCutter.MeetingDistance);
+                    int[] roots = meetings.ConnectMeetings(new List<OutlineIndex.CutEdge>(), 3 * PaletteCutter.MeetingDistance);
+                    int holder = Enumerable.Range(0, all.Count).First(i => outlinePaths[i].Contains(points[0].X, points[0].Y));
+                    List<int> members = Enumerable.Range(0, all.Count).Where(i => roots[i] == roots[holder]).ToList();
+                    Console.WriteLine($"the cluster of outline {holder} has {members.Count} outlines, of {roots.Distinct().Count()} clusters");
+                    IReadOnlyList<GraphicsPathPart> clusterUnion = geometry.Unite(members.Select(i => all[i].outline).ToList(), PaletteCutter.UnionTolerance);
+                    if (clusterUnion == null)
+                        Console.WriteLine("  its union by itself: none");
+                    else {
+                        using SKPath clusterPath = Skia(clusterUnion, SKPathFillType.Winding);
+                        Console.WriteLine($"  its union by itself {(clusterPath.Contains(points[0].X, points[0].Y) ? "fills" : "leaves")} the first point");
+                        // The union by pairs before OrientForNonzero, on the outlines with their conics made quadratic.
+                        System.Reflection.MethodInfo unitePaths = typeof(Skia_PathGeometry).GetMethod("UnitePaths", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+                        System.Reflection.MethodInfo quadratic = typeof(Skia_PathGeometry).GetMethod("MakeConicsQuadratic", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+                        List<SKPath> quadratics = members.Select(i => (SKPath)quadratic.Invoke(null, new object[] { outlinePaths[i], PaletteCutter.UnionTolerance })).ToList();
+                        using (SKPath byPairs = (SKPath)unitePaths.Invoke(null, new object[] { quadratics, PaletteCutter.UnionTolerance })) {
+                            int contours = 0;
+                            using (SKPath.Iterator iterator = byPairs.CreateIterator(false)) {
+                                SKPoint[] scratch = new SKPoint[4];
+                                SKPathVerb verb;
+                                while ((verb = iterator.Next(scratch)) != SKPathVerb.Done)
+                                    if (verb == SKPathVerb.Move) ++contours;
+                            }
+                            Console.WriteLine($"    by pairs, before OrientForNonzero: {contours} contours, {byPairs.FillType}, {(byPairs.Contains(points[0].X, points[0].Y) ? "fills" : "leaves")} the point");
+                        }
+                        // Each step of the union by pairs through Operate, with the contours of its result and the point.
+                        System.Reflection.MethodInfo operate = typeof(Skia_PathGeometry).GetMethod("Operate", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+                        System.Reflection.MethodInfo isInAny = typeof(Skia_PathGeometry).GetMethod("IsInAny", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+                        Func<SKPath[], SKPoint, bool> fillsAny = (Func<SKPath[], SKPoint, bool>)Delegate.CreateDelegate(typeof(Func<SKPath[], SKPoint, bool>), isInAny);
+                        Func<SKPath[], SKPath> simplify = operands => operands[0].Simplify();
+                        Func<SKPath[], SKPath> unite = operands => operands[0].Op(operands[1], SKPathOp.Union);
+                        string Describe(SKPath path)
+                        {
+                            if (path == null) return "none";
+                            int count = 0;
+                            using (SKPath.Iterator iterator = path.CreateIterator(false)) {
+                                SKPoint[] scratch = new SKPoint[4];
+                                SKPathVerb verb;
+                                while ((verb = iterator.Next(scratch)) != SKPathVerb.Done)
+                                    if (verb == SKPathVerb.Move) ++count;
+                            }
+                            return $"{count} contours, {(path.Contains(points[0].X, points[0].Y) ? "fills" : "leaves")} the point";
+                        }
+                        List<SKPath> simples = quadratics.Select(q => (SKPath)operate.Invoke(null, new object[] { simplify, new SKPath[] { q }, PaletteCutter.UnionTolerance, fillsAny })).ToList();
+                        for (int k = 0; k < simples.Count; ++k)
+                            Console.WriteLine($"    simple {members[k]}: {Describe(simples[k])}");
+                        SKPath pairA = (SKPath)operate.Invoke(null, new object[] { unite, new SKPath[] { simples[0], simples[1] }, PaletteCutter.UnionTolerance, fillsAny });
+                        SKPath pairB = simples.Count > 3 ? (SKPath)operate.Invoke(null, new object[] { unite, new SKPath[] { simples[2], simples[3] }, PaletteCutter.UnionTolerance, fillsAny }) : null;
+                        Console.WriteLine($"    pair A: {Describe(pairA)}; pair B: {Describe(pairB)}");
+                        if (pairA != null && pairB != null) {
+                            SKPath top = (SKPath)operate.Invoke(null, new object[] { unite, new SKPath[] { pairA, pairB }, PaletteCutter.UnionTolerance, fillsAny });
+                            Console.WriteLine($"    top: {Describe(top)}");
+                            using SKPath raw = pairA.Op(pairB, SKPathOp.Union);
+                            Console.WriteLine($"    top as Skia gives it: {Describe(raw)}");
+                            System.Reflection.MethodInfo contoursHold = typeof(Skia_PathGeometry).GetMethod("ContoursHold", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+                            System.Reflection.MethodInfo fillHolds = typeof(Skia_PathGeometry).GetMethod("FillHolds", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+                            object[] checkArgs = { new SKPath[] { pairA, pairB }, raw, 100 * PaletteCutter.UnionTolerance, fillsAny };
+                            Console.WriteLine($"    on Skia's top: ContoursHold {(contoursHold == null ? "missing" : contoursHold.Invoke(null, checkArgs))}, FillHolds {fillHolds.Invoke(null, checkArgs)}");
+                            using (SKPath.RawIterator iterator = pairB.CreateRawIterator()) {
+                                SKPoint[] pts = new SKPoint[4];
+                                SKPathVerb verb;
+                                while ((verb = iterator.Next(pts)) != SKPathVerb.Done)
+                                    Console.WriteLine($"      B {verb} {string.Join(" ", pts.Take(verb == SKPathVerb.Cubic ? 4 : verb == SKPathVerb.Quad || verb == SKPathVerb.Conic ? 3 : verb == SKPathVerb.Line ? 2 : 1).Select(q => $"({q.X:F4},{q.Y:F4})"))}");
+                            }
+                        }
+                        foreach (List<GraphicsPathSegment> figure in PathCurves.GetFigures(clusterUnion)) {
+                            using SKPath figurePath = Skia(PathCurves.GetParts(new[] { figure }), SKPathFillType.Winding);
+                            double signed = 0;
+                            foreach (GraphicsPathSegment segment in figure)
+                                signed += (double)segment.Start.X * segment.End.Y - (double)segment.End.X * segment.Start.Y;
+                            Console.WriteLine($"    contour of {figure.Count} lines and curves at {figurePath.Bounds}, {(signed > 0 ? "counterclockwise" : "clockwise")} by its chords, " +
+                                              $"{(figurePath.Contains(points[0].X, points[0].Y) ? "holds" : "leaves")} the point");
+                        }
+                    }
+                    // Each outline of the cluster, and its pairs united with SKPath.Op as they are, at the first point.
+                    SKPoint first = points[0];
+                    foreach (int member in members) {
+                        StrokedShape strokedMember = all[member].clip as StrokedShape;
+                        Console.WriteLine($"  outline {member}: {all[member].clip.GetType().Name} of {all[member].symbol?.Definition?.Name}" +
+                                          $"{(strokedMember == null ? "" : $", pen {strokedMember.Stroke.Width:F3}")}, {all[member].outline.FillRule}, at {all[member].outline.Bounds}, " +
+                                          $"{CountVerbs(outlinePaths[member])}, {(outlinePaths[member].Contains(first.X, first.Y) ? "holds" : "leaves")} the point");
+                    }
+                    for (int a = 0; a < members.Count; ++a)
+                        for (int b = a + 1; b < members.Count; ++b) {
+                            using SKPath pairUnion = outlinePaths[members[a]].Op(outlinePaths[members[b]], SKPathOp.Union);
+                            Console.WriteLine($"  Op union of {members[a]} and {members[b]}: {(pairUnion == null ? "none" : (pairUnion.Contains(first.X, first.Y) ? "fills" : "leaves") + " the point")}");
+                        }
+                    foreach (int other in Enumerable.Range(0, all.Count).Where(i => outlinePaths[i].Bounds.Contains(points[0].X, points[0].Y)))
+                        Console.WriteLine($"  outline {other} is in cluster {roots[other]}, the holder's is {roots[holder]}");
+                }
+                foreach (SKPoint point in points.Take(10)) {
+                    bool inOutlines = outlinePaths.Any(path => path.Contains(point.X, point.Y)), inUnion = whereUnion.Contains(point.X, point.Y);
+                    Console.WriteLine($"at ({point.X:F3}, {point.Y:F3}): outlines {(inOutlines ? "fill" : "leave")} it, the union {(inUnion ? "fills" : "leaves")} it");
+                    for (int i = 0; i < all.Count; ++i) {
+                        if (!outlinePaths[i].Bounds.Contains(point.X, point.Y))
+                            continue;
+                        (ClippingObject clip, Symbol symbol, FilledPath outline) = all[i];
+                        StrokedShape stroked = clip as StrokedShape;
+                        string pen = stroked == null ? "" : $", pen {stroked.Stroke.Width:F3}";
+                        Console.WriteLine($"    {clip.GetType().Name} of {symbol?.Definition?.Name} ({symbol?.Key}){pen}, outline {outline.FillRule} at {outline.Bounds}, " +
+                                          $"{(outlinePaths[i].Contains(point.X, point.Y) ? "holds" : "leaves")} the point");
+                    }
+                    // The union of the outlines whose bounds hold the point, by themselves.
+                    List<FilledPath> near = Enumerable.Range(0, all.Count).Where(i => outlinePaths[i].Bounds.Contains(point.X, point.Y)).Select(i => all[i].outline).ToList();
+                    IReadOnlyList<GraphicsPathPart> nearUnion = geometry.Unite(near, PaletteCutter.UnionTolerance);
+                    if (nearUnion == null)
+                        Console.WriteLine("    their union by themselves: none");
+                    else {
+                        using SKPath nearPath = Skia(nearUnion, SKPathFillType.Winding);
+                        Console.WriteLine($"    their union by themselves {(nearPath.Contains(point.X, point.Y) ? "fills" : "leaves")} the point");
+                    }
+                }
+                return 0;
+            }
             if (args[0] == "all") {
                 // Each palette cutter's union as PaletteCutter.Union makes it, against the outlines of the clipping
-                // objects that it takes: a stroked path shorter than PaletteCutter.ShortestStrokedPath is left out.
+                // objects that it takes.
                 float allSamples = args.Length > 3 ? float.Parse(args[3]) : 20;
                 Stopwatch total = Stopwatch.StartNew();
                 int cutters = 0, wrongCutters = 0;
@@ -300,6 +549,12 @@ public static class Program
 
     static long CountThick(List<SKPath> operands, SKPath result, float samplesPerMm, string imageFile)
     {
+        return CountThick(operands, result, samplesPerMm, imageFile, null);
+    }
+
+    // CountThick, which also adds the map coordinates of each thick differing sample to points, when it is given.
+    static long CountThick(List<SKPath> operands, SKPath result, float samplesPerMm, string imageFile, List<SKPoint> points)
+    {
         SKRect bounds = SKRect.Empty;
         foreach (SKPath operand in operands)
             bounds = bounds.IsEmpty ? operand.Bounds : SKRect.Union(bounds, operand.Bounds);
@@ -321,7 +576,10 @@ public static class Program
                 for (int dy = -1; dy <= 1 && all; ++dy)
                     for (int dx = -1; dx <= 1 && all; ++dx)
                         all = differs[(y + dy) * width + x + dx];
-                if (all) ++thick;
+                if (all) {
+                    ++thick;
+                    points?.Add(new SKPoint((float)(bounds.Left + (x - 1 + 0.5) / scale), (float)(bounds.Top + (y - 1 + 0.5) / scale)));
+                }
             }
         if (imageFile != null) {
             using SKBitmap image = new SKBitmap(width, height, SKColorType.Rgba8888, SKAlphaType.Premul);
@@ -357,24 +615,12 @@ public static class Program
         return (SKPath)method.Invoke(null, new object[] { path, PaletteCutter.UnionTolerance });
     }
 
-    // Whether a clipping object is a stroked path shorter than the union takes, measured with SKPathMeasure.
+    // Whether the union leaves a clipping object out: a stroked path shorter than the limit of a version of
+    // PaletteCutter that has one (IsShortStrokedPath), and otherwise none, as the union takes every clipping object.
     static bool IsShort(ClippingObject clippingObject)
     {
         System.Reflection.MethodInfo rule = typeof(PaletteCutter).GetMethod("IsShortStrokedPath", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-        if (rule != null)
-            return (bool)rule.Invoke(null, new object[] { clippingObject });
-        StrokedShape stroked = clippingObject as StrokedShape;
-        PathShape path = stroked?.Shape as PathShape;
-        if (path == null) return false;
-        SinglePlacement placement = clippingObject.Placement as SinglePlacement ?? ((RepeatedPlacement)clippingObject.Placement).Expand()[0];
-        float[] e = placement.Matrix.Elements;
-        double sum = e[0] * e[0] + e[1] * e[1] + e[2] * e[2] + e[3] * e[3], det = e[0] * e[3] - e[1] * e[2];
-        double scale = Math.Sqrt((sum + Math.Sqrt(Math.Max(0, sum * sum - 4 * det * det))) / 2);
-        using SKPath skPath = Skia(path.Parts, SKPathFillType.Winding);
-        using SKPathMeasure measure = new SKPathMeasure(skPath, false);
-        double length = 0;
-        do { length += measure.Length; } while (measure.NextContour());
-        return length * scale < PaletteCutter.ShortestStrokedPath;
+        return rule != null && (bool)rule.Invoke(null, new object[] { clippingObject });
     }
 
     public static SKPath ToSkPathPublic(FilledPath path)

@@ -24,7 +24,7 @@ public static class OrientCheck
         int count = 0, wrongAsIs = 0, wrongTurned = 0, wrongBoth = 0, wrongPositive = 0, wrongNegative = 0, negative = 0;
         foreach (SymbolCoverage coverage in cutter.SymbolCoverages)
             foreach (ClippingObject clippingObject in coverage.ClippingObjects) {
-                if ((bool)isShort.Invoke(null, new object[] { clippingObject }))
+                if (isShort != null && (bool)isShort.Invoke(null, new object[] { clippingObject }))
                     continue;
                 foreach (FilledPath outline in clippingObject.GetOutlines(geometry, PaletteCutter.StrokeShapeTolerance).Where(o => !o.Bounds.IsEmpty)) {
                     ++count;

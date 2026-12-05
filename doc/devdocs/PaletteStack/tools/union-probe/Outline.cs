@@ -25,7 +25,7 @@ public static class Outline
         List<(FilledPath outline, ClippingObject clippingObject, SymbolCoverage coverage)> all = new List<(FilledPath, ClippingObject, SymbolCoverage)>();
         foreach (SymbolCoverage coverage in cutter.SymbolCoverages)
             foreach (ClippingObject clippingObject in coverage.ClippingObjects) {
-                if ((bool)isShort.Invoke(null, new object[] { clippingObject }))
+                if (isShort != null && (bool)isShort.Invoke(null, new object[] { clippingObject }))
                     continue;
                 foreach (FilledPath outline in clippingObject.GetOutlines(geometry, PaletteCutter.StrokeShapeTolerance).Where(o => !o.Bounds.IsEmpty))
                     all.Add((outline, clippingObject, coverage));

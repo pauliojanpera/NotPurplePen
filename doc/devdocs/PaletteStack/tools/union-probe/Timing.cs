@@ -23,7 +23,7 @@ public static class Timing
         List<FilledPath> outlines = new List<FilledPath>();
         foreach (SymbolCoverage coverage in cutter.SymbolCoverages)
             foreach (ClippingObject clippingObject in coverage.ClippingObjects) {
-                if ((bool)isShort.Invoke(null, new object[] { clippingObject }))
+                if (isShort != null && (bool)isShort.Invoke(null, new object[] { clippingObject }))
                     continue;
                 outlines.AddRange(clippingObject.GetOutlines(geometry, PaletteCutter.StrokeShapeTolerance).Where(o => !o.Bounds.IsEmpty));
             }
