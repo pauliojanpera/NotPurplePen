@@ -134,10 +134,10 @@ decisions of the process are in force. [Record.md](Record.md), "Decisions", give
   of short paths belongs where the symbols come into the map (@Pauli, Dec 4).
 - **The known differences of the union form.** The cases of the union form that differ at their lines of 0.01 mm are
   known differences (@Pauli, Dec 5). `RenderingComparisonTests.KnownDifferences` sets them apart, each still compared.
-- **One palette stack before the PDF.** The draft of one palette stack for all the maps comes before the ticket of the
-  PDF encoding. The place of the course is a palette color of the background map (*taustakartta*), not an OCAD id. The
-  draft does not build the support of several background maps (*monikarttatuki*), and it does not prevent it
-  (@Pauli, Dec 5).
+- **One palette stack before the PDF.** The draft 037 comes before the ticket of the PDF encoding. The palette stack is
+  one order of palette colors, built once from the settings of the course appearance, and the drawing reads it; the
+  layers are its slices. The place of the course is a palette color of the background map (*taustakartta*). The draft
+  does not build the support of several background maps (*monikarttatuki*), and does not prevent it (@Pauli, Dec 5).
 - **The round trip of the content of `Map`.** A reader in the tests reads the content of a vector file back into a
   `Map`, which the Skia encoding draws the same, pixel for pixel, as the original. The application does not get the
   reader (@Pauli, Dec 5, question 1 of the draft 035).

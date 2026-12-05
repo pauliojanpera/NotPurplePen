@@ -322,8 +322,12 @@ The section "Words that are not names" lists the words that are not used as name
 
 ### Beside the palette stack
 
-- **`TemplateInfo`** · pohjakartta · *template* (`LoadedTemplate`) — It is not a palette color. `Map.Draw` draws the
-  templates under and over the palette colors now. An OCAD template is a `Map` of its own.
+- **`TemplateInfo`** · pohjakartta · *template* (`LoadedTemplate`) — A file that a map file shows under or over its
+  map, for example a scanned map, an aerial image or another map file. In a drawing, the templates are those of the
+  background map (*taustakartan pohjakartta*), which its `Map.Draw` draws under and over its palette colors
+  (`DrawTemplates`). It is not a palette color. A template that is an OCAD or Mapper map is a `Map` of its own
+  (`OcadFileTemplate`), with its own palette colors and its own templates, to a limited depth
+  (`templateRecursionCount`). A template that is an image is a bitmap (`BitmapTemplate`).
 - **`SymLayer.Image`** · kuvataso · *image layer* — The layer below all the normal layers. The layers of `SymLayer` are
   layers in the sense of image editing, and their names are *kuvataso*, *tavallinen taso* and *asettelutaso*. Its
   objects are image objects, with a special symbol definition (`ImageSymDef`). It is not a palette color. Upstream draws

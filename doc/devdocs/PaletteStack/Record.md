@@ -1262,6 +1262,23 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
     however short the piece is (`Skia_PathGeometry.ContoursHold`).
   - The translations of the setting use the term of transparency flattening that the graphics software of each
     language uses, as `../Translations/terms.csv` has no word of the text.
+- **The palette stack as one order of palette colors** (Dec 5). @Pauli asked whether the course has a palette stack of
+  its own in `dev`, and whose the technique of the ranges of colors is. The session found that each `Map` writes its
+  own stack (`Map.WritePaletteStack`), and that the ranges by OCAD ids (`RenderOptions.colorBeginDrawExclusive`,
+  `colorEndDrawInclusive`) and the four calls of `MapDisplay` are upstream's (d48f4456), which NotPurplePen split into
+  layers (`MapDisplayLayer`) and made pass 2 follow (`Map.SelectColorsToDraw`). @Pauli found it a weak concept already
+  upstream. The session proposed that the unit of the composition is the palette color: the stack is one order of
+  palette colors, which the lower colors of the course, given by `CourseLayout`, enter above a palette color of the
+  background map, built once from the present settings of the course appearance, and the layers of the display and
+  the parts of the SVG are its slices. No new setting comes: the stack can hold any order, and the settings give the
+  orders that a user can choose. @Pauli: "Okei, tämä kuulostaa hyväksyttävältä ratkaisulta." He asked the session to
+  correct the glossary and to write the draft 037 again. The session also corrected a fact that it had stated wrongly:
+  the OCAD export of the courses does not add the colors of the course to the color table of the background map; it
+  writes the course as a file of its own with the background map as its template (`OcadCreation`, `AddTemplateToMap`),
+  so the place of the lower purple is not kept there. The glossary entry of the template (`TemplateInfo`) now says
+  that the templates of a drawing are those of the background map, and that a template that is an OCAD or Mapper map,
+  not only an OCAD map, is a `Map` of its own (`Skia_FileLoader.CheckFileKind`). The specification says the same as
+  the old entry in section 02 ("An OCAD template is a `Map` of its own"); a change of it is @Pauli's.
 - **The background map and the support of several maps** (Dec 5). @Pauli named the confusion of the concepts: "Purple
   Pen sisäisesti piirtää radan erillisenä Mapina, joka liitetään taustakarttaan renderöinnissä. Eli tavallaan
   PurplePenissä on tuki useille kartoille, muttei useille taustakartoille. Ja monikarttatuella minä tarkoitan juuri
