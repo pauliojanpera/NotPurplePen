@@ -1262,6 +1262,21 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
     however short the piece is (`Skia_PathGeometry.ContoursHold`).
   - The translations of the setting use the term of transparency flattening that the graphics software of each
     language uses, as `../Translations/terms.csv` has no word of the text.
+- **Question 1 of the draft 037** (Dec 5). @Pauli chose option 1, the event keeps the place of the course for each
+  map, and asked whether it belongs rather to a later ticket that adds the support of several maps: "joo 1, mutta
+  olisiko tämä paremminkin mahdollisen myöhemmän monikarttatuen lisäävän tiketin vastuualaa?" The session split it so:
+  the draft 037 makes the stack take the place for each map, and the place of the one map of the event comes from
+  `CourseAppearance.mapLayerForLowerPurple` as now. The storage of the place for each map in the event, its default
+  and its confirmation, and the map whose purple gives the tone of the course (`useDefaultPurple`,
+  `FindPurple.GetPurpleColor`) belong to the support of several maps. The other option was the place from the course
+  colors of the map itself only. The session also noted that the setting does not name the color of the course: it
+  names the palette color of the map above which the lower layer of the course is drawn, and the tone of the purple
+  comes from the purple of the map.
+- **The plan of the draft 037** (Dec 5). After question 1, @Pauli asked the session to go on ("jatka"). The session
+  planned the rest of the draft from the code: `MapDisplay` draws four layers (`MapDisplayLayer`) with ranges of
+  colors by OCAD ids, so the order of one map and the course is already the order of one stack, but no structure holds
+  it. The draft makes the stack a structure of `MapModel` with the place for each map, and the drawing does not change.
+  It found no other question for @Pauli, so the draft waits on his approval. Its choices are in the draft.
 - **The draft 037** (Dec 5). After @Pauli chose option A, the session wrote the draft
   [037](tickets/037-one-palette-stack.md) of one palette stack for all the maps. By "Questions early", it asked
   question 1 before it planned the rest: where the place of the course in the palette order of each map comes from. A

@@ -2,15 +2,45 @@
 
 **Kuvaus**
 
-Vaihe 2 koostaa kaikkien karttojen palettivärit yhdessä palettipinossa: tapahtuman kartat, ratakartta
-(`CourseLayout.RenderToMap`) ja OCAD-pohjakarttojen kartat. Ratakartan palettivärien paikka määritellään kunkin
-kartan palettijärjestyksessä (`Map.AllColors`) erikseen, joten pino ei oleta yhtä karttaa eikä yhtä jakokohtaa.
-Saman tapahtuman kankaalla voi siksi myöhemmin olla useista lähteistä ladattuja karttoja erillisillä
-piirtoalueilla. Pino korvaa ratakartan erillisen piirron ja kartan jakamisen kahteen osaan.
+Vaihe 2 koostaa kaikkien karttojen palettivärit yhdessä palettipinossa: tapahtuman kartan, ratakartan
+(`CourseLayout.RenderToMap`) ja OCAD-pohjakarttojen kartat. Pino järjestää piirron kohdat karttojen yli, ja radan
+paikka määritellään kunkin kartan palettijärjestyksessä (`Map.AllColors`) erikseen, joten pino ei oleta yhtä karttaa
+eikä yhtä jakokohtaa. Pino korvaa piirron, joka nyt rajaa kartan ja ratakartan värivälit tapahtuman OCAD-tunnuksilla.
+Sovelluksessa on edelleen yksi kartta: useat kartat saman tapahtuman kankaalla ovat myöhemmän tiketin asia, ja tämä
+tiketti ei sulje niitä.
 
 **Hyväksymiskriteerit**
 
-<!-- Luonnoksen kriteerit kirjoitetaan, kun sen kysymykset on ratkaistu ("Questions early"). -->
+<!-- Luonnoksen kriteerit ovat alustavia. -->
+
+- [] Pino: `MapModel`issa on palettipino, joka järjestää piirron kohdat karttojen yli. Kunkin kartan kohdat ovat
+  alhaalta ylös sen alemmat pohjakartat, kuvataso ja palettivärit radan paikkaan asti; sitten radan alempi kerros;
+  sitten kunkin kartan palettivärit paikan yläpuolelta, asettelutaso ja ylemmät pohjakartat; ja ylimpänä radan ylempi
+  kerros. Vaihe 2 koostaa palettivärien läpinäkyvyysryhmät tässä järjestyksessä (speksin luvut 01, 02 ja 04), ja
+  pinon rinnalla piirtyvä (kuvat, bittikarttakartat ja -pohjakartat) piirtyy kohdassaan kuten nyt.
+- [] Paikka kartoittain: pino ottaa kullekin kartalle sen palettivärin (`SymColor`), jonka yläpuolelle radan alempi
+  kerros tulee, tai ei mitään, jolloin koko rata on kartan päällä. Pino ja koodaukset eivät lue tapahtuman
+  OCAD-tunnusta. Tapahtuman ainoan kartan paikka tulee tapalla `UpperLowerPurple` kentästä
+  `CourseAppearance.mapLayerForLowerPurple` kuten nyt, eikä tavoilla `None` ja `Blend` paikkaa ole (kysymys 1).
+- [] Ratakartan kerrokset: radan alempi kerros on ratakartan palettivärit valkopeiton värin alapuolelta
+  (`CourseLayout.WHITEOUT_COLOR_OCADID`) ja ylempi kerros loput, kuten nyt.
+- [] Kohtien asetukset: kukin kohta piirtyy oman karttansa asetuksin kuten nyt: kartan himmennys (`mapIntensity`),
+  reunanpehmennys ja sekoitustila B (`OverprintMode`, ratakartalla Darken).
+- [] Kerrokset viipaleina: `MapDisplay`n neljä kerrosta (`MapDisplayLayer`), joita käyttöliittymä ja SVG-vienti
+  piirtävät erikseen, ovat pinon viipaleita. `MapDisplay` ei rajaa värivälejä OCAD-tunnuksilla
+  (`RenderOptions.colorBeginDrawExclusive`, `colorEndDrawInclusive`).
+- [] Koodaukset: Skian koodaus ja SVG:n koodaus kirjoittavat pinon järjestyksessä. SVG:n kartan kaksi osaa (L-2 ja
+  L-3 tiedostossa `../SvgTargetRequirements.md`) ovat kunkin kartan palettivärit sen oman paikan ala- ja
+  yläpuolelta.
+- [] Useat kartat: testi rakentaa pinon kahdesta kartasta, joiden piirtoalueet eivät ole päällekkäin, kummallekin
+  oma paikkansa, ja radan niiden päälle. Se tarkistaa kohtien järjestyksen ja piirron: kunkin kartan alue piirtyy kuten
+  kartta yksin radan kanssa.
+- [] Rakennetestit tarkistavat ilman piirtoa pinon kohdat ja niiden järjestyksen tavoilla `None`, `Blend` ja
+  `UpperLowerPurple`, pohjakarttojen paikat ja kerrosten viipaleet.
+- [] Piirto ei muutu: renderöintien baselinet, SVG-vertailun viitekuvat ja SVG-viennin tekstibaselinet eivät siirry.
+- [] Ajot: täysi ajo menee läpi (`wip/linux/one-palette-stack` valitsimella `--base dev`) ilman keräävää ajoa, koska
+  piirto ei muutu ("A full run without a collecting run"). SVG-silmukka menee läpi.
+- [] Toimitettava sovellus: sovellus piirtää, tulostaa ja vie kuten ennen. Uutta asetusta ei tule.
 
 **Lisätiedot**
 
@@ -25,9 +55,15 @@ piirtoalueilla. Pino korvaa ratakartan erillisen piirron ja kartan jakamisen kah
     (`CourseAppearance.mapLayerForLowerPurple`: "lower purple is drawing immediately above this layer").
   - `FindPurple.FindLowerPurpleHelper` valitsee paikan yhden kartan väreistä. Se etsii kartan oman alemman
     purppuran, jonka yllä on musta ja sen yllä purppura. Muuten se valitsee ylimmän mustan alla olevan ylimmän täyden
-    vihreän alapuolen, ja muuten ylimmän värin. Käyttäjä vahvistaa paikan.
-  - SVG kirjoittaa kunkin kartan kahtena osana tämän paikan mukaan (`../SvgTargetRequirements.md`, L-2 ja L-3), ja
-    OCAD-vienti lisää radan värit kartan väritaulukkoon (`OcadCreation`).
+    vihreän alapuolen, ja muuten ylimmän värin. Käyttäjä vahvistaa paikan. Radan purppuran sävy tulee kartan
+    purppurasta, kun `useDefaultPurple` on päällä (`FindPurple.GetPurpleColor`).
+  - `MapDisplay` piirtää neljä kerrosta (`MapDisplayLayer`): kartan värit paikkaan asti, ratakartan värit
+    valkopeiton alapuolelta, kartan värit paikan yläpuolelta ja ratakartan loput. Se rajaa värivälit OCAD-tunnuksilla
+    (`colorBeginDrawExclusive`, `colorEndDrawInclusive`), ja `Map.Draw` piirtää välin alussa alemmat pohjakartat ja
+    kuvatason ja lopussa asettelutason ja ylemmät pohjakartat. Kerrokset piirtyvät samalle pinnalle peräkkäin, joten
+    yhden kartan ja radan koostamisjärjestys on jo yhden pinon järjestys, mutta se ei ole rakenteena missään.
+  - SVG-vienti kirjoittaa kerrokset kartan ja radan osina (`CourseSvg.DrawPart`, L-2 ja L-3), ja OCAD-vienti lisää
+    radan värit kartan väritaulukkoon (`OcadCreation`).
 - **Mittaus** (paikallinen testi 5.12., `FindLowerPurpleHelper` neljällä testikartalla):
 
   | Kartta | Värejä | Paikka: OCAD-tunnus ja väri | Asema | Kartan oma alempi purppura |
@@ -48,8 +84,32 @@ piirtoalueilla. Pino korvaa ratakartan erillisen piirron ja kartan jakamisen kah
     (`TemplateInfo.drawAboveMap`), koska pohjakartta ja kartta peittävät saman alueen.
   - Kuvat ja bittikarttakartat ovat palettipinon rinnalla (speksin luku 02, "Beside the palette stack").
   - Kunkin `Map`in sisältö pysyy omana tietueenaan (tiketti [035](035-vector-file-structure.md)).
+- **Istunnon valinnat** (sääntö "The session resolves matters"):
+  - Pino on `MapModel`in rakenne, ja `MapDisplay` antaa sille kartat ja paikat, koska tapahtuma tietää radan paikan ja
+    `Map` on lähde. Pinon nimi koodissa on `PaletteStack` (ehdotettu nimi), tiedostossa `PaletteStack.cs`, jossa
+    vaiheen 2 tyypit jo ovat.
+  - Piirto ei muutu: yhden kartan ja radan kohtien järjestys on sama kuin neljän kerroksen järjestys nyt. Siksi täysi
+    ajo riittää ilman keräävää ajoa.
+  - Vektoritiedosto ei saa pinosta omaa tietuetta: läpinäkyvyysryhmien järjestys tiedostossa on pinon järjestys, ja
+    kukin ryhmä viittaa karttaansa ja palettiväriinsä (`data-m`, `data-c`).
+  - Musteet pysyvät karttakohtaisina. Milloin kahden kartan spottimuste on sama muste, on piirtotilojen tiketin asia,
+    koska vain värierottelut ja musteiden simuloima päällepainatus tarvitsevat sitä.
+  - OCAD-vienti jää ennalleen: se kirjoittaa yhden kartan ja radan värit yhteen väritaulukkoon jo samassa
+    järjestyksessä.
+  - Haara on `feature/one-palette-stack`, ja se juurtuu `dev`iin (ehdotettu nimi).
+- **Rajaus:** useat kartat tapahtumassa: karttojen luettelo ja piirtoalueet, paikan tallennus kartoittain, sen oletus
+  ja vahvistus sekä radan purppuran lähde useasta kartasta (kysymys 1). PDF:n koodaus, piirtotilat, läpinäkyvyyden
+  litistys ja OCAD-vienti eivät kuulu tähän.
 - **Kysymykset** ("Questions early"):
-  1. Mistä radan paikka kunkin kartan palettijärjestyksessä tulee? Kysytty 5.12.
+  1. Mistä radan paikka kunkin kartan palettijärjestyksessä tulee? Ratkesi 5.12.: vaihtoehto 1, tapahtuma pitää
+     paikan kullekin kartalle, jaettuna niin, että tämä tiketti tekee pinosta karttakohtaisen ja ottaa tapahtuman
+     ainoan kartan paikan kentästä `mapLayerForLowerPurple` kuten nyt. Paikan tallennus kartoittain, sen oletus ja
+     vahvistus sekä radan purppuran lähde kuuluvat myöhempään monikarttatukeen. @Pauli: "joo 1, mutta olisiko tämä
+     paremminkin mahdollisen myöhemmän monikarttatuen lisäävän tiketin vastuualaa?" Toinen vaihtoehto oli paikka vain
+     kartan omista rataväreistä.
+
+  Suunnitelmassa ei ollut muita kysymyksiä @Paulille: muut valinnat seuraavat päätöksistä tai ovat istunnon omia, ja ne
+  on lueteltu yllä.
 
 **Erotetut alatehtävät**
 

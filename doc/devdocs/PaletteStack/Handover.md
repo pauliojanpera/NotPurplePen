@@ -45,7 +45,7 @@ loop passed. The ticket gives its runs.
 ## Next steps
 
 1. The draft [037](tickets/037-one-palette-stack.md) of one palette stack for all the maps, before the PDF encoding
-   (@Pauli, Dec 5). It waits on its question 1.
+   (@Pauli, Dec 5). It is planned, and it waits on @Pauli's approval.
 2. The ticket of the PDF encoding, which ticket 010 separated: the structure of the vector files of ticket 035, and the
    one palette stack. The oracle of ticket 027 gives OCAD's appearance of B and α in PDF.
 3. The tickets of the Skia abstractions for the runs of dashes and the repeated placements, and of the anti-aliasing
@@ -62,7 +62,7 @@ A draft is implemented only after @Pauli approves it as a ticket.
 - **Offering upstream.** The fix branches (003, 015 to 021) are not offered yet. @Pauli returns to it later (Nov 25).
 - **Ticket 035.** His try of the export from the trial package 4.0.455.220, and his word to merge
   `feature/vector-file-structure` into `dev`.
-- **Question 1 of the draft 037.** Where the place of the course in the palette order of each map comes from.
+- **The approval of the draft 037.** It is planned, with the choices of the session and proposed names.
 
 ## The decisions that bind the next steps
 
@@ -137,6 +137,8 @@ decisions of the process are in force. [Record.md](Record.md), "Decisions", give
 - **One palette stack before the PDF.** The draft of one palette stack for all the maps comes before the ticket of the
   PDF encoding. It assumes neither one map nor one split point: the place of the course is in the palette order of
   each map, and the maps whose drawing areas do not overlap stay unordered among themselves (@Pauli, Dec 5).
+- **The place of the course for each map.** The stack of the draft 037 takes it for each map. Its storage for each map
+  in the event belongs to a later ticket of several maps (@Pauli, Dec 5, question 1 of the draft 037).
 - **The round trip of the content of `Map`.** A reader in the tests reads the content of a vector file back into a
   `Map`, which the Skia encoding draws the same, pixel for pixel, as the original. The application does not get the
   reader (@Pauli, Dec 5, question 1 of the draft 035).
