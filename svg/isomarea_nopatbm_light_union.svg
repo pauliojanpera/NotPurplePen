@@ -1,0 +1,605 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:npp="https://pauliojanpera.github.io/NotPurplePen/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="1398mm" height="1079mm" viewBox="0 0 1398 1079">
+<metadata>
+<npp:document version="2">
+<npp:map n="1" label="isomarea_nopatbm_light_union" views="page">
+<npp:color position="6" name="Yellow 50%" cmyk="0,.135,.395,0"/>
+<npp:color position="7" name="Yellow" cmyk="0,.27,.79,0"/>
+<npp:color position="8" name="White for yellow" cmyk="0,0,0,0"/>
+<npp:color position="9" name="Black 30%" cmyk="0,0,0,.3"/>
+<npp:color position="11" name="Brown 30%" cmyk="0,.17,.3,.055"/>
+<npp:color position="12" name="Brown 50%" cmyk="0,.28,.5,.095"/>
+<npp:color position="13" name="Green 30%" cmyk=".23,0,.275,0"/>
+<npp:color position="14" name="Green 60%" cmyk=".455,0,.545,0"/>
+<npp:color position="15" name="Green" cmyk=".76,0,.91,0" overprint="1"/>
+<npp:color position="16" name="White for green" cmyk="0,0,0,0"/>
+<npp:color position="17" name="Yellow100%/Green 50%" cmyk=".38,.27,1,0"/>
+<npp:color position="20" name="Blue 50%" cmyk=".435,.095,0,0"/>
+<npp:color position="21" name="Blue" cmyk=".87,.18,0,0" overprint="1"/>
+<npp:color position="27" name="Black" cmyk="0,0,0,1" overprint="1"/>
+<npp:color position="28" name="Green for Ski-O" cmyk=".91,0,.83,0" overprint="1"/>
+<npp:color position="32" name="Purple" cmyk="0,1,0,0" overprint="1"/>
+<npp:symdef n="127" id="202.0" name="Rock pillar/cliff" colors="27"/>
+<npp:symdef n="128" id="211.0" name="Open sandy ground" colors="6 27"/>
+<npp:symdef n="129" id="212.0" name="Bare rock" colors="9"/>
+<npp:symdef n="130" id="301.0" name="Lake" colors="20"/>
+<npp:symdef n="131" id="302.0" name="Pond" colors="21"/>
+<npp:symdef n="132" id="309.0" name="Uncrossable marsh" colors="21"/>
+<npp:symdef n="133" id="310.0" name="Marsh" colors="21"/>
+<npp:symdef n="134" id="311.0" name="Indistinct marsh" colors="21"/>
+<npp:symdef n="136" id="402.0" name="Open land with scattered trees" colors="7"/>
+<npp:symdef n="137" id="403.0" name="Rough open land" colors="6"/>
+<npp:symdef n="138" id="404.0" name="Rough open land with sc. trees" colors="6 8"/>
+<npp:symdef n="139" id="406.0" name="Forest: slow running" colors="13"/>
+<npp:symdef n="140" id="407.0" name="Undergrowth: slow running" colors="15"/>
+<npp:symdef n="141" id="408.0" name="Forest: difficult to run" colors="14"/>
+<npp:symdef n="142" id="409.0" name="Undergrowth: difficult to run" colors="15"/>
+<npp:symdef n="143" id="410.0" name="Vegetation: very diffic. to run" colors="15"/>
+<npp:symdef n="144" id="411.0" name="Forest runnable in one dir." colors="13 16"/>
+<npp:symdef n="145" id="411.1" name="Forest runnable in one dir." colors="14 16"/>
+<npp:symdef n="146" id="411.2" name="Forest runnable in one dir." colors="15 16"/>
+<npp:symdef n="147" id="412.0" name="Orchard" colors="7 15"/>
+<npp:symdef n="148" id="413.0" name="Vineyard" colors="7 15"/>
+<npp:symdef n="149" id="415.0" name="Cultivated land" colors="7 27"/>
+<npp:symdef n="150" id="526.0" name="Building" colors="27"/>
+<npp:symdef n="151" id="527.0" name="Settlement" colors="17"/>
+<npp:symdef n="154" id="529.0" name="Paved area" colors="12"/>
+<npp:symdef n="157" id="709.0" name="Out-of-bounds area" colors="32"/>
+<npp:symdef n="158" id="710.0" name="Dangerous area" colors="32"/>
+<npp:symdef n="159" id="806.0" name="Prepared areas" colors="28"/>
+<npp:symdef n="162" id="861.4" name="Paved area without car traffic" colors="11"/>
+</npp:map>
+</npp:document>
+</metadata>
+<sodipodi:namedview>
+<inkscape:page x="0" y="0" width="1398" height="1079"/>
+</sodipodi:namedview>
+<defs>
+<color-profile id="cmyk" name="cmyk" xlink:href="data:application/vnd.iccprofile;base64,AAACBAAAAAACEAAAcHJ0ckNNWUtMYWIgB+oACwAEAAAAAAAAYWNzcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPbWAAEAAAAA0y0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEZGVzYwAAALQAAABmY3BydAAAARwAAAAhd3RwdAAAAUAAAAAUQTJCMAAAAVQAAACwZGVzYwAAAAAAAAAMRGV2aWNlIENNWUsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZXh0AAAAAE5vIGNvcHlyaWdodCwgdXNlIGZyZWVseQAAAABYWVogAAAAAAAA9tYAAQAAAADTLW1mdDIAAAAABAMCAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAACAAIAAP//AAD//wAA//8AAP///wCAAX/6AACAAIAA+OZwQN1gAACAAIAAmW/djkN6AACAAIAAinLQ0cXhAACAAIAA5zJNVnEDAACAAIAA3/Awt9D6AACAAIAAS2bETQ/yAACAAIAAAACAAIAAAACAAIAAAAD//wAA//8AAP//"/>
+<clipPath id="b">
+<path d="M-12160 12040l2800 280 280 3840-2120-1000v160l-960-3280zm-2280-5800-4920 280 40-80 240-4240 4200 120 440 3920zm2161-1705-1 65-200-80 201 15zm79-3855 5960 40-160 4240-5879-425 79-3855z"/>
+</clipPath>
+<clipPath id="c">
+<path d="M2960 6480l4040 360-360 4040-4280-120 40-80 560-4200z"/>
+</clipPath>
+<clipPath id="e">
+<path d="M-5960-4960l-5160 200 40-80 440-3920 4240 600 440 3200zm7080 0-6080-160 120-40-480-4000 6120-200 320 4400zm1160-200v-40l640-4880 6160-40 480 4160-7280 800z"/>
+</clipPath>
+<clipPath id="f">
+<path d="M-12279 4535l-1 65-200-80 201 15zm79-3855 5960 40-160 4240-5879-425 79-3855z"/>
+</clipPath>
+<clipPath id="h">
+<path d="M-2560 15440l-4920 520v80l-1280-4680 3800 1200 1560-1160 840 4040z"/>
+</clipPath>
+<clipPath id="i">
+<path d="M15360-12360l-440 8160-4040-320-440-8160 240-160v80l4680 400z"/>
+</clipPath>
+<clipPath id="j">
+<path d="M-4600-14840l6080-160-680 4600-5360-120-40 40v-4360z"/>
+</clipPath>
+<clipPath id="k">
+<path d="M-4640 800h3680l40 4480-1880-1280-1960 1080 120-120V800zm-400-480-40-40-480-4680 5680-200L680-600-5040 320z"/>
+</clipPath>
+<clipPath id="l">
+<path d="M10680 4640l-4520 600 40-40-560-4360L9720 40l960 4600zM9040-320 2360-160l40-40 840-4000 5440-640 360 4520z"/>
+</clipPath>
+<clipPath id="m">
+<path d="M400 5200l-80-80-920-3560 4920-840 200 4440-4120 40z"/>
+</clipPath>
+<clipPath id="o">
+<path d="M-19520 1320h-40l400-3480 4760-240 80 3520-5200 200z"/>
+</clipPath>
+<clipPath id="q">
+<path d="M-12050-401l10 41-40-40 30-1zm5450-199-5450 199-750-3039 5880-520 320 3360zM-20302-3809l-18 49-80-40 98-9zm7542-711-7542 711 1342-3711 6160-640 40 3640z"/>
+</clipPath>
+<clipPath id="r">
+<path d="M-5960-4960l-5160 200 40-80 440-3920 4240 600 440 3200z"/>
+</clipPath>
+<clipPath id="t">
+<path d="M1120-4960l-6080-160 120-40-480-4000 6120-200 320 4400z"/>
+</clipPath>
+<clipPath id="v">
+<path d="M-5040 320l-40-40-480-4680 5680-200L680-600-5040 320z"/>
+</clipPath>
+<clipPath id="x">
+<path d="M9040-320 2360-160l40-40 840-4000 5440-640 360 4520z"/>
+</clipPath>
+<clipPath id="z">
+<path d="M-20302-3809l-18 49-80-40 98-9zm7542-711-7542 711 1342-3711 6160-640 40 3640z"/>
+</clipPath>
+<clipPath id="B">
+<path d="M-11160-14800l4720 2280v-80l160 3200h-4320l-1960-1760 1400-3640z"/>
+</clipPath>
+<clipPath id="C">
+<path d="M-1480 15320l520-2840 3120 720-520 3320-3040-1160-80-40z"/>
+</clipPath>
+<clipPath id="D">
+<path d="M2840 11600l4480 320-3600 3280-80 160-800-3760z"/>
+</clipPath>
+<clipPath id="E">
+<path d="M-14520 10760l-4080 440v80l-640-3440 4000-400 720 3320z"/>
+</clipPath>
+<clipPath id="G">
+<path d="M-11960 6680l4960-1200 480 4960-6440 280 80-80 920-3960z"/>
+</clipPath>
+<clipPath id="I">
+<path d="M-4600 8040l680-2240 6160 360-4480 4640v160l-2360-2920z"/>
+</clipPath>
+<clipPath id="K">
+<path d="M-16680 13440l160-200 1720-1440 1640 2160-2600 1360-920-1880zm-2480-27000 4840-240 480 4520-5560 80-80 40 320-4400z"/>
+</clipPath>
+<clipPath id="L">
+<path d="M-12160 12040l2800 280 280 3840-2120-1000v160l-960-3280z"/>
+</clipPath>
+<clipPath id="N">
+<path d="M2280-5160v-40l640-4880 6160-40 480 4160-7280 800z"/>
+</clipPath>
+<clipPath id="P">
+<path d="M2965-11435l-5 35-40-40 45 5zm595-4045 5720-40 200 4800-6515-715 595-4045z"/>
+</clipPath>
+<clipPath id="S">
+<path d="M16720-3320l-80 7640-4040-1880-1160-5720-160-80 5440 40z"/>
+</clipPath>
+<clipPath id="U">
+<path d="M8920 6400l5040-1360 2120 1920-1280 3200-6840-80 880-3640 80-40z"/>
+</clipPath>
+<clipPath id="X">
+<path d="M-26021-18091h48079v37108h-48079z"/>
+</clipPath>
+<pattern id="d" xlink:href="#Y" patternTransform="rotate(45)"/>
+<pattern id="g" xlink:href="#Z" patternTransform="rotate(45)"/>
+<pattern id="n" xlink:href="#aa" patternTransform="rotate(90)"/>
+<pattern id="p" xlink:href="#ab" patternTransform="rotate(90)"/>
+<pattern id="s" xlink:href="#ac"/>
+<pattern id="u" xlink:href="#ad" patternTransform="rotate(90)"/>
+<pattern id="w" xlink:href="#ae" patternTransform="rotate(90)"/>
+<pattern id="y" xlink:href="#af" patternTransform="rotate(90)"/>
+<pattern id="A" xlink:href="#ag" patternTransform="rotate(90)"/>
+<pattern id="F" xlink:href="#ah"/>
+<pattern id="H" xlink:href="#ai"/>
+<pattern id="J" xlink:href="#aj"/>
+<pattern id="M" xlink:href="#ak" patternTransform="rotate(45)"/>
+<pattern id="O" xlink:href="#al"/>
+<pattern id="Q" xlink:href="#am" patternTransform="rotate(-45)"/>
+<pattern id="R" xlink:href="#an" patternTransform="rotate(45)"/>
+<pattern id="T" xlink:href="#ao" patternTransform="rotate(90)"/>
+<pattern id="V" xlink:href="#ap" patternTransform="rotate(-45)"/>
+<pattern id="W" xlink:href="#aq" patternTransform="rotate(45)"/>
+<pattern id="Y" patternUnits="userSpaceOnUse" x="-375" y="-375" width="750" height="750" viewBox="-375 -375 750 750">
+<g style="fill:#ffe3ae;fill:#ffe3ae icc-color(cmyk,0,.108,.316,0);stroke:#ffe3ae;stroke:#ffe3ae icc-color(cmyk,0,.108,.316,0)">
+<g style="stroke:none" transform="translate(750 750)rotate(-45)">
+<circle r="300"/>
+</g>
+<g style="stroke:none" transform="translate(750)rotate(-45)">
+<circle r="300"/>
+</g>
+<g style="stroke:none" transform="translate(750-750)rotate(-45)">
+<circle r="300"/>
+</g>
+<g style="stroke:none" transform="translate(0 750)rotate(-45)">
+<circle r="300"/>
+</g>
+<g style="stroke:none" transform="rotate(-45)">
+<circle r="300"/>
+</g>
+<g style="stroke:none" transform="translate(0-750)rotate(-45)">
+<circle r="300"/>
+</g>
+<g style="stroke:none" transform="translate(-750 750)rotate(-45)">
+<circle r="300"/>
+</g>
+<g style="stroke:none" transform="translate(-750)rotate(-45)">
+<circle r="300"/>
+</g>
+<g style="stroke:none" transform="translate(-750-750)rotate(-45)">
+<circle r="300"/>
+</g>
+</g>
+</pattern>
+<pattern id="Z" patternUnits="userSpaceOnUse" x="-525" y="-525" width="1050" height="1050" viewBox="-525 -525 1050 1050">
+<g style="fill:#fff;fill:#fff icc-color(cmyk,0,0,0,0);stroke:#fff;stroke:#fff icc-color(cmyk,0,0,0,0)">
+<g style="stroke:none" transform="translate(1050 1050)rotate(-45)">
+<circle r="410"/>
+</g>
+<g style="stroke:none" transform="translate(1050)rotate(-45)">
+<circle r="410"/>
+</g>
+<g style="stroke:none" transform="translate(1050-1050)rotate(-45)">
+<circle r="410"/>
+</g>
+<g style="stroke:none" transform="translate(0 1050)rotate(-45)">
+<circle r="410"/>
+</g>
+<g style="stroke:none" transform="rotate(-45)">
+<circle r="410"/>
+</g>
+<g style="stroke:none" transform="translate(0-1050)rotate(-45)">
+<circle r="410"/>
+</g>
+<g style="stroke:none" transform="translate(-1050 1050)rotate(-45)">
+<circle r="410"/>
+</g>
+<g style="stroke:none" transform="translate(-1050)rotate(-45)">
+<circle r="410"/>
+</g>
+<g style="stroke:none" transform="translate(-1050-1050)rotate(-45)">
+<circle r="410"/>
+</g>
+</g>
+</pattern>
+<pattern id="aa" patternUnits="userSpaceOnUse" x="-630" y="-630" width="1260" height="1260" viewBox="-630 -630 1260 1260">
+<g style="fill:#b1ffa2;fill:#b1ffa2 icc-color(cmyk,.304,0,.36400002,0);stroke:#b1ffa2;stroke:#b1ffa2 icc-color(cmyk,.304,0,.36400002,0)">
+<path style="fill:none;stroke-width:180;stroke-miterlimit:5" d="M-1260 0h2520"/>
+</g>
+</pattern>
+<pattern id="ab" patternUnits="userSpaceOnUse" x="-315" y="-315" width="630" height="630" viewBox="-315 -315 630 630">
+<g style="fill:#b1ffa2;fill:#b1ffa2 icc-color(cmyk,.304,0,.36400002,0);stroke:#b1ffa2;stroke:#b1ffa2 icc-color(cmyk,.304,0,.36400002,0)">
+<path style="fill:none;stroke-width:180;stroke-miterlimit:5" d="M-630 0H630"/>
+</g>
+</pattern>
+<pattern id="ac" patternUnits="userSpaceOnUse" x="-600" y="-600" width="1200" height="1200" viewBox="-600 -600 1200 1200">
+<g style="fill:#b1ffa2;fill:#b1ffa2 icc-color(cmyk,.304,0,.36400002,0);stroke:#b1ffa2;stroke:#b1ffa2 icc-color(cmyk,.304,0,.36400002,0)">
+<circle style="stroke:none" r="340"/>
+</g>
+</pattern>
+<pattern id="ad" patternUnits="userSpaceOnUse" x="-1425" y="-1280" width="2850" height="2560" viewBox="-1425 -1280 2850 2560">
+<g style="fill:#b1ffa2;fill:#b1ffa2 icc-color(cmyk,.304,0,.36400002,0);stroke:#b1ffa2;stroke:#b1ffa2 icc-color(cmyk,.304,0,.36400002,0)">
+<use xlink:href="#ar" transform="matrix(0-1 1 0 1425 1280)"/>
+<use xlink:href="#ar" transform="matrix(0-1 1 0 2850 0)"/>
+<use xlink:href="#ar" transform="matrix(0-1 1 0 1425-1280)"/>
+<use xlink:href="#ar" transform="matrix(0-1 1 0-1425 1280)"/>
+<use xlink:href="#ar" transform="rotate(-90)"/>
+<use xlink:href="#ar" transform="matrix(0-1 1 0-1425-1280)"/>
+</g>
+</pattern>
+<pattern id="ae" patternUnits="userSpaceOnUse" x="-1425" y="-1425" width="2850" height="2850" viewBox="-1425 -1425 2850 2850">
+<g style="fill:#fff;fill:#fff icc-color(cmyk,0,0,0,0);stroke:#fff;stroke:#fff icc-color(cmyk,0,0,0,0)">
+<path style="fill:none;stroke-width:600;stroke-miterlimit:5" d="M-2850 0h5700"/>
+</g>
+</pattern>
+<pattern id="af" patternUnits="userSpaceOnUse" x="-1425" y="-1425" width="2850" height="2850" viewBox="-1425 -1425 2850 2850">
+<g style="fill:#fff;fill:#fff icc-color(cmyk,0,0,0,0);stroke:#fff;stroke:#fff icc-color(cmyk,0,0,0,0)">
+<path style="fill:none;stroke-width:600;stroke-miterlimit:5" d="M-2850 0h5700"/>
+</g>
+</pattern>
+<pattern id="ag" patternUnits="userSpaceOnUse" x="-1425" y="-1425" width="2850" height="2850" viewBox="-1425 -1425 2850 2850">
+<g style="fill:#fff;fill:#fff icc-color(cmyk,0,0,0,0);stroke:#fff;stroke:#fff icc-color(cmyk,0,0,0,0)">
+<path style="fill:none;stroke-width:600;stroke-miterlimit:5" d="M-2850 0h5700"/>
+</g>
+</pattern>
+<pattern id="ah" patternUnits="userSpaceOnUse" x="-380" y="-380" width="760" height="760" viewBox="-380 -380 760 760">
+<g style="fill:#a6edff;fill:#a6edff icc-color(cmyk,.34800002,.072000004,0,0);stroke:#a6edff;stroke:#a6edff icc-color(cmyk,.34800002,.072000004,0,0)">
+<path style="fill:none;stroke-width:380;stroke-miterlimit:5" d="M-760 0H760"/>
+</g>
+</pattern>
+<pattern id="ai" patternUnits="userSpaceOnUse" x="-225" y="-225" width="450" height="450" viewBox="-225 -225 450 450">
+<g style="fill:#a6edff;fill:#a6edff icc-color(cmyk,.34800002,.072000004,0,0);stroke:#a6edff;stroke:#a6edff icc-color(cmyk,.34800002,.072000004,0,0)">
+<path style="fill:none;stroke-width:150;stroke-miterlimit:5" d="M-450 0h900"/>
+</g>
+</pattern>
+<pattern id="aj" patternUnits="userSpaceOnUse" x="-860" y="-450" width="1720" height="900" viewBox="-860 -450 1720 900">
+<g style="fill:#a6edff;fill:#a6edff icc-color(cmyk,.34800002,.072000004,0,0);stroke:#a6edff;stroke:#a6edff icc-color(cmyk,.34800002,.072000004,0,0)">
+<use xlink:href="#as" transform="translate(860 450)"/>
+<use xlink:href="#as" transform="translate(1720)"/>
+<use xlink:href="#as" transform="translate(860-450)"/>
+<use xlink:href="#as" transform="translate(-860 450)"/>
+<use xlink:href="#as"/>
+<use xlink:href="#as" transform="translate(-860-450)"/>
+</g>
+</pattern>
+<pattern id="ak" patternUnits="userSpaceOnUse" x="-340" y="-340" width="680" height="680" viewBox="-340 -340 680 680">
+<g style="fill:#999;fill:#999 icc-color(cmyk,0,0,0,.4);stroke:#999;stroke:#999 icc-color(cmyk,0,0,0,.4)" transform="rotate(-45)">
+<circle style="stroke:none" r="135"/>
+</g>
+</pattern>
+<pattern id="al" patternUnits="userSpaceOnUse" x="-600" y="-600" width="1200" height="1200" viewBox="-600 -600 1200 1200">
+<g style="fill:#999;fill:#999 icc-color(cmyk,0,0,0,.4);stroke:#999;stroke:#999 icc-color(cmyk,0,0,0,.4)">
+<circle style="stroke:none" r="150"/>
+</g>
+</pattern>
+<pattern id="am" patternUnits="userSpaceOnUse" x="-1635" y="-1635" width="3270" height="3270" viewBox="-1635 -1635 3270 3270">
+<g style="fill:#a2ffaa;fill:#a2ffaa icc-color(cmyk,.36400002,0,.332,0);stroke:#a2ffaa;stroke:#a2ffaa icc-color(cmyk,.36400002,0,.332,0)">
+<path style="fill:none;stroke-width:270;stroke-miterlimit:5" d="M-3270 0h6540"/>
+</g>
+</pattern>
+<pattern id="an" patternUnits="userSpaceOnUse" x="-1635" y="-1635" width="3270" height="3270" viewBox="-1635 -1635 3270 3270">
+<g style="fill:#a2ffaa;fill:#a2ffaa icc-color(cmyk,.36400002,0,.332,0);stroke:#a2ffaa;stroke:#a2ffaa icc-color(cmyk,.36400002,0,.332,0)">
+<path style="fill:none;stroke-width:270;stroke-miterlimit:5" d="M-3270 0h6540"/>
+</g>
+</pattern>
+<pattern id="ao" patternUnits="userSpaceOnUse" x="-640" y="-640" width="1280" height="1280" viewBox="-640 -640 1280 1280">
+<g style="fill:#f9f;fill:#f9f icc-color(cmyk,0,.4,0,0);stroke:#f9f;stroke:#f9f icc-color(cmyk,0,.4,0,0)">
+<path style="fill:none;stroke-width:380;stroke-miterlimit:5" d="M-1280 0h2560"/>
+</g>
+</pattern>
+<pattern id="ap" patternUnits="userSpaceOnUse" x="-640" y="-640" width="1280" height="1280" viewBox="-640 -640 1280 1280">
+<g style="fill:#f9f;fill:#f9f icc-color(cmyk,0,.4,0,0);stroke:#f9f;stroke:#f9f icc-color(cmyk,0,.4,0,0)">
+<path style="fill:none;stroke-width:380;stroke-miterlimit:5" d="M-1280 0h2560"/>
+</g>
+</pattern>
+<pattern id="aq" patternUnits="userSpaceOnUse" x="-640" y="-640" width="1280" height="1280" viewBox="-640 -640 1280 1280">
+<g style="fill:#f9f;fill:#f9f icc-color(cmyk,0,.4,0,0);stroke:#f9f;stroke:#f9f icc-color(cmyk,0,.4,0,0)">
+<path style="fill:none;stroke-width:380;stroke-miterlimit:5" d="M-1280 0h2560"/>
+</g>
+</pattern>
+<path id="ar" style="fill:none;stroke-width:300;stroke-linejoin:bevel" d="M0-960V970"/>
+<path id="as" style="fill:none;stroke-width:150;stroke-linejoin:bevel" d="M-680 0H670"/>
+<g id="a">
+<g data-m="1">
+<g style="fill:#fff1d7;fill:#fff1d7 icc-color(cmyk,0,.054,.158,0);stroke:#fff1d7;stroke:#fff1d7 icc-color(cmyk,0,.054,.158,0)" data-c="6">
+<g style="stroke:none" clip-path="url(#b)" data-u="0">
+<path d="M-19360 680h13120v15480h-13120z"/>
+</g>
+<g style="visibility:hidden;pointer-events:painted;stroke:none;fill-rule:evenodd" data-h="1">
+<g data-s="128">
+<path data-k="2" d="M-11200 15320l-960-3280 2800 280 280 3840-2120-1000v160z"/>
+</g>
+<g data-s="137">
+<path data-k="A" d="M-19360 6520l4920-280-440-3920-4200-120-240 4240-40 80z"/>
+</g>
+<g data-s="138">
+<path data-k="B" d="M-12280 4600l80-3920 5960 40-160 4240-6080-440 200 80z"/>
+</g>
+</g>
+</g>
+<g style="fill:#ffe3ae;fill:#ffe3ae icc-color(cmyk,0,.108,.316,0);stroke:#ffe3ae;stroke:#ffe3ae icc-color(cmyk,0,.108,.316,0)" data-c="7">
+<g style="fill:url(#d);stroke:none" clip-path="url(#c)" data-u="0" data-s="136" data-g="pattern.0">
+<path d="M2360 6480h4640v4400H2360z"/>
+</g>
+<g style="stroke:none" clip-path="url(#e)" data-u="1">
+<path d="M-11120-10120H9560v5360h-20680z"/>
+</g>
+<g style="visibility:hidden;pointer-events:painted" data-h="1">
+<g style="fill:url(#d);stroke:none;fill-rule:evenodd" data-s="136">
+<path data-k="9" data-g="pattern.0" d="M2400 10680l560-4200 4040 360-360 4040-4280-120 40-80z"/>
+</g>
+<g style="stroke:none;fill-rule:evenodd" data-s="147">
+<path data-k="K" d="M-11120-4760l5160-200-440-3200-4240-600-440 3920-40 80z"/>
+</g>
+<g style="stroke:none;fill-rule:evenodd" data-s="148">
+<path data-k="L" d="M-4960-5120l6080 160-320-4400-6120 200 480 4000-120 40z"/>
+</g>
+<g style="stroke:none;fill-rule:evenodd" data-s="149">
+<path data-k="M" d="M2280-5160l7280-800-480-4160-6160 40-640 4880v40z"/>
+</g>
+</g>
+</g>
+<g style="fill:#fff;fill:#fff icc-color(cmyk,0,0,0,0);stroke:#fff;stroke:#fff icc-color(cmyk,0,0,0,0)" data-c="8">
+<g style="fill:url(#g);stroke:none" clip-path="url(#f)" data-u="0" data-s="138" data-g="pattern.0">
+<path d="M-12480 680h6240v4280h-6240z"/>
+</g>
+<g style="visibility:hidden;pointer-events:painted;fill:url(#g);stroke:none;fill-rule:evenodd" data-h="1">
+<g data-s="138">
+<path data-k="B" data-g="pattern.0" d="M-12280 4600l80-3920 5960 40-160 4240-6080-440 200 80z"/>
+</g>
+</g>
+</g>
+<g style="fill:#e0e0e0;fill:#e0e0e0 icc-color(cmyk,0,0,0,.120000005);stroke:#e0e0e0;stroke:#e0e0e0 icc-color(cmyk,0,0,0,.120000005)" data-c="9">
+<g style="stroke:none" clip-path="url(#h)" data-u="0">
+<path d="M-8760 11360h6200v4680h-6200z"/>
+</g>
+<g style="visibility:hidden;pointer-events:painted;stroke:none;fill-rule:evenodd" data-h="1">
+<g data-s="129">
+<path data-k="3" d="M-7480 15960l4920-520-840-4040-1560 1160-3800-1200 1280 4680v-80z"/>
+</g>
+</g>
+</g>
+<g style="fill:#f9e8db;fill:#f9e8db icc-color(cmyk,0,.068,.120000005,.022);stroke:#f9e8db;stroke:#f9e8db icc-color(cmyk,0,.068,.120000005,.022)" data-c="11">
+<g style="stroke:none" clip-path="url(#i)" data-u="0">
+<path d="M10440-12840h4920v8640h-4920z"/>
+</g>
+<g style="visibility:hidden;pointer-events:painted;stroke:none;fill-rule:evenodd" data-h="1">
+<g data-s="162">
+<path data-k="R" d="M10680-12760l4680 400-440 8160-4040-320-440-8160 240-160v80z"/>
+</g>
+</g>
+</g>
+<g style="fill:#f5d9c2;fill:#f5d9c2 icc-color(cmyk,0,.112,.2,.038);stroke:#f5d9c2;stroke:#f5d9c2 icc-color(cmyk,0,.112,.2,.038)" data-c="12">
+<g style="stroke:none" clip-path="url(#j)" data-u="0">
+<path d="M-4600-15000h6080v4600h-6080z"/>
+</g>
+<g style="visibility:hidden;pointer-events:painted;stroke:none;fill-rule:evenodd" data-h="1">
+<g data-s="154">
+<path data-k="P" d="M-4600-10480v-4360l6080-160-680 4600-5360-120-40 40z"/>
+</g>
+</g>
+</g>
+<g style="fill:#e8ffe3;fill:#e8ffe3 icc-color(cmyk,.092,0,.11000001,0);stroke:#e8ffe3;stroke:#e8ffe3 icc-color(cmyk,.092,0,.11000001,0)" data-c="13">
+<g style="stroke:none" clip-path="url(#k)" data-u="0">
+<path d="M-5560-4600H680v9880h-6240z"/>
+</g>
+<g style="visibility:hidden;pointer-events:painted;stroke:none;fill-rule:evenodd" data-h="1">
+<g data-s="139">
+<path data-k="C" d="M-4640 4960V800h3680l40 4480-1880-1280-1960 1080 120-120z"/>
+</g>
+<g data-s="144">
+<path data-k="H" d="M-5040 320 680-600 120-4600l-5680 200 480 4680 40 40z"/>
+</g>
+</g>
+</g>
+<g style="fill:#d1ffc7;fill:#d1ffc7 icc-color(cmyk,.18200001,0,.21800001,0);stroke:#d1ffc7;stroke:#d1ffc7 icc-color(cmyk,.18200001,0,.21800001,0)" data-c="14">
+<g style="stroke:none" clip-path="url(#l)" data-u="0">
+<path d="M2360-4840h8320V5240H2360z"/>
+</g>
+<g style="visibility:hidden;pointer-events:painted;stroke:none;fill-rule:evenodd" data-h="1">
+<g data-s="141">
+<path data-k="E" d="M6160 5240l4520-600L9720 40 5640 840l560 4360-40 40z"/>
+</g>
+<g data-s="145">
+<path data-k="I" d="M2360-160l6680-160-360-4520-5440 640-840 4000-40 40z"/>
+</g>
+</g>
+</g>
+<g style="fill:#b1ffa2;fill:#b1ffa2 icc-color(cmyk,.304,0,.36400002,0);stroke:#b1ffa2;stroke:#b1ffa2 icc-color(cmyk,.304,0,.36400002,0)" data-c="15">
+<g style="fill:url(#n);stroke:none" clip-path="url(#m)" data-u="0" data-s="140" data-g="hatching.0">
+<path d="M-600 720h5120v4480H-600z"/>
+</g>
+<g style="fill:url(#p);stroke:none" clip-path="url(#o)" data-u="1" data-s="142" data-g="hatching.0">
+<path d="M-19560-2400h5240v3720h-5240z"/>
+</g>
+<g style="stroke:none" clip-path="url(#q)" data-u="2">
+<path d="M-20400-8160h13800v7800h-13800z"/>
+</g>
+<g style="fill:url(#s);stroke:none" clip-path="url(#r)" data-u="3" data-s="147" data-g="pattern.0">
+<path d="M-11120-8760h5160v4000h-5160z"/>
+</g>
+<g style="fill:url(#u);stroke:none" clip-path="url(#t)" data-u="4" data-s="148" data-g="pattern.0">
+<path d="M-5320-9360h6440v4400h-6440z"/>
+</g>
+<g style="visibility:hidden;pointer-events:painted" data-h="1">
+<g style="fill:url(#n);stroke:none;fill-rule:evenodd" data-s="140">
+<path data-k="D" data-g="hatching.0" d="M400 5200l4120-40-200-4440-4920 840 920 3560 80 80z"/>
+</g>
+<g style="fill:url(#p);stroke:none;fill-rule:evenodd" data-s="142">
+<path data-k="F" data-g="hatching.0" d="M-19520 1320l5200-200-80-3520-4760 240-400 3480h40z"/>
+</g>
+<g style="stroke:none;fill-rule:evenodd" data-s="143">
+<path data-k="G" d="M-12080-400l5480-200-320-3360-5880 520 760 3080-40-40z"/>
+</g>
+<g style="stroke:none;fill-rule:evenodd" data-s="146">
+<path data-k="J" d="M-20400-3800l7640-720-40-3640-6160 640-1360 3760-80-40z"/>
+</g>
+<g style="fill:url(#s);stroke:none;fill-rule:evenodd" data-s="147">
+<path data-k="K" data-g="pattern.0" d="M-11120-4760l5160-200-440-3200-4240-600-440 3920-40 80z"/>
+</g>
+<g style="fill:url(#u);stroke:none;fill-rule:evenodd" data-s="148">
+<path data-k="L" data-g="pattern.0" d="M-4960-5120l6080 160-320-4400-6120 200 480 4000-120 40z"/>
+</g>
+</g>
+</g>
+<g style="fill:#fff;fill:#fff icc-color(cmyk,0,0,0,0);stroke:#fff;stroke:#fff icc-color(cmyk,0,0,0,0)" data-c="16">
+<g style="fill:url(#w);stroke:none" clip-path="url(#v)" data-u="0" data-s="144" data-g="hatching.0">
+<path d="M-5560-4600H680V320h-6240z"/>
+</g>
+<g style="fill:url(#y);stroke:none" clip-path="url(#x)" data-u="1" data-s="145" data-g="hatching.0">
+<path d="M2360-4840h6680v4680H2360z"/>
+</g>
+<g style="fill:url(#A);stroke:none" clip-path="url(#z)" data-u="2" data-s="146" data-g="hatching.0">
+<path d="M-20400-8160h7640v4400h-7640z"/>
+</g>
+<g style="visibility:hidden;pointer-events:painted" data-h="1">
+<g style="fill:url(#w);stroke:none;fill-rule:evenodd" data-s="144">
+<path data-k="H" data-g="hatching.0" d="M-5040 320 680-600 120-4600l-5680 200 480 4680 40 40z"/>
+</g>
+<g style="fill:url(#y);stroke:none;fill-rule:evenodd" data-s="145">
+<path data-k="I" data-g="hatching.0" d="M2360-160l6680-160-360-4520-5440 640-840 4000-40 40z"/>
+</g>
+<g style="fill:url(#A);stroke:none;fill-rule:evenodd" data-s="146">
+<path data-k="J" data-g="hatching.0" d="M-20400-3800l7640-720-40-3640-6160 640-1360 3760-80-40z"/>
+</g>
+</g>
+</g>
+<g style="fill:#d8e399;fill:#d8e399 icc-color(cmyk,.152,.108,.4,0);stroke:#d8e399;stroke:#d8e399 icc-color(cmyk,.152,.108,.4,0)" data-c="17">
+<g style="stroke:none" clip-path="url(#B)" data-u="0">
+<path d="M-12560-14800h6280v5400h-6280z"/>
+</g>
+<g style="visibility:hidden;pointer-events:painted;stroke:none;fill-rule:evenodd" data-h="1">
+<g data-s="151">
+<path data-k="O" d="M-6440-12520l-4720-2280-1400 3640 1960 1760h4320l-160-3200v80z"/>
+</g>
+</g>
+</g>
+<g style="fill:#d3f5ff;fill:#d3f5ff icc-color(cmyk,.17400001,.038,0,0);stroke:#d3f5ff;stroke:#d3f5ff icc-color(cmyk,.17400001,.038,0,0)" data-c="20">
+<g style="stroke:none" clip-path="url(#C)" data-u="0">
+<path d="M-1480 12480h3640v4040h-3640z"/>
+</g>
+<g style="visibility:hidden;pointer-events:painted;stroke:none;fill-rule:evenodd" data-h="1">
+<g data-s="130">
+<path data-k="4" d="M-1480 15320l520-2840 3120 720-520 3320-3040-1160-80-40z"/>
+</g>
+</g>
+</g>
+<g style="fill:#a6edff;fill:#a6edff icc-color(cmyk,.34800002,.072000004,0,0);stroke:#a6edff;stroke:#a6edff icc-color(cmyk,.34800002,.072000004,0,0)" data-c="21">
+<g style="stroke:none" clip-path="url(#D)" data-u="0">
+<path d="M2840 11600h4480v3760H2840z"/>
+</g>
+<g style="fill:url(#F);stroke:none" clip-path="url(#E)" data-u="1" data-s="132" data-g="hatching.0">
+<path d="M-19240 7440h4720v3840h-4720z"/>
+</g>
+<g style="fill:url(#H);stroke:none" clip-path="url(#G)" data-u="2" data-s="133" data-g="hatching.0">
+<path d="M-12960 5480h6440v5240h-6440z"/>
+</g>
+<g style="fill:url(#J);stroke:none" clip-path="url(#I)" data-u="3" data-s="134" data-g="pattern.0">
+<path d="M-4600 5800h6840v5160h-6840z"/>
+</g>
+<g style="visibility:hidden;pointer-events:painted" data-h="1">
+<g style="stroke:none;fill-rule:evenodd" data-s="131">
+<path data-k="5" d="M3640 15360l-800-3760 4480 320-3600 3280-80 160z"/>
+</g>
+<g style="fill:url(#F);stroke:none;fill-rule:evenodd" data-s="132">
+<path data-k="6" data-g="hatching.0" d="M-18600 11200l4080-440-720-3320-4000 400 640 3440v-80z"/>
+</g>
+<g style="fill:url(#H);stroke:none;fill-rule:evenodd" data-s="133">
+<path data-k="7" data-g="hatching.0" d="M-12880 10640l920-3960 4960-1200 480 4960-6440 280 80-80z"/>
+</g>
+<g style="fill:url(#J);stroke:none;fill-rule:evenodd" data-s="134">
+<path data-k="8" data-g="pattern.0" d="M-2240 10960-4600 8040l680-2240 6160 360-4480 4640v160z"/>
+</g>
+</g>
+</g>
+<g style="fill:#999;fill:#999 icc-color(cmyk,0,0,0,.4);stroke:#999;stroke:#999 icc-color(cmyk,0,0,0,.4)" data-c="27">
+<g style="stroke:none" clip-path="url(#K)" data-u="0">
+<path d="M-19480-13800h6320v29120h-6320z"/>
+</g>
+<g style="fill:url(#M);stroke:none" clip-path="url(#L)" data-u="1" data-s="128" data-g="pattern.0">
+<path d="M-12160 12040h3080v4120h-3080z"/>
+</g>
+<g style="fill:url(#O);stroke:none" clip-path="url(#N)" data-u="2" data-s="149" data-g="pattern.0">
+<path d="M2280-10120h7280v4960H2280z"/>
+</g>
+<g style="visibility:hidden;pointer-events:painted" data-h="1">
+<g style="stroke:none;fill-rule:evenodd" data-s="127">
+<path data-k="1" d="M-16680 13440l920 1880 2600-1360-1640-2160-1720 1440-160 200z"/>
+</g>
+<g style="fill:url(#M);stroke:none;fill-rule:evenodd" data-s="128">
+<path data-k="2" data-g="pattern.0" d="M-11200 15320l-960-3280 2800 280 280 3840-2120-1000v160z"/>
+</g>
+<g style="fill:url(#O);stroke:none;fill-rule:evenodd" data-s="149">
+<path data-k="M" data-g="pattern.0" d="M2280-5160l7280-800-480-4160-6160 40-640 4880v40z"/>
+</g>
+<g style="stroke:none;fill-rule:evenodd" data-s="150">
+<path data-k="N" d="M-19480-9160l320-4400 4840-240 480 4520-5560 80-80 40z"/>
+</g>
+</g>
+</g>
+<g style="fill:#a2ffaa;fill:#a2ffaa icc-color(cmyk,.36400002,0,.332,0);stroke:#a2ffaa;stroke:#a2ffaa icc-color(cmyk,.36400002,0,.332,0)" data-c="28">
+<g style="fill:url(#Q);stroke:none" clip-path="url(#P)" data-u="0" data-s="159" data-g="hatching.0">
+<path d="M2920-15520h6560v4800H2920z"/>
+</g>
+<g style="fill:url(#R);stroke:none" clip-path="url(#P)" data-u="1" data-s="159" data-g="hatching.1">
+<path d="M2920-15520h6560v4800H2920z"/>
+</g>
+<g style="visibility:hidden;pointer-events:painted" data-h="1">
+<g data-s="159">
+<path style="fill:url(#Q);stroke:none;fill-rule:evenodd" data-k="Q" data-g="hatching.0" d="M2960-11400l600-4080 5720-40 200 4800-6560-720 40 40z"/>
+<path style="fill:url(#R);stroke:none;fill-rule:evenodd" data-k="Q" data-g="hatching.1" d="M2960-11400l600-4080 5720-40 200 4800-6560-720 40 40z"/>
+</g>
+</g>
+</g>
+<g style="fill:#f9f;fill:#f9f icc-color(cmyk,0,.4,0,0);stroke:#f9f;stroke:#f9f icc-color(cmyk,0,.4,0,0)" data-c="32">
+<g style="fill:url(#T);stroke:none" clip-path="url(#S)" data-u="0" data-s="157" data-g="hatching.0">
+<path d="M11280-3360h5440v7680h-5440z"/>
+</g>
+<g style="fill:url(#V);stroke:none" clip-path="url(#U)" data-u="1" data-s="158" data-g="hatching.0">
+<path d="M7960 5040h8120v5120H7960z"/>
+</g>
+<g style="fill:url(#W);stroke:none" clip-path="url(#U)" data-u="2" data-s="158" data-g="hatching.1">
+<path d="M7960 5040h8120v5120H7960z"/>
+</g>
+<g style="visibility:hidden;pointer-events:painted" data-h="1">
+<g style="fill:url(#T);stroke:none;fill-rule:evenodd" data-s="157">
+<path data-k="S" data-g="hatching.0" d="M11280-3360l5440 40-80 7640-4040-1880-1160-5720-160-80z"/>
+</g>
+<g data-s="158">
+<path style="fill:url(#V);stroke:none;fill-rule:evenodd" data-k="T" data-g="hatching.0" d="M8920 6400l5040-1360 2120 1920-1280 3200-6840-80 880-3640 80-40z"/>
+<path style="fill:url(#W);stroke:none;fill-rule:evenodd" data-k="T" data-g="hatching.1" d="M8920 6400l5040-1360 2120 1920-1280 3200-6840-80 880-3640 80-40z"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</defs>
+<view id="page" viewBox="0 0 1398 1079"/>
+<g transform="matrix(.0290772 0 0-.0290772 756.62 552.97)" clip-path="url(#X)">
+<use xlink:href="#a"/>
+</g>
+</svg>
