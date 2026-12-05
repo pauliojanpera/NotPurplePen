@@ -38,7 +38,7 @@ myöhemmän tiketin asia: tämä tiketti ei toteuta sitä, mutta huolehtii, ette
 - [x] Piirto ei muutu: renderöintien baselinet, SVG-vertailun viitekuvat ja SVG-viennin tekstibaselinet eivät siirry.
 - [x] Ajot: täysi ajo menee läpi (`wip/linux/one-palette-stack` valitsimella `--base dev`) ilman keräävää ajoa, koska
   piirto ei muutu ("A full run without a collecting run"). SVG-silmukka menee läpi.
-- [] Toimitettava sovellus: sovellus piirtää, tulostaa ja vie kuten ennen. Järjestyksen asetukset ovat ratojen
+- [x] Toimitettava sovellus: sovellus piirtää, tulostaa ja vie kuten ennen. Järjestyksen asetukset ovat ratojen
   ulkoasun nykyisessä dialogissa (`CourseAppearanceDialogViewModel`), eikä uutta asetusta tule.
 
 **Lisätiedot**
@@ -76,7 +76,9 @@ myöhemmän tiketin asia: tämä tiketti ei toteuta sitä, mutta huolehtii, ette
     testiä, ja `Map_Svg.Tests`in 12 baselinetestiä Windowsilla. SVG-silmukka 47523918520 (df3443d3): 1 067 läpi, 0
     epäonnistunutta, 4 odottavaa, 16 selaimelle erotettua ja 10 tunnettua eroa.
   - Toimitettava sovellus: järjestyksen asetukset ovat ratojen ulkoasun dialogissa kuten ennen, eikä uutta asetusta
-    tullut. Koepaketin piirtoa, tulostusta ja vientiä ei ole kokeiltu, ja se odottaa @Paulia.
+    tullut. @Pauli kokeili koepakettia 4.0.457.220: "Kokeilu tehty, toimii."
+  - Yhdistetty `dev`iin @Paulin sanalla 5.12. ilman ristiriitaa (b3ba3c92). Yhdistämisen puu on täyden ajon
+    47523884837 puu.
 - **Nykytila.**
   - `MapModel`in palettipino (`PaletteStack`) on yksi palettivärien järjestys. Sen kohdat ovat palettivärejä pinon
     karttoineen ja pinon rinnalla piirtyviä: karttojen kuvatasot, asettelutasot ja kuvina olevat pohjakartat.

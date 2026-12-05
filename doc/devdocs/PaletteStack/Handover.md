@@ -39,9 +39,9 @@ tickets [034](tickets/034-svg-union-form-finish.md), the comparison of the union
 of its setting (a592cc3a), and [035](tickets/035-vector-file-structure.md), the common structure of the vector files
 with the content of `Map` ([VectorFiles.md](VectorFiles.md); a84a846d).
 
-Ticket [037](tickets/037-one-palette-stack.md), one palette stack for all the maps, is done on
-`feature/one-palette-stack` (18b3603a), rooted at `dev` (a84a846d), and its full run and SVG loop passed. The ticket
-gives its runs, its choices, and the cases where the drawing differs from the old one, which no test reaches.
+Ticket [037](tickets/037-one-palette-stack.md), one palette stack for all the maps, is in `dev` since Dec 5
+(b3ba3c92). The ticket gives its runs, its choices, and the cases where the drawing differs from the old one, which no
+test reaches.
 
 Ticket [038](tickets/038-backslashes-in-referenced-file-paths.md): on Linux and macOS, `Skia_FileLoader.SearchForFile`
 does not find a file beside the map that the map names with a Windows path. The fix is done on
@@ -65,8 +65,6 @@ A draft is implemented only after @Pauli approves it as a ticket.
   outside it. @Pauli returns to it later (Nov 25).
 - **Offering upstream.** The fix branches (003, 015 to 021) are not offered yet. @Pauli returns to it later (Nov 25).
 - **Ticket 035.** His try of the export from the trial package 4.0.455.220.
-- **Ticket 037.** His try of the trial package 4.0.457.220 (Linux), and his word to merge `feature/one-palette-stack`
-  into `dev`.
 - **Ticket 038.** His word to merge `fix/backslashes-in-referenced-file-paths` into `dev`.
 
 ## The decisions that bind the next steps
