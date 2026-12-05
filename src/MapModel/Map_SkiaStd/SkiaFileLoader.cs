@@ -103,7 +103,28 @@ namespace PurplePen.MapModel
             return newMap;
         }
 
+        /// <summary>
+        /// Search for a file at its path, then by its file name in the base path. A map file made on Windows separates the
+        /// folders of its paths with backslashes, which are no separators on the other platforms, so a path that is not
+        /// found is searched again with its backslashes as slashes.
+        /// </summary>
+        /// <param name="path">Path of the file, as the map names it.</param>
+        /// <returns>The path of the file that was found, or null if the file isn't found.</returns>
         public string SearchForFile(string path)
+        {
+            string filePath = SearchAtPathOrInBasePath(path);
+            if (filePath == null && path != null && path.IndexOf('\\') >= 0)
+                filePath = SearchAtPathOrInBasePath(path.Replace('\\', '/'));
+            return filePath;
+        }
+
+        /// <summary>
+        /// Search for a file at its path, then by its file name in the base path, with the folder separators of this
+        /// platform.
+        /// </summary>
+        /// <param name="path">Path of the file.</param>
+        /// <returns>The path of the file that was found, or null if the file isn't found.</returns>
+        private string SearchAtPathOrInBasePath(string path)
         {
             try {
                 if (File.Exists(path))
