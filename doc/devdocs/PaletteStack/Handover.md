@@ -49,9 +49,9 @@ Ticket [029](tickets/029-ocad-float-strings.md), the float errors of the OCAD ex
 
 ## Next steps
 
-1. The draft [035](tickets/035-vector-file-structure.md), the common structure of the vector files with the content of
-   `Map`, and the flag that leaves the content out. It is planned, and it waits on @Pauli's approval (Dec 5). The PDF
-   ticket uses the same structure.
+1. Ticket [035](tickets/035-vector-file-structure.md), the common structure of the vector files with the content of
+   `Map`, and the flag that leaves the content out. @Pauli approved it (Dec 5), and it is under way on
+   `feature/vector-file-structure`, rooted at `dev`. The PDF ticket uses the same structure.
 2. The ticket of the PDF encoding, which ticket 010 separated: the same structure of the vector files. The oracle of
    ticket 027 gives OCAD's appearance of B and α in PDF.
 3. The tickets of the Skia abstractions for the runs of dashes and the repeated placements, and of the anti-aliasing
@@ -63,7 +63,6 @@ A draft is implemented only after @Pauli approves it as a ticket.
 
 ## Waiting on @Pauli
 
-- **The approval of the draft [035](tickets/035-vector-file-structure.md)** (Dec 5).
 - **The scope of the epic.** [Ticket 000](tickets/000-palette-stack.md) is a draft. The transparency flattening is
   outside it. @Pauli returns to it later (Nov 25).
 - **Offering upstream.** The fix branches (003, 015 to 021) are not offered yet. @Pauli returns to it later (Nov 25).
@@ -138,6 +137,8 @@ decisions of the process are in force. [Record.md](Record.md), "Decisions", give
   of short paths belongs where the symbols come into the map (@Pauli, Dec 4).
 - **The known differences of the union form.** The cases of the union form that differ at their lines of 0.01 mm are
   known differences (@Pauli, Dec 5). `RenderingComparisonTests.KnownDifferences` sets them apart, each still compared.
+- **Ticket 035 resolves its own questions.** The session resolves a question of ticket 035 itself, unless the knock-on
+  effects of its solution are unreasonable and cannot be repaired (@Pauli, Dec 5).
 - **The round trip of the content of `Map`.** A reader in the tests reads the content of a vector file back into a
   `Map`, which the Skia encoding draws the same, pixel for pixel, as the original. The application does not get the
   reader (@Pauli, Dec 5, question 1 of the draft 035).

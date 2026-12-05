@@ -9,8 +9,6 @@ PDF:n tiketti käyttää samaa rakennetta. Tiedoston avaaminen ei kuulu tähän 
 
 **Hyväksymiskriteerit**
 
-<!-- Luonnoksen kriteerit ovat alustavia. -->
-
 - [] Sisältö: tiedosto kantaa kunkin piirtämänsä `Map`in koko sisällön sivuista riippumatta: musteet (`Ink`),
   palettivärit (`SymColor`) palettijärjestyksessä mustekomponentteineen, peittävyyksineen, sekoitustiloineen ja
   päällepainatuksineen, symbolimäärittelyt (`SymDef`) osineen, symbolit (`Symbol`) symbolin avaimineen (`Symbol.Key`)
@@ -73,9 +71,10 @@ PDF:n tiketti käyttää samaa rakennetta. Tiedoston avaaminen ei kuulu tähän 
   viety SVG kantaa sisällön.
 
 **Lisätiedot**
-- **Luonnos.** Tätä ei toteuteta. @Pauli hyväksyy sen ensin tiketiksi, joka ei ole enää luonnos, ja vasta sitten se
-  toteutetaan ([README.md](../README.md), "Tickets"). Haara on `feature/vector-file-structure` (ehdotettu nimi), ja se
-  juurtuu `dev`iin.
+- **Hyväksytty** (@Pauli, 5.12.): luonnos hyväksyttiin tiketiksi istunnon valintoineen, ehdotettuine nimineen ja
+  luvalla tallentaa baselinet, jotka se siirtää. Haara on `feature/vector-file-structure`, ja se juurtuu `dev`iin.
+  @Pauli: "toteuta se parhaasi mukaan ja ratkaise kysymykset itse, jos ratkaisuilla ei ole kohtuuttomia ja
+  korjaamattomia kerrannaisvaikutuksia".
 - **Nykytila.** SVG:n metatiedot (`SvgDocument.WriteMetadata`, tiketin 030 kriteeri "Metatiedot") ovat
   `npp:document version="1"`, ja siinä kunkin kartan tietue `npp:map` (numero, nimi, näkymät) georeferointeineen,
   palettivärien taulukko `npp:color` (asema, nimi, CMYK-arvot, päällepainatus), symbolimäärittelyjen taulukko
@@ -145,12 +144,12 @@ PDF:n tiketti käyttää samaa rakennetta. Tiedoston avaaminen ei kuulu tähän 
   - Sisällön kuvadata on baselineissa tiivisteenä kuten muu upotettu data.
 - **Rajaus:** PDF:n koodaus ja sisällön kantaminen PDF:ssä ovat PDF:n tiketissä. Tiedoston avaaminen ei kuulu epiciin.
   Läpinäkyvyyden litistys, piirtotilat ja yksi palettipino kaikille kartoille eivät kuulu tähän.
-- **Luonnoksen kysymykset:** istunto kysyy ne yksi kerrallaan ennen kuin se suunnittelee loput ("Questions early").
+- **Kysymykset:** istunto kysyi ne yksi kerrallaan ennen kuin se suunnitteli loput ("Questions early").
   1. Miten testit tarkistavat, että tiedosto kantaa `Map`in sisällön: lukija testeissä ja kierros, vai odotettu teksti
      ilman lukijaa? Ratkesi 5.12.: @Pauli valitsi vaihtoehdon 1, lukijan testeissä ja kierroksen (kriteeri "Testit").
 
-  Suunnitelmassa ei ole muita kysymyksiä @Paulille: muut valinnat seuraavat päätöksistä tai ovat istunnon omia, ja ne
-  on lueteltu yllä. Luonnos odottaa hyväksyntää (5.12.).
+  Suunnitelmassa ei ollut muita kysymyksiä @Paulille: muut valinnat seuraavat päätöksistä tai ovat istunnon omia, ja ne
+  on lueteltu yllä.
 
 **Erotetut alatehtävät**
 

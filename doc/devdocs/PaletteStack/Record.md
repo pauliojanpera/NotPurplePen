@@ -1261,6 +1261,12 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
     however short the piece is (`Skia_PathGeometry.ContoursHold`).
   - The translations of the setting use the term of transparency flattening that the graphics software of each
     language uses, as `../Translations/terms.csv` has no word of the text.
+- **The approval of ticket 035** (Dec 5). @Pauli approved the draft [035](tickets/035-vector-file-structure.md) as a
+  ticket, with the choices of the session, the names that it proposes and the permission to record the baselines that
+  it moves: "1. hyväksyn luonnoksen tiketiksi. toteuta se parhaasi mukaan ja ratkaise kysymykset itse, jos
+  ratkaisuilla ei ole kohtuuttomia ja korjaamattomia kerrannaisvaikutuksia." So the session resolves the questions of
+  the ticket itself, and asks only when the knock-on effects of a solution are unreasonable and cannot be repaired. The
+  ticket is under way on `feature/vector-file-structure`, rooted at `dev`.
 - **The plan of the draft 035** (Dec 5). After question 1, @Pauli asked the session to move `docs/process-coordination`
   to the record of the answer (abc4ec34), to plan the rest of the draft and to ask. The session moved the branch and
   planned the rest. It found no other question for @Pauli: the other choices follow from the decisions or are its own,
