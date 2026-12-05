@@ -6,17 +6,19 @@ käännökset.
 
 **Hyväksymiskriteerit**
 
-- [] Kuvat: unionimuodon SVG tarkistetaan Chromiumissa Skian koodauksen vaiheen 2 piirtoa vastaan kuten tiketissä 030
+- [x] Kuvat: unionimuodon SVG tarkistetaan Chromiumissa Skian koodauksen vaiheen 2 piirtoa vastaan kuten tiketissä 030
   (tiketin 032 kriteeri "Kuvat"). Ero perusmuotoon kirjataan: reunapikseleissä, joissa yhden symbolin osat kohtaavat,
   unionimuoto antaa unionin peiton.
-- [] Käännökset: unionimuodon asetuksen teksti (`CreateSvgCourses_checkBoxUnionForm_Text`, "Write the union form for
+- [x] Käännökset: unionimuodon asetuksen teksti (`CreateSvgCourses_checkBoxUnionForm_Text`, "Write the union form for
   transparency flattening") on käännöstyön 26 käännetyllä kielellä, käännöstyön termein (`../../Translations/Terms.md`).
   Ca, he, id, ku, vec ja zh-HK eivät ole käännettyjä kieliä (@Pauli, 16.11.). Tämä on tiketin 032 kriteerin
   "Toimitettava sovellus" loppuosa: @Pauli kokeili viennin trial-paketista 4.0.438.220.
-- [] Tiketti 032: sen kriteerit "Kuvat" ja "Toimitettava sovellus" merkitään, kun tämä tiketti on tehty.
-- [] Ajot: täysi ajo (`wip/linux/<nimi>`, `--base dev`) ja SVG-silmukka menevät läpi.
+- [x] Tiketti 032: sen kriteerit "Kuvat" ja "Toimitettava sovellus" merkitään, kun tämä tiketti on tehty.
+- [x] Ajot: täysi ajo (`wip/linux/<nimi>`, `--base dev`) ja SVG-silmukka menevät läpi.
 
 **Lisätiedot**
+
+- **Yhdistetty deviin** (@Pauli, 5.12.): a592cc3a, jonka puu on kärjen täyden ajon 47452920188 puu.
 
 - **Päätökset:**
   - Unioni ottaa jokaisen viivamuodon pituudesta riippumatta (@Pauli, 4.12., vaihtoehto A istunnon kysymykseen): "A.
@@ -56,7 +58,7 @@ käännökset.
     mm: istunto otti senkin tunnetuksi eroksi, koska päätös koski näitä kymmentä tapausta, vaikka sen peruste puhuu
     enintään 0,01 mm:n viivoista.
 
-- **Toteutus** (haara `feature/svg-union-form-finish`, 34294411, juurtuu deviin e92943d7, ei yhdistetty):
+- **Toteutus** (haara `feature/svg-union-form-finish`, 34294411, juurtuu deviin e92943d7):
   - 23b5cdce kirjoittaa jokaisen kartta-alueen ja kuviotäytön tapauksen myös unionimuodossa (`<nimi>_union`,
     `ComparisonCase.UnionForm`) kartasta, joka tekee unioninsa Skian geometrisilla muunnoksilla, ja vertaa Chromiumin
     kuvaa tapauksen perusmuodon viitekuvaan (`ComparisonCase.ReferenceName`), koska Skian koodaus piirtää molemmat
@@ -81,8 +83,8 @@ käännökset.
     47437699362, trial 4.0.446.220) ja 0db28647:n (9f243464: Tests 47448274530, Build 47448274520, trial 4.0.448.220)
     päättyivät tuloksella success. c651a948:n Tests 47445932737 (a58b38e7) kaatui Visual C++ 2010 -ajonaikaisen
     kirjaston asennukseen ryhmässä PurplePen, ja sen Build 47445932735 (trial 4.0.447.220) meni läpi. Kärjen 34294411
-    täysi ajo (523c9322: Tests 47452920188, Build 47452919998, trial 4.0.452.220) ja SVG-silmukka 47452910232
-    (`svg/svg-union-form-finish` 39b955ce) olivat käynnissä 5.12., ja Build meni läpi.
+    täysi ajo (523c9322: Tests 47452920188, Build 47452919998, trial 4.0.452.220) meni läpi, ja sen SVG-silmukka
+    47452910232 (`svg/svg-union-form-finish` 39b955ce) antoi 1061 läpi, 0 epäonnistunutta ja 10 tunnettua eroa.
 
 - **Istunnon ratkaisut toteutuksessa** (5.12.; Record.md, "The choices of the session in ticket 034"):
   - Tunnettu ero erotetaan kuten selaintarkistus erottaa dokumenttinsa (`SetApartDocument`): tapausta verrataan

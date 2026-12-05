@@ -49,10 +49,10 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
   elementit ottavat osoittimen osumatestin (`pointer-events="fill"`) ja kantavat viittaukset kuten perusmuodossa
   (päätös "The back-references of the drawn objects" 25.11.). Unionin täyttö viittaa palettileikkuriinsa ja sen kautta
   palettiväriinsä, peittoprototyyppiinsä ja karttaansa.
-- [ ] Kuvat: unionimuodon SVG tarkistetaan Chromiumissa Skian koodauksen vaiheen 2 piirtoa vastaan kuten tiketissä
+- [x] Kuvat: unionimuodon SVG tarkistetaan Chromiumissa Skian koodauksen vaiheen 2 piirtoa vastaan kuten tiketissä
   030. Ero perusmuotoon kirjataan: reunapikseleissä, joissa yhden symbolin osat kohtaavat, unionimuoto antaa unionin
   peiton.
-- [ ] Toimitettava sovellus: asetus on Avalonian dialogissa (`CreateSvgCoursesDialog`) käännöksineen, ja @Pauli on
+- [x] Toimitettava sovellus: asetus on Avalonian dialogissa (`CreateSvgCoursesDialog`) käännöksineen, ja @Pauli on
   kokeillut vientiä trial-paketista.
 - [x] Ajot: täysi ajo (`wip/linux/<nimi>`, `--base dev`) ja SVG-silmukka menevät läpi.
 
@@ -65,8 +65,8 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
   tulevat neliöllisinä Bezier-käyrinä ("Eikö tämän voi ymmärtää niin, että käyrät on 'säilytetty' kun niitä ei ole
   kategorisesti muutettu murtoviivoiksi?"); yksi kuviotäyttö palettileikkurin unionin alla antaa samat viivat kuin
   ryppäittäiset täytöt; ja osumakerros käyttää arvoa `pointer-events:painted`. "Unioni on oikea" täyttyy tiketin 033
-  ajoilla. Unionimuodon vertailu Chromiumissa ("Kuvat") ja asetuksen käännökset ("Toimitettava sovellus") tehdään
-  tiketissä [034](034-svg-union-form-finish.md).
+  ajoilla. Unionimuodon vertailu Chromiumissa ("Kuvat") ja asetuksen käännökset ("Toimitettava sovellus") tehtiin
+  tiketissä [034](034-svg-union-form-finish.md), joka yhdistettiin deviin 5.12. (a592cc3a).
 
 - **Epäonnistui** (@Pauli, 3.12.: "tuo 58 minuuttia on liikaa, kun onnistumista ei ole nähty"). Kriteeri "Unioni on
   oikea" jää täyttymättä: `TeanawayValley.ocd`:n ruskean unioni ei valmistunut 58 minuutissa, ja `teanaway.omap` jäi

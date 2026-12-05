@@ -42,24 +42,20 @@ the strategy `ours` into `dev-next` (b0221bdff, Nov 25), whose tree it keeps (a7
 
 Tickets [030](tickets/030-svg-encoding.md), the SVG export with the base form of the SVG encoding,
 [032](tickets/032-svg-union-form.md), its union form, and [033](tickets/033-union-duration.md), the duration of the
-union, are in `dev` (383374cb, Dec 4). Ticket [034](tickets/034-svg-union-form-finish.md), the comparison of the union
-form in Chromium and the translations of its setting, is on `feature/svg-union-form-finish` at 34294411c, with its
-description [prs/034-svg-union-form-finish.md](prs/034-svg-union-form-finish.md).
+union, are in `dev` (383374cb, Dec 4), and ticket [034](tickets/034-svg-union-form-finish.md), the comparison of the
+union form in Chromium and the translations of its setting, since Dec 5 (a592cc3a).
 
 Ticket [029](tickets/029-ocad-float-strings.md), the float errors of the OCAD export, waits by @Pauli's word (Nov 24).
 
 ## Next steps
 
-1. Ticket [034](tickets/034-svg-union-form-finish.md): read the full run of its tip and its SVG loop, which the ticket
-   names; when they pass, mark the criteria of 034 and the criteria "Kuvat" and "Toimitettava sovellus" of 032, add
-   its row to "Branches" of [Record.md](Record.md), and merge it into `dev` (@Pauli, Dec 5).
-2. The ticket of the common structure of the vector files with the content of `Map`, and of the flag that leaves the
+1. The ticket of the common structure of the vector files with the content of `Map`, and of the flag that leaves the
    content out. Ask its questions early, and give it to @Pauli for approval. The PDF ticket uses the same structure.
-3. The ticket of the PDF encoding, which ticket 010 separated: the same structure of the vector files. The oracle of
+2. The ticket of the PDF encoding, which ticket 010 separated: the same structure of the vector files. The oracle of
    ticket 027 gives OCAD's appearance of B and α in PDF.
-4. The tickets of the Skia abstractions for the runs of dashes and the repeated placements, and of the anti-aliasing
+3. The tickets of the Skia abstractions for the runs of dashes and the repeated placements, and of the anti-aliasing
    of the pattern fills in the Skia encoding, which ticket 010 separated, are not written.
-5. The tickets of the rendering modes (the overprinting that the inks simulate, the ink separations and the blend mode
+4. The tickets of the rendering modes (the overprinting that the inks simulate, the ink separations and the blend mode
    by ink) and of one palette stack for all the maps are not written (ticket 010). The draft 031 waits on the first.
 
 A draft is implemented only after @Pauli approves it as a ticket.
