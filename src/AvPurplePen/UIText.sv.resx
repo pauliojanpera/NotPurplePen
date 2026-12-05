@@ -3692,6 +3692,9 @@ För att skriva ut tävlingskartor är det rekommenderat att banorna exporteras 
   <data name="CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text" xml:space="preserve">
     <value>Rita ytmönster och streckade linjer som separata former</value>
   </data>
+  <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
+    <value>Skriv unionsformen för förenkling av genomskinlighet</value>
+  </data>
   <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
     <value>Välj en mapp för SVG-filerna</value>
   </data>

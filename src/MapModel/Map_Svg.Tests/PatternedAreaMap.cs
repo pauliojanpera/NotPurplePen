@@ -58,7 +58,16 @@ namespace Map_Svg.Tests
         // squares: where the squares lie and how each lays out its pattern.
         public static Map Create(bool irregular, AreaSymDef.PatternFillMode fillMode, params Square[] squares)
         {
-            Map map = CreateEmptyMap();
+            return Create(null, irregular, fillMode, squares);
+        }
+
+        // Create the map of Create that makes its derived values, such as the unions of its palette cutters, with the
+        // geometric conversions.
+        // pathGeometry: the geometric conversions, or null.
+        // irregular, fillMode, squares: as Create takes them.
+        public static Map Create(IPathGeometry pathGeometry, bool irregular, AreaSymDef.PatternFillMode fillMode, params Square[] squares)
+        {
+            Map map = CreateEmptyMap(pathGeometry);
             using (map.Write()) {
                 SymColor color = map.AddColor("Brown", 1, 0, 0.56F, 1, 0.18F, false);
 
@@ -98,7 +107,16 @@ namespace Map_Svg.Tests
         // squares: where the squares lie and how each lays out its hatching.
         public static Map CreateHatched(params Square[] squares)
         {
-            Map map = CreateEmptyMap();
+            return CreateHatched(null, squares);
+        }
+
+        // Create the map of CreateHatched that makes its derived values, such as the unions of its palette cutters, with
+        // the geometric conversions.
+        // pathGeometry: the geometric conversions, or null.
+        // squares: as CreateHatched takes them.
+        public static Map CreateHatched(IPathGeometry pathGeometry, params Square[] squares)
+        {
+            Map map = CreateEmptyMap(pathGeometry);
             using (map.Write()) {
                 SymColor blue = map.AddColor("Blue", 2, 1, 0.1F, 0, 0, false);
                 SymColor green = map.AddColor("Green", 1, 0.76F, 0, 0.91F, 0, false);
@@ -132,9 +150,10 @@ namespace Map_Svg.Tests
         }
 
         // Create a map without colors, symbols or objects, which measures text with Skia.
-        private static Map CreateEmptyMap()
+        // pathGeometry: the geometric conversions that make its derived values, or null.
+        private static Map CreateEmptyMap(IPathGeometry pathGeometry)
         {
-            return new Map(new Skia_TextMetrics(), new Skia_FileLoader(System.AppContext.BaseDirectory));
+            return new Map(new Skia_TextMetrics(), new Skia_FileLoader(System.AppContext.BaseDirectory), pathGeometry);
         }
 
         // Add squares of an area symbol to a map.

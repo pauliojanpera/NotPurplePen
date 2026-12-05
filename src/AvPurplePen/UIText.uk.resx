@@ -3500,6 +3500,9 @@
   <data name="CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text" xml:space="preserve">
     <value>Малювати візерунки площ і пунктирні лінії як окремі фігури</value>
   </data>
+  <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
+    <value>Записувати форму об’єднання для зведення прозорості</value>
+  </data>
   <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
     <value>Виберіть папку для файлів SVG</value>
   </data>

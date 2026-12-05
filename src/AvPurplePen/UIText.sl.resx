@@ -1425,6 +1425,9 @@
   <data name="CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text" xml:space="preserve">
     <value>Nariši ploskovne vzorce in črtkane črte kot ločene oblike</value>
   </data>
+  <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
+    <value>Zapiši obliko unije za sploščitev prosojnosti</value>
+  </data>
   <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
     <value>Izberi mapo za SVG datoteke</value>
   </data>

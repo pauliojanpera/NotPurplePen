@@ -3717,6 +3717,9 @@ Yarışma haritalarını yazdırmak için kursların OCAD dosyalarına aktarılm
   <data name="CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text" xml:space="preserve">
     <value>Alan desenlerini ve kesikli çizgileri ayrı şekiller olarak çiz</value>
   </data>
+  <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
+    <value>Saydamlık düzleştirme için birleşim biçimini yaz</value>
+  </data>
   <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
     <value>SVG dosyaları için bir klasör seçin</value>
   </data>

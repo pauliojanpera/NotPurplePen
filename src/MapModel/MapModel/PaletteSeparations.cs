@@ -386,12 +386,6 @@ namespace PurplePen.MapModel
         // operations of Skia make the conics quadratic Bezier curves within it (Skia_PathGeometry.Unite).
         public const float UnionTolerance = 0.0001F;
 
-        // The shortest path of a stroked shape that the union takes, in the coordinates of the map: a shorter path is left
-        // out, as OCAD leaves out such paths (@Pauli, Dec 3). The path operations of Skia gave no union of a closed loop of
-        // a cliff of McHugh Creek.omap, 0.15 by 0.08 mm with a pen of 0.2 mm, and about 0.34 mm long. The value is not
-        // measured in OCAD yet.
-        public const float ShortestStrokedPath = 0.5F;
-
         // The distance within which two outlines meet, in the coordinates of the map: 0.05 mm. The outlines that meet,
         // directly or through others, are an outline cluster, which the geometric conversions unite. A line of the union
         // of a cluster lies within a hundred tolerances of the union (0.01 mm) of the outlines that it unites, as the
@@ -560,19 +554,6 @@ namespace PurplePen.MapModel
             return path.Concat(groupUnion).ToList();
         }
 
-        // Whether a clipping object is a stroked path shorter than the shortest that the union takes (ShortestStrokedPath),
-        // measured along the path of the shape in the coordinates of the map at its first pose.
-        // clippingObject: the clipping object.
-        internal static bool IsShortStrokedPath(ClippingObject clippingObject)
-        {
-            StrokedShape stroked = clippingObject as StrokedShape;
-            PathShape path = (stroked == null) ? null : stroked.Shape as PathShape;
-            if (path == null)
-                return false;
-            SinglePlacement placement = clippingObject.Placement as SinglePlacement ?? ((RepeatedPlacement)clippingObject.Placement).Expand()[0];
-            return ShapeOutlines.MeasureLength(path.Parts) * ShapeOutlines.GetLargestScale(placement.Matrix) < ShortestStrokedPath;
-        }
-
         // Make the union of the clipping objects. The long stroke shapes are cut at free positions (StrokeShapeCut), the
         // outlines that meet are united together as outline clusters, and the assembly of the union joins the unions of
         // the clusters, which do not meet, into one path (UnionAssembly).
@@ -587,8 +568,6 @@ namespace PurplePen.MapModel
             List<StrokeShapeCut.Candidate> candidates = new List<StrokeShapeCut.Candidate>();
             foreach (SymbolCoverage coverage in symbolCoverages) {
                 foreach (ClippingObject clippingObject in coverage.ClippingObjects) {
-                    if (IsShortStrokedPath(clippingObject))
-                        continue;
                     List<FilledPath> objectOutlines = clippingObject.GetOutlines(pathGeometry, StrokeShapeTolerance).Where(outline => !outline.Bounds.IsEmpty).ToList();
                     StrokeShapeCut.Candidate candidate = (objectOutlines.Count == 1) ? StrokeShapeCut.GetCandidate(clippingObject, objectOutlines[0], pathGeometry) : null;
                     foreach (FilledPath outline in objectOutlines) {

@@ -3575,6 +3575,9 @@ Võisluste jaoks on soovitav eksportida radade failid OCADi formaati (menüüst 
   <data name="CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text" xml:space="preserve">
     <value>Joonista alade mustrid ja kriipsjooned eraldi kujunditena</value>
   </data>
+  <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
+    <value>Kirjuta ühendi vorm läbipaistvuse lamendamiseks</value>
+  </data>
   <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
     <value>Vali kaust SVG failide jaoks</value>
   </data>

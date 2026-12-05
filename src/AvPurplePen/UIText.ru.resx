@@ -375,4 +375,7 @@
     <value>Содержимое:</value>
     <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
   </data>
+  <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
+    <value>Записывать форму объединения для сведения прозрачности</value>
+  </data>
 </root>

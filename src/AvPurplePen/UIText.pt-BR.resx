@@ -3612,6 +3612,9 @@ Para a impressão dos mapas da competição, sugere-se exportar os percursos par
   <data name="CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text" xml:space="preserve">
     <value>Desenhar padrões de área e linhas tracejadas forma a forma</value>
   </data>
+  <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
+    <value>Escrever a forma de união para o nivelamento de transparência</value>
+  </data>
   <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
     <value>Selecionar uma pasta para os arquivos SVG</value>
   </data>
