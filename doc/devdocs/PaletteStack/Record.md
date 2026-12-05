@@ -1262,6 +1262,13 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
     however short the piece is (`Skia_PathGeometry.ContoursHold`).
   - The translations of the setting use the term of transparency flattening that the graphics software of each
     language uses, as `../Translations/terms.csv` has no word of the text.
+- **The background map and the support of several maps** (Dec 5). @Pauli named the confusion of the concepts: "Purple
+  Pen sisäisesti piirtää radan erillisenä Mapina, joka liitetään taustakarttaan renderöinnissä. Eli tavallaan
+  PurplePenissä on tuki useille kartoille, muttei useille taustakartoille. Ja monikarttatuella minä tarkoitan juuri
+  tukea useille taustakartoille - ja sitä ei toteuteta nyt, mutta tiketissä huolehditaan, ettei myöhempi toteutus
+  esty." The session added *taustakartta* (background map) to the glossary with his words, and the draft 037 uses it:
+  the place of the course is a palette color of the background map, so a later support of several background maps can
+  give each its place.
 - **Question 1 of the draft 037** (Dec 5). @Pauli chose option 1, the event keeps the place of the course for each
   map, and asked whether it belongs rather to a later ticket that adds the support of several maps: "joo 1, mutta
   olisiko tämä paremminkin mahdollisen myöhemmän monikarttatuen lisäävän tiketin vastuualaa?" The session split it so:

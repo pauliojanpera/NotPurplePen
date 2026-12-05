@@ -334,6 +334,10 @@ The section "Words that are not names" lists the words that are not used as name
 - **`SymLayer.Normal`** · tavallinen taso · *normal layer* — The layer between the image layer and the layout layer. It
   holds the transparency groups of the palette colors in palette order, as a group of layers holds layers in image
   editing.
+- **taustakartta** · *background map* (`Event.mapFileName`, `Event.mapType`) — The map of an event, on which the courses
+  are drawn: an OCAD or Mapper map, which is a `Map`, or a bitmap or a PDF. The course map is a `Map` of its own, which
+  `MapDisplay` draws with the background map, so Purple Pen draws several maps but has one background map. The support
+  of several background maps is *monikarttatuki* (@Pauli, Dec 5).
 - **ratakartta** · *course map* (`CourseLayout.RenderToMap`) — The map of the courses is a `Map` of its own, so the same
   pass 1 applies to it. One palette stack is for all the maps. Upstream makes it again when its `CourseLayout` changes
   (`MapDisplay.SetCourse`). The symbol keys of its symbols come from `EventDB` (`Symbol.Key`).
