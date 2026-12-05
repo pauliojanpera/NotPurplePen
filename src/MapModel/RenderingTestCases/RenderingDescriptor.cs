@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Globalization;
 using System.IO;
+using PurplePen.Graphics2D;
 using PurplePen.MapModel;
 
 namespace RenderingTestCases
@@ -61,7 +62,15 @@ namespace RenderingTestCases
         // Load the map that the descriptor names, measuring its text with Skia and finding its templates beside it.
         public Map LoadMap()
         {
-            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(DirectoryName));
+            return LoadMap(null);
+        }
+
+        // Load the map that the descriptor names, measuring its text with Skia, finding its templates beside it, and making
+        // its derived values, such as the unions of its palette cutters, with the geometric conversions.
+        // pathGeometry: the geometric conversions, or null for a map that makes no derived value with them.
+        public Map LoadMap(IPathGeometry pathGeometry)
+        {
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(DirectoryName), pathGeometry);
             InputOutput.ReadFile(MapFilePath, map);
             return map;
         }

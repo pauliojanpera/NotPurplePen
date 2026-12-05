@@ -3577,6 +3577,9 @@
   <data name="CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text" xml:space="preserve">
     <value>將區域圖樣和虛線繪製為個別圖形</value>
   </data>
+  <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
+    <value>寫出用於透明度平面化的聯集形式</value>
+  </data>
   <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
     <value>選擇SVG檔案的資料夾</value>
   </data>

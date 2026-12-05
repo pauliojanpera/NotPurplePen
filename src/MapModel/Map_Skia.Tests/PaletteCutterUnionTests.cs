@@ -106,8 +106,8 @@ namespace Map_Skia.Tests
             return ToSkPath(((PathShape)union.Shape).Parts, fillRule);
         }
 
-        // The outlines of the clipping objects of a palette cutter that its union takes, as Skia paths in the coordinates of
-        // the map: all but the stroked paths shorter than PaletteCutter.ShortestStrokedPath.
+        // The outlines of the clipping objects of a palette cutter, which its union takes, as Skia paths in the coordinates
+        // of the map.
         // cutter: the palette cutter.
         // pathGeometry: the geometric conversions.
         static List<SKPath> Outlines(PaletteCutter cutter, IPathGeometry pathGeometry)
@@ -115,8 +115,6 @@ namespace Map_Skia.Tests
             List<SKPath> outlines = new List<SKPath>();
             foreach (SymbolCoverage coverage in cutter.SymbolCoverages) {
                 foreach (ClippingObject clippingObject in coverage.ClippingObjects) {
-                    if (PaletteCutter.IsShortStrokedPath(clippingObject))
-                        continue;
                     foreach (FilledPath outline in clippingObject.GetOutlines(pathGeometry, PaletteCutter.StrokeShapeTolerance))
                         outlines.Add(ToSkPath(outline.Parts, outline.FillRule));
                 }
@@ -386,6 +384,24 @@ namespace Map_Skia.Tests
             using (map.Read()) {
                 PaletteSeparation brown = map.PaletteSeparations.First(separation => separation.Color.Name == "Brown");
                 PaletteCutter cutter = brown.Cutters.Single();
+                using (SKPath union = UnionPath(cutter, AreaFillMode.Winding))
+                    Assert.That(CountThickDifferingSamples(Outlines(cutter, map.PathGeometry), union, 20), Is.EqualTo(0));
+            }
+        }
+
+        [Test]
+        public void UnionOfTheBlackOfLordHillIsRight()
+        {
+            // The full coverage of the black palette color of LordHill.ocd, which takes the short cliffs: the path operations
+            // of Skia united a short cliff with three dots of a vegetation boundary, 0.25 mm wide, two of them on each other,
+            // and left out the third without a failure, and the union differed at 4 thick samples
+            // (Skia_PathGeometry.ContoursHold).
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(System.IO.Path.GetDirectoryName(TestUtil.GetTestFile("skia_render\\LordHill.ocd"))),
+                              new Skia_PathGeometry());
+            InputOutput.ReadFile(TestUtil.GetTestFile("skia_render\\LordHill.ocd"), map);
+            using (map.Read()) {
+                PaletteSeparation black = map.PaletteSeparations.First(separation => separation.Color.Name == "Black");
+                PaletteCutter cutter = black.Cutters.Single(each => each.Prototype == CoveragePrototype.FullCoverage);
                 using (SKPath union = UnionPath(cutter, AreaFillMode.Winding))
                     Assert.That(CountThickDifferingSamples(Outlines(cutter, map.PathGeometry), union, 20), Is.EqualTo(0));
             }

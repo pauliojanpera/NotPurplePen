@@ -3713,6 +3713,9 @@
   <data name="CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text" xml:space="preserve">
     <value>Рисувай шарките на площите и прекъснатите линии като отделни фигури</value>
   </data>
+  <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
+    <value>Записвай обединената форма за изравняване на прозрачността</value>
+  </data>
   <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
     <value>Избери папка за SVG файловете</value>
   </data>

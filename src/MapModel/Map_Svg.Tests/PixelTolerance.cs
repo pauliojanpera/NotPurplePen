@@ -34,6 +34,17 @@ namespace Map_Svg.Tests
         // than real ones.
         public static readonly PixelTolerance Text = new PixelTolerance(1, 4, 1, 80, 0.4);
 
+        // The tolerance of a case in the union form of the SVG export, which writes each palette cutter as one fill under a
+        // clip path of its union (ticket 032), compared with the reference image of its case in the base form. Chromium
+        // anti-aliases the edges of the clip where Skia anti-aliases each shape on its own: the union fills the edge pixels
+        // where the parts of a symbol meet, which the separate shapes leave lighter, and a text run is the outlines of its
+        // glyphs. In the SVG loop 47445928929, 15 of the 186 cases in the union form fell outside Default. At edges, the
+        // joins of the dashes of the double lines of dbldashlengths did by 67 levels and the areas of isomarea by 8, and
+        // within the edge levels of Text they pass, so the edge levels are those of Text. The other 10 fell outside at lines
+        // a fifth of a pixel wide or less, by 7 to 31 levels, and stay outside here: they are known differences
+        // (RenderingComparisonTests.KnownDifferences).
+        public static readonly PixelTolerance UnionForm = new PixelTolerance(1, 4, 1, 80, 0.4);
+
         // No tolerance at all, for shapes on whole pixels, which every rasterizer draws alike.
         public static readonly PixelTolerance Exact = new PixelTolerance(0, 0, 0, 0, 0);
 
