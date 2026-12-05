@@ -161,12 +161,8 @@ PDF:n tiketti käyttää samaa rakennetta. Tiedoston avaaminen ei kuulu tähän 
   - Sisällön kuvadata on baselineissa tiivisteenä kuten muu upotettu data.
 - **Rajaus:** PDF:n koodaus ja sisällön kantaminen PDF:ssä ovat PDF:n tiketissä. Tiedoston avaaminen ei kuulu epiciin.
   Läpinäkyvyyden litistys, piirtotilat ja yksi palettipino kaikille kartoille eivät kuulu tähän.
-- **Kysymykset:** istunto kysyi ne yksi kerrallaan ennen kuin se suunnitteli loput ("Questions early").
-  1. Miten testit tarkistavat, että tiedosto kantaa `Map`in sisällön: lukija testeissä ja kierros, vai odotettu teksti
-     ilman lukijaa? Ratkesi 5.12.: @Pauli valitsi vaihtoehdon 1, lukijan testeissä ja kierroksen (kriteeri "Testit").
-
-  Suunnitelmassa ei ollut muita kysymyksiä @Paulille: muut valinnat seuraavat päätöksistä tai ovat istunnon omia, ja ne
-  on lueteltu yllä.
+- **Sisällön tarkistus** (@Pauli, 5.12., kysymys 1): testien lukija lukee sisällön takaisin, ja kierros tarkistaa
+  sen (kriteeri "Testit").
 
 **Erotetut alatehtävät**
 

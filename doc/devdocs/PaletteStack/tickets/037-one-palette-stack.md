@@ -97,16 +97,9 @@ tiketti ei sulje niitä pois. Monikarttatukea ei rakenneta eikä testata tässä
 - **Rajaus:** useat kartat tapahtumassa: karttojen luettelo ja piirtoalueet, paikan tallennus kartoittain, sen oletus
   ja vahvistus sekä radan purppuran lähde useasta kartasta (kysymys 1). PDF:n koodaus, piirtotilat, läpinäkyvyyden
   litistys ja OCAD-vienti eivät kuulu tähän.
-- **Kysymykset** ("Questions early"):
-  1. Mistä radan paikka kunkin kartan palettijärjestyksessä tulee? Ratkesi 5.12.: vaihtoehto 1, tapahtuma pitää
-     paikan kullekin kartalle, jaettuna niin, että tämä tiketti tekee pinosta karttakohtaisen ja ottaa tapahtuman
-     ainoan kartan paikan kentästä `mapLayerForLowerPurple` kuten nyt. Paikan tallennus kartoittain, sen oletus ja
-     vahvistus sekä radan purppuran lähde kuuluvat myöhempään monikarttatukeen. @Pauli: "joo 1, mutta olisiko tämä
-     paremminkin mahdollisen myöhemmän monikarttatuen lisäävän tiketin vastuualaa?" Toinen vaihtoehto oli paikka vain
-     kartan omista rataväreistä.
-
-  Suunnitelmassa ei ollut muita kysymyksiä @Paulille: muut valinnat seuraavat päätöksistä tai ovat istunnon omia, ja ne
-  on lueteltu yllä.
+- **Radan paikka** (@Pauli, 5.12., kysymys 1): pino ottaa radan paikan kunkin kartan palettijärjestyksessä, ja
+  tapahtuman ainoan kartan paikka tulee kentästä `CourseAppearance.mapLayerForLowerPurple` kuten nyt. Paikan
+  tallennus kartoittain, sen oletus ja vahvistus sekä radan purppuran lähde kuuluvat myöhempään monikarttatukeen.
 
 **Erotetut alatehtävät**
 
