@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:npp="https://pauliojanpera.github.io/NotPurplePen/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="761mm" height="500mm" viewBox="0 0 761 500">
+<metadata>
+<npp:document version="2">
+<npp:map n="1" label="oddfenceends_union" views="page">
+<npp:color position="28" name="Black" cmyk="0,0,0,1" overprint="1"/>
+<npp:symdef n="126" id="522.1" name="Passable fence or railing" colors="28"/>
+</npp:map>
+</npp:document>
+</metadata>
+<sodipodi:namedview>
+<inkscape:page x="0" y="0" width="761" height="500"/>
+</sodipodi:namedview>
+<defs>
+<color-profile id="cmyk" name="cmyk" xlink:href="data:application/vnd.iccprofile;base64,AAACBAAAAAACEAAAcHJ0ckNNWUtMYWIgB+oACwAEAAAAAAAAYWNzcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPbWAAEAAAAA0y0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEZGVzYwAAALQAAABmY3BydAAAARwAAAAhd3RwdAAAAUAAAAAUQTJCMAAAAVQAAACwZGVzYwAAAAAAAAAMRGV2aWNlIENNWUsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZXh0AAAAAE5vIGNvcHlyaWdodCwgdXNlIGZyZWVseQAAAABYWVogAAAAAAAA9tYAAQAAAADTLW1mdDIAAAAABAMCAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAACAAIAAP//AAD//wAA//8AAP///wCAAX/6AACAAIAA+OZwQN1gAACAAIAAmW/djkN6AACAAIAAinLQ0cXhAACAAIAA5zJNVnEDAACAAIAA3/Awt9D6AACAAIAAS2bETQ/yAACAAIAAAACAAIAAAACAAIAAAAD//wAA//8AAP//"/>
+<clipPath id="b">
+<path d="M8014-5665l-354 820 992 730-124 170-1128-830 824-1907 192 84-338 784 586-72 17 139-667 82zm1831 450-426 852 1352 751-102 184-1528-849 1005-2010 188 94-416 833 589-39 9 140-671 44z"/>
+</clipPath>
+<clipPath id="d">
+<path d="M4400-8583h9860v6479H4400z"/>
+</clipPath>
+<path id="c" style="fill:none;stroke-width:140;stroke-linejoin:bevel" d="M0 0-380-650"/>
+<g id="a">
+<g data-m="1">
+<g style="fill:#000;fill:#000 icc-color(cmyk,0,0,0,1);stroke:#000;stroke:#000 icc-color(cmyk,0,0,0,1)" data-c="28">
+<g style="stroke:none" clip-path="url(#b)" data-u="0">
+<path d="M7400-6682h3371v3254H7400z"/>
+</g>
+<g style="visibility:hidden;pointer-events:painted" data-h="1">
+<g data-s="126">
+<g data-k="1">
+<path style="fill:none;stroke-width:210;stroke-miterlimit:5" d="M8320-6640l-790 1830 1060 780"/>
+<use xlink:href="#c" transform="translate(7925-5725)rotate(113.35)"/>
+</g>
+<g data-k="2">
+<path style="fill:none;stroke-width:210;stroke-miterlimit:5" d="M10240-6240l-960 1920 1440 800"/>
+<use xlink:href="#c" transform="translate(9760-5280)rotate(116.57)"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</defs>
+<view id="page" viewBox="0 0 761 500"/>
+<g transform="matrix(.077179 0 0-.077179-339.56-162.41)" clip-path="url(#d)">
+<use xlink:href="#a"/>
+</g>
+</svg>
