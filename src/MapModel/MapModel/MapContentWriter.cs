@@ -773,7 +773,7 @@ namespace PurplePen.MapModel
             else if (symbol is ImageBitmapSymbol) {
                 ImageBitmapSymbol bitmap = (ImageBitmapSymbol)symbol;
                 if (bitmap.FileName != null)
-                    Attribute("file-name", FileNameWithoutFolder(bitmap.FileName));
+                    Attribute("file-name", Util.FileNameWithoutFolder(bitmap.FileName));
                 Attribute("location", Point(bitmap.Location));
                 Attribute("mm-per-pix-x", Number(bitmap.MmPerPixX));
                 Attribute("mm-per-pix-y", Number(bitmap.MmPerPixY));
@@ -881,7 +881,7 @@ namespace PurplePen.MapModel
         {
             Begin("template");
             if (template.absoluteFileName != null)
-                Attribute("file-name", FileNameWithoutFolder(template.absoluteFileName));
+                Attribute("file-name", Util.FileNameWithoutFolder(template.absoluteFileName));
             Attribute("center-point", Point(template.centerPoint));
             Attribute("dpi", Number(template.dpi));
             Attribute("angle", Number(template.angle));
@@ -1080,15 +1080,6 @@ namespace PurplePen.MapModel
                     kebab.Append(character);
             }
             return kebab.ToString();
-        }
-
-        // The name of a file without its folder, so that a record does not tell the folders of the machine that wrote
-        // it.
-        // fileName: the name of the file, with or without its folder.
-        public static string FileNameWithoutFolder(string fileName)
-        {
-            int separator = Math.Max(fileName.LastIndexOf('\\'), fileName.LastIndexOf('/'));
-            return separator < 0 ? fileName : fileName.Substring(separator + 1);
         }
 
         // Escape text for the value of an attribute, so that a reader gets it back as it is: the characters of the

@@ -2935,9 +2935,10 @@ namespace PurplePen.MapModel
             }
         }
 
-        // The visible templates of the map that are loaded, from the bottom up, each with its file name, with which a
-        // target that keeps the structure of what it draws labels it. The templates are loaded when they are not, as the
-        // palette stack of the map is made (PaletteStack.Builder).
+        // The visible templates of the map that are loaded, from the bottom up, each with the name of its file without
+        // its folders (Util.FileNameWithoutFolder), with which a target that keeps the structure of what it draws
+        // labels it. The templates are loaded when they are not, as the palette stack of the map is made
+        // (PaletteStack.Builder).
         internal IReadOnlyList<KeyValuePair<LoadedTemplate, string>> LoadVisibleTemplates()
         {
             CheckReadable();
@@ -2950,7 +2951,7 @@ namespace PurplePen.MapModel
             if (loadedTemplates != null) {
                 for (int i = loadedTemplates.Count - 1; i >= 0; --i) {
                     if (loadedTemplates[i] != null)
-                        loaded.Add(new KeyValuePair<LoadedTemplate, string>(loadedTemplates[i], System.IO.Path.GetFileName(templates[i].absoluteFileName)));
+                        loaded.Add(new KeyValuePair<LoadedTemplate, string>(loadedTemplates[i], Util.FileNameWithoutFolder(templates[i].absoluteFileName)));
                 }
             }
 
