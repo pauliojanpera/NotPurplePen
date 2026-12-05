@@ -3285,6 +3285,9 @@ OKを押し、コンピュータ上で地図ファイルのコピーを探して
   <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
     <value>透明の分割・統合用に和集合形式で書き出す</value>
   </data>
+  <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
+    <value>地図の内容をファイルに書き出す</value>
+  </data>
   <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
     <value>SVGファイルを保存するフォルダを選択してください</value>
   </data>

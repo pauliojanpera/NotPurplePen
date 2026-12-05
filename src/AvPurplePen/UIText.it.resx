@@ -3699,6 +3699,9 @@ Per la stampa delle mappe di gara, si consiglia di esportare i percorsi su file 
   <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
     <value>Scrivi la forma di unione per la conversione della trasparenza</value>
   </data>
+  <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
+    <value>Scrivi il contenuto delle mappe nei file</value>
+  </data>
   <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
     <value>Selezionare una cartella per i file SVG</value>
   </data>

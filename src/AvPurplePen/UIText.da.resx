@@ -2687,6 +2687,9 @@ Skalaen af kortet indikerer forholdet mellem papirkortet og virkeligheden.
   <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
     <value>Skriv foreningsformen til fladgøring af gennemsigtighed</value>
   </data>
+  <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
+    <value>Skriv kortenes indhold i filerne</value>
+  </data>
   <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
     <value>Vælg mappe til SVG-filerne</value>
   </data>

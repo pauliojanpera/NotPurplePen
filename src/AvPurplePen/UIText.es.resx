@@ -3518,6 +3518,9 @@ Para imprimir mapas para una competición, se sugiere que los recorridos sean ex
   <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
     <value>Escribir la forma de unión para el acoplamiento de transparencia</value>
   </data>
+  <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
+    <value>Escribir el contenido de los mapas en los archivos</value>
+  </data>
   <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
     <value>Escoja una carpeta para los archivos SVG</value>
   </data>

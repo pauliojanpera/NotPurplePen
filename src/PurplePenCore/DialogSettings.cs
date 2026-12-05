@@ -95,6 +95,7 @@ namespace PurplePen
         public bool Compress = false;                // whether the files are written gzip-compressed, as .svgz (S-10)
         public bool DrawAreaPatternsAndDashesAsSeparateShapes = false;   // whether area patterns are drawn element by element, hatchings line by line and dashed lines dash by dash, for a reader that cannot fill an area with a pattern or draw a dash pattern (S-7)
         public bool UseUnionForm = false;            // whether each palette cutter is written as one fill under its union, for the transparency flattening (the union form)
+        public bool WriteMapContent = true;          // whether the files carry the content of each map that they draw, so that they are self-supporting vector files (MapContentWriter)
 
         public CourseSvgSettings Clone()
         {

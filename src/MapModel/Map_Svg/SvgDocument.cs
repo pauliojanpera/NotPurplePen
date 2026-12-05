@@ -186,8 +186,9 @@ namespace PurplePen.MapModel
     // and the palette colors its palette color coverages are written in (M-6, M-7).
     public sealed class SvgSymbolRecord
     {
-        // The number by which the symbol definition's groups refer to it, counting from 1 in the order the map's symbol
-        // definitions are first written.
+        // The number by which the symbol definition's groups refer to it: its place in the list of the symbol
+        // definitions of its map, counting from 1, or, for a key that is in no map, its place in the order the keys
+        // are first written.
         public readonly int Number;
 
         // The symbol's id, such as "101.0".
@@ -221,7 +222,8 @@ namespace PurplePen.MapModel
     }
 
     // A labeled map, as the metadata records it: its number and label, and the tables of the palette colors and the
-    // symbol definitions drawn in it, which its transparency groups and symbol groups refer to (M-5, M-7).
+    // symbol definitions drawn in it, which its transparency groups and symbol groups refer to (M-5, M-7), or the content
+    // of the map (MapContentWriter).
     public sealed class SvgMapRecord
     {
         // The number by which the map's groups refer to it, counting from 1 in the order maps first begin.
@@ -230,12 +232,24 @@ namespace PurplePen.MapModel
         // What the map is called.
         public readonly string Label;
 
+        // The key with which the map began on the target, or null.
+        public readonly object Key;
+
+        // The map whose palette colors and symbol definitions the record's drawn objects are of, which gives the content
+        // of the record, or null while the record holds none of them. The record knows it from its drawn objects, as each
+        // palette color and symbol definition knows its map.
+        public Map Map { get; private set; }
+
+        // The number that the next symbol definition gets that is in no map, as only the tests draw: the order in which
+        // the symbol definitions are first written.
+        private int nextNumberWithoutMap = 1;
+
         // The palette colors of the map's transparency groups, from the bottom of the color table up, and the same by
         // their keys.
         public readonly List<SvgColorRecord> Colors = new List<SvgColorRecord>();
         private readonly Dictionary<object, SvgColorRecord> colorsByKey = new Dictionary<object, SvgColorRecord>(new IdentityComparer<object>());
 
-        // The symbols of the map's objects, in the order of their numbers, and the same by their keys.
+        // The symbol definitions of the map's objects, in the order of their numbers, and the same by their keys.
         public readonly List<SvgSymbolRecord> Symbols = new List<SvgSymbolRecord>();
         private readonly Dictionary<object, SvgSymbolRecord> symbolsByKey = new Dictionary<object, SvgSymbolRecord>(new IdentityComparer<object>());
 
@@ -261,6 +275,18 @@ namespace PurplePen.MapModel
             get { return Georeference != null || Colors.Count > 0 || Symbols.Count > 0 || Course != null || ObjectDescriptions != null; }
         }
 
+        // Note the map whose palette color or symbol definition a drawn object of the record is of. All the drawn objects
+        // of a record are of one map.
+        // map: the map, or null for a key that is in no map.
+        private void NoteMap(Map map)
+        {
+            if (map == null)
+                return;
+            if (Map != null && Map != map)
+                throw new InvalidOperationException("SvgMapRecord: the drawn objects of the record of a map are of two maps.");
+            Map = map;
+        }
+
         // Record that a drawn object of the map carries a symbol key.
         // symbolKey: the text form of the symbol key.
         public void RecordSymbolKey(string symbolKey)
@@ -273,9 +299,19 @@ namespace PurplePen.MapModel
         // number: its number.
         // label: what it is called.
         public SvgMapRecord(int number, string label)
+            : this(number, label, null)
+        {
+        }
+
+        // Create the record of a map that began with a key.
+        // number: its number.
+        // label: what it is called.
+        // key: the key with which it began on the target.
+        public SvgMapRecord(int number, string label, object key)
         {
             Number = number;
             Label = label;
+            Key = key;
         }
 
         // The record of a palette color of the map, made when its transparency group first writes a palette color
@@ -289,6 +325,9 @@ namespace PurplePen.MapModel
         {
             SvgColorRecord record;
             if (!colorsByKey.TryGetValue(colorKey, out record)) {
+                SymColor paletteColor = colorKey as SymColor;
+                if (paletteColor != null)
+                    NoteMap(paletteColor.ContainingMap);
                 record = new SvgColorRecord(position, name, color.Clone(), overprint);
                 colorsByKey.Add(colorKey, record);
                 int index = 0;
@@ -299,8 +338,10 @@ namespace PurplePen.MapModel
             return record;
         }
 
-        // The record of a symbol definition of the map, numbered when a palette color coverage or an object of it is
-        // first written.
+        // The record of a symbol definition of the map, made when a palette color coverage or an object of it is first
+        // written. A symbol definition of a map has the number of its place in the list of the symbol definitions of the
+        // map, counting from 1 (MapContentWriter.NumberOfSymdef); a key that is in no map, as only the tests draw, is
+        // numbered in the order the keys are first written.
         // symbolKey: the key that identifies the symbol within the map.
         // id: its id.
         // name: its name.
@@ -308,9 +349,25 @@ namespace PurplePen.MapModel
         {
             SvgSymbolRecord record;
             if (!symbolsByKey.TryGetValue(symbolKey, out record)) {
-                record = new SvgSymbolRecord(Symbols.Count + 1, id, name);
+                SymDef symdef = symbolKey as SymDef;
+                int number;
+                if (symdef != null && symdef.ContainingMap != null) {
+                    if (nextNumberWithoutMap > 1)
+                        throw new InvalidOperationException("SvgMapRecord: the record of a map draws symbol definitions of a map and keys in no map.");
+                    NoteMap(symdef.ContainingMap);
+                    number = MapContentWriter.NumberOfSymdef(symdef);
+                }
+                else {
+                    if (Map != null)
+                        throw new InvalidOperationException("SvgMapRecord: the record of a map draws symbol definitions of a map and keys in no map.");
+                    number = nextNumberWithoutMap++;
+                }
+                record = new SvgSymbolRecord(number, id, name);
                 symbolsByKey.Add(symbolKey, record);
-                Symbols.Add(record);
+                int index = 0;
+                while (index < Symbols.Count && Symbols[index].Number < number)
+                    ++index;
+                Symbols.Insert(index, record);
             }
             return record;
         }
@@ -364,9 +421,12 @@ namespace PurplePen.MapModel
     // written at the end, when everything in it is known.
     public sealed class SvgDocument
     {
-        // The namespace of the metadata, and the version of its format, which grows without breaking its readers (F-3).
-        public const string MetadataNamespace = "https://pauliojanpera.github.io/NotPurplePen/svg";
-        public const string FormatVersion = "1";
+        // The namespace of the metadata, which the records of the content of the maps share (MapContentWriter), and the
+        // version of its format, which grows without breaking its readers (F-3). Version 2 names the record of a symbol
+        // definition npp:symdef and the record of a symbol npp:symbol, and numbers the symbol definitions by their places
+        // in the lists of their maps.
+        public const string MetadataNamespace = MapContentWriter.Namespace;
+        public const string FormatVersion = "2";
 
         // The namespaces of Inkscape's elements and attributes, which mark the pages as Inkscape's own pages (L-6, F-3).
         public const string InkscapeNamespace = "http://www.inkscape.org/namespaces/inkscape";
@@ -387,6 +447,10 @@ namespace PurplePen.MapModel
 
         // The maps, in the order they first began.
         public readonly List<SvgMapRecord> Maps = new List<SvgMapRecord>();
+
+        // Whether the metadata carries the content of each map whose palette colors or objects the document draws
+        // (MapContentWriter), and not only the tables of the palette colors and the symbol definitions that it draws.
+        public bool WritesMapContent;
 
         // The pages, in the order they were added.
         private readonly List<SvgPage> pages = new List<SvgPage>();
@@ -809,19 +873,27 @@ namespace PurplePen.MapModel
         }
 
         // Write the metadata: the version of its format and the record of each map, with the views of the pages that
-        // show it, where it lies in the real world, the tables of its palette colors and symbol definitions, and the
-        // course it draws with its course objects (F-3, G-1, G-2, M-7, CD-1 to CD-3).
+        // show it, where it lies in the real world, the content of the map (MapContentWriter) or the tables of the palette
+        // colors and the symbol definitions that the document draws, and the course it draws with its course objects
+        // (F-3, G-1, G-2, M-7, CD-1 to CD-3).
         // text: the text to append to.
         private void WriteMetadata(StringBuilder text)
         {
             text.Append("<metadata>\n<npp:document version=\"").Append(FormatVersion).Append("\">\n");
+            Func<object, int> recordNumberOfMapKey = key => {
+                SvgMapRecord record = Maps.FirstOrDefault(candidate => candidate.Key != null && candidate.Key == key);
+                return record == null ? 0 : record.Number;
+            };
             foreach (SvgMapRecord map in Maps) {
                 text.Append("<npp:map n=\"").Append(SvgNumbers.FormatInteger(map.Number)).Append("\" label=\"")
                     .Append(EscapeAttribute(map.Label)).Append('"');
                 string views = string.Join(" ", pages.Where(page => page.Parts.Any(part => part.Maps.Contains(map))).Select(page => page.ViewId));
                 if (views.Length > 0)
                     text.Append(" views=\"").Append(views).Append('"');
-                if (!map.HasContent) {
+                bool writesContent = WritesMapContent && map.Map != null;
+                if (writesContent)
+                    MapContentWriter.WriteAttributes(text, map.Map);
+                if (!map.HasContent && !writesContent) {
                     text.Append("/>\n");
                     continue;
                 }
@@ -829,10 +901,15 @@ namespace PurplePen.MapModel
                 text.Append(">\n");
                 if (map.Georeference != null)
                     WriteGeoreferenceRecord(text, map.Georeference);
-                foreach (SvgColorRecord color in map.Colors)
-                    WriteColorRecord(text, color);
-                foreach (SvgSymbolRecord symbol in map.Symbols)
-                    WriteSymbolRecord(text, symbol);
+                if (writesContent) {
+                    MapContentWriter.WriteRecords(text, map.Map, recordNumberOfMapKey);
+                }
+                else {
+                    foreach (SvgColorRecord color in map.Colors)
+                        WriteColorRecord(text, color);
+                    foreach (SvgSymbolRecord symbol in map.Symbols)
+                        WriteSymbolRecord(text, symbol);
+                }
                 if (map.Course != null)
                     WriteCourseRecord(text, map.Course);
                 if (map.ObjectDescriptions != null)
@@ -962,13 +1039,14 @@ namespace PurplePen.MapModel
             }
         }
 
-        // Write the record of a symbol definition: its number, id and name, and the positions of the palette colors its
-        // palette color coverages are written in, when they are written in any (M-7).
+        // Write the record of a symbol definition in the table of the drawn symbol definitions: its number, id and name,
+        // and the positions of the palette colors its palette color coverages are written in, when they are written in
+        // any (M-7). The content of a map writes the same element with the fields of the symbol definition.
         // text: the text to append to.
-        // symbol: the record of the symbol.
+        // symbol: the record of the symbol definition.
         private static void WriteSymbolRecord(StringBuilder text, SvgSymbolRecord symbol)
         {
-            text.Append("<npp:symbol n=\"").Append(SvgNumbers.FormatInteger(symbol.Number)).Append('"');
+            text.Append("<npp:symdef n=\"").Append(SvgNumbers.FormatInteger(symbol.Number)).Append('"');
             if (!string.IsNullOrEmpty(symbol.Id))
                 text.Append(" id=\"").Append(EscapeAttribute(symbol.Id)).Append('"');
             if (!string.IsNullOrEmpty(symbol.Name))

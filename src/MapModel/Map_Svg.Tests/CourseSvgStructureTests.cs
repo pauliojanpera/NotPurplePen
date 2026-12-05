@@ -161,11 +161,11 @@ namespace Map_Svg.Tests
                     string[] ownKeys = KeysOf(element, ownGroup ?? mapGroup);
                     if (ownKeys == null)
                         continue;
-                    HashSet<string> ownColors;
-                    if (ownGroup == null || !map.Symbols.TryGetValue((string)ownGroup.Attribute("data-s"), out ownColors) || ownColors.Count > 0)
+                    SymdefRecord ownSymdef;
+                    if (ownGroup == null || !map.Symdefs.TryGetValue((string)ownGroup.Attribute("data-s"), out ownSymdef) || !ownSymdef.IsDrawnOutsidePaletteColors)
                         problems.Add("symbol " + string.Join(" ", ownKeys) + " of map " + mapNumber + " is drawn outside any transparency group, though its symbol definition is drawn in palette colors");
                     else
-                        NoteKeys(symbolsByKey, problems, ownKeys, mapNumber, (string)ownGroup.Attribute("data-s"));
+                        NoteKeys(symbolsByKey, problems, ownKeys, mapNumber, (string)ownGroup.Attribute("data-s"), map);
                     continue;
                 }
                 string color = (string)transparencyGroup.Attribute("data-c");
@@ -178,11 +178,18 @@ namespace Map_Svg.Tests
                     continue;
                 }
                 string symbol = (string)symbolGroup.Attribute("data-s");
-                HashSet<string> symbolColors;
-                if (!map.Symbols.TryGetValue(symbol, out symbolColors))
+                SymdefRecord symdef;
+                if (!map.Symdefs.TryGetValue(symbol, out symdef))
                     problems.Add("map " + mapNumber + " draws symbol definition " + symbol + ", which its symbol table lacks");
-                else if (!symbolColors.Contains(color))
+                else if (symdef.Colors != null && !symdef.Colors.Contains(color))
                     problems.Add("symbol definition " + symbol + " of map " + mapNumber + " is drawn in palette color " + color + ", which its record does not list");
+
+                // The place of a coverage prototype is that of a hatching or an area pattern in the record of the symbol
+                // definition, where the map carries its content.
+                XElement coverage = element.AncestorsAndSelf().TakeWhile(ancestor => ancestor != symbolGroup).FirstOrDefault(ancestor => ancestor.Attribute("data-g") != null);
+                if (coverage != null && symdef != null && symdef.Element.Attribute("kind") != null &&
+                    !PrototypeIsIn(symdef.Element, ((string)coverage.Attribute("data-g")).Split('.'), 0, map))
+                    problems.Add("symbol definition " + symbol + " of map " + mapNumber + " has no coverage prototype at " + (string)coverage.Attribute("data-g"));
 
                 // Each element is in a palette color coverage, which carries the keys of its symbols: one, or each of an
                 // area cluster whose pattern fill is written once.
@@ -191,7 +198,7 @@ namespace Map_Svg.Tests
                     problems.Add("a " + element.Name.LocalName + " of symbol definition " + symbol + " of map " + mapNumber + " carries no symbol key");
                     continue;
                 }
-                NoteKeys(symbolsByKey, problems, keys, mapNumber, symbol);
+                NoteKeys(symbolsByKey, problems, keys, mapNumber, symbol, map);
             }
 
             // Every course object traces to its course and controls (CD-1, CD-2), and to the elements its symbols draw;
@@ -276,13 +283,16 @@ namespace Map_Svg.Tests
             return slash > 0 ? symbolKey.Substring(0, slash) : null;
         }
 
-        // Note the symbol keys of an element: each belongs to one symbol definition of its map.
+        // Note the symbol keys of an element: each belongs to one symbol definition of its map, and, where the map carries
+        // its content, names the record of a symbol of that symbol definition.
         // symbolsByKey: the symbol definitions of the symbols seen so far, by map and key.
-        // problems: the problems found so far.
-        // keys: the symbol keys.
+        // problems: the list that gets the problems found.
+        // keys: the symbol keys of the element.
         // map: the number of the element's map.
-        // symbol: the number of the element's symbol definition in the map's table.
-        private static void NoteKeys(Dictionary<(string, string), string> symbolsByKey, List<string> problems, string[] keys, string map, string symbol)
+        // symbol: the number of the symbol definition of the element.
+        // mapRecord: the record of the element's map.
+        private static void NoteKeys(Dictionary<(string, string), string> symbolsByKey, List<string> problems, string[] keys, string map, string symbol,
+                                     MapRecord mapRecord)
         {
             foreach (string key in keys) {
                 string seen;
@@ -290,18 +300,89 @@ namespace Map_Svg.Tests
                     symbolsByKey.Add((map, key), symbol);
                 else if (seen != symbol)
                     problems.Add("the symbol " + key + " of map " + map + " is drawn as symbol definition " + seen + " and as symbol definition " + symbol);
+
+                if (mapRecord.HasContent) {
+                    string symdefOfRecord;
+                    if (!mapRecord.SymdefsOfSymbols.TryGetValue(key, out symdefOfRecord))
+                        problems.Add("the symbol " + key + " of map " + map + " is drawn but has no record");
+                    else if (symdefOfRecord != symbol)
+                        problems.Add("the symbol " + key + " of map " + map + " is drawn as symbol definition " + symbol + ", but its record has symbol definition " + symdefOfRecord);
+                }
+            }
+        }
+
+        // Whether the record of a symbol definition holds a coverage prototype at a place: the indices of the component
+        // definitions through which a combination holds the area symbol definition, then "hatching" or "pattern" and
+        // the index of the hatching or the area pattern.
+        // symdef: the record of the symbol definition.
+        // place: the parts of the place.
+        // index: the index of the next part.
+        // map: the record of the map, whose symbol definitions a component refers to.
+        private static bool PrototypeIsIn(XElement symdef, string[] place, int index, MapRecord map)
+        {
+            if (index + 2 == place.Length) {
+                string elementName = place[index] == "hatching" ? "hatch-info" : place[index] == "pattern" ? "pattern-info" : null;
+                int number;
+                return elementName != null && int.TryParse(place[index + 1], NumberStyles.None, CultureInfo.InvariantCulture, out number) &&
+                       symdef.Elements(Npp + elementName).Count() > number;
+            }
+
+            int component;
+            if (index >= place.Length || !int.TryParse(place[index], NumberStyles.None, CultureInfo.InvariantCulture, out component))
+                return false;
+            XElement componentElement = symdef.Elements(Npp + "component").ElementAtOrDefault(component);
+            if (componentElement == null)
+                return false;
+            string reference = (string)componentElement.Attribute("symdef");
+            XElement componentSymdef;
+            if (reference != null) {
+                SymdefRecord record;
+                if (!map.Symdefs.TryGetValue(reference, out record))
+                    return false;
+                componentSymdef = record.Element;
+            }
+            else
+                componentSymdef = componentElement.Element(Npp + "symdef");
+            return componentSymdef != null && PrototypeIsIn(componentSymdef, place, index + 1, map);
+        }
+
+        // The record of a symbol definition in the metadata of a map: the element, and the positions of the palette colors
+        // it is drawn in where the record is in the table of the drawn symbol definitions, or null where it is a record of
+        // the content of the map, which gives the fields of the symbol definition in their place.
+        private sealed class SymdefRecord
+        {
+            public readonly XElement Element;
+            public readonly HashSet<string> Colors;
+
+            // Read the record of a symbol definition.
+            // element: the npp:symdef element.
+            public SymdefRecord(XElement element)
+            {
+                Element = element;
+                string colors = (string)element.Attribute("colors");
+                if (element.Attribute("kind") == null)
+                    Colors = new HashSet<string>((colors ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries), StringComparer.Ordinal);
+            }
+
+            // Whether the symbol definition is drawn outside the palette colors: its table names no palette colors, or its
+            // record is that of the symbol definition of the image layer or of the layout layer.
+            public bool IsDrawnOutsidePaletteColors
+            {
+                get { return Colors != null ? Colors.Count == 0 : (string)Element.Attribute("kind") == "image"; }
             }
         }
 
         // The record of a map in the metadata: its number, the views of the pages that show it, the positions of its
-        // palette colors, its symbol definitions with the palette colors each is drawn in, its course if it draws one, and
-        // the course objects it describes, by key.
+        // palette colors, the records of its symbol definitions, the symbol definitions of its symbols where it carries
+        // its content, its course if it draws one, and the course objects it describes, by key.
         private sealed class MapRecord
         {
             public readonly string Number;
             public readonly string[] Views;
             public readonly HashSet<string> Colors = new HashSet<string>(StringComparer.Ordinal);
-            public readonly Dictionary<string, HashSet<string>> Symbols = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+            public readonly Dictionary<string, SymdefRecord> Symdefs = new Dictionary<string, SymdefRecord>(StringComparer.Ordinal);
+            public readonly Dictionary<string, string> SymdefsOfSymbols = new Dictionary<string, string>(StringComparer.Ordinal);
+            public readonly bool HasContent;
             public readonly XElement Course;
             public readonly Dictionary<string, XElement> Objects = new Dictionary<string, XElement>(StringComparer.Ordinal);
 
@@ -313,8 +394,14 @@ namespace Map_Svg.Tests
                 Views = ((string)element.Attribute("views") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
                 foreach (XElement color in element.Elements(Npp + "color"))
                     Colors.Add((string)color.Attribute("position"));
-                foreach (XElement symbol in element.Elements(Npp + "symbol"))
-                    Symbols[(string)symbol.Attribute("n")] = new HashSet<string>(((string)symbol.Attribute("colors") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries), StringComparer.Ordinal);
+                foreach (XElement symdef in element.Elements(Npp + "symdef"))
+                    Symdefs[(string)symdef.Attribute("n")] = new SymdefRecord(symdef);
+                HasContent = element.Attribute("symbol-key-counter") != null;
+                foreach (XElement symbol in element.Elements(Npp + "symbol")) {
+                    SymdefsOfSymbols[(string)symbol.Attribute("key")] = (string)symbol.Attribute("symdef");
+                    foreach (XElement hole in symbol.Elements(Npp + "hole"))
+                        SymdefsOfSymbols[(string)hole.Attribute("key")] = (string)symbol.Attribute("symdef");
+                }
                 Course = element.Element(Npp + "course");
                 foreach (XElement courseObject in element.Elements(Npp + "object"))
                     Objects[(string)courseObject.Attribute("key")] = courseObject;
