@@ -149,4 +149,6 @@ PDF:n tiketti käyttää samaa rakennetta. Tiedoston avaaminen ei kuulu tähän 
 
 **Erotetut alatehtävät**
 
-<!-- Ei vielä. -->
+* [036](036-area-symdef-copy-patterns.md) Alueen symbolimäärittelyn kopio toiseen karttaan menettää aluekuvionsa
+  (`AreaSymDef.CopyToMap`): ei haaraa, joten ei yhdistetty tämän tiketin haaraan. Tämän tiketin kirjoittaja ja
+  lukija eivät käytä metodia.

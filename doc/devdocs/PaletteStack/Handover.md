@@ -34,18 +34,18 @@ description in `prs/`:
 
 Ticket [027](tickets/027-ocad-blend-mode-tests.md), the tests of OCAD's blend modes and opacity, is done: its oracle
 [oracles/ocad-blend-modes.md](oracles/ocad-blend-modes.md), and [Record.md](Record.md), "The results of ticket 027".
-
-`basewithfixes` is at 55b6b6e3d, without `fix/overlapping-patterns`. `dev` is the new dev: the old `dev` merged with
-the strategy `ours` into `dev-next` (b0221bdff, Nov 25), whose tree it keeps (a777b4aab; `wip/linux/dev-next`: Tests
-45503251403), and since Dec 3 `base` with the timestamp fix of the XML tests (68b3fa252). [Record.md](Record.md),
-"Branches", gives the merges and their runs.
-
-Tickets [030](tickets/030-svg-encoding.md), the SVG export with the base form of the SVG encoding,
-[032](tickets/032-svg-union-form.md), its union form, and [033](tickets/033-union-duration.md), the duration of the
-union, are in `dev` (383374cb, Dec 4), and ticket [034](tickets/034-svg-union-form-finish.md), the comparison of the
-union form in Chromium and the translations of its setting, since Dec 5 (a592cc3a).
-
 Ticket [029](tickets/029-ocad-float-strings.md), the float errors of the OCAD export, waits by @Pauli's word (Nov 24).
+The bug ticket [036](tickets/036-area-symdef-copy-patterns.md), the area patterns that `AreaSymDef.CopyToMap` leaves
+out, is fixed when there is interest (Dec 5).
+
+`basewithfixes` is at 55b6b6e3d, without `fix/overlapping-patterns`. `dev` is the new dev: the old `dev` merged with the
+strategy `ours` into `dev-next` (b0221bdff, Nov 25), whose tree it keeps (a777b4aab; `wip/linux/dev-next`: Tests
+45503251403), and since Dec 3 `base` with the timestamp fix of the XML tests (68b3fa252). [Record.md](Record.md),
+"Branches", gives the merges and their runs. Tickets [030](tickets/030-svg-encoding.md), the SVG export with the base
+form of the SVG encoding, [032](tickets/032-svg-union-form.md), its union form, and
+[033](tickets/033-union-duration.md), the duration of the union, are in `dev` (383374cb, Dec 4), and ticket
+[034](tickets/034-svg-union-form-finish.md), the comparison of the union form in Chromium and the translations of its
+setting, since Dec 5 (a592cc3a).
 
 ## Next steps
 

@@ -41,7 +41,7 @@ The exported files grow by 30.8 % in all, and by 13.7 % with gzip. A page of a l
 * NotPurplePen does not open a vector file. The reader is in the tests only, as the opening of a file is outside the
   epic.
 * `AreaSymDef.CopyToMap` of upstream leaves out the area patterns of the copy, as it does not add them. The writer and
-  the reader do not use it.
+  the reader do not use it. Ticket [036](../tickets/036-area-symdef-copy-patterns.md) gives the fault.
 
 ## Changes to be logged
 SVG-vienti kirjoittaa tiedostoon kunkin piirtämänsä kartan koko sisällön: musteet, palettivärit, symbolit ja

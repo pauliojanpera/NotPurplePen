@@ -1261,6 +1261,12 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
     however short the piece is (`Skia_PathGeometry.ContoursHold`).
   - The translations of the setting use the term of transparency flattening that the graphics software of each
     language uses, as `../Translations/terms.csv` has no word of the text.
+- **A bug ticket of the copy of an area symbol definition** (Dec 5). @Pauli asked for a bug ticket of the fault of
+  `AreaSymDef.CopyToMap` that the implementation of ticket 035 found: "Kirjoita bugitiketti CopyToMapista niin
+  korjataan joskus jos kiinnostaa." The session wrote [036](tickets/036-area-symdef-copy-patterns.md). It has no
+  branch, and it is fixed when there is interest. A local test showed the fault: the copy of an area symbol
+  definition with a hatching and an area pattern has the hatching and no area pattern. No code of upstream or of the
+  fork calls the `CopyToMap` of a symbol definition, so the fault does not show in the application now.
 - **The choices of the session in the implementation of ticket 035** (Dec 5). By @Pauli's word of the approval, the
   session resolved these questions itself. None of them has knock-on effects that cannot be repaired:
   - The hiding of the templates and of the layout layer (`Map.HideTemplates`, `Map.HideLayout`) is content. The OCAD
@@ -1289,7 +1295,8 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
   - The text of the setting is in the 26 translated languages, as the setting of the union form is. The ticket said
     27, with English.
   - `AreaSymDef.CopyToMap` of upstream leaves out the area patterns of the copy: it copies the glyph of each pattern,
-    but does not add the pattern. The writer and the reader do not use it, so the ticket does not fix it.
+    but does not add the pattern. The writer and the reader do not use it, so the ticket does not fix it. Ticket
+    [036](tickets/036-area-symdef-copy-patterns.md) gives the fault.
 - **The approval of ticket 035** (Dec 5). @Pauli approved the draft [035](tickets/035-vector-file-structure.md) as a
   ticket, with the choices of the session, the names that it proposes and the permission to record the baselines that
   it moves: "1. hyväksyn luonnoksen tiketiksi. toteuta se parhaasi mukaan ja ratkaise kysymykset itse, jos
