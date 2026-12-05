@@ -344,6 +344,18 @@ namespace PurplePen.MapModel
             return relativePath.Replace('/', Path.DirectorySeparatorChar);
         }
 
+        // The name of a file without its folders, whichever platform wrote its path: a map file made on Windows separates
+        // the folders of its paths with backslashes, which are no separators on the other platforms. Null when the name is
+        // null.
+        // fileName: the name of the file, with or without its folders.
+        public static string FileNameWithoutFolder(string fileName)
+        {
+            if (fileName == null)
+                return null;
+            int separator = Math.Max(fileName.LastIndexOf('\\'), fileName.LastIndexOf('/'));
+            return separator < 0 ? fileName : fileName.Substring(separator + 1);
+        }
+
         internal static T[] ChangeArrayLength<T>(T[] array, int newLength)
         {
             if (array.Length == newLength)

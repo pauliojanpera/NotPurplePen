@@ -159,6 +159,35 @@ namespace Map_Skia.Tests
         }
 
         [Test]
+        public void TemplatesAreLabeledWithTheNamesOfTheirFilesWithoutTheirFolders()
+        {
+            // A map file made on Windows names its templates with Windows paths, whose backslashes separate no folders on
+            // the other platforms, and a map file made on another platform names them with slashes. On each platform, the
+            // label of a template is the name of its file without its folders, as the record of the template gives it.
+            TemplateFiles files = new TemplateFiles();
+            files.AddMap(@"C:\Users\Someone\Maps\below.ocd", "Below");
+            files.AddImage(@"C:\Users\Someone\Maps\photo.png");
+            files.AddMap("/home/someone/maps/above.ocd", "Above");
+            Map map = files.CreateMap("Main", new TemplateOfTest("/home/someone/maps/above.ocd", true),
+                                      new TemplateOfTest(@"C:\Users\Someone\Maps\photo.png", false),
+                                      new TemplateOfTest(@"C:\Users\Someone\Maps\below.ocd", false));
+
+            PaletteStack stack;
+            using (map.Read()) {
+                PaletteStack.Builder builder = new PaletteStack.Builder();
+                builder.AddPart(new PaletteStackMap(map, PaletteStackMapSettings.Unchanged), true, map.AllColors, true);
+                stack = builder.ToStack();
+            }
+
+            CollectionAssert.AreEqual(new string[] {
+                "image below.ocd", "color Below 1", "color Below 2", "layout below.ocd",
+                "template photo.png",
+                "image main", "color Main 1", "color Main 2", "layout main",
+                "image above.ocd", "color Above 1", "color Above 2", "layout above.ocd",
+            }, stack.Entries.Select(Describe), "the entries of the stack, from the bottom up");
+        }
+
+        [Test]
         public void PartHoldsOnlyPaletteColorsOfItsMap()
         {
             Map mapA = CreateMapWithOverprintColor("A");
