@@ -64,6 +64,7 @@ namespace Map_Svg.Tests
             { (Browser.WebKit, "teanwest11"), new SetApartDocument(WebKitFineTiles + "; and " + WebKitHints.Substring("F-5: ".Length), 133) },
             { (Browser.WebKit, "ocad11templatealign"), new SetApartDocument(WebKitFineTiles, 95575) },
             { (Browser.WebKit, "marymoor11_lowerlayers"), new SetApartDocument(WebKitFineTiles, 3) },
+            { (Browser.WebKit, "RobotoTest"), new SetApartDocument(WebKitFineTiles, 136) },
             { (Browser.WebKit, "Bitmap"), new SetApartDocument(WebKitScalesDown, 4) },
             { (Browser.WebKit, "page-LincolnPark-Short"), new SetApartDocument(WebKitScalesDown, 6) },
             { (Browser.WebKit, "fontfallback"),
