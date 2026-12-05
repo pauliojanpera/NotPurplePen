@@ -1,0 +1,1 @@
+F-1, ticket 034: in the union form, a line 0.01 to 0.03 mm wide on the map, a fifth of a pixel wide or less in the image, is a sliver of the clip path of the union of its palette cutter, which Chromium covers more faintly than the reference strokes the line, or not at all; a difference of lines this thin is insignificant on an orienteering map
