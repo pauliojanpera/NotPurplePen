@@ -987,6 +987,37 @@ namespace Map_Skia.Tests
             Assert.IsNull(loader.LoadBitmapFromData(null));
         }
 
+        // A map file made on Windows names a file beside the map with a Windows path. The loader finds the file in its base
+        // path by that path, and by the path that OcadImport makes when it joins that path to the folder of the map.
+        [Test]
+        public void SkiaFileLoaderFindsFileNamedWithWindowsPathInBasePath()
+        {
+            const string windowsPath = @"C:\Users\Peter\Documents\Programs\MapModel\src\TestFiles\rendering\t2.ocd";
+            string folder = TestUtil.GetTestFile("rendering");
+            Skia_FileLoader loader = new Skia_FileLoader(folder);
+
+            Assert.AreEqual(Path.Combine(folder, "t2.ocd"), loader.SearchForFile(windowsPath));
+            Assert.AreEqual(Path.Combine(folder, "t2.ocd"), loader.SearchForFile(Path.Combine(folder, windowsPath)));
+        }
+
+        // template.ocd names its template t2.ocd with a Windows path, t2.ocd names t1.ocd so, and t1.ocd names Winter.jpg so.
+        // Each file is beside the maps, and the map finds the files of its templates and of their templates.
+        [Test]
+        public void SkiaFileLoaderFindsTemplatesOfMapMadeOnWindows()
+        {
+            string folder = TestUtil.GetTestFile("rendering");
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(folder));
+            InputOutput.ReadFile(Path.Combine(folder, "template.ocd"), map);
+
+            List<string> files;
+            using (map.Read())
+                files = map.GetReferencedFiles(1);
+
+            string[] expected = { Path.Combine(folder, "t2.ocd"), Path.Combine(folder, "Water lilies.jpg"), Path.Combine(folder, "t1.ocd"),
+                                  Path.Combine(folder, "Winter.jpg") };
+            CollectionAssert.AreEquivalent(expected, files);
+        }
+
         [Test]
         public void SkiaFileLoaderReturnsNullForMissingFile()
         {
