@@ -43,12 +43,10 @@ Ticket [037](tickets/037-one-palette-stack.md), one palette stack for all the ma
 (b3ba3c92). The ticket gives its runs, its choices, and the cases where the drawing differs from the old one, which no
 test reaches.
 
-Tickets [038](tickets/038-backslashes-in-referenced-file-paths.md), the files that a map names with Windows paths, and
-[039](tickets/039-template-names-without-folders.md), the names of the templates in the SVG on Linux and macOS, are in
-`dev` since Dec 5 (06a17865, 239437da). Ticket [040](tickets/040-svg-loop-differences-of-templates-found-on-linux.md),
-the differences of the SVG loop that the templates found on Linux expose, is done on
-`fix/svg-loop-differences-of-templates-found-on-linux` (d7c809b3, rooted at `dev`). Until it is in `dev`, a loop run
-of a branch on `dev` fails in `recursivetempl`, `template2` and WebKit's `RobotoTest`.
+Tickets [038](tickets/038-backslashes-in-referenced-file-paths.md), the files that a map names with Windows paths,
+[039](tickets/039-template-names-without-folders.md), the names of the templates in the SVG on Linux and macOS, and
+[040](tickets/040-svg-loop-differences-of-templates-found-on-linux.md), the differences of the SVG loop that the
+templates found on Linux expose, are in `dev` since Dec 5 (06a17865, 239437da, cc08dc0a).
 
 ## Next steps
 
@@ -67,7 +65,6 @@ A draft is implemented only after @Pauli approves it as a ticket.
   outside it. @Pauli returns to it later (Nov 25).
 - **Offering upstream.** The fix branches (003, 015 to 021) are not offered yet. @Pauli returns to it later (Nov 25).
 - **Ticket 035.** His try of the export from the trial package 4.0.455.220.
-- **Ticket 040.** His word to merge `fix/svg-loop-differences-of-templates-found-on-linux` into `dev`.
 
 ## The decisions that bind the next steps
 

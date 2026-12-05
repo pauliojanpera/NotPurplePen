@@ -56,7 +56,8 @@ Korjaus on haarassa `fix/svg-loop-differences-of-templates-found-on-linux`, joka
   SVG-silmukka 47537864687 meni läpi: 1 065 läpi, 0 epäonnistunutta, 4 odottavaa ja 17 selaimelle erotettua.
 
 **Tila.** Korjattu haarassa (d7c809b3). Tiketin 038 yhdistäminen `dev`iin (@Pauli, 5.12.) toi erot esiin.
-Yhdistäminen `dev`iin odottaa @Paulin sanaa.
+Yhdistetty `dev`iin 5.12. (cc08dc0a) @Paulin sanalla: "yhdistä". Yhdistämisen puu on täyden ajon 71adaa1e ja
+silmukan 47537864687 puu, ja `dev`in Tests-ajo 47540045483 meni läpi.
 
 (_valinnainen_) **Erotetut alatehtävät**  
 <!-- Tästä tiketistä erotetut korjaukset ja ominaisuudet: tiketti, haara ja se, onko haara yhdistetty tämän tiketin haaraan -->
