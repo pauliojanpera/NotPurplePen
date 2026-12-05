@@ -19,18 +19,9 @@ work"). When a step is done, the same commit takes its notes out of this file.
 
 ## The state
 
-`feature/palette-stack` at 0d2148b3 holds pass 1 and pass 2 with the Skia encoding, and its full run passed
-(`wip/linux/palette-stack` at 78770fb2: Tests 45405076724, Build 45405076683). It is closed: it became the new `dev` on
-Nov 25, on which the next steps build (@Pauli, Dec 4). It holds these tickets, each with its branch and with its
-description in `prs/`:
-- 001 the inks, with 002 the color numbers of the Mapper export; 003 the UTF-8 strings of OCAD 11; 004 the opacity
-  and the blend mode.
-- 015 to 021: the fixes of the glyph circles and of the dashes of OCAD's lines.
-- 023 the palette separations; 024 the point symbols; 025 the symbol keys; 026 the course object keys.
-- 011 the line symbols, 012 the area symbols and the graphics objects, 013 the texts and the rectangles: each symbol
-  definition has a geometry method.
-- 009 the coverage prototypes of the hatchings and the area patterns. The collector is removed.
-- 010 pass 2 and the Skia encoding, with 028, the pattern fill of an area cluster once in the union of its areas.
+`feature/palette-stack` (0d2148b3) holds pass 1 and pass 2 with the Skia encoding, tickets 001 to 028. It is closed:
+it became the new `dev` on Nov 25, on which the next steps build (@Pauli, Dec 4). [Record.md](Record.md), "Branches",
+gives its tickets and runs.
 
 Ticket [027](tickets/027-ocad-blend-mode-tests.md), the tests of OCAD's blend modes and opacity, is done: its oracle
 [oracles/ocad-blend-modes.md](oracles/ocad-blend-modes.md), and [Record.md](Record.md), "The results of ticket 027".
@@ -47,17 +38,20 @@ form of the SVG encoding, [032](tickets/032-svg-union-form.md), its union form, 
 [034](tickets/034-svg-union-form-finish.md), the comparison of the union form in Chromium and the translations of its
 setting, since Dec 5 (a592cc3a).
 
+Ticket [035](tickets/035-vector-file-structure.md), the common structure of the vector files with the content of `Map`
+([VectorFiles.md](VectorFiles.md)), is done on `feature/vector-file-structure` (b63f909e8), and its full run and SVG
+loop passed. The ticket gives its runs.
+
 ## Next steps
 
-1. Ticket [035](tickets/035-vector-file-structure.md), the common structure of the vector files with the content of
-   `Map`, and the flag that leaves the content out. @Pauli approved it (Dec 5), and it is under way on
-   `feature/vector-file-structure`, rooted at `dev`. The PDF ticket uses the same structure.
-2. The ticket of the PDF encoding, which ticket 010 separated: the same structure of the vector files. The oracle of
-   ticket 027 gives OCAD's appearance of B and α in PDF.
+1. The draft [037](tickets/037-one-palette-stack.md) of one palette stack for all the maps, before the PDF encoding
+   (@Pauli, Dec 5). It waits on its question 1.
+2. The ticket of the PDF encoding, which ticket 010 separated: the structure of the vector files of ticket 035, and the
+   one palette stack. The oracle of ticket 027 gives OCAD's appearance of B and α in PDF.
 3. The tickets of the Skia abstractions for the runs of dashes and the repeated placements, and of the anti-aliasing
    of the pattern fills in the Skia encoding, which ticket 010 separated, are not written.
-4. The tickets of the rendering modes (the overprinting that the inks simulate, the ink separations and the blend mode
-   by ink) and of one palette stack for all the maps are not written (ticket 010). The draft 031 waits on the first.
+4. The ticket of the rendering modes (the overprinting that the inks simulate, the ink separations and the blend mode
+   by ink) is not written (ticket 010). The draft 031 waits on it.
 
 A draft is implemented only after @Pauli approves it as a ticket.
 
@@ -66,6 +60,9 @@ A draft is implemented only after @Pauli approves it as a ticket.
 - **The scope of the epic.** [Ticket 000](tickets/000-palette-stack.md) is a draft. The transparency flattening is
   outside it. @Pauli returns to it later (Nov 25).
 - **Offering upstream.** The fix branches (003, 015 to 021) are not offered yet. @Pauli returns to it later (Nov 25).
+- **Ticket 035.** His try of the export from the trial package 4.0.455.220, and his word to merge
+  `feature/vector-file-structure` into `dev`.
+- **Question 1 of the draft 037.** Where the place of the course in the palette order of each map comes from.
 
 ## The decisions that bind the next steps
 
@@ -137,8 +134,9 @@ decisions of the process are in force. [Record.md](Record.md), "Decisions", give
   of short paths belongs where the symbols come into the map (@Pauli, Dec 4).
 - **The known differences of the union form.** The cases of the union form that differ at their lines of 0.01 mm are
   known differences (@Pauli, Dec 5). `RenderingComparisonTests.KnownDifferences` sets them apart, each still compared.
-- **Ticket 035 resolves its own questions.** The session resolves a question of ticket 035 itself, unless the knock-on
-  effects of its solution are unreasonable and cannot be repaired (@Pauli, Dec 5).
+- **One palette stack before the PDF.** The draft of one palette stack for all the maps comes before the ticket of the
+  PDF encoding. It assumes neither one map nor one split point: the place of the course is in the palette order of
+  each map, and the maps whose drawing areas do not overlap stay unordered among themselves (@Pauli, Dec 5).
 - **The round trip of the content of `Map`.** A reader in the tests reads the content of a vector file back into a
   `Map`, which the Skia encoding draws the same, pixel for pixel, as the original. The application does not get the
   reader (@Pauli, Dec 5, question 1 of the draft 035).

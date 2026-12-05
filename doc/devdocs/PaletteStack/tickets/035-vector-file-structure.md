@@ -9,7 +9,7 @@ PDF:n tiketti käyttää samaa rakennetta. Tiedoston avaaminen ei kuulu tähän 
 
 **Hyväksymiskriteerit**
 
-- [] Sisältö: tiedosto kantaa kunkin piirtämänsä `Map`in koko sisällön sivuista riippumatta: musteet (`Ink`),
+- [x] Sisältö: tiedosto kantaa kunkin piirtämänsä `Map`in koko sisällön sivuista riippumatta: musteet (`Ink`),
   palettivärit (`SymColor`) palettijärjestyksessä mustekomponentteineen, peittävyyksineen, sekoitustiloineen ja
   päällepainatuksineen, symbolimäärittelyt (`SymDef`) osineen, symbolit (`Symbol`) symbolin avaimineen (`Symbol.Key`)
   ja ideaalimuotoineen, pohjakartat (`TemplateInfo`), mittakaavat, tulostusalue, georeferointi ja metriikka
@@ -20,7 +20,7 @@ PDF:n tiketti käyttää samaa rakennetta. Tiedoston avaaminen ei kuulu tähän 
   avainta uudelleen (päätös "The symbol key"), symbolimäärittelyjen näkyvyys (`Map.IsSymdefVisible`), koska vaihe 1
   ottaa vain näkyvät symbolimäärittelyt, ja asettelutason kuvan data (`ImageBitmapSymbol.EmbeddedData`), vaikka
   piirros kantaa kuvan myös.
-- [] Tietueet heijastavat `Map`in rakenteita: kukin `Map`in osa on yksi tietue, jonka nimi ja kentät seuraavat `Map`in
+- [x] Tietueet heijastavat `Map`in rakenteita: kukin `Map`in osa on yksi tietue, jonka nimi ja kentät seuraavat `Map`in
   luokkaa ja kenttiä. Osa, jota useampi osa käyttää, on yksi tietue, johon ne viittaavat kopioimatta sitä: esimerkiksi
   mustekomponentti viittaa musteeseen ja yhdistelmän osamäärittely symbolimäärittelyyn (speksin luku 04, "The drawn
   objects and the files"). Tietueet ovat XML-elementtejä metatietojen nimiavaruudessa (`npp:`) kuten nykyiset taulukot
@@ -28,12 +28,12 @@ PDF:n tiketti käyttää samaa rakennetta. Tiedoston avaaminen ei kuulu tähän 
   palettijärjestyksessä kuten nyt, symbolimäärittely paikallaan `Map`in symbolimäärittelyjen luettelossa ja muste
   paikallaan `Map`in musteiden luettelossa, ja `data-s` saa symbolimäärittelyn paikan nykyisen ensimmäisen kirjoituksen
   järjestyksen tilalla. Piirretyn OCAD-pohjakartan tietue viittaa pohjakartan omaan `npp:map`-tietueeseen.
-- [] Viittaukset: piirrosobjektien viittaukset osoittavat sisällön tietueisiin: `data-m` kartan tietueeseen, `data-c`
+- [x] Viittaukset: piirrosobjektien viittaukset osoittavat sisällön tietueisiin: `data-m` kartan tietueeseen, `data-c`
   palettivärin tietueeseen sen asemalla palettijärjestyksessä, `data-s` symbolimäärittelyn tietueeseen, `data-k`
   symbolin tietueeseen ja `data-g` peittoprototyypin paikkaan symbolimäärittelyn tietueessa. Kuvatason ja
   asettelutason objektit viittaavat samoin. Unionimuodon `data-u` ja osumakerros (`data-h`) pysyvät. Viittaus ei
   kopioi tietueen tietoa.
-- [] Yhteinen rakenne: kunkin kartan sisältö on XML-puu, jonka `MapModel` kirjoittaa kanavasta riippumatta, ja
+- [x] Yhteinen rakenne: kunkin kartan sisältö on XML-puu, jonka `MapModel` kirjoittaa kanavasta riippumatta, ja
   vektoritiedosto kantaa sen kartan tietueen `npp:map` alla dokumentin juuressa `npp:document`. SVG kantaa juuren
   `<metadata>`-elementissä (SVG 1.1, luku 21). PDF:n tiketti kantaa samat puut upotettuna tiedostona (ISO 32000-1,
   7.11.4; `PdfDocument.AddEmbeddedFile` haarukan PDFsharpissa), ja viittaukset ovat siinä merkittyä sisältöä, kuten
@@ -41,16 +41,16 @@ PDF:n tiketti käyttää samaa rakennetta. Tiedoston avaaminen ei kuulu tähän 
   kuulu yhteiseen osaan. Kirjoittaja on `MapModel`in oma luokka kuten `OcadExport` ja `OpenMapperExport`, eikä `Map`in
   luokkiin tule metodeja. Rakenteen kuvaus kertoo tietueet, niiden kentät, viittaukset ja niiden vastineet SVG:ssä ja
   PDF:ssä.
-- [] Luvut: sisällön liukuluvut, myös paperikoordinaatit, ovat lyhimpiä desimaalilukuja, jotka luetaan takaisin samaksi
+- [x] Luvut: sisällön liukuluvut, myös paperikoordinaatit, ovat lyhimpiä desimaalilukuja, jotka luetaan takaisin samaksi
   floatiksi (`SvgNumbers.FormatShortest`), jotta tietue kantaa `Map`in arvon sellaisenaan. Piirroksen luvut pysyvät
   0,001 mm:n askelina (S-1).
-- [] Lippu: viennin asetus jättää `Map`in sisällön pois (@Pauli, 25.11., "The form of the vector files"). Oletuksena
+- [x] Lippu: viennin asetus jättää `Map`in sisällön pois (@Pauli, 25.11., "The form of the vector files"). Oletuksena
   sisältö kirjoitetaan. Ilman sisältöä tiedostossa ovat viittaukset ja tietueiden tunnistavat kentät kuten nyt (M-8).
   Asetuksen teksti on `UIText.resx`:ssä ja sen 26 käännöksessä, ja asetus säilyy kuten viennin muut asetukset (A-6).
   Lippu tarvitaan: Mapper kirjoittaa testikartan `ShorelineCC_Dec2018.omap` koko sisällön (3 794 objektia, 194
   symbolia) XML:nä 1,39 MB:iin, kun siitä viety ratasivu (`printarea2`, Course 1) on baselinena 0,83 MB, ja tiedosto
   rataa kohden toistaa sisällön.
-- [] Testit (@Pauli, 5.12., kysymys 1, vaihtoehto 1): testien lukija lukee sisällön takaisin uuteen `Map`iin. Kunkin
+- [x] Testit (@Pauli, 5.12., kysymys 1, vaihtoehto 1): testien lukija lukee sisällön takaisin uuteen `Map`iin. Kunkin
   renderöintitapauksen (`MapRenderingTestCases`) kartta kirjoitetaan, luetaan ja piirretään Skian koodauksella
   (`SkiaEncoding`), ja piirron on oltava pikselilleen sama kuin alkuperäisen kartan piirto samassa ajossa. Osat, jotka
   eivät piirry (symbolien avaimet, nimet, pohjakartat, mittakaavat, tulostusalue ja georeferointi), verrataan suoraan
@@ -60,12 +60,12 @@ PDF:n tiketti käyttää samaa rakennetta. Tiedoston avaaminen ei kuulu tähän 
   jolle `InternalsVisibleTo` jo avaa `MapModel`in `XmlInput`in. SVG:n testi tarkistaa, että SVG:n metatiedot kantavat
   saman puun, jonka kirjoittaja antaa. Lisäksi rakennetestit tarkistavat ilman selainta kunkin tietuelajin kentät ja
   kunkin viittauksen kohteen (V-1, V-7), ja kaksi vientiä antavat samat tavut (V-4).
-- [] Kuvat ja baselinet: piirto ei muutu, joten renderöintien baselinet ja SVG-vertailun viitekuvat eivät siirry.
+- [x] Kuvat ja baselinet: piirto ei muutu, joten renderöintien baselinet ja SVG-vertailun viitekuvat eivät siirry.
   SVG-viennin tekstibaselinet (`src/TestFiles/svg_export`) siirtyvät sisällön mukana, ja tiketti kertoo niiden koon
   muutoksen (V-5). Sisällön kuvadata korvautuu baselineissa SHA-256-tiivisteellä kuten fonttien ja kuvien data nyt
   (`src/TestFiles/svg_export/README.md`). Siirtyneet baselinet tallennetaan @Paulin luvalla, jonka hän antaa
   hyväksyessään tiketin.
-- [] Ajot: täysi ajo menee läpi (`wip/linux/vector-file-structure` valitsimella `--base dev`) ilman keräävää ajoa,
+- [x] Ajot: täysi ajo menee läpi (`wip/linux/vector-file-structure` valitsimella `--base dev`) ilman keräävää ajoa,
   koska piirto ei muutu ("A full run without a collecting run"). SVG-silmukka menee läpi.
 - [] Toimitettava sovellus: asetus on Avalonian SVG-dialogissa (`CreateSvgCoursesDialog`), ja haaran koepaketista
   viety SVG kantaa sisällön.
@@ -75,6 +75,27 @@ PDF:n tiketti käyttää samaa rakennetta. Tiedoston avaaminen ei kuulu tähän 
   luvalla tallentaa baselinet, jotka se siirtää. Haara on `feature/vector-file-structure`, ja se juurtuu `dev`iin.
   @Pauli: "toteuta se parhaasi mukaan ja ratkaise kysymykset itse, jos ratkaisuilla ei ole kohtuuttomia ja
   korjaamattomia kerrannaisvaikutuksia".
+- **Toteutus** (haara `feature/vector-file-structure`, b63f909e, juurtuu `dev`iin a592cc3a):
+  - 20e3f907 kirjoittaa `Map`in sisällön tietueina (`MapContentWriter`, `MapModel`). `SvgNumbers` siirtyy
+    `MapModel`iin, ja `Map` antaa kirjoittajalle symbolin avainten laskurin ja ladatun pohjakartan avaimen.
+  - c9cb3971 lukee sisällön takaisin (`MapContentReader`, `Map_Skia.Tests`), ja `RenderingUtil.VerifyTestFile`
+    tekee kierroksen kunkin renderöintitapauksen kartalle. Kierros löysi, että pohjakarttojen ja asettelutason
+    piilotus on sisältöä.
+  - 306faa41 kirjoittaa sisällön SVG:n kunkin kartan tietueeseen, asetus on dialogissa 26 käännöksineen,
+    symbolimäärittelyjen taulukko on `npp:symdef`, ja formaatin versio on 2. `MapContentTests` ja rakennetestit
+    tarkistavat tietueet ja viittausten kohteet.
+  - 0271cf55 tallentaa siirtyneet baselinet. 8c937c2c tekee kierroksen rakennetulle kartalle, jossa on tietueet,
+    joita renderöintitapausten kartoissa ei ole (`MapContentRoundTripTests`). b63f909e antaa testien tallentajan
+    tallentaa symbolimäärittelyn omana avaimenaan, kuten sovellus antaa sen SVG-kohteelle.
+  - Koot: viedyt tiedostot kasvavat yhteensä 30,8 % ja gzipattuina 13,7 %. Suuren kartan sivu kasvaa eniten:
+    `printarea2`:n Course 1 0,85 MB:sta 1,91 MB:iin. 25 baselinen teksti kasvaa 2,57 MB:sta 5,20 MB:iin.
+  - Ajot: täysi ajo `wip/linux/vector-file-structure` (67dde48d, `--base dev`): Tests 47508589291, Build
+    47508589266, koepaketti 4.0.455.220; Skia 838, MapModel 423, PurplePen 1 290, PDF 134 ja WPF 76 testiä, ja
+    `Map_Svg.Tests`in baselinetestit Windowsilla. SVG-silmukka 47508602967 (a6197dfc): 1 067 läpi, 0
+    epäonnistunutta, 4 odottavaa, 16 selaimelle erotettua ja 10 tunnettua eroa.
+  - Toimitettava sovellus: asetus on Avalonian dialogissa `CreateSvgCoursesDialog`. Koepaketin kokoonpanot
+    kantavat kirjoittajan, asetuksen ja sen tekstin paketin 23 käännetyllä kielellä; se on tarkistettu kokoonpanojen
+    merkkijonoista. Vientiä koepaketin käyttöliittymästä ei ole kokeiltu, ja se odottaa @Paulia.
 - **Nykytila.** SVG:n metatiedot (`SvgDocument.WriteMetadata`) ovat `npp:document version="2"`. Kunkin kartan
   tietue `npp:map` kantaa numeron, nimen ja näkymät, ja `MapContentWriter` kirjoittaa siihen kartan sisällön
   tietueina. Rakenteen kuvaus on [VectorFiles.md](../VectorFiles.md). Ilman sisältöä tietueessa ovat piirrettyjen
