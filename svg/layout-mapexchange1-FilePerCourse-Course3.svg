@@ -1,0 +1,307 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:npp="https://pauliojanpera.github.io/NotPurplePen/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="215.9mm" height="279.4mm" viewBox="0 0 215.9 279.4" xml:lang="und">
+<style>
+@font-face{font-family:'Roboto';src:url(data:font/ttf;base64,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)}
+text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white-space:pre}
+</style>
+<metadata>
+<npp:document version="2">
+<npp:map n="1" label="Course 3" views="Course_3" map-scale="0" print-scale="0" use-euclidean-metric="0" symbol-key-counter="0">
+<npp:real-world-coords real-world-on="0" real-world-offset-x="0" real-world-offset-y="0" real-world-local-offset-x="0" real-world-local-offset-y="0" real-world-angle="0" real-world-grid-distance="100" paper-grid-distance="10" grid-scale-factor="1" real-world-grid-and-zone="0" epsg="0"/>
+<npp:ink position="0" name="Cyan" appearance="1,0,0,0" is-process-ink="1"/>
+<npp:ink position="1" name="Magenta" appearance="0,1,0,0" is-process-ink="1"/>
+<npp:ink position="2" name="Yellow" appearance="0,0,1,0" is-process-ink="1"/>
+<npp:ink position="3" name="Black" appearance="0,0,0,1" is-process-ink="1"/>
+<npp:color position="0" name="White" ocad-id="44" cmyk="0,0,0,0"/>
+<npp:color position="1" name="Black" ocad-id="0" cmyk="0,0,0,1"/>
+<npp:color position="2" name="Lower purple" ocad-id="12" cmyk=".35,.85,0,0"/>
+<npp:color position="3" name="Purple" ocad-id="11" cmyk=".35,.85,0,0"/>
+<npp:symdef n="1" kind="area" id="890" name="White out" fill-color="0"/>
+<npp:symdef n="2" kind="image" id="-4" name="Layout object" layer="layout"/>
+<npp:symdef n="3" kind="point" id="712" name="First aid post" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="area" color="2" points="-.5,1.5 .5,1.5 .5,.5 1.5,.5 1.5,-.5 .5,-.5 .5,-1.5 -.5,-1.5 -.5,-.5 -1.5,-.5 -1.5,.5 -.5,.5 -.5,1.5" kinds="NNNNNNNNNNNNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="4" kind="area" id="710" name="Dangerous area">
+<npp:hatch-info hatch-color="3" hatch-width=".25" hatch-spacing=".6" hatch-offset="0" hatch-angle="45" hatch-rotate-mode="always"/>
+<npp:hatch-info hatch-color="3" hatch-width=".25" hatch-spacing=".6" hatch-offset="0" hatch-angle="135" hatch-rotate-mode="always"/>
+</npp:symdef>
+<npp:symdef n="5" kind="point" id="701" name="Start" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="line" color="2" line-width=".35" line-cap="flat" line-join="miter" points="0,4.041 3.5,-2.021 -3.5,-2.021 0,4.041" kinds="NNNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="6" kind="line" id="704" name="Line" line-color="2" thickness=".35" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="7" kind="point" id="702" name="Control point" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".35" circle-diam="6"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="8" kind="point" id="706" name="Finish" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".35" circle-diam="5"/>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".35" circle-diam="7"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="9" kind="text" id="703.0" name="Control number" preferred-symbol-kind="normal-text" font-name="Roboto" font-size="5.57" font-color="2" line-spacing="5.57" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="left" default-vert-align="top-ascent"/>
+<npp:symbol key="special.3.0/0" symdef="3" kind="point" location="69.453026,.92599297"/>
+<npp:symbol key="special.4.0/0" symdef="4" kind="area" points="11.50934,78.44894 -1.4552417,60.192684 35.851006,57.811436 34.263504,75.27393 11.50934,78.44894" kinds="NNNNN" last-point-synthesized="1"/>
+<npp:symbol key="control.1.4r.0/0" symdef="5" kind="point" location="56.8,-8.7" rotation="162.98532"/>
+<npp:symbol key="leg.4r.4s.0/0" symdef="6" kind="line" points="55.61783,-12.563169 52.02664,-24.29865" kinds="NN"/>
+<npp:symbol key="control.x.4s.0/0" symdef="7" kind="point" location="51.2,-27"/>
+<npp:symbol key="leg.4s.4t.0/0" symdef="6" kind="line" points="48.83097,-25.461063 28.16903,-12.038937" kinds="NN"/>
+<npp:symbol key="control.r.4t.0/0" symdef="7" kind="point" location="25.8,-10.5"/>
+<npp:symbol key="leg.4t.4u.0/0" symdef="6" kind="line" points="26.168966,-7.6991987 27.631033,3.3991983" kinds="NN"/>
+<npp:symbol key="control.f.4u.0/0" symdef="7" kind="point" location="28,6.2"/>
+<npp:symbol key="leg.4u.4v.0/0" symdef="6" kind="line" points="25.203392,6.599515 2.0966074,9.900485" kinds="NN"/>
+<npp:symbol key="control.1A.4v.0/0" symdef="7" kind="point" location="-.7,10.3"/>
+<npp:symbol key="leg.4v.4w.0/0" symdef="6" kind="line" points="-.27353352,13.092625 2.0835335,28.527374" kinds="NN"/>
+<npp:symbol key="control.l.4w.0/0" symdef="7" kind="point" location="2.51,31.32"/>
+<npp:symbol key="leg.4w.4x.0/0" symdef="6" kind="line" points="5.1591916,30.338974 37.450806,18.381025" kinds="NN"/>
+<npp:symbol key="control.19.4x.0/0" symdef="7" kind="point" location="40.1,17.4"/>
+<npp:symbol key="leg.4x.4y.0/0" symdef="6" kind="line" points="42.921185,17.546766 71.878815,19.053234" kinds="NN"/>
+<npp:symbol key="control.1F.4y.0/0" symdef="7" kind="point" location="74.7,19.2"/>
+<npp:symbol key="leg.4y.4z.0/0" symdef="6" kind="line" points="77.26302,20.388071 91.336975,26.91193" kinds="NN"/>
+<npp:symbol key="control.1G.4z.0/0" symdef="7" kind="point" location="93.9,28.1"/>
+<npp:symbol key="leg.4z.50.0/0" symdef="6" kind="line" points="91.52757,29.633692 86.37243,32.96631" kinds="NN"/>
+<npp:symbol key="control.h.50.0/0" symdef="7" kind="point" location="84,34.5"/>
+<npp:symbol key="leg.50.51.0/0" symdef="6" kind="line" points="81.60441,33.002754 74.39559,28.497248" kinds="NN"/>
+<npp:symbol key="control.1D.51.0/0" symdef="7" kind="point" location="72,27"/>
+<npp:symbol key="leg.51.52.0/0" symdef="6" kind="line" points="69.18562,26.755272 58.714382,25.844728" kinds="NN"/>
+<npp:symbol key="control.j.52.0/0" symdef="7" kind="point" location="55.9,25.6"/>
+<npp:symbol key="leg.52.53.0/0" symdef="6" kind="line" points="54.212723,23.334229 51.229504,19.328192" kinds="NN"/>
+<npp:symbol key="leg.52.53.0/1" symdef="6" kind="line" points="49.139072,16.52104 43.58728,9.065772" kinds="NN"/>
+<npp:symbol key="control.1I.53.0/0" symdef="7" kind="point" location="41.9,6.8"/>
+<npp:symbol key="leg.53.54.0/0" symdef="6" kind="line" points="44.462303,5.6103606 47.737698,4.0896397" kinds="NN"/>
+<npp:symbol key="control.c.54.0/0" symdef="7" kind="point" location="50.3,2.9"/>
+<npp:symbol key="leg.54.55.0/0" symdef="6" kind="line" points="51.581017,.38213998 51.692253,.1634991" kinds="NN"/>
+<npp:symbol key="control.2.55.0/0" symdef="8" kind="point" location="53.2,-2.8"/>
+<npp:symbol key="label.x.4s.0/0" symdef="9" kind="text" location="51.91775,-30.378815">
+<npp:text-line text="1"/>
+</npp:symbol>
+<npp:symbol key="label.r.4t.0/0" symdef="9" kind="text" location="18.114777,-10.691635">
+<npp:text-line text="2"/>
+</npp:symbol>
+<npp:symbol key="label.f.4u.0/0" symdef="9" kind="text" location="28.24979,16.311117">
+<npp:text-line text="3"/>
+</npp:symbol>
+<npp:symbol key="label.1A.4v.0/0" symdef="9" kind="text" location="-7.7273593,8.851169">
+<npp:text-line text="4"/>
+</npp:symbol>
+<npp:symbol key="label.l.4w.0/0" symdef="9" kind="text" location="-2.694231,40.96788">
+<npp:text-line text="5"/>
+</npp:symbol>
+<npp:symbol key="label.19.4x.0/0" symdef="9" kind="text" location="40.34979,27.511118">
+<npp:text-line text="6"/>
+</npp:symbol>
+<npp:symbol key="label.1F.4y.0/0" symdef="9" kind="text" location="75.41775,15.821184">
+<npp:text-line text="7"/>
+</npp:symbol>
+<npp:symbol key="label.1G.4z.0/0" symdef="9" kind="text" location="98.58986,28.358559">
+<npp:text-line text="8"/>
+</npp:symbol>
+<npp:symbol key="label.h.50.0/0" symdef="9" kind="text" location="82.88022,44.617588">
+<npp:text-line text="9"/>
+</npp:symbol>
+<npp:symbol key="label.1D.51.0/0" symdef="9" kind="text" location="66.572495,37.117588">
+<npp:text-line text="10"/>
+</npp:symbol>
+<npp:symbol key="label.j.52.0/0" symdef="9" kind="text" location="48.894604,35.65894">
+<npp:text-line text="11"/>
+</npp:symbol>
+<npp:symbol key="label.1I.53.0/0" symdef="9" kind="text" location="35.433514,3.3721213">
+<npp:text-line text="12"/>
+</npp:symbol>
+<npp:symbol key="label.c.54.0/0" symdef="9" kind="text" location="52.102833,12.668123">
+<npp:text-line text="13"/>
+</npp:symbol>
+<npp:course id="3" name="Course 3" print-scale="10000">
+<npp:control n="1" id="1" kind="start" x="56800" y="-8700"/>
+<npp:control n="2" id="59" code="59" kind="normal" x="51200" y="-27000"/>
+<npp:control n="3" id="53" code="53" kind="normal" x="25800" y="-10500"/>
+<npp:control n="4" id="41" code="41" kind="normal" x="28000" y="6200"/>
+<npp:control n="5" id="72" code="72" kind="normal" x="-700" y="10300"/>
+<npp:control n="6" id="47" code="47" kind="normal" x="2510" y="31320"/>
+<npp:control n="7" id="71" code="71" kind="normal" x="40100" y="17400"/>
+<npp:control n="8" id="77" code="77" kind="normal" x="74700" y="19200"/>
+<npp:control n="9" id="78" code="78" kind="normal" x="93900" y="28100"/>
+<npp:control n="10" id="43" code="43" kind="normal" x="84000" y="34500"/>
+<npp:control n="11" id="75" code="75" kind="normal" x="72000" y="27000"/>
+<npp:control n="12" id="45" code="45" kind="normal" x="55900" y="25600"/>
+<npp:control n="13" id="80" code="80" kind="normal" x="41900" y="6800"/>
+<npp:control n="14" id="38" code="38" kind="normal" x="50300" y="2900"/>
+<npp:control n="15" id="2" kind="finish" x="53200" y="-2800"/>
+</npp:course>
+<npp:object key="special.3.0" kind="first-aid"/>
+<npp:object key="control.1.4r.0" kind="start" controls="1"/>
+<npp:object key="leg.4r.4s.0" kind="leg" controls="1 2"/>
+<npp:object key="leg.4s.4t.0" kind="leg" controls="2 3"/>
+<npp:object key="leg.4t.4u.0" kind="leg" controls="3 4"/>
+<npp:object key="leg.4u.4v.0" kind="leg" controls="4 5"/>
+<npp:object key="leg.4v.4w.0" kind="leg" controls="5 6"/>
+<npp:object key="leg.4w.4x.0" kind="leg" controls="6 7"/>
+<npp:object key="leg.4x.4y.0" kind="leg" controls="7 8"/>
+<npp:object key="leg.4y.4z.0" kind="leg" controls="8 9"/>
+<npp:object key="leg.4z.50.0" kind="leg" controls="9 10"/>
+<npp:object key="leg.50.51.0" kind="leg" controls="10 11"/>
+<npp:object key="leg.51.52.0" kind="leg" controls="11 12"/>
+<npp:object key="leg.52.53.0" kind="leg" controls="12 13"/>
+<npp:object key="leg.53.54.0" kind="leg" controls="13 14"/>
+<npp:object key="leg.54.55.0" kind="leg" controls="14 15"/>
+<npp:object key="control.x.4s.0" kind="control" controls="2"/>
+<npp:object key="control.r.4t.0" kind="control" controls="3"/>
+<npp:object key="control.f.4u.0" kind="control" controls="4"/>
+<npp:object key="control.1A.4v.0" kind="control" controls="5"/>
+<npp:object key="control.l.4w.0" kind="control" controls="6"/>
+<npp:object key="control.19.4x.0" kind="control" controls="7"/>
+<npp:object key="control.1F.4y.0" kind="control" controls="8"/>
+<npp:object key="control.1G.4z.0" kind="control" controls="9"/>
+<npp:object key="control.h.50.0" kind="control" controls="10"/>
+<npp:object key="control.1D.51.0" kind="control" controls="11"/>
+<npp:object key="control.j.52.0" kind="control" controls="12"/>
+<npp:object key="control.1I.53.0" kind="control" controls="13"/>
+<npp:object key="control.c.54.0" kind="control" controls="14"/>
+<npp:object key="control.2.55.0" kind="finish" controls="15"/>
+<npp:object key="label.x.4s.0" kind="control-number" controls="2"/>
+<npp:object key="label.r.4t.0" kind="control-number" controls="3"/>
+<npp:object key="label.f.4u.0" kind="control-number" controls="4"/>
+<npp:object key="label.1A.4v.0" kind="control-number" controls="5"/>
+<npp:object key="label.l.4w.0" kind="control-number" controls="6"/>
+<npp:object key="label.19.4x.0" kind="control-number" controls="7"/>
+<npp:object key="label.1F.4y.0" kind="control-number" controls="8"/>
+<npp:object key="label.1G.4z.0" kind="control-number" controls="9"/>
+<npp:object key="label.h.50.0" kind="control-number" controls="10"/>
+<npp:object key="label.1D.51.0" kind="control-number" controls="11"/>
+<npp:object key="label.j.52.0" kind="control-number" controls="12"/>
+<npp:object key="label.1I.53.0" kind="control-number" controls="13"/>
+<npp:object key="label.c.54.0" kind="control-number" controls="14"/>
+<npp:object key="special.4.0" kind="dangerous"/>
+</npp:map>
+</npp:document>
+</metadata>
+<sodipodi:namedview>
+<inkscape:page x="0" y="0" width="215.9" height="279.4" inkscape:label="Course 3"/>
+</sodipodi:namedview>
+<defs>
+<color-profile id="cmyk" name="cmyk" xlink:href="data:application/vnd.iccprofile;base64,AAACBAAAAAACEAAAcHJ0ckNNWUtMYWIgB+oACwAEAAAAAAAAYWNzcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPbWAAEAAAAA0y0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEZGVzYwAAALQAAABmY3BydAAAARwAAAAhd3RwdAAAAUAAAAAUQTJCMAAAAVQAAACwZGVzYwAAAAAAAAAMRGV2aWNlIENNWUsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZXh0AAAAAE5vIGNvcHlyaWdodCwgdXNlIGZyZWVseQAAAABYWVogAAAAAAAA9tYAAQAAAADTLW1mdDIAAAAABAMCAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAACAAIAAP//AAD//wAA//8AAP///wCAAX/6AACAAIAA+OZwQN1gAACAAIAAmW/djkN6AACAAIAAinLQ0cXhAACAAIAA5zJNVnEDAACAAIAA3/Awt9D6AACAAIAAS2bETQ/yAACAAIAAAACAAIAAAACAAIAAAAD//wAA//8AAP//"/>
+<clipPath id="g">
+<path d="M-60955-135923h215900v279400H-60955z"/>
+</clipPath>
+<pattern id="e" xlink:href="#h" patternTransform="rotate(45)"/>
+<pattern id="f" xlink:href="#i" patternTransform="rotate(135)"/>
+<pattern id="h" patternUnits="userSpaceOnUse" x="-300" y="-300" width="600" height="600" viewBox="-300 -300 600 600">
+<g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)">
+<path style="fill:none;stroke-width:250;stroke-miterlimit:5" d="M-600 0H600"/>
+</g>
+</pattern>
+<pattern id="i" patternUnits="userSpaceOnUse" x="-300" y="-300" width="600" height="600" viewBox="-300 -300 600 600">
+<g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)">
+<path style="fill:none;stroke-width:250;stroke-miterlimit:5" d="M-600 0H600"/>
+</g>
+</pattern>
+<path id="b" style="stroke:none;fill-rule:evenodd" d="M-500 1500H500V500h1000V-500H500v-1000H-500v1000h-1000V500h1000v1000z"/>
+<path id="c" style="fill:none;stroke-width:350;stroke-miterlimit:5" d="M0 4041l3500-6062h-7000L0 4041z"/>
+<g id="d">
+<circle style="fill:none;stroke-width:350;stroke-miterlimit:5" r="2325"/>
+<circle style="fill:none;stroke-width:350;stroke-miterlimit:5" r="3325"/>
+</g>
+<g id="a">
+<g data-m="1">
+<g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)" data-c="2">
+<g data-s="3">
+<use data-k="special.3.0/0" xlink:href="#b" transform="translate(69453 926)"/>
+</g>
+<g data-s="5">
+<use data-k="control.1.4r.0/0" xlink:href="#c" transform="translate(56800-8700)rotate(162.985)"/>
+</g>
+<g style="fill:none;stroke-width:350;stroke-linejoin:bevel" data-s="6">
+<path data-k="leg.4r.4s.0/0" d="M55618-12563l-3591-11736"/>
+<path data-k="leg.4s.4t.0/0" d="M48831-25461 28169-12039"/>
+<path data-k="leg.4t.4u.0/0" d="M26169-7699l1462 11098"/>
+<path data-k="leg.4u.4v.0/0" d="M25203 6600 2097 9900"/>
+<path data-k="leg.4v.4w.0/0" d="M-274 13093l2358 15434"/>
+<path data-k="leg.4w.4x.0/0" d="M5159 30339l32292-11958"/>
+<path data-k="leg.4x.4y.0/0" d="M42921 17547l28958 1506"/>
+<path data-k="leg.4y.4z.0/0" d="M77263 20388l14074 6524"/>
+<path data-k="leg.4z.50.0/0" d="M91528 29634l-5156 3332"/>
+<path data-k="leg.50.51.0/0" d="M81604 33003l-7208-4506"/>
+<path data-k="leg.51.52.0/0" d="M69186 26755l-10472-910"/>
+<path data-k="leg.52.53.0/0" d="M54213 23334l-2983-4006"/>
+<path data-k="leg.52.53.0/1" d="M49139 16521l-5552-7455"/>
+<path data-k="leg.53.54.0/0" d="M44462 5610l3276-1520"/>
+<path data-k="leg.54.55.0/0" d="M51581 382l111-219"/>
+</g>
+<g style="fill:none;stroke-width:350;stroke-miterlimit:5" data-s="7">
+<circle data-k="control.x.4s.0/0" cx="51200" cy="-27000" r="2825"/>
+<circle data-k="control.r.4t.0/0" cx="25800" cy="-10500" r="2825"/>
+<circle data-k="control.f.4u.0/0" cx="28000" cy="6200" r="2825"/>
+<circle data-k="control.1A.4v.0/0" cx="-700" cy="10300" r="2825"/>
+<circle data-k="control.l.4w.0/0" cx="2510" cy="31320" r="2825"/>
+<circle data-k="control.19.4x.0/0" cx="40100" cy="17400" r="2825"/>
+<circle data-k="control.1F.4y.0/0" cx="74700" cy="19200" r="2825"/>
+<circle data-k="control.1G.4z.0/0" cx="93900" cy="28100" r="2825"/>
+<circle data-k="control.h.50.0/0" cx="84000" cy="34500" r="2825"/>
+<circle data-k="control.1D.51.0/0" cx="72000" cy="27000" r="2825"/>
+<circle data-k="control.j.52.0/0" cx="55900" cy="25600" r="2825"/>
+<circle data-k="control.1I.53.0/0" cx="41900" cy="6800" r="2825"/>
+<circle data-k="control.c.54.0/0" cx="50300" cy="2900" r="2825"/>
+</g>
+<g data-s="8">
+<use data-k="control.2.55.0/0" xlink:href="#d" transform="translate(53200-2800)"/>
+</g>
+<g style="font-size:5.57px;font-family:'Roboto';stroke:none" data-s="9">
+<g transform="matrix(1 0 0-1 51918-30379)" data-k="label.x.4s.0/0">
+<text transform="translate(0 5293)scale(1000)">1</text>
+</g>
+<g transform="matrix(1 0 0-1 18115-10692)" data-k="label.r.4t.0/0">
+<text transform="translate(0 5293)scale(1000)">2</text>
+</g>
+<g transform="matrix(1 0 0-1 28250 16311)" data-k="label.f.4u.0/0">
+<text transform="translate(0 5293)scale(1000)">3</text>
+</g>
+<g transform="matrix(1 0 0-1-7727 8851)" data-k="label.1A.4v.0/0">
+<text transform="translate(0 5293)scale(1000)">4</text>
+</g>
+<g transform="matrix(1 0 0-1-2694 40968)" data-k="label.l.4w.0/0">
+<text transform="translate(0 5293)scale(1000)">5</text>
+</g>
+<g transform="matrix(1 0 0-1 40350 27511)" data-k="label.19.4x.0/0">
+<text transform="translate(0 5293)scale(1000)">6</text>
+</g>
+<g transform="matrix(1 0 0-1 75418 15821)" data-k="label.1F.4y.0/0">
+<text transform="translate(0 5293)scale(1000)">7</text>
+</g>
+<g transform="matrix(1 0 0-1 98590 28359)" data-k="label.1G.4z.0/0">
+<text transform="translate(0 5293)scale(1000)">8</text>
+</g>
+<g transform="matrix(1 0 0-1 82880 44618)" data-k="label.h.50.0/0">
+<text transform="translate(0 5293)scale(1000)">9</text>
+</g>
+<g transform="matrix(1 0 0-1 66572 37118)" data-k="label.1D.51.0/0">
+<text transform="translate(0 5293)scale(1000)" x="0 3.128">10</text>
+</g>
+<g transform="matrix(1 0 0-1 48895 35659)" data-k="label.j.52.0/0">
+<text transform="translate(0 5293)scale(1000)" x="0 3.128">11</text>
+</g>
+<g transform="matrix(1 0 0-1 35434 3372)" data-k="label.1I.53.0/0">
+<text transform="translate(0 5293)scale(1000)" x="0 3.128">12</text>
+</g>
+<g transform="matrix(1 0 0-1 52103 12668)" data-k="label.c.54.0/0">
+<text transform="translate(0 5293)scale(1000)" x="0 3.128">13</text>
+</g>
+</g>
+</g>
+<g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)" data-c="3">
+<g data-s="4">
+<path style="fill:url(#e);stroke:none;fill-rule:evenodd" data-k="special.4.0/0" data-g="hatching.0" d="M11509 78449-1455 60193l37306-2382-1587 17463-22755 3175z"/>
+<path style="fill:url(#f);stroke:none;fill-rule:evenodd" data-k="special.4.0/0" data-g="hatching.1" d="M11509 78449-1455 60193l37306-2382-1587 17463-22755 3175z"/>
+</g>
+</g>
+</g>
+</g>
+</defs>
+<view id="Course_3" viewBox="0 0 215.9 279.4"/>
+<g transform="matrix(.001 0 0-.001 60.955 143.477)" clip-path="url(#g)">
+<use xlink:href="#a"/>
+</g>
+</svg>

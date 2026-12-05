@@ -1,0 +1,1 @@
+F-1, ticket 040: Chromium resamples a photo that a template draws sheared and scaled unevenly otherwise than the reference at a few pixels of its fine detail; a difference of a few pixels of a photo is insignificant
