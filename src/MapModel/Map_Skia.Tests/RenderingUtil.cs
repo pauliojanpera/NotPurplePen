@@ -97,6 +97,32 @@ namespace Map_Skia.Tests
             }
         }
 
+        // Write the content of a map as the records of a self-supporting vector file (MapContentWriter), read it back into
+        // a map (MapContentReader), and check the round trip (ticket 035): the content that is written from the map that was
+        // read is the same text, the parts of the map that do not draw are the same, and the map that was read draws the
+        // same as the map, pixel for pixel.
+        // map: the map.
+        // size: the size of the drawing in pixels.
+        // mapArea: the area of the map that the drawing shows.
+        // renderOptions: the render options of the drawing.
+        // usePatternBitmaps: whether the drawing fills area patterns with pattern brushes.
+        // useOverprinting: whether the drawing blends the overprint colors.
+        // antiAlias: whether the drawing is anti-aliased.
+        // directoryName: the folder in which the map that was read finds its templates and bitmaps.
+        public static void CheckContentRoundTrip(Map map, Size size, RectangleF mapArea, RenderOptions renderOptions, bool usePatternBitmaps,
+                                                 bool useOverprinting, bool antiAlias, string directoryName)
+        {
+            string record = MapContentComparison.ContentRecord(map);
+            Map readMap = MapContentReader.Read(record, new Skia_TextMetrics(), new Skia_FileLoader(directoryName), map.PathGeometry);
+            MapContentComparison.AssertSameText(record, MapContentComparison.ContentRecord(readMap));
+            MapContentComparison.AssertSameNonDrawingParts(map, readMap);
+
+            using (Skia_Bitmap drawing = RenderBitmap(map, size, mapArea, renderOptions, usePatternBitmaps, useOverprinting, antiAlias, 1.0F))
+            using (Skia_Bitmap drawingOfReadMap = RenderBitmap(readMap, size, mapArea, renderOptions, usePatternBitmaps, useOverprinting, antiAlias, 1.0F)) {
+                MapContentComparison.AssertSamePixels(drawing.Bitmap, drawingOfReadMap.Bitmap);
+            }
+        }
+
         static void CompareBitmapBaseline(Skia_Bitmap skiaBitmapNew, string baselineFileName, int maxPixelDiff)
         {
             SKBitmap skBitmap = skiaBitmapNew.Bitmap;
@@ -172,6 +198,10 @@ namespace Map_Skia.Tests
                 string lightenedPngFileName = Path.Combine(Path.GetDirectoryName(pngFileName), Path.GetFileNameWithoutExtension(pngFileName) + "_light.png");
                 RenderAndCompare(map, size, mapArea, renderOptions, usePatternBitmaps, useOverprinting, antiAlias, 0.4F, lightenedPngFileName, maxPixelDiff, alsoTestRecording);
             }
+
+            // Write the content of the map as the records of a vector file, read it back, and draw the map that was read
+            // (ticket 035).
+            CheckContentRoundTrip(map, size, mapArea, renderOptions, usePatternBitmaps, useOverprinting, antiAlias, directoryName);
 
             if (roundtripToOcadFile) {
                 for (int version = minOcadVersion; version <= maxOcadVersion; ++version) {
