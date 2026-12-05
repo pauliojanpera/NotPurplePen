@@ -1,0 +1,309 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:npp="https://pauliojanpera.github.io/NotPurplePen/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="803mm" height="791mm" viewBox="0 0 803 791">
+<metadata>
+<npp:document version="2">
+<npp:map n="1" label="multimainglyph9_union" views="page">
+<npp:color position="0" name="Black" cmyk="0,0,0,1"/>
+<npp:color position="1" name="Green" cmyk="1,0,1,0"/>
+<npp:symdef n="2" id="1.1" colors="0 1"/>
+<npp:symdef n="3" id="1.2" colors="0 1"/>
+</npp:map>
+</npp:document>
+</metadata>
+<sodipodi:namedview>
+<inkscape:page x="0" y="0" width="803" height="791"/>
+</sodipodi:namedview>
+<defs>
+<color-profile id="cmyk" name="cmyk" xlink:href="data:application/vnd.iccprofile;base64,AAACBAAAAAACEAAAcHJ0ckNNWUtMYWIgB+oACwAEAAAAAAAAYWNzcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPbWAAEAAAAA0y0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEZGVzYwAAALQAAABmY3BydAAAARwAAAAhd3RwdAAAAUAAAAAUQTJCMAAAAVQAAACwZGVzYwAAAAAAAAAMRGV2aWNlIENNWUsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZXh0AAAAAE5vIGNvcHlyaWdodCwgdXNlIGZyZWVseQAAAABYWVogAAAAAAAA9tYAAQAAAADTLW1mdDIAAAAABAMCAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAACAAIAAP//AAD//wAA//8AAP///wCAAX/6AACAAIAA+OZwQN1gAACAAIAAmW/djkN6AACAAIAAinLQ0cXhAACAAIAA5zJNVnEDAACAAIAA3/Awt9D6AACAAIAAS2bETQ/yAACAAIAAAACAAIAAAACAAIAAAAD//wAA//8AAP//"/>
+<clipPath id="b">
+<path d="M-29912 22057l-3360 2840-108-12-2140-2900-2140-2900 120-90 2140 2900 2093 2836 3299-2788 3360-2840 109 13 1980 2740 1980 2740-122 88-1980-2740-1932-2674-3299 2787zm-6689-11389q406-747 1161-1332 754-584 1736-915 1016-344 2132-366h1q1112-26 2139 272 992 288 1768 838 778 551 1215 1279 455 757 474 1594 19 831-404 1603-406 743-1160 1326-753 582-1733 913-1014 343-2126 365h0q-1116 26-2145-272-995-287-1771-835-779-549-1217-1273-455-753-474-1583-19-838 404-1614zm198 3119q422 697 1175 1228 756 533 1726 814 1008 292 2100 266h0q1089-22 2082-357 956-323 1689-890 730-564 1121-1279 403-737 385-1527-18-798-452-1521-422-701-1174-1234-755-535-1723-816-1005-292-2094-266h-1q-1093 22-2087 358-959 323-1692 891-730 566-1122 1285-403 742-385 1539 18 791 452 1509zm1594-12146-158-200-156-69-330-72-72 53-65 98-114 455 79 787v1l160 1860-3 29-120 380-67 52-325 20-325 20-26-3-270-80-13-5-240-120-17-12-168-158-148-118-7-7-480-500-14-21-240-520-1-3-400-980-4-9-280-1080 146-38 278 1075 398 974 234 507 468 488 146 116 4 4 162 153 225 112 251 74 311-19 274-17 100-316-159-1845v-1l-80-799 2-25 120-480 11-24 80-120 18-19 110-80 60-12 370 80 14 4 180 80 29 22 170 216 170 214 9 15 240 510 6 23 80 670 1 13-40 682 156 916 64 95 83 61 318 36 348-73 90-82 112-393 39-397-60-743-60-750v-13l80-840 8-27 120-240 41-36 110-40 41-3 570 120 12 3 210 80 32 23 190 240 9 16 120 260 6 20 40 280 1 11v500 493l118 608 116 359 182 319 67 24 518-73 50-75 39-594-120-1214 1-17 60-465 60-465 13-34 80-110 22-20 260-160 74-2 380 200 26 22 80 110 10 20 160 470 3 12 280 1780v3l77 609 155 125h155l156-38 133-32 179-322 77-366 320-2427 13-34 80-110 17-17 110-80 35-13 330-40 39 5 270 120 30 25 250 340 10 18 240 640 3 11 200 960 2 17-40 1580-150-4 40-1571-197-946-235-625-232-316-233-103-290 35-84 62-62 85-318 2411-1 5-80 380-7 21-200 360-48 37-165 40-165 40-18 2h-190l-47-16-200-160-27-50-80-639-279-1772-154-453-63-87-327-172-211 130-60 83-58 446-59 456 120 1212v12l-40 620-13 37-80 120-52 32-570 80-36-4-110-40-39-33-200-350-6-14-120-370-3-9-120-620-1-14v-500-495l-38-264-111-241-172-217-185-71-543-114-62 22-101 201-78 820 60 743 60 750v13l-40 410-3 14-120 420-21 34-120 110-36 18-380 80-24 2-350-40-35-14-110-80-18-19-80-120-12-29-160-940-1-17 40-684-78-651-231-491-165-209zm-3751-3476h6880v150h-6880v-150zm80-2000h4880v150h-4880v-150zm80-1520h3440v150h-3440v-150zm80-1840h1920v150h-1920v-150zm80-1200h1040v150h-1040v-150zm-80-1120h480v150h-480v-150zm0-1120h320v150h-320v-150zM-6900 21046l6180-3870 110 91-1880 4920-1880 4920-140-54 1880-4920 1800-4711-5990 3752-6180 3870-100-19-2140-2900-2140-2900 120-90 2140 2900 2099 2845 6121-3834zm-9421-10238q406-747 1161-1332 754-584 1736-915 1016-344 2132-366h0q1113-26 2140 272 992 288 1768 838 778 551 1215 1279 455 757 474 1594h0q19 831-404 1603-406 743-1160 1326-753 582-1733 913-1014 343-2126 365h0q-1116 26-2145-272-994-287-1771-835-779-549-1217-1273-455-753-474-1583-19-838 404-1614zm198 3119q422 697 1175 1228 756 533 1726 814 1008 291 2100 266h0q1089-22 2082-357 956-323 1689-890 730-564 1121-1279 403-737 385-1527h0q-18-798-452-1521-422-700-1174-1234-755-535-1723-816-1005-292-2094-266h-1q-1093 22-2087 358-959 323-1692 891-730 566-1122 1285-403 742-385 1539 18 791 452 1509zm1594-12145-158-201-156-69-330-72-72 53-65 98-114 455 79 787v1l160 1860-3 29-120 380-67 52-325 20-325 20-26-3-270-80-13-5-240-120-17-12-168-158-148-118-7-7-480-500-14-21-240-520-1-3-400-980-4-9-280-1080 146-38 278 1075 398 974 234 507 468 488 146 116 4 4 162 153 225 112 251 74 311-19 274-17 100-316-159-1845v-1l-80-799 2-25 120-480 11-24 80-120 18-19 110-80 60-12 370 80 14 4 180 80 29 22 170 215 170 215 9 15 240 510 6 23 80 670 1 13-40 682 156 916 64 95 83 61 318 36 348-73 90-82 112-393 39-397-60-743-60-750v-13l80-840 8-27 120-240 41-36 110-40 41-3 570 120 12 3 210 80 32 23 190 240 9 16 120 260 6 20 40 280 1 11v500 493l118 608 116 359 182 319 67 24 518-73 50-75 39-594-120-1214 1-17 60-465 60-465 13-34 80-110 22-20 260-160 74-2 380 200 26 22 80 110 10 20 160 470 3 12 280 1780v3l77 609 155 125h155l156-38 133-32 179-322 77-366 320-2427 13-34 80-110 17-17 110-80 35-13 330-40 39 5 270 120 30 25 250 340 10 18 240 640 3 11 200 960 2 17-40 1580-150-4 40-1571-197-946-235-625-232-316-233-103-290 35-84 62-62 85-318 2411-1 5-80 380-7 21-200 360-48 37-165 40-165 40-18 2h-190l-47-16-200-160-27-50-80-639-279-1772-154-453-63-87-327-172-211 130-60 83-58 446-59 456 120 1212v12l-40 620-13 37-80 120-52 32-570 80-36-4-110-40-39-33-200-350-6-14-120-370-3-9-120-620-1-14v-500-495l-38-264-111-241-172-217-185-71-543-114-62 22-101 201-78 820 60 743 60 750v13l-40 410-3 14-120 420-21 34-120 110-36 18-380 80-24 2-350-40-35-14-110-80-18-19-80-120-12-29-160-940-1-17 40-684-78-651-231-491-165-208zm-3592-3397 8080-100 2 150-8080 100-2-150zm-78-2080 7360 60-2 150-7360-60 2-150zm79-1520h3440v150h-3440v-150zm80-1840h1920v150h-1920v-150zm80-1200h1040v150h-1040v-150zm-80-1120h480v150h-480v-150zm0-1120h320v150h-320v-150z"/>
+</clipPath>
+<clipPath id="c">
+<path d="M-36629 20355l-636 469-89-120 635-470 90 121zm1834 2486-636 469-89-121 636-469 89 121zm2494 1137 510 604-114 97-510-604 114-97zm2016-1704 510 604-114 97-510-604 114-97zm2016-1704 510 604-114 97-510-604 114-97zm2552-189-641 463-88-122 641-462 88 121zm1697 2349-641 463-88-122 641-463 88 122zm-12016-1570-635 469-89-121 635-469 89 121zm1835 2486-636 469-89-121 635-469 90 121zm2664-313 510 603-114 97-510-603 114-97zm2016-1704 510 603-114 97-510-603 114-97zm2016-1704 510 603-114 97-510-603 114-97zm2373 1267-640 462-88-121 640-463 88 122zm1697 2348-640 463-88-122 640-462 88 121zM-36616 10876l715 335-64 136-715-335 64-136zm1947-1950 397 683-129 75-398-682 130-76zm2667-771 45 789-149 8-46-788 150-9zm2760 315-250 749-142-47 250-750 142 48zm2336 1484-600 514-97-114 599-514 98 114zm540 3485-715-337 64-136 715 337-64 136zm-1949 1940-398-683 130-75 398 683-130 75zm-2662 766-46-788 150-9 46 789-150 8zm-2755-313 249-750 143 47-249 750-143-47zm-2336-1473 599-516 97 113-598 516-98-113zm-5-4318 621 488-93 118-621-489 93-117zm2316-1520 282 738-140 53-282-738 140-53zm2754-383-11 790-150-2 11-790 150 2zm2681 719-368 699-133-70 369-699 132 70zm1966 1927-700 366-69-133 700-366 69 133zm-556 3488-621-489 93-118 620 490-92 117zm-2316 1511-282-738 140-53 282 738-140 53zm-2748 379 11-790 150 2-11 790-150-2zm-2677-716 368-699 132 69-367 700-133-70zm-1969-1915 699-368 70 133-699 368-70-133zM-38067 2974l-731 298-57-139 732-298 56 139zm2046 1988 49 789-150 9-48-789 149-9zm276-2711 786-79 15 149-786 79-15-149zm1436 331-784 93-18-149 784-93 18 149zm1091 2198 162 773-146 31-163-773 147-31zm683-2956 315 30-14 149-332-31-20 90-146-31 15-74-304-29 14-149 321 31 116-552 147 31-112 535zm915 1106h-790v-150h790v150zm1235 903 789 51-10 150-788-51 9-150zm699-2307-368 699-133-69 368-700 133 70zm622 2984-784 98-18-149 784-98 18 149zm1978-1974-19 146-784-103 20-149 643 85-21-99 774-161 30 147-643 134zM-37670 3891l-717 331-63-136 717-331 63 136zm2109 430 788-68 12 149-787 68-13-149zm-14-3028 657 438-83 125-657-438 83-125zm1281 2285-789-46 9-150 789 46-9 150zm2073 580-29-90-706-69 15-149 786 77-5 53 644-209 46 143-751 244zm1750-1320 786-78 15 150-786 77-15-149zm1104-384-781 123-23-148 780-123 24 148zm1116 2005 691 384-73 131-691-384 73-131zm512-3020 784 103-20 149-783-103 19-149zm1476 1944-789-20 3-150 790 20-4 150zM-37019-1760v790h-150v-790h150zm2948 0v790h-150v-790h150zm-1948 0v790h-150v-790h150zm2948 0v790h-150v-790h150zm-3394-2000v790h-150v-790h150zm1000 0v790h-150v-790h150zm-1640-1520v790h-150v-790h150zm1000 0v790h-150v-790h150zm-1680-1840v790h-150v-790h150zm1000 0v790h-150v-790h150zm-1360-1200v790h-150v-790h150zm1000 0v790h-150v-790h150zm-1100-1120v790h-150v-790h150zm480 0v790h-150v-790h150zm-480-1120v790h-150v-790h150zm320 0v790h-150v-790h150zM-3777 25345l738 282-54 140-738-282 54-140zm1774-4642 738 282-54 140-738-282 54-140zm-111-2565-420-669 127-80 420 670-127 79zm-3962 2481-419-669 127-80 419 669-127 80zm-3962 2481-419-670 127-79 420 669-128 80zm-4593-276 636-469 89 121-636 469-89-121zm11211 1587 738 282-54 140-738-282 54-140zm1774-4642 738 282-54 140-738-282 54-140zm-1316-1100-419-670 127-79 419 669-127 80zm-3962 2481-419-670 127-79 420 669-128 80zm-3961 2481-419-670 127-80 419 670-127 80zm-4340-1611 636-469 89 120-635 469-90-120zm12162 1457 738 282-54 140-738-282 54-140zm1774-4642 737 282-53 140-738-282 54-140zm-2521 365-419-670 127-79 420 669-128 80zm-3961 2481-419-670 127-80 419 670-127 80zm-3962 2480-419-669 127-80 419 670-127 79zm-4085-2946 635-469 89 121-635 469-89-121zm-372-10477 671 417-79 127-671-417 79-127zm3971-2386 106 783-149 20-105-783 148-20zm4598 890-427 664-126-81 427-664 126 81zm1388 4613-670-418 79-127 670 418-79 127zm-3968 2374-105-783 149-20 105 783-149 20zm-4589-884 426-665 126 81-426 665-126-81zm-787-5394 567 549-104 108-568-549 105-108zm4354-1685 45 789-149 8-46-788 150-9zm4383 1597-544 573-109-103 544-573 109 103zm-8 4777-567-551 104-107 567 550-104 108zm-4348 1669 11-790 150 2-11 790-150-2zm-4377-1582 542-575 109 103-542 575-109-103zm767-5409 455 646-122 86-456-646 123-86zm4581-994-71 787-150-14 71-786 150 13zm4006 2319-653 446-84-124 652-446 85 124zm-1403 4627-454-646 122-86 455 646-123 86zm-4572 985 71-787 149 14-71 787-149-14zm-4004-2306 651-447 85 124-651 447-85-124zM-17623 3515l-731 299-57-139 732-299 56 139zm2198-736 787-68 13 150-787 67-13-149zm1533 1791-779 133-25-148 779-132 25 147zm1788-3133-163 773-147-31 163-773 147 31zm1990 2322 786-77 15 149-786 77-15-149zm1255 286-781 123-23-148 780-123 24 148zm2065-1907-149 18-95-784 149-18 95 784zm-249 272-52-141 739-277 53 140-740 278zM-17122 4367l-570 547-104-108 570-548 104 109zm2202-2447 249 62-37 146-274-69-64 145-137-61 54-121-345-86 36-146 370 93 206-462 137 61-195 438zm1771 3044 163 773-147 31-162-773 146-31zm1758-2928-717 331-63-136 717-331 63 136zm1179 728 786-77 15 149-786 77-15-149zm1736 2076v790h-150v-790h150zm-7889 167-353 707-135-67 354-707 134 67zm3683-803 786 76-14 150-786-77 14-149zm1342-1173h-790v-150h790v150zm1237-1259 784 101-20 149-783-101 19-149zm2276 2469 774 163-31 146-773-162 30-147zm1780-1145-774 162-30-147 773-161 31 146zm-8958-4675 10 790-150 2-10-790 150-2zm1000-12 10 790-150 2-10-790 150-2zm1000-12 10 790-150 1-10-789 150-2zm-2440-1995-6 790-150-1 6-790 150 1zm1000 9-6 790-150-2 6-790 150 2zm1000 8-6 790-150-1 6-790 150 1zm-3880-1559v790h-150v-790h150zm1000 0v790h-150v-790h150zm1000 0v790h-150v-790h150zm-2640-1840v790h-150v-790h150zm960 0v790h-150v-790h150zm960 0v790h-150v-790h150zm-1840-1200v790h-150v-790h150zm520 0v790h-150v-790h150zm520 0v790h-150v-790h150zm-1120-1120v790h-150v-790h150zm240 0v790h-150v-790h150zm240 0v790h-150v-790h150zm-480-1120v790h-150v-790h150zm160 0v790h-150v-790h150zm160 790h-150v-790h150v790z"/>
+</clipPath>
+<clipPath id="f">
+<path d="M-41039-12672H422v40842h-41461z"/>
+</clipPath>
+<path id="d" style="fill:none;stroke-width:150;stroke-miterlimit:5" d="M0 0v790"/>
+<path id="e" style="fill:none;stroke-width:150;stroke-miterlimit:5" d="M0 0v790"/>
+<g id="a">
+<g data-m="1">
+<g style="fill:#000;fill:#000 icc-color(cmyk,0,0,0,1);stroke:#000;stroke:#000 icc-color(cmyk,0,0,0,1)" data-c="0">
+<g style="stroke:none" clip-path="url(#b)" data-u="0">
+<path d="M-38613-10635H-610v37742h-38003z"/>
+</g>
+<g style="visibility:hidden;pointer-events:painted;fill:none;stroke-width:150;stroke-linejoin:bevel" data-h="1">
+<g data-s="2">
+<path data-k="1" d="M-37600 19040l4280 5800 6720-5680 3960 5480"/>
+<path data-k="2" d="M-36930 12280c-50-2220 2360-4090 5360-4150 2990-70 5470 1690 5520 3910 50 2200-2360 4070-5350 4130-3000 70-5480-1690-5530-3890z"/>
+<path data-k="3" d="M-38540 1420l280 1080 400 980 240 520 480 500 150 120 170 160 240 120 270 80 650-40 120-380-160-1860-80-800 120-480 80-120 110-80 370 80 180 80 340 430 240 510 80 670-40 690 160 940 80 120 110 80 350 40 380-80 120-110 120-420 40-410-120-1500 80-840 120-240 110-40 570 120 210 80 190 240 120 260 40 280v1000l120 620 120 370 200 350 110 40 570-80 80-120 40-620-120-1220 120-930 80-110 260-160 380 200 80 110 160 470 280 1780 80 640 200 160h190l330-80 200-360 80-380 320-2430 80-110 110-80 330-40 270 120 250 340 240 640 200 960-40 1580"/>
+<path data-k="4" d="M-38560-1760h6880"/>
+<path data-k="5" d="M-38480-3760h4880"/>
+<path data-k="6" d="M-38400-5280h3440"/>
+<path data-k="7" d="M-38320-7120h1920"/>
+<path data-k="8" d="M-38240-8320h1040"/>
+<path data-k="9" d="M-38320-9440h480"/>
+<path data-k="A" d="M-38320-10560h320"/>
+</g>
+<g data-s="3">
+<path data-k="B" d="M-4440 27080l3760-9840-12360 7740-4280-5800"/>
+<path data-k="C" d="M-16650 12420c-50-2220 2360-4090 5360-4150 2990-70 5470 1690 5520 3910 50 2200-2360 4070-5350 4130-3000 70-5480-1690-5530-3890z"/>
+<path data-k="D" d="M-18260 1560l280 1080 400 980 240 520 480 500 150 120 170 160 240 120 270 80 650-40 120-380-160-1860-80-800 120-480 80-120 110-80 370 80 180 80 340 430 240 510 80 670-40 690 160 940 80 120 110 80 350 40 380-80 120-110 120-420 40-410-120-1500 80-840 120-240 110-40 570 120 210 80 190 240 120 260 40 280v1000l120 620 120 370 200 350 110 40 570-80 80-120 40-620-120-1220 120-930 80-110 260-160 380 200 80 110 160 470 280 1780 80 640 200 160h190l330-80 200-360 80-380 320-2430 80-110 110-80 330-40 270 120 250 340 240 640 200 960-40 1580"/>
+<path data-k="E" d="M-18120-1540l8080-100"/>
+<path data-k="F" d="M-18200-3620l7360 60"/>
+<path data-k="G" d="M-18120-5140h3440"/>
+<path data-k="H" d="M-18040-6980h1920"/>
+<path data-k="I" d="M-17960-8180h1040"/>
+<path data-k="J" d="M-18040-9300h480"/>
+<path data-k="K" d="M-18040-10420h320"/>
+</g>
+</g>
+</g>
+<g style="fill:#0f0;fill:#0f0 icc-color(cmyk,1,0,1,0);stroke:#0f0;stroke:#0f0 icc-color(cmyk,1,0,1,0)" data-c="1">
+<g style="stroke:none" clip-path="url(#c)" data-u="0">
+<path d="M-38855-10560H-552v36327h-38303z"/>
+</g>
+<g style="visibility:hidden;pointer-events:painted" data-h="1">
+<g data-s="2">
+<g data-k="1">
+<g>
+<use xlink:href="#d" transform="translate(-36674 20295)rotate(53.58)"/>
+<use xlink:href="#d" transform="translate(-34840 22781)rotate(53.58)"/>
+</g>
+<g>
+<use xlink:href="#d" transform="translate(-32358 24027)rotate(-40.21)"/>
+<use xlink:href="#d" transform="translate(-30342 22323)rotate(-40.21)"/>
+<use xlink:href="#d" transform="translate(-28326 20619)rotate(-40.21)"/>
+</g>
+<g>
+<use xlink:href="#d" transform="translate(-25761 20320)rotate(54.15)"/>
+<use xlink:href="#d" transform="translate(-24064 22669)rotate(54.15)"/>
+</g>
+<g>
+<use xlink:href="#d" transform="translate(-36080 21099)rotate(53.58)"/>
+<use xlink:href="#d" transform="translate(-34246 23585)rotate(53.58)"/>
+</g>
+<g>
+<use xlink:href="#d" transform="translate(-31594 23381)rotate(-40.21)"/>
+<use xlink:href="#d" transform="translate(-29578 21677)rotate(-40.21)"/>
+<use xlink:href="#d" transform="translate(-27562 19973)rotate(-40.21)"/>
+</g>
+<g>
+<use xlink:href="#d" transform="translate(-25176 21131)rotate(54.15)"/>
+<use xlink:href="#d" transform="translate(-23479 23480)rotate(54.15)"/>
+</g>
+</g>
+<g data-k="2">
+<use xlink:href="#d" transform="translate(-36648 10944)rotate(-64.88)"/>
+<use xlink:href="#d" transform="translate(-34734 8964)rotate(-30.24)"/>
+<use xlink:href="#d" transform="translate(-32077 8159)rotate(-3.31)"/>
+<use xlink:href="#d" transform="translate(-29313 8446)rotate(18.44)"/>
+<use xlink:href="#d" transform="translate(-26955 9897)rotate(49.39)"/>
+<use xlink:href="#d" transform="translate(-26334 13371)rotate(115.25)"/>
+<use xlink:href="#d" transform="translate(-28250 15341)rotate(149.78)"/>
+<use xlink:href="#d" transform="translate(-30902 16141)rotate(176.68)"/>
+<use xlink:href="#d" transform="translate(-33661 15855)rotate(-161.62)"/>
+<use xlink:href="#d" transform="translate(-36019 14416)rotate(-130.77)"/>
+<use xlink:href="#d" transform="translate(-36120 10100)rotate(-51.84)"/>
+<use xlink:href="#d" transform="translate(-33827 8548)rotate(-20.9)"/>
+<use xlink:href="#d" transform="translate(-31078 8137)rotate(.83)"/>
+<use xlink:href="#d" transform="translate(-28388 8822)rotate(27.8)"/>
+<use xlink:href="#d" transform="translate(-26390 10718)rotate(62.41)"/>
+<use xlink:href="#d" transform="translate(-26866 14214)rotate(128.27)"/>
+<use xlink:href="#d" transform="translate(-29158 15756)rotate(159.09)"/>
+<use xlink:href="#d" transform="translate(-31901 16163)rotate(-179.18)"/>
+<use xlink:href="#d" transform="translate(-34586 15481)rotate(-152.31)"/>
+<use xlink:href="#d" transform="translate(-36587 13597)rotate(-117.75)"/>
+</g>
+<g data-k="3">
+<g>
+<use xlink:href="#d" transform="translate(-38095 2904)rotate(67.8)"/>
+<use xlink:href="#d" transform="translate(-36095 4967)rotate(-3.52)"/>
+<use xlink:href="#d" transform="translate(-35737 2325)rotate(-95.71)"/>
+<use xlink:href="#d" transform="translate(-34318 2507)rotate(83.19)"/>
+<use xlink:href="#d" transform="translate(-33292 4795)rotate(-11.89)"/>
+<use xlink:href="#d" transform="translate(-33014 1854)rotate(-84.56)"/>
+<use xlink:href="#d" transform="matrix(0 1-1 0-31620 2855)"/>
+<use xlink:href="#d" transform="translate(-30390 3908)rotate(-86.31)"/>
+<use xlink:href="#d" transform="translate(-29752 1491)rotate(27.76)"/>
+<use xlink:href="#d" transform="translate(-29073 4435)rotate(82.87)"/>
+<use xlink:href="#d" transform="translate(-27879 2505)rotate(-82.5)"/>
+<use xlink:href="#d" transform="translate(-26458 2329)rotate(78.23)"/>
+</g>
+<g>
+<use xlink:href="#d" transform="translate(-37702 3823)rotate(65.22)"/>
+<use xlink:href="#d" transform="translate(-35554 4395)rotate(-94.92)"/>
+<use xlink:href="#d" transform="translate(-35617 1355)rotate(-56.31)"/>
+<use xlink:href="#d" transform="translate(-34290 3503)rotate(93.32)"/>
+<use xlink:href="#d" transform="translate(-32948 3925)rotate(-84.43)"/>
+<use xlink:href="#d" transform="translate(-32496 1273)rotate(11.89)"/>
+<use xlink:href="#d" transform="translate(-31493 3843)rotate(72.03)"/>
+<use xlink:href="#d" transform="translate(-30463 2912)rotate(-95.62)"/>
+<use xlink:href="#d" transform="translate(-29379 2380)rotate(81.06)"/>
+<use xlink:href="#d" transform="translate(-28287 4525)rotate(-60.95)"/>
+<use xlink:href="#d" transform="translate(-27748 1513)rotate(-82.5)"/>
+<use xlink:href="#d" transform="translate(-26261 3308)rotate(91.45)"/>
+</g>
+</g>
+<g data-k="4">
+<g>
+<use xlink:href="#d" transform="translate(-37094-1760)"/>
+<use xlink:href="#d" transform="translate(-34146-1760)"/>
+</g>
+<g>
+<use xlink:href="#d" transform="translate(-36094-1760)"/>
+<use xlink:href="#d" transform="translate(-33146-1760)"/>
+</g>
+</g>
+<g data-k="5">
+<use xlink:href="#d" transform="translate(-36540-3760)"/>
+<use xlink:href="#d" transform="translate(-35540-3760)"/>
+</g>
+<g data-k="6">
+<use xlink:href="#d" transform="translate(-37180-5280)"/>
+<use xlink:href="#d" transform="translate(-36180-5280)"/>
+</g>
+<g data-k="7">
+<use xlink:href="#d" transform="translate(-37860-7120)"/>
+<use xlink:href="#d" transform="translate(-36860-7120)"/>
+</g>
+<g data-k="8">
+<use xlink:href="#d" transform="translate(-38220-8320)"/>
+<use xlink:href="#d" transform="translate(-37220-8320)"/>
+</g>
+<g data-k="9">
+<use xlink:href="#d" transform="translate(-38320-9440)"/>
+<use xlink:href="#d" transform="translate(-37840-9440)"/>
+</g>
+<g data-k="A">
+<use xlink:href="#d" transform="translate(-38320-10560)"/>
+<use xlink:href="#d" transform="translate(-38000-10560)"/>
+</g>
+</g>
+<g data-s="3">
+<g data-k="B">
+<g>
+<use xlink:href="#e" transform="translate(-3804 25415)rotate(-69.09)"/>
+<use xlink:href="#e" transform="translate(-2030 20773)rotate(-69.09)"/>
+</g>
+<g>
+<use xlink:href="#e" transform="translate(-2051 18098)rotate(147.94)"/>
+<use xlink:href="#e" transform="translate(-6012 20579)rotate(147.94)"/>
+<use xlink:href="#e" transform="translate(-9974 23060)rotate(147.94)"/>
+</g>
+<use xlink:href="#e" transform="translate(-14586 22885)rotate(-126.42)"/>
+<g>
+<use xlink:href="#e" transform="translate(-3447 24481)rotate(-69.09)"/>
+<use xlink:href="#e" transform="translate(-1673 19839)rotate(-69.09)"/>
+</g>
+<g>
+<use xlink:href="#e" transform="translate(-2898 18629)rotate(147.94)"/>
+<use xlink:href="#e" transform="translate(-6860 21110)rotate(147.94)"/>
+<use xlink:href="#e" transform="translate(-10822 23591)rotate(147.94)"/>
+</g>
+<use xlink:href="#e" transform="translate(-15180 22080)rotate(-126.42)"/>
+<g>
+<use xlink:href="#e" transform="translate(-3090 23547)rotate(-69.09)"/>
+<use xlink:href="#e" transform="translate(-1316 18905)rotate(-69.09)"/>
+</g>
+<g>
+<use xlink:href="#e" transform="translate(-3746 19160)rotate(147.94)"/>
+<use xlink:href="#e" transform="translate(-7708 21641)rotate(147.94)"/>
+<use xlink:href="#e" transform="translate(-11669 24122)rotate(147.94)"/>
+</g>
+<use xlink:href="#e" transform="translate(-15774 21275)rotate(-126.42)"/>
+</g>
+<g data-k="C">
+<use xlink:href="#e" transform="translate(-16229 10801)rotate(-58.14)"/>
+<use xlink:href="#e" transform="translate(-12293 8362)rotate(-7.66)"/>
+<use xlink:href="#e" transform="translate(-7684 9201)rotate(32.75)"/>
+<use xlink:href="#e" transform="translate(-6193 13792)rotate(121.98)"/>
+<use xlink:href="#e" transform="translate(-10126 16219)rotate(172.33)"/>
+<use xlink:href="#e" transform="translate(-14727 15385)rotate(-147.37)"/>
+<use xlink:href="#e" transform="translate(-15629 10005)rotate(-45.94)"/>
+<use xlink:href="#e" transform="translate(-11298 8270)rotate(-3.31)"/>
+<use xlink:href="#e" transform="translate(-6895 9812)rotate(43.5)"/>
+<use xlink:href="#e" transform="translate(-6796 14586)rotate(134.15)"/>
+<use xlink:href="#e" transform="translate(-11121 16310)rotate(-179.18)"/>
+<use xlink:href="#e" transform="translate(-15519 14778)rotate(-136.65)"/>
+<use xlink:href="#e" transform="translate(-14867 9361)rotate(-35.2)"/>
+<use xlink:href="#e" transform="translate(-10300 8317)rotate(5.18)"/>
+<use xlink:href="#e" transform="translate(-6261 10581)rotate(55.68)"/>
+<use xlink:href="#e" transform="translate(-7560 15227)rotate(144.85)"/>
+<use xlink:href="#e" transform="translate(-12120 16262)rotate(-174.84)"/>
+<use xlink:href="#e" transform="translate(-16155 14011)rotate(-124.48)"/>
+</g>
+<g data-k="D">
+<g>
+<use xlink:href="#e" transform="translate(-17651 3446)rotate(67.8)"/>
+<use xlink:href="#e" transform="translate(-15419 2854)rotate(-94.92)"/>
+<use xlink:href="#e" transform="translate(-13905 4496)rotate(80.34)"/>
+<use xlink:href="#e" transform="translate(-12178 1422)rotate(11.89)"/>
+<use xlink:href="#e" transform="translate(-10107 3834)rotate(-95.62)"/>
+<use xlink:href="#e" transform="translate(-8871 3971)rotate(81.06)"/>
+<use xlink:href="#e" transform="translate(-6964 1363)rotate(-6.91)"/>
+</g>
+<g>
+<use xlink:href="#e" transform="translate(-17174 4313)rotate(46.17)"/>
+<use xlink:href="#e" transform="translate(-15456 1863)rotate(-75.96)"/>
+<use xlink:href="#e" transform="translate(-13222 4979)rotate(-11.89)"/>
+<use xlink:href="#e" transform="translate(-11422 1968)rotate(65.22)"/>
+<use xlink:href="#e" transform="translate(-10204 2839)rotate(-95.62)"/>
+<use xlink:href="#e" transform="translate(-8551 4840)"/>
+<use xlink:href="#e" transform="translate(-6329 2062)rotate(69.44)"/>
+</g>
+<g>
+<use xlink:href="#e" transform="translate(-16432 4974)rotate(26.56)"/>
+<use xlink:href="#e" transform="translate(-14794 1452)rotate(23.96)"/>
+<use xlink:href="#e" transform="translate(-12689 4278)rotate(-84.43)"/>
+<use xlink:href="#e" transform="matrix(0 1-1 0-11340 2956)"/>
+<use xlink:href="#e" transform="translate(-10112 1846)rotate(-82.65)"/>
+<use xlink:href="#e" transform="translate(-7842 4314)rotate(-78.11)"/>
+<use xlink:href="#e" transform="translate(-6063 3023)rotate(78.23)"/>
+</g>
+</g>
+<g data-k="E">
+<use xlink:href="#e" transform="translate(-15080-1578)rotate(-.71)"/>
+<use xlink:href="#e" transform="translate(-14080-1590)rotate(-.71)"/>
+<use xlink:href="#e" transform="translate(-13080-1602)rotate(-.71)"/>
+</g>
+<g data-k="F">
+<use xlink:href="#e" transform="translate(-15520-3598)rotate(.47)"/>
+<use xlink:href="#e" transform="translate(-14520-3590)rotate(.47)"/>
+<use xlink:href="#e" transform="translate(-13520-3582)rotate(.47)"/>
+</g>
+<g data-k="G">
+<use xlink:href="#e" transform="translate(-17400-5140)"/>
+<use xlink:href="#e" transform="translate(-16400-5140)"/>
+<use xlink:href="#e" transform="translate(-15400-5140)"/>
+</g>
+<g data-k="H">
+<use xlink:href="#e" transform="translate(-18040-6980)"/>
+<use xlink:href="#e" transform="translate(-17080-6980)"/>
+<use xlink:href="#e" transform="translate(-16120-6980)"/>
+</g>
+<g data-k="I">
+<use xlink:href="#e" transform="translate(-17960-8180)"/>
+<use xlink:href="#e" transform="translate(-17440-8180)"/>
+<use xlink:href="#e" transform="translate(-16920-8180)"/>
+</g>
+<g data-k="J">
+<use xlink:href="#e" transform="translate(-18040-9300)"/>
+<use xlink:href="#e" transform="translate(-17800-9300)"/>
+<use xlink:href="#e" transform="translate(-17560-9300)"/>
+</g>
+<g data-k="K">
+<use xlink:href="#e" transform="translate(-18040-10420)"/>
+<use xlink:href="#e" transform="translate(-17880-10420)"/>
+<use xlink:href="#e" transform="translate(-17720-10420)"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</defs>
+<view id="page" viewBox="0 0 803 791"/>
+<g transform="matrix(.0193673 0 0-.0193673 794.82 545.57)" clip-path="url(#f)">
+<use xlink:href="#a"/>
+</g>
+</svg>
