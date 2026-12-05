@@ -17,8 +17,8 @@ namespace Map_Svg.Tests
     // compares the image with the case's reference image within the pixel tolerance; and reads the document back into
     // page coordinates and compares its geometry with the case's drawing calls, within what the rounding of its numbers
     // allows (V-10). A case that makes a call the target does not fully implement, or one it cannot honor, is pending, and
-    // names the calls it still needs. A case of the union form whose image differs from its reference image by a known
-    // difference is set apart, with why (KnownDifferences).
+    // names the calls it still needs. A case whose image differs from its reference image by a known difference is set
+    // apart, with why (KnownDifferences).
     //
     // It runs before the browser check, which takes its documents and Chromium's images of them rather than writing
     // and rendering them again.
@@ -39,11 +39,17 @@ namespace Map_Svg.Tests
             "is a sliver of the clip path of the union of its palette cutter, which Chromium covers more faintly than the reference " +
             "strokes the line, or not at all; a difference of lines this thin is insignificant on an orienteering map";
 
-        // The cases of the union form whose images differ from their reference images by a known difference, each with
-        // why Chromium draws it otherwise, and how many pixels of its image lay outside the tolerance when it was set
-        // apart. As the browser check holds its documents set apart, such a case is still rendered and compared: while
-        // its image differs by no more pixels, and it passes the other checks, its test ends as ignored, with the reason,
-        // which goes to the loop's results as known-differences/<name>.txt; once it matches, or differs by more, its test
+        // Why Chromium draws a photo that a template draws sheared otherwise than its reference image: it resamples the
+        // photo otherwise.
+        internal const string ShearedPhotoResampling =
+            "F-1, ticket 040: Chromium resamples a photo that a template draws sheared and scaled unevenly otherwise than the " +
+            "reference at a few pixels of its fine detail; a difference of a few pixels of a photo is insignificant";
+
+        // The cases whose images differ from their reference images by a known difference, each with why Chromium draws
+        // it otherwise, and how many pixels of its image lay outside the tolerance when it was set apart. As the
+        // browser check holds its documents set apart, such a case is still rendered and compared: while its image
+        // differs by no more pixels, and it passes the other checks, its test ends as ignored, with the reason, which
+        // goes to the loop's results as known-differences/<name>.txt; once it matches, or differs by more, its test
         // fails, so that the table holds only what still differs.
         internal static readonly Dictionary<string, SetApartDocument> KnownDifferences = new Dictionary<string, SetApartDocument> {
             { "simpletext_union", new SetApartDocument(ThinLinesInTheClip, 196) },
@@ -56,6 +62,7 @@ namespace Map_Svg.Tests
             { "frametext2_union", new SetApartDocument(ThinLinesInTheClip, 62) },
             { "decreasesymbols_union", new SetApartDocument(ThinLinesInTheClip, 1862) },
             { "decreasesymbols6_union", new SetApartDocument(ThinLinesInTheClip, 1862) },
+            { "template2", new SetApartDocument(ShearedPhotoResampling, 6) },
         };
 
         // Make the cases of the drawing cases.
