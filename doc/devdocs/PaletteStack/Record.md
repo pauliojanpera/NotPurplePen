@@ -1261,6 +1261,35 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
     however short the piece is (`Skia_PathGeometry.ContoursHold`).
   - The translations of the setting use the term of transparency flattening that the graphics software of each
     language uses, as `../Translations/terms.csv` has no word of the text.
+- **The choices of the session in the implementation of ticket 035** (Dec 5). By @Pauli's word of the approval, the
+  session resolved these questions itself. None of them has knock-on effects that cannot be repaired:
+  - The hiding of the templates and of the layout layer (`Map.HideTemplates`, `Map.HideLayout`) is content. The OCAD
+    import reads both from the view parameters, and the round trip of `templatehide` drew the templates of the map
+    that was read without them.
+  - The writer appends the text of the records itself, as `SvgDocument` writes its metadata, and does not use
+    `XmlWriter`, as the draft said. The records are a part of the metadata, whose root declares the namespace, and an
+    `XmlWriter` of a fragment declares the namespace again on each record. The text is the same on each platform.
+  - The kind of a symbol definition or of a symbol is the attribute `kind`, so that each part of `Map` has one
+    element name: `npp:symdef` and `npp:symbol`.
+  - A symbol definition that is not in the list of the map is written in the record that uses it, without a number:
+    in `npp:component`, `npp:border-symdef` or `npp:center-point-symdef`. A component of a combination can be one.
+    `Map.AddSymdef` asserts that the border of an area and the center point of a text are in the map, so only a
+    component, or the border of a component, is one in a map.
+  - The record of a template that the file draws refers to the record of the map of the template (`map`), by the key
+    with which the template begins on the graphics target (`Map.GetLoadedTemplateKey`).
+  - The course map holds the images of the event without their data, so their records have the name of the file, and
+    the drawn image carries the pixels.
+  - The reader sets the three fields of `RealWorldCoords` that name the coordinate system by reflection, as their
+    setters make one from another.
+  - `MapContentTests` of `Map_Svg.Tests` compares the text of the record of a map in the SVG with the text of the
+    writer. `MapContentRoundTripTests` of `Map_Skia.Tests` round-trips a map built with the records that the maps of
+    the rendering checks do not have: GPS reference points, the hidden layout layer, the symbol definitions that
+    combinations hold, a border of its own, a dashed double line, a rotation center, the alignments of a line text,
+    hidden objects of the image layer and the data of an image.
+  - The text of the setting is in the 26 translated languages, as the setting of the union form is. The ticket said
+    27, with English.
+  - `AreaSymDef.CopyToMap` of upstream leaves out the area patterns of the copy: it copies the glyph of each pattern,
+    but does not add the pattern. The writer and the reader do not use it, so the ticket does not fix it.
 - **The approval of ticket 035** (Dec 5). @Pauli approved the draft [035](tickets/035-vector-file-structure.md) as a
   ticket, with the choices of the session, the names that it proposes and the permission to record the baselines that
   it moves: "1. hyväksyn luonnoksen tiketiksi. toteuta se parhaasi mukaan ja ratkaise kysymykset itse, jos

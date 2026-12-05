@@ -46,7 +46,7 @@ PDF:n tiketti käyttää samaa rakennetta. Tiedoston avaaminen ei kuulu tähän 
   0,001 mm:n askelina (S-1).
 - [] Lippu: viennin asetus jättää `Map`in sisällön pois (@Pauli, 25.11., "The form of the vector files"). Oletuksena
   sisältö kirjoitetaan. Ilman sisältöä tiedostossa ovat viittaukset ja tietueiden tunnistavat kentät kuten nyt (M-8).
-  Asetuksen teksti on `UIText.resx`:ssä ja sen 27 käännöksessä, ja asetus säilyy kuten viennin muut asetukset (A-6).
+  Asetuksen teksti on `UIText.resx`:ssä ja sen 26 käännöksessä, ja asetus säilyy kuten viennin muut asetukset (A-6).
   Lippu tarvitaan: Mapper kirjoittaa testikartan `ShorelineCC_Dec2018.omap` koko sisällön (3 794 objektia, 194
   symbolia) XML:nä 1,39 MB:iin, kun siitä viety ratasivu (`printarea2`, Course 1) on baselinena 0,83 MB, ja tiedosto
   rataa kohden toistaa sisällön.
@@ -75,25 +75,21 @@ PDF:n tiketti käyttää samaa rakennetta. Tiedoston avaaminen ei kuulu tähän 
   luvalla tallentaa baselinet, jotka se siirtää. Haara on `feature/vector-file-structure`, ja se juurtuu `dev`iin.
   @Pauli: "toteuta se parhaasi mukaan ja ratkaise kysymykset itse, jos ratkaisuilla ei ole kohtuuttomia ja
   korjaamattomia kerrannaisvaikutuksia".
-- **Nykytila.** SVG:n metatiedot (`SvgDocument.WriteMetadata`, tiketin 030 kriteeri "Metatiedot") ovat
-  `npp:document version="1"`, ja siinä kunkin kartan tietue `npp:map` (numero, nimi, näkymät) georeferointeineen,
-  palettivärien taulukko `npp:color` (asema, nimi, CMYK-arvot, päällepainatus), symbolimäärittelyjen taulukko
-  `npp:symbol` (numero, tunnus, nimi, palettivärit) sekä radan tiedot `npp:course`, `npp:control` ja `npp:object`.
-  Taulukot syntyvät piirron kulkiessa: `SvgDocument` kirjaa palettivärin ja symbolimäärittelyn, kun se kirjoittaa
-  niiden ensimmäisen piirrosobjektin (M-7). Tiedostossa ei ole palettivärien mustekomponentteja, peittävyyttä eikä
-  sekoitustilaa, symbolimäärittelyjen parametreja, symbolien ideaalimuotoja eikä pohjakarttoja, mittakaavoja,
-  tulostusaluetta tai metriikkaa. SVG:n lukijaa ei ole (`../../SvgTargetRequirements.md`, "Purpose and scope").
-- **Lukijan pohja.** Sovelluksessa ei ole SVG:n jäsennintä eikä SVG-kirjastoa. XML:n jäsentäminen on valmiina:
-  `MapModel`in sisäinen `XmlInput` käärii .NETin `XmlReader`in, ja `OpenMapperImport` lukee sillä Mapperin XML-kartan
-  `Map`iin. `InternalsVisibleTo` avaa `XmlInput`in nyt projekteille `Test_MapModel` ja `Map_Skia.Tests`. Lukija käyttää
-  sitä, joten apuluokasta ei tule kolmatta kopiota. Upstreamilla on jo kaksi kopiota
-  (`src/MapModel/MapModel/XmlInput.cs` ja `src/PurplePenCore/XmlInput.cs`, 92 eroavaa riviä), mutta niiden yhdistäminen
-  ei kuulu tähän. Kirjoittaja käyttää `XmlWriter`ia kuten `OpenMapperExport`. Tapahtumatiedosto (`.ppen`) on
-  sovelluksen oma esimerkki samasta: kukin `StorableObject` kirjoittaa ja lukee oman elementtinsä metodiparilla
-  (`WriteAttributesAndContent`, `ReadAttributesAndContent`), ja `EventDBTests` tarkistaa kierroksen vertaamalla luettuja
-  olioita alkuperäisiin. Tässä metodipari jakautuu kirjoittajaan ja lukijaan, koska sovellus ei saa lukijaa (kriteeri
-  "Testit"). `OpenMapperImport` muuntaa Mapperin mallin `Map`in malliksi, joten lukija jää todennäköisesti sitä
-  pienemmäksi.
+- **Nykytila.** SVG:n metatiedot (`SvgDocument.WriteMetadata`) ovat `npp:document version="2"`. Kunkin kartan
+  tietue `npp:map` kantaa numeron, nimen ja näkymät, ja `MapContentWriter` kirjoittaa siihen kartan sisällön
+  tietueina. Rakenteen kuvaus on [VectorFiles.md](../VectorFiles.md). Ilman sisältöä tietueessa ovat piirrettyjen
+  palettivärien ja symbolimäärittelyjen taulukot `npp:color` ja `npp:symdef` kuten ennen (M-7). Sovelluksessa ei ole
+  SVG:n lukijaa. Testien lukija on `MapContentReader` (`Map_Skia.Tests`).
+- **Lukijan pohja.** Sovelluksessa ei ole SVG:n jäsennintä eikä SVG-kirjastoa. `MapModel`in sisäinen `XmlInput`
+  käärii .NETin `XmlReader`in, ja `OpenMapperImport` lukee sillä Mapperin XML-kartan `Map`iin. `InternalsVisibleTo`
+  avaa `XmlInput`in projekteille `Test_MapModel` ja `Map_Skia.Tests`, ja lukija (`MapContentReader`, 877 riviä,
+  `OpenMapperImport` 1 771) käyttää sitä, joten apuluokasta ei tullut kolmatta kopiota. Upstreamilla on jo kaksi
+  kopiota (`src/MapModel/MapModel/XmlInput.cs` ja `src/PurplePenCore/XmlInput.cs`, 92 eroavaa riviä), mutta niiden
+  yhdistäminen ei kuulu tähän. Kirjoittaja lisää tietueiden tekstin itse kuten `SvgDocument` metatietonsa eikä käytä
+  `XmlWriter`ia (istunnon valinnat). Tapahtumatiedosto (`.ppen`) on sovelluksen oma esimerkki samasta: kukin
+  `StorableObject` kirjoittaa ja lukee oman elementtinsä metodiparilla (`WriteAttributesAndContent`,
+  `ReadAttributesAndContent`), ja `EventDBTests` tarkistaa kierroksen vertaamalla luettuja olioita alkuperäisiin. Tässä
+  metodipari jakautuu kirjoittajaan ja lukijaan, koska sovellus ei saa lukijaa (kriteeri "Testit").
 - **Päätökset, jotka sitovat tätä tikettiä** ([Record.md](../Record.md), "Decisions"):
   - "Self-supporting vector files" (20.11.): tiedosto kantaa mallin, piirrosobjektit ovat kytkettyjä mallin osiin
     eivätkä kahdenna sitä, mihin ne voivat viitata, ja Purple Pen lukee mallin tiedostosta. Avaaminen ei kuulu
