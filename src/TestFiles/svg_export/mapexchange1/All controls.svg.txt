@@ -5,70 +5,1183 @@
 text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white-space:pre}
 </style>
 <metadata>
-<npp:document version="1">
-<npp:map n="1" label="All controls" views="All_controls">
-<npp:color position="0" name="White" cmyk="0,0,0,0"/>
-<npp:color position="1" name="Black" cmyk="0,0,0,1"/>
-<npp:color position="2" name="Lower purple" cmyk=".35,.85,0,0"/>
-<npp:color position="3" name="Purple" cmyk=".35,.85,0,0"/>
-<npp:symbol n="1" id="890" name="White out" colors="0"/>
-<npp:symbol n="2" id="810.0" name="Description: line" colors="1"/>
-<npp:symbol n="3" id="810.1" name="Description: line" colors="1"/>
-<npp:symbol n="4" id="810.2" name="Description: text" colors="1"/>
-<npp:symbol n="5" id="810.4" name="Description: text" colors="1"/>
-<npp:symbol n="6" id="800.0" name="Description: Start" colors="1"/>
-<npp:symbol n="7" id="800.1" name="Description: Clearing" colors="1"/>
-<npp:symbol n="8" id="800.2" name="Description: Eastern" colors="1"/>
-<npp:symbol n="9" id="800.3" name="Description: Thicket" colors="1"/>
-<npp:symbol n="10" id="800.4" name="Description: East edge" colors="1"/>
-<npp:symbol n="11" id="800.5" name="Description: Distinctive tree" colors="1"/>
-<npp:symbol n="12" id="800.6" name="Description: North-west tip" colors="1"/>
-<npp:symbol n="13" id="800.7" name="Description: Forest corner" colors="1"/>
-<npp:symbol n="14" id="800.8" name="Description: East corner (outside)" colors="1"/>
-<npp:symbol n="15" id="800.9" name="Description: Copse" colors="1"/>
-<npp:symbol n="16" id="801.0" name="Description: South tip" colors="1"/>
-<npp:symbol n="17" id="801.1" name="Description: Hill" colors="1"/>
-<npp:symbol n="18" id="801.2" name="Description: West part" colors="1"/>
-<npp:symbol n="19" id="801.3" name="Description: North-west edge" colors="1"/>
-<npp:symbol n="20" id="801.4" name="Description: Vegetation boundary" colors="1"/>
-<npp:symbol n="21" id="801.5" name="Description: Junction" colors="1"/>
-<npp:symbol n="22" id="801.6" name="Description: Minor water channel, ditch" colors="1"/>
-<npp:symbol n="23" id="801.7" name="Description: Crossing" colors="1"/>
-<npp:symbol n="24" id="801.8" name="Description: Special item" colors="1"/>
-<npp:symbol n="25" id="801.9" name="Description: East side" colors="1"/>
-<npp:symbol n="26" id="802.0" name="Description: South-west tip" colors="1"/>
-<npp:symbol n="27" id="802.1" name="Description: Depression" colors="1"/>
-<npp:symbol n="28" id="802.2" name="Description: North-west side" colors="1"/>
-<npp:symbol n="29" id="802.3" name="Description: North-east part" colors="1"/>
-<npp:symbol n="30" id="802.4" name="Description: Road" colors="1"/>
-<npp:symbol n="31" id="802.5" name="Description: South-west end" colors="1"/>
-<npp:symbol n="32" id="802.6" name="Description: North-west part" colors="1"/>
-<npp:symbol n="33" id="802.7" name="Description: West corner (outside)" colors="1"/>
-<npp:symbol n="34" id="802.8" name="Description: South-west side" colors="1"/>
-<npp:symbol n="35" id="802.9" name="Description: Boulder" colors="1"/>
-<npp:symbol n="36" id="803.0" name="Description: Western" colors="1"/>
-<npp:symbol n="37" id="803.1" name="Description: Track, Path" colors="1"/>
-<npp:symbol n="38" id="803.2" name="Description: North side" colors="1"/>
-<npp:symbol n="39" id="803.3" name="Description: River, stream, water course" colors="1"/>
-<npp:symbol n="40" id="803.4" name="Description: North-east end" colors="1"/>
-<npp:symbol n="41" id="803.5" name="Description: South side" colors="1"/>
-<npp:symbol n="42" id="803.6" name="Description: Fence" colors="1"/>
-<npp:symbol n="43" id="803.7" name="Description: North-west corner (outside)" colors="1"/>
-<npp:symbol n="44" id="803.8" name="Description: Northern" colors="1"/>
-<npp:symbol n="45" id="803.9" name="Description: West side" colors="1"/>
-<npp:symbol n="46" id="804.0" name="Description: Southern" colors="1"/>
-<npp:symbol n="47" id="804.1" name="Description: Building" colors="1"/>
-<npp:symbol n="48" id="804.2" name="Description: South-west corner (outside)" colors="1"/>
-<npp:symbol n="49" id="804.3" name="Description: West edge" colors="1"/>
-<npp:symbol n="50" id="804.4" name="Description: South corner (inside)" colors="1"/>
-<npp:symbol n="51" id="804.5" name="Description: Navigate to finish (no tapes)" colors="1"/>
-<npp:symbol n="52" id="804.6" name="Description: Mandatory crossing point or points" colors="1"/>
-<npp:symbol n="53" id="701" name="Start" colors="2"/>
-<npp:symbol n="54" id="702" name="Control point" colors="2"/>
-<npp:symbol n="55" id="706" name="Finish" colors="2"/>
-<npp:symbol n="56" id="708.0" name="Crossing point" colors="2"/>
-<npp:symbol n="57" id="720.0" name="Control code" colors="2"/>
-<npp:symbol n="58" id="710" name="Dangerous area" colors="3"/>
+<npp:document version="2">
+<npp:map n="1" label="All controls" views="All_controls" map-scale="0" print-scale="0" use-euclidean-metric="0" symbol-key-counter="0">
+<npp:real-world-coords real-world-on="0" real-world-offset-x="0" real-world-offset-y="0" real-world-local-offset-x="0" real-world-local-offset-y="0" real-world-angle="0" real-world-grid-distance="100" paper-grid-distance="10" grid-scale-factor="1" real-world-grid-and-zone="0" epsg="0"/>
+<npp:ink position="0" name="Cyan" appearance="1,0,0,0" is-process-ink="1"/>
+<npp:ink position="1" name="Magenta" appearance="0,1,0,0" is-process-ink="1"/>
+<npp:ink position="2" name="Yellow" appearance="0,0,1,0" is-process-ink="1"/>
+<npp:ink position="3" name="Black" appearance="0,0,0,1" is-process-ink="1"/>
+<npp:color position="0" name="White" ocad-id="44" cmyk="0,0,0,0"/>
+<npp:color position="1" name="Black" ocad-id="0" cmyk="0,0,0,1"/>
+<npp:color position="2" name="Lower purple" ocad-id="12" cmyk=".35,.85,0,0"/>
+<npp:color position="3" name="Purple" ocad-id="11" cmyk=".35,.85,0,0"/>
+<npp:symdef n="1" kind="area" id="890" name="White out" fill-color="0"/>
+<npp:symdef n="2" kind="image" id="-4" name="Layout object" layer="layout"/>
+<npp:symdef n="3" kind="area" id="710" name="Dangerous area">
+<npp:hatch-info hatch-color="3" hatch-width=".25" hatch-spacing=".6" hatch-offset="0" hatch-angle="45" hatch-rotate-mode="always"/>
+<npp:hatch-info hatch-color="3" hatch-width=".25" hatch-spacing=".6" hatch-offset="0" hatch-angle="135" hatch-rotate-mode="always"/>
+</npp:symdef>
+<npp:symdef n="4" kind="line" id="810.0" name="Description: line" line-color="1" thickness=".21885681" line-cap="flat" line-join="miter"/>
+<npp:symdef n="5" kind="line" id="810.1" name="Description: line" line-color="1" thickness=".109428406" line-cap="flat" line-join="miter"/>
+<npp:symdef n="6" kind="text" id="810.2" name="Description: text" preferred-symbol-kind="normal-text" font-name="Roboto Condensed" font-size="2.7575455" effects="bold" font-color="1" line-spacing="3.0333023" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="center" default-vert-align="top-ascent"/>
+<npp:symdef n="7" kind="text" id="810.3" name="Description: text" preferred-symbol-kind="normal-text" font-name="Roboto" font-size="2.7575455" effects="bold" font-color="1" line-spacing="3.0333023" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="center" default-vert-align="top-ascent"/>
+<npp:symdef n="8" kind="text" id="810.4" name="Description: text" preferred-symbol-kind="normal-text" font-name="Roboto Condensed" font-size="2.7575455" font-color="1" line-spacing="3.0333023" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="center" default-vert-align="top-ascent"/>
+<npp:symdef n="9" kind="text" id="810.5" name="Description: text" preferred-symbol-kind="normal-text" font-name="Roboto" font-size="2.18853" font-color="1" line-spacing="2.4073868" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="center" default-vert-align="top-ascent"/>
+<npp:symdef n="10" kind="text" id="810.6" name="Description: text" preferred-symbol-kind="normal-text" font-name="Roboto Condensed" font-size="1.9696808" font-color="1" line-spacing="2.1666412" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="center" default-vert-align="top-ascent"/>
+<npp:symdef n="11" kind="text" id="810.7" name="Description: text" preferred-symbol-kind="normal-text" font-name="Roboto Condensed" font-size="2.7575455" effects="bold" font-color="1" line-spacing="3.0333023" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="center" default-vert-align="top-ascent"/>
+<npp:symdef n="12" kind="text" id="810.8" name="Description: text" preferred-symbol-kind="normal-text" font-name="Roboto Condensed" font-size="1.8821335" font-color="1" line-spacing="2.0703506" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="left" default-vert-align="top-ascent"/>
+<npp:symdef n="13" kind="text" id="810.9" name="Description: text" preferred-symbol-kind="normal-text" font-name="Roboto" font-size="2.2760696" font-color="1" line-spacing="2.5036774" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="left" default-vert-align="top-ascent"/>
+<npp:symdef n="14" kind="text" id="811.0" name="Description: text" preferred-symbol-kind="normal-text" font-name="Roboto Condensed" font-size="2.4511566" effects="bold" font-color="1" line-spacing="2.6962662" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="left" default-vert-align="top-ascent"/>
+<npp:symdef n="15" kind="point" id="800.0" name="Description: Start" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="flat" line-join="miter" points="-1.2255768,1.4225445 -1.2255768,-1.4225445 1.2474622,0 -1.2255768,1.4225445" kinds="NNNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="16" kind="point" id="800.1" name="Description: Clearing" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="1" point="0,1.4444298" circle-diam=".3282795"/>
+<npp:glyph-part kind="filled-circle" color="1" point=".7222149,1.2509638" circle-diam=".3282795"/>
+<npp:glyph-part kind="filled-circle" color="1" point="1.2509638,.7222149" circle-diam=".3282795"/>
+<npp:glyph-part kind="filled-circle" color="1" point="1.4444298,0" circle-diam=".3282795"/>
+<npp:glyph-part kind="filled-circle" color="1" point="1.2509638,-.7222149" circle-diam=".3282795"/>
+<npp:glyph-part kind="filled-circle" color="1" point=".7222149,-1.2509638" circle-diam=".3282795"/>
+<npp:glyph-part kind="filled-circle" color="1" point="0,-1.4444298" circle-diam=".3282795"/>
+<npp:glyph-part kind="filled-circle" color="1" point="-.7222149,-1.2509638" circle-diam=".3282795"/>
+<npp:glyph-part kind="filled-circle" color="1" point="-1.2509638,-.7222149" circle-diam=".3282795"/>
+<npp:glyph-part kind="filled-circle" color="1" point="-1.4444298,0" circle-diam=".3282795"/>
+<npp:glyph-part kind="filled-circle" color="1" point="-1.2509638,.7222149" circle-diam=".3282795"/>
+<npp:glyph-part kind="filled-circle" color="1" point="-.7222149,1.2509638" circle-diam=".3282795"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="17" kind="point" id="800.2" name="Description: Eastern" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="-1.4225445,0 1.4225445,0" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="miter" points=".7659855,-.656559 1.4225445,0 .7659855,.656559" kinds="NNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="18" kind="point" id="800.3" name="Description: Thicket" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points=".4595913,1.5538563 -1.5538563,-.4595913" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="1.0286092,1.0286092 -1.0286092,-1.0286092" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="1.5538563,.4595913 -.4595913,-1.5538563" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="-.4595913,1.5538563 1.5538563,-.4595913" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="-1.0286092,1.0286092 1.0286092,-1.0286092" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="-1.5538563,.4595913 .4595913,-1.5538563" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="19" kind="point" id="800.4" name="Description: East edge" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="1" point="0,0" line-width=".218853" circle-diam="2.626236"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points=".7659855,0 1.6413975,0" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="20" kind="point" id="800.5" name="Description: Distinctive tree" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="0,-.875412 0,-1.531971" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="0,1.531971 -.8097561,-.7659855 .8097561,-.7659855 0,1.531971" kinds="NNNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="21" kind="point" id="800.6" name="Description: North-west tip" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="1" point="-.9285933,.9285933" circle-diam=".5471325"/>
+<npp:glyph-part kind="line" color="1" line-width=".218853" line-cap="round" line-join="round" points="1.4702544,-.5416612 -.4641872,.4641872 .5416612,-1.4702544" kinds="NNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="22" kind="point" id="800.7" name="Description: Forest corner" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="0,0 0,1.4444298 -1.4444298,0 0,-1.4444298 1.4444298,0 0,0" kinds="NNNNNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="23" kind="point" id="800.8" name="Description: East corner (outside)" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="1" point="1.2036915,0" circle-diam=".5471325"/>
+<npp:glyph-part kind="line" color="1" line-width=".218853" line-cap="round" line-join="round" points="-.875412,-1.4225445 .5471325,0 -.875412,1.4225445" kinds="NNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="24" kind="point" id="800.9" name="Description: Copse" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="-.5033619,-.875412 -.5033619,-1.531971" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points=".5033619,-.875412 .5033619,-1.531971" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="-1.313118,-.7659855 -.5033619,1.531971 0,.10351747 .5033619,1.531971 1.313118,-.7659855 -1.313118,-.7659855" kinds="NNNNNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="25" kind="point" id="801.0" name="Description: South tip" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="1" point="0,-1.313118" circle-diam=".5471325"/>
+<npp:glyph-part kind="line" color="1" line-width=".218853" line-cap="round" line-join="round" points=".656559,1.4225445 0,-.656559 -.656559,1.4225445" kinds="NNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="26" kind="point" id="801.1" name="Description: Hill" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="miter" points="0,1.0550903 .89095056,1.0550903 1.6413975,.5863072 1.6413975,0 1.6413975,-.5863072 .89095056,-1.0550903 0,-1.0550903 -.89095056,-1.0550903 -1.6413975,-.5863072 -1.6413975,0 -1.6413975,.5863072 -.89095056,1.0550903 0,1.0550903" kinds="NBBNBBNBBNBBN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="27" kind="point" id="801.2" name="Description: West part" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="1" point="0,0" line-width=".218853" circle-diam="3.063942"/>
+<npp:glyph-part kind="filled-circle" color="1" point="-.7659855,0" circle-diam=".5471325"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="28" kind="point" id="801.3" name="Description: North-west edge" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="1" point="0,0" line-width=".218853" circle-diam="2.626236"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="-.5416612,.5416612 -1.1605774,1.1605774" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="29" kind="point" id="801.4" name="Description: Vegetation boundary" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="1" point="-1.094265,1.313118" circle-diam=".3282795"/>
+<npp:glyph-part kind="filled-circle" color="1" point="-.5471325,.9848385" circle-diam=".3282795"/>
+<npp:glyph-part kind="filled-circle" color="1" point="0,.656559" circle-diam=".3282795"/>
+<npp:glyph-part kind="filled-circle" color="1" point=".5471325,.3282795" circle-diam=".3282795"/>
+<npp:glyph-part kind="filled-circle" color="1" point="1.094265,0" circle-diam=".3282795"/>
+<npp:glyph-part kind="filled-circle" color="1" point=".5471325,-.3282795" circle-diam=".3282795"/>
+<npp:glyph-part kind="filled-circle" color="1" point="0,-.656559" circle-diam=".3282795"/>
+<npp:glyph-part kind="filled-circle" color="1" point="-.5471325,-.9848385" circle-diam=".3282795"/>
+<npp:glyph-part kind="filled-circle" color="1" point="-1.094265,-1.313118" circle-diam=".3282795"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="30" kind="point" id="801.5" name="Description: Junction" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="1.2036915,1.531971 -1.2036915,-1.531971" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="-1.2036915,1.531971 0,0" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="31" kind="point" id="801.6" name="Description: Minor water channel, ditch" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="1" line-width=".218853" line-cap="round" line-join="miter" points="-1.0504944,1.4006592 -1.1380357,1.313118 -1.1380357,1.313118 -1.2255768,1.2255768 -1.5757416,.875412 -1.2255768,.5252472 -.875412,.875412 -.5252472,1.2255768 -.1750824,.875412 -.5252472,.5252472 -.875412,.1750824 -.5252472,-.1750824 -.1750824,.1750824 .1750824,.5252472 .5252472,.1750824 .1750824,-.1750824 -.1750824,-.5252472 .1750824,-.875412 .5252472,-.5252472 .875412,-.1750824 1.2255768,-.5252472 .875412,-.875412 .5252472,-1.2255768 .875412,-1.5757416 1.2255768,-1.2255768 1.313118,-1.1380357 1.313118,-1.1380357 1.4006592,-1.0504944" kinds="NBBNBBNBBNBBNBBNBBNBBNBBNBBN"/>
+<npp:glyph-part kind="line" color="1" line-width=".218853" line-cap="round" line-join="round" points="-.7003296,1.750824 -.1094265,1.1599209" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".218853" line-cap="round" line-join="round" points=".218853,.8316414 .8316414,.218853" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".218853" line-cap="round" line-join="round" points="1.1599209,-.1094265 1.750824,-.7003296" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".218853" line-cap="round" line-join="round" points="-1.750824,.7003296 -1.1599209,.1094265" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".218853" line-cap="round" line-join="round" points="-.8316414,-.218853 -.218853,-.8316414" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".218853" line-cap="round" line-join="round" points=".1094265,-1.1599209 .7003296,-1.750824" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="32" kind="point" id="801.7" name="Description: Crossing" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="1.531971,1.531971 -1.531971,-1.531971" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="-1.531971,1.531971 1.531971,-1.531971" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="33" kind="point" id="801.8" name="Description: Special item" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points=".9848385,.9848385 -.9848385,-.9848385" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="-.9848385,.9848385 .9848385,-.9848385" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="34" kind="point" id="801.9" name="Description: East side" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="1" point="-.437706,0" line-width=".218853" circle-diam="2.626236"/>
+<npp:glyph-part kind="filled-circle" color="1" point="1.4225445,0" circle-diam=".5471325"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="35" kind="point" id="802.0" name="Description: South-west tip" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="1" point="-.9285933,-.9285933" circle-diam=".5471325"/>
+<npp:glyph-part kind="line" color="1" line-width=".218853" line-cap="round" line-join="round" points="1.4702544,.5416612 -.4641872,-.4641872 .5416612,1.4702544" kinds="NNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="36" kind="point" id="802.1" name="Description: Depression" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="miter" points="0,1.0550903 .89095056,1.0550903 1.6413975,.5863072 1.6413975,0 1.6413975,-.5863072 .89095056,-1.0550903 0,-1.0550903 -.89095056,-1.0550903 -1.6413975,-.5863072 -1.6413975,0 -1.6413975,.5863072 -.89095056,1.0550903 0,1.0550903" kinds="NBBNBBNBBNBBN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="1.5757416,0 .656559,0" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="-1.5757416,0 -.656559,0" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="37" kind="point" id="802.2" name="Description: North-west side" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="1" point=".30945814,-.30945814" line-width=".218853" circle-diam="2.626236"/>
+<npp:glyph-part kind="filled-circle" color="1" point="-1.0058484,1.0058484" circle-diam=".5471325"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="38" kind="point" id="802.3" name="Description: North-east part" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="1" point="0,0" line-width=".218853" circle-diam="3.063942"/>
+<npp:glyph-part kind="filled-circle" color="1" point=".5416612,.5416612" circle-diam=".5471325"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="39" kind="point" id="802.4" name="Description: Road" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="1" line-width=".3282795" line-cap="round" line-join="round" points="-1.5976269,-1.5976269 1.5976269,1.5976269" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="40" kind="point" id="802.5" name="Description: South-west end" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="1" line-width=".218853" line-cap="round" line-join="round" points="1.0058484,1.0058484 -1.0058484,-1.0058484" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".218853" line-cap="round" line-join="round" points="-.6189163,-1.3927804 -1.3927804,-.6189163" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="41" kind="point" id="802.6" name="Description: North-west part" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="1" point="0,0" line-width=".218853" circle-diam="3.063942"/>
+<npp:glyph-part kind="filled-circle" color="1" point="-.5416612,.5416612" circle-diam=".5471325"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="42" kind="point" id="802.7" name="Description: West corner (outside)" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="1" point="-1.2036915,0" circle-diam=".5471325"/>
+<npp:glyph-part kind="line" color="1" line-width=".218853" line-cap="round" line-join="round" points=".875412,-1.4225445 -.5471325,0 .875412,1.4225445" kinds="NNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="43" kind="point" id="802.8" name="Description: South-west side" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="1" point=".30945814,.30945814" line-width=".218853" circle-diam="2.626236"/>
+<npp:glyph-part kind="filled-circle" color="1" point="-1.0058484,-1.0058484" circle-diam=".5471325"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="44" kind="point" id="802.9" name="Description: Boulder" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="area" color="1" points="0,1.094265 1.2634383,-1.094265 -1.2634383,-1.094265 0,1.094265" kinds="NNNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="45" kind="point" id="803.0" name="Description: Western" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="-1.4225445,0 1.4225445,0" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="miter" points="-.7659855,-.656559 -1.4225445,0 -.7659855,.656559" kinds="NNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="46" kind="point" id="803.1" name="Description: Track, Path" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="-1.6413975,-1.6413975 -.8535267,-.8535267" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points=".3939354,.3939354 -.3939354,-.3939354" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="1.6413975,1.6413975 .8535267,.8535267" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="47" kind="point" id="803.2" name="Description: North side" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="1" point="0,-.437706" line-width=".218853" circle-diam="2.626236"/>
+<npp:glyph-part kind="filled-circle" color="1" point="0,1.4225445" circle-diam=".5471325"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="48" kind="point" id="803.3" name="Description: River, stream, water course" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="miter" points="-1.313118,1.750824 -1.4225445,1.6413975 -1.4225445,1.6413975 -1.531971,1.531971 -1.969677,1.094265 -1.531971,.656559 -1.094265,1.094265 -.656559,1.531971 -.218853,1.094265 -.656559,.656559 -1.094265,.218853 -.656559,-.218853 -.218853,.218853 .218853,.656559 .656559,.218853 .218853,-.218853 -.218853,-.656559 .218853,-1.094265 .656559,-.656559 1.094265,-.218853 1.531971,-.656559 1.094265,-1.094265 .656559,-1.531971 1.094265,-1.969677 1.531971,-1.531971 1.6413975,-1.4225445 1.6413975,-1.4225445 1.750824,-1.313118" kinds="NBBNBBNBBNBBNBBNBBNBBNBBNBBN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="49" kind="point" id="803.4" name="Description: North-east end" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="1" line-width=".218853" line-cap="round" line-join="round" points="-1.0058484,-1.0058484 1.0058484,1.0058484" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".218853" line-cap="round" line-join="round" points=".6189163,1.3927804 1.3927804,.6189163" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="50" kind="point" id="803.5" name="Description: South side" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="1" point="0,.437706" line-width=".218853" circle-diam="2.626236"/>
+<npp:glyph-part kind="filled-circle" color="1" point="0,-1.4225445" circle-diam=".5471325"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="51" kind="point" id="803.6" name="Description: Fence" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="1.094265,1.531971 -1.094265,-.656559" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="1.094265,1.531971 1.094265,.656559" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points=".36482796,.8025339 .36482796,-.07287805" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="-.36482796,.07287805 -.36482796,-.8025339" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="-1.094265,-.656559 -1.094265,-1.531971" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="52" kind="point" id="803.7" name="Description: North-west corner (outside)" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="1" point="-.9605458,.9605458" circle-diam=".5471325"/>
+<npp:glyph-part kind="line" color="1" line-width=".218853" line-cap="round" line-join="round" points="1.515557,.4963586 -.4963586,.4963586 -.4963586,-1.515557" kinds="NNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="53" kind="point" id="803.8" name="Description: Northern" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="0,-1.4225445 0,1.4225445" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="miter" points="-.656559,.7659855 0,1.4225445 .656559,.7659855" kinds="NNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="54" kind="point" id="803.9" name="Description: West side" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="1" point=".437706,0" line-width=".218853" circle-diam="2.626236"/>
+<npp:glyph-part kind="filled-circle" color="1" point="-1.4225445,0" circle-diam=".5471325"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="55" kind="point" id="804.0" name="Description: Southern" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="0,-1.4225445 0,1.4225445" kinds="NN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="miter" points="-.656559,-.7659855 0,-1.4225445 .656559,-.7659855" kinds="NNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="56" kind="point" id="804.1" name="Description: Building" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="area" color="1" points="-1.094265,-1.094265 -1.094265,1.094265 1.094265,1.094265 1.094265,-1.094265 -1.094265,-1.094265" kinds="NNNNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="57" kind="point" id="804.2" name="Description: South-west corner (outside)" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="1" point="-.9605458,-.9605458" circle-diam=".5471325"/>
+<npp:glyph-part kind="line" color="1" line-width=".218853" line-cap="round" line-join="round" points="1.515557,-.4963586 -.4963586,-.4963586 -.4963586,1.515557" kinds="NNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="58" kind="point" id="804.3" name="Description: West edge" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="1" point="0,0" line-width=".218853" circle-diam="2.626236"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="-.7659855,0 -1.6413975,0" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="59" kind="point" id="804.4" name="Description: South corner (inside)" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="1" point="0,-.27356625" circle-diam=".5471325"/>
+<npp:glyph-part kind="line" color="1" line-width=".218853" line-cap="round" line-join="round" points="-1.4225445,.3282795 0,-1.094265 1.4225445,.3282795" kinds="NNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="60" kind="point" id="804.5" name="Description: Navigate to finish (no tapes)" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="1" point="-15.31971,0" line-width=".218853" circle-diam="3.282795"/>
+<npp:glyph-part kind="circle" color="1" point="15.31971,0" line-width=".218853" circle-diam="3.282795"/>
+<npp:glyph-part kind="circle" color="1" point="15.31971,0" line-width=".218853" circle-diam="2.407383"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="-12.146341,1.531971 -13.678312,0 -12.146341,-1.531971" kinds="NNN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="12.146341,1.531971 13.678312,0 12.146341,-1.531971" kinds="NNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="61" kind="point" id="804.6" name="Description: Mandatory crossing point or points" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="miter" points="-3.282795,1.531971 -1.750824,0 1.750824,0 3.282795,1.531971" kinds="NBBN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="miter" points="-3.282795,-1.531971 -1.750824,0 1.750824,0 3.282795,-1.531971" kinds="NBBN"/>
+<npp:glyph-part kind="circle" color="1" point="-15.31971,0" line-width=".218853" circle-diam="3.282795"/>
+<npp:glyph-part kind="circle" color="1" point="15.31971,0" line-width=".218853" circle-diam="3.282795"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="-12.146341,1.531971 -13.678312,0 -12.146341,-1.531971" kinds="NNN"/>
+<npp:glyph-part kind="line" color="1" line-width=".27356625" line-cap="round" line-join="round" points="12.146341,1.531971 13.678312,0 12.146341,-1.531971" kinds="NNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="62" kind="point" id="701" name="Start" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="line" color="2" line-width=".35" line-cap="flat" line-join="miter" points="0,4.041 3.5,-2.021 -3.5,-2.021 0,4.041" kinds="NNNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="63" kind="point" id="702" name="Control point" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".35" circle-diam="6"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="64" kind="point" id="706" name="Finish" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".35" circle-diam="5"/>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".35" circle-diam="7"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="65" kind="point" id="708.0" name="Crossing point" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="line" color="2" line-width=".35" line-cap="flat" line-join="miter" points="-.85,-1.5 -.35,-.65 -.35,.65 -.85,1.5" kinds="NBBN"/>
+<npp:glyph-part kind="line" color="2" line-width=".35" line-cap="flat" line-join="miter" points=".85,-1.5 .35,-.65 .35,.65 .85,1.5" kinds="NBBN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="66" kind="text" id="720.0" name="Control code" preferred-symbol-kind="normal-text" font-name="Roboto Condensed" font-size="4.18" effects="bold" font-color="2" line-spacing="4.18" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="left" default-vert-align="top-ascent"/>
+<npp:symbol key="special.4.0/0" symdef="3" kind="area" points="11.50934,78.44894 -1.4552417,60.192684 35.851006,57.811436 34.263504,75.27393 11.50934,78.44894" kinds="NNNNN" last-point-synthesized="1"/>
+<npp:symbol key="description.1.1/0" symdef="1" kind="area" points="-75.80325,44.582245 -40.349068,44.582245 -40.349068,-165.95435 -75.80325,-165.95435 -75.80325,44.582245" kinds="NNNNN"/>
+<npp:symbol key="description.1.1/1" symdef="4" kind="line" points="-75.5844,44.36339 -40.56792,44.36339" kinds="NN"/>
+<npp:symbol key="description.1.1/2" symdef="4" kind="line" points="-75.5844,44.47282 -75.5844,39.876904" kinds="NN"/>
+<npp:symbol key="description.1.1/3" symdef="4" kind="line" points="-40.56792,44.47282 -40.56792,39.876904" kinds="NN"/>
+<npp:symbol key="description.1.1/4" symdef="6" kind="text" location="-58.076157,43.82966" width="35.016476">
+<npp:text-line text="Marymoor WIOL 2"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/5" symdef="4" kind="line" points="-75.5844,39.986332 -40.56792,39.986332" kinds="NN"/>
+<npp:symbol key="description.1.1/6" symdef="4" kind="line" points="-75.5844,40.09576 -75.5844,35.499844" kinds="NN"/>
+<npp:symbol key="description.1.1/7" symdef="4" kind="line" points="-40.56792,40.09576 -40.56792,35.499844" kinds="NN"/>
+<npp:symbol key="description.1.1/8" symdef="4" kind="line" points="-62.45322,40.09576 -62.45322,35.499844" kinds="NN"/>
+<npp:symbol key="description.1.1/9" symdef="6" kind="text" location="-69.01881,39.4526" width="13.131176">
+<npp:text-line text="All controls"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/A" symdef="6" kind="text" location="-51.510574,39.4526" width="21.885296">
+<npp:text-line text="38 controls"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/B" symdef="4" kind="line" points="-75.5844,35.609272 -40.56792,35.609272" kinds="NN"/>
+<npp:symbol key="description.1.1/C" symdef="4" kind="line" points="-75.5844,35.7187 -75.5844,31.122786" kinds="NN"/>
+<npp:symbol key="description.1.1/D" symdef="4" kind="line" points="-40.56792,35.7187 -40.56792,31.122786" kinds="NN"/>
+<npp:symbol key="description.1.1/E" symdef="5" kind="line" points="-71.20734,35.7187 -71.20734,31.122786" kinds="NN"/>
+<npp:symbol key="description.1.1/F" symdef="5" kind="line" points="-66.83028,35.7187 -66.83028,31.122786" kinds="NN"/>
+<npp:symbol key="description.1.1/G" symdef="4" kind="line" points="-62.45322,35.7187 -62.45322,31.122786" kinds="NN"/>
+<npp:symbol key="description.1.1/H" symdef="5" kind="line" points="-58.07616,35.7187 -58.07616,31.122786" kinds="NN"/>
+<npp:symbol key="description.1.1/I" symdef="5" kind="line" points="-53.6991,35.7187 -53.6991,31.122786" kinds="NN"/>
+<npp:symbol key="description.1.1/J" symdef="4" kind="line" points="-49.32204,35.7187 -49.32204,31.122786" kinds="NN"/>
+<npp:symbol key="description.1.1/K" symdef="5" kind="line" points="-44.94498,35.7187 -44.94498,31.122786" kinds="NN"/>
+<npp:symbol key="description.1.1/L" symdef="15" kind="point" location="-73.39587,33.420742"/>
+<npp:symbol key="description.1.1/M" symdef="16" kind="point" location="-60.26469,33.420742"/>
+<npp:symbol key="description.1.1/N" symdef="4" kind="line" points="-75.5844,31.232212 -40.56792,31.232212" kinds="NN"/>
+<npp:symbol key="description.1.1/O" symdef="4" kind="line" points="-75.5844,31.341639 -75.5844,26.745726" kinds="NN"/>
+<npp:symbol key="description.1.1/P" symdef="4" kind="line" points="-40.56792,31.341639 -40.56792,26.745726" kinds="NN"/>
+<npp:symbol key="description.1.1/Q" symdef="5" kind="line" points="-71.20734,31.341639 -71.20734,26.745726" kinds="NN"/>
+<npp:symbol key="description.1.1/R" symdef="5" kind="line" points="-66.83028,31.341639 -66.83028,26.745726" kinds="NN"/>
+<npp:symbol key="description.1.1/S" symdef="4" kind="line" points="-62.45322,31.341639 -62.45322,26.745726" kinds="NN"/>
+<npp:symbol key="description.1.1/T" symdef="5" kind="line" points="-58.07616,31.341639 -58.07616,26.745726" kinds="NN"/>
+<npp:symbol key="description.1.1/U" symdef="5" kind="line" points="-53.6991,31.341639 -53.6991,26.745726" kinds="NN"/>
+<npp:symbol key="description.1.1/V" symdef="4" kind="line" points="-49.32204,31.341639 -49.32204,26.745726" kinds="NN"/>
+<npp:symbol key="description.1.1/W" symdef="5" kind="line" points="-44.94498,31.341639 -44.94498,26.745726" kinds="NN"/>
+<npp:symbol key="description.1.1/X" symdef="15" kind="point" location="-73.39587,29.043682"/>
+<npp:symbol key="description.1.1/Y" symdef="4" kind="line" points="-75.5844,26.855152 -40.56792,26.855152" kinds="NN"/>
+<npp:symbol key="description.1.1/Z" symdef="4" kind="line" points="-75.5844,26.964579 -75.5844,22.368666" kinds="NN"/>
+<npp:symbol key="description.1.1/a" symdef="4" kind="line" points="-40.56792,26.964579 -40.56792,22.368666" kinds="NN"/>
+<npp:symbol key="description.1.1/b" symdef="5" kind="line" points="-71.20734,26.964579 -71.20734,22.368666" kinds="NN"/>
+<npp:symbol key="description.1.1/c" symdef="5" kind="line" points="-66.83028,26.964579 -66.83028,22.368666" kinds="NN"/>
+<npp:symbol key="description.1.1/d" symdef="4" kind="line" points="-62.45322,26.964579 -62.45322,22.368666" kinds="NN"/>
+<npp:symbol key="description.1.1/e" symdef="5" kind="line" points="-58.07616,26.964579 -58.07616,22.368666" kinds="NN"/>
+<npp:symbol key="description.1.1/f" symdef="5" kind="line" points="-53.6991,26.964579 -53.6991,22.368666" kinds="NN"/>
+<npp:symbol key="description.1.1/g" symdef="4" kind="line" points="-49.32204,26.964579 -49.32204,22.368666" kinds="NN"/>
+<npp:symbol key="description.1.1/h" symdef="5" kind="line" points="-44.94498,26.964579 -44.94498,22.368666" kinds="NN"/>
+<npp:symbol key="description.1.1/i" symdef="15" kind="point" location="-73.39587,24.666622"/>
+<npp:symbol key="description.1.1/j" symdef="17" kind="point" location="-64.64175,24.666622"/>
+<npp:symbol key="description.1.1/k" symdef="18" kind="point" location="-60.26469,24.666622"/>
+<npp:symbol key="description.1.1/l" symdef="19" kind="point" location="-47.13351,24.666622"/>
+<npp:symbol key="description.1.1/m" symdef="4" kind="line" points="-75.5844,22.478092 -40.56792,22.478092" kinds="NN"/>
+<npp:symbol key="description.1.1/n" symdef="4" kind="line" points="-75.5844,22.587519 -75.5844,17.991606" kinds="NN"/>
+<npp:symbol key="description.1.1/o" symdef="4" kind="line" points="-40.56792,22.587519 -40.56792,17.991606" kinds="NN"/>
+<npp:symbol key="description.1.1/p" symdef="5" kind="line" points="-71.20734,22.587519 -71.20734,17.991606" kinds="NN"/>
+<npp:symbol key="description.1.1/q" symdef="5" kind="line" points="-66.83028,22.587519 -66.83028,17.991606" kinds="NN"/>
+<npp:symbol key="description.1.1/r" symdef="4" kind="line" points="-62.45322,22.587519 -62.45322,17.991606" kinds="NN"/>
+<npp:symbol key="description.1.1/s" symdef="5" kind="line" points="-58.07616,22.587519 -58.07616,17.991606" kinds="NN"/>
+<npp:symbol key="description.1.1/t" symdef="5" kind="line" points="-53.6991,22.587519 -53.6991,17.991606" kinds="NN"/>
+<npp:symbol key="description.1.1/u" symdef="4" kind="line" points="-49.32204,22.587519 -49.32204,17.991606" kinds="NN"/>
+<npp:symbol key="description.1.1/v" symdef="5" kind="line" points="-44.94498,22.587519 -44.94498,17.991606" kinds="NN"/>
+<npp:symbol key="description.1.1/w" symdef="8" kind="text" location="-69.01881,21.944359" width="4.37706">
+<npp:text-line text="31"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/x" symdef="5" kind="line" points="-75.5844,18.101032 -40.56792,18.101032" kinds="NN"/>
+<npp:symbol key="description.1.1/y" symdef="4" kind="line" points="-75.5844,18.210459 -75.5844,13.614546" kinds="NN"/>
+<npp:symbol key="description.1.1/z" symdef="4" kind="line" points="-40.56792,18.210459 -40.56792,13.614546" kinds="NN"/>
+<npp:symbol key="description.1.1/10" symdef="5" kind="line" points="-71.20734,18.210459 -71.20734,13.614546" kinds="NN"/>
+<npp:symbol key="description.1.1/11" symdef="5" kind="line" points="-66.83028,18.210459 -66.83028,13.614546" kinds="NN"/>
+<npp:symbol key="description.1.1/12" symdef="4" kind="line" points="-62.45322,18.210459 -62.45322,13.614546" kinds="NN"/>
+<npp:symbol key="description.1.1/13" symdef="5" kind="line" points="-58.07616,18.210459 -58.07616,13.614546" kinds="NN"/>
+<npp:symbol key="description.1.1/14" symdef="5" kind="line" points="-53.6991,18.210459 -53.6991,13.614546" kinds="NN"/>
+<npp:symbol key="description.1.1/15" symdef="4" kind="line" points="-49.32204,18.210459 -49.32204,13.614546" kinds="NN"/>
+<npp:symbol key="description.1.1/16" symdef="5" kind="line" points="-44.94498,18.210459 -44.94498,13.614546" kinds="NN"/>
+<npp:symbol key="description.1.1/17" symdef="8" kind="text" location="-69.01881,17.567299" width="4.37706">
+<npp:text-line text="32"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/18" symdef="5" kind="line" points="-75.5844,13.723972 -40.56792,13.723972" kinds="NN"/>
+<npp:symbol key="description.1.1/19" symdef="4" kind="line" points="-75.5844,13.833399 -75.5844,9.237486" kinds="NN"/>
+<npp:symbol key="description.1.1/1A" symdef="4" kind="line" points="-40.56792,13.833399 -40.56792,9.237486" kinds="NN"/>
+<npp:symbol key="description.1.1/1B" symdef="5" kind="line" points="-71.20734,13.833399 -71.20734,9.237486" kinds="NN"/>
+<npp:symbol key="description.1.1/1C" symdef="5" kind="line" points="-66.83028,13.833399 -66.83028,9.237486" kinds="NN"/>
+<npp:symbol key="description.1.1/1D" symdef="4" kind="line" points="-62.45322,13.833399 -62.45322,9.237486" kinds="NN"/>
+<npp:symbol key="description.1.1/1E" symdef="5" kind="line" points="-58.07616,13.833399 -58.07616,9.237486" kinds="NN"/>
+<npp:symbol key="description.1.1/1F" symdef="5" kind="line" points="-53.6991,13.833399 -53.6991,9.237486" kinds="NN"/>
+<npp:symbol key="description.1.1/1G" symdef="4" kind="line" points="-49.32204,13.833399 -49.32204,9.237486" kinds="NN"/>
+<npp:symbol key="description.1.1/1H" symdef="5" kind="line" points="-44.94498,13.833399 -44.94498,9.237486" kinds="NN"/>
+<npp:symbol key="description.1.1/1I" symdef="8" kind="text" location="-69.01881,13.190239" width="4.37706">
+<npp:text-line text="36"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/1J" symdef="20" kind="point" location="-60.26469,11.535442"/>
+<npp:symbol key="description.1.1/1K" symdef="4" kind="line" points="-75.5844,9.346912 -40.56792,9.346912" kinds="NN"/>
+<npp:symbol key="description.1.1/1L" symdef="4" kind="line" points="-75.5844,9.456339 -75.5844,4.860426" kinds="NN"/>
+<npp:symbol key="description.1.1/1M" symdef="4" kind="line" points="-40.56792,9.456339 -40.56792,4.860426" kinds="NN"/>
+<npp:symbol key="description.1.1/1N" symdef="5" kind="line" points="-71.20734,9.456339 -71.20734,4.860426" kinds="NN"/>
+<npp:symbol key="description.1.1/1O" symdef="5" kind="line" points="-66.83028,9.456339 -66.83028,4.860426" kinds="NN"/>
+<npp:symbol key="description.1.1/1P" symdef="4" kind="line" points="-62.45322,9.456339 -62.45322,4.860426" kinds="NN"/>
+<npp:symbol key="description.1.1/1Q" symdef="5" kind="line" points="-58.07616,9.456339 -58.07616,4.860426" kinds="NN"/>
+<npp:symbol key="description.1.1/1R" symdef="5" kind="line" points="-53.6991,9.456339 -53.6991,4.860426" kinds="NN"/>
+<npp:symbol key="description.1.1/1S" symdef="4" kind="line" points="-49.32204,9.456339 -49.32204,4.860426" kinds="NN"/>
+<npp:symbol key="description.1.1/1T" symdef="5" kind="line" points="-44.94498,9.456339 -44.94498,4.860426" kinds="NN"/>
+<npp:symbol key="description.1.1/1U" symdef="8" kind="text" location="-69.01881,8.813179" width="4.37706">
+<npp:text-line text="37"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/1V" symdef="18" kind="point" location="-60.26469,7.1583824"/>
+<npp:symbol key="description.1.1/1W" symdef="21" kind="point" location="-47.13351,7.1583824"/>
+<npp:symbol key="description.1.1/1X" symdef="5" kind="line" points="-75.5844,4.9698524 -40.56792,4.9698524" kinds="NN"/>
+<npp:symbol key="description.1.1/1Y" symdef="4" kind="line" points="-75.5844,5.079279 -75.5844,.48336592" kinds="NN"/>
+<npp:symbol key="description.1.1/1Z" symdef="4" kind="line" points="-40.56792,5.079279 -40.56792,.48336592" kinds="NN"/>
+<npp:symbol key="description.1.1/1a" symdef="5" kind="line" points="-71.20734,5.079279 -71.20734,.48336592" kinds="NN"/>
+<npp:symbol key="description.1.1/1b" symdef="5" kind="line" points="-66.83028,5.079279 -66.83028,.48336592" kinds="NN"/>
+<npp:symbol key="description.1.1/1c" symdef="4" kind="line" points="-62.45322,5.079279 -62.45322,.48336592" kinds="NN"/>
+<npp:symbol key="description.1.1/1d" symdef="5" kind="line" points="-58.07616,5.079279 -58.07616,.48336592" kinds="NN"/>
+<npp:symbol key="description.1.1/1e" symdef="5" kind="line" points="-53.6991,5.079279 -53.6991,.48336592" kinds="NN"/>
+<npp:symbol key="description.1.1/1f" symdef="4" kind="line" points="-49.32204,5.079279 -49.32204,.48336592" kinds="NN"/>
+<npp:symbol key="description.1.1/1g" symdef="5" kind="line" points="-44.94498,5.079279 -44.94498,.48336592" kinds="NN"/>
+<npp:symbol key="description.1.1/1h" symdef="8" kind="text" location="-69.01881,4.436119" width="4.37706">
+<npp:text-line text="38"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/1i" symdef="22" kind="point" location="-60.26469,2.7813225"/>
+<npp:symbol key="description.1.1/1j" symdef="23" kind="point" location="-47.13351,2.7813225"/>
+<npp:symbol key="description.1.1/1k" symdef="5" kind="line" points="-75.5844,.5927925 -40.56792,.5927925" kinds="NN"/>
+<npp:symbol key="description.1.1/1l" symdef="4" kind="line" points="-75.5844,.702219 -75.5844,-3.893694" kinds="NN"/>
+<npp:symbol key="description.1.1/1m" symdef="4" kind="line" points="-40.56792,.702219 -40.56792,-3.893694" kinds="NN"/>
+<npp:symbol key="description.1.1/1n" symdef="5" kind="line" points="-71.20734,.702219 -71.20734,-3.893694" kinds="NN"/>
+<npp:symbol key="description.1.1/1o" symdef="5" kind="line" points="-66.83028,.702219 -66.83028,-3.893694" kinds="NN"/>
+<npp:symbol key="description.1.1/1p" symdef="4" kind="line" points="-62.45322,.702219 -62.45322,-3.893694" kinds="NN"/>
+<npp:symbol key="description.1.1/1q" symdef="5" kind="line" points="-58.07616,.702219 -58.07616,-3.893694" kinds="NN"/>
+<npp:symbol key="description.1.1/1r" symdef="5" kind="line" points="-53.6991,.702219 -53.6991,-3.893694" kinds="NN"/>
+<npp:symbol key="description.1.1/1s" symdef="4" kind="line" points="-49.32204,.702219 -49.32204,-3.893694" kinds="NN"/>
+<npp:symbol key="description.1.1/1t" symdef="5" kind="line" points="-44.94498,.702219 -44.94498,-3.893694" kinds="NN"/>
+<npp:symbol key="description.1.1/1u" symdef="8" kind="text" location="-69.01881,.059059143" width="4.37706">
+<npp:text-line text="39"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/1v" symdef="24" kind="point" location="-60.26469,-1.5957375"/>
+<npp:symbol key="description.1.1/1w" symdef="25" kind="point" location="-47.13351,-1.5957375"/>
+<npp:symbol key="description.1.1/1x" symdef="4" kind="line" points="-75.5844,-3.7842674 -40.56792,-3.7842674" kinds="NN"/>
+<npp:symbol key="description.1.1/1y" symdef="4" kind="line" points="-75.5844,-3.674841 -75.5844,-8.270754" kinds="NN"/>
+<npp:symbol key="description.1.1/1z" symdef="4" kind="line" points="-40.56792,-3.674841 -40.56792,-8.270754" kinds="NN"/>
+<npp:symbol key="description.1.1/20" symdef="5" kind="line" points="-71.20734,-3.674841 -71.20734,-8.270754" kinds="NN"/>
+<npp:symbol key="description.1.1/21" symdef="5" kind="line" points="-66.83028,-3.674841 -66.83028,-8.270754" kinds="NN"/>
+<npp:symbol key="description.1.1/22" symdef="4" kind="line" points="-62.45322,-3.674841 -62.45322,-8.270754" kinds="NN"/>
+<npp:symbol key="description.1.1/23" symdef="5" kind="line" points="-58.07616,-3.674841 -58.07616,-8.270754" kinds="NN"/>
+<npp:symbol key="description.1.1/24" symdef="5" kind="line" points="-53.6991,-3.674841 -53.6991,-8.270754" kinds="NN"/>
+<npp:symbol key="description.1.1/25" symdef="4" kind="line" points="-49.32204,-3.674841 -49.32204,-8.270754" kinds="NN"/>
+<npp:symbol key="description.1.1/26" symdef="5" kind="line" points="-44.94498,-3.674841 -44.94498,-8.270754" kinds="NN"/>
+<npp:symbol key="description.1.1/27" symdef="8" kind="text" location="-69.01881,-4.318001" width="4.37706">
+<npp:text-line text="40"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/28" symdef="26" kind="point" location="-60.26469,-5.9727974"/>
+<npp:symbol key="description.1.1/29" symdef="27" kind="point" location="-47.13351,-5.9727974"/>
+<npp:symbol key="description.1.1/2A" symdef="5" kind="line" points="-75.5844,-8.161327 -40.56792,-8.161327" kinds="NN"/>
+<npp:symbol key="description.1.1/2B" symdef="4" kind="line" points="-75.5844,-8.051901 -75.5844,-12.647814" kinds="NN"/>
+<npp:symbol key="description.1.1/2C" symdef="4" kind="line" points="-40.56792,-8.051901 -40.56792,-12.647814" kinds="NN"/>
+<npp:symbol key="description.1.1/2D" symdef="5" kind="line" points="-71.20734,-8.051901 -71.20734,-12.647814" kinds="NN"/>
+<npp:symbol key="description.1.1/2E" symdef="5" kind="line" points="-66.83028,-8.051901 -66.83028,-12.647814" kinds="NN"/>
+<npp:symbol key="description.1.1/2F" symdef="4" kind="line" points="-62.45322,-8.051901 -62.45322,-12.647814" kinds="NN"/>
+<npp:symbol key="description.1.1/2G" symdef="5" kind="line" points="-58.07616,-8.051901 -58.07616,-12.647814" kinds="NN"/>
+<npp:symbol key="description.1.1/2H" symdef="5" kind="line" points="-53.6991,-8.051901 -53.6991,-12.647814" kinds="NN"/>
+<npp:symbol key="description.1.1/2I" symdef="4" kind="line" points="-49.32204,-8.051901 -49.32204,-12.647814" kinds="NN"/>
+<npp:symbol key="description.1.1/2J" symdef="5" kind="line" points="-44.94498,-8.051901 -44.94498,-12.647814" kinds="NN"/>
+<npp:symbol key="description.1.1/2K" symdef="8" kind="text" location="-69.01881,-8.695061" width="4.37706">
+<npp:text-line text="41"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/2L" symdef="18" kind="point" location="-60.26469,-10.349857"/>
+<npp:symbol key="description.1.1/2M" symdef="28" kind="point" location="-47.13351,-10.349857"/>
+<npp:symbol key="description.1.1/2N" symdef="5" kind="line" points="-75.5844,-12.538387 -40.56792,-12.538387" kinds="NN"/>
+<npp:symbol key="description.1.1/2O" symdef="4" kind="line" points="-75.5844,-12.428961 -75.5844,-17.024874" kinds="NN"/>
+<npp:symbol key="description.1.1/2P" symdef="4" kind="line" points="-40.56792,-12.428961 -40.56792,-17.024874" kinds="NN"/>
+<npp:symbol key="description.1.1/2Q" symdef="5" kind="line" points="-71.20734,-12.428961 -71.20734,-17.024874" kinds="NN"/>
+<npp:symbol key="description.1.1/2R" symdef="5" kind="line" points="-66.83028,-12.428961 -66.83028,-17.024874" kinds="NN"/>
+<npp:symbol key="description.1.1/2S" symdef="4" kind="line" points="-62.45322,-12.428961 -62.45322,-17.024874" kinds="NN"/>
+<npp:symbol key="description.1.1/2T" symdef="5" kind="line" points="-58.07616,-12.428961 -58.07616,-17.024874" kinds="NN"/>
+<npp:symbol key="description.1.1/2U" symdef="5" kind="line" points="-53.6991,-12.428961 -53.6991,-17.024874" kinds="NN"/>
+<npp:symbol key="description.1.1/2V" symdef="4" kind="line" points="-49.32204,-12.428961 -49.32204,-17.024874" kinds="NN"/>
+<npp:symbol key="description.1.1/2W" symdef="5" kind="line" points="-44.94498,-12.428961 -44.94498,-17.024874" kinds="NN"/>
+<npp:symbol key="description.1.1/2X" symdef="8" kind="text" location="-69.01881,-13.072121" width="4.37706">
+<npp:text-line text="42"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/2Y" symdef="29" kind="point" location="-60.26469,-14.726917"/>
+<npp:symbol key="description.1.1/2Z" symdef="29" kind="point" location="-55.88763,-14.726917"/>
+<npp:symbol key="description.1.1/2a" symdef="30" kind="point" location="-51.51057,-14.726917"/>
+<npp:symbol key="description.1.1/2b" symdef="4" kind="line" points="-75.5844,-16.915447 -40.56792,-16.915447" kinds="NN"/>
+<npp:symbol key="description.1.1/2c" symdef="4" kind="line" points="-75.5844,-16.80602 -75.5844,-21.401934" kinds="NN"/>
+<npp:symbol key="description.1.1/2d" symdef="4" kind="line" points="-40.56792,-16.80602 -40.56792,-21.401934" kinds="NN"/>
+<npp:symbol key="description.1.1/2e" symdef="5" kind="line" points="-71.20734,-16.80602 -71.20734,-21.401934" kinds="NN"/>
+<npp:symbol key="description.1.1/2f" symdef="5" kind="line" points="-66.83028,-16.80602 -66.83028,-21.401934" kinds="NN"/>
+<npp:symbol key="description.1.1/2g" symdef="4" kind="line" points="-62.45322,-16.80602 -62.45322,-21.401934" kinds="NN"/>
+<npp:symbol key="description.1.1/2h" symdef="5" kind="line" points="-58.07616,-16.80602 -58.07616,-21.401934" kinds="NN"/>
+<npp:symbol key="description.1.1/2i" symdef="5" kind="line" points="-53.6991,-16.80602 -53.6991,-21.401934" kinds="NN"/>
+<npp:symbol key="description.1.1/2j" symdef="4" kind="line" points="-49.32204,-16.80602 -49.32204,-21.401934" kinds="NN"/>
+<npp:symbol key="description.1.1/2k" symdef="5" kind="line" points="-44.94498,-16.80602 -44.94498,-21.401934" kinds="NN"/>
+<npp:symbol key="description.1.1/2l" symdef="8" kind="text" location="-69.01881,-17.44918" width="4.37706">
+<npp:text-line text="43"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/2m" symdef="17" kind="point" location="-64.64175,-19.103977"/>
+<npp:symbol key="description.1.1/2n" symdef="31" kind="point" location="-60.26469,-19.103977"/>
+<npp:symbol key="description.1.1/2o" symdef="18" kind="point" location="-55.88763,-19.103977"/>
+<npp:symbol key="description.1.1/2p" symdef="32" kind="point" location="-51.51057,-19.103977"/>
+<npp:symbol key="description.1.1/2q" symdef="5" kind="line" points="-75.5844,-21.292511 -40.56792,-21.292511" kinds="NN"/>
+<npp:symbol key="description.1.1/2r" symdef="4" kind="line" points="-75.5844,-21.183084 -75.5844,-25.778997" kinds="NN"/>
+<npp:symbol key="description.1.1/2s" symdef="4" kind="line" points="-40.56792,-21.183084 -40.56792,-25.778997" kinds="NN"/>
+<npp:symbol key="description.1.1/2t" symdef="5" kind="line" points="-71.20734,-21.183084 -71.20734,-25.778997" kinds="NN"/>
+<npp:symbol key="description.1.1/2u" symdef="5" kind="line" points="-66.83028,-21.183084 -66.83028,-25.778997" kinds="NN"/>
+<npp:symbol key="description.1.1/2v" symdef="4" kind="line" points="-62.45322,-21.183084 -62.45322,-25.778997" kinds="NN"/>
+<npp:symbol key="description.1.1/2w" symdef="5" kind="line" points="-58.07616,-21.183084 -58.07616,-25.778997" kinds="NN"/>
+<npp:symbol key="description.1.1/2x" symdef="5" kind="line" points="-53.6991,-21.183084 -53.6991,-25.778997" kinds="NN"/>
+<npp:symbol key="description.1.1/2y" symdef="4" kind="line" points="-49.32204,-21.183084 -49.32204,-25.778997" kinds="NN"/>
+<npp:symbol key="description.1.1/2z" symdef="5" kind="line" points="-44.94498,-21.183084 -44.94498,-25.778997" kinds="NN"/>
+<npp:symbol key="description.1.1/30" symdef="8" kind="text" location="-69.01881,-21.826244" width="4.37706">
+<npp:text-line text="44"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/31" symdef="33" kind="point" location="-60.26469,-23.481041"/>
+<npp:symbol key="description.1.1/32" symdef="34" kind="point" location="-47.13351,-23.481041"/>
+<npp:symbol key="description.1.1/33" symdef="5" kind="line" points="-75.5844,-25.66957 -40.56792,-25.66957" kinds="NN"/>
+<npp:symbol key="description.1.1/34" symdef="4" kind="line" points="-75.5844,-25.560144 -75.5844,-30.156057" kinds="NN"/>
+<npp:symbol key="description.1.1/35" symdef="4" kind="line" points="-40.56792,-25.560144 -40.56792,-30.156057" kinds="NN"/>
+<npp:symbol key="description.1.1/36" symdef="5" kind="line" points="-71.20734,-25.560144 -71.20734,-30.156057" kinds="NN"/>
+<npp:symbol key="description.1.1/37" symdef="5" kind="line" points="-66.83028,-25.560144 -66.83028,-30.156057" kinds="NN"/>
+<npp:symbol key="description.1.1/38" symdef="4" kind="line" points="-62.45322,-25.560144 -62.45322,-30.156057" kinds="NN"/>
+<npp:symbol key="description.1.1/39" symdef="5" kind="line" points="-58.07616,-25.560144 -58.07616,-30.156057" kinds="NN"/>
+<npp:symbol key="description.1.1/3A" symdef="5" kind="line" points="-53.6991,-25.560144 -53.6991,-30.156057" kinds="NN"/>
+<npp:symbol key="description.1.1/3B" symdef="4" kind="line" points="-49.32204,-25.560144 -49.32204,-30.156057" kinds="NN"/>
+<npp:symbol key="description.1.1/3C" symdef="5" kind="line" points="-44.94498,-25.560144 -44.94498,-30.156057" kinds="NN"/>
+<npp:symbol key="description.1.1/3D" symdef="8" kind="text" location="-69.01881,-26.203304" width="4.37706">
+<npp:text-line text="45"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/3E" symdef="18" kind="point" location="-60.26469,-27.8581"/>
+<npp:symbol key="description.1.1/3F" symdef="35" kind="point" location="-47.13351,-27.8581"/>
+<npp:symbol key="description.1.1/3G" symdef="4" kind="line" points="-75.5844,-30.04663 -40.56792,-30.04663" kinds="NN"/>
+<npp:symbol key="description.1.1/3H" symdef="4" kind="line" points="-75.5844,-29.937204 -75.5844,-34.53312" kinds="NN"/>
+<npp:symbol key="description.1.1/3I" symdef="4" kind="line" points="-40.56792,-29.937204 -40.56792,-34.53312" kinds="NN"/>
+<npp:symbol key="description.1.1/3J" symdef="5" kind="line" points="-71.20734,-29.937204 -71.20734,-34.53312" kinds="NN"/>
+<npp:symbol key="description.1.1/3K" symdef="5" kind="line" points="-66.83028,-29.937204 -66.83028,-34.53312" kinds="NN"/>
+<npp:symbol key="description.1.1/3L" symdef="4" kind="line" points="-62.45322,-29.937204 -62.45322,-34.53312" kinds="NN"/>
+<npp:symbol key="description.1.1/3M" symdef="5" kind="line" points="-58.07616,-29.937204 -58.07616,-34.53312" kinds="NN"/>
+<npp:symbol key="description.1.1/3N" symdef="5" kind="line" points="-53.6991,-29.937204 -53.6991,-34.53312" kinds="NN"/>
+<npp:symbol key="description.1.1/3O" symdef="4" kind="line" points="-49.32204,-29.937204 -49.32204,-34.53312" kinds="NN"/>
+<npp:symbol key="description.1.1/3P" symdef="5" kind="line" points="-44.94498,-29.937204 -44.94498,-34.53312" kinds="NN"/>
+<npp:symbol key="description.1.1/3Q" symdef="8" kind="text" location="-69.01881,-30.580364" width="4.37706">
+<npp:text-line text="46"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/3R" symdef="36" kind="point" location="-60.26469,-32.23516"/>
+<npp:symbol key="description.1.1/3S" symdef="37" kind="point" location="-47.13351,-32.23516"/>
+<npp:symbol key="description.1.1/3T" symdef="5" kind="line" points="-75.5844,-34.42369 -40.56792,-34.42369" kinds="NN"/>
+<npp:symbol key="description.1.1/3U" symdef="4" kind="line" points="-75.5844,-34.314262 -75.5844,-38.91018" kinds="NN"/>
+<npp:symbol key="description.1.1/3V" symdef="4" kind="line" points="-40.56792,-34.314262 -40.56792,-38.91018" kinds="NN"/>
+<npp:symbol key="description.1.1/3W" symdef="5" kind="line" points="-71.20734,-34.314262 -71.20734,-38.91018" kinds="NN"/>
+<npp:symbol key="description.1.1/3X" symdef="5" kind="line" points="-66.83028,-34.314262 -66.83028,-38.91018" kinds="NN"/>
+<npp:symbol key="description.1.1/3Y" symdef="4" kind="line" points="-62.45322,-34.314262 -62.45322,-38.91018" kinds="NN"/>
+<npp:symbol key="description.1.1/3Z" symdef="5" kind="line" points="-58.07616,-34.314262 -58.07616,-38.91018" kinds="NN"/>
+<npp:symbol key="description.1.1/3a" symdef="5" kind="line" points="-53.6991,-34.314262 -53.6991,-38.91018" kinds="NN"/>
+<npp:symbol key="description.1.1/3b" symdef="4" kind="line" points="-49.32204,-34.314262 -49.32204,-38.91018" kinds="NN"/>
+<npp:symbol key="description.1.1/3c" symdef="5" kind="line" points="-44.94498,-34.314262 -44.94498,-38.91018" kinds="NN"/>
+<npp:symbol key="description.1.1/3d" symdef="8" kind="text" location="-69.01881,-34.957424" width="4.37706">
+<npp:text-line text="47"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/3e" symdef="18" kind="point" location="-60.26469,-36.61222"/>
+<npp:symbol key="description.1.1/3f" symdef="37" kind="point" location="-47.13351,-36.61222"/>
+<npp:symbol key="description.1.1/3g" symdef="5" kind="line" points="-75.5844,-38.80075 -40.56792,-38.80075" kinds="NN"/>
+<npp:symbol key="description.1.1/3h" symdef="4" kind="line" points="-75.5844,-38.691322 -75.5844,-43.28724" kinds="NN"/>
+<npp:symbol key="description.1.1/3i" symdef="4" kind="line" points="-40.56792,-38.691322 -40.56792,-43.28724" kinds="NN"/>
+<npp:symbol key="description.1.1/3j" symdef="5" kind="line" points="-71.20734,-38.691322 -71.20734,-43.28724" kinds="NN"/>
+<npp:symbol key="description.1.1/3k" symdef="5" kind="line" points="-66.83028,-38.691322 -66.83028,-43.28724" kinds="NN"/>
+<npp:symbol key="description.1.1/3l" symdef="4" kind="line" points="-62.45322,-38.691322 -62.45322,-43.28724" kinds="NN"/>
+<npp:symbol key="description.1.1/3m" symdef="5" kind="line" points="-58.07616,-38.691322 -58.07616,-43.28724" kinds="NN"/>
+<npp:symbol key="description.1.1/3n" symdef="5" kind="line" points="-53.6991,-38.691322 -53.6991,-43.28724" kinds="NN"/>
+<npp:symbol key="description.1.1/3o" symdef="4" kind="line" points="-49.32204,-38.691322 -49.32204,-43.28724" kinds="NN"/>
+<npp:symbol key="description.1.1/3p" symdef="5" kind="line" points="-44.94498,-38.691322 -44.94498,-43.28724" kinds="NN"/>
+<npp:symbol key="description.1.1/3q" symdef="8" kind="text" location="-69.01881,-39.334484" width="4.37706">
+<npp:text-line text="48"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/3r" symdef="26" kind="point" location="-60.26469,-40.98928"/>
+<npp:symbol key="description.1.1/3s" symdef="38" kind="point" location="-47.13351,-40.98928"/>
+<npp:symbol key="description.1.1/3t" symdef="4" kind="line" points="-75.5844,-43.17781 -40.56792,-43.17781" kinds="NN"/>
+<npp:symbol key="description.1.1/3u" symdef="4" kind="line" points="-75.5844,-43.068382 -75.5844,-47.6643" kinds="NN"/>
+<npp:symbol key="description.1.1/3v" symdef="4" kind="line" points="-40.56792,-43.068382 -40.56792,-47.6643" kinds="NN"/>
+<npp:symbol key="description.1.1/3w" symdef="5" kind="line" points="-71.20734,-43.068382 -71.20734,-47.6643" kinds="NN"/>
+<npp:symbol key="description.1.1/3x" symdef="5" kind="line" points="-66.83028,-43.068382 -66.83028,-47.6643" kinds="NN"/>
+<npp:symbol key="description.1.1/3y" symdef="4" kind="line" points="-62.45322,-43.068382 -62.45322,-47.6643" kinds="NN"/>
+<npp:symbol key="description.1.1/3z" symdef="5" kind="line" points="-58.07616,-43.068382 -58.07616,-47.6643" kinds="NN"/>
+<npp:symbol key="description.1.1/40" symdef="5" kind="line" points="-53.6991,-43.068382 -53.6991,-47.6643" kinds="NN"/>
+<npp:symbol key="description.1.1/41" symdef="4" kind="line" points="-49.32204,-43.068382 -49.32204,-47.6643" kinds="NN"/>
+<npp:symbol key="description.1.1/42" symdef="5" kind="line" points="-44.94498,-43.068382 -44.94498,-47.6643" kinds="NN"/>
+<npp:symbol key="description.1.1/43" symdef="8" kind="text" location="-69.01881,-43.711544" width="4.37706">
+<npp:text-line text="49"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/44" symdef="39" kind="point" location="-60.26469,-45.36634"/>
+<npp:symbol key="description.1.1/45" symdef="40" kind="point" location="-47.13351,-45.36634"/>
+<npp:symbol key="description.1.1/46" symdef="5" kind="line" points="-75.5844,-47.55487 -40.56792,-47.55487" kinds="NN"/>
+<npp:symbol key="description.1.1/47" symdef="4" kind="line" points="-75.5844,-47.445442 -75.5844,-52.04136" kinds="NN"/>
+<npp:symbol key="description.1.1/48" symdef="4" kind="line" points="-40.56792,-47.445442 -40.56792,-52.04136" kinds="NN"/>
+<npp:symbol key="description.1.1/49" symdef="5" kind="line" points="-71.20734,-47.445442 -71.20734,-52.04136" kinds="NN"/>
+<npp:symbol key="description.1.1/4A" symdef="5" kind="line" points="-66.83028,-47.445442 -66.83028,-52.04136" kinds="NN"/>
+<npp:symbol key="description.1.1/4B" symdef="4" kind="line" points="-62.45322,-47.445442 -62.45322,-52.04136" kinds="NN"/>
+<npp:symbol key="description.1.1/4C" symdef="5" kind="line" points="-58.07616,-47.445442 -58.07616,-52.04136" kinds="NN"/>
+<npp:symbol key="description.1.1/4D" symdef="5" kind="line" points="-53.6991,-47.445442 -53.6991,-52.04136" kinds="NN"/>
+<npp:symbol key="description.1.1/4E" symdef="4" kind="line" points="-49.32204,-47.445442 -49.32204,-52.04136" kinds="NN"/>
+<npp:symbol key="description.1.1/4F" symdef="5" kind="line" points="-44.94498,-47.445442 -44.94498,-52.04136" kinds="NN"/>
+<npp:symbol key="description.1.1/4G" symdef="8" kind="text" location="-69.01881,-48.088604" width="4.37706">
+<npp:text-line text="50"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/4H" symdef="36" kind="point" location="-60.26469,-49.7434"/>
+<npp:symbol key="description.1.1/4I" symdef="41" kind="point" location="-47.13351,-49.7434"/>
+<npp:symbol key="description.1.1/4J" symdef="5" kind="line" points="-75.5844,-51.93193 -40.56792,-51.93193" kinds="NN"/>
+<npp:symbol key="description.1.1/4K" symdef="4" kind="line" points="-75.5844,-51.822502 -75.5844,-56.41842" kinds="NN"/>
+<npp:symbol key="description.1.1/4L" symdef="4" kind="line" points="-40.56792,-51.822502 -40.56792,-56.41842" kinds="NN"/>
+<npp:symbol key="description.1.1/4M" symdef="5" kind="line" points="-71.20734,-51.822502 -71.20734,-56.41842" kinds="NN"/>
+<npp:symbol key="description.1.1/4N" symdef="5" kind="line" points="-66.83028,-51.822502 -66.83028,-56.41842" kinds="NN"/>
+<npp:symbol key="description.1.1/4O" symdef="4" kind="line" points="-62.45322,-51.822502 -62.45322,-56.41842" kinds="NN"/>
+<npp:symbol key="description.1.1/4P" symdef="5" kind="line" points="-58.07616,-51.822502 -58.07616,-56.41842" kinds="NN"/>
+<npp:symbol key="description.1.1/4Q" symdef="5" kind="line" points="-53.6991,-51.822502 -53.6991,-56.41842" kinds="NN"/>
+<npp:symbol key="description.1.1/4R" symdef="4" kind="line" points="-49.32204,-51.822502 -49.32204,-56.41842" kinds="NN"/>
+<npp:symbol key="description.1.1/4S" symdef="5" kind="line" points="-44.94498,-51.822502 -44.94498,-56.41842" kinds="NN"/>
+<npp:symbol key="description.1.1/4T" symdef="8" kind="text" location="-69.01881,-52.465664" width="4.37706">
+<npp:text-line text="51"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/4U" symdef="18" kind="point" location="-60.26469,-54.12046"/>
+<npp:symbol key="description.1.1/4V" symdef="37" kind="point" location="-47.13351,-54.12046"/>
+<npp:symbol key="description.1.1/4W" symdef="4" kind="line" points="-75.5844,-56.30899 -40.56792,-56.30899" kinds="NN"/>
+<npp:symbol key="description.1.1/4X" symdef="4" kind="line" points="-75.5844,-56.199562 -75.5844,-60.79548" kinds="NN"/>
+<npp:symbol key="description.1.1/4Y" symdef="4" kind="line" points="-40.56792,-56.199562 -40.56792,-60.79548" kinds="NN"/>
+<npp:symbol key="description.1.1/4Z" symdef="5" kind="line" points="-71.20734,-56.199562 -71.20734,-60.79548" kinds="NN"/>
+<npp:symbol key="description.1.1/4a" symdef="5" kind="line" points="-66.83028,-56.199562 -66.83028,-60.79548" kinds="NN"/>
+<npp:symbol key="description.1.1/4b" symdef="4" kind="line" points="-62.45322,-56.199562 -62.45322,-60.79548" kinds="NN"/>
+<npp:symbol key="description.1.1/4c" symdef="5" kind="line" points="-58.07616,-56.199562 -58.07616,-60.79548" kinds="NN"/>
+<npp:symbol key="description.1.1/4d" symdef="5" kind="line" points="-53.6991,-56.199562 -53.6991,-60.79548" kinds="NN"/>
+<npp:symbol key="description.1.1/4e" symdef="4" kind="line" points="-49.32204,-56.199562 -49.32204,-60.79548" kinds="NN"/>
+<npp:symbol key="description.1.1/4f" symdef="5" kind="line" points="-44.94498,-56.199562 -44.94498,-60.79548" kinds="NN"/>
+<npp:symbol key="description.1.1/4g" symdef="8" kind="text" location="-69.01881,-56.842724" width="4.37706">
+<npp:text-line text="52"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/4h" symdef="26" kind="point" location="-60.26469,-58.49752"/>
+<npp:symbol key="description.1.1/4i" symdef="42" kind="point" location="-47.13351,-58.49752"/>
+<npp:symbol key="description.1.1/4j" symdef="5" kind="line" points="-75.5844,-60.68605 -40.56792,-60.68605" kinds="NN"/>
+<npp:symbol key="description.1.1/4k" symdef="4" kind="line" points="-75.5844,-60.576622 -75.5844,-65.17254" kinds="NN"/>
+<npp:symbol key="description.1.1/4l" symdef="4" kind="line" points="-40.56792,-60.576622 -40.56792,-65.17254" kinds="NN"/>
+<npp:symbol key="description.1.1/4m" symdef="5" kind="line" points="-71.20734,-60.576622 -71.20734,-65.17254" kinds="NN"/>
+<npp:symbol key="description.1.1/4n" symdef="5" kind="line" points="-66.83028,-60.576622 -66.83028,-65.17254" kinds="NN"/>
+<npp:symbol key="description.1.1/4o" symdef="4" kind="line" points="-62.45322,-60.576622 -62.45322,-65.17254" kinds="NN"/>
+<npp:symbol key="description.1.1/4p" symdef="5" kind="line" points="-58.07616,-60.576622 -58.07616,-65.17254" kinds="NN"/>
+<npp:symbol key="description.1.1/4q" symdef="5" kind="line" points="-53.6991,-60.576622 -53.6991,-65.17254" kinds="NN"/>
+<npp:symbol key="description.1.1/4r" symdef="4" kind="line" points="-49.32204,-60.576622 -49.32204,-65.17254" kinds="NN"/>
+<npp:symbol key="description.1.1/4s" symdef="5" kind="line" points="-44.94498,-60.576622 -44.94498,-65.17254" kinds="NN"/>
+<npp:symbol key="description.1.1/4t" symdef="8" kind="text" location="-69.01881,-61.219784" width="4.37706">
+<npp:text-line text="53"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/4u" symdef="20" kind="point" location="-60.26469,-62.87458"/>
+<npp:symbol key="description.1.1/4v" symdef="43" kind="point" location="-47.13351,-62.87458"/>
+<npp:symbol key="description.1.1/4w" symdef="5" kind="line" points="-75.5844,-65.06311 -40.56792,-65.06311" kinds="NN"/>
+<npp:symbol key="description.1.1/4x" symdef="4" kind="line" points="-75.5844,-64.95368 -75.5844,-69.5496" kinds="NN"/>
+<npp:symbol key="description.1.1/4y" symdef="4" kind="line" points="-40.56792,-64.95368 -40.56792,-69.5496" kinds="NN"/>
+<npp:symbol key="description.1.1/4z" symdef="5" kind="line" points="-71.20734,-64.95368 -71.20734,-69.5496" kinds="NN"/>
+<npp:symbol key="description.1.1/50" symdef="5" kind="line" points="-66.83028,-64.95368 -66.83028,-69.5496" kinds="NN"/>
+<npp:symbol key="description.1.1/51" symdef="4" kind="line" points="-62.45322,-64.95368 -62.45322,-69.5496" kinds="NN"/>
+<npp:symbol key="description.1.1/52" symdef="5" kind="line" points="-58.07616,-64.95368 -58.07616,-69.5496" kinds="NN"/>
+<npp:symbol key="description.1.1/53" symdef="5" kind="line" points="-53.6991,-64.95368 -53.6991,-69.5496" kinds="NN"/>
+<npp:symbol key="description.1.1/54" symdef="4" kind="line" points="-49.32204,-64.95368 -49.32204,-69.5496" kinds="NN"/>
+<npp:symbol key="description.1.1/55" symdef="5" kind="line" points="-44.94498,-64.95368 -44.94498,-69.5496" kinds="NN"/>
+<npp:symbol key="description.1.1/56" symdef="8" kind="text" location="-69.01881,-65.59685" width="4.37706">
+<npp:text-line text="54"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/57" symdef="31" kind="point" location="-60.26469,-67.25164"/>
+<npp:symbol key="description.1.1/58" symdef="18" kind="point" location="-55.88763,-67.25164"/>
+<npp:symbol key="description.1.1/59" symdef="32" kind="point" location="-51.51057,-67.25164"/>
+<npp:symbol key="description.1.1/5A" symdef="28" kind="point" location="-47.13351,-67.25164"/>
+<npp:symbol key="description.1.1/5B" symdef="4" kind="line" points="-75.5844,-69.44017 -40.56792,-69.44017" kinds="NN"/>
+<npp:symbol key="description.1.1/5C" symdef="4" kind="line" points="-75.5844,-69.33074 -75.5844,-73.92666" kinds="NN"/>
+<npp:symbol key="description.1.1/5D" symdef="4" kind="line" points="-40.56792,-69.33074 -40.56792,-73.92666" kinds="NN"/>
+<npp:symbol key="description.1.1/5E" symdef="5" kind="line" points="-71.20734,-69.33074 -71.20734,-73.92666" kinds="NN"/>
+<npp:symbol key="description.1.1/5F" symdef="5" kind="line" points="-66.83028,-69.33074 -66.83028,-73.92666" kinds="NN"/>
+<npp:symbol key="description.1.1/5G" symdef="4" kind="line" points="-62.45322,-69.33074 -62.45322,-73.92666" kinds="NN"/>
+<npp:symbol key="description.1.1/5H" symdef="5" kind="line" points="-58.07616,-69.33074 -58.07616,-73.92666" kinds="NN"/>
+<npp:symbol key="description.1.1/5I" symdef="5" kind="line" points="-53.6991,-69.33074 -53.6991,-73.92666" kinds="NN"/>
+<npp:symbol key="description.1.1/5J" symdef="4" kind="line" points="-49.32204,-69.33074 -49.32204,-73.92666" kinds="NN"/>
+<npp:symbol key="description.1.1/5K" symdef="5" kind="line" points="-44.94498,-69.33074 -44.94498,-73.92666" kinds="NN"/>
+<npp:symbol key="description.1.1/5L" symdef="8" kind="text" location="-69.01881,-69.97391" width="4.37706">
+<npp:text-line text="55"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/5M" symdef="44" kind="point" location="-60.26469,-71.6287"/>
+<npp:symbol key="description.1.1/5N" symdef="5" kind="line" points="-75.5844,-73.81723 -40.56792,-73.81723" kinds="NN"/>
+<npp:symbol key="description.1.1/5O" symdef="4" kind="line" points="-75.5844,-73.7078 -75.5844,-78.30372" kinds="NN"/>
+<npp:symbol key="description.1.1/5P" symdef="4" kind="line" points="-40.56792,-73.7078 -40.56792,-78.30372" kinds="NN"/>
+<npp:symbol key="description.1.1/5Q" symdef="5" kind="line" points="-71.20734,-73.7078 -71.20734,-78.30372" kinds="NN"/>
+<npp:symbol key="description.1.1/5R" symdef="5" kind="line" points="-66.83028,-73.7078 -66.83028,-78.30372" kinds="NN"/>
+<npp:symbol key="description.1.1/5S" symdef="4" kind="line" points="-62.45322,-73.7078 -62.45322,-78.30372" kinds="NN"/>
+<npp:symbol key="description.1.1/5T" symdef="5" kind="line" points="-58.07616,-73.7078 -58.07616,-78.30372" kinds="NN"/>
+<npp:symbol key="description.1.1/5U" symdef="5" kind="line" points="-53.6991,-73.7078 -53.6991,-78.30372" kinds="NN"/>
+<npp:symbol key="description.1.1/5V" symdef="4" kind="line" points="-49.32204,-73.7078 -49.32204,-78.30372" kinds="NN"/>
+<npp:symbol key="description.1.1/5W" symdef="5" kind="line" points="-44.94498,-73.7078 -44.94498,-78.30372" kinds="NN"/>
+<npp:symbol key="description.1.1/5X" symdef="8" kind="text" location="-69.01881,-74.35097" width="4.37706">
+<npp:text-line text="56"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/5Y" symdef="45" kind="point" location="-64.64175,-76.00576"/>
+<npp:symbol key="description.1.1/5Z" symdef="18" kind="point" location="-60.26469,-76.00576"/>
+<npp:symbol key="description.1.1/5a" symdef="34" kind="point" location="-47.13351,-76.00576"/>
+<npp:symbol key="description.1.1/5b" symdef="5" kind="line" points="-75.5844,-78.19429 -40.56792,-78.19429" kinds="NN"/>
+<npp:symbol key="description.1.1/5c" symdef="4" kind="line" points="-75.5844,-78.08486 -75.5844,-82.68078" kinds="NN"/>
+<npp:symbol key="description.1.1/5d" symdef="4" kind="line" points="-40.56792,-78.08486 -40.56792,-82.68078" kinds="NN"/>
+<npp:symbol key="description.1.1/5e" symdef="5" kind="line" points="-71.20734,-78.08486 -71.20734,-82.68078" kinds="NN"/>
+<npp:symbol key="description.1.1/5f" symdef="5" kind="line" points="-66.83028,-78.08486 -66.83028,-82.68078" kinds="NN"/>
+<npp:symbol key="description.1.1/5g" symdef="4" kind="line" points="-62.45322,-78.08486 -62.45322,-82.68078" kinds="NN"/>
+<npp:symbol key="description.1.1/5h" symdef="5" kind="line" points="-58.07616,-78.08486 -58.07616,-82.68078" kinds="NN"/>
+<npp:symbol key="description.1.1/5i" symdef="5" kind="line" points="-53.6991,-78.08486 -53.6991,-82.68078" kinds="NN"/>
+<npp:symbol key="description.1.1/5j" symdef="4" kind="line" points="-49.32204,-78.08486 -49.32204,-82.68078" kinds="NN"/>
+<npp:symbol key="description.1.1/5k" symdef="5" kind="line" points="-44.94498,-78.08486 -44.94498,-82.68078" kinds="NN"/>
+<npp:symbol key="description.1.1/5l" symdef="8" kind="text" location="-69.01881,-78.72803" width="4.37706">
+<npp:text-line text="57"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/5m" symdef="18" kind="point" location="-60.26469,-80.38282"/>
+<npp:symbol key="description.1.1/5n" symdef="37" kind="point" location="-47.13351,-80.38282"/>
+<npp:symbol key="description.1.1/5o" symdef="4" kind="line" points="-75.5844,-82.57135 -40.56792,-82.57135" kinds="NN"/>
+<npp:symbol key="description.1.1/5p" symdef="4" kind="line" points="-75.5844,-82.46192 -75.5844,-87.05784" kinds="NN"/>
+<npp:symbol key="description.1.1/5q" symdef="4" kind="line" points="-40.56792,-82.46192 -40.56792,-87.05784" kinds="NN"/>
+<npp:symbol key="description.1.1/5r" symdef="5" kind="line" points="-71.20734,-82.46192 -71.20734,-87.05784" kinds="NN"/>
+<npp:symbol key="description.1.1/5s" symdef="5" kind="line" points="-66.83028,-82.46192 -66.83028,-87.05784" kinds="NN"/>
+<npp:symbol key="description.1.1/5t" symdef="4" kind="line" points="-62.45322,-82.46192 -62.45322,-87.05784" kinds="NN"/>
+<npp:symbol key="description.1.1/5u" symdef="5" kind="line" points="-58.07616,-82.46192 -58.07616,-87.05784" kinds="NN"/>
+<npp:symbol key="description.1.1/5v" symdef="5" kind="line" points="-53.6991,-82.46192 -53.6991,-87.05784" kinds="NN"/>
+<npp:symbol key="description.1.1/5w" symdef="4" kind="line" points="-49.32204,-82.46192 -49.32204,-87.05784" kinds="NN"/>
+<npp:symbol key="description.1.1/5x" symdef="5" kind="line" points="-44.94498,-82.46192 -44.94498,-87.05784" kinds="NN"/>
+<npp:symbol key="description.1.1/5y" symdef="8" kind="text" location="-69.01881,-83.10509" width="4.37706">
+<npp:text-line text="58"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/5z" symdef="46" kind="point" location="-60.26469,-84.75988"/>
+<npp:symbol key="description.1.1/60" symdef="39" kind="point" location="-55.88763,-84.75988"/>
+<npp:symbol key="description.1.1/61" symdef="30" kind="point" location="-51.51057,-84.75988"/>
+<npp:symbol key="description.1.1/62" symdef="5" kind="line" points="-75.5844,-86.94841 -40.56792,-86.94841" kinds="NN"/>
+<npp:symbol key="description.1.1/63" symdef="4" kind="line" points="-75.5844,-86.83898 -75.5844,-91.4349" kinds="NN"/>
+<npp:symbol key="description.1.1/64" symdef="4" kind="line" points="-40.56792,-86.83898 -40.56792,-91.4349" kinds="NN"/>
+<npp:symbol key="description.1.1/65" symdef="5" kind="line" points="-71.20734,-86.83898 -71.20734,-91.4349" kinds="NN"/>
+<npp:symbol key="description.1.1/66" symdef="5" kind="line" points="-66.83028,-86.83898 -66.83028,-91.4349" kinds="NN"/>
+<npp:symbol key="description.1.1/67" symdef="4" kind="line" points="-62.45322,-86.83898 -62.45322,-91.4349" kinds="NN"/>
+<npp:symbol key="description.1.1/68" symdef="5" kind="line" points="-58.07616,-86.83898 -58.07616,-91.4349" kinds="NN"/>
+<npp:symbol key="description.1.1/69" symdef="5" kind="line" points="-53.6991,-86.83898 -53.6991,-91.4349" kinds="NN"/>
+<npp:symbol key="description.1.1/6A" symdef="4" kind="line" points="-49.32204,-86.83898 -49.32204,-91.4349" kinds="NN"/>
+<npp:symbol key="description.1.1/6B" symdef="5" kind="line" points="-44.94498,-86.83898 -44.94498,-91.4349" kinds="NN"/>
+<npp:symbol key="description.1.1/6C" symdef="8" kind="text" location="-69.01881,-87.48215" width="4.37706">
+<npp:text-line text="59"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/6D" symdef="18" kind="point" location="-60.26469,-89.13694"/>
+<npp:symbol key="description.1.1/6E" symdef="47" kind="point" location="-47.13351,-89.13694"/>
+<npp:symbol key="description.1.1/6F" symdef="5" kind="line" points="-75.5844,-91.32547 -40.56792,-91.32547" kinds="NN"/>
+<npp:symbol key="description.1.1/6G" symdef="4" kind="line" points="-75.5844,-91.21604 -75.5844,-95.81196" kinds="NN"/>
+<npp:symbol key="description.1.1/6H" symdef="4" kind="line" points="-40.56792,-91.21604 -40.56792,-95.81196" kinds="NN"/>
+<npp:symbol key="description.1.1/6I" symdef="5" kind="line" points="-71.20734,-91.21604 -71.20734,-95.81196" kinds="NN"/>
+<npp:symbol key="description.1.1/6J" symdef="5" kind="line" points="-66.83028,-91.21604 -66.83028,-95.81196" kinds="NN"/>
+<npp:symbol key="description.1.1/6K" symdef="4" kind="line" points="-62.45322,-91.21604 -62.45322,-95.81196" kinds="NN"/>
+<npp:symbol key="description.1.1/6L" symdef="5" kind="line" points="-58.07616,-91.21604 -58.07616,-95.81196" kinds="NN"/>
+<npp:symbol key="description.1.1/6M" symdef="5" kind="line" points="-53.6991,-91.21604 -53.6991,-95.81196" kinds="NN"/>
+<npp:symbol key="description.1.1/6N" symdef="4" kind="line" points="-49.32204,-91.21604 -49.32204,-95.81196" kinds="NN"/>
+<npp:symbol key="description.1.1/6O" symdef="5" kind="line" points="-44.94498,-91.21604 -44.94498,-95.81196" kinds="NN"/>
+<npp:symbol key="description.1.1/6P" symdef="8" kind="text" location="-69.01881,-91.85921" width="4.37706">
+<npp:text-line text="60"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/6Q" symdef="18" kind="point" location="-60.26469,-93.514"/>
+<npp:symbol key="description.1.1/6R" symdef="19" kind="point" location="-47.13351,-93.514"/>
+<npp:symbol key="description.1.1/6S" symdef="4" kind="line" points="-75.5844,-95.70253 -40.56792,-95.70253" kinds="NN"/>
+<npp:symbol key="description.1.1/6T" symdef="4" kind="line" points="-75.5844,-95.5931 -75.5844,-100.18902" kinds="NN"/>
+<npp:symbol key="description.1.1/6U" symdef="4" kind="line" points="-40.56792,-95.5931 -40.56792,-100.18902" kinds="NN"/>
+<npp:symbol key="description.1.1/6V" symdef="5" kind="line" points="-71.20734,-95.5931 -71.20734,-100.18902" kinds="NN"/>
+<npp:symbol key="description.1.1/6W" symdef="5" kind="line" points="-66.83028,-95.5931 -66.83028,-100.18902" kinds="NN"/>
+<npp:symbol key="description.1.1/6X" symdef="4" kind="line" points="-62.45322,-95.5931 -62.45322,-100.18902" kinds="NN"/>
+<npp:symbol key="description.1.1/6Y" symdef="5" kind="line" points="-58.07616,-95.5931 -58.07616,-100.18902" kinds="NN"/>
+<npp:symbol key="description.1.1/6Z" symdef="5" kind="line" points="-53.6991,-95.5931 -53.6991,-100.18902" kinds="NN"/>
+<npp:symbol key="description.1.1/6a" symdef="4" kind="line" points="-49.32204,-95.5931 -49.32204,-100.18902" kinds="NN"/>
+<npp:symbol key="description.1.1/6b" symdef="5" kind="line" points="-44.94498,-95.5931 -44.94498,-100.18902" kinds="NN"/>
+<npp:symbol key="description.1.1/6c" symdef="8" kind="text" location="-69.01881,-96.23627" width="4.37706">
+<npp:text-line text="70"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/6d" symdef="48" kind="point" location="-60.26469,-97.89106"/>
+<npp:symbol key="description.1.1/6e" symdef="49" kind="point" location="-47.13351,-97.89106"/>
+<npp:symbol key="description.1.1/6f" symdef="5" kind="line" points="-75.5844,-100.07959 -40.56792,-100.07959" kinds="NN"/>
+<npp:symbol key="description.1.1/6g" symdef="4" kind="line" points="-75.5844,-99.97016 -75.5844,-104.56608" kinds="NN"/>
+<npp:symbol key="description.1.1/6h" symdef="4" kind="line" points="-40.56792,-99.97016 -40.56792,-104.56608" kinds="NN"/>
+<npp:symbol key="description.1.1/6i" symdef="5" kind="line" points="-71.20734,-99.97016 -71.20734,-104.56608" kinds="NN"/>
+<npp:symbol key="description.1.1/6j" symdef="5" kind="line" points="-66.83028,-99.97016 -66.83028,-104.56608" kinds="NN"/>
+<npp:symbol key="description.1.1/6k" symdef="4" kind="line" points="-62.45322,-99.97016 -62.45322,-104.56608" kinds="NN"/>
+<npp:symbol key="description.1.1/6l" symdef="5" kind="line" points="-58.07616,-99.97016 -58.07616,-104.56608" kinds="NN"/>
+<npp:symbol key="description.1.1/6m" symdef="5" kind="line" points="-53.6991,-99.97016 -53.6991,-104.56608" kinds="NN"/>
+<npp:symbol key="description.1.1/6n" symdef="4" kind="line" points="-49.32204,-99.97016 -49.32204,-104.56608" kinds="NN"/>
+<npp:symbol key="description.1.1/6o" symdef="5" kind="line" points="-44.94498,-99.97016 -44.94498,-104.56608" kinds="NN"/>
+<npp:symbol key="description.1.1/6p" symdef="8" kind="text" location="-69.01881,-100.61333" width="4.37706">
+<npp:text-line text="71"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/6q" symdef="20" kind="point" location="-60.26469,-102.26812"/>
+<npp:symbol key="description.1.1/6r" symdef="50" kind="point" location="-47.13351,-102.26812"/>
+<npp:symbol key="description.1.1/6s" symdef="5" kind="line" points="-75.5844,-104.45665 -40.56792,-104.45665" kinds="NN"/>
+<npp:symbol key="description.1.1/6t" symdef="4" kind="line" points="-75.5844,-104.34722 -75.5844,-108.94314" kinds="NN"/>
+<npp:symbol key="description.1.1/6u" symdef="4" kind="line" points="-40.56792,-104.34722 -40.56792,-108.94314" kinds="NN"/>
+<npp:symbol key="description.1.1/6v" symdef="5" kind="line" points="-71.20734,-104.34722 -71.20734,-108.94314" kinds="NN"/>
+<npp:symbol key="description.1.1/6w" symdef="5" kind="line" points="-66.83028,-104.34722 -66.83028,-108.94314" kinds="NN"/>
+<npp:symbol key="description.1.1/6x" symdef="4" kind="line" points="-62.45322,-104.34722 -62.45322,-108.94314" kinds="NN"/>
+<npp:symbol key="description.1.1/6y" symdef="5" kind="line" points="-58.07616,-104.34722 -58.07616,-108.94314" kinds="NN"/>
+<npp:symbol key="description.1.1/6z" symdef="5" kind="line" points="-53.6991,-104.34722 -53.6991,-108.94314" kinds="NN"/>
+<npp:symbol key="description.1.1/70" symdef="4" kind="line" points="-49.32204,-104.34722 -49.32204,-108.94314" kinds="NN"/>
+<npp:symbol key="description.1.1/71" symdef="5" kind="line" points="-44.94498,-104.34722 -44.94498,-108.94314" kinds="NN"/>
+<npp:symbol key="description.1.1/72" symdef="8" kind="text" location="-69.01881,-104.99039" width="4.37706">
+<npp:text-line text="72"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/73" symdef="51" kind="point" location="-60.26469,-106.64518"/>
+<npp:symbol key="description.1.1/74" symdef="52" kind="point" location="-47.13351,-106.64518"/>
+<npp:symbol key="description.1.1/75" symdef="4" kind="line" points="-75.5844,-108.83371 -40.56792,-108.83371" kinds="NN"/>
+<npp:symbol key="description.1.1/76" symdef="4" kind="line" points="-75.5844,-108.72428 -75.5844,-113.3202" kinds="NN"/>
+<npp:symbol key="description.1.1/77" symdef="4" kind="line" points="-40.56792,-108.72428 -40.56792,-113.3202" kinds="NN"/>
+<npp:symbol key="description.1.1/78" symdef="5" kind="line" points="-71.20734,-108.72428 -71.20734,-113.3202" kinds="NN"/>
+<npp:symbol key="description.1.1/79" symdef="5" kind="line" points="-66.83028,-108.72428 -66.83028,-113.3202" kinds="NN"/>
+<npp:symbol key="description.1.1/7A" symdef="4" kind="line" points="-62.45322,-108.72428 -62.45322,-113.3202" kinds="NN"/>
+<npp:symbol key="description.1.1/7B" symdef="5" kind="line" points="-58.07616,-108.72428 -58.07616,-113.3202" kinds="NN"/>
+<npp:symbol key="description.1.1/7C" symdef="5" kind="line" points="-53.6991,-108.72428 -53.6991,-113.3202" kinds="NN"/>
+<npp:symbol key="description.1.1/7D" symdef="4" kind="line" points="-49.32204,-108.72428 -49.32204,-113.3202" kinds="NN"/>
+<npp:symbol key="description.1.1/7E" symdef="5" kind="line" points="-44.94498,-108.72428 -44.94498,-113.3202" kinds="NN"/>
+<npp:symbol key="description.1.1/7F" symdef="8" kind="text" location="-69.01881,-109.36745" width="4.37706">
+<npp:text-line text="73"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/7G" symdef="53" kind="point" location="-64.64175,-111.02224"/>
+<npp:symbol key="description.1.1/7H" symdef="20" kind="point" location="-60.26469,-111.02224"/>
+<npp:symbol key="description.1.1/7I" symdef="54" kind="point" location="-47.13351,-111.02224"/>
+<npp:symbol key="description.1.1/7J" symdef="5" kind="line" points="-75.5844,-113.21077 -40.56792,-113.21077" kinds="NN"/>
+<npp:symbol key="description.1.1/7K" symdef="4" kind="line" points="-75.5844,-113.10134 -75.5844,-117.69726" kinds="NN"/>
+<npp:symbol key="description.1.1/7L" symdef="4" kind="line" points="-40.56792,-113.10134 -40.56792,-117.69726" kinds="NN"/>
+<npp:symbol key="description.1.1/7M" symdef="5" kind="line" points="-71.20734,-113.10134 -71.20734,-117.69726" kinds="NN"/>
+<npp:symbol key="description.1.1/7N" symdef="5" kind="line" points="-66.83028,-113.10134 -66.83028,-117.69726" kinds="NN"/>
+<npp:symbol key="description.1.1/7O" symdef="4" kind="line" points="-62.45322,-113.10134 -62.45322,-117.69726" kinds="NN"/>
+<npp:symbol key="description.1.1/7P" symdef="5" kind="line" points="-58.07616,-113.10134 -58.07616,-117.69726" kinds="NN"/>
+<npp:symbol key="description.1.1/7Q" symdef="5" kind="line" points="-53.6991,-113.10134 -53.6991,-117.69726" kinds="NN"/>
+<npp:symbol key="description.1.1/7R" symdef="4" kind="line" points="-49.32204,-113.10134 -49.32204,-117.69726" kinds="NN"/>
+<npp:symbol key="description.1.1/7S" symdef="5" kind="line" points="-44.94498,-113.10134 -44.94498,-117.69726" kinds="NN"/>
+<npp:symbol key="description.1.1/7T" symdef="8" kind="text" location="-69.01881,-113.74451" width="4.37706">
+<npp:text-line text="74"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/7U" symdef="55" kind="point" location="-64.64175,-115.3993"/>
+<npp:symbol key="description.1.1/7V" symdef="20" kind="point" location="-60.26469,-115.3993"/>
+<npp:symbol key="description.1.1/7W" symdef="43" kind="point" location="-47.13351,-115.3993"/>
+<npp:symbol key="description.1.1/7X" symdef="5" kind="line" points="-75.5844,-117.58783 -40.56792,-117.58783" kinds="NN"/>
+<npp:symbol key="description.1.1/7Y" symdef="4" kind="line" points="-75.5844,-117.4784 -75.5844,-122.07432" kinds="NN"/>
+<npp:symbol key="description.1.1/7Z" symdef="4" kind="line" points="-40.56792,-117.4784 -40.56792,-122.07432" kinds="NN"/>
+<npp:symbol key="description.1.1/7a" symdef="5" kind="line" points="-71.20734,-117.4784 -71.20734,-122.07432" kinds="NN"/>
+<npp:symbol key="description.1.1/7b" symdef="5" kind="line" points="-66.83028,-117.4784 -66.83028,-122.07432" kinds="NN"/>
+<npp:symbol key="description.1.1/7c" symdef="4" kind="line" points="-62.45322,-117.4784 -62.45322,-122.07432" kinds="NN"/>
+<npp:symbol key="description.1.1/7d" symdef="5" kind="line" points="-58.07616,-117.4784 -58.07616,-122.07432" kinds="NN"/>
+<npp:symbol key="description.1.1/7e" symdef="5" kind="line" points="-53.6991,-117.4784 -53.6991,-122.07432" kinds="NN"/>
+<npp:symbol key="description.1.1/7f" symdef="4" kind="line" points="-49.32204,-117.4784 -49.32204,-122.07432" kinds="NN"/>
+<npp:symbol key="description.1.1/7g" symdef="5" kind="line" points="-44.94498,-117.4784 -44.94498,-122.07432" kinds="NN"/>
+<npp:symbol key="description.1.1/7h" symdef="8" kind="text" location="-69.01881,-118.12157" width="4.37706">
+<npp:text-line text="75"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/7i" symdef="46" kind="point" location="-60.26469,-119.77636"/>
+<npp:symbol key="description.1.1/7j" symdef="31" kind="point" location="-55.88763,-119.77636"/>
+<npp:symbol key="description.1.1/7k" symdef="32" kind="point" location="-51.51057,-119.77636"/>
+<npp:symbol key="description.1.1/7l" symdef="4" kind="line" points="-75.5844,-121.96489 -40.56792,-121.96489" kinds="NN"/>
+<npp:symbol key="description.1.1/7m" symdef="4" kind="line" points="-75.5844,-121.85546 -75.5844,-126.45138" kinds="NN"/>
+<npp:symbol key="description.1.1/7n" symdef="4" kind="line" points="-40.56792,-121.85546 -40.56792,-126.45138" kinds="NN"/>
+<npp:symbol key="description.1.1/7o" symdef="5" kind="line" points="-71.20734,-121.85546 -71.20734,-126.45138" kinds="NN"/>
+<npp:symbol key="description.1.1/7p" symdef="5" kind="line" points="-66.83028,-121.85546 -66.83028,-126.45138" kinds="NN"/>
+<npp:symbol key="description.1.1/7q" symdef="4" kind="line" points="-62.45322,-121.85546 -62.45322,-126.45138" kinds="NN"/>
+<npp:symbol key="description.1.1/7r" symdef="5" kind="line" points="-58.07616,-121.85546 -58.07616,-126.45138" kinds="NN"/>
+<npp:symbol key="description.1.1/7s" symdef="5" kind="line" points="-53.6991,-121.85546 -53.6991,-126.45138" kinds="NN"/>
+<npp:symbol key="description.1.1/7t" symdef="4" kind="line" points="-49.32204,-121.85546 -49.32204,-126.45138" kinds="NN"/>
+<npp:symbol key="description.1.1/7u" symdef="5" kind="line" points="-44.94498,-121.85546 -44.94498,-126.45138" kinds="NN"/>
+<npp:symbol key="description.1.1/7v" symdef="8" kind="text" location="-69.01881,-122.49863" width="4.37706">
+<npp:text-line text="76"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/7w" symdef="48" kind="point" location="-60.26469,-124.15342"/>
+<npp:symbol key="description.1.1/7x" symdef="46" kind="point" location="-55.88763,-124.15342"/>
+<npp:symbol key="description.1.1/7y" symdef="32" kind="point" location="-51.51057,-124.15342"/>
+<npp:symbol key="description.1.1/7z" symdef="5" kind="line" points="-75.5844,-126.34195 -40.56792,-126.34195" kinds="NN"/>
+<npp:symbol key="description.1.1/80" symdef="4" kind="line" points="-75.5844,-126.23252 -75.5844,-130.82843" kinds="NN"/>
+<npp:symbol key="description.1.1/81" symdef="4" kind="line" points="-40.56792,-126.23252 -40.56792,-130.82843" kinds="NN"/>
+<npp:symbol key="description.1.1/82" symdef="5" kind="line" points="-71.20734,-126.23252 -71.20734,-130.82843" kinds="NN"/>
+<npp:symbol key="description.1.1/83" symdef="5" kind="line" points="-66.83028,-126.23252 -66.83028,-130.82843" kinds="NN"/>
+<npp:symbol key="description.1.1/84" symdef="4" kind="line" points="-62.45322,-126.23252 -62.45322,-130.82843" kinds="NN"/>
+<npp:symbol key="description.1.1/85" symdef="5" kind="line" points="-58.07616,-126.23252 -58.07616,-130.82843" kinds="NN"/>
+<npp:symbol key="description.1.1/86" symdef="5" kind="line" points="-53.6991,-126.23252 -53.6991,-130.82843" kinds="NN"/>
+<npp:symbol key="description.1.1/87" symdef="4" kind="line" points="-49.32204,-126.23252 -49.32204,-130.82843" kinds="NN"/>
+<npp:symbol key="description.1.1/88" symdef="5" kind="line" points="-44.94498,-126.23252 -44.94498,-130.82843" kinds="NN"/>
+<npp:symbol key="description.1.1/89" symdef="8" kind="text" location="-69.01881,-126.87569" width="4.37706">
+<npp:text-line text="77"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/8A" symdef="31" kind="point" location="-60.26469,-128.53049"/>
+<npp:symbol key="description.1.1/8B" symdef="31" kind="point" location="-55.88763,-128.53049"/>
+<npp:symbol key="description.1.1/8C" symdef="30" kind="point" location="-51.51057,-128.53049"/>
+<npp:symbol key="description.1.1/8D" symdef="5" kind="line" points="-75.5844,-130.71901 -40.56792,-130.71901" kinds="NN"/>
+<npp:symbol key="description.1.1/8E" symdef="4" kind="line" points="-75.5844,-130.60959 -75.5844,-135.20549" kinds="NN"/>
+<npp:symbol key="description.1.1/8F" symdef="4" kind="line" points="-40.56792,-130.60959 -40.56792,-135.20549" kinds="NN"/>
+<npp:symbol key="description.1.1/8G" symdef="5" kind="line" points="-71.20734,-130.60959 -71.20734,-135.20549" kinds="NN"/>
+<npp:symbol key="description.1.1/8H" symdef="5" kind="line" points="-66.83028,-130.60959 -66.83028,-135.20549" kinds="NN"/>
+<npp:symbol key="description.1.1/8I" symdef="4" kind="line" points="-62.45322,-130.60959 -62.45322,-135.20549" kinds="NN"/>
+<npp:symbol key="description.1.1/8J" symdef="5" kind="line" points="-58.07616,-130.60959 -58.07616,-135.20549" kinds="NN"/>
+<npp:symbol key="description.1.1/8K" symdef="5" kind="line" points="-53.6991,-130.60959 -53.6991,-135.20549" kinds="NN"/>
+<npp:symbol key="description.1.1/8L" symdef="4" kind="line" points="-49.32204,-130.60959 -49.32204,-135.20549" kinds="NN"/>
+<npp:symbol key="description.1.1/8M" symdef="5" kind="line" points="-44.94498,-130.60959 -44.94498,-135.20549" kinds="NN"/>
+<npp:symbol key="description.1.1/8N" symdef="8" kind="text" location="-69.01881,-131.25275" width="4.37706">
+<npp:text-line text="78"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/8O" symdef="56" kind="point" location="-60.26469,-132.90755"/>
+<npp:symbol key="description.1.1/8P" symdef="57" kind="point" location="-47.13351,-132.90755"/>
+<npp:symbol key="description.1.1/8Q" symdef="4" kind="line" points="-75.5844,-135.09607 -40.56792,-135.09607" kinds="NN"/>
+<npp:symbol key="description.1.1/8R" symdef="4" kind="line" points="-75.5844,-134.98665 -75.5844,-139.58255" kinds="NN"/>
+<npp:symbol key="description.1.1/8S" symdef="4" kind="line" points="-40.56792,-134.98665 -40.56792,-139.58255" kinds="NN"/>
+<npp:symbol key="description.1.1/8T" symdef="5" kind="line" points="-71.20734,-134.98665 -71.20734,-139.58255" kinds="NN"/>
+<npp:symbol key="description.1.1/8U" symdef="5" kind="line" points="-66.83028,-134.98665 -66.83028,-139.58255" kinds="NN"/>
+<npp:symbol key="description.1.1/8V" symdef="4" kind="line" points="-62.45322,-134.98665 -62.45322,-139.58255" kinds="NN"/>
+<npp:symbol key="description.1.1/8W" symdef="5" kind="line" points="-58.07616,-134.98665 -58.07616,-139.58255" kinds="NN"/>
+<npp:symbol key="description.1.1/8X" symdef="5" kind="line" points="-53.6991,-134.98665 -53.6991,-139.58255" kinds="NN"/>
+<npp:symbol key="description.1.1/8Y" symdef="4" kind="line" points="-49.32204,-134.98665 -49.32204,-139.58255" kinds="NN"/>
+<npp:symbol key="description.1.1/8Z" symdef="5" kind="line" points="-44.94498,-134.98665 -44.94498,-139.58255" kinds="NN"/>
+<npp:symbol key="description.1.1/8a" symdef="8" kind="text" location="-69.01881,-135.6298" width="4.37706">
+<npp:text-line text="79"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/8b" symdef="24" kind="point" location="-60.26469,-137.2846"/>
+<npp:symbol key="description.1.1/8c" symdef="58" kind="point" location="-47.13351,-137.2846"/>
+<npp:symbol key="description.1.1/8d" symdef="5" kind="line" points="-75.5844,-139.47313 -40.56792,-139.47313" kinds="NN"/>
+<npp:symbol key="description.1.1/8e" symdef="4" kind="line" points="-75.5844,-139.36371 -75.5844,-143.95961" kinds="NN"/>
+<npp:symbol key="description.1.1/8f" symdef="4" kind="line" points="-40.56792,-139.36371 -40.56792,-143.95961" kinds="NN"/>
+<npp:symbol key="description.1.1/8g" symdef="5" kind="line" points="-71.20734,-139.36371 -71.20734,-143.95961" kinds="NN"/>
+<npp:symbol key="description.1.1/8h" symdef="5" kind="line" points="-66.83028,-139.36371 -66.83028,-143.95961" kinds="NN"/>
+<npp:symbol key="description.1.1/8i" symdef="4" kind="line" points="-62.45322,-139.36371 -62.45322,-143.95961" kinds="NN"/>
+<npp:symbol key="description.1.1/8j" symdef="5" kind="line" points="-58.07616,-139.36371 -58.07616,-143.95961" kinds="NN"/>
+<npp:symbol key="description.1.1/8k" symdef="5" kind="line" points="-53.6991,-139.36371 -53.6991,-143.95961" kinds="NN"/>
+<npp:symbol key="description.1.1/8l" symdef="4" kind="line" points="-49.32204,-139.36371 -49.32204,-143.95961" kinds="NN"/>
+<npp:symbol key="description.1.1/8m" symdef="5" kind="line" points="-44.94498,-139.36371 -44.94498,-143.95961" kinds="NN"/>
+<npp:symbol key="description.1.1/8n" symdef="8" kind="text" location="-69.01881,-140.00687" width="4.37706">
+<npp:text-line text="80"/>
+</npp:symbol>
+<npp:symbol key="description.1.1/8o" symdef="22" kind="point" location="-60.26469,-141.66167"/>
+<npp:symbol key="description.1.1/8p" symdef="59" kind="point" location="-47.13351,-141.66167"/>
+<npp:symbol key="description.1.1/8q" symdef="4" kind="line" points="-75.5844,-143.85019 -40.56792,-143.85019" kinds="NN"/>
+<npp:symbol key="description.1.1/8r" symdef="4" kind="line" points="-75.5844,-143.74077 -75.5844,-148.33667" kinds="NN"/>
+<npp:symbol key="description.1.1/8s" symdef="4" kind="line" points="-40.56792,-143.74077 -40.56792,-148.33667" kinds="NN"/>
+<npp:symbol key="description.1.1/8t" symdef="60" kind="point" location="-58.07616,-146.03873"/>
+<npp:symbol key="description.1.1/8u" symdef="4" kind="line" points="-75.5844,-148.22725 -40.56792,-148.22725" kinds="NN"/>
+<npp:symbol key="description.1.1/8v" symdef="4" kind="line" points="-75.5844,-148.11783 -75.5844,-152.71373" kinds="NN"/>
+<npp:symbol key="description.1.1/8w" symdef="4" kind="line" points="-40.56792,-148.11783 -40.56792,-152.71373" kinds="NN"/>
+<npp:symbol key="description.1.1/8x" symdef="60" kind="point" location="-58.07616,-150.41579"/>
+<npp:symbol key="description.1.1/8y" symdef="4" kind="line" points="-75.5844,-152.60431 -40.56792,-152.60431" kinds="NN"/>
+<npp:symbol key="description.1.1/8z" symdef="4" kind="line" points="-75.5844,-152.49489 -75.5844,-157.09079" kinds="NN"/>
+<npp:symbol key="description.1.1/90" symdef="4" kind="line" points="-40.56792,-152.49489 -40.56792,-157.09079" kinds="NN"/>
+<npp:symbol key="description.1.1/91" symdef="61" kind="point" location="-58.07616,-154.79285"/>
+<npp:symbol key="description.1.1/92" symdef="4" kind="line" points="-75.5844,-156.98137 -40.56792,-156.98137" kinds="NN"/>
+<npp:symbol key="description.1.1/93" symdef="4" kind="line" points="-75.5844,-156.87195 -75.5844,-161.46785" kinds="NN"/>
+<npp:symbol key="description.1.1/94" symdef="4" kind="line" points="-40.56792,-156.87195 -40.56792,-161.46785" kinds="NN"/>
+<npp:symbol key="description.1.1/95" symdef="61" kind="point" location="-58.07616,-159.1699"/>
+<npp:symbol key="description.1.1/96" symdef="4" kind="line" points="-75.5844,-161.35843 -40.56792,-161.35843" kinds="NN"/>
+<npp:symbol key="description.1.1/97" symdef="4" kind="line" points="-75.5844,-165.73549 -40.56792,-165.73549" kinds="NN"/>
+<npp:symbol key="description.1.1/98" symdef="4" kind="line" points="-75.5844,-161.24901 -75.5844,-165.84491" kinds="NN"/>
+<npp:symbol key="description.1.1/99" symdef="4" kind="line" points="-40.56792,-161.24901 -40.56792,-165.84491" kinds="NN"/>
+<npp:symbol key="description.1.1/9A" symdef="61" kind="point" location="-58.07616,-163.54697"/>
+<npp:symbol key="control.1.0.0/0" symdef="62" kind="point" location="56.8,-8.7"/>
+<npp:symbol key="control.1K.0.0/0" symdef="62" kind="point" location="41.671867,41.539577"/>
+<npp:symbol key="control.Z.0.0/0" symdef="62" kind="point" location="115.6,-11.8"/>
+<npp:symbol key="control.1L.0.0/0" symdef="63" kind="point" location="-9.657294,-10.583342"/>
+<npp:symbol key="control.1Q.0.0/0" symdef="63" kind="point" location="83.740616,-16.404177"/>
+<npp:symbol key="control.a.0.0/0" symdef="63" kind="point" location="128.4,6.1"/>
+<npp:symbol key="control.b.0.0/0" symdef="63" kind="point" location="121.8,-23"/>
+<npp:symbol key="control.c.0.0/0" symdef="63" kind="point" location="50.3,2.9"/>
+<npp:symbol key="control.d.0.0/0" symdef="63" kind="point" location="129.2,37.7"/>
+<npp:symbol key="control.e.0.0/0" symdef="63" kind="point" location="124.2,29.5"/>
+<npp:symbol key="control.f.0.0/0" symdef="63" kind="point" location="28,6.2"/>
+<npp:symbol key="control.g.0.0/0" symdef="63" kind="point" location="38.4,-14"/>
+<npp:symbol key="control.h.0.0/0" symdef="63" kind="point" location="84,34.5"/>
+<npp:symbol key="control.i.0.0/0" symdef="63" kind="point" location="37.6,-22.8"/>
+<npp:symbol key="control.j.0.0/0" symdef="63" kind="point" location="55.9,25.6"/>
+<npp:symbol key="control.k.0.0/0" symdef="63" kind="point" location="-9.2,8.3"/>
+<npp:symbol key="control.l.0.0/0" symdef="63" kind="point" location="2.51,31.32"/>
+<npp:symbol key="control.m.0.0/0" symdef="63" kind="point" location="21.5,40.2"/>
+<npp:symbol key="control.n.0.0/0" symdef="63" kind="point" location="22,-20.8"/>
+<npp:symbol key="control.o.0.0/0" symdef="63" kind="point" location="45.2,22.8"/>
+<npp:symbol key="control.p.0.0/0" symdef="63" kind="point" location="16.4,-11.9"/>
+<npp:symbol key="control.q.0.0/0" symdef="63" kind="point" location="43,-11.1"/>
+<npp:symbol key="control.r.0.0/0" symdef="63" kind="point" location="25.8,-10.5"/>
+<npp:symbol key="control.s.0.0/0" symdef="63" kind="point" location="53.7,8.2"/>
+<npp:symbol key="control.t.0.0/0" symdef="63" kind="point" location="51.2,10.5"/>
+<npp:symbol key="control.u.0.0/0" symdef="63" kind="point" location="81.3,24"/>
+<npp:symbol key="control.v.0.0/0" symdef="63" kind="point" location="90,19.3"/>
+<npp:symbol key="control.w.0.0/0" symdef="63" kind="point" location="20.3,-4"/>
+<npp:symbol key="control.x.0.0/0" symdef="63" kind="point" location="51.2,-27"/>
+<npp:symbol key="control.1J.0.0/0" symdef="63" kind="point" location="-12.886828,25.33096"/>
+<npp:symbol key="control.18.0.0/0" symdef="63" kind="point" location="21.3,11.8"/>
+<npp:symbol key="control.19.0.0/0" symdef="63" kind="point" location="40.1,17.4"/>
+<npp:symbol key="control.1A.0.0/0" symdef="63" kind="point" location="-.7,10.3"/>
+<npp:symbol key="control.1B.0.0/0" symdef="63" kind="point" location="57.4,-13.8"/>
+<npp:symbol key="control.1C.0.0/0" symdef="63" kind="point" location="61.2,-18.8"/>
+<npp:symbol key="control.1D.0.0/0" symdef="63" kind="point" location="72,27"/>
+<npp:symbol key="control.1E.0.0/0" symdef="63" kind="point" location="5.6,-5.7"/>
+<npp:symbol key="control.1F.0.0/0" symdef="63" kind="point" location="74.7,19.2"/>
+<npp:symbol key="control.1G.0.0/0" symdef="63" kind="point" location="93.9,28.1"/>
+<npp:symbol key="control.1H.0.0/0" symdef="63" kind="point" location="119.8,8.6"/>
+<npp:symbol key="control.1I.0.0/0" symdef="63" kind="point" location="41.9,6.8"/>
+<npp:symbol key="control.2.0.0/0" symdef="64" kind="point" location="53.2,-2.8"/>
+<npp:symbol key="control.1M.0.0/0" symdef="64" kind="point" location="-1.7197945,-31.220846"/>
+<npp:symbol key="control.1N.0.0/0" symdef="65" kind="point" location="31.6177,21.695826"/>
+<npp:symbol key="control.1O.0.0/0" symdef="65" kind="point" location="104.6427,16.139578"/>
+<npp:symbol key="control.1P.0.0/0" symdef="65" kind="point" location="-23.415628,-3.1750078"/>
+<npp:symbol key="label.1L.0.0/0" symdef="66" kind="text" location="-16.86511,-11.015566">
+<npp:text-line text="31"/>
+</npp:symbol>
+<npp:symbol key="label.1Q.0.0/0" symdef="66" kind="text" location="86.719444,-10.955137">
+<npp:text-line text="32"/>
+</npp:symbol>
+<npp:symbol key="label.a.0.0/0" symdef="66" kind="text" location="131.52971,6.022255">
+<npp:text-line text="36"/>
+</npp:symbol>
+<npp:symbol key="label.b.0.0/0" symdef="66" kind="text" location="123.48347,-24.82233">
+<npp:text-line text="37"/>
+</npp:symbol>
+<npp:symbol key="label.c.0.0/0" symdef="66" kind="text" location="43.092186,2.4677765">
+<npp:text-line text="38"/>
+</npp:symbol>
+<npp:symbol key="label.d.0.0/0" symdef="66" kind="text" location="131.49628,44.07655">
+<npp:text-line text="39"/>
+</npp:symbol>
+<npp:symbol key="label.e.0.0/0" symdef="66" kind="text" location="117.674736,28.140266">
+<npp:text-line text="40"/>
+</npp:symbol>
+<npp:symbol key="label.f.0.0/0" symdef="66" kind="text" location="28.61678,3.977706">
+<npp:text-line text="41"/>
+</npp:symbol>
+<npp:symbol key="label.g.0.0/0" symdef="66" kind="text" location="32.487556,-7.160854">
+<npp:text-line text="42"/>
+</npp:symbol>
+<npp:symbol key="label.h.0.0/0" symdef="66" kind="text" location="81.2551,41.796814">
+<npp:text-line text="43"/>
+</npp:symbol>
+<npp:symbol key="label.i.0.0/0" symdef="66" kind="text" location="33.128494,-25.071144">
+<npp:text-line text="44"/>
+</npp:symbol>
+<npp:symbol key="label.j.0.0/0" symdef="66" kind="text" location="55.06856,32.896816">
+<npp:text-line text="45"/>
+</npp:symbol>
+<npp:symbol key="label.k.0.0/0" symdef="66" kind="text" location="-16.407816,7.8677764">
+<npp:text-line text="46"/>
+</npp:symbol>
+<npp:symbol key="label.l.0.0/0" symdef="66" kind="text" location="5.488831,36.76904">
+<npp:text-line text="47"/>
+</npp:symbol>
+<npp:symbol key="label.m.0.0/0" symdef="66" kind="text" location="24.47883,45.64904">
+<npp:text-line text="48"/>
+</npp:symbol>
+<npp:symbol key="label.n.0.0/0" symdef="66" kind="text" location="19.57166,-23.08">
+<npp:text-line text="49"/>
+</npp:symbol>
+<npp:symbol key="label.o.0.0/0" symdef="66" kind="text" location="42.455105,30.096815">
+<npp:text-line text="50"/>
+</npp:symbol>
+<npp:symbol key="label.p.0.0/0" symdef="66" kind="text" location="9.874739,-13.259731">
+<npp:text-line text="51"/>
+</npp:symbol>
+<npp:symbol key="label.q.0.0/0" symdef="66" kind="text" location="45.559162,-12.177811">
+<npp:text-line text="52"/>
+</npp:symbol>
+<npp:symbol key="label.r.0.0/0" symdef="66" kind="text" location="26.416779,-12.722294">
+<npp:text-line text="53"/>
+</npp:symbol>
+<npp:symbol key="label.s.0.0/0" symdef="66" kind="text" location="56.82971,8.122255">
+<npp:text-line text="54"/>
+</npp:symbol>
+<npp:symbol key="label.t.0.0/0" symdef="66" kind="text" location="46.354237,17.739109">
+<npp:text-line text="55"/>
+</npp:symbol>
+<npp:symbol key="label.u.0.0/0" symdef="66" kind="text" location="84.27883,29.44904">
+<npp:text-line text="56"/>
+</npp:symbol>
+<npp:symbol key="label.v.0.0/0" symdef="66" kind="text" location="89.51095,17.019999">
+<npp:text-line text="57"/>
+</npp:symbol>
+<npp:symbol key="label.w.0.0/0" symdef="66" kind="text" location="14.387552,2.8391457">
+<npp:text-line text="58"/>
+</npp:symbol>
+<npp:symbol key="label.x.0.0/0" symdef="66" kind="text" location="48.77166,-29.28">
+<npp:text-line text="59"/>
+</npp:symbol>
+<npp:symbol key="label.1J.0.0/0" symdef="66" kind="text" location="-9.907997,30.779999">
+<npp:text-line text="60"/>
+</npp:symbol>
+<npp:symbol key="label.18.0.0/0" symdef="66" kind="text" location="14.511854,17.894627">
+<npp:text-line text="70"/>
+</npp:symbol>
+<npp:symbol key="label.19.0.0/0" symdef="66" kind="text" location="32.892185,16.967775">
+<npp:text-line text="71"/>
+</npp:symbol>
+<npp:symbol key="label.1A.0.0/0" symdef="66" kind="text" location="2.2788315,15.749041">
+<npp:text-line text="72"/>
+</npp:symbol>
+<npp:symbol key="label.1B.0.0/0" symdef="66" kind="text" location="51.828465,-15.796904">
+<npp:text-line text="73"/>
+</npp:symbol>
+<npp:symbol key="label.1C.0.0/0" symdef="66" kind="text" location="63.75916,-19.877811">
+<npp:text-line text="74"/>
+</npp:symbol>
+<npp:symbol key="label.1D.0.0/0" symdef="66" kind="text" location="68.26006,34.296818">
+<npp:text-line text="75"/>
+</npp:symbol>
+<npp:symbol key="label.1E.0.0/0" symdef="66" kind="text" location="-.31244683,1.1391459">
+<npp:text-line text="76"/>
+</npp:symbol>
+<npp:symbol key="label.1F.0.0/0" symdef="66" kind="text" location="70.228485,16.928858">
+<npp:text-line text="77"/>
+</npp:symbol>
+<npp:symbol key="label.1G.0.0/0" symdef="66" kind="text" location="97.20369,32.447636">
+<npp:text-line text="78"/>
+</npp:symbol>
+<npp:symbol key="label.1H.0.0/0" symdef="66" kind="text" location="112.44131,13.694561">
+<npp:text-line text="79"/>
+</npp:symbol>
+<npp:symbol key="label.1I.0.0/0" symdef="66" kind="text" location="34.34602,9.664931">
+<npp:text-line text="80"/>
+</npp:symbol>
 <npp:course name="All controls" print-scale="10000">
 <npp:control n="1" id="1" kind="start" x="56800" y="-8700"/>
 <npp:control n="2" id="82" kind="start" x="41672" y="41540"/>
@@ -449,7 +1562,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 </g>
 </g>
 <g style="fill:#000;fill:#000 icc-color(cmyk,0,0,0,1);stroke:#000;stroke:#000 icc-color(cmyk,0,0,0,1)" data-c="1">
-<g style="fill:none;stroke-width:219;stroke-miterlimit:5" data-s="2">
+<g style="fill:none;stroke-width:219;stroke-miterlimit:5" data-s="4">
 <path data-k="description.1.1/1" d="M-75584 44363h35016"/>
 <path data-k="description.1.1/2" d="M-75584 44473v-4596"/>
 <path data-k="description.1.1/3" d="M-40568 44473v-4596"/>
@@ -654,7 +1767,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <path data-k="description.1.1/98" d="M-75584-161249v-4596"/>
 <path data-k="description.1.1/99" d="M-40568-161249v-4596"/>
 </g>
-<g style="fill:none;stroke-width:109;stroke-miterlimit:5" data-s="3">
+<g style="fill:none;stroke-width:109;stroke-miterlimit:5" data-s="5">
 <path data-k="description.1.1/E" d="M-71207 35719v-4596"/>
 <path data-k="description.1.1/F" d="M-66830 35719v-4596"/>
 <path data-k="description.1.1/H" d="M-58076 35719v-4596"/>
@@ -886,7 +1999,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <path data-k="description.1.1/8k" d="M-53699-139364v-4596"/>
 <path data-k="description.1.1/8m" d="M-44945-139364v-4596"/>
 </g>
-<g style="font-size:2.758px;font-family:'Roboto Condensed';font-weight:700;stroke:none" data-s="4">
+<g style="font-size:2.758px;font-family:'Roboto Condensed';font-weight:700;stroke:none" data-s="6">
 <g transform="matrix(1 0 0-1-58076 43830)" data-k="description.1.1/4">
 <text transform="matrix(1000 0 0 1000-9861 2620)" x="0 2.091 3.389 4.328 5.558 7.603 8.975 10.348">Marymoor</text>
 <text transform="translate(2036 2620)scale(1000)" x="0 2.065 2.811 4.476">WIOL</text>
@@ -901,7 +2014,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <text transform="matrix(1000 0 0 1000-2802 2620)" x="0 1.268 2.64 3.998 4.845 5.71 7.082 7.777">controls</text>
 </g>
 </g>
-<g style="font-size:2.758px;font-family:'Roboto Condensed';stroke:none" data-s="5">
+<g style="font-size:2.758px;font-family:'Roboto Condensed';stroke:none" data-s="8">
 <g transform="matrix(1 0 0-1-69019 21944)" data-k="description.1.1/w">
 <text transform="matrix(1000 0 0 1000-1361 2620)" x="0 1.361">31</text>
 </g>
@@ -1017,19 +2130,19 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <text transform="matrix(1000 0 0 1000-1361 2620)" x="0 1.361">80</text>
 </g>
 </g>
-<g data-s="6">
+<g data-s="15">
 <use data-k="description.1.1/L" xlink:href="#b" transform="translate(-73396 33421)"/>
 <use data-k="description.1.1/X" xlink:href="#b" transform="translate(-73396 29044)"/>
 <use data-k="description.1.1/i" xlink:href="#b" transform="translate(-73396 24667)"/>
 </g>
-<g data-s="7">
+<g data-s="16">
 <use data-k="description.1.1/M" xlink:href="#c" transform="translate(-60265 33421)"/>
 </g>
-<g data-s="8">
+<g data-s="17">
 <use data-k="description.1.1/j" xlink:href="#d" transform="translate(-64642 24667)"/>
 <use data-k="description.1.1/2m" xlink:href="#d" transform="translate(-64642-19104)"/>
 </g>
-<g data-s="9">
+<g data-s="18">
 <use data-k="description.1.1/k" xlink:href="#e" transform="translate(-60265 24667)"/>
 <use data-k="description.1.1/1V" xlink:href="#e" transform="translate(-60265 7158)"/>
 <use data-k="description.1.1/2L" xlink:href="#e" transform="translate(-60265-10350)"/>
@@ -1043,176 +2156,176 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <use data-k="description.1.1/6D" xlink:href="#e" transform="translate(-60265-89137)"/>
 <use data-k="description.1.1/6Q" xlink:href="#e" transform="translate(-60265-93514)"/>
 </g>
-<g data-s="10">
+<g data-s="19">
 <use data-k="description.1.1/l" xlink:href="#f" transform="translate(-47134 24667)"/>
 <use data-k="description.1.1/6R" xlink:href="#f" transform="translate(-47134-93514)"/>
 </g>
-<g data-s="11">
+<g data-s="20">
 <use data-k="description.1.1/1J" xlink:href="#g" transform="translate(-60265 11535)"/>
 <use data-k="description.1.1/4u" xlink:href="#g" transform="translate(-60265-62875)"/>
 <use data-k="description.1.1/6q" xlink:href="#g" transform="translate(-60265-102268)"/>
 <use data-k="description.1.1/7H" xlink:href="#g" transform="translate(-60265-111022)"/>
 <use data-k="description.1.1/7V" xlink:href="#g" transform="translate(-60265-115399)"/>
 </g>
-<g data-s="12">
+<g data-s="21">
 <use data-k="description.1.1/1W" xlink:href="#h" transform="translate(-47134 7158)"/>
 </g>
-<g data-s="13">
+<g data-s="22">
 <use data-k="description.1.1/1i" xlink:href="#i" transform="translate(-60265 2781)"/>
 <use data-k="description.1.1/8o" xlink:href="#i" transform="translate(-60265-141662)"/>
 </g>
-<g data-s="14">
+<g data-s="23">
 <use data-k="description.1.1/1j" xlink:href="#j" transform="translate(-47134 2781)"/>
 </g>
-<g data-s="15">
+<g data-s="24">
 <use data-k="description.1.1/1v" xlink:href="#k" transform="translate(-60265-1596)"/>
 <use data-k="description.1.1/8b" xlink:href="#k" transform="translate(-60265-137285)"/>
 </g>
-<g data-s="16">
+<g data-s="25">
 <use data-k="description.1.1/1w" xlink:href="#l" transform="translate(-47134-1596)"/>
 </g>
-<g data-s="17">
+<g data-s="26">
 <use data-k="description.1.1/28" xlink:href="#m" transform="translate(-60265-5973)"/>
 <use data-k="description.1.1/3r" xlink:href="#m" transform="translate(-60265-40989)"/>
 <use data-k="description.1.1/4h" xlink:href="#m" transform="translate(-60265-58498)"/>
 </g>
-<g data-s="18">
+<g data-s="27">
 <use data-k="description.1.1/29" xlink:href="#n" transform="translate(-47134-5973)"/>
 </g>
-<g data-s="19">
+<g data-s="28">
 <use data-k="description.1.1/2M" xlink:href="#o" transform="translate(-47134-10350)"/>
 <use data-k="description.1.1/5A" xlink:href="#o" transform="translate(-47134-67252)"/>
 </g>
-<g data-s="20">
+<g data-s="29">
 <use data-k="description.1.1/2Y" xlink:href="#p" transform="translate(-60265-14727)"/>
 <use data-k="description.1.1/2Z" xlink:href="#p" transform="translate(-55888-14727)"/>
 </g>
-<g data-s="21">
+<g data-s="30">
 <use data-k="description.1.1/2a" xlink:href="#q" transform="translate(-51511-14727)"/>
 <use data-k="description.1.1/61" xlink:href="#q" transform="translate(-51511-84760)"/>
 <use data-k="description.1.1/8C" xlink:href="#q" transform="translate(-51511-128530)"/>
 </g>
-<g data-s="22">
+<g data-s="31">
 <use data-k="description.1.1/2n" xlink:href="#r" transform="translate(-60265-19104)"/>
 <use data-k="description.1.1/57" xlink:href="#r" transform="translate(-60265-67252)"/>
 <use data-k="description.1.1/7j" xlink:href="#r" transform="translate(-55888-119776)"/>
 <use data-k="description.1.1/8A" xlink:href="#r" transform="translate(-60265-128530)"/>
 <use data-k="description.1.1/8B" xlink:href="#r" transform="translate(-55888-128530)"/>
 </g>
-<g data-s="23">
+<g data-s="32">
 <use data-k="description.1.1/2p" xlink:href="#s" transform="translate(-51511-19104)"/>
 <use data-k="description.1.1/59" xlink:href="#s" transform="translate(-51511-67252)"/>
 <use data-k="description.1.1/7k" xlink:href="#s" transform="translate(-51511-119776)"/>
 <use data-k="description.1.1/7y" xlink:href="#s" transform="translate(-51511-124153)"/>
 </g>
-<g data-s="24">
+<g data-s="33">
 <use data-k="description.1.1/31" xlink:href="#t" transform="translate(-60265-23481)"/>
 </g>
-<g data-s="25">
+<g data-s="34">
 <use data-k="description.1.1/32" xlink:href="#u" transform="translate(-47134-23481)"/>
 <use data-k="description.1.1/5a" xlink:href="#u" transform="translate(-47134-76006)"/>
 </g>
-<g data-s="26">
+<g data-s="35">
 <use data-k="description.1.1/3F" xlink:href="#v" transform="translate(-47134-27858)"/>
 </g>
-<g data-s="27">
+<g data-s="36">
 <use data-k="description.1.1/3R" xlink:href="#w" transform="translate(-60265-32235)"/>
 <use data-k="description.1.1/4H" xlink:href="#w" transform="translate(-60265-49743)"/>
 </g>
-<g data-s="28">
+<g data-s="37">
 <use data-k="description.1.1/3S" xlink:href="#x" transform="translate(-47134-32235)"/>
 <use data-k="description.1.1/3f" xlink:href="#x" transform="translate(-47134-36612)"/>
 <use data-k="description.1.1/4V" xlink:href="#x" transform="translate(-47134-54120)"/>
 <use data-k="description.1.1/5n" xlink:href="#x" transform="translate(-47134-80383)"/>
 </g>
-<g data-s="29">
+<g data-s="38">
 <use data-k="description.1.1/3s" xlink:href="#y" transform="translate(-47134-40989)"/>
 </g>
-<g data-s="30">
+<g data-s="39">
 <use data-k="description.1.1/44" xlink:href="#z" transform="translate(-60265-45366)"/>
 <use data-k="description.1.1/60" xlink:href="#z" transform="translate(-55888-84760)"/>
 </g>
-<g data-s="31">
+<g data-s="40">
 <use data-k="description.1.1/45" xlink:href="#A" transform="translate(-47134-45366)"/>
 </g>
-<g data-s="32">
+<g data-s="41">
 <use data-k="description.1.1/4I" xlink:href="#B" transform="translate(-47134-49743)"/>
 </g>
-<g data-s="33">
+<g data-s="42">
 <use data-k="description.1.1/4i" xlink:href="#C" transform="translate(-47134-58498)"/>
 </g>
-<g data-s="34">
+<g data-s="43">
 <use data-k="description.1.1/4v" xlink:href="#D" transform="translate(-47134-62875)"/>
 <use data-k="description.1.1/7W" xlink:href="#D" transform="translate(-47134-115399)"/>
 </g>
-<g data-s="35">
+<g data-s="44">
 <use data-k="description.1.1/5M" xlink:href="#E" transform="translate(-60265-71629)"/>
 </g>
-<g data-s="36">
+<g data-s="45">
 <use data-k="description.1.1/5Y" xlink:href="#F" transform="translate(-64642-76006)"/>
 </g>
-<g data-s="37">
+<g data-s="46">
 <use data-k="description.1.1/5z" xlink:href="#G" transform="translate(-60265-84760)"/>
 <use data-k="description.1.1/7i" xlink:href="#G" transform="translate(-60265-119776)"/>
 <use data-k="description.1.1/7x" xlink:href="#G" transform="translate(-55888-124153)"/>
 </g>
-<g data-s="38">
+<g data-s="47">
 <use data-k="description.1.1/6E" xlink:href="#H" transform="translate(-47134-89137)"/>
 </g>
-<g data-s="39">
+<g data-s="48">
 <use data-k="description.1.1/6d" xlink:href="#I" transform="translate(-60265-97891)"/>
 <use data-k="description.1.1/7w" xlink:href="#I" transform="translate(-60265-124153)"/>
 </g>
-<g data-s="40">
+<g data-s="49">
 <use data-k="description.1.1/6e" xlink:href="#J" transform="translate(-47134-97891)"/>
 </g>
-<g data-s="41">
+<g data-s="50">
 <use data-k="description.1.1/6r" xlink:href="#K" transform="translate(-47134-102268)"/>
 </g>
-<g data-s="42">
+<g data-s="51">
 <use data-k="description.1.1/73" xlink:href="#L" transform="translate(-60265-106645)"/>
 </g>
-<g data-s="43">
+<g data-s="52">
 <use data-k="description.1.1/74" xlink:href="#M" transform="translate(-47134-106645)"/>
 </g>
-<g data-s="44">
+<g data-s="53">
 <use data-k="description.1.1/7G" xlink:href="#N" transform="translate(-64642-111022)"/>
 </g>
-<g data-s="45">
+<g data-s="54">
 <use data-k="description.1.1/7I" xlink:href="#O" transform="translate(-47134-111022)"/>
 </g>
-<g data-s="46">
+<g data-s="55">
 <use data-k="description.1.1/7U" xlink:href="#P" transform="translate(-64642-115399)"/>
 </g>
-<g data-s="47">
+<g data-s="56">
 <use data-k="description.1.1/8O" xlink:href="#Q" transform="translate(-60265-132908)"/>
 </g>
-<g data-s="48">
+<g data-s="57">
 <use data-k="description.1.1/8P" xlink:href="#R" transform="translate(-47134-132908)"/>
 </g>
-<g data-s="49">
+<g data-s="58">
 <use data-k="description.1.1/8c" xlink:href="#S" transform="translate(-47134-137285)"/>
 </g>
-<g data-s="50">
+<g data-s="59">
 <use data-k="description.1.1/8p" xlink:href="#T" transform="translate(-47134-141662)"/>
 </g>
-<g data-s="51">
+<g data-s="60">
 <use data-k="description.1.1/8t" xlink:href="#U" transform="translate(-58076-146039)"/>
 <use data-k="description.1.1/8x" xlink:href="#U" transform="translate(-58076-150416)"/>
 </g>
-<g data-s="52">
+<g data-s="61">
 <use data-k="description.1.1/91" xlink:href="#V" transform="translate(-58076-154793)"/>
 <use data-k="description.1.1/95" xlink:href="#V" transform="translate(-58076-159170)"/>
 <use data-k="description.1.1/9A" xlink:href="#V" transform="translate(-58076-163547)"/>
 </g>
 </g>
 <g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)" data-c="2">
-<g data-s="53">
+<g data-s="62">
 <use data-k="control.1.0.0/0" xlink:href="#W" transform="translate(56800-8700)"/>
 <use data-k="control.1K.0.0/0" xlink:href="#W" transform="translate(41672 41540)"/>
 <use data-k="control.Z.0.0/0" xlink:href="#W" transform="translate(115600-11800)"/>
 </g>
-<g style="fill:none;stroke-width:350;stroke-miterlimit:5" data-s="54">
+<g style="fill:none;stroke-width:350;stroke-miterlimit:5" data-s="63">
 <circle data-k="control.1L.0.0/0" cx="-9657" cy="-10583" r="2825"/>
 <circle data-k="control.1Q.0.0/0" cx="83741" cy="-16404" r="2825"/>
 <circle data-k="control.a.0.0/0" cx="128400" cy="6100" r="2825"/>
@@ -1252,16 +2365,16 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <circle data-k="control.1H.0.0/0" cx="119800" cy="8600" r="2825"/>
 <circle data-k="control.1I.0.0/0" cx="41900" cy="6800" r="2825"/>
 </g>
-<g data-s="55">
+<g data-s="64">
 <use data-k="control.2.0.0/0" xlink:href="#X" transform="translate(53200-2800)"/>
 <use data-k="control.1M.0.0/0" xlink:href="#X" transform="translate(-1720-31221)"/>
 </g>
-<g data-s="56">
+<g data-s="65">
 <use data-k="control.1N.0.0/0" xlink:href="#Y" transform="translate(31618 21696)"/>
 <use data-k="control.1O.0.0/0" xlink:href="#Y" transform="translate(104643 16140)"/>
 <use data-k="control.1P.0.0/0" xlink:href="#Y" transform="translate(-23416-3175)"/>
 </g>
-<g style="font-size:4.18px;font-family:'Roboto Condensed';font-weight:700;stroke:none" data-s="57">
+<g style="font-size:4.18px;font-family:'Roboto Condensed';font-weight:700;stroke:none" data-s="66">
 <g transform="matrix(1 0 0-1-16865-11016)" data-k="label.1L.0.0/0">
 <text transform="translate(0 3972)scale(1000)" x="0 2.114">31</text>
 </g>
@@ -1379,7 +2492,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 </g>
 </g>
 <g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)" data-c="3">
-<g data-s="58">
+<g data-s="3">
 <path style="fill:url(#Z);stroke:none;fill-rule:evenodd" data-k="special.4.0/0" data-g="hatching.0" d="M11509 78449-1455 60193l37306-2382-1587 17463-22755 3175z"/>
 <path style="fill:url(#aa);stroke:none;fill-rule:evenodd" data-k="special.4.0/0" data-g="hatching.1" d="M11509 78449-1455 60193l37306-2382-1587 17463-22755 3175z"/>
 </g>

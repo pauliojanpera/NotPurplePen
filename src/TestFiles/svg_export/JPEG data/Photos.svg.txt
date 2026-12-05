@@ -4,16 +4,60 @@
 text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white-space:pre}
 </style>
 <metadata>
-<npp:document version="1">
+<npp:document version="2">
 <npp:map n="1" label="SampleEvent.jpg" views="Photos"/>
-<npp:map n="2" label="Photos" views="Photos">
-<npp:color position="2" name="Lower purple" cmyk=".35,.85,0,0"/>
-<npp:symbol n="1" id="701" name="Start" colors="2"/>
-<npp:symbol n="2" id="704" name="Line" colors="2"/>
-<npp:symbol n="3" id="702" name="Control point" colors="2"/>
-<npp:symbol n="4" id="706" name="Finish" colors="2"/>
-<npp:symbol n="5" id="703.0" name="Control number" colors="2"/>
-<npp:symbol n="6" id="-4" name="Layout object"/>
+<npp:map n="2" label="Photos" views="Photos" map-scale="0" print-scale="0" use-euclidean-metric="0" symbol-key-counter="0">
+<npp:real-world-coords real-world-on="0" real-world-offset-x="0" real-world-offset-y="0" real-world-local-offset-x="0" real-world-local-offset-y="0" real-world-angle="0" real-world-grid-distance="100" paper-grid-distance="10" grid-scale-factor="1" real-world-grid-and-zone="0" epsg="0"/>
+<npp:ink position="0" name="Cyan" appearance="1,0,0,0" is-process-ink="1"/>
+<npp:ink position="1" name="Magenta" appearance="0,1,0,0" is-process-ink="1"/>
+<npp:ink position="2" name="Yellow" appearance="0,0,1,0" is-process-ink="1"/>
+<npp:ink position="3" name="Black" appearance="0,0,0,1" is-process-ink="1"/>
+<npp:color position="0" name="White" ocad-id="44" cmyk="0,0,0,0"/>
+<npp:color position="1" name="Black" ocad-id="0" cmyk="0,0,0,1"/>
+<npp:color position="2" name="Lower purple" ocad-id="12" cmyk=".35,.85,0,0"/>
+<npp:color position="3" name="Purple" ocad-id="11" cmyk=".35,.85,0,0"/>
+<npp:symdef n="1" kind="area" id="890" name="White out" fill-color="0"/>
+<npp:symdef n="2" kind="image" id="-4" name="Layout object" layer="layout"/>
+<npp:symdef n="3" kind="point" id="701" name="Start" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="line" color="2" line-width=".35" line-cap="flat" line-join="miter" points="0,4.041 3.5,-2.021 -3.5,-2.021 0,4.041" kinds="NNNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="4" kind="line" id="704" name="Line" line-color="2" thickness=".35" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="5" kind="point" id="702" name="Control point" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".35" circle-diam="6"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="6" kind="point" id="706" name="Finish" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".35" circle-diam="5"/>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".35" circle-diam="7"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="7" kind="text" id="703.0" name="Control number" preferred-symbol-kind="normal-text" font-name="Roboto" font-size="5.57" font-color="2" line-spacing="5.57" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="left" default-vert-align="top-ascent"/>
+<npp:symbol key="special.1.0/0" symdef="2" kind="image-bitmap" file-name="mrsneeze.jpg" location="116.67067,370.67065" mm-per-pix-x=".16933334" mm-per-pix-y=".16933335" sort-order="1"/>
+<npp:symbol key="special.2.0/0" symdef="2" kind="image-bitmap" file-name="turned.jpg" location="104.986664,308.01733" mm-per-pix-x=".16933331" mm-per-pix-y=".1693334" sort-order="2"/>
+<npp:symbol key="special.3.0/0" symdef="2" kind="image-bitmap" file-name="profile.jpg" location="104.986664,277.53732" mm-per-pix-x=".16933331" mm-per-pix-y=".1693334" sort-order="3"/>
+<npp:symbol key="special.4.0/0" symdef="2" kind="image-bitmap" file-name="cmyk.jpg" location="104.986664,247.05734" mm-per-pix-x=".16933331" mm-per-pix-y=".1693334" sort-order="4"/>
+<npp:symbol key="control.1.1.0/0" symdef="3" kind="point" location="213.36,394.37732" rotation="227.04541"/>
+<npp:symbol key="leg.1.2.0/0" symdef="4" kind="line" points="216.31685,391.6244 260.39908,350.58234" kinds="NN"/>
+<npp:symbol key="control.2.2.0/0" symdef="5" kind="point" location="262.46667,348.65732"/>
+<npp:symbol key="leg.2.3.0/0" symdef="4" kind="line" points="261.78152,345.91666 242.83183,270.11798" kinds="NN"/>
+<npp:symbol key="control.3.3.0/0" symdef="5" kind="point" location="242.14667,267.37732"/>
+<npp:symbol key="leg.3.4.0/0" symdef="4" kind="line" points="240.11436,265.4151 195.0723,221.92624" kinds="NN"/>
+<npp:symbol key="control.4.4.0/0" symdef="5" kind="point" location="193.04,219.964"/>
+<npp:symbol key="leg.4.5.0/0" symdef="4" kind="line" points="194.60703,217.61346 221.67563,177.01057" kinds="NN"/>
+<npp:symbol key="control.5.5.0/0" symdef="6" kind="point" location="223.52,174.244"/>
+<npp:symbol key="label.2.2.0/0" symdef="7" kind="text" location="267.2868,354.1669">
+<npp:text-line text="1"/>
+</npp:symbol>
+<npp:symbol key="label.3.3.0/0" symdef="7" kind="text" location="246.30763,266.32706">
+<npp:text-line text="2"/>
+</npp:symbol>
+<npp:symbol key="label.4.4.0/0" symdef="7" kind="text" location="185.08731,225.01843">
+<npp:text-line text="3"/>
+</npp:symbol>
 <npp:course id="1" name="Photos" print-scale="15000">
 <npp:control n="1" id="1" kind="start" x="213360" y="394377"/>
 <npp:control n="2" id="2" code="31" kind="normal" x="262467" y="348657"/>
@@ -61,24 +105,24 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <g id="c">
 <g data-m="2">
 <g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)" data-c="2">
-<g data-s="1">
+<g data-s="3">
 <use data-k="control.1.1.0/0" xlink:href="#d" transform="translate(213360 394377)rotate(-132.955)"/>
 </g>
-<g style="fill:none;stroke-width:350;stroke-linejoin:bevel" data-s="2">
+<g style="fill:none;stroke-width:350;stroke-linejoin:bevel" data-s="4">
 <path data-k="leg.1.2.0/0" d="M216317 391624l44082-41042"/>
 <path data-k="leg.2.3.0/0" d="M261782 345917l-18950-75799"/>
 <path data-k="leg.3.4.0/0" d="M240114 265415l-45042-43489"/>
 <path data-k="leg.4.5.0/0" d="M194607 217613l27069-40602"/>
 </g>
-<g style="fill:none;stroke-width:350;stroke-miterlimit:5" data-s="3">
+<g style="fill:none;stroke-width:350;stroke-miterlimit:5" data-s="5">
 <circle data-k="control.2.2.0/0" cx="262467" cy="348657" r="2825"/>
 <circle data-k="control.3.3.0/0" cx="242147" cy="267377" r="2825"/>
 <circle data-k="control.4.4.0/0" cx="193040" cy="219964" r="2825"/>
 </g>
-<g data-s="4">
+<g data-s="6">
 <use data-k="control.5.5.0/0" xlink:href="#e" transform="translate(223520 174244)"/>
 </g>
-<g style="font-size:5.57px;font-family:'Roboto';stroke:none" data-s="5">
+<g style="font-size:5.57px;font-family:'Roboto';stroke:none" data-s="7">
 <g transform="matrix(1 0 0-1 267287 354167)" data-k="label.2.2.0/0">
 <text transform="translate(0 5293)scale(1000)">1</text>
 </g>
@@ -90,7 +134,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 </g>
 </g>
 </g>
-<g data-s="6">
+<g data-s="2">
 <g transform="matrix(1 0 0-1 0 741341)">
 <use data-k="special.1.0/0" xlink:href="#f" transform="matrix(169.3322 0 0 169.3326 91440 331724)"/>
 </g>
