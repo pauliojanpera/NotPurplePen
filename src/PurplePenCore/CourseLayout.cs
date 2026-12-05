@@ -147,8 +147,21 @@ namespace PurplePen
         // Render a course onto a map.
         public Map RenderToMap(MapRenderOptions mapRenderOptions)
         {
+            IReadOnlyList<SymColor> lowerColors;
+            return RenderToMap(mapRenderOptions, out lowerColors);
+        }
+
+        // Render a course onto a map, and give the lower palette colors of the course map: the palette colors of the layers
+        // that have a lower color (SetLowerLayerColor), in which their course objects draw the parts that go below the
+        // white-out (CourseObj.AddToMap). In upper/lower purple blending, the palette stack of a map display places them
+        // above a palette color of the background map, and the other palette colors of the course map on top (MapDisplay).
+        // mapRenderOptions: the options of the course map.
+        // lowerColors: the lower palette colors of the course map, in its palette order.
+        public Map RenderToMap(MapRenderOptions mapRenderOptions, out IReadOnlyList<SymColor> lowerColors)
+        {
             // Create the map to render into.
             Map map = new Map(Services.TextMetricsProvider, null, Services.PathGeometry);
+            lowerColors = new SymColor[0];
             if (Count == 0)
                 return map;
 
@@ -241,6 +254,14 @@ namespace PurplePen
                         courseObject.AddToMap(map, color, lower_color, mapRenderOptions, dict);
                     }
                 }
+
+                // The lower palette colors, in palette order.
+                List<SymColor> lowerColorsOfMap = new List<SymColor>();
+                foreach (SymColor mapColor in map.AllColors) {
+                    if (Array.IndexOf(lower_colors, mapColor) >= 0)
+                        lowerColorsOfMap.Add(mapColor);
+                }
+                lowerColors = lowerColorsOfMap;
             }
 
             return map;
