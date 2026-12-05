@@ -122,7 +122,7 @@ namespace PurplePen
                 }
             }
 
-            Map map = new Map(Services.TextMetricsProvider, Services.FileLoaderProvider.GetFileLoaderForDirectory(Path.GetDirectoryName(mapFileName)));
+            Map map = new Map(Services.TextMetricsProvider, Services.FileLoaderProvider.GetFileLoaderForDirectory(Path.GetDirectoryName(mapFileName)), Services.PathGeometry);
 
             try {
                 InputOutput.ReadFile(mapFileName, map);

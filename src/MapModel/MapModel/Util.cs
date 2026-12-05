@@ -77,6 +77,16 @@ namespace PurplePen.MapModel
 #endif
         }
 
+        // Get the encoding of the strings of an OCAD file of the given version. OCAD 11 and later encode them in UTF-8,
+        // and earlier versions in the 8-bit code page of the machine that wrote the file.
+        public static Encoding GetOcadEncoding(int version)
+        {
+            if (version >= 11)
+                return new UTF8Encoding(false);
+            else
+                return GetDefaultOcadEncoding();
+        }
+
 
         public static string ReadDelphiString(FastBinaryReader reader, int nBytes) {
             int length = reader.ReadByte();
@@ -334,6 +344,18 @@ namespace PurplePen.MapModel
             return relativePath.Replace('/', Path.DirectorySeparatorChar);
         }
 
+        // The name of a file without its folders, whichever platform wrote its path: a map file made on Windows separates
+        // the folders of its paths with backslashes, which are no separators on the other platforms. Null when the name is
+        // null.
+        // fileName: the name of the file, with or without its folders.
+        public static string FileNameWithoutFolder(string fileName)
+        {
+            if (fileName == null)
+                return null;
+            int separator = Math.Max(fileName.LastIndexOf('\\'), fileName.LastIndexOf('/'));
+            return separator < 0 ? fileName : fileName.Substring(separator + 1);
+        }
+
         internal static T[] ChangeArrayLength<T>(T[] array, int newLength)
         {
             if (array.Length == newLength)
@@ -375,17 +397,6 @@ namespace PurplePen.MapModel
                 n[i] = (T) n[i].Clone();
 
             return n;
-        }
-    }
-
-    public class IdentityComparer<T> : IEqualityComparer<T>
-    {
-        public bool Equals(T x, T y) {
-            return ((object)x == (object)y);
-        }
-
-        public int GetHashCode(T obj) {
-            return System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(obj);
         }
     }
 }
