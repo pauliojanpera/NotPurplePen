@@ -39,8 +39,12 @@ form of the SVG encoding, [032](tickets/032-svg-union-form.md), its union form, 
 setting, since Dec 5 (a592cc3a).
 
 Ticket [035](tickets/035-vector-file-structure.md), the common structure of the vector files with the content of `Map`
-([VectorFiles.md](VectorFiles.md)), is done on `feature/vector-file-structure` (b63f909e8), and its full run and SVG
-loop passed. The ticket gives its runs.
+([VectorFiles.md](VectorFiles.md)), is in `dev` since Dec 5 (a84a846d). The ticket gives its runs.
+
+Ticket [038](tickets/038-backslashes-in-referenced-file-paths.md): on Linux and macOS, `Skia_FileLoader.SearchForFile`
+does not find a file beside the map that the map names with a Windows path. The fix is done on
+`fix/backslashes-in-referenced-file-paths` (8224bad0f, rooted at d48f4456). Until it is in `dev`, the local run of
+`Map_Skia.Tests` on `dev` fails in four tests of the round trip of ticket 035, the same with and without a change.
 
 ## Next steps
 
@@ -60,8 +64,8 @@ A draft is implemented only after @Pauli approves it as a ticket.
 - **The scope of the epic.** [Ticket 000](tickets/000-palette-stack.md) is a draft. The transparency flattening is
   outside it. @Pauli returns to it later (Nov 25).
 - **Offering upstream.** The fix branches (003, 015 to 021) are not offered yet. @Pauli returns to it later (Nov 25).
-- **Ticket 035.** His try of the export from the trial package 4.0.455.220, and his word to merge
-  `feature/vector-file-structure` into `dev`.
+- **Ticket 035.** His try of the export from the trial package 4.0.455.220.
+- **Ticket 038.** His word to merge `fix/backslashes-in-referenced-file-paths` into `dev`.
 
 ## The decisions that bind the next steps
 
@@ -89,11 +93,6 @@ decisions of the process are in force. [Record.md](Record.md), "Decisions", give
   "The place of the SVG encoding"). The work uses the code of `Map_Svg` and the findings of `../SvgExportDesign.md`.
 - **The vector files.** The PDF export and the SVG export have the same form, and both carry the content of `Map`. If
   it is needed, a flag leaves the content of `Map` out (@Pauli, Nov 25).
-- **The SVG before the PDF.** The SVG ticket comes before the PDF ticket (@Pauli, Nov 25).
-- **The two tickets of the SVG export.** The first brings `Map_Svg` to the new dev with the SVG encoding, and its
-  tests check the SVG in Chromium against pass 2 with the Skia encoding (ticket 030). The second gives the common
-  structure of the vector files with the content of `Map`. The branches of both are rooted at the new dev, `dev`
-  (@Pauli, Nov 25).
 - **The SVG reflects `Map`.** The structure of the SVG reflects the structures of `Map` as directly as possible. These
   structures are designed on the basis of the requirements of the SVG file format (@Pauli, Nov 25).
 - **The two forms of the SVG.** The coverage is the union. The base form is the default: the transparency group of a
