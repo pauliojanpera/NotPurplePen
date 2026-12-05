@@ -1229,6 +1229,37 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
   files on its own, and offered that ticket instead. @Pauli: "Kirjoita tiketti ja ota se työn alle. Kyllä se on aika
   selvää, mitä siitä puuttuu. Se mitä 032:sta jäi tekemättä." So ticket [034](tickets/034-svg-union-form-finish.md) is
   approved, and it is under way on `feature/svg-union-form-finish`, rooted at `dev`.
+- **The stroked paths of every length in the union** (Dec 4, the question of the session in ticket 034). The
+  comparison of the union form in Chromium (SVG loop 47437691105) found the cross lines of fences, the shortest dashes
+  and the ticks of contour lines missing from the union, which the Skia encoding draws: the union left out each stroked
+  path shorter than 0.5 mm (`PaletteCutter.ShortestStrokedPath`), glyph parts and dashes too. @Pauli's decision of
+  Dec 3 ("The causes of the wrong unions of Skia") let a path shorter than a reasonable minimum length be left out, as
+  OCAD does, with the limit measured in OCAD. The session of ticket 032 chose 0.5 mm without measuring it, applied it
+  to every stroked path and to the comparison of the tests (1ff6903b), and its code comment and ticket 032 gave the
+  limit as @Pauli's decision. @Pauli chose option A, every stroked path in the union, over a limit measured in OCAD
+  (B) and 0.5 mm (C): "A. Pelkään vain että sieltä löytyy sitten muuta korjattavaa. Tuo pituusfiltteri on joka
+  tapauksessa ihan väärässä kohdassa - sen pitäisi olla siellä missä symboleja tuodaan kartalle." A filter of short
+  paths belongs where the symbols come into the map, not in the union.
+- **The known differences of the union form** (Dec 5, ticket 034). Ten cases of the union form stayed outside the
+  tolerance of the union form at lines 0.01 mm wide, and 0.03 mm in `frametext2`, a fifth of a pixel wide or less in
+  their images, which Chromium covers more faintly than the reference strokes them, or not at all. @Pauli: "joka
+  tapauksessa enintään 0,01mm leveiden viivojen erot ovat suunnistuskartalla täysin merkityksettömiä", and "nämä
+  tapaukset kirjataan tunnettuna erona". The session took `frametext2` in with the other nine, as the decision named the
+  ten cases.
+- **The choices of the session in ticket 034** (Dec 5). By the rule "The session resolves matters", the session chose
+  these, which the ticket gives:
+  - A known difference is set apart as the browser check sets its documents apart (`SetApartDocument`): the case is
+    still compared, ends as ignored, with its reason, while its image differs by no more pixels than when it was set
+    apart and it passes the other checks, and fails once it matches or differs by more. The reason goes to the results
+    of the loop as `known-differences/<name>.txt`. The report of the loop (`.github/scripts/report-svg-loop.ps1` on
+    `base`) does not know the known differences, and counts them among the tests that did not run.
+  - A case of the union form is compared with the reference image of its case in the base form. The union form has no
+    reference images of its own.
+  - The tolerance of the union form (`PixelTolerance.UnionForm`) has the edge levels of the tolerance of text, 80.
+  - The check of a path operation takes a point on each side of the longest piece of each contour of each operand,
+    however short the piece is (`Skia_PathGeometry.ContoursHold`).
+  - The translations of the setting use the term of transparency flattening that the graphics software of each
+    language uses, as `../Translations/terms.csv` has no word of the text.
 - **The draft 031 stays a draft** (Dec 3, the question of the session). @Pauli chose option B: the draft 031 stays a
   draft until the ticket of the rendering modes is written, as its reduction reduces the ink separations that only
   that ticket makes. Its part of the model alone would not be reachable: the draft has no criterion that sets the

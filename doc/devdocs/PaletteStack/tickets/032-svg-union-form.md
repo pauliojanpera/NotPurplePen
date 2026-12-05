@@ -103,8 +103,11 @@ Perusmuoto (tiketti 030) pysyy viennin oletuksena.
     `StrokeShapeIsWithinTheTolerance` mittaa ääriviivan poikkeaman.
   - Kynänjäljestä jäävät pois sisäkulmien piikit, joiden päät ovat alle puolen säteen päässä toisistaan: niiden
     kolmiot ovat kynänjäljen sisällä.
-  - Alle 0,5 mm:n viivamuodot jäävät unionista pois (`PaletteCutter.ShortestStrokedPath`, @Pauli 3.12.). Arvoa ei ole
-    mitattu OCADista.
+  - Alle 0,5 mm:n viivamuodot jäivät unionista pois (`PaletteCutter.ShortestStrokedPath`). @Pauli salli 3.12., että
+    järkevää vähimmäispituutta lyhyemmän polun voi jättää pois, kuten OCAD tekee, ja että raja mitataan OCADista.
+    Arvon 0,5 mm valitsi istunto mittaamatta, ja se sovelsi rajaa kaikkiin viivamuotoihin, myös glyyfien osiin ja
+    katkoihin, ja testien vertailuun (1ff6903b). Tiketti [034](034-svg-union-form-finish.md) ottaa unioniin jokaisen
+    viivamuodon (@Pauli, 4.12.).
   - Skia antaa joskus väärän tuloksen ilman virhettä: se sulkee ääriviivan suoralla viivalla, joka ei ole
     operandien reunalla. `Skia_PathGeometry.Operate` tarkistaa siksi jokaisen polkuoperaation: tuloksen jokainen viiva
     on operandien reunalla sadan toleranssin (0,01 mm) sisällä. Skia tekee lyhyistä käyränpaloista viivoja enintään
