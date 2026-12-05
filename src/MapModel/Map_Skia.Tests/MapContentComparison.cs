@@ -83,7 +83,7 @@ namespace Map_Skia.Tests
                 Assert.AreEqual(templates.Count, readTemplates.Count, "templates");
                 for (int index = 0; index < templates.Count; ++index) {
                     TemplateInfo template = templates[index], readTemplate = readTemplates[index];
-                    Assert.AreEqual(MapContentWriter.FileNameWithoutFolder(template.absoluteFileName), readTemplate.absoluteFileName, "file of a template");
+                    Assert.AreEqual(Util.FileNameWithoutFolder(template.absoluteFileName), readTemplate.absoluteFileName, "file of a template");
                     Assert.AreEqual(template.centerPoint, readTemplate.centerPoint, "center of a template");
                     Assert.AreEqual(new float[] { template.dpi, template.angle, template.scaleX, template.scaleY, template.shearAngle },
                                     new float[] { readTemplate.dpi, readTemplate.angle, readTemplate.scaleX, readTemplate.scaleY, readTemplate.shearAngle },
