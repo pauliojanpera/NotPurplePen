@@ -7,7 +7,7 @@ Vaihe 2 koostaa kaikkien karttojen palettivärit yhdessä palettipinossa: tapaht
 paikka määritellään kunkin kartan palettijärjestyksessä (`Map.AllColors`) erikseen, joten pino ei oleta yhtä karttaa
 eikä yhtä jakokohtaa. Pino korvaa piirron, joka nyt rajaa kartan ja ratakartan värivälit tapahtuman OCAD-tunnuksilla.
 Sovelluksessa on edelleen yksi kartta: useat kartat saman tapahtuman kankaalla ovat myöhemmän tiketin asia, ja tämä
-tiketti ei sulje niitä.
+tiketti ei sulje niitä pois. Monikarttatukea ei rakenneta eikä testata tässä.
 
 **Hyväksymiskriteerit**
 
@@ -32,9 +32,6 @@ tiketti ei sulje niitä.
 - [] Koodaukset: Skian koodaus ja SVG:n koodaus kirjoittavat pinon järjestyksessä. SVG:n kartan kaksi osaa (L-2 ja
   L-3 tiedostossa `../SvgTargetRequirements.md`) ovat kunkin kartan palettivärit sen oman paikan ala- ja
   yläpuolelta.
-- [] Useat kartat: testi rakentaa pinon kahdesta kartasta, joiden piirtoalueet eivät ole päällekkäin, kummallekin
-  oma paikkansa, ja radan niiden päälle. Se tarkistaa kohtien järjestyksen ja piirron: kunkin kartan alue piirtyy kuten
-  kartta yksin radan kanssa.
 - [] Rakennetestit tarkistavat ilman piirtoa pinon kohdat ja niiden järjestyksen tavoilla `None`, `Blend` ja
   `UpperLowerPurple`, pohjakarttojen paikat ja kerrosten viipaleet.
 - [] Piirto ei muutu: renderöintien baselinet, SVG-vertailun viitekuvat ja SVG-viennin tekstibaselinet eivät siirry.

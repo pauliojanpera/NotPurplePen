@@ -1276,7 +1276,10 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
   planned the rest of the draft from the code: `MapDisplay` draws four layers (`MapDisplayLayer`) with ranges of
   colors by OCAD ids, so the order of one map and the course is already the order of one stack, but no structure holds
   it. The draft makes the stack a structure of `MapModel` with the place for each map, and the drawing does not change.
-  It found no other question for @Pauli, so the draft waits on his approval. Its choices are in the draft.
+  It found no other question for @Pauli, so the draft waits on his approval. Its choices are in the draft. @Pauli
+  asked whether the session understood that the support of several maps is not built now: the draft had a criterion
+  that a test builds a stack of two maps. The session took the criterion out, as the stack only must not assume one
+  map, and the application gives it the one map of the event.
 - **The draft 037** (Dec 5). After @Pauli chose option A, the session wrote the draft
   [037](tickets/037-one-palette-stack.md) of one palette stack for all the maps. By "Questions early", it asked
   question 1 before it planned the rest: where the place of the course in the palette order of each map comes from. A
