@@ -39,8 +39,13 @@ PDF:n tiketti käyttää samaa rakennetta. Tiedoston avaaminen ei kuulu tähän 
 - [] Lippu: viennin asetus jättää `Map`in sisällön pois (@Pauli, 25.11., "The form of the vector files"). Oletuksena
   sisältö kirjoitetaan. Ilman sisältöä tiedostossa ovat viittaukset ja tietueiden tunnistavat kentät kuten nyt (M-8).
   Asetuksen teksti on `UIText.resx`:ssä ja sen 27 käännöksessä, ja asetus säilyy kuten viennin muut asetukset (A-6).
-- [] Testit: luonnoksen kysymys 1 ratkaisee, miten testit tarkistavat, että tiedosto kantaa `Map`in sisällön.
-  Rakennetestit tarkistavat ilman selainta kunkin tietuelajin kentät ja kunkin viittauksen kohteen (V-1, V-7), ja
+- [] Testit (@Pauli, 5.12., kysymys 1, vaihtoehto 1): testien lukija lukee sisällön takaisin uuteen `Map`iin. Kunkin
+  renderöintitapauksen (`MapRenderingTestCases`) kartta kirjoitetaan, luetaan ja piirretään Skian koodauksella
+  (`SkiaEncoding`), ja piirron on oltava pikselilleen sama kuin alkuperäisen kartan piirto samassa ajossa. Osat, jotka
+  eivät piirry (symbolien avaimet, nimet, pohjakartat, mittakaavat, tulostusalue ja georeferointi), verrataan suoraan
+  alkuperäisiin. Luetusta kartasta kirjoitettu sisältö on tavulleen sama kuin alkuperäinen, mikä tarkistaa lukijan.
+  Sovellus ei saa lukijaa, joten tiedoston avaaminen jää epicin ulkopuolelle, ja lukija on sen pohja. Lisäksi
+  rakennetestit tarkistavat ilman selainta kunkin tietuelajin kentät ja kunkin viittauksen kohteen (V-1, V-7), ja
   kaksi vientiä antavat samat tavut (V-4).
 - [] Kuvat ja baselinet: piirto ei muutu, joten renderöintien baselinet ja SVG-vertailun viitekuvat eivät siirry.
   SVG-viennin tekstibaselinet (`src/TestFiles/svg_export`) siirtyvät sisällön mukana, ja tiketti kertoo niiden koon
@@ -62,6 +67,16 @@ PDF:n tiketti käyttää samaa rakennetta. Tiedoston avaaminen ei kuulu tähän 
   niiden ensimmäisen piirrosobjektin (M-7). Tiedostossa ei ole palettivärien mustekomponentteja, peittävyyttä eikä
   sekoitustilaa, symbolimäärittelyjen parametreja, symbolien ideaalimuotoja eikä pohjakarttoja, mittakaavoja,
   tulostusaluetta tai metriikkaa. SVG:n lukijaa ei ole (`../../SvgTargetRequirements.md`, "Purpose and scope").
+- **Lukijan pohja.** Sovelluksessa ei ole SVG:n jäsennintä eikä SVG-kirjastoa. XML:n jäsentäminen on valmiina:
+  `MapModel`in sisäinen `XmlInput` käärii .NETin `XmlReader`in, ja `OpenMapperImport` lukee sillä Mapperin XML-kartan
+  `Map`iin. `InternalsVisibleTo` avaa `XmlInput`in nyt projekteille `Test_MapModel` ja `Map_Skia.Tests`. Lukija käyttää
+  sitä, joten apuluokasta ei tule kolmatta kopiota. Upstreamilla on jo kaksi kopiota
+  (`src/MapModel/MapModel/XmlInput.cs` ja `src/PurplePenCore/XmlInput.cs`, 92 eroavaa riviä), mutta niiden yhdistäminen
+  ei kuulu tähän. Kirjoittaja käyttää `XmlWriter`ia kuten `OpenMapperExport`. Sovelluksen lähin malli on
+  tapahtumatiedosto (`.ppen`): kukin `StorableObject` kirjoittaa ja lukee oman elementtinsä metodiparilla
+  (`WriteAttributesAndContent`, `ReadAttributesAndContent`), ja `EventDBTests` tarkistaa kierroksen vertaamalla luettuja
+  olioita alkuperäisiin. `OpenMapperImport` muuntaa Mapperin mallin `Map`in malliksi, joten lukija jää todennäköisesti
+  sitä pienemmäksi.
 - **Päätökset, jotka sitovat tätä tikettiä** ([Record.md](../Record.md), "Decisions"):
   - "Self-supporting vector files" (20.11.): tiedosto kantaa mallin, piirrosobjektit ovat kytkettyjä mallin osiin
     eivätkä kahdenna sitä, mihin ne voivat viitata, ja Purple Pen lukee mallin tiedostosta. Avaaminen ei kuulu
@@ -102,7 +117,7 @@ PDF:n tiketti käyttää samaa rakennetta. Tiedoston avaaminen ei kuulu tähän 
   Läpinäkyvyyden litistys, piirtotilat ja yksi palettipino kaikille kartoille eivät kuulu tähän.
 - **Luonnoksen kysymykset:** istunto kysyy ne yksi kerrallaan ennen kuin se suunnittelee loput ("Questions early").
   1. Miten testit tarkistavat, että tiedosto kantaa `Map`in sisällön: lukija testeissä ja kierros, vai odotettu teksti
-     ilman lukijaa? Auki (5.12.).
+     ilman lukijaa? Ratkesi 5.12.: @Pauli valitsi vaihtoehdon 1, lukijan testeissä ja kierroksen (kriteeri "Testit").
 
 **Erotetut alatehtävät**
 

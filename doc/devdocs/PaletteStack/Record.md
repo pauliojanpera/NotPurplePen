@@ -1261,6 +1261,27 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
     however short the piece is (`Skia_PathGeometry.ContoursHold`).
   - The translations of the setting use the term of transparency flattening that the graphics software of each
     language uses, as `../Translations/terms.csv` has no word of the text.
+- **Question 1 of the draft 035** (Dec 5). @Pauli chose option 1: a reader in the tests and a round trip. The reader
+  reads the content of `Map` back into a new `Map`. The map of each rendering case is written, read and drawn with
+  the Skia encoding, and the drawing is the same, pixel for pixel, as the drawing of the original map in the same run.
+  The parts that do not draw are compared with the originals directly, and the content that is written from the map
+  that was read is the same, byte for byte, as the original. The application does not get the reader, so the opening
+  of a file stays outside the epic. Option 2 was expected text without a reader. The basis of the question: a writer
+  carries the content when it is injective, and a reader that gives the map back shows it; a test without a reader
+  sees only the fields that its author lists. @Pauli asked whether the application already has a parser, and whether
+  the method pair of the event files repeated in the classes of `Map` copies code only because of a module boundary
+  in the wrong place. The session found these facts:
+  - The application has no parser of SVG. `MapModel` has an internal `XmlInput` around the `XmlReader` of .NET, with
+    which `OpenMapperImport` reads a map of Mapper. `PurplePenCore` has a similar public `XmlInput` for the event
+    files (`.ppen`).
+  - The event files are XML. Each `StorableObject` writes and reads its own element with a pair of methods
+    (`WriteAttributesAndContent`, `ReadAttributesAndContent`), and `EventDBTests` checks the round trip with a
+    comparison of the objects that were read with the originals.
+  - The classes of `Map` need methods of their own for their own fields, so the model of the event files copies no
+    code. The module boundary does not force a copy: `PurplePenCore` refers to `MapModel`, and the store of the event
+    files uses the undo manager (`UndoMgr`), which is only in `MapModel`. The two `XmlInput` classes are a copy that
+    upstream already has, with 92 lines that differ. The reader uses the one of `MapModel`, so no third copy comes.
+    To remove the copy of upstream is a change of its own, which ticket 035 does not need.
 - **The draft 035** (Dec 5). @Pauli asked the session to write the ticket of the common structure of the vector files
   with the content of `Map`, the first of the next steps ("kirjoita tiketti"). The session wrote it as the draft
   [035](tickets/035-vector-file-structure.md). By "Questions early", it asked question 1 of the draft before it planned

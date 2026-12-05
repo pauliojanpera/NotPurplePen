@@ -50,8 +50,8 @@ Ticket [029](tickets/029-ocad-float-strings.md), the float errors of the OCAD ex
 ## Next steps
 
 1. The draft [035](tickets/035-vector-file-structure.md), the common structure of the vector files with the content of
-   `Map`, and the flag that leaves the content out. Its question 1 waits on @Pauli. Ask its next questions one at a
-   time, then give it to @Pauli for approval. The PDF ticket uses the same structure.
+   `Map`, and the flag that leaves the content out. Its question 1 is decided (Dec 5). Plan the rest, ask its next
+   questions one at a time, then give it to @Pauli for approval. The PDF ticket uses the same structure.
 2. The ticket of the PDF encoding, which ticket 010 separated: the same structure of the vector files. The oracle of
    ticket 027 gives OCAD's appearance of B and α in PDF.
 3. The tickets of the Skia abstractions for the runs of dashes and the repeated placements, and of the anti-aliasing
@@ -63,8 +63,6 @@ A draft is implemented only after @Pauli approves it as a ticket.
 
 ## Waiting on @Pauli
 
-- **Question 1 of the draft [035](tickets/035-vector-file-structure.md)** (Dec 5): how the tests check that a file
-  carries the content of `Map`.
 - **The scope of the epic.** [Ticket 000](tickets/000-palette-stack.md) is a draft. The transparency flattening is
   outside it. @Pauli returns to it later (Nov 25).
 - **Offering upstream.** The fix branches (003, 015 to 021) are not offered yet. @Pauli returns to it later (Nov 25).
@@ -139,6 +137,9 @@ decisions of the process are in force. [Record.md](Record.md), "Decisions", give
   of short paths belongs where the symbols come into the map (@Pauli, Dec 4).
 - **The known differences of the union form.** The cases of the union form that differ at their lines of 0.01 mm are
   known differences (@Pauli, Dec 5). `RenderingComparisonTests.KnownDifferences` sets them apart, each still compared.
+- **The round trip of the content of `Map`.** A reader in the tests reads the content of a vector file back into a
+  `Map`, which the Skia encoding draws the same, pixel for pixel, as the original. The application does not get the
+  reader (@Pauli, Dec 5, question 1 of the draft 035).
 - **The archiving of a cloud session** runs when @Pauli lets it, as "A cloud session" below tells.
 
 ## How the work is done
