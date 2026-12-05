@@ -34,12 +34,14 @@ strategy `ours` into `dev-next` (b0221bdff, Nov 25), whose tree it keeps (a777b4
 45503251403), and since Dec 3 `base` with the timestamp fix of the XML tests (68b3fa252). [Record.md](Record.md),
 "Branches", gives the merges and their runs. Tickets [030](tickets/030-svg-encoding.md), the SVG export with the base
 form of the SVG encoding, [032](tickets/032-svg-union-form.md), its union form, and
-[033](tickets/033-union-duration.md), the duration of the union, are in `dev` (383374cb, Dec 4), and ticket
-[034](tickets/034-svg-union-form-finish.md), the comparison of the union form in Chromium and the translations of its
-setting, since Dec 5 (a592cc3a).
+[033](tickets/033-union-duration.md), the duration of the union, are in `dev` (383374cb, Dec 4), and since Dec 5
+tickets [034](tickets/034-svg-union-form-finish.md), the comparison of the union form in Chromium and the translations
+of its setting (a592cc3a), and [035](tickets/035-vector-file-structure.md), the common structure of the vector files
+with the content of `Map` ([VectorFiles.md](VectorFiles.md); a84a846d).
 
-Ticket [035](tickets/035-vector-file-structure.md), the common structure of the vector files with the content of `Map`
-([VectorFiles.md](VectorFiles.md)), is in `dev` since Dec 5 (a84a846d). The ticket gives its runs.
+Ticket [037](tickets/037-one-palette-stack.md), one palette stack for all the maps, is done on
+`feature/one-palette-stack` (18b3603a), rooted at `dev` (a84a846d), and its full run and SVG loop passed. The ticket
+gives its runs, its choices, and the cases where the drawing differs from the old one, which no test reaches.
 
 Ticket [038](tickets/038-backslashes-in-referenced-file-paths.md): on Linux and macOS, `Skia_FileLoader.SearchForFile`
 does not find a file beside the map that the map names with a Windows path. The fix is done on
@@ -48,13 +50,11 @@ does not find a file beside the map that the map names with a Windows path. The 
 
 ## Next steps
 
-1. Ticket [037](tickets/037-one-palette-stack.md), one palette stack for all the maps, before the PDF encoding. @Pauli
-   approved it (Dec 5). It is not under way yet: its branch is `feature/one-palette-stack`, rooted at `dev`.
-2. The ticket of the PDF encoding, which ticket 010 separated: the structure of the vector files of ticket 035, and the
-   one palette stack. The oracle of ticket 027 gives OCAD's appearance of B and α in PDF.
-3. The tickets of the Skia abstractions for the runs of dashes and the repeated placements, and of the anti-aliasing
+1. The ticket of the PDF encoding, which ticket 010 separated: the structure of the vector files of ticket 035, and the
+   one palette stack of ticket 037. The oracle of ticket 027 gives OCAD's appearance of B and α in PDF.
+2. The tickets of the Skia abstractions for the runs of dashes and the repeated placements, and of the anti-aliasing
    of the pattern fills in the Skia encoding, which ticket 010 separated, are not written.
-4. The ticket of the rendering modes (the overprinting that the inks simulate, the ink separations and the blend mode
+3. The ticket of the rendering modes (the overprinting that the inks simulate, the ink separations and the blend mode
    by ink) is not written (ticket 010). The draft 031 waits on it.
 
 A draft is implemented only after @Pauli approves it as a ticket.
@@ -65,6 +65,8 @@ A draft is implemented only after @Pauli approves it as a ticket.
   outside it. @Pauli returns to it later (Nov 25).
 - **Offering upstream.** The fix branches (003, 015 to 021) are not offered yet. @Pauli returns to it later (Nov 25).
 - **Ticket 035.** His try of the export from the trial package 4.0.455.220.
+- **Ticket 037.** His try of the trial package 4.0.457.220 (Linux), and his word to merge `feature/one-palette-stack`
+  into `dev`.
 - **Ticket 038.** His word to merge `fix/backslashes-in-referenced-file-paths` into `dev`.
 
 ## The decisions that bind the next steps
@@ -132,10 +134,10 @@ decisions of the process are in force. [Record.md](Record.md), "Decisions", give
   of short paths belongs where the symbols come into the map (@Pauli, Dec 4).
 - **The known differences of the union form.** The cases of the union form that differ at their lines of 0.01 mm are
   known differences (@Pauli, Dec 5). `RenderingComparisonTests.KnownDifferences` sets them apart, each still compared.
-- **One palette stack before the PDF.** The draft 037 comes before the ticket of the PDF encoding. The palette stack is
-  one order of palette colors, built once from the settings of the course appearance, and the drawing reads it; the
-  layers are its slices. The place of the course is a palette color of the background map (*taustakartta*). The draft
-  does not build the support of several background maps (*monikarttatuki*), and does not prevent it (@Pauli, Dec 5).
+- **One palette stack.** The palette stack is one order of palette colors, built once from the settings of the course
+  appearance, and the drawing reads it; the layers are its slices. The place of the course is a palette color of the
+  background map (*taustakartta*). Ticket 037 does not build the support of several background maps
+  (*monikarttatuki*), and does not prevent it (@Pauli, Dec 5). The PDF encoding writes in the order of the stack.
 - **The round trip of the content of `Map`.** A reader in the tests reads the content of a vector file back into a
   `Map`, which the Skia encoding draws the same, pixel for pixel, as the original. The application does not get the
   reader (@Pauli, Dec 5, question 1 of the draft 035).

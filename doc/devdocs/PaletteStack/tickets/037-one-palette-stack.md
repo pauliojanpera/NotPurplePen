@@ -12,31 +12,31 @@ myöhemmän tiketin asia: tämä tiketti ei toteuta sitä, mutta huolehtii, ette
 
 **Hyväksymiskriteerit**
 
-- [] Pino palettivärien järjestyksenä: `MapModel`issa on palettipino (`PaletteStack`), jonka kohdat ovat palettivärejä
+- [x] Pino palettivärien järjestyksenä: `MapModel`issa on palettipino (`PaletteStack`), jonka kohdat ovat palettivärejä
   (`SymColor`), kukin oman karttansa kanssa, ja pinon rinnalla piirtyvää omilla paikoillaan: kuvina olevat
   pohjakartat, kuvataso ja asettelutaso. Vaihe 2 kirjoittaa kunkin palettivärin läpinäkyvyysryhmän pinon
   järjestyksessä (speksin luvut 01, 02 ja 04).
-- [] Järjestyksen rakentaminen: taustakartan palettijärjestykseen (`Map.AllColors`) lisätään radan alemmat palettivärit
+- [x] Järjestyksen rakentaminen: taustakartan palettijärjestykseen (`Map.AllColors`) lisätään radan alemmat palettivärit
   välittömästi taustakartan palettivärin X yläpuolelle ja radan muut palettivärit ylimmiksi. X on taustakartan
   `SymColor`, joka ratkaistaan pinoa rakennettaessa kentästä `CourseAppearance.mapLayerForLowerPurple` tavalla
   `UpperLowerPurple`. Tavoilla `None` ja `Blend` X:ää ei ole, ja kaikki radan palettivärit ovat ylimpinä. Pino ja
   koodaukset eivät lue OCAD-tunnusta.
-- [] Radan värien roolit: `CourseLayout` antaa radan alemmat palettivärit (`SetLowerLayerColor`), kun se tekee
+- [x] Radan värien roolit: `CourseLayout` antaa radan alemmat palettivärit (`SetLowerLayerColor`), kun se tekee
   ratakartan. Pino lukee roolit eikä päättele jakoa valkopeiton OCAD-tunnuksesta (`CourseLayout.WHITEOUT_COLOR_OCADID`).
-- [] Taustakartan pohjakartat: karttatiedostona olevan pohjakartan (OCAD tai Mapper) palettivärit ovat pinossa
+- [x] Taustakartan pohjakartat: karttatiedostona olevan pohjakartan (OCAD tai Mapper) palettivärit ovat pinossa
   lohkona taustakartan palettivärien alla tai päällä (`TemplateInfo.drawAboveMap`), ja sen omat pohjakartat samoin.
   Kuvina olevat pohjakartat, kuvataso ja asettelutaso piirtyvät kohdissaan kuten nyt.
-- [] Kohtien asetukset: kukin palettiväri piirtyy oman karttansa asetuksin kuten nyt: taustakartan ja sen
+- [x] Kohtien asetukset: kukin palettiväri piirtyy oman karttansa asetuksin kuten nyt: taustakartan ja sen
   pohjakarttojen himmennys (`mapIntensity`), reunanpehmennys ja sekoitustila B (`OverprintMode`, ratakartalla Darken).
-- [] Viipaleet: `MapDisplay`n neljä kerrosta (`MapDisplayLayer`), joita käyttöliittymä ja SVG-vienti piirtävät
+- [x] Viipaleet: `MapDisplay`n neljä kerrosta (`MapDisplayLayer`), joita käyttöliittymä ja SVG-vienti piirtävät
   erikseen, ovat pinon viipaleita: X:ään asti, radan alemmat värit, X:n yläpuolelta ja radan muut värit.
   `MapDisplay` ei rajaa värivälejä OCAD-tunnuksilla (`colorBeginDrawExclusive`, `colorEndDrawInclusive`).
-- [] Koodaukset: Skian koodaus ja SVG:n koodaus kirjoittavat pinon järjestyksessä. SVG:n taustakartan kaksi osaa
+- [x] Koodaukset: Skian koodaus ja SVG:n koodaus kirjoittavat pinon järjestyksessä. SVG:n taustakartan kaksi osaa
   (L-2 ja L-3 tiedostossa `../SvgTargetRequirements.md`) ovat viipaleet X:ään asti ja X:n yläpuolelta.
-- [] Rakennetestit tarkistavat ilman piirtoa pinon kohdat ja niiden järjestyksen tavoilla `None`, `Blend` ja
+- [x] Rakennetestit tarkistavat ilman piirtoa pinon kohdat ja niiden järjestyksen tavoilla `None`, `Blend` ja
   `UpperLowerPurple`, radan värien roolit, pohjakarttojen paikat ja viipaleet.
-- [] Piirto ei muutu: renderöintien baselinet, SVG-vertailun viitekuvat ja SVG-viennin tekstibaselinet eivät siirry.
-- [] Ajot: täysi ajo menee läpi (`wip/linux/one-palette-stack` valitsimella `--base dev`) ilman keräävää ajoa, koska
+- [x] Piirto ei muutu: renderöintien baselinet, SVG-vertailun viitekuvat ja SVG-viennin tekstibaselinet eivät siirry.
+- [x] Ajot: täysi ajo menee läpi (`wip/linux/one-palette-stack` valitsimella `--base dev`) ilman keräävää ajoa, koska
   piirto ei muutu ("A full run without a collecting run"). SVG-silmukka menee läpi.
 - [] Toimitettava sovellus: sovellus piirtää, tulostaa ja vie kuten ennen. Järjestyksen asetukset ovat ratojen
   ulkoasun nykyisessä dialogissa (`CourseAppearanceDialogViewModel`), eikä uutta asetusta tule.
@@ -52,28 +52,46 @@ myöhemmän tiketin asia: tämä tiketti ei toteuta sitä, mutta huolehtii, ette
 - **Palettipino palettivärien järjestyksenä** (@Pauli, 5.12.): koostamisen yksikkö on palettiväri, järjestys
   rakennetaan kerran asetuksista, ja kerrokset ovat sen viipaleita. Pino voi pitää minkä tahansa järjestyksen, ja
   käyttäjän määräämät järjestykset tulevat asetuksista.
+- **Toteutus** (haara `feature/one-palette-stack`, 18b3603a, juurtuu `dev`iin a84a846d):
+  - 07c089c8 tekee palettipinon `MapModel`iin (`PaletteStack.cs`): kohdat (`PaletteStackEntry`), pinon kartat
+    asetuksineen (`PaletteStackMap`, `PaletteStackMapSettings`), viipaleet (`PaletteStackSlice`) ja tekijän
+    (`PaletteStack.Builder.AddPart`), joka lisää kartan osan: annetut palettivärit ja kartan alaosan tai yläosan
+    pohjakarttoineen. `PaletteStack.Draw` piirtää viipaleen: vaihe 2 kirjoittaa kartan peräkkäisten palettivärien
+    läpinäkyvyysryhmät pinon järjestyksessä, karttatiedostona oleva pohjakartta piirtyy muunnoksessaan kuten
+    `OcadFileTemplate.Draw` piirsi sen, ja kukin kartta saa asetustensa himmennyksen, reunanpehmennyksen ja
+    päällepainatustilan. `Map.Draw` piirtää kartan pinon pohjakarttoineen asetusten värivälissä, joten kartan ja sen
+    pohjakarttojen piirto tekee samat kutsut. `PaletteStackOrderTests` (5 testiä).
+  - 6550dddb antaa ratakartan alemmat palettivärit (`CourseLayout.RenderToMap`).
+  - 18b3603a tekee `MapDisplay`n piirron yhdestä pinosta: radan paikka (`MapDisplay.PlaceOfCourse`), viipaleet
+    (`MapDisplay.GetSlice`), ja pino tehdään kerran kartoista ja asetuksista ja uudelleen niiden muuttuessa.
+    `MapDisplayPaletteStackTests` (8 testiä, `PurplePen_Tests`), jonka `src/Testing/LinuxTestRun` ajaa Linuxilla.
+  - Paikalliset ajot Linuxilla Windows-koneen fonteilla: `Map_Skia.Tests` ilman muutosta ja muutoksen kanssa ei
+    siirrä yhtään kuvaa (`compare-renderings.py`), ja molemmissa kaatuvat samat 4 sisällön kierroksen testiä, joiden
+    syyn tiketti [038](038-backslashes-in-referenced-file-paths.md) korjaa. `CourseSvgBaselineTests` menee läpi (12
+    testiä). `MapDisplay`n piirto Skian bittikarttaan on pikselilleen sama ilman muutosta ja sen kanssa viidellä
+    tapahtumalla (Mapper-, OCAD- ja bittikarttataustakartta, pohjakarttoineen), kolmella sekoitustavalla sekä
+    näytön, himmennyksen ja tulostuksen asetuksilla (42 kuvaa, testi, jota ei tallennettu).
+  - Ajot: täysi ajo `wip/linux/one-palette-stack` (595587f5, `--base dev`) ilman keräävää ajoa: Tests 47523884837,
+    Build 47523885130, koepaketti 4.0.457.220 (Linux); Skia 843, MapModel 423, PurplePen 1 298, PDF 134 ja WPF 76
+    testiä, ja `Map_Svg.Tests`in 12 baselinetestiä Windowsilla. SVG-silmukka 47523918520 (df3443d3): 1 067 läpi, 0
+    epäonnistunutta, 4 odottavaa, 16 selaimelle erotettua ja 10 tunnettua eroa.
+  - Toimitettava sovellus: järjestyksen asetukset ovat ratojen ulkoasun dialogissa kuten ennen, eikä uutta asetusta
+    tullut. Koepaketin piirtoa, tulostusta ja vientiä ei ole kokeiltu, ja se odottaa @Paulia.
 - **Nykytila.**
-  - Speksin luvut 01 ja 02: "One palette stack is for all the maps, the courses included." Tiketti
-    [010](010-palette-composition.md): "Siihen asti ratakartta piirtyy omana karttanaan ja sekoittaa
-    päällepainatusvärinsä Darkenilla kuten nyt."
-  - Jokaisella `Map`illa on oma palettipinonsa: `Map.WritePaletteStack` kirjoittaa kartan palettierottelujen
-    (`Map.PaletteSeparations`) läpinäkyvyysryhmät. Ratakartta on oma `Map`insa, ja taustakartan karttatiedostona oleva
-    pohjakartta on oma `Map`insa (`OcadFileTemplate`), jonka taustakartan `Map.Draw` piirtää (`DrawTemplates`).
-  - Tapahtumalla on yksi taustakartta (`Event.mapFileName`, `Event.mapType`). Radan värien sekoitus on
-    `CourseAppearance.purpleColorBlend` (`None`, `Blend` tai `UpperLowerPurple`). Alemman purppuran paikka on
-    taustakartan värin OCAD-tunnus (`mapLayerForLowerPurple`). Käyttäjä valitsee sen ratojen ulkoasun dialogissa, ja
-    uuden tapahtuman ohjattu toiminto tunnistaa sen (`CoreMapUtil.ValidateMapFile`,
-    `CoreFindPurple.FindLowerPurpleIfPresent`).
-  - Ylävirran `MapDisplay` lomittaa pinot neljällä piirtokutsulla, joiden värivälit rajataan OCAD-tunnuksilla
-    (`RenderOptions.colorBeginDrawExclusive`, `colorEndDrawInclusive`): taustakartta paikkaan asti, ratakartta
-    valkopeiton alapuolelta, taustakartta paikan yläpuolelta ja ratakartan loput. Ratakartan jaon se päättelee
-    valkopeiton tunnuksesta (`ColorIdBelow(courseMap, WHITEOUT_COLOR_OCADID)`), vaikka `CourseLayout` luo alemmat värit
-    alempina. NotPurplePen jakoi piirron neljäksi erikseen kutsuttavaksi kerrokseksi (`MapDisplayLayer`), joita
-    SVG-vienti käyttää (`CourseSvg.DrawPart`, L-2 ja L-3), ja sen vaihe 2 noudattaa väliä (`Map.SelectColorsToDraw`).
-  - Kerrokset piirtyvät samalle pinnalle peräkkäin, ja Skian koodaus koostaa kunkin ryhmän kankaalle
-    (`SKCanvas.SaveLayer`). Tulos on siksi jo yhden pinon tulos, mutta järjestystä ei pidä mikään rakenne.
-  - Ratojen OCAD-vienti kirjoittaa radan omaksi tiedostokseen ja asettaa taustakartan sen pohjakartaksi
-    (`OcadCreation`, `AddTemplateToMap`), joten alemman purppuran paikka ei säily siinä.
+  - `MapModel`in palettipino (`PaletteStack`) on yksi palettivärien järjestys. Sen kohdat ovat palettivärejä pinon
+    karttoineen ja pinon rinnalla piirtyviä: karttojen kuvatasot, asettelutasot ja kuvina olevat pohjakartat.
+    Karttatiedostona olevan pohjakartan palettivärit ovat lohkona sen kartan palettivärien alla tai päällä
+    (`TemplateInfo.drawAboveMap`), omine kuva- ja asettelutasoineen ja pohjakarttoineen. Tekijä lisää karttojen
+    osia, ja vaihe 2 kirjoittaa läpinäkyvyysryhmät pinon järjestyksessä.
+  - `Map.Draw` piirtää kartan oman pinon pohjakarttoineen asetusten värivälissä
+    (`RenderOptions.colorBeginDrawExclusive`, `colorEndDrawInclusive`), joita ylävirran renderöintitestit käyttävät.
+  - `MapDisplay` tekee pinon taustakartasta, ratakartasta, radan alemmista palettiväreistä ja radan paikasta, jonka se
+    ratkaisee kentästä `CourseAppearance.mapLayerForLowerPurple` tavalla `UpperLowerPurple`: taustakartan
+    ensimmäinen palettiväri, jonka OCAD-tunnus kenttä on. Sen neljä kerrosta ovat pinon viipaleita, ja
+    `HasLayersAboveCourse` kertoo, onko radan paikka. Kuvana oleva taustakartta piirtyy pinon rinnalla ensimmäisen
+    kerroksen pohjalla.
+  - Tapahtumalla on yksi taustakartta, ja alemman purppuran paikka on yksi OCAD-tunnus tapahtumalle. Ratojen
+    OCAD-vienti kirjoittaa radan omaksi tiedostokseen, joten paikka ei säily siinä.
 - **Valinnat, jotka istunto lukee päätöksistä.** Ne pätevät, ellei @Pauli ehdota muuta:
   - Radan paikka on taustakartan palettiväri eikä OCAD-tunnus, joten myöhempi monikarttatuki voi antaa paikan
     kullekin taustakartalle (päätös "The one palette stack before the PDF").
@@ -94,6 +112,31 @@ myöhemmän tiketin asia: tämä tiketti ei toteuta sitä, mutta huolehtii, ette
   - Musteet pysyvät karttakohtaisina. Milloin eri karttojen spottimusteet ovat sama muste, on piirtotilojen tiketin
     asia, koska vain värierottelut ja musteiden simuloima päällepainatus tarvitsevat sitä.
   - Haara on `feature/one-palette-stack`, ja se juurtuu `dev`iin (ehdotettu nimi).
+- **Istunnon valinnat toteutuksessa** (sääntö "The session resolves matters"):
+  - `Map.Draw` piirtää kartan oman pinon, joten vaiheella 2 on yksi tie: asetusten värivälit valitsevat kartan osan, ja
+    karttatiedostoina olevat pohjakartat ovat pinossa lohkoina myös silloin.
+  - Pinon kartan asetukset ovat himmennys, reunanpehmennys ja päällepainatustila. Arvo `null` jättää piirtokohteen
+    tai piirron asetukset ennalleen, kuten `Map.Draw`in pinossa.
+  - `MapDisplay` pitää viimeisen piirron pinon ja tekee uuden, kun piirron kartat, radan alemmat palettivärit, paikan
+    OCAD-tunnus tai asetukset ovat toiset. Se lukitsee taustakartan pinoa tehdessään kirjoitusta varten kuten
+    piirrossa, koska pino lataa pohjakartat.
+  - Pohjakartta, jota ei voi ladata, ja karttatiedosto pohjakarttojen syvyyden takana ovat pinon rinnalla piirtyviä
+    kohtia. Ne eivät piirrä mitään, mutta rakenteen säilyttävä piirtokohde saa ne karttoina kuten ennen.
+  - Tallentava piirto (tulostuksen esikatselu) pitää pinon palettivärit toistoa varten, koska väriväli ei enää valitse
+    niitä.
+- **Erot entiseen piirtoon.** Piirto on sama kaikissa tapauksissa, joihin testit osuvat. Näissä pino tekee toisin kuin
+  neljä piirtokutsua:
+  - Kun taustakartassa ei ole väriä paikan OCAD-tunnuksella, radan paikkaa ei ole, ja koko rata on päällimmäisenä
+    yhtenä kerroksena. Entinen piirto piirsi neljä kerrosta, joista kolmas oli tyhjä. Koostettu kuva on sama, mutta
+    SVG-vienti kirjoittaa kartan yhtenä osana eikä kahtena. `FindBestLowerPurpleLayer` antaa aina kartan värin
+    tunnuksen, joten testit eivät osu tähän.
+  - Bittikartta- tai PDF-taustakartalla tavalla `UpperLowerPurple`, jonka `Controller.ChangeMapFile` estää, entinen
+    piirto jätti radan muut palettivärit piirtämättä. Nyt koko rata on päällimmäisenä.
+  - Kun paikka asetetaan ratakartalle, joka tehtiin ilman paikkaa, alempi violetti on ratakartassa valkopeiton
+    yläpuolella, ja entinen piirto piirsi koko radan kahdesti. Nyt alempi violetti on paikan yläpuolella roolinsa
+    mukaan.
+  - Ilman rataa entinen piirto avasi ja sulki radan kerrosten reunanpehmennyksen tyhjänä. Tyhjä viipale ei tee
+    kutsuja.
 - **Rajaus:** monikarttatuki (useat taustakartat), uudet järjestyksen asetukset, ratojen OCAD-vienti, PDF:n koodaus,
   piirtotilat ja läpinäkyvyyden litistys eivät kuulu tähän.
 

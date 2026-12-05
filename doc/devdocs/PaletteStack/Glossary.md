@@ -81,10 +81,35 @@ The section "Words that are not names" lists the words that are not used as name
 - **`SymColor`** · palettiväri · *palette color* — A color of the normal layer (`SymLayer.Normal`). A palette color has
   a color or ink components, an opacity, a blend mode, a knockout and a priority. Upstream calls it a color, and the
   comments of upstream also call the colors layers.
-- **palettipino, palettijärjestys, prioriteetti** · *palette stack, palette order, priority* — The transparency groups
-  of the palette colors in palette order, and the order in which pass 2 composites them. The colors of a map are
-  `Map.AllColors`, and upstream draws them from the lowest to the highest. One palette stack is for all the maps, the
-  courses included.
+- **`PaletteStack`** · palettipino, palettijärjestys, prioriteetti · *palette stack, palette order, priority* — The
+  transparency groups of the palette colors in palette order, and the order in which pass 2 composites them. The colors
+  of a map are `Map.AllColors`, and upstream draws them from the lowest to the highest. One palette stack is for all the
+  maps, the courses included. In the code, the palette stack is one order of the palette colors of the maps that a
+  drawing draws, each with its map, and in their places what the maps draw beside the stack: their image layers,
+  their layout layers and their templates that are images. The palette colors of a template that is a map are a block
+  of the stack. The maker of the stack gives the order, and pass 2 writes the transparency groups in it
+  (`PaletteStack.Draw`). `MapDisplay` makes the stack once from the background map, the course map, the lower palette
+  colors of the course and the place of the course, and makes it again when they or its settings change.
+- **`PaletteStackEntry`** (proposed name) · pinon kohta · *entry of the stack* — One element of the order of the palette
+  stack: a palette color with its map of the stack, or the image layer, the layout layer or a template that is not a
+  map, of a map of the stack, beside the stack (`PaletteStackEntryKind`).
+- **`PaletteStackMap`** (proposed name) · pinon kartta · *map of the stack* — A `Map` whose palette colors are in the
+  palette stack, with the settings with which the drawing draws it. A template that is a map is a map of the stack of
+  its own, which refers to the map of the stack whose template it is (`TemplateOf`). It refers to the `Map` and copies
+  nothing of it.
+- **`PaletteStackMapSettings`** (proposed name) · pinon kartan asetukset · *settings of a map of the stack* — The
+  settings with which the drawing draws a map of the stack and its templates that are maps: the intensity and the
+  antialiasing of the graphics target, and the overprint mode that gives the blend modes of its palette colors. The
+  background map has the intensity (`mapIntensity`), the antialiasing and the overprint mode of the map display; the
+  course map is antialiased, and blends its overprint colors with Darken.
+- **`PaletteStack.Builder.AddPart`** (proposed name) · kartan osa pinossa · *part of a map in the stack* — The palette
+  colors of one map of the stack that are consecutive in the stack. A part can hold the bottom of the map, the templates
+  below its palette colors and its image layer, and the top of the map, its layout layer and the templates above its
+  palette colors. A map split at a palette color is two parts.
+- **`PaletteStackSlice`** (proposed name) · pinon viipale · *slice of the stack* — Consecutive entries of the palette
+  stack, which a drawing draws apart from the other entries. The four layers of `MapDisplay` (`MapDisplayLayer`), which
+  the user interface and the SVG export draw apart, are slices: the background map up to the place of the course, the
+  lower palette colors of the course, the rest of the background map, and the rest of the course.
 - **väri C** · *color C* — A spatially constant color, independent of color space. A `SymColor` of upstream keeps a CMYK
   color (`CmykColor`).
 - **`SymColor.Opacity`** (work) · peittävyys α · *opacity α* — A spatially constant opacity. The Finnish translations of
@@ -347,6 +372,16 @@ The section "Words that are not names" lists the words that are not used as name
 - **ratakartta** · *course map* (`CourseLayout.RenderToMap`) — The map of the courses is a `Map` of its own, so the same
   pass 1 applies to it. One palette stack is for all the maps. Upstream makes it again when its `CourseLayout` changes
   (`MapDisplay.SetCourse`). The symbol keys of its symbols come from `EventDB` (`Symbol.Key`).
+- **radan alemmat palettivärit** · *lower palette colors of the course* (`CourseLayout.SetLowerLayerColor`) — The
+  palette colors of the course map that the layers of a course layout with a lower color get, in which their course
+  objects draw the parts that go below the white-out. `CourseLayout.RenderToMap` gives them as it makes the course map.
+  In upper/lower purple blending, the palette stack places them immediately above the place of the course, and the
+  other palette colors of the course on top.
+- **`MapDisplay.PlaceOfCourse`** (proposed name) · radan paikka · *place of the course* — The palette color of the
+  background map immediately above which the lower palette colors of the course are, in upper/lower purple blending
+  (`PurpleColorBlend.UpperLowerPurple`). `MapDisplay` resolves it as it makes the palette stack: the first palette color
+  of the background map whose OCAD id the course appearance names (`CourseAppearance.mapLayerForLowerPurple`). Without
+  it, all the palette colors of the course are on top. The support of several background maps can give each its place.
 - **`CourseLayout`** · ratojen asettelu · *course layout* — The course objects of one drawing of courses, each in its
   `CourseLayer`, and the colors of the layers. `CourseFormatter` and `TopologyFormatter` add the course objects to it,
   and `CourseLayout.RenderToMap` makes the course map from it. One course layout can hold several courses in
