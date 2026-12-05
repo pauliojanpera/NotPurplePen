@@ -1279,13 +1279,19 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
   It found no other question for @Pauli, so the draft waits on his approval. Its choices are in the draft. @Pauli
   asked whether the session understood that the support of several maps is not built now: the draft had a criterion
   that a test builds a stack of two maps. The session took the criterion out, as the stack only must not assume one
-  map, and the application gives it the one map of the event.
+  map, and the application gives it the one map of the event. @Pauli then asked the session to go through the draft
+  and to take out the assumptions that it implements the support of several maps. The draft now gives the place as a
+  palette color of the map, not as a place for each map, it has no choice about maps whose drawing areas do not
+  overlap, and the measurement of the four maps is in "The draft 037" below.
 - **The draft 037** (Dec 5). After @Pauli chose option A, the session wrote the draft
   [037](tickets/037-one-palette-stack.md) of one palette stack for all the maps. By "Questions early", it asked
   question 1 before it planned the rest: where the place of the course in the palette order of each map comes from. A
-  local test measured the place that `FindPurple.FindLowerPurpleHelper` gives in four test maps, three of which hold a
-  lower purple of their own, and showed that the OCAD id of one map names another color or none in the others. The
-  draft gives the measurements.
+  local test measured the place that `FindPurple.FindLowerPurpleHelper` gives in four test maps: `LordHill.ocd`, 43
+  colors, OCAD id 18 "Purple transparent" at position 38; `Hakola malli.omap`, 75 colors, 24 "Alempi violetti
+  ratapainatukselle" at 49; `Madrona.11.ocd`, 161 colors, 327 "Purple transparent" at 82, each a lower purple of the
+  map itself; and `Lake Sammamish.ocd`, 32 colors, 13 "White for green" at 17, by the rule. The id of one map names
+  another color or none in the others: 18 of `LordHill.ocd` is "Musta 50% - Aluekohde" in `Hakola malli.omap` and
+  "Purple 20%" in `Lake Sammamish.ocd`, and is not in `Madrona.11.ocd`.
 - **The one palette stack before the PDF** (Dec 5, the question of the session). @Pauli asked whether one palette
   stack for all the maps is a basic structure to specify. He found the split of a map in two parts at the lower layer
   of the course (L-2 and L-3 of `../SvgTargetRequirements.md`) "aika kestämätön oletus eri karttatiedostojen vapaasti
