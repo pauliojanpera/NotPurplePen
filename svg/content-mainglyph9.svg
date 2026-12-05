@@ -1,0 +1,595 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:npp="https://pauliojanpera.github.io/NotPurplePen/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="90.92418mm" height="62.79836mm" viewBox="0 0 90.92418 62.79836">
+<metadata>
+<npp:document version="2">
+<npp:map n="1" label="map" views="page" map-scale="10000" print-scale="0" use-euclidean-metric="1" symbol-key-counter="135">
+<npp:real-world-coords real-world-on="0" real-world-offset-x="0" real-world-offset-y="0" real-world-local-offset-x="0" real-world-local-offset-y="0" real-world-angle="0" real-world-grid-distance="100" paper-grid-distance="1000" grid-scale-factor="1" real-world-grid-and-zone="1000" epsg="0"/>
+<npp:ink position="0" name="Cyan" appearance="1,0,0,0" is-process-ink="1"/>
+<npp:ink position="1" name="Magenta" appearance="0,1,0,0" is-process-ink="1"/>
+<npp:ink position="2" name="Yellow" appearance="0,0,1,0" is-process-ink="1"/>
+<npp:ink position="3" name="Black" appearance="0,0,0,1" is-process-ink="1"/>
+<npp:color position="0" name="Black" ocad-id="0" cmyk="0,0,0,1"/>
+<npp:color position="1" name="Red" ocad-id="1" cmyk="0,1,1,0"/>
+<npp:color position="2" name="Green" ocad-id="2" cmyk="1,0,1,0"/>
+<npp:symdef n="1" kind="point" id="1.0" name="" allow-rotation="0">
+<npp:glyph/>
+</npp:symdef>
+<npp:symdef n="2" kind="line" id="1.1" name="line with symbols only" line-color="0" thickness=".2" line-cap="flat" line-join="bevel">
+<npp:glyph-info location="spaced" distance="3" first-distance="2" last-distance="2" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="2" line-width=".15" line-cap="flat" line-join="miter" points="-.63,0 .74,0 0,2.26 -.63,-.01" kinds="NCCN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="3" kind="line" id="1.3" name="line with symbols only" line-color="0" thickness=".2" line-cap="flat" line-join="bevel">
+<npp:glyph-info location="spaced" distance="3" first-distance="2" last-distance="2" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="2" line-width=".15" line-cap="flat" line-join="miter" points="-.63,0 .74,0 0,2.26 -.63,-.01" kinds="NCCN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="4" kind="line" id="1.4" name="line with symbols only" line-color="0" thickness=".3" line-cap="flat" line-join="bevel">
+<npp:dash-info dash-length="3" first-dash-length="2" last-dash-length="2" half-end-dash-length-when-closed="0" gap-length=".5" min-gaps="0" secondary-middle-gaps="0" secondary-middle-length="0" secondary-end-gaps="0" secondary-end-length="0" spacing-method="ocad"/>
+<npp:glyph-info location="gap-centers" distance="0" first-distance="0" last-distance="0" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="2" line-width=".15" line-cap="flat" line-join="miter" points="-.63,0 .74,0 0,2.26 -.63,-.01" kinds="NCCN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="5" kind="line" id="1.5" name="line with symbols only" line-color="0" thickness=".3" line-cap="flat" line-join="bevel">
+<npp:dash-info dash-length="3" first-dash-length="2" last-dash-length="2" half-end-dash-length-when-closed="0" gap-length="0" min-gaps="0" secondary-middle-gaps="1" secondary-middle-length=".3" secondary-end-gaps="1" secondary-end-length=".3" spacing-method="ocad"/>
+<npp:glyph-info location="gap-centers" distance="0" first-distance="0" last-distance="0" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="2" line-width=".15" line-cap="flat" line-join="miter" points="-.63,0 .74,0 0,2.26 -.63,-.01" kinds="NCCN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="6" kind="line" id="1.2" name="Red line" line-color="1" thickness=".05" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="7" kind="image" id="-4" name="Layout object" layer="layout"/>
+<npp:symbol key="1" symdef="2" kind="line" points="-39.16,19.48 -37.12,20.58 -35.19,23.24 -33.55,24.37 -32.52,25.08 -31.6,25.19 -30.84,23.96 -29.13,21.14 -28.74,14.64 -26.44,17 -24.82,18.66 -23.96,21.76 -22.68,23 -22.08,23.59 -21.37,23.76 -20.44,23.16 -19.32,22.42 -18.59,20.37 -17.64,21.32 -17.02,21.94 -15.99,22.51 -15.06,23.05 -14.92,16.44 -4.63,19.75 -5.88,20.44" kinds="NBBDBBNBBNBBDBBNBBNBBCBBN"/>
+<npp:symbol key="2" symdef="2" kind="line" points="-37.89,4.19 -37.88,1.07 -33.58,-1.47 -28.34,-1.44 -23.11,-1.42 -18.83,1.15 -18.85,4.28 -18.86,7.39 -23.16,9.93 -28.39,9.9 -33.63,9.88 -37.91,7.31 -37.89,4.19" kinds="NBBNBBCBBNBBN"/>
+<npp:symbol key="3" symdef="2" kind="line" points="-41.72,-13.64 -41.72,-9.73 -36.61,-6.52 -30.36,-6.52 -24.12,-6.52 -19,-9.73 -19,-13.64 -19,-17.56 -24.12,-20.76 -30.36,-20.76 -36.61,-20.76 -41.72,-17.56 -41.72,-13.64" kinds="NBBNBBCBBNBBN"/>
+<npp:symbol key="4" symdef="6" kind="line" points="-39.74,22.66 -40.58,23.98" kinds="NN"/>
+<npp:symbol key="5" symdef="6" kind="line" points="-38.14,24.06 -39.18,26.14" kinds="NN"/>
+<npp:symbol key="6" symdef="6" kind="line" points="-36.34,25.74 -37.46,27.22" kinds="NN"/>
+<npp:symbol key="7" symdef="6" kind="line" points="-32.34,27.7 -32.38,28.9" kinds="NN"/>
+<npp:symbol key="8" symdef="6" kind="line" points="-27.94,24.1 -25.74,25.34" kinds="NN"/>
+<npp:symbol key="9" symdef="6" kind="line" points="-26.9,21.18 -26.18,21.74" kinds="NN"/>
+<npp:symbol key="A" symdef="6" kind="line" points="-26.22,18.86 -25.66,19.34" kinds="NN"/>
+<npp:symbol key="B" symdef="6" kind="line" points="-28.38,18.9 -28.74,19.42" kinds="NN"/>
+<npp:symbol key="C" symdef="6" kind="line" points="-27.26,20.62 -28.34,21.86" kinds="NN"/>
+<npp:symbol key="D" symdef="6" kind="line" points="-25.9,23.22 -26.78,23.98" kinds="NN"/>
+<npp:symbol key="E" symdef="6" kind="line" points="-21.1,26.1 -20.86,27.62" kinds="NN"/>
+<npp:symbol key="F" symdef="6" kind="line" points="-17.18,23.42 -15.7,25.14" kinds="NN"/>
+<npp:symbol key="G" symdef="6" kind="line" points="-18.18,24.1 -18.86,25.62" kinds="NN"/>
+<npp:symbol key="H" symdef="6" kind="line" points="-12.54,22.26 -10.38,23.86" kinds="NN"/>
+<npp:symbol key="I" symdef="6" kind="line" points="-11.82,21.74 -11.14,24.74" kinds="NN"/>
+<npp:symbol key="J" symdef="6" kind="line" points="-10.14,21.46 -10.58,23.94" kinds="NN"/>
+<npp:symbol key="K" symdef="6" kind="line" points="-8.06,21.82 -8.86,25.34" kinds="NN"/>
+<npp:symbol key="L" symdef="6" kind="line" points="-35.34,4.78 -33.62,3.9" kinds="NN"/>
+<npp:symbol key="M" symdef="6" kind="line" points="-34.06,6.02 -33.02,4.5" kinds="NN"/>
+<npp:symbol key="N" symdef="6" kind="line" points="-32.02,6.98 -31.66,4.86" kinds="NN"/>
+<npp:symbol key="O" symdef="6" kind="line" points="-29.62,7.38 -29.42,5.22" kinds="NN"/>
+<npp:symbol key="P" symdef="6" kind="line" points="-27.18,7.38 -27.46,5.1" kinds="NN"/>
+<npp:symbol key="Q" symdef="6" kind="line" points="-24.74,6.94 -25.46,4.54" kinds="NN"/>
+<npp:symbol key="R" symdef="6" kind="line" points="-22.58,6.22 -22.62,6.06" kinds="NN"/>
+<npp:symbol key="S" symdef="6" kind="line" points="-22.78,6.02 -23.82,3.94" kinds="NN"/>
+<npp:symbol key="T" symdef="6" kind="line" points="-21.58,4.98 -23.22,3.82" kinds="NN"/>
+<npp:symbol key="U" symdef="6" kind="line" points="-21.66,3.7 -23.18,4.86" kinds="NN"/>
+<npp:symbol key="V" symdef="6" kind="line" points="-22.82,2.54 -24.14,4.58" kinds="NN"/>
+<npp:symbol key="W" symdef="6" kind="line" points="-24.78,1.62 -25.46,3.9" kinds="NN"/>
+<npp:symbol key="X" symdef="6" kind="line" points="-27.1,1.3 -27.3,3.7" kinds="NN"/>
+<npp:symbol key="Y" symdef="6" kind="line" points="-29.66,1.22 -29.26,3.7" kinds="NN"/>
+<npp:symbol key="Z" symdef="6" kind="line" points="-31.94,1.66 -30.98,3.22" kinds="NN"/>
+<npp:symbol key="a" symdef="6" kind="line" points="-34.02,2.5 -32.38,3.74" kinds="NN"/>
+<npp:symbol key="b" symdef="6" kind="line" points="-35.1,3.58 -33.1,3.9" kinds="NN"/>
+<npp:symbol key="c" symdef="6" kind="line" points="-19.46,-7.54 -18.46,-6.26" kinds="NN"/>
+<npp:symbol key="d" symdef="6" kind="line" points="-22.34,-5.66 -21.78,-4.18" kinds="NN"/>
+<npp:symbol key="e" symdef="6" kind="line" points="-25.42,-4.54 -24.74,-2.78" kinds="NN"/>
+<npp:symbol key="f" symdef="6" kind="line" points="-28.74,-4.06 -28.7,-2.82" kinds="NN"/>
+<npp:symbol key="g" symdef="6" kind="line" points="-32.1,-4.06 -32.7,-2.22" kinds="NN"/>
+<npp:symbol key="h" symdef="6" kind="line" points="-35.38,-4.58 -36.62,-1.86" kinds="NN"/>
+<npp:symbol key="i" symdef="6" kind="line" points="-38.34,-5.66 -39.74,-3.26" kinds="NN"/>
+<npp:symbol key="j" symdef="6" kind="line" points="-41.34,-7.58 -42.26,-6.3" kinds="NN"/>
+<npp:symbol key="k" symdef="6" kind="line" points="-43.66,-10.82 -45.82,-9.78" kinds="NN"/>
+<npp:symbol key="l" symdef="6" kind="line" points="-43.62,-16.46 -45.7,-17.78" kinds="NN"/>
+<npp:symbol key="m" symdef="6" kind="line" points="-41.26,-19.54 -43.3,-21.42" kinds="NN"/>
+<npp:symbol key="n" symdef="6" kind="line" points="-38.34,-21.5 -39.14,-23.46" kinds="NN"/>
+<npp:symbol key="o" symdef="6" kind="line" points="-35.3,-22.5 -35.46,-24.06" kinds="NN"/>
+<npp:symbol key="p" symdef="6" kind="line" points="-32.02,-23.1 -32.14,-24.5" kinds="NN"/>
+<npp:symbol key="q" symdef="6" kind="line" points="-28.78,-23.1 -28.34,-24.34" kinds="NN"/>
+<npp:symbol key="r" symdef="6" kind="line" points="-25.38,-22.54 -24.86,-23.94" kinds="NN"/>
+<npp:symbol key="s" symdef="6" kind="line" points="-22.38,-21.5 -21.34,-23.1" kinds="NN"/>
+<npp:symbol key="t" symdef="6" kind="line" points="-19.46,-19.54 -18.18,-20.94" kinds="NN"/>
+<npp:symbol key="u" symdef="6" kind="line" points="-17.14,-16.42 -15.9,-16.66" kinds="NN"/>
+<npp:symbol key="v" symdef="6" kind="line" points="-17.14,-10.78 -14.82,-9.74" kinds="NN"/>
+<npp:symbol key="w" symdef="2" kind="line" points="5.76,19.04 21.44,19.84 9.28,14.64 21.76,13.52 34.56,19.92 24.96,22.96 31.92,12.96 40.56,26.24 9.92,27.6" kinds="NCCCCCCCN"/>
+<npp:symbol key="x" symdef="6" kind="line" points="7.5,21.86 7.5,24.3" kinds="NN"/>
+<npp:symbol key="y" symdef="6" kind="line" points="10.54,22.1 10.42,24.3" kinds="NN"/>
+<npp:symbol key="z" symdef="6" kind="line" points="13.42,22.14 13.26,24.66" kinds="NN"/>
+<npp:symbol key="10" symdef="6" kind="line" points="16.38,22.26 16.1,24.46" kinds="NN"/>
+<npp:symbol key="11" symdef="6" kind="line" points="19.3,22.42 19.26,23.98" kinds="NN"/>
+<npp:symbol key="12" symdef="6" kind="line" points="21.02,16.86 21.62,15.34" kinds="NN"/>
+<npp:symbol key="13" symdef="6" kind="line" points="18.62,15.9 19.1,14.74" kinds="NN"/>
+<npp:symbol key="14" symdef="6" kind="line" points="16.26,15.06 17.22,13.46" kinds="NN"/>
+<npp:symbol key="15" symdef="6" kind="line" points="14.06,13.98 15.06,11.58" kinds="NN"/>
+<npp:symbol key="16" symdef="6" kind="line" points="11.38,17.02 11.46,18.18" kinds="NN"/>
+<npp:symbol key="17" symdef="6" kind="line" points="11.78,12.98 12.9,11.14" kinds="NN"/>
+<npp:symbol key="18" symdef="6" kind="line" points="14.3,16.78 14.42,18.18" kinds="NN"/>
+<npp:symbol key="19" symdef="6" kind="line" points="17.14,16.54 17.38,18.18" kinds="NN"/>
+<npp:symbol key="1A" symdef="6" kind="line" points="20.02,16.3 20.3,18.78" kinds="NN"/>
+<npp:symbol key="1B" symdef="6" kind="line" points="22.22,16.58 20.86,18.5" kinds="NN"/>
+<npp:symbol key="1C" symdef="6" kind="line" points="24.54,17.94 22.98,20.74" kinds="NN"/>
+<npp:symbol key="1D" symdef="6" kind="line" points="26.94,19.02 23.86,21.02" kinds="NN"/>
+<npp:symbol key="1E" symdef="6" kind="line" points="26.06,20.06 25.9,18.14" kinds="NN"/>
+<npp:symbol key="1F" symdef="6" kind="line" points="27.98,22.9 30.1,24.34" kinds="NN"/>
+<npp:symbol key="1G" symdef="6" kind="line" points="29.7,20.66 31.82,23.14" kinds="NN"/>
+<npp:symbol key="1H" symdef="6" kind="line" points="29.02,19.18 28.66,14.94" kinds="NN"/>
+<npp:symbol key="1I" symdef="6" kind="line" points="31.74,21.46 31.1,22.78" kinds="NN"/>
+<npp:symbol key="1J" symdef="6" kind="line" points="31.86,18.1 31.22,16.22" kinds="NN"/>
+<npp:symbol key="1K" symdef="6" kind="line" points="29.3,20.22 27.94,21.58" kinds="NN"/>
+<npp:symbol key="1L" symdef="6" kind="line" points="32.9,15.9 36.18,18.5" kinds="NN"/>
+<npp:symbol key="1M" symdef="6" kind="line" points="30.66,15.82 27.86,17.42" kinds="NN"/>
+<npp:symbol key="1N" symdef="6" kind="line" points="31.98,17.9 29.1,19.78" kinds="NN"/>
+<npp:symbol key="1O" symdef="6" kind="line" points="33.34,19.98 31.98,21.78" kinds="NN"/>
+<npp:symbol key="1P" symdef="6" kind="line" points="34.7,21.98 32.42,23.14" kinds="NN"/>
+<npp:symbol key="1Q" symdef="6" kind="line" points="36.22,24.14 33.38,27.62" kinds="NN"/>
+<npp:symbol key="1R" symdef="6" kind="line" points="37.3,26.18 35.34,27.98" kinds="NN"/>
+<npp:symbol key="1S" symdef="6" kind="line" points="38.5,23.82 38.94,20.18" kinds="NN"/>
+<npp:symbol key="1T" symdef="6" kind="line" points="35.46,23.82 35.5,22.62" kinds="NN"/>
+<npp:symbol key="1U" symdef="6" kind="line" points="32.46,24.06 32.38,23.38" kinds="NN"/>
+<npp:symbol key="1V" symdef="6" kind="line" points="29.54,24.34 29.42,23.14" kinds="NN"/>
+<npp:symbol key="1W" symdef="6" kind="line" points="26.58,24.42 26.5,23.5" kinds="NN"/>
+<npp:symbol key="1X" symdef="6" kind="line" points="23.58,24.54 23.42,22.82" kinds="NN"/>
+<npp:symbol key="1Y" symdef="6" kind="line" points="20.66,24.66 20.74,23.46" kinds="NN"/>
+<npp:symbol key="1Z" symdef="6" kind="line" points="17.7,24.82 17.7,22.82" kinds="NN"/>
+<npp:symbol key="1a" symdef="6" kind="line" points="14.74,24.9 14.74,23.14" kinds="NN"/>
+<npp:symbol key="1b" symdef="6" kind="line" points="11.74,25.18 11.74,23.3" kinds="NN"/>
+<npp:symbol key="1c" symdef="2" kind="line" points="-.12,-.36 5.08,5.56" kinds="NN"/>
+<npp:symbol key="1d" symdef="2" kind="line" points="9.4,-1.72 12.76,2.28" kinds="NN"/>
+<npp:symbol key="1e" symdef="2" kind="line" points="13.08,-1.88 16.28,1.8" kinds="NN"/>
+<npp:symbol key="1f" symdef="2" kind="line" points="17.16,-1.64 18.12,-.36" kinds="NN"/>
+<npp:symbol key="1g" symdef="2" kind="line" points="21.64,-1.64 22.2,-.68" kinds="NN"/>
+<npp:symbol key="1h" symdef="2" kind="line" points="23.64,-1.72 23.96,-1.32" kinds="NN"/>
+<npp:symbol key="1i" symdef="2" kind="line" points="3.88,-.6 8.84,5.32" kinds="NN"/>
+<npp:symbol key="1j" symdef="3" kind="line" points="-.84,-10.92 4.36,-5" kinds="NN"/>
+<npp:symbol key="1k" symdef="3" kind="line" points="8.68,-12.28 12.04,-8.28" kinds="NN"/>
+<npp:symbol key="1l" symdef="3" kind="line" points="12.36,-12.44 15.56,-8.76" kinds="NN"/>
+<npp:symbol key="1m" symdef="3" kind="line" points="16.44,-12.2 17.4,-10.92" kinds="NN"/>
+<npp:symbol key="1n" symdef="3" kind="line" points="20.92,-12.2 21.48,-11.24" kinds="NN"/>
+<npp:symbol key="1o" symdef="3" kind="line" points="22.92,-12.28 23.24,-11.88" kinds="NN"/>
+<npp:symbol key="1p" symdef="3" kind="line" points="3.16,-11.16 8.12,-5.24" kinds="NN"/>
+<npp:symbol key="1q" symdef="3" kind="line" points="25.23,-12.35 25.85,-12.37" kinds="NN"/>
+<npp:symbol key="1r" symdef="3" kind="line" points="28.13,-12.35 28.49,-12.35" kinds="NN"/>
+<npp:symbol key="1s" symdef="3" kind="line" points="31.21,-12.33 31.21,-12.33" kinds="NN"/>
+<npp:symbol key="1t" symdef="4" kind="line" points="-2.7,-19.12 2.5,-13.2" kinds="NN"/>
+<npp:symbol key="1u" symdef="4" kind="line" points="6.82,-20.48 10.18,-16.48" kinds="NN"/>
+<npp:symbol key="1v" symdef="4" kind="line" points="10.5,-20.64 13.7,-16.96" kinds="NN"/>
+<npp:symbol key="1w" symdef="4" kind="line" points="14.58,-20.4 15.54,-19.12" kinds="NN"/>
+<npp:symbol key="1x" symdef="4" kind="line" points="19.06,-20.4 19.62,-19.44" kinds="NN"/>
+<npp:symbol key="1y" symdef="4" kind="line" points="21.06,-20.48 21.38,-20.08" kinds="NN"/>
+<npp:symbol key="1z" symdef="4" kind="line" points="1.3,-19.36 6.26,-13.44" kinds="NN"/>
+<npp:symbol key="20" symdef="4" kind="line" points="23.37,-20.55 23.99,-20.57" kinds="NN"/>
+<npp:symbol key="21" symdef="4" kind="line" points="26.27,-20.55 26.63,-20.55" kinds="NN"/>
+<npp:symbol key="22" symdef="4" kind="line" points="29.35,-20.53 29.35,-20.53" kinds="NN"/>
+<npp:symbol key="23" symdef="5" kind="line" points="-15.34,-26.64 -10.14,-20.72" kinds="NN"/>
+<npp:symbol key="24" symdef="5" kind="line" points="-5.82,-28 -2.46,-24" kinds="NN"/>
+<npp:symbol key="25" symdef="5" kind="line" points="-2.14,-28.16 1.06,-24.48" kinds="NN"/>
+<npp:symbol key="26" symdef="5" kind="line" points="1.94,-27.92 2.9,-26.64" kinds="NN"/>
+<npp:symbol key="27" symdef="5" kind="line" points="6.42,-27.92 6.98,-26.96" kinds="NN"/>
+<npp:symbol key="28" symdef="5" kind="line" points="8.42,-28 8.74,-27.6" kinds="NN"/>
+<npp:symbol key="29" symdef="5" kind="line" points="-11.34,-26.88 -6.38,-20.96" kinds="NN"/>
+<npp:symbol key="2A" symdef="2" kind="line" points="22.58,5.56 22.9,6.44 23.86,6.44 24.18,5.48" kinds="NCCN"/>
+<npp:symbol key="2B" symdef="3" kind="line" points="31.7,-4.92 32.02,-4.04 32.98,-4.04 33.3,-5" kinds="NCCN"/>
+</npp:map>
+</npp:document>
+</metadata>
+<sodipodi:namedview>
+<inkscape:page x="0" y="0" width="90.92418" height="62.79836"/>
+</sodipodi:namedview>
+<defs>
+<color-profile id="cmyk" name="cmyk" xlink:href="data:application/vnd.iccprofile;base64,AAACBAAAAAACEAAAcHJ0ckNNWUtMYWIgB+oACwAEAAAAAAAAYWNzcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPbWAAEAAAAA0y0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEZGVzYwAAALQAAABmY3BydAAAARwAAAAhd3RwdAAAAUAAAAAUQTJCMAAAAVQAAACwZGVzYwAAAAAAAAAMRGV2aWNlIENNWUsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZXh0AAAAAE5vIGNvcHlyaWdodCwgdXNlIGZyZWVseQAAAABYWVogAAAAAAAA9tYAAQAAAADTLW1mdDIAAAAABAMCAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAACAAIAAP//AAD//wAA//8AAP///wCAAX/6AACAAIAA+OZwQN1gAACAAIAAmW/djkN6AACAAIAAinLQ0cXhAACAAIAA5zJNVnEDAACAAIAA3/Awt9D6AACAAIAAS2bETQ/yAACAAIAAAACAAIAAAACAAIAAAAD//wAA//8AAP//"/>
+<clipPath id="f">
+<path d="M-46845-31679h90924v62798h-90924z"/>
+</clipPath>
+<path id="b" style="fill:none;stroke-width:150;stroke-miterlimit:5" d="M-630 0H740L0 2260-630-10"/>
+<path id="c" style="fill:none;stroke-width:150;stroke-miterlimit:5" d="M-630 0H740L0 2260-630-10"/>
+<path id="d" style="fill:none;stroke-width:150;stroke-miterlimit:5" d="M-630 0H740L0 2260-630-10"/>
+<path id="e" style="fill:none;stroke-width:150;stroke-miterlimit:5" d="M-630 0H740L0 2260-630-10"/>
+<g id="a">
+<g data-m="1">
+<g style="fill:#000;fill:#000 icc-color(cmyk,0,0,0,1);stroke:#000;stroke:#000 icc-color(cmyk,0,0,0,1)" data-c="0">
+<g style="fill:none;stroke-width:200;stroke-linejoin:bevel" data-s="2">
+<path data-k="1" d="M-39160 19480c2040 1100 3970 3760 5610 4890 1030 710 1950 820 2710-410 1710-2820 2100-9320 4400-6960 1620 1660 2480 4760 3760 6000 600 590 1310 760 2240 160 1120-740 1850-2790 2800-1840 620 620 1650 1190 2580 1730 140-6610 10430-3300 9180-2610"/>
+<path data-k="2" d="M-37890 4190c10-3120 4310-5660 9550-5630 5230 20 9510 2590 9490 5720-10 3110-4310 5650-9540 5620-5240-20-9520-2590-9500-5710z"/>
+<path data-k="3" d="M-41720-13640c0 3910 5110 7120 11360 7120 6240 0 11360-3210 11360-7120 0-3920-5120-7120-11360-7120-6250 0-11360 3200-11360 7120z"/>
+<path data-k="w" d="M5760 19040l15680 800-12160-5200 12480-1120 12800 6400-9600 3040 6960-10000 8640 13280-30640 1360"/>
+<path data-k="1c" d="M-120-360l5200 5920"/>
+<path data-k="1d" d="M9400-1720l3360 4000"/>
+<path data-k="1e" d="M13080-1880l3200 3680"/>
+<path data-k="1f" d="M17160-1640l960 1280"/>
+<path data-k="1g" d="M21640-1640l560 960"/>
+<path data-k="1h" d="M23640-1720l320 400"/>
+<path data-k="1i" d="M3880-600l4960 5920"/>
+<path data-k="2A" d="M22580 5560l320 880h960l320-960"/>
+</g>
+<g style="fill:none;stroke-width:200;stroke-linejoin:bevel" data-s="3">
+<path data-k="1j" d="M-840-10920l5200 5920"/>
+<path data-k="1k" d="M8680-12280l3360 4000"/>
+<path data-k="1l" d="M12360-12440l3200 3680"/>
+<path data-k="1m" d="M16440-12200l960 1280"/>
+<path data-k="1n" d="M20920-12200l560 960"/>
+<path data-k="1o" d="M22920-12280l320 400"/>
+<path data-k="1p" d="M3160-11160l4960 5920"/>
+<path data-k="1q" d="M25230-12350l620-20"/>
+<path data-k="1r" d="M28130-12350h360"/>
+<path data-k="2B" d="M31700-4920l320 880h960l320-960"/>
+</g>
+<g style="fill:none;stroke-width:300;stroke-linejoin:bevel" data-s="4">
+<g data-k="1t">
+<path d="M-2700-19120l1297 1477"/>
+<path d="M-1073-17268l1946 2216"/>
+<path d="M1203-14677l1297 1477"/>
+</g>
+<g data-k="1u">
+<path d="M6820-20480l1519 1809"/>
+<path d="M8661-18289l1519 1809"/>
+</g>
+<g data-k="1v">
+<path d="M10500-20640l1436 1651"/>
+<path d="M12264-18611l1436 1651"/>
+</g>
+<path data-k="1w" d="M14580-20400l960 1280"/>
+<path data-k="1x" d="M19060-20400l560 960"/>
+<path data-k="1y" d="M21060-20480l320 400"/>
+<g data-k="1z">
+<path d="M1300-19360l1234 1472"/>
+<path d="M2855-17504l1850 2208"/>
+<path d="M5026-14912l1234 1472"/>
+</g>
+<path data-k="20" d="M23370-20550l620-20"/>
+<path data-k="21" d="M26270-20550h360"/>
+</g>
+<g data-s="5">
+<g data-k="23">
+<path style="fill:none;stroke-width:300;stroke-linejoin:bevel" d="M-15340-26640l644 733"/>
+<path style="fill:none;stroke-width:300;stroke-linejoin:bevel;stroke-dasharray:2514.104 300" d="M-14498-25682l3516 4004"/>
+<path style="fill:none;stroke-width:300;stroke-linejoin:bevel" d="M-10784-21453l644 733"/>
+</g>
+<g style="fill:none;stroke-width:300;stroke-linejoin:bevel" data-k="24">
+<path d="M-5820-28000l744 885"/>
+<path d="M-4884-26885l1488 1770"/>
+<path d="M-3204-24885l744 885"/>
+</g>
+<g style="fill:none;stroke-width:300;stroke-linejoin:bevel" data-k="25">
+<path d="M-2140-28160l702 807"/>
+<path d="M-1242-27127l1404 1614"/>
+<path d="M358-25287l702 807"/>
+</g>
+<path style="fill:none;stroke-width:300;stroke-linejoin:bevel" data-k="26" d="M1940-27920l960 1280"/>
+<path style="fill:none;stroke-width:300;stroke-linejoin:bevel" data-k="27" d="M6420-27920l560 960"/>
+<path style="fill:none;stroke-width:300;stroke-linejoin:bevel" data-k="28" d="M8420-28000l320 400"/>
+<g data-k="29">
+<path style="fill:none;stroke-width:300;stroke-linejoin:bevel" d="M-11340-26880l612 731"/>
+<path style="fill:none;stroke-width:300;stroke-linejoin:bevel;stroke-dasharray:2458.29 300" d="M-10535-25919l3350 3998"/>
+<path style="fill:none;stroke-width:300;stroke-linejoin:bevel" d="M-6992-21691l612 731"/>
+</g>
+</g>
+</g>
+<g style="fill:#f00;fill:#f00 icc-color(cmyk,0,1,1,0);stroke:#f00;stroke:#f00 icc-color(cmyk,0,1,1,0)" data-c="1">
+<g style="fill:none;stroke-width:50;stroke-linejoin:bevel" data-s="6">
+<path data-k="4" d="M-39740 22660l-840 1320"/>
+<path data-k="5" d="M-38140 24060l-1040 2080"/>
+<path data-k="6" d="M-36340 25740l-1120 1480"/>
+<path data-k="7" d="M-32340 27700l-40 1200"/>
+<path data-k="8" d="M-27940 24100l2200 1240"/>
+<path data-k="9" d="M-26900 21180l720 560"/>
+<path data-k="A" d="M-26220 18860l560 480"/>
+<path data-k="B" d="M-28380 18900l-360 520"/>
+<path data-k="C" d="M-27260 20620l-1080 1240"/>
+<path data-k="D" d="M-25900 23220l-880 760"/>
+<path data-k="E" d="M-21100 26100l240 1520"/>
+<path data-k="F" d="M-17180 23420l1480 1720"/>
+<path data-k="G" d="M-18180 24100l-680 1520"/>
+<path data-k="H" d="M-12540 22260l2160 1600"/>
+<path data-k="I" d="M-11820 21740l680 3000"/>
+<path data-k="J" d="M-10140 21460l-440 2480"/>
+<path data-k="K" d="M-8060 21820l-800 3520"/>
+<path data-k="L" d="M-35340 4780l1720-880"/>
+<path data-k="M" d="M-34060 6020l1040-1520"/>
+<path data-k="N" d="M-32020 6980l360-2120"/>
+<path data-k="O" d="M-29620 7380l200-2160"/>
+<path data-k="P" d="M-27180 7380l-280-2280"/>
+<path data-k="Q" d="M-24740 6940l-720-2400"/>
+<path data-k="R" d="M-22580 6220l-40-160"/>
+<path data-k="S" d="M-22780 6020l-1040-2080"/>
+<path data-k="T" d="M-21580 4980l-1640-1160"/>
+<path data-k="U" d="M-21660 3700l-1520 1160"/>
+<path data-k="V" d="M-22820 2540l-1320 2040"/>
+<path data-k="W" d="M-24780 1620l-680 2280"/>
+<path data-k="X" d="M-27100 1300l-200 2400"/>
+<path data-k="Y" d="M-29660 1220l400 2480"/>
+<path data-k="Z" d="M-31940 1660l960 1560"/>
+<path data-k="a" d="M-34020 2500l1640 1240"/>
+<path data-k="b" d="M-35100 3580l2000 320"/>
+<path data-k="c" d="M-19460-7540l1000 1280"/>
+<path data-k="d" d="M-22340-5660l560 1480"/>
+<path data-k="e" d="M-25420-4540l680 1760"/>
+<path data-k="f" d="M-28740-4060l40 1240"/>
+<path data-k="g" d="M-32100-4060l-600 1840"/>
+<path data-k="h" d="M-35380-4580l-1240 2720"/>
+<path data-k="i" d="M-38340-5660l-1400 2400"/>
+<path data-k="j" d="M-41340-7580l-920 1280"/>
+<path data-k="k" d="M-43660-10820l-2160 1040"/>
+<path data-k="l" d="M-43620-16460l-2080-1320"/>
+<path data-k="m" d="M-41260-19540l-2040-1880"/>
+<path data-k="n" d="M-38340-21500l-800-1960"/>
+<path data-k="o" d="M-35300-22500l-160-1560"/>
+<path data-k="p" d="M-32020-23100l-120-1400"/>
+<path data-k="q" d="M-28780-23100l440-1240"/>
+<path data-k="r" d="M-25380-22540l520-1400"/>
+<path data-k="s" d="M-22380-21500l1040-1600"/>
+<path data-k="t" d="M-19460-19540l1280-1400"/>
+<path data-k="u" d="M-17140-16420l1240-240"/>
+<path data-k="v" d="M-17140-10780l2320 1040"/>
+<path data-k="x" d="M7500 21860v2440"/>
+<path data-k="y" d="M10540 22100l-120 2200"/>
+<path data-k="z" d="M13420 22140l-160 2520"/>
+<path data-k="10" d="M16380 22260l-280 2200"/>
+<path data-k="11" d="M19300 22420l-40 1560"/>
+<path data-k="12" d="M21020 16860l600-1520"/>
+<path data-k="13" d="M18620 15900l480-1160"/>
+<path data-k="14" d="M16260 15060l960-1600"/>
+<path data-k="15" d="M14060 13980l1000-2400"/>
+<path data-k="16" d="M11380 17020l80 1160"/>
+<path data-k="17" d="M11780 12980l1120-1840"/>
+<path data-k="18" d="M14300 16780l120 1400"/>
+<path data-k="19" d="M17140 16540l240 1640"/>
+<path data-k="1A" d="M20020 16300l280 2480"/>
+<path data-k="1B" d="M22220 16580l-1360 1920"/>
+<path data-k="1C" d="M24540 17940l-1560 2800"/>
+<path data-k="1D" d="M26940 19020l-3080 2000"/>
+<path data-k="1E" d="M26060 20060l-160-1920"/>
+<path data-k="1F" d="M27980 22900l2120 1440"/>
+<path data-k="1G" d="M29700 20660l2120 2480"/>
+<path data-k="1H" d="M29020 19180l-360-4240"/>
+<path data-k="1I" d="M31740 21460l-640 1320"/>
+<path data-k="1J" d="M31860 18100l-640-1880"/>
+<path data-k="1K" d="M29300 20220l-1360 1360"/>
+<path data-k="1L" d="M32900 15900l3280 2600"/>
+<path data-k="1M" d="M30660 15820l-2800 1600"/>
+<path data-k="1N" d="M31980 17900l-2880 1880"/>
+<path data-k="1O" d="M33340 19980l-1360 1800"/>
+<path data-k="1P" d="M34700 21980l-2280 1160"/>
+<path data-k="1Q" d="M36220 24140l-2840 3480"/>
+<path data-k="1R" d="M37300 26180l-1960 1800"/>
+<path data-k="1S" d="M38500 23820l440-3640"/>
+<path data-k="1T" d="M35460 23820l40-1200"/>
+<path data-k="1U" d="M32460 24060l-80-680"/>
+<path data-k="1V" d="M29540 24340l-120-1200"/>
+<path data-k="1W" d="M26580 24420l-80-920"/>
+<path data-k="1X" d="M23580 24540l-160-1720"/>
+<path data-k="1Y" d="M20660 24660l80-1200"/>
+<path data-k="1Z" d="M17700 24820v-2000"/>
+<path data-k="1a" d="M14740 24900v-1760"/>
+<path data-k="1b" d="M11740 25180v-1880"/>
+</g>
+</g>
+<g style="fill:#0f0;fill:#0f0 icc-color(cmyk,1,0,1,0);stroke:#0f0;stroke:#0f0 icc-color(cmyk,1,0,1,0)" data-c="2">
+<g data-s="2">
+<g data-k="1">
+<use xlink:href="#b" transform="translate(-37322 20849)rotate(42.167)"/>
+<use xlink:href="#b" transform="translate(-34861 23255)rotate(44.633)"/>
+<use xlink:href="#b" transform="translate(-32264 24895)rotate(-.96)"/>
+<use xlink:href="#b" transform="translate(-30377 23047)rotate(-67.202)"/>
+<use xlink:href="#b" transform="translate(-29457 20399)rotate(-72.948)"/>
+<use xlink:href="#b" transform="translate(-28547 17744)rotate(-66.331)"/>
+<use xlink:href="#b" transform="translate(-26374 17073)rotate(47.96)"/>
+<use xlink:href="#b" transform="translate(-24824 19400)rotate(62.631)"/>
+<use xlink:href="#b" transform="translate(-23516 21877)rotate(58.677)"/>
+<use xlink:href="#b" transform="translate(-21365 23524)rotate(-8.058)"/>
+<use xlink:href="#b" transform="translate(-19115 21770)rotate(-49.668)"/>
+<use xlink:href="#b" transform="translate(-16727 22043)rotate(33.379)"/>
+<use xlink:href="#b" transform="translate(-14681 21227)rotate(-67.288)"/>
+<g>
+<use xlink:href="#b" transform="translate(-12672 19400)rotate(-23.238)"/>
+<use xlink:href="#b" transform="translate(-9989 19007)rotate(.667)"/>
+</g>
+<use xlink:href="#b" transform="translate(-7329 19438)rotate(17.166)"/>
+</g>
+<g data-k="2">
+<use xlink:href="#b" transform="translate(-37351 2331)rotate(-60.053)"/>
+<use xlink:href="#b" transform="translate(-35280 320)rotate(-31.746)"/>
+<use xlink:href="#b" transform="translate(-32634-849)rotate(-16.753)"/>
+<use xlink:href="#b" transform="translate(-29789-1382)rotate(-5.811)"/>
+<use xlink:href="#b" transform="translate(-26895-1369)rotate(6.344)"/>
+<use xlink:href="#b" transform="translate(-24056-809)rotate(17.267)"/>
+<use xlink:href="#b" transform="translate(-21420 384)rotate(32.26)"/>
+<use xlink:href="#b" transform="translate(-19369 2416)rotate(60.611)"/>
+<use xlink:href="#b" transform="translate(-19390 6137)rotate(119.997)"/>
+<use xlink:href="#b" transform="translate(-21463 8144)rotate(148.269)"/>
+<use xlink:href="#b" transform="translate(-24108 9310)rotate(163.24)"/>
+<use xlink:href="#b" transform="translate(-26951 9843)rotate(175.943)"/>
+<use xlink:href="#b" transform="translate(-29843 9828)rotate(-173.668)"/>
+<use xlink:href="#b" transform="translate(-32681 9269)rotate(-162.761)"/>
+<use xlink:href="#b" transform="translate(-35315 8080)rotate(-147.79)"/>
+<use xlink:href="#b" transform="translate(-37369 6053)rotate(-119.45)"/>
+</g>
+<g data-k="3">
+<use xlink:href="#b" transform="translate(-41237-11597)rotate(65.492)"/>
+<use xlink:href="#b" transform="translate(-39222-9203)rotate(38.55)"/>
+<use xlink:href="#b" transform="translate(-36495-7659)rotate(21.96)"/>
+<g>
+<use xlink:href="#b" transform="translate(-33482-6798)rotate(10.163)"/>
+<use xlink:href="#b" transform="translate(-30361-6520)rotate(.917)"/>
+</g>
+<use xlink:href="#b" transform="translate(-27240-6798)rotate(-10.17)"/>
+<use xlink:href="#b" transform="translate(-24227-7660)rotate(-21.958)"/>
+<use xlink:href="#b" transform="translate(-21500-9204)rotate(-38.526)"/>
+<use xlink:href="#b" transform="translate(-19484-11597)rotate(-65.458)"/>
+<use xlink:href="#b" transform="translate(-19482-15684)rotate(-114.518)"/>
+<use xlink:href="#b" transform="translate(-21498-18079)rotate(-141.489)"/>
+<use xlink:href="#b" transform="translate(-24225-19622)rotate(-158.075)"/>
+<use xlink:href="#b" transform="translate(-27239-20483)rotate(-169.854)"/>
+<g>
+<use xlink:href="#b" transform="translate(-30361-20760)rotate(179.085)"/>
+<use xlink:href="#b" transform="translate(-33483-20483)rotate(169.861)"/>
+</g>
+<use xlink:href="#b" transform="translate(-36496-19623)rotate(158.073)"/>
+<use xlink:href="#b" transform="translate(-39224-18080)rotate(141.465)"/>
+<use xlink:href="#b" transform="translate(-41239-15684)rotate(114.484)"/>
+</g>
+<g data-k="w">
+<g>
+<use xlink:href="#b" transform="translate(7720 19140)rotate(2.921)"/>
+<use xlink:href="#b" transform="translate(10660 19290)rotate(2.921)"/>
+<use xlink:href="#b" transform="translate(13600 19440)rotate(2.921)"/>
+<use xlink:href="#b" transform="translate(16540 19590)rotate(2.921)"/>
+<use xlink:href="#b" transform="translate(19480 19740)rotate(2.921)"/>
+</g>
+<g>
+<use xlink:href="#b" transform="translate(19569 19040)rotate(-156.847)"/>
+<use xlink:href="#b" transform="translate(16763 17840)rotate(-156.847)"/>
+<use xlink:href="#b" transform="translate(13957 16640)rotate(-156.847)"/>
+<use xlink:href="#b" transform="translate(11151 15440)rotate(-156.847)"/>
+</g>
+<g>
+<use xlink:href="#b" transform="translate(11200 14468)rotate(-5.128)"/>
+<use xlink:href="#b" transform="translate(14080 14209)rotate(-5.128)"/>
+<use xlink:href="#b" transform="translate(16960 13951)rotate(-5.128)"/>
+<use xlink:href="#b" transform="translate(19840 13692)rotate(-5.128)"/>
+</g>
+<g>
+<use xlink:href="#b" transform="translate(23729 14505)rotate(26.565)"/>
+<use xlink:href="#b" transform="translate(26683 15982)rotate(26.565)"/>
+<use xlink:href="#b" transform="translate(29637 17458)rotate(26.565)"/>
+<use xlink:href="#b" transform="translate(32591 18935)rotate(26.565)"/>
+</g>
+<g>
+<use xlink:href="#b" transform="translate(32640 20528)rotate(162.429)"/>
+<use xlink:href="#b" transform="translate(29760 21440)rotate(162.429)"/>
+<use xlink:href="#b" transform="translate(26880 22352)rotate(162.429)"/>
+</g>
+<g>
+<use xlink:href="#b" transform="translate(26031 21422)rotate(-55.162)"/>
+<use xlink:href="#b" transform="translate(27637 19114)rotate(-55.162)"/>
+<use xlink:href="#b" transform="translate(29243 16806)rotate(-55.162)"/>
+<use xlink:href="#b" transform="translate(30849 14498)rotate(-55.162)"/>
+</g>
+<g>
+<use xlink:href="#b" transform="translate(33000 14620)rotate(56.952)"/>
+<use xlink:href="#b" transform="translate(34620 17110)rotate(56.952)"/>
+<use xlink:href="#b" transform="translate(36240 19600)rotate(56.952)"/>
+<use xlink:href="#b" transform="translate(37860 22090)rotate(56.952)"/>
+<use xlink:href="#b" transform="translate(39480 24580)rotate(56.952)"/>
+</g>
+<g>
+<use xlink:href="#b" transform="translate(38583 26328)rotate(177.459)"/>
+<use xlink:href="#b" transform="translate(35618 26459)rotate(177.459)"/>
+<use xlink:href="#b" transform="translate(32653 26591)rotate(177.459)"/>
+<use xlink:href="#b" transform="translate(29688 26723)rotate(177.459)"/>
+<use xlink:href="#b" transform="translate(26723 26854)rotate(177.459)"/>
+<use xlink:href="#b" transform="translate(23757 26986)rotate(177.459)"/>
+<use xlink:href="#b" transform="translate(20792 27117)rotate(177.459)"/>
+<use xlink:href="#b" transform="translate(17827 27249)rotate(177.459)"/>
+<use xlink:href="#b" transform="translate(14862 27381)rotate(177.459)"/>
+<use xlink:href="#b" transform="translate(11897 27512)rotate(177.459)"/>
+</g>
+</g>
+<g data-k="1c">
+<g>
+<use xlink:href="#b" transform="translate(1366 1331)rotate(48.705)"/>
+<use xlink:href="#b" transform="translate(3594 3869)rotate(48.705)"/>
+</g>
+</g>
+<use data-k="1d" xlink:href="#b" transform="translate(11080 280)rotate(49.97)"/>
+<use data-k="1e" xlink:href="#b" transform="translate(14680-40)rotate(48.991)"/>
+<use data-k="1f" xlink:href="#b" transform="matrix(.6 .8-.8 .6 17640-1000)"/>
+<use data-k="1g" xlink:href="#b" transform="translate(21920-1160)rotate(59.743)"/>
+<use data-k="1h" xlink:href="#b" transform="translate(23800-1520)rotate(51.34)"/>
+<g data-k="1i">
+<g>
+<use xlink:href="#b" transform="translate(5297 1091)rotate(50.042)"/>
+<use xlink:href="#b" transform="translate(7423 3629)rotate(50.042)"/>
+</g>
+</g>
+<g data-k="2A">
+<use xlink:href="#b" transform="translate(22740 6000)rotate(70.017)"/>
+<use xlink:href="#b" transform="translate(23380 6440)"/>
+<use xlink:href="#b" transform="translate(24020 5960)rotate(-71.565)"/>
+</g>
+</g>
+<g data-s="3">
+<g data-k="1j">
+<g>
+<use xlink:href="#c" transform="translate(646-9229)rotate(48.705)"/>
+<use xlink:href="#c" transform="translate(2874-6691)rotate(48.705)"/>
+</g>
+</g>
+<use data-k="1k" xlink:href="#c" transform="translate(10360-10280)rotate(49.97)"/>
+<use data-k="1l" xlink:href="#c" transform="translate(13960-10600)rotate(48.991)"/>
+<use data-k="1m" xlink:href="#c" transform="matrix(.6 .8-.8 .6 16920-11560)"/>
+<use data-k="1n" xlink:href="#c" transform="translate(21200-11720)rotate(59.744)"/>
+<use data-k="1o" xlink:href="#c" transform="translate(23080-12080)rotate(51.34)"/>
+<g data-k="1p">
+<g>
+<use xlink:href="#c" transform="translate(4577-9469)rotate(50.042)"/>
+<use xlink:href="#c" transform="translate(6703-6931)rotate(50.042)"/>
+</g>
+</g>
+<use data-k="1q" xlink:href="#c" transform="translate(25540-12360)rotate(-1.848)"/>
+<use data-k="1r" xlink:href="#c" transform="translate(28310-12350)"/>
+<g data-k="2B">
+<use xlink:href="#c" transform="translate(31860-4480)rotate(70.017)"/>
+<use xlink:href="#c" transform="translate(32500-4040)"/>
+<use xlink:href="#c" transform="translate(33140-4520)rotate(-71.565)"/>
+</g>
+</g>
+<g data-s="4">
+<g data-k="1t">
+<g>
+<use xlink:href="#d" transform="translate(-1238-17455)rotate(48.705)"/>
+<use xlink:href="#d" transform="translate(1038-14865)rotate(48.705)"/>
+</g>
+</g>
+<use data-k="1u" xlink:href="#d" transform="translate(8500-18480)rotate(49.97)"/>
+<use data-k="1v" xlink:href="#d" transform="translate(12100-18800)rotate(48.991)"/>
+<use data-k="1w" xlink:href="#d" transform="matrix(.6 .8-.8 .6 15060-19760)"/>
+<use data-k="1x" xlink:href="#d" transform="translate(19340-19920)rotate(59.743)"/>
+<use data-k="1y" xlink:href="#d" transform="translate(21220-20280)rotate(51.34)"/>
+<g data-k="1z">
+<g>
+<use xlink:href="#d" transform="translate(2694-17696)rotate(50.042)"/>
+<use xlink:href="#d" transform="translate(4866-15104)rotate(50.042)"/>
+</g>
+</g>
+<use data-k="20" xlink:href="#d" transform="translate(23680-20560)rotate(-1.848)"/>
+<use data-k="21" xlink:href="#d" transform="translate(26450-20550)"/>
+</g>
+<g data-s="5">
+<g data-k="23">
+<g>
+<use xlink:href="#e" transform="translate(-13854-24949)rotate(48.705)"/>
+<use xlink:href="#e" transform="translate(-11626-22411)rotate(48.705)"/>
+</g>
+</g>
+<use data-k="24" xlink:href="#e" transform="translate(-4140-26000)rotate(49.97)"/>
+<use data-k="25" xlink:href="#e" transform="translate(-540-26320)rotate(48.991)"/>
+<use data-k="26" xlink:href="#e" transform="matrix(.6 .8-.8 .6 2420-27280)"/>
+<use data-k="27" xlink:href="#e" transform="translate(6700-27440)rotate(59.744)"/>
+<use data-k="28" xlink:href="#e" transform="translate(8580-27800)rotate(51.34)"/>
+<g data-k="29">
+<g>
+<use xlink:href="#e" transform="translate(-9923-25189)rotate(50.042)"/>
+<use xlink:href="#e" transform="translate(-7797-22651)rotate(50.042)"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</defs>
+<view id="page" viewBox="0 0 90.92418 62.79836"/>
+<g transform="matrix(.001 0 0-.001 46.845 31.119)" clip-path="url(#f)">
+<use xlink:href="#a"/>
+</g>
+</svg>
