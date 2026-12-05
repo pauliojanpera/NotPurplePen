@@ -61,7 +61,9 @@ haarukan oma:
   silmukan ajo 47528985526 näytti jo ennen tätä korjausta.
 
 **Tila.** Korjattu haarassa `fix/template-names-without-folders` (0afb3aff) @Paulin pyynnöstä 5.12.: "Tee
-korjaamatta jääneelle bugitiketti. Korjaat sen seuraavaksi". Yhdistäminen `dev`iin odottaa @Paulin sanaa.
+korjaamatta jääneelle bugitiketti. Korjaat sen seuraavaksi". Yhdistetty `dev`iin 5.12. (239437da) @Paulin sanalla:
+"yhdistä 039 deviin". Yhdistämisen puu on täyden ajon 78df1fc4 puu, ja `dev`in Tests-ajo 47536071194 meni läpi
+(Skia 846, MapModel 423, PurplePen 1 298, PDF 134 ja WPF 76 testiä).
 
 (_valinnainen_) **Erotetut alatehtävät**  
 <!-- Tästä tiketistä erotetut korjaukset ja ominaisuudet: tiketti, haara ja se, onko haara yhdistetty tämän tiketin haaraan -->

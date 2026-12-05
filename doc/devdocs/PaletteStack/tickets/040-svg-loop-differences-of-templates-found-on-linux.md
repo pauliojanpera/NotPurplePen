@@ -20,11 +20,11 @@ toleranssin sisällä perusmuodossa ja unionimuodossa, `template2`:n perusmuotoa
   (604, 315) on Chromiumissa (215, 197, 207) ja viitekuvassa (138, 124, 127). Unionimuoto vastaa samaa viitekuvaa
   toleranssin sisällä. Tunnettujen erojen taulukko (`RenderingComparisonTests.KnownDifferences`) on unionimuodon
   tapauksille (@Pauli, 5.12.).
-- **WebKitin `RobotoTest`: tasainen väri.** Selaintarkistuksessa WebKitin kuva eroaa Chromiumin kuvasta 136
-  pikselissä enintään 7 tasoa kolmessa lammessa, jotka pohjakartta `SampleMap.ocd` piirtää. Niiden tasainen
-  vaaleansininen täyttö on Chromiumissa (175, 229, 255) ja WebKitissä (165, 227, 255). Ero ei ole hienojakoisen
-  kuvion sävytystä (`WebKitFineTiles`) eikä mikään muu erotettujen dokumenttien taulukon
-  (`BrowserComparisonTests.SetApart`) syy. Syytä ei ole selvitetty.
+- **WebKitin `RobotoTest`: hienojakoinen kuvio.** Selaintarkistuksessa WebKitin kuva eroaa Chromiumin kuvasta 136
+  pikselissä enintään 7 tasoa kolmessa lammessa, jotka pohjakartta `SampleMap.ocd` piirtää. Niiden
+  vaaleansininen sävy on Chromiumissa (175, 229, 255) ja WebKitissä (165, 227, 255). Sävy on palettivärin Blue kuvio
+  `B`: 0,1 mm:n viivoja 0,3 mm:n laatassa, kuvassa noin puolentoista pikselin levyinen laatta. Chromium sävyttää sen
+  noin 33 %:iin ja WebKit noin 37 %:iin sinisestä.
 
 Erot löytyivät silmukan ajosta 47528985526 (5.12.), joka ajoi tiketin 038 yhdistämisen ilman näiden yhdeksän
 tapauksen viitekuvia.
@@ -42,14 +42,21 @@ kerrotuin eroin.
 `NotPurplePen dev 06a17865 / dev / SVG-silmukka, ubuntu-24.04`
 
 (_valinnainen_) **Ehdotettu korjaus / hypoteesi**  
-- `recursivetempl`: viitekuva tallennetaan silmukan ajosta, jossa sitä ei ole, kuten tiketin 038 yhdeksän.
-- `template2`: valokuva piirretään vinoutettuna ja eri mittakaavoin, joten Chromiumin ja Skian
-  uudelleennäytteistys eroaa sen tarkoissa yksityiskohdissa. Ero hyväksytään tunnettuna erona, mikä laajentaa
-  taulukon perusmuotoon, tai valokuvan piirto muutetaan niin, että ero häviää. Valinta on @Paulin.
-- WebKitin `RobotoTest`: selvitetään, miksi WebKit antaa lampien värin toisin (esimerkiksi värin peittävyys,
-  sekoitustila tai CMYK-värin muunnos), ja sen mukaan korjaus tai erottaminen syineen.
+Korjaus on haarassa `fix/svg-loop-differences-of-templates-found-on-linux`, joka juurtuu `dev`iin (239437da):
+- `template2`: @Pauli: "merkityksetön. tunnettu ero." (5.12.). 1c2c1ed8 lisää tapauksen tunnettuihin eroihin
+  (`RenderingComparisonTests.KnownDifferences`) syyllä `ShearedPhotoResampling` ja 6 pikselillä. Taulukon kommentit
+  sanovat nyt, että se pitää minkä tahansa tapauksen, ei vain unionimuodon.
+- WebKitin `RobotoTest`: ero on syy `WebKitFineTiles` ("WebKit shades a pattern whose tile is a few pixels across
+  darker than Chromium"), jolla `ocad11templatealign`, myös pohjakarttana piirretty kartta, on jo erotettu. 8725c3fd
+  erottaa dokumentin WebKitille tällä syyllä ja 136 pikselillä (`BrowserComparisonTests.SetApart`).
+- `recursivetempl`: d7c809b3 tallentaa viitekuvan silmukan ajosta 47536207646, jossa sitä ei ollut. Chromiumin kuvat
+  `recursivetempl` ja `recursivetempl_union` vastaavat sitä toleranssin sisällä.
+- Täysi ajo `wip/linux/svg-loop-differences-of-templates-found-on-linux` (71adaa1e, `--base dev`) meni läpi:
+  Tests 47537832615, Build 47537832639; Skia 846, MapModel 423, PurplePen 1 298, PDF 134 ja WPF 76 testiä.
+  SVG-silmukka 47537864687 meni läpi: 1 065 läpi, 0 epäonnistunutta, 4 odottavaa ja 17 selaimelle erotettua.
 
-**Tila.** Ei haaraa. Tiketin 038 yhdistäminen `dev`iin (@Pauli, 5.12.) toi erot esiin.
+**Tila.** Korjattu haarassa (d7c809b3). Tiketin 038 yhdistäminen `dev`iin (@Pauli, 5.12.) toi erot esiin.
+Yhdistäminen `dev`iin odottaa @Paulin sanaa.
 
 (_valinnainen_) **Erotetut alatehtävät**  
 <!-- Tästä tiketistä erotetut korjaukset ja ominaisuudet: tiketti, haara ja se, onko haara yhdistetty tämän tiketin haaraan -->
