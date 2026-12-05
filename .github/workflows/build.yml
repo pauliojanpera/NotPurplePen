@@ -178,20 +178,30 @@ jobs:
         git fetch --no-tags origin base
         git -c user.name=ci -c user.email=ci@localhost merge --no-edit FETCH_HEAD
 
+    # global.json, at the root so that it is found from every directory a step
+    # runs dotnet in, names the SDK: the newest patch of the 10.0.1xx feature
+    # band. Without it dotnet takes the newest SDK the image has, whatever
+    # setup-dotnet installs beside it, and the images have come with 11.0.100.
+    # The band is 1xx because the MSBuild of Visual Studio 2022, which the
+    # Tests build uses, takes no newer one. This installs it.
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: '10.0.x'
+        dotnet-version: '10.0.1xx'
 
     # On a Mac, AvPurplePen targets net10.0-macos, which comes from the .NET
     # macOS workload, and each release of the workload builds only with the
     # Xcode whose major and minor version it was made against. The newest
     # release wants an Xcode the runner does not have yet, so the workload is
     # pinned to the newest release whose Xcode it has: 26.5.10318 wants 26.6.
-    # The pin names the manifest's own feature band, 10.0.100, under which
-    # every release of it is published, so it holds whatever 10.0 SDK
-    # setup-dotnet brings. The runner keeps several Xcodes side by side, and
-    # selects one; the one the workload asks for is selected if it is another.
+    # The pin names the manifest's own feature band, 10.0.100, which is the
+    # band of the SDK global.json names. A workload installs into the band of
+    # the SDK that runs it, and the Mono build tools it brings are those of
+    # that band's own .NET: under SDK 11.0.100 they were .NET 11's, and the
+    # build stopped with NETSDK1147, asking for wasm-tools-net10, a WebAssembly
+    # workload that happens to carry .NET 10's. The runner keeps several
+    # Xcodes side by side, and selects one; the one the workload asks for is
+    # selected if it is another.
     - name: Install the macOS workload, and choose the Xcode it builds with
       if: matrix.platform == 'osx-arm64'
       shell: bash

@@ -66,13 +66,24 @@ $catalog += $added
 # packaged for every platform at once -- each run packages the ones its
 # branch names -- so it keeps the newest build of each platform instead,
 # and the platform in each file's name tells them apart.
+#
+# A channel keeps the newest build of each platform too, besides its few
+# most recent: a build is published without its macOS package when the
+# macOS runner is short or the package fails, and the channel then goes on
+# offering the macOS package of the version that last had one, alone of
+# that version's files, however many builds have come since.
 $surviving = @()
 foreach ($group in ($catalog | Group-Object { if ($_.channel -eq 'trial') { "trial/$($_.slug)/$($_.platform)" } else { $_.channel } })) {
     $limit = if ($group.Name -like 'trial/*') { 1 } else { $kept[$group.Name] }
     if (-not $limit) { $limit = 3 }
     $versions = @($group.Group | Sort-Object { [version]$_.version } -Descending |
                   ForEach-Object { $_.version } | Select-Object -Unique | Select-Object -First $limit)
-    $surviving += $group.Group | Where-Object { $_.version -in $versions }
+    $newestOfEachPlatform = @($group.Group | Group-Object platform | ForEach-Object {
+        $_.Group | Sort-Object { [version]$_.version } -Descending | Select-Object -First 1
+    } | ForEach-Object { "$($_.platform)|$($_.version)" })
+    $surviving += $group.Group | Where-Object {
+        $_.version -in $versions -or "$($_.platform)|$($_.version)" -in $newestOfEachPlatform
+    }
 }
 # And only the newest few trials, whole.
 $trialSlugs = @($surviving | Where-Object { $_.channel -eq 'trial' } |
