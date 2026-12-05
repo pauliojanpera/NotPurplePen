@@ -511,6 +511,18 @@ namespace PurplePen.MapModel
         Map map;
         Matrix transform;
 
+        // The map of the template.
+        internal Map Map
+        {
+            get { return map; }
+        }
+
+        // The transformation of the map of the template in the map whose template it is.
+        internal Matrix Transform
+        {
+            get { return transform; }
+        }
+
         public OcadFileTemplate(Map owningMap, TemplateInfo templateInfo)
             : base(owningMap)
         {
@@ -2483,6 +2495,16 @@ namespace PurplePen.MapModel
             Draw(g, rect, renderOpts, throwOnCancel, 0);
         }
 
+        // Draw the map: the palette stack of the map, with its templates, in the color range of the render options. The
+        // stack holds the palette colors that the color range selects, in palette order; when the range starts at the bottom,
+        // the templates below the palette colors of the map and its image layer below them; and when it ends at the top,
+        // its layout layer and the templates above its palette colors above them (PaletteStack.Builder.AddPart). A template
+        // that is a map is a block of the stack, with all its palette colors. The drawing draws the stack (PaletteStack.Draw).
+        // g: the graphics target.
+        // rect: the rectangle of the drawing.
+        // renderOpts: the render options.
+        // throwOnCancel: the cancellation of the drawing, or null.
+        // templateRecursionCount: the depth of the map among the templates: 0 for a map that is no template.
         internal void Draw(IGraphicsTarget g, RectangleF rect, RenderOptions renderOpts, Action throwOnCancel, int templateRecursionCount)
         {
             CheckReadable();
@@ -2496,43 +2518,10 @@ namespace PurplePen.MapModel
             bool startsAtBottom, endsAtTop;
             List<SymColor> drawnColors = SelectColorsToDraw(renderOpts, drawMap, out startsAtBottom, out endsAtTop);
 
-            // Templates below the map (usual OCAD case)
-            if (startsAtBottom && 
-                (renderOpts.renderTemplates == RenderTemplateOption.MapAndTemplates || renderOpts.renderTemplates == RenderTemplateOption.TemplatesOnly) &&
-                this.AnyVisibleTemplates) 
-            {
-                DrawTemplates(g, rect, renderOpts, throwOnCancel, false, templateRecursionCount);
-            }
-
-            if (drawMap) { 
-                if (renderOpts.showSymbolBounds && !g.HasPen(boundsPenKey))
-                    GraphicsUtil.CreateSolidPen(g, boundsPenKey, CmykColor.FromRgba(1.0F, 0, 0, 0.392157F), 0.01F, LineStyle.Mitered);
-
-                // Draw the image layer.
-                if (startsAtBottom) {
-                    DrawColor(g, this.ImageColor, rect, renderOpts, throwOnCancel);
-                    if (throwOnCancel != null)
-                        throwOnCancel();
-                }
-
-                // Draw the palette colors, in palette order, beside the graphics target.
-                DrawPaletteColors(g, drawnColors, rect, renderOpts, throwOnCancel);
-
-                if (endsAtTop && !layoutHidden) {
-                    // Draw the layout layer.
-                    DrawColor(g, this.LayoutColor, rect, renderOpts, throwOnCancel);
-                    if (throwOnCancel != null)
-                        throwOnCancel();
-                }
-            }
-
-            // Templates above the map (OOM case)
-            if (endsAtTop && 
-                (renderOpts.renderTemplates == RenderTemplateOption.MapAndTemplates || renderOpts.renderTemplates == RenderTemplateOption.TemplatesOnly) &&
-                this.AnyVisibleTemplates) 
-            {
-                DrawTemplates(g, rect, renderOpts, throwOnCancel, true, templateRecursionCount);
-            }
+            PaletteStack.Builder builder = new PaletteStack.Builder();
+            PaletteStackSlice slice = builder.AddPart(new PaletteStackMap(this, PaletteStackMapSettings.Unchanged), startsAtBottom, drawnColors, endsAtTop,
+                                                      renderOpts.renderTemplates, templateRecursionCount);
+            builder.ToStack().Draw(g, slice, rect, renderOpts, throwOnCancel);
 
             Debug.Unindent();
         }
@@ -2573,15 +2562,15 @@ namespace PurplePen.MapModel
             return drawnColors;
         }
 
-        // Draw palette colors of the map, in palette order. A graphics target that gives an encoding gets them from pass 2,
-        // which writes the transparency group of each palette color with the encoding (WritePaletteStack) and does not call
-        // the drawing code of the symbols. A graphics target that defers a drawing (IDeferredDrawingTarget) gets the
-        // drawing of the palette colors deferred: at the playback, the drawing reads the map, and writes the palette colors
-        // with the encoding of the target that plays it back, or with the old drawing code when that target has no
-        // encoding. The other graphics targets draw the palette colors with the old drawing code (DrawColor), as does each
-        // target when the internal option drawColorsDirectly is set.
+        // Draw palette colors of the map, in the order given, which is the order of the palette stack. A graphics target that
+        // gives an encoding gets them from pass 2, which writes the transparency group of each palette color with the
+        // encoding (WritePaletteStack) and does not call the drawing code of the symbols. A graphics target that defers a
+        // drawing (IDeferredDrawingTarget) gets the drawing of the palette colors deferred: at the playback, the drawing
+        // reads the map, and writes the palette colors with the encoding of the target that plays it back, or with the old
+        // drawing code when that target has no encoding. The other graphics targets draw the palette colors with the old
+        // drawing code (DrawColor), as does each target when the internal option drawColorsDirectly is set.
         // g: the graphics target.
-        // drawnColors: the palette colors to draw, in palette order.
+        // drawnColors: the palette colors to draw, in the order of the palette stack.
         // rect: the rectangle of the drawing.
         // renderOpts: the render options.
         // throwOnCancel: the cancellation of the drawing, or null.
@@ -2593,9 +2582,10 @@ namespace PurplePen.MapModel
             if (!renderOpts.drawColorsDirectly) {
                 IDeferredDrawingTarget deferredTarget = g as IDeferredDrawingTarget;
                 if (deferredTarget != null) {
+                    List<SymColor> colorsOfPlayback = new List<SymColor>(drawnColors);
                     RenderOptions optionsOfPlayback = renderOpts.Clone();
                     RectangleF rectOfPlayback = rect;
-                    deferredTarget.DrawDeferred(target => DrawPaletteColorsAtPlayback(target, rectOfPlayback, optionsOfPlayback));
+                    deferredTarget.DrawDeferred(target => DrawPaletteColorsAtPlayback(target, colorsOfPlayback, rectOfPlayback, optionsOfPlayback));
                     return;
                 }
 
@@ -2614,43 +2604,94 @@ namespace PurplePen.MapModel
             }
         }
 
-        // Draw the palette colors of a deferred drawing at its playback: read the map, select the palette colors of the
-        // color range again, and draw them on the target of the playback. The drawing is not a snapshot of the palette
-        // colors: a change of the map between the recording and the playback shows in the playback.
+        // Draw the palette colors of a deferred drawing at its playback: read the map, and draw the palette colors of the
+        // drawing on the target of the playback. The drawing is not a snapshot of the palette colors: a change of their
+        // symbols between the recording and the playback shows in the playback, and a palette color that the map no longer
+        // has is not drawn.
         // target: the target of the playback.
+        // drawnColors: the palette colors of the drawing, in the order of the palette stack.
         // rect: the rectangle of the drawing.
         // renderOpts: the render options of the drawing.
-        private void DrawPaletteColorsAtPlayback(IGraphicsTarget target, RectangleF rect, RenderOptions renderOpts)
+        private void DrawPaletteColorsAtPlayback(IGraphicsTarget target, IReadOnlyList<SymColor> drawnColors, RectangleF rect, RenderOptions renderOpts)
         {
             using (Read()) {
-                bool startsAtBottom, endsAtTop;
-                List<SymColor> drawnColors = SelectColorsToDraw(renderOpts, true, out startsAtBottom, out endsAtTop);
-                if (renderOpts.showSymbolBounds && !target.HasPen(boundsPenKey))
-                    GraphicsUtil.CreateSolidPen(target, boundsPenKey, CmykColor.FromRgba(1.0F, 0, 0, 0.392157F), 0.01F, LineStyle.Mitered);
+                PrepareBoundsPen(target, renderOpts);
                 DrawPaletteColors(target, drawnColors, rect, renderOpts, null);
             }
         }
 
-        // Pass 2: write the transparency group of each palette color to draw with an encoding, in palette order. A group
-        // has the palette color coverages of the symbols that the rectangle of the drawing can show, with the same condition
-        // as DrawColor (SelectSymbolCoverages), the opacity α of the palette color, the blend mode B that the overprint mode
-        // gives it, the resolution of the drawing, and whether it uses pattern brushes: when the options ask for them and the
-        // graphics target supports them, as the old drawing asks (AreaSymDef.DrawPatterns). Pass 2 calls the cancellation as
-        // DrawColor does, and does not call the drawing code of the symbols. With the debug option showSymbolBounds, it
-        // draws the bounds of the symbols of each group on the graphics target, after the group.
+        // Make the pen of the bounds of the symbols on a graphics target, when the render options show the bounds and the
+        // target has no such pen.
+        // g: the graphics target.
+        // renderOpts: the render options.
+        internal void PrepareBoundsPen(IGraphicsTarget g, RenderOptions renderOpts)
+        {
+            if (renderOpts.showSymbolBounds && !g.HasPen(boundsPenKey))
+                GraphicsUtil.CreateSolidPen(g, boundsPenKey, CmykColor.FromRgba(1.0F, 0, 0, 0.392157F), 0.01F, LineStyle.Mitered);
+        }
+
+        // Draw palette colors of the map that are consecutive in a palette stack, as the stack draws them (PaletteStack.Draw).
+        // g: the graphics target.
+        // drawnColors: the palette colors, in the order of the stack.
+        // rect: the rectangle of the drawing, in the coordinates of the map.
+        // renderOpts: the render options, with the overprint mode of the map in the stack.
+        // throwOnCancel: the cancellation of the drawing, or null.
+        internal void DrawPaletteColorsOfStack(IGraphicsTarget g, IReadOnlyList<SymColor> drawnColors, RectangleF rect, RenderOptions renderOpts, Action throwOnCancel)
+        {
+            CheckReadable();
+            DrawPaletteColors(g, drawnColors, rect, renderOpts, throwOnCancel);
+        }
+
+        // Draw the image layer of the map, beside the palette stack, as the stack draws it (PaletteStack.Draw).
+        // g: the graphics target.
+        // rect: the rectangle of the drawing, in the coordinates of the map.
+        // renderOpts: the render options.
+        // throwOnCancel: the cancellation of the drawing, or null.
+        internal void DrawImageLayerOfStack(IGraphicsTarget g, RectangleF rect, RenderOptions renderOpts, Action throwOnCancel)
+        {
+            CheckReadable();
+            DrawColor(g, this.ImageColor, rect, renderOpts, throwOnCancel);
+            if (throwOnCancel != null)
+                throwOnCancel();
+        }
+
+        // Draw the layout layer of the map, beside the palette stack, as the stack draws it (PaletteStack.Draw), unless the
+        // map hides it (HideLayout).
+        // g: the graphics target.
+        // rect: the rectangle of the drawing, in the coordinates of the map.
+        // renderOpts: the render options.
+        // throwOnCancel: the cancellation of the drawing, or null.
+        internal void DrawLayoutLayerOfStack(IGraphicsTarget g, RectangleF rect, RenderOptions renderOpts, Action throwOnCancel)
+        {
+            CheckReadable();
+            if (!layoutHidden) {
+                DrawColor(g, this.LayoutColor, rect, renderOpts, throwOnCancel);
+                if (throwOnCancel != null)
+                    throwOnCancel();
+            }
+        }
+
+        // Pass 2: write the transparency group of each palette color to draw with an encoding, in the order of the palette
+        // stack. A group has the palette color coverages of the symbols of its palette separation that the rectangle of the
+        // drawing can show, with the same condition as DrawColor (SelectSymbolCoverages), the opacity α of the palette color,
+        // the blend mode B that the overprint mode gives it, the resolution of the drawing, and whether it uses pattern
+        // brushes: when the options ask for them and the graphics target supports them, as the old drawing asks
+        // (AreaSymDef.DrawPatterns). Pass 2 calls the cancellation as DrawColor does, and does not call the drawing code of
+        // the symbols. With the debug option showSymbolBounds, it draws the bounds of the symbols of each group on the
+        // graphics target, after the group.
         // encoding: the encoding.
         // g: the graphics target that gave the encoding, which shares its surface.
-        // drawnColors: the palette colors to draw.
+        // drawnColors: the palette colors to draw, in the order of the palette stack.
         // rect: the rectangle of the drawing.
         // renderOpts: the render options.
         // throwOnCancel: the cancellation of the drawing, or null.
         private void WritePaletteStack(IPaletteStackEncoding encoding, IGraphicsTarget g, IReadOnlyList<SymColor> drawnColors, RectangleF rect, RenderOptions renderOpts,
                                        Action throwOnCancel)
         {
-            HashSet<SymColor> drawn = new HashSet<SymColor>(drawnColors);
-            foreach (PaletteSeparation separation in PaletteSeparations) {
-                SymColor color = separation.Color;
-                if (!drawn.Contains(color))
+            KeptPaletteSeparations kept = KeptSeparations();
+            foreach (SymColor color in drawnColors) {
+                PaletteSeparation separation = kept.Find(color);
+                if (separation == null)
                     continue;
 
                 List<Symbol> shownSymbols = renderOpts.showSymbolBounds ? new List<Symbol>() : null;
@@ -2793,21 +2834,33 @@ namespace PurplePen.MapModel
         // without a change get the same objects. Several readers can read them at the same time.
         public IReadOnlyList<PaletteSeparation> PaletteSeparations
         {
-            get
-            {
-                CheckReadable();
+            get { return KeptSeparations().Separations; }
+        }
 
-                KeptPaletteSeparations kept = Volatile.Read(ref keptPaletteSeparations);
-                if (kept == null || kept.MadeAt != changeCount) {
-                    // Within Map.Read, no change can come before the readers that make the separations at the same
-                    // time publish them, so all of them get the separations that one of them publishes.
-                    KeptPaletteSeparations made = new KeptPaletteSeparations(changeCount, MakePaletteSeparations());
-                    KeptPaletteSeparations published = Interlocked.CompareExchange(ref keptPaletteSeparations, made, kept);
-                    kept = (published == kept) ? made : published;
-                }
+        // The palette separation of a palette color of the map, which the map keeps as PaletteSeparations, or null when the
+        // map has no such palette color.
+        // color: the palette color.
+        public PaletteSeparation GetPaletteSeparation(SymColor color)
+        {
+            return KeptSeparations().Find(color);
+        }
 
-                return kept.Separations;
+        // The palette separations that the map keeps: those that it made after its last change, which it makes when it has
+        // none.
+        private KeptPaletteSeparations KeptSeparations()
+        {
+            CheckReadable();
+
+            KeptPaletteSeparations kept = Volatile.Read(ref keptPaletteSeparations);
+            if (kept == null || kept.MadeAt != changeCount) {
+                // Within Map.Read, no change can come before the readers that make the separations at the same
+                // time publish them, so all of them get the separations that one of them publishes.
+                KeptPaletteSeparations made = new KeptPaletteSeparations(changeCount, MakePaletteSeparations());
+                KeptPaletteSeparations published = Interlocked.CompareExchange(ref keptPaletteSeparations, made, kept);
+                kept = (published == kept) ? made : published;
             }
+
+            return kept;
         }
 
         // Make the palette separations of the map, and in them the palette color coverages of the symbols: one for each
@@ -2863,43 +2916,45 @@ namespace PurplePen.MapModel
         {
             public readonly long MadeAt;
             public readonly IReadOnlyList<PaletteSeparation> Separations;
+            private readonly Dictionary<SymColor, PaletteSeparation> byColor = new Dictionary<SymColor, PaletteSeparation>();
 
             public KeptPaletteSeparations(long madeAt, IReadOnlyList<PaletteSeparation> separations)
             {
                 MadeAt = madeAt;
                 Separations = separations;
+                foreach (PaletteSeparation separation in separations)
+                    byColor[separation.Color] = separation;
+            }
+
+            // The palette separation of a palette color, or null when the map has no such palette color.
+            // color: the palette color.
+            public PaletteSeparation Find(SymColor color)
+            {
+                PaletteSeparation separation;
+                return (color != null && byColor.TryGetValue(color, out separation)) ? separation : null;
             }
         }
 
-        // Draw all the templates; either the aboveMap ones or the below map ones.
-        private void DrawTemplates(IGraphicsTarget g, RectangleF rect, RenderOptions renderOpts, Action throwOnCancel, bool aboveMap, int templateRecursionCount)
+        // The visible templates of the map that are loaded, from the bottom up, each with its file name, with which a
+        // target that keeps the structure of what it draws labels it. The templates are loaded when they are not, as the
+        // palette stack of the map is made (PaletteStack.Builder).
+        internal IReadOnlyList<KeyValuePair<LoadedTemplate, string>> LoadVisibleTemplates()
         {
+            CheckReadable();
+
+            List<KeyValuePair<LoadedTemplate, string>> loaded = new List<KeyValuePair<LoadedTemplate, string>>();
+            if (!AnyVisibleTemplates)
+                return loaded;
+
             LoadTemplates();
-
             if (loadedTemplates != null) {
-
-                // Don't draw partial colors, draw all colors.
-                // Otherwise use all the same render options.
-                RenderOptions renderOptsNew = renderOpts.Clone();
-                renderOptsNew.colorBeginDrawExclusive = null;
-                renderOptsNew.colorEndDrawInclusive = null;
-
-                // Draw from bottom to top. A target that keeps the structure of what it draws labels each template
-                // with its file name.
-                IStructuredGraphicsTarget structuredTarget = g as IStructuredGraphicsTarget;
                 for (int i = loadedTemplates.Count - 1; i >= 0; --i) {
-                    if (loadedTemplates[i] != null && loadedTemplates[i].DrawAboveMap == aboveMap) {
-                        if (structuredTarget != null)
-                            structuredTarget.BeginMap(loadedTemplates[i], System.IO.Path.GetFileName(templates[i].absoluteFileName));
-                        loadedTemplates[i].Draw(g, rect, renderOptsNew, throwOnCancel, templateRecursionCount);
-                        if (structuredTarget != null)
-                            structuredTarget.EndMap();
-                    }
-
-                    if (throwOnCancel != null)
-                        throwOnCancel();
+                    if (loadedTemplates[i] != null)
+                        loaded.Add(new KeyValuePair<LoadedTemplate, string>(loadedTemplates[i], System.IO.Path.GetFileName(templates[i].absoluteFileName)));
                 }
             }
+
+            return loaded;
         }
 
         // Final all symbols entirely withing a given rectangle. Does not include holes.
