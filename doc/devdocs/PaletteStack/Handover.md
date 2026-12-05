@@ -50,8 +50,8 @@ Ticket [029](tickets/029-ocad-float-strings.md), the float errors of the OCAD ex
 ## Next steps
 
 1. The draft [035](tickets/035-vector-file-structure.md), the common structure of the vector files with the content of
-   `Map`, and the flag that leaves the content out. Its question 1 is decided (Dec 5). Plan the rest, ask its next
-   questions one at a time, then give it to @Pauli for approval. The PDF ticket uses the same structure.
+   `Map`, and the flag that leaves the content out. It is planned, and it waits on @Pauli's approval (Dec 5). The PDF
+   ticket uses the same structure.
 2. The ticket of the PDF encoding, which ticket 010 separated: the same structure of the vector files. The oracle of
    ticket 027 gives OCAD's appearance of B and α in PDF.
 3. The tickets of the Skia abstractions for the runs of dashes and the repeated placements, and of the anti-aliasing
@@ -63,6 +63,7 @@ A draft is implemented only after @Pauli approves it as a ticket.
 
 ## Waiting on @Pauli
 
+- **The approval of the draft [035](tickets/035-vector-file-structure.md)** (Dec 5).
 - **The scope of the epic.** [Ticket 000](tickets/000-palette-stack.md) is a draft. The transparency flattening is
   outside it. @Pauli returns to it later (Nov 25).
 - **Offering upstream.** The fix branches (003, 015 to 021) are not offered yet. @Pauli returns to it later (Nov 25).

@@ -1261,6 +1261,16 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
     however short the piece is (`Skia_PathGeometry.ContoursHold`).
   - The translations of the setting use the term of transparency flattening that the graphics software of each
     language uses, as `../Translations/terms.csv` has no word of the text.
+- **The plan of the draft 035** (Dec 5). After question 1, @Pauli asked the session to move `docs/process-coordination`
+  to the record of the answer (abc4ec34), to plan the rest of the draft and to ask. The session moved the branch and
+  planned the rest. It found no other question for @Pauli: the other choices follow from the decisions or are its own,
+  which "The choices of the session in the draft 035" gives. So the draft waits on his approval. The facts of the plan:
+  - Mapper writes the whole content of the test map `ShorelineCC_Dec2018.omap`, 3,794 objects and 194 symbols, as XML
+    in 1.39 MB, and the course page of `printarea2`, Course 1, that the SVG export draws from it is 0.83 MB as a
+    baseline. So the content is larger than the drawing, and a file for each course repeats it.
+  - The visibility of a symbol definition (`Map.IsSymdefVisible`) comes from the map file (`OcadImport`), and pass 1
+    takes the visible symbol definitions only.
+  - An object of the layout layer can hold the data of its bitmap (`ImageBitmapSymbol.EmbeddedData`).
 - **Question 1 of the draft 035** (Dec 5). @Pauli chose option 1: a reader in the tests and a round trip. The reader
   reads the content of `Map` back into a new `Map`. The map of each rendering case is written, read and drawn with
   the Skia encoding, and the drawing is the same, pixel for pixel, as the drawing of the original map in the same run.
@@ -1301,6 +1311,21 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
     tells the folders of the user, and points to nothing on another machine.
   - The description of the common structure is `VectorFiles.md` in this folder, and the branch is
     `feature/vector-file-structure`, rooted at `dev` (proposed names).
+  - The numbers of the references: a symbol definition and an ink have their places in the lists of `Map`, and a
+    palette color has its position, as now. When the whole content is written, the order of the first writing no
+    longer reflects `Map`, so `data-s` gets the place of the symbol definition.
+  - The last value of the counter of the symbol keys is content: by "The symbol key", the map does not use the values
+    of the counter again, and the largest key that stays does not tell the keys of the symbols that were removed.
+  - The data of a bitmap of the layout layer is content, also when the drawing holds the bitmap: `Map` is the source,
+    and the drawing can write a lossless bitmap again with other bytes (F-2).
+  - The writer is a class of its own in `MapModel`, as the exporters of upstream are (`OcadExport`,
+    `OpenMapperExport`), and the reader is in the tests, as the importers are. The classes of `Map` get no methods, so
+    the code of upstream stays as it is.
+  - The round trip is in `RenderingUtil.VerifyTestFile` of `Map_Skia.Tests`, beside the round trip through OCAD, so it
+    covers each check of the rendering cases without new cases. `InternalsVisibleTo` already opens the `XmlInput` of
+    `MapModel` to that project.
+  - The flag is made, as the content is larger than the drawing (the plan above).
+  - The baselines hold the data of the bitmaps of the content as SHA-256 hashes, as they hold the other embedded data.
 
   The draft also gives the choices that the session reads from the decisions of Nov 20, 21 and 25. They apply unless
   @Pauli proposes otherwise: the whole content of each `Map` that a file draws, apart from its pages; the records as
