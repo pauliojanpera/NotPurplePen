@@ -1,10 +1,13 @@
 using System;
+using System.Globalization;
 
 namespace PurplePen.MapModel
 {
-    // Formats the numbers of an SVG document with routines of its own, so that the text is the same in every culture
-    // and in a translation of this code (C-5): lengths as whole steps of 0.001 mm of map (S-1), and other values with
-    // as few decimals as they need (S-2). Rounding is always half up, which every runtime does alike.
+    // Formats the numbers of the vector files with routines of its own, so that the text is the same in every culture
+    // and in a translation of this code (C-5): in the drawing of an SVG document, lengths as whole steps of 0.001 mm of
+    // map (S-1) and other values with as few decimals as they need (S-2), and in the records of the content of a map
+    // (MapContentWriter), each value with the fewest decimals that give it back. Rounding is always half up, which every
+    // runtime does alike.
     public static class SvgNumbers
     {
         // The steps in a millimetre of map.
@@ -102,12 +105,32 @@ namespace PurplePen.MapModel
         // value: the value.
         public static string FormatShortest(float value)
         {
+            if (float.IsNaN(value) || float.IsInfinity(value))
+                return value.ToString(CultureInfo.InvariantCulture);
+
             const int mostDecimalsOfAFloat = 9;
             for (int decimals = 0; decimals < mostDecimalsOfAFloat; ++decimals) {
                 if ((float)(RoundHalfUp(value * powersOfTen[decimals]) / powersOfTen[decimals]) == value)
                     return FormatDecimal(value, decimals);
             }
             return FormatDecimal(value, mostDecimalsOfAFloat);
+        }
+
+        // Format a double-precision value with the fewest decimals that give the same value back, as the double values of
+        // a map are written in the records of its content. A value that no number of decimals gives back exactly, as a
+        // large value with many decimals, is written in the round-trip form of .NET.
+        // value: the value.
+        public static string FormatShortestDouble(double value)
+        {
+            if (double.IsNaN(value) || double.IsInfinity(value))
+                return value.ToString(CultureInfo.InvariantCulture);
+
+            for (int decimals = 0; decimals <= MaximumDecimals; ++decimals) {
+                string text = FormatDecimal(value, decimals);
+                if (double.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture) == value)
+                    return text;
+            }
+            return value.ToString("R", CultureInfo.InvariantCulture);
         }
 
         // Join numbers as SVG reads them, with a space between two numbers except before a minus sign.
