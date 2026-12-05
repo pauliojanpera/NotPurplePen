@@ -54,7 +54,7 @@ Korjaus on haarassa `fix/backslashes-in-referenced-file-paths` (8224bad0), joka 
 upstreamin (d48f4456):
 - `SearchForFile` hakee tiedostoa, jota ei löydy ja jonka polussa on kenoviivoja, toisen kerran kenoviivat
   kauttaviivoiksi vaihdettuina, kuten iOS-lataaja. Polku sellaisenaan kokeillaan ensin. Windowsilla kumpikin merkki
-  on jo erotin, joten tulos ei muutu siellä, eikä yksikään baseline siirry.
+  on jo erotin, joten tulos ei muutu siellä, eikä yksikään Windowsin baseline siirry.
 - `BitmapTests`in testit `SkiaFileLoaderFindsFileNamedWithWindowsPathInBasePath` ja
   `SkiaFileLoaderFindsTemplatesOfMapMadeOnWindows` epäonnistuvat Linuxilla ilman korjausta ja menevät läpi sen
   kanssa.
@@ -68,13 +68,21 @@ upstreamin (d48f4456):
   koska Windowsin piirto ei muutu: Tests 47525705039, Build 47525705045, koepaketti 4.0.458.220; Skia 840, MapModel
   423, PurplePen 1 290, PDF 134 ja WPF 76 testiä.
 
-**Tila.** @Pauli pyysi korjauksen 5.12. ("Tee korjaus."). Haaran yhdistäminen `dev`iin odottaa @Paulin sanaa.
-
-**Huomio `dev`in koodista.** `Map.DrawTemplates` nimeää SVG-viennissä kunkin pohjakartan kartan tietueen
-(`IStructuredGraphicsTarget.BeginMap`, `SvgMapRecord`) `Path.GetFileName`illa, myös pohjakartan, jota ei voitu ladata.
-Linuxilla ja macOS:llä Windows-polulla nimetyn pohjakartan nimi on siksi koko polku kansioineen, kun sisällön tietue
-kantaa nimen ilman kansiota (`MapContentWriter.FileNameWithoutFolder`). Koodi on tiketin 030 eikä upstreamin, joten se
-ei kuulu tähän haaraan.
+**Tila.** Yhdistetty `dev`iin 5.12. (06a17865) @Paulin sanalla: "yhdistä tämä työ deviin nyt".
+- SVG-silmukka ajetaan Linuxilla, joten sen viitekuvat (`src/MapModel/TestFiles/svg_reference`) siirtyvät
+  tapauksissa, joiden pohjakartat tai kuvat Linux nyt löytää. Yhdistäminen tallentaa niistä yhdeksän silmukan ajosta
+  47528985526, jossa ne eivät olleet: `template`, `template_light`, `template2`, `template2_light`,
+  `template_fraction1`, `template_fraction2`, `RobotoTest`, `layoutbitmap11` ja `layoutbitmap11_light`. Silmukan
+  jäljelle jäävät erot ovat tiketissä [040](040-svg-loop-differences-of-templates-found-on-linux.md).
+- Yhdistämisen puu ilman näitä viitekuvia ajettiin täydessä ajossa (`wip/linux/backslashes-in-referenced-file-paths`
+  5a967a6e: Tests 47528437922, Build 47528437926; Skia 845, MapModel 423, PurplePen 1 298, PDF 134 ja WPF 76
+  testiä), ja paikallinen ajo sen kanssa meni läpi (825 testiä, 6 min 12 s).
+- `dev`in oma Tests-ajo 47531549561 meni läpi samoin luvuin. Sen Build-ajo 47531549617 epäonnistui macOS-paketissa
+  kuten `dev`in aiemmatkin buildit: ajokoneen .NET SDK 11.0.100 vaatii workloadin `wasm-tools-net10` (NETSDK1147).
 
 (_valinnainen_) **Erotetut alatehtävät**  
-<!-- Tästä tiketistä erotetut korjaukset ja ominaisuudet: tiketti, haara ja se, onko haara yhdistetty tämän tiketin haaraan -->
+* [039](039-template-names-without-folders.md) SVG-viennin pohjakartan kartan nimi on Linuxilla ja macOS:llä koko
+  Windows-polku kansioineen (`Map.LoadVisibleTemplates`): haara `fix/template-names-without-folders`, joka juurtuu
+  `dev`iin, koska koodi on haarukan oma, eikä sitä yhdistetä tämän tiketin haaraan.
+* [040](040-svg-loop-differences-of-templates-found-on-linux.md) SVG-silmukan erot, jotka Linuxilla löytyvät
+  pohjakartat tuovat esiin: ei haaraa.

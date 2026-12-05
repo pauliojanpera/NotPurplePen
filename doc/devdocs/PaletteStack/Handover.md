@@ -43,10 +43,11 @@ Ticket [037](tickets/037-one-palette-stack.md), one palette stack for all the ma
 (b3ba3c92). The ticket gives its runs, its choices, and the cases where the drawing differs from the old one, which no
 test reaches.
 
-Ticket [038](tickets/038-backslashes-in-referenced-file-paths.md): on Linux and macOS, `Skia_FileLoader.SearchForFile`
-does not find a file beside the map that the map names with a Windows path. The fix is done on
-`fix/backslashes-in-referenced-file-paths` (8224bad0f, rooted at d48f4456). Until it is in `dev`, the local run of
-`Map_Skia.Tests` on `dev` fails in four tests of the round trip of ticket 035, the same with and without a change.
+Ticket [038](tickets/038-backslashes-in-referenced-file-paths.md), the files that a map names with Windows paths, is in
+`dev` since Dec 5 (06a17865). Ticket [039](tickets/039-template-names-without-folders.md), the names of the templates
+in the SVG on Linux and macOS, is done on `fix/template-names-without-folders` (0afb3aff, rooted at `dev`). The SVG
+loop on `dev` fails in three cases that the templates found on Linux expose, so a loop run of any branch shows them
+(ticket [040](tickets/040-svg-loop-differences-of-templates-found-on-linux.md)).
 
 ## Next steps
 
@@ -65,7 +66,8 @@ A draft is implemented only after @Pauli approves it as a ticket.
   outside it. @Pauli returns to it later (Nov 25).
 - **Offering upstream.** The fix branches (003, 015 to 021) are not offered yet. @Pauli returns to it later (Nov 25).
 - **Ticket 035.** His try of the export from the trial package 4.0.455.220.
-- **Ticket 038.** His word to merge `fix/backslashes-in-referenced-file-paths` into `dev`.
+- **Ticket 039.** His word to merge `fix/template-names-without-folders` into `dev`.
+- **Ticket 040.** His choice for the difference of `template2`, which the ticket gives.
 
 ## The decisions that bind the next steps
 
