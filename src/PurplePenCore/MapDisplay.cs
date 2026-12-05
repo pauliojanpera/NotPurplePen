@@ -62,9 +62,10 @@ namespace PurplePen
 
     public enum ColorModel { RGB, CMYK };
 
-    // The layers a MapDisplay draws a page in, from the bottom up: the map up to the color that the course's lower layer
-    // goes above, the course's lower layer, the rest of the map, and the rest of the course. Without a lower purple
-    // layer, the first is the whole map and the second the whole course, and the other two draw nothing.
+    // The layers a MapDisplay draws a page in, from the bottom up, which are slices of its palette stack: the background map
+    // up to the place of the course (MapDisplay.PlaceOfCourse), the lower palette colors of the course, the rest of the
+    // background map, and the rest of the course. Without a place of the course, the first is the whole background map and
+    // the second the whole course, and the other two draw nothing.
     public enum MapDisplayLayer { MapBelowCourse, CourseLower, MapAboveCourse, CourseUpper };
 
 
@@ -89,6 +90,7 @@ namespace PurplePen
 
         CourseLayout course;    // The course to display.
         Map courseMap;              // The courses, rendered into a map.
+        IReadOnlyList<SymColor> courseLowerColors;  // The lower palette colors of the course map, which the course layout gave as it rendered it.
 
         float mapIntensity = 1.0F;   // Intensity to display the map at.
         ColorModel colorModel = ColorModel.CMYK; // color model to use (cannot be OCADCompatible)
@@ -97,6 +99,10 @@ namespace PurplePen
         bool showBounds = false;       // show symbols bounds (for testing)
 
         int? lowerPurpleMapLayer;      // If non-null, place the lower purple of the map just above this OCAD ID color.
+
+        // The palette stack of the last drawing, with what it was made from, or null. A drawing that draws from other maps or
+        // settings makes the stack again (GetPaletteStack).
+        volatile KeptPaletteStack keptPaletteStack;
 
         RectangleF? printArea;          // print area to display, or null for none.
         private bool disposed = false;
@@ -623,10 +629,15 @@ namespace PurplePen
                 renderOptions.LowerColorsBelowWhiteOut = (LowerPurpleMapLayer != null);
 
                 course = newCourse;
-                if (course == null)
+                if (course == null) {
                     courseMap = null;
-                else
-                    courseMap = course.RenderToMap(renderOptions);
+                    courseLowerColors = null;
+                }
+                else {
+                    IReadOnlyList<SymColor> lowerColors;
+                    courseMap = course.RenderToMap(renderOptions, out lowerColors);
+                    courseLowerColors = lowerColors;
+                }
 
                 RaiseChanged();
             }
@@ -662,16 +673,6 @@ namespace PurplePen
             }
         }
 
-
-        // Draw the ocad map part.
-        // map: the OCAD map to draw. Passed in (rather than read from the field) so that the map
-        //      we lock is guaranteed to be the map we draw, even if SetMapFile runs on another thread.
-        void DrawOcadMap(Map map, IGraphicsTarget grTarget, RectangleF visRect, RenderOptions renderOptions, Action throwOnCancel)
-        {
-            using (map.Write()) {
-                map.Draw(grTarget, visRect, renderOptions, throwOnCancel);
-            }
-        }
 
         // Draw the bitmap map part.
         // bitmap, dimmedBitmap: the bitmap map and its dimmed version (may be null), snapshotted by the caller.
@@ -726,15 +727,6 @@ namespace PurplePen
 
 
 
-        private short? ColorIdBelow(Map map, short colorId)
-        {
-            using (map.Read()) {
-                List<SymColor> allColors = map.AllColors.ToList();
-                int index = allColors.FindIndex(sc => sc.OcadId == colorId);
-                return (index > 0) ? allColors[index - 1].OcadId : (short?)null;
-            }
-        }
-
         // Draw the map and course onto a graphics target. The color model is ignored, because the color model
         // in the IGraphicsTarget is used. The graphics target should support blending to get the right purple
         // blending to be performed.
@@ -779,7 +771,7 @@ namespace PurplePen
         }
 
         // Draw one layer of the map and course onto a graphics target, as Draw draws it among the others, so that a target
-        // that keeps the structure of what it draws can hold the layers apart.
+        // that keeps the structure of what it draws can hold the layers apart. The layer is a slice of the palette stack.
         // grTarget: the target to draw onto.
         // layer: the layer to draw.
         // visRect: the area of the map to draw, in map coordinates.
@@ -788,7 +780,7 @@ namespace PurplePen
         public void Draw(IGraphicsTarget grTarget, MapDisplayLayer layer, RectangleF visRect, float minResolution, Action throwOnCancel)
         {
             DrawSnapshot snapshot = TakeDrawSnapshot();
-            DrawLayer(grTarget, layer, snapshot, visRect, CreateRenderOptions(grTarget, minResolution), ColorIdBelowWhiteOut(snapshot), throwOnCancel);
+            DrawLayer(grTarget, layer, snapshot, visRect, CreateRenderOptions(grTarget, minResolution), throwOnCancel);
         }
 
         // Draw the map and course onto a graphics. A helper for the other two draw methods.
@@ -798,65 +790,95 @@ namespace PurplePen
             if (throwOnCancel != null) { throwOnCancel(); }
 
             // Read the fields that the UI thread can change while we draw on a background thread once, so that every
-            // layer draws the same maps (see DrawSnapshot).
+            // layer draws the same maps from the same palette stack (see DrawSnapshot).
             DrawSnapshot snapshot = TakeDrawSnapshot();
             RenderOptions renderOptions = CreateRenderOptions(grTarget, minResolution);
-            short? colorIdBelowWhiteOut = ColorIdBelowWhiteOut(snapshot);
 
-            // First draw the real map, then the course map on top, and when the course has a lower layer, the rest of the
-            // map and then the rest of the course.
-            DrawLayer(grTarget, MapDisplayLayer.MapBelowCourse, snapshot, visRect, renderOptions, colorIdBelowWhiteOut, throwOnCancel);
-            DrawLayer(grTarget, MapDisplayLayer.CourseLower, snapshot, visRect, renderOptions, colorIdBelowWhiteOut, throwOnCancel);
-            if (HasLayersAboveCourseIn(snapshot)) {
-                DrawLayer(grTarget, MapDisplayLayer.MapAboveCourse, snapshot, visRect, renderOptions, colorIdBelowWhiteOut, throwOnCancel);
+            // The layers are the slices of the palette stack, from the bottom up: first the background map up to the place
+            // of the course, then the course's lower palette colors, and when the course has a place in the background map,
+            // the rest of the background map and then the rest of the course.
+            DrawLayer(grTarget, MapDisplayLayer.MapBelowCourse, snapshot, visRect, renderOptions, throwOnCancel);
+            DrawLayer(grTarget, MapDisplayLayer.CourseLower, snapshot, visRect, renderOptions, throwOnCancel);
+            if (snapshot.paletteStack.PlaceOfCourse != null) {
+                DrawLayer(grTarget, MapDisplayLayer.MapAboveCourse, snapshot, visRect, renderOptions, throwOnCancel);
                 if (throwOnCancel != null) { throwOnCancel(); }
-                DrawLayer(grTarget, MapDisplayLayer.CourseUpper, snapshot, visRect, renderOptions, colorIdBelowWhiteOut, throwOnCancel);
+                DrawLayer(grTarget, MapDisplayLayer.CourseUpper, snapshot, visRect, renderOptions, throwOnCancel);
             }
 
             if (throwOnCancel != null) { throwOnCancel(); }
             DrawPrintAreaOutline(grTarget, visRect);
         }
 
-        // The fields that SetMapFile, SetCourse and LowerPurpleMapLayer can change on the UI thread while a background
-        // thread draws, read once for a drawing. Each Map must be locked and drawn through the same reference; re-reading
-        // the field after taking the lock can draw a different Map whose lock this thread does not hold (MapUsageException).
-        // Old maps and bitmaps are not disposed when replaced, so a snapshot stays usable.
+        // The fields that SetMapFile, SetCourse, LowerPurpleMapLayer and the settings of the drawing can change on the UI
+        // thread while a background thread draws, read once for a drawing, with the palette stack that is made from them.
+        // Each Map must be locked and drawn through the same reference; re-reading the field after taking the lock can draw
+        // a different Map whose lock this thread does not hold (MapUsageException). Old maps and bitmaps are not disposed
+        // when replaced, so a snapshot stays usable.
         private struct DrawSnapshot
         {
             public MapType mapType;
             public Map map;
             public Map courseMap;
+            public IReadOnlyList<SymColor> courseLowerColors;
             public IGraphicsBitmap bitmap;
             public IGraphicsBitmap dimmedBitmap;
             public int? lowerPurpleMapLayer;
+            public float mapIntensity;
+            public bool mapAntiAlias;
+            public bool courseAntiAlias;
+            public OverprintMode overprintMode;
+            public KeptPaletteStack paletteStack;
         }
 
-        // Read the fields a drawing draws from, for all of its layers.
+        // Read the fields a drawing draws from, for all of its layers, and get the palette stack made from them.
         private DrawSnapshot TakeDrawSnapshot()
         {
             DrawSnapshot snapshot = new DrawSnapshot();
             snapshot.mapType = this.mapType;
             snapshot.map = this.map;
             snapshot.courseMap = this.courseMap;
+            snapshot.courseLowerColors = this.courseLowerColors;
             snapshot.bitmap = this.bitmap;
             snapshot.dimmedBitmap = this.dimmedBitmap;
             snapshot.lowerPurpleMapLayer = this.lowerPurpleMapLayer;
+            snapshot.mapIntensity = this.mapIntensity;
+            snapshot.mapAntiAlias = PrintingWithoutAntiAliasing ? false : antialiased;      // don't anti-alias on printer
+            snapshot.courseAntiAlias = !PrintingWithoutAntiAliasing;    // always anti-alias the course unless printing without anti-aliasing
+            snapshot.overprintMode = this.overprintMode;
+            snapshot.paletteStack = GetPaletteStack(snapshot);
             return snapshot;
         }
 
-        // Whether the map and the course are drawn in four layers rather than two: the map is an OCAD map, and the course
-        // has a lower layer, which goes between two parts of the map. Without, MapAboveCourse and CourseUpper draw nothing.
+        // Whether the map and the course are drawn in four layers rather than two: the course has a place in the background
+        // map (PlaceOfCourse), between whose two parts its lower palette colors go. Without, MapAboveCourse and CourseUpper
+        // draw nothing.
         public bool HasLayersAboveCourse
         {
-            get { return HasLayersAboveCourseIn(TakeDrawSnapshot()); }
+            get { return TakeDrawSnapshot().paletteStack.PlaceOfCourse != null; }
         }
 
-        // Whether a drawing from a snapshot draws four layers rather than two, as HasLayersAboveCourse says. The map can
-        // be null briefly while SetMapFile is switching maps, and then draws nothing.
-        // snapshot: the fields the drawing draws from.
-        private static bool HasLayersAboveCourseIn(DrawSnapshot snapshot)
+        // The palette stack that the map display draws: one order of the palette colors of the background map, with the
+        // templates of the background map that are maps, and of the course map, with what they draw beside the stack in its
+        // places. The map display makes it once from the maps and from the settings, and makes it again when they change.
+        public PaletteStack PaletteStack
         {
-            return snapshot.mapType == MapType.OCAD && snapshot.map != null && snapshot.lowerPurpleMapLayer != null;
+            get { return TakeDrawSnapshot().paletteStack.Stack; }
+        }
+
+        // The place of the course: the palette color of the background map that the course's lower palette colors are
+        // immediately above, in upper/lower purple blending. It is the first palette color of the background map whose
+        // OCAD id is LowerPurpleMapLayer, and null when the event puts the whole course on top: without upper/lower purple
+        // blending, when the background map is no OCAD or Mapper map, or when it has no palette color of that OCAD id.
+        public SymColor PlaceOfCourse
+        {
+            get { return TakeDrawSnapshot().paletteStack.PlaceOfCourse; }
+        }
+
+        // The slice of the palette stack that a layer of the map display draws.
+        // layer: the layer.
+        public PaletteStackSlice GetSlice(MapDisplayLayer layer)
+        {
+            return TakeDrawSnapshot().paletteStack.Slices[(int)layer];
         }
 
         // Create the options that every layer of the map and course is drawn with. Area patterns are drawn element by
@@ -895,125 +917,229 @@ namespace PurplePen
             return renderOptions;
         }
 
-        // Get the color ID of the color just below the white-out color, which is where we divide between lower purple
-        // and upper purple; or null when there is no lower purple layer.
-        // snapshot: the fields the drawing draws from.
-        private short? ColorIdBelowWhiteOut(DrawSnapshot snapshot)
-        {
-            if (snapshot.lowerPurpleMapLayer != null && snapshot.courseMap != null)
-                return ColorIdBelow(snapshot.courseMap, CourseLayout.WHITEOUT_COLOR_OCADID);
-            return null;
-        }
-
-        // Draw one layer of the map and course, with the options of the drawing it belongs to.
+        // Draw one layer of the map and course, with the options of the drawing it belongs to: the slice of the palette
+        // stack that the layer is. Each map of the stack is drawn with its settings (MakePaletteStack). A bitmap or a PDF as
+        // the background map is drawn beside the palette stack, at the bottom of the first layer.
         // grTarget: the target to draw onto.
         // layer: the layer to draw.
-        // snapshot: the fields the drawing draws from, read once for all of its layers.
+        // snapshot: the fields the drawing draws from, read once for all of its layers, with the palette stack.
         // visRect: the area of the map to draw, in map coordinates.
-        // renderOptions: the options the drawing draws its layers with; the range of colors drawn is set here.
-        // colorIdBelowWhiteOut: the color ID just below the white-out color, or null when there is no lower purple layer.
+        // renderOptions: the options the drawing draws its layers with.
         // throwOnCancel: called now and then to throw if drawing is to stop, or null.
-        private void DrawLayer(IGraphicsTarget grTarget, MapDisplayLayer layer, DrawSnapshot snapshot, RectangleF visRect, RenderOptions renderOptions, short? colorIdBelowWhiteOut, Action throwOnCancel)
+        private void DrawLayer(IGraphicsTarget grTarget, MapDisplayLayer layer, DrawSnapshot snapshot, RectangleF visRect, RenderOptions renderOptions, Action throwOnCancel)
         {
-            float saveIntensity;
+            KeptPaletteStack paletteStack = snapshot.paletteStack;
+            PaletteStackSlice slice = paletteStack.Slices[(int)layer];
 
             switch (layer) {
             case MapDisplayLayer.MapBelowCourse:
-                switch (snapshot.mapType) {
-                case MapType.OCAD:
-                    // map can be null briefly while SetMapFile is switching maps.
-                    if (snapshot.map != null) {
-                        saveIntensity = grTarget.Intensity;
-                        grTarget.Intensity = mapIntensity;
-                        grTarget.PushAntiAliasing(PrintingWithoutAntiAliasing ? false : antialiased);       // don't anti-alias on printer
-
-                        if (snapshot.lowerPurpleMapLayer != null) {
-                            // Only draw the part below lower purple.
-                            renderOptions.colorBeginDrawExclusive = null;
-                            renderOptions.colorEndDrawInclusive = snapshot.lowerPurpleMapLayer;
-                        }
-
-                        DrawOcadMap(snapshot.map, grTarget, visRect, renderOptions, throwOnCancel);
-                        grTarget.PopAntiAliasing();
-                        grTarget.Intensity = saveIntensity;
-                    }
-                    break;
-
-                case MapType.Bitmap:
-                case MapType.PDF:
-                    // bitmap can be null briefly while SetMapFile is switching maps.
-                    if (snapshot.bitmap != null) {
-                        grTarget.PushAntiAliasing(PrintingWithoutAntiAliasing ? false : antialiased);       // don't anti-alias on printer
-                        DrawBitmapMap(snapshot.bitmap, snapshot.dimmedBitmap, grTarget, visRect, renderOptions.minResolution);
-                        grTarget.PopAntiAliasing();
-                    }
-                    break;
-
-                case MapType.None:
-                    break;
-                }
-                break;
-
-            case MapDisplayLayer.CourseLower:
-                if (snapshot.lowerPurpleMapLayer != null) {
-                    // Only draw the part below the white-out layer, which is all of the lower purple.
-                    renderOptions.colorBeginDrawExclusive = null;
-                    renderOptions.colorEndDrawInclusive = colorIdBelowWhiteOut;
+                // bitmap can be null briefly while SetMapFile is switching maps.
+                if ((snapshot.mapType == MapType.Bitmap || snapshot.mapType == MapType.PDF) && snapshot.bitmap != null) {
+                    grTarget.PushAntiAliasing(snapshot.mapAntiAlias);       // don't anti-alias on printer
+                    DrawBitmapMap(snapshot.bitmap, snapshot.dimmedBitmap, grTarget, visRect, renderOptions.minResolution);
+                    grTarget.PopAntiAliasing();
                 }
 
-                DrawCourseMap(snapshot.courseMap, grTarget, visRect, renderOptions);
+                DrawSlice(grTarget, paletteStack, slice, paletteStack.Map, true, visRect, renderOptions, throwOnCancel);
                 break;
 
             case MapDisplayLayer.MapAboveCourse:
-                if (HasLayersAboveCourseIn(snapshot)) {
-                    // Draw the part of the map above the lower purple.
-                    saveIntensity = grTarget.Intensity;
-                    grTarget.Intensity = mapIntensity;
-
-                    grTarget.PushAntiAliasing(PrintingWithoutAntiAliasing ? false : antialiased);       // don't anti-alias on printer
-
-                    renderOptions.colorBeginDrawExclusive = snapshot.lowerPurpleMapLayer;
-                    renderOptions.colorEndDrawInclusive = null;
-
-                    DrawOcadMap(snapshot.map, grTarget, visRect, renderOptions, throwOnCancel);
-                    grTarget.PopAntiAliasing();
-                    grTarget.Intensity = saveIntensity;
-                }
+                DrawSlice(grTarget, paletteStack, slice, paletteStack.Map, true, visRect, renderOptions, throwOnCancel);
                 break;
 
+            case MapDisplayLayer.CourseLower:
             case MapDisplayLayer.CourseUpper:
-                if (HasLayersAboveCourseIn(snapshot)) {
-                    // Draw the rest of the course map on top.
-                    renderOptions.colorBeginDrawExclusive = colorIdBelowWhiteOut;
-                    renderOptions.colorEndDrawInclusive = null;
-                    DrawCourseMap(snapshot.courseMap, grTarget, visRect, renderOptions);
-                }
+                // The course is drawn without the cancellation.
+                DrawSlice(grTarget, paletteStack, slice, paletteStack.CourseMap, false, visRect, renderOptions, null);
                 break;
             }
         }
 
-        // Draw the course map (or part of it, per renderOptions).
-        // courseMap: the course map to draw (may be null), snapshotted by the caller so the map we lock is the map we draw.
-        private void DrawCourseMap(Map courseMap, IGraphicsTarget grTargetCourses, RectangleF visRect, RenderOptions renderOptions)
+        // Draw a slice of the palette stack, whose entries are of one map of the stack and of its templates, while the map is
+        // locked: the background map is written, so that one drawing at a time draws it and loads its templates, and the
+        // course map is read.
+        // grTarget: the target to draw onto.
+        // paletteStack: the palette stack.
+        // slice: the slice.
+        // map: the map of the entries of the slice, which is no template, or null when the slice has no entries.
+        // write: whether the drawing writes the map, rather than reads it.
+        // visRect: the area of the map to draw, in map coordinates.
+        // renderOptions: the options of the drawing.
+        // throwOnCancel: called now and then to throw if drawing is to stop, or null.
+        private static void DrawSlice(IGraphicsTarget grTarget, KeptPaletteStack paletteStack, PaletteStackSlice slice, Map map, bool write, RectangleF visRect,
+                                      RenderOptions renderOptions, Action throwOnCancel)
         {
-            if (PrintingWithoutAntiAliasing)
-                grTargetCourses.PushAntiAliasing(false);
-            else
-                grTargetCourses.PushAntiAliasing(true);   // always anti-alias the course unless printing without anti-aliasing
+            if (slice.Count == 0 || map == null)
+                return;
 
-            // Always blend the overprint colors of the courses with Darken.
-            OverprintMode saveOverprintMode = renderOptions.overprintMode;
-            renderOptions.overprintMode = OverprintMode.Darken;
+            using (write ? (IDisposable)map.Write() : map.Read())
+                paletteStack.Stack.Draw(grTarget, slice, visRect, renderOptions, throwOnCancel);
+        }
 
-            if (courseMap != null) {
-                using (courseMap.Read())
-                    courseMap.Draw(grTargetCourses, visRect, renderOptions, null);
+        // Get the palette stack of a drawing: the stack that the map display keeps, when it was made from the maps and the
+        // settings of the drawing, and otherwise a stack made from them, which the map display then keeps. Several drawings
+        // can make stacks at the same time; each draws with the stack of its own snapshot.
+        // snapshot: the fields the drawing draws from.
+        private KeptPaletteStack GetPaletteStack(DrawSnapshot snapshot)
+        {
+            KeptPaletteStack kept = keptPaletteStack;
+            if (kept == null || !kept.IsMadeFrom(snapshot)) {
+                kept = MakePaletteStack(snapshot);
+                keptPaletteStack = kept;
             }
 
-            // Restore old blending setting.
-            renderOptions.overprintMode = saveOverprintMode;
+            return kept;
+        }
 
-            grTargetCourses.PopAntiAliasing();
+        // Make the palette stack of a drawing from its maps and settings. Into the palette order of the background map
+        // (Map.AllColors), with the templates of the background map that are maps as blocks below or above its palette
+        // colors, the drawing adds the course map: in upper/lower purple blending (LowerPurpleMapLayer), the lower palette
+        // colors of the course, which the course layout gave as it rendered the course map, immediately above the place of
+        // the course (PlaceOfCourse), and the other palette colors of the course on top. Without a place of the course, all
+        // the palette colors of the course are on top. Each part keeps the palette order of its map. The stack reads no OCAD
+        // id: the place of the course is resolved here, from LowerPurpleMapLayer, to a palette color of the background map.
+        // The layers of the map display are the slices of the stack: the background map up to the place of the course, with
+        // the templates below its palette colors and its image layer; the course's lower palette colors, with the image layer
+        // of the course map; the rest of the background map, with its layout layer and the templates above its palette
+        // colors; and the rest of the course, with the layout layer of the course map. Without a place of the course, the
+        // first is the whole background map and the second the whole course map, and the other two are empty.
+        // The background map is drawn with the intensity of the map display, its antialiasing and its overprint mode, and so
+        // are its templates; the course map is drawn antialiased unless printing without anti-aliasing, and blends its
+        // overprint colors with Darken in each overprint mode.
+        // snapshot: the fields the drawing draws from.
+        private static KeptPaletteStack MakePaletteStack(DrawSnapshot snapshot)
+        {
+            PaletteStack.Builder builder = new PaletteStack.Builder();
+            PaletteStackSlice[] slices = new PaletteStackSlice[4];
+            int end = 0;
+
+            // The background map up to the place of the course.
+            Map map = (snapshot.mapType == MapType.OCAD) ? snapshot.map : null;
+            PaletteStackMap background = null;
+            List<SymColor> backgroundColors = null;
+            SymColor placeOfCourse = null;
+            int placeIndex = -1;
+            if (map != null) {
+                background = new PaletteStackMap(map, new PaletteStackMapSettings(snapshot.mapIntensity, snapshot.mapAntiAlias, snapshot.overprintMode));
+                using (map.Write()) {
+                    backgroundColors = new List<SymColor>(map.AllColors);
+                    if (snapshot.lowerPurpleMapLayer != null) {
+                        placeIndex = backgroundColors.FindIndex(color => color.OcadId == snapshot.lowerPurpleMapLayer.Value);
+                        if (placeIndex >= 0)
+                            placeOfCourse = backgroundColors[placeIndex];
+                    }
+
+                    if (placeOfCourse != null)
+                        slices[(int)MapDisplayLayer.MapBelowCourse] = builder.AddPart(background, true, backgroundColors.GetRange(0, placeIndex + 1), false);
+                    else
+                        slices[(int)MapDisplayLayer.MapBelowCourse] = builder.AddPart(background, true, backgroundColors, true);
+                }
+                end = slices[(int)MapDisplayLayer.MapBelowCourse].End;
+            }
+            else {
+                slices[(int)MapDisplayLayer.MapBelowCourse] = new PaletteStackSlice(end, end);
+            }
+
+            // The course's lower palette colors: the lower palette colors of the course map, which the course layout gave as
+            // it rendered it, in its palette order; or the whole course map.
+            Map courseMap = snapshot.courseMap;
+            PaletteStackMap course = null;
+            List<SymColor> courseColors = null;
+            HashSet<SymColor> lowerColors = new HashSet<SymColor>();
+            if (courseMap != null) {
+                course = new PaletteStackMap(courseMap, new PaletteStackMapSettings(null, snapshot.courseAntiAlias, OverprintMode.Darken));
+                if (snapshot.courseLowerColors != null) {
+                    foreach (SymColor color in snapshot.courseLowerColors) {
+                        if (color.ContainingMap == courseMap)
+                            lowerColors.Add(color);
+                    }
+                }
+
+                using (courseMap.Read()) {
+                    courseColors = new List<SymColor>(courseMap.AllColors);
+                    if (placeOfCourse != null)
+                        slices[(int)MapDisplayLayer.CourseLower] = builder.AddPart(course, true, courseColors.Where(color => lowerColors.Contains(color)), false);
+                    else
+                        slices[(int)MapDisplayLayer.CourseLower] = builder.AddPart(course, true, courseColors, true);
+                }
+                end = slices[(int)MapDisplayLayer.CourseLower].End;
+            }
+            else {
+                slices[(int)MapDisplayLayer.CourseLower] = new PaletteStackSlice(end, end);
+            }
+
+            // The rest of the background map above the place of the course, and the rest of the course on top.
+            if (placeOfCourse != null) {
+                using (map.Write())
+                    slices[(int)MapDisplayLayer.MapAboveCourse] = builder.AddPart(background, false, backgroundColors.GetRange(placeIndex + 1, backgroundColors.Count - placeIndex - 1), true);
+                end = slices[(int)MapDisplayLayer.MapAboveCourse].End;
+
+                if (courseMap != null) {
+                    using (courseMap.Read())
+                        slices[(int)MapDisplayLayer.CourseUpper] = builder.AddPart(course, false, courseColors.Where(color => !lowerColors.Contains(color)), true);
+                    end = slices[(int)MapDisplayLayer.CourseUpper].End;
+                }
+                else {
+                    slices[(int)MapDisplayLayer.CourseUpper] = new PaletteStackSlice(end, end);
+                }
+            }
+            else {
+                slices[(int)MapDisplayLayer.MapAboveCourse] = new PaletteStackSlice(end, end);
+                slices[(int)MapDisplayLayer.CourseUpper] = new PaletteStackSlice(end, end);
+            }
+
+            return new KeptPaletteStack(snapshot, builder.ToStack(), placeOfCourse, slices);
+        }
+
+        // The palette stack of a drawing, with the maps and the settings that it was made from, the place of the course and
+        // the slices of the stack that the layers of the map display are.
+        private sealed class KeptPaletteStack
+        {
+            // What the stack was made from.
+            private readonly MapType mapType;
+            public readonly Map Map;
+            public readonly Map CourseMap;
+            private readonly IReadOnlyList<SymColor> courseLowerColors;
+            private readonly int? lowerPurpleMapLayer;
+            private readonly float mapIntensity;
+            private readonly bool mapAntiAlias;
+            private readonly bool courseAntiAlias;
+            private readonly OverprintMode overprintMode;
+
+            // The stack, the place of the course in it, or null, and the slice of each layer, by MapDisplayLayer.
+            public readonly PaletteStack Stack;
+            public readonly SymColor PlaceOfCourse;
+            public readonly PaletteStackSlice[] Slices;
+
+            // Keep a palette stack.
+            // snapshot: the fields that the stack was made from.
+            // stack: the stack.
+            // placeOfCourse: the place of the course, or null.
+            // slices: the slice of each layer, by MapDisplayLayer.
+            public KeptPaletteStack(DrawSnapshot snapshot, PaletteStack stack, SymColor placeOfCourse, PaletteStackSlice[] slices)
+            {
+                mapType = snapshot.mapType;
+                Map = snapshot.map;
+                CourseMap = snapshot.courseMap;
+                courseLowerColors = snapshot.courseLowerColors;
+                lowerPurpleMapLayer = snapshot.lowerPurpleMapLayer;
+                mapIntensity = snapshot.mapIntensity;
+                mapAntiAlias = snapshot.mapAntiAlias;
+                courseAntiAlias = snapshot.courseAntiAlias;
+                overprintMode = snapshot.overprintMode;
+                Stack = stack;
+                PlaceOfCourse = placeOfCourse;
+                Slices = slices;
+            }
+
+            // Whether the stack was made from the maps and the settings of a drawing.
+            // snapshot: the fields the drawing draws from.
+            public bool IsMadeFrom(DrawSnapshot snapshot)
+            {
+                return mapType == snapshot.mapType && Map == snapshot.map && CourseMap == snapshot.courseMap && courseLowerColors == snapshot.courseLowerColors &&
+                       lowerPurpleMapLayer == snapshot.lowerPurpleMapLayer && mapIntensity == snapshot.mapIntensity && mapAntiAlias == snapshot.mapAntiAlias &&
+                       courseAntiAlias == snapshot.courseAntiAlias && overprintMode == snapshot.overprintMode;
+            }
         }
 
         // Draw a gray outline to show the print area.
