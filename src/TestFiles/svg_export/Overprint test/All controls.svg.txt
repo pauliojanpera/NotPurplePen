@@ -1,0 +1,1066 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:npp="https://pauliojanpera.github.io/NotPurplePen/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="279.4mm" height="215.9mm" viewBox="0 0 279.4 215.9" xml:lang="und">
+<style>
+@font-face{font-family:'Roboto Condensed';font-weight:700;src:url(data:font/ttf;base64,sha256:f7926061835aeb1604c61b49417e2e47672beaa5740bb66aeed268b29f2225ff)}
+text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white-space:pre}
+</style>
+<metadata>
+<npp:document version="2">
+<npp:map n="1" label="overprint.ocd" views="All_controls" map-scale="10000" print-scale="0" use-euclidean-metric="1" symbol-key-counter="8">
+<npp:real-world-coords real-world-on="0" real-world-offset-x="0" real-world-offset-y="0" real-world-local-offset-x="0" real-world-local-offset-y="0" real-world-angle="0" real-world-grid-distance="100" paper-grid-distance="1000" grid-scale-factor="1" real-world-grid-and-zone="1000" epsg="0"/>
+<npp:ink position="0" name="Cyan" appearance="1,0,0,0" is-process-ink="1"/>
+<npp:ink position="1" name="Magenta" appearance="0,1,0,0" is-process-ink="1"/>
+<npp:ink position="2" name="Yellow" appearance="0,0,1,0" is-process-ink="1"/>
+<npp:ink position="3" name="Black" appearance="0,0,0,1" is-process-ink="1"/>
+<npp:ink position="4" name="Black" appearance="0,0,0,1" screen-frequency="150" screen-angle="45"/>
+<npp:ink position="5" name="Blue" appearance=".87,.185,0,0" screen-frequency="150" screen-angle="45"/>
+<npp:ink position="6" name="Brown" appearance="0,.56,.815,.185" screen-frequency="150" screen-angle="45"/>
+<npp:ink position="7" name="Green" appearance=".76,0,.91,0" screen-frequency="150" screen-angle="45"/>
+<npp:ink position="8" name="Yellow" appearance="0,.275,.79,0" screen-frequency="150" screen-angle="30"/>
+<npp:ink position="9" name="Purple" appearance="0,1,0,0" screen-frequency="150" screen-angle="45"/>
+<npp:ink position="10" name="Gray" appearance="0,0,0,.3" screen-frequency="150" screen-angle="45"/>
+<npp:color position="0" name="Yellow 50%/Green 20%" ocad-id="129" cmyk=".01,0,.44,.12">
+<npp:ink-component ink="7" factor=".2"/>
+<npp:ink-component ink="8" factor=".5"/>
+</npp:color>
+<npp:color position="1" name="Yellow 50%/Green 50%" ocad-id="128" cmyk=".27,0,.75,.12">
+<npp:ink-component ink="7" factor=".5"/>
+<npp:ink-component ink="8" factor=".5"/>
+</npp:color>
+<npp:color position="2" name="Gray 20%" ocad-id="127" cmyk="0,0,0,.06">
+<npp:ink-component ink="10" factor=".2"/>
+</npp:color>
+<npp:color position="3" name="Gray 50%" ocad-id="126" cmyk="0,0,0,.14">
+<npp:ink-component ink="10" factor=".5"/>
+</npp:color>
+<npp:color position="4" name="Gray" ocad-id="125" cmyk="0,0,0,.28">
+<npp:ink-component ink="10" factor="1"/>
+</npp:color>
+<npp:color position="5" name="Yellow 20%" ocad-id="124" cmyk="0,.05,.16,0">
+<npp:ink-component ink="8" factor=".2"/>
+</npp:color>
+<npp:color position="6" name="Yellow 50%" ocad-id="123" cmyk="0,.14,.4,0">
+<npp:ink-component ink="8" factor=".5"/>
+</npp:color>
+<npp:color position="7" name="Yellow 70%" ocad-id="122" cmyk="0,.19,.55,0">
+<npp:ink-component ink="8" factor=".7"/>
+</npp:color>
+<npp:color position="8" name="Yellow" ocad-id="121" cmyk="0,.25,.79,0">
+<npp:ink-component ink="8" factor="1"/>
+</npp:color>
+<npp:color position="9" name="White for yellow" ocad-id="120" cmyk="0,0,0,0">
+<npp:ink-component ink="8" factor="0"/>
+</npp:color>
+<npp:color position="10" name="Black 30%" ocad-id="119" cmyk="0,0,0,.3">
+<npp:ink-component ink="4" factor=".3"/>
+</npp:color>
+<npp:color position="11" name="Black 50%" ocad-id="118" cmyk="0,0,0,.5">
+<npp:ink-component ink="4" factor=".5"/>
+</npp:color>
+<npp:color position="12" name="Brown 30%" ocad-id="117" cmyk="0,.17,.3,.05">
+<npp:ink-component ink="6" factor=".3"/>
+</npp:color>
+<npp:color position="13" name="Brown 50%" ocad-id="116" cmyk="0,.28,.41,.1">
+<npp:ink-component ink="6" factor=".5"/>
+</npp:color>
+<npp:color position="14" name="Green 30%" ocad-id="115" cmyk=".22,0,.28,0">
+<npp:ink-component ink="7" factor=".3"/>
+</npp:color>
+<npp:color position="15" name="Black" ocad-id="101" cmyk="0,0,0,1" overprint="1">
+<npp:ink-component ink="4" factor="1"/>
+</npp:color>
+<npp:color position="16" name="Green 60%" ocad-id="114" cmyk=".44,0,.56,0">
+<npp:ink-component ink="7" factor=".6"/>
+</npp:color>
+<npp:color position="17" name="Green" ocad-id="113" cmyk=".71,0,.91,0" overprint="1">
+<npp:ink-component ink="7" factor="1"/>
+</npp:color>
+<npp:color position="18" name="White for green" ocad-id="112" cmyk="0,0,0,0">
+<npp:ink-component ink="7" factor="0"/>
+</npp:color>
+<npp:color position="19" name="Yellow100%/Green 50%" ocad-id="111" cmyk=".38,.39,1,0">
+<npp:ink-component ink="7" factor=".5"/>
+<npp:ink-component ink="8" factor="1"/>
+</npp:color>
+<npp:color position="20" name="Brown" ocad-id="110" cmyk="0,.68,.91,.34" overprint="1">
+<npp:ink-component ink="6" factor="1"/>
+</npp:color>
+<npp:color position="21" name="Blue 20%" ocad-id="109" cmyk=".18,.04,0,0">
+<npp:ink-component ink="5" factor=".2"/>
+</npp:color>
+<npp:color position="22" name="Blue No Overprint" ocad-id="108" cmyk=".95,.3,0,0">
+<npp:ink-component ink="5" factor=".5"/>
+<npp:ink-component ink="7" factor="0"/>
+<npp:ink-component ink="8" factor="0"/>
+<npp:ink-component ink="10" factor="0"/>
+</npp:color>
+<npp:color position="23" name="Blue" ocad-id="107" cmyk=".95,.3,0,0" overprint="1">
+<npp:ink-component ink="5" factor="1"/>
+</npp:color>
+<npp:color position="24" name="Street borderlines 50%" ocad-id="106" cmyk="0,0,0,.5">
+<npp:ink-component ink="4" factor=".5"/>
+</npp:color>
+<npp:color position="25" name="Street borderlines" ocad-id="105" cmyk="0,0,0,1">
+<npp:ink-component ink="4" factor="1"/>
+</npp:color>
+<npp:color position="26" name="Street infill 30%" ocad-id="104" cmyk="0,.17,.3,.05">
+<npp:ink-component ink="4" factor="0"/>
+<npp:ink-component ink="6" factor=".3"/>
+</npp:color>
+<npp:color position="27" name="Street infill" ocad-id="103" cmyk="0,.28,.41,.1">
+<npp:ink-component ink="4" factor="0"/>
+<npp:ink-component ink="6" factor=".5"/>
+</npp:color>
+<npp:color position="28" name="White for road under construct." ocad-id="102" cmyk="0,0,0,0">
+<npp:ink-component ink="4" factor="0"/>
+<npp:ink-component ink="6" factor="0"/>
+</npp:color>
+<npp:color position="29" name="Green for Ski-O" ocad-id="208" cmyk=".91,0,.83,0">
+<npp:ink-component ink="7" factor="1"/>
+</npp:color>
+<npp:color position="30" name="All color separations" ocad-id="207" cmyk="1,1,1,1">
+<npp:ink-component ink="4" factor="1"/>
+<npp:ink-component ink="5" factor="1"/>
+<npp:ink-component ink="6" factor="1"/>
+<npp:ink-component ink="7" factor="1"/>
+<npp:ink-component ink="8" factor="1"/>
+<npp:ink-component ink="9" factor="1"/>
+<npp:ink-component ink="10" factor="1"/>
+</npp:color>
+<npp:color position="31" name="Purple 20%" ocad-id="206" cmyk="0,.2,0,0">
+<npp:ink-component ink="9" factor=".2"/>
+</npp:color>
+<npp:color position="32" name="Purple 50%" ocad-id="205" cmyk="0,.5,0,0">
+<npp:ink-component ink="9" factor=".5"/>
+</npp:color>
+<npp:color position="33" name="Purple transparent" ocad-id="204" cmyk="0,1,0,0">
+<npp:ink-component ink="9" factor="1"/>
+</npp:color>
+<npp:color position="34" name="White background" ocad-id="203" cmyk="0,0,0,0">
+<npp:ink-component ink="4" factor="0"/>
+<npp:ink-component ink="5" factor="0"/>
+<npp:ink-component ink="6" factor="0"/>
+<npp:ink-component ink="7" factor="0"/>
+<npp:ink-component ink="8" factor="0"/>
+<npp:ink-component ink="9" factor="0"/>
+<npp:ink-component ink="10" factor="0"/>
+</npp:color>
+<npp:color position="35" name="Purple" ocad-id="202" cmyk="0,1,0,0">
+<npp:ink-component ink="9" factor="1"/>
+</npp:color>
+<npp:color position="36" name="Layout color Brown" ocad-id="201" cmyk="0,.68,.91,.34">
+<npp:ink-component ink="6" factor="1"/>
+</npp:color>
+<npp:symdef n="1" kind="line" id="101.0" name="Contour" line-color="20" thickness=".21" line-cap="round" line-join="round"/>
+<npp:symdef n="2" kind="line" id="102.0" name="Index Contour" line-color="20" thickness=".38" line-cap="round" line-join="round"/>
+<npp:symdef n="3" kind="line" id="103.0" name="Form line" line-color="20" thickness=".21" line-cap="flat" line-join="bevel">
+<npp:dash-info dash-length="1.88" first-dash-length="1.88" last-dash-length="1.88" half-end-dash-length-when-closed="0" gap-length=".38" min-gaps="1" secondary-middle-gaps="0" secondary-middle-length="0" secondary-end-gaps="0" secondary-end-length="0" spacing-method="ocad"/>
+</npp:symdef>
+<npp:symdef n="4" kind="point" id="104.0" name="Slope line" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="line" color="20" line-width=".21" line-cap="flat" line-join="bevel" points="0,0 0,.75" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="5" kind="line" id="106.0" name="Earth bank" line-color="20" thickness=".27" line-cap="flat" line-join="bevel">
+<npp:glyph-info location="spaced" distance=".75" first-distance=".38" last-distance=".38" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="20" line-width=".21" line-cap="flat" line-join="bevel" points="0,0 0,-.9" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="6" kind="line" id="106.1" name="Earth bank: main line" line-color="20" thickness=".27" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="7" kind="line" id="106.2" name="Earth bank: tag line" line-color="20" thickness=".21" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="8" kind="line" id="107.0" name="Earth wall" line-color="20" thickness=".21" line-cap="flat" line-join="bevel">
+<npp:glyph-info location="spaced" distance="3.75" first-distance="1.88" last-distance="1.88" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="20" point="0,0" circle-diam=".6"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="9" kind="line" id="108.0" name="Small earth wall" line-color="20" thickness=".21" line-cap="flat" line-join="bevel">
+<npp:dash-info dash-length="3.75" first-dash-length="1.88" last-dash-length="1.88" half-end-dash-length-when-closed="0" gap-length="0" min-gaps="1" secondary-middle-gaps="1" secondary-middle-length=".38" secondary-end-gaps="0" secondary-end-length="0" spacing-method="ocad"/>
+<npp:glyph-info location="gap-centers" distance="0" first-distance="0" last-distance="0" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="20" point="0,0" circle-diam=".6"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="10" kind="line" id="109.0" name="Erosion gully" line-color="20" thickness=".38" line-cap="flat" line-join="bevel">
+<npp:shorten-info shorten-beginning="1.12" shorten-end="1.12" pointy-ends="1"/>
+</npp:symdef>
+<npp:symdef n="11" kind="line" id="110.0" name="Small erosion gully" thickness="0" line-cap="flat" line-join="bevel">
+<npp:glyph-info location="spaced" distance=".75" first-distance="0" last-distance="0" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="20" point="0,0" circle-diam=".38"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="12" kind="point" id="112.0" name="Small knoll" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="20" point="0,0" circle-diam=".75"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="13" kind="point" id="113.0" name="Elongated knoll" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="36" point="-.6,-.02" circle-diam="0"/>
+<npp:glyph-part kind="filled-circle" color="36" point=".6,-.02" circle-diam="0"/>
+<npp:glyph-part kind="area" color="20" points=".04,-.63 .21,-.65 .33,-.36 .31,-.02 .3,.31 .15,.57 -.02,.55 -.17,.57 -.29,.28 -.27,-.05 -.26,-.39 -.11,-.65 .04,-.63" kinds="NBBNBBCBBNBBN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="14" kind="point" id="115.0" name="Small depression" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="20" line-width=".27" line-cap="flat" line-join="bevel" points="-.61,.28 -.63,.16 -.55,-.02 -.43,-.13 -.19,-.36 .19,-.35 .43,-.11 .53,-.01 .58,.18 .56,.28" kinds="NBBNBBNBBN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="15" kind="point" id="116.0" name="Pit" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="area" color="20" points="-.53,.52 0,-.68 .54,.53 .27,.53 0,-.12 -.26,.52 -.53,.52" kinds="NCCCCNN" last-point-synthesized="1"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="16" kind="point" id="117.0" name="Broken ground" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="20" point="0,0" circle-diam=".3"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="17" kind="point" id="118.0" name="Special landform feature" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="20" line-width=".27" line-cap="flat" line-join="bevel" points="-.6,-.6 .6,.6" kinds="NN"/>
+<npp:glyph-part kind="line" color="20" line-width=".27" line-cap="flat" line-join="bevel" points="-.6,.6 .6,-.6" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="18" kind="line" id="201.0" name="Impassable cliff" line-color="15" thickness=".52" line-cap="flat" line-join="bevel">
+<npp:glyph-info location="spaced" distance=".9" first-distance=".09" last-distance=".09" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".18" line-cap="flat" line-join="bevel" points="0,0 0,-.75" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="19" kind="line" id="201.1" name="Impassable cliff" line-color="15" thickness=".52" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="20" kind="line" id="203.0" name="Passable rock face" line-color="15" thickness=".27" line-cap="flat" line-join="bevel">
+<npp:glyph-info location="spaced" distance=".9" first-distance=".09" last-distance=".09" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".18" line-cap="flat" line-join="bevel" points="0,0 0,-.75" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="21" kind="line" id="203.1" name="Passable rock face" line-color="15" thickness=".38" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="22" kind="point" id="204.0" name="Rocky pit" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="area" color="15" points="-.53,.51 0,-.78 .54,.52 .25,.52 0,-.16 -.25,.51 -.53,.51" kinds="NCCCCNN" last-point-synthesized="1"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="23" kind="point" id="205.0" name="Cave" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="area" color="15" points="-.53,.48 0,-.81 .54,.49 .24,.48 0,-.16 -.24,.48 -.53,.48" kinds="NCCCCNN" last-point-synthesized="1"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="24" kind="point" id="206.0" name="Boulder" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="15" point="0,0" circle-diam=".6"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="25" kind="point" id="207.0" name="Large boulder" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="15" point="0,0" circle-diam=".9"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="26" kind="point" id="208.0" name="Boulder field" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="area" color="15" points=".21,-.12 -.12,.43 -.18,-.42 .21,-.12" kinds="NNNN" last-point-synthesized="1"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="27" kind="point" id="208.1" name="Boulder field" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="area" color="15" points="-.19,-.12 -.03,.37 .35,-.35 -.19,-.12" kinds="NNNN" last-point-synthesized="1"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="28" kind="point" id="209.0" name="Boulder cluster" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="area" color="15" points="-.6,-.45 0,.61 .6,-.45 -.6,-.45" kinds="NNNN" last-point-synthesized="1"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="29" kind="point" id="210.0" name="Stony ground" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="15" point="0,0" circle-diam=".3"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="30" kind="line" id="301.1" name="Bank line" line-color="15" thickness=".27" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="31" kind="point" id="303.0" name="Waterhole" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="area" color="23" points="-.53,.5 0,-.79 .54,.51 .27,.51 0,-.14 -.24,.5 -.53,.5" kinds="NCCCCNN" last-point-synthesized="1"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="32" kind="line" id="305.0" name="Crossable watercourse" line-color="23" thickness=".38" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="33" kind="line" id="306.0" name="Crossable small watercourse" line-color="23" thickness=".21" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="34" kind="line" id="307.0" name="Minor water channel" line-color="23" thickness=".21" line-cap="flat" line-join="bevel">
+<npp:dash-info dash-length="1.88" first-dash-length="1.88" last-dash-length="1.88" half-end-dash-length-when-closed="0" gap-length=".38" min-gaps="1" secondary-middle-gaps="0" secondary-middle-length="0" secondary-end-gaps="0" secondary-end-length="0" spacing-method="ocad"/>
+</npp:symdef>
+<npp:symdef n="35" kind="line" id="308.0" name="Narrow marsh" thickness="0" line-cap="flat" line-join="bevel">
+<npp:glyph-info location="spaced" distance=".75" first-distance="0" last-distance="0" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="23" point="0,0" circle-diam=".38"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="36" kind="line" id="309.1" name="Bank line" line-color="15" thickness=".27" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="37" kind="point" id="310.1" name="Small marsh" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="23" line-width=".15" line-cap="flat" line-join="bevel" points="-.53,.37 .52,.37" kinds="NN"/>
+<npp:glyph-part kind="line" color="23" line-width=".15" line-cap="flat" line-join="bevel" points="-.53,-.38 .52,-.38" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="38" kind="point" id="312.0" name="Well" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="23" point="0,0" line-width=".27" circle-diam="1.47"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="39" kind="point" id="313.0" name="Spring" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="line" color="23" line-width=".27" line-cap="flat" line-join="bevel" points="-.58,.32 -.6,.2 -.52,.02 -.4,-.09 -.16,-.32 .22,-.31 .46,-.07 .56,.03 .61,.22 .59,.32" kinds="NBBNBBNBBN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="40" kind="point" id="314.0" name="Special water feature" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="23" line-width=".27" line-cap="flat" line-join="bevel" points="-.6,-.6 .6,.6" kinds="NN"/>
+<npp:glyph-part kind="line" color="23" line-width=".27" line-cap="flat" line-join="bevel" points="-.6,.6 .6,-.6" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="41" kind="point" id="412.1" name="Orchard: single dot" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="17" point="0,0" circle-diam=".68"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="42" kind="line" id="414.0" name="Distinct cultivation boundary" line-color="15" thickness=".18" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="43" kind="line" id="416.0" name="Distinct vegetation boundary" thickness="0" line-cap="flat" line-join="bevel">
+<npp:glyph-info location="spaced" distance=".75" first-distance="0" last-distance="0" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="15" point="0,0" circle-diam=".33"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="44" kind="point" id="418.0" name="Special vegetation feature" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="area" color="36" points="-.6,-.6 .6,.6 -.6,-.6" kinds="NNN" last-point-synthesized="1"/>
+<npp:glyph-part kind="area" color="36" points="-.6,.6 .6,-.6 -.6,.6" kinds="NNN" last-point-synthesized="1"/>
+<npp:glyph-part kind="line" color="17" line-width=".27" line-cap="flat" line-join="bevel" points="-.6,-.6 .6,.6" kinds="NN"/>
+<npp:glyph-part kind="line" color="17" line-width=".27" line-cap="flat" line-join="bevel" points="-.6,.6 .6,-.6" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="45" kind="point" id="419.0" name="Special vegetation feature" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="17" point="0,0" line-width=".27" circle-diam="1.47"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="46" kind="point" id="420.0" name="Special vegetation feature" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="17" point="0,0" circle-diam=".75"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="47" kind="line" id="501.0" name="Motorway" line-color="15" thickness=".27" line-cap="flat" line-join="bevel" second-line-color="13" second-thickness="1.44" second-line-join="miter" second-line-cap="flat">
+<npp:double-line-info double-fill-color="27" double-left-color="25" double-right-color="25" double-thick="1.17" double-left-width=".27" double-right-width=".27" double-fill-dashed="0" double-left-dashed="0" double-right-dashed="0"/>
+</npp:symdef>
+<npp:symdef n="48" kind="line" id="501.1" name="Motorway under construction" line-color="15" thickness=".27" line-cap="flat" line-join="bevel" second-line-color="13" second-thickness="1.44" second-line-join="miter" second-line-cap="flat">
+<npp:dash-info dash-length="4.5" first-dash-length="2.25" last-dash-length="2.25" half-end-dash-length-when-closed="0" gap-length=".38" min-gaps="1" secondary-middle-gaps="0" secondary-middle-length="0" secondary-end-gaps="0" secondary-end-length="0" spacing-method="ocad"/>
+<npp:double-line-info double-fill-color="27" double-left-color="25" double-right-color="25" double-thick="1.17" double-left-width=".27" double-right-width=".27" double-fill-dashed="0" double-left-dashed="0" double-right-dashed="0"/>
+<npp:glyph-info location="gap-centers" distance="0" first-distance="0" last-distance="0" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="28" line-width=".38" line-cap="flat" line-join="bevel" points="0,.85 0,-.86" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="49" kind="line" id="502.0" name="Major road" thickness="0" line-cap="flat" line-join="bevel" second-line-color="13" second-thickness="1.02" second-line-join="miter" second-line-cap="flat">
+<npp:double-line-info double-fill-color="27" double-left-color="25" double-right-color="25" double-thick=".75" double-left-width=".27" double-right-width=".27" double-fill-dashed="0" double-left-dashed="0" double-right-dashed="0"/>
+</npp:symdef>
+<npp:symdef n="50" kind="line" id="502.1" name="Major road under construction" thickness="0" line-cap="flat" line-join="bevel" second-line-color="13" second-thickness="1.02" second-line-join="miter" second-line-cap="flat">
+<npp:dash-info dash-length="4.5" first-dash-length="2.25" last-dash-length="2.25" half-end-dash-length-when-closed="0" gap-length="0" min-gaps="1" secondary-middle-gaps="1" secondary-middle-length=".38" secondary-end-gaps="0" secondary-end-length="0" spacing-method="ocad"/>
+<npp:double-line-info double-fill-color="27" double-left-color="25" double-right-color="25" double-thick=".75" double-left-width=".27" double-right-width=".27" double-fill-dashed="0" double-left-dashed="0" double-right-dashed="0"/>
+<npp:glyph-info location="gap-centers" distance="0" first-distance="0" last-distance="0" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="28" line-width=".38" line-cap="flat" line-join="bevel" points="0,.66 0,-.66" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="51" kind="line" id="503.0" name="Minor road" thickness="0" line-cap="flat" line-join="bevel" second-line-color="13" second-thickness=".72" second-line-join="bevel" second-line-cap="flat">
+<npp:double-line-info double-fill-color="27" double-left-color="25" double-right-color="25" double-thick=".45" double-left-width=".27" double-right-width=".27" double-fill-dashed="0" double-left-dashed="0" double-right-dashed="0"/>
+</npp:symdef>
+<npp:symdef n="52" kind="line" id="503.1" name="Minor road under construction" thickness="0" line-cap="flat" line-join="bevel" second-line-color="13" second-thickness=".72" second-line-join="miter" second-line-cap="flat">
+<npp:dash-info dash-length="4.5" first-dash-length="2.25" last-dash-length="2.25" half-end-dash-length-when-closed="0" gap-length=".38" min-gaps="1" secondary-middle-gaps="0" secondary-middle-length="0" secondary-end-gaps="0" secondary-end-length="0" spacing-method="ocad"/>
+<npp:double-line-info double-fill-color="27" double-left-color="25" double-right-color="25" double-thick=".45" double-left-width=".27" double-right-width=".27" double-fill-dashed="0" double-left-dashed="0" double-right-dashed="0"/>
+<npp:glyph-info location="spaced" distance="4.88" first-distance="2.44" last-distance="2.44" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="28" line-width=".38" line-cap="flat" line-join="bevel" points="0,.51 0,-.51" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="53" kind="line" id="504.0" name="Road" line-color="15" thickness=".52" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="54" kind="line" id="505.0" name="Vehicle track" line-color="15" thickness=".52" line-cap="flat" line-join="bevel">
+<npp:dash-info dash-length="4.5" first-dash-length="4.5" last-dash-length="4.5" half-end-dash-length-when-closed="0" gap-length=".52" min-gaps="1" secondary-middle-gaps="0" secondary-middle-length="0" secondary-end-gaps="0" secondary-end-length="0" spacing-method="ocad"/>
+</npp:symdef>
+<npp:symdef n="55" kind="line" id="506.0" name="Footpath" line-color="15" thickness=".38" line-cap="flat" line-join="bevel">
+<npp:dash-info dash-length="3" first-dash-length="3" last-dash-length="3" half-end-dash-length-when-closed="0" gap-length=".38" min-gaps="1" secondary-middle-gaps="0" secondary-middle-length="0" secondary-end-gaps="0" secondary-end-length="0" spacing-method="ocad"/>
+</npp:symdef>
+<npp:symdef n="56" kind="line" id="507.0" name="Small footpath" line-color="15" thickness=".27" line-cap="flat" line-join="bevel">
+<npp:dash-info dash-length="1.5" first-dash-length="1.5" last-dash-length="1.5" half-end-dash-length-when-closed="0" gap-length=".38" min-gaps="1" secondary-middle-gaps="0" secondary-middle-length="0" secondary-end-gaps="0" secondary-end-length="0" spacing-method="ocad"/>
+</npp:symdef>
+<npp:symdef n="57" kind="line" id="508.0" name="Less distinct small path" line-color="15" thickness=".27" line-cap="flat" line-join="bevel">
+<npp:dash-info dash-length="3.38" first-dash-length="3.38" last-dash-length="3.38" half-end-dash-length-when-closed="0" gap-length="1.5" min-gaps="1" secondary-middle-gaps="1" secondary-middle-length=".38" secondary-end-gaps="1" secondary-end-length=".38" spacing-method="ocad"/>
+</npp:symdef>
+<npp:symdef n="58" kind="line" id="509.0" name="Narrow ride" line-color="15" thickness=".21" line-cap="flat" line-join="bevel">
+<npp:dash-info dash-length="4.5" first-dash-length="4.5" last-dash-length="4.5" half-end-dash-length-when-closed="0" gap-length=".75" min-gaps="1" secondary-middle-gaps="0" secondary-middle-length="0" secondary-end-gaps="0" secondary-end-length="0" spacing-method="ocad"/>
+</npp:symdef>
+<npp:symdef n="59" kind="point" id="512.0" name="Footbridge" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".38" line-cap="flat" line-join="bevel" points="0,-.75 0,.75" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="60" kind="line" id="515.0" name="Railway" line-color="15" thickness=".52" line-cap="flat" line-join="bevel">
+<npp:glyph-info location="spaced" distance="4.5" first-distance="2.25" last-distance="2.25" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".52" line-cap="flat" line-join="bevel" points="0,.79 0,-.8" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="61" kind="line" id="516.0" name="Power line" line-color="15" thickness=".21" line-cap="flat" line-join="bevel">
+<npp:glyph-info location="corners" distance="0" first-distance="0" last-distance="0" minimum="0" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".21" line-cap="flat" line-join="bevel" points="0,.55 0,-.56" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+<npp:glyph-info location="end" distance="0" first-distance="0" last-distance="0" minimum="0" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".21" line-cap="flat" line-join="bevel" points="0,.54 0,-.56" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="62" kind="line" id="517.0" name="Major power line" thickness="0" line-cap="flat" line-join="bevel">
+<npp:double-line-info double-left-color="15" double-right-color="15" double-thick=".93" double-left-width=".21" double-right-width=".21" double-fill-dashed="0" double-left-dashed="0" double-right-dashed="0"/>
+<npp:glyph-info location="corners" distance="0" first-distance="0" last-distance="0" minimum="0" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".21" line-cap="flat" line-join="bevel" points="0,1.11 0,-1.13" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+<npp:glyph-info location="end" distance="0" first-distance="0" last-distance="0" minimum="0" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".21" line-cap="flat" line-join="bevel" points="0,1.11 0,-1.13" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="63" kind="line" id="518.0" name="Tunnel" line-color="15" thickness=".27" line-cap="round" line-join="round">
+<npp:glyph-info location="start" distance="0" first-distance="0" last-distance="0" minimum="0" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".27" line-cap="flat" line-join="miter" points="0,0 -.45,.78" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+<npp:glyph-info location="end" distance="0" first-distance="0" last-distance="0" minimum="0" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".27" line-cap="flat" line-join="miter" points="0,0 .45,.78" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="64" kind="point" id="518.1" name="Small tunnel" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".27" line-cap="flat" line-join="miter" points=".45,.78 0,0 -.45,.78" kinds="NCN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="65" kind="line" id="519.0" name="Stone wall" line-color="15" thickness=".21" line-cap="flat" line-join="bevel">
+<npp:glyph-info location="spaced" distance="3.75" first-distance="1.88" last-distance="1.88" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="15" point="0,0" circle-diam=".6"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="66" kind="line" id="520.0" name="Ruined stone wall" line-color="15" thickness=".21" line-cap="flat" line-join="bevel">
+<npp:dash-info dash-length="3.75" first-dash-length="1.88" last-dash-length="1.88" half-end-dash-length-when-closed="0" gap-length="0" min-gaps="1" secondary-middle-gaps="1" secondary-middle-length=".38" secondary-end-gaps="0" secondary-end-length="0" spacing-method="ocad"/>
+<npp:glyph-info location="gap-centers" distance="0" first-distance="0" last-distance="0" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="15" point="0,0" circle-diam=".6"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="67" kind="line" id="521.0" name="High stone wall" line-color="15" thickness=".27" line-cap="flat" line-join="bevel">
+<npp:glyph-info location="spaced" distance="4.8" first-distance="2.4" last-distance="2.4" minimum="1" number="2" spacing="1.05" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="15" point="0,0" circle-diam=".75"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="68" kind="line" id="522.0" name="Fence" line-color="15" thickness=".21" line-cap="flat" line-join="bevel">
+<npp:glyph-info location="spaced" distance="3.75" first-distance="3.75" last-distance="3.75" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".21" line-cap="flat" line-join="bevel" points="0,0 .38,-.66" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="69" kind="line" id="523.0" name="Ruined fence" line-color="15" thickness=".21" line-cap="flat" line-join="bevel">
+<npp:dash-info dash-length="3.75" first-dash-length="1.88" last-dash-length="1.88" half-end-dash-length-when-closed="0" gap-length="0" min-gaps="1" secondary-middle-gaps="1" secondary-middle-length=".38" secondary-end-gaps="0" secondary-end-length="0" spacing-method="ocad"/>
+<npp:glyph-info location="gap-centers" distance="0" first-distance="0" last-distance="0" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".21" line-cap="flat" line-join="bevel" points="0,0 .38,-.65" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="70" kind="line" id="524.0" name="High fence" line-color="15" thickness=".27" line-cap="flat" line-join="bevel">
+<npp:glyph-info location="spaced" distance="4.65" first-distance="2.32" last-distance="2.32" minimum="1" number="2" spacing=".9" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".21" line-cap="flat" line-join="bevel" points="0,0 .38,-.66" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="71" kind="point" id="525.0" name="Crossing point" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".27" line-cap="flat" line-join="bevel" points="-.45,.75 -.45,-.75" kinds="NN"/>
+<npp:glyph-part kind="line" color="15" line-width=".27" line-cap="flat" line-join="bevel" points=".45,-.75 .45,.75" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="72" kind="point" id="526.1" name="Small building" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="area" color="15" points="-.39,.39 .39,.39 .39,-.36 -.39,-.36 -.39,.39" kinds="NNNNN" last-point-synthesized="1"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="73" kind="line" id="528.1" name="Bounding line" line-color="15" thickness=".52" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="74" kind="line" id="529.1" name="Bounding line" line-color="15" thickness=".18" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="75" kind="line" id="530.0" name="Ruin" line-color="15" thickness=".24" line-cap="flat" line-join="bevel">
+<npp:dash-info dash-length="2.25" first-dash-length="2.25" last-dash-length="2.25" half-end-dash-length-when-closed="0" gap-length=".38" min-gaps="1" secondary-middle-gaps="0" secondary-middle-length="0" secondary-end-gaps="0" secondary-end-length="0" spacing-method="ocad"/>
+</npp:symdef>
+<npp:symdef n="76" kind="point" id="530.1" name="Small ruin" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".27" line-cap="flat" line-join="miter" points="0,.6 .6,.6 .6,-.6 -.6,-.6 -.6,.6 .05,.6" kinds="NNNNNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="77" kind="line" id="531.0" name="Firing range" line-color="15" thickness=".52" line-cap="flat" line-join="bevel">
+<npp:shorten-info shorten-beginning="0" shorten-end="2.55" pointy-ends="0"/>
+<npp:glyph-info location="end" distance="0" first-distance="0" last-distance="0" minimum="0" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="area" color="15" points="0,0 -3,.9 -2.55,0 -3,-.9 0,0" kinds="NNNNN" last-point-synthesized="1"/>
+<npp:glyph-part kind="line" color="15" line-width=".38" line-cap="flat" line-join="bevel" points="0,1.05 0,-1.05" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="78" kind="line" id="531.1" name="Firing range: target" line-color="15" thickness=".38" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="79" kind="point" id="532.0" name="Grave" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".24" line-cap="flat" line-join="bevel" points="0,.76 0,-.74" kinds="NN"/>
+<npp:glyph-part kind="line" color="15" line-width=".24" line-cap="flat" line-join="bevel" points="-.53,.31 .52,.31" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="80" kind="line" id="533.0" name="Crossable pipeline" line-color="15" thickness=".21" line-cap="flat" line-join="bevel">
+<npp:glyph-info location="spaced" distance="3.75" first-distance="1.88" last-distance="1.88" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".21" line-cap="flat" line-join="bevel" points="-.52,.52 0,0 -.53,-.53" kinds="NNN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="81" kind="line" id="534.0" name="Uncrossable pipeline" line-color="15" thickness=".27" line-cap="flat" line-join="bevel">
+<npp:glyph-info location="spaced" distance="4.65" first-distance="2.32" last-distance="2.32" minimum="1" number="2" spacing=".9" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".21" line-cap="flat" line-join="bevel" points="-.53,.53 0,0 -.53,-.53" kinds="NNN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="82" kind="point" id="535.0" name="High tower" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".24" line-cap="flat" line-join="bevel" points="-1.05,0 1.05,-.02" kinds="NN"/>
+<npp:glyph-part kind="line" color="15" line-width=".24" line-cap="flat" line-join="bevel" points="0,1.05 0,-1.05" kinds="NN"/>
+<npp:glyph-part kind="filled-circle" color="15" point="0,0" circle-diam="1.2"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="83" kind="point" id="536.0" name="Small tower" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".24" line-cap="flat" line-join="bevel" points="-.75,.7 .75,.7" kinds="NN"/>
+<npp:glyph-part kind="line" color="15" line-width=".24" line-cap="flat" line-join="bevel" points="0,.67 0,-.68" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="84" kind="point" id="537.0" name="Cairn" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="15" point="0,0" circle-diam=".21"/>
+<npp:glyph-part kind="circle" color="15" point="0,0" line-width=".24" circle-diam="1.44"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="85" kind="point" id="538.0" name="Fodder rack" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".24" line-cap="flat" line-join="miter" points="-.75,.22 0,.7 .75,.22" kinds="NCN"/>
+<npp:glyph-part kind="line" color="15" line-width=".24" line-cap="flat" line-join="bevel" points="0,-.68 0,.7" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="86" kind="point" id="539.0" name="Special man-made feature" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="15" point="0,0" line-width=".24" circle-diam="1.44"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="87" kind="point" id="540.0" name="Special man-made feature" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".24" line-cap="flat" line-join="bevel" points="-.53,-.53 .52,.52" kinds="NN"/>
+<npp:glyph-part kind="line" color="15" line-width=".24" line-cap="flat" line-join="bevel" points="-.53,.52 .52,-.53" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="88" kind="line" id="601.0" name="Magnetic north line" line-color="15" thickness=".21" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="89" kind="line" id="601.1" name="Magnetic north line" line-color="23" thickness=".27" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="90" kind="point" id="602.0" name="Registration mark" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="30" line-width=".15" line-cap="flat" line-join="bevel" points="-3,0 3,0" kinds="NN"/>
+<npp:glyph-part kind="line" color="30" line-width=".15" line-cap="flat" line-join="bevel" points="0,-3 0,3" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="91" kind="point" id="603.0" name="Spot height" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="15" point="0,0" circle-diam=".45"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="92" kind="point" id="701.0" name="Start" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="line" color="35" line-width=".52" line-cap="flat" line-join="miter" points="-.01,5.89 5.18,-2.96 -5.09,-2.96 -.01,5.89" kinds="NNNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="93" kind="point" id="702.0" name="Control point" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="35" point="0,0" line-width=".52" circle-diam="9.52"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="94" kind="line" id="704.0" name="Line" line-color="35" thickness=".52" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="95" kind="line" id="705.0" name="Marked route" line-color="35" thickness=".52" line-cap="flat" line-join="bevel">
+<npp:dash-info dash-length="3" first-dash-length="3" last-dash-length="3" half-end-dash-length-when-closed="0" gap-length=".75" min-gaps="1" secondary-middle-gaps="0" secondary-middle-length="0" secondary-end-gaps="0" secondary-end-length="0" spacing-method="ocad"/>
+</npp:symdef>
+<npp:symdef n="96" kind="point" id="706.0" name="Finish" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="35" point="0,0" line-width=".52" circle-diam="8.02"/>
+<npp:glyph-part kind="circle" color="35" point="0,0" line-width=".52" circle-diam="11.02"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="97" kind="line" id="707.0" name="Uncrossable boundary" line-color="35" thickness="1.05" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="98" kind="point" id="708.0" name="Crossing point" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="line" color="35" line-width=".52" line-cap="flat" line-join="bevel" points="-2.24,1.08 -1.56,.84 -.78,.73 0,.73 .78,.73 1.56,.87 2.26,1.11" kinds="NBBNBBN"/>
+<npp:glyph-part kind="line" color="35" line-width=".52" line-cap="flat" line-join="bevel" points="2.23,-1.11 1.53,-.87 .76,-.74 0,-.74 -.78,-.74 -1.53,-.87 -2.24,-1.11" kinds="NBBNBBN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="99" kind="point" id="711.0" name="Forbidden route" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="line" color="35" line-width=".52" line-cap="flat" line-join="bevel" points="-1.64,-1.64 1.63,1.63" kinds="NN"/>
+<npp:glyph-part kind="line" color="35" line-width=".52" line-cap="flat" line-join="bevel" points="-1.64,1.63 1.63,-1.64" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="100" kind="point" id="712.0" name="First aid post" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="area" color="35" points="-2.22,.7 -.71,.7 -.71,2.22 .76,2.22 .76,.7 2.26,.7 2.26,-.77 .76,-.77 .76,-2.27 -.71,-2.27 -.71,-.77 -2.22,-.77 -2.22,.7" kinds="NNNNNNNNNNNNN" last-point-synthesized="1"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="101" kind="point" id="713.0" name="Refreshment point" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="35" line-width=".52" line-cap="round" line-join="round" points="-2.27,1.55 -2.27,1.92 -1.25,2.24 -.02,2.24 1.22,2.24 2.26,1.92 2.26,1.55 2.26,1.17 1.22,.86 -.02,.86 -1.25,.86 -2.26,1.16 -2.26,1.52 -1.46,-1.75 -1.43,-2.07 -.83,-2.25 -.05,-2.25 .74,-2.25 1.4,-2.07 1.4,-1.83 2.23,1.5" kinds="NBBNBBNBBNBBNNBBNBBNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="102" kind="line" id="801.0" name="Very wide track &gt; 3 m" line-color="29" thickness=".85" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="103" kind="line" id="801.1" name="Wide track 1.5 - 3 m" line-color="29" thickness=".6" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="104" kind="line" id="803.0" name="Track 0.80 - 1.5 m" line-color="29" thickness=".5" line-cap="flat" line-join="bevel">
+<npp:dash-info dash-length="3" first-dash-length="3" last-dash-length="3" half-end-dash-length-when-closed="0" gap-length=".5" min-gaps="1" secondary-middle-gaps="0" secondary-middle-length="0" secondary-end-gaps="0" secondary-end-length="0" spacing-method="ocad"/>
+</npp:symdef>
+<npp:symdef n="105" kind="line" id="804.0" name="Track, slow 0.8-1 m" thickness="0" line-cap="flat" line-join="bevel">
+<npp:glyph-info location="spaced" distance="1.3" first-distance="0" last-distance="0" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="29" point="0,0" circle-diam=".7"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="106" kind="line" id="805.0" name="Road covered with snow" line-color="15" thickness=".7" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="107" kind="line" id="806.0" name="Sanded or snowless road" thickness="0" line-cap="flat" line-join="bevel">
+<npp:glyph-info location="spaced" distance="7.5" first-distance="0" last-distance="0" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="29" line-width=".75" line-cap="flat" line-join="miter" points="-1,1 0,-1.13 1,1" kinds="NCN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="108" kind="line" id="807.0" name="Unploughed road" thickness="0" line-cap="flat" line-join="bevel" second-line-color="13" second-thickness=".38" second-line-join="miter" second-line-cap="flat">
+<npp:dash-info dash-length="3" first-dash-length="3" last-dash-length="3" half-end-dash-length-when-closed="0" gap-length=".5" min-gaps="1" secondary-middle-gaps="0" secondary-middle-length="0" secondary-end-gaps="0" secondary-end-length="0" spacing-method="ocad"/>
+<npp:double-line-info double-fill-color="27" double-left-color="25" double-right-color="25" double-thick=".14" double-left-width=".12" double-right-width=".12" double-fill-dashed="0" double-left-dashed="0" double-right-dashed="0"/>
+<npp:glyph-info location="spaced" distance="3.5" first-distance="3.25" last-distance="3.25" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="28" line-width=".38" line-cap="flat" line-join="bevel" points="0,.51 0,-.51" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="109" kind="point" id="809.0" name="Forbidden route" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="line" color="35" line-width=".52" line-cap="flat" line-join="bevel" points="-1.24,-1.23 1.24,1.24" kinds="NN"/>
+<npp:glyph-part kind="line" color="35" line-width=".52" line-cap="flat" line-join="bevel" points="-1.24,1.24 1.24,-1.24" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="110" kind="point" id="810.1" name="Control point and focus point" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="35" point="0,0" line-width=".5" circle-diam="6"/>
+<npp:glyph-part kind="filled-circle" color="35" point="0,0" circle-diam=".65"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="111" kind="point" id="810.2" name="Equipment deposit" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="35" line-width=".3" line-cap="flat" line-join="bevel" points="-3.13,-4.99 3.15,4.99" kinds="NN"/>
+<npp:glyph-part kind="line" color="35" line-width=".3" line-cap="flat" line-join="bevel" points="-.07,.05 1.66,-1.41 3.51,.71 5.38,3.48" kinds="NBBN"/>
+<npp:glyph-part kind="line" color="35" line-width=".3" line-cap="flat" line-join="bevel" points="1.06,6.71 -.8,3.81 -2.04,1.42 -.07,.05" kinds="NBBN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="112" kind="line" id="811.0" name="Track: easy riding" line-color="15" thickness=".6" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="113" kind="line" id="812.0" name="Path: easy riding" line-color="15" thickness=".4" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="114" kind="line" id="813.0" name="Track: slow riding" line-color="15" thickness=".6" line-cap="flat" line-join="bevel">
+<npp:dash-info dash-length="3" first-dash-length="3" last-dash-length="3" half-end-dash-length-when-closed="0" gap-length=".8" min-gaps="1" secondary-middle-gaps="0" secondary-middle-length="0" secondary-end-gaps="0" secondary-end-length="0" spacing-method="ocad"/>
+</npp:symdef>
+<npp:symdef n="115" kind="line" id="814.0" name="Path: slow riding" line-color="15" thickness=".4" line-cap="flat" line-join="bevel">
+<npp:dash-info dash-length="3" first-dash-length="3" last-dash-length="3" half-end-dash-length-when-closed="0" gap-length=".7" min-gaps="1" secondary-middle-gaps="0" secondary-middle-length="0" secondary-end-gaps="0" secondary-end-length="0" spacing-method="ocad"/>
+</npp:symdef>
+<npp:symdef n="116" kind="line" id="815.0" name="Track: difficult to ride" line-color="15" thickness=".6" line-cap="flat" line-join="bevel">
+<npp:dash-info dash-length=".6" first-dash-length=".6" last-dash-length=".6" half-end-dash-length-when-closed="0" gap-length=".5" min-gaps="1" secondary-middle-gaps="0" secondary-middle-length="0" secondary-end-gaps="0" secondary-end-length="0" spacing-method="ocad"/>
+</npp:symdef>
+<npp:symdef n="117" kind="line" id="816.0" name="Path: difficult to ride" line-color="15" thickness=".4" line-cap="flat" line-join="bevel">
+<npp:dash-info dash-length=".4" first-dash-length=".4" last-dash-length=".4" half-end-dash-length-when-closed="0" gap-length=".4" min-gaps="1" secondary-middle-gaps="0" secondary-middle-length="0" secondary-end-gaps="0" secondary-end-length="0" spacing-method="ocad"/>
+</npp:symdef>
+<npp:symdef n="118" kind="point" id="831.0" name="Passable step" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".27" line-cap="flat" line-join="bevel" points="0,-.75 0,.75" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="119" kind="point" id="832.0" name="Impassable step" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".52" line-cap="flat" line-join="bevel" points="0,-.75 0,.75" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="120" kind="line" id="853.0" name="Building outline" line-color="15" thickness=".18" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="121" kind="line" id="861.0" name="Road without car traffic" thickness="0" line-cap="flat" line-join="bevel">
+<npp:double-line-info double-fill-color="26" double-left-color="25" double-right-color="25" double-thick=".75" double-left-width=".27" double-right-width=".27" double-fill-dashed="0" double-left-dashed="0" double-right-dashed="0"/>
+</npp:symdef>
+<npp:symdef n="122" kind="line" id="861.1" name="Road without car traffic" thickness="0" line-cap="flat" line-join="bevel">
+<npp:double-line-info double-fill-color="26" double-left-color="24" double-right-color="24" double-thick=".75" double-left-width=".38" double-right-width=".38" double-fill-dashed="0" double-left-dashed="0" double-right-dashed="0"/>
+</npp:symdef>
+<npp:symdef n="123" kind="line" id="861.2" name="Road without car tr. under cons" thickness="0" line-cap="flat" line-join="bevel">
+<npp:dash-info dash-length="4.5" first-dash-length="2.25" last-dash-length="2.25" half-end-dash-length-when-closed="0" gap-length="0" min-gaps="1" secondary-middle-gaps="1" secondary-middle-length=".38" secondary-end-gaps="0" secondary-end-length="0" spacing-method="ocad"/>
+<npp:double-line-info double-fill-color="26" double-left-color="25" double-right-color="25" double-thick=".75" double-left-width=".27" double-right-width=".27" double-fill-dashed="0" double-left-dashed="0" double-right-dashed="0"/>
+<npp:glyph-info location="gap-centers" distance="0" first-distance="0" last-distance="0" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="28" line-width=".38" line-cap="flat" line-join="bevel" points=".01,.64 .01,-.65" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="124" kind="line" id="861.3" name="Road without car tr. under cons" thickness="0" line-cap="flat" line-join="bevel">
+<npp:dash-info dash-length="4.5" first-dash-length="2.25" last-dash-length="2.25" half-end-dash-length-when-closed="0" gap-length="0" min-gaps="1" secondary-middle-gaps="1" secondary-middle-length=".38" secondary-end-gaps="0" secondary-end-length="0" spacing-method="ocad"/>
+<npp:double-line-info double-fill-color="26" double-left-color="24" double-right-color="24" double-thick=".75" double-left-width=".38" double-right-width=".38" double-fill-dashed="0" double-left-dashed="0" double-right-dashed="0"/>
+<npp:glyph-info location="gap-centers" distance="0" first-distance="0" last-distance="0" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="28" line-width=".38" line-cap="flat" line-join="bevel" points="0,.75 0,-.75" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="125" kind="line" id="861.5" name="Bounding line" line-color="25" thickness=".27" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="126" kind="line" id="861.6" name="Bounding line" line-color="24" thickness=".38" line-cap="flat" line-join="bevel"/>
+<npp:symdef n="127" kind="line" id="862.0" name="Stairway" thickness="0" line-cap="flat" line-join="bevel">
+<npp:double-line-info double-fill-color="26" double-left-color="25" double-right-color="25" double-thick=".75" double-left-width=".27" double-right-width=".27" double-fill-dashed="0" double-left-dashed="0" double-right-dashed="0"/>
+<npp:glyph-info location="spaced" distance=".75" first-distance="0" last-distance="0" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".15" line-cap="flat" line-join="bevel" points="0,.4 0,-.41" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+<npp:glyph-info location="spaced-offset" distance=".75" first-distance="0" last-distance="0" minimum="1" number="1" spacing="0" offset=".375" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".15" line-cap="flat" line-join="bevel" points="0,.37 0,-.38" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="128" kind="line" id="862.1" name="Stairway" thickness="0" line-cap="flat" line-join="bevel">
+<npp:double-line-info double-fill-color="26" double-left-color="24" double-right-color="24" double-thick=".75" double-left-width=".38" double-right-width=".38" double-fill-dashed="0" double-left-dashed="0" double-right-dashed="0"/>
+<npp:glyph-info location="spaced" distance=".75" first-distance="0" last-distance="0" minimum="1" number="1" spacing="0" offset="0" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".15" line-cap="flat" line-join="bevel" points="0,.4 0,-.41" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+<npp:glyph-info location="spaced-offset" distance=".75" first-distance="0" last-distance="0" minimum="1" number="1" spacing="0" offset=".375" decrease-limit="0" decrease-both-ends="0" no-scale-at-corners="0" spacing-method="ocad">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".15" line-cap="flat" line-join="bevel" points="0,.37 0,-.38" kinds="NN"/>
+</npp:glyph>
+</npp:glyph-info>
+</npp:symdef>
+<npp:symdef n="129" kind="rectangle" id="950.0" name="Rectangle" line-color="15" thickness=".2" corner-radius="0" grid-flags="0" cell-width="0" cell-height="0" text-size="5.2916665" unnumbered-cells="0" unnumbered-text=""/>
+<npp:symdef n="130" kind="point" id="1001.1" name="Cutting mark: upper left" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".1" line-cap="flat" line-join="bevel" points="0,1.01 0,5.01" kinds="NN"/>
+<npp:glyph-part kind="line" color="15" line-width=".1" line-cap="flat" line-join="bevel" points="-1.02,0 -5.01,0" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="131" kind="point" id="1001.2" name="Cutting mark: upper right" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".1" line-cap="flat" line-join="bevel" points="0,1 0,5" kinds="NN"/>
+<npp:glyph-part kind="line" color="15" line-width=".1" line-cap="flat" line-join="bevel" points="5,0 1,0" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="132" kind="point" id="1001.3" name="Cutting mark: lower right" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".1" line-cap="flat" line-join="bevel" points="0,-5 0,-1" kinds="NN"/>
+<npp:glyph-part kind="line" color="15" line-width=".1" line-cap="flat" line-join="bevel" points="5,0 1,0" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="133" kind="point" id="1001.4" name="Cutting mark: lower left" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="15" line-width=".1" line-cap="flat" line-join="bevel" points="0,-5 0,-1" kinds="NN"/>
+<npp:glyph-part kind="line" color="15" line-width=".1" line-cap="flat" line-join="bevel" points="-1,0 -5,0" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="134" kind="point" id="1001.5" name="Registration mark 1" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="30" line-width=".08" line-cap="flat" line-join="bevel" points="-1.2,0 1.2,0" kinds="NN"/>
+<npp:glyph-part kind="line" color="30" line-width=".08" line-cap="flat" line-join="bevel" points="0,1.2 0,-1.2" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="135" kind="point" id="1001.6" name="Registration mark 2" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="30" line-width=".08" line-cap="flat" line-join="bevel" points="-1,0 1,0" kinds="NN"/>
+<npp:glyph-part kind="line" color="30" line-width=".08" line-cap="flat" line-join="bevel" points="0,.98 0,-1" kinds="NN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="136" kind="rectangle" id="980.0" name="Punch boxes" line-color="20" thickness=".2" corner-radius="0" grid-flags="3" cell-width="30" cell-height="30" text-size="5.2916665" unnumbered-cells="3" unnumbered-text="R"/>
+<npp:symdef n="137" kind="text" id="105.0" name="Contour value" preferred-symbol-kind="normal-text" font-name="Arial" font-size="3.1044445" font-color="20" line-spacing="3.7253332" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="left" default-vert-align="baseline"/>
+<npp:symdef n="138" kind="area" id="202.0" name="Rock pillar/cliff" fill-color="15"/>
+<npp:symdef n="139" kind="area" id="211.0" name="Open sandy ground" fill-color="6">
+<npp:pattern-info offset-rows="0" pattern-width=".68" pattern-height=".68" pattern-angle="45" pattern-offset-x="0" pattern-offset-y="0" pattern-rotate-mode="manual-only" pattern-fill-mode="clip" irregular="0" irregular-var-x="0" irregular-var-y="0" irregular-min-dist="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="15" point="0,0" circle-diam=".27"/>
+</npp:glyph>
+</npp:pattern-info>
+</npp:symdef>
+<npp:symdef n="140" kind="area" id="212.0" name="Bare rock" fill-color="10"/>
+<npp:symdef n="141" kind="area" id="301.0" name="Lake" fill-color="22"/>
+<npp:symdef n="142" kind="area" id="302.0" name="Pond" fill-color="23"/>
+<npp:symdef n="143" kind="area" id="302.1" name="Pond" fill-color="22"/>
+<npp:symdef n="144" kind="area" id="309.0" name="Uncrossable marsh">
+<npp:hatch-info hatch-color="23" hatch-width=".38" hatch-spacing=".76" hatch-offset="0" hatch-angle="0" hatch-rotate-mode="manual-only"/>
+</npp:symdef>
+<npp:symdef n="145" kind="area" id="310.0" name="Marsh">
+<npp:hatch-info hatch-color="23" hatch-width=".15" hatch-spacing=".45" hatch-offset="0" hatch-angle="0" hatch-rotate-mode="manual-only"/>
+</npp:symdef>
+<npp:symdef n="146" kind="area" id="311.0" name="Indistinct marsh">
+<npp:pattern-info offset-rows="1" pattern-width="1.72" pattern-height=".45" pattern-angle="0" pattern-offset-x="0" pattern-offset-y="0" pattern-rotate-mode="manual-only" pattern-fill-mode="clip" irregular="0" irregular-var-x="0" irregular-var-y="0" irregular-min-dist="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="23" line-width=".15" line-cap="flat" line-join="bevel" points="-.68,0 .67,0" kinds="NN"/>
+</npp:glyph>
+</npp:pattern-info>
+</npp:symdef>
+<npp:symdef n="147" kind="area" id="401.0" name="Open land" fill-color="8"/>
+<npp:symdef n="148" kind="area" id="402.0" name="Open land with scattered trees">
+<npp:pattern-info offset-rows="0" pattern-width=".75" pattern-height=".75" pattern-angle="45" pattern-offset-x="0" pattern-offset-y="0" pattern-rotate-mode="manual-only" pattern-fill-mode="clip" irregular="0" irregular-var-x="0" irregular-var-y="0" irregular-min-dist="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="8" point="0,0" circle-diam=".6"/>
+</npp:glyph>
+</npp:pattern-info>
+</npp:symdef>
+<npp:symdef n="149" kind="area" id="403.0" name="Rough open land" fill-color="6"/>
+<npp:symdef n="150" kind="area" id="404.0" name="Rough open land with sc. trees" fill-color="7">
+<npp:pattern-info offset-rows="0" pattern-width="1.05" pattern-height="1.05" pattern-angle="45" pattern-offset-x="0" pattern-offset-y="0" pattern-rotate-mode="manual-only" pattern-fill-mode="clip" irregular="0" irregular-var-x="0" irregular-var-y="0" irregular-min-dist="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="9" point="0,0" circle-diam=".82"/>
+</npp:glyph>
+</npp:pattern-info>
+</npp:symdef>
+<npp:symdef n="151" kind="area" id="406.0" name="Forest: slow running" fill-color="14"/>
+<npp:symdef n="152" kind="area" id="407.0" name="Undergrowth: slow running">
+<npp:hatch-info hatch-color="17" hatch-width=".18" hatch-spacing="1.26" hatch-offset="0" hatch-angle="90" hatch-rotate-mode="manual-only"/>
+</npp:symdef>
+<npp:symdef n="153" kind="area" id="408.0" name="Forest: difficult to run" fill-color="16"/>
+<npp:symdef n="154" kind="area" id="409.0" name="Undergrowth: difficult to run">
+<npp:hatch-info hatch-color="17" hatch-width=".18" hatch-spacing=".63" hatch-offset="0" hatch-angle="90" hatch-rotate-mode="manual-only"/>
+</npp:symdef>
+<npp:symdef n="155" kind="area" id="410.0" name="Vegetation: very diffic. to run" fill-color="17"/>
+<npp:symdef n="156" kind="area" id="411.0" name="Forest runnable in one dir." fill-color="14">
+<npp:hatch-info hatch-color="18" hatch-width=".6" hatch-spacing="2.85" hatch-offset="0" hatch-angle="90" hatch-rotate-mode="manual-only"/>
+</npp:symdef>
+<npp:symdef n="157" kind="area" id="411.1" name="Forest runnable in one dir." fill-color="16">
+<npp:hatch-info hatch-color="18" hatch-width=".6" hatch-spacing="2.85" hatch-offset="0" hatch-angle="90" hatch-rotate-mode="manual-only"/>
+</npp:symdef>
+<npp:symdef n="158" kind="area" id="411.2" name="Forest runnable in one dir." fill-color="17">
+<npp:hatch-info hatch-color="18" hatch-width=".6" hatch-spacing="2.85" hatch-offset="0" hatch-angle="90" hatch-rotate-mode="manual-only"/>
+</npp:symdef>
+<npp:symdef n="159" kind="area" id="412.0" name="Orchard" fill-color="8">
+<npp:pattern-info offset-rows="0" pattern-width="1.2" pattern-height="1.2" pattern-angle="0" pattern-offset-x="0" pattern-offset-y="0" pattern-rotate-mode="manual-only" pattern-fill-mode="clip" irregular="0" irregular-var-x="0" irregular-var-y="0" irregular-min-dist="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="17" point="0,0" circle-diam=".68"/>
+</npp:glyph>
+</npp:pattern-info>
+</npp:symdef>
+<npp:symdef n="160" kind="area" id="413.0" name="Vineyard" fill-color="8">
+<npp:pattern-info offset-rows="1" pattern-width="2.85" pattern-height="1.28" pattern-angle="90" pattern-offset-x="0" pattern-offset-y="0" pattern-rotate-mode="manual-only" pattern-fill-mode="clip" irregular="0" irregular-var-x="0" irregular-var-y="0" irregular-min-dist="0">
+<npp:glyph>
+<npp:glyph-part kind="line" color="17" line-width=".3" line-cap="flat" line-join="bevel" points="0,-.96 0,.97" kinds="NN"/>
+</npp:glyph>
+</npp:pattern-info>
+</npp:symdef>
+<npp:symdef n="161" kind="area" id="415.0" name="Cultivated land" fill-color="8">
+<npp:pattern-info offset-rows="0" pattern-width="1.2" pattern-height="1.2" pattern-angle="0" pattern-offset-x="0" pattern-offset-y="0" pattern-rotate-mode="manual-only" pattern-fill-mode="clip" irregular="0" irregular-var-x="0" irregular-var-y="0" irregular-min-dist="0">
+<npp:glyph>
+<npp:glyph-part kind="filled-circle" color="15" point="0,0" circle-diam=".3"/>
+</npp:glyph>
+</npp:pattern-info>
+</npp:symdef>
+<npp:symdef n="162" kind="area" id="526.0" name="Building" fill-color="15"/>
+<npp:symdef n="163" kind="area" id="527.0" name="Settlement" fill-color="19"/>
+<npp:symdef n="164" kind="area" id="527.1" name="Settlement">
+<npp:hatch-info hatch-color="15" hatch-width=".18" hatch-spacing=".56" hatch-offset="0" hatch-angle="90" hatch-rotate-mode="manual-only"/>
+</npp:symdef>
+<npp:symdef n="165" kind="area" id="528.0" name="Permanently out of bounds">
+<npp:hatch-info hatch-color="15" hatch-width=".38" hatch-spacing="1.13" hatch-offset="0" hatch-angle="90" hatch-rotate-mode="manual-only"/>
+</npp:symdef>
+<npp:symdef n="166" kind="area" id="529.0" name="Paved area" fill-color="13"/>
+<npp:symdef n="167" kind="text" id="603.1" name="Spot height value" preferred-symbol-kind="normal-text" font-name="Arial" font-size="3.139722" font-color="15" line-spacing="3.7676666" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="left" default-vert-align="baseline"/>
+<npp:symdef n="168" kind="text" id="703.0" name="Control number" preferred-symbol-kind="normal-text" font-name="Arial" font-size="8.360833" font-color="35" line-spacing="10.033" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="left" default-vert-align="baseline"/>
+<npp:symdef n="169" kind="area" id="709.0" name="Out-of-bounds area">
+<npp:hatch-info hatch-color="35" hatch-width=".38" hatch-spacing="1.28" hatch-offset="0" hatch-angle="90" hatch-rotate-mode="manual-only"/>
+</npp:symdef>
+<npp:symdef n="170" kind="area" id="710.0" name="Dangerous area">
+<npp:hatch-info hatch-color="35" hatch-width=".38" hatch-spacing="1.28" hatch-offset="0" hatch-angle="-45" hatch-rotate-mode="manual-only"/>
+<npp:hatch-info hatch-color="35" hatch-width=".38" hatch-spacing="1.28" hatch-offset="0" hatch-angle="45" hatch-rotate-mode="manual-only"/>
+</npp:symdef>
+<npp:symdef n="171" kind="area" id="808.0" name="Prepared area">
+<npp:hatch-info hatch-color="29" hatch-width=".2" hatch-spacing=".8" hatch-offset="0" hatch-angle="-45" hatch-rotate-mode="manual-only"/>
+<npp:hatch-info hatch-color="29" hatch-width=".2" hatch-spacing=".8" hatch-offset="0" hatch-angle="45" hatch-rotate-mode="manual-only"/>
+</npp:symdef>
+<npp:symdef n="172" kind="area" id="851.0" name="Building" fill-color="11"/>
+<npp:symdef n="173" kind="area" id="852.0" name="Building pass-through" fill-color="10"/>
+<npp:symdef n="174" kind="area" id="861.4" name="Paved area without car traffic" fill-color="12"/>
+<npp:symdef n="175" kind="text" id="900.0" name="Text 48 pt" preferred-symbol-kind="normal-text" font-name="Arial" font-size="25.4" effects="bold" font-color="20" line-spacing="30.48" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="left" default-vert-align="baseline"/>
+<npp:symdef n="176" kind="text" id="901.0" name="Text 18 pt" preferred-symbol-kind="normal-text" font-name="Arial" font-size="9.525" effects="bold" font-color="20" line-spacing="11.43" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="left" default-vert-align="baseline"/>
+<npp:symdef n="177" kind="text" id="902.0" name="Text 8 pt" preferred-symbol-kind="normal-text" font-name="Arial" font-size="4.2333336" font-color="20" line-spacing="5.0800004" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="left" default-vert-align="baseline"/>
+<npp:symdef n="178" kind="text" id="905.0" name="Legend" preferred-symbol-kind="normal-text" font-name="Arial" font-size="3.175" font-color="15" line-spacing="3.81" para-spacing=".76" first-indent="0" rest-indent="0" tabs="15 20" char-spacing="0" word-spacing="1" default-horiz-align="left" default-vert-align="baseline">
+<npp:underlining underline-on="1" underline-color="15" underline-width=".2" underline-distance=".66"/>
+</npp:symdef>
+<npp:symdef n="179" kind="image" id="-4" name="Layout object" layer="layout"/>
+<npp:symbol key="1" symdef="141" kind="area" points="-1.62,3.09 -2.2,3.57 -3.17,3.35 -3.77,2.62 -4.37,1.9 -4.4,.91 -3.82,.43 -3.25,-.04 -2.28,.17 -1.69,.89 -1.08,1.63 -1.05,2.62 -1.62,3.09" kinds="NBBNBBCBBNBBN"/>
+<npp:symbol key="2" symdef="155" kind="area" points="1.44,2.34 -.04,2.07 -2.74,3.13 -2.26,1.71 -1.97,.83 -2.4,-.81 -1.53,-.48 -.3,-.01 1.74,-.61 1.56,.7 1.44,2.34" kinds="NBBNBBNBBNN" last-point-synthesized="1"/>
+<npp:symbol key="3" symdef="142" kind="area" points="1,3.77 1,3.29 -.23,2.64 .11,2.3 .63,1.76 1.62,.35 2.28,.74 2.89,1.1 4.24,1.59 3.83,2.17 1,3.77" kinds="NBBNBBNBBNN" last-point-synthesized="1"/>
+<npp:symbol key="4" symdef="19" kind="line" points="-6.23,.97 4.19,2.65" kinds="NN"/>
+<npp:symbol key="5" symdef="143" kind="area" points="-3.17,-1.88 -2.47,-2.19 -1.65,-1.87 -1.34,-1.16 -1.03,-.47 -1.35,.36 -2.05,.67 -2.76,.98 -3.58,.65 -3.88,-.04 -4.19,-.75 -3.88,-1.57 -3.17,-1.88" kinds="NBBNBBNBBNBBN"/>
+<npp:symbol key="6" symdef="149" kind="area" points="-9.53,2.61 -9.16,-2.18 6.66,-1.54 6.53,.74 -8.71,2.25 -9.53,2.61" kinds="NCCCNN" last-point-synthesized="1"/>
+<npp:symbol key="7" symdef="2" kind="line" points="-2.75,1.8 -4.16,-.07 -3.78,-2.76 -1.91,-4.17 -.05,-5.58 2.64,-5.21 4.05,-3.34 5.46,-1.47 5.09,1.22 3.22,2.63 1.35,4.04 -1.34,3.66 -2.75,1.8" kinds="NBBNBBNBBNBBN"/>
+<npp:symbol key="8" symdef="10" kind="line" points="-.58,3.89 .16,-5.19" kinds="NN"/>
+</npp:map>
+<npp:map n="2" label="All controls" views="All_controls" map-scale="0" print-scale="0" use-euclidean-metric="0" symbol-key-counter="0">
+<npp:real-world-coords real-world-on="0" real-world-offset-x="0" real-world-offset-y="0" real-world-local-offset-x="0" real-world-local-offset-y="0" real-world-angle="0" real-world-grid-distance="100" paper-grid-distance="10" grid-scale-factor="1" real-world-grid-and-zone="0" epsg="0"/>
+<npp:ink position="0" name="Cyan" appearance="1,0,0,0" is-process-ink="1"/>
+<npp:ink position="1" name="Magenta" appearance="0,1,0,0" is-process-ink="1"/>
+<npp:ink position="2" name="Yellow" appearance="0,0,1,0" is-process-ink="1"/>
+<npp:ink position="3" name="Black" appearance="0,0,0,1" is-process-ink="1"/>
+<npp:color position="0" name="White" ocad-id="44" cmyk="0,0,0,0"/>
+<npp:color position="1" name="Black" ocad-id="0" cmyk="0,0,0,1"/>
+<npp:color position="2" name="Lower purple" ocad-id="12" cmyk="0,1,0,0" overprint="1"/>
+<npp:color position="3" name="Purple" ocad-id="204" cmyk="0,1,0,0" overprint="1"/>
+<npp:symdef n="1" kind="area" id="890" name="White out" fill-color="0"/>
+<npp:symdef n="2" kind="image" id="-4" name="Layout object" layer="layout"/>
+<npp:symdef n="3" kind="point" id="701" name="Start" allow-rotation="1">
+<npp:glyph>
+<npp:glyph-part kind="line" color="2" line-width=".14" line-cap="flat" line-join="miter" points="0,1.6164 1.4,-.8084 -1.4,-.8084 0,1.6164" kinds="NNNN"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="4" kind="point" id="702" name="Control point" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".14" circle-diam="2.4"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="5" kind="point" id="706" name="Finish" allow-rotation="0">
+<npp:glyph>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".14" circle-diam="2"/>
+<npp:glyph-part kind="circle" color="2" point="0,0" line-width=".14" circle-diam="2.8"/>
+</npp:glyph>
+</npp:symdef>
+<npp:symdef n="6" kind="text" id="720.0" name="Control code" preferred-symbol-kind="normal-text" font-name="Roboto Condensed" font-size="1.6719999" effects="bold" font-color="2" line-spacing="1.6719999" para-spacing="0" first-indent="0" rest-indent="0" char-spacing="0" word-spacing="1" default-horiz-align="left" default-vert-align="top-ascent"/>
+<npp:symbol key="control.1.0.0/0" symdef="3" kind="point" location="-6.0880933,-1.411027"/>
+<npp:symbol key="control.2.0.0/0" symdef="4" kind="point" location="-1.5179588,3.5512657"/>
+<npp:symbol key="control.3.0.0/0" symdef="5" kind="point" location="4.816881,-2.1802578"/>
+<npp:symbol key="label.2.0.0/0" symdef="6" kind="text" location="-.599448,6.1018853">
+<npp:text-line text="31"/>
+</npp:symbol>
+<npp:course name="All controls" print-scale="4000">
+<npp:control n="1" id="1" kind="start" x="-6088" y="-1411"/>
+<npp:control n="2" id="2" code="31" kind="normal" x="-1518" y="3551"/>
+<npp:control n="3" id="3" kind="finish" x="4817" y="-2180"/>
+</npp:course>
+<npp:object key="control.1.0.0" kind="start" controls="1"/>
+<npp:object key="control.2.0.0" kind="control" controls="2"/>
+<npp:object key="control.3.0.0" kind="finish" controls="3"/>
+<npp:object key="label.2.0.0" kind="code" controls="2"/>
+</npp:map>
+</npp:document>
+</metadata>
+<sodipodi:namedview>
+<inkscape:page x="0" y="0" width="279.4" height="215.9" inkscape:label="All controls"/>
+</sodipodi:namedview>
+<defs>
+<color-profile id="cmyk" name="cmyk" xlink:href="data:application/vnd.iccprofile;base64,sha256:a4cb0af0777cef9b31261a9c8ab71ece6b5eac928efbc59a749e1aa667b43baa"/>
+<clipPath id="e">
+<path d="M-54497-39974H52183v81280H-54497z"/>
+</clipPath>
+<path id="c" style="fill:none;stroke-width:140;stroke-miterlimit:5" d="M0 1616 1400-808h-2800L0 1616z"/>
+<g id="d">
+<circle style="fill:none;stroke-width:140;stroke-miterlimit:5" r="930"/>
+<circle style="fill:none;stroke-width:140;stroke-miterlimit:5" r="1330"/>
+</g>
+<g id="a">
+<g data-m="1">
+<g style="fill:#ffdba3;fill:#ffdba3 icc-color(cmyk,0,.14,.4,0);stroke:#ffdba3;stroke:#ffdba3 icc-color(cmyk,0,.14,.4,0)" data-c="6">
+<g style="stroke:none;fill-rule:evenodd" data-s="149">
+<path data-k="6" d="M-9530 2610l370-4790 15820 640-130 2280-15240 1510-820 360z"/>
+</g>
+</g>
+<g style="fill:#000;fill:#000 icc-color(cmyk,0,0,0,1);stroke:#000;stroke:#000 icc-color(cmyk,0,0,0,1);mix-blend-mode:darken" data-c="15">
+<g style="fill:none;stroke-width:520;stroke-linejoin:bevel" data-s="19">
+<path data-k="4" d="M-6230 970 4190 2650"/>
+</g>
+</g>
+<g style="fill:#47b756;fill:#47b756 icc-color(cmyk,.71,0,.91,0);stroke:#47b756;stroke:#47b756 icc-color(cmyk,.71,0,.91,0);mix-blend-mode:darken" data-c="17">
+<g style="stroke:none;fill-rule:evenodd" data-s="155">
+<path data-k="2" d="M1440 2340c-1480-270-4180 790-3700-630 290-880-140-2520 730-2190C-300-10 1740-610 1560 700l-120 1640z"/>
+</g>
+</g>
+<g style="fill:#ad521d;fill:#ad521d icc-color(cmyk,0,.68,.91,.34);stroke:#ad521d;stroke:#ad521d icc-color(cmyk,0,.68,.91,.34);mix-blend-mode:darken" data-c="20">
+<g style="fill:none;stroke-width:380;stroke-linecap:round;stroke-linejoin:round" data-s="2">
+<path data-k="7" d="M-2750 1800C-4160-70-3780-2760-1910-4170-50-5580 2640-5210 4050-3340s1040 4560-830 5970-4560 1030-5970-830z"/>
+</g>
+<g data-s="10">
+<g data-k="8">
+<path style="fill:none;stroke-width:380;stroke-linecap:round;stroke-linejoin:bevel" d="M-489 2774 69-4074"/>
+<path style="stroke:none" d="M-580 3890l-81-568-17-564 378 31-108 553z"/>
+<path style="stroke:none" d="M160-5190-12-4642l-108 553 378 31-17-564z"/>
+</g>
+</g>
+</g>
+<g style="fill:#008bcf;fill:#008bcf icc-color(cmyk,.95,.3,0,0);stroke:#008bcf;stroke:#008bcf icc-color(cmyk,.95,.3,0,0)" data-c="22">
+<g style="stroke:none;fill-rule:evenodd" data-s="141">
+<path data-k="1" d="M-1620 3090c-580 480-1550 260-2150-470-600-720-630-1710-50-2190 570-470 1540-260 2130 460 610 740 640 1730 70 2200z"/>
+</g>
+<g style="stroke:none;fill-rule:evenodd" data-s="143">
+<path data-k="5" d="M-3170-1880c700-310 1520 10 1830 720 310 690-10 1520-710 1830-710 310-1530-20-1830-710-310-710 0-1530 710-1840z"/>
+</g>
+</g>
+<g style="fill:#008bcf;fill:#008bcf icc-color(cmyk,.95,.3,0,0);stroke:#008bcf;stroke:#008bcf icc-color(cmyk,.95,.3,0,0);mix-blend-mode:darken" data-c="23">
+<g style="stroke:none;fill-rule:evenodd" data-s="142">
+<path data-k="3" d="M1000 3770c0-480-1230-1130-890-1470C630 1760 1620 350 2280 740c610 360 1960 850 1550 1430L1000 3770z"/>
+</g>
+</g>
+</g>
+</g>
+<g id="b">
+<g data-m="2">
+<g style="fill:#ec008c;fill:#ec008c icc-color(cmyk,0,1,0,0);stroke:#ec008c;stroke:#ec008c icc-color(cmyk,0,1,0,0);mix-blend-mode:darken" data-c="2">
+<g data-s="3">
+<use data-k="control.1.0.0/0" xlink:href="#c" transform="translate(-6088-1411)"/>
+</g>
+<g style="fill:none;stroke-width:140;stroke-miterlimit:5" data-s="4">
+<circle data-k="control.2.0.0/0" cx="-1518" cy="3551" r="1130"/>
+</g>
+<g data-s="5">
+<use data-k="control.3.0.0/0" xlink:href="#d" transform="translate(4817-2180)"/>
+</g>
+<g style="font-size:1.672px;font-family:'Roboto Condensed';font-weight:700;stroke:none" data-s="6">
+<g transform="matrix(1 0 0-1-599 6102)" data-k="label.2.0.0/0">
+<text transform="translate(0 1589)scale(1000)" x="0 .846">31</text>
+</g>
+</g>
+</g>
+</g>
+</g>
+</defs>
+<view id="All_controls" viewBox="0 0 279.4 215.9"/>
+<g transform="matrix(.0025 0 0-.0025 142.591 109.615)" clip-path="url(#e)">
+<use xlink:href="#a"/>
+<use xlink:href="#b"/>
+</g>
+</svg>
