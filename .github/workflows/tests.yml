@@ -135,10 +135,13 @@ jobs:
     - name: Setup MSBuild
       uses: microsoft/setup-msbuild@v2
 
+    # The SDK global.json names, the newest patch of the 10.0.1xx band: the
+    # MSBuild of Visual Studio 2022 takes no newer one, and nothing else of the
+    # build may run on another SDK, as the images' newest is .NET 11's.
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: '10.0.x'
+        dotnet-version: '10.0.1xx'
 
     # The help project (src/Help/Help.csproj) compiles with the help compiler of
     # HTML Help Workshop. Microsoft no longer serves its installer, and the copy
@@ -275,13 +278,14 @@ jobs:
 
     # The native helper Map_GDIPlus loads is x64, so the test host has to be
     # too. On an Arm image that means the emulated build, which the default
-    # setup does not install.
+    # setup does not install. The band is the one global.json names, 10.0.1xx,
+    # as dotnet test runs on no other.
     - name: Setup .NET for x64
       shell: pwsh
       run: |
         $install = Join-Path $env:RUNNER_TEMP 'dotnet-install.ps1'
         Invoke-WebRequest https://dot.net/v1/dotnet-install.ps1 -OutFile $install -UseBasicParsing
-        & $install -Channel 10.0 -Architecture x64 -InstallDir "$env:ProgramFiles\dotnet-x64"
+        & $install -Channel 10.0.1xx -Architecture x64 -InstallDir "$env:ProgramFiles\dotnet-x64"
         "DOTNET_ROOT=$env:ProgramFiles\dotnet-x64" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
         & "$env:ProgramFiles\dotnet-x64\dotnet.exe" --info | Select-Object -First 6
 
