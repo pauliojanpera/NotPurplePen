@@ -327,7 +327,9 @@ The section "Words that are not names" lists the words that are not used as name
   background map (*taustakartan pohjakartta*), which its `Map.Draw` draws under and over its palette colors
   (`DrawTemplates`). It is not a palette color. A template that is an OCAD or Mapper map is a `Map` of its own
   (`OcadFileTemplate`), with its own palette colors and its own templates, to a limited depth
-  (`templateRecursionCount`). A template that is an image is a bitmap (`BitmapTemplate`).
+  (`templateRecursionCount`). Its palette colors are in the palette stack as one block, below or above the palette
+  colors of the map whose template it is. A template that is an image is a bitmap (`BitmapTemplate`), beside the
+  palette stack.
 - **`SymLayer.Image`** · kuvataso · *image layer* — The layer below all the normal layers. The layers of `SymLayer` are
   layers in the sense of image editing, and their names are *kuvataso*, *tavallinen taso* and *asettelutaso*. Its
   objects are image objects, with a special symbol definition (`ImageSymDef`). It is not a palette color. Upstream draws

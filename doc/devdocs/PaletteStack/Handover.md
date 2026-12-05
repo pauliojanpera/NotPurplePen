@@ -44,8 +44,8 @@ loop passed. The ticket gives its runs.
 
 ## Next steps
 
-1. The draft [037](tickets/037-one-palette-stack.md) of one palette stack for all the maps, before the PDF encoding
-   (@Pauli, Dec 5). It is planned, and it waits on @Pauli's approval.
+1. Ticket [037](tickets/037-one-palette-stack.md), one palette stack for all the maps, before the PDF encoding. @Pauli
+   approved it (Dec 5). It is not under way yet: its branch is `feature/one-palette-stack`, rooted at `dev`.
 2. The ticket of the PDF encoding, which ticket 010 separated: the structure of the vector files of ticket 035, and the
    one palette stack. The oracle of ticket 027 gives OCAD's appearance of B and α in PDF.
 3. The tickets of the Skia abstractions for the runs of dashes and the repeated placements, and of the anti-aliasing
@@ -62,7 +62,6 @@ A draft is implemented only after @Pauli approves it as a ticket.
 - **Offering upstream.** The fix branches (003, 015 to 021) are not offered yet. @Pauli returns to it later (Nov 25).
 - **Ticket 035.** His try of the export from the trial package 4.0.455.220, and his word to merge
   `feature/vector-file-structure` into `dev`.
-- **The approval of the draft 037.** It is planned, with the choices of the session and proposed names.
 
 ## The decisions that bind the next steps
 

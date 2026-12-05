@@ -12,8 +12,6 @@ myöhemmän tiketin asia: tämä tiketti ei toteuta sitä, mutta huolehtii, ette
 
 **Hyväksymiskriteerit**
 
-<!-- Luonnoksen kriteerit ovat alustavia. -->
-
 - [] Pino palettivärien järjestyksenä: `MapModel`issa on palettipino (`PaletteStack`), jonka kohdat ovat palettivärejä
   (`SymColor`), kukin oman karttansa kanssa, ja pinon rinnalla piirtyvää omilla paikoillaan: kuvina olevat
   pohjakartat, kuvataso ja asettelutaso. Vaihe 2 kirjoittaa kunkin palettivärin läpinäkyvyysryhmän pinon
@@ -45,8 +43,10 @@ myöhemmän tiketin asia: tämä tiketti ei toteuta sitä, mutta huolehtii, ette
 
 **Lisätiedot**
 
-- **Luonnos** (5.12.): @Pauli valitsi, että tämä luonnos tulee ennen PDF:n koodauksen tikettiä
-  ([Record.md](../Record.md), "The one palette stack before the PDF").
+- **Hyväksytty** (@Pauli, 5.12.): luonnos hyväksyttiin tiketiksi istunnon valintoineen ja ehdotettuine nimineen, ja
+  speksi ja sanasto korjattiin sanomaan pohjakartoista samaa. Tiketti tulee ennen PDF:n koodauksen tikettiä
+  ([Record.md](../Record.md), "The one palette stack before the PDF"). Haara on `feature/one-palette-stack`, ja se
+  juurtuu `dev`iin.
 - **Radan paikka** (@Pauli, 5.12., kysymys 1): pino ottaa radan paikan taustakartan palettivärinä, ja paikka tulee
   kentästä `CourseAppearance.mapLayerForLowerPurple` kuten nyt.
 - **Palettipino palettivärien järjestyksenä** (@Pauli, 5.12.): koostamisen yksikkö on palettiväri, järjestys
@@ -77,10 +77,9 @@ myöhemmän tiketin asia: tämä tiketti ei toteuta sitä, mutta huolehtii, ette
 - **Valinnat, jotka istunto lukee päätöksistä.** Ne pätevät, ellei @Pauli ehdota muuta:
   - Radan paikka on taustakartan palettiväri eikä OCAD-tunnus, joten myöhempi monikarttatuki voi antaa paikan
     kullekin taustakartalle (päätös "The one palette stack before the PDF").
-  - Karttatiedostona olevan pohjakartan palettivärit kuuluvat pinoon, koska "One palette stack is for all the maps"
-    (speksin luvut 01 ja 02). Speksin luku 02 sanoo pohjakartoista "They are drawn beside the palette stack":
-    pohjakartta tiedostona ei ole palettiväri, mutta sen kartan palettivärit ovat. Piirto ei muutu, koska lohko on
-    taustakartan värien alla tai päällä kuten nyt.
+  - Karttatiedostona olevan pohjakartan palettivärit ovat pinossa lohkona sen kartan palettivärien alla tai päällä
+    (speksin luku 02, "Beside the palette stack"). Piirto ei muutu, koska lohko on taustakartan värien alla tai
+    päällä kuten nyt.
   - Kuvina olevat pohjakartat, kuvat sekä bittikartta- ja PDF-taustakartat ovat palettipinon rinnalla (speksin luku
     02, "Beside the palette stack").
   - Kunkin `Map`in sisältö pysyy vektoritiedostossa omana tietueenaan (tiketti [035](035-vector-file-structure.md)).

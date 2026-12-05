@@ -1262,6 +1262,14 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
     however short the piece is (`Skia_PathGeometry.ContoursHold`).
   - The translations of the setting use the term of transparency flattening that the graphics software of each
     language uses, as `../Translations/terms.csv` has no word of the text.
+- **The approval of ticket 037** (Dec 5). @Pauli approved the draft [037](tickets/037-one-palette-stack.md) as a ticket,
+  with the choices of the session and the names that it proposes: "hyväksyn ja tietenkin speksi ja sanasto korjataan
+  myös". So section 02 of the specification and the glossary entry of the template (`TemplateInfo`) say that a
+  template that is an OCAD or Mapper map is a `Map` of its own, whose palette colors are in the palette stack as one
+  block below or above the palette colors of the map whose template it is, and that a template that is an image is
+  beside the palette stack; sections 03 and 04 say the same of the templates that are images. The other option was the
+  approval with the specification as it was, whose words "They are drawn beside the palette stack" covered all the
+  templates.
 - **The palette stack as one order of palette colors** (Dec 5). @Pauli asked whether the course has a palette stack of
   its own in `dev`, and whose the technique of the ranges of colors is. The session found that each `Map` writes its
   own stack (`Map.WritePaletteStack`), and that the ranges by OCAD ids (`RenderOptions.colorBeginDrawExclusive`,

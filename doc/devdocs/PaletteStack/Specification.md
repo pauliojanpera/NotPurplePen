@@ -319,8 +319,10 @@ Figure 4. The lattice can turn apart from its elements, and both can also turn t
 
 ### Beside the palette stack
 
-- The templates (`TemplateInfo`) are not palette colors. Upstream draws them under and over the palette colors
-  (`Map.Draw`). An OCAD template is a `Map` of its own.
+- The templates (`TemplateInfo`) are not palette colors. The templates of a drawing are those of the background map,
+  and upstream draws them under and over its palette colors (`Map.Draw`). A template that is an OCAD or Mapper map is a
+  `Map` of its own. Its palette colors are in the palette stack as one block, below or above the palette colors of the
+  map whose template it is. A template that is an image is beside the palette stack.
 - The layers of `SymLayer` are layers in the sense of image editing. The image layer (`SymLayer.Image`) is below all the
   normal layers, and the layout layer (`SymLayer.Layout`) is above them. Their objects have a special symbol definition
   (`ImageSymDef`), and they are not palette colors.
@@ -328,8 +330,8 @@ Figure 4. The lattice can turn apart from its elements, and both can also turn t
   of the palette colors in palette order, as a group of layers holds layers in image editing.
 - Upstream draws the image layer and the layout layer with the same loop as the colors (`DrawColor`), through two
   pseudo-colors without a color value (`Map.ImageColor`, `Map.LayoutColor`). They are not palette colors.
-- The templates, the image layer and the layout layer have no palette color coverages. They are drawn beside the palette
-  stack (section 04).
+- The templates that are images, the image layer and the layout layer have no palette color coverages. They are drawn
+  beside the palette stack (section 04).
 
 ## 03 / The intermediate layer
 
@@ -343,7 +345,8 @@ with their forms.
   rectangle and no resolution of a drawing. To keep to the rectangle of a drawing is the work of pass 2.
 - Pass 1 takes the visible symbol definitions that have a palette color, and their visible symbols, wherever the symbols
   lie.
-- The templates, the image layer and the layout layer are not in the intermediate layer.
+- The templates that are images, the image layer and the layout layer are not in the intermediate layer. A template
+  that is a map has the intermediate layer of its own `Map`.
 - The symbol definitions give the derived values of the palette color coverages of their symbols.
 
 ### The palette color coverages, the palette separations and the palette cutters
@@ -659,11 +662,11 @@ assumes that the overprinting keeps the yellow. The colors are not color-managed
 - The graphics targets that matter to the work are Skia, PDF, the printing and the coming SVG implementation. GDI+ and
   WPF are legacy, and Direct2D and iOS are not in use. Of the graphics targets, the application that ships refers to
   Skia (`Map_SkiaStd`) and PDF (`Map_PDF`) only.
-- `IGraphicsTarget` stays beside the palette stack. It draws what does not belong to the palette stack: the templates,
-  the highlights and the control descriptions (`DescriptionRenderer`), and the old drawing code until that code goes
-  away.
-- The templates, the image layer and the layout layer are drawn beside the palette stack, below it or above it as their
-  places in the map are (section 02).
+- `IGraphicsTarget` stays beside the palette stack. It draws what does not belong to the palette stack: the templates
+  that are images, the highlights and the control descriptions (`DescriptionRenderer`), and the old drawing code until
+  that code goes away.
+- The templates that are images, the image layer and the layout layer are drawn beside the palette stack, below it or
+  above it as their places in the map are (section 02).
 - The encoding and the graphics target of one channel share the surface of the channel, for example the same `SKCanvas`
   or the same PDF page.
 - The highlights (`Symbol.DrawHighlight`, `CourseObj.DrawHighlight`) are drawn directly on the graphics target. They
