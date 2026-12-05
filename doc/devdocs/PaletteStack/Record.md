@@ -1261,6 +1261,29 @@ one, and the later one says so. [Handover.md](Handover.md) gives the decisions t
     however short the piece is (`Skia_PathGeometry.ContoursHold`).
   - The translations of the setting use the term of transparency flattening that the graphics software of each
     language uses, as `../Translations/terms.csv` has no word of the text.
+- **The draft 035** (Dec 5). @Pauli asked the session to write the ticket of the common structure of the vector files
+  with the content of `Map`, the first of the next steps ("kirjoita tiketti"). The session wrote it as the draft
+  [035](tickets/035-vector-file-structure.md). By "Questions early", it asked question 1 of the draft before it planned
+  the rest: how the tests check that a file carries the content of `Map`.
+- **The choices of the session in the draft 035** (Dec 5). By the rule "The session resolves matters", the session
+  chose these, which the draft gives:
+  - The records of the content have the names of the classes of `Map`: `npp:ink`, `npp:color`, `npp:symdef`,
+    `npp:symbol` and `npp:template` (proposed names). The table of the symbol definitions, now `npp:symbol`, becomes
+    `npp:symdef`, and `npp:symbol` becomes the record of a `Symbol`. The version of the format becomes 2, as the
+    meaning of a name changes (F-3 of `../SvgTargetRequirements.md`). NotPurplePen has no users ("No users"), so no
+    reader breaks.
+  - The floating-point numbers of the content, the paper coordinates too, are the shortest decimal numbers that read
+    back to the same float, as in ticket 029. The numbers of the drawing stay steps of 0.001 mm (S-1).
+  - The OCAD setup and the OCAD symbol header (`OcadSetup`, `OcadSymbolHeader`) are not content. The list of section
+    02 of the specification does not hold them, and `Map` keeps them only to write an OCAD file back.
+  - The record of a template carries the name of its file without the folder. The absolute path of `TemplateInfo`
+    tells the folders of the user, and points to nothing on another machine.
+  - The description of the common structure is `VectorFiles.md` in this folder, and the branch is
+    `feature/vector-file-structure`, rooted at `dev` (proposed names).
+
+  The draft also gives the choices that the session reads from the decisions of Nov 20, 21 and 25. They apply unless
+  @Pauli proposes otherwise: the whole content of each `Map` that a file draws, apart from its pages; the records as
+  XML elements; the same XML tree in the PDF; and the records by the classes of `Map`.
 - **The draft 031 stays a draft** (Dec 3, the question of the session). @Pauli chose option B: the draft 031 stays a
   draft until the ticket of the rendering modes is written, as its reduction reduces the ink separations that only
   that ticket makes. Its part of the model alone would not be reachable: the draft has no criterion that sets the
