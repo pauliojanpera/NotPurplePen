@@ -14,6 +14,8 @@ Kun käyttäjä kirjoittaa, hänelle vastataan eikä tehdä muuta. Tämä pätee
 
 Istunto ylläpitää käsitystä käytettävästä ajo- ja testausympäristöstä, joka saattaa vaihdella eri istuntojen välillä.
 
+Kun sovittu muutos läpäisee testit, se viedään testiympäristöön, jos sopiva on tarjolla ja vapaana.
+
 ## No subagents
 
 The work uses no subagents.
