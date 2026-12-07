@@ -9,10 +9,11 @@ delivered, this file is the one that applies.
 `doc/devdocs/Introduction.md` tells what NotPurplePen is, what it consists of
 and where its parts are: read it first. The descriptions and the tools of the
 work are in `doc/devdocs/`. The tickets, their resolutions and the handovers
-are in the private repository `tracking`, in `notpurplepen/`, whose clone is
-beside this one (`../tracking`). Its `CLAUDE.md` holds the common rules of the
-work, among them what to do when the developer writes and how to make a
-question.
+are in the private repository `project-coordination`, in `notpurplepen/`, whose
+clone is beside this one (`../project-coordination`). Its `CLAUDE.md` holds the
+rules of the tracking. `CLAUDE.prototype.md`, a copy from that repository, holds
+the common rules of all projects, among them what to do when the developer
+writes and how to make a question.
 
 ## No subagents
 
@@ -89,9 +90,9 @@ loop: a push to `svg/<name>`, rooted at `base` with `feature/svg-target`
 merged in, runs `.github/workflows/svg.yml`, whose verdict comes back as the
 check run "SVG loop report" and the branch `svg-results/<name>`; the work is
 finished, as all other work is, only after a full run on a `wip/` branch. Its
-requirements are the task post /id/135 in the repository `tracking`, and its
-progress, which says where the work stood, is
-`tracking@main:notpurplepen/archive/SvgTargetProgress.md`.
+requirements are the task post /id/135 in the repository
+`project-coordination`, and its progress, which says where the work stood, is
+`project-coordination@main:notpurplepen/archive/SvgTargetProgress.md`.
 
 ## A feature has to be reachable in the application that ships
 

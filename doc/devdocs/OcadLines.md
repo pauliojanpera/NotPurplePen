@@ -331,15 +331,15 @@ Each fix is on a branch of its own, and it is merged into `feature/palette-stack
 
 | Rule of OCAD | Purple Pen |
 | --- | --- |
-| The metric from `p`, also in OCAD 9 and 10 files | Fix [016](tracking@main:notpurplepen/tickets/016-ocad-metric-parameter.md) |
-| A Bezier curve as four chords, the half, the short line, the end dashes of 0, the secondary gap | Fix [017](tracking@main:notpurplepen/tickets/017-ocad-dash-count.md) |
-| No minimum of gaps for a double line | Fix [018](tracking@main:notpurplepen/tickets/018-double-line-dash-gaps.md) |
-| `MinSym` 2 and 3 | Fix [019](tracking@main:notpurplepen/tickets/019-ocad-minimum-gaps.md) |
-| The vertex next to the end of a dash | Fix [020](tracking@main:notpurplepen/tickets/020-dash-boundary-at-vertex.md) |
-| The quarters of a Bezier curve with the euclidean metric, for the dashes and the spaced glyphs | Fix [021](tracking@main:notpurplepen/tickets/021-ocad-dashes-on-curves.md) |
-| The quarters of a Bezier curve with the OCAD metric, with their chords in the OCAD metric | An extension of fix [021](tracking@main:notpurplepen/tickets/021-ocad-dashes-on-curves.md), decided on Nov 19, not done (see below) |
-| The circle elements of glyphs | Fix [015](tracking@main:notpurplepen/tickets/015-thick-glyph-circles.md) |
-| The text along lines with the OCAD metric | As OCAD already ([022](tracking@main:notpurplepen/tickets/022-line-text-metric.md), closed) |
+| The metric from `p`, also in OCAD 9 and 10 files | Fix [016](project-coordination@main:notpurplepen/tickets/016-ocad-metric-parameter.md) |
+| A Bezier curve as four chords, the half, the short line, the end dashes of 0, the secondary gap | Fix [017](project-coordination@main:notpurplepen/tickets/017-ocad-dash-count.md) |
+| No minimum of gaps for a double line | Fix [018](project-coordination@main:notpurplepen/tickets/018-double-line-dash-gaps.md) |
+| `MinSym` 2 and 3 | Fix [019](project-coordination@main:notpurplepen/tickets/019-ocad-minimum-gaps.md) |
+| The vertex next to the end of a dash | Fix [020](project-coordination@main:notpurplepen/tickets/020-dash-boundary-at-vertex.md) |
+| The quarters of a Bezier curve with the euclidean metric, for the dashes and the spaced glyphs | Fix [021](project-coordination@main:notpurplepen/tickets/021-ocad-dashes-on-curves.md) |
+| The quarters of a Bezier curve with the OCAD metric, with their chords in the OCAD metric | An extension of fix [021](project-coordination@main:notpurplepen/tickets/021-ocad-dashes-on-curves.md), decided on Nov 19, not done (see below) |
+| The circle elements of glyphs | Fix [015](project-coordination@main:notpurplepen/tickets/015-thick-glyph-circles.md) |
+| The text along lines with the OCAD metric | As OCAD already ([022](project-coordination@main:notpurplepen/tickets/022-line-text-metric.md), closed) |
 | The dash on a line that a minimum of 2 gaps leaves without dashes | Not done |
 | The open corners of a closed double line | Not done: Purple Pen fills them |
 
@@ -368,4 +368,4 @@ change is an extension of fix 021 (@Pauli, Nov 19), and it is not made yet.
 with straight segments, corner points and dash points, on real paths, and for the spaced glyphs (see "The dashes on
 Bezier curves").
 
-[Ticket 011](tracking@main:notpurplepen/tickets/011-line-geometry.md) records the decision and what it changes in the instances.
+[Ticket 011](project-coordination@main:notpurplepen/tickets/011-line-geometry.md) records the decision and what it changes in the instances.

@@ -68,7 +68,7 @@ In the screenshots of the OCAD 9 and 12 files, at the zoom 3.7, the grid lines o
   to 8 circle with its diameter from the outer edges. `Glyph.DrawSimple` fills a lone circle at the origin when its
   line is wider than its diameter, and `GlyphPart.Draw` draws a circle only when its diameter is larger than its line.
   So upstream draws A and A8 as filled circles of 1.0 mm, B, C and E not at all, and F8 as a ring. Ticket
-  [015](tracking@main:notpurplepen/tickets/015-thick-glyph-circles.md) makes Purple Pen read, draw and write these circles as OCAD draws them.
+  [015](project-coordination@main:notpurplepen/tickets/015-thick-glyph-circles.md) makes Purple Pen read, draw and write these circles as OCAD draws them.
 - Mapper draws none of the circles A, B, C and E. For an OCAD file, OCAD is the authority, so Mapper is not the oracle
   of them.
 - Purple Pen wrote the files. They show how OCAD reads these values, and not whether OCAD writes such circles.

@@ -3,7 +3,7 @@
 Nov 18, 2026. OCAD is the authority on how its own maps render (the preface of [Specification.md](../Specification.md)).
 @Pauli decided on Nov 18 to check the dashed lines against a large sample that the OCAD viewer exports as images of an
 exact resolution, as the baselines of Purple Pen are probably wrong in some places (ticket
-[011](tracking@main:notpurplepen/tickets/011-line-geometry.md)). This file records the samples, the exports and what they tell.
+[011](project-coordination@main:notpurplepen/tickets/011-line-geometry.md)). This file records the samples, the exports and what they tell.
 
 ## How the samples are measured
 
@@ -200,8 +200,8 @@ meet there. Purple Pen fills it.
 
 ## The third sample
 
-The third sample examines what the fixes of tickets [017](tracking@main:notpurplepen/tickets/017-ocad-dash-count.md) and
-[018](tracking@main:notpurplepen/tickets/018-double-line-dash-gaps.md) need: the minimum number of gaps (`MinSym`, which Purple Pen reads as
+The third sample examines what the fixes of tickets [017](project-coordination@main:notpurplepen/tickets/017-ocad-dash-count.md) and
+[018](project-coordination@main:notpurplepen/tickets/018-double-line-dash-gaps.md) need: the minimum number of gaps (`MinSym`, which Purple Pen reads as
 `MinSym + 1` gaps and writes as the minimum less one), the dashes of a double line beside a dashed main line, and the
 glyphs spaced along a line, which Purple Pen counts with the same rule as the dashes. Purple Pen wrote it on Nov 18
 as [dashes-3-ocad12-euclidean.ocd](ocad-dashes/dashes-3-ocad12-euclidean.ocd), from
@@ -261,7 +261,7 @@ cells, the counts are the same. The minimum is Purple Pen's, as it reads `MinSym
 
 @Pauli proposed on Nov 19 to draw the dashed lines with corner points, and the line symbols whose borders lie beside
 the path, as a shape composed of a few lines, and to find how OCAD composes them by exact measures (ticket
-[011](tracking@main:notpurplepen/tickets/011-line-geometry.md), question 4). The fourth sample measures that. Purple Pen wrote it on Nov 19 as
+[011](project-coordination@main:notpurplepen/tickets/011-line-geometry.md), question 4). The fourth sample measures that. Purple Pen wrote it on Nov 19 as
 [dashes-4-ocad12-euclidean.ocd](ocad-dashes/dashes-4-ocad12-euclidean.ocd), from
 [dashes-4-cells.json](ocad-dashes/dashes-4-cells.json): 55 cells in 9 rows, from the top. A and B are the symbols of
 the second sample. The double lines have borders of 0.15 mm and no fill, at 0.6 or 1.6 mm apart, and their dashes are
@@ -301,7 +301,7 @@ dpi.
   | DB6-6 and DB16-6, the S curve | 26.20 mm, 11 dashes | 26.20 mm, 11, 10, 11 | 26.20 mm, 11, 10, 11 |
 
   On the S curve, OCAD gives the borders the 10 dashes of its count of the middle (ticket
-  [017](tracking@main:notpurplepen/tickets/017-ocad-dash-count.md)). The ends of the dashes of the borders are at most 0.13 mm apart, except
+  [017](project-coordination@main:notpurplepen/tickets/017-ocad-dash-count.md)). The ends of the dashes of the borders are at most 0.13 mm apart, except
   on the left border of DB6-2 and DB16-2, where one end is 0.76 and 1.74 mm apart. There a dash of the middle starts
   exactly at a plain vertex: Purple Pen starts it just before the vertex, so its dash on the outer border takes the
   corner of the miter, and OCAD starts it at the vertex. Where a dash of the middle goes over an outer vertex, as on
@@ -317,7 +317,7 @@ dpi.
 - OCAD puts the dash of a border beside the dash of the middle, as Purple Pen does: the offset of the dash of the
   middle, with miter joins (`OffsetPointsRight`).
 - OCAD draws a solid border as the offset of the path with miter joins, as Purple Pen does.
-- So the composition that ticket [011](tracking@main:notpurplepen/tickets/011-line-geometry.md) considers (question 4) can follow the
+- So the composition that ticket [011](project-coordination@main:notpurplepen/tickets/011-line-geometry.md) considers (question 4) can follow the
   drawing of Purple Pen and of OCAD alike, except at a dash that starts exactly at a vertex.
 
 ## The fifth sample
@@ -671,12 +671,12 @@ the eighth sample.
   places the dashes on a curve by one rule with each metric, and the metric changes only the chords of the quarters.
   An earlier measurement on Nov 19 did not test this model, and found that no model fits.
 
-@Pauli's decision (Nov 19): fix [021](tracking@main:notpurplepen/tickets/021-ocad-dashes-on-curves.md) places the dashes on Bezier curves by
+@Pauli's decision (Nov 19): fix [021](project-coordination@main:notpurplepen/tickets/021-ocad-dashes-on-curves.md) places the dashes on Bezier curves by
 the quarters, with the euclidean metric. The curves with the OCAD metric stay as they are.
 
 @Pauli's later decision (Nov 19): with the OCAD metric, the dashes on a Bezier curve are placed by the model of fix
 021 too, with the chords of the quarters in the OCAD metric ([OcadLines.md](../../OcadLines.md), ticket
-[011](tracking@main:notpurplepen/tickets/011-line-geometry.md)).
+[011](project-coordination@main:notpurplepen/tickets/011-line-geometry.md)).
 
 ### The glyphs on curves
 
@@ -762,4 +762,4 @@ model of the curves of fix 021, with the metric of the map, and with an even pla
   file differs from it only on wave-points, as Purple Pen writes no dash points to OCAD 6 files (`OcadExport` writes
   them from OCAD 7 on). With its dash point as a plain point, the euclidean metric fits all its cells. So the viewer
   measures OCAD 6, 7 and 8 files with the euclidean metric, as Purple Pen does since fix
-  [016](tracking@main:notpurplepen/tickets/016-ocad-metric-parameter.md).
+  [016](project-coordination@main:notpurplepen/tickets/016-ocad-metric-parameter.md).

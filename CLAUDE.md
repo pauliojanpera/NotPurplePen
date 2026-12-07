@@ -1,6 +1,7 @@
+@CLAUDE.prototype.md
 @AGENTS.md
 @AGENTS.NotPurplePen.md
-@../tracking/CLAUDE.md
+@../project-coordination/CLAUDE.md
 
 ## Merge messages
 

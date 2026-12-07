@@ -1,7 +1,7 @@
 # OCAD's blend modes and opacity: an oracle
 
 Nov 24, 2026. OCAD is the authority on how its own maps render (the preface of [Specification.md](../Specification.md)).
-[Ticket 027](tracking@main:notpurplepen/tickets/027-ocad-blend-mode-tests.md) tests how OCAD draws the blend mode B (`b`: Normal, Darken and
+[Ticket 027](project-coordination@main:notpurplepen/tickets/027-ocad-blend-mode-tests.md) tests how OCAD draws the blend mode B (`b`: Normal, Darken and
 Multiply) and the opacity α (`t`) of a palette color: in its own view, in its PNG export and in its PDF export. The
 oracle [ocad-darken.md](ocad-darken.md) rests on the images of one page of the OCAD wiki, whose processing nobody knows.
 This file records the sample, what OCAD's documentation tells, what @Pauli exported from the sample, how the exports

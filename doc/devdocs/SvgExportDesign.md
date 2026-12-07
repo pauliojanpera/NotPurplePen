@@ -1162,7 +1162,7 @@ What those fine tiles are, what every engine makes of them and what it would tak
 Written on Nov 16 from the document an SVG loop run wrote of teanwest and the reference image of the same case, with
 the checkout at de6bc68c, from @Pauli's question of Nov 15: why Skia's drawing of teanwest's yellow screen is grainy,
 with white pixels in it, where all three browsers draw an even yellow. Every measurement below is repeated by
-[`SvgPatternSampling/run-all.sh`](tracking@main:notpurplepen/archive/SvgPatternSampling/README.md), which also says how a rendering is judged.
+[`SvgPatternSampling/run-all.sh`](project-coordination@main:notpurplepen/archive/SvgPatternSampling/README.md), which also says how a rendering is judged.
 
 - **The screen.** teanwest fills with two screens: "White for yellow", white dots over its yellow, 249 fills covering
   202,914 pixels of the image's 1,853,908, and the yellow screen itself, yellow dots on the paper, 154 fills covering
@@ -1257,7 +1257,7 @@ nothing yet says whether any range holds all three engines.
 Written on Nov 12 from `feature/svg-target` at 267efc8, for the task of the handover's plan (`SvgTargetProgress.md`,
 Tasks, Nov 12). The requirements leave copying a PDF base map as vectors out of scope; this section finds out whether
 the SVG could carry the page's vectors instead of the bitmap it carries now, and at what cost, and ends with the
-choice put to @Pauli. Nothing of it is built. The probes are in [`SvgPdfVectors/`](tracking@main:notpurplepen/archive/SvgPdfVectors/README.md), whose
+choice put to @Pauli. Nothing of it is built. The probes are in [`SvgPdfVectors/`](project-coordination@main:notpurplepen/archive/SvgPdfVectors/README.md), whose
 `run-all.sh` repeats every figure below on Linux; they reference the application's projects unchanged, and drew each
 map whole, as the part of a page that a course is drawn over alike in every way.
 
@@ -1532,7 +1532,7 @@ renderer that smooths edges blends the partial pixels of each copy separately, s
 @Pauli judged that not acceptable in any context (see the handover's Decisions, "Overlapping patterns" and "A colour is
 a layer"). This section tells why the thickening occurs, how the map code draws such a pattern one time for all outputs,
 how the SVG carries it, and what the transparency of a colour would need. @Pauli's case, and the scripts that make the
-figures of the problem again, are in [`SvgHatchingOverlap/`](tracking@main:notpurplepen/archive/SvgHatchingOverlap/README.md). Its harness builds against
+figures of the problem again, are in [`SvgHatchingOverlap/`](project-coordination@main:notpurplepen/archive/SvgHatchingOverlap/README.md). Its harness builds against
 `proto/overlapping-patterns` (dbaa918).
 
 ### What draws the thickening
@@ -1752,7 +1752,7 @@ The SVG side is `feature/svg-patterns-once` (a6bb633a to 6ae45334). The SVG keep
 - The transparency of a colour waits under the handover's "Future directions".
 
 The requirements M-1, D-2, M-6, S-7 and S-12 have the wording that @Pauli approved on Nov 13
-([SvgTargetRequirements.md](tracking@main:posts/0135-svg-target-requirements.md)).
+([SvgTargetRequirements.md](project-coordination@main:posts/0135-svg-target-requirements.md)).
 
 ### As built
 

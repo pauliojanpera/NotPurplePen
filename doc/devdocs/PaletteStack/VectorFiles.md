@@ -2,7 +2,7 @@
 
 Dec 5, 2026. This document tells the structure that the vector files of NotPurplePen share: the records of the
 content of `Map`, their fields, and the references from the drawn objects and between the records. The SVG export
-writes this structure (ticket [035](tracking@main:notpurplepen/tickets/035-vector-file-structure.md)). The PDF ticket writes the same records.
+writes this structure (ticket [035](project-coordination@main:notpurplepen/tickets/035-vector-file-structure.md)). The PDF ticket writes the same records.
 The reasons are in [Specification.md](Specification.md), section 02, "The map and the ideal form", and section 04,
 "The drawn objects and the files".
 

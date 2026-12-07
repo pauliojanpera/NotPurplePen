@@ -7,7 +7,7 @@ full width, two times the width of the framing, with the joins of the symbol (`T
 The comment and the pens come from the first version of the code (2008), which drew with GDI+.
 
 The narrower lines are inside the line of the widest pen, so the framing is one line by its geometry. Ticket
-[013](tracking@main:notpurplepen/tickets/013-text-geometry.md) asks whether the instances hold one line or the lines of all the pens. This
+[013](project-coordination@main:notpurplepen/tickets/013-text-geometry.md) asks whether the instances hold one line or the lines of all the pens. This
 file records what the renderers and OCAD do.
 
 ## The renderers
@@ -53,4 +53,4 @@ OCAD on Nov 19, as a PDF ([ocad-viewer-frametext1.pdf](ocad-framing/ocad-viewer-
 
 So the intermediate pens of Purple Pen fill holes that OCAD's own drawing has. @Pauli's decision (Nov 19): the
 framing line of a text run is one line in the instances, as in OCAD: one stroke of the full width with the joins of
-the symbol (question 2 of ticket [013](tracking@main:notpurplepen/tickets/013-text-geometry.md)).
+the symbol (question 2 of ticket [013](project-coordination@main:notpurplepen/tickets/013-text-geometry.md)).

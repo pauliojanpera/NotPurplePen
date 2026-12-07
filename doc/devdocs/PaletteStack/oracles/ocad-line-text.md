@@ -3,7 +3,7 @@
 Purple Pen places the graphemes of a text along a line (`LineTextSymbol`) by measuring the line with the OCAD metric
 always, whatever the metric of the map (`TextSymDef.GetLineTextGraphemePlacement`). Current OCAD measures the lines
 with the euclidean metric unless the map has the view parameter `p1`. Fix
-[022](tracking@main:notpurplepen/tickets/022-line-text-metric.md) makes the text use the metric of the map, and this sample checks it against
+[022](project-coordination@main:notpurplepen/tickets/022-line-text-metric.md) makes the text use the metric of the map, and this sample checks it against
 OCAD.
 
 ## The first sample
@@ -40,7 +40,7 @@ are the factors of the OCAD metric:
 
 The centered, the right aligned and the justified text agree with the same measure. So current OCAD measures the text
 along a line with the OCAD metric also in a map with the euclidean metric, as Purple Pen does, and as the comment of
-`GetLineTextGraphemePlacement` says. Ticket [022](tracking@main:notpurplepen/tickets/022-line-text-metric.md) is closed without a fix
+`GetLineTextGraphemePlacement` says. Ticket [022](project-coordination@main:notpurplepen/tickets/022-line-text-metric.md) is closed without a fix
 (@Pauli, Nov 19).
 
 Mapper maps have no text along lines in Purple Pen: the import of Mapper files (`OpenMapperImport`) makes point and box

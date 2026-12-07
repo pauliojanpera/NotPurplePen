@@ -6,7 +6,7 @@ translations in phases, with scripts where they make the work faster. For each k
 other translations of the key, and each translation that a language model makes names the model and its effort
 setting.
 
-The table is [Status.md](Status.md). A session that translates one language follows [Session.md](tracking@main:notpurplepen/archive/Translations/Session.md). A
+The table is [Status.md](Status.md). A session that translates one language follows [Session.md](project-coordination@main:notpurplepen/archive/Translations/Session.md). A
 session that starts with no context reads [../Introduction.md](../Introduction.md) first.
 
 ## What the tools found
@@ -61,7 +61,7 @@ Before phase 3, a session settles the terms of the translated languages in `term
    languages at once, so that each key is translated with all its translations in view. A group is a dialog of
    UIText, or a resource of PurplePenCore with its copies in UIText, cut into parts of at most 40 keys
    (`resxlib.key_groups`): 90 groups, 8,304 translations on Nov 16. A session does the next groups until about 400
-   translations, as [Session.md](tracking@main:notpurplepen/archive/Translations/Session.md) tells. `grouppacket.py <checkout> --list` lists the groups.
+   translations, as [Session.md](project-coordination@main:notpurplepen/archive/Translations/Session.md) tells. `grouppacket.py <checkout> --list` lists the groups.
 
 4. **The fork's own keys** (the column "Fork's own" of Status.md): 758, on the branches that add the keys, as task
    4 did for the SVG export.
@@ -77,7 +77,7 @@ at that root since Nov 16.
   `fix/complete-translations` has no commits of its own. The languages start only after that, because they would
   otherwise translate again the keys that phases 1 and 2 bring, and the two branches would collide in the same
   satellites. `fix/complete-translations` is then offered upstream after `fix/translation-faults`.
-- In phase 3, a session translates and checks the next key groups, as [Session.md](tracking@main:notpurplepen/archive/Translations/Session.md) tells (@Pauli, Nov 16).
+- In phase 3, a session translates and checks the next key groups, as [Session.md](project-coordination@main:notpurplepen/archive/Translations/Session.md) tells (@Pauli, Nov 16).
   A session may instead start agents, one at a time, with Session.md as the brief and nothing that watches them. The
   groups follow each other with no build and no test run between them: a push of `fix/complete-translations` starts
   none, and a session does not wait for one (@Pauli, Nov 16). Each session makes Status.md again, from
@@ -87,7 +87,7 @@ at that root since Nov 16.
 
 ## The work of a session
 
-[Session.md](tracking@main:notpurplepen/archive/Translations/Session.md) gives the steps of the session that does the next key groups: the packet of a group
+[Session.md](project-coordination@main:notpurplepen/archive/Translations/Session.md) gives the steps of the session that does the next key groups: the packet of a group
 (`grouppacket.py`), the translation into the filled TSV of the group, `apply.py`, `check.py`, the push after about
 each 200 lines, and at the end of a group its review in `reviews/groups/<group>.md`, which marks it as done, the
 reviews of the languages in `reviews/languages/<language>.md`, and Status.md made again. The filled TSV of each group
@@ -156,7 +156,7 @@ its filled TSV.
 `logbook.py` makes the page from a checkout of `fix/complete-translations` and these documents, and
 `publish-logbook.sh` publishes it: it pushes the branch `translation-log`, and puts the page under `translations/` on
 `gh-pages`. `build.yml` copies `translation-log` into the site at each publish, as it copies `svg-gallery`. A session
-makes the page again after each key group ([Session.md](tracking@main:notpurplepen/archive/Translations/Session.md), step 5). Its pushes start only GitHub's own
+makes the page again after each key group ([Session.md](project-coordination@main:notpurplepen/archive/Translations/Session.md), step 5). Its pushes start only GitHub's own
 deployment of the site, which no session waits for. [logbook.json](logbook.json) holds what
 the script cannot find for itself: the steps of the plan and their dates, and the log entries of the steps that are
 not key groups. A session that finishes a step gives it its date there.

@@ -1,8 +1,9 @@
 # NotPurplePen: an introduction for a new session
 
 Nov 16, 2026. Read this first. It tells what NotPurplePen is, what it consists of, where its parts are, and the rules
-that all work keeps. Where the work stands is in the private repository `tracking`: the work order and the index of
-the tickets in `tracking@main:notpurplepen/README.md`, and the handover of each ticket under way.
+that all work keeps. Where the work stands is in the private repository `project-coordination`: the work order and
+the index of the tickets in `project-coordination@main:notpurplepen/README.md`, and the handover of each ticket under
+way.
 
 ## What NotPurplePen is
 
@@ -61,22 +62,23 @@ the WinForms project with its TranslateTool. [Translations/README.md](Translatio
   that merges it into `base` or `basewithfixes`. A change is finished when its package can be downloaded.
   The translation of the key groups is the exception: a session that translates neither starts nor waits for a build
   or a test run, and `fix/complete-translations` runs in full once, after the last group
-  ([Translations/Session.md](tracking@main:notpurplepen/archive/Translations/Session.md)).
+  ([Translations/Session.md](project-coordination@main:notpurplepen/archive/Translations/Session.md)).
 - **The documents.** `AGENTS.md` is upstream's guide to the code. `AGENTS.NotPurplePen.md` holds the fork's rules of
   building, testing and delivering, and wins where the two disagree. Both are in the code branches and load into a
   session that works in a checkout. `doc/devdocs` holds the descriptions and the tools of the work: the design of the
   SVG export (`SvgExportDesign.md`), the SVG loop (`SvgDevLoop/`), the SVG gallery (`SvgGallery/`), the translation
   work (`Translations/`), the OCAD lines (`OcadLines.md`) and the palette-stack work (`PaletteStack/`). The tickets,
-  their resolutions, the handovers and the records of the work are in the private repository `tracking`, in
-  `notpurplepen/`.
+  their resolutions, the handovers and the records of the work are in the private repository
+  `project-coordination`, in `notpurplepen/`.
 - **The transcripts** of the sessions are archived in the private repository `pauliojanpera/windows-fonts`, on the
   branch `sessions`. Its README tells how.
 
 ## The rules of all work
 
-These are @Pauli's rules. [NotPurplePenProgress.md](tracking@main:notpurplepen/archive/NotPurplePenProgress.md), under
-"Decisions", gives where each came from. The common rules of the work, among them what to do when @Pauli writes and
-how to make a question, are in `tracking@main:CLAUDE.md`.
+These are @Pauli's rules. [NotPurplePenProgress.md](project-coordination@main:notpurplepen/archive/NotPurplePenProgress.md),
+under "Decisions", gives where each came from. The common rules of all projects, among them what to do when @Pauli
+writes and how to make a question, are in `CLAUDE.prototype.md`, a copy of
+`project-coordination@main:CLAUDE.prototype.md`.
 
 - **Documents** are written in Simplified Technical English: short sentences, one fact in each, exact terms.
 - **A commit message** tells what the change does, and what in the code made it necessary.

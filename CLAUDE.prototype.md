@@ -1,0 +1,68 @@
+# Yhteiset säännöt
+
+Nämä säännöt koskevat kaikkia projekteja. Lähde on `project-coordination@main:CLAUDE.prototype.md`, ja projektin juuressa on siitä kopio, jonka projektin `CLAUDE.md` tuo rivillä `@CLAUDE.prototype.md`. Kopiota ei muokata: lähde muutetaan repossa `project-coordination`, ja `node tools/sync-claude-md-prototype.mjs` kopioi sen projekteihin. Jos projektin omat säännöt sanovat toisin, ne pätevät.
+
+## Model check
+
+**Do this before anything else — before reading files, before writing code, before any tool call.** Check which model you are. If it is not some version of Opus, and the model was not explicitly switched to within the session, tell the user immediately and wait for explicit confirmation before continuing. Do not proceed until the user replies.
+
+## Kun käyttäjä kirjoittaa
+
+Kun käyttäjä kirjoittaa, hänelle vastataan eikä tehdä muuta. Tämä pätee myös kesken vuoron. Työ jatkuu, kun käyttäjä antaa luvan.
+
+## No subagents
+
+The work uses no subagents.
+
+## Kysymys
+
+Kysymys, jonka käyttäjä ratkaisee, noudattaa näitä sääntöjä:
+
+- Kysymys on itsenäinen: käyttäjän ei tarvitse katsoa keskustelua taaksepäin ymmärtääkseen sen. Se lainaa nykyisen tekstin tai käytön lähteineen ja antaa esimerkin, vaihtoehdot ja suosituksen.
+- Kysymys antaa vain todelliset vaihtoehdot. Vaihtoehto, joka on mukana vain käyttäjän osallistamiseksi, jätetään pois.
+- Lähteet luetaan ennen kysymystä: postaukset ja tehtäväpostaukset, tiketit, ratkaisut, projektin dokumentit ja koodi. Lähteistä selviävää asiaa ei kysytä, vaan kysymys esittää sen.
+- Kysymys kertoo valinnan perusteen huolellisesta selvityksestä, esimerkiksi lajin säännöistä, IOF:n tietostandardista, verkkoalustan ja Cloudflaren määrittelyistä, laitteen protokollasta tai mittauksesta tai tietokonegrafiikan teoriasta. Perusteen näyttö merkitään projektin tavalla, jos projektilla on sellainen. Käyttökertojen määrä, dokumentin sanamuoto tai työn oma koodi ei yksin ole peruste.
+- Valintaa, joka seuraa aiemman päätöksen mallista, ei kysytä omana kysymyksenään. Jokin toinen kysymys toteaa sen valintana, joka pätee, ellei käyttäjä ehdota muuta.
+- Pituus on kohtuullinen: ei liian pitkä, ei liian lyhyt, eikä katkelmien luettelo.
+- Asettelu tekee kysymyksestä selvän. Kysymys erottaa osansa näytön muotoilukeinoilla, kuten lihavoiduilla otsikoilla, luetteloilla ja lainauslohkoilla: kysymyksen, lainaukset, esimerkin, vaihtoehdot ja suosituksen.
+- Kysymys käyttää mahdollisuuksien mukaan projektin dokumenttien ja sanaston vakiinnuttamia käsitteitä. Suomenkielisessäkin tekstissä käsitteen vieressä on sen ensisijainen tekninen nimi, eli nimi koodissa, jos sillä on sellainen.
+- Avoin kysymys on tiedostossa `kysymys.md` istunnon scratchpad-hakemistossa, yksi kysymys kerrallaan, jotta muu työ ei hautaa sitä keskusteluun. Kun kysymys syntyy tai muuttuu, istunto lähettää tiedoston käyttäjälle heti `SendUserFile`-työkalulla (`status: "proactive"`), myös kesken vuoron, ja jatkaa työtä, jota kysymys ei estä.
+- Niin kauan kuin kysymys on auki, jokainen vastaus päättyy Markdown-linkkiin tiedoston koko polkuun: `[Avoin kysymys](/koko/polku/kysymys.md)`. Pelkkä polku tai koodimuotoinen polku ei aukea sovelluksessa.
+- Kun käyttäjä on vastannut, tiedosto poistetaan.
+
+## Commit messages
+
+**Never add a `Co-Authored-By: Claude …` trailer (or any other AI co-author mention) to commit messages.** Write the commit body and stop — no trailer, no attribution line. This applies to every project unless explicitly overridden.
+
+**Never invent an explanation.** Write what the change does and what in the code required it — nothing else. Do not write that something was missing, awkward, repetitive, or hard for users, and do not describe a need, a workflow, or a shortcoming of the old behaviour, unless the code or the user stated it. If the reason is not known, leave it out: a plain description of the change is a complete message. No paragraph arguing why the feature is wanted.
+
+Kaikissa repoissa on sama git-identiteetti, eikä commiteissa ole tekoälymerkintöjä (`Co-Authored-By`, `Claude-Session`). Istunto, jonka repossa identiteettiä ei ole asetettu, asettaa sen ennen ensimmäistä committia:
+
+```sh
+git config user.name "Pauli Ojanperä"
+git config user.email "82837421+pauliojanpera@users.noreply.github.com"
+```
+
+## Comments: no fix-narration
+
+**When fixing a bug or shortcoming, never leave a comment that explains the fixed mistake or warns "don't do X".** The fix is visible in the code and history; the rationale belongs in the commit message, not the source.
+
+## Package manager: pnpm by default
+
+**Default to `pnpm` for every Node-tool invocation** — Use alternatives only when the project gives a positive signal that it uses something else.
+
+## Tool Priority: LSP FIRST
+
+Prefer LSP over plain text search tools like grep.
+
+## Kielenkäytöstä
+
+**Käytä suomea kun sinua puhutellaan suomeksi.** Jos et tiedä vakiintunutta suomenkielistä termiä, koosta käsite muista suomen kielen sanoista.
+
+In English text, use ASD-STE100 Simplified Technical English.
+
+Muistiinpanot (memories) kirjoitetaan englanniksi.
+
+## Tyylistä
+
+Pyri koodissa eleganssiin, eli tiiviyteen ja laajennettavuuteen. Älä tyydy keskinkertaisuuksiin. Käytä tunnisteina nimiä, jotka kuvaavat tarkasti kohteitaan - mieluummin pitkä kuin merkityksetön nimi. Funktiot nimetään pääsääntöisesti imperatiivisin itsensä selittävin ilmauksin, ellei projektista väistämättä muuta johdu. Totuusarvot nimetään lähtökohtaisesti verbietuliitteellä, kuten `is` tai `has`. Korjaa typeryyksiä jos törmäät niihin koodissa. Ennen toteutuspäätöstä tarkista, ettei jotain vastaavaa ole toteutettu projektissa toisaalla. Vältä samankaltaisten toimintojen toteuttamista uudestaan. Etsi sen sijaan yhteisiä nimittäjiä.

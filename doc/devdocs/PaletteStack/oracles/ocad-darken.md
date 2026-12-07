@@ -72,14 +72,14 @@ CMYK value.
 1. **Pass 2, the composition by palette entry.** For an OCAD map, B = Darken is the larger share of each ink where an
    entry with Darken lies over the entries below it. A test of pass 2 can check this in the model, apart from the
    rendering, with the exact values of the dialog: Purple over Blue is C87 M100 Y0 K0, and Green over Brown over Brown
-   is C76 M56 Y100 K18. The inks of a palette entry are its `InkComponents` ([ticket 001](tracking@main:notpurplepen/tickets/001-inks.md)).
+   is C76 M56 Y100 K18. The inks of a palette entry are its `InkComponents` ([ticket 001](project-coordination@main:notpurplepen/tickets/001-inks.md)).
 2. **The rendering modes.** OCAD applies B only in its PDF export, and not in its own view. The ticket of the rendering
    modes decides which modes of Purple Pen apply B, and this oracle gives the appearance of each. The overprint effect
    of Purple Pen blends with the Darken of the drawing target, which is the RGB minimum in Skia, so it is not OCAD's
    Darken: over Blue, the RGB minimum is 13, 0, 133, and OCAD's PDF is 91, 39, 136.
 3. **A test map.** The example has six colors, two bands, a road and two rings, and no text. A test map with the same
    colors and shapes gives pass 2 the regions above, each with its expected inks.
-4. **[Ticket 004](tracking@main:notpurplepen/tickets/004-opacity-and-blend-mode.md).** The dialog calls the field `t` "Opacity", and names the
+4. **[Ticket 004](project-coordination@main:notpurplepen/tickets/004-opacity-and-blend-mode.md).** The dialog calls the field `t` "Opacity", and names the
    blend modes as the files do: Normal and Darken.
 
 ## Limits
