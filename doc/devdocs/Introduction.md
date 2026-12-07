@@ -1,8 +1,8 @@
 # NotPurplePen: an introduction for a new session
 
 Nov 16, 2026. Read this first. It tells what NotPurplePen is, what it consists of, where its parts are, and the rules
-that all work keeps. Where the work stands is in the handover, [NotPurplePenProgress.md](tracking@main:notpurplepen/archive/NotPurplePenProgress.md),
-and in the handover of each piece of work, for example [PaletteStack/Handover.md](tracking@main:notpurplepen/archive/PaletteStack/Handover.md).
+that all work keeps. Where the work stands is in the private repository `tracking`: the work order and the index of
+the tickets in `tracking@main:notpurplepen/README.md`, and the handover of each ticket under way.
 
 ## What NotPurplePen is
 
@@ -56,7 +56,6 @@ the WinForms project with its TranslateTool. [Translations/README.md](Translatio
   | `wip/<platforms>/<name>` | Where a change runs in full: a push runs the tests and publishes a trial package for the platforms named (`win`, `linux`, `mac`, joined with `+`). |
   | `experiment/<name>` | A push runs the tests and makes no package. |
   | `svg/<name>` | The SVG loop of the SVG work. |
-  | `docs/process-coordination` | The documents of the work and its tools, in `doc/devdocs`. |
 
   A branch rooted at upstream holds no workflow, so a push of it runs nothing. It runs in full from a `wip/` branch
   that merges it into `base` or `basewithfixes`. A change is finished when its package can be downloaded.
@@ -65,31 +64,31 @@ the WinForms project with its TranslateTool. [Translations/README.md](Translatio
   ([Translations/Session.md](tracking@main:notpurplepen/archive/Translations/Session.md)).
 - **The documents.** `AGENTS.md` is upstream's guide to the code. `AGENTS.NotPurplePen.md` holds the fork's rules of
   building, testing and delivering, and wins where the two disagree. Both are in the code branches and load into a
-  session that works in a checkout. On `docs/process-coordination`, `doc/devdocs` holds the handover
-  (`NotPurplePenProgress.md`), the documents of the SVG target (`SvgTargetProgress.md`, `SvgTargetRequirements.md`,
-  `SvgExportDesign.md`), the translation work (`Translations/`), the flattening work (`Flattening/`), the
-  palette-stack work (`PaletteStack/`), and the tools of each piece of work.
+  session that works in a checkout. `doc/devdocs` holds the descriptions and the tools of the work: the design of the
+  SVG export (`SvgExportDesign.md`), the SVG loop (`SvgDevLoop/`), the SVG gallery (`SvgGallery/`), the translation
+  work (`Translations/`), the OCAD lines (`OcadLines.md`) and the palette-stack work (`PaletteStack/`). The tickets,
+  their resolutions, the handovers and the records of the work are in the private repository `tracking`, in
+  `notpurplepen/`.
 - **The transcripts** of the sessions are archived in the private repository `pauliojanpera/windows-fonts`, on the
   branch `sessions`. Its README tells how.
 
 ## The rules of all work
 
-These are @Pauli's rules. The handover, under "Decisions", gives where each came from.
+These are @Pauli's rules. [NotPurplePenProgress.md](tracking@main:notpurplepen/archive/NotPurplePenProgress.md), under
+"Decisions", gives where each came from. The common rules of the work, among them what to do when @Pauli writes and
+how to make a question, are in `tracking@main:CLAUDE.md`.
 
-- **When @Pauli writes**, answer first, and do nothing else until the answer is given. Then do only what he asked.
-- **A question for @Pauli** is asked one at a time, with choices and a recommendation, when he is present.
 - **Documents** are written in Simplified Technical English: short sentences, one fact in each, exact terms.
 - **A commit message** tells what the change does, and what in the code made it necessary.
 - **A merge into a shared branch** (`base`, `basewithfixes`, `dev`, `master`, `feature/svg-target`) names the work
   that it brings in its subject, and lists the commits that it brings in its body, as `git merge --log` writes them.
-- **A fix of upstream's code** goes on its own `fix/` branch, with the test baselines that it moves, and into "Ready to
-  offer to Purple Pen" in the handover.
+- **A fix of upstream's code** goes on its own `fix/` branch, with the test baselines that it moves.
 
 ## Working in a cloud session
 
 - Attach `pauliojanpera/NotPurplePen` with push access. Clone one branch, shallow, and give the clone up to ten
   minutes: `git clone --depth 1 -b <branch> https://github.com/pauliojanpera/NotPurplePen <folder>`. For the documents
   alone, a sparse checkout of `doc/devdocs` is faster. The palette-stack work needs a partial clone with worktrees
-  instead ([PaletteStack/Handover.md](tracking@main:notpurplepen/archive/PaletteStack/Handover.md), "A cloud session").
+  instead (`AGENTS.NotPurplePen.md`, "How the work is done").
 - Push from a shallow clone with `git -c push.negotiate=true push origin <branch>`. The session cannot delete a
   branch: the git gateway refuses it.

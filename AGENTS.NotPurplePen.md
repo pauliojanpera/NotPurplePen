@@ -4,13 +4,15 @@ This fork's own instructions. `AGENTS.md` beside this one came from upstream and
 describes the code; where the two disagree about how work is built, tested or
 delivered, this file is the one that applies.
 
-## When the developer writes
+## The work and its tracking
 
-When the developer writes, answer and do nothing else. Go on only when the
-developer says so.
-
-This holds in the middle of a turn as well: when the developer addresses you,
-the work in hand stops, and nothing else goes on beside the answer.
+`doc/devdocs/Introduction.md` tells what NotPurplePen is, what it consists of
+and where its parts are: read it first. The descriptions and the tools of the
+work are in `doc/devdocs/`. The tickets, their resolutions and the handovers
+are in the private repository `tracking`, in `notpurplepen/`, whose clone is
+beside this one (`../tracking`). Its `CLAUDE.md` holds the common rules of the
+work, among them what to do when the developer writes and how to make a
+question.
 
 ## No subagents
 
@@ -87,9 +89,9 @@ loop: a push to `svg/<name>`, rooted at `base` with `feature/svg-target`
 merged in, runs `.github/workflows/svg.yml`, whose verdict comes back as the
 check run "SVG loop report" and the branch `svg-results/<name>`; the work is
 finished, as all other work is, only after a full run on a `wip/` branch. Its
-requirements, and its progress, which says where the work stands and how to
-pick it up, are `doc/devdocs/SvgTargetRequirements.md` and
-`doc/devdocs/SvgTargetProgress.md` on the branch `docs/process-coordination`.
+requirements are the task post /id/135 in the repository `tracking`, and its
+progress, which says where the work stood, is
+`tracking@main:notpurplepen/archive/SvgTargetProgress.md`.
 
 ## A feature has to be reachable in the application that ships
 
@@ -103,3 +105,73 @@ Avalonia dialog together.
 
 What the change does, and what in the code made it necessary. Not why someone
 would want the feature.
+
+## How the work is done
+
+- **Language.** The documents are in Simplified Technical English, with lines
+  of at most 120 characters and LF line endings. A word that the glossary
+  (`doc/devdocs/PaletteStack/Glossary.md`) does not have gets an entry before a
+  ticket that uses it goes to @Pauli.
+- **A cloud session.**
+  - Clone the repository with `git clone --filter=blob:none`, and make a
+    worktree for each branch. Push with
+    `git -c push.negotiate=true push origin <branch>`. A `git log -S` in a
+    partial clone fetches the blobs of the whole history, and takes too long.
+  - With `dot.net`, `builds.dotnet.microsoft.com` and `api.nuget.org` allowed,
+    `dotnet-install.sh --channel 10.0 --install-dir ~/.dotnet` installs the
+    SDK. The SDK is `~/.dotnet/dotnet`, outside `PATH`.
+  - The projects of PDFsharp run GitVersion, whose LibGit2Sharp cannot open a
+    repository whose config names `extensions.worktreeConfig`.
+    `git sparse-checkout` sets it, so do not use it in the clone.
+  - The proxy refuses the writes of the GitHub API. `git push` and the reads of
+    `gh` work.
+- **On @Pauli's machine.** The clone `~/Documents/Projects/NotPurplePen` stays
+  on `dev`. The worktrees are in `~/Documents/Projects/npp-worktrees/`, and
+  `windows-fonts` is in `~/Documents/Projects/windows-fonts`.
+- **Local tests.** They run in the integration worktree of the branch
+  (`doc/devdocs/PaletteStack/tools/int-worktree.sh <clone> <branch>
+  <worktree>`): `base` with the branch, the fixes of the tests that Linux needs
+  (`fix/case-of-test-file-names`) and `LinuxMapModelTestRun` merged in. A
+  feature branch lacks the test tools of `base`, so its own worktree does not
+  run the tests. The tools below are in `doc/devdocs/PaletteStack/tools/`.
+  - The local run of `Map_Skia.Tests` is `linux-renderings.sh`, with the fonts
+    of the workflow's Windows machine (`windows-fonts.sh ~/windows-fonts-linux`;
+    on @Pauli's machine with `FONTS_REMOTE=~/Documents/Projects/windows-fonts`).
+    Each of its tests passes, and a test that fails is a fault of the change. It
+    does not judge an image comparison by its baseline, and it leaves out the
+    cases of `FallbackFindsAFontFor`. `compare-renderings.py` compares its
+    renderings and outcomes with those of a run without the change. Do not run
+    `Map_Skia.Tests` locally in another way: on Linux, the texts render
+    differently from the baselines of the Windows machine, and some tests need
+    fonts that the branch `linux` lacks.
+  - `run-map-tests.sh` runs the files of `Test_MapModel` on Linux, without the
+    renderings that GDI+ draws.
+  - A local rendering is no baseline: each baseline comes from a run in GitHub
+    Actions.
+- **Full runs.** `tools/push-wip.sh [--collect] --base dev <clone> <branch>`,
+  from `doc/devdocs/PaletteStack`, pushes `wip/linux/<name>`. With `--collect`,
+  it also pushes a collecting run to `experiment/collect-<name>`, whose tests
+  write the image of each comparison that differs beyond its threshold, in the
+  artifacts `rendering-differences-<group>`.
+  `doc/devdocs/SvgDevLoop/record-baselines.py` records them. A rendering that
+  differs from its baseline below the threshold of its comparison passes, and a
+  collecting run leaves no image of it. To record it, the commit of the
+  collecting run removes the baseline: a comparison without a baseline leaves
+  its rendering. A full run takes about ten minutes.
+- **The result of a full run.** It has passed when its Tests run and its Build
+  run are complete with the conclusion `success`, and the log of each group
+  shows that its tests ran and passed (`gh run view <run> --json jobs`,
+  `gh api repos/pauliojanpera/NotPurplePen/actions/jobs/<job>/logs`, the lines
+  `Passed!` and `Failed!`). A group can end without its tests. A session states
+  a result only after it has read it, and does not wait for a run whose result
+  no next step needs.
+- **Text baselines.** The `CreateOcadFiles` tests of `ControllerTests` compare
+  an `OcadDump` of each course file with an expected dump in
+  `src/TestFiles/controller/ocad_create*`. A collecting run does not collect
+  them, so a full run finds a change of the OCAD export that moves them.
+- **Line endings.** The sources have CRLF line endings. Check a changed file
+  with `git ls-files --eol`; `doc/devdocs/PaletteStack/tools/crlf.py` gives a
+  file CRLF again. For a source that mixes CRLF with lone LFs, for example
+  `src/PurplePenCore/CourseLayout.cs`,
+  `doc/devdocs/PaletteStack/tools/keep-eol.py <committed copy> <edited file>`
+  keeps its line endings.
