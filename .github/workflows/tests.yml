@@ -40,17 +40,53 @@ jobs:
   # A run started by hand is the exception: it is asked for to test the tree
   # again, as when a failure may have come from the machine it ran on, so it
   # runs the suite whatever the others found.
+  #
+  # A push to master, dev, base or basewithfixes that changed nothing under src/
+  # or .github/ since the commit it moved the branch from has nothing to test,
+  # as it has nothing to package in build.yml.
   decide:
     name: Decide
     runs-on: ubuntu-latest
     timeout-minutes: 50
 
     outputs:
-      run: ${{ steps.decide.outputs.run }}
+      run: ${{ steps.scope.outputs.untouched == 'true' && 'false' || steps.decide.outputs.run }}
 
     steps:
+    # Trees and no file contents: the comparison below reads names only.
+    - name: Checkout source
+      if: github.event_name == 'push' && contains(fromJSON('["master", "dev", "base", "basewithfixes"]'), github.ref_name)
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 1
+        filter: blob:none
+        sparse-checkout: .github
+
+    - name: Find out whether the push changed the code
+      id: scope
+      if: github.event_name == 'push' && contains(fromJSON('["master", "dev", "base", "basewithfixes"]'), github.ref_name)
+      shell: bash
+      env:
+        BEFORE: ${{ github.event.before }}
+      run: |
+        set -euo pipefail
+
+        # A commit that cannot be had -- the branch was just created, or the
+        # push replaced history that is no longer served -- leaves nothing to
+        # compare with, and then the suite runs. So does a comparison that
+        # fails, whose empty output says nothing about what changed.
+        untouched=false
+        if git fetch --quiet --no-tags --depth=1 --filter=blob:none origin "$BEFORE" 2>/dev/null &&
+           changed=$(git diff --name-only --no-renames "$BEFORE" "$GITHUB_SHA" -- src .github) &&
+           [ -z "$changed" ]; then
+            echo "Nothing under src/ or .github/ changed since $BEFORE; nothing to test."
+            untouched=true
+        fi
+        echo "untouched=$untouched" >> "$GITHUB_OUTPUT"
+
     - name: Find out whether this commit is already being tested
       id: decide
+      if: steps.scope.outputs.untouched != 'true'
       shell: pwsh
       env:
         GH_TOKEN: ${{ github.token }}
