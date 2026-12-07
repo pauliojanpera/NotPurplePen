@@ -54,6 +54,8 @@ Commitit tehdään istunnon käyttäjän GitHub-identiteetillä, eikä niissä o
 
 Kommentit ja säännöt pidetään lähtökohtaisesti niukkasanaisina ja selittelyä vältetään huolella.
 
+`WHY.md` kertoo syyt. Työ, joka selvittää, miksi sääntö tai rakenne on olemassa, lukee sen kohdan `WHY.md`:n. Työ, joka etsii sääntöjä ja keinoja, ei lue sitä.
+
 ## Väliaikaiset tiedostot
 
 Joka tekee väliaikaisen kansion tai tiedoston, poistaa sen. Poisto kirjataan samassa kohdassa, jossa kansio tehdään, jotta se tapahtuu myös virheen ja keskeytyksen jälkeen.
