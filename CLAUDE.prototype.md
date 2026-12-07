@@ -51,6 +51,10 @@ git config user.email "82837421+pauliojanpera@users.noreply.github.com"
 
 **When fixing a bug or shortcoming, never leave a comment that explains the fixed mistake or warns "don't do X".** The fix is visible in the code and history; the rationale belongs in the commit message, not the source.
 
+## Selittely
+
+Kommentit ja säännöt pidetään lähtökohtaisesti niukkasanaisina ja selittelyä vältetään huolella.
+
 ## Väliaikaiset tiedostot
 
 Joka tekee väliaikaisen kansion tai tiedoston, poistaa sen. Poisto kirjataan samassa kohdassa, jossa kansio tehdään, jotta se tapahtuu myös virheen ja keskeytyksen jälkeen.
