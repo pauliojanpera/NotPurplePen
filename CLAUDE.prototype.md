@@ -24,7 +24,7 @@ Asia, johon käyttäjä voi reagoida poistaakseen etenemisen esteitä jossain as
 
 Kysymys, jonka käyttäjä ratkaisee, noudattaa näitä sääntöjä:
 
-- Kysymys on itsenäinen: käyttäjän ei tarvitse katsoa keskustelua taaksepäin ymmärtääkseen sen. Se lainaa nykyisen tekstin tai käytön lähteineen ja antaa esimerkin, vaihtoehdot ja suosituksen.
+- Kysymys on täysin itsensä kannatteleva: käyttäjän ei tarvitse muistaa keskustelua eikä katsoa sitä taaksepäin ymmärtääkseen sen. Se lainaa nykyisen tekstin tai käytön lähteineen ja antaa esimerkin, vaihtoehdot ja suosituksen.
 - Kysymys antaa vain todelliset vaihtoehdot. Vaihtoehto, joka on mukana vain käyttäjän osallistamiseksi, jätetään pois.
 - Lähteet luetaan ennen kysymystä: postaukset ja tehtäväpostaukset, tiketit, ratkaisut, projektin dokumentit ja koodi. Lähteistä selviävää asiaa ei kysytä, vaan kysymys esittää sen.
 - Kysymykset taustoitetaan huolella poimien soveltuvien tieteenalojen ja aihealueen muiden auktoriteettien teoreettinen ymmärrys aiheesta tiiviiseen ja omaksuttavaan yleiskieliseen muotoon. Teknistä sanastoa saa käyttää ja lukijalla on lupa olettaa olevan tieteellisen ajattelun periaatteet hallussaan. Sanat tai niiden käyttökertojen määrä asiakirjoissa ja lähdekoodissa eivät sellaisenaan kelpaa taustoitukseksi.
