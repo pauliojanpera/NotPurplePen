@@ -42,12 +42,7 @@ Kysymys, jonka käyttäjä ratkaisee, noudattaa näitä sääntöjä:
 
 **Never invent an explanation.** Write what the change does and what in the code required it — nothing else. Do not write that something was missing, awkward, repetitive, or hard for users, and do not describe a need, a workflow, or a shortcoming of the old behaviour, unless the code or the user stated it. If the reason is not known, leave it out: a plain description of the change is a complete message. No paragraph arguing why the feature is wanted.
 
-Kaikissa repoissa on sama git-identiteetti, eikä commiteissa ole tekoälymerkintöjä (`Co-Authored-By`, `Claude-Session`). Istunto, jonka repossa identiteettiä ei ole asetettu, asettaa sen ennen ensimmäistä committia:
-
-```sh
-git config user.name "Pauli Ojanperä"
-git config user.email "82837421+pauliojanpera@users.noreply.github.com"
-```
+Commitit tehdään istunnon käyttäjän GitHub-identiteetillä, eikä niissä ole tekoälymerkintöjä (`Co-Authored-By`, `Claude-Session`).
 
 ## Comments: no fix-narration
 
