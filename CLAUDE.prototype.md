@@ -20,6 +20,8 @@ The work uses no subagents.
 
 ## Kysymys
 
+Asia, johon käyttäjä voi reagoida poistaakseen etenemisen esteitä jossain asiassa, on kysymys. Kysymys on esillä merkkinä siitä, että käyttäjäkin voi tehdä jotain.
+
 Kysymys, jonka käyttäjä ratkaisee, noudattaa näitä sääntöjä:
 
 - Kysymys on itsenäinen: käyttäjän ei tarvitse katsoa keskustelua taaksepäin ymmärtääkseen sen. Se lainaa nykyisen tekstin tai käytön lähteineen ja antaa esimerkin, vaihtoehdot ja suosituksen.
