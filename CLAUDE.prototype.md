@@ -16,6 +16,10 @@ Istunto ylläpitää käsitystä käytettävästä ajo- ja testausympäristöst�
 
 Kun sovittu muutos läpäisee testit, se viedään testiympäristöön, jos sopiva on tarjolla ja vapaana.
 
+## Kloonit
+
+Oman organisaation repot kloonataan projektikansioon rinnakkain. Muun organisaation repo kloonataan projektikansion alikansioon, joka on nimetty organisaation mukaan, esimerkiksi `Mutuilijat/mutupelit`.
+
 ## No subagents
 
 The work uses no subagents.
