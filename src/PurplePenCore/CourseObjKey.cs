@@ -11,7 +11,7 @@ namespace PurplePen
     public enum CourseObjRole
     {
         Special,                // A special (CourseFormatter.CreateSpecial).
-        Description,            // A description special (CourseFormatter.CreateDescriptionSpecial).
+        Description,            // A fragment of a description special (CourseFormatter.CreateDescriptionFragmentCourseObjects).
         Control,                // A control, start, finish, map exchange, crossing point or map issue point of a course view.
         ExtraCourseControl,     // The finish of a course that a part of the course shows (CourseView.ExtraCourseControls).
         Label,                  // The number or the code of a control, placed by the user or automatically.
