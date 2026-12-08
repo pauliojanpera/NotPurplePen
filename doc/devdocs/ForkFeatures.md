@@ -17,12 +17,27 @@ The command Create SVG Files in the File menu writes each course as an SVG file.
 
 ## The image export
 
-The dialog of the command Create Image Files in the File menu has two settings that upstream does not have:
+The dialog of the command Create Image Files in the File menu has a format and three settings that upstream does not
+have:
 
-- **Image quality.** The compression quality of a JPEG file, from 1 to 100. The default is 80. PNG and GIF have no
+- **TIFF.** A TIFF of the ink separations of the process inks C, M, Y and K, 1 bit to a sample at 1200 × 600 samples to
+  an inch, for the print queue of orienteering-tools, whose printer host prints it as it is. Each ink has a plane of
+  its own (PlanarConfiguration 2), in strips of 64 rows compressed with Deflate. The resolution and the color model are
+  disabled for it. The export draws the page twice: the shares of C, M and Y of each color go into the red, green and
+  blue of a drawing as their complements, and the share of K into another drawing. So the palette colors composite in
+  the blending space of the process inks, and a spot ink takes part with the CMYK value of its palette color. A bitmap
+  of the map gives C, M and Y as the complements of its red, green and blue, and no K. Each ink is then reduced to 1
+  bit with a clustered-dot screen of round dots: C at 18.4°, M at 71.6°, Y at 0° and K at 45°, with 95 to 106 lines to
+  an inch. The print queue takes at most 9984 × 9472 samples, so the export refuses a larger page, and names Auto
+  rotate where the turn would make the page fit.
+- **Image quality.** The compression quality of a JPEG file, from 1 to 100. The default is 80. PNG, GIF and TIFF have no
   quality, so the setting is disabled for them.
 - **Auto rotate.** When it is on, an image that is wider than it is tall turns a quarter turn clockwise, to portrait.
   The drawing turns, not the pixels, and the world file follows the turn. The default is off.
+- **The name of the NotPurplePen file.** A check box beside the file name prefix. When it is on, the prefix is the name
+  of the event file without its extension, and " - " comes between it and the name of the course, as in
+  `2026-12-05 Iltarasti - A-rata.tif`. The print queue groups its files by the words of their names, split at spaces,
+  and " - " keeps the name of the course apart from the last word of the prefix.
 
 ## Publish courses
 
