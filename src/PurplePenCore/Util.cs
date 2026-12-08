@@ -226,6 +226,40 @@ namespace PurplePen
         [ThreadStatic]
         internal static bool? MetricOverrideForTesting;
 
+        // Get the culture with the number formats of the POSIX locale category LC_NUMERIC. LC_ALL overrides the
+        // category, and LANG gives it when neither is set. If the category names no culture, return the culture as it is.
+        public static CultureInfo GetCultureWithNumberFormatOfLocale(CultureInfo culture, Func<string, string> getEnvironmentVariable)
+        {
+            string localeName = new[] { "LC_ALL", "LC_NUMERIC", "LANG" }
+                .Select(getEnvironmentVariable)
+                .FirstOrDefault(value => !string.IsNullOrEmpty(value));
+            CultureInfo numberCulture = GetCultureOfLocaleName(localeName);
+            if (numberCulture == null || numberCulture.Name == culture.Name)
+                return culture;
+
+            CultureInfo result = (CultureInfo) culture.Clone();
+            result.NumberFormat = numberCulture.NumberFormat;
+            return result;
+        }
+
+        // Get the culture of a POSIX locale name, such as fi_FI.UTF-8 or de_DE@euro, or null if there is no such culture.
+        private static CultureInfo GetCultureOfLocaleName(string localeName)
+        {
+            if (string.IsNullOrEmpty(localeName))
+                return null;
+
+            string name = localeName.Split('.', '@')[0];
+            if (name == "C" || name == "POSIX")
+                return CultureInfo.InvariantCulture;
+
+            try {
+                return CultureInfo.GetCultureInfo(name.Replace('_', '-'));
+            }
+            catch (CultureNotFoundException) {
+                return null;
+            }
+        }
+
         // Get text describing a distance. The input is in hundreths of an inch.
         public static string GetDistanceText(int distance, bool addUnits = true)
         {
