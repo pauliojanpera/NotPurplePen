@@ -103,10 +103,12 @@
                         <!-- Row 2: DPI (editable combo — accepts standard values + custom typed-in values) -->
                         <TextBlock Grid.Row="2" Grid.Column="0"
                                    Text="{resx:Localize CreateImageFiles_dpiLabel_Text}"
+                                   IsEnabled="{Binding IsDpiEnabled}"
                                    VerticalAlignment="Center"/>
                         <ComboBox x:Name="comboBoxDpi"
                                   Grid.Row="2" Grid.Column="2"
                                   HorizontalAlignment="Stretch"
+                                  IsEnabled="{Binding IsDpiEnabled}"
                                   IsEditable="True"
                                   ItemsSource="{Binding DpiOptions}"
                                   Text="{Binding DpiText, Mode=TwoWay}"/>
@@ -127,10 +129,12 @@
                         <!-- Row 6: Color model -->
                         <TextBlock Grid.Row="6" Grid.Column="0"
                                    Text="{resx:Localize CreateImageFiles_labelColorModel_Text}"
+                                   IsEnabled="{Binding IsColorModelEnabled}"
                                    VerticalAlignment="Center"/>
                         <ComboBox x:Name="comboBoxColorModel"
                                   Grid.Row="6" Grid.Column="2"
                                   HorizontalAlignment="Stretch"
+                                  IsEnabled="{Binding IsColorModelEnabled}"
                                   SelectedIndex="{Binding ColorModelIndex, Mode=TwoWay}">
                             <ComboBoxItem Content="{resx:Localize CreateImageFiles_comboBoxColorModel_Items}"/>
                             <ComboBoxItem Content="{resx:Localize CreateImageFiles_comboBoxColorModel_Items1}"/>

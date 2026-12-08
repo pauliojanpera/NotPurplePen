@@ -35,6 +35,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Xml;
 using System.Diagnostics;
 using System.Drawing;
@@ -123,6 +124,93 @@ namespace PurplePen
             CreateBitmap(fileName, rect, imageFormat, dpi, mapperForWorldFile);
         }
 
+        // The most samples across and down that the reader of the print queue of orienteering-tools takes in a TIFF.
+        public const int MaxTiffWidth = 9984;
+        public const int MaxTiffHeight = 9472;
+
+        // The most bytes of the bitmap of a band of the drawing.
+        private const int MaxBandBytes = 64 << 20;
+
+        // Create a TIFF of the ink separations of the process inks of the mapDisplay supplied at construction, 1 bit to a
+        // sample at 1200 × 600 samples to an inch (SeparatedTiffWriter). The separations of C, M and Y are drawn into the
+        // red, green and blue of a bitmap, and that of K into another drawing (ProcessSeparationColorConverters). Each ink
+        // is reduced to 1 bit with its depth reduction method. The drawing is made in bands of rows, so that a band of it
+        // is the memory that the drawing takes. If mapperForWorldFile is not null and real world coords are defined, also
+        // create a world file.
+        public void CreateSeparatedTiff(string fileName, RectangleF rect, CoordinateMapper mapperForWorldFile, float scaleRatio = 1.0F, bool autoRotate = false)
+        {
+            float widthInches = rect.Width / 25.4F / scaleRatio;
+            float heightInches = rect.Height / 25.4F / scaleRatio;
+            bool rotate = autoRotate && widthInches > heightInches;
+
+            // The map in inches, turned a quarter turn clockwise to portrait on request, in samples.
+            Matrix transform = Geometry.CreateInvertedRectangleTransform(rect, new RectangleF(0, 0, widthInches, heightInches));
+            if (rotate)
+                transform.Multiply(new Matrix(0, 1, -1, 0, heightInches, 0), MatrixOrder.Append);
+            transform.Multiply(new Matrix(SeparatedTiffWriter.SamplesPerInchAcross, 0, 0, SeparatedTiffWriter.SamplesPerInchDown, 0, 0), MatrixOrder.Append);
+
+            int width = TiffSamples(rotate ? heightInches : widthInches, SeparatedTiffWriter.SamplesPerInchAcross);
+            int height = TiffSamples(rotate ? widthInches : heightInches, SeparatedTiffWriter.SamplesPerInchDown);
+            if (width > MaxTiffWidth || height > MaxTiffHeight) {
+                bool fitsTurned = !rotate && TiffSamples(heightInches, SeparatedTiffWriter.SamplesPerInchAcross) <= MaxTiffWidth
+                                          && TiffSamples(widthInches, SeparatedTiffWriter.SamplesPerInchDown) <= MaxTiffHeight;
+                throw new ApplicationException(string.Format(fitsTurned ? MiscText.TiffTooLargeUnlessTurned : MiscText.TiffTooLarge,
+                                                             width, height, MaxTiffWidth, MaxTiffHeight));
+            }
+
+            SeparatedTiffWriter tiff = new SeparatedTiffWriter(width, height);
+            DepthReductionMethod[] methods = Ink.ProcessInks.Select(DepthReductionMethod.OfProcessInk).ToArray();
+            int bandHeight = Math.Max(1, Math.Min(height, MaxBandBytes / (4 * width)));
+            byte[] rgb = new byte[3 * width];
+            byte[] shares = new byte[width];
+            byte[] bits = new byte[(width + 7) / 8];
+
+            using (IGraphicsBitmap band = Services.BitmapLoader.CreateEmptyBitmap(width, bandHeight)) {
+                for (int top = 0; top < height; top += bandHeight) {
+                    int rows = Math.Min(bandHeight, height - top);
+                    Matrix bandTransform = transform.Clone();
+                    bandTransform.Translate(0, -top, MatrixOrder.Append);
+
+                    mapDisplay.DrawWithColorConverter(band, bandTransform, ProcessSeparationColorConverters.CyanMagentaYellow);
+                    for (int row = 0; row < rows; ++row) {
+                        band.CopyRowRgb(row, rgb);
+                        for (int plane = 0; plane < 3; ++plane) {
+                            for (int x = 0; x < width; ++x)
+                                shares[x] = (byte)(255 - rgb[3 * x + plane]);
+                            methods[plane].ReduceRow(top + row, shares, width, bits);
+                            tiff.WriteRow(plane, bits);
+                        }
+                    }
+
+                    mapDisplay.DrawWithColorConverter(band, bandTransform, ProcessSeparationColorConverters.Black);
+                    for (int row = 0; row < rows; ++row) {
+                        band.CopyRowRgb(row, rgb);
+                        for (int x = 0; x < width; ++x)
+                            shares[x] = (byte)(255 - rgb[3 * x]);
+                        methods[3].ReduceRow(top + row, shares, width, bits);
+                        tiff.WriteRow(3, bits);
+                    }
+                }
+            }
+
+            using (Stream stream = new FileStream(fileName, FileMode.Create, FileAccess.Write)) {
+                tiff.Save(stream);
+            }
+
+            if (mapperForWorldFile != null && mapperForWorldFile.HasRealWorldCoords) {
+                Matrix sampleToMap = transform.Clone();
+                sampleToMap.Invert();
+                string worldFileName = Path.ChangeExtension(fileName, WorldFileExtension(Path.GetExtension(fileName)));
+                CreateWorldFile(worldFileName, sampleToMap, mapperForWorldFile);
+            }
+        }
+
+        // The samples of a TIFF across a length, in inches, at a number of samples to an inch.
+        private static int TiffSamples(float inches, int samplesPerInch)
+        {
+            return (int)Math.Ceiling(inches * samplesPerInch);
+        }
+
         // Get the file extension for a world file.
         private string WorldFileExtension(string extension)
         {
@@ -138,13 +226,19 @@ namespace PurplePen
         // See https://en.wikipedia.org/wiki/World_file
         private void CreateWorldFile(string worldFileName, RectangleF rect, float bitmapWidth, float bitmapHeight, bool rotated, CoordinateMapper mapperForWorldFile)
         {
-            double a, b, c, d, e, f;
             Matrix transform = Geometry.CreateInvertedRectangleTransform(new RectangleF(0, 0, bitmapWidth, bitmapHeight), rect);
             if (rotated) {
                 // The bitmap's coordinates are a quarter turn clockwise from the drawing's, so
                 // (x, y) -> (y, bitmapHeight - x) takes a pixel back to where it was drawn.
                 transform.Multiply(new Matrix(0, -1, 1, 0, 0, bitmapHeight), MatrixOrder.Prepend);
             }
+            CreateWorldFile(worldFileName, transform, mapperForWorldFile);
+        }
+
+        // Create a world file of an image whose pixels the given transform takes to the map.
+        private void CreateWorldFile(string worldFileName, Matrix transform, CoordinateMapper mapperForWorldFile)
+        {
+            double a, b, c, d, e, f;
             PointF[] transformedPoints = Geometry.TransformPoints(new PointF[] { new PointF(0, 0), new PointF(1, 0), new PointF(0, 1) }, transform);
             double[] realX = new double[transformedPoints.Length];
             double[] realY = new double[transformedPoints.Length];

@@ -688,4 +688,10 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
   <data name="DefaultPublishPath" xml:space="preserve">
     <value>../Print/System</value>
   </data>
+  <data name="TiffTooLarge" xml:space="preserve">
+    <value>A TIFF for the print queue holds at most {2} × {3} samples, and this page needs {0} × {1}. Make the print area smaller.</value>
+  </data>
+  <data name="TiffTooLargeUnlessTurned" xml:space="preserve">
+    <value>A TIFF for the print queue holds at most {2} × {3} samples, and this page needs {0} × {1}. Turn it to portrait with Auto rotate, or make the print area smaller.</value>
+  </data>
 </root>

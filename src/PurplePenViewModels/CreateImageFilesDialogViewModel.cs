@@ -49,7 +49,7 @@ namespace PurplePen.ViewModels
 
         /// <summary>The selected file-format combo item.</summary>
         [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(IsQualityEnabled))]
+        [NotifyPropertyChangedFor(nameof(IsQualityEnabled), nameof(IsDpiEnabled), nameof(IsColorModelEnabled))]
         private BitmapKindOption? selectedFileFormat;
 
         /// <summary>File name prefix.</summary>
@@ -108,6 +108,14 @@ namespace PurplePen.ViewModels
         public bool IsQualityEnabled =>
             SelectedFileFormat?.Kind == BitmapCreationSettings.BitmapKind.Jpeg;
 
+        /// <summary>True for the formats whose resolution the user chooses; a TIFF has 1200 × 600 samples to an inch.</summary>
+        public bool IsDpiEnabled =>
+            SelectedFileFormat?.Kind != BitmapCreationSettings.BitmapKind.Tiff;
+
+        /// <summary>True for the formats whose color model the user chooses; a TIFF holds the process inks.</summary>
+        public bool IsColorModelEnabled =>
+            SelectedFileFormat?.Kind != BitmapCreationSettings.BitmapKind.Tiff;
+
         /// <summary>
         /// The bitmap file formats shown in the combo. Built per instance
         /// (not static) so the localized display strings reflect the current
@@ -125,6 +133,7 @@ namespace PurplePen.ViewModels
                 new BitmapKindOption("PNG",  BitmapCreationSettings.BitmapKind.Png),
                 new BitmapKindOption("JPEG", BitmapCreationSettings.BitmapKind.Jpeg),
                 new BitmapKindOption("GIF",  BitmapCreationSettings.BitmapKind.Gif),
+                new BitmapKindOption("TIFF (CMYK, 1 bit, 1200 × 600 ppi)", BitmapCreationSettings.BitmapKind.Tiff),
             };
             SelectedFileFormat = AvailableFileFormats[0];
         }
