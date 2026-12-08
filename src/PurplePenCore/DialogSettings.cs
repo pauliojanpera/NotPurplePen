@@ -144,6 +144,7 @@ namespace PurplePen
         public bool mapDirectory, fileDirectory;     // directory to place output files in
         public string outputDirectory;               // the output directory if mapDirectory and fileDirectoy are false.
         public string filePrefix;                    // if non-null, non-empty, prefix this an "-" onto the front of files.
+        public bool PrefixIsEventFileName = false;   // Is the prefix the name of the event file, without its extension, and " - " in place of "-"?
 
         // variation choices for courses with variations.
         public Dictionary<Id<Course>, VariationChoices> VariationChoicesPerCourse = new Dictionary<Id<Course>, VariationChoices>();

@@ -115,7 +115,11 @@ namespace PurplePen
         // checks for duplication of the map file name. Puts in the directory given in the creationSettings.
         string CreateOutputFileName(CourseDesignator courseDesignator)
         {
-            string basename = QueryEvent.CreateOutputFileName(eventDB, courseDesignator, bitmapCreationSettings.filePrefix, "", GetFileExtension());
+            string basename;
+            if (bitmapCreationSettings.PrefixIsEventFileName)
+                basename = QueryEvent.CreateOutputFileName(eventDB, courseDesignator, Path.GetFileNameWithoutExtension(controller.FileName), "", GetFileExtension(), " - ");
+            else
+                basename = QueryEvent.CreateOutputFileName(eventDB, courseDesignator, bitmapCreationSettings.filePrefix, "", GetFileExtension());
 
             return Path.GetFullPath(Path.Combine(bitmapCreationSettings.outputDirectory, basename));
         }

@@ -156,9 +156,14 @@
                         <TextBlock Grid.Row="10" Grid.Column="0"
                                    Text="{resx:Localize CreateImageFiles_fileNamePrefixLabel_Text}"
                                    VerticalAlignment="Center"/>
-                        <TextBox x:Name="filenamePrefixTextBox"
-                                 Grid.Row="10" Grid.Column="2"
-                                 Text="{Binding FilePrefix, Mode=TwoWay}"/>
+                        <StackPanel Grid.Row="10" Grid.Column="2" Spacing="4">
+                            <TextBox x:Name="filenamePrefixTextBox"
+                                     IsEnabled="{Binding IsFilePrefixEnabled}"
+                                     Text="{Binding FilePrefix, Mode=TwoWay}"/>
+                            <CheckBox x:Name="prefixIsEventFileNameCheckBox"
+                                      Content="{resx:Localize CreateImageFiles_prefixIsEventFileName_Text}"
+                                      IsChecked="{Binding PrefixIsEventFileName, Mode=TwoWay}"/>
+                        </StackPanel>
 
                         <!-- Row 12: Auto rotate -->
                         <TextBlock Grid.Row="12" Grid.Column="0"

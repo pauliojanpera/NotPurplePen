@@ -322,6 +322,26 @@ namespace PurplePen.Tests
         }
 
         [TestMethod]
+        public async Task TiffCreationNamesFilesAfterTheEventFile()
+        {
+            await LoadEvent();
+            BitmapCreationSettings settings = TiffSettings("tiff_eventname", 1);
+            settings.PrefixIsEventFileName = true;
+            settings.filePrefix = "Not used";
+            string fileName = Path.Combine(settings.outputDirectory, "GRC - Course 1.tif");
+            File.Delete(fileName);
+
+            Assert.IsTrue(controller.CreateBitmapFiles(settings), ui.output.ToString());
+            try {
+                Assert.IsTrue(File.Exists(fileName));
+                CollectionAssert.AreEqual(new[] { "GRC - Course 1.tif" }, Directory.GetFiles(settings.outputDirectory).Select(Path.GetFileName).ToArray());
+            }
+            finally {
+                Directory.Delete(settings.outputDirectory, true);
+            }
+        }
+
+        [TestMethod]
         public async Task TiffLargerThanThePrintQueueTakesIsRefused()
         {
             // The print area of course 2 is a Letter page across, 11 × 8.5 in: 13200 × 5100 samples, and turned to portrait

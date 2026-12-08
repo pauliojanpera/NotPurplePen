@@ -4010,4 +4010,7 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="MainFrame_publishCoursesToolStripButton_ToolTipText" xml:space="preserve">
     <value>Publish courses</value>
   </data>
+  <data name="CreateImageFiles_prefixIsEventFileName_Text" xml:space="preserve">
+    <value>The name of the NotPurplePen file</value>
+  </data>
 </root>

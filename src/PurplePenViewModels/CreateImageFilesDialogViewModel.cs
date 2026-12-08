@@ -56,6 +56,11 @@ namespace PurplePen.ViewModels
         [ObservableProperty]
         private string filePrefix = "";
 
+        /// <summary>Whether the prefix is the name of the NotPurplePen file, in place of <see cref="FilePrefix"/>.</summary>
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsFilePrefixEnabled))]
+        private bool prefixIsEventFileName;
+
         /// <summary>Output folder (only meaningful when <see cref="UseOtherDirectory"/> is true).</summary>
         [ObservableProperty]
         private string outputDirectory = "";
@@ -116,6 +121,9 @@ namespace PurplePen.ViewModels
         public bool IsColorModelEnabled =>
             SelectedFileFormat?.Kind != BitmapCreationSettings.BitmapKind.Tiff;
 
+        /// <summary>True when the user types the prefix.</summary>
+        public bool IsFilePrefixEnabled => !PrefixIsEventFileName;
+
         /// <summary>
         /// The bitmap file formats shown in the combo. Built per instance
         /// (not static) so the localized display strings reflect the current
@@ -173,6 +181,7 @@ namespace PurplePen.ViewModels
                     fileDirectory = UseFileDirectory,
                     outputDirectory = OutputDirectory,
                     filePrefix = FilePrefix,
+                    PrefixIsEventFileName = PrefixIsEventFileName,
                     VariationChoicesPerCourse = VariationChoicesPerCourse,
                 };
             }
@@ -207,6 +216,7 @@ namespace PurplePen.ViewModels
 
                 OutputDirectory = value.outputDirectory ?? "";
                 FilePrefix = value.filePrefix ?? "";
+                PrefixIsEventFileName = value.PrefixIsEventFileName;
 
                 UseMapDirectory = value.mapDirectory;
                 UseFileDirectory = value.fileDirectory;
