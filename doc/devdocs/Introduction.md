@@ -65,11 +65,11 @@ the WinForms project with its TranslateTool. [Translations/README.md](Translatio
   ([Translations/Session.md](project-coordination@main:notpurplepen/archive/Translations/Session.md)).
 - **The documents.** `AGENTS.md` is upstream's guide to the code. `AGENTS.NotPurplePen.md` holds the fork's rules of
   building, testing and delivering, and wins where the two disagree. Both are in the code branches and load into a
-  session that works in a checkout. `doc/devdocs` holds the descriptions and the tools of the work: the design of the
-  SVG export (`SvgExportDesign.md`), the SVG loop (`SvgDevLoop/`), the SVG gallery (`SvgGallery/`), the translation
-  work (`Translations/`), the OCAD lines (`OcadLines.md`) and the palette-stack work (`PaletteStack/`). The tickets,
-  their resolutions, the handovers and the records of the work are in the private repository
-  `project-coordination`, in `notpurplepen/`.
+  session that works in a checkout. `doc/devdocs` holds the descriptions and the tools of the work: the features of the
+  fork (`ForkFeatures.md`), the design of the SVG export (`SvgExportDesign.md`), the SVG loop (`SvgDevLoop/`), the SVG
+  gallery (`SvgGallery/`), the translation work (`Translations/`), the OCAD lines (`OcadLines.md`) and the palette-stack
+  work (`PaletteStack/`). The tickets, their resolutions, the handovers and the records of the work are in the private
+  repository `project-coordination`, in `notpurplepen/`.
 - **The transcripts** of the sessions are archived in the private repository `pauliojanpera/windows-fonts`, on the
   branch `sessions`. Its README tells how.
 
