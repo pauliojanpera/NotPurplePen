@@ -749,6 +749,16 @@ encodings make themselves.
   intermediate layer. **Upstream:** the render options (`RenderOptions`). For example, `blendOverprintedColors` blends
   the colors that have the overprint flag with Darken, and `colorBeginDrawExclusive` and `colorEndDrawInclusive` draw
   only some of the colors.
+- **typistys** · *depth reduction* — The reduction of the ink separation of an ink to 1 bit in each sample. The TIFF of
+  the image export (`ExportBitmap.CreateSeparatedTiff`) reduces the separations of the process inks, which it draws in
+  the normal view, with the CMYK value of each palette color as the shares of the process inks.
+- **`DepthReductionMethod`** (work) · typistysmenetelmä · *depth reduction method* — It reduces a share of 8 bits to 1
+  bit in each sample. Draft 031 lets an ink carry its method. No ink carries one, so each process ink has its default
+  method (`DepthReductionMethod.OfProcessInk`).
+- **`ThresholdMethod`** (work) · kynnysmenetelmä · *threshold method* — A depth reduction method that inks a sample when
+  its share reaches the threshold of its place in an array of thresholds that tiles the image.
+- **AM-rasteri** · *clustered-dot screen, AM screen* — A threshold method whose dots grow from the centers of the cells
+  of a lattice (`ThresholdMethod.ClusteredDotScreen`). The default methods of the process inks are such screens.
 - **koodaus, koodaaja** · *encoding, encoder* — It writes the drawing for one channel. It chooses the channel
   conversions of `Map` that its channel can use, and writes their results in the vocabulary of its channel. Its own
   conversions are only those into that vocabulary and the adaptations to the deviations of its channel

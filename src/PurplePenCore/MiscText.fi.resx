@@ -655,4 +655,10 @@ Paina OK ja yritä etsiä karttatiedoston kopio tietokoneeltasi.</value>
   <data name="DefaultPublishPath" xml:space="preserve">
     <value>../Tulostus/Järjestelmä</value>
   </data>
+  <data name="TiffTooLarge" xml:space="preserve">
+    <value>Tulostusjonon TIFFissä on enintään {2} × {3} näytettä, ja tämä sivu tarvitsee {0} × {1}. Pienennä tulostusaluetta.</value>
+  </data>
+  <data name="TiffTooLargeUnlessTurned" xml:space="preserve">
+    <value>Tulostusjonon TIFFissä on enintään {2} × {3} näytettä, ja tämä sivu tarvitsee {0} × {1}. Käännä sivu pystyyn valinnalla Auto rotate tai pienennä tulostusaluetta.</value>
+  </data>
 </root>

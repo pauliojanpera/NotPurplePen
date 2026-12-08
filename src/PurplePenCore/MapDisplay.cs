@@ -739,13 +739,17 @@ namespace PurplePen
 
         // Draw the map and course onto a bitmap of the given size. The given rectangle is mapped onto the whole bitmap, then
         // the given clip region is applied.
-        // Draw the map and course onto a bitmap of the given size. The given rectangle is mapped onto the whole bitmap, then
-        // the given clip region is applied.
         public void Draw(IGraphicsBitmap bitmap, Matrix transform, RectangleF? clipRect = null)
         {
             Debug.Assert(colorModel == ColorModel.CMYK || colorModel == ColorModel.RGB);
             IColorConverter colorConverter = (colorModel == ColorModel.CMYK) ? (IColorConverter) SwopColorConverter.Instance : (IColorConverter) DefaultColorConverter.Instance;
+            DrawWithColorConverter(bitmap, transform, colorConverter);
+        }
 
+        // Draw the map and course onto a bitmap, as Draw does, with the colors that a color converter gives in place of
+        // those of the color model.
+        public void DrawWithColorConverter(IGraphicsBitmap bitmap, Matrix transform, IColorConverter colorConverter)
+        {
             if (bitmap.PixelHeight == 0 || bitmap.PixelWidth == 0)
                 return;
 

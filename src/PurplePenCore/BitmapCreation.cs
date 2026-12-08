@@ -115,7 +115,11 @@ namespace PurplePen
         // checks for duplication of the map file name. Puts in the directory given in the creationSettings.
         string CreateOutputFileName(CourseDesignator courseDesignator)
         {
-            string basename = QueryEvent.CreateOutputFileName(eventDB, courseDesignator, bitmapCreationSettings.filePrefix, "", GetFileExtension());
+            string basename;
+            if (bitmapCreationSettings.PrefixIsEventFileName)
+                basename = QueryEvent.CreateOutputFileName(eventDB, courseDesignator, Path.GetFileNameWithoutExtension(controller.FileName), "", GetFileExtension(), " - ");
+            else
+                basename = QueryEvent.CreateOutputFileName(eventDB, courseDesignator, bitmapCreationSettings.filePrefix, "", GetFileExtension());
 
             return Path.GetFullPath(Path.Combine(bitmapCreationSettings.outputDirectory, basename));
         }
@@ -130,6 +134,8 @@ namespace PurplePen
                     return ".png";
                 case BitmapCreationSettings.BitmapKind.Jpeg:
                     return ".jpg";
+                case BitmapCreationSettings.BitmapKind.Tiff:
+                    return ".tif";
                 default:
                     throw new ApplicationException("Unknown bitmap kind");
             }
@@ -185,8 +191,13 @@ namespace PurplePen
             }
 
             ExportBitmap exportBitmap = new ExportBitmap(currentMapDisplay);
-            exportBitmap.CreateBitmap(fileName, mapRectangle, GetImageFormat(), bitmapCreationSettings.Dpi, coordinateMapper, courseView.ScaleRatio,
-                                      bitmapCreationSettings.AutoRotate, bitmapCreationSettings.Quality);
+            if (bitmapCreationSettings.ExportedBitmapKind == BitmapCreationSettings.BitmapKind.Tiff) {
+                exportBitmap.CreateSeparatedTiff(fileName, mapRectangle, coordinateMapper, courseView.ScaleRatio, bitmapCreationSettings.AutoRotate);
+            }
+            else {
+                exportBitmap.CreateBitmap(fileName, mapRectangle, GetImageFormat(), bitmapCreationSettings.Dpi, coordinateMapper, courseView.ScaleRatio,
+                                          bitmapCreationSettings.AutoRotate, bitmapCreationSettings.Quality);
+            }
         }
     }
 }

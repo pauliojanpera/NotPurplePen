@@ -49,12 +49,17 @@ namespace PurplePen.ViewModels
 
         /// <summary>The selected file-format combo item.</summary>
         [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(IsQualityEnabled))]
+        [NotifyPropertyChangedFor(nameof(IsQualityEnabled), nameof(IsDpiEnabled), nameof(IsColorModelEnabled))]
         private BitmapKindOption? selectedFileFormat;
 
         /// <summary>File name prefix.</summary>
         [ObservableProperty]
         private string filePrefix = "";
+
+        /// <summary>Whether the prefix is the name of the NotPurplePen file, in place of <see cref="FilePrefix"/>.</summary>
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsFilePrefixEnabled))]
+        private bool prefixIsEventFileName;
 
         /// <summary>Output folder (only meaningful when <see cref="UseOtherDirectory"/> is true).</summary>
         [ObservableProperty]
@@ -108,6 +113,17 @@ namespace PurplePen.ViewModels
         public bool IsQualityEnabled =>
             SelectedFileFormat?.Kind == BitmapCreationSettings.BitmapKind.Jpeg;
 
+        /// <summary>True for the formats whose resolution the user chooses; a TIFF has 1200 × 600 samples to an inch.</summary>
+        public bool IsDpiEnabled =>
+            SelectedFileFormat?.Kind != BitmapCreationSettings.BitmapKind.Tiff;
+
+        /// <summary>True for the formats whose color model the user chooses; a TIFF holds the process inks.</summary>
+        public bool IsColorModelEnabled =>
+            SelectedFileFormat?.Kind != BitmapCreationSettings.BitmapKind.Tiff;
+
+        /// <summary>True when the user types the prefix.</summary>
+        public bool IsFilePrefixEnabled => !PrefixIsEventFileName;
+
         /// <summary>
         /// The bitmap file formats shown in the combo. Built per instance
         /// (not static) so the localized display strings reflect the current
@@ -125,6 +141,7 @@ namespace PurplePen.ViewModels
                 new BitmapKindOption("PNG",  BitmapCreationSettings.BitmapKind.Png),
                 new BitmapKindOption("JPEG", BitmapCreationSettings.BitmapKind.Jpeg),
                 new BitmapKindOption("GIF",  BitmapCreationSettings.BitmapKind.Gif),
+                new BitmapKindOption("TIFF (CMYK, 1 bit, 1200 × 600 ppi)", BitmapCreationSettings.BitmapKind.Tiff),
             };
             SelectedFileFormat = AvailableFileFormats[0];
         }
@@ -164,6 +181,7 @@ namespace PurplePen.ViewModels
                     fileDirectory = UseFileDirectory,
                     outputDirectory = OutputDirectory,
                     filePrefix = FilePrefix,
+                    PrefixIsEventFileName = PrefixIsEventFileName,
                     VariationChoicesPerCourse = VariationChoicesPerCourse,
                 };
             }
@@ -198,6 +216,7 @@ namespace PurplePen.ViewModels
 
                 OutputDirectory = value.outputDirectory ?? "";
                 FilePrefix = value.filePrefix ?? "";
+                PrefixIsEventFileName = value.PrefixIsEventFileName;
 
                 UseMapDirectory = value.mapDirectory;
                 UseFileDirectory = value.fileDirectory;

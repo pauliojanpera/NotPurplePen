@@ -144,11 +144,14 @@ namespace PurplePen
         public bool mapDirectory, fileDirectory;     // directory to place output files in
         public string outputDirectory;               // the output directory if mapDirectory and fileDirectoy are false.
         public string filePrefix;                    // if non-null, non-empty, prefix this an "-" onto the front of files.
+        public bool PrefixIsEventFileName = false;   // Is the prefix the name of the event file, without its extension, and " - " in place of "-"?
 
         // variation choices for courses with variations.
         public Dictionary<Id<Course>, VariationChoices> VariationChoicesPerCourse = new Dictionary<Id<Course>, VariationChoices>();
 
-        public enum BitmapKind { Gif, Png, Jpeg };
+        // Tiff is a TIFF of the ink separations of the process inks, 1 bit to a sample at 1200 × 600 samples to an inch
+        // (ExportBitmap.CreateSeparatedTiff), which the print queue of orienteering-tools takes.
+        public enum BitmapKind { Gif, Png, Jpeg, Tiff };
 
         public BitmapCreationSettings Clone()
         {

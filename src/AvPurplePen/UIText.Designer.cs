@@ -2797,6 +2797,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The name of the NotPurplePen file.
+        /// </summary>
+        public static string CreateImageFiles_prefixIsEventFileName_Text {
+            get {
+                return ResourceManager.GetString("CreateImageFiles_prefixIsEventFileName_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Select folder....
         /// </summary>
         public static string CreateImageFiles_selectOtherDirectoryButton_Text {
