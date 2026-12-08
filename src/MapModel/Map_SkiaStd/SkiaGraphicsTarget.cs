@@ -624,6 +624,11 @@ namespace PurplePen.MapModel
                     paint.ColorFilter = SKColorFilter.CreateLighting((SKColor) new SKColorF(intensity, intensity, intensity), (SKColor) new SKColorF(1.0F - intensity, 1.0F - intensity, 1.0F - intensity));
                 }
 
+                if (colorConverter is IBitmapColorConverter bitmapColorConverter) {
+                    SKColorFilter matrixFilter = SKColorFilter.CreateColorMatrix(bitmapColorConverter.BitmapColorMatrix);
+                    paint.ColorFilter = (paint.ColorFilter == null) ? matrixFilter : SKColorFilter.CreateCompose(matrixFilter, paint.ColorFilter);
+                }
+
                 if (bm is Skia_Image) {
                     SKImage image = ((Skia_Image)bm).Image;
                     canvas.DrawImage(image, GetSKRect(new RectangleF(x, y, width, height)), GetSKRect(rectangle), samplingOptions, paint);
@@ -1347,6 +1352,40 @@ namespace PurplePen.MapModel
         {
             SKColor color = bitmap.GetPixel(x, y);
             return Color.FromArgb(color.Alpha, color.Red, color.Green, color.Blue);
+        }
+
+        // Copy the red, green and blue of a row from the memory of the bitmap. A pixel that is not opaque is read with
+        // GetPixel, which takes its components out of their premultiplied form.
+        public void CopyRowRgb(int y, byte[] rgb)
+        {
+            SKColorType colorType = bitmap.ColorType;
+            if (colorType != SKColorType.Bgra8888 && colorType != SKColorType.Rgba8888) {
+                for (int x = 0; x < bitmap.Width; ++x)
+                    CopyPixelRgb(x, y, rgb);
+                return;
+            }
+
+            int red = (colorType == SKColorType.Bgra8888) ? 2 : 0;
+            int blue = 2 - red;
+            ReadOnlySpan<byte> row = bitmap.GetPixelSpan().Slice(y * bitmap.RowBytes, bitmap.Width * 4);
+            for (int x = 0; x < bitmap.Width; ++x) {
+                if (row[4 * x + 3] == 255) {
+                    rgb[3 * x] = row[4 * x + red];
+                    rgb[3 * x + 1] = row[4 * x + 1];
+                    rgb[3 * x + 2] = row[4 * x + blue];
+                }
+                else {
+                    CopyPixelRgb(x, y, rgb);
+                }
+            }
+        }
+
+        private void CopyPixelRgb(int x, int y, byte[] rgb)
+        {
+            SKColor color = bitmap.GetPixel(x, y);
+            rgb[3 * x] = color.Red;
+            rgb[3 * x + 1] = color.Green;
+            rgb[3 * x + 2] = color.Blue;
         }
 
 

@@ -137,6 +137,18 @@ namespace PurplePen.Graphics2D
         IGraphicsBitmap Crop(int x, int y, int width, int height);
         bool WriteToStream(GraphicsBitmapFormat format, Stream stream, int quality);
 
+        // Copy the red, green and blue of the pixels of a row into rgb, three bytes to a pixel, as GetPixel gives them.
+        // A backend that keeps its pixels in memory copies them faster than GetPixel gives them.
+        void CopyRowRgb(int y, byte[] rgb)
+        {
+            for (int x = 0; x < PixelWidth; ++x) {
+                System.Drawing.Color color = GetPixel(x, y);
+                rgb[3 * x] = color.R;
+                rgb[3 * x + 1] = color.G;
+                rgb[3 * x + 2] = color.B;
+            }
+        }
+
         // If copyBits is false, the graphics target will draw directly to the existing bitmap. If copyBits is true,
         // the existing bitmap will be copied and the graphics target will draw to the copy. The existing bitmap will
         // not be changed, and the only way to get access to the copy is by calling FinishBitmap() on the graphics target. 
@@ -261,6 +273,14 @@ namespace PurplePen.Graphics2D
     {
         System.Drawing.Color ToColor(CmykColor cmykColor);
     }   
+
+    // A color converter that also converts the colors of the bitmaps that a target draws.
+    public interface IBitmapColorConverter : IColorConverter
+    {
+        // The color matrix of a pixel of a bitmap: four rows, for red, green, blue and alpha, each of five numbers: the
+        // factors of the red, green, blue and alpha of the pixel and an offset. The components are from 0 to 1.
+        float[] BitmapColorMatrix { get; }
+    }
 
     public interface IFontLoader
     {
