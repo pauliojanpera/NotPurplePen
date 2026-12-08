@@ -3732,4 +3732,7 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="MainFrame_publishCoursesToolStripButton_ToolTipText" xml:space="preserve">
     <value>Julkaise ratoja</value>
   </data>
+  <data name="CreateImageFiles_prefixIsEventFileName_Text" xml:space="preserve">
+    <value>NotPurplePen-tiedoston nimi</value>
+  </data>
 </root>

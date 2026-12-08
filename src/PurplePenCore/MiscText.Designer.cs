@@ -1550,6 +1550,24 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to A TIFF for the print queue holds at most {2} × {3} samples, and this page needs {0} × {1}. Make the print area smaller..
+        /// </summary>
+        public static string TiffTooLarge {
+            get {
+                return ResourceManager.GetString("TiffTooLarge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A TIFF for the print queue holds at most {2} × {3} samples, and this page needs {0} × {1}. Turn it to portrait with Auto rotate, or make the print area smaller..
+        /// </summary>
+        public static string TiffTooLargeUnlessTurned {
+            get {
+                return ResourceManager.GetString("TiffTooLargeUnlessTurned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Too many total variations in this course. The number of distinct variations is limited to {0}..
         /// </summary>
         public static string TooManyVariations {

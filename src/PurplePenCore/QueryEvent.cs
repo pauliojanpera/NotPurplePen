@@ -1459,7 +1459,8 @@ namespace PurplePen
         // Get the full output file name. Uses the name of the course, removes bad characters,
         // checks for duplication of the map file name. 
         // If courseDesignator is null, uses the event title insteand.
-        public static string CreateOutputFileName(EventDB eventDB, CourseDesignator courseDesignator, string filePrefix, string fileSuffix, string extension)
+        // prefixSeparator: the text between the prefix and the rest of the name.
+        public static string CreateOutputFileName(EventDB eventDB, CourseDesignator courseDesignator, string filePrefix, string fileSuffix, string extension, string prefixSeparator = "-")
         {
             string basename;
 
@@ -1473,7 +1474,7 @@ namespace PurplePen
 
             // Add prefix, if requested.
             if (!string.IsNullOrEmpty(filePrefix))
-                basename = filePrefix + "-" + basename;
+                basename = filePrefix + prefixSeparator + basename;
 
             // Add variation.
             if (courseDesignator != null && courseDesignator.IsVariation) {
