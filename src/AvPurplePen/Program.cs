@@ -30,6 +30,7 @@ namespace AvPurplePen
                 string userSettingsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PurplePen", "PurplePenSettings.json");
                 UserSettings.Initialize(userSettingsPath);
 
+                InitNumberFormat();
                 InitUILanguage();
                 FontDesc.InitializeFonts();
 
@@ -100,6 +101,13 @@ namespace AvPurplePen
 
             serviceProvider = services.BuildServiceProvider();
             Services.RegisterServiceProvider(serviceProvider);
+        }
+
+        // On Linux, take the number formats from the locale category LC_NUMERIC.
+        private static void InitNumberFormat()
+        {
+            if (OperatingSystem.IsLinux())
+                CultureInfo.DefaultThreadCurrentCulture = Util.GetCultureWithNumberFormatOfLocale(CultureInfo.CurrentCulture, Environment.GetEnvironmentVariable);
         }
 
         // Initialize the UI language. If there is no language set, keep with the default language.
