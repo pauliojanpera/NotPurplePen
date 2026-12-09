@@ -126,8 +126,9 @@ would want the feature.
     `git sparse-checkout` sets it, so do not use it in the clone.
   - The proxy refuses the writes of the GitHub API. `git push` and the reads of
     `gh` work.
-- **On the workstation.** The clone `~/Documents/Projects/NotPurplePen` stays
-  on `dev`. The worktrees are in `~/Documents/Projects/npp-worktrees/`, and
+- **On the workstation.** The clone
+  `~/Documents/Projects/pauliojanpera/NotPurplePen` stays on `dev`. The
+  worktrees are in `~/Documents/Projects/pauliojanpera/npp-worktrees/`, and
   `windows-fonts` is in `~/Documents/Projects/windows-fonts`.
 - **Local tests.** They run in the integration worktree of the branch
   (`doc/devdocs/PaletteStack/tools/int-worktree.sh <clone> <branch>
