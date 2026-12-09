@@ -39,6 +39,7 @@ using System.Text;
 using System.Diagnostics;
 using System.IO;
 using System.Drawing;
+using System.Globalization;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using TestingUtils;
 
@@ -1148,6 +1149,34 @@ ControlNumber:  control:5  course-control:5  scale:1  text:4  top-left:(66.58,57
 
             result = CourseFormatter.ExpandText(eventDB, courseView, "Map file name is : $(MapFileName) now");
             Assert.AreEqual("Map file name is : marymoor.ocd now", result);
+        }
+
+        [TestMethod]
+        public void ExpandTextWithNumberFormatOfLocale()
+        {
+            UndoMgr undomgr = new UndoMgr(5);
+            EventDB eventDB = new EventDB(undomgr);
+
+            eventDB.Load(TestUtil.GetTestFile("courseformat\\marymoor6.coursescribe"));
+            eventDB.Validate();
+
+            CourseView courseView = CourseView.CreateViewingCourseView(eventDB, new CourseDesignator(CourseId(1)));
+
+            // The language of the messages is English, and the number formats are Finnish.
+            Dictionary<string, string> environmentVariables = new Dictionary<string, string>() {
+                { "LANG", "en_US.UTF-8" }, { "LC_MESSAGES", "en_US.UTF-8" }, { "LC_NUMERIC", "fi_FI.UTF-8" }
+            };
+            CultureInfo cultureSave = CultureInfo.CurrentCulture;
+
+            try {
+                CultureInfo.CurrentCulture = Util.GetCultureWithNumberFormatOfLocale(CultureInfo.GetCultureInfo("en-US"), name => environmentVariables.GetValueOrDefault(name));
+
+                string result = CourseFormatter.ExpandText(eventDB, courseView, "Length: $(CourseLength) km Scale: $(PrintScale)");
+                Assert.AreEqual("Length: 1,5 km Scale: 1:7\u00A0500", result);
+            }
+            finally {
+                CultureInfo.CurrentCulture = cultureSave;
+            }
         }
 
         [TestMethod]
