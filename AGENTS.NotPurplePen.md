@@ -112,7 +112,7 @@ would want the feature.
 - **Language.** The documents are in Simplified Technical English, with lines
   of at most 120 characters and LF line endings. A word that the glossary
   (`doc/devdocs/PaletteStack/Glossary.md`) does not have gets an entry before a
-  ticket that uses it goes to @Pauli.
+  ticket that uses it goes for approval.
 - **A cloud session.**
   - Clone the repository with `git clone --filter=blob:none`, and make a
     worktree for each branch. Push with
@@ -126,7 +126,7 @@ would want the feature.
     `git sparse-checkout` sets it, so do not use it in the clone.
   - The proxy refuses the writes of the GitHub API. `git push` and the reads of
     `gh` work.
-- **On @Pauli's machine.** The clone `~/Documents/Projects/NotPurplePen` stays
+- **On the workstation.** The clone `~/Documents/Projects/NotPurplePen` stays
   on `dev`. The worktrees are in `~/Documents/Projects/npp-worktrees/`, and
   `windows-fonts` is in `~/Documents/Projects/windows-fonts`.
 - **Local tests.** They run in the integration worktree of the branch
@@ -137,7 +137,7 @@ would want the feature.
   run the tests. The tools below are in `doc/devdocs/PaletteStack/tools/`.
   - The local run of `Map_Skia.Tests` is `linux-renderings.sh`, with the fonts
     of the workflow's Windows machine (`windows-fonts.sh ~/windows-fonts-linux`;
-    on @Pauli's machine with `FONTS_REMOTE=~/Documents/Projects/windows-fonts`).
+    on the workstation with `FONTS_REMOTE=~/Documents/Projects/windows-fonts`).
     Each of its tests passes, and a test that fails is a fault of the change. It
     does not judge an image comparison by its baseline, and it leaves out the
     cases of `FallbackFindsAFontFor`. `compare-renderings.py` compares its
