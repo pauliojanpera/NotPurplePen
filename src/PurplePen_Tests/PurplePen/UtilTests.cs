@@ -337,6 +337,37 @@ namespace PurplePen.Tests
         }
 
         [TestMethod]
+        public void IsLocaleMetric()
+        {
+            Dictionary<string, string> environmentVariables = new Dictionary<string, string>();
+            Func<string, string> getEnvironmentVariable = name => environmentVariables.GetValueOrDefault(name);
+
+            // Without the locale variables, the locale does not give the measurement system.
+            Assert.IsNull(Util.IsLocaleMetric(getEnvironmentVariable));
+
+            // LC_MEASUREMENT gives the measurement system, and the language of the messages does not.
+            environmentVariables["LANG"] = "en_US.UTF-8";
+            environmentVariables["LC_MESSAGES"] = "en_US.UTF-8";
+            environmentVariables["LC_MEASUREMENT"] = "fi_FI.UTF-8";
+            Assert.AreEqual(true, Util.IsLocaleMetric(getEnvironmentVariable));
+
+            // LC_ALL overrides LC_MEASUREMENT.
+            environmentVariables["LC_ALL"] = "en_US.UTF-8";
+            Assert.AreEqual(false, Util.IsLocaleMetric(getEnvironmentVariable));
+
+            // LC_MEASUREMENT overrides LANG.
+            environmentVariables.Clear();
+            environmentVariables["LANG"] = "fi_FI.UTF-8";
+            environmentVariables["LC_MEASUREMENT"] = "en_US.UTF-8";
+            Assert.AreEqual(false, Util.IsLocaleMetric(getEnvironmentVariable));
+
+            // The locale C is metric.
+            environmentVariables.Clear();
+            environmentVariables["LC_MEASUREMENT"] = "C.UTF-8";
+            Assert.AreEqual(true, Util.IsLocaleMetric(getEnvironmentVariable));
+        }
+
+        [TestMethod]
         public void RemoveHotkeyPrefix()
         {
             Assert.AreEqual("My Report", WindowsUtil.RemoveHotkeyPrefix("My &Report"));
