@@ -14,6 +14,8 @@ Kun käyttäjä kirjoittaa, hänelle vastataan eikä tehdä muuta. Tämä pätee
 
 Istunto ylläpitää käsitystä käytettävästä ajo- ja testausympäristöstä, joka saattaa vaihdella eri istuntojen välillä.
 
+Normaalioloissa tiketti ei ota kantaa ajo- ja testausympäristöön.
+
 Kun sovittu muutos läpäisee testit, se viedään testiympäristöön, jos sopiva on tarjolla ja vapaana.
 
 ## Kloonit
