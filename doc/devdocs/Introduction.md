@@ -70,7 +70,7 @@ the WinForms project with its TranslateTool. [Translations/README.md](Translatio
   gallery (`SvgGallery/`), the translation work (`Translations/`), the OCAD lines (`OcadLines.md`) and the palette-stack
   work (`PaletteStack/`). The tickets, their resolutions, the handovers and the records of the work are in the private
   repository `project-coordination`, in `notpurplepen/`.
-- **The transcripts** of the sessions are archived in the private repository `pauliojanpera/windows-fonts`, on the
+- **The transcripts** of the sessions are archived in the private repository `pauliojanpera/data-archives`, on the
   branch `sessions`. Its README tells how.
 
 ## The rules of all work

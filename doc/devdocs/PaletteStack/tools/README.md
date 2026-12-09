@@ -12,7 +12,7 @@ Python 3 with Pillow, git, the GitHub CLI signed in to the repository, and the .
   UTF-8 or as an 8-bit code page, and whether OCAD, Mapper or Purple Pen wrote each file.
 - `compare-images.py` counts the pixels in which two renderings differ and can mark them in red on a copy.
 - `windows-fonts.sh` fetches the fonts of the workflow's Windows machine from the branch `linux` of
-  `pauliojanpera/windows-fonts`, and writes a fontconfig file that offers only these fonts. The local runs of the Skia
+  `pauliojanpera/data-archives`, and writes a fontconfig file that offers only these fonts. The local runs of the Skia
   tests set `FONTCONFIG_FILE` to it.
 - `linux-renderings.sh` is the local run of `Map_Skia.Tests`: it runs the tests in an integration worktree with these
   fonts, without judging an image comparison by its baseline, and each of its tests passes. It keeps each rendering

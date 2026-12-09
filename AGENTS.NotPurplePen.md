@@ -129,7 +129,7 @@ would want the feature.
 - **On the workstation.** The clone
   `~/Documents/Projects/pauliojanpera/NotPurplePen` stays on `dev`. The
   worktrees are in `~/Documents/Projects/pauliojanpera/npp-worktrees/`, and
-  `windows-fonts` is in `~/Documents/Projects/windows-fonts`.
+  `data-archives` is in `~/Documents/Projects/pauliojanpera/data-archives`.
 - **Local tests.** They run in the integration worktree of the branch
   (`doc/devdocs/PaletteStack/tools/int-worktree.sh <clone> <branch>
   <worktree>`): `base` with the branch, the fixes of the tests that Linux needs
@@ -138,7 +138,7 @@ would want the feature.
   run the tests. The tools below are in `doc/devdocs/PaletteStack/tools/`.
   - The local run of `Map_Skia.Tests` is `linux-renderings.sh`, with the fonts
     of the workflow's Windows machine (`windows-fonts.sh ~/windows-fonts-linux`;
-    on the workstation with `FONTS_REMOTE=~/Documents/Projects/windows-fonts`).
+    on the workstation with `FONTS_REMOTE=~/Documents/Projects/pauliojanpera/data-archives`).
     Each of its tests passes, and a test that fails is a fault of the change. It
     does not judge an image comparison by its baseline, and it leaves out the
     cases of `FallbackFindsAFontFor`. `compare-renderings.py` compares its

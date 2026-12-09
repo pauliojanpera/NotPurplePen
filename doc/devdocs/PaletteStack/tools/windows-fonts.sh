@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # windows-fonts.sh <folder>
 #
-# Fetches the branch linux of pauliojanpera/windows-fonts into <folder>/fonts, and writes <folder>/fonts.conf, a
+# Fetches the branch linux of pauliojanpera/data-archives into <folder>/fonts, and writes <folder>/fonts.conf, a
 # fontconfig file that offers only the fonts of the branch: the 14 fonts of main at the root of the branch, and the
 # fonts of the Windows machine of the workflow in system/ ("The fonts of the local Linux runs" in project-coordination@main:notpurplepen/archive/PaletteStack/Record.md).
 # The file names only that folder and includes no other configuration, so the fonts of this machine and the aliases
@@ -23,7 +23,7 @@ set -euo pipefail
 [ $# -eq 1 ] || { echo "usage: windows-fonts.sh <folder>" >&2; exit 2; }
 mkdir -p "$1"
 folder=$(cd "$1" && pwd)
-remote=${FONTS_REMOTE:-https://github.com/pauliojanpera/windows-fonts}
+remote=${FONTS_REMOTE:-https://github.com/pauliojanpera/data-archives}
 
 if [ ! -e "$folder/git" ]; then
     git clone -q --depth 1 --branch linux --single-branch --separate-git-dir "$folder/git" "$remote" "$folder/fonts"

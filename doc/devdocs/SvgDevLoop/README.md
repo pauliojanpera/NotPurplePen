@@ -22,8 +22,7 @@ WebKit's system libraries `install-deps webkit` once.
 | `record-baselines.py [--dry-run] <artifact folder> <fix worktree> <wip worktree>` | Writes the renderings a Tests run left of its failed bitmap comparisons over their baselines: on the fix branch where the baseline is upstream's, on the wip branch where base moved it. |
 | `app-checkout.sh <clone> <commit> <folder>` | Makes a checkout of its own in which AvPurplePen builds: GitVersion, which the PdfSharp subtree builds with, cannot open a clone that `git sparse-checkout` has given `extensions.worktreeConfig`, and so none of its worktrees. It shares the clone's objects and keeps its sparse patterns in its own config. |
 
-Set `ARCHIVE_TRAILERS` to the executor's attribution lines and `push-svg-loop.sh` ends its commits with them, as the
-archive scripts on `windows-fonts`'s `sessions` branch do.
+Set `ARCHIVE_TRAILERS` to the executor's attribution lines and `push-svg-loop.sh` ends its commits with them.
 
 ## A change of the SVG target
 
@@ -55,7 +54,7 @@ the wip branch's tip to an `experiment/` branch with one commit more, in which `
 
 - `../SvgTolerance/` measures and chooses the pixel tolerance.
 - `../SvgGallery/` makes and publishes the gallery.
-- The `sessions` branch of `pauliojanpera/windows-fonts` keeps the sessions' transcripts, with its own scripts.
+- The `sessions` branch of `pauliojanpera/data-archives` keeps the sessions' transcripts, with its own scripts.
 
 ## Following an agent
 

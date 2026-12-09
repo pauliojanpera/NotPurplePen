@@ -17,7 +17,7 @@
 # with the renderings of the run. The run sets TEST_SILENTRUN too.
 #
 # The run leaves out the cases of FontFallbackTests.FallbackFindsAFontFor: they need fonts for scripts that the fonts of
-# the branch linux of windows-fonts do not have, for example Han and Devanagari, and they fail on Linux.
+# the branch linux of data-archives do not have, for example Han and Devanagari, and they fail on Linux.
 #
 # A change is judged by its renderings with the change and without it: run the script in the integration worktree of
 # each, and give compare-renderings.py the two results folders.

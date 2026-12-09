@@ -80,7 +80,7 @@ git -C docs -c push.negotiate=true push origin dev
 
 At the end:
 
-1. Archive this session's transcript, as the README of the branch `sessions` of `pauliojanpera/windows-fonts` tells
+1. Archive this session's transcript, as the README of the branch `sessions` of `pauliojanpera/data-archives` tells
    (`archive-session.sh`). Attach that repository with push access for it.
 2. Tell @Pauli, in a few lines: how many terms were split by sense, how many cells were filled, chosen from several,
    and corrected; the terms that came out; and the doubts that he should see.
