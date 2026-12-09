@@ -20,7 +20,7 @@ Kun sovittu muutos läpäisee testit, se viedään testiympäristöön, jos sopi
 
 ## Kloonit
 
-Oman organisaation repot kloonataan projektikansioon rinnakkain. Muun organisaation repo kloonataan projektikansion alikansioon, joka on nimetty organisaation mukaan, esimerkiksi `Mutuilijat/mutupelit`.
+Seurannan projektien ja muiden organisaatioiden repot kloonataan projektikansion alikansioon, joka on nimetty repon omistajan mukaan, esimerkiksi `pauliojanpera/orienteering-tools` ja `Mutuilijat/mutupelit`. Muut oman organisaation repot kloonataan projektikansioon rinnakkain.
 
 ## No subagents
 
