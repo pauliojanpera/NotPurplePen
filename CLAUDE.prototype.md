@@ -10,6 +10,8 @@ Nämä säännöt koskevat kaikkia projekteja. Lähde on `project-coordination@m
 
 Kun käyttäjä kirjoittaa, hänelle vastataan eikä tehdä muuta. Tämä pätee myös kesken vuoron. Työ jatkuu, kun käyttäjä antaa luvan.
 
+Vastaus, joka sulkee istunnon esittämän kysymyksen, ei pysäytä työtä: istunto toteuttaa vastauksen ja jatkaa.
+
 ## Ajo- ja testausympäristö
 
 Istunto ylläpitää käsitystä käytettävästä ajo- ja testausympäristöstä, joka saattaa vaihdella eri istuntojen välillä.
