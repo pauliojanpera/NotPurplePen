@@ -183,13 +183,13 @@ jobs:
     # HTML Help Workshop. Microsoft no longer serves its installer, and the copy
     # at web.archive.org that the community package downloads often answers 503.
     # So the installer is kept on the branch ci-assets of
-    # pauliojanpera/windows-fonts, checked by its SHA-256, and installed as the
+    # pauliojanpera/data-archives, checked by its SHA-256, and installed as the
     # package installs it: extracted, with the line of its INF that runs the
     # updater commented out, and installed from the INF by the 32-bit rundll32.
     - name: Fetch the installer of HTML Help Workshop
       uses: actions/checkout@v4
       with:
-        repository: pauliojanpera/windows-fonts
+        repository: pauliojanpera/data-archives
         ref: ci-assets
         token: ${{ secrets.FONTS_TOKEN }}
         path: ci-assets
@@ -329,14 +329,14 @@ jobs:
     # real proj.4 library. The committed x86 and x64 proj.dll both import
     # MSVCR100.dll, which is not on the runner, so LoadLibrary fails and the
     # type initializer throws. The installers of the Visual C++ 2010 runtime
-    # are kept on the branch ci-assets of pauliojanpera/windows-fonts and
+    # are kept on the branch ci-assets of pauliojanpera/data-archives and
     # checked by their SHA-256, as a download from download.microsoft.com once
     # gave a file that was no valid program. The step checks for the DLL
     # afterwards rather than trusting the installers' exit codes.
     - name: Fetch the installers of the Visual C++ 2010 runtime
       uses: actions/checkout@v4
       with:
-        repository: pauliojanpera/windows-fonts
+        repository: pauliojanpera/data-archives
         ref: ci-assets
         token: ${{ secrets.FONTS_TOKEN }}
         path: ci-assets
@@ -366,7 +366,7 @@ jobs:
     - name: Fetch fonts
       uses: actions/checkout@v4
       with:
-        repository: pauliojanpera/windows-fonts
+        repository: pauliojanpera/data-archives
         token: ${{ secrets.FONTS_TOKEN }}
         path: ci-fonts
 
