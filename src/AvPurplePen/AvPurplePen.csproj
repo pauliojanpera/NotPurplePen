@@ -149,6 +149,20 @@
     </ItemGroup>
   </Target>
 
+  <!-- The runtime pack has two standalone garbage collectors, clrgc and clrgcexp. The runtime loads
+       one only when System.GC.Name or DOTNET_GCName names it, and nothing names one. Remove them from
+       the files of the build and the publish on all platforms. -->
+  <Target Name="LeaveOutStandaloneGarbageCollectors" AfterTargets="ResolveRuntimePackAssets">
+    <ItemGroup>
+      <_StandaloneGarbageCollector Include="@(RuntimePackAsset)"
+                                   Condition="'%(AssetType)' == 'native' And
+                                              ('%(Filename)' == 'clrgc' Or '%(Filename)' == 'clrgcexp' Or
+                                               '%(Filename)' == 'libclrgc' Or '%(Filename)' == 'libclrgcexp')" />
+      <RuntimePackAsset Remove="@(_StandaloneGarbageCollector)" />
+      <ReferenceCopyLocalPaths Remove="@(_StandaloneGarbageCollector)" />
+    </ItemGroup>
+  </Target>
+
   <!-- Platform\Windows holds the Windows-only implementations of platform services
        (e.g. printing through Windows Forms). Compile it only for a -windows target framework. -->
   <ItemGroup Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' != 'windows'">
