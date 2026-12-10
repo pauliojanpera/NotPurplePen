@@ -40,9 +40,11 @@ the WinForms project with its TranslateTool. [Translations/README.md](Translatio
 
 ## Where the work runs
 
-- **No Windows machine.** Nothing is built or tested on @Pauli's machine. Every build and test runs in GitHub Actions:
-  `tests.yml` (Tests), `build.yml` (Build NotPurplePen, which makes the packages) and `svg.yml` (the SVG loop). A
-  change that has not run there has not been checked.
+- **The machines.** Every build and test runs in GitHub Actions: `tests.yml` (Tests), `build.yml` (Build NotPurplePen,
+  which makes the packages) and `svg.yml` (the SVG loop). A change that has not run there has not been checked. The
+  developer has a Windows machine for a trial by hand that GitHub Actions cannot do, for example to open an exported
+  file in OCAD, but it is not in daily use for development. There is no Mac: the package that GitHub Actions builds is
+  the only check of the macOS version.
 - **The branches.**
 
   | Branch | Holds |
