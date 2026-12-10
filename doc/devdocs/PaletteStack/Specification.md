@@ -11,9 +11,12 @@
 > pass 2 composites them. feature/multiply-blending gets its appearance in another way: it blends an ink as a layer
 > around the drawing of the symbols. Where this specification leaves room to do the same, the room is not meant. The
 > work does not read the code of that branch.
-> OCAD and OpenOrienteering Mapper are the authorities on how their own maps render. For Mapper maps, Mapper is an
-> oracle of the appearance: this architecture may organize the vector structure in its own way, but where Mapper
-> implements the function, the result must look as Mapper draws it, except where we find a bug in Mapper.
+> OCAD and OpenOrienteering Mapper are the authorities on the appearance of the files that they export from their own
+> maps: the normal export and the ink separations. An export is an authority only on the functions that it implements,
+> and not where the work finds a bug in it. A view of the programs is not an authority, and neither is a simulation
+> that a view or an export applies, for example the overprinting simulation of Mapper and the spot color view of OCAD.
+> A screenshot of a view can stand in for an export where the program draws both with the same code. The rendering
+> modes of this work are its own design.
 
 Design specification / Cartographic rendering
 
@@ -609,10 +612,12 @@ color twice. The full coverage isolates the principle of the compositing.
 Figure 7. An illustrative comparison: a green of cyan and yellow overlaps a blue of cyan. The example with the inks
 assumes that the overprinting keeps the yellow. The colors are not color-managed simulations.
 
-- For the Mapper maps, the overprinting simulation of Mapper is the oracle of the simulated overprinting. It draws the
-  ink separation of each ink in priority order: the mixtures draw with their factors, the knockout erases, and a later
-  palette color replaces an earlier one. Then it tints each ink separation with the CMYK appearance of its ink, and it
-  multiplies the ink separation into the image.
+- For the Mapper maps, the ink separations that Mapper exports are the oracle of the ink separations. Mapper draws the
+  ink separation of each ink in priority order: the mixtures draw with their factors, the knockout erases the inks
+  that the palette color has no component for, and a later palette color replaces an earlier one. A palette color
+  without a spot definition is not in the separations. The overprinting simulation of Mapper tints each ink separation
+  with the CMYK appearance of its ink, multiplies it into the image, and blends the normal drawing over the result with
+  an alpha of 0.25. It is a simulation, and not an oracle (the preface).
 
 ### The color representation
 

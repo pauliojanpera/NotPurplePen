@@ -1,8 +1,10 @@
 # Mapper's opacity of a color: where Mapper is not the oracle
 
-Nov 18, 2026. For a Mapper map, Mapper is the oracle of the appearance, except where the work finds a bug in Mapper
-(the preface of [Specification.md](../Specification.md)). This file records such a case. Mapper applies the opacity of
-a color to each shape, and not once to the palette entry, as section 04 and figure 6 of the specification require.
+Nov 18, 2026. For a Mapper map, the files that Mapper exports are the authority on the appearance, except where the work
+finds a bug in Mapper (the preface of [Specification.md](../Specification.md)). Mapper draws its view and its exports
+with the same code, so the screenshot of the view below stands in for an export. This file records such a case. Mapper
+applies the opacity of a color to each shape, and not once to the palette entry, as section 04 and figure 6 of the
+specification require.
 
 ## The source
 

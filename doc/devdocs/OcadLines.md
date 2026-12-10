@@ -6,7 +6,7 @@ and 19 show, and what follows from them. A rule is "verified" only where a sampl
 sample. The section "Not known" lists what no sample checked. The last section tells what Purple Pen does with each
 rule.
 
-OCAD is the authority on how its own maps render (the preface of
+OCAD is the authority on the appearance of the files that it exports from its own maps (the preface of
 [PaletteStack/Specification.md](PaletteStack/Specification.md)).
 
 ## Sources

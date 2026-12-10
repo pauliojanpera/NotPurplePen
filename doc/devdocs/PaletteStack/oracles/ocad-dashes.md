@@ -1,6 +1,7 @@
 # OCAD's dashed lines
 
-Nov 18, 2026. OCAD is the authority on how its own maps render (the preface of [Specification.md](../Specification.md)).
+Nov 18, 2026. OCAD is the authority on the appearance of the files that it exports from its own maps (the preface of
+[Specification.md](../Specification.md)).
 @Pauli decided on Nov 18 to check the dashed lines against a large sample that the OCAD viewer exports as images of an
 exact resolution, as the baselines of Purple Pen are probably wrong in some places (ticket
 [011](project-coordination@main:notpurplepen/tickets/011-line-geometry.md)). This file records the samples, the exports and what they tell.

@@ -1,6 +1,6 @@
 # OCAD's blend mode Darken: an oracle
 
-Nov 18, 2026. OCAD is the authority on how its own maps render (the preface of
+Nov 18, 2026. OCAD is the authority on the appearance of the files that it exports from its own maps (the preface of
 [Specification.md](../Specification.md)). This oracle tells how OCAD applies the blend mode Darken, B of section 02.
 Its source is the OCAD wiki page [Blend Mode](https://www.ocad.com/wiki/ocad/en/index.php?title=Blend_Mode): its text,
 the table of its Blend mode dialog (`BlendModeTable.png`), OCAD's own view (`BlendModeOcad.png`), and the exported PDF

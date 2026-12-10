@@ -1,6 +1,7 @@
 # OCAD's circle whose line is as wide as its diameter or wider
 
-Nov 18, 2026. OCAD is the authority on how its own maps render (the preface of [Specification.md](../Specification.md)).
+Nov 18, 2026. OCAD is the authority on the appearance of the files that it exports from its own maps (the preface of
+[Specification.md](../Specification.md)).
 This file records how OCAD, Mapper and Purple Pen draw the circle element of a point symbol whose line is at least as
 wide as its diameter. OCAD 9 and later write the diameter of a circle element from the middle of its line, and OCAD 6
 to 8 write it from the outer edges of the line.
