@@ -3164,6 +3164,15 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
+        /// Shows the settings window (SettingsDialogViewModel.ShowAndSaveAsync), from File > Settings.
+        /// </summary>
+        [RelayCommand]
+        private async Task ShowSettingsDialog()
+        {
+            await SettingsDialogViewModel.ShowAndSaveAsync();
+        }
+
+        /// <summary>
         /// Shows the Switch Language dialog and applies the selected language. If the current description
         /// language differs from the new program language, and the event has a description language matching
         /// it, offers to switch the description language too.
