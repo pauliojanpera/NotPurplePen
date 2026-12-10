@@ -207,6 +207,36 @@ namespace PurplePen.Tests
         // Load the event of Lord Hill, give it a purple blending with the place of the lower purple that the application
         // chooses, and lay out its first course on its map display, as the export of the courses does.
         // blend: the purple blending.
+        [TestMethod]
+        public async Task CoursePurpleFromTheMapIsTheInkOfThePurpleOfTheMap()
+        {
+            // The purple of the Mapper map of Lord Hill is its spot ink PURPLE. The purple of the courses comes from the
+            // map, so the purple and the lower purple of the course map have the inks of the purple of the map, the same
+            // ink objects: in the palette stack they are the same ink.
+            Assert.IsTrue(await controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\Lord Hill Feb 2024 - Final.ppen"), true), ui.output.ToString());
+            CourseAppearance appearance = (CourseAppearance)controller.GetCourseAppearance().Clone();
+            appearance.useDefaultPurple = true;
+            appearance.purpleColorBlend = PurpleColorBlend.UpperLowerPurple;
+            appearance.mapLayerForLowerPurple = controller.GetDefaultLowerPurpleLayer();
+            controller.SetCourseAppearance(appearance);
+            MapDisplay mapDisplay = controller.MapDisplay;
+            mapDisplay.LowerPurpleMapLayer = controller.LowerPurpleMapLayer;
+            mapDisplay.SetCourse(CourseOutputPages.CreateCourseLayout(controller.GetEventDB(), ui.symbolDB, mapDisplay, controller.GetCourseAppearance(), Designator(), false));
+
+            SymColor mapPurple = FindPurple.GetMapPurpleColor(mapDisplay, controller.GetCourseAppearance());
+            Assert.IsNotNull(mapPurple, "the purple of the map");
+            Assert.IsTrue(mapPurple.HasSpotDefinition, "the spot definition of the purple of the map");
+
+            List<SymColor> coursePurples = ColorsOf(CourseMap(mapDisplay.PaletteStack))
+                .Where(color => color.Name == NormalCourseAppearance.courseColorName || color.Name == NormalCourseAppearance.lowerPurpleColorName).ToList();
+            Assert.AreEqual(2, coursePurples.Count, "the purple and the lower purple of the course map");
+            foreach (SymColor purple in coursePurples)
+                CollectionAssert.AreEqual(mapPurple.InkComponents.ToList(), purple.InkComponents.ToList(), $"the inks of {purple.Name}");
+
+            Ink purpleInk = mapPurple.InkComponents[0].Ink;
+            Assert.AreEqual(1, mapDisplay.Inks.Count(ink => ink == purpleInk), "the purple ink among the inks of the palette stack");
+        }
+
         async Task<MapDisplay> LoadEventAsync(PurpleColorBlend blend)
         {
             Assert.IsTrue(await controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\Lord Hill Feb 2024 - Final.ppen"), true), ui.output.ToString());

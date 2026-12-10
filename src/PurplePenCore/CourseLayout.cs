@@ -85,6 +85,11 @@ namespace PurplePen
         float[] lower_colorK = new float[LAYERCOUNT];
         bool[] lower_colorOverprint = new bool[LAYERCOUNT];
 
+        // The palette color of another map whose spot definition the color of a layer, and the lower color, take, or null
+        // (SetLayerInks).
+        SymColor[] inksOf = new SymColor[LAYERCOUNT];
+        SymColor[] lower_inksOf = new SymColor[LAYERCOUNT];
+
 
         public static readonly object KeyWhiteOut = "WhiteOutKey";   // key to get the "white out" symdef.
         public static readonly object KeyLayout = "LayoutKey";   // key to get the "layout" symdef.
@@ -113,6 +118,18 @@ namespace PurplePen
             this.lower_colorOverprint[(int)layer] = overprint;
         }
 
+
+        // Give the color of a layer, and its lower color, the spot definition of a palette color of another map, as the
+        // purple of the courses takes that of the purple of the map that it comes from (FindPurple.SetPurpleInks). The
+        // course map then has the same spot inks as the other map, and in the palette stack its color is those inks. The
+        // CMYK value of the layer stays the color C of the palette color.
+        // layer: the layer.
+        // inksOf: the palette color, or null for the process inks of the CMYK value of the layer.
+        public void SetLayerInks(CourseLayer layer, SymColor inksOf)
+        {
+            this.inksOf[(int)layer] = inksOf;
+            this.lower_inksOf[(int)layer] = inksOf;
+        }
 
         // Index to get a course objects.
         public CourseObj this[int i] {
@@ -178,8 +195,9 @@ namespace PurplePen
                     for (int layerIndex = LAYERCOUNT - 1; layerIndex >= 0; --layerIndex) {
                         if (lower_colorName[layerIndex] != null) {
                             // Create the symColor for rendering.
-                            lower_colors[layerIndex] = map.AddColor(lower_colorName[layerIndex], lower_ocadColorId[layerIndex],
-                                                              lower_colorC[layerIndex], lower_colorM[layerIndex], lower_colorY[layerIndex], lower_colorK[layerIndex], lower_colorOverprint[layerIndex]);
+                            lower_colors[layerIndex] = AddLayerColor(map, lower_colorName[layerIndex], lower_ocadColorId[layerIndex],
+                                                              lower_colorC[layerIndex], lower_colorM[layerIndex], lower_colorY[layerIndex], lower_colorK[layerIndex], lower_colorOverprint[layerIndex],
+                                                              lower_inksOf[layerIndex]);
                         }
                     }
                 }
@@ -214,14 +232,16 @@ namespace PurplePen
                 for (int layerIndex = LAYERCOUNT-1; layerIndex >= 0; --layerIndex) {
                     if (!mapRenderOptions.LowerColorsBelowWhiteOut && lower_colorName[layerIndex] != null) {
                         // Create the lower symColor for rendering.
-                        lower_colors[layerIndex] = map.AddColor(lower_colorName[layerIndex], lower_ocadColorId[layerIndex],
-                                                          lower_colorC[layerIndex], lower_colorM[layerIndex], lower_colorY[layerIndex], lower_colorK[layerIndex], lower_colorOverprint[layerIndex]);
+                        lower_colors[layerIndex] = AddLayerColor(map, lower_colorName[layerIndex], lower_ocadColorId[layerIndex],
+                                                          lower_colorC[layerIndex], lower_colorM[layerIndex], lower_colorY[layerIndex], lower_colorK[layerIndex], lower_colorOverprint[layerIndex],
+                                                          lower_inksOf[layerIndex]);
                     }
 
                     if (colorName[layerIndex] != null) {
                         // Create the symColor for rendering.
-                        colors[layerIndex] = map.AddColor(colorName[layerIndex], ocadColorId[layerIndex],
-                                                          colorC[layerIndex], colorM[layerIndex], colorY[layerIndex], colorK[layerIndex], colorOverprint[layerIndex]);
+                        colors[layerIndex] = AddLayerColor(map, colorName[layerIndex], ocadColorId[layerIndex],
+                                                          colorC[layerIndex], colorM[layerIndex], colorY[layerIndex], colorK[layerIndex], colorOverprint[layerIndex],
+                                                          inksOf[layerIndex]);
                     }
                 }
 
@@ -351,6 +371,8 @@ namespace PurplePen
                     return false;
                 if (other.ocadColorId[i] != ocadColorId[i] || other.colorName[i] != colorName[i])
                     return false;
+                if (other.inksOf[i] != inksOf[i] || other.lower_inksOf[i] != lower_inksOf[i])
+                    return false;
             }
 
             List<CourseObj> otherList = other.objects;
@@ -364,6 +386,28 @@ namespace PurplePen
             }
 
             return true;
+        }
+
+        // Add the palette color of a layer to a course map: a color of a CMYK value, with the spot definition of a palette
+        // color of another map when the layer takes its inks (SetLayerInks). The course map gets the spot inks of the
+        // definition that it does not have.
+        // map: the course map.
+        // name, ocadId, cyan, magenta, yellow, black, overprint: the color of the layer.
+        // inksOf: the palette color whose spot definition the color takes, or null.
+        static SymColor AddLayerColor(Map map, string name, short ocadId, float cyan, float magenta, float yellow, float black, bool overprint, SymColor inksOf)
+        {
+            SymColor color = new SymColor(name, ocadId, cyan, magenta, yellow, black, overprint);
+            if (inksOf != null && inksOf.HasSpotDefinition) {
+                foreach (InkComponent component in inksOf.InkComponents) {
+                    if (!System.Linq.Enumerable.Contains(map.AllInks, component.Ink))
+                        map.AddSpotInk(component.Ink);
+                }
+                if (inksOf.SpotInk != null)
+                    color.SetSpotInk(inksOf.SpotInk);
+                else
+                    color.SetSpotComposition(inksOf.InkComponents);
+            }
+            return map.AddColor(color);
         }
 
         // override object.GetHashCode

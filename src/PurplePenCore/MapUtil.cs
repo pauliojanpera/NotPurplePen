@@ -253,6 +253,31 @@ namespace PurplePen
         }
 
 
+        // The palette color of the map whose color is the purple of the courses, as GetPurpleColor finds it, or null when
+        // the purple does not come from the map: when the course appearance gives its own purple, or the map has no purple.
+        // mapDisplay: the map display, or null.
+        // courseAppearance: the course appearance, or null.
+        public static SymColor GetMapPurpleColor(MapDisplay mapDisplay, CourseAppearance courseAppearance)
+        {
+            if (courseAppearance != null && !courseAppearance.useDefaultPurple)
+                return null;
+            if (mapDisplay == null)
+                return null;
+            return FindClosestToIofPurple(mapDisplay.GetMapColors());
+        }
+
+        // Give the purple of the main course of a course layout, and its lower purple, the inks of the purple of the map
+        // when the purple comes from the map (GetMapPurpleColor), so that in the palette stack the purples of the courses
+        // and that of the map are the same inks. A purple of the process inks needs nothing: the purple of the courses has
+        // its CMYK value.
+        // layout: the course layout.
+        // mapDisplay: the map display, or null.
+        // courseAppearance: the course appearance, or null.
+        public static void SetPurpleInks(CourseLayout layout, MapDisplay mapDisplay, CourseAppearance courseAppearance)
+        {
+            layout.SetLayerInks(CourseLayer.MainCourse, GetMapPurpleColor(mapDisplay, courseAppearance));
+        }
+
         // Get the purple color to use for display, taking into account the user preferences in courseAppearance, the map loaded into the mapDisplay, 
         // and the default purple if none of those provide a color. MapDisplay and courseAppearance can be null, in which case they won't be used.
         public static void GetPurpleColor(MapDisplay mapDisplay, CourseAppearance courseAppearance, out short ocadId, out float cyan, out float magenta, out float yellow, out float black, out bool overprint)
