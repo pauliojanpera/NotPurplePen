@@ -1,10 +1,13 @@
 #if TEST
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using PurplePen.Graphics2D;
 using PurplePen.MapModel;
+using SkiaSharp;
 using TestingUtils;
 
 namespace PurplePen.Tests
@@ -12,7 +15,8 @@ namespace PurplePen.Tests
     // The palette stack of a map display (ticket 037), checked without a drawing: the entries of the stack and their order
     // in the purple blendings None, Blend and UpperLowerPurple, the lower palette colors of the course that the course
     // layout gives and the stack reads, the slices of the stack that the layers of the map display are, and the settings of
-    // the maps of the stack. The event of Lord Hill draws its courses on a Mapper map.
+    // the maps of the stack. In a drawing by inks (ticket 047), the palette colors of the course that do not overprint erase
+    // the inks of the map below them. The event of Lord Hill draws its courses on a Mapper map.
     [TestClass]
     public class MapDisplayPaletteStackTests : TestFixtureBase
     {
@@ -235,6 +239,125 @@ namespace PurplePen.Tests
 
             Ink purpleInk = mapPurple.InkComponents[0].Ink;
             Assert.AreEqual(1, mapDisplay.Inks.Count(ink => ink == purpleInk), "the purple ink among the inks of the palette stack");
+        }
+
+        [DataTestMethod]
+        [DataRow(PurpleColorBlend.None)]
+        [DataRow(PurpleColorBlend.Blend)]
+        public async Task CourseColorsThatDoNotOverprintEraseTheInksOfTheMapBelowThem(PurpleColorBlend blend)
+        {
+            // A white-out and a purple line of a course over the middle of the Mapper map of Lord Hill, drawn by inks with
+            // the spot inks of the map other than its purple. The palette colors of the course map that do not overprint
+            // have the knockout, the white always and the purple in the purple blending None, so they erase the inks of the
+            // map below them. In Blend the purple overprints and leaves them as they are. The purple of the courses comes
+            // from the map, so its ink is the spot ink of the purple of the map, which the drawing hides.
+            Assert.IsTrue(await controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\Lord Hill Feb 2024 - Final.ppen"), true), ui.output.ToString());
+            CourseAppearance appearance = (CourseAppearance)controller.GetCourseAppearance().Clone();
+            appearance.useDefaultPurple = true;
+            appearance.purpleColorBlend = blend;
+            controller.SetCourseAppearance(appearance);
+            appearance = controller.GetCourseAppearance();
+
+            MapDisplay mapDisplay = controller.MapDisplay;
+            mapDisplay.LowerPurpleMapLayer = null;
+            mapDisplay.SetPrintArea(null);
+            mapDisplay.MapIntensity = 1;
+            mapDisplay.AntiAlias = false;
+            mapDisplay.RenderingMode = RenderingMode.Inks;
+            SymColor mapPurple = FindPurple.GetMapPurpleColor(mapDisplay, appearance);
+            Assert.IsNotNull(mapPurple, "the purple of the map");
+            mapDisplay.HiddenInks = Ink.ProcessInks.Concat(mapPurple.InkComponents.Select(component => component.Ink)).ToList();
+
+            RectangleF bounds = mapDisplay.MapBounds;
+            RectangleF area = new RectangleF(bounds.Left + bounds.Width / 2 - SizeOfDrawing / 2, bounds.Top + bounds.Height / 2 - SizeOfDrawing / 2,
+                                             SizeOfDrawing, SizeOfDrawing);
+            RectangleF whiteOutArea = new RectangleF(area.Left + 5, area.Top + 5, 15, 40);
+            PointF lineStart = new PointF(area.Left + 35, area.Top + 5), lineEnd = new PointF(area.Left + 35, area.Bottom - 5);
+
+            short ocadId;
+            float cyan, magenta, yellow, black;
+            bool overprint;
+            FindPurple.GetPurpleColor(mapDisplay, appearance, out ocadId, out cyan, out magenta, out yellow, out black, out overprint);
+            Assert.AreEqual(blend == PurpleColorBlend.Blend, overprint, "the purple overprints");
+            CourseLayout layout = new CourseLayout();
+            layout.SetLayerColor(CourseLayer.MainCourse, ocadId, NormalCourseAppearance.courseColorName, cyan, magenta, yellow, black, overprint);
+            FindPurple.SetPurpleInks(layout, mapDisplay, appearance);
+            PointF[] corners = { new PointF(whiteOutArea.Left, whiteOutArea.Top), new PointF(whiteOutArea.Right, whiteOutArea.Top),
+                                 new PointF(whiteOutArea.Right, whiteOutArea.Bottom), new PointF(whiteOutArea.Left, whiteOutArea.Bottom),
+                                 new PointF(whiteOutArea.Left, whiteOutArea.Top) };
+            CourseObj[] courseObjects = { new WhiteOutCourseObj(Id<Special>.None, 1, appearance, corners),
+                                          new BoundaryCourseObj(Id<Special>.None, 1, appearance, new SymPath(new PointF[] { lineStart, lineEnd })) };
+            foreach (CourseObj courseObject in courseObjects) {
+                courseObject.layer = CourseLayer.MainCourse;
+                layout.AddCourseObject(courseObject);
+            }
+
+            List<PointF> inWhiteOut = new List<PointF>();
+            for (float x = whiteOutArea.Left + 1; x <= whiteOutArea.Right - 1; ++x) {
+                for (float y = whiteOutArea.Top + 1; y <= whiteOutArea.Bottom - 1; ++y)
+                    inWhiteOut.Add(new PointF(x, y));
+            }
+            List<PointF> onLine = new List<PointF>();
+            for (float y = lineStart.Y + 1; y <= lineEnd.Y - 1; ++y)
+                onLine.Add(new PointF(lineStart.X, y));
+
+            mapDisplay.SetCourse(null);
+            using (SKBitmap mapAlone = Draw(mapDisplay, area)) {
+                mapDisplay.SetCourse(layout);
+                using (SKBitmap withCourse = Draw(mapDisplay, area)) {
+                    Assert.IsTrue(inWhiteOut.Any(point => !IsWhite(PixelAt(mapAlone, area, point))), "the map has spot inks below the white-out");
+                    Assert.IsTrue(onLine.Any(point => !IsWhite(PixelAt(mapAlone, area, point))), "the map has spot inks below the line");
+                    foreach (PointF point in inWhiteOut)
+                        Assert.IsTrue(IsWhite(PixelAt(withCourse, area, point)), $"the white-out erases the inks at {point}");
+                    foreach (PointF point in onLine) {
+                        SKColor drawn = PixelAt(withCourse, area, point), map = PixelAt(mapAlone, area, point);
+                        if (overprint) {
+                            Assert.AreEqual(map.Red, drawn.Red, 1, $"the purple keeps the inks at {point}, red");
+                            Assert.AreEqual(map.Green, drawn.Green, 1, $"the purple keeps the inks at {point}, green");
+                            Assert.AreEqual(map.Blue, drawn.Blue, 1, $"the purple keeps the inks at {point}, blue");
+                        }
+                        else {
+                            Assert.IsTrue(IsWhite(drawn), $"the purple erases the inks at {point}");
+                        }
+                    }
+                }
+            }
+        }
+
+        // The size of the drawn area of the drawings of the tests, in millimeters, and the pixels to a millimeter.
+        const float SizeOfDrawing = 50;
+        const float PixelsToMillimeter = 8;
+
+        // Draw an area of a map display on white, the area to the whole of a bitmap.
+        // mapDisplay: the map display.
+        // area: the area, in the coordinates of the map.
+        static SKBitmap Draw(MapDisplay mapDisplay, RectangleF area)
+        {
+            int pixels = (int)(SizeOfDrawing * PixelsToMillimeter);
+            SKBitmap bitmap = new SKBitmap(pixels, pixels);
+            bitmap.Erase(SKColors.White);
+            using (Matrix transform = new Matrix()) {
+                transform.Translate(0, pixels);
+                transform.Scale(PixelsToMillimeter, -PixelsToMillimeter);
+                transform.Translate(-area.Left, -area.Top);
+                mapDisplay.Draw(new Skia_Bitmap(bitmap), transform);
+            }
+            return bitmap;
+        }
+
+        // The pixel of a drawing of an area at a point of the map.
+        // bitmap: the drawing.
+        // area: the area of the drawing, in the coordinates of the map.
+        // point: the point, in the coordinates of the map.
+        static SKColor PixelAt(SKBitmap bitmap, RectangleF area, PointF point)
+        {
+            return bitmap.GetPixel((int)((point.X - area.Left) * PixelsToMillimeter), (int)(bitmap.Height - (point.Y - area.Top) * PixelsToMillimeter));
+        }
+
+        // Whether a pixel is white, to one step in each component.
+        static bool IsWhite(SKColor pixel)
+        {
+            return pixel.Red >= 254 && pixel.Green >= 254 && pixel.Blue >= 254;
         }
 
         async Task<MapDisplay> LoadEventAsync(PurpleColorBlend blend)

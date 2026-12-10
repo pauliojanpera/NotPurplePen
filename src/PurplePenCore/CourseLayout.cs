@@ -203,7 +203,7 @@ namespace PurplePen
                 }
 
                 // Create white color and white-out symdef.
-                SymColor white = map.AddColor("White", WHITEOUT_COLOR_OCADID, 0, 0, 0, 0, false);
+                SymColor white = map.AddColor(CreateCourseColor("White", WHITEOUT_COLOR_OCADID, 0, 0, 0, 0, false));
                 AreaSymDef whiteArea = new AreaSymDef("White out", "890", white, null);
                 whiteArea.ToolboxImage = CoreMapUtil.CreateToolboxIcon(ImageResources.WhiteOut_OcadToolbox);
                 map.AddSymdef(whiteArea);
@@ -220,9 +220,9 @@ namespace PurplePen
                     if (courseObject.CustomColor != null && courseObject.CustomColor.Kind == SpecialColor.ColorKind.Custom) {
                         if (!customColors.ContainsKey(courseObject.CustomColor)) {
                             CmykColor cmyk = courseObject.CustomColor.CustomColor;
-                            customColors.Add(courseObject.CustomColor, map.AddColor(string.Format("Color {0}", customColorId), customColorId,
-                                                                                    cmyk.Cyan, cmyk.Magenta, cmyk.Yellow, cmyk.Black,
-                                                                                    courseObject.CustomColor.Overprint));
+                            customColors.Add(courseObject.CustomColor, map.AddColor(CreateCourseColor(string.Format("Color {0}", customColorId), customColorId,
+                                                                                                      cmyk.Cyan, cmyk.Magenta, cmyk.Yellow, cmyk.Black,
+                                                                                                      courseObject.CustomColor.Overprint)));
                             ++customColorId;
                         }
                     }
@@ -388,6 +388,18 @@ namespace PurplePen
             return true;
         }
 
+        // Make a palette color of a course map: a color of a CMYK value that overprints, or that has the knockout when it
+        // does not overprint (SymColor.Knockout). So in the rendering mode Inks, a palette color of the course that does
+        // not overprint erases the inks of the maps below it that it has no component for, as it covers them in the
+        // rendering mode PaletteColorOrder.
+        // name, ocadId, cyan, magenta, yellow, black, overprint: the color.
+        internal static SymColor CreateCourseColor(string name, short ocadId, float cyan, float magenta, float yellow, float black, bool overprint)
+        {
+            SymColor color = new SymColor(name, ocadId, cyan, magenta, yellow, black, overprint);
+            color.Knockout = !overprint;
+            return color;
+        }
+
         // Add the palette color of a layer to a course map: a color of a CMYK value, with the spot definition of a palette
         // color of another map when the layer takes its inks (SetLayerInks). The course map gets the spot inks of the
         // definition that it does not have.
@@ -396,7 +408,7 @@ namespace PurplePen
         // inksOf: the palette color whose spot definition the color takes, or null.
         static SymColor AddLayerColor(Map map, string name, short ocadId, float cyan, float magenta, float yellow, float black, bool overprint, SymColor inksOf)
         {
-            SymColor color = new SymColor(name, ocadId, cyan, magenta, yellow, black, overprint);
+            SymColor color = CreateCourseColor(name, ocadId, cyan, magenta, yellow, black, overprint);
             if (inksOf != null && inksOf.HasSpotDefinition) {
                 foreach (InkComponent component in inksOf.InkComponents) {
                     if (!System.Linq.Enumerable.Contains(map.AllInks, component.Ink))
