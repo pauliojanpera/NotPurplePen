@@ -139,7 +139,8 @@ The section "Words that are not names" lists the words that are not used as name
   overprint flag: it removes the inks below. In the rendering mode Inks, a palette color with the knockout erases the
   inks below it that it has no component for. The Mapper import sets `SymColor.OverPrint` only for a color that has a
   spot definition and whose knockout is off, and `SymColor.Knockout` only for a color that has a spot definition and
-  whose knockout is on. The other imports set no knockout.
+  whose knockout is on. The other imports set no knockout. The course map gives the knockout to its palette colors that
+  do not overprint (`CourseLayout.CreateCourseColor`).
 
 ### Coverage prototypes
 

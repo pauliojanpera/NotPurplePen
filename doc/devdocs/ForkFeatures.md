@@ -21,10 +21,13 @@ The View menu has two rendering modes, which draw from the same palette stack:
 - **Palette Color Order.** Each palette color composites as one color, in palette order, as upstream draws.
 
 A background map that is an image, the templates that are images, and the image and layout layers of a map cover the
-inks below them. When the purple of the courses comes from the map, the purple of the courses and the lower purple
-have the inks of the map purple, so they are the same ink as the map purple. The printing, its print preview and the
-image export draw by inks, with all the inks. The PDF export and its preview, and the SVG export, draw in the palette
-color order. On Linux and macOS, the printing prints a PDF, so it draws in the palette color order.
+inks below them. The colors of the courses that do not overprint erase the inks below them, as they cover the map in the
+palette color order: the white of the descriptions and of the white-outs, the black of the descriptions, and the purple
+when the course appearance does not blend it. When the purple of the courses comes from the map, the purple of the
+courses and the lower purple have the inks of the map purple, so they are the same ink as the map purple. The printing,
+its print preview and the image export draw by inks, with all the inks. The PDF export and its preview, and the SVG
+export, draw in the palette color order. On Linux and macOS, the printing prints a PDF, so it draws in the palette color
+order.
 
 ## The SVG export
 

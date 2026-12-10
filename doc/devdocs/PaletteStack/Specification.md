@@ -182,8 +182,9 @@ A palette color (`SymColor`) is a color of the normal layer (`SymLayer.Normal`).
   removes them. The two flags give inverse printing intents. The knockout is apart from α and from B. The Mapper import
   sets `SymColor.OverPrint` only for a color that has a spot definition and whose knockout is off, and
   `SymColor.Knockout` only for a color that has a spot definition and whose knockout is on. The other imports set no
-  knockout. The overprint flag does not tell whether a palette color erases the inks that it has no component for: OCAD
-  does not erase a spot ink that a color has no share of.
+  knockout. The course map gives the knockout to its palette colors that do not overprint. The overprint flag does not
+  tell whether a palette color erases the inks that it has no component for: OCAD does not erase a spot ink that a color
+  has no share of.
 - An ink separation is the coverage of one ink. A palette color with a missing share of an ink leaves the ink separation
   as it is. The share 0 % erases it, and a positive share sets the coverage. [1, 4, 12–13]
 
@@ -623,6 +624,11 @@ color twice. The full coverage isolates the principle of the compositing.
   that the palette color has no component for stays as it is, or is erased when the palette color has the knockout
   (`SymColor.Knockout`). A palette color without a spot definition is the process inks, with the CMYK values of its
   color C as their shares.
+- The palette colors of the course map that do not overprint have the knockout (`CourseLayout.CreateCourseColor`). So
+  they erase the inks of the maps below them, as they cover them in the palette color order. An overprint color of the
+  course, such as the purple that the course appearance blends (`PurpleColorBlend.Blend`), leaves them. Purple Pen
+  prints and exports the courses together with the map, and in the imaging model of PDF a color that does not
+  overprint erases the colorants that it does not name (ISO 32000-1, 8.6.7).
 - A drawing with only the process inks (`RenderOptions.processInksOnly`) makes each palette color the process inks of
   its color C. The TIFF of the image export draws its ink separations in this way.
 - What is drawn beside the palette stack covers the inks below it in its place in the stack, as it covers the palette
