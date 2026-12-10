@@ -74,6 +74,8 @@
         <KeyBinding Gesture="{OnPlatform Default='Ctrl+G', macOS='Cmd+G'}" Command="{Binding AddGapCommand}"/>
         <KeyBinding Gesture="{OnPlatform Default='Ctrl+Shift+G', macOS='Cmd+Shift+G'}" Command="{Binding RemoveGapCommand}"/>
         <KeyBinding Gesture="F1" Command="{Binding HelpContentsCommand}"/>
+        <!-- On macOS, Cmd+, is the key equivalent of Settings in the application menu (App.axaml). -->
+        <KeyBinding Gesture="{OnPlatform Default='Ctrl+OemComma', macOS={x:Null}}" Command="{Binding ShowSettingsDialogCommand}"/>
      </Window.KeyBindings>
 
     <Window.Styles>
@@ -154,8 +156,12 @@
                             <NativeMenuItem Header="{resx:Localize MainFrame_printAreaAllCoursesMenu_Text}" Command="{Binding SetPrintAreaAllCoursesCommand}"/>
                         </NativeMenu>
                     </NativeMenuItem>
-                    <!-- Program Language moves to the application menu on macOS; see MacMainMenu.cs. -->
+                    <!-- Settings and Program Language move to the application menu on macOS; see App.axaml. -->
                     <NativeMenuItemSeparator IsVisible="{Binding IsNotMacOS}"/>
+                    <NativeMenuItem Header="{resx:Localize MainFrame_settingsMenu_Text}"
+                                    IsVisible="{Binding IsNotMacOS}"
+                                    Gesture="{OnPlatform Default='Ctrl+OemComma', macOS={x:Null}}"
+                                    Command="{Binding ShowSettingsDialogCommand}"/>
                     <NativeMenuItem Header="{resx:Localize MainFrame_programLanguageMenu_Text}"
                                     IsVisible="{Binding IsNotMacOS}"
                                     Command="{Binding ShowSwitchLanguageDialogCommand}"/>

@@ -5699,6 +5699,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Se_ttings....
+        /// </summary>
+        public static string MainFrame_settingsMenu_Text {
+            get {
+                return ResourceManager.GetString("MainFrame_settingsMenu_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Show _Popup Information.
         /// </summary>
         public static string MainFrame_showPopupsMenu_Text {
@@ -8025,6 +8034,15 @@ namespace AvPurplePen {
         public static string NewEventPrintScale_oneToPrefixLabel2_Text {
             get {
                 return ResourceManager.GetString("NewEventPrintScale_oneToPrefixLabel2_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Language of textual control descriptions:.
+        /// </summary>
+        public static string NewEventSettings_descriptionLanguageLabel_Text {
+            get {
+                return ResourceManager.GetString("NewEventSettings_descriptionLanguageLabel_Text", resourceCulture);
             }
         }
         
@@ -10910,6 +10928,24 @@ namespace AvPurplePen {
         public static string SetPrintAreaDialog_Text {
             get {
                 return ResourceManager.GetString("SetPrintAreaDialog_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New Events.
+        /// </summary>
+        public static string SettingsDialog_newEventsSection_Text {
+            get {
+                return ResourceManager.GetString("SettingsDialog_newEventsSection_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Settings.
+        /// </summary>
+        public static string SettingsDialog_Title {
+            get {
+                return ResourceManager.GetString("SettingsDialog_Title", resourceCulture);
             }
         }
         

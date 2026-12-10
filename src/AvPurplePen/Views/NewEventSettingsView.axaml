@@ -1,0 +1,76 @@
+<!--
+    NewEventSettingsView.axaml
+
+    The section New Events of the settings window: the language of the textual control descriptions of new events,
+    and the map standard and the description standard that the New Event wizard selects first. The DataContext is a
+    NewEventSettingsViewModel. The standards have the texts of the standards page of the wizard
+    (Wizard/NewEventStandardsPage.axaml).
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PurplePen.ViewModels"
+             xmlns:resx="using:AvPurplePen"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="440" d:DesignHeight="200"
+             x:Class="AvPurplePen.Views.NewEventSettingsView"
+             x:DataType="vm:NewEventSettingsViewModel">
+
+    <Design.DataContext>
+        <vm:NewEventSettingsViewModel/>
+    </Design.DataContext>
+
+    <StackPanel Spacing="10">
+
+        <!-- The language of the textual control descriptions -->
+        <StackPanel Spacing="4">
+            <TextBlock TextWrapping="Wrap"
+                       Text="{resx:Localize NewEventSettings_descriptionLanguageLabel_Text}"/>
+            <ComboBox ItemsSource="{Binding Languages}"
+                      SelectedItem="{Binding SelectedLanguage}"
+                      HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SymbolLanguageItem">
+                        <TextBlock Text="{Binding Name}"/>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </StackPanel>
+
+        <Grid ColumnDefinitions="*,12,*">
+            <!-- Map standard -->
+            <HeaderedContentControl Grid.Column="0"
+                                    Header="{resx:Localize NewEventStandards_groupBoxMapStandard_Text}"
+                                    Padding="8,12,8,8">
+                <StackPanel Spacing="4">
+                    <RadioButton GroupName="NewEventSettingsMapStandard"
+                                 Content="{resx:Localize NewEventStandards_radioButtonMap2000_Text}"
+                                 IsChecked="{Binding IsMap2000, Mode=TwoWay}"/>
+                    <RadioButton GroupName="NewEventSettingsMapStandard"
+                                 Content="{resx:Localize NewEventStandards_radioButtonMap2017_Text}"
+                                 IsChecked="{Binding IsMap2017, Mode=TwoWay}"/>
+                    <RadioButton GroupName="NewEventSettingsMapStandard"
+                                 Content="{resx:Localize NewEventStandards_radioButtonMapSpr2019_Text}"
+                                 IsChecked="{Binding IsMapSprint2019, Mode=TwoWay}"/>
+                </StackPanel>
+            </HeaderedContentControl>
+
+            <!-- Description standard -->
+            <HeaderedContentControl Grid.Column="2"
+                                    Header="{resx:Localize NewEventStandards_groupBoxDescriptionStandard_Text}"
+                                    Padding="8,12,8,8">
+                <StackPanel Spacing="4">
+                    <RadioButton GroupName="NewEventSettingsDescriptionStandard"
+                                 Content="{resx:Localize NewEventStandards_radioButtonDescriptions2004_Text}"
+                                 IsChecked="{Binding IsDescriptions2004, Mode=TwoWay}"/>
+                    <RadioButton GroupName="NewEventSettingsDescriptionStandard"
+                                 Content="{resx:Localize NewEventStandards_radioButtonDescriptions2018_Text}"
+                                 IsChecked="{Binding IsDescriptions2018, Mode=TwoWay}"/>
+                </StackPanel>
+            </HeaderedContentControl>
+        </Grid>
+
+    </StackPanel>
+
+</UserControl>

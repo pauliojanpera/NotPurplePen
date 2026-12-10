@@ -4031,4 +4031,16 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="CreateImageFiles_prefixIsEventFileName_Text" xml:space="preserve">
     <value>The name of the NotPurplePen file</value>
   </data>
+  <data name="MainFrame_settingsMenu_Text" xml:space="preserve">
+    <value>Se_ttings...</value>
+  </data>
+  <data name="NewEventSettings_descriptionLanguageLabel_Text" xml:space="preserve">
+    <value>Language of textual control descriptions:</value>
+  </data>
+  <data name="SettingsDialog_newEventsSection_Text" xml:space="preserve">
+    <value>New Events</value>
+  </data>
+  <data name="SettingsDialog_Title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
 </root>
