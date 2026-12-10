@@ -20,10 +20,10 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink position="7" name="BLUE" appearance=".87,.18,0,0"/>
 <npp:ink position="8" name="GREEN" appearance=".76,0,.91,0"/>
 <npp:ink position="9" name="YELLOW" appearance="0,.27,.79,0"/>
-<npp:color position="0" name="Brown 20-50% for paved area, non-urban" ocad-id="63" cmyk="0,.28,.5,.09">
+<npp:color position="0" name="Brown 20-50% for paved area, non-urban" ocad-id="63" cmyk="0,.28,.5,.09" knockout="1">
 <npp:ink-component ink="6" factor=".5"/>
 </npp:color>
-<npp:color position="1" name="Brown 0-30% for paved area, urban" ocad-id="62" cmyk="0,.168,.3,.054">
+<npp:color position="1" name="Brown 0-30% for paved area, urban" ocad-id="62" cmyk="0,.168,.3,.054" knockout="1">
 <npp:ink-component ink="6" factor=".3"/>
 </npp:color>
 <npp:color position="2" name="Brown 0-30% for paved area, urban upper level" ocad-id="61" cmyk="0,.056,.1,.018" overprint="1">
@@ -52,54 +52,54 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:color position="23" name="Black" ocad-id="40" cmyk="0,0,0,1"/>
 <npp:color position="24" name="Purple" ocad-id="39" cmyk=".2,1,0,0"/>
 <npp:color position="25" name="Registration black" ocad-id="38" cmyk="0,0,0,1"/>
-<npp:color position="26" name="Yellow 70%" ocad-id="37" cmyk="0,.189,.553,0">
+<npp:color position="26" name="Yellow 70%" ocad-id="37" cmyk="0,.189,.553,0" knockout="1">
 <npp:ink-component ink="9" factor=".7"/>
 </npp:color>
 <npp:color position="27" name="White over Yellow 70%" ocad-id="36" cmyk="0,0,0,0" overprint="1">
 <npp:ink-component ink="9" factor="0"/>
 </npp:color>
-<npp:color position="28" name="Yellow 50%" ocad-id="35" cmyk="0,.135,.395,0">
+<npp:color position="28" name="Yellow 50%" ocad-id="35" cmyk="0,.135,.395,0" knockout="1">
 <npp:ink-component ink="9" factor=".5"/>
 </npp:color>
 <npp:color position="29" name="Yellow" ocad-id="34" cmyk="0,.27,.79,0" overprint="1" spot-ink="9"/>
 <npp:color position="30" name="Green below light greens" ocad-id="33" cmyk=".76,0,.91,0" overprint="1">
 <npp:ink-component ink="8" factor="1"/>
 </npp:color>
-<npp:color position="31" name="Green 30%" ocad-id="32" cmyk=".228,0,.273,0">
+<npp:color position="31" name="Green 30%" ocad-id="32" cmyk=".228,0,.273,0" knockout="1">
 <npp:ink-component ink="8" factor=".3"/>
 </npp:color>
-<npp:color position="32" name="Green 60%" ocad-id="31" cmyk=".456,0,.546,0">
+<npp:color position="32" name="Green 60%" ocad-id="31" cmyk=".456,0,.546,0" knockout="1">
 <npp:ink-component ink="8" factor=".6"/>
 </npp:color>
 <npp:color position="33" name="Green" ocad-id="30" cmyk=".76,0,.91,0" overprint="1" spot-ink="8"/>
-<npp:color position="34" name="Opaque Green" ocad-id="29" cmyk=".76,0,.91,0">
+<npp:color position="34" name="Opaque Green" ocad-id="29" cmyk=".76,0,.91,0" knockout="1">
 <npp:ink-component ink="8" factor="1"/>
 </npp:color>
-<npp:color position="35" name="Green, Black 50%" ocad-id="28" cmyk=".76,0,.91,.5">
+<npp:color position="35" name="Green, Black 50%" ocad-id="28" cmyk=".76,0,.91,.5" knockout="1">
 <npp:ink-component ink="8" factor="1"/>
 <npp:ink-component ink="5" factor=".5"/>
 </npp:color>
-<npp:color position="36" name="White over Green" ocad-id="27" cmyk="0,0,0,0">
+<npp:color position="36" name="White over Green" ocad-id="27" cmyk="0,0,0,0" knockout="1">
 <npp:ink-component ink="8" factor="0"/>
 </npp:color>
-<npp:color position="37" name="Green 50%, Yellow" ocad-id="26" cmyk=".38,.27,.886,0">
+<npp:color position="37" name="Green 50%, Yellow" ocad-id="26" cmyk=".38,.27,.886,0" knockout="1">
 <npp:ink-component ink="8" factor=".5"/>
 <npp:ink-component ink="9" factor="1"/>
 </npp:color>
-<npp:color position="38" name="Grey" ocad-id="25" cmyk="0,0,0,.2">
+<npp:color position="38" name="Grey" ocad-id="25" cmyk="0,0,0,.2" knockout="1">
 <npp:ink-component ink="5" factor=".2"/>
 </npp:color>
 <npp:color position="39" name="OpenOrienteering Blue 50%" ocad-id="24" cmyk=".435,.09,0,0" overprint="1">
 <npp:ink-component ink="7" factor=".5"/>
 </npp:color>
-<npp:color position="40" name="Blue 30%" ocad-id="23" cmyk=".261,.054,0,0">
+<npp:color position="40" name="Blue 30%" ocad-id="23" cmyk=".261,.054,0,0" knockout="1">
 <npp:ink-component ink="7" factor=".3"/>
 </npp:color>
-<npp:color position="41" name="Blue 75%" ocad-id="22" cmyk=".653,.135,0,0">
+<npp:color position="41" name="Blue 75%" ocad-id="22" cmyk=".653,.135,0,0" knockout="1">
 <npp:ink-component ink="7" factor=".75"/>
 </npp:color>
 <npp:color position="42" name="Blue" ocad-id="21" cmyk=".87,.18,0,0" overprint="1" spot-ink="7"/>
-<npp:color position="43" name="Opaque Blue" ocad-id="20" cmyk=".87,.18,0,0">
+<npp:color position="43" name="Opaque Blue" ocad-id="20" cmyk=".87,.18,0,0" knockout="1">
 <npp:ink-component ink="7" factor="1"/>
 </npp:color>
 <npp:color position="44" name="OpenOrienteering Orange" ocad-id="19" cmyk="0,.474,.895,.09" overprint="1">
@@ -110,10 +110,10 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:color position="46" name="Black below light browns" ocad-id="17" cmyk="0,0,0,1" overprint="1">
 <npp:ink-component ink="5" factor="1"/>
 </npp:color>
-<npp:color position="47" name="Brown 0-30% for paved area, urban" ocad-id="16" cmyk="0,.112,.2,.036">
+<npp:color position="47" name="Brown 0-30% for paved area, urban" ocad-id="16" cmyk="0,.112,.2,.036" knockout="1">
 <npp:ink-component ink="6" factor=".2"/>
 </npp:color>
-<npp:color position="48" name="Brown 20-50% for paved area, non-urban" ocad-id="15" cmyk="0,.224,.4,.072">
+<npp:color position="48" name="Brown 20-50% for paved area, non-urban" ocad-id="15" cmyk="0,.224,.4,.072" knockout="1">
 <npp:ink-component ink="6" factor=".4"/>
 </npp:color>
 <npp:color position="49" name="Green above Brown" ocad-id="14" cmyk=".76,0,.91,0" overprint="1">
@@ -123,36 +123,36 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:color position="50" name="Blue above Brown" ocad-id="13" cmyk=".87,.18,0,0" overprint="1">
 <npp:ink-component ink="7" factor="1"/>
 </npp:color>
-<npp:color position="51" name="Opaque Blue above Brown" ocad-id="12" cmyk=".87,.18,0,0">
+<npp:color position="51" name="Opaque Blue above Brown" ocad-id="12" cmyk=".87,.18,0,0" knockout="1">
 <npp:ink-component ink="7" factor="1"/>
 </npp:color>
 <npp:color position="52" name="Red" ocad-id="11" cmyk="0,1,1,0"/>
-<npp:color position="53" name="Green, Black 50% above Brown" ocad-id="10" cmyk=".76,0,.91,.5">
+<npp:color position="53" name="Green, Black 50% above Brown" ocad-id="10" cmyk=".76,0,.91,.5" knockout="1">
 <npp:ink-component ink="8" factor="1"/>
 <npp:ink-component ink="5" factor=".5"/>
 </npp:color>
-<npp:color position="54" name="Black 20%" ocad-id="9" cmyk="0,0,0,.2">
+<npp:color position="54" name="Black 20%" ocad-id="9" cmyk="0,0,0,.2" knockout="1">
 <npp:ink-component ink="5" factor=".2"/>
 </npp:color>
-<npp:color position="55" name="Black 30%" ocad-id="8" cmyk="0,0,0,.3">
+<npp:color position="55" name="Black 30%" ocad-id="8" cmyk="0,0,0,.3" knockout="1">
 <npp:ink-component ink="5" factor=".3"/>
 </npp:color>
-<npp:color position="56" name="Black 50%" ocad-id="7" cmyk="0,0,0,.5">
+<npp:color position="56" name="Black 50%" ocad-id="7" cmyk="0,0,0,.5" knockout="1">
 <npp:ink-component ink="5" factor=".5"/>
 </npp:color>
-<npp:color position="57" name="Black 50-65% for buildings" ocad-id="6" cmyk="0,0,0,.65">
+<npp:color position="57" name="Black 50-65% for buildings" ocad-id="6" cmyk="0,0,0,.65" knockout="1">
 <npp:ink-component ink="5" factor=".65"/>
 </npp:color>
 <npp:color position="58" name="Brown for contours" ocad-id="5" cmyk="0,.56,1,.18" overprint="1">
 <npp:ink-component ink="6" factor="1"/>
 </npp:color>
-<npp:color position="59" name="Brown for trails over contours" ocad-id="4" cmyk="0,.112,.2,.036">
+<npp:color position="59" name="Brown for trails over contours" ocad-id="4" cmyk="0,.112,.2,.036" knockout="1">
 <npp:ink-component ink="6" factor=".2"/>
 </npp:color>
-<npp:color position="60" name="Opaque White below Black" ocad-id="3" cmyk="0,0,0,0">
+<npp:color position="60" name="Opaque White below Black" ocad-id="3" cmyk="0,0,0,0" knockout="1">
 <npp:ink-component ink="5" factor="0"/>
 </npp:color>
-<npp:color position="61" name="Black" ocad-id="2" cmyk="0,0,0,1" spot-ink="5"/>
+<npp:color position="61" name="Black" ocad-id="2" cmyk="0,0,0,1" knockout="1" spot-ink="5"/>
 <npp:color position="62" name="Purple 50%" ocad-id="1" cmyk=".1,.5,0,0" overprint="1">
 <npp:ink-component ink="4" factor=".5"/>
 </npp:color>
@@ -5006,8 +5006,8 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink position="1" name="Magenta" appearance="0,1,0,0" is-process-ink="1"/>
 <npp:ink position="2" name="Yellow" appearance="0,0,1,0" is-process-ink="1"/>
 <npp:ink position="3" name="Black" appearance="0,0,0,1" is-process-ink="1"/>
-<npp:color position="0" name="White" ocad-id="44" cmyk="0,0,0,0"/>
-<npp:color position="1" name="Black" ocad-id="0" cmyk="0,0,0,1"/>
+<npp:color position="0" name="White" ocad-id="44" cmyk="0,0,0,0" knockout="1"/>
+<npp:color position="1" name="Black" ocad-id="0" cmyk="0,0,0,1" knockout="1"/>
 <npp:color position="2" name="Lower purple" ocad-id="12" cmyk=".2,1,0,0" overprint="1"/>
 <npp:color position="3" name="Purple" ocad-id="39" cmyk=".2,1,0,0" overprint="1"/>
 <npp:symdef n="1" kind="area" id="890" name="White out" fill-color="0"/>
