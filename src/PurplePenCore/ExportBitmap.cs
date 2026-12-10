@@ -55,13 +55,15 @@ namespace PurplePen
         private MapDisplay mapDisplay;
 
         // Create an instance for displaying the given mapDisplay. This should be
-        // a clone, since it will be changed.
+        // a clone, since it will be changed. The images are drawn by inks, with all the inks.
         public ExportBitmap(MapDisplay mapDisplay)
         {
             this.mapDisplay = mapDisplay;
             this.mapDisplay.AntiAlias = true;
             this.mapDisplay.MapIntensity = 1.0F;
             this.mapDisplay.Printing = false;
+            this.mapDisplay.RenderingMode = RenderingMode.Inks;
+            this.mapDisplay.HiddenInks = null;
         }
 
         // Create a bitmap file of the mapDisplay supplied at construction.
@@ -132,11 +134,13 @@ namespace PurplePen
         private const int MaxBandBytes = 64 << 20;
 
         // Create a TIFF of the ink separations of the process inks of the mapDisplay supplied at construction, 1 bit to a
-        // sample at 1200 × 600 samples to an inch (SeparatedTiffWriter). The separations of C, M and Y are drawn into the
-        // red, green and blue of a bitmap, and that of K into another drawing (ProcessSeparationColorConverters). Each ink
-        // is reduced to 1 bit with its depth reduction method. The drawing is made in bands of rows, so that a band of it
-        // is the memory that the drawing takes. If mapperForWorldFile is not null and real world coords are defined, also
-        // create a world file.
+        // sample at 1200 × 600 samples to an inch (SeparatedTiffWriter). The separations are drawn in the rendering mode
+        // Inks with only the process inks (MapDisplay.ProcessInksOnly), with the plain conversion of the colors, which tints
+        // the share s of cyan, magenta and yellow as the red, green and blue 1 − s, and that of black as the gray 1 − s:
+        // the separations of C, M and Y into the red, green and blue of a bitmap, and that of K into another drawing. Each
+        // ink is reduced to 1 bit with its depth reduction method. The drawing is made in bands of rows, so that a band of
+        // it is the memory that the drawing takes. If mapperForWorldFile is not null and real world coords are defined,
+        // also create a world file.
         public void CreateSeparatedTiff(string fileName, RectangleF rect, CoordinateMapper mapperForWorldFile, float scaleRatio = 1.0F, bool autoRotate = false)
         {
             float widthInches = rect.Width / 25.4F / scaleRatio;
@@ -158,6 +162,11 @@ namespace PurplePen
                                                              width, height, MaxTiffWidth, MaxTiffHeight));
             }
 
+            mapDisplay.ProcessInksOnly = true;
+            mapDisplay.ColorModel = ColorModel.RGB;
+            Ink[] black = { Ink.Black };
+            Ink[] cyanMagentaYellow = { Ink.Cyan, Ink.Magenta, Ink.Yellow };
+
             SeparatedTiffWriter tiff = new SeparatedTiffWriter(width, height);
             DepthReductionMethod[] methods = Ink.ProcessInks.Select(DepthReductionMethod.OfProcessInk).ToArray();
             int bandHeight = Math.Max(1, Math.Min(height, MaxBandBytes / (4 * width)));
@@ -171,7 +180,8 @@ namespace PurplePen
                     Matrix bandTransform = transform.Clone();
                     bandTransform.Translate(0, -top, MatrixOrder.Append);
 
-                    mapDisplay.DrawWithColorConverter(band, bandTransform, ProcessSeparationColorConverters.CyanMagentaYellow);
+                    mapDisplay.HiddenInks = black;
+                    mapDisplay.Draw(band, bandTransform);
                     for (int row = 0; row < rows; ++row) {
                         band.CopyRowRgb(row, rgb);
                         for (int plane = 0; plane < 3; ++plane) {
@@ -182,7 +192,8 @@ namespace PurplePen
                         }
                     }
 
-                    mapDisplay.DrawWithColorConverter(band, bandTransform, ProcessSeparationColorConverters.Black);
+                    mapDisplay.HiddenInks = cyanMagentaYellow;
+                    mapDisplay.Draw(band, bandTransform);
                     for (int row = 0; row < rows; ++row) {
                         band.CopyRowRgb(row, rgb);
                         for (int x = 0; x < width; ++x)

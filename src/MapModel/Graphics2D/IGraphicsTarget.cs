@@ -274,14 +274,6 @@ namespace PurplePen.Graphics2D
         System.Drawing.Color ToColor(CmykColor cmykColor);
     }   
 
-    // A color converter that also converts the colors of the bitmaps that a target draws.
-    public interface IBitmapColorConverter : IColorConverter
-    {
-        // The color matrix of a pixel of a bitmap: four rows, for red, green, blue and alpha, each of five numbers: the
-        // factors of the red, green, blue and alpha of the pixel and an offset. The components are from 0 to 1.
-        float[] BitmapColorMatrix { get; }
-    }
-
     public interface IFontLoader
     {
         bool FontFamilyIsInstalled(string familyName);

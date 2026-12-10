@@ -10,6 +10,25 @@ The fork draws the map and the courses from one palette stack: the palette color
 with its inks, its opacity and its blend mode. [PaletteStack/Specification.md](PaletteStack/Specification.md) gives
 the architecture.
 
+The View menu has two rendering modes, which draw from the same palette stack:
+
+- **Inks.** The default. The palette colors split into their inks, and each ink composites in its own ink separation,
+  as the inks overprint in print. The process inks of a pixel are converted together, as one CMYK color, so a palette
+  color of the process inks looks the same in the two modes. Each spot ink is tinted with its CMYK appearance and
+  multiplied into the image. Below Inks, the menu has a check box for each ink: the process inks and the spot inks of
+  the palette stack. An ink that is not checked is not shown. A palette color with the knockout of a Mapper map erases
+  the inks below it that it has no share of.
+- **Palette Color Order.** Each palette color composites as one color, in palette order, as upstream draws.
+
+A background map that is an image, the templates that are images, and the image and layout layers of a map cover the
+inks below them. The colors of the courses that do not overprint erase the inks below them, as they cover the map in the
+palette color order: the white of the descriptions and of the white-outs, the black of the descriptions, and the purple
+when the course appearance does not blend it. When the purple of the courses comes from the map, the purple of the
+courses and the lower purple have the inks of the map purple, so they are the same ink as the map purple. The printing,
+its print preview and the image export draw by inks, with all the inks. The PDF export and its preview, and the SVG
+export, draw in the palette color order. On Linux and macOS, the printing prints a PDF, so it draws in the palette color
+order.
+
 ## The SVG export
 
 The command Create SVG Files in the File menu writes each course as an SVG file.
@@ -17,16 +36,17 @@ The command Create SVG Files in the File menu writes each course as an SVG file.
 
 ## The image export
 
-The dialog of the command Create Image Files in the File menu has a format and three settings that upstream does not
-have:
+The image export draws by inks, with all the inks ([The drawing of the map](#the-drawing-of-the-map)). The dialog of
+the command Create Image Files in the File menu has a format and three settings that upstream does not have:
 
 - **TIFF.** A TIFF of the ink separations of the process inks C, M, Y and K, 1 bit to a sample at 1200 × 600 samples to
   an inch, for the print queue of orienteering-tools, whose printer host prints it as it is. Each ink has a plane of
   its own (PlanarConfiguration 2), in strips of 64 rows compressed with Deflate. The resolution and the color model are
-  disabled for it. The export draws the page twice: the shares of C, M and Y of each color go into the red, green and
-  blue of a drawing as their complements, and the share of K into another drawing. So the palette colors composite in
-  the blending space of the process inks, and a spot ink takes part with the CMYK value of its palette color. A bitmap
-  of the map gives C, M and Y as the complements of its red, green and blue, and no K. Each ink is then reduced to 1
+  disabled for it. The export draws the ink separations in the rendering mode Inks with only the process inks: each
+  palette color is the process inks of its CMYK value, so a spot ink takes part with the CMYK value of its palette
+  color. The export draws the page twice: the separations of C, M and Y go into the red, green and blue of a drawing as
+  their complements, and the separation of K into another drawing. A bitmap of the map gives C, M and Y as the
+  complements of its red, green and blue, and no K. Each ink is then reduced to 1
   bit with a clustered-dot screen of round dots: C at 18.4°, M at 71.6°, Y at 0° and K at 45°, with 95 to 106 lines to
   an inch. The print queue takes at most 9984 × 9472 samples, so the export refuses a larger page, and names Auto
   rotate where the turn would make the page fit.

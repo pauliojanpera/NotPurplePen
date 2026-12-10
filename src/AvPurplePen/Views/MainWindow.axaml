@@ -271,6 +271,18 @@
                         </NativeMenu>
                     </NativeMenuItem>
 
+                    <!-- The rendering mode of the map: the palette color order, or the inks. Below Inks, the window
+                         adds a check box for each ink of the palette stack of the map (MainWindow.UpdateInkItems), as a
+                         NativeMenu has no items source. -->
+                    <NativeMenuItemSeparator/>
+                    <NativeMenuItem Header="{resx:Localize MainFrame_paletteColorOrderMenu_Text}"
+                                    Command="{Binding SetPaletteColorOrderCommand}"
+                                    ToggleType="CheckBox" IsChecked="{Binding !InksRenderingMode, Mode=TwoWay}"/>
+                    <NativeMenuItem Header="{resx:Localize MainFrame_inksMenu_Text}" views:MenuMarks.Mark="inks"
+                                    Command="{Binding SetInksCommand}"
+                                    ToggleType="CheckBox" IsChecked="{Binding InksRenderingMode, Mode=TwoWay}"/>
+                    <NativeMenuItemSeparator/>
+
                     <NativeMenuItem Header="{resx:Localize MainFrame_showPrintAreaMenu_Text}"
                                     ToggleType="CheckBox" IsChecked="{Binding ShowPrintArea, Mode=TwoWay}"
                                     Command="{Binding ToggleShowPrintAreaCommand}"/>

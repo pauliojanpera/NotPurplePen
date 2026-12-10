@@ -35,10 +35,14 @@ namespace RenderingTestCases
         // Whether the map is also drawn through a RecordingGraphicsTarget and compared again.
         public readonly bool AlsoTestRecording;
 
+        // The rendering mode of the drawing, with all the inks in the rendering mode Inks.
+        public readonly RenderingMode RenderingMode;
+
         // Create a check from its settings.
         private MapRenderingCheck(string descriptorFileName, bool usePatternBitmaps, bool blendOverprintedColors, bool antiAlias,
                                   int? colorBeginDrawExclusive, int? colorEndDrawInclusive, bool alsoTestRecording,
-                                  bool testLightenedColor, bool roundtripToOcadFile, int minOcadVersion, int maxOcadVersion)
+                                  bool testLightenedColor, bool roundtripToOcadFile, int minOcadVersion, int maxOcadVersion,
+                                  RenderingMode renderingMode = RenderingMode.PaletteColorOrder)
         {
             DescriptorFileName = descriptorFileName;
             UsePatternBitmaps = usePatternBitmaps;
@@ -51,6 +55,7 @@ namespace RenderingTestCases
             RoundtripToOcadFile = roundtripToOcadFile;
             MinOcadVersion = minOcadVersion;
             MaxOcadVersion = maxOcadVersion;
+            RenderingMode = renderingMode;
         }
 
         // A check that draws area patterns with pattern brushes, aliased and without blending, and also through a
@@ -84,6 +89,13 @@ namespace RenderingTestCases
             return new MapRenderingCheck(descriptorFileName, false, true, false, null, null, true, testLightenedColor, roundtripToOcadFile, minOcadVersion, maxOcadVersion);
         }
 
+        // A check that draws as CheckOverprinted does, but by inks, with all the inks. The SVG channel draws only the
+        // palette color order, so the comparison of the SVG export leaves the check out.
+        public static MapRenderingCheck CheckOverprintedByInks(string descriptorFileName)
+        {
+            return new MapRenderingCheck(descriptorFileName, false, true, false, null, null, true, false, false, 0, 0, RenderingMode.Inks);
+        }
+
         // A check that draws area patterns element by element, and only the colors after colorBeginDrawExclusive up
         // to and including colorEndDrawInclusive.
         public static MapRenderingCheck CheckLayers(string descriptorFileName, int? colorBeginDrawExclusive, int? colorEndDrawInclusive,
@@ -105,6 +117,7 @@ namespace RenderingTestCases
             RenderOptions renderOptions = new RenderOptions();
             renderOptions.colorBeginDrawExclusive = ColorBeginDrawExclusive;
             renderOptions.colorEndDrawInclusive = ColorEndDrawInclusive;
+            renderOptions.renderingMode = RenderingMode;
             return renderOptions;
         }
     }

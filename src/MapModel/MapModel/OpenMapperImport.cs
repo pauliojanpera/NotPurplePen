@@ -1396,6 +1396,7 @@ namespace PurplePen.MapModel
 
                 // Knockout in OOM is the opposite of overprint in OCAD. OOM knocks out each color that has no spot definition.
                 symColor.OverPrint = symColor.HasSpotDefinition && !color.knockout;
+                symColor.Knockout = symColor.HasSpotDefinition && color.knockout;
 
                 map.AddColor(symColor);
                 mapColorIdToSymColor[color.priority] = symColor;

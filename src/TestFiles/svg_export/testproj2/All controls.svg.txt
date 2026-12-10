@@ -924,10 +924,15 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink position="1" name="Magenta" appearance="0,1,0,0" is-process-ink="1"/>
 <npp:ink position="2" name="Yellow" appearance="0,0,1,0" is-process-ink="1"/>
 <npp:ink position="3" name="Black" appearance="0,0,0,1" is-process-ink="1"/>
-<npp:color position="0" name="White" ocad-id="44" cmyk="0,0,0,0"/>
-<npp:color position="1" name="Black" ocad-id="0" cmyk="0,0,0,1"/>
-<npp:color position="2" name="Lower purple" ocad-id="12" cmyk=".3,1,0,0"/>
-<npp:color position="3" name="Purple" ocad-id="204" cmyk=".3,1,0,0"/>
+<npp:ink position="4" name="Purple" appearance=".3,1,0,0" screen-frequency="150" screen-angle="45"/>
+<npp:color position="0" name="White" ocad-id="44" cmyk="0,0,0,0" knockout="1"/>
+<npp:color position="1" name="Black" ocad-id="0" cmyk="0,0,0,1" knockout="1"/>
+<npp:color position="2" name="Lower purple" ocad-id="12" cmyk=".3,1,0,0" knockout="1">
+<npp:ink-component ink="4" factor="1"/>
+</npp:color>
+<npp:color position="3" name="Purple" ocad-id="204" cmyk=".3,1,0,0" knockout="1">
+<npp:ink-component ink="4" factor="1"/>
+</npp:color>
 <npp:symdef n="1" kind="area" id="890" name="White out" fill-color="0"/>
 <npp:symdef n="2" kind="image" id="-4" name="Layout object" layer="layout"/>
 <npp:symdef n="3" kind="point" id="702" name="Control point" allow-rotation="0">

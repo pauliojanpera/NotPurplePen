@@ -657,6 +657,7 @@ namespace PurplePen
                                        (purpleOverprint && (extraCourses == null || extraCourses.Count == 0)));
             activeCourse.SetLowerLayerColor(CourseLayer.MainCourse, NormalCourseAppearance.lowerPurpleOcadId, NormalCourseAppearance.lowerPurpleColorName, purpleC, purpleM, purpleY, purpleK,
                                        (purpleOverprint && (extraCourses == null || extraCourses.Count == 0)));
+            FindPurple.SetPurpleInks(activeCourse, controller.MapDisplay, appearance);
             CourseFormatter.FormatCourseToLayout(symbolDB, activeCourseView, appearance, activeCourse, CourseLayer.MainCourse);
 
             if (showAllControls && !activeCourseDesignator.IsAllControls) {

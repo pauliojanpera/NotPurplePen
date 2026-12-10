@@ -32,8 +32,12 @@
  * OF SUCH DAMAGE.
  */
 
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
 using NUnit.Framework;
+using PurplePen;
+using PurplePen.MapModel;
 using PurplePen.ViewModels;
 
 namespace PurplePenViewModels.Tests
@@ -50,7 +54,38 @@ namespace PurplePenViewModels.Tests
         [SetUp]
         public void Initialize()
         {
+            if (UserSettings.Current == null)
+                UserSettings.Initialize(Path.Combine(TestContext.CurrentContext.WorkDirectory, "PurplePenSettings.json"));
             viewModel = new MainWindowViewModel();
+        }
+
+        [Test]
+        public void PaletteColorOrderAndInksSetTheRenderingModeOfTheMapDisplay()
+        {
+            viewModel.MapDisplay = new MapDisplay();
+            Assert.That(viewModel.MapDisplay.RenderingMode, Is.EqualTo(RenderingMode.Inks), "the default");
+
+            viewModel.SetPaletteColorOrderCommand.Execute(null);
+            Assert.That(viewModel.MapDisplay.RenderingMode, Is.EqualTo(RenderingMode.PaletteColorOrder));
+
+            viewModel.SetInksCommand.Execute(null);
+            Assert.That(viewModel.MapDisplay.RenderingMode, Is.EqualTo(RenderingMode.Inks));
+        }
+
+        [Test]
+        public void InkVisibilityTellsAChangeOfTheUserAndNotOneOfTheMapDisplay()
+        {
+            List<InkVisibility> changes = new List<InkVisibility>();
+            InkVisibility cyan = new InkVisibility(Ink.Cyan, changes.Add);
+            Assert.That(cyan.IsShown, Is.True, "an ink is shown at first");
+            Assert.That(cyan.IsProcessInk, Is.True);
+
+            cyan.SetShownAsTheMapDisplay(false);
+            Assert.That(cyan.IsShown, Is.False);
+            Assert.That(changes, Is.Empty, "the map display hid the ink");
+
+            cyan.IsShown = true;
+            Assert.That(changes, Is.EqualTo(new[] { cyan }), "the user showed the ink");
         }
 
     }
