@@ -1,0 +1,31 @@
+{
+  "updates": [
+    {
+      "title": "NotPurplePen 4.0.518.220",
+      "version": "4.0.518.220",
+      "platform": "linux-appimage-x64",
+      "channel": "beta",
+      "url": "https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.518.220-beta-linux-appimage-x64.appimage",
+      "sha256": "9cafe21f612bbb00403be53edc425e29e8ed421f1b99f0b9db930ae95c3b1f15",
+      "message": ""
+    },
+    {
+      "title": "NotPurplePen 4.0.483.220",
+      "version": "4.0.483.220",
+      "platform": "osx-arm64",
+      "channel": "beta",
+      "url": "https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.483.220-beta-osx-arm64.dmg",
+      "sha256": "897d7a09a6148affca917e792d27866d41408a718f784dba2c0426582bf604a3",
+      "message": ""
+    },
+    {
+      "title": "NotPurplePen 4.0.518.220",
+      "version": "4.0.518.220",
+      "platform": "win-x64",
+      "channel": "beta",
+      "url": "https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.518.220-beta-win-x64.exe",
+      "sha256": "98a3a786e4a21cec1c4a662274402279d4a2f2bdf88c5194604d231e55b1050b",
+      "message": ""
+    }
+  ]
+}

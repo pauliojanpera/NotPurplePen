@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NotPurplePen downloads</title>
+</head>
+<body>
+    <h1>NotPurplePen</h1>
+    <p>A fork of <a href="https://purple-pen.org">Purple Pen</a>, built for Windows, Linux and macOS.
+       Updated 2026-12-10 12:23:35 UTC.</p>
+    <h2>Releases</h2><p>Offered to installed copies as updates.</p><p>None yet.</p>
+    <h2>Prereleases</h2><p>Offered only to copies that are themselves prereleases.</p><ul><li>4.0.518.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.518.220-beta-linux-appimage-x64.appimage">notpurplepen-4.0.518.220-beta-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.518.220-beta-linux-x64.deb">notpurplepen-4.0.518.220-beta-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.518.220-beta-linux-x64.rpm">notpurplepen-4.0.518.220-beta-linux-x64.rpm</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.518.220-beta-win-x64.exe">notpurplepen-4.0.518.220-beta-win-x64.exe</a> &mdash; win-x64</li></ul><details><summary>Commit <code>8fe95d1a6ec5b4201b1302d2e5f4e69844efe6c8</code></summary><pre style="white-space: pre-wrap">Merge fix/settings-folder-on-linux, with the settings and recovery folders of Linux below the home folder when ~/.config or ~/.local/share is missing, into dev
+
+On Linux, AvPurplePen takes the folders of the settings, the recovery files and the downloads below the home folder
+also when ~/.config or ~/.local/share does not exist (ticket NPP-050):
+
+  Take the folders of the settings, the recovery files and the downloads without checking that they exist (dc232d27)
+
+The branch is rooted at upstream. The fork names the folders NotPurplePen on the lines that the branch changes in
+Program.cs and RecoveryManager.cs. The conflicts are resolved with the names of dev and the option
+SpecialFolderOption.DoNotVerify of the branch.</pre></details></li>
+<li>4.0.509.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.509.220-beta-linux-appimage-x64.appimage">notpurplepen-4.0.509.220-beta-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.509.220-beta-linux-x64.deb">notpurplepen-4.0.509.220-beta-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.509.220-beta-linux-x64.rpm">notpurplepen-4.0.509.220-beta-linux-x64.rpm</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.509.220-beta-win-x64.exe">notpurplepen-4.0.509.220-beta-win-x64.exe</a> &mdash; win-x64</li></ul><details><summary>Commit <code>91aceb8b1af7fe58d564ff0da0208a4a49bff0fe</code></summary><pre style="white-space: pre-wrap">Merge feature/settings-window, with the standalone garbage collectors left out of every build, into dev
+
+The macOS SDK signs each native library of the runtime again when it puts the library in the app bundle, and codesign
+stopped the macOS package of dev at libclrgc.dylib of .NET 10.0.16 (ticket NPP-048). The branch leaves the standalone
+garbage collectors of the runtime pack, clrgc and clrgcexp, out of the build and the publish on all platforms. The
+runtime loads one only when System.GC.Name or DOTNET_GCName names it:
+
+  Leave the standalone garbage collectors of the runtime out of every build (NPP-048) (6159188b)
+
+The branch is rooted at dev, and dev holds its earlier commits, so the merge has no conflict.</pre></details></li>
+<li>4.0.506.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.506.220-beta-linux-appimage-x64.appimage">notpurplepen-4.0.506.220-beta-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.506.220-beta-linux-x64.deb">notpurplepen-4.0.506.220-beta-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.506.220-beta-linux-x64.rpm">notpurplepen-4.0.506.220-beta-linux-x64.rpm</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.506.220-beta-win-x64.exe">notpurplepen-4.0.506.220-beta-win-x64.exe</a> &mdash; win-x64</li></ul><details><summary>Commit <code>7c27abb4cf4d926df62e9f1b22f688dd5fed8aa2</code></summary><pre style="white-space: pre-wrap">Merge feature/settings-window, with the settings window and its section New Events, into dev
+
+File &gt; Settings... (Ctrl+,) on Windows and Linux, and Settings... (Cmd+,) in the application menu on macOS, open the
+settings window (ticket NPP-048). On macOS, the menu item also operates when the welcome window is open. The first
+section of the window, New Events, shows the language of the textual control descriptions, the map standard and the
+description standard that a new event gets. OK writes them to the user settings, and Cancel does not change the
+settings file. The section writes the language only when the user selects a different language. Thus, an empty
+language setting continues to follow the program language:
+
+  Tell the settings window in the features of the fork (NPP-048) (78c66513)
+  Add the settings window, with the section New Events, to File and to the macOS application menu (NPP-048) (5c7bea7a)
+  Choose the description language of new events in a static function of the Controller (NPP-048) (e2d1cc9c)
+
+The branch is rooted at dev, so the merge has no conflict.</pre></details></li>
+<li>4.0.483.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.483.220-beta-osx-arm64.dmg">notpurplepen-4.0.483.220-beta-osx-arm64.dmg</a> &mdash; osx-arm64</li></ul><details><summary>Commit <code>fbb9833ab1b8d7c587bc129543619a07e3f4496d</code></summary><pre style="white-space: pre-wrap">Merge feature/old-dev-features, with the features of the old dev that the new dev lacked, into dev
+
+The eight commits that integration5 brought into the old dev come in again as new commits, as the
+merge of the old dev with the strategy ours left them out of the files of the new dev:
+
+  Tell the features that the fork adds to upstream in ForkFeatures.md (85b40c224)
+  Put the split command in the Item menu (c93cd1536)
+  Offer the publish dialog the image settings the two features add (36a83461b)
+  Let the image export&#39;s quality be chosen (81d9c92bb)
+  Turn a landscape course image to portrait on request (bb669f9a8)
+  Publish the chosen courses as images and PDFs (f6bc3fbde)
+  Let a description be cut into separately placed pieces (3c987ce37)
+  Let a custom colour be overprinted (ab5f01d64)
+  Expand text macros in title and text lines (48977e4ed)
+
+The branch is rooted at dev, so the merge has no conflict. The commits that ported the features to
+the new dev&#39;s code say how they meet it: the key of a fragment of a description, the place of
+autoRotate and quality after scaleRatio in CreateBitmap, and the row of the image quality.</pre></details></li></ul>
+    <h2>Upstream with this fork&rsquo;s build and bug fixes</h2><p>Purple Pen as this fork last took it from upstream, with the bug fixes this fork offers it, built and named so it can be installed beside it. Never offered as an update.</p><ul><li>4.0.512.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.512.220-base-linux-appimage-x64.appimage">notpurplepen-4.0.512.220-base-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.512.220-base-linux-x64.deb">notpurplepen-4.0.512.220-base-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.512.220-base-linux-x64.rpm">notpurplepen-4.0.512.220-base-linux-x64.rpm</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.512.220-base-osx-arm64.dmg">notpurplepen-4.0.512.220-base-osx-arm64.dmg</a> &mdash; osx-arm64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.512.220-base-win-x64.exe">notpurplepen-4.0.512.220-base-win-x64.exe</a> &mdash; win-x64</li></ul><details><summary>Commit <code>9c330e51c2587a55c4fd0b294bfca1ae5e5fc30e</code></summary><pre style="white-space: pre-wrap">Merge base, which leaves the standalone garbage collectors out of every build, into basewithfixes
+
+Leave the standalone garbage collectors of the runtime out of every build (NPP-048) (f6e4c7001)
+
+No conflict.</pre></details></li>
+<li>4.0.498.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.498.220-base-linux-appimage-x64.appimage">notpurplepen-4.0.498.220-base-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.498.220-base-linux-x64.deb">notpurplepen-4.0.498.220-base-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.498.220-base-linux-x64.rpm">notpurplepen-4.0.498.220-base-linux-x64.rpm</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.498.220-base-win-x64.exe">notpurplepen-4.0.498.220-base-win-x64.exe</a> &mdash; win-x64</li></ul><details><summary>Commit <code>085f004b819efdd5d3be255c07e5c92b51b3c75a</code></summary><pre style="white-space: pre-wrap">Merge base, which fetches the installers and the fonts from data-archives, into basewithfixes
+
+Fetch the installers and the fonts of the Tests workflow from pauliojanpera/data-archives, the new name of windows-fonts (PC-0026) (c2098d8e0)
+
+No conflict.</pre></details></li>
+<li>4.0.468.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.468.220-base-linux-appimage-x64.appimage">notpurplepen-4.0.468.220-base-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.468.220-base-linux-x64.deb">notpurplepen-4.0.468.220-base-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.468.220-base-linux-x64.rpm">notpurplepen-4.0.468.220-base-linux-x64.rpm</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.468.220-base-osx-arm64.dmg">notpurplepen-4.0.468.220-base-osx-arm64.dmg</a> &mdash; osx-arm64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.468.220-base-win-x64.exe">notpurplepen-4.0.468.220-base-win-x64.exe</a> &mdash; win-x64</li></ul><details><summary>Commit <code>08bea9eb2c465c8cfe97993eb2070df6dbd6a9c7</code></summary><pre style="white-space: pre-wrap">Merge base, which builds with the .NET SDK 10.0.1xx and keeps each channel&#39;s newest macOS package, into basewithfixes
+
+Keep each channel&#39;s newest build of every platform on the site (aeec5d8e7)
+Name the SDK, the newest patch of 10.0.1xx, in a global.json at the root (fc120d914)
+
+No conflict.
+
+Co-Authored-By: Claude Opus 5.5 &lt;noreply@anthropic.com&gt;
+Claude-Session: https://claude.ai/code/session_01WVZzdeh2KsmvTnq6K5Uoe1</pre></details></li></ul>
+    <h2>Trial builds</h2><p>A branch as it stands, packaged so it can be installed and tried. Never offered as an update.</p><ul><li>settings-folder-on-linux, 4.0.517.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-settings-folder-on-linux/notpurplepen-4.0.517.220-trial-settings-folder-on-linux-linux-appimage-x64.appimage">notpurplepen-4.0.517.220-trial-settings-folder-on-linux-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-settings-folder-on-linux/notpurplepen-4.0.517.220-trial-settings-folder-on-linux-linux-x64.deb">notpurplepen-4.0.517.220-trial-settings-folder-on-linux-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-settings-folder-on-linux/notpurplepen-4.0.517.220-trial-settings-folder-on-linux-linux-x64.rpm">notpurplepen-4.0.517.220-trial-settings-folder-on-linux-linux-x64.rpm</a> &mdash; linux-x64</li></ul><details><summary>Commit <code>99ea0c32e10488a087cfd578bdbc8486fb33c40e</code></summary><pre style="white-space: pre-wrap">Merge fix/settings-folder-on-linux into base, for a full run
+
+The fork names the folders NotPurplePen on the lines that the branch changes in Program.cs and RecoveryManager.cs. The
+conflicts are resolved with the names of base and the option SpecialFolderOption.DoNotVerify of the branch.</pre></details></li>
+<li>leave-out-standalone-gc, 4.0.511.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-leave-out-standalone-gc/notpurplepen-4.0.511.220-trial-leave-out-standalone-gc-osx-arm64.dmg">notpurplepen-4.0.511.220-trial-leave-out-standalone-gc-osx-arm64.dmg</a> &mdash; osx-arm64</li></ul><details><summary>Commit <code>b69de6303dcc1216b3782d8158a2a8e748306214</code></summary><pre style="white-space: pre-wrap">Merge fix/leave-out-standalone-gc into base, for a full run</pre></details></li>
+<li>leave-out-standalone-gc, 4.0.510.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-leave-out-standalone-gc/notpurplepen-4.0.510.220-trial-leave-out-standalone-gc-linux-appimage-x64.appimage">notpurplepen-4.0.510.220-trial-leave-out-standalone-gc-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-leave-out-standalone-gc/notpurplepen-4.0.510.220-trial-leave-out-standalone-gc-linux-x64.deb">notpurplepen-4.0.510.220-trial-leave-out-standalone-gc-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-leave-out-standalone-gc/notpurplepen-4.0.510.220-trial-leave-out-standalone-gc-linux-x64.rpm">notpurplepen-4.0.510.220-trial-leave-out-standalone-gc-linux-x64.rpm</a> &mdash; linux-x64</li></ul><details><summary>Commit <code>b69de6303dcc1216b3782d8158a2a8e748306214</code></summary><pre style="white-space: pre-wrap">Merge fix/leave-out-standalone-gc into base, for a full run</pre></details></li>
+<li>settings-window, 4.0.508.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-settings-window/notpurplepen-4.0.508.220-trial-settings-window-osx-arm64.dmg">notpurplepen-4.0.508.220-trial-settings-window-osx-arm64.dmg</a> &mdash; osx-arm64</li></ul><details><summary>Commit <code>7ad309b99945d350bf10a1bf9ec6153d252bb618</code></summary><pre style="white-space: pre-wrap">Merge feature/settings-window into dev, for a full run</pre></details></li>
+<li>settings-window, 4.0.507.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-settings-window/notpurplepen-4.0.507.220-trial-settings-window-linux-appimage-x64.appimage">notpurplepen-4.0.507.220-trial-settings-window-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-settings-window/notpurplepen-4.0.507.220-trial-settings-window-linux-x64.deb">notpurplepen-4.0.507.220-trial-settings-window-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-settings-window/notpurplepen-4.0.507.220-trial-settings-window-linux-x64.rpm">notpurplepen-4.0.507.220-trial-settings-window-linux-x64.rpm</a> &mdash; linux-x64</li></ul><details><summary>Commit <code>7ad309b99945d350bf10a1bf9ec6153d252bb618</code></summary><pre style="white-space: pre-wrap">Merge feature/settings-window into dev, for a full run</pre></details></li>
+<li>rendering-modes, 4.0.502.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-rendering-modes/notpurplepen-4.0.502.220-trial-rendering-modes-linux-appimage-x64.appimage">notpurplepen-4.0.502.220-trial-rendering-modes-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-rendering-modes/notpurplepen-4.0.502.220-trial-rendering-modes-linux-x64.deb">notpurplepen-4.0.502.220-trial-rendering-modes-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-rendering-modes/notpurplepen-4.0.502.220-trial-rendering-modes-linux-x64.rpm">notpurplepen-4.0.502.220-trial-rendering-modes-linux-x64.rpm</a> &mdash; linux-x64</li></ul><details><summary>Commit <code>b4f0577ff449d153cdc8647cc28da54398b15232</code></summary><pre style="white-space: pre-wrap">Merge feature/rendering-modes into dev, for a full run</pre></details></li></ul>
+    <h2>Notes</h2>
+    <ul>
+        <li>The downloads are served from this repository's releases, not from this site.</li>
+        <li>The .deb and .rpm packages are installed and removed by the system package manager and
+            are not offered as updates from inside the application.</li>
+        <li>The macOS disk image is not signed, so the first launch needs the usual confirmation.</li>
+    </ul>
+</body>
+</html>
