@@ -135,9 +135,11 @@ The section "Words that are not names" lists the words that are not used as name
   an OCAD process color keeps the inks below. A palette color that has the flag is an overprint color. The option
   `RenderOptions.blendOverprintedColors` draws the overprint colors with Darken, and the overprint mode
   (`OverprintMode`) tells how the drawing blends them. The inks simulate the overprinting in a rendering mode.
-- **knockout** · *knockout* — The flag of Mapper. Its intent is the inverse of the overprint flag: it removes the inks
-  below. The Mapper import sets `SymColor.OverPrint` only for a color that has a spot definition and whose knockout is
-  off.
+- **`SymColor.Knockout`** (work) · knockout · *knockout* — The flag of Mapper. Its intent is the inverse of the
+  overprint flag: it removes the inks below. In the rendering mode Inks, a palette color with the knockout erases the
+  inks below it that it has no component for. The Mapper import sets `SymColor.OverPrint` only for a color that has a
+  spot definition and whose knockout is off, and `SymColor.Knockout` only for a color that has a spot definition and
+  whose knockout is on. The other imports set no knockout.
 
 ### Coverage prototypes
 
@@ -744,14 +746,33 @@ encodings make themselves.
   `multiply`) in the modes `ByPaletteColor` and `Multiply` only. **Upstream:** the overprint effect
   (`CourseAppearance.useOcadOverprint`, `RenderOptions.blendOverprintedColors`), which blends the colors that have the
   overprint flag with Darken, and the course map always blends its colors in this way.
-- **piirtotila, väriasetus** · *rendering mode, color configuration* — A rendering mode is a color configuration of pass
-  2: the normal view, the overprinting that the inks simulate, or the separations. All the rendering modes use the same
-  intermediate layer. **Upstream:** the render options (`RenderOptions`). For example, `blendOverprintedColors` blends
-  the colors that have the overprint flag with Darken, and `colorBeginDrawExclusive` and `colorEndDrawInclusive` draw
-  only some of the colors.
+- **`RenderingMode`** (work) · piirtotila, väriasetus · *rendering mode, color configuration* — A color configuration of
+  pass 2. The two rendering modes are the palette color order (`RenderingMode.PaletteColorOrder`) and the inks
+  (`RenderingMode.Inks`). All the rendering modes use the same intermediate layer, and the transparency group of a
+  palette color is the same in each: only the blending color space changes. The render options keep the rendering mode
+  (`RenderOptions.renderingMode`), whose default is the palette color order. The map display keeps it too
+  (`MapDisplay.RenderingMode`), whose default is the inks, and the View menu sets it. An encoding that does not compose
+  by inks (`IInkCompositionEncoding`), and a graphics target without an encoding, draw each mode as the palette color
+  order. **Upstream:** the render options (`RenderOptions`). For example, `blendOverprintedColors` blends the colors
+  that have the overprint flag with Darken, and `colorBeginDrawExclusive` and `colorEndDrawInclusive` draw only some of
+  the colors.
+- **`RenderingMode.PaletteColorOrder`** (work) · paletin värijärjestys · *palette color order* — The rendering mode in
+  which each palette color composites as one color, in palette order. The Skia encoding converts the color C of each
+  palette color with the color conversion of the drawing, and blends in RGB, as upstream draws. The PDF and SVG
+  encodings draw only this mode. The View menu calls it *Palette Color Order* (*Paletin värijärjestys*).
+- **`RenderingMode.Inks`** (work) · musteet, musteittainen piirtotila · *inks* — The rendering mode in which the palette
+  colors split into their inks (`TransparencyGroup.InkComponents`), and the coverage of each ink is its ink separation.
+  The group of a palette color composites in the blending color space of each of its inks. The shares of the visible
+  process inks in a pixel convert together, as one CMYK color, with the color conversion of the drawing. The ink
+  separation of each visible spot ink is tinted with the CMYK appearance of the ink and multiplied into the image. The
+  drawing shows the inks that the render options name (`RenderOptions.visibleInks`), or all the inks. With only the
+  process inks (`RenderOptions.processInksOnly`), each palette color is the process inks of its color C. The View menu
+  calls it *Inks* (*Musteet*), and has a check box for each ink below it. The Skia encoding composes the inks
+  (`SkiaInkComposition`).
 - **typistys** · *depth reduction* — The reduction of the ink separation of an ink to 1 bit in each sample. The TIFF of
   the image export (`ExportBitmap.CreateSeparatedTiff`) reduces the separations of the process inks, which it draws in
-  the normal view, with the CMYK value of each palette color as the shares of the process inks.
+  the rendering mode Inks with only the process inks (`RenderOptions.processInksOnly`): each palette color is the
+  process inks of its CMYK value.
 - **`DepthReductionMethod`** (work) · typistysmenetelmä · *depth reduction method* — It reduces a share of 8 bits to 1
   bit in each sample. Draft 031 lets an ink carry its method. No ink carries one, so each process ink has its default
   method (`DepthReductionMethod.OfProcessInk`).
