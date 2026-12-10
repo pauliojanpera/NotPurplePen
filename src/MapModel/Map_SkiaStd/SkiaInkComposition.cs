@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 
 namespace PurplePen.MapModel
 {
@@ -20,9 +21,11 @@ namespace PurplePen.MapModel
     // erases the inks that it has no component for. What is drawn beside the palette stack is drawn offscreen, erases the
     // inks below it and is drawn on the canvas; when the drawing has only the process inks, it gives the shares of cyan,
     // magenta and yellow as the complements of its red, green and blue instead, and is not drawn on the canvas. When the
-    // composition ends, the ink separation of each ink is tinted with the CMYK appearance of the ink, with the color
-    // converter of the target, and multiplied into the canvas. Only the visible inks have ink separations: the separation of
-    // one ink does not depend on the others.
+    // composition ends, the shares of the process inks in each pixel are converted together, as one CMYK color, with the
+    // color converter of the target, so that a palette color of the process inks looks as in the rendering mode
+    // PaletteColorOrder, and the ink separation of each spot ink is tinted with the CMYK appearance of the ink; the colors
+    // are multiplied into the canvas. Only the visible inks have ink separations: the separation of one ink does not depend
+    // on the others.
     internal sealed class SkiaInkComposition : IDisposable
     {
         // The channels of a raster that hold inks: red, green and blue.
@@ -145,11 +148,14 @@ namespace PurplePen.MapModel
             }
         }
 
-        // Tint the ink separation of each ink with the CMYK appearance of the ink, and multiply it into the canvas.
+        // Compose the inks into the canvas: the process inks of each pixel converted together, and each spot ink tinted
+        // with its CMYK appearance, multiplied into the canvas.
         public void ComposeIntoCanvas()
         {
             if (IsEmpty)
                 return;
+
+            ComposeProcessInksIntoCanvas();
 
             SKRectI all = new SKRectI(0, 0, bounds.Width, bounds.Height);
             foreach (InkRaster raster in rasters) {
@@ -157,7 +163,7 @@ namespace PurplePen.MapModel
                 using (SKImage image = SKImage.FromPixels(pixels)) {
                     for (int channel = 0; channel < ChannelsOfRaster; ++channel) {
                         Ink ink = raster.Inks[channel];
-                        if (ink == null)
+                        if (ink == null || ink.IsProcessInk)
                             continue;
 
                         using (SKColorFilter channelAsGray = SKColorFilter.CreateColorMatrix(GetMatrixOfChannelAsGray(channel)))
@@ -169,6 +175,68 @@ namespace PurplePen.MapModel
                             });
                     }
                 }
+            }
+        }
+
+        // Convert the shares of the visible process inks in each pixel together, as one CMYK color, with the color
+        // converter of the target and without its intensity, which the shares already have, and multiply the colors into
+        // the canvas. A pixel without process inks is white, and leaves the canvas as it is. The rows are converted in
+        // parallel, and each worker keeps the colors that it converted, by the lightnesses of the four inks, as the
+        // pixels of a map repeat few colors.
+        private void ComposeProcessInksIntoCanvas()
+        {
+            InkSlot[] processSlots = new InkSlot[Ink.ProcessInks.Count];
+            bool hasProcessInk = false;
+            for (int i = 0; i < processSlots.Length; ++i)
+                hasProcessInk |= slots.TryGetValue(Ink.ProcessInks[i], out processSlots[i]);
+            if (!hasProcessInk)
+                return;
+
+            int width = bounds.Width, height = bounds.Height;
+            using (SKBitmap colors = new SKBitmap(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Premul)))
+            using (SKPixmap colorPixels = colors.PeekPixels()) {
+                SKPixmap[] inkPixels = new SKPixmap[processSlots.Length];
+                try {
+                    for (int i = 0; i < processSlots.Length; ++i) {
+                        if (processSlots[i].Raster != null)
+                            inkPixels[i] = processSlots[i].Raster.Bitmap.PeekPixels();
+                    }
+
+                    Parallel.For(0, height, () => new Dictionary<uint, uint>(), (y, state, converted) => {
+                        Span<uint> row = MemoryMarshal.Cast<byte, uint>(colorPixels.GetPixelSpan().Slice(y * colorPixels.RowBytes, width * 4));
+                        Span<byte> lightnesses = stackalloc byte[4];
+                        for (int x = 0; x < width; ++x) {
+                            for (int i = 0; i < 4; ++i) {
+                                lightnesses[i] = (inkPixels[i] != null)
+                                    ? inkPixels[i].GetPixelSpan()[y * inkPixels[i].RowBytes + x * 4 + processSlots[i].Channel]
+                                    : (byte)255;
+                            }
+
+                            uint key = MemoryMarshal.Read<uint>(lightnesses);
+                            uint color;
+                            if (key == uint.MaxValue) {
+                                color = uint.MaxValue;
+                            }
+                            else if (!converted.TryGetValue(key, out color)) {
+                                SKColor rgb = target.ConvertColorAtFullIntensity(CmykColor.FromCmyk(1 - lightnesses[0] / 255F, 1 - lightnesses[1] / 255F,
+                                                                                                    1 - lightnesses[2] / 255F, 1 - lightnesses[3] / 255F));
+                                color = (uint)rgb.Red | ((uint)rgb.Green << 8) | ((uint)rgb.Blue << 16) | 0xFF000000u;
+                                converted.Add(key, color);
+                            }
+                            row[x] = color;
+                        }
+                        return converted;
+                    }, converted => { });
+                }
+                finally {
+                    foreach (SKPixmap pixmap in inkPixels) {
+                        if (pixmap != null)
+                            pixmap.Dispose();
+                    }
+                }
+
+                using (SKImage image = SKImage.FromPixels(colorPixels))
+                    DrawOnCanvas(image, new SKRectI(0, 0, width, height), paint => paint.BlendMode = SKBlendMode.Multiply);
             }
         }
 

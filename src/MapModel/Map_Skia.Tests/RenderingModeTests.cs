@@ -170,21 +170,24 @@ namespace Map_Skia.Tests
         }
 
         [Test]
-        public void ProcessColorWithoutBlackLooksAsInPaletteColorOrderWithThePlainConversion()
+        public void ProcessColorLooksAsInPaletteColorOrder()
         {
-            // The plain conversion of a color without black, 1 − s in red, green and blue, is the product of the tints of its
-            // inks.
+            // The shares of the process inks of a pixel are converted together, so a palette color of the process inks has
+            // the color that the conversion gives it in the palette color order: here the plain conversion, in which black
+            // adds to cyan, magenta and yellow, 1 − (s + k), and does not multiply.
             Map map = CreateMap();
-            using (map.Write())
+            using (map.Write()) {
                 AddArea(map, AddProcessColor(map, "Purple", 0.35F, 0.85F, 0, 0), 0, 0);
+                AddArea(map, AddProcessColor(map, "Brown", 0, 0.56F, 1, 0.18F), 10, 0);
+            }
 
             RenderOptions inks = CreateOptions(null);
             RenderOptions paletteColorOrder = CreateOptions(null);
             paletteColorOrder.renderingMode = RenderingMode.PaletteColorOrder;
-            SKColor byInks = Draw(map, inks).At(1, 1), byPaletteColorOrder = Draw(map, paletteColorOrder).At(1, 1);
-            Assert.AreEqual(byPaletteColorOrder.Red, byInks.Red, 1, "red");
-            Assert.AreEqual(byPaletteColorOrder.Green, byInks.Green, 1, "green");
-            Assert.AreEqual(byPaletteColorOrder.Blue, byInks.Blue, 1, "blue");
+            Rendering byInks = Draw(map, inks), byPaletteColorOrder = Draw(map, paletteColorOrder);
+            AssertPixel(byPaletteColorOrder.At(1, 1), byInks.At(1, 1), "purple");
+            AssertPixel(byPaletteColorOrder.At(11, 1), byInks.At(11, 1), "brown");
+            AssertPixel(new SKColor(209, 66, 0), byInks.At(11, 1), "brown, 1 − (0.56 + 0.18) in green");
         }
 
         [Test]
