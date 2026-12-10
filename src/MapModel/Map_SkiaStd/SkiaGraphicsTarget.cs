@@ -156,8 +156,31 @@ namespace PurplePen.MapModel
                 cmykColor = CmykColor.FromCmyka(cmykColor.Cyan * intensity, cmykColor.Magenta * intensity, cmykColor.Yellow * intensity, cmykColor.Black * intensity, cmykColor.Alpha);
             }
 
+            return ConvertColorAtFullIntensity(cmykColor);
+        }
+
+        // Convert a color with the color converter of the target, without its intensity.
+        // cmykColor: the color.
+        internal SKColor ConvertColorAtFullIntensity(CmykColor cmykColor)
+        {
             Color sysColor = colorConverter.ToColor(cmykColor);
             return new SKColor(sysColor.R, sysColor.G, sysColor.B, sysColor.A);
+        }
+
+        // Make a drawing of the target on another canvas, which the target draws on until the drawing ends: the encoding
+        // draws offscreen what is drawn beside the palette stack (SkiaInkComposition).
+        // other: the canvas, with the transformation and the clip that the drawing starts from.
+        // draw: the drawing.
+        internal void DrawOnCanvas(SKCanvas other, Action draw)
+        {
+            SKCanvas own = canvas;
+            canvas = other;
+            try {
+                draw();
+            }
+            finally {
+                canvas = own;
+            }
         }
 
 
@@ -622,11 +645,6 @@ namespace PurplePen.MapModel
 
                 if (intensity < 1.0F) {
                     paint.ColorFilter = SKColorFilter.CreateLighting((SKColor) new SKColorF(intensity, intensity, intensity), (SKColor) new SKColorF(1.0F - intensity, 1.0F - intensity, 1.0F - intensity));
-                }
-
-                if (colorConverter is IBitmapColorConverter bitmapColorConverter) {
-                    SKColorFilter matrixFilter = SKColorFilter.CreateColorMatrix(bitmapColorConverter.BitmapColorMatrix);
-                    paint.ColorFilter = (paint.ColorFilter == null) ? matrixFilter : SKColorFilter.CreateCompose(matrixFilter, paint.ColorFilter);
                 }
 
                 if (bm is Skia_Image) {

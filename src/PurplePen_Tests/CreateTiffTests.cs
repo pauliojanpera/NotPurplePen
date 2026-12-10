@@ -201,20 +201,6 @@ namespace PurplePen.Tests
         }
 
         [TestMethod]
-        public void ProcessSeparationColorConvertersGiveTheSharesOfTheInks()
-        {
-            CmykColor color = CmykColor.FromCmyka(0.2F, 0.4F, 0.6F, 0.8F, 0.5F);
-            Color cyanMagentaYellow = ProcessSeparationColorConverters.CyanMagentaYellow.ToColor(color);
-            Assert.AreEqual(Color.FromArgb(128, 204, 153, 102), cyanMagentaYellow);
-            Color black = ProcessSeparationColorConverters.Black.ToColor(color);
-            Assert.AreEqual(Color.FromArgb(128, 51, 51, 51), black);
-
-            Assert.IsNotInstanceOfType(ProcessSeparationColorConverters.CyanMagentaYellow, typeof(IBitmapColorConverter));
-            float[] matrix = ((IBitmapColorConverter)ProcessSeparationColorConverters.Black).BitmapColorMatrix;
-            CollectionAssert.AreEqual(new float[] { 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0 }, matrix);
-        }
-
-        [TestMethod]
         public void SeparatedTiffWriterWritesWhatThePrintQueueTakes()
         {
             const int width = 70, height = 130;
@@ -253,7 +239,7 @@ namespace PurplePen.Tests
         public void CopyRowRgbGivesTheColorsOfGetPixel()
         {
             using (IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(7, 3, Color.White)) {
-                using (IBitmapGraphicsTarget target = bitmap.GetGraphicsTarget(false, ProcessSeparationColorConverters.CyanMagentaYellow)) {
+                using (IBitmapGraphicsTarget target = bitmap.GetGraphicsTarget(false, DefaultColorConverter.Instance)) {
                     object brush = new object();
                     target.CreateSolidBrush(brush, CmykColor.FromCmyk(0.1F, 0.5F, 0.9F, 0));
                     target.FillRectangle(brush, new RectangleF(2, 0, 3, 2));
@@ -267,7 +253,7 @@ namespace PurplePen.Tests
                         CollectionAssert.AreEqual(new byte[] { pixel.R, pixel.G, pixel.B }, rgb.Skip(3 * x).Take(3).ToArray(), $"({x}, {y})");
                     }
                 }
-                Color expected = ProcessSeparationColorConverters.CyanMagentaYellow.ToColor(CmykColor.FromCmyk(0.1F, 0.5F, 0.9F, 0));
+                Color expected = DefaultColorConverter.Instance.ToColor(CmykColor.FromCmyk(0.1F, 0.5F, 0.9F, 0));
                 Assert.AreEqual(expected.ToArgb(), bitmap.GetPixel(3, 1).ToArgb());
             }
         }
