@@ -2695,7 +2695,9 @@ namespace PurplePen.MapModel
                     continue;
 
                 List<Symbol> shownSymbols = renderOpts.showSymbolBounds ? new List<Symbol>() : null;
-                TransparencyGroup group = new TransparencyGroup(color, color.Opacity, TransparencyGroup.GetBlendMode(color, renderOpts.overprintMode), renderOpts.minResolution,
+                IReadOnlyList<InkComponent> inkComponents = (renderOpts.renderingMode == RenderingMode.Inks) ? GetInkComponentsOfGroup(color, renderOpts) : noInkComponents;
+                TransparencyGroup group = new TransparencyGroup(color, renderOpts.renderingMode, inkComponents, color.Opacity,
+                                                                TransparencyGroup.GetBlendMode(color, renderOpts.overprintMode), renderOpts.minResolution,
                                                                 renderOpts.usePatternBitmaps, renderOpts.patternsWithEachArea, renderOpts.useUnionForm,
                                                                 SelectSymbolCoverages(separation, rect, throwOnCancel, shownSymbols),
                                                                 separation);
@@ -2709,6 +2711,27 @@ namespace PurplePen.MapModel
                 if (throwOnCancel != null)
                     throwOnCancel();
             }
+        }
+
+        // The ink components of the transparency group of a palette color in the rendering mode PaletteColorOrder, which
+        // writes none.
+        private static readonly IReadOnlyList<InkComponent> noInkComponents = Array.AsReadOnly(new InkComponent[0]);
+
+        // The inks that the transparency group of a palette color writes in the rendering mode Inks
+        // (TransparencyGroup.InkComponents): the ink components of a palette color with a spot definition, and otherwise,
+        // or when the drawing has only the process inks, the process inks with the CMYK values of its color C as their
+        // shares, as the color C is drawn in the rendering mode PaletteColorOrder.
+        // color: the palette color.
+        // renderOpts: the render options of the drawing.
+        private static IReadOnlyList<InkComponent> GetInkComponentsOfGroup(SymColor color, RenderOptions renderOpts)
+        {
+            if (color.HasSpotDefinition && !renderOpts.processInksOnly)
+                return color.InkComponents;
+
+            CmykColor cmyk = color.ColorValue;
+            return Array.AsReadOnly(new InkComponent[] {
+                new InkComponent(Ink.Cyan, InkComponent.BoundFactor(cmyk.Cyan)), new InkComponent(Ink.Magenta, InkComponent.BoundFactor(cmyk.Magenta)),
+                new InkComponent(Ink.Yellow, InkComponent.BoundFactor(cmyk.Yellow)), new InkComponent(Ink.Black, InkComponent.BoundFactor(cmyk.Black)) });
         }
 
         // The palette color coverages of the symbols of a palette separation that the rectangle of a drawing can show, in
@@ -3418,6 +3441,15 @@ namespace PurplePen.MapModel
         public RenderTemplateOption renderTemplates; // how templates (either OCAD or bitmap) will be displayed. Recursively applies to OCAD templates.
         public OverprintMode overprintMode; // the blend mode that the drawing applies to the palette colors (OverprintMode). A
                                             // graphics target without an encoding applies only Darken, to the overprint colors.
+        public RenderingMode renderingMode; // the color configuration of pass 2 (RenderingMode). An encoding that does not
+                                            // compose by inks (IInkCompositionEncoding), and a graphics target without an
+                                            // encoding, draw each mode as PaletteColorOrder.
+        public ICollection<Ink> visibleInks;  // the inks whose ink separations the rendering mode Inks multiplies into the
+                                              // image, or null for all inks.
+        public bool processInksOnly;        // if true, the drawing has only the process inks: each palette color is the
+                                            // process inks of its CMYK value, and what is drawn beside the palette stack
+                                            // gives the shares of cyan, magenta and yellow as the complements of its red,
+                                            // green and blue, and no black (the process separations of the TIFF export).
 
         // These options allow drawing just some colors (layers) of the maps.
         public int? colorBeginDrawExclusive; // If null, start drawing at the bottom, otherwise draw beginning after this color.

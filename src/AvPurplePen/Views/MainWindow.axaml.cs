@@ -7,6 +7,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
@@ -14,6 +15,8 @@ using AvUtil;
 using PurplePen;
 using PurplePen.ViewModels;
 using System;
+using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Drawing;
 using System.Globalization;
 using System.Linq;
@@ -93,14 +96,86 @@ namespace AvPurplePen.Views
             if (subscribedViewModel != null) {
                 subscribedViewModel.ExitRequested -= ViewModel_ExitRequested;
                 subscribedViewModel.ReloadInitialScreenRequested -= ViewModel_ReloadInitialScreenRequested;
+                subscribedViewModel.Inks.CollectionChanged -= ViewModel_InksChanged;
                 subscribedViewModel = null;
             }
 
             if (DataContext is MainWindowViewModel viewModel) {
                 viewModel.ExitRequested += ViewModel_ExitRequested;
                 viewModel.ReloadInitialScreenRequested += ViewModel_ReloadInitialScreenRequested;
+                viewModel.Inks.CollectionChanged += ViewModel_InksChanged;
                 subscribedViewModel = viewModel;
             }
+            UpdateInkItems();
+        }
+
+        // The check boxes of the inks below the item Inks of the View menu, which UpdateInkItems made.
+        private readonly List<NativeMenuItem> inkItems = new List<NativeMenuItem>();
+
+        // The inks of the palette stack changed in the ViewModel: make their check boxes again.
+        private void ViewModel_InksChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            UpdateInkItems();
+        }
+
+        // Make a check box for each ink of the ViewModel (MainWindowViewModel.Inks) below the item Inks of the View menu,
+        // in place of those made before: NativeMenu has no items source. A check box shows whether the rendering mode Inks
+        // shows the ink, and is enabled in that mode. The process inks have translated names, and the spot inks the names
+        // that their maps give them.
+        private void UpdateInkItems()
+        {
+            NativeMenu? mainMenu = NativeMenu.GetMenu(this);
+            if (mainMenu == null)
+                return;
+            (NativeMenu? viewMenu, NativeMenuItem? inksItem) = FindMarkedItem(mainMenu, "inks");
+            if (viewMenu == null || inksItem == null)
+                return;
+
+            foreach (NativeMenuItem item in inkItems)
+                viewMenu.Items.Remove(item);
+            inkItems.Clear();
+
+            if (subscribedViewModel == null)
+                return;
+
+            int index = viewMenu.Items.IndexOf(inksItem);
+            foreach (InkVisibility ink in subscribedViewModel.Inks) {
+                NativeMenuItem item = new NativeMenuItem() { ToggleType = MenuItemToggleType.CheckBox };
+                if (ink.IsProcessInk)
+                    item.Bind(NativeMenuItem.HeaderProperty, new Binding(nameof(LocalizedString.Value)) { Source = LocalizedStringManager.Instance.GetLocalizedString(ProcessInkNameKey(ink.Name)) });
+                else
+                    item.Header = ink.Name;
+                item.Bind(NativeMenuItem.IsCheckedProperty, new Binding(nameof(InkVisibility.IsShown)) { Source = ink, Mode = BindingMode.TwoWay });
+                item.Bind(NativeMenuItem.IsEnabledProperty, new Binding(nameof(MainWindowViewModel.InksRenderingMode)) { Source = subscribedViewModel });
+                viewMenu.Items.Insert(++index, item);
+                inkItems.Add(item);
+            }
+        }
+
+        // The key of the translated name of a process ink (Ink.ProcessInks), by its name.
+        // name: the name of the process ink.
+        private static string ProcessInkNameKey(string name)
+        {
+            return "MainFrame_" + name.ToLowerInvariant() + "InkMenu_Text";
+        }
+
+        // Find the item of a menu, or of its submenus, that has a mark (MenuMarks), and the menu that holds it.
+        // menu: the menu.
+        // mark: the mark.
+        private static (NativeMenu?, NativeMenuItem?) FindMarkedItem(NativeMenu menu, string mark)
+        {
+            foreach (NativeMenuItemBase itemBase in menu.Items) {
+                if (itemBase is NativeMenuItem item) {
+                    if (MenuMarks.GetMark(item) == mark)
+                        return (menu, item);
+                    if (item.Menu != null) {
+                        (NativeMenu?, NativeMenuItem?) found = FindMarkedItem(item.Menu, mark);
+                        if (found.Item1 != null)
+                            return found;
+                    }
+                }
+            }
+            return (null, null);
         }
 
         // Raised by the ViewModel when the current file has been closed but a new event could not be

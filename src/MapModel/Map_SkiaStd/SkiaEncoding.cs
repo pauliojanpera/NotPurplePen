@@ -25,13 +25,19 @@ namespace PurplePen.MapModel
     // area: it is a pattern brush of its pattern tile where the old drawing used a pattern brush, and the expansion of its
     // coverage prototype inside the clip of the area otherwise. The encoding does not keep the results of its own
     // conversions over the groups: the bitmaps of the pattern brushes are made for each group.
-    public sealed class SkiaEncoding : IPaletteStackEncoding, IDisposable
+    // In the rendering mode Inks, the encoding writes the groups into the ink separations of the ink composition of the
+    // drawing (SkiaInkComposition).
+    public sealed class SkiaEncoding : IPaletteStackEncoding, IInkCompositionEncoding, IDisposable
     {
         private readonly Skia_GraphicsTarget target;
 
         // The fonts of the text runs, by family, size and effects, which the encoding keeps as its graphics target keeps its
         // fonts, until it is disposed.
         private readonly Dictionary<(string, float, TextEffects), SkiaFont> fonts = new Dictionary<(string, float, TextEffects), SkiaFont>();
+
+        // The open ink composition of a drawing, or null, and the number of the compositions open within one another.
+        private SkiaInkComposition inkComposition;
+        private int inkCompositionDepth;
 
         // Make the encoding of a Skia graphics target.
         // target: the graphics target, whose canvas the encoding writes.
@@ -40,12 +46,24 @@ namespace PurplePen.MapModel
             this.target = target;
         }
 
-        // Write the transparency group of a palette color on the canvas, over what is drawn there.
+        // Write the transparency group of a palette color on the canvas, over what is drawn there. In the rendering mode
+        // Inks, the group goes into the ink separations of the open ink composition, or of a composition of the group
+        // alone when none is open.
         // group: the transparency group.
         public void WriteTransparencyGroup(TransparencyGroup group)
         {
             if (group == null)
                 throw new ArgumentNullException(nameof(group));
+
+            if (group.RenderingMode == RenderingMode.Inks) {
+                bool isOwnComposition = (inkComposition == null);
+                if (isOwnComposition)
+                    BeginInkComposition(new InkComposition(null, false));
+                inkComposition.WriteGroup(group);
+                if (isOwnComposition)
+                    EndInkComposition(true);
+                return;
+            }
 
             SKCanvas canvas = target.Canvas;
             int saveCount = canvas.SaveCount;
@@ -64,32 +82,98 @@ namespace PurplePen.MapModel
                 contentBlendMode = (group.BlendMode == ColorBlendMode.Darken) ? SKBlendMode.Darken : target.CurrentBlendMode;
             }
 
+            try {
+                WriteContent(canvas, group, target.ConvertColor(group.Color.ColorValue), contentBlendMode, null);
+            }
+            finally {
+                canvas.RestoreToCount(saveCount);
+            }
+        }
+
+        // Write the content of a transparency group on a canvas: its palette color coverages in their order, in one color
+        // and with one blend mode, antialiased as the target draws now.
+        // canvas: the canvas, with the transformation of the drawing.
+        // group: the transparency group.
+        // color: the color of the content.
+        // blendMode: the blend mode with which the content is drawn.
+        // addBounds: when not null, gets before each palette color coverage that is written the bounds, in the coordinates
+        //   of the canvas, of what it writes: the bounding box of its symbol, or the bounds of its area cluster.
+        internal void WriteContent(SKCanvas canvas, TransparencyGroup group, SKColor color, SKBlendMode blendMode, Action<RectangleF> addBounds)
+        {
             List<IDisposable> brushes = new List<IDisposable>();
             Dictionary<(PatternTile, int, int), PatternBrush> brushPaints = new Dictionary<(PatternTile, int, int), PatternBrush>();
             HashSet<AreaCluster> writtenClusters = new HashSet<AreaCluster>();
             try {
-                using (ShapeWriter writer = new ShapeWriter(canvas, target.ConvertColor(group.Color.ColorValue), target.AntiAlias, contentBlendMode, this)) {
+                using (ShapeWriter writer = new ShapeWriter(canvas, color, target.AntiAlias, blendMode, this)) {
                     foreach (SymbolCoverage coverage in group.SymbolCoverages) {
                         if (coverage.Prototype == CoveragePrototype.FullCoverage) {
+                            if (addBounds != null)
+                                addBounds(coverage.Symbol.BoundingBox);
                             writer.Write(coverage.GetClippingObjects(group.Resolution));
                             continue;
                         }
 
                         AreaCluster cluster = group.GetAreaCluster(coverage);
                         if (cluster.SymbolCoverages.Count == 1) {
+                            if (addBounds != null)
+                                addBounds(coverage.Symbol.BoundingBox);
                             foreach (ClippingObject area in coverage.ClippingObjects)
                                 WritePatternFill(writer, group, coverage, area, null, brushPaints, brushes);
                         }
                         else if (writtenClusters.Add(cluster)) {
+                            if (addBounds != null)
+                                addBounds(cluster.Bounds);
                             WritePatternFill(writer, group, cluster.SymbolCoverages[0], cluster.Union, cluster.Bounds, brushPaints, brushes);
                         }
                     }
                 }
             }
             finally {
-                canvas.RestoreToCount(saveCount);
                 foreach (IDisposable brush in brushes)
                     brush.Dispose();
+            }
+        }
+
+        // Open the ink composition of a drawing, or a composition within the open one.
+        // composition: the settings of the composition, which apply when it is the outermost.
+        public void BeginInkComposition(InkComposition composition)
+        {
+            if (composition == null)
+                throw new ArgumentNullException(nameof(composition));
+
+            if (inkCompositionDepth == 0)
+                inkComposition = new SkiaInkComposition(target, this, composition);
+            ++inkCompositionDepth;
+        }
+
+        // Draw what the drawing draws beside the palette stack, in its place among the palette colors.
+        // draw: the drawing, which draws on the graphics target of the encoding.
+        public void DrawBesideInks(Action draw)
+        {
+            if (draw == null)
+                throw new ArgumentNullException(nameof(draw));
+
+            if (inkComposition != null)
+                inkComposition.DrawBeside(draw);
+            else
+                draw();
+        }
+
+        // Close a composition: the outermost composes the inks into the canvas, or drops them.
+        // compose: whether the inks are composed into the canvas.
+        public void EndInkComposition(bool compose)
+        {
+            if (inkCompositionDepth == 0)
+                throw new InvalidOperationException("No ink composition is open.");
+
+            --inkCompositionDepth;
+            if (inkCompositionDepth == 0) {
+                SkiaInkComposition ended = inkComposition;
+                inkComposition = null;
+                using (ended) {
+                    if (compose)
+                        ended.ComposeIntoCanvas();
+                }
             }
         }
 
@@ -111,7 +195,7 @@ namespace PurplePen.MapModel
         private void WritePatternFill(ShapeWriter writer, TransparencyGroup group, SymbolCoverage coverage, ClippingObject clippingObject, RectangleF? clusterBounds,
                                       Dictionary<(PatternTile, int, int), PatternBrush> brushPaints, List<IDisposable> brushes)
         {
-            SKCanvas canvas = target.Canvas;
+            SKCanvas canvas = writer.Canvas;
             FilledShape area = clippingObject as FilledShape;
             PathShape areaPath = (area != null) ? area.Shape as PathShape : null;
             if (areaPath == null || area.Placement.Steps.Count != 0)
@@ -152,7 +236,7 @@ namespace PurplePen.MapModel
                                        Dictionary<(PatternTile, int, int), PatternBrush> brushPaints, List<IDisposable> brushes)
         {
             Size bitmapSize = tile.GetBitmapSize(resolution);
-            SKCanvas canvas = target.Canvas;
+            SKCanvas canvas = writer.Canvas;
             Matrix placement = tile.GetBrushPlacement(coverage.Symbol);
             float[] elements = placement.Elements;
             bool turns = !(elements[0] == 1 && elements[1] == 0 && elements[2] == 0 && elements[3] == 1);
@@ -316,9 +400,15 @@ namespace PurplePen.MapModel
             }
         }
 
-        // Dispose the fonts that the encoding made.
+        // Dispose the fonts that the encoding made, and the ink separations of a composition that is still open.
         public void Dispose()
         {
+            if (inkComposition != null) {
+                inkComposition.Dispose();
+                inkComposition = null;
+                inkCompositionDepth = 0;
+            }
+
             foreach (SkiaFont font in fonts.Values)
                 font.Dispose();
             fonts.Clear();
@@ -356,6 +446,12 @@ namespace PurplePen.MapModel
                 fillPaint.IsStroke = false;
                 fillPaint.IsAntialias = antiAlias;
                 fillPaint.BlendMode = blendMode;
+            }
+
+            // The canvas on which the writer writes.
+            public SKCanvas Canvas
+            {
+                get { return canvas; }
             }
 
             // Whether the shapes are antialiased.

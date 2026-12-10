@@ -69,6 +69,7 @@ namespace PurplePen.MapModel
         private ReadOnlyCollection<InkComponent> spotComposition;   // The spot inks of this palette color, or null.
         private float opacity = 1;
         private ColorBlendMode blendMode = ColorBlendMode.Normal;
+        private bool knockout;
 
         public string Name { get { return name; } set {this.name = value; }}
         public Map ContainingMap { get { return map; }}
@@ -143,6 +144,7 @@ namespace PurplePen.MapModel
             this.spotComposition = other.spotComposition;
             this.opacity = other.opacity;
             this.blendMode = other.blendMode;
+            this.knockout = other.knockout;
             return this;
 		}
 
@@ -255,6 +257,21 @@ namespace PurplePen.MapModel
                 Debug.Assert(map == null, "Cannot change the blend mode after being attached to a map");
                 Debug.Assert(!IsSpecialLayer);
                 blendMode = value;
+            }
+        }
+
+        // Whether this palette color erases the inks below it that it has no component for, as the knockout of a color of
+        // OpenOrienteering Mapper erases them in its ink separations. Without it, such an ink is left as it is. The
+        // rendering mode Inks applies it (RenderingMode.Inks). It is apart from the overprint flag: the Mapper import gives
+        // it to a palette color with a spot definition whose knockout is on, and OCAD has no such flag.
+        public bool Knockout
+        {
+            get { return knockout; }
+            set
+            {
+                Debug.Assert(map == null, "Cannot change the knockout after being attached to a map");
+                Debug.Assert(!IsSpecialLayer);
+                knockout = value;
             }
         }
 

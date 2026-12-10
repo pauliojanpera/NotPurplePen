@@ -193,6 +193,7 @@ namespace Map_Skia.Tests
                                               Flag("overprint", false));
                 color.Opacity = Float("opacity", 1);
                 color.BlendMode = Enumeration("blend-mode", ColorBlendMode.Normal);
+                color.Knockout = Flag("knockout", false);
                 string spotInk = Text("spot-ink");
                 if (spotInk != null)
                     color.SetSpotInk(inks[int.Parse(spotInk, CultureInfo.InvariantCulture)]);

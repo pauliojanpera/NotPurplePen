@@ -7,9 +7,11 @@ using PurplePen.Graphics2D;
 using PurplePen.MapModel;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 
@@ -129,6 +131,10 @@ namespace PurplePen.ViewModels
 
             // Update checked status of Quality.
             HighQualityMapDisplay = MapDisplay?.AntiAlias ?? true;
+
+            // Update checked status of the rendering mode, and the inks of the palette stack below Inks.
+            InksRenderingMode = (MapDisplay?.RenderingMode ?? RenderingMode.Inks) == RenderingMode.Inks;
+            UpdateInks();
 
             // Update checked status of Show All Controls.
             ViewAllControlsChecked = controller.ShowAllControls;
@@ -625,6 +631,63 @@ namespace PurplePen.ViewModels
 
         [ObservableProperty]
         bool highQualityMapDisplay;
+
+        /// <summary>
+        /// Draws the map in the palette color order: each palette color as one color, in the order of the palette stack.
+        /// </summary>
+        [RelayCommand]
+        private void SetPaletteColorOrder()
+        {
+            SetRenderingMode(RenderingMode.PaletteColorOrder);
+        }
+
+        /// <summary>
+        /// Draws the map by inks: the ink separations of the inks that are shown, multiplied into the image.
+        /// </summary>
+        [RelayCommand]
+        private void SetInks()
+        {
+            SetRenderingMode(RenderingMode.Inks);
+        }
+
+        private void SetRenderingMode(RenderingMode renderingMode)
+        {
+            if (MapDisplay == null) { return; }
+
+            MapDisplay.RenderingMode = renderingMode;
+        }
+
+        // Whether the map display draws by inks: the check marks of Palette Color Order and Inks in the View menu.
+        [ObservableProperty]
+        bool inksRenderingMode = true;
+
+        // The inks of the palette stack of the map display, each with whether the rendering mode Inks shows it: the check
+        // boxes below Inks in the View menu, which the view makes from this list.
+        public ObservableCollection<InkVisibility> Inks { get; } = new();
+
+        // Make the inks of the View menu the inks of the palette stack of the map display, the process inks first, each
+        // checked unless the map display hides it. The list changes only when the inks change.
+        private void UpdateInks()
+        {
+            IReadOnlyList<Ink> inks = (MapDisplay != null) ? MapDisplay.Inks : Ink.ProcessInks;
+            if (!Inks.Select(item => item.Ink).SequenceEqual(inks)) {
+                Inks.Clear();
+                foreach (Ink ink in inks)
+                    Inks.Add(new InkVisibility(ink, InkShownChanged));
+            }
+
+            HashSet<Ink> hiddenInks = new HashSet<Ink>(MapDisplay?.HiddenInks ?? (IEnumerable<Ink>)Array.Empty<Ink>());
+            foreach (InkVisibility item in Inks)
+                item.SetShownAsTheMapDisplay(!hiddenInks.Contains(item.Ink));
+        }
+
+        // The user showed or hid an ink: the map display hides the inks that are not checked.
+        private void InkShownChanged(InkVisibility changed)
+        {
+            if (MapDisplay == null) { return; }
+
+            MapDisplay.HiddenInks = Inks.Where(item => !item.IsShown).Select(item => item.Ink).ToList();
+        }
 
         /// <summary>
         /// Toggles the "show all controls" view mode.

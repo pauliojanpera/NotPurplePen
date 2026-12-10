@@ -117,8 +117,8 @@ clipping objects give the binary coverage, and the opacity α is a property of t
   more usable for the needs of the channels. The encoding recognizes no structure.
 - `Map` offers the known channel conversions as the means to make derived values from its ideal forms. `Map` keeps a
   derived value where the shared use of the channels or a cache of the results makes it sensible.
-- The palette colors of a map are drawn by pass 2 only. The normal view is a rendering mode of pass 2, as the simulated
-  overprinting and the ink separations are.
+- The palette colors of a map are drawn by pass 2 only. The palette color order and the inks are the rendering modes of
+  pass 2 (section 04).
 - An encoding writes its channel directly. `IGraphicsTarget` stays beside the palette stack, and it draws what does not
   belong to the palette stack.
 - One palette stack is for all the maps, the courses included.
@@ -154,7 +154,7 @@ A palette color (`SymColor`) is a color of the normal layer (`SymLayer.Normal`).
 | α, opacity (`SymColor.Opacity`) | A spatially constant opacity. |
 | B, blend mode (`SymColor.BlendMode`) | The compositing operation (`ColorBlendMode`). |
 | Ink components (`SymColor.InkComponents`) | The inks of the palette color, each with its factor. |
-| Knockout | The printing intent: keep the inks below, or remove them. |
+| Knockout (`SymColor.Knockout`) | The printing intent: keep the inks below, or remove them. |
 | Priority | The place of the palette color in the palette order. |
 
 - C, α and B belong to the palette color alone. The coverage prototype G and the affine transformation M give where the
@@ -180,7 +180,11 @@ A palette color (`SymColor`) is a color of the normal layer (`SymLayer.Normal`).
   simulated appearance. [1, 4]
 - The overprint flag of an OCAD process color (`SymColor.OverPrint`) keeps the inks below. The knockout flag of OOM
   removes them. The two flags give inverse printing intents. The knockout is apart from α and from B. The Mapper import
-  sets `SymColor.OverPrint` only for a color that has a spot definition and whose knockout is off.
+  sets `SymColor.OverPrint` only for a color that has a spot definition and whose knockout is off, and
+  `SymColor.Knockout` only for a color that has a spot definition and whose knockout is on. The other imports set no
+  knockout. The course map gives the knockout to its palette colors that do not overprint. The overprint flag does not
+  tell whether a palette color erases the inks that it has no component for: OCAD does not erase a spot ink that a color
+  has no share of.
 - An ink separation is the coverage of one ink. A palette color with a missing share of an ink leaves the ink separation
   as it is. The share 0 % erases it, and a positive share sets the coverage. [1, 4, 12–13]
 
@@ -593,12 +597,43 @@ color twice. The full coverage isolates the principle of the compositing.
 
 ### The rendering modes
 
-- A rendering mode is a color configuration of pass 2: the normal view, the overprinting that the inks simulate, or the
-  ink separations. All the rendering modes use the same intermediate layer, and a rendering mode does not change it.
-- The intermediate layer is independent of the color configuration. The same coverages serve the normal views of the
-  editing, the simulated overprinting, the physical ink separations and the output of the transparency flattening. This
-  is a capability of the architecture, and not a prescription of the implementations of the rendering modes. OCAD
-  distinguishes the normal view and the behavior of the colors in print, and OOM simulates the overprinting. [2, 4, 11]
+- A rendering mode (`RenderingMode`) is a color configuration of pass 2. The work has two rendering modes:
+  - The palette color order (`PaletteColorOrder`). Each palette color composites as one color, in palette order. The
+    Skia encoding converts the color C of each palette color with the color conversion of the drawing, and blends in
+    RGB, as upstream draws.
+  - The inks (`Inks`). The palette colors split into their inks (`TransparencyGroup.InkComponents`), and the coverage of
+    each ink is its ink separation. The shares of the visible process inks in a pixel convert together, as one CMYK
+    color, with the color conversion of the drawing. So a palette color of the process inks looks the same in the two
+    modes. The ink separation of each visible spot ink is tinted with the CMYK appearance of the ink and multiplied into
+    the image.
+- All the rendering modes use the same intermediate layer, and a rendering mode does not change it. The transparency
+  group of a palette color is the same in each mode, and only the blending color space changes.
+- The intermediate layer is independent of the color configuration. The same coverages serve the views of the editing,
+  the simulated overprinting, the physical ink separations and the output of the transparency flattening. This is a
+  capability of the architecture, and not a prescription of the implementations of the rendering modes. OCAD keeps its
+  view apart from the behavior of the colors in print, and OOM simulates the overprinting. [2, 4, 11]
+- The render options give the rendering mode (`RenderOptions.renderingMode`) and the inks that the drawing shows
+  (`RenderOptions.visibleInks`). Their default is the palette color order, so the tests of upstream draw as upstream
+  does. The map display draws by inks by default (`MapDisplay.RenderingMode`), and the View menu sets the mode and the
+  inks that the display shows. An encoding that does not compose by inks (`IInkCompositionEncoding`), and a graphics
+  target without an encoding, draw each mode as the palette color order. The PDF and SVG encodings do not compose by
+  inks.
+- In the rendering mode Inks, the color of the group of a palette color in the ink separation of an ink is the share of
+  the ink in the palette color. The group composites in the blending color space of the ink, with α and B: Normal sets
+  the share, Darken takes the larger share, and Multiply takes the complement of the product of the complements. An ink
+  that the palette color has no component for stays as it is, or is erased when the palette color has the knockout
+  (`SymColor.Knockout`). A palette color without a spot definition is the process inks, with the CMYK values of its
+  color C as their shares.
+- The palette colors of the course map that do not overprint have the knockout (`CourseLayout.CreateCourseColor`). So
+  they erase the inks of the maps below them, as they cover them in the palette color order. An overprint color of the
+  course, such as the purple that the course appearance blends (`PurpleColorBlend.Blend`), leaves them. Purple Pen
+  prints and exports the courses together with the map, and in the imaging model of PDF a color that does not
+  overprint erases the colorants that it does not name (ISO 32000-1, 8.6.7).
+- A drawing with only the process inks (`RenderOptions.processInksOnly`) makes each palette color the process inks of
+  its color C. The TIFF of the image export draws its ink separations in this way.
+- What is drawn beside the palette stack covers the inks below it in its place in the stack, as it covers the palette
+  colors below it in the palette color order. With only the process inks, it gives the shares of C, M and Y as the
+  complements of its red, green and blue, and no K.
 - Upstream gives the rendering with the render options (`RenderOptions`). For example, `blendOverprintedColors` blends
   the colors that have the overprint flag with Darken, and `colorBeginDrawExclusive` and `colorEndDrawInclusive` draw
   only some of the colors.
@@ -615,9 +650,10 @@ assumes that the overprinting keeps the yellow. The colors are not color-managed
 - For the Mapper maps, the ink separations that Mapper exports are the oracle of the ink separations. Mapper draws the
   ink separation of each ink in priority order: the mixtures draw with their factors, the knockout erases the inks
   that the palette color has no component for, and a later palette color replaces an earlier one. A palette color
-  without a spot definition is not in the separations. The overprinting simulation of Mapper tints each ink separation
-  with the CMYK appearance of its ink, multiplies it into the image, and blends the normal drawing over the result with
-  an alpha of 0.25. It is a simulation, and not an oracle (the preface).
+  without a spot definition is not in the separations. The rendering mode Inks draws the ink separations by the same
+  rules. The overprinting simulation of Mapper tints each ink separation with the CMYK appearance of its ink,
+  multiplies it into the image, and blends the normal drawing over the result with an alpha of 0.25. It is a
+  simulation, and not an oracle (the preface).
 
 ### The color representation
 

@@ -215,6 +215,9 @@ namespace RenderingTestCases
             // A Mapper map with spot colors. Mapper knocks out each color that has no spot definition, such as the brown of
             // the point objects here, so that the overprint effect does not blend them.
             Test("MapperOverprinting", CheckOverprinted("hakolaoverprinting.txt", false, false, 0, 0)),
+            // The same Mapper map by inks (NPP-047): the spot inks of its palette colors, with the knockout of Mapper, and
+            // the process inks of the colors without a spot definition, multiplied into the image.
+            Test("MapperInks", CheckOverprintedByInks("hakolainks.txt")),
             // @Pauli's map of three overlapping marsh areas (doc/devdocs/SvgHatchingOverlap). The areas of one configuration
             // are an area cluster, whose hatching is drawn once, in the union of the areas. The first area turns its hatching
             // by 179.9 degrees, so it is in another palette cutter and keeps its own lines.
