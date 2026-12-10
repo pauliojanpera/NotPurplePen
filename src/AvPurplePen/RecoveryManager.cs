@@ -49,7 +49,7 @@ namespace AvPurplePen
         /// cloud-sync folder that would immediately upload a junk file.
         /// </summary>
         public static string RecoveryRootDirectory =>
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify),
                          "PurplePen", "Recovery");
 
         /// <summary>
