@@ -345,7 +345,8 @@ namespace AvPurplePen
         /// <returns>The full path of the download directory.</returns>
         private static string GetDownloadDirectory()
         {
-            string localApplicationData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string localApplicationData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData,
+                Environment.SpecialFolderOption.DoNotVerify);
 
             // GetFolderPath returns an empty string on Unix when HOME isn't set, and combining onto
             // that would produce a relative path rooted at the current directory. Falling back to
