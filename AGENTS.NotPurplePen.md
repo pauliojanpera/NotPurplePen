@@ -19,15 +19,19 @@ writes and how to make a question.
 
 The work uses no subagents.
 
-## There is no Windows machine here
-
-Nothing is built or tested on the developer's own machine, because there is none
-that can run it. `AGENTS.md` opens with Visual Studio 2022, `msbuild` and a local
-`dotnet test`: none of that is available, and its "Build and Test Commands"
-section describes a machine this project does not have.
+## Where the work is built, tested and tried
 
 Every build and every test run happens in GitHub Actions. A change that has not
 run there has not been checked, and saying it "should work" is not a result.
+`AGENTS.md` opens with Visual Studio 2022, `msbuild` and a local `dotnet test`:
+the work does not use them, and its "Build and Test Commands" section describes
+a machine that this project does not use.
+
+The developer has a Windows machine for a trial by hand that GitHub Actions
+cannot do, for example to open an exported file in OCAD. It is not in daily use
+for development, and nothing is built or tested on it as a routine. There is no
+Mac: the package that GitHub Actions builds is the only check of the macOS
+version, and a ticket does not plan a trial on a Mac.
 
 ## Branches
 
