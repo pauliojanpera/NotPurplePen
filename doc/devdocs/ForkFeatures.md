@@ -89,3 +89,20 @@ would overwrite.
 - **Overprinted custom color.** The color chooser of a custom color has the check box Overprint. The palette color
   that the course map gets for an overprinted custom color is overprinted. The event file keeps the flag only when it
   is set.
+
+## The settings
+
+The command Settings opens the settings window. On Windows and Linux, the command is in the File menu, above Program
+Language, and its shortcut is Ctrl+,. On macOS, the command is in the application menu, below About, and its shortcut
+is Cmd+,. There it also opens the window when the welcome screen shows. The window shows its sections one below the
+other. The first section is New Events:
+
+- **The language of the textual control descriptions** that a new event gets, from the languages of the description
+  symbols. When the user settings have no language, the window shows the language of the user interface, or English
+  if the symbols do not have that language. Then the window writes the language only if the user selects another one.
+- **The map standard** and **the description standard** that the New Event wizard selects first.
+
+OK writes the values into the user settings file, `NotPurplePen/NotPurplePenSettings.json` in the application data
+folder of the user. Cancel does not change the file. The New Event wizard keeps the standards that the user selects in
+it, and the dialog Customize Description Text and the change of the program language can set the language of the
+descriptions for new events, so they change the same settings as the window.
