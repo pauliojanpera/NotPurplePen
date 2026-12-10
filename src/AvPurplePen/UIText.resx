@@ -1833,6 +1833,24 @@
   <data name="MainFrame_mapQualityMenu_Text" xml:space="preserve">
     <value>Map _Quality</value>
   </data>
+  <data name="MainFrame_paletteColorOrderMenu_Text" xml:space="preserve">
+    <value>Palette Color Order</value>
+  </data>
+  <data name="MainFrame_inksMenu_Text" xml:space="preserve">
+    <value>Inks</value>
+  </data>
+  <data name="MainFrame_cyanInkMenu_Text" xml:space="preserve">
+    <value>Cyan</value>
+  </data>
+  <data name="MainFrame_magentaInkMenu_Text" xml:space="preserve">
+    <value>Magenta</value>
+  </data>
+  <data name="MainFrame_yellowInkMenu_Text" xml:space="preserve">
+    <value>Yellow</value>
+  </data>
+  <data name="MainFrame_blackInkMenu_Text" xml:space="preserve">
+    <value>Black</value>
+  </data>
   <data name="MainFrame_showPrintAreaMenu_Text" xml:space="preserve">
     <value>Show P_rint Area</value>
   </data>

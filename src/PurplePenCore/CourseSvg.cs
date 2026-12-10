@@ -64,6 +64,7 @@ namespace PurplePen
             mapDisplay.AreaPatternsAndDashesAsSeparateShapes = settings.DrawAreaPatternsAndDashesAsSeparateShapes;
             mapDisplay.UseUnionForm = settings.UseUnionForm;
             mapDisplay.ColorModel = settings.ColorModel;
+            mapDisplay.RenderingMode = RenderingMode.PaletteColorOrder;    // The SVG encoding does not compose by inks.
             if (settings.DontPrintBaseMap)
                 mapDisplay.SetMapFile(MapType.None, null);
         }

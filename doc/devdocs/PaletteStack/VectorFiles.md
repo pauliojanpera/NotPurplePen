@@ -75,8 +75,8 @@ that is read must not give an earlier key again. Its records follow in this orde
 - `npp:gps-reference-info`: `gps-reference-on` and `angle`, with an `npp:gps-reference-point` for each point:
   `name`, `map-coord`, `longitude`, `latitude` and `active`.
 - `npp:ink`: `position`, `name`, `appearance`, `screen-frequency`, `screen-angle` and `is-process-ink`.
-- `npp:color`: `position`, `name`, `ocad-id`, `cmyk`, `overprint`, `opacity`, `blend-mode` and `spot-ink`, with an
-  `npp:ink-component` for each ink component: `ink` and `factor`.
+- `npp:color`: `position`, `name`, `ocad-id`, `cmyk`, `overprint`, `knockout`, `opacity`, `blend-mode` and `spot-ink`,
+  with an `npp:ink-component` for each ink component: `ink` and `factor`.
 - `npp:symdef`: `n`, `kind`, `id`, `name`, `visible`, and the fields and the records of its kind.
 - `npp:symbol`: `key`, `symdef`, `kind`, and the fields and the records of its kind.
 - `npp:template`: `file-name`, `center-point`, `dpi`, `angle`, `scale-x`, `scale-y`, `shear-angle`, `visible`,

@@ -78,6 +78,7 @@ namespace PurplePen
             mapDisplay.AntiAlias = false;
             mapDisplay.Printing = true;
             mapDisplay.ColorModel = coursePdfSettings.ColorModel;
+            mapDisplay.RenderingMode = RenderingMode.PaletteColorOrder;    // The PDF target does not compose by inks, and the preview shows its pages.
 
             mapBounds = mapDisplay.MapBounds;
 
