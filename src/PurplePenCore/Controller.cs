@@ -3331,25 +3331,7 @@ namespace PurplePen
         // Get/Set the default description language for new events.
         public string DefaultDescriptionLanguage {
             get {
-                // Use language set as default language.
-                string defaultLang = UserSettings.Current.DefaultDescriptionLanguage;
-
-                // If none, use current.
-                if (string.IsNullOrEmpty(defaultLang))
-                    defaultLang = System.Threading.Thread.CurrentThread.CurrentUICulture.Name;
-
-                if (HasDescriptionLanguage(defaultLang))
-                    return defaultLang;
-
-                // Truncate at the dash.
-                int dash = defaultLang.IndexOf('-');
-                if (dash > 0)
-                    defaultLang = defaultLang.Substring(0, dash);
-                if (HasDescriptionLanguage(defaultLang))
-                    return defaultLang;
-
-                // Use English.
-                return "en";
+                return ChooseDefaultDescriptionLanguage(symbolDB);
             }
             set {
                 if (HasDescriptionLanguage(value)) {
@@ -3357,6 +3339,33 @@ namespace PurplePen
                     UserSettings.Current.Save();
                 }
             }
+        }
+
+        // Choose the description language of new events: the default description language of the user settings, or the
+        // language of the user interface if the settings have none; else that language up to its dash; else English. A
+        // language is chosen only if the symbol database has it.
+        // symbolDB: the symbol database, which has the languages of the descriptions.
+        public static string ChooseDefaultDescriptionLanguage(SymbolDB symbolDB)
+        {
+            // Use language set as default language.
+            string defaultLang = UserSettings.Current.DefaultDescriptionLanguage;
+
+            // If none, use current.
+            if (string.IsNullOrEmpty(defaultLang))
+                defaultLang = System.Threading.Thread.CurrentThread.CurrentUICulture.Name;
+
+            if (symbolDB.HasLanguage(defaultLang))
+                return defaultLang;
+
+            // Truncate at the dash.
+            int dash = defaultLang.IndexOf('-');
+            if (dash > 0)
+                defaultLang = defaultLang.Substring(0, dash);
+            if (symbolDB.HasLanguage(defaultLang))
+                return defaultLang;
+
+            // Use English.
+            return "en";
         }
 
         // Can we add a variation.
