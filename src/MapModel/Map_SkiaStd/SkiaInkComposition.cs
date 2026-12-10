@@ -1,6 +1,6 @@
 using System;
+using System.Buffers;
 using System.Collections.Generic;
-using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 
@@ -10,39 +10,42 @@ namespace PurplePen.MapModel
     using SkiaSharp;
 
     // The ink composition of a drawing on the canvas of a Skia graphics target, in the rendering mode Inks (specification,
-    // section 04, "The rendering modes"). It keeps the ink separation of each visible ink as the lightness 1 − s of the
-    // share s of the ink, in a color channel of an opaque raster of the size of the clip of the canvas, three inks to a
-    // raster. So the blend modes of Skia act on each ink as the blending of a group acts in the blending color space of the
-    // ink: Normal moves the lightness toward that of the share, Darken takes the smaller lightness, the larger share, and
-    // Multiply the product of the lightnesses, the complement of the product of the complements of the shares.
-    // The transparency group of a palette color is written as a coverage mask, the union of its palette color coverages,
-    // and the mask is composited once into the ink separation of each ink of the group, with the opacity α and the blend
-    // mode B of the group, so the overlaps of the palette color do not get α twice. A palette color with the knockout
-    // erases the inks that it has no component for. What is drawn beside the palette stack is drawn offscreen, erases the
-    // inks below it and is drawn on the canvas; when the drawing has only the process inks, it gives the shares of cyan,
-    // magenta and yellow as the complements of its red, green and blue instead, and is not drawn on the canvas. When the
-    // composition ends, the shares of the process inks in each pixel are converted together, as one CMYK color, with the
-    // color converter of the target, so that a palette color of the process inks looks as in the rendering mode
-    // PaletteColorOrder, and the ink separation of each spot ink is tinted with the CMYK appearance of the ink; the colors
-    // are multiplied into the canvas. Only the visible inks have ink separations: the separation of one ink does not depend
-    // on the others.
+    // section 04, "The rendering modes"). The ink separation of each visible ink is a plane of the size of the clip of the
+    // canvas, whose byte at each pixel is the share s of the ink, from 0 to 255. The transparency group of a palette color
+    // is written as a coverage mask, the union of its palette color coverages, and the mask is composited once into the
+    // ink separation of each ink of the group, with the opacity α and the blend mode B of the group, so the overlaps of the
+    // palette color do not get α twice: by the alpha of the mask times α, the share s moves toward the share that B gives
+    // with the share S of the group in the blending color space of the ink. Normal gives S, Darken the larger of s and S,
+    // and Multiply the complement of the product of the complements, 1 − (1 − s)(1 − S). A palette color with the knockout
+    // erases the inks that it has no component for: it moves their shares toward 0. What is drawn beside the palette
+    // stack is drawn offscreen, erases the inks below it with its alpha and is drawn on the canvas; when the drawing has
+    // only the process inks, it gives the shares of cyan, magenta and yellow as the complements of its red, green and blue
+    // instead, and is not drawn on the canvas. When the composition ends, the shares of the process inks in each pixel are
+    // converted together, as one CMYK color, with the color converter of the target, so that a palette color of the
+    // process inks looks as in the rendering mode PaletteColorOrder, and each spot ink gives the tint of its share, its
+    // CMYK appearance times the share; the product of the colors of each pixel is multiplied into the canvas. Only the
+    // visible inks have ink separations: the separation of one ink does not depend on the others. The planes are written
+    // in bands of rows, in parallel, and a group writes only the pixels that its mask covers.
     internal sealed class SkiaInkComposition : IDisposable
     {
-        // The channels of a raster that hold inks: red, green and blue.
-        private const int ChannelsOfRaster = 3;
+        // The number of rows in a band of the planes, which one worker writes.
+        private const int RowsOfBand = 16;
 
         // The margin around the bounds of what a group writes, in pixels, for the antialiasing.
         private const int MarginOfBounds = 2;
 
+        // A pixel of Rgba8888 that is opaque white: the color of a pixel without ink.
+        private const uint White = 0xFFFFFFFFu;
+
         private readonly Skia_GraphicsTarget target;
         private readonly SkiaEncoding encoding;
         private readonly InkComposition settings;
-        private readonly SKRectI bounds;              // The bounds of the rasters on the device of the canvas.
+        private readonly SKRectI bounds;              // The bounds of the planes on the device of the canvas.
         private readonly SKBitmap mask;               // The coverage mask of a group, alpha only, or null when the clip is empty.
         private readonly SKCanvas maskCanvas;
         private SKRectI maskWritten = SKRectI.Empty;  // The part of the mask that the last group wrote.
-        private readonly List<InkRaster> rasters = new List<InkRaster>();
-        private readonly Dictionary<Ink, InkSlot> slots = new Dictionary<Ink, InkSlot>();
+        private readonly List<InkSeparation> separations = new List<InkSeparation>();
+        private readonly Dictionary<Ink, InkSeparation> separationsByInk = new Dictionary<Ink, InkSeparation>();
 
         // Open the ink composition of a drawing on the canvas of a graphics target, over the clip of the canvas. When the
         // drawing has only the process inks, the visible process inks get their ink separations at once, so that what is
@@ -67,7 +70,7 @@ namespace PurplePen.MapModel
             if (settings.ProcessInksOnly) {
                 foreach (Ink ink in Ink.ProcessInks) {
                     if (settings.IsVisible(ink))
-                        GetSlot(ink);
+                        GetSeparation(ink);
                 }
             }
         }
@@ -88,32 +91,25 @@ namespace PurplePen.MapModel
                 return;
 
             float intensity = target.Intensity;
-            Dictionary<InkSlot, float> shares = new Dictionary<InkSlot, float>();
+            List<InkStep> steps = new List<InkStep>();
             foreach (InkComponent component in group.InkComponents) {
                 if (settings.IsVisible(component.Ink))
-                    shares[GetSlot(component.Ink)] = component.Factor * intensity;
+                    steps.Add(new InkStep(GetSeparation(component.Ink).Plane, group.BlendMode, component.Factor * intensity, group.Opacity));
             }
 
-            List<InkSlot> erasures = new List<InkSlot>();
             if (group.Color.Knockout) {
-                foreach (KeyValuePair<Ink, InkSlot> slot in slots) {
-                    if (!HasComponent(group, slot.Key))
-                        erasures.Add(slot.Value);
+                foreach (InkSeparation separation in separations) {
+                    if (!HasComponent(group, separation.Ink))
+                        steps.Add(new InkStep(separation.Plane, ColorBlendMode.Normal, 0, group.Opacity));
                 }
             }
 
-            if (shares.Count == 0 && erasures.Count == 0)
+            if (steps.Count == 0)
                 return;
 
             SKRectI written = WriteMask(group);
-            if (written.IsEmpty)
-                return;
-
-            using (SKPixmap maskPixels = mask.PeekPixels())
-            using (SKImage maskImage = SKImage.FromPixels(maskPixels)) {
-                foreach (InkRaster raster in rasters)
-                    CompositeMask(raster, maskImage, written, shares, erasures, group.BlendMode, group.Opacity);
-            }
+            if (!written.IsEmpty)
+                CompositeMask(written, steps);
         }
 
         // Draw what the drawing draws beside the palette stack, offscreen, and give it to the ink separations in its place:
@@ -130,135 +126,132 @@ namespace PurplePen.MapModel
             using (SKBitmap capture = new SKBitmap(new SKImageInfo(bounds.Width, bounds.Height, SKColorType.Rgba8888, SKAlphaType.Premul)))
             using (SKCanvas captureCanvas = new SKCanvas(capture)) {
                 captureCanvas.Clear(SKColors.Transparent);
-                captureCanvas.SetMatrix(GetMatrixToRasters());
+                captureCanvas.SetMatrix(GetMatrixToPlanes());
                 target.DrawOnCanvas(captureCanvas, draw);
 
                 SKRectI drawn = FindDrawnBounds(capture);
                 if (drawn.IsEmpty)
                     return;
 
-                using (SKPixmap pixels = capture.PeekPixels())
-                using (SKImage image = SKImage.FromPixels(pixels)) {
-                    foreach (InkRaster raster in rasters)
-                        CoverInks(raster, image, drawn);
+                CoverInks(capture, drawn);
 
-                    if (!settings.ProcessInksOnly)
+                if (!settings.ProcessInksOnly) {
+                    using (SKPixmap pixels = capture.PeekPixels())
+                    using (SKImage image = SKImage.FromPixels(pixels))
                         DrawOnCanvas(image, drawn, null);
                 }
             }
         }
 
-        // Compose the inks into the canvas: the process inks of each pixel converted together, and each spot ink tinted
-        // with its CMYK appearance, multiplied into the canvas.
+        // Compose the inks into the canvas: in each pixel, the shares of the visible process inks converted together, as
+        // one CMYK color, with the color converter of the target and without its intensity, which the shares already have,
+        // times the tint of the share of each visible spot ink, multiplied into the canvas. A pixel without inks is white,
+        // and leaves the canvas as it is. Each worker keeps the colors that it converted, by the shares of the four process
+        // inks, as the pixels of a map repeat few colors.
         public void ComposeIntoCanvas()
         {
             if (IsEmpty)
                 return;
 
-            ComposeProcessInksIntoCanvas();
-
-            SKRectI all = new SKRectI(0, 0, bounds.Width, bounds.Height);
-            foreach (InkRaster raster in rasters) {
-                using (SKPixmap pixels = raster.Bitmap.PeekPixels())
-                using (SKImage image = SKImage.FromPixels(pixels)) {
-                    for (int channel = 0; channel < ChannelsOfRaster; ++channel) {
-                        Ink ink = raster.Inks[channel];
-                        if (ink == null || ink.IsProcessInk)
-                            continue;
-
-                        using (SKColorFilter channelAsGray = SKColorFilter.CreateColorMatrix(GetMatrixOfChannelAsGray(channel)))
-                        using (SKColorFilter tint = CreateTint(ink))
-                        using (SKColorFilter filter = SKColorFilter.CreateCompose(tint, channelAsGray))
-                            DrawOnCanvas(image, all, paint => {
-                                paint.ColorFilter = filter;
-                                paint.BlendMode = SKBlendMode.Multiply;
-                            });
-                    }
+            byte[][] processPlanes = new byte[Ink.ProcessInks.Count][];
+            bool hasProcessInk = false;
+            for (int i = 0; i < processPlanes.Length; ++i) {
+                InkSeparation separation;
+                if (separationsByInk.TryGetValue(Ink.ProcessInks[i], out separation)) {
+                    processPlanes[i] = separation.Plane;
+                    hasProcessInk = true;
                 }
             }
-        }
 
-        // Convert the shares of the visible process inks in each pixel together, as one CMYK color, with the color
-        // converter of the target and without its intensity, which the shares already have, and multiply the colors into
-        // the canvas. A pixel without process inks is white, and leaves the canvas as it is. The rows are converted in
-        // parallel, and each worker keeps the colors that it converted, by the lightnesses of the four inks, as the
-        // pixels of a map repeat few colors.
-        private void ComposeProcessInksIntoCanvas()
-        {
-            InkSlot[] processSlots = new InkSlot[Ink.ProcessInks.Count];
-            bool hasProcessInk = false;
-            for (int i = 0; i < processSlots.Length; ++i)
-                hasProcessInk |= slots.TryGetValue(Ink.ProcessInks[i], out processSlots[i]);
-            if (!hasProcessInk)
+            List<InkSeparation> spotSeparations = separations.FindAll(separation => !separation.Ink.IsProcessInk);
+            byte[][] spotPlanes = spotSeparations.ConvertAll(separation => separation.Plane).ToArray();
+            uint[][] spotTints = spotSeparations.ConvertAll(separation => GetTints(separation.Ink)).ToArray();
+            if (!hasProcessInk && spotPlanes.Length == 0)
                 return;
 
             int width = bounds.Width, height = bounds.Height;
-            using (SKBitmap colors = new SKBitmap(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Premul)))
-            using (SKPixmap colorPixels = colors.PeekPixels()) {
-                SKPixmap[] inkPixels = new SKPixmap[processSlots.Length];
-                try {
-                    for (int i = 0; i < processSlots.Length; ++i) {
-                        if (processSlots[i].Raster != null)
-                            inkPixels[i] = processSlots[i].Raster.Bitmap.PeekPixels();
-                    }
-
-                    Parallel.For(0, height, () => new Dictionary<uint, uint>(), (y, state, converted) => {
-                        Span<uint> row = MemoryMarshal.Cast<byte, uint>(colorPixels.GetPixelSpan().Slice(y * colorPixels.RowBytes, width * 4));
-                        Span<byte> lightnesses = stackalloc byte[4];
+            using (SKBitmap colors = new SKBitmap(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Premul))) {
+                int colorRowBytes = colors.RowBytes;
+                int bands = (height + RowsOfBand - 1) / RowsOfBand;
+                Parallel.For(0, bands, () => new Dictionary<uint, uint>(), (band, state, converted) => {
+                    Span<byte> colorPixels = colors.GetPixelSpan();
+                    int top = band * RowsOfBand, bottom = Math.Min(height, top + RowsOfBand);
+                    uint lastShares = 0, lastColor = White;
+                    for (int y = top; y < bottom; ++y) {
+                        Span<uint> row = MemoryMarshal.Cast<byte, uint>(colorPixels.Slice(y * colorRowBytes, width * 4));
+                        int start = y * width;
                         for (int x = 0; x < width; ++x) {
-                            for (int i = 0; i < 4; ++i) {
-                                lightnesses[i] = (inkPixels[i] != null)
-                                    ? inkPixels[i].GetPixelSpan()[y * inkPixels[i].RowBytes + x * 4 + processSlots[i].Channel]
-                                    : (byte)255;
+                            uint processShares = 0;
+                            for (int i = 0; i < processPlanes.Length; ++i) {
+                                if (processPlanes[i] != null)
+                                    processShares |= (uint)processPlanes[i][start + x] << (8 * i);
                             }
 
-                            uint key = MemoryMarshal.Read<uint>(lightnesses);
-                            uint color;
-                            if (key == uint.MaxValue) {
-                                color = uint.MaxValue;
+                            if (processShares != lastShares) {
+                                lastColor = (processShares == 0) ? White : ConvertProcessShares(processShares, converted);
+                                lastShares = processShares;
                             }
-                            else if (!converted.TryGetValue(key, out color)) {
-                                SKColor rgb = target.ConvertColorAtFullIntensity(CmykColor.FromCmyk(1 - lightnesses[0] / 255F, 1 - lightnesses[1] / 255F,
-                                                                                                    1 - lightnesses[2] / 255F, 1 - lightnesses[3] / 255F));
-                                color = (uint)rgb.Red | ((uint)rgb.Green << 8) | ((uint)rgb.Blue << 16) | 0xFF000000u;
-                                converted.Add(key, color);
+
+                            uint color = lastColor;
+                            for (int i = 0; i < spotPlanes.Length; ++i) {
+                                byte share = spotPlanes[i][start + x];
+                                if (share != 0)
+                                    color = MultiplyColors(color, spotTints[i][share]);
                             }
                             row[x] = color;
                         }
-                        return converted;
-                    }, converted => { });
-                }
-                finally {
-                    foreach (SKPixmap pixmap in inkPixels) {
-                        if (pixmap != null)
-                            pixmap.Dispose();
                     }
-                }
+                    return converted;
+                }, converted => { });
 
-                using (SKImage image = SKImage.FromPixels(colorPixels))
+                using (SKPixmap pixels = colors.PeekPixels())
+                using (SKImage image = SKImage.FromPixels(pixels))
                     DrawOnCanvas(image, new SKRectI(0, 0, width, height), paint => paint.BlendMode = SKBlendMode.Multiply);
             }
         }
 
-        // The ink separation of an ink: its channel in a raster, which the ink gets the first time that it is written.
-        // ink: the ink.
-        private InkSlot GetSlot(Ink ink)
+        // The color of the shares of the four process inks in a pixel, converted together as one CMYK color, as a pixel of
+        // Rgba8888, from the colors that the worker converted, or converted and kept.
+        // processShares: the shares of cyan, magenta, yellow and black, one byte each, from the lowest.
+        // converted: the colors that the worker converted, by the shares.
+        private uint ConvertProcessShares(uint processShares, Dictionary<uint, uint> converted)
         {
-            InkSlot slot;
-            if (!slots.TryGetValue(ink, out slot)) {
-                InkRaster raster = (rasters.Count > 0) ? rasters[rasters.Count - 1] : null;
-                int channel = (raster != null) ? Array.IndexOf(raster.Inks, null) : -1;
-                if (channel < 0) {
-                    raster = new InkRaster(bounds.Width, bounds.Height);
-                    rasters.Add(raster);
-                    channel = 0;
-                }
-
-                raster.Inks[channel] = ink;
-                slot = new InkSlot(raster, channel);
-                slots.Add(ink, slot);
+            uint color;
+            if (!converted.TryGetValue(processShares, out color)) {
+                SKColor rgb = target.ConvertColorAtFullIntensity(CmykColor.FromCmyk((processShares & 0xFF) / 255F, ((processShares >> 8) & 0xFF) / 255F,
+                                                                                    ((processShares >> 16) & 0xFF) / 255F, (processShares >> 24) / 255F));
+                color = ToPixel(rgb);
+                converted.Add(processShares, color);
             }
-            return slot;
+            return color;
+        }
+
+        // The tints of an ink, as pixels of Rgba8888, by its share from 0 to 255: the CMYK appearance of the ink times the
+        // share, with the color converter of the target and without its intensity, which the shares already have.
+        // ink: the ink.
+        private uint[] GetTints(Ink ink)
+        {
+            uint[] tints = new uint[256];
+            CmykColor appearance = ink.Appearance;
+            for (int share = 0; share < tints.Length; ++share) {
+                float factor = share / 255F;
+                tints[share] = ToPixel(target.ConvertColorAtFullIntensity(CmykColor.FromCmyk(appearance.Cyan * factor, appearance.Magenta * factor,
+                                                                                               appearance.Yellow * factor, appearance.Black * factor)));
+            }
+            return tints;
+        }
+
+        // The ink separation of an ink, which the ink gets the first time that it is written.
+        // ink: the ink.
+        private InkSeparation GetSeparation(Ink ink)
+        {
+            InkSeparation separation;
+            if (!separationsByInk.TryGetValue(ink, out separation)) {
+                separation = new InkSeparation(ink, bounds.Width * bounds.Height);
+                separations.Add(separation);
+                separationsByInk.Add(ink, separation);
+            }
+            return separation;
         }
 
         // Whether an ink is a component of a transparency group.
@@ -274,7 +267,7 @@ namespace PurplePen.MapModel
         }
 
         // Write the coverage mask of a transparency group: its palette color coverages in one opaque color, at the
-        // transformation of the canvas, after clearing what the last group wrote. Return the part of the rasters that it
+        // transformation of the canvas, after clearing what the last group wrote. Return the part of the planes that it
         // wrote: the bounds of the symbols and the area clusters of its coverages, with a margin.
         // group: the transparency group.
         private SKRectI WriteMask(TransparencyGroup group)
@@ -287,11 +280,11 @@ namespace PurplePen.MapModel
                 maskWritten = SKRectI.Empty;
             }
 
-            SKMatrix toRasters = GetMatrixToRasters();
+            SKMatrix toPlanes = GetMatrixToPlanes();
             SKRect written = SKRect.Empty;
-            maskCanvas.SetMatrix(toRasters);
+            maskCanvas.SetMatrix(toPlanes);
             encoding.WriteContent(maskCanvas, group, SKColors.White, SKBlendMode.SrcOver, rectangle => {
-                SKRect mapped = toRasters.MapRect(Skia_GraphicsTarget.GetSKRect(rectangle));
+                SKRect mapped = toPlanes.MapRect(Skia_GraphicsTarget.GetSKRect(rectangle));
                 written = written.IsEmpty ? mapped : SKRect.Union(written, mapped);
             });
             maskCanvas.ResetMatrix();
@@ -304,133 +297,84 @@ namespace PurplePen.MapModel
             return maskWritten;
         }
 
-        // Composite the coverage mask of a group into the ink separations of a raster, within a part of the rasters. Normal
-        // moves the lightness L of each ink of the group toward the lightness 1 − s of its share s by the alpha a of the
-        // mask and α: a product with 0 takes L to (1 − a) L, and a sum adds a (1 − s). Darken and Multiply act on the inks
-        // of the group in one pass. An erased ink gets the lightness 1, the share 0, by the alpha a with Normal, and in a
-        // pass of its own with the other blend modes. The channels that a pass does not change get the value that leaves
-        // them as they are.
-        // raster: the raster.
-        // maskImage: the coverage mask.
-        // part: the part of the rasters that the group wrote.
-        // shares: the share of each ink of the group, by its ink separation.
-        // erasures: the ink separations that the group erases.
-        // blendMode: the blend mode B of the group.
-        // opacity: the opacity α of the group.
-        private void CompositeMask(InkRaster raster, SKImage maskImage, SKRectI part, Dictionary<InkSlot, float> shares, List<InkSlot> erasures,
-                                   ColorBlendMode blendMode, float opacity)
+        // Composite the coverage mask of a group into the ink separations, within a part of the planes: in each run of
+        // pixels of a row that the mask covers, each step of the group moves the shares of its ink.
+        // part: the part of the planes that the group wrote.
+        // steps: the steps of the group, one for each ink that it changes.
+        private void CompositeMask(SKRectI part, List<InkStep> steps)
         {
-            float?[] channelShares = new float?[ChannelsOfRaster];
-            bool[] channelErasures = new bool[ChannelsOfRaster];
-            bool hasShares = false, hasErasures = false;
-            for (int channel = 0; channel < ChannelsOfRaster; ++channel) {
-                InkSlot slot = new InkSlot(raster, channel);
-                float share;
-                if (shares.TryGetValue(slot, out share)) {
-                    channelShares[channel] = share;
-                    hasShares = true;
+            int width = bounds.Width, maskRowBytes = mask.RowBytes;
+            ForEachBand(part, (top, bottom) => {
+                ReadOnlySpan<byte> maskPixels = mask.GetPixelSpan();
+                for (int y = top; y < bottom; ++y) {
+                    ReadOnlySpan<byte> coverages = maskPixels.Slice(y * maskRowBytes, width);
+                    int x = part.Left;
+                    while (x < part.Right) {
+                        int start = coverages.Slice(x, part.Right - x).IndexOfAnyExcept((byte)0);
+                        if (start < 0)
+                            break;
+                        start += x;
+                        int length = coverages.Slice(start, part.Right - start).IndexOf((byte)0);
+                        int end = (length < 0) ? part.Right : start + length;
+                        foreach (InkStep step in steps)
+                            step.Write(coverages, step.Plane.AsSpan(y * width, width), start, end);
+                        x = end;
+                    }
                 }
-                else if (erasures.Contains(slot)) {
-                    channelErasures[channel] = true;
-                    hasErasures = true;
-                }
-            }
-            if (!hasShares && !hasErasures)
-                return;
-
-            if (blendMode == ColorBlendMode.Normal) {
-                for (int channel = 0; channel < ChannelsOfRaster; ++channel) {
-                    if (channelErasures[channel])
-                        channelShares[channel] = 0;
-                }
-                DrawMask(raster, maskImage, part, opacity, SKBlendMode.Multiply, channel => channelShares[channel].HasValue ? 0 : 1);
-                DrawMask(raster, maskImage, part, opacity, SKBlendMode.Plus, channel => channelShares[channel].HasValue ? 1 - channelShares[channel].Value : 0);
-                return;
-            }
-
-            if (hasShares) {
-                SKBlendMode skBlendMode = (blendMode == ColorBlendMode.Darken) ? SKBlendMode.Darken : SKBlendMode.Multiply;
-                DrawMask(raster, maskImage, part, opacity, skBlendMode, channel => channelShares[channel].HasValue ? 1 - channelShares[channel].Value : 1);
-            }
-            if (hasErasures)
-                DrawMask(raster, maskImage, part, opacity, SKBlendMode.Screen, channel => channelErasures[channel] ? 1 : 0);
+            });
         }
 
-        // Draw the coverage mask of a group on a raster in one color, within a part of the rasters: the color of each
-        // channel, with the alpha of the mask times an opacity, in a blend mode.
-        // raster: the raster.
-        // maskImage: the coverage mask.
-        // part: the part of the rasters.
-        // opacity: the opacity.
-        // blendMode: the blend mode.
-        // valueOfChannel: the value of the color of each channel, from 0 to 1.
-        private static void DrawMask(InkRaster raster, SKImage maskImage, SKRectI part, float opacity, SKBlendMode blendMode, Func<int, float> valueOfChannel)
+        // Give the ink separations what is drawn beside the palette stack, within a part of the planes: by the alpha a of
+        // the drawing, the share of each ink moves toward 0, and with only the process inks, the shares of cyan, magenta
+        // and yellow move toward the complements of the red, green and blue of the drawing.
+        // capture: the drawing, of the size of the planes, with premultiplied alpha.
+        // part: the part of the planes that the drawing covers.
+        private void CoverInks(SKBitmap capture, SKRectI part)
         {
-            SKColor color = new SKColor(ToByte(valueOfChannel(0)), ToByte(valueOfChannel(1)), ToByte(valueOfChannel(2)), 255);
-            using (SKColorFilter colorOfMask = SKColorFilter.CreateBlendMode(color, SKBlendMode.SrcIn))
-            using (SKPaint paint = new SKPaint()) {
-                paint.Color = new SKColor(255, 255, 255, ToByte(opacity));
-                paint.ColorFilter = colorOfMask;
-                paint.BlendMode = blendMode;
-                SKRect rect = SKRect.Create(part.Left, part.Top, part.Width, part.Height);
-                raster.Canvas.DrawImage(maskImage, rect, rect, SKSamplingOptions.Default, paint);
+            int width = bounds.Width, captureRowBytes = capture.RowBytes;
+            InkSeparation[] covered = separations.ToArray();
+            int[] channelsOfComplements = new int[covered.Length];
+            for (int i = 0; i < covered.Length; ++i) {
+                int index = Ink.ProcessInks.IndexOf(covered[i].Ink);
+                channelsOfComplements[i] = (settings.ProcessInksOnly && index >= 0 && index < 3) ? index : -1;
             }
-        }
 
-        // Give the ink separations of a raster what is drawn beside the palette stack, within a part of the rasters: by the
-        // alpha a of the drawing, each ink of the raster moves toward the lightness 1, the share 0, and with only the
-        // process inks, cyan, magenta and yellow move toward the red, green and blue of the drawing, the complements of
-        // their shares. As with Normal in CompositeMask, a product with 0 takes the lightness L to (1 − a) L, and a sum adds
-        // a times the new lightness.
-        // raster: the raster.
-        // image: the drawing.
-        // part: the part of the rasters that the drawing covers.
-        private void CoverInks(InkRaster raster, SKImage image, SKRectI part)
-        {
-            float[] product = new float[20];
-            float[] sum = new float[20];
-            product[18] = sum[18] = 1;   // The alpha of the drawing.
-            for (int channel = 0; channel < ChannelsOfRaster; ++channel) {
-                Ink ink = raster.Inks[channel];
-                if (ink == null) {
-                    product[channel * 5 + 4] = 1;
-                    continue;
+            ForEachBand(part, (top, bottom) => {
+                ReadOnlySpan<byte> pixels = capture.GetPixelSpan();
+                for (int y = top; y < bottom; ++y) {
+                    ReadOnlySpan<byte> row = pixels.Slice(y * captureRowBytes, width * 4);
+                    for (int x = part.Left; x < part.Right; ++x) {
+                        int alpha = row[x * 4 + 3];
+                        if (alpha == 0)
+                            continue;
+
+                        for (int i = 0; i < covered.Length; ++i) {
+                            int channel = channelsOfComplements[i];
+                            int complement = (channel >= 0) ? alpha - row[x * 4 + channel] : 0;
+                            ref byte share = ref covered[i].Plane[y * width + x];
+                            share = (byte)Math.Min(255, (share * (255 - alpha) + 127) / 255 + complement);
+                        }
+                    }
                 }
-
-                int channelOfComplement = settings.ProcessInksOnly ? Ink.ProcessInks.IndexOf(ink) : -1;
-                if (channelOfComplement >= 0 && channelOfComplement < ChannelsOfRaster)
-                    sum[channel * 5 + channelOfComplement] = 1;
-                else
-                    sum[channel * 5 + 4] = 1;
-            }
-
-            using (SKColorFilter productFilter = SKColorFilter.CreateColorMatrix(product))
-            using (SKColorFilter sumFilter = SKColorFilter.CreateColorMatrix(sum)) {
-                DrawOnRaster(raster, image, part, productFilter, SKBlendMode.Multiply);
-                DrawOnRaster(raster, image, part, sumFilter, SKBlendMode.Plus);
-            }
+            });
         }
 
-        // Draw an image of the size of the rasters on a raster through a color filter, in a blend mode, within a part.
-        // raster: the raster.
+        // Write the planes in the bands of rows of a part of them, in parallel.
+        // part: the part of the planes.
+        // write: the writing of a band, which gets its first row and the row after its last.
+        private static void ForEachBand(SKRectI part, Action<int, int> write)
+        {
+            int bands = (part.Height + RowsOfBand - 1) / RowsOfBand;
+            Parallel.For(0, bands, band => {
+                int top = part.Top + band * RowsOfBand;
+                write(top, Math.Min(part.Bottom, top + RowsOfBand));
+            });
+        }
+
+        // Draw an image of the size of the planes on the canvas of the target, at the place of the planes on its device,
+        // within a part of the planes.
         // image: the image.
-        // part: the part of the rasters.
-        // filter: the color filter.
-        // blendMode: the blend mode.
-        private static void DrawOnRaster(InkRaster raster, SKImage image, SKRectI part, SKColorFilter filter, SKBlendMode blendMode)
-        {
-            using (SKPaint paint = new SKPaint()) {
-                paint.ColorFilter = filter;
-                paint.BlendMode = blendMode;
-                SKRect rect = SKRect.Create(part.Left, part.Top, part.Width, part.Height);
-                raster.Canvas.DrawImage(image, rect, rect, SKSamplingOptions.Default, paint);
-            }
-        }
-
-        // Draw an image of the size of the rasters on the canvas of the target, at the place of the rasters on its device,
-        // within a part of the rasters.
-        // image: the image.
-        // part: the part of the rasters.
+        // part: the part of the planes.
         // preparePaint: sets the paint, or null for a plain drawing over what is on the canvas.
         private void DrawOnCanvas(SKImage image, SKRectI part, Action<SKPaint> preparePaint)
         {
@@ -447,46 +391,14 @@ namespace PurplePen.MapModel
             }
         }
 
-        // The transformation from the coordinates of the drawing to the pixels of the rasters: that of the canvas, moved by
-        // the place of the rasters on its device.
-        private SKMatrix GetMatrixToRasters()
+        // The transformation from the coordinates of the drawing to the pixels of the planes: that of the canvas, moved by
+        // the place of the planes on its device.
+        private SKMatrix GetMatrixToPlanes()
         {
             return SKMatrix.Concat(SKMatrix.CreateTranslation(-bounds.Left, -bounds.Top), target.Canvas.TotalMatrix);
         }
 
-        // The color matrix that gives a channel of an opaque raster as a gray, in red, green and blue.
-        // channel: the channel: 0 for red, 1 for green, 2 for blue.
-        private static float[] GetMatrixOfChannelAsGray(int channel)
-        {
-            float[] matrix = new float[20];
-            for (int row = 0; row < ChannelsOfRaster; ++row)
-                matrix[row * 5 + channel] = 1;
-            matrix[18] = 1;
-            return matrix;
-        }
-
-        // The color filter that tints the lightness 1 − s of the share s of an ink, which a gray gives in red, green and
-        // blue: the CMYK appearance of the ink times s, with the color converter of the target and without its intensity,
-        // which the shares already have.
-        // ink: the ink.
-        private SKColorFilter CreateTint(Ink ink)
-        {
-            byte[] alpha = new byte[256], red = new byte[256], green = new byte[256], blue = new byte[256];
-            CmykColor appearance = ink.Appearance;
-            for (int lightness = 0; lightness < 256; ++lightness) {
-                float share = 1 - lightness / 255F;
-                SKColor tint = target.ConvertColorAtFullIntensity(CmykColor.FromCmyk(appearance.Cyan * share, appearance.Magenta * share,
-                                                                                     appearance.Yellow * share, appearance.Black * share));
-                red[lightness] = tint.Red;
-                green[lightness] = tint.Green;
-                blue[lightness] = tint.Blue;
-            }
-            for (int value = 0; value < 256; ++value)
-                alpha[value] = (byte)value;
-            return SKColorFilter.CreateTable(alpha, red, green, blue);
-        }
-
-        // The bounds of the pixels that a drawing of the size of the rasters covers: those that are not transparent.
+        // The bounds of the pixels that a drawing of the size of the planes covers: those that are not transparent.
         // capture: the drawing.
         private static SKRectI FindDrawnBounds(SKBitmap capture)
         {
@@ -509,6 +421,21 @@ namespace PurplePen.MapModel
             return (top < 0) ? SKRectI.Empty : new SKRectI(left, top, right + 1, bottom + 1);
         }
 
+        // The product of two pixels of Rgba8888 in red, green and blue, opaque.
+        private static uint MultiplyColors(uint first, uint second)
+        {
+            uint product = 0xFF000000u;
+            for (int shift = 0; shift < 24; shift += 8)
+                product |= ((((first >> shift) & 0xFF) * ((second >> shift) & 0xFF) + 127) / 255) << shift;
+            return product;
+        }
+
+        // A color as an opaque pixel of Rgba8888.
+        private static uint ToPixel(SKColor color)
+        {
+            return (uint)color.Red | ((uint)color.Green << 8) | ((uint)color.Blue << 16) | 0xFF000000u;
+        }
+
         // A value from 0 to 1 as a byte.
         // value: the value.
         private static byte ToByte(float value)
@@ -518,65 +445,87 @@ namespace PurplePen.MapModel
 
         public void Dispose()
         {
-            foreach (InkRaster raster in rasters)
-                raster.Dispose();
-            rasters.Clear();
-            slots.Clear();
+            foreach (InkSeparation separation in separations)
+                separation.Dispose();
+            separations.Clear();
+            separationsByInk.Clear();
             if (maskCanvas != null)
                 maskCanvas.Dispose();
             if (mask != null)
                 mask.Dispose();
         }
 
-        // An opaque raster of the size of the clip of the canvas, whose red, green and blue hold the ink separations of up
-        // to three inks as lightnesses. A channel without an ink is white.
-        private sealed class InkRaster : IDisposable
+        // The ink separation of an ink: the share of the ink in each pixel, from 0 to 255, row by row, in a plane that the
+        // shared pool of arrays lends until the composition is disposed.
+        private sealed class InkSeparation : IDisposable
         {
-            public readonly SKBitmap Bitmap;
-            public readonly SKCanvas Canvas;
-            public readonly Ink[] Inks = new Ink[ChannelsOfRaster];
+            public readonly Ink Ink;
+            public readonly byte[] Plane;
 
-            // Make a raster in which each ink has the share 0.
-            // width, height: the size of the raster.
-            public InkRaster(int width, int height)
+            // Make the ink separation of an ink, in which the ink has the share 0.
+            // ink: the ink.
+            // size: the number of pixels of the plane.
+            public InkSeparation(Ink ink, int size)
             {
-                Bitmap = new SKBitmap(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Premul));
-                Canvas = new SKCanvas(Bitmap);
-                Canvas.Clear(SKColors.White);
+                Ink = ink;
+                Plane = ArrayPool<byte>.Shared.Rent(size);
+                Array.Clear(Plane, 0, size);
             }
 
             public void Dispose()
             {
-                Canvas.Dispose();
-                Bitmap.Dispose();
+                ArrayPool<byte>.Shared.Return(Plane);
             }
         }
 
-        // The ink separation of an ink: a channel of a raster.
-        private struct InkSlot : IEquatable<InkSlot>
+        // A step of the composition of a transparency group into the ink separation of one ink: by the alpha of the
+        // coverage mask times the opacity α of the group, the share s of each pixel moves toward the share that the blend
+        // mode B of the group gives with the share S of the group in the ink.
+        private sealed class InkStep
         {
-            public readonly InkRaster Raster;
-            public readonly int Channel;
+            public readonly byte[] Plane;
+            private readonly ColorBlendMode blendMode;
+            private readonly float share;
+            private readonly float opacity;
+            private readonly byte[] sharesUnderFullCoverage = new byte[256];  // The new share of each share, where the mask covers the pixel.
 
-            public InkSlot(InkRaster raster, int channel)
+            // Make a step.
+            // plane: the ink separation of the ink.
+            // blendMode: the blend mode B of the group.
+            // share: the share S of the group in the ink, from 0 to 1.
+            // opacity: the opacity α of the group.
+            public InkStep(byte[] plane, ColorBlendMode blendMode, float share, float opacity)
             {
-                Raster = raster;
-                Channel = channel;
+                Plane = plane;
+                this.blendMode = blendMode;
+                this.share = share;
+                this.opacity = opacity;
+                for (int s = 0; s < sharesUnderFullCoverage.Length; ++s)
+                    sharesUnderFullCoverage[s] = Blend(s, opacity);
             }
 
-            public bool Equals(InkSlot other)
+            // Write the step into a row of the ink separation, from start up to end.
+            // coverages: the row of the coverage mask.
+            // shares: the row of the ink separation.
+            // start, end: the pixels of the row that the step writes.
+            public void Write(ReadOnlySpan<byte> coverages, Span<byte> shares, int start, int end)
             {
-                return Raster == other.Raster && Channel == other.Channel;
+                for (int x = start; x < end; ++x) {
+                    byte coverage = coverages[x];
+                    shares[x] = (coverage == 255) ? sharesUnderFullCoverage[shares[x]] : Blend(shares[x], coverage / 255F * opacity);
+                }
             }
 
-            public override bool Equals(object obj)
+            // A share s, moved by an alpha toward the share that the blend mode gives.
+            // s: the share, from 0 to 255.
+            // alpha: the alpha, from 0 to 1.
+            private byte Blend(int s, float alpha)
             {
-                return obj is InkSlot && Equals((InkSlot)obj);
-            }
-
-            public override int GetHashCode()
-            {
-                return Raster.GetHashCode() * 3 + Channel;
+                float current = s / 255F;
+                float blended = (blendMode == ColorBlendMode.Normal) ? share
+                              : (blendMode == ColorBlendMode.Darken) ? Math.Max(current, share)
+                              : current + share - current * share;
+                return ToByte(current + alpha * (blended - current));
             }
         }
     }
