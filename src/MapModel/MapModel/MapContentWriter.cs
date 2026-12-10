@@ -244,8 +244,8 @@ namespace PurplePen.MapModel
         }
 
         // Write the record of a palette color: its position, name, OCAD id and CMYK values as the table of the drawn
-        // palette colors writes them, whether it overprints, its opacity and blend mode where they are not the defaults,
-        // and its spot definition: the spot ink that it is, or its ink components.
+        // palette colors writes them, whether it overprints and whether it has the knockout, its opacity and blend mode
+        // where they are not the defaults, and its spot definition: the spot ink that it is, or its ink components.
         // color: the palette color.
         private void WriteColor(SymColor color)
         {
@@ -257,6 +257,8 @@ namespace PurplePen.MapModel
             Attribute("cmyk", Cmyk(color.CmykColor));
             if (color.OverPrint)
                 Attribute("overprint", Flag(true));
+            if (color.Knockout)
+                Attribute("knockout", Flag(true));
             if (color.Opacity != 1)
                 Attribute("opacity", Number(color.Opacity));
             if (color.BlendMode != ColorBlendMode.Normal)
