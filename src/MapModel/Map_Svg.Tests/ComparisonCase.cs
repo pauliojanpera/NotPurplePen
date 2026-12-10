@@ -88,6 +88,10 @@ namespace Map_Svg.Tests
             Dictionary<string, string> settingsByName = new Dictionary<string, string>(StringComparer.Ordinal);
 
             foreach (MapRenderingCheck check in MapRenderingTestCases.All.SelectMany(test => test.Checks)) {
+                // The SVG export draws the palette color order alone.
+                if (check.RenderingMode == RenderingMode.Inks)
+                    continue;
+
                 string name = Path.GetFileNameWithoutExtension(check.DescriptorFileName) + (check.BlendOverprintedColors ? "_overprinted" : "");
                 string settings = check.DescriptorFileName + "|" + check.BlendOverprintedColors + "|" + check.ColorBeginDrawExclusive + "|" + check.ColorEndDrawInclusive;
 

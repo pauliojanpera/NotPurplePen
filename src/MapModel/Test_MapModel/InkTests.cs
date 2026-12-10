@@ -257,6 +257,24 @@ namespace PurplePen.MapModel.Tests
         }
 
         [Test]
+        public void MapperImportGivesTheKnockoutToColorsWithSpotDefinition()
+        {
+            Map map = LoadMap(MapperMap);
+
+            // A spot definition with knockout erases the inks that the color has no component for.
+            Assert.IsTrue(ColorNamed(map, "Sininen 100% - Pistekohde").Knockout);
+            Assert.IsTrue(ColorNamed(map, "#000000").Knockout);
+
+            // A spot definition without knockout, and a color without a spot definition, which Mapper leaves out of the
+            // separations of its spot inks.
+            Assert.IsFalse(ColorNamed(map, "Musta 100%").Knockout);
+            Assert.IsFalse(ColorNamed(map, "Ruskea 100%  - Pistekohde").Knockout);
+
+            // OCAD has no knockout: its separations are erased by a share of 0.
+            Assert.IsFalse(ColorsTopFirst(LoadMap(Ocad12Map)).Any(color => color.Knockout));
+        }
+
+        [Test]
         public void Ocad12ImportReadsSeparationsAsInks()
         {
             Map map = LoadMap(Ocad12Map);
