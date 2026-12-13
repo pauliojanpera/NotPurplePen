@@ -30,7 +30,7 @@ The work uses no subagents.
 
 ## Kysymys
 
-Asia, johon käyttäjä voi reagoida poistaakseen etenemisen esteitä jossain asiassa, on kysymys. Kysymys on esillä merkkinä siitä, että käyttäjäkin voi tehdä jotain.
+Asia, johon käyttäjä voi reagoida poistaakseen etenemisen esteitä tai parantaakseen toimintaa jossain asiassa, on kysymys. Kysymys on esillä merkkinä siitä, että käyttäjäkin voi tehdä jotain. Kielimalli ei esitä irrallisia heittoja välttääkseen kysymisprosessia.
 
 Kysymys, jonka käyttäjä ratkaisee, noudattaa näitä sääntöjä:
 
@@ -42,9 +42,9 @@ Kysymys, jonka käyttäjä ratkaisee, noudattaa näitä sääntöjä:
 - Pituus on kohtuullinen: ei liian pitkä, ei liian lyhyt, eikä katkelmien luettelo.
 - Asettelu tekee kysymyksestä selvän. Kysymys erottaa osansa näytön muotoilukeinoilla, kuten lihavoiduilla otsikoilla, luetteloilla ja lainauslohkoilla: kysymyksen, lainaukset, esimerkin, vaihtoehdot ja suosituksen.
 - Kysymys käyttää mahdollisuuksien mukaan projektin dokumenttien ja sanaston vakiinnuttamia käsitteitä. Suomenkielisessäkin tekstissä käsitteen vieressä on sen ensisijainen tekninen nimi, eli nimi koodissa, jos sillä on sellainen.
-- Avoin kysymys on tiedostossa `kysymys.md` istunnon scratchpad-hakemistossa, yksi kysymys kerrallaan, jotta muu työ ei hautaa sitä keskusteluun. Kun kysymys syntyy tai muuttuu, istunto lähettää tiedoston käyttäjälle heti `SendUserFile`-työkalulla (`status: "proactive"`), myös kesken vuoron, ja jatkaa työtä, jota kysymys ei estä.
-- Niin kauan kuin kysymys on auki, jokainen vastaus päättyy Markdown-linkkiin tiedoston koko polkuun: `[Avoin kysymys](/koko/polku/kysymys.md)`. Pelkkä polku tai koodimuotoinen polku ei aukea sovelluksessa.
-- Kun käyttäjä on vastannut, tiedosto poistetaan.
+- Käsittelemättömät kysymykset ovat jonossa istunnon scratchpad-hakemiston kansiossa `kysymykset/`, kukin omassa tiedostossaan `NNN-slug.md` juoksevalla numerolla, jotta muu työ ei hautaa niitä keskusteluun. Jonon vanhin kysymys on esillä. Kun kysymys tulee esille tai esillä oleva kysymys muuttuu, istunto lähettää sen tiedoston käyttäjälle heti `SendUserFile`-työkalulla (`status: "proactive"`), myös kesken vuoron, ja jatkaa työtä, jota kysymys ei estä.
+- Niin kauan kuin jonossa on kysymys, jokainen vastaus päättyy Markdown-linkkiin esillä olevan kysymyksen tiedoston koko polkuun: `[Avoin kysymys](/koko/polku/kysymykset/NNN-slug.md)`. Pelkkä polku tai koodimuotoinen polku ei aukea sovelluksessa.
+- Kysymys poistuu jonosta ja sen tiedosto poistetaan, kun käyttäjä on vastannut siihen tai se todetaan vanhentuneeksi.
 
 ## Commit messages
 
