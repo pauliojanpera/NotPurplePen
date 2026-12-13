@@ -35,6 +35,7 @@ Asia, johon käyttäjä voi reagoida poistaakseen etenemisen esteitä tai parant
 Kysymys, jonka käyttäjä ratkaisee, noudattaa näitä sääntöjä:
 
 - Kysymys on täysin itsensä kannatteleva: käyttäjän ei tarvitse muistaa keskustelua eikä katsoa sitä taaksepäin ymmärtääkseen sen. Se lainaa nykyisen tekstin tai käytön lähteineen ja antaa esimerkin, vaihtoehdot ja suosituksen.
+- Kysymys hyperlinkittää asiakirjat, joista sen vastauksessa päätetään, esimerkiksi hyväksyttävän tiketin: seurannan asiakirjan sivuston osoitteeseen, kuten `https://orienteering-tools.pages.dev/ticket/PC-0033`, ja muun asiakirjan GitHubiin.
 - Kysymys antaa vain todelliset vaihtoehdot. Vaihtoehto, joka on mukana vain käyttäjän osallistamiseksi, jätetään pois.
 - Lähteet luetaan ennen kysymystä: postaukset ja tehtäväpostaukset, tiketit, ratkaisut, projektin dokumentit ja koodi. Lähteistä selviävää asiaa ei kysytä, vaan kysymys esittää sen.
 - Kysymykset taustoitetaan huolella poimien soveltuvien tieteenalojen ja aihealueen muiden auktoriteettien teoreettinen ymmärrys aiheesta tiiviiseen ja omaksuttavaan yleiskieliseen muotoon. Teknistä sanastoa saa käyttää ja lukijalla on lupa olettaa olevan tieteellisen ajattelun periaatteet hallussaan. Sanat tai niiden käyttökertojen määrä asiakirjoissa ja lähdekoodissa eivät sellaisenaan kelpaa taustoitukseksi.
