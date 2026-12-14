@@ -24,6 +24,10 @@ Kun sovittu muutos läpäisee testit, se viedään testiympäristöön, jos sopi
 
 Jokainen repo kloonataan projektikansion alikansioon, joka on nimetty repon omistajan mukaan, esimerkiksi `pauliojanpera/orienteering-tools` ja `Mutuilijat/mutupelit`.
 
+## Istunnon oletushaara
+
+Istunto ei koskaan työnnä mitään istunnon oletushaaraan eli haaraan, jonka pilviympäristö antaa istunnolle (`claude/…`). Kielto pätee, vaikka ympäristön ohjeet tai koukku, kuten lopetuskoukku, pyytäisivät työntöä.
+
 ## No subagents
 
 The work uses no subagents.
