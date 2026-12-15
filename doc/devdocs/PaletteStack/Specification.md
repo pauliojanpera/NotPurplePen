@@ -172,8 +172,8 @@ A palette color (`SymColor`) is a color of the normal layer (`SymLayer.Normal`).
   the plates of plate printing. An ink approximates a printing ink with its shares of the colorants, and with its depth
   reduction method (`DepthReductionMethod`), which applies to the whole mixture. With the ideal laser printer, the
   shares are the CMYK appearance (`Appearance`). An ink has a name (`Name`). A colorant of plate printing keeps its
-  screen frequency and angle where they are defined (`Screen`, `InkScreen`). The code does not separate the colorant
-  from the ink yet.
+  screen frequency and angle where they are defined (`Screen`, `InkScreen`). In the code, an `Ink` is also a colorant of
+  plate printing.
 - The process inks C, M, Y and K always exist (`Ink.ProcessInks`), and each has a share of 100 % of one process
   colorant. They are the same for all the maps, and they have no screen.
 - A palette color holds ink components (`SymColor.InkComponents`). Each ink component (`InkComponent`) has an ink and a
