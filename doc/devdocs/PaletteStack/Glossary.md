@@ -117,9 +117,23 @@ The section "Words that are not names" lists the words that are not used as name
   concept, which section 01 of the specification keeps apart from α.
 - **`SymColor.BlendMode`** (work) · sekoitustila B · *blend mode B* — The compositing operation (`ColorBlendMode`). For
   an OCAD map, B = Darken is the larger share of each ink, and not the RGB minimum.
-- **`Ink`** (work) · muste, prosessimuste, spottimuste · *ink, process ink, spot ink* — A colorant identity, apart from
-  the palette color. It has a name (`Name`), a CMYK appearance (`Appearance`), and a screen frequency and angle where
-  they are defined (`Screen`, `InkScreen`). The process inks C, M, Y and K always exist (`Ink.ProcessInks`). A spot ink
+- **`Colorant`** (proposed name) · väriaine, prosessiväri, spottimuste · *colorant, process colorant, spot ink* — A
+  concrete colorant that a printing method uses in its job. The ideal laser printer has the four process colorants C, M,
+  Y and K. In plate printing, the colorants are the spot inks of the plates of the job, and the process colorants where
+  the job uses them. A colorant of plate printing keeps its screen frequency and angle (`InkScreen`), and the depth
+  reduction method of an ink is in addition to it. The decision of Dec 15 separates the colorant from the ink in the
+  code. A colorant is not a channel: a channel (*kanava*) is the channel of an encoding.
+- **`Ink`** (work) · muste, prosessimuste · *ink, process ink* — A mixture of colorants, apart from the palette color
+  (decision of Dec 15). An ink approximates a printing ink with its shares of the colorants of a printing method, and
+  with its depth reduction method (`DepthReductionMethod`, draft 031), which applies to the whole mixture. With the
+  ideal laser printer, the shares are the CMYK appearance of the ink (`Appearance`). Two inks can have the same
+  appearance. A palette color refers to inks with factors, and the tints of an ink take its method. To print with the
+  laser printer, a palette color needs an ink of the process colorants. A palette color without a named ink gets an ink
+  of its own: its CMYK value, with the default method of the export. Whether that ink is derived from another ink of the
+  palette color, for example from its ink of plate printing, is a separate choice, as the evaluation of spot colors in
+  Mapper. The process inks C, M, Y and K always exist (`Ink.ProcessInks`), and each has a share of 100 % of one process
+  colorant. The code does not separate the colorant from the ink yet: an `Ink` is also a spot ink of plate printing,
+  with a name (`Name`), and with a screen frequency and angle where they are defined (`Screen`, `InkScreen`). A spot ink
   can be a palette color by itself, at full tint (`SymColor.SpotInk`).
 - **`InkComponent`** (work) · mustekomponentti, kerroin · *ink component, factor* — A palette color holds ink components
   (`SymColor.InkComponents`). Each has an ink and a factor from 0 to 1. A missing component and the factor 0 are

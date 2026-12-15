@@ -167,10 +167,15 @@ A palette color (`SymColor`) is a color of the normal layer (`SymLayer.Normal`).
 
 ### The inks
 
-- An ink (`Ink`) is a colorant identity, apart from the palette color. It has a name (`Name`), a CMYK appearance
-  (`Appearance`), and a screen frequency and angle where they are defined (`Screen`, `InkScreen`).
-- The process inks C, M, Y and K always exist (`Ink.ProcessInks`). They are the same for all the maps, and they have no
-  screen.
+- An ink (`Ink`) is a mixture of colorants, apart from the palette color. A colorant is a concrete colorant that a
+  printing method uses in its job: the process colorants C, M, Y and K of the ideal laser printer, or the spot inks of
+  the plates of plate printing. An ink approximates a printing ink with its shares of the colorants, and with its depth
+  reduction method (`DepthReductionMethod`), which applies to the whole mixture. With the ideal laser printer, the
+  shares are the CMYK appearance (`Appearance`). An ink has a name (`Name`). A colorant of plate printing keeps its
+  screen frequency and angle where they are defined (`Screen`, `InkScreen`). The code does not separate the colorant
+  from the ink yet.
+- The process inks C, M, Y and K always exist (`Ink.ProcessInks`), and each has a share of 100 % of one process
+  colorant. They are the same for all the maps, and they have no screen.
 - A palette color holds ink components (`SymColor.InkComponents`). Each ink component (`InkComponent`) has an ink and a
   factor from 0 to 1. A missing component and the factor 0 are different.
 - A palette color can refer to one ink at a factor, to a mixture of inks, or to a direct color. A palette color that has
