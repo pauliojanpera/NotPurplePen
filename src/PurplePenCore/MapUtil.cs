@@ -266,10 +266,10 @@ namespace PurplePen
             return FindClosestToIofPurple(mapDisplay.GetMapColors());
         }
 
-        // Give the purple of the main course of a course layout, and its lower purple, the inks of the purple of the map
-        // when the purple comes from the map (GetMapPurpleColor), so that in the palette stack the purples of the courses
-        // and that of the map are the same inks. A purple of the process inks needs nothing: the purple of the courses has
-        // its CMYK value.
+        // Give the purple of the main course of a course layout, and its lower purple, the ink of the spot colorants of
+        // plate printing of the purple of the map when the purple comes from the map (GetMapPurpleColor), so that in the
+        // palette stack the purples of the courses and that of the map are the same spot colorants. A purple without such
+        // an ink needs nothing: the purple of the courses has its CMYK value.
         // layout: the course layout.
         // mapDisplay: the map display, or null.
         // courseAppearance: the course appearance, or null.

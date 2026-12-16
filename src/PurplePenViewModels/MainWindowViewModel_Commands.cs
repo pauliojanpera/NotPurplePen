@@ -132,9 +132,9 @@ namespace PurplePen.ViewModels
             // Update checked status of Quality.
             HighQualityMapDisplay = MapDisplay?.AntiAlias ?? true;
 
-            // Update checked status of the rendering mode, and the inks of the palette stack below Inks.
-            InksRenderingMode = (MapDisplay?.RenderingMode ?? RenderingMode.Inks) == RenderingMode.Inks;
-            UpdateInks();
+            // Update checked status of the rendering mode, and the colorants of the palette stack below Plate Printing.
+            ColorantsRenderingMode = (MapDisplay?.RenderingMode ?? RenderingMode.Colorants) == RenderingMode.Colorants;
+            UpdateColorants();
 
             // Update checked status of Show All Controls.
             ViewAllControlsChecked = controller.ShowAllControls;
@@ -642,12 +642,13 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Draws the map by inks: the ink separations of the inks that are shown, multiplied into the image.
+        /// Draws the map in the rendering mode Colorants: the colorant separations of the colorants that are shown,
+        /// multiplied into the image.
         /// </summary>
         [RelayCommand]
-        private void SetInks()
+        private void SetColorants()
         {
-            SetRenderingMode(RenderingMode.Inks);
+            SetRenderingMode(RenderingMode.Colorants);
         }
 
         private void SetRenderingMode(RenderingMode renderingMode)
@@ -657,36 +658,38 @@ namespace PurplePen.ViewModels
             MapDisplay.RenderingMode = renderingMode;
         }
 
-        // Whether the map display draws by inks: the check marks of Palette Color Order and Inks in the View menu.
+        // Whether the map display draws in the rendering mode Colorants: the check marks of Palette Color Order and
+        // Plate Printing in the View menu.
         [ObservableProperty]
-        bool inksRenderingMode = true;
+        bool colorantsRenderingMode = true;
 
-        // The inks of the palette stack of the map display, each with whether the rendering mode Inks shows it: the check
-        // boxes below Inks in the View menu, which the view makes from this list.
-        public ObservableCollection<InkVisibility> Inks { get; } = new();
+        // The colorants of the palette stack of the map display, each with whether the rendering mode Colorants shows
+        // it: the check boxes below Plate Printing in the View menu, which the view makes from this list.
+        public ObservableCollection<ColorantVisibility> Colorants { get; } = new();
 
-        // Make the inks of the View menu the inks of the palette stack of the map display, the process inks first, each
-        // checked unless the map display hides it. The list changes only when the inks change.
-        private void UpdateInks()
+        // Make the colorants of the View menu the colorants of the palette stack of the map display, the process
+        // colorants first, each checked unless the map display hides it. The list changes only when the colorants
+        // change.
+        private void UpdateColorants()
         {
-            IReadOnlyList<Ink> inks = (MapDisplay != null) ? MapDisplay.Inks : Ink.ProcessInks;
-            if (!Inks.Select(item => item.Ink).SequenceEqual(inks)) {
-                Inks.Clear();
-                foreach (Ink ink in inks)
-                    Inks.Add(new InkVisibility(ink, InkShownChanged));
+            IReadOnlyList<Colorant> colorants = (MapDisplay != null) ? MapDisplay.Colorants : Colorant.ProcessColorants;
+            if (!Colorants.Select(item => item.Colorant).SequenceEqual(colorants)) {
+                Colorants.Clear();
+                foreach (Colorant colorant in colorants)
+                    Colorants.Add(new ColorantVisibility(colorant, ColorantShownChanged));
             }
 
-            HashSet<Ink> hiddenInks = new HashSet<Ink>(MapDisplay?.HiddenInks ?? (IEnumerable<Ink>)Array.Empty<Ink>());
-            foreach (InkVisibility item in Inks)
-                item.SetShownAsTheMapDisplay(!hiddenInks.Contains(item.Ink));
+            HashSet<Colorant> hiddenColorants = new HashSet<Colorant>(MapDisplay?.HiddenColorants ?? (IEnumerable<Colorant>)Array.Empty<Colorant>());
+            foreach (ColorantVisibility item in Colorants)
+                item.SetShownAsTheMapDisplay(!hiddenColorants.Contains(item.Colorant));
         }
 
-        // The user showed or hid an ink: the map display hides the inks that are not checked.
-        private void InkShownChanged(InkVisibility changed)
+        // The user showed or hid a colorant: the map display hides the colorants that are not checked.
+        private void ColorantShownChanged(ColorantVisibility changed)
         {
             if (MapDisplay == null) { return; }
 
-            MapDisplay.HiddenInks = Inks.Where(item => !item.IsShown).Select(item => item.Ink).ToList();
+            MapDisplay.HiddenColorants = Colorants.Where(item => !item.IsShown).Select(item => item.Colorant).ToList();
         }
 
         /// <summary>

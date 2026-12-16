@@ -262,20 +262,21 @@ namespace PurplePen.MapModel {
                 symheader.YellowFreq = 1500;
             }
 
-            // The spot color separations are the spot inks. New arrays keep the structure that the map holds as it is.
-            List<Ink> separationInks = SpotInks().Take(OcadSymbolHeader.MaxSeparations).ToList();
-            symheader.nColorSep = (short) separationInks.Count;
+            // The spot color separations are the spot colorants. New arrays keep the structure that the map holds as it
+            // is.
+            List<Colorant> separationColorants = SpotColorants().Take(OcadSymbolHeader.MaxSeparations).ToList();
+            symheader.nColorSep = (short) separationColorants.Count;
             symheader.aColorSep = new OcadColorSep[symheader.aColorSep.Length];
             for (i = 0; i < symheader.aColorSep.Length; ++i) {
                 OcadColorSep colorSep = new OcadColorSep();
-                if (i < separationInks.Count) {
-                    Ink ink = separationInks[i];
-                    colorSep.SepName = ink.Name;
-                    colorSep.Color = OcadCmykFromCmykColor(ink.Appearance);
-                    if (ink.Screen.HasValue) {
+                if (i < separationColorants.Count) {
+                    Colorant colorant = separationColorants[i];
+                    colorSep.SepName = colorant.Name;
+                    colorSep.Color = OcadCmykFromCmykColor(colorant.Appearance);
+                    if (colorant.Screen.HasValue) {
                         // Tenths of lines per inch, and tenths of degrees.
-                        colorSep.RasterFreq = (short) Math.Round(ink.Screen.Value.Frequency * 10.0F);
-                        colorSep.RasterAngle = (short) Math.Round(ink.Screen.Value.Angle * 10.0F);
+                        colorSep.RasterFreq = (short) Math.Round(colorant.Screen.Value.Frequency * 10.0F);
+                        colorSep.RasterAngle = (short) Math.Round(colorant.Screen.Value.Angle * 10.0F);
                     }
                 }
                 symheader.aColorSep[i] = colorSep;
@@ -297,8 +298,8 @@ namespace PurplePen.MapModel {
 
                     for (int j = 0; j < colorInfo.SepPercentage.Length; ++j)
                         colorInfo.SepPercentage[j] = 255;
-                    foreach (InkComponent component in color.InkComponents) {
-                        int separation = separationInks.IndexOf(component.Ink);
+                    foreach (InkComponent component in ComponentsOfSpotDefinition(color)) {
+                        int separation = separationColorants.IndexOf(component.Colorant);
                         if (separation >= 0)
                             colorInfo.SepPercentage[separation] = (byte) Math.Round(200.0F * component.Factor);
                     }
@@ -309,20 +310,30 @@ namespace PurplePen.MapModel {
             symheader.Write(writer);
         }
 
-        // The spot inks of the map, in the order of their ink separations.
-        List<Ink> SpotInks()
+        // The spot colorants of the map, in the order of their colorant separations.
+        List<Colorant> SpotColorants()
         {
-            return map.AllInks.Where(ink => !ink.IsProcessInk).ToList();
+            return map.AllColorants.Where(colorant => !colorant.IsProcessColorant).ToList();
         }
 
-        // The colors that the export writes, from the bottom one up. A spot ink as such that is below all other colors
-        // and that no symbol uses is a spot color separation only: Mapper keeps a spot color separation of an OCAD file
-        // so.
+        // The shares of a color in the spot color separations: the components of its ink of the spot colorants of plate
+        // printing, or none when it has no such ink. The CMYK value of the color is its ink of the CMYK process colorants
+        // of laser printing.
+        // color: the color.
+        static IReadOnlyList<InkComponent> ComponentsOfSpotDefinition(SymColor color)
+        {
+            Ink ink = color.GetInk(ColoringTechnique.PlatePrinting);
+            return (ink != null) ? ink.Components : Array.Empty<InkComponent>();
+        }
+
+        // The colors that the export writes, from the bottom one up. A spot colorant as such that is below all other
+        // colors and that no symbol uses is a spot color separation only: Mapper keeps a spot color separation of an
+        // OCAD file so.
         List<SymColor> ColorsToWrite()
         {
             List<SymColor> colors = new List<SymColor>(map.AllColors);
             int separationsOnly = 0;
-            while (separationsOnly < colors.Count && colors[separationsOnly].SpotInk != null && !map.IsColorUsed(colors[separationsOnly]))
+            while (separationsOnly < colors.Count && colors[separationsOnly].SpotColorant != null && !map.IsColorUsed(colors[separationsOnly]))
                 ++separationsOnly;
 
             colors.RemoveRange(0, separationsOnly);
@@ -1786,29 +1797,29 @@ namespace PurplePen.MapModel {
         }
 
 
-        // Create the parameter strings for the spot color separations, which are the spot inks. The frequency of a
+        // Create the parameter strings for the spot color separations, which are the spot colorants. The frequency of a
         // screen is in tenths of lines per inch, and its angle in degrees. A frequency of 0 defines no screen.
         List<OcadParamString> CreateSpotColorStringParameters()
         {
-            List<Ink> separationInks = SpotInks();
-            List<OcadParamString> paramStrings = new List<OcadParamString>(separationInks.Count);
+            List<Colorant> separationColorants = SpotColorants();
+            List<OcadParamString> paramStrings = new List<OcadParamString>(separationColorants.Count);
 
-            for (int i = 0; i < separationInks.Count; ++i) {
-                Ink ink = separationInks[i];
-                InkScreen screen = ink.Screen ?? new InkScreen(0, 0);
+            for (int i = 0; i < separationColorants.Count; ++i) {
+                Colorant colorant = separationColorants[i];
+                ColorantScreen screen = colorant.Screen ?? new ColorantScreen(0, 0);
 
                 OcadParamString paramString = new OcadParamString();
                 paramString.StType = (int) OcadStringParam.SpotColor;
                 paramString.ObjIndex = 0;
-                paramString.firstField = ink.Name;
+                paramString.firstField = colorant.Name;
                 paramString.codes = new char[] { 'v', 'n', 'c', 'm', 'y', 'k', 'f', 'a' };
                 paramString.values = new string[] {
                     "1",
                     i.ToString(CultureInfo.InvariantCulture),
-                    (ink.Appearance.Cyan * 100F).ToString(CultureInfo.InvariantCulture),
-                    (ink.Appearance.Magenta * 100F).ToString(CultureInfo.InvariantCulture),
-                    (ink.Appearance.Yellow * 100F).ToString(CultureInfo.InvariantCulture),
-                    (ink.Appearance.Black * 100F).ToString(CultureInfo.InvariantCulture),
+                    (colorant.Appearance.Cyan * 100F).ToString(CultureInfo.InvariantCulture),
+                    (colorant.Appearance.Magenta * 100F).ToString(CultureInfo.InvariantCulture),
+                    (colorant.Appearance.Yellow * 100F).ToString(CultureInfo.InvariantCulture),
+                    (colorant.Appearance.Black * 100F).ToString(CultureInfo.InvariantCulture),
                     (screen.Frequency * 10F).ToString(CultureInfo.InvariantCulture),
                     screen.Angle.ToString(CultureInfo.InvariantCulture)
                 };
@@ -1826,7 +1837,7 @@ namespace PurplePen.MapModel {
         List<OcadParamString> CreateColorStringParameters()
         {
             List<SymColor> colors = ColorsToWrite();
-            List<Ink> separationInks = SpotInks();
+            List<Colorant> separationColorants = SpotColorants();
             List<OcadParamString> paramStrings = new List<OcadParamString>(colors.Count);
 
             int colorCount = colors.Count;
@@ -1851,10 +1862,10 @@ namespace PurplePen.MapModel {
                     codes.Add('b');
                     values.Add(OcadBlendMode.ToName(color.BlendMode));
                 }
-                foreach (InkComponent component in color.InkComponents) {
-                    if (separationInks.Contains(component.Ink)) {
+                foreach (InkComponent component in ComponentsOfSpotDefinition(color)) {
+                    if (separationColorants.Contains(component.Colorant)) {
                         codes.Add('s');
-                        values.Add(component.Ink.Name);
+                        values.Add(component.Colorant.Name);
                         codes.Add('p');
                         values.Add((component.Factor * 100F).ToString(CultureInfo.InvariantCulture));
                     }

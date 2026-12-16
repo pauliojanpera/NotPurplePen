@@ -6,164 +6,672 @@
 text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white-space:pre}
 </style>
 <metadata>
-<npp:document version="2">
+<npp:document version="3">
 <npp:map n="1" label="ShorelineCC_Dec2018.omap" views="Course_1" map-scale="5000" print-scale="4000" print-area="51.249 278.266 238.488 202.959" use-euclidean-metric="1" symbol-key-counter="3897">
 <npp:georeference transform="translate(546750 5288250)rotate(-15.54)scale(.005)" epsg="32629" proj4="+proj=utm +zone=29 +datum=WGS84 +units=m +no_defs" ocad-grid-zone="2029"/>
 <npp:real-world-coords real-world-on="1" real-world-offset-x="546750" real-world-offset-y="5288250" real-world-local-offset-x="0" real-world-local-offset-y="0" real-world-angle="15.54" real-world-grid-distance="100" paper-grid-distance="10" grid-scale-factor="1" real-world-grid-and-zone="2029" epsg="0" proj4="+proj=utm +zone=29 +datum=WGS84 +units=m +no_defs"/>
-<npp:ink position="0" name="Cyan" appearance="1,0,0,0" is-process-ink="1"/>
-<npp:ink position="1" name="Magenta" appearance="0,1,0,0" is-process-ink="1"/>
-<npp:ink position="2" name="Yellow" appearance="0,0,1,0" is-process-ink="1"/>
-<npp:ink position="3" name="Black" appearance="0,0,0,1" is-process-ink="1"/>
-<npp:ink position="4" name="PURPLE" appearance=".2,1,0,0"/>
-<npp:ink position="5" name="BLACK" appearance="0,0,0,1"/>
-<npp:ink position="6" name="BROWN" appearance="0,.56,1,.18"/>
-<npp:ink position="7" name="BLUE" appearance=".87,.18,0,0"/>
-<npp:ink position="8" name="GREEN" appearance=".76,0,.91,0"/>
-<npp:ink position="9" name="YELLOW" appearance="0,.27,.79,0"/>
-<npp:color position="0" name="Brown 20-50% for paved area, non-urban" ocad-id="63" cmyk="0,.28,.5,.09" knockout="1">
-<npp:ink-component ink="6" factor=".5"/>
+<npp:colorant position="0" name="Cyan" appearance="1,0,0,0" is-process-colorant="1"/>
+<npp:colorant position="1" name="Magenta" appearance="0,1,0,0" is-process-colorant="1"/>
+<npp:colorant position="2" name="Yellow" appearance="0,0,1,0" is-process-colorant="1"/>
+<npp:colorant position="3" name="Black" appearance="0,0,0,1" is-process-colorant="1"/>
+<npp:colorant position="4" name="PURPLE" appearance=".2,1,0,0"/>
+<npp:colorant position="5" name="BLACK" appearance="0,0,0,1"/>
+<npp:colorant position="6" name="BROWN" appearance="0,.56,1,.18"/>
+<npp:colorant position="7" name="BLUE" appearance=".87,.18,0,0"/>
+<npp:colorant position="8" name="GREEN" appearance=".76,0,.91,0"/>
+<npp:colorant position="9" name="YELLOW" appearance="0,.27,.79,0"/>
+<npp:color position="0" name="Brown 20-50% for paved area, non-urban" ocad-id="63" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Brown 20-50% for paved area, non-urban">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor=".28"/>
+<npp:ink-component colorant="2" factor=".5"/>
+<npp:ink-component colorant="3" factor=".09"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Brown 20-50% for paved area, non-urban">
+<npp:ink-component colorant="6" factor=".5"/>
+</npp:ink>
 </npp:color>
-<npp:color position="1" name="Brown 0-30% for paved area, urban" ocad-id="62" cmyk="0,.168,.3,.054" knockout="1">
-<npp:ink-component ink="6" factor=".3"/>
+<npp:color position="1" name="Brown 0-30% for paved area, urban" ocad-id="62" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Brown 0-30% for paved area, urban">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor=".168"/>
+<npp:ink-component colorant="2" factor=".3"/>
+<npp:ink-component colorant="3" factor=".054"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Brown 0-30% for paved area, urban">
+<npp:ink-component colorant="6" factor=".3"/>
+</npp:ink>
 </npp:color>
-<npp:color position="2" name="Brown 0-30% for paved area, urban upper level" ocad-id="61" cmyk="0,.056,.1,.018" overprint="1">
-<npp:ink-component ink="6" factor=".1"/>
+<npp:color position="2" name="Brown 0-30% for paved area, urban upper level" ocad-id="61" overprint="1">
+<npp:ink coloring-technique="laser-printing" name="Brown 0-30% for paved area, urban upper level">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor=".056"/>
+<npp:ink-component colorant="2" factor=".1"/>
+<npp:ink-component colorant="3" factor=".018"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Brown 0-30% for paved area, urban upper level">
+<npp:ink-component colorant="6" factor=".1"/>
+</npp:ink>
 </npp:color>
-<npp:color position="3" name="Yellow 70%" ocad-id="60" cmyk="0,.19,.555,0"/>
-<npp:color position="4" name="White over Yellow 70%" ocad-id="59" cmyk="0,0,0,0"/>
-<npp:color position="5" name="Yellow 50%" ocad-id="58" cmyk="0,.135,.395,0"/>
-<npp:color position="6" name="Yellow" ocad-id="57" cmyk="0,.27,.79,0"/>
-<npp:color position="7" name="Green below light greens" ocad-id="56" cmyk=".76,0,.91,0"/>
-<npp:color position="8" name="Green 30%" ocad-id="55" cmyk=".23,0,.275,0"/>
-<npp:color position="9" name="Green 60%" ocad-id="54" cmyk=".455,0,.545,0"/>
-<npp:color position="10" name="Green" ocad-id="53" cmyk=".76,0,.91,0"/>
-<npp:color position="11" name="Opaque Green" ocad-id="52" cmyk=".76,0,.91,0"/>
-<npp:color position="12" name="Opaque White over Green" ocad-id="51" cmyk="0,0,0,0"/>
-<npp:color position="13" name="Green over White over Green" ocad-id="50" cmyk=".76,0,.91,0"/>
-<npp:color position="14" name="Green 50%, Yellow" ocad-id="49" cmyk=".38,.27,.885,0"/>
-<npp:color position="15" name="Black 30%" ocad-id="48" cmyk="0,0,0,.3"/>
-<npp:color position="16" name="Blue 50%" ocad-id="47" cmyk=".435,.09,0,0"/>
-<npp:color position="17" name="Blue" ocad-id="46" cmyk=".87,.18,0,0"/>
-<npp:color position="18" name="Opaque Blue" ocad-id="45" cmyk=".87,.18,0,0"/>
-<npp:color position="19" name="OpenOrienteering Orange" ocad-id="44" cmyk="0,.475,.895,.09"/>
-<npp:color position="20" name="Brown" ocad-id="43" cmyk="0,.56,1,.18"/>
-<npp:color position="21" name="Black below light browns" ocad-id="42" cmyk="0,0,0,1"/>
-<npp:color position="22" name="Brown 50%" ocad-id="41" cmyk="0,.28,.5,.09"/>
-<npp:color position="23" name="Black" ocad-id="40" cmyk="0,0,0,1"/>
-<npp:color position="24" name="Purple" ocad-id="39" cmyk=".2,1,0,0"/>
-<npp:color position="25" name="Registration black" ocad-id="38" cmyk="0,0,0,1"/>
-<npp:color position="26" name="Yellow 70%" ocad-id="37" cmyk="0,.189,.553,0" knockout="1">
-<npp:ink-component ink="9" factor=".7"/>
+<npp:color position="3" name="Yellow 70%" ocad-id="60">
+<npp:ink coloring-technique="laser-printing" name="Yellow 70%">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor=".19"/>
+<npp:ink-component colorant="2" factor=".555"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
 </npp:color>
-<npp:color position="27" name="White over Yellow 70%" ocad-id="36" cmyk="0,0,0,0" overprint="1">
-<npp:ink-component ink="9" factor="0"/>
+<npp:color position="4" name="White over Yellow 70%" ocad-id="59">
+<npp:ink coloring-technique="laser-printing" name="White over Yellow 70%">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
 </npp:color>
-<npp:color position="28" name="Yellow 50%" ocad-id="35" cmyk="0,.135,.395,0" knockout="1">
-<npp:ink-component ink="9" factor=".5"/>
+<npp:color position="5" name="Yellow 50%" ocad-id="58">
+<npp:ink coloring-technique="laser-printing" name="Yellow 50%">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor=".135"/>
+<npp:ink-component colorant="2" factor=".395"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
 </npp:color>
-<npp:color position="29" name="Yellow" ocad-id="34" cmyk="0,.27,.79,0" overprint="1" spot-ink="9"/>
-<npp:color position="30" name="Green below light greens" ocad-id="33" cmyk=".76,0,.91,0" overprint="1">
-<npp:ink-component ink="8" factor="1"/>
+<npp:color position="6" name="Yellow" ocad-id="57">
+<npp:ink coloring-technique="laser-printing" name="Yellow">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor=".27"/>
+<npp:ink-component colorant="2" factor=".79"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
 </npp:color>
-<npp:color position="31" name="Green 30%" ocad-id="32" cmyk=".228,0,.273,0" knockout="1">
-<npp:ink-component ink="8" factor=".3"/>
+<npp:color position="7" name="Green below light greens" ocad-id="56">
+<npp:ink coloring-technique="laser-printing" name="Green below light greens">
+<npp:ink-component colorant="0" factor=".76"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor=".91"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
 </npp:color>
-<npp:color position="32" name="Green 60%" ocad-id="31" cmyk=".456,0,.546,0" knockout="1">
-<npp:ink-component ink="8" factor=".6"/>
+<npp:color position="8" name="Green 30%" ocad-id="55">
+<npp:ink coloring-technique="laser-printing" name="Green 30%">
+<npp:ink-component colorant="0" factor=".23"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor=".275"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
 </npp:color>
-<npp:color position="33" name="Green" ocad-id="30" cmyk=".76,0,.91,0" overprint="1" spot-ink="8"/>
-<npp:color position="34" name="Opaque Green" ocad-id="29" cmyk=".76,0,.91,0" knockout="1">
-<npp:ink-component ink="8" factor="1"/>
+<npp:color position="9" name="Green 60%" ocad-id="54">
+<npp:ink coloring-technique="laser-printing" name="Green 60%">
+<npp:ink-component colorant="0" factor=".455"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor=".545"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
 </npp:color>
-<npp:color position="35" name="Green, Black 50%" ocad-id="28" cmyk=".76,0,.91,.5" knockout="1">
-<npp:ink-component ink="8" factor="1"/>
-<npp:ink-component ink="5" factor=".5"/>
+<npp:color position="10" name="Green" ocad-id="53">
+<npp:ink coloring-technique="laser-printing" name="Green">
+<npp:ink-component colorant="0" factor=".76"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor=".91"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
 </npp:color>
-<npp:color position="36" name="White over Green" ocad-id="27" cmyk="0,0,0,0" knockout="1">
-<npp:ink-component ink="8" factor="0"/>
+<npp:color position="11" name="Opaque Green" ocad-id="52">
+<npp:ink coloring-technique="laser-printing" name="Opaque Green">
+<npp:ink-component colorant="0" factor=".76"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor=".91"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
 </npp:color>
-<npp:color position="37" name="Green 50%, Yellow" ocad-id="26" cmyk=".38,.27,.886,0" knockout="1">
-<npp:ink-component ink="8" factor=".5"/>
-<npp:ink-component ink="9" factor="1"/>
+<npp:color position="12" name="Opaque White over Green" ocad-id="51">
+<npp:ink coloring-technique="laser-printing" name="Opaque White over Green">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
 </npp:color>
-<npp:color position="38" name="Grey" ocad-id="25" cmyk="0,0,0,.2" knockout="1">
-<npp:ink-component ink="5" factor=".2"/>
+<npp:color position="13" name="Green over White over Green" ocad-id="50">
+<npp:ink coloring-technique="laser-printing" name="Green over White over Green">
+<npp:ink-component colorant="0" factor=".76"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor=".91"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
 </npp:color>
-<npp:color position="39" name="OpenOrienteering Blue 50%" ocad-id="24" cmyk=".435,.09,0,0" overprint="1">
-<npp:ink-component ink="7" factor=".5"/>
+<npp:color position="14" name="Green 50%, Yellow" ocad-id="49">
+<npp:ink coloring-technique="laser-printing" name="Green 50%, Yellow">
+<npp:ink-component colorant="0" factor=".38"/>
+<npp:ink-component colorant="1" factor=".27"/>
+<npp:ink-component colorant="2" factor=".885"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
 </npp:color>
-<npp:color position="40" name="Blue 30%" ocad-id="23" cmyk=".261,.054,0,0" knockout="1">
-<npp:ink-component ink="7" factor=".3"/>
+<npp:color position="15" name="Black 30%" ocad-id="48">
+<npp:ink coloring-technique="laser-printing" name="Black 30%">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor=".3"/>
+</npp:ink>
 </npp:color>
-<npp:color position="41" name="Blue 75%" ocad-id="22" cmyk=".653,.135,0,0" knockout="1">
-<npp:ink-component ink="7" factor=".75"/>
+<npp:color position="16" name="Blue 50%" ocad-id="47">
+<npp:ink coloring-technique="laser-printing" name="Blue 50%">
+<npp:ink-component colorant="0" factor=".435"/>
+<npp:ink-component colorant="1" factor=".09"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
 </npp:color>
-<npp:color position="42" name="Blue" ocad-id="21" cmyk=".87,.18,0,0" overprint="1" spot-ink="7"/>
-<npp:color position="43" name="Opaque Blue" ocad-id="20" cmyk=".87,.18,0,0" knockout="1">
-<npp:ink-component ink="7" factor="1"/>
+<npp:color position="17" name="Blue" ocad-id="46">
+<npp:ink coloring-technique="laser-printing" name="Blue">
+<npp:ink-component colorant="0" factor=".87"/>
+<npp:ink-component colorant="1" factor=".18"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
 </npp:color>
-<npp:color position="44" name="OpenOrienteering Orange" ocad-id="19" cmyk="0,.474,.895,.09" overprint="1">
-<npp:ink-component ink="6" factor=".5"/>
-<npp:ink-component ink="9" factor="1"/>
+<npp:color position="18" name="Opaque Blue" ocad-id="45">
+<npp:ink coloring-technique="laser-printing" name="Opaque Blue">
+<npp:ink-component colorant="0" factor=".87"/>
+<npp:ink-component colorant="1" factor=".18"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
 </npp:color>
-<npp:color position="45" name="Brown" ocad-id="18" cmyk="0,.56,1,.18" overprint="1" spot-ink="6"/>
-<npp:color position="46" name="Black below light browns" ocad-id="17" cmyk="0,0,0,1" overprint="1">
-<npp:ink-component ink="5" factor="1"/>
+<npp:color position="19" name="OpenOrienteering Orange" ocad-id="44">
+<npp:ink coloring-technique="laser-printing" name="OpenOrienteering Orange">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor=".475"/>
+<npp:ink-component colorant="2" factor=".895"/>
+<npp:ink-component colorant="3" factor=".09"/>
+</npp:ink>
 </npp:color>
-<npp:color position="47" name="Brown 0-30% for paved area, urban" ocad-id="16" cmyk="0,.112,.2,.036" knockout="1">
-<npp:ink-component ink="6" factor=".2"/>
+<npp:color position="20" name="Brown" ocad-id="43">
+<npp:ink coloring-technique="laser-printing" name="Brown">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor=".56"/>
+<npp:ink-component colorant="2" factor="1"/>
+<npp:ink-component colorant="3" factor=".18"/>
+</npp:ink>
 </npp:color>
-<npp:color position="48" name="Brown 20-50% for paved area, non-urban" ocad-id="15" cmyk="0,.224,.4,.072" knockout="1">
-<npp:ink-component ink="6" factor=".4"/>
+<npp:color position="21" name="Black below light browns" ocad-id="42">
+<npp:ink coloring-technique="laser-printing" name="Black below light browns">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="1"/>
+</npp:ink>
 </npp:color>
-<npp:color position="49" name="Green above Brown" ocad-id="14" cmyk=".76,0,.91,0" overprint="1">
-<npp:ink-component ink="8" factor="1"/>
-<npp:ink-component ink="5" factor="0"/>
+<npp:color position="22" name="Brown 50%" ocad-id="41">
+<npp:ink coloring-technique="laser-printing" name="Brown 50%">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor=".28"/>
+<npp:ink-component colorant="2" factor=".5"/>
+<npp:ink-component colorant="3" factor=".09"/>
+</npp:ink>
 </npp:color>
-<npp:color position="50" name="Blue above Brown" ocad-id="13" cmyk=".87,.18,0,0" overprint="1">
-<npp:ink-component ink="7" factor="1"/>
+<npp:color position="23" name="Black" ocad-id="40">
+<npp:ink coloring-technique="laser-printing" name="Black">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="1"/>
+</npp:ink>
 </npp:color>
-<npp:color position="51" name="Opaque Blue above Brown" ocad-id="12" cmyk=".87,.18,0,0" knockout="1">
-<npp:ink-component ink="7" factor="1"/>
+<npp:color position="24" name="Purple" ocad-id="39">
+<npp:ink coloring-technique="laser-printing" name="Purple">
+<npp:ink-component colorant="0" factor=".2"/>
+<npp:ink-component colorant="1" factor="1"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
 </npp:color>
-<npp:color position="52" name="Red" ocad-id="11" cmyk="0,1,1,0"/>
-<npp:color position="53" name="Green, Black 50% above Brown" ocad-id="10" cmyk=".76,0,.91,.5" knockout="1">
-<npp:ink-component ink="8" factor="1"/>
-<npp:ink-component ink="5" factor=".5"/>
+<npp:color position="25" name="Registration black" ocad-id="38">
+<npp:ink coloring-technique="laser-printing" name="Registration black">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="1"/>
+</npp:ink>
 </npp:color>
-<npp:color position="54" name="Black 20%" ocad-id="9" cmyk="0,0,0,.2" knockout="1">
-<npp:ink-component ink="5" factor=".2"/>
+<npp:color position="26" name="Yellow 70%" ocad-id="37" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Yellow 70%">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor=".189"/>
+<npp:ink-component colorant="2" factor=".553"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Yellow 70%">
+<npp:ink-component colorant="9" factor=".7"/>
+</npp:ink>
 </npp:color>
-<npp:color position="55" name="Black 30%" ocad-id="8" cmyk="0,0,0,.3" knockout="1">
-<npp:ink-component ink="5" factor=".3"/>
+<npp:color position="27" name="White over Yellow 70%" ocad-id="36" overprint="1">
+<npp:ink coloring-technique="laser-printing" name="White over Yellow 70%">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="White over Yellow 70%">
+<npp:ink-component colorant="9" factor="0"/>
+</npp:ink>
 </npp:color>
-<npp:color position="56" name="Black 50%" ocad-id="7" cmyk="0,0,0,.5" knockout="1">
-<npp:ink-component ink="5" factor=".5"/>
+<npp:color position="28" name="Yellow 50%" ocad-id="35" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Yellow 50%">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor=".135"/>
+<npp:ink-component colorant="2" factor=".395"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Yellow 50%">
+<npp:ink-component colorant="9" factor=".5"/>
+</npp:ink>
 </npp:color>
-<npp:color position="57" name="Black 50-65% for buildings" ocad-id="6" cmyk="0,0,0,.65" knockout="1">
-<npp:ink-component ink="5" factor=".65"/>
+<npp:color position="29" name="Yellow" ocad-id="34" overprint="1" spot-colorant="9">
+<npp:ink coloring-technique="laser-printing" name="Yellow">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor=".27"/>
+<npp:ink-component colorant="2" factor=".79"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Yellow">
+<npp:ink-component colorant="9" factor="1"/>
+</npp:ink>
 </npp:color>
-<npp:color position="58" name="Brown for contours" ocad-id="5" cmyk="0,.56,1,.18" overprint="1">
-<npp:ink-component ink="6" factor="1"/>
+<npp:color position="30" name="Green below light greens" ocad-id="33" overprint="1">
+<npp:ink coloring-technique="laser-printing" name="Green below light greens">
+<npp:ink-component colorant="0" factor=".76"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor=".91"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Green below light greens">
+<npp:ink-component colorant="8" factor="1"/>
+</npp:ink>
 </npp:color>
-<npp:color position="59" name="Brown for trails over contours" ocad-id="4" cmyk="0,.112,.2,.036" knockout="1">
-<npp:ink-component ink="6" factor=".2"/>
+<npp:color position="31" name="Green 30%" ocad-id="32" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Green 30%">
+<npp:ink-component colorant="0" factor=".228"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor=".273"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Green 30%">
+<npp:ink-component colorant="8" factor=".3"/>
+</npp:ink>
 </npp:color>
-<npp:color position="60" name="Opaque White below Black" ocad-id="3" cmyk="0,0,0,0" knockout="1">
-<npp:ink-component ink="5" factor="0"/>
+<npp:color position="32" name="Green 60%" ocad-id="31" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Green 60%">
+<npp:ink-component colorant="0" factor=".456"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor=".546"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Green 60%">
+<npp:ink-component colorant="8" factor=".6"/>
+</npp:ink>
 </npp:color>
-<npp:color position="61" name="Black" ocad-id="2" cmyk="0,0,0,1" knockout="1" spot-ink="5"/>
-<npp:color position="62" name="Purple 50%" ocad-id="1" cmyk=".1,.5,0,0" overprint="1">
-<npp:ink-component ink="4" factor=".5"/>
+<npp:color position="33" name="Green" ocad-id="30" overprint="1" spot-colorant="8">
+<npp:ink coloring-technique="laser-printing" name="Green">
+<npp:ink-component colorant="0" factor=".76"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor=".91"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Green">
+<npp:ink-component colorant="8" factor="1"/>
+</npp:ink>
 </npp:color>
-<npp:color position="63" name="Purple" ocad-id="0" cmyk=".2,1,0,0" overprint="1" spot-ink="4"/>
-<npp:color position="64" name="Registration black" ocad-id="64" cmyk="1,1,1,1">
-<npp:ink-component ink="4" factor="1"/>
-<npp:ink-component ink="5" factor="1"/>
-<npp:ink-component ink="6" factor="1"/>
-<npp:ink-component ink="7" factor="1"/>
-<npp:ink-component ink="8" factor="1"/>
-<npp:ink-component ink="9" factor="1"/>
+<npp:color position="34" name="Opaque Green" ocad-id="29" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Opaque Green">
+<npp:ink-component colorant="0" factor=".76"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor=".91"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Opaque Green">
+<npp:ink-component colorant="8" factor="1"/>
+</npp:ink>
+</npp:color>
+<npp:color position="35" name="Green, Black 50%" ocad-id="28" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Green, Black 50%">
+<npp:ink-component colorant="0" factor=".76"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor=".91"/>
+<npp:ink-component colorant="3" factor=".5"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Green, Black 50%">
+<npp:ink-component colorant="8" factor="1"/>
+<npp:ink-component colorant="5" factor=".5"/>
+</npp:ink>
+</npp:color>
+<npp:color position="36" name="White over Green" ocad-id="27" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="White over Green">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="White over Green">
+<npp:ink-component colorant="8" factor="0"/>
+</npp:ink>
+</npp:color>
+<npp:color position="37" name="Green 50%, Yellow" ocad-id="26" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Green 50%, Yellow">
+<npp:ink-component colorant="0" factor=".38"/>
+<npp:ink-component colorant="1" factor=".27"/>
+<npp:ink-component colorant="2" factor=".886"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Green 50%, Yellow">
+<npp:ink-component colorant="8" factor=".5"/>
+<npp:ink-component colorant="9" factor="1"/>
+</npp:ink>
+</npp:color>
+<npp:color position="38" name="Grey" ocad-id="25" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Grey">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor=".2"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Grey">
+<npp:ink-component colorant="5" factor=".2"/>
+</npp:ink>
+</npp:color>
+<npp:color position="39" name="OpenOrienteering Blue 50%" ocad-id="24" overprint="1">
+<npp:ink coloring-technique="laser-printing" name="OpenOrienteering Blue 50%">
+<npp:ink-component colorant="0" factor=".435"/>
+<npp:ink-component colorant="1" factor=".09"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="OpenOrienteering Blue 50%">
+<npp:ink-component colorant="7" factor=".5"/>
+</npp:ink>
+</npp:color>
+<npp:color position="40" name="Blue 30%" ocad-id="23" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Blue 30%">
+<npp:ink-component colorant="0" factor=".261"/>
+<npp:ink-component colorant="1" factor=".054"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Blue 30%">
+<npp:ink-component colorant="7" factor=".3"/>
+</npp:ink>
+</npp:color>
+<npp:color position="41" name="Blue 75%" ocad-id="22" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Blue 75%">
+<npp:ink-component colorant="0" factor=".653"/>
+<npp:ink-component colorant="1" factor=".135"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Blue 75%">
+<npp:ink-component colorant="7" factor=".75"/>
+</npp:ink>
+</npp:color>
+<npp:color position="42" name="Blue" ocad-id="21" overprint="1" spot-colorant="7">
+<npp:ink coloring-technique="laser-printing" name="Blue">
+<npp:ink-component colorant="0" factor=".87"/>
+<npp:ink-component colorant="1" factor=".18"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Blue">
+<npp:ink-component colorant="7" factor="1"/>
+</npp:ink>
+</npp:color>
+<npp:color position="43" name="Opaque Blue" ocad-id="20" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Opaque Blue">
+<npp:ink-component colorant="0" factor=".87"/>
+<npp:ink-component colorant="1" factor=".18"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Opaque Blue">
+<npp:ink-component colorant="7" factor="1"/>
+</npp:ink>
+</npp:color>
+<npp:color position="44" name="OpenOrienteering Orange" ocad-id="19" overprint="1">
+<npp:ink coloring-technique="laser-printing" name="OpenOrienteering Orange">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor=".474"/>
+<npp:ink-component colorant="2" factor=".895"/>
+<npp:ink-component colorant="3" factor=".09"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="OpenOrienteering Orange">
+<npp:ink-component colorant="6" factor=".5"/>
+<npp:ink-component colorant="9" factor="1"/>
+</npp:ink>
+</npp:color>
+<npp:color position="45" name="Brown" ocad-id="18" overprint="1" spot-colorant="6">
+<npp:ink coloring-technique="laser-printing" name="Brown">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor=".56"/>
+<npp:ink-component colorant="2" factor="1"/>
+<npp:ink-component colorant="3" factor=".18"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Brown">
+<npp:ink-component colorant="6" factor="1"/>
+</npp:ink>
+</npp:color>
+<npp:color position="46" name="Black below light browns" ocad-id="17" overprint="1">
+<npp:ink coloring-technique="laser-printing" name="Black below light browns">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="1"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Black below light browns">
+<npp:ink-component colorant="5" factor="1"/>
+</npp:ink>
+</npp:color>
+<npp:color position="47" name="Brown 0-30% for paved area, urban" ocad-id="16" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Brown 0-30% for paved area, urban">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor=".112"/>
+<npp:ink-component colorant="2" factor=".2"/>
+<npp:ink-component colorant="3" factor=".036"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Brown 0-30% for paved area, urban">
+<npp:ink-component colorant="6" factor=".2"/>
+</npp:ink>
+</npp:color>
+<npp:color position="48" name="Brown 20-50% for paved area, non-urban" ocad-id="15" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Brown 20-50% for paved area, non-urban">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor=".224"/>
+<npp:ink-component colorant="2" factor=".4"/>
+<npp:ink-component colorant="3" factor=".072"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Brown 20-50% for paved area, non-urban">
+<npp:ink-component colorant="6" factor=".4"/>
+</npp:ink>
+</npp:color>
+<npp:color position="49" name="Green above Brown" ocad-id="14" overprint="1">
+<npp:ink coloring-technique="laser-printing" name="Green above Brown">
+<npp:ink-component colorant="0" factor=".76"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor=".91"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Green above Brown">
+<npp:ink-component colorant="8" factor="1"/>
+<npp:ink-component colorant="5" factor="0"/>
+</npp:ink>
+</npp:color>
+<npp:color position="50" name="Blue above Brown" ocad-id="13" overprint="1">
+<npp:ink coloring-technique="laser-printing" name="Blue above Brown">
+<npp:ink-component colorant="0" factor=".87"/>
+<npp:ink-component colorant="1" factor=".18"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Blue above Brown">
+<npp:ink-component colorant="7" factor="1"/>
+</npp:ink>
+</npp:color>
+<npp:color position="51" name="Opaque Blue above Brown" ocad-id="12" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Opaque Blue above Brown">
+<npp:ink-component colorant="0" factor=".87"/>
+<npp:ink-component colorant="1" factor=".18"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Opaque Blue above Brown">
+<npp:ink-component colorant="7" factor="1"/>
+</npp:ink>
+</npp:color>
+<npp:color position="52" name="Red" ocad-id="11">
+<npp:ink coloring-technique="laser-printing" name="Red">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor="1"/>
+<npp:ink-component colorant="2" factor="1"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+</npp:color>
+<npp:color position="53" name="Green, Black 50% above Brown" ocad-id="10" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Green, Black 50% above Brown">
+<npp:ink-component colorant="0" factor=".76"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor=".91"/>
+<npp:ink-component colorant="3" factor=".5"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Green, Black 50% above Brown">
+<npp:ink-component colorant="8" factor="1"/>
+<npp:ink-component colorant="5" factor=".5"/>
+</npp:ink>
+</npp:color>
+<npp:color position="54" name="Black 20%" ocad-id="9" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Black 20%">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor=".2"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Black 20%">
+<npp:ink-component colorant="5" factor=".2"/>
+</npp:ink>
+</npp:color>
+<npp:color position="55" name="Black 30%" ocad-id="8" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Black 30%">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor=".3"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Black 30%">
+<npp:ink-component colorant="5" factor=".3"/>
+</npp:ink>
+</npp:color>
+<npp:color position="56" name="Black 50%" ocad-id="7" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Black 50%">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor=".5"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Black 50%">
+<npp:ink-component colorant="5" factor=".5"/>
+</npp:ink>
+</npp:color>
+<npp:color position="57" name="Black 50-65% for buildings" ocad-id="6" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Black 50-65% for buildings">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor=".65"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Black 50-65% for buildings">
+<npp:ink-component colorant="5" factor=".65"/>
+</npp:ink>
+</npp:color>
+<npp:color position="58" name="Brown for contours" ocad-id="5" overprint="1">
+<npp:ink coloring-technique="laser-printing" name="Brown for contours">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor=".56"/>
+<npp:ink-component colorant="2" factor="1"/>
+<npp:ink-component colorant="3" factor=".18"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Brown for contours">
+<npp:ink-component colorant="6" factor="1"/>
+</npp:ink>
+</npp:color>
+<npp:color position="59" name="Brown for trails over contours" ocad-id="4" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Brown for trails over contours">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor=".112"/>
+<npp:ink-component colorant="2" factor=".2"/>
+<npp:ink-component colorant="3" factor=".036"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Brown for trails over contours">
+<npp:ink-component colorant="6" factor=".2"/>
+</npp:ink>
+</npp:color>
+<npp:color position="60" name="Opaque White below Black" ocad-id="3" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Opaque White below Black">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Opaque White below Black">
+<npp:ink-component colorant="5" factor="0"/>
+</npp:ink>
+</npp:color>
+<npp:color position="61" name="Black" ocad-id="2" knockout="1" spot-colorant="5">
+<npp:ink coloring-technique="laser-printing" name="Black">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="1"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Black">
+<npp:ink-component colorant="5" factor="1"/>
+</npp:ink>
+</npp:color>
+<npp:color position="62" name="Purple 50%" ocad-id="1" overprint="1">
+<npp:ink coloring-technique="laser-printing" name="Purple 50%">
+<npp:ink-component colorant="0" factor=".1"/>
+<npp:ink-component colorant="1" factor=".5"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Purple 50%">
+<npp:ink-component colorant="4" factor=".5"/>
+</npp:ink>
+</npp:color>
+<npp:color position="63" name="Purple" ocad-id="0" overprint="1" spot-colorant="4">
+<npp:ink coloring-technique="laser-printing" name="Purple">
+<npp:ink-component colorant="0" factor=".2"/>
+<npp:ink-component colorant="1" factor="1"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Purple">
+<npp:ink-component colorant="4" factor="1"/>
+</npp:ink>
+</npp:color>
+<npp:color position="64" name="Registration black" ocad-id="64">
+<npp:ink coloring-technique="laser-printing" name="Registration black">
+<npp:ink-component colorant="0" factor="1"/>
+<npp:ink-component colorant="1" factor="1"/>
+<npp:ink-component colorant="2" factor="1"/>
+<npp:ink-component colorant="3" factor="1"/>
+</npp:ink>
+<npp:ink coloring-technique="plate-printing" name="Registration black">
+<npp:ink-component colorant="4" factor="1"/>
+<npp:ink-component colorant="5" factor="1"/>
+<npp:ink-component colorant="6" factor="1"/>
+<npp:ink-component colorant="7" factor="1"/>
+<npp:ink-component colorant="8" factor="1"/>
+<npp:ink-component colorant="9" factor="1"/>
+</npp:ink>
 </npp:color>
 <npp:symdef n="1" kind="line" id="101" name="Contour" line-color="58" thickness=".21" line-cap="round" line-join="round"/>
 <npp:symdef n="2" kind="line" id="102" name="Index contour" line-color="58" thickness=".35" line-cap="round" line-join="round"/>
@@ -5002,14 +5510,42 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 </npp:map>
 <npp:map n="2" label="Course 1" views="Course_1" map-scale="0" print-scale="0" use-euclidean-metric="0" symbol-key-counter="0">
 <npp:real-world-coords real-world-on="0" real-world-offset-x="0" real-world-offset-y="0" real-world-local-offset-x="0" real-world-local-offset-y="0" real-world-angle="0" real-world-grid-distance="100" paper-grid-distance="10" grid-scale-factor="1" real-world-grid-and-zone="0" epsg="0"/>
-<npp:ink position="0" name="Cyan" appearance="1,0,0,0" is-process-ink="1"/>
-<npp:ink position="1" name="Magenta" appearance="0,1,0,0" is-process-ink="1"/>
-<npp:ink position="2" name="Yellow" appearance="0,0,1,0" is-process-ink="1"/>
-<npp:ink position="3" name="Black" appearance="0,0,0,1" is-process-ink="1"/>
-<npp:color position="0" name="White" ocad-id="44" cmyk="0,0,0,0" knockout="1"/>
-<npp:color position="1" name="Black" ocad-id="0" cmyk="0,0,0,1" knockout="1"/>
-<npp:color position="2" name="Lower purple" ocad-id="12" cmyk=".2,1,0,0" overprint="1"/>
-<npp:color position="3" name="Purple" ocad-id="39" cmyk=".2,1,0,0" overprint="1"/>
+<npp:colorant position="0" name="Cyan" appearance="1,0,0,0" is-process-colorant="1"/>
+<npp:colorant position="1" name="Magenta" appearance="0,1,0,0" is-process-colorant="1"/>
+<npp:colorant position="2" name="Yellow" appearance="0,0,1,0" is-process-colorant="1"/>
+<npp:colorant position="3" name="Black" appearance="0,0,0,1" is-process-colorant="1"/>
+<npp:color position="0" name="White" ocad-id="44" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="White">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+</npp:color>
+<npp:color position="1" name="Black" ocad-id="0" knockout="1">
+<npp:ink coloring-technique="laser-printing" name="Black">
+<npp:ink-component colorant="0" factor="0"/>
+<npp:ink-component colorant="1" factor="0"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="1"/>
+</npp:ink>
+</npp:color>
+<npp:color position="2" name="Lower purple" ocad-id="12" overprint="1">
+<npp:ink coloring-technique="laser-printing" name="Lower purple">
+<npp:ink-component colorant="0" factor=".2"/>
+<npp:ink-component colorant="1" factor="1"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+</npp:color>
+<npp:color position="3" name="Purple" ocad-id="39" overprint="1">
+<npp:ink coloring-technique="laser-printing" name="Purple">
+<npp:ink-component colorant="0" factor=".2"/>
+<npp:ink-component colorant="1" factor="1"/>
+<npp:ink-component colorant="2" factor="0"/>
+<npp:ink-component colorant="3" factor="0"/>
+</npp:ink>
+</npp:color>
 <npp:symdef n="1" kind="area" id="890" name="White out" fill-color="0"/>
 <npp:symdef n="2" kind="image" id="-4" name="Layout object" layer="layout"/>
 <npp:symdef n="3" kind="point" id="701" name="Start" allow-rotation="1">

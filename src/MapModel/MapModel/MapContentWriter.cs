@@ -15,13 +15,14 @@ namespace PurplePen.MapModel
     // or of a class that a field holds is a child element named after its type. The map itself is the record npp:map,
     // which the vector file writes, and this writer gives its attributes and its children:
     // - the georeferencing (npp:real-world-coords, npp:gps-reference-info),
-    // - the inks (npp:ink) and the palette colors (npp:color), each with its position in its list,
+    // - the colorants (npp:colorant) and the palette colors (npp:color), each with its position in its list, and the
+    //   inks of each palette color (npp:ink),
     // - the symbol definitions (npp:symdef), each with its number, its place in the list of the symbol definitions of
     //   the map counting from 1,
     // - the symbols (npp:symbol), each with its symbol key (Symbol.Key), and the holes of an area with theirs,
     // - the templates (npp:template).
     // A part that other parts use is one record, which they refer to and do not copy: a palette color by its position,
-    // a symbol definition by its number and an ink by its position. A symbol definition that is not in the list of the
+    // a symbol definition by its number and a colorant by its position. A symbol definition that is not in the list of the
     // map, as the component of a combination can be, is written where its user refers to it. The numbers are written
     // with the fewest decimals that give the value back (SvgNumbers.FormatShortest), so the records carry the values of
     // Map as they are. The content is what Map keeps of the map as its source; the state of the editing and of the
@@ -46,9 +47,9 @@ namespace PurplePen.MapModel
         // graphics target, or 0 when the file holds no record of it.
         private readonly Func<object, int> recordNumberOfMapKey;
 
-        // The positions of the inks, the positions of the palette colors and the numbers of the symbol definitions of the
-        // map.
-        private readonly Dictionary<Ink, int> positionsOfInks = new Dictionary<Ink, int>();
+        // The positions of the colorants, the positions of the palette colors and the numbers of the symbol definitions
+        // of the map.
+        private readonly Dictionary<Colorant, int> positionsOfColorants = new Dictionary<Colorant, int>();
         private readonly Dictionary<SymColor, int> positionsOfColors = new Dictionary<SymColor, int>();
         private readonly Dictionary<SymDef, int> numbersOfSymdefs = new Dictionary<SymDef, int>();
 
@@ -63,8 +64,8 @@ namespace PurplePen.MapModel
             this.recordNumberOfMapKey = recordNumberOfMapKey;
 
             int position = 0;
-            foreach (Ink ink in map.AllInks)
-                positionsOfInks[ink] = position++;
+            foreach (Colorant colorant in map.AllColorants)
+                positionsOfColorants[colorant] = position++;
             position = 0;
             foreach (SymColor color in map.AllColors)
                 positionsOfColors[color] = position++;
@@ -157,8 +158,8 @@ namespace PurplePen.MapModel
         {
             WriteRealWorldCoords(map.RealWorldCoords);
             WriteGpsReferenceInfo(map.GpsReferenceInfo);
-            foreach (Ink ink in map.AllInks)
-                WriteInk(ink);
+            foreach (Colorant colorant in map.AllColorants)
+                WriteColorant(colorant);
             foreach (SymColor color in map.AllColors)
                 WriteColor(color);
             foreach (SymDef symdef in map.AllSymdefs)
@@ -225,27 +226,27 @@ namespace PurplePen.MapModel
             End("gps-reference-info");
         }
 
-        // Write the record of an ink: its position, name and CMYK appearance, its screen where it has one, and whether it
-        // is a process ink, which all the maps have.
-        // ink: the ink.
-        private void WriteInk(Ink ink)
+        // Write the record of a colorant (npp:colorant): its position, name and CMYK appearance, its screen where it
+        // has one, and whether it is a process colorant, which all the maps have.
+        // colorant: the colorant.
+        private void WriteColorant(Colorant colorant)
         {
-            Begin("ink");
-            Attribute("position", SvgNumbers.FormatInteger(positionsOfInks[ink]));
-            Attribute("name", ink.Name);
-            Attribute("appearance", Cmyk(ink.Appearance));
-            if (ink.Screen.HasValue) {
-                Attribute("screen-frequency", Number(ink.Screen.Value.Frequency));
-                Attribute("screen-angle", Number(ink.Screen.Value.Angle));
+            Begin("colorant");
+            Attribute("position", SvgNumbers.FormatInteger(positionsOfColorants[colorant]));
+            Attribute("name", colorant.Name);
+            Attribute("appearance", Cmyk(colorant.Appearance));
+            if (colorant.Screen.HasValue) {
+                Attribute("screen-frequency", Number(colorant.Screen.Value.Frequency));
+                Attribute("screen-angle", Number(colorant.Screen.Value.Angle));
             }
-            if (ink.IsProcessInk)
-                Attribute("is-process-ink", Flag(true));
+            if (colorant.IsProcessColorant)
+                Attribute("is-process-colorant", Flag(true));
             EndEmpty();
         }
 
-        // Write the record of a palette color: its position, name, OCAD id and CMYK values as the table of the drawn
-        // palette colors writes them, whether it overprints and whether it has the knockout, its opacity and blend mode
-        // where they are not the defaults, and its spot definition: the spot ink that it is, or its ink components.
+        // Write the record of a palette color: its position, name and OCAD id, whether it overprints and whether it has
+        // the knockout, its opacity and blend mode where they are not the defaults, the spot colorant that it is as
+        // such, and the records of its inks.
         // color: the palette color.
         private void WriteColor(SymColor color)
         {
@@ -254,7 +255,6 @@ namespace PurplePen.MapModel
             if (!string.IsNullOrEmpty(color.Name))
                 Attribute("name", color.Name);
             Attribute("ocad-id", SvgNumbers.FormatInteger(color.OcadId));
-            Attribute("cmyk", Cmyk(color.CmykColor));
             if (color.OverPrint)
                 Attribute("overprint", Flag(true));
             if (color.Knockout)
@@ -263,21 +263,31 @@ namespace PurplePen.MapModel
                 Attribute("opacity", Number(color.Opacity));
             if (color.BlendMode != ColorBlendMode.Normal)
                 Attribute("blend-mode", Name(color.BlendMode));
-            if (color.SpotInk != null)
-                Attribute("spot-ink", SvgNumbers.FormatInteger(positionsOfInks[color.SpotInk]));
-            if (color.SpotInk != null || !color.HasSpotDefinition) {
-                EndEmpty();
-                return;
-            }
-
+            if (color.SpotColorant != null)
+                Attribute("spot-colorant", SvgNumbers.FormatInteger(positionsOfColorants[color.SpotColorant]));
             EndStart();
-            foreach (InkComponent component in color.InkComponents) {
+            foreach (Ink ink in color.Inks)
+                WriteInk(ink);
+            End("color");
+        }
+
+        // Write the record of an ink (npp:ink): its coloring technique and name, and the record of each of its components
+        // (npp:ink-component): the position of its colorant and its share.
+        // ink: the ink.
+        private void WriteInk(Ink ink)
+        {
+            Begin("ink");
+            Attribute("coloring-technique", Name(ink.ColoringTechnique));
+            if (!string.IsNullOrEmpty(ink.Name))
+                Attribute("name", ink.Name);
+            EndStart();
+            foreach (InkComponent component in ink.Components) {
                 Begin("ink-component");
-                Attribute("ink", SvgNumbers.FormatInteger(positionsOfInks[component.Ink]));
+                Attribute("colorant", SvgNumbers.FormatInteger(positionsOfColorants[component.Colorant]));
                 Attribute("factor", Number(component.Factor));
                 EndEmpty();
             }
-            End("color");
+            End("ink");
         }
 
         // Write the record of a symbol definition: its number, unless it is not in the list of the map, its kind, its

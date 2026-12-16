@@ -1836,19 +1836,19 @@
   <data name="MainFrame_paletteColorOrderMenu_Text" xml:space="preserve">
     <value>Palette Color Order</value>
   </data>
-  <data name="MainFrame_inksMenu_Text" xml:space="preserve">
-    <value>Inks</value>
+  <data name="MainFrame_platePrintingMenu_Text" xml:space="preserve">
+    <value>Plate Printing</value>
   </data>
-  <data name="MainFrame_cyanInkMenu_Text" xml:space="preserve">
+  <data name="MainFrame_cyanColorantMenu_Text" xml:space="preserve">
     <value>Cyan</value>
   </data>
-  <data name="MainFrame_magentaInkMenu_Text" xml:space="preserve">
+  <data name="MainFrame_magentaColorantMenu_Text" xml:space="preserve">
     <value>Magenta</value>
   </data>
-  <data name="MainFrame_yellowInkMenu_Text" xml:space="preserve">
+  <data name="MainFrame_yellowColorantMenu_Text" xml:space="preserve">
     <value>Yellow</value>
   </data>
-  <data name="MainFrame_blackInkMenu_Text" xml:space="preserve">
+  <data name="MainFrame_blackColorantMenu_Text" xml:space="preserve">
     <value>Black</value>
   </data>
   <data name="MainFrame_showPrintAreaMenu_Text" xml:space="preserve">

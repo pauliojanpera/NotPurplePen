@@ -14,8 +14,8 @@ using TestingUtils;
 
 namespace PurplePen.Tests
 {
-    // The TIFF of the image export: the ink separations of the process inks, 1 bit to a sample at 1200 × 600 samples to
-    // an inch, which the print queue of orienteering-tools takes and its printer host prints as it is.
+    // The TIFF of the image export: the colorant separations of the process colorants, 1 bit to a sample at 1200 × 600
+    // samples to an inch, which the print queue of orienteering-tools takes and its printer host prints as it is.
     [TestClass]
     public class CreateTiffTests: TestFixtureBase
     {
@@ -120,15 +120,15 @@ namespace PurplePen.Tests
         }
 
         [TestMethod]
-        public void ThresholdScreensOfTheProcessInks()
+        public void ThresholdScreensOfTheProcessColorants()
         {
-            var expected = new (Ink ink, int width, int height, int levels)[] {
-                (Ink.Cyan, 40, 20, 80), (Ink.Magenta, 40, 20, 80), (Ink.Yellow, 12, 6, 72), (Ink.Black, 16, 8, 64),
+            var expected = new (Colorant colorant, int width, int height, int levels)[] {
+                (Colorant.Cyan, 40, 20, 80), (Colorant.Magenta, 40, 20, 80), (Colorant.Yellow, 12, 6, 72), (Colorant.Black, 16, 8, 64),
             };
-            foreach (var (ink, width, height, levels) in expected) {
-                ThresholdMethod method = (ThresholdMethod)DepthReductionMethod.OfProcessInk(ink);
-                Assert.AreEqual(width, method.TileWidth, ink.Name);
-                Assert.AreEqual(height, method.TileHeight, ink.Name);
+            foreach (var (colorant, width, height, levels) in expected) {
+                ThresholdMethod method = (ThresholdMethod)DepthReductionMethod.OfProcessColorant(colorant);
+                Assert.AreEqual(width, method.TileWidth, colorant.Name);
+                Assert.AreEqual(height, method.TileHeight, colorant.Name);
 
                 // Each cell of the tile has one sample of each level, so the tile inks a share of s in s / 255 of its
                 // samples, to half a level of a cell.
@@ -138,11 +138,11 @@ namespace PurplePen.Tests
                 for (int y = 0; y < height; ++y)
                     for (int x = 0; x < width; ++x)
                         thresholds.Add(method.ThresholdAt(x, y));
-                Assert.AreEqual(levels, thresholds.Distinct().Count(), ink.Name);
-                Assert.IsTrue(thresholds.GroupBy(threshold => threshold).All(group => group.Count() == cells), ink.Name);
+                Assert.AreEqual(levels, thresholds.Distinct().Count(), colorant.Name);
+                Assert.IsTrue(thresholds.GroupBy(threshold => threshold).All(group => group.Count() == cells), colorant.Name);
                 for (int share = 0; share <= 255; ++share) {
                     int inked = thresholds.Count(threshold => threshold <= share);
-                    Assert.AreEqual(share / 255.0 * samples, inked, 0.5 * cells + 1e-9, ink.Name + " at " + share);
+                    Assert.AreEqual(share / 255.0 * samples, inked, 0.5 * cells + 1e-9, colorant.Name + " at " + share);
                 }
             }
         }
@@ -152,7 +152,7 @@ namespace PurplePen.Tests
         {
             // At the lowest level of K, the screen of 45 degrees inks one sample of each of the two cells of its tile, and
             // at a quarter of the cell, the inked samples of each cell touch one another.
-            ThresholdMethod method = (ThresholdMethod)DepthReductionMethod.OfProcessInk(Ink.Black);
+            ThresholdMethod method = (ThresholdMethod)DepthReductionMethod.OfProcessColorant(Colorant.Black);
             byte lowest = Enumerable.Range(0, 16 * 8).Select(i => method.ThresholdAt(i % 16, i / 16)).Min();
             List<Point> first = InkedSamples(method, lowest);
             Assert.AreEqual(2, first.Count);

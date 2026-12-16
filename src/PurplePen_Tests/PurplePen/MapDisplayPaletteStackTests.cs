@@ -12,11 +12,12 @@ using TestingUtils;
 
 namespace PurplePen.Tests
 {
-    // The palette stack of a map display (ticket 037), checked without a drawing: the entries of the stack and their order
-    // in the purple blendings None, Blend and UpperLowerPurple, the lower palette colors of the course that the course
-    // layout gives and the stack reads, the slices of the stack that the layers of the map display are, and the settings of
-    // the maps of the stack. In a drawing by inks (ticket 047), the palette colors of the course that do not overprint erase
-    // the inks of the map below them. The event of Lord Hill draws its courses on a Mapper map.
+    // The palette stack of a map display (ticket 037), checked without a drawing: the entries of the stack and their
+    // order in the purple blendings None, Blend and UpperLowerPurple, the lower palette colors of the course that the
+    // course layout gives and the stack reads, the slices of the stack that the layers of the map display are, and the
+    // settings of the maps of the stack. In a drawing in the rendering mode Colorants (ticket 047), the palette colors
+    // of the course that do not overprint erase the colorants of the map below them. The event of Lord Hill draws its
+    // courses on a Mapper map.
     [TestClass]
     public class MapDisplayPaletteStackTests : TestFixtureBase
     {
@@ -214,9 +215,10 @@ namespace PurplePen.Tests
         [TestMethod]
         public async Task CoursePurpleFromTheMapIsTheInkOfThePurpleOfTheMap()
         {
-            // The purple of the Mapper map of Lord Hill is its spot ink PURPLE. The purple of the courses comes from the
-            // map, so the purple and the lower purple of the course map have the inks of the purple of the map, the same
-            // ink objects: in the palette stack they are the same ink.
+            // The purple of the Mapper map of Lord Hill is its spot colorant PURPLE. The purple of the courses comes
+            // from the map, so the purple and the lower purple of the course map take the ink of the spot colorants of
+            // plate printing of the purple of the map: its components, with the same colorant objects, so in the palette
+            // stack they are the same colorant.
             Assert.IsTrue(await controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\Lord Hill Feb 2024 - Final.ppen"), true), ui.output.ToString());
             CourseAppearance appearance = (CourseAppearance)controller.GetCourseAppearance().Clone();
             appearance.useDefaultPurple = true;
@@ -229,28 +231,31 @@ namespace PurplePen.Tests
 
             SymColor mapPurple = FindPurple.GetMapPurpleColor(mapDisplay, controller.GetCourseAppearance());
             Assert.IsNotNull(mapPurple, "the purple of the map");
-            Assert.IsTrue(mapPurple.HasSpotDefinition, "the spot definition of the purple of the map");
+            Ink mapPurpleInk = mapPurple.GetInk(ColoringTechnique.PlatePrinting);
+            Assert.IsNotNull(mapPurpleInk, "the ink of the spot colorants of plate printing of the purple of the map");
 
             List<SymColor> coursePurples = ColorsOf(CourseMap(mapDisplay.PaletteStack))
                 .Where(color => color.Name == NormalCourseAppearance.courseColorName || color.Name == NormalCourseAppearance.lowerPurpleColorName).ToList();
             Assert.AreEqual(2, coursePurples.Count, "the purple and the lower purple of the course map");
             foreach (SymColor purple in coursePurples)
-                CollectionAssert.AreEqual(mapPurple.InkComponents.ToList(), purple.InkComponents.ToList(), $"the inks of {purple.Name}");
+                CollectionAssert.AreEqual(mapPurpleInk.Components.ToList(), purple.GetInk(ColoringTechnique.PlatePrinting).Components.ToList(),
+                                          $"the ink of the spot colorants of {purple.Name}");
 
-            Ink purpleInk = mapPurple.InkComponents[0].Ink;
-            Assert.AreEqual(1, mapDisplay.Inks.Count(ink => ink == purpleInk), "the purple ink among the inks of the palette stack");
+            Colorant purpleColorant = mapPurpleInk.Components[0].Colorant;
+            Assert.AreEqual(1, mapDisplay.Colorants.Count(colorant => colorant == purpleColorant), "the purple colorant among the colorants of the palette stack");
         }
 
         [DataTestMethod]
         [DataRow(PurpleColorBlend.None)]
         [DataRow(PurpleColorBlend.Blend)]
-        public async Task CourseColorsThatDoNotOverprintEraseTheInksOfTheMapBelowThem(PurpleColorBlend blend)
+        public async Task CourseColorsThatDoNotOverprintEraseTheColorantsOfTheMapBelowThem(PurpleColorBlend blend)
         {
-            // A white-out and a purple line of a course over the middle of the Mapper map of Lord Hill, drawn by inks with
-            // the spot inks of the map other than its purple. The palette colors of the course map that do not overprint
-            // have the knockout, the white always and the purple in the purple blending None, so they erase the inks of the
-            // map below them. In Blend the purple overprints and leaves them as they are. The purple of the courses comes
-            // from the map, so its ink is the spot ink of the purple of the map, which the drawing hides.
+            // A white-out and a purple line of a course over the middle of the Mapper map of Lord Hill, drawn in the
+            // rendering mode Colorants with the spot colorants of the map other than its purple. The palette colors of
+            // the course map that do not overprint have the knockout, the white always and the purple in the purple
+            // blending None, so they erase the colorants of the map below them. In Blend the purple overprints and
+            // leaves them as they are. The purple of the courses comes from the map, so its colorant is the spot
+            // colorant of the purple of the map, which the drawing hides.
             Assert.IsTrue(await controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\Lord Hill Feb 2024 - Final.ppen"), true), ui.output.ToString());
             CourseAppearance appearance = (CourseAppearance)controller.GetCourseAppearance().Clone();
             appearance.useDefaultPurple = true;
@@ -263,10 +268,11 @@ namespace PurplePen.Tests
             mapDisplay.SetPrintArea(null);
             mapDisplay.MapIntensity = 1;
             mapDisplay.AntiAlias = false;
-            mapDisplay.RenderingMode = RenderingMode.Inks;
+            mapDisplay.RenderingMode = RenderingMode.Colorants;
             SymColor mapPurple = FindPurple.GetMapPurpleColor(mapDisplay, appearance);
             Assert.IsNotNull(mapPurple, "the purple of the map");
-            mapDisplay.HiddenInks = Ink.ProcessInks.Concat(mapPurple.InkComponents.Select(component => component.Ink)).ToList();
+            mapDisplay.HiddenColorants = Colorant.ProcessColorants
+                .Concat(mapPurple.GetInk(ColoringTechnique.PlatePrinting).Components.Select(component => component.Colorant)).ToList();
 
             RectangleF bounds = mapDisplay.MapBounds;
             RectangleF area = new RectangleF(bounds.Left + bounds.Width / 2 - SizeOfDrawing / 2, bounds.Top + bounds.Height / 2 - SizeOfDrawing / 2,
@@ -305,19 +311,19 @@ namespace PurplePen.Tests
             using (SKBitmap mapAlone = Draw(mapDisplay, area)) {
                 mapDisplay.SetCourse(layout);
                 using (SKBitmap withCourse = Draw(mapDisplay, area)) {
-                    Assert.IsTrue(inWhiteOut.Any(point => !IsWhite(PixelAt(mapAlone, area, point))), "the map has spot inks below the white-out");
-                    Assert.IsTrue(onLine.Any(point => !IsWhite(PixelAt(mapAlone, area, point))), "the map has spot inks below the line");
+                    Assert.IsTrue(inWhiteOut.Any(point => !IsWhite(PixelAt(mapAlone, area, point))), "the map has spot colorants below the white-out");
+                    Assert.IsTrue(onLine.Any(point => !IsWhite(PixelAt(mapAlone, area, point))), "the map has spot colorants below the line");
                     foreach (PointF point in inWhiteOut)
-                        Assert.IsTrue(IsWhite(PixelAt(withCourse, area, point)), $"the white-out erases the inks at {point}");
+                        Assert.IsTrue(IsWhite(PixelAt(withCourse, area, point)), $"the white-out erases the colorants at {point}");
                     foreach (PointF point in onLine) {
                         SKColor drawn = PixelAt(withCourse, area, point), map = PixelAt(mapAlone, area, point);
                         if (overprint) {
-                            Assert.AreEqual(map.Red, drawn.Red, 1, $"the purple keeps the inks at {point}, red");
-                            Assert.AreEqual(map.Green, drawn.Green, 1, $"the purple keeps the inks at {point}, green");
-                            Assert.AreEqual(map.Blue, drawn.Blue, 1, $"the purple keeps the inks at {point}, blue");
+                            Assert.AreEqual(map.Red, drawn.Red, 1, $"the purple keeps the colorants at {point}, red");
+                            Assert.AreEqual(map.Green, drawn.Green, 1, $"the purple keeps the colorants at {point}, green");
+                            Assert.AreEqual(map.Blue, drawn.Blue, 1, $"the purple keeps the colorants at {point}, blue");
                         }
                         else {
-                            Assert.IsTrue(IsWhite(drawn), $"the purple erases the inks at {point}");
+                            Assert.IsTrue(IsWhite(drawn), $"the purple erases the colorants at {point}");
                         }
                     }
                 }

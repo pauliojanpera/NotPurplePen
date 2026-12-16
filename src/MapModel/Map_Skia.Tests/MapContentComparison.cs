@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using SkiaSharp;
@@ -70,9 +71,10 @@ namespace Map_Skia.Tests
                 Assert.AreEqual(map.GpsReferenceInfo.GpsReferenceOn, readMap.GpsReferenceInfo.GpsReferenceOn, "GPS reference");
                 Assert.AreEqual(map.GpsReferenceInfo.ReferencePoints.Count, readMap.GpsReferenceInfo.ReferencePoints.Count, "GPS reference points");
 
-                Assert.AreEqual(map.AllInks.Select(ink => ink.Name).ToArray(), readMap.AllInks.Select(ink => ink.Name).ToArray(), "inks");
+                Assert.AreEqual(map.AllColorants.Select(colorant => colorant.Name).ToArray(), readMap.AllColorants.Select(colorant => colorant.Name).ToArray(), "colorants");
                 Assert.AreEqual(map.AllColors.Select(color => color.Name + "/" + color.OcadId).ToArray(),
                                 readMap.AllColors.Select(color => color.Name + "/" + color.OcadId).ToArray(), "palette colors");
+                Assert.AreEqual(map.AllColors.Select(DescribeInks).ToArray(), readMap.AllColors.Select(DescribeInks).ToArray(), "inks of the palette colors");
                 Assert.AreEqual(map.AllSymdefs.Select(symdef => symdef.GetType().Name + "/" + symdef.SymbolId + "/" + symdef.Name + "/" + map.IsSymdefVisible(symdef)).ToArray(),
                                 readMap.AllSymdefs.Select(symdef => symdef.GetType().Name + "/" + symdef.SymbolId + "/" + symdef.Name + "/" + readMap.IsSymdefVisible(symdef)).ToArray(),
                                 "symbol definitions");
@@ -92,6 +94,16 @@ namespace Map_Skia.Tests
                     Assert.AreEqual(template.drawAboveMap, readTemplate.drawAboveMap, "template above the map");
                 }
             }
+        }
+
+        // The inks of a palette color, as text: the coloring technique, the name and the components of each ink, and the
+        // spot colorant that the palette color is as such.
+        // color: the palette color.
+        private static string DescribeInks(SymColor color)
+        {
+            IEnumerable<string> inks = color.Inks.Select(ink => ink.ColoringTechnique + " " + ink.Name + ": " + string.Join(", ",
+                ink.Components.Select(component => component.Colorant.Name + " " + component.Factor.ToString(CultureInfo.InvariantCulture))));
+            return string.Join("; ", inks) + ((color.SpotColorant != null) ? "; the spot colorant " + color.SpotColorant.Name : "");
         }
 
         // The symbol keys of the symbols of a map and of the holes of its areas, in the order of the symbols.
