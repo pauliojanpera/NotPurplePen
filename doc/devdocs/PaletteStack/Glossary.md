@@ -965,7 +965,7 @@ encodings make themselves.
 - **litistys, litistäminen** · *flattening* — Not a term without a qualifier. The terms are *läpinäkyvyyden litistys* ·
   *transparency flattening* and *polun litistäminen* · *path flattening*.
 - **lasermuste** · *laser ink* — Not used, because plate printing has no counterpart to it (decision of Dec 16). The
-  terms are *lasertulostuksen CMYK-prosessiväreistä koostuva muste* · *ink of the CMYK process colorants of laser
+  terms are *lasertulostuksen CMYK-prosessiväriaineista koostuva muste* · *ink of the CMYK process colorants of laser
   printing* and its counterpart *levypainon spottiväriaineista koostuva muste* · *ink of the spot colorants of plate
   printing*.
 - **muunnos** · *transformation, conversion* — Too generic to be a term without a qualifier, as *malli* is. The terms
