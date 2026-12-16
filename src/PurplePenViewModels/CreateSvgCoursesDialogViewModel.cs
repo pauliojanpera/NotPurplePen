@@ -88,7 +88,7 @@ namespace PurplePen.ViewModels
 
         /// <summary>
         /// Whether the files carry the content of each map that they draw, so that they are self-supporting vector
-        /// files: the inks, the palette colors, the symbol definitions, the symbols with their keys and the templates.
+        /// files: the colorants, the palette colors, the symbol definitions, the symbols with their keys and the templates.
         /// </summary>
         [ObservableProperty]
         private bool writeMapContent = true;

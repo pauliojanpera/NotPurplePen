@@ -15,8 +15,8 @@ namespace Map_Skia.Tests
     // Reads the records of the content of a map, as MapContentWriter writes them, back into a map: the reader with which
     // the tests check that a vector file carries the content of a map (ticket 035). It reads the record of the map
     // (npp:map) with its attributes and its records, in their order, and gives each part of the map the values of its
-    // record: the georeferencing, the inks, the palette colors, the symbol definitions, the symbols with their symbol
-    // keys, and the templates. The application does not open the vector files: this reader is in the tests only.
+    // record: the georeferencing, the colorants, the palette colors, the symbol definitions, the symbols with their
+    // symbol keys, and the templates. The application does not open the vector files: this reader is in the tests only.
     public static class MapContentReader
     {
         // The names of the elements of the records, with the prefix of their namespace.
@@ -24,7 +24,7 @@ namespace Map_Skia.Tests
         private const string RealWorldCoordsElement = MapContentWriter.Prefix + "real-world-coords";
         private const string GpsReferenceInfoElement = MapContentWriter.Prefix + "gps-reference-info";
         private const string GpsReferencePointElement = MapContentWriter.Prefix + "gps-reference-point";
-        private const string InkElement = MapContentWriter.Prefix + "ink";
+        private const string ColorantElement = MapContentWriter.Prefix + "colorant";
         private const string ColorElement = MapContentWriter.Prefix + "color";
         private const string InkComponentElement = MapContentWriter.Prefix + "ink-component";
         private const string SymdefElement = MapContentWriter.Prefix + "symdef";
@@ -74,7 +74,7 @@ namespace Map_Skia.Tests
             private readonly XmlInput input;
             private readonly Map map;
             private readonly IFileLoader fileLoader;
-            private readonly List<Ink> inks = new List<Ink>();
+            private readonly List<Colorant> colorants = new List<Colorant>();
             private readonly List<SymColor> colors = new List<SymColor>();
             private readonly Dictionary<int, SymDef> symdefsByNumber = new Dictionary<int, SymDef>();
             private readonly List<TemplateInfo> templates = new List<TemplateInfo>();
@@ -108,12 +108,12 @@ namespace Map_Skia.Tests
                     map.FileInformation = fileInformation;
                 long counter = long.Parse(Text("symbol-key-counter") ?? "0", CultureInfo.InvariantCulture);
 
-                foreach (string name in Children(RealWorldCoordsElement, GpsReferenceInfoElement, InkElement, ColorElement, SymdefElement,
+                foreach (string name in Children(RealWorldCoordsElement, GpsReferenceInfoElement, ColorantElement, ColorElement, SymdefElement,
                                                  SymbolElement, TemplateElement)) {
                     switch (name) {
                         case RealWorldCoordsElement: ReadRealWorldCoords(); break;
                         case GpsReferenceInfoElement: ReadGpsReferenceInfo(); break;
-                        case InkElement: ReadInk(); break;
+                        case ColorantElement: ReadColorant(); break;
                         case ColorElement: ReadColor(); break;
                         case SymdefElement: ReadSymdefOfMap(); break;
                         case SymbolElement: ReadSymbol(); break;
@@ -161,23 +161,23 @@ namespace Map_Skia.Tests
                 map.GpsReferenceInfo = new GpsReferenceInfo(gpsReferenceOn, angle, points);
             }
 
-            // Read the record of an ink. A process ink is the ink of the map at its position, as all the maps have the
-            // process inks, and a spot ink is added to the map.
-            private void ReadInk()
+            // Read the record of a colorant. A process colorant is the colorant of the map at its position, as all the
+            // maps have the process colorants, and a spot colorant is added to the map.
+            private void ReadColorant()
             {
-                int position = Int("position", inks.Count);
-                if (position != inks.Count)
-                    throw new InvalidDataException("The inks are not in the order of their positions.");
-                if (Flag("is-process-ink", false)) {
-                    inks.Add(map.AllInks[position]);
+                int position = Int("position", colorants.Count);
+                if (position != colorants.Count)
+                    throw new InvalidDataException("The colorants are not in the order of their positions.");
+                if (Flag("is-process-colorant", false)) {
+                    colorants.Add(map.AllColorants[position]);
                 }
                 else {
-                    InkScreen? screen = null;
+                    ColorantScreen? screen = null;
                     if (Text("screen-frequency") != null)
-                        screen = new InkScreen(Float("screen-frequency", 0), Float("screen-angle", 0));
-                    Ink ink = new Ink(Text("name"), Cmyk("appearance"), screen);
-                    map.AddSpotInk(ink);
-                    inks.Add(ink);
+                        screen = new ColorantScreen(Float("screen-frequency", 0), Float("screen-angle", 0));
+                    Colorant colorant = new Colorant(Text("name"), Cmyk("appearance"), screen);
+                    map.AddSpotColorant(colorant);
+                    colorants.Add(colorant);
                 }
                 SkipRecord();
             }
@@ -194,13 +194,13 @@ namespace Map_Skia.Tests
                 color.Opacity = Float("opacity", 1);
                 color.BlendMode = Enumeration("blend-mode", ColorBlendMode.Normal);
                 color.Knockout = Flag("knockout", false);
-                string spotInk = Text("spot-ink");
-                if (spotInk != null)
-                    color.SetSpotInk(inks[int.Parse(spotInk, CultureInfo.InvariantCulture)]);
+                string spotColorant = Text("spot-colorant");
+                if (spotColorant != null)
+                    color.SetSpotColorant(colorants[int.Parse(spotColorant, CultureInfo.InvariantCulture)]);
 
                 List<InkComponent> components = new List<InkComponent>();
                 foreach (string name in Children(InkComponentElement)) {
-                    components.Add(new InkComponent(inks[Int("ink", 0)], Float("factor", 0)));
+                    components.Add(new InkComponent(colorants[Int("colorant", 0)], Float("factor", 0)));
                     SkipRecord();
                 }
                 if (components.Count > 0)

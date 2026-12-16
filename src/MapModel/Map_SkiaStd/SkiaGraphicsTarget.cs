@@ -168,7 +168,7 @@ namespace PurplePen.MapModel
         }
 
         // Make a drawing of the target on another canvas, which the target draws on until the drawing ends: the encoding
-        // draws offscreen what is drawn beside the palette stack (SkiaInkComposition).
+        // draws offscreen what is drawn beside the palette stack (SkiaColorantComposition).
         // other: the canvas, with the transformation and the clip that the drawing starts from.
         // draw: the drawing.
         internal void DrawOnCanvas(SKCanvas other, Action draw)

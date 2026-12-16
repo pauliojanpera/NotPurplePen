@@ -73,19 +73,19 @@ namespace PurplePenViewModels.Tests
         }
 
         [Test]
-        public void InkVisibilityTellsAChangeOfTheUserAndNotOneOfTheMapDisplay()
+        public void ColorantVisibilityTellsAChangeOfTheUserAndNotOneOfTheMapDisplay()
         {
-            List<InkVisibility> changes = new List<InkVisibility>();
-            InkVisibility cyan = new InkVisibility(Ink.Cyan, changes.Add);
-            Assert.That(cyan.IsShown, Is.True, "an ink is shown at first");
-            Assert.That(cyan.IsProcessInk, Is.True);
+            List<ColorantVisibility> changes = new List<ColorantVisibility>();
+            ColorantVisibility cyan = new ColorantVisibility(Colorant.Cyan, changes.Add);
+            Assert.That(cyan.IsShown, Is.True, "a colorant is shown at first");
+            Assert.That(cyan.IsProcessColorant, Is.True);
 
             cyan.SetShownAsTheMapDisplay(false);
             Assert.That(cyan.IsShown, Is.False);
-            Assert.That(changes, Is.Empty, "the map display hid the ink");
+            Assert.That(changes, Is.Empty, "the map display hid the colorant");
 
             cyan.IsShown = true;
-            Assert.That(changes, Is.EqualTo(new[] { cyan }), "the user showed the ink");
+            Assert.That(changes, Is.EqualTo(new[] { cyan }), "the user showed the colorant");
         }
 
     }

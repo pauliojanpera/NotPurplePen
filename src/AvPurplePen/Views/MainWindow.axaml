@@ -277,9 +277,9 @@
                         </NativeMenu>
                     </NativeMenuItem>
 
-                    <!-- The rendering mode of the map: the palette color order, or the inks. Below Inks, the window
-                         adds a check box for each ink of the palette stack of the map (MainWindow.UpdateInkItems), as a
-                         NativeMenu has no items source. -->
+                    <!-- The rendering mode of the map: the palette color order, or the inks, which compose by
+                         colorants. Below Inks, the window adds a check box for each colorant of the palette stack of
+                         the map (MainWindow.UpdateColorantItems), as a NativeMenu has no items source. -->
                     <NativeMenuItemSeparator/>
                     <NativeMenuItem Header="{resx:Localize MainFrame_paletteColorOrderMenu_Text}"
                                     Command="{Binding SetPaletteColorOrderCommand}"

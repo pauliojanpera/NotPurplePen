@@ -97,8 +97,8 @@ namespace PurplePen
         bool antialiased = false;        // anti-alias (high quality) the map display?
         OverprintMode overprintMode = OverprintMode.None; // the blend mode of the colors in the OCAD map (not the purple of the course on top).
         RenderingMode renderingMode = RenderingMode.Inks;  // the color configuration of the drawing (RenderingMode).
-        IReadOnlyCollection<Ink> hiddenInks = new Ink[0];  // the inks whose ink separations the rendering mode Inks does not show.
-        bool processInksOnly = false;  // whether the drawing has only the process inks (RenderOptions.processInksOnly).
+        IReadOnlyCollection<Colorant> hiddenColorants = new Colorant[0];  // the colorants whose separations the rendering mode Inks does not show.
+        bool processInksOnly = false;  // whether the drawing has only the process colorants (RenderOptions.processInksOnly).
         bool showBounds = false;       // show symbols bounds (for testing)
 
         int? lowerPurpleMapLayer;      // If non-null, place the lower purple of the map just above this OCAD ID color.
@@ -165,8 +165,9 @@ namespace PurplePen
             disposed = true;
         }
 
-        // Clones this map display for the printing and the exports, and set the clone to full intensity, by inks with all
-        // the inks. An output whose target does not compose by inks sets the palette color order (CoursePdf, CourseSvg).
+        // Clones this map display for the printing and the exports, and set the clone to full intensity, in the rendering
+        // mode Inks with all the colorants. An output whose target does not compose by colorants sets the palette color
+        // order (CoursePdf, CourseSvg).
         public MapDisplay CloneToFullIntensity()
         {
             MapDisplay newMapDisplay = (MapDisplay)MemberwiseClone();
@@ -174,7 +175,7 @@ namespace PurplePen
             newMapDisplay.dimmedBitmap = null;         // clones should not share dimmed bitmaps.
             newMapDisplay.mapIntensity = 1;
             newMapDisplay.renderingMode = RenderingMode.Inks;
-            newMapDisplay.hiddenInks = new Ink[0];
+            newMapDisplay.hiddenColorants = new Colorant[0];
 
             return newMapDisplay;
         }
@@ -454,8 +455,8 @@ namespace PurplePen
             }
         }
 
-        // The rendering mode of the drawing: the inks, by default, or the palette color order. A target whose encoding does
-        // not compose by inks draws the palette color order in either mode (RenderOptions.renderingMode).
+        // The rendering mode of the drawing: Inks, by default, or the palette color order. A target whose encoding does
+        // not compose by colorants draws the palette color order in either mode (RenderOptions.renderingMode).
         public RenderingMode RenderingMode
         {
             get { return renderingMode; }
@@ -468,23 +469,25 @@ namespace PurplePen
             }
         }
 
-        // The inks whose ink separations the rendering mode Inks does not show. By default, all the inks are shown.
-        public IReadOnlyCollection<Ink> HiddenInks
+        // The colorants whose colorant separations the rendering mode Inks does not show. By default, all the colorants
+        // are shown.
+        public IReadOnlyCollection<Colorant> HiddenColorants
         {
-            get { return hiddenInks; }
+            get { return hiddenColorants; }
             set
             {
-                IReadOnlyCollection<Ink> newHiddenInks = (value != null) ? new List<Ink>(value).AsReadOnly() : (IReadOnlyCollection<Ink>) new Ink[0];
-                if (!new HashSet<Ink>(hiddenInks).SetEquals(newHiddenInks)) {
-                    hiddenInks = newHiddenInks;
+                IReadOnlyCollection<Colorant> newHiddenColorants = (value != null) ? new List<Colorant>(value).AsReadOnly() : (IReadOnlyCollection<Colorant>) new Colorant[0];
+                if (!new HashSet<Colorant>(hiddenColorants).SetEquals(newHiddenColorants)) {
+                    hiddenColorants = newHiddenColorants;
                     RaiseChanged();
                 }
             }
         }
 
-        // Whether the drawing has only the process inks: each palette color is the process inks of its CMYK value, and the
-        // images beside the palette stack give the shares of cyan, magenta and yellow as the complements of their red,
-        // green and blue, and no black. The process separations of the TIFF export are drawn so (ExportBitmap).
+        // Whether the drawing has only the process colorants: each palette color is the process colorants of its CMYK
+        // value, and the images beside the palette stack give the shares of cyan, magenta and yellow as the complements
+        // of their red, green and blue, and no black. The process separations of the TIFF export are drawn so
+        // (ExportBitmap).
         public bool ProcessInksOnly
         {
             get { return processInksOnly; }
@@ -497,28 +500,28 @@ namespace PurplePen
             }
         }
 
-        // The inks of the palette stack that the map display draws: the process inks, and then the spot inks of its palette
-        // colors in the order of the stack, each once.
-        public IReadOnlyList<Ink> Inks
+        // The colorants of the palette stack that the map display draws: the process colorants, and then the spot
+        // colorants of its palette colors in the order of the stack, each once.
+        public IReadOnlyList<Colorant> Colorants
         {
-            get { return GetInks(PaletteStack); }
+            get { return GetColorants(PaletteStack); }
         }
 
-        // The inks of a palette stack: the process inks, and then the spot inks of its palette colors in the order of the
-        // stack, each once.
+        // The colorants of a palette stack: the process colorants, and then the spot colorants of its palette colors in
+        // the order of the stack, each once.
         // stack: the palette stack.
-        private static IReadOnlyList<Ink> GetInks(PaletteStack stack)
+        private static IReadOnlyList<Colorant> GetColorants(PaletteStack stack)
         {
-            List<Ink> inks = new List<Ink>(Ink.ProcessInks);
+            List<Colorant> colorants = new List<Colorant>(Colorant.ProcessColorants);
             foreach (PaletteStackEntry entry in stack.Entries) {
                 if (entry.Kind != PaletteStackEntryKind.PaletteColor)
                     continue;
                 foreach (InkComponent component in entry.Color.InkComponents) {
-                    if (!inks.Contains(component.Ink))
-                        inks.Add(component.Ink);
+                    if (!colorants.Contains(component.Colorant))
+                        colorants.Add(component.Colorant);
                 }
             }
-            return inks.AsReadOnly();
+            return colorants.AsReadOnly();
         }
 
         // If non-null, place the lower purple of the map just above this OCAD ID color.
@@ -868,9 +871,9 @@ namespace PurplePen
             // The layers are the slices of the palette stack, from the bottom up: first the background map up to the place
             // of the course, then the course's lower palette colors, and when the course has a place in the background map,
             // the rest of the background map and then the rest of the course. In the rendering mode Inks, the layers are one
-            // ink composition, so that the inks of the course composite with those of the map below them.
+            // colorant composition, so that the colorants of the course composite with those of the map below them.
             bool drawn = false;
-            InkComposition.Begin(grTarget, renderOptions);
+            ColorantComposition.Begin(grTarget, renderOptions);
             try {
                 DrawLayer(grTarget, MapDisplayLayer.MapBelowCourse, snapshot, visRect, renderOptions, throwOnCancel);
                 DrawLayer(grTarget, MapDisplayLayer.CourseLower, snapshot, visRect, renderOptions, throwOnCancel);
@@ -880,12 +883,12 @@ namespace PurplePen
                     DrawLayer(grTarget, MapDisplayLayer.CourseUpper, snapshot, visRect, renderOptions, throwOnCancel);
                 }
 
-                InkComposition.End(grTarget, renderOptions, true);
+                ColorantComposition.End(grTarget, renderOptions, true);
                 drawn = true;
             }
             finally {
                 if (!drawn)
-                    InkComposition.End(grTarget, renderOptions, false);
+                    ColorantComposition.End(grTarget, renderOptions, false);
             }
 
             if (throwOnCancel != null) { throwOnCancel(); }
@@ -972,7 +975,8 @@ namespace PurplePen
         // anti-aliasing.
         // grTarget: the target drawn onto.
         // minResolution: the smallest distance worth drawing, in map coordinates.
-        // stack: the palette stack of the drawing, whose inks the rendering mode Inks shows unless they are hidden.
+        // stack: the palette stack of the drawing, whose colorants the rendering mode Inks shows unless they are
+        // hidden.
         private RenderOptions CreateRenderOptions(IGraphicsTarget grTarget, float minResolution, PaletteStack stack)
         {
             RenderOptions renderOptions = new RenderOptions();
@@ -1000,9 +1004,9 @@ namespace PurplePen
             renderOptions.overprintMode = overprintMode;
             renderOptions.renderingMode = renderingMode;
             renderOptions.processInksOnly = processInksOnly;
-            if (renderingMode == RenderingMode.Inks && hiddenInks.Count > 0) {
-                HashSet<Ink> hidden = new HashSet<Ink>(hiddenInks);
-                renderOptions.visibleInks = GetInks(stack).Where(ink => !hidden.Contains(ink)).ToList();
+            if (renderingMode == RenderingMode.Inks && hiddenColorants.Count > 0) {
+                HashSet<Colorant> hidden = new HashSet<Colorant>(hiddenColorants);
+                renderOptions.visibleColorants = GetColorants(stack).Where(colorant => !hidden.Contains(colorant)).ToList();
             }
             return renderOptions;
         }
@@ -1026,7 +1030,7 @@ namespace PurplePen
                 // bitmap can be null briefly while SetMapFile is switching maps.
                 if ((snapshot.mapType == MapType.Bitmap || snapshot.mapType == MapType.PDF) && snapshot.bitmap != null) {
                     grTarget.PushAntiAliasing(snapshot.mapAntiAlias);       // don't anti-alias on printer
-                    InkComposition.DrawBeside(grTarget, renderOptions, null, null,
+                    ColorantComposition.DrawBeside(grTarget, renderOptions, null, null,
                                               (target, cancel) => DrawBitmapMap(snapshot.bitmap, snapshot.dimmedBitmap, target, visRect, renderOptions.minResolution));
                     grTarget.PopAntiAliasing();
                 }

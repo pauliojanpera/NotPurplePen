@@ -22,12 +22,12 @@ namespace PurplePen.MapModel
     // written with the steps of their placements, the runs of dashes, the offset paths and the repeated placements
     // expanded into single dashes and single placements, as the old drawing draws them, with the same Skia calls as the
     // graphics target makes for the same shapes. A hatching or a clipped area pattern is cut by its clipping object, the
-    // area: it is a pattern brush of its pattern tile where the old drawing used a pattern brush, and the expansion of its
-    // coverage prototype inside the clip of the area otherwise. The encoding does not keep the results of its own
-    // conversions over the groups: the bitmaps of the pattern brushes are made for each group.
-    // In the rendering mode Inks, the encoding writes the groups into the ink separations of the ink composition of the
-    // drawing (SkiaInkComposition).
-    public sealed class SkiaEncoding : IPaletteStackEncoding, IInkCompositionEncoding, IDisposable
+    // area: it is a pattern brush of its pattern tile where the old drawing used a pattern brush, and the expansion of
+    // its coverage prototype inside the clip of the area otherwise. The encoding does not keep the results of its own
+    // conversions over the groups: the bitmaps of the pattern brushes are made for each group. In the rendering mode
+    // Inks, the encoding writes the groups into the colorant separations of the colorant composition of the drawing
+    // (SkiaColorantComposition).
+    public sealed class SkiaEncoding : IPaletteStackEncoding, IColorantCompositionEncoding, IDisposable
     {
         private readonly Skia_GraphicsTarget target;
 
@@ -35,8 +35,9 @@ namespace PurplePen.MapModel
         // fonts, until it is disposed.
         private readonly Dictionary<(string, float, TextEffects), SkiaFont> fonts = new Dictionary<(string, float, TextEffects), SkiaFont>();
 
-        // The open ink composition of a drawing, or null, and the number of the compositions open within one another.
-        private SkiaInkComposition inkComposition;
+        // The open colorant composition of a drawing, or null, and the number of the compositions open within one
+        // another.
+        private SkiaColorantComposition colorantComposition;
         private int inkCompositionDepth;
 
         // Make the encoding of a Skia graphics target.
@@ -46,9 +47,9 @@ namespace PurplePen.MapModel
             this.target = target;
         }
 
-        // Write the transparency group of a palette color on the canvas, over what is drawn there. In the rendering mode
-        // Inks, the group goes into the ink separations of the open ink composition, or of a composition of the group
-        // alone when none is open.
+        // Write the transparency group of a palette color on the canvas, over what is drawn there. In the rendering
+        // mode Inks, the group goes into the colorant separations of the open colorant composition, or of a composition
+        // of the group alone when none is open.
         // group: the transparency group.
         public void WriteTransparencyGroup(TransparencyGroup group)
         {
@@ -56,12 +57,12 @@ namespace PurplePen.MapModel
                 throw new ArgumentNullException(nameof(group));
 
             if (group.RenderingMode == RenderingMode.Inks) {
-                bool isOwnComposition = (inkComposition == null);
+                bool isOwnComposition = (colorantComposition == null);
                 if (isOwnComposition)
-                    BeginInkComposition(new InkComposition(null, false));
-                inkComposition.WriteGroup(group);
+                    BeginColorantComposition(new ColorantComposition(null, false));
+                colorantComposition.WriteGroup(group);
                 if (isOwnComposition)
-                    EndInkComposition(true);
+                    EndColorantComposition(true);
                 return;
             }
 
@@ -134,42 +135,42 @@ namespace PurplePen.MapModel
             }
         }
 
-        // Open the ink composition of a drawing, or a composition within the open one.
+        // Open the colorant composition of a drawing, or a composition within the open one.
         // composition: the settings of the composition, which apply when it is the outermost.
-        public void BeginInkComposition(InkComposition composition)
+        public void BeginColorantComposition(ColorantComposition composition)
         {
             if (composition == null)
                 throw new ArgumentNullException(nameof(composition));
 
             if (inkCompositionDepth == 0)
-                inkComposition = new SkiaInkComposition(target, this, composition);
+                colorantComposition = new SkiaColorantComposition(target, this, composition);
             ++inkCompositionDepth;
         }
 
         // Draw what the drawing draws beside the palette stack, in its place among the palette colors.
         // draw: the drawing, which draws on the graphics target of the encoding.
-        public void DrawBesideInks(Action draw)
+        public void DrawBesideColorants(Action draw)
         {
             if (draw == null)
                 throw new ArgumentNullException(nameof(draw));
 
-            if (inkComposition != null)
-                inkComposition.DrawBeside(draw);
+            if (colorantComposition != null)
+                colorantComposition.DrawBeside(draw);
             else
                 draw();
         }
 
-        // Close a composition: the outermost composes the inks into the canvas, or drops them.
-        // compose: whether the inks are composed into the canvas.
-        public void EndInkComposition(bool compose)
+        // Close a composition: the outermost composes the colorants into the canvas, or drops them.
+        // compose: whether the colorants are composed into the canvas.
+        public void EndColorantComposition(bool compose)
         {
             if (inkCompositionDepth == 0)
-                throw new InvalidOperationException("No ink composition is open.");
+                throw new InvalidOperationException("No colorant composition is open.");
 
             --inkCompositionDepth;
             if (inkCompositionDepth == 0) {
-                SkiaInkComposition ended = inkComposition;
-                inkComposition = null;
+                SkiaColorantComposition ended = colorantComposition;
+                colorantComposition = null;
                 using (ended) {
                     if (compose)
                         ended.ComposeIntoCanvas();
@@ -400,12 +401,12 @@ namespace PurplePen.MapModel
             }
         }
 
-        // Dispose the fonts that the encoding made, and the ink separations of a composition that is still open.
+        // Dispose the fonts that the encoding made, and the colorant separations of a composition that is still open.
         public void Dispose()
         {
-            if (inkComposition != null) {
-                inkComposition.Dispose();
-                inkComposition = null;
+            if (colorantComposition != null) {
+                colorantComposition.Dispose();
+                colorantComposition = null;
                 inkCompositionDepth = 0;
             }
 

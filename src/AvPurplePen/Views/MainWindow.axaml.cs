@@ -96,33 +96,33 @@ namespace AvPurplePen.Views
             if (subscribedViewModel != null) {
                 subscribedViewModel.ExitRequested -= ViewModel_ExitRequested;
                 subscribedViewModel.ReloadInitialScreenRequested -= ViewModel_ReloadInitialScreenRequested;
-                subscribedViewModel.Inks.CollectionChanged -= ViewModel_InksChanged;
+                subscribedViewModel.Colorants.CollectionChanged -= ViewModel_ColorantsChanged;
                 subscribedViewModel = null;
             }
 
             if (DataContext is MainWindowViewModel viewModel) {
                 viewModel.ExitRequested += ViewModel_ExitRequested;
                 viewModel.ReloadInitialScreenRequested += ViewModel_ReloadInitialScreenRequested;
-                viewModel.Inks.CollectionChanged += ViewModel_InksChanged;
+                viewModel.Colorants.CollectionChanged += ViewModel_ColorantsChanged;
                 subscribedViewModel = viewModel;
             }
-            UpdateInkItems();
+            UpdateColorantItems();
         }
 
-        // The check boxes of the inks below the item Inks of the View menu, which UpdateInkItems made.
-        private readonly List<NativeMenuItem> inkItems = new List<NativeMenuItem>();
+        // The check boxes of the colorants below the item Inks of the View menu, which UpdateColorantItems made.
+        private readonly List<NativeMenuItem> colorantItems = new List<NativeMenuItem>();
 
-        // The inks of the palette stack changed in the ViewModel: make their check boxes again.
-        private void ViewModel_InksChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        // The colorants of the palette stack changed in the ViewModel: make their check boxes again.
+        private void ViewModel_ColorantsChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
-            UpdateInkItems();
+            UpdateColorantItems();
         }
 
-        // Make a check box for each ink of the ViewModel (MainWindowViewModel.Inks) below the item Inks of the View menu,
-        // in place of those made before: NativeMenu has no items source. A check box shows whether the rendering mode Inks
-        // shows the ink, and is enabled in that mode. The process inks have translated names, and the spot inks the names
-        // that their maps give them.
-        private void UpdateInkItems()
+        // Make a check box for each colorant of the ViewModel (MainWindowViewModel.Colorants) below the item Inks of
+        // the View menu, in place of those made before: NativeMenu has no items source. A check box shows whether the
+        // rendering mode Inks shows the colorant, and is enabled in that mode. The process colorants have translated
+        // names, and the spot colorants the names that their maps give them.
+        private void UpdateColorantItems()
         {
             NativeMenu? mainMenu = NativeMenu.GetMenu(this);
             if (mainMenu == null)
@@ -131,32 +131,32 @@ namespace AvPurplePen.Views
             if (viewMenu == null || inksItem == null)
                 return;
 
-            foreach (NativeMenuItem item in inkItems)
+            foreach (NativeMenuItem item in colorantItems)
                 viewMenu.Items.Remove(item);
-            inkItems.Clear();
+            colorantItems.Clear();
 
             if (subscribedViewModel == null)
                 return;
 
             int index = viewMenu.Items.IndexOf(inksItem);
-            foreach (InkVisibility ink in subscribedViewModel.Inks) {
+            foreach (ColorantVisibility colorant in subscribedViewModel.Colorants) {
                 NativeMenuItem item = new NativeMenuItem() { ToggleType = MenuItemToggleType.CheckBox };
-                if (ink.IsProcessInk)
-                    item.Bind(NativeMenuItem.HeaderProperty, new Binding(nameof(LocalizedString.Value)) { Source = LocalizedStringManager.Instance.GetLocalizedString(ProcessInkNameKey(ink.Name)) });
+                if (colorant.IsProcessColorant)
+                    item.Bind(NativeMenuItem.HeaderProperty, new Binding(nameof(LocalizedString.Value)) { Source = LocalizedStringManager.Instance.GetLocalizedString(ProcessColorantNameKey(colorant.Name)) });
                 else
-                    item.Header = ink.Name;
-                item.Bind(NativeMenuItem.IsCheckedProperty, new Binding(nameof(InkVisibility.IsShown)) { Source = ink, Mode = BindingMode.TwoWay });
+                    item.Header = colorant.Name;
+                item.Bind(NativeMenuItem.IsCheckedProperty, new Binding(nameof(ColorantVisibility.IsShown)) { Source = colorant, Mode = BindingMode.TwoWay });
                 item.Bind(NativeMenuItem.IsEnabledProperty, new Binding(nameof(MainWindowViewModel.InksRenderingMode)) { Source = subscribedViewModel });
                 viewMenu.Items.Insert(++index, item);
-                inkItems.Add(item);
+                colorantItems.Add(item);
             }
         }
 
-        // The key of the translated name of a process ink (Ink.ProcessInks), by its name.
-        // name: the name of the process ink.
-        private static string ProcessInkNameKey(string name)
+        // The key of the translated name of a process colorant (Colorant.ProcessColorants), by its name.
+        // name: the name of the process colorant.
+        private static string ProcessColorantNameKey(string name)
         {
-            return "MainFrame_" + name.ToLowerInvariant() + "InkMenu_Text";
+            return "MainFrame_" + name.ToLowerInvariant() + "ColorantMenu_Text";
         }
 
         // Find the item of a menu, or of its submenus, that has a mark (MenuMarks), and the menu that holds it.

@@ -121,10 +121,10 @@ namespace PurplePen
 
         // Give the color of a layer, and its lower color, the spot definition of a palette color of another map, as the
         // purple of the courses takes that of the purple of the map that it comes from (FindPurple.SetPurpleInks). The
-        // course map then has the same spot inks as the other map, and in the palette stack its color is those inks. The
-        // CMYK value of the layer stays the color C of the palette color.
+        // course map then has the same spot colorants as the other map, and in the palette stack its color is those
+        // colorants. The CMYK value of the layer stays the color C of the palette color.
         // layer: the layer.
-        // inksOf: the palette color, or null for the process inks of the CMYK value of the layer.
+        // inksOf: the palette color, or null for the process colorants of the CMYK value of the layer.
         public void SetLayerInks(CourseLayer layer, SymColor inksOf)
         {
             this.inksOf[(int)layer] = inksOf;
@@ -388,10 +388,10 @@ namespace PurplePen
             return true;
         }
 
-        // Make a palette color of a course map: a color of a CMYK value that overprints, or that has the knockout when it
-        // does not overprint (SymColor.Knockout). So in the rendering mode Inks, a palette color of the course that does
-        // not overprint erases the inks of the maps below it that it has no component for, as it covers them in the
-        // rendering mode PaletteColorOrder.
+        // Make a palette color of a course map: a color of a CMYK value that overprints, or that has the knockout when
+        // it does not overprint (SymColor.Knockout). So in the rendering mode Inks, a palette color of the course that
+        // does not overprint erases the colorants of the maps below it that it has no component for, as it covers them
+        // in the rendering mode PaletteColorOrder.
         // name, ocadId, cyan, magenta, yellow, black, overprint: the color.
         internal static SymColor CreateCourseColor(string name, short ocadId, float cyan, float magenta, float yellow, float black, bool overprint)
         {
@@ -400,9 +400,9 @@ namespace PurplePen
             return color;
         }
 
-        // Add the palette color of a layer to a course map: a color of a CMYK value, with the spot definition of a palette
-        // color of another map when the layer takes its inks (SetLayerInks). The course map gets the spot inks of the
-        // definition that it does not have.
+        // Add the palette color of a layer to a course map: a color of a CMYK value, with the spot definition of a
+        // palette color of another map when the layer takes its colorants (SetLayerInks). The course map gets the spot
+        // colorants of the definition that it does not have.
         // map: the course map.
         // name, ocadId, cyan, magenta, yellow, black, overprint: the color of the layer.
         // inksOf: the palette color whose spot definition the color takes, or null.
@@ -411,11 +411,11 @@ namespace PurplePen
             SymColor color = CreateCourseColor(name, ocadId, cyan, magenta, yellow, black, overprint);
             if (inksOf != null && inksOf.HasSpotDefinition) {
                 foreach (InkComponent component in inksOf.InkComponents) {
-                    if (!System.Linq.Enumerable.Contains(map.AllInks, component.Ink))
-                        map.AddSpotInk(component.Ink);
+                    if (!System.Linq.Enumerable.Contains(map.AllColorants, component.Colorant))
+                        map.AddSpotColorant(component.Colorant);
                 }
-                if (inksOf.SpotInk != null)
-                    color.SetSpotInk(inksOf.SpotInk);
+                if (inksOf.SpotColorant != null)
+                    color.SetSpotColorant(inksOf.SpotColorant);
                 else
                     color.SetSpotComposition(inksOf.InkComponents);
             }

@@ -65,8 +65,8 @@ namespace PurplePen.MapModel
         private string name;
         private Map map;
 		private short ocadId;
-        private Ink spotInk;                                        // The spot ink that this palette color is, or null.
-        private ReadOnlyCollection<InkComponent> spotComposition;   // The spot inks of this palette color, or null.
+        private Colorant spotColorant;                              // The spot colorant that this palette color is, or null.
+        private ReadOnlyCollection<InkComponent> spotComposition;   // The spot colorants of this palette color, or null.
         private float opacity = 1;
         private ColorBlendMode blendMode = ColorBlendMode.Normal;
         private bool knockout;
@@ -140,7 +140,7 @@ namespace PurplePen.MapModel
             this.overprint = other.overprint;
 			this.name = other.name;
 			this.ocadId = other.ocadId;
-            this.spotInk = other.spotInk;
+            this.spotColorant = other.spotColorant;
             this.spotComposition = other.spotComposition;
             this.opacity = other.opacity;
             this.blendMode = other.blendMode;
@@ -260,10 +260,11 @@ namespace PurplePen.MapModel
             }
         }
 
-        // Whether this palette color erases the inks below it that it has no component for, as the knockout of a color of
-        // OpenOrienteering Mapper erases them in its ink separations. Without it, such an ink is left as it is. The
-        // rendering mode Inks applies it (RenderingMode.Inks). It is apart from the overprint flag: the Mapper import gives
-        // it to a palette color with a spot definition whose knockout is on, and OCAD has no such flag.
+        // Whether this palette color erases the colorants below it that it has no component for, as the knockout of a
+        // color of OpenOrienteering Mapper erases them in its colorant separations. Without it, such a colorant is left
+        // as it is. The rendering mode Inks applies it (RenderingMode.Inks). It is apart from the overprint flag: the
+        // Mapper import gives it to a palette color with a spot definition whose knockout is on, and OCAD has no such
+        // flag.
         public bool Knockout
         {
             get { return knockout; }
@@ -275,70 +276,72 @@ namespace PurplePen.MapModel
             }
         }
 
-        // The inks of this palette color, each with its factor. A palette color without a spot definition is made of
-        // the four process inks, with its CMYK values as their factors. A palette color that is a spot ink as such is
-        // that ink at full tone. An ink that is not in the list is not a component of the palette color, which is not
-        // the same as a component with the factor 0. A special layer has no inks.
+        // The colorants of this palette color, each with its factor. A palette color without a spot definition is made
+        // of the four process colorants, with its CMYK values as their factors. A palette color that is a spot colorant
+        // as such is that colorant at full tone. A colorant that is not in the list is not a component of the palette
+        // color, which is not the same as a component with the factor 0. A special layer has no colorants.
         public IReadOnlyList<InkComponent> InkComponents
         {
             get
             {
-                if (spotInk != null)
-                    return Array.AsReadOnly(new InkComponent[] { new InkComponent(spotInk, 1) });
+                if (spotColorant != null)
+                    return Array.AsReadOnly(new InkComponent[] { new InkComponent(spotColorant, 1) });
                 else if (spotComposition != null)
                     return spotComposition;
                 else if (IsSpecialLayer)
                     return Array.AsReadOnly(new InkComponent[0]);
                 else
                     return Array.AsReadOnly(new InkComponent[] {
-                        new InkComponent(Ink.Cyan, cmykColor.Cyan), new InkComponent(Ink.Magenta, cmykColor.Magenta),
-                        new InkComponent(Ink.Yellow, cmykColor.Yellow), new InkComponent(Ink.Black, cmykColor.Black) });
+                        new InkComponent(Colorant.Cyan, cmykColor.Cyan), new InkComponent(Colorant.Magenta, cmykColor.Magenta),
+                        new InkComponent(Colorant.Yellow, cmykColor.Yellow), new InkComponent(Colorant.Black, cmykColor.Black) });
             }
         }
 
-        // Does this palette color have a spot definition: is it a spot ink as such, or made of spot inks? A palette
-        // color without one is made of the process inks.
+        // Does this palette color have a spot definition: is it a spot colorant as such, or made of spot colorants? A
+        // palette color without one is made of the process colorants.
         public bool HasSpotDefinition
         {
-            get { return spotInk != null || spotComposition != null; }
+            get { return spotColorant != null || spotComposition != null; }
         }
 
-        // The spot ink that this palette color is as such, at full tone, or null if it is not one.
-        public Ink SpotInk
+        // The spot colorant that this palette color is as such, at full tone, or null if it is not one.
+        public Colorant SpotColorant
         {
-            get { return spotInk; }
+            get { return spotColorant; }
         }
 
-        // Makes this palette color the given spot ink as such, at full tone. Null leaves it without a spot definition.
-        public void SetSpotInk(Ink ink)
+        // Makes this palette color the given spot colorant as such, at full tone. Null leaves it without a spot
+        // definition.
+        public void SetSpotColorant(Colorant colorant)
         {
-            Debug.Assert(map == null, "Cannot change inks after being attached to a map");
+            Debug.Assert(map == null, "Cannot change colorants after being attached to a map");
             Debug.Assert(!IsSpecialLayer);
-            if (ink != null && ink.IsProcessInk)
-                throw new ArgumentException("A spot definition is made of spot inks.", "ink");
+            if (colorant != null && colorant.IsProcessColorant)
+                throw new ArgumentException("A spot definition is made of spot colorants.", "colorant");
 
-            spotInk = ink;
+            spotColorant = colorant;
             spotComposition = null;
         }
 
-        // Makes this palette color a composition of the given spot ink components. An ink that is in the list more than
-        // once keeps its first factor. Null or an empty list leaves the palette color without a spot definition.
+        // Makes this palette color a composition of the given components of spot colorants. A colorant that is in the
+        // list more than once keeps its first factor. Null or an empty list leaves the palette color without a spot
+        // definition.
         public void SetSpotComposition(IEnumerable<InkComponent> components)
         {
-            Debug.Assert(map == null, "Cannot change inks after being attached to a map");
+            Debug.Assert(map == null, "Cannot change colorants after being attached to a map");
             Debug.Assert(!IsSpecialLayer);
 
             List<InkComponent> distinctComponents = new List<InkComponent>();
             if (components != null) {
                 foreach (InkComponent component in components) {
-                    if (component.Ink == null || component.Ink.IsProcessInk)
-                        throw new ArgumentException("A spot definition is made of spot inks.", "components");
-                    if (!distinctComponents.Exists(existing => existing.Ink == component.Ink))
+                    if (component.Colorant == null || component.Colorant.IsProcessColorant)
+                        throw new ArgumentException("A spot definition is made of spot colorants.", "components");
+                    if (!distinctComponents.Exists(existing => existing.Colorant == component.Colorant))
                         distinctComponents.Add(component);
                 }
             }
 
-            spotInk = null;
+            spotColorant = null;
             spotComposition = (distinctComponents.Count > 0) ? distinctComponents.AsReadOnly() : null;
         }
 

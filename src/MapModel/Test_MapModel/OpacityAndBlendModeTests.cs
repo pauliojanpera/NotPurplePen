@@ -106,7 +106,7 @@ namespace PurplePen.MapModel.Tests
             SymColor color = MakeColor("Purple", 11, true, 0.8F, ColorBlendMode.Multiply);
             color.SetCMYK(0.15F, 0.9F, 0, 0.25F);
 
-            // The CMYK value keeps its alpha of 1, and the inks are the process inks at the CMYK values.
+            // The CMYK value keeps its alpha of 1, and the colorants are the process colorants at the CMYK values.
             Assert.AreEqual(CmykColor.FromCmyk(0.15F, 0.9F, 0, 0.25F), color.CmykColor);
             Assert.AreEqual(1F, color.CmykColor.Alpha);
             CollectionAssert.AreEqual(new float[] { 0.15F, 0.9F, 0, 0.25F }, color.InkComponents.Select(component => component.Factor));

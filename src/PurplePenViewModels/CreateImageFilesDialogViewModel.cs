@@ -117,7 +117,7 @@ namespace PurplePen.ViewModels
         public bool IsDpiEnabled =>
             SelectedFileFormat?.Kind != BitmapCreationSettings.BitmapKind.Tiff;
 
-        /// <summary>True for the formats whose color model the user chooses; a TIFF holds the process inks.</summary>
+        /// <summary>True for the formats whose color model the user chooses; a TIFF holds the process colorants.</summary>
         public bool IsColorModelEnabled =>
             SelectedFileFormat?.Kind != BitmapCreationSettings.BitmapKind.Tiff;
 

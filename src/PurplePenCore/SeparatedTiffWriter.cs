@@ -7,10 +7,10 @@ using System.Text;
 
 namespace PurplePen
 {
-    // Writes a classic TIFF of the ink separations of the process inks C, M, Y and K, 1 bit to a sample, at 1200 × 600
-    // samples to an inch: PhotometricInterpretation 5 (separated), InkSet 1 (CMYK), PlanarConfiguration 2 (a plane to
-    // each ink), in strips compressed with Deflate (Compression 8). The print queue of orienteering-tools takes such a
-    // TIFF, and its printer host prints it as it is. A bit of 1 inks its sample.
+    // Writes a classic TIFF of the colorant separations of the process colorants C, M, Y and K, 1 bit to a sample, at
+    // 1200 × 600 samples to an inch: PhotometricInterpretation 5 (separated), InkSet 1 (CMYK), PlanarConfiguration 2 (a
+    // plane to each colorant), in strips compressed with Deflate (Compression 8). The print queue of orienteering-tools
+    // takes such a TIFF, and its printer host prints it as it is. A bit of 1 inks its sample.
     public sealed class SeparatedTiffWriter
     {
         public const int SamplesPerInchAcross = 1200;

@@ -888,7 +888,7 @@ namespace PurplePen.MapModel
     public class Map: IDisposable
     {
         internal List<SymColor> colors = new List<SymColor>();
-        List<Ink> inks = new List<Ink>(Ink.ProcessInks);   // the process inks, then the spot inks in the order of their ink separations.
+        List<Colorant> colorants = new List<Colorant>(Colorant.ProcessColorants);   // the process colorants, then the spot colorants in the order of their separations.
         List<SymDef> symdefs = new List<SymDef>();
         List<Symbol> symbols = new List<Symbol>();
         Dictionary<SymDef, bool> hiddenSymbols = new Dictionary<SymDef, bool>();
@@ -1218,9 +1218,9 @@ namespace PurplePen.MapModel
                 newMap.realWorldCoords = realWorldCoords.Clone();
 
                 if (options.CloneColors) {
-                    foreach (Ink ink in inks) {
-                        if (!ink.IsProcessInk)
-                            newMap.AddSpotInk(ink);
+                    foreach (Colorant colorant in colorants) {
+                        if (!colorant.IsProcessColorant)
+                            newMap.AddSpotColorant(colorant);
                     }
                     foreach (SymColor color in colors)
                         newMap.AddColor(new SymColor(color.Layer).CopyFrom(color));
@@ -1270,8 +1270,8 @@ namespace PurplePen.MapModel
         {
             CheckWritable();
             colors.Clear();
-            inks.Clear();
-            inks.AddRange(Ink.ProcessInks);
+            colorants.Clear();
+            colorants.AddRange(Colorant.ProcessColorants);
             symdefs.Clear();
             symbols.Clear();
             symbolsByKey.Clear();       // The counter of the symbol keys goes on.
@@ -1387,11 +1387,12 @@ namespace PurplePen.MapModel
             }
         }
 
-        // Return all the inks: the four process inks, then the spot inks, in the order of their ink separations.
-        public IReadOnlyList<Ink> AllInks {
+        // Return all the colorants: the four process colorants, then the spot colorants, in the order of their colorant
+        // separations.
+        public IReadOnlyList<Colorant> AllColorants {
             get {
                 CheckReadable();
-                return inks.AsReadOnly();
+                return colorants.AsReadOnly();
             }
         }
 
@@ -1826,7 +1827,8 @@ namespace PurplePen.MapModel
             return AddColorAtIndex(index, new SymColor(name, ocadId, cyan, magenta, yellow, black, overprint));
         }
 
-        // Add a color that is in no map yet, at the given index. The inks of its spot definition must be inks of this map.
+        // Add a color that is in no map yet, at the given index. The colorants of its spot definition must be colorants
+        // of this map.
         public SymColor AddColorAtIndex(int index, SymColor color)
         {
             CheckWritable();
@@ -1834,8 +1836,8 @@ namespace PurplePen.MapModel
 
             if (color.HasSpotDefinition) {
                 foreach (InkComponent component in color.InkComponents) {
-                    if (!inks.Contains(component.Ink))
-                        throw new MapUsageException(string.Format("Color '{0}' uses ink '{1}', which is not an ink of the map.", color.Name, component.Ink.Name));
+                    if (!colorants.Contains(component.Colorant))
+                        throw new MapUsageException(string.Format("Color '{0}' uses colorant '{1}', which is not a colorant of the map.", color.Name, component.Colorant.Name));
                 }
             }
 
@@ -1860,46 +1862,46 @@ namespace PurplePen.MapModel
             return AddColorAtIndex(colors.Count, color);
         }
 
-        // Add a spot ink as the last ink separation of the map.
-        public void AddSpotInk(Ink ink)
+        // Add a spot colorant as the last colorant separation of the map.
+        public void AddSpotColorant(Colorant colorant)
         {
-            InsertSpotInk(inks.Count, ink);
+            InsertSpotColorant(colorants.Count, colorant);
         }
 
-        // Remove a spot ink. You cannot remove an ink that a color uses.
-        public void RemoveSpotInk(Ink ink)
+        // Remove a spot colorant. You cannot remove a colorant that a color uses.
+        public void RemoveSpotColorant(Colorant colorant)
         {
             CheckWritable();
 
-            int index = inks.IndexOf(ink);
-            if (index < 0 || ink.IsProcessInk)
-                throw new MapUsageException("Only a spot ink of the map can be removed.");
+            int index = colorants.IndexOf(colorant);
+            if (index < 0 || colorant.IsProcessColorant)
+                throw new MapUsageException("Only a spot colorant of the map can be removed.");
             foreach (SymColor color in colors) {
-                if (color.HasSpotDefinition && color.InkComponents.Any(component => component.Ink == ink))
-                    throw new MapUsageException(string.Format("Ink '{0}' can't be removed; color '{1}' uses it.", ink.Name, color.Name));
+                if (color.HasSpotDefinition && color.InkComponents.Any(component => component.Colorant == colorant))
+                    throw new MapUsageException(string.Format("Colorant '{0}' can't be removed; color '{1}' uses it.", colorant.Name, color.Name));
             }
 
             if (undoMgr != null)
-                undoMgr.RecordAction(new ChangeInkTableAction(this, index, ink, null));
+                undoMgr.RecordAction(new ChangeColorantTableAction(this, index, colorant, null));
 
-            inks.RemoveAt(index);
+            colorants.RemoveAt(index);
         }
 
-        // Insert a spot ink at the given index of AllInks, which is after the process inks.
-        void InsertSpotInk(int index, Ink ink)
+        // Insert a spot colorant at the given index of AllColorants, which is after the process colorants.
+        void InsertSpotColorant(int index, Colorant colorant)
         {
             CheckWritable();
 
-            if (ink == null)
-                throw new ArgumentNullException("ink");
-            if (ink.IsProcessInk || inks.Contains(ink))
-                throw new MapUsageException(string.Format("Ink '{0}' can't be added; it is a process ink or an ink of the map already.", ink.Name));
-            Debug.Assert(index >= Ink.ProcessInks.Count && index <= inks.Count);
+            if (colorant == null)
+                throw new ArgumentNullException("colorant");
+            if (colorant.IsProcessColorant || colorants.Contains(colorant))
+                throw new MapUsageException(string.Format("Colorant '{0}' can't be added; it is a process colorant or a colorant of the map already.", colorant.Name));
+            Debug.Assert(index >= Colorant.ProcessColorants.Count && index <= colorants.Count);
 
             if (undoMgr != null)
-                undoMgr.RecordAction(new ChangeInkTableAction(this, index, null, ink));
+                undoMgr.RecordAction(new ChangeColorantTableAction(this, index, null, colorant));
 
-            inks.Insert(index, ink);
+            colorants.Insert(index, colorant);
         }
 
         public SymColor AddColorBottom(string name, short ocadId, float cyan, float magenta, float yellow, float black, bool overprint)
@@ -2717,10 +2719,10 @@ namespace PurplePen.MapModel
         // writes none.
         private static readonly IReadOnlyList<InkComponent> noInkComponents = Array.AsReadOnly(new InkComponent[0]);
 
-        // The inks that the transparency group of a palette color writes in the rendering mode Inks
-        // (TransparencyGroup.InkComponents): the ink components of a palette color with a spot definition, and otherwise,
-        // or when the drawing has only the process inks, the process inks with the CMYK values of its color C as their
-        // shares, as the color C is drawn in the rendering mode PaletteColorOrder.
+        // The colorants that the transparency group of a palette color writes in the rendering mode Inks
+        // (TransparencyGroup.InkComponents): the ink components of a palette color with a spot definition, and
+        // otherwise, or when the drawing has only the process colorants, the process colorants with the CMYK values of
+        // its color C as their shares, as the color C is drawn in the rendering mode PaletteColorOrder.
         // color: the palette color.
         // renderOpts: the render options of the drawing.
         private static IReadOnlyList<InkComponent> GetInkComponentsOfGroup(SymColor color, RenderOptions renderOpts)
@@ -2730,8 +2732,8 @@ namespace PurplePen.MapModel
 
             CmykColor cmyk = color.ColorValue;
             return Array.AsReadOnly(new InkComponent[] {
-                new InkComponent(Ink.Cyan, InkComponent.BoundFactor(cmyk.Cyan)), new InkComponent(Ink.Magenta, InkComponent.BoundFactor(cmyk.Magenta)),
-                new InkComponent(Ink.Yellow, InkComponent.BoundFactor(cmyk.Yellow)), new InkComponent(Ink.Black, InkComponent.BoundFactor(cmyk.Black)) });
+                new InkComponent(Colorant.Cyan, InkComponent.BoundFactor(cmyk.Cyan)), new InkComponent(Colorant.Magenta, InkComponent.BoundFactor(cmyk.Magenta)),
+                new InkComponent(Colorant.Yellow, InkComponent.BoundFactor(cmyk.Yellow)), new InkComponent(Colorant.Black, InkComponent.BoundFactor(cmyk.Black)) });
         }
 
         // The palette color coverages of the symbols of a palette separation that the rectangle of a drawing can show, in
@@ -3342,23 +3344,23 @@ namespace PurplePen.MapModel
             }
         }
 
-        class ChangeInkTableAction : ChangeMapAction<Ink>
+        class ChangeColorantTableAction : ChangeMapAction<Colorant>
         {
             int index;
 
-            public ChangeInkTableAction(Map map, int index, Ink from, Ink to)
+            public ChangeColorantTableAction(Map map, int index, Colorant from, Colorant to)
                 : base(map, from, to)
             {
                 Debug.Assert(from == null || to == null);
                 this.index = index;
             }
 
-            protected override void Modify(Ink from, Ink to)
+            protected override void Modify(Colorant from, Colorant to)
             {
                 if (from == null)
-                    map.InsertSpotInk(index, to);
+                    map.InsertSpotColorant(index, to);
                 else
-                    map.RemoveSpotInk(from);
+                    map.RemoveSpotColorant(from);
             }
         }
 
@@ -3442,14 +3444,15 @@ namespace PurplePen.MapModel
         public OverprintMode overprintMode; // the blend mode that the drawing applies to the palette colors (OverprintMode). A
                                             // graphics target without an encoding applies only Darken, to the overprint colors.
         public RenderingMode renderingMode; // the color configuration of pass 2 (RenderingMode). An encoding that does not
-                                            // compose by inks (IInkCompositionEncoding), and a graphics target without an
-                                            // encoding, draw each mode as PaletteColorOrder.
-        public ICollection<Ink> visibleInks;  // the inks whose ink separations the rendering mode Inks multiplies into the
-                                              // image, or null for all inks.
-        public bool processInksOnly;        // if true, the drawing has only the process inks: each palette color is the
-                                            // process inks of its CMYK value, and what is drawn beside the palette stack
-                                            // gives the shares of cyan, magenta and yellow as the complements of its red,
-                                            // green and blue, and no black (the process separations of the TIFF export).
+                                            // compose by colorants (IColorantCompositionEncoding), and a graphics
+                                            // target without an encoding, draw each mode as PaletteColorOrder.
+        public ICollection<Colorant> visibleColorants;  // the colorants whose colorant separations the rendering mode Inks
+                                                        // multiplies into the image, or null for all colorants.
+        public bool processInksOnly;        // if true, the drawing has only the process colorants: each palette color is the
+                                            // process colorants of its CMYK value, and what is drawn beside the palette
+                                            // stack gives the shares of cyan, magenta and yellow as the complements of
+                                            // its red, green and blue, and no black (the process separations of the
+                                            // TIFF export).
 
         // These options allow drawing just some colors (layers) of the maps.
         public int? colorBeginDrawExclusive; // If null, start drawing at the bottom, otherwise draw beginning after this color.

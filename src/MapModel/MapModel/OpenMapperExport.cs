@@ -206,23 +206,23 @@ namespace PurplePen.MapModel
             }
 
             // The id of a color is its place in the file, from the top one down: Mapper finds the color of an id there.
-            // Mapper has a spot ink as a color that is the spot color as such. A spot ink that no color is gets such a
-            // color below the others.
-            Dictionary<Ink, int> mapInkToId = new Dictionary<Ink, int>();
+            // Mapper has a spot colorant as a color that is the spot color as such. A spot colorant that no color is
+            // gets such a color below the others.
+            Dictionary<Colorant, int> mapColorantToId = new Dictionary<Colorant, int>();
             for (int id = 0; id < writtenColors.Count; ++id) {
                 mapSymColorToId[writtenColors[id]] = id;
 
-                Ink spotInk = writtenColors[id].SpotInk;
-                if (spotInk != null && !mapInkToId.ContainsKey(spotInk))
-                    mapInkToId.Add(spotInk, id);
+                Colorant spotColorant = writtenColors[id].SpotColorant;
+                if (spotColorant != null && !mapColorantToId.ContainsKey(spotColorant))
+                    mapColorantToId.Add(spotColorant, id);
             }
-            List<Ink> inksWithoutColor = map.AllInks.Where(ink => !ink.IsProcessInk && !mapInkToId.ContainsKey(ink)).ToList();
-            int inkColorId = writtenColors.Count;
-            foreach (Ink ink in inksWithoutColor)
-                mapInkToId.Add(ink, inkColorId++);
+            List<Colorant> colorantsWithoutColor = map.AllColorants.Where(colorant => !colorant.IsProcessColorant && !mapColorantToId.ContainsKey(colorant)).ToList();
+            int colorantColorId = writtenColors.Count;
+            foreach (Colorant colorant in colorantsWithoutColor)
+                mapColorantToId.Add(colorant, colorantColorId++);
 
             xmlWriter.WriteStartElement("colors");
-            xmlWriter.WriteAttributeString("count", XmlConvert.ToString(writtenColors.Count + inksWithoutColor.Count));
+            xmlWriter.WriteAttributeString("count", XmlConvert.ToString(writtenColors.Count + colorantsWithoutColor.Count));
 
             foreach (SymColor color in writtenColors) {
                 OpenMapperColor omColor = new OpenMapperColor();
@@ -235,27 +235,27 @@ namespace PurplePen.MapModel
                 omColor.opacity = color.Opacity;
                 omColor.knockout = !color.OverPrint;  // Knockout is the opposite of overprint.
 
-                if (color.SpotInk != null && mapInkToId[color.SpotInk] == omColor.priority) {
-                    SetSpotColor(omColor, color.SpotInk);
+                if (color.SpotColorant != null && mapColorantToId[color.SpotColorant] == omColor.priority) {
+                    SetSpotColor(omColor, color.SpotColorant);
                 }
                 else if (color.HasSpotDefinition) {
                     foreach (InkComponent component in color.InkComponents)
-                        omColor.components.Add(new OpenMapperSpotColorComponent(component.Factor, mapInkToId[component.Ink]));
+                        omColor.components.Add(new OpenMapperSpotColorComponent(component.Factor, mapColorantToId[component.Colorant]));
                 }
 
                 omColor.WriteToXml(xmlWriter);
             }
 
-            foreach (Ink ink in inksWithoutColor) {
+            foreach (Colorant colorant in colorantsWithoutColor) {
                 OpenMapperColor omColor = new OpenMapperColor();
-                omColor.priority = mapInkToId[ink];
-                omColor.name = ink.Name;
-                omColor.c = ink.Appearance.Cyan;
-                omColor.m = ink.Appearance.Magenta;
-                omColor.y = ink.Appearance.Yellow;
-                omColor.k = ink.Appearance.Black;
+                omColor.priority = mapColorantToId[colorant];
+                omColor.name = colorant.Name;
+                omColor.c = colorant.Appearance.Cyan;
+                omColor.m = colorant.Appearance.Magenta;
+                omColor.y = colorant.Appearance.Yellow;
+                omColor.k = colorant.Appearance.Black;
                 omColor.opacity = 1.0F;
-                SetSpotColor(omColor, ink);
+                SetSpotColor(omColor, colorant);
 
                 omColor.WriteToXml(xmlWriter);
             }
@@ -263,13 +263,13 @@ namespace PurplePen.MapModel
             xmlWriter.WriteEndElement();  // </colors>
         }
 
-        // Make a Mapper color the given spot ink as such.
-        private static void SetSpotColor(OpenMapperColor omColor, Ink ink)
+        // Make a Mapper color the given spot colorant as such.
+        private static void SetSpotColor(OpenMapperColor omColor, Colorant colorant)
         {
-            omColor.spotColorName = ink.Name;
-            if (ink.Screen.HasValue) {
-                omColor.screenFrequency = ink.Screen.Value.Frequency;
-                omColor.screenAngle = ink.Screen.Value.Angle;
+            omColor.spotColorName = colorant.Name;
+            if (colorant.Screen.HasValue) {
+                omColor.screenFrequency = colorant.Screen.Value.Frequency;
+                omColor.screenAngle = colorant.Screen.Value.Angle;
             }
         }
 

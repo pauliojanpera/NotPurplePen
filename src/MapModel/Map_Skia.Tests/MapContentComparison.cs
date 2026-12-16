@@ -70,7 +70,7 @@ namespace Map_Skia.Tests
                 Assert.AreEqual(map.GpsReferenceInfo.GpsReferenceOn, readMap.GpsReferenceInfo.GpsReferenceOn, "GPS reference");
                 Assert.AreEqual(map.GpsReferenceInfo.ReferencePoints.Count, readMap.GpsReferenceInfo.ReferencePoints.Count, "GPS reference points");
 
-                Assert.AreEqual(map.AllInks.Select(ink => ink.Name).ToArray(), readMap.AllInks.Select(ink => ink.Name).ToArray(), "inks");
+                Assert.AreEqual(map.AllColorants.Select(colorant => colorant.Name).ToArray(), readMap.AllColorants.Select(colorant => colorant.Name).ToArray(), "colorants");
                 Assert.AreEqual(map.AllColors.Select(color => color.Name + "/" + color.OcadId).ToArray(),
                                 readMap.AllColors.Select(color => color.Name + "/" + color.OcadId).ToArray(), "palette colors");
                 Assert.AreEqual(map.AllSymdefs.Select(symdef => symdef.GetType().Name + "/" + symdef.SymbolId + "/" + symdef.Name + "/" + map.IsSymdefVisible(symdef)).ToArray(),

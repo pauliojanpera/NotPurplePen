@@ -30,9 +30,10 @@ namespace PurplePen.MapModel
     public enum RenderingMode
     {
         PaletteColorOrder,  // Each palette color is composited as one color, in the order of the palette stack.
-        Inks,               // The palette colors are split into their inks (TransparencyGroup.InkComponents), and the
-                            // coverage of each ink is its ink separation. The ink separations of the visible inks are tinted
-                            // with the CMYK appearances of their inks and multiplied into the image (IInkCompositionEncoding).
+        Inks,               // The palette colors are split into their colorants (TransparencyGroup.InkComponents), and the
+                            // coverage of each colorant is its colorant separation. The colorant separations of the
+                            // visible colorants are tinted with the CMYK appearances of their colorants and multiplied
+                            // into the image (IColorantCompositionEncoding).
     }
 
     // An encoding: it writes the palette colors of a drawing for one channel, one transparency group of a palette color at
@@ -44,66 +45,69 @@ namespace PurplePen.MapModel
         void WriteTransparencyGroup(TransparencyGroup group);
     }
 
-    // An encoding that composes the palette colors of a drawing by their inks, in the rendering mode Inks. While the ink
-    // composition of a drawing is open, the encoding writes the transparency group of each palette color into the ink
-    // separations of the drawing (TransparencyGroup.InkComponents), and what the drawing draws beside the palette stack
-    // covers the inks below it. When the composition closes, the encoding tints the ink separation of each visible ink with
-    // the CMYK appearance of the ink and multiplies it into the surface of its channel. The compositions nest: the
-    // outermost opens and closes the ink separations, so that a drawing in slices composes its inks once (InkComposition).
-    public interface IInkCompositionEncoding
+    // An encoding that composes the palette colors of a drawing by their colorants, in the rendering mode Inks. While
+    // the colorant composition of a drawing is open, the encoding writes the transparency group of each palette color
+    // into the colorant separations of the drawing (TransparencyGroup.InkComponents), and what the drawing draws beside
+    // the palette stack covers the colorants below it. When the composition closes, the encoding tints the colorant
+    // separation of each visible colorant with the CMYK appearance of the colorant and multiplies it into the surface
+    // of its channel. The compositions nest: the outermost opens and closes the colorant separations, so that a drawing
+    // in slices composes its colorants once (ColorantComposition).
+    public interface IColorantCompositionEncoding
     {
-        // Open the ink composition of a drawing, or a composition within an open one, which keeps the settings of the
-        // outermost.
+        // Open the colorant composition of a drawing, or a composition within an open one, which keeps the settings of
+        // the outermost.
         // composition: the settings of the composition.
-        void BeginInkComposition(InkComposition composition);
+        void BeginColorantComposition(ColorantComposition composition);
 
-        // Draw what the drawing draws beside the palette stack, in its place among the palette colors: it covers the inks
-        // below it, as in the rendering mode PaletteColorOrder. Without an open composition, it is drawn as it is.
+        // Draw what the drawing draws beside the palette stack, in its place among the palette colors: it covers the
+        // colorants below it, as in the rendering mode PaletteColorOrder. Without an open composition, it is drawn as
+        // it is.
         // draw: the drawing, which draws on the graphics target that gives the encoding.
-        void DrawBesideInks(Action draw);
+        void DrawBesideColorants(Action draw);
 
-        // Close a composition. The outermost composes the inks into the surface when compose is true, and drops them
-        // otherwise, as after a cancellation.
-        // compose: whether the inks are composed into the surface.
-        void EndInkComposition(bool compose);
+        // Close a composition. The outermost composes the colorants into the surface when compose is true, and drops
+        // them otherwise, as after a cancellation.
+        // compose: whether the colorants are composed into the surface.
+        void EndColorantComposition(bool compose);
     }
 
-    // The settings of the ink composition of a drawing in the rendering mode Inks: the inks whose ink separations the
-    // drawing multiplies into the image, and whether the drawing has only the process inks. The static methods make the
-    // calls of a composition on a graphics target: on the encoding of the target that composes by inks, and deferred on a
-    // graphics target that defers a drawing, so that they run at the playback with the encoding of the target that plays
-    // the drawing back (IDeferredDrawingTarget). In the rendering mode PaletteColorOrder, and on a target without such an
-    // encoding, they draw as the drawing draws without them.
-    public sealed class InkComposition
+    // The settings of the colorant composition of a drawing in the rendering mode Inks: the colorants whose colorant
+    // separations the drawing multiplies into the image, and whether the drawing has only the process colorants. The
+    // static methods make the calls of a composition on a graphics target: on the encoding of the target that composes
+    // by colorants, and deferred on a graphics target that defers a drawing, so that they run at the playback with the
+    // encoding of the target that plays the drawing back (IDeferredDrawingTarget). In the rendering mode
+    // PaletteColorOrder, and on a target without such an encoding, they draw as the drawing draws without them.
+    public sealed class ColorantComposition
     {
-        private readonly HashSet<Ink> visibleInks;
+        private readonly HashSet<Colorant> visibleColorants;
         private readonly bool processInksOnly;
 
-        // Make the settings of an ink composition.
-        // visibleInks: the inks whose ink separations are multiplied into the image, or null for all inks.
-        // processInksOnly: whether the drawing has only the process inks (RenderOptions.processInksOnly).
-        public InkComposition(IEnumerable<Ink> visibleInks, bool processInksOnly)
+        // Make the settings of a colorant composition.
+        // visibleColorants: the colorants whose colorant separations are multiplied into the image, or null for all
+        // colorants.
+        // processInksOnly: whether the drawing has only the process colorants (RenderOptions.processInksOnly).
+        public ColorantComposition(IEnumerable<Colorant> visibleColorants, bool processInksOnly)
         {
-            this.visibleInks = (visibleInks != null) ? new HashSet<Ink>(visibleInks) : null;
+            this.visibleColorants = (visibleColorants != null) ? new HashSet<Colorant>(visibleColorants) : null;
             this.processInksOnly = processInksOnly;
         }
 
-        // Whether the ink separation of an ink is tinted and multiplied into the image.
-        // ink: the ink.
-        public bool IsVisible(Ink ink)
+        // Whether the colorant separation of a colorant is tinted and multiplied into the image.
+        // colorant: the colorant.
+        public bool IsVisible(Colorant colorant)
         {
-            return visibleInks == null || visibleInks.Contains(ink);
+            return visibleColorants == null || visibleColorants.Contains(colorant);
         }
 
-        // Whether the drawing has only the process inks: each palette color is the process inks of its CMYK value, and
-        // what the drawing draws beside the palette stack gives the shares of cyan, magenta and yellow as the complements
-        // of its red, green and blue, and no black.
+        // Whether the drawing has only the process colorants: each palette color is the process colorants of its CMYK
+        // value, and what the drawing draws beside the palette stack gives the shares of cyan, magenta and yellow as
+        // the complements of its red, green and blue, and no black.
         public bool ProcessInksOnly
         {
             get { return processInksOnly; }
         }
 
-        // Open the ink composition of a drawing on a graphics target, in the rendering mode Inks.
+        // Open the colorant composition of a drawing on a graphics target, in the rendering mode Inks.
         // g: the graphics target.
         // renderOpts: the render options of the drawing.
         public static void Begin(IGraphicsTarget g, RenderOptions renderOpts)
@@ -117,9 +121,9 @@ namespace PurplePen.MapModel
                 return;
             }
 
-            IInkCompositionEncoding encoding = GetEncoding(g);
+            IColorantCompositionEncoding encoding = GetEncoding(g);
             if (encoding != null)
-                encoding.BeginInkComposition(new InkComposition(renderOpts.visibleInks, renderOpts.processInksOnly));
+                encoding.BeginColorantComposition(new ColorantComposition(renderOpts.visibleColorants, renderOpts.processInksOnly));
         }
 
         // Draw what a drawing draws beside the palette stack on a graphics target, in its place among the palette colors.
@@ -147,17 +151,17 @@ namespace PurplePen.MapModel
                 return;
             }
 
-            IInkCompositionEncoding encoding = GetEncoding(g);
+            IColorantCompositionEncoding encoding = GetEncoding(g);
             if (encoding != null)
-                encoding.DrawBesideInks(() => draw(g, throwOnCancel));
+                encoding.DrawBesideColorants(() => draw(g, throwOnCancel));
             else
                 draw(g, throwOnCancel);
         }
 
-        // Close the ink composition of a drawing on a graphics target, in the rendering mode Inks.
+        // Close the colorant composition of a drawing on a graphics target, in the rendering mode Inks.
         // g: the graphics target.
         // renderOpts: the render options of the drawing.
-        // compose: whether the inks are composed into the surface, or dropped, as after a cancellation.
+        // compose: whether the colorants are composed into the surface, or dropped, as after a cancellation.
         public static void End(IGraphicsTarget g, RenderOptions renderOpts, bool compose)
         {
             if (renderOpts.renderingMode != RenderingMode.Inks)
@@ -169,17 +173,17 @@ namespace PurplePen.MapModel
                 return;
             }
 
-            IInkCompositionEncoding encoding = GetEncoding(g);
+            IColorantCompositionEncoding encoding = GetEncoding(g);
             if (encoding != null)
-                encoding.EndInkComposition(compose);
+                encoding.EndColorantComposition(compose);
         }
 
-        // The encoding of a graphics target that composes by inks, or null.
+        // The encoding of a graphics target that composes by colorants, or null.
         // g: the graphics target.
-        private static IInkCompositionEncoding GetEncoding(IGraphicsTarget g)
+        private static IColorantCompositionEncoding GetEncoding(IGraphicsTarget g)
         {
             IPaletteStackEncodingProvider provider = g as IPaletteStackEncodingProvider;
-            return (provider != null) ? provider.PaletteStackEncoding as IInkCompositionEncoding : null;
+            return (provider != null) ? provider.PaletteStackEncoding as IColorantCompositionEncoding : null;
         }
     }
 
@@ -192,14 +196,14 @@ namespace PurplePen.MapModel
         IPaletteStackEncoding PaletteStackEncoding { get; }
     }
 
-    // The transparency group of a palette color in a drawing, which pass 2 makes and an encoding writes. Its content is the
-    // color C of the palette color on the coverage of the palette color coverages of the symbols that the rectangle of the
-    // drawing can show, in the order of the palette separation. The group is composited once onto the backdrop with the
-    // opacity α of the palette color and the blend mode B that the overprint mode gives, so the overlaps of the palette
-    // color do not get α twice. The encoding writes the clipping objects of the palette color coverages at the resolution
-    // of the drawing (SymbolCoverage.GetClippingObjects(float)). In the rendering mode Inks, the color of the group in the
-    // ink separation of each ink is the share of the ink in the palette color (InkComponents), and the group is
-    // composited in the blending color space of the ink, with α and B.
+    // The transparency group of a palette color in a drawing, which pass 2 makes and an encoding writes. Its content is
+    // the color C of the palette color on the coverage of the palette color coverages of the symbols that the rectangle
+    // of the drawing can show, in the order of the palette separation. The group is composited once onto the backdrop
+    // with the opacity α of the palette color and the blend mode B that the overprint mode gives, so the overlaps of
+    // the palette color do not get α twice. The encoding writes the clipping objects of the palette color coverages at
+    // the resolution of the drawing (SymbolCoverage.GetClippingObjects(float)). In the rendering mode Inks, the color
+    // of the group in the colorant separation of each colorant is the share of the colorant in the palette color
+    // (InkComponents), and the group is composited in the blending color space of the colorant, with α and B.
     public sealed class TransparencyGroup
     {
         private readonly SymColor color;
@@ -217,7 +221,7 @@ namespace PurplePen.MapModel
         // Make the transparency group of a palette color.
         // color: the palette color.
         // renderingMode: the rendering mode of the drawing.
-        // inkComponents: the inks of the group, each with its share, which the rendering mode Inks writes.
+        // inkComponents: the colorants of the group, each with its share, which the rendering mode Inks writes.
         // opacity: the opacity α of the palette color.
         // blendMode: the blend mode B that the overprint mode gives to the palette color.
         // resolution: the resolution of the drawing: the size of a pixel, in paper coordinates.
@@ -270,11 +274,11 @@ namespace PurplePen.MapModel
             get { return renderingMode; }
         }
 
-        // The inks of the group, each with its share: the ink components of the palette color, those of a palette color
-        // without a spot definition from its color C, or the process inks of C when the drawing has only the process inks
-        // (RenderOptions.processInksOnly). In the rendering mode Inks, the group sets the ink separation of each ink by its
-        // share with α and B. An ink that is not a component is left as it is, or erased when the palette color has the
-        // knockout (SymColor.Knockout).
+        // The colorants of the group, each with its share: the ink components of the palette color, those of a palette
+        // color without a spot definition from its color C, or the process colorants of C when the drawing has only the
+        // process colorants (RenderOptions.processInksOnly). In the rendering mode Inks, the group sets the colorant
+        // separation of each colorant by its share with α and B. A colorant that is not a component is left as it is,
+        // or erased when the palette color has the knockout (SymColor.Knockout).
         public IReadOnlyList<InkComponent> InkComponents
         {
             get { return inkComponents; }
@@ -709,20 +713,21 @@ namespace PurplePen.MapModel
             return new ArraySegment<PaletteStackEntry>(entries, slice.Begin, slice.Count);
         }
 
-        // Draw a slice of the stack, from the bottom up. Pass 2 writes the transparency groups of the consecutive palette
-        // colors of a map of the stack with the encoding of the graphics target, as the drawing of the map writes them
-        // (Map.DrawPaletteColors): a graphics target that defers a drawing gets them deferred, and a graphics target
-        // without an encoding draws them with the old drawing code. The image layer and the layout layer of a map are drawn
-        // with the old drawing code, and a template that is not a map draws itself, beside the stack. The drawing draws each
-        // map of the stack with its settings: from the first entry of a map in the slice to the entry after its last, the
-        // graphics target has the intensity and the antialiasing of the map, and its palette colors have the blend modes of
-        // its overprint mode. The palette colors of a template that is a map are drawn in the transformation of the template,
-        // and a graphics target that keeps the structure of what it draws gets the template as a map of its own, labeled
-        // with the file name of the template (IStructuredGraphicsTarget.BeginMap), as are the templates that are not maps.
-        // The maps of the stack that are no templates must be read (Map.Read or Map.Write) while the drawing draws them.
-        // The drawing reads the maps of the templates (Map.Read). In the rendering mode Inks, the drawing of the slice is
-        // an ink composition (InkComposition), within the composition of a drawing in slices when one is open, and what is
-        // beside the stack covers the inks below it.
+        // Draw a slice of the stack, from the bottom up. Pass 2 writes the transparency groups of the consecutive
+        // palette colors of a map of the stack with the encoding of the graphics target, as the drawing of the map
+        // writes them (Map.DrawPaletteColors): a graphics target that defers a drawing gets them deferred, and a
+        // graphics target without an encoding draws them with the old drawing code. The image layer and the layout
+        // layer of a map are drawn with the old drawing code, and a template that is not a map draws itself, beside the
+        // stack. The drawing draws each map of the stack with its settings: from the first entry of a map in the slice
+        // to the entry after its last, the graphics target has the intensity and the antialiasing of the map, and its
+        // palette colors have the blend modes of its overprint mode. The palette colors of a template that is a map are
+        // drawn in the transformation of the template, and a graphics target that keeps the structure of what it draws
+        // gets the template as a map of its own, labeled with the file name of the template
+        // (IStructuredGraphicsTarget.BeginMap), as are the templates that are not maps. The maps of the stack that are
+        // no templates must be read (Map.Read or Map.Write) while the drawing draws them. The drawing reads the maps of
+        // the templates (Map.Read). In the rendering mode Inks, the drawing of the slice is a colorant composition
+        // (ColorantComposition), within the composition of a drawing in slices when one is open, and what is beside the
+        // stack covers the colorants below it.
         // g: the graphics target.
         // slice: the slice.
         // rect: the rectangle of the drawing, in the coordinates of the maps that are no templates.
@@ -740,7 +745,7 @@ namespace PurplePen.MapModel
             IStructuredGraphicsTarget structuredTarget = g as IStructuredGraphicsTarget;
             List<OpenMap> openMaps = new List<OpenMap>();
             bool drawn = false;
-            InkComposition.Begin(g, renderOpts);
+            ColorantComposition.Begin(g, renderOpts);
             try {
                 int index = slice.Begin;
                 while (index < slice.End) {
@@ -768,7 +773,7 @@ namespace PurplePen.MapModel
                     switch (entry.Kind) {
                         case PaletteStackEntryKind.ImageLayer:
                             open.PrepareBoundsPen(g);
-                            InkComposition.DrawBeside(g, openOptions, map, throwOnCancel, (target, cancel) => {
+                            ColorantComposition.DrawBeside(g, openOptions, map, throwOnCancel, (target, cancel) => {
                                 map.PrepareBoundsPen(target, openOptions);
                                 map.DrawImageLayerOfStack(target, openRect, openOptions, cancel);
                             });
@@ -776,7 +781,7 @@ namespace PurplePen.MapModel
 
                         case PaletteStackEntryKind.LayoutLayer:
                             open.PrepareBoundsPen(g);
-                            InkComposition.DrawBeside(g, openOptions, map, throwOnCancel, (target, cancel) => {
+                            ColorantComposition.DrawBeside(g, openOptions, map, throwOnCancel, (target, cancel) => {
                                 map.PrepareBoundsPen(target, openOptions);
                                 map.DrawLayoutLayerOfStack(target, openRect, openOptions, cancel);
                             });
@@ -785,7 +790,7 @@ namespace PurplePen.MapModel
                         case PaletteStackEntryKind.Template:
                             if (structuredTarget != null)
                                 structuredTarget.BeginMap(entry.Template, entry.TemplateLabel);
-                            InkComposition.DrawBeside(g, openOptions, map, throwOnCancel,
+                            ColorantComposition.DrawBeside(g, openOptions, map, throwOnCancel,
                                                       (target, cancel) => entry.Template.Draw(target, openRect, openOptions, cancel, entry.TemplateRecursionCount));
                             if (structuredTarget != null)
                                 structuredTarget.EndMap();
@@ -798,17 +803,17 @@ namespace PurplePen.MapModel
 
                 while (openMaps.Count > 0)
                     CloseMap(g, structuredTarget, openMaps, throwOnCancel);
-                InkComposition.End(g, renderOpts, true);
+                ColorantComposition.End(g, renderOpts, true);
                 drawn = true;
             }
             finally {
                 // A drawing that ends with an exception, as a cancellation, releases the maps of the templates that it
-                // reads, drops the inks that it composed, and makes no more drawing calls of the graphics target, as the
-                // drawing of a map does.
+                // reads, drops the colorants that it composed, and makes no more drawing calls of the graphics target,
+                // as the drawing of a map does.
                 if (!drawn) {
                     for (int i = openMaps.Count - 1; i >= 0; --i)
                         openMaps[i].ReleaseMap();
-                    InkComposition.End(g, renderOpts, false);
+                    ColorantComposition.End(g, renderOpts, false);
                 }
             }
         }

@@ -4,7 +4,7 @@ using Avalonia.Controls;
 namespace AvPurplePen
 {
     // A mark that names an item of a NativeMenu, which supports no x:Name, so that the code of a window can find the item
-    // in its menu (MainWindow.UpdateInkItems).
+    // in its menu (MainWindow.UpdateColorantItems).
     public sealed class MenuMarks
     {
         // The mark of an item, or null.

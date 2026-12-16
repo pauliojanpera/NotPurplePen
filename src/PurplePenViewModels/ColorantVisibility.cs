@@ -1,0 +1,56 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using PurplePen.MapModel;
+using System;
+
+namespace PurplePen.ViewModels
+{
+    // A colorant of the palette stack of the map display, with whether the rendering mode Inks shows it: a check box
+    // below Inks in the View menu (MainWindowViewModel.Colorants).
+    public partial class ColorantVisibility : ObservableObject
+    {
+        private readonly Action<ColorantVisibility> shownChanged;
+        private bool isQuiet;
+
+        // Make the visibility of a colorant, which is shown.
+        // colorant: the colorant.
+        // shownChanged: called when the user shows or hides the colorant, with this visibility.
+        public ColorantVisibility(Colorant colorant, Action<ColorantVisibility> shownChanged)
+        {
+            Colorant = colorant;
+            this.shownChanged = shownChanged;
+            isShown = true;
+        }
+
+        // The colorant.
+        public Colorant Colorant { get; }
+
+        // Whether the colorant is a process colorant, whose name the view translates.
+        public bool IsProcessColorant => Colorant.IsProcessColorant;
+
+        // The name of the colorant.
+        public string Name => Colorant.Name;
+
+        // Whether the rendering mode Inks shows the colorant.
+        [ObservableProperty]
+        private bool isShown;
+
+        // Set whether the colorant is shown, as the map display shows it, without calling the handler of a change.
+        // shown: whether the colorant is shown.
+        public void SetShownAsTheMapDisplay(bool shown)
+        {
+            isQuiet = true;
+            try {
+                IsShown = shown;
+            }
+            finally {
+                isQuiet = false;
+            }
+        }
+
+        partial void OnIsShownChanged(bool value)
+        {
+            if (!isQuiet && shownChanged != null)
+                shownChanged(this);
+        }
+    }
+}

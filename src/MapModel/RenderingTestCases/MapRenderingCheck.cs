@@ -35,7 +35,7 @@ namespace RenderingTestCases
         // Whether the map is also drawn through a RecordingGraphicsTarget and compared again.
         public readonly bool AlsoTestRecording;
 
-        // The rendering mode of the drawing, with all the inks in the rendering mode Inks.
+        // The rendering mode of the drawing, with all the colorants in the rendering mode Inks.
         public readonly RenderingMode RenderingMode;
 
         // Create a check from its settings.
@@ -89,8 +89,8 @@ namespace RenderingTestCases
             return new MapRenderingCheck(descriptorFileName, false, true, false, null, null, true, testLightenedColor, roundtripToOcadFile, minOcadVersion, maxOcadVersion);
         }
 
-        // A check that draws as CheckOverprinted does, but by inks, with all the inks. The SVG channel draws only the
-        // palette color order, so the comparison of the SVG export leaves the check out.
+        // A check that draws as CheckOverprinted does, but in the rendering mode Inks, with all the colorants. The SVG
+        // channel draws only the palette color order, so the comparison of the SVG export leaves the check out.
         public static MapRenderingCheck CheckOverprintedByInks(string descriptorFileName)
         {
             return new MapRenderingCheck(descriptorFileName, false, true, false, null, null, true, false, false, 0, 0, RenderingMode.Inks);
