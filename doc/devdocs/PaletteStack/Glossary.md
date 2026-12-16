@@ -80,10 +80,10 @@ The section "Words that are not names" lists the words that are not used as name
 
 - **`SymColor`** · palettiväri · *palette color* — A color of the normal layer (`SymLayer.Normal`). A palette color has
   a color or ink components, an opacity, a blend mode, a knockout and a priority. Upstream calls it a color, and the
-  comments of upstream also call the colors layers. A user of the colorants of a palette color selects, from the inks
-  of the palette color, the inks of the kind that its target format uses (decision of Dec 15). The display, PDF, SVG
-  and the laser printer calculate the color of the palette color from its inks of the process colorants, and the
-  exports to OCAD and Mapper write this color as the CMYK value of the palette color.
+  comments of upstream also call the colors layers. A palette color has one ink for each set of colorants, and a user
+  of its colorants selects the ink of the kind that its target format uses (decision of Dec 15). The palette color
+  order, PDF and SVG use its ink of the process colorants, and the exports to OCAD and Mapper write the shares of this
+  ink as the CMYK value of the palette color.
 - **`PaletteStack`** · palettipino, palettijärjestys, prioriteetti · *palette stack, palette order, priority* — The
   transparency groups of the palette colors in palette order, and the order in which pass 2 composites them. The colors
   of a map are `Map.AllColors`, and upstream draws them from the lowest to the highest. One palette stack is for all the
@@ -134,8 +134,8 @@ The section "Words that are not names" lists the words that are not used as name
 - **`Ink`** (work) · muste · *ink* — A mixture of colorants, apart from the palette color (decision of Dec 15). An ink
   approximates a printing ink with its shares of the colorants of a printing method, and with its depth reduction method
   (`DepthReductionMethod`, draft 031), which applies to the whole mixture. With the ideal laser printer, the shares are
-  the CMYK appearance of the ink (`Appearance`). Two inks can have the same appearance. A palette color refers to inks
-  with factors, and the tints of an ink take its method. To print with the laser printer, a palette color needs an ink
+  the CMYK appearance of the ink (`Appearance`). Two inks can have the same appearance. A palette color has one ink for
+  each set of colorants, and a tint is an ink of its own. To print with the laser printer, a palette color needs an ink
   of the process colorants. A palette color without a named ink of the process colorants gets an ink of its own: the
   CMYK value from the source of the palette color, for example from an OCAD or Mapper file, with the default method of
   the export. Whether that ink is derived from another ink of the palette color, for example from its ink of plate
@@ -783,9 +783,9 @@ encodings make themselves.
   the colors.
 - **`RenderingMode.PaletteColorOrder`** (work) · paletin värijärjestys · *palette color order* — The rendering mode in
   which each palette color composites as one color, in palette order. The Skia encoding converts the color C of each
-  palette color with the color conversion of the drawing, and blends in RGB, as upstream draws. The color C of a
-  palette color is the color that its inks of the process colorants give (decision of Dec 15). The PDF and SVG
-  encodings draw only this mode. The View menu calls it *Palette Color Order* (*Paletin värijärjestys*).
+  palette color with the color conversion of the drawing, and blends in RGB, as upstream draws. The PDF and SVG
+  encodings draw only this mode. The View menu calls it *Palette Color Order* (*Paletin värijärjestys*). In the model
+  of Dec 15, this mode draws a palette color with its ink of the process colorants in place of its color C.
 - **`RenderingMode.Inks`** (work) · musteet, musteittainen piirtotila · *inks* — The rendering mode in which the palette
   colors split into their inks (`TransparencyGroup.InkComponents`), and the coverage of each ink is its ink separation.
   The group of a palette color composites in the blending color space of each of its inks. The shares of the visible
