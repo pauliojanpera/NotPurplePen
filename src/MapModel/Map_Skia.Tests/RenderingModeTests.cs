@@ -212,11 +212,11 @@ namespace Map_Skia.Tests
         }
 
         [Test]
-        public void OnlyTheProcessColorantsGiveWhatIsBesideTheStackAsComplementsOfCyanMagentaYellow()
+        public void LaserPrintingGivesWhatIsBesideTheStackAsComplementsOfCyanMagentaYellow()
         {
-            // With only the process colorants, a gray of the layout layer gives cyan, magenta and yellow the
-            // complements of its red, green and blue, and erases the black below it. A spot color is the process
-            // colorants of its CMYK value.
+            // With laser printing, which has only the process colorants, a gray of the layout layer gives cyan, magenta
+            // and yellow the complements of its red, green and blue, and erases the black below it. A spot color is the
+            // process colorants of its CMYK value.
             Map map = CreateMap();
             using (map.Write()) {
                 AddArea(map, AddProcessColor(map, "Black 100", 0, 0, 0, 1), 0, 0);
@@ -229,9 +229,9 @@ namespace Map_Skia.Tests
             }
 
             RenderOptions cyanMagentaYellow = CreateOptions(new Colorant[] { Colorant.Cyan, Colorant.Magenta, Colorant.Yellow });
-            cyanMagentaYellow.processInksOnly = true;
+            cyanMagentaYellow.coloringTechnique = ColoringTechnique.LaserPrinting;
             RenderOptions black = CreateOptions(new Colorant[] { Colorant.Black });
-            black.processInksOnly = true;
+            black.coloringTechnique = ColoringTechnique.LaserPrinting;
 
             AssertPixel(new SKColor(128, 128, 128), Draw(map, cyanMagentaYellow).At(3, 1), "cyan, magenta and yellow of the gray");
             AssertPixel(new SKColor(255, 255, 255), Draw(map, black).At(3, 1), "black under the gray");

@@ -111,7 +111,7 @@ namespace PurplePen.MapModel.Tests
             Assert.AreEqual(CmykColor.FromCmyk(0.15F, 0.9F, 0, 0.25F), color.CmykColor);
             Assert.AreEqual(1F, color.CmykColor.Alpha);
             CollectionAssert.AreEqual(new float[] { 0.15F, 0.9F, 0, 0.25F },
-                                      color.GetInk(InkKind.CmykProcessColorantsOfLaserPrinting).Components.Select(component => component.Factor));
+                                      color.GetInk(ColoringTechnique.LaserPrinting).Components.Select(component => component.Factor));
             Assert.IsTrue(color.OverPrint);
 
             color.OverPrint = false;

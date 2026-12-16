@@ -4,34 +4,36 @@ using System.Collections.ObjectModel;
 
 namespace PurplePen.MapModel
 {
-    // The kind of an ink: the colorants that it uses. A palette color keeps one ink of each kind (SymColor.GetInk), and
-    // a user of its colorants takes the ink of the kind that its target uses.
-    public enum InkKind
+    // A coloring technique: a way to print the colors, which gives the colorants that its inks use. A palette color keeps
+    // one ink of each coloring technique (SymColor.GetInk), and a user of its colorants takes the ink of the coloring
+    // technique of its target.
+    public enum ColoringTechnique
     {
-        CmykProcessColorantsOfLaserPrinting,   // The process colorants C, M, Y and K of the ideal laser printer.
-        SpotColorantsOfPlatePrinting,          // The spot inks of the plates of plate printing.
+        LaserPrinting,   // The ideal laser printer: its inks are made of the process colorants C, M, Y and K.
+        PlatePrinting,   // Plate printing: its inks are made of the spot inks of its plates.
     }
 
-    // An ink: a printing ink, approximated with the colorants of its kind as a mixture of them, each with its share
-    // (InkComponent). An ink of the CMYK process colorants of laser printing has a share of each of the four process
-    // colorants, which are its CMYK appearance, and an ink of the spot colorants of plate printing has only spot
+    // An ink: a printing ink, approximated with the colorants of its coloring technique as a mixture of them, each with
+    // its share (InkComponent). An ink of the CMYK process colorants of laser printing has a share of each of the four
+    // process colorants, which are its CMYK appearance, and an ink of the spot colorants of plate printing has only spot
     // colorants. An ink does not change after it is made, so that palette colors can share it. Its identity is the
     // object: two inks with the same name and the same shares are two inks.
     public sealed class Ink
     {
-        // The kinds of the inks, in the order of their values.
-        public static readonly ReadOnlyCollection<InkKind> Kinds = Array.AsReadOnly((InkKind[])Enum.GetValues(typeof(InkKind)));
+        // The coloring techniques, in the order of their values.
+        public static readonly ReadOnlyCollection<ColoringTechnique> ColoringTechniques =
+            Array.AsReadOnly((ColoringTechnique[])Enum.GetValues(typeof(ColoringTechnique)));
 
         private readonly string name;
-        private readonly InkKind kind;
+        private readonly ColoringTechnique coloringTechnique;
         private readonly ReadOnlyCollection<InkComponent> components;
 
         // Make an ink.
         // name: the name of the ink.
-        // kind: the kind of the ink, which gives the colorants that it can have.
+        // coloringTechnique: the coloring technique of the ink, which gives the colorants that it can have.
         // components: the colorants of the ink, each with its share, each colorant once. An ink of the CMYK process
         //   colorants of laser printing has each of the four process colorants.
-        public Ink(string name, InkKind kind, IEnumerable<InkComponent> components)
+        public Ink(string name, ColoringTechnique coloringTechnique, IEnumerable<InkComponent> components)
         {
             if (name == null)
                 throw new ArgumentNullException(nameof(name));
@@ -42,17 +44,17 @@ namespace PurplePen.MapModel
             foreach (InkComponent component in components) {
                 if (component.Colorant == null)
                     throw new ArgumentException("An ink component has a colorant.", nameof(components));
-                if (!IsColorantOfKind(component.Colorant, kind))
-                    throw new ArgumentException(string.Format("Colorant '{0}' is not a colorant of the kind {1}.", component.Colorant.Name, kind), nameof(components));
+                if (!IsColorantOfColoringTechnique(component.Colorant, coloringTechnique))
+                    throw new ArgumentException(string.Format("Colorant '{0}' is not a colorant of the coloring technique {1}.", component.Colorant.Name, coloringTechnique), nameof(components));
                 if (list.Exists(existing => existing.Colorant == component.Colorant))
                     throw new ArgumentException(string.Format("Colorant '{0}' is in the ink more than once.", component.Colorant.Name), nameof(components));
                 list.Add(component);
             }
-            if (kind == InkKind.CmykProcessColorantsOfLaserPrinting && list.Count != Colorant.ProcessColorants.Count)
+            if (coloringTechnique == ColoringTechnique.LaserPrinting && list.Count != Colorant.ProcessColorants.Count)
                 throw new ArgumentException("An ink of the CMYK process colorants of laser printing has each of the four process colorants.", nameof(components));
 
             this.name = name;
-            this.kind = kind;
+            this.coloringTechnique = coloringTechnique;
             this.components = list.AsReadOnly();
         }
 
@@ -62,7 +64,7 @@ namespace PurplePen.MapModel
         // cyan, magenta, yellow, black: the shares of the process colorants.
         public static Ink FromCmyk(string name, float cyan, float magenta, float yellow, float black)
         {
-            return new Ink(name, InkKind.CmykProcessColorantsOfLaserPrinting, ComponentsOfCmyk(cyan, magenta, yellow, black));
+            return new Ink(name, ColoringTechnique.LaserPrinting, ComponentsOfCmyk(cyan, magenta, yellow, black));
         }
 
         // The components of the process colorants whose shares are a CMYK value, in the order cyan, magenta, yellow,
@@ -75,19 +77,19 @@ namespace PurplePen.MapModel
                 new InkComponent(Colorant.Yellow, InkComponent.BoundFactor(yellow)), new InkComponent(Colorant.Black, InkComponent.BoundFactor(black)) });
         }
 
-        // Whether an ink of a kind can have a colorant: the process colorants in an ink of the CMYK process colorants
-        // of laser printing, and the spot colorants in an ink of the spot colorants of plate printing.
+        // Whether an ink of a coloring technique can have a colorant: the process colorants in an ink of laser printing,
+        // and the spot colorants in an ink of plate printing.
         // colorant: the colorant.
-        // kind: the kind of the ink.
-        public static bool IsColorantOfKind(Colorant colorant, InkKind kind)
+        // coloringTechnique: the coloring technique of the ink.
+        public static bool IsColorantOfColoringTechnique(Colorant colorant, ColoringTechnique coloringTechnique)
         {
-            switch (kind) {
-                case InkKind.CmykProcessColorantsOfLaserPrinting:
+            switch (coloringTechnique) {
+                case ColoringTechnique.LaserPrinting:
                     return colorant.IsProcessColorant;
-                case InkKind.SpotColorantsOfPlatePrinting:
+                case ColoringTechnique.PlatePrinting:
                     return !colorant.IsProcessColorant;
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(kind), kind, "The kind of an ink is a value of InkKind.");
+                    throw new ArgumentOutOfRangeException(nameof(coloringTechnique), coloringTechnique, "The coloring technique of an ink is a value of ColoringTechnique.");
             }
         }
 
@@ -96,10 +98,10 @@ namespace PurplePen.MapModel
             get { return name; }
         }
 
-        // The kind of the ink: the colorants that it uses.
-        public InkKind Kind
+        // The coloring technique of the ink, which gives the colorants that it uses.
+        public ColoringTechnique ColoringTechnique
         {
-            get { return kind; }
+            get { return coloringTechnique; }
         }
 
         // The colorants of the ink, each with its share. A colorant that is not in the list is not a component of the

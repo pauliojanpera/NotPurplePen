@@ -2720,17 +2720,20 @@ namespace PurplePen.MapModel
         private static readonly IReadOnlyList<InkComponent> noInkComponents = Array.AsReadOnly(new InkComponent[0]);
 
         // The ink components that the transparency group of a palette color writes in the rendering mode Inks
-        // (TransparencyGroup.InkComponents): those of its ink of the spot colorants of plate printing, and otherwise,
-        // or when the drawing has only the process colorants, those of its ink of the CMYK process colorants of laser
-        // printing with the color matrix of the map, which is its color C (SymColor.ColorValue), as the color C is
-        // drawn in the rendering mode PaletteColorOrder.
+        // (TransparencyGroup.InkComponents): those of its ink of the coloring technique of the drawing
+        // (RenderOptions.coloringTechnique), and when the technique is laser printing or the palette color has no ink
+        // of the technique, those of its ink of the CMYK process colorants of laser printing with the color matrix of
+        // the map, which is its color C (SymColor.ColorValue), as the color C is drawn in the rendering mode
+        // PaletteColorOrder.
         // color: the palette color.
         // renderOpts: the render options of the drawing.
         private static IReadOnlyList<InkComponent> GetInkComponentsOfGroup(SymColor color, RenderOptions renderOpts)
         {
-            Ink inkOfSpotColorants = color.GetInk(InkKind.SpotColorantsOfPlatePrinting);
-            if (inkOfSpotColorants != null && !renderOpts.processInksOnly)
-                return inkOfSpotColorants.Components;
+            if (renderOpts.coloringTechnique != ColoringTechnique.LaserPrinting) {
+                Ink ink = color.GetInk(renderOpts.coloringTechnique);
+                if (ink != null)
+                    return ink.Components;
+            }
 
             CmykColor cmyk = color.ColorValue;
             return Ink.ComponentsOfCmyk(cmyk.Cyan, cmyk.Magenta, cmyk.Yellow, cmyk.Black);
@@ -3448,11 +3451,13 @@ namespace PurplePen.MapModel
                                             // target without an encoding, draw each mode as PaletteColorOrder.
         public ICollection<Colorant> visibleColorants;  // the colorants whose colorant separations the rendering mode Inks
                                                         // multiplies into the image, or null for all colorants.
-        public bool processInksOnly;        // if true, the drawing has only the process colorants: each palette color is the
-                                            // process colorants of its CMYK value, and what is drawn beside the palette
-                                            // stack gives the shares of cyan, magenta and yellow as the complements of
-                                            // its red, green and blue, and no black (the process separations of the
-                                            // TIFF export).
+        // the coloring technique of the drawing, whose inks the rendering mode Inks draws (SymColor.GetInk): each palette
+        // color is its ink of the technique, or its ink of the CMYK process colorants of laser printing with the color
+        // matrix of the map (SymColor.ColorValue) when the technique is laser printing or the palette color has no ink of
+        // the technique. With laser printing, the drawing has only the process colorants, and what is drawn beside the
+        // palette stack gives the shares of cyan, magenta and yellow as the complements of its red, green and blue, and
+        // no black (the process separations of the TIFF export).
+        public ColoringTechnique coloringTechnique = ColoringTechnique.PlatePrinting;
 
         // These options allow drawing just some colors (layers) of the maps.
         public int? colorBeginDrawExclusive; // If null, start drawing at the bottom, otherwise draw beginning after this color.

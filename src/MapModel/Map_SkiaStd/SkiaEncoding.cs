@@ -59,7 +59,7 @@ namespace PurplePen.MapModel
             if (group.RenderingMode == RenderingMode.Inks) {
                 bool isOwnComposition = (colorantComposition == null);
                 if (isOwnComposition)
-                    BeginColorantComposition(new ColorantComposition(null, false));
+                    BeginColorantComposition(new ColorantComposition(null, ColoringTechnique.PlatePrinting));
                 colorantComposition.WriteGroup(group);
                 if (isOwnComposition)
                     EndColorantComposition(true);

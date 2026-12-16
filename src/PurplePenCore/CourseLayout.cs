@@ -410,7 +410,7 @@ namespace PurplePen
         static SymColor AddLayerColor(Map map, string name, short ocadId, float cyan, float magenta, float yellow, float black, bool overprint, SymColor inksOf)
         {
             SymColor color = CreateCourseColor(name, ocadId, cyan, magenta, yellow, black, overprint);
-            Ink inkOfSpotColorants = (inksOf != null) ? inksOf.GetInk(InkKind.SpotColorantsOfPlatePrinting) : null;
+            Ink inkOfSpotColorants = (inksOf != null) ? inksOf.GetInk(ColoringTechnique.PlatePrinting) : null;
             if (inkOfSpotColorants != null) {
                 foreach (InkComponent component in inkOfSpotColorants.Components) {
                     if (!System.Linq.Enumerable.Contains(map.AllColorants, component.Colorant))

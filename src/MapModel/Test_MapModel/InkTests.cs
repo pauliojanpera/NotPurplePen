@@ -51,7 +51,7 @@ namespace PurplePen.MapModel.Tests
         // ink of the CMYK process colorants of laser printing when it has none.
         static Ink InkDrawnInTheRenderingModeInks(SymColor color)
         {
-            return color.GetInk(InkKind.SpotColorantsOfPlatePrinting) ?? color.GetInk(InkKind.CmykProcessColorantsOfLaserPrinting);
+            return color.GetInk(ColoringTechnique.PlatePrinting) ?? color.GetInk(ColoringTechnique.LaserPrinting);
         }
 
         static string DescribeComponents(Ink ink)
@@ -97,14 +97,15 @@ namespace PurplePen.MapModel.Tests
             Assert.AreEqual(DescribeExpectedComponents(colorantNamesAndFactors), DescribeComponents(color), color.Name);
         }
 
-        // The ink of a kind of a color is named as the color, and has the given colorants with the given factors.
-        static void AssertInk(SymColor color, InkKind kind, params object[] colorantNamesAndFactors)
+        // The ink of a coloring technique of a color is named as the color, and has the given colorants with the given
+        // factors.
+        static void AssertInk(SymColor color, ColoringTechnique coloringTechnique, params object[] colorantNamesAndFactors)
         {
-            Ink ink = color.GetInk(kind);
-            Assert.IsNotNull(ink, color.Name + ": " + kind);
-            Assert.AreEqual(kind, ink.Kind, color.Name);
-            Assert.AreEqual(color.Name, ink.Name, color.Name + ": " + kind);
-            Assert.AreEqual(DescribeExpectedComponents(colorantNamesAndFactors), DescribeComponents(ink), color.Name + ": " + kind);
+            Ink ink = color.GetInk(coloringTechnique);
+            Assert.IsNotNull(ink, color.Name + ": " + coloringTechnique);
+            Assert.AreEqual(coloringTechnique, ink.ColoringTechnique, color.Name);
+            Assert.AreEqual(color.Name, ink.Name, color.Name + ": " + coloringTechnique);
+            Assert.AreEqual(DescribeExpectedComponents(colorantNamesAndFactors), DescribeComponents(ink), color.Name + ": " + coloringTechnique);
         }
 
         static void AssertCmyk(SymColor color, float cyan, float magenta, float yellow, float black)
@@ -124,8 +125,8 @@ namespace PurplePen.MapModel.Tests
             SymColor color2 = colors.Last(color => color.Name == colorName2);
             Assert.Greater(Math.Abs(colors.IndexOf(color1) - colors.IndexOf(color2)), 1, "The colors are not apart.");
 
-            Colorant colorant1 = color1.GetInk(InkKind.SpotColorantsOfPlatePrinting).Components.Single(component => component.Colorant.Name == colorantName).Colorant;
-            Colorant colorant2 = color2.GetInk(InkKind.SpotColorantsOfPlatePrinting).Components.Single(component => component.Colorant.Name == colorantName).Colorant;
+            Colorant colorant1 = color1.GetInk(ColoringTechnique.PlatePrinting).Components.Single(component => component.Colorant.Name == colorantName).Colorant;
+            Colorant colorant2 = color2.GetInk(ColoringTechnique.PlatePrinting).Components.Single(component => component.Colorant.Name == colorantName).Colorant;
             Assert.AreSame(colorant1, colorant2);
             Assert.AreSame(SpotColorants(map).Single(colorant => colorant.Name == colorantName), colorant1);
         }
@@ -153,42 +154,42 @@ namespace PurplePen.MapModel.Tests
 
             Assert.IsFalse(color.HasSpotDefinition);
             Assert.IsNull(color.SpotColorant);
-            Assert.IsNull(color.GetInk(InkKind.SpotColorantsOfPlatePrinting));
-            AssertInk(color, InkKind.CmykProcessColorantsOfLaserPrinting, "Cyan", 0, "Magenta", 0.56, "Yellow", 1, "Black", 0.18);
-            Ink ink = color.GetInk(InkKind.CmykProcessColorantsOfLaserPrinting);
+            Assert.IsNull(color.GetInk(ColoringTechnique.PlatePrinting));
+            AssertInk(color, ColoringTechnique.LaserPrinting, "Cyan", 0, "Magenta", 0.56, "Yellow", 1, "Black", 0.18);
+            Ink ink = color.GetInk(ColoringTechnique.LaserPrinting);
             CollectionAssert.AreEqual(Colorant.ProcessColorants, ink.Components.Select(component => component.Colorant));
             CollectionAssert.AreEqual(new Ink[] { ink }, color.Inks);
         }
 
         [Test]
-        public void ColorKeepsItsInksByTheirKind()
+        public void ColorKeepsItsInksByTheirColoringTechnique()
         {
             Colorant purple = new Colorant("Purple", CmykColor.FromCmyk(0.3F, 1, 0, 0), null);
             SymColor color = new SymColor("Purple 50%", 12, 0.15F, 0.5F, 0, 0, true);
             color.SetSpotComposition(new InkComponent[] { new InkComponent(purple, 0.5F) });
 
-            Ink inkOfCmykValue = color.GetInk(InkKind.CmykProcessColorantsOfLaserPrinting);
-            Ink inkOfSpotColorants = color.GetInk(InkKind.SpotColorantsOfPlatePrinting);
-            AssertInk(color, InkKind.CmykProcessColorantsOfLaserPrinting, "Cyan", 0.15, "Magenta", 0.5, "Yellow", 0, "Black", 0);
-            AssertInk(color, InkKind.SpotColorantsOfPlatePrinting, "Purple", 0.5);
+            Ink inkOfCmykValue = color.GetInk(ColoringTechnique.LaserPrinting);
+            Ink inkOfSpotColorants = color.GetInk(ColoringTechnique.PlatePrinting);
+            AssertInk(color, ColoringTechnique.LaserPrinting, "Cyan", 0.15, "Magenta", 0.5, "Yellow", 0, "Black", 0);
+            AssertInk(color, ColoringTechnique.PlatePrinting, "Purple", 0.5);
             CollectionAssert.AreEqual(new Ink[] { inkOfCmykValue, inkOfSpotColorants }, color.Inks);
 
             // A new CMYK value is a new ink of the CMYK process colorants of laser printing, whose shares the CMYK value
             // of the color gives, and the ink of the spot colorants stays.
             color.SetCMYK(0.2F, 0.6F, 0, 0.1F);
-            AssertInk(color, InkKind.CmykProcessColorantsOfLaserPrinting, "Cyan", 0.2, "Magenta", 0.6, "Yellow", 0, "Black", 0.1);
+            AssertInk(color, ColoringTechnique.LaserPrinting, "Cyan", 0.2, "Magenta", 0.6, "Yellow", 0, "Black", 0.1);
             AssertCmyk(color, 0.2F, 0.6F, 0, 0.1F);
-            Assert.AreSame(inkOfSpotColorants, color.GetInk(InkKind.SpotColorantsOfPlatePrinting));
+            Assert.AreSame(inkOfSpotColorants, color.GetInk(ColoringTechnique.PlatePrinting));
 
             // A copy has the same inks.
             SymColor copy = new SymColor(color.Layer).CopyFrom(color);
-            Assert.AreSame(color.GetInk(InkKind.CmykProcessColorantsOfLaserPrinting), copy.GetInk(InkKind.CmykProcessColorantsOfLaserPrinting));
-            Assert.AreSame(inkOfSpotColorants, copy.GetInk(InkKind.SpotColorantsOfPlatePrinting));
+            Assert.AreSame(color.GetInk(ColoringTechnique.LaserPrinting), copy.GetInk(ColoringTechnique.LaserPrinting));
+            Assert.AreSame(inkOfSpotColorants, copy.GetInk(ColoringTechnique.PlatePrinting));
 
             // Without a spot definition, the color has no ink of the spot colorants of plate printing.
             color.SetSpotComposition(null);
-            Assert.IsNull(color.GetInk(InkKind.SpotColorantsOfPlatePrinting));
-            CollectionAssert.AreEqual(new Ink[] { color.GetInk(InkKind.CmykProcessColorantsOfLaserPrinting) }, color.Inks);
+            Assert.IsNull(color.GetInk(ColoringTechnique.PlatePrinting));
+            CollectionAssert.AreEqual(new Ink[] { color.GetInk(ColoringTechnique.LaserPrinting) }, color.Inks);
         }
 
         [Test]
@@ -197,22 +198,22 @@ namespace PurplePen.MapModel.Tests
             SymColor color = new SymColor("Out of range", 1, 1.5F, -0.25F, float.NaN, 0.5F, false);
 
             AssertCmyk(color, 1, 0, 0, 0.5F);
-            AssertInk(color, InkKind.CmykProcessColorantsOfLaserPrinting, "Cyan", 1, "Magenta", 0, "Yellow", 0, "Black", 0.5);
+            AssertInk(color, ColoringTechnique.LaserPrinting, "Cyan", 1, "Magenta", 0, "Yellow", 0, "Black", 0.5);
         }
 
         [Test]
-        public void InkHasTheColorantsOfItsKind()
+        public void InkHasTheColorantsOfItsColoringTechnique()
         {
             Colorant gray = new Colorant("Gray", CmykColor.FromCmyk(0, 0, 0, 0.3F), null);
 
-            Assert.Throws<ArgumentException>(() => new Ink("Black", InkKind.SpotColorantsOfPlatePrinting, new InkComponent[] { new InkComponent(Colorant.Black, 1) }));
-            Assert.Throws<ArgumentException>(() => new Ink("Gray", InkKind.CmykProcessColorantsOfLaserPrinting,
+            Assert.Throws<ArgumentException>(() => new Ink("Black", ColoringTechnique.PlatePrinting, new InkComponent[] { new InkComponent(Colorant.Black, 1) }));
+            Assert.Throws<ArgumentException>(() => new Ink("Gray", ColoringTechnique.LaserPrinting,
                 Colorant.ProcessColorants.Take(3).Select(colorant => new InkComponent(colorant, 0)).Concat(new InkComponent[] { new InkComponent(gray, 1) })));
-            Assert.Throws<ArgumentException>(() => new Ink("Black", InkKind.CmykProcessColorantsOfLaserPrinting, new InkComponent[] { new InkComponent(Colorant.Black, 1) }));
-            Assert.Throws<ArgumentException>(() => new Ink("Gray", InkKind.SpotColorantsOfPlatePrinting,
+            Assert.Throws<ArgumentException>(() => new Ink("Black", ColoringTechnique.LaserPrinting, new InkComponent[] { new InkComponent(Colorant.Black, 1) }));
+            Assert.Throws<ArgumentException>(() => new Ink("Gray", ColoringTechnique.PlatePrinting,
                 new InkComponent[] { new InkComponent(gray, 1), new InkComponent(gray, 0.5F) }));
 
-            Ink ink = new Ink("Gray 50%", InkKind.SpotColorantsOfPlatePrinting, new InkComponent[] { new InkComponent(gray, 0.5F) });
+            Ink ink = new Ink("Gray 50%", ColoringTechnique.PlatePrinting, new InkComponent[] { new InkComponent(gray, 0.5F) });
             Assert.AreEqual(0.5F, ink.ShareOf(gray));
             Assert.AreEqual(0F, ink.ShareOf(Colorant.Black));
             Assert.AreEqual("Gray 50%", ink.Name);
@@ -225,13 +226,13 @@ namespace PurplePen.MapModel.Tests
         {
             Map map = LoadMap(fileName);
             foreach (SymColor color in ColorsTopFirst(map)) {
-                Ink inkOfCmykValue = color.GetInk(InkKind.CmykProcessColorantsOfLaserPrinting);
+                Ink inkOfCmykValue = color.GetInk(ColoringTechnique.LaserPrinting);
                 Assert.IsNotNull(inkOfCmykValue, color.Name);
                 Assert.AreEqual(color.Name, inkOfCmykValue.Name);
                 CollectionAssert.AreEqual(new float[] { color.CmykColor.Cyan, color.CmykColor.Magenta, color.CmykColor.Yellow, color.CmykColor.Black },
                                           Colorant.ProcessColorants.Select(inkOfCmykValue.ShareOf), color.Name);
 
-                Ink inkOfSpotColorants = color.GetInk(InkKind.SpotColorantsOfPlatePrinting);
+                Ink inkOfSpotColorants = color.GetInk(ColoringTechnique.PlatePrinting);
                 Assert.AreEqual(color.HasSpotDefinition, inkOfSpotColorants != null, color.Name);
                 if (inkOfSpotColorants != null) {
                     Assert.AreEqual(color.Name, inkOfSpotColorants.Name);
@@ -241,8 +242,8 @@ namespace PurplePen.MapModel.Tests
 
             // A color without a spot definition has the ink of its CMYK value alone.
             SymColor brown = ColorNamed(map, "Ruskea 100%  - Pistekohde");
-            Assert.IsNull(brown.GetInk(InkKind.SpotColorantsOfPlatePrinting));
-            AssertInk(brown, InkKind.CmykProcessColorantsOfLaserPrinting, "Cyan", 0, "Magenta", 0.56, "Yellow", 1, "Black", 0.18);
+            Assert.IsNull(brown.GetInk(ColoringTechnique.PlatePrinting));
+            AssertInk(brown, ColoringTechnique.LaserPrinting, "Cyan", 0, "Magenta", 0.56, "Yellow", 1, "Black", 0.18);
         }
 
         [Test]
@@ -254,8 +255,8 @@ namespace PurplePen.MapModel.Tests
             white.SetSpotComposition(new InkComponent[] { new InkComponent(blue, 0), new InkComponent(blue, 1) });
 
             Assert.IsTrue(white.HasSpotDefinition);
-            AssertInk(white, InkKind.SpotColorantsOfPlatePrinting, "Blue", 0);
-            Assert.IsFalse(white.GetInk(InkKind.SpotColorantsOfPlatePrinting).Components.Any(component => component.Colorant == green));
+            AssertInk(white, ColoringTechnique.PlatePrinting, "Blue", 0);
+            Assert.IsFalse(white.GetInk(ColoringTechnique.PlatePrinting).Components.Any(component => component.Colorant == green));
             AssertCmyk(white, 0, 0, 0, 0);
 
             white.SetSpotComposition(new InkComponent[0]);
@@ -278,7 +279,7 @@ namespace PurplePen.MapModel.Tests
 
             Assert.IsTrue(color.HasSpotDefinition);
             Assert.AreSame(purple, color.SpotColorant);
-            AssertInk(color, InkKind.SpotColorantsOfPlatePrinting, "Purple", 1);
+            AssertInk(color, ColoringTechnique.PlatePrinting, "Purple", 1);
         }
 
         [Test]

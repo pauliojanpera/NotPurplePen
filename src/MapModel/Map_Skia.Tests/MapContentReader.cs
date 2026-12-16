@@ -199,18 +199,18 @@ namespace Map_Skia.Tests
                 bool knockout = Flag("knockout", false);
                 string spotColorant = Text("spot-colorant");
 
-                Dictionary<InkKind, List<InkComponent>> componentsOfInks = new Dictionary<InkKind, List<InkComponent>>();
+                Dictionary<ColoringTechnique, List<InkComponent>> componentsOfInks = new Dictionary<ColoringTechnique, List<InkComponent>>();
                 foreach (string child in Children(InkElement)) {
                     List<InkComponent> components = new List<InkComponent>();
-                    componentsOfInks.Add(Enumeration("kind", InkKind.CmykProcessColorantsOfLaserPrinting), components);
+                    componentsOfInks.Add(Enumeration("coloring-technique", ColoringTechnique.LaserPrinting), components);
                     foreach (string inner in Children(InkComponentElement)) {
                         components.Add(new InkComponent(colorants[Int("colorant", 0)], Float("factor", 0)));
                         SkipRecord();
                     }
                 }
 
-                Ink cmykInk = new Ink(name ?? "", InkKind.CmykProcessColorantsOfLaserPrinting,
-                                      componentsOfInks[InkKind.CmykProcessColorantsOfLaserPrinting]);
+                Ink cmykInk = new Ink(name ?? "", ColoringTechnique.LaserPrinting,
+                                      componentsOfInks[ColoringTechnique.LaserPrinting]);
                 SymColor color = new SymColor(name, ocadId, cmykInk.ShareOf(Colorant.Cyan), cmykInk.ShareOf(Colorant.Magenta),
                                               cmykInk.ShareOf(Colorant.Yellow), cmykInk.ShareOf(Colorant.Black), overprint);
                 color.Opacity = opacity;
@@ -219,7 +219,7 @@ namespace Map_Skia.Tests
                 List<InkComponent> componentsOfSpotColorants;
                 if (spotColorant != null)
                     color.SetSpotColorant(colorants[int.Parse(spotColorant, CultureInfo.InvariantCulture)]);
-                else if (componentsOfInks.TryGetValue(InkKind.SpotColorantsOfPlatePrinting, out componentsOfSpotColorants))
+                else if (componentsOfInks.TryGetValue(ColoringTechnique.PlatePrinting, out componentsOfSpotColorants))
                     color.SetSpotComposition(componentsOfSpotColorants);
 
                 map.AddColor(color);

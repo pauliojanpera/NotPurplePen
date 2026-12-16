@@ -64,7 +64,7 @@ namespace PurplePen.MapModel
         private string name;
         private Map map;
 		private short ocadId;
-        private readonly Dictionary<InkKind, Ink> inks = new Dictionary<InkKind, Ink>();   // The inks, by their kind.
+        private readonly Dictionary<ColoringTechnique, Ink> inks = new Dictionary<ColoringTechnique, Ink>();   // The inks, by their coloring technique.
         private Colorant spotColorant;      // The spot colorant that this palette color is as such, or null.
         private float opacity = 1;
         private ColorBlendMode blendMode = ColorBlendMode.Normal;
@@ -141,7 +141,7 @@ namespace PurplePen.MapModel
 			this.name = other.name;
 			this.ocadId = other.ocadId;
             this.inks.Clear();
-            foreach (KeyValuePair<InkKind, Ink> pair in other.inks)
+            foreach (KeyValuePair<ColoringTechnique, Ink> pair in other.inks)
                 this.inks.Add(pair.Key, pair.Value);
             this.spotColorant = other.spotColorant;
             this.opacity = other.opacity;
@@ -183,7 +183,7 @@ namespace PurplePen.MapModel
         private void KeepCmykValueAsInk(float cyan, float magenta, float yellow, float black)
         {
             Ink ink = Ink.FromCmyk(name ?? "", cyan, magenta, yellow, black);
-            inks[InkKind.CmykProcessColorantsOfLaserPrinting] = ink;
+            inks[ColoringTechnique.LaserPrinting] = ink;
             cmykColor = CmykColor.FromCmyk(ink.ShareOf(Colorant.Cyan), ink.ShareOf(Colorant.Magenta), ink.ShareOf(Colorant.Yellow),
                                            ink.ShareOf(Colorant.Black));
         }
@@ -288,26 +288,27 @@ namespace PurplePen.MapModel
             }
         }
 
-        // The ink of a kind of this palette color, or null when it has none of the kind. A palette color of the normal
-        // layer has an ink of the CMYK process colorants of laser printing, whose shares are its CMYK value
-        // (CmykColor), and a palette color with a spot definition has an ink of the spot colorants of plate printing. A
-        // user of the colorants of the palette color takes the ink of the kind that its target uses. A special layer
-        // has no inks.
-        // kind: the kind of the ink.
-        public Ink GetInk(InkKind kind)
+        // The ink of a coloring technique of this palette color, or null when it has none of the technique. A palette
+        // color of the normal layer has an ink of the CMYK process colorants of laser printing, whose shares are its
+        // CMYK value (CmykColor), and a palette color with a spot definition has an ink of the spot colorants of plate
+        // printing. A user of the colorants of the palette color takes the ink of the coloring technique of its target.
+        // A special layer has no inks.
+        // coloringTechnique: the coloring technique of the ink.
+        public Ink GetInk(ColoringTechnique coloringTechnique)
         {
             Ink ink;
-            return inks.TryGetValue(kind, out ink) ? ink : null;
+            return inks.TryGetValue(coloringTechnique, out ink) ? ink : null;
         }
 
-        // The inks of this palette color, one of each kind that it has, in the order of the kinds (Ink.Kinds).
+        // The inks of this palette color, one of each coloring technique that it has, in the order of the coloring
+        // techniques (Ink.ColoringTechniques).
         public IEnumerable<Ink> Inks
         {
             get
             {
-                foreach (InkKind kind in Ink.Kinds) {
+                foreach (ColoringTechnique coloringTechnique in Ink.ColoringTechniques) {
                     Ink ink;
-                    if (inks.TryGetValue(kind, out ink))
+                    if (inks.TryGetValue(coloringTechnique, out ink))
                         yield return ink;
                 }
             }
@@ -317,7 +318,7 @@ namespace PurplePen.MapModel
         // colorant as such, or made of spot colorants?
         public bool HasSpotDefinition
         {
-            get { return inks.ContainsKey(InkKind.SpotColorantsOfPlatePrinting); }
+            get { return inks.ContainsKey(ColoringTechnique.PlatePrinting); }
         }
 
         // The spot colorant that this palette color is as such, at full tone, or null if it is not one.
@@ -367,9 +368,9 @@ namespace PurplePen.MapModel
         private void SetInkOfSpotColorants(IReadOnlyCollection<InkComponent> components)
         {
             if (components != null && components.Count > 0)
-                inks[InkKind.SpotColorantsOfPlatePrinting] = new Ink(name ?? "", InkKind.SpotColorantsOfPlatePrinting, components);
+                inks[ColoringTechnique.PlatePrinting] = new Ink(name ?? "", ColoringTechnique.PlatePrinting, components);
             else
-                inks.Remove(InkKind.SpotColorantsOfPlatePrinting);
+                inks.Remove(ColoringTechnique.PlatePrinting);
         }
 
         public override string ToString()

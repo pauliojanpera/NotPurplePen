@@ -322,7 +322,7 @@ namespace PurplePen.MapModel {
         // color: the color.
         static IReadOnlyList<InkComponent> ComponentsOfSpotDefinition(SymColor color)
         {
-            Ink ink = color.GetInk(InkKind.SpotColorantsOfPlatePrinting);
+            Ink ink = color.GetInk(ColoringTechnique.PlatePrinting);
             return (ink != null) ? ink.Components : Array.Empty<InkComponent>();
         }
 

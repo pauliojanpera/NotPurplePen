@@ -98,7 +98,7 @@ namespace PurplePen
         OverprintMode overprintMode = OverprintMode.None; // the blend mode of the colors in the OCAD map (not the purple of the course on top).
         RenderingMode renderingMode = RenderingMode.Inks;  // the color configuration of the drawing (RenderingMode).
         IReadOnlyCollection<Colorant> hiddenColorants = new Colorant[0];  // the colorants whose separations the rendering mode Inks does not show.
-        bool processInksOnly = false;  // whether the drawing has only the process colorants (RenderOptions.processInksOnly).
+        ColoringTechnique coloringTechnique = ColoringTechnique.PlatePrinting;  // the coloring technique of the drawing (RenderOptions.coloringTechnique).
         bool showBounds = false;       // show symbols bounds (for testing)
 
         int? lowerPurpleMapLayer;      // If non-null, place the lower purple of the map just above this OCAD ID color.
@@ -484,17 +484,18 @@ namespace PurplePen
             }
         }
 
-        // Whether the drawing has only the process colorants: each palette color is the process colorants of its CMYK
-        // value, and the images beside the palette stack give the shares of cyan, magenta and yellow as the complements
-        // of their red, green and blue, and no black. The process separations of the TIFF export are drawn so
-        // (ExportBitmap).
-        public bool ProcessInksOnly
+        // The coloring technique of the drawing, whose inks the rendering mode Inks draws
+        // (RenderOptions.coloringTechnique). By default, it is plate printing. The process separations of the TIFF export
+        // are drawn with laser printing (ExportBitmap): each palette color is the process colorants of its CMYK value,
+        // and the images beside the palette stack give the shares of cyan, magenta and yellow as the complements of
+        // their red, green and blue, and no black.
+        public ColoringTechnique ColoringTechnique
         {
-            get { return processInksOnly; }
+            get { return coloringTechnique; }
             set
             {
-                if (processInksOnly != value) {
-                    processInksOnly = value;
+                if (coloringTechnique != value) {
+                    coloringTechnique = value;
                     RaiseChanged();
                 }
             }
@@ -1005,7 +1006,7 @@ namespace PurplePen
             renderOptions.renderTemplates = RenderTemplateOption.MapAndTemplates;
             renderOptions.overprintMode = overprintMode;
             renderOptions.renderingMode = renderingMode;
-            renderOptions.processInksOnly = processInksOnly;
+            renderOptions.coloringTechnique = coloringTechnique;
             if (renderingMode == RenderingMode.Inks && hiddenColorants.Count > 0) {
                 HashSet<Colorant> hidden = new HashSet<Colorant>(hiddenColorants);
                 renderOptions.visibleColorants = GetColorants(stack).Where(colorant => !hidden.Contains(colorant)).ToList();

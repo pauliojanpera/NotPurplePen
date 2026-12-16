@@ -135,12 +135,13 @@ namespace PurplePen
 
         // Create a TIFF of the colorant separations of the process colorants of the mapDisplay supplied at
         // construction, 1 bit to a sample at 1200 × 600 samples to an inch (SeparatedTiffWriter). The separations are
-        // drawn in the rendering mode Inks with only the process colorants (MapDisplay.ProcessInksOnly), with the plain
-        // conversion of the colors, which tints the share s of cyan, magenta and yellow as the red, green and blue 1 −
-        // s, and that of black as the gray 1 − s: the separations of C, M and Y into the red, green and blue of a
-        // bitmap, and that of K into another drawing. Each colorant is reduced to 1 bit with its depth reduction
-        // method. The drawing is made in bands of rows, so that a band of it is the memory that the drawing takes. If
-        // mapperForWorldFile is not null and real world coords are defined, also create a world file.
+        // drawn in the rendering mode Inks with laser printing, which has only the process colorants
+        // (MapDisplay.ColoringTechnique), with the plain conversion of the colors, which tints the share s of cyan,
+        // magenta and yellow as the red, green and blue 1 − s, and that of black as the gray 1 − s: the separations of
+        // C, M and Y into the red, green and blue of a bitmap, and that of K into another drawing. Each colorant is
+        // reduced to 1 bit with its depth reduction method. The drawing is made in bands of rows, so that a band of it
+        // is the memory that the drawing takes. If mapperForWorldFile is not null and real world coords are defined,
+        // also create a world file.
         public void CreateSeparatedTiff(string fileName, RectangleF rect, CoordinateMapper mapperForWorldFile, float scaleRatio = 1.0F, bool autoRotate = false)
         {
             float widthInches = rect.Width / 25.4F / scaleRatio;
@@ -162,7 +163,7 @@ namespace PurplePen
                                                              width, height, MaxTiffWidth, MaxTiffHeight));
             }
 
-            mapDisplay.ProcessInksOnly = true;
+            mapDisplay.ColoringTechnique = ColoringTechnique.LaserPrinting;
             mapDisplay.ColorModel = ColorModel.RGB;
             Colorant[] black = { Colorant.Black };
             Colorant[] cyanMagentaYellow = { Colorant.Cyan, Colorant.Magenta, Colorant.Yellow };

@@ -271,13 +271,13 @@ namespace PurplePen.MapModel
             End("color");
         }
 
-        // Write the record of an ink (npp:ink): its kind and name, and the record of each of its components
+        // Write the record of an ink (npp:ink): its coloring technique and name, and the record of each of its components
         // (npp:ink-component): the position of its colorant and its share.
         // ink: the ink.
         private void WriteInk(Ink ink)
         {
             Begin("ink");
-            Attribute("kind", Name(ink.Kind));
+            Attribute("coloring-technique", Name(ink.ColoringTechnique));
             if (!string.IsNullOrEmpty(ink.Name))
                 Attribute("name", ink.Name);
             EndStart();

@@ -70,7 +70,7 @@ namespace PurplePen.MapModel
             maskCanvas = new SKCanvas(mask);
             maskCanvas.Clear(SKColors.Transparent);
 
-            if (settings.ProcessInksOnly) {
+            if (HasOnlyProcessColorants) {
                 foreach (Colorant colorant in Colorant.ProcessColorants) {
                     if (settings.IsVisible(colorant))
                         GetSeparation(colorant);
@@ -82,6 +82,13 @@ namespace PurplePen.MapModel
         private bool IsEmpty
         {
             get { return mask == null; }
+        }
+
+        // Whether the drawing has only the process colorants: its coloring technique is laser printing
+        // (ColorantComposition.ColoringTechnique).
+        private bool HasOnlyProcessColorants
+        {
+            get { return settings.ColoringTechnique == ColoringTechnique.LaserPrinting; }
         }
 
         // Write the transparency group of a palette color into the colorant separations: its share of each visible
@@ -139,7 +146,7 @@ namespace PurplePen.MapModel
 
                 CoverColorants(capture, drawn);
 
-                if (!settings.ProcessInksOnly) {
+                if (!HasOnlyProcessColorants) {
                     using (SKPixmap pixels = capture.PeekPixels())
                     using (SKImage image = SKImage.FromPixels(pixels))
                         DrawOnCanvas(image, drawn, null);
@@ -341,7 +348,7 @@ namespace PurplePen.MapModel
             int[] channelsOfComplements = new int[covered.Length];
             for (int i = 0; i < covered.Length; ++i) {
                 int index = Colorant.ProcessColorants.IndexOf(covered[i].Colorant);
-                channelsOfComplements[i] = (settings.ProcessInksOnly && index >= 0 && index < 3) ? index : -1;
+                channelsOfComplements[i] = (HasOnlyProcessColorants && index >= 0 && index < 3) ? index : -1;
             }
 
             ForEachBand(part, (top, bottom) => {

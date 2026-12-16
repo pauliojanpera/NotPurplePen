@@ -231,14 +231,14 @@ namespace PurplePen.Tests
 
             SymColor mapPurple = FindPurple.GetMapPurpleColor(mapDisplay, controller.GetCourseAppearance());
             Assert.IsNotNull(mapPurple, "the purple of the map");
-            Ink mapPurpleInk = mapPurple.GetInk(InkKind.SpotColorantsOfPlatePrinting);
+            Ink mapPurpleInk = mapPurple.GetInk(ColoringTechnique.PlatePrinting);
             Assert.IsNotNull(mapPurpleInk, "the ink of the spot colorants of plate printing of the purple of the map");
 
             List<SymColor> coursePurples = ColorsOf(CourseMap(mapDisplay.PaletteStack))
                 .Where(color => color.Name == NormalCourseAppearance.courseColorName || color.Name == NormalCourseAppearance.lowerPurpleColorName).ToList();
             Assert.AreEqual(2, coursePurples.Count, "the purple and the lower purple of the course map");
             foreach (SymColor purple in coursePurples)
-                CollectionAssert.AreEqual(mapPurpleInk.Components.ToList(), purple.GetInk(InkKind.SpotColorantsOfPlatePrinting).Components.ToList(),
+                CollectionAssert.AreEqual(mapPurpleInk.Components.ToList(), purple.GetInk(ColoringTechnique.PlatePrinting).Components.ToList(),
                                           $"the ink of the spot colorants of {purple.Name}");
 
             Colorant purpleColorant = mapPurpleInk.Components[0].Colorant;
@@ -272,7 +272,7 @@ namespace PurplePen.Tests
             SymColor mapPurple = FindPurple.GetMapPurpleColor(mapDisplay, appearance);
             Assert.IsNotNull(mapPurple, "the purple of the map");
             mapDisplay.HiddenColorants = Colorant.ProcessColorants
-                .Concat(mapPurple.GetInk(InkKind.SpotColorantsOfPlatePrinting).Components.Select(component => component.Colorant)).ToList();
+                .Concat(mapPurple.GetInk(ColoringTechnique.PlatePrinting).Components.Select(component => component.Colorant)).ToList();
 
             RectangleF bounds = mapDisplay.MapBounds;
             RectangleF area = new RectangleF(bounds.Left + bounds.Width / 2 - SizeOfDrawing / 2, bounds.Top + bounds.Height / 2 - SizeOfDrawing / 2,
