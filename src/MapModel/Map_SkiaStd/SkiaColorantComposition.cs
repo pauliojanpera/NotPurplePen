@@ -9,24 +9,26 @@ namespace PurplePen.MapModel
     using PurplePen.Graphics2D;
     using SkiaSharp;
 
-    // The ink composition of a drawing on the canvas of a Skia graphics target, in the rendering mode Inks (specification,
-    // section 04, "The rendering modes"). The ink separation of each visible ink is a plane of the size of the clip of the
-    // canvas, whose byte at each pixel is the share s of the ink, from 0 to 255. The transparency group of a palette color
-    // is written as a coverage mask, the union of its palette color coverages, and the mask is composited once into the
-    // ink separation of each ink of the group, with the opacity α and the blend mode B of the group, so the overlaps of the
-    // palette color do not get α twice: by the alpha of the mask times α, the share s moves toward the share that B gives
-    // with the share S of the group in the blending color space of the ink. Normal gives S, Darken the larger of s and S,
-    // and Multiply the complement of the product of the complements, 1 − (1 − s)(1 − S). A palette color with the knockout
-    // erases the inks that it has no component for: it moves their shares toward 0. What is drawn beside the palette
-    // stack is drawn offscreen, erases the inks below it with its alpha and is drawn on the canvas; when the drawing has
-    // only the process inks, it gives the shares of cyan, magenta and yellow as the complements of its red, green and blue
-    // instead, and is not drawn on the canvas. When the composition ends, the shares of the process inks in each pixel are
-    // converted together, as one CMYK color, with the color converter of the target, so that a palette color of the
-    // process inks looks as in the rendering mode PaletteColorOrder, and each spot ink gives the tint of its share, its
-    // CMYK appearance times the share; the product of the colors of each pixel is multiplied into the canvas. Only the
-    // visible inks have ink separations: the separation of one ink does not depend on the others. The planes are written
-    // in bands of rows, in parallel, and a group writes only the pixels that its mask covers.
-    internal sealed class SkiaInkComposition : IDisposable
+    // The colorant composition of a drawing on the canvas of a Skia graphics target, in the rendering mode Colorants
+    // (specification, section 04, "The rendering modes"). The colorant separation of each visible colorant is a plane
+    // of the size of the clip of the canvas, whose byte at each pixel is the share s of the colorant, from 0 to 255.
+    // The transparency group of a palette color is written as a coverage mask, the union of its palette color
+    // coverages, and the mask is composited once into the colorant separation of each colorant of the group, with the
+    // opacity α and the blend mode B of the group, so the overlaps of the palette color do not get α twice: by the
+    // alpha of the mask times α, the share s moves toward the share that B gives with the share S of the group in the
+    // blending color space of the colorant. Normal gives S, Darken the larger of s and S, and Multiply the complement
+    // of the product of the complements, 1 − (1 − s)(1 − S). A palette color with the knockout erases the colorants
+    // that it has no component for: it moves their shares toward 0. What is drawn beside the palette stack is drawn
+    // offscreen, erases the colorants below it with its alpha and is drawn on the canvas; when the drawing has only the
+    // process colorants, it gives the shares of cyan, magenta and yellow as the complements of its red, green and blue
+    // instead, and is not drawn on the canvas. When the composition ends, the shares of the process colorants in each
+    // pixel are converted together, as one CMYK color, with the color converter of the target, so that a palette color
+    // of the process colorants looks as in the rendering mode PaletteColorOrder, and each spot colorant gives the tint
+    // of its share, its CMYK appearance times the share; the product of the colors of each pixel is multiplied into the
+    // canvas. Only the visible colorants have colorant separations: the separation of one colorant does not depend on
+    // the others. The planes are written in bands of rows, in parallel, and a group writes only the pixels that its
+    // mask covers.
+    internal sealed class SkiaColorantComposition : IDisposable
     {
         // The number of rows in a band of the planes, which one worker writes.
         private const int RowsOfBand = 16;
@@ -34,26 +36,27 @@ namespace PurplePen.MapModel
         // The margin around the bounds of what a group writes, in pixels, for the antialiasing.
         private const int MarginOfBounds = 2;
 
-        // A pixel of Rgba8888 that is opaque white: the color of a pixel without ink.
+        // A pixel of Rgba8888 that is opaque white: the color of a pixel without colorant.
         private const uint White = 0xFFFFFFFFu;
 
         private readonly Skia_GraphicsTarget target;
         private readonly SkiaEncoding encoding;
-        private readonly InkComposition settings;
+        private readonly ColorantComposition settings;
         private readonly SKRectI bounds;              // The bounds of the planes on the device of the canvas.
         private readonly SKBitmap mask;               // The coverage mask of a group, alpha only, or null when the clip is empty.
         private readonly SKCanvas maskCanvas;
         private SKRectI maskWritten = SKRectI.Empty;  // The part of the mask that the last group wrote.
-        private readonly List<InkSeparation> separations = new List<InkSeparation>();
-        private readonly Dictionary<Ink, InkSeparation> separationsByInk = new Dictionary<Ink, InkSeparation>();
+        private readonly List<ColorantSeparation> separations = new List<ColorantSeparation>();
+        private readonly Dictionary<Colorant, ColorantSeparation> separationsByColorant = new Dictionary<Colorant, ColorantSeparation>();
 
-        // Open the ink composition of a drawing on the canvas of a graphics target, over the clip of the canvas. When the
-        // drawing has only the process inks, the visible process inks get their ink separations at once, so that what is
-        // drawn beside the palette stack before the first palette color gives them its complements.
+        // Open the colorant composition of a drawing on the canvas of a graphics target, over the clip of the canvas.
+        // When the drawing has only the process colorants, the visible process colorants get their colorant separations
+        // at once, so that what is drawn beside the palette stack before the first palette color gives them its
+        // complements.
         // target: the graphics target.
         // encoding: the encoding of the target, which writes the content of the groups.
         // settings: the settings of the composition.
-        public SkiaInkComposition(Skia_GraphicsTarget target, SkiaEncoding encoding, InkComposition settings)
+        public SkiaColorantComposition(Skia_GraphicsTarget target, SkiaEncoding encoding, ColorantComposition settings)
         {
             this.target = target;
             this.encoding = encoding;
@@ -67,10 +70,10 @@ namespace PurplePen.MapModel
             maskCanvas = new SKCanvas(mask);
             maskCanvas.Clear(SKColors.Transparent);
 
-            if (settings.ProcessInksOnly) {
-                foreach (Ink ink in Ink.ProcessInks) {
-                    if (settings.IsVisible(ink))
-                        GetSeparation(ink);
+            if (HasOnlyProcessColorants) {
+                foreach (Colorant colorant in Colorant.ProcessColorants) {
+                    if (settings.IsVisible(colorant))
+                        GetSeparation(colorant);
                 }
             }
         }
@@ -81,26 +84,33 @@ namespace PurplePen.MapModel
             get { return mask == null; }
         }
 
-        // Write the transparency group of a palette color into the ink separations: its share of each visible ink that is
-        // its component, with its α and B, and the erasure of the other visible inks with its α, when the palette color has
-        // the knockout. A group that changes no visible ink is not written.
-        // group: the transparency group, in the rendering mode Inks.
+        // Whether the drawing has only the process colorants: its coloring technique is laser printing
+        // (ColorantComposition.ColoringTechnique).
+        private bool HasOnlyProcessColorants
+        {
+            get { return settings.ColoringTechnique == ColoringTechnique.LaserPrinting; }
+        }
+
+        // Write the transparency group of a palette color into the colorant separations: its share of each visible
+        // colorant that is its component, with its α and B, and the erasure of the other visible colorants with its α,
+        // when the palette color has the knockout. A group that changes no visible colorant is not written.
+        // group: the transparency group, in the rendering mode Colorants.
         public void WriteGroup(TransparencyGroup group)
         {
             if (IsEmpty)
                 return;
 
             float intensity = target.Intensity;
-            List<InkStep> steps = new List<InkStep>();
+            List<ColorantStep> steps = new List<ColorantStep>();
             foreach (InkComponent component in group.InkComponents) {
-                if (settings.IsVisible(component.Ink))
-                    steps.Add(new InkStep(GetSeparation(component.Ink).Plane, group.BlendMode, component.Factor * intensity, group.Opacity));
+                if (settings.IsVisible(component.Colorant))
+                    steps.Add(new ColorantStep(GetSeparation(component.Colorant).Plane, group.BlendMode, component.Factor * intensity, group.Opacity));
             }
 
             if (group.Color.Knockout) {
-                foreach (InkSeparation separation in separations) {
-                    if (!HasComponent(group, separation.Ink))
-                        steps.Add(new InkStep(separation.Plane, ColorBlendMode.Normal, 0, group.Opacity));
+                foreach (ColorantSeparation separation in separations) {
+                    if (!HasComponent(group, separation.Colorant))
+                        steps.Add(new ColorantStep(separation.Plane, ColorBlendMode.Normal, 0, group.Opacity));
                 }
             }
 
@@ -112,9 +122,10 @@ namespace PurplePen.MapModel
                 CompositeMask(written, steps);
         }
 
-        // Draw what the drawing draws beside the palette stack, offscreen, and give it to the ink separations in its place:
-        // it erases the inks below it with its alpha, or with only the process inks, it gives cyan, magenta and yellow the
-        // complements of its red, green and blue. Without only the process inks, it is then drawn on the canvas.
+        // Draw what the drawing draws beside the palette stack, offscreen, and give it to the colorant separations in
+        // its place: it erases the colorants below it with its alpha, or with only the process colorants, it gives
+        // cyan, magenta and yellow the complements of its red, green and blue. Without only the process colorants, it
+        // is then drawn on the canvas.
         // draw: the drawing, which draws on the graphics target.
         public void DrawBeside(Action draw)
         {
@@ -133,9 +144,9 @@ namespace PurplePen.MapModel
                 if (drawn.IsEmpty)
                     return;
 
-                CoverInks(capture, drawn);
+                CoverColorants(capture, drawn);
 
-                if (!settings.ProcessInksOnly) {
+                if (!HasOnlyProcessColorants) {
                     using (SKPixmap pixels = capture.PeekPixels())
                     using (SKImage image = SKImage.FromPixels(pixels))
                         DrawOnCanvas(image, drawn, null);
@@ -143,29 +154,29 @@ namespace PurplePen.MapModel
             }
         }
 
-        // Compose the inks into the canvas: in each pixel, the shares of the visible process inks converted together, as
-        // one CMYK color, with the color converter of the target and without its intensity, which the shares already have,
-        // times the tint of the share of each visible spot ink, multiplied into the canvas. A pixel without inks is white,
-        // and leaves the canvas as it is. Each worker keeps the colors that it converted, by the shares of the four process
-        // inks, as the pixels of a map repeat few colors.
+        // Compose the colorants into the canvas: in each pixel, the shares of the visible process colorants converted
+        // together, as one CMYK color, with the color converter of the target and without its intensity, which the
+        // shares already have, times the tint of the share of each visible spot colorant, multiplied into the canvas. A
+        // pixel without colorants is white, and leaves the canvas as it is. Each worker keeps the colors that it
+        // converted, by the shares of the four process colorants, as the pixels of a map repeat few colors.
         public void ComposeIntoCanvas()
         {
             if (IsEmpty)
                 return;
 
-            byte[][] processPlanes = new byte[Ink.ProcessInks.Count][];
+            byte[][] processPlanes = new byte[Colorant.ProcessColorants.Count][];
             bool hasProcessInk = false;
             for (int i = 0; i < processPlanes.Length; ++i) {
-                InkSeparation separation;
-                if (separationsByInk.TryGetValue(Ink.ProcessInks[i], out separation)) {
+                ColorantSeparation separation;
+                if (separationsByColorant.TryGetValue(Colorant.ProcessColorants[i], out separation)) {
                     processPlanes[i] = separation.Plane;
                     hasProcessInk = true;
                 }
             }
 
-            List<InkSeparation> spotSeparations = separations.FindAll(separation => !separation.Ink.IsProcessInk);
+            List<ColorantSeparation> spotSeparations = separations.FindAll(separation => !separation.Colorant.IsProcessColorant);
             byte[][] spotPlanes = spotSeparations.ConvertAll(separation => separation.Plane).ToArray();
-            uint[][] spotTints = spotSeparations.ConvertAll(separation => GetTints(separation.Ink)).ToArray();
+            uint[][] spotTints = spotSeparations.ConvertAll(separation => GetTints(separation.Colorant)).ToArray();
             if (!hasProcessInk && spotPlanes.Length == 0)
                 return;
 
@@ -210,8 +221,8 @@ namespace PurplePen.MapModel
             }
         }
 
-        // The color of the shares of the four process inks in a pixel, converted together as one CMYK color, as a pixel of
-        // Rgba8888, from the colors that the worker converted, or converted and kept.
+        // The color of the shares of the four process colorants in a pixel, converted together as one CMYK color, as a
+        // pixel of Rgba8888, from the colors that the worker converted, or converted and kept.
         // processShares: the shares of cyan, magenta, yellow and black, one byte each, from the lowest.
         // converted: the colors that the worker converted, by the shares.
         private uint ConvertProcessShares(uint processShares, Dictionary<uint, uint> converted)
@@ -226,13 +237,14 @@ namespace PurplePen.MapModel
             return color;
         }
 
-        // The tints of an ink, as pixels of Rgba8888, by its share from 0 to 255: the CMYK appearance of the ink times the
-        // share, with the color converter of the target and without its intensity, which the shares already have.
-        // ink: the ink.
-        private uint[] GetTints(Ink ink)
+        // The tints of a colorant, as pixels of Rgba8888, by its share from 0 to 255: the CMYK appearance of the
+        // colorant times the share, with the color converter of the target and without its intensity, which the shares
+        // already have.
+        // colorant: the colorant.
+        private uint[] GetTints(Colorant colorant)
         {
             uint[] tints = new uint[256];
-            CmykColor appearance = ink.Appearance;
+            CmykColor appearance = colorant.Appearance;
             for (int share = 0; share < tints.Length; ++share) {
                 float factor = share / 255F;
                 tints[share] = ToPixel(target.ConvertColorAtFullIntensity(CmykColor.FromCmyk(appearance.Cyan * factor, appearance.Magenta * factor,
@@ -241,26 +253,26 @@ namespace PurplePen.MapModel
             return tints;
         }
 
-        // The ink separation of an ink, which the ink gets the first time that it is written.
-        // ink: the ink.
-        private InkSeparation GetSeparation(Ink ink)
+        // The colorant separation of a colorant, which the colorant gets the first time that it is written.
+        // colorant: the colorant.
+        private ColorantSeparation GetSeparation(Colorant colorant)
         {
-            InkSeparation separation;
-            if (!separationsByInk.TryGetValue(ink, out separation)) {
-                separation = new InkSeparation(ink, bounds.Width * bounds.Height);
+            ColorantSeparation separation;
+            if (!separationsByColorant.TryGetValue(colorant, out separation)) {
+                separation = new ColorantSeparation(colorant, bounds.Width * bounds.Height);
                 separations.Add(separation);
-                separationsByInk.Add(ink, separation);
+                separationsByColorant.Add(colorant, separation);
             }
             return separation;
         }
 
-        // Whether an ink is a component of a transparency group.
+        // Whether a colorant is a component of a transparency group.
         // group: the transparency group.
-        // ink: the ink.
-        private static bool HasComponent(TransparencyGroup group, Ink ink)
+        // colorant: the colorant.
+        private static bool HasComponent(TransparencyGroup group, Colorant colorant)
         {
             foreach (InkComponent component in group.InkComponents) {
-                if (component.Ink == ink)
+                if (component.Colorant == colorant)
                     return true;
             }
             return false;
@@ -297,11 +309,11 @@ namespace PurplePen.MapModel
             return maskWritten;
         }
 
-        // Composite the coverage mask of a group into the ink separations, within a part of the planes: in each run of
-        // pixels of a row that the mask covers, each step of the group moves the shares of its ink.
+        // Composite the coverage mask of a group into the colorant separations, within a part of the planes: in each
+        // run of pixels of a row that the mask covers, each step of the group moves the shares of its colorant.
         // part: the part of the planes that the group wrote.
-        // steps: the steps of the group, one for each ink that it changes.
-        private void CompositeMask(SKRectI part, List<InkStep> steps)
+        // steps: the steps of the group, one for each colorant that it changes.
+        private void CompositeMask(SKRectI part, List<ColorantStep> steps)
         {
             int width = bounds.Width, maskRowBytes = mask.RowBytes;
             ForEachBand(part, (top, bottom) => {
@@ -316,7 +328,7 @@ namespace PurplePen.MapModel
                         start += x;
                         int length = coverages.Slice(start, part.Right - start).IndexOf((byte)0);
                         int end = (length < 0) ? part.Right : start + length;
-                        foreach (InkStep step in steps)
+                        foreach (ColorantStep step in steps)
                             step.Write(coverages, step.Plane.AsSpan(y * width, width), start, end);
                         x = end;
                     }
@@ -324,19 +336,19 @@ namespace PurplePen.MapModel
             });
         }
 
-        // Give the ink separations what is drawn beside the palette stack, within a part of the planes: by the alpha a of
-        // the drawing, the share of each ink moves toward 0, and with only the process inks, the shares of cyan, magenta
-        // and yellow move toward the complements of the red, green and blue of the drawing.
+        // Give the colorant separations what is drawn beside the palette stack, within a part of the planes: by the
+        // alpha a of the drawing, the share of each colorant moves toward 0, and with only the process colorants, the
+        // shares of cyan, magenta and yellow move toward the complements of the red, green and blue of the drawing.
         // capture: the drawing, of the size of the planes, with premultiplied alpha.
         // part: the part of the planes that the drawing covers.
-        private void CoverInks(SKBitmap capture, SKRectI part)
+        private void CoverColorants(SKBitmap capture, SKRectI part)
         {
             int width = bounds.Width, captureRowBytes = capture.RowBytes;
-            InkSeparation[] covered = separations.ToArray();
+            ColorantSeparation[] covered = separations.ToArray();
             int[] channelsOfComplements = new int[covered.Length];
             for (int i = 0; i < covered.Length; ++i) {
-                int index = Ink.ProcessInks.IndexOf(covered[i].Ink);
-                channelsOfComplements[i] = (settings.ProcessInksOnly && index >= 0 && index < 3) ? index : -1;
+                int index = Colorant.ProcessColorants.IndexOf(covered[i].Colorant);
+                channelsOfComplements[i] = (HasOnlyProcessColorants && index >= 0 && index < 3) ? index : -1;
             }
 
             ForEachBand(part, (top, bottom) => {
@@ -445,29 +457,29 @@ namespace PurplePen.MapModel
 
         public void Dispose()
         {
-            foreach (InkSeparation separation in separations)
+            foreach (ColorantSeparation separation in separations)
                 separation.Dispose();
             separations.Clear();
-            separationsByInk.Clear();
+            separationsByColorant.Clear();
             if (maskCanvas != null)
                 maskCanvas.Dispose();
             if (mask != null)
                 mask.Dispose();
         }
 
-        // The ink separation of an ink: the share of the ink in each pixel, from 0 to 255, row by row, in a plane that the
-        // shared pool of arrays lends until the composition is disposed.
-        private sealed class InkSeparation : IDisposable
+        // The colorant separation of a colorant: the share of the colorant in each pixel, from 0 to 255, row by row, in
+        // a plane that the shared pool of arrays lends until the composition is disposed.
+        private sealed class ColorantSeparation : IDisposable
         {
-            public readonly Ink Ink;
+            public readonly Colorant Colorant;
             public readonly byte[] Plane;
 
-            // Make the ink separation of an ink, in which the ink has the share 0.
-            // ink: the ink.
+            // Make the colorant separation of a colorant, in which the colorant has the share 0.
+            // colorant: the colorant.
             // size: the number of pixels of the plane.
-            public InkSeparation(Ink ink, int size)
+            public ColorantSeparation(Colorant colorant, int size)
             {
-                Ink = ink;
+                Colorant = colorant;
                 Plane = ArrayPool<byte>.Shared.Rent(size);
                 Array.Clear(Plane, 0, size);
             }
@@ -478,10 +490,10 @@ namespace PurplePen.MapModel
             }
         }
 
-        // A step of the composition of a transparency group into the ink separation of one ink: by the alpha of the
-        // coverage mask times the opacity α of the group, the share s of each pixel moves toward the share that the blend
-        // mode B of the group gives with the share S of the group in the ink.
-        private sealed class InkStep
+        // A step of the composition of a transparency group into the colorant separation of one colorant: by the alpha
+        // of the coverage mask times the opacity α of the group, the share s of each pixel moves toward the share that
+        // the blend mode B of the group gives with the share S of the group in the colorant.
+        private sealed class ColorantStep
         {
             public readonly byte[] Plane;
             private readonly ColorBlendMode blendMode;
@@ -490,11 +502,11 @@ namespace PurplePen.MapModel
             private readonly byte[] sharesUnderFullCoverage = new byte[256];  // The new share of each share, where the mask covers the pixel.
 
             // Make a step.
-            // plane: the ink separation of the ink.
+            // plane: the colorant separation of the colorant.
             // blendMode: the blend mode B of the group.
-            // share: the share S of the group in the ink, from 0 to 1.
+            // share: the share S of the group in the colorant, from 0 to 1.
             // opacity: the opacity α of the group.
-            public InkStep(byte[] plane, ColorBlendMode blendMode, float share, float opacity)
+            public ColorantStep(byte[] plane, ColorBlendMode blendMode, float share, float opacity)
             {
                 Plane = plane;
                 this.blendMode = blendMode;
@@ -504,9 +516,9 @@ namespace PurplePen.MapModel
                     sharesUnderFullCoverage[s] = Blend(s, opacity);
             }
 
-            // Write the step into a row of the ink separation, from start up to end.
+            // Write the step into a row of the colorant separation, from start up to end.
             // coverages: the row of the coverage mask.
-            // shares: the row of the ink separation.
+            // shares: the row of the colorant separation.
             // start, end: the pixels of the row that the step writes.
             public void Write(ReadOnlySpan<byte> coverages, Span<byte> shares, int start, int end)
             {

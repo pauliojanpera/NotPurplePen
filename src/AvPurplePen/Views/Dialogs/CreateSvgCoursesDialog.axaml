@@ -216,7 +216,7 @@
                                   IsChecked="{Binding UseUnionForm, Mode=TwoWay}"
                                   Margin="0,4,0,0"/>
 
-                        <!-- "Write the content of the maps into the files": the files carry the inks, the
+                        <!-- "Write the content of the maps into the files": the files carry the colorants, the
                              palette colors, the symbol definitions and the symbols of each map that they draw,
                              so that they are self-supporting vector files. -->
                         <CheckBox x:Name="checkBoxWriteMapContent"

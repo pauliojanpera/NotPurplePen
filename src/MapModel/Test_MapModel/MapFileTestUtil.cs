@@ -61,7 +61,7 @@ namespace PurplePen.MapModel.Tests
             return ColorsTopFirst(map).Single(color => color.Name == name);
         }
 
-        // A map with the colors and the inks of a map, and no symbols. The OCAD export does not write all kinds of
+        // A map with the colors and the colorants of a map, and no symbols. The OCAD export does not write all kinds of
         // symbols that the Mapper import makes.
         public static Map ColorsOnly(Map map)
         {

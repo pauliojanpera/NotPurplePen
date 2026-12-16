@@ -5,36 +5,37 @@ using System.Linq;
 
 namespace PurplePen
 {
-    // A depth reduction method: it reduces the ink separation of an ink from a share of 8 bits to 1 bit in each sample.
-    // A share of 0 leaves a sample blank, and a share of 255 inks it.
+    // A depth reduction method: it reduces the colorant separation of a colorant from a share of 8 bits to 1 bit in
+    // each sample. A share of 0 leaves a sample blank, and a share of 255 inks it.
     public abstract class DepthReductionMethod
     {
-        // The default methods of the process inks: clustered-dot screens at 0, 18.4, 45 and 71.6 degrees, 95 to 106 lines
-        // to an inch. On the device of the print queue, a lone device pixel takes little toner, and a blank half of a
-        // device pixel beside an inked half fills with toner (brother-revisited, FINE_RASTER.md, section 5.4), so a
-        // screen that grows its dots in clusters keeps the tones better than one that scatters single samples.
-        private static readonly Dictionary<Ink, DepthReductionMethod> defaultMethods = new Dictionary<Ink, DepthReductionMethod> {
-            { Ink.Cyan, ThresholdMethod.ClusteredDotScreen(6, 2) },
-            { Ink.Magenta, ThresholdMethod.ClusteredDotScreen(2, 6) },
-            { Ink.Yellow, ThresholdMethod.ClusteredDotScreen(6, 0) },
-            { Ink.Black, ThresholdMethod.ClusteredDotScreen(4, 4) },
+        // The default methods of the process colorants: clustered-dot screens at 0, 18.4, 45 and 71.6 degrees, 95 to
+        // 106 lines to an inch. On the device of the print queue, a lone device pixel takes little toner, and a blank
+        // half of a device pixel beside an inked half fills with toner (brother-revisited, FINE_RASTER.md, section
+        // 5.4), so a screen that grows its dots in clusters keeps the tones better than one that scatters single
+        // samples.
+        private static readonly Dictionary<Colorant, DepthReductionMethod> defaultMethods = new Dictionary<Colorant, DepthReductionMethod> {
+            { Colorant.Cyan, ThresholdMethod.ClusteredDotScreen(6, 2) },
+            { Colorant.Magenta, ThresholdMethod.ClusteredDotScreen(2, 6) },
+            { Colorant.Yellow, ThresholdMethod.ClusteredDotScreen(6, 0) },
+            { Colorant.Black, ThresholdMethod.ClusteredDotScreen(4, 4) },
         };
 
         // Reduce a row of shares, from 0 to 255, to bits: one bit to a sample, the first sample in the high bit of the
         // first byte, as a row of a TIFF of 1 bit holds them. A bit of 1 inks its sample.
         // row: the row of the image, from 0 at the top.
-        // shares: the share of the ink in each sample of the row.
+        // shares: the share of the colorant in each sample of the row.
         // width: the number of samples of the row.
         // bits: the bits of the row, at least (width + 7) / 8 bytes.
         public abstract void ReduceRow(int row, byte[] shares, int width, byte[] bits);
 
-        // The method of a process ink. No ink carries a method of its own (NotPurplePen's draft 031), so each process ink
-        // has its default method.
-        public static DepthReductionMethod OfProcessInk(Ink ink)
+        // The method of a process colorant. No colorant carries a method of its own (NotPurplePen's draft 031), so each
+        // process colorant has its default method.
+        public static DepthReductionMethod OfProcessColorant(Colorant colorant)
         {
             DepthReductionMethod method;
-            if (!defaultMethods.TryGetValue(ink, out method))
-                throw new ArgumentException("A process ink has a depth reduction method; " + ink + " is not one.", nameof(ink));
+            if (!defaultMethods.TryGetValue(colorant, out method))
+                throw new ArgumentException("A process colorant has a depth reduction method; " + colorant + " is not one.", nameof(colorant));
             return method;
         }
     }
