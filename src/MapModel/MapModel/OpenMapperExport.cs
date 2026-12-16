@@ -239,7 +239,7 @@ namespace PurplePen.MapModel
                     SetSpotColor(omColor, color.SpotColorant);
                 }
                 else if (color.HasSpotDefinition) {
-                    foreach (InkComponent component in color.InkComponents)
+                    foreach (InkComponent component in color.GetInk(InkKind.SpotColorantsOfPlatePrinting).Components)
                         omColor.components.Add(new OpenMapperSpotColorComponent(component.Factor, mapColorantToId[component.Colorant]));
                 }
 

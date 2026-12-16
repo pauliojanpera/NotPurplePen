@@ -298,7 +298,7 @@ namespace PurplePen.MapModel {
 
                     for (int j = 0; j < colorInfo.SepPercentage.Length; ++j)
                         colorInfo.SepPercentage[j] = 255;
-                    foreach (InkComponent component in color.InkComponents) {
+                    foreach (InkComponent component in ComponentsOfSpotDefinition(color)) {
                         int separation = separationColorants.IndexOf(component.Colorant);
                         if (separation >= 0)
                             colorInfo.SepPercentage[separation] = (byte) Math.Round(200.0F * component.Factor);
@@ -314,6 +314,16 @@ namespace PurplePen.MapModel {
         List<Colorant> SpotColorants()
         {
             return map.AllColorants.Where(colorant => !colorant.IsProcessColorant).ToList();
+        }
+
+        // The shares of a color in the spot color separations: the components of its ink of the spot colorants of plate
+        // printing, or none when it has no such ink. The CMYK value of the color is its ink of the CMYK process colorants
+        // of laser printing.
+        // color: the color.
+        static IReadOnlyList<InkComponent> ComponentsOfSpotDefinition(SymColor color)
+        {
+            Ink ink = color.GetInk(InkKind.SpotColorantsOfPlatePrinting);
+            return (ink != null) ? ink.Components : Array.Empty<InkComponent>();
         }
 
         // The colors that the export writes, from the bottom one up. A spot colorant as such that is below all other
@@ -1852,7 +1862,7 @@ namespace PurplePen.MapModel {
                     codes.Add('b');
                     values.Add(OcadBlendMode.ToName(color.BlendMode));
                 }
-                foreach (InkComponent component in color.InkComponents) {
+                foreach (InkComponent component in ComponentsOfSpotDefinition(color)) {
                     if (separationColorants.Contains(component.Colorant)) {
                         codes.Add('s');
                         values.Add(component.Colorant.Name);

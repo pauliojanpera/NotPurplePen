@@ -202,8 +202,9 @@ namespace PurplePen.MapModel
     // with the opacity α of the palette color and the blend mode B that the overprint mode gives, so the overlaps of
     // the palette color do not get α twice. The encoding writes the clipping objects of the palette color coverages at
     // the resolution of the drawing (SymbolCoverage.GetClippingObjects(float)). In the rendering mode Inks, the color
-    // of the group in the colorant separation of each colorant is the share of the colorant in the palette color
-    // (InkComponents), and the group is composited in the blending color space of the colorant, with α and B.
+    // of the group in the colorant separation of each colorant is the share of the colorant in the ink of the palette
+    // color that the group writes (InkComponents), and the group is composited in the blending color space of the
+    // colorant, with α and B.
     public sealed class TransparencyGroup
     {
         private readonly SymColor color;
@@ -221,7 +222,7 @@ namespace PurplePen.MapModel
         // Make the transparency group of a palette color.
         // color: the palette color.
         // renderingMode: the rendering mode of the drawing.
-        // inkComponents: the colorants of the group, each with its share, which the rendering mode Inks writes.
+        // inkComponents: the components of the ink of the group, which the rendering mode Inks writes.
         // opacity: the opacity α of the palette color.
         // blendMode: the blend mode B that the overprint mode gives to the palette color.
         // resolution: the resolution of the drawing: the size of a pixel, in paper coordinates.
@@ -274,11 +275,12 @@ namespace PurplePen.MapModel
             get { return renderingMode; }
         }
 
-        // The colorants of the group, each with its share: the ink components of the palette color, those of a palette
-        // color without a spot definition from its color C, or the process colorants of C when the drawing has only the
-        // process colorants (RenderOptions.processInksOnly). In the rendering mode Inks, the group sets the colorant
-        // separation of each colorant by its share with α and B. A colorant that is not a component is left as it is,
-        // or erased when the palette color has the knockout (SymColor.Knockout).
+        // The components of the ink of the group: those of the ink of the spot colorants of plate printing of the
+        // palette color, or those of its ink of the CMYK process colorants of laser printing with the color matrix of
+        // the map, its color C, when it has none or when the drawing has only the process colorants
+        // (RenderOptions.processInksOnly). In the rendering mode Inks, the group sets the colorant separation of each
+        // colorant by its share with α and B. A colorant that is not a component is left as it is, or erased when the
+        // palette color has the knockout (SymColor.Knockout).
         public IReadOnlyList<InkComponent> InkComponents
         {
             get { return inkComponents; }

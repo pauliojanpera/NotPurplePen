@@ -1827,15 +1827,15 @@ namespace PurplePen.MapModel
             return AddColorAtIndex(index, new SymColor(name, ocadId, cyan, magenta, yellow, black, overprint));
         }
 
-        // Add a color that is in no map yet, at the given index. The colorants of its spot definition must be colorants
-        // of this map.
+        // Add a color that is in no map yet, at the given index. The colorants of its inks must be colorants of this
+        // map.
         public SymColor AddColorAtIndex(int index, SymColor color)
         {
             CheckWritable();
             Debug.Assert(!color.IsSpecialLayer);
 
-            if (color.HasSpotDefinition) {
-                foreach (InkComponent component in color.InkComponents) {
+            foreach (Ink ink in color.Inks) {
+                foreach (InkComponent component in ink.Components) {
                     if (!colorants.Contains(component.Colorant))
                         throw new MapUsageException(string.Format("Color '{0}' uses colorant '{1}', which is not a colorant of the map.", color.Name, component.Colorant.Name));
                 }
@@ -1877,7 +1877,7 @@ namespace PurplePen.MapModel
             if (index < 0 || colorant.IsProcessColorant)
                 throw new MapUsageException("Only a spot colorant of the map can be removed.");
             foreach (SymColor color in colors) {
-                if (color.HasSpotDefinition && color.InkComponents.Any(component => component.Colorant == colorant))
+                if (color.Inks.Any(ink => ink.Components.Any(component => component.Colorant == colorant)))
                     throw new MapUsageException(string.Format("Colorant '{0}' can't be removed; color '{1}' uses it.", colorant.Name, color.Name));
             }
 
@@ -2719,21 +2719,21 @@ namespace PurplePen.MapModel
         // writes none.
         private static readonly IReadOnlyList<InkComponent> noInkComponents = Array.AsReadOnly(new InkComponent[0]);
 
-        // The colorants that the transparency group of a palette color writes in the rendering mode Inks
-        // (TransparencyGroup.InkComponents): the ink components of a palette color with a spot definition, and
-        // otherwise, or when the drawing has only the process colorants, the process colorants with the CMYK values of
-        // its color C as their shares, as the color C is drawn in the rendering mode PaletteColorOrder.
+        // The ink components that the transparency group of a palette color writes in the rendering mode Inks
+        // (TransparencyGroup.InkComponents): those of its ink of the spot colorants of plate printing, and otherwise,
+        // or when the drawing has only the process colorants, those of its ink of the CMYK process colorants of laser
+        // printing with the color matrix of the map, which is its color C (SymColor.ColorValue), as the color C is
+        // drawn in the rendering mode PaletteColorOrder.
         // color: the palette color.
         // renderOpts: the render options of the drawing.
         private static IReadOnlyList<InkComponent> GetInkComponentsOfGroup(SymColor color, RenderOptions renderOpts)
         {
-            if (color.HasSpotDefinition && !renderOpts.processInksOnly)
-                return color.InkComponents;
+            Ink inkOfSpotColorants = color.GetInk(InkKind.SpotColorantsOfPlatePrinting);
+            if (inkOfSpotColorants != null && !renderOpts.processInksOnly)
+                return inkOfSpotColorants.Components;
 
             CmykColor cmyk = color.ColorValue;
-            return Array.AsReadOnly(new InkComponent[] {
-                new InkComponent(Colorant.Cyan, InkComponent.BoundFactor(cmyk.Cyan)), new InkComponent(Colorant.Magenta, InkComponent.BoundFactor(cmyk.Magenta)),
-                new InkComponent(Colorant.Yellow, InkComponent.BoundFactor(cmyk.Yellow)), new InkComponent(Colorant.Black, InkComponent.BoundFactor(cmyk.Black)) });
+            return Ink.ComponentsOfCmyk(cmyk.Cyan, cmyk.Magenta, cmyk.Yellow, cmyk.Black);
         }
 
         // The palette color coverages of the symbols of a palette separation that the rectangle of a drawing can show, in

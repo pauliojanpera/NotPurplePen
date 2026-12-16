@@ -507,8 +507,8 @@ namespace PurplePen
             get { return GetColorants(PaletteStack); }
         }
 
-        // The colorants of a palette stack: the process colorants, and then the spot colorants of its palette colors in
-        // the order of the stack, each once.
+        // The colorants of a palette stack: the process colorants, and then the other colorants of the inks of its palette
+        // colors, in the order of the stack, each once.
         // stack: the palette stack.
         private static IReadOnlyList<Colorant> GetColorants(PaletteStack stack)
         {
@@ -516,9 +516,11 @@ namespace PurplePen
             foreach (PaletteStackEntry entry in stack.Entries) {
                 if (entry.Kind != PaletteStackEntryKind.PaletteColor)
                     continue;
-                foreach (InkComponent component in entry.Color.InkComponents) {
-                    if (!colorants.Contains(component.Colorant))
-                        colorants.Add(component.Colorant);
+                foreach (Ink ink in entry.Color.Inks) {
+                    foreach (InkComponent component in ink.Components) {
+                        if (!colorants.Contains(component.Colorant))
+                            colorants.Add(component.Colorant);
+                    }
                 }
             }
             return colorants.AsReadOnly();

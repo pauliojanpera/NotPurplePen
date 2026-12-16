@@ -216,8 +216,9 @@ namespace PurplePen.Tests
         public async Task CoursePurpleFromTheMapIsTheInkOfThePurpleOfTheMap()
         {
             // The purple of the Mapper map of Lord Hill is its spot colorant PURPLE. The purple of the courses comes
-            // from the map, so the purple and the lower purple of the course map have the colorants of the purple of
-            // the map, the same colorant objects: in the palette stack they are the same colorant.
+            // from the map, so the purple and the lower purple of the course map take the ink of the spot colorants of
+            // plate printing of the purple of the map: its components, with the same colorant objects, so in the palette
+            // stack they are the same colorant.
             Assert.IsTrue(await controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\Lord Hill Feb 2024 - Final.ppen"), true), ui.output.ToString());
             CourseAppearance appearance = (CourseAppearance)controller.GetCourseAppearance().Clone();
             appearance.useDefaultPurple = true;
@@ -230,15 +231,17 @@ namespace PurplePen.Tests
 
             SymColor mapPurple = FindPurple.GetMapPurpleColor(mapDisplay, controller.GetCourseAppearance());
             Assert.IsNotNull(mapPurple, "the purple of the map");
-            Assert.IsTrue(mapPurple.HasSpotDefinition, "the spot definition of the purple of the map");
+            Ink mapPurpleInk = mapPurple.GetInk(InkKind.SpotColorantsOfPlatePrinting);
+            Assert.IsNotNull(mapPurpleInk, "the ink of the spot colorants of plate printing of the purple of the map");
 
             List<SymColor> coursePurples = ColorsOf(CourseMap(mapDisplay.PaletteStack))
                 .Where(color => color.Name == NormalCourseAppearance.courseColorName || color.Name == NormalCourseAppearance.lowerPurpleColorName).ToList();
             Assert.AreEqual(2, coursePurples.Count, "the purple and the lower purple of the course map");
             foreach (SymColor purple in coursePurples)
-                CollectionAssert.AreEqual(mapPurple.InkComponents.ToList(), purple.InkComponents.ToList(), $"the colorants of {purple.Name}");
+                CollectionAssert.AreEqual(mapPurpleInk.Components.ToList(), purple.GetInk(InkKind.SpotColorantsOfPlatePrinting).Components.ToList(),
+                                          $"the ink of the spot colorants of {purple.Name}");
 
-            Colorant purpleColorant = mapPurple.InkComponents[0].Colorant;
+            Colorant purpleColorant = mapPurpleInk.Components[0].Colorant;
             Assert.AreEqual(1, mapDisplay.Colorants.Count(colorant => colorant == purpleColorant), "the purple colorant among the colorants of the palette stack");
         }
 
@@ -268,7 +271,8 @@ namespace PurplePen.Tests
             mapDisplay.RenderingMode = RenderingMode.Inks;
             SymColor mapPurple = FindPurple.GetMapPurpleColor(mapDisplay, appearance);
             Assert.IsNotNull(mapPurple, "the purple of the map");
-            mapDisplay.HiddenColorants = Colorant.ProcessColorants.Concat(mapPurple.InkComponents.Select(component => component.Colorant)).ToList();
+            mapDisplay.HiddenColorants = Colorant.ProcessColorants
+                .Concat(mapPurple.GetInk(InkKind.SpotColorantsOfPlatePrinting).Components.Select(component => component.Colorant)).ToList();
 
             RectangleF bounds = mapDisplay.MapBounds;
             RectangleF area = new RectangleF(bounds.Left + bounds.Width / 2 - SizeOfDrawing / 2, bounds.Top + bounds.Height / 2 - SizeOfDrawing / 2,

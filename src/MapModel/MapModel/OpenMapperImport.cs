@@ -1379,7 +1379,8 @@ namespace PurplePen.MapModel
                 }
             }
 
-            // Add colors to the map.
+            // Add colors to the map. The CMYK value of a color is its ink of the CMYK process colorants of laser printing,
+            // and its spot color, or its composition of spot colors, is its ink of the spot colorants of plate printing.
             foreach (OpenMapperColor color in colors) {
                 // Use priority also as the OCAD id. Mapper has no blend modes.
                 SymColor symColor = new SymColor(color.name, (short)color.priority, color.c, color.m, color.y, color.k, false);

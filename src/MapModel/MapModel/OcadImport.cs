@@ -570,8 +570,9 @@ namespace PurplePen.MapModel
         }
 
         // Create the colorants and the SymColor objects in the map (OCAD 6 to 8), and also cache the colors in the
-        // colors array. The spot color separations are the spot colorants. The share of a color in a spot color
-        // separation is in half percents, from 0 to 200; 255 is no share.
+        // colors array. The spot color separations are the spot colorants. The CMYK value of a color is its ink of the
+        // CMYK process colorants of laser printing, and its shares in the spot color separations are its ink of the spot
+        // colorants of plate printing. A share is in half percents, from 0 to 200; 255 is no share.
         void CreateColors(OcadSymbolHeader symheader) {
             Colorant[] separationColorants = new Colorant[Math.Max(0, Math.Min((int) symheader.nColorSep, OcadSymbolHeader.MaxSeparations))];
             for (int i = 0; i < separationColorants.Length; ++i) {
@@ -635,8 +636,10 @@ namespace PurplePen.MapModel
             }
         }
 
-        // Create the SymColor objects in the map (OCAD 9 and later), and also cache them in the colors array. The
-        // transparency (t) is the opacity in percent, and the blend mode (b) is its name.
+        // Create the SymColor objects in the map (OCAD 9 and later), and also cache them in the colors array. The CMYK
+        // value of a color is its ink of the CMYK process colorants of laser printing, and its shares in the spot color
+        // separations are its ink of the spot colorants of plate printing. The transparency (t) is the opacity in
+        // percent, and the blend mode (b) is its name.
         void CreateColors(List<OcadParamString> paramStrings)
         {
             if (paramStrings == null)
