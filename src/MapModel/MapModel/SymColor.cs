@@ -34,7 +34,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Drawing;
 
@@ -60,13 +59,13 @@ namespace PurplePen.MapModel
     {
         // For OCAD and PDF purposes, we save the CMYK instead of the RGB.
         private SymLayer layer;
-        private CmykColor cmykColor;
+        private CmykColor cmykColor;        // The shares of the ink of the CMYK process colorants of laser printing.
         private bool overprint;
         private string name;
         private Map map;
 		private short ocadId;
-        private Ink spotInk;                                        // The spot ink that this palette color is, or null.
-        private ReadOnlyCollection<InkComponent> spotComposition;   // The spot inks of this palette color, or null.
+        private readonly Dictionary<ColoringTechnique, Ink> inks = new Dictionary<ColoringTechnique, Ink>();   // The inks, by their coloring technique.
+        private Colorant spotColorant;      // The spot colorant that this palette color is as such, or null.
         private float opacity = 1;
         private ColorBlendMode blendMode = ColorBlendMode.Normal;
         private bool knockout;
@@ -79,13 +78,14 @@ namespace PurplePen.MapModel
             this.layer = layer;
         }
 
-        // Make a color of the normal layer, with no spot definition.
+        // Make a color of the normal layer, with no spot definition. Its CMYK value is its ink of the CMYK process
+        // colorants of laser printing.
         public SymColor(string name, short ocadId, float cyan, float magenta, float yellow, float black, bool overprint)
             : this(SymLayer.Normal)
         {
             this.name = name;
             this.ocadId = ocadId;
-            this.cmykColor = CmykColor.FromCmyk(cyan, magenta, yellow, black);
+            KeepCmykValueAsInk(cyan, magenta, yellow, black);
             this.overprint = overprint;
         }
 
@@ -140,8 +140,10 @@ namespace PurplePen.MapModel
             this.overprint = other.overprint;
 			this.name = other.name;
 			this.ocadId = other.ocadId;
-            this.spotInk = other.spotInk;
-            this.spotComposition = other.spotComposition;
+            this.inks.Clear();
+            foreach (KeyValuePair<ColoringTechnique, Ink> pair in other.inks)
+                this.inks.Add(pair.Key, pair.Value);
+            this.spotColorant = other.spotColorant;
             this.opacity = other.opacity;
             this.blendMode = other.blendMode;
             this.knockout = other.knockout;
@@ -154,7 +156,7 @@ namespace PurplePen.MapModel
 			this.name = name;
 			this.ocadId = ocadId;
             this.overprint = overprint;
-            this.cmykColor = CmykColor.FromCmyk(cyan, magenta, yellow, black);
+            KeepCmykValueAsInk(cyan, magenta, yellow, black);
         }
 
         public void FreeGdiObjects()
@@ -173,7 +175,17 @@ namespace PurplePen.MapModel
 			Debug.Assert(map == null, "Cannot change color after being attached to a map");
 
             Debug.Assert(!IsSpecialLayer);
-            this.cmykColor = CmykColor.FromCmyk(cyan, magenta, yellow, black);
+            KeepCmykValueAsInk(cyan, magenta, yellow, black);
+        }
+
+        // Keep a CMYK value as the ink of the CMYK process colorants of laser printing of this palette color, named as
+        // the palette color. A value outside the range from 0 to 1 is bounded to it, as a share of an ink is.
+        private void KeepCmykValueAsInk(float cyan, float magenta, float yellow, float black)
+        {
+            Ink ink = Ink.FromCmyk(name ?? "", cyan, magenta, yellow, black);
+            inks[ColoringTechnique.LaserPrinting] = ink;
+            cmykColor = CmykColor.FromCmyk(ink.ShareOf(Colorant.Cyan), ink.ShareOf(Colorant.Magenta), ink.ShareOf(Colorant.Yellow),
+                                           ink.ShareOf(Colorant.Black));
         }
 
 		public void GetCMYK(out float cyan, out float magenta, out float yellow, out float black) {
@@ -260,10 +272,11 @@ namespace PurplePen.MapModel
             }
         }
 
-        // Whether this palette color erases the inks below it that it has no component for, as the knockout of a color of
-        // OpenOrienteering Mapper erases them in its ink separations. Without it, such an ink is left as it is. The
-        // rendering mode Inks applies it (RenderingMode.Inks). It is apart from the overprint flag: the Mapper import gives
-        // it to a palette color with a spot definition whose knockout is on, and OCAD has no such flag.
+        // Whether this palette color erases the colorants below it that it has no component for, as the knockout of a
+        // color of OpenOrienteering Mapper erases them in its colorant separations. Without it, such a colorant is left
+        // as it is. The rendering mode Colorants applies it (RenderingMode.Colorants). It is apart from the overprint
+        // flag: the Mapper import gives it to a palette color with a spot definition whose knockout is on, and OCAD has
+        // no such flag.
         public bool Knockout
         {
             get { return knockout; }
@@ -275,71 +288,89 @@ namespace PurplePen.MapModel
             }
         }
 
-        // The inks of this palette color, each with its factor. A palette color without a spot definition is made of
-        // the four process inks, with its CMYK values as their factors. A palette color that is a spot ink as such is
-        // that ink at full tone. An ink that is not in the list is not a component of the palette color, which is not
-        // the same as a component with the factor 0. A special layer has no inks.
-        public IReadOnlyList<InkComponent> InkComponents
+        // The ink of a coloring technique of this palette color, or null when it has none of the technique. A palette
+        // color of the normal layer has an ink of the CMYK process colorants of laser printing, whose shares are its
+        // CMYK value (CmykColor), and a palette color with a spot definition has an ink of the spot colorants of plate
+        // printing. A user of the colorants of the palette color takes the ink of the coloring technique of its target.
+        // A special layer has no inks.
+        // coloringTechnique: the coloring technique of the ink.
+        public Ink GetInk(ColoringTechnique coloringTechnique)
+        {
+            Ink ink;
+            return inks.TryGetValue(coloringTechnique, out ink) ? ink : null;
+        }
+
+        // The inks of this palette color, one of each coloring technique that it has, in the order of the coloring
+        // techniques (Ink.ColoringTechniques).
+        public IEnumerable<Ink> Inks
         {
             get
             {
-                if (spotInk != null)
-                    return Array.AsReadOnly(new InkComponent[] { new InkComponent(spotInk, 1) });
-                else if (spotComposition != null)
-                    return spotComposition;
-                else if (IsSpecialLayer)
-                    return Array.AsReadOnly(new InkComponent[0]);
-                else
-                    return Array.AsReadOnly(new InkComponent[] {
-                        new InkComponent(Ink.Cyan, cmykColor.Cyan), new InkComponent(Ink.Magenta, cmykColor.Magenta),
-                        new InkComponent(Ink.Yellow, cmykColor.Yellow), new InkComponent(Ink.Black, cmykColor.Black) });
+                foreach (ColoringTechnique coloringTechnique in Ink.ColoringTechniques) {
+                    Ink ink;
+                    if (inks.TryGetValue(coloringTechnique, out ink))
+                        yield return ink;
+                }
             }
         }
 
-        // Does this palette color have a spot definition: is it a spot ink as such, or made of spot inks? A palette
-        // color without one is made of the process inks.
+        // Does this palette color have a spot definition, its ink of the spot colorants of plate printing: is it a spot
+        // colorant as such, or made of spot colorants?
         public bool HasSpotDefinition
         {
-            get { return spotInk != null || spotComposition != null; }
+            get { return inks.ContainsKey(ColoringTechnique.PlatePrinting); }
         }
 
-        // The spot ink that this palette color is as such, at full tone, or null if it is not one.
-        public Ink SpotInk
+        // The spot colorant that this palette color is as such, at full tone, or null if it is not one.
+        public Colorant SpotColorant
         {
-            get { return spotInk; }
+            get { return spotColorant; }
         }
 
-        // Makes this palette color the given spot ink as such, at full tone. Null leaves it without a spot definition.
-        public void SetSpotInk(Ink ink)
+        // Makes this palette color the given spot colorant as such, at full tone: its ink of the spot colorants of
+        // plate printing is the colorant alone, at the share 1. Null leaves it without a spot definition.
+        public void SetSpotColorant(Colorant colorant)
         {
-            Debug.Assert(map == null, "Cannot change inks after being attached to a map");
+            Debug.Assert(map == null, "Cannot change colorants after being attached to a map");
             Debug.Assert(!IsSpecialLayer);
-            if (ink != null && ink.IsProcessInk)
-                throw new ArgumentException("A spot definition is made of spot inks.", "ink");
+            if (colorant != null && colorant.IsProcessColorant)
+                throw new ArgumentException("A spot definition is made of spot colorants.", "colorant");
 
-            spotInk = ink;
-            spotComposition = null;
+            SetInkOfSpotColorants((colorant != null) ? new InkComponent[] { new InkComponent(colorant, 1) } : null);
+            spotColorant = colorant;
         }
 
-        // Makes this palette color a composition of the given spot ink components. An ink that is in the list more than
-        // once keeps its first factor. Null or an empty list leaves the palette color without a spot definition.
+        // Makes this palette color a composition of the given components of spot colorants: its ink of the spot
+        // colorants of plate printing. A colorant that is in the list more than once keeps its first factor. Null or an
+        // empty list leaves the palette color without a spot definition.
         public void SetSpotComposition(IEnumerable<InkComponent> components)
         {
-            Debug.Assert(map == null, "Cannot change inks after being attached to a map");
+            Debug.Assert(map == null, "Cannot change colorants after being attached to a map");
             Debug.Assert(!IsSpecialLayer);
 
             List<InkComponent> distinctComponents = new List<InkComponent>();
             if (components != null) {
                 foreach (InkComponent component in components) {
-                    if (component.Ink == null || component.Ink.IsProcessInk)
-                        throw new ArgumentException("A spot definition is made of spot inks.", "components");
-                    if (!distinctComponents.Exists(existing => existing.Ink == component.Ink))
+                    if (component.Colorant == null || component.Colorant.IsProcessColorant)
+                        throw new ArgumentException("A spot definition is made of spot colorants.", "components");
+                    if (!distinctComponents.Exists(existing => existing.Colorant == component.Colorant))
                         distinctComponents.Add(component);
                 }
             }
 
-            spotInk = null;
-            spotComposition = (distinctComponents.Count > 0) ? distinctComponents.AsReadOnly() : null;
+            SetInkOfSpotColorants(distinctComponents);
+            spotColorant = null;
+        }
+
+        // Keep the components of spot colorants as the ink of the spot colorants of plate printing of this palette
+        // color, named as the palette color, or keep no such ink when there are none.
+        // components: the components, each colorant once, or null.
+        private void SetInkOfSpotColorants(IReadOnlyCollection<InkComponent> components)
+        {
+            if (components != null && components.Count > 0)
+                inks[ColoringTechnique.PlatePrinting] = new Ink(name ?? "", ColoringTechnique.PlatePrinting, components);
+            else
+                inks.Remove(ColoringTechnique.PlatePrinting);
         }
 
         public override string ToString()

@@ -1,81 +1,96 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 
 namespace PurplePen.MapModel
 {
-    using PurplePen.Graphics2D;
-
-    // The halftone screen of an ink: its frequency in lines per inch, and its angle in degrees.
-    public struct InkScreen : IEquatable<InkScreen>
+    // A coloring technique: a way to print the colors, which gives the colorants that its inks use. A palette color keeps
+    // one ink of each coloring technique (SymColor.GetInk), and a user of its colorants takes the ink of the coloring
+    // technique of its target.
+    public enum ColoringTechnique
     {
-        public readonly float Frequency;
-        public readonly float Angle;
-
-        public InkScreen(float frequency, float angle)
-        {
-            Frequency = frequency;
-            Angle = angle;
-        }
-
-        public bool Equals(InkScreen other)
-        {
-            return Frequency == other.Frequency && Angle == other.Angle;
-        }
-
-        public override bool Equals(object obj)
-        {
-            return obj is InkScreen && Equals((InkScreen) obj);
-        }
-
-        public override int GetHashCode()
-        {
-            return Frequency.GetHashCode() ^ (Angle.GetHashCode() * 31);
-        }
-
-        public override string ToString()
-        {
-            return string.Format("{0} lpi at {1} degrees", Frequency, Angle);
-        }
+        LaserPrinting,   // The ideal laser printer: its inks are made of the process colorants C, M, Y and K.
+        PlatePrinting,   // Plate printing: its inks are made of the spot inks of its plates.
     }
 
-    // A printing ink: the colorant of one ink separation of a print. A palette color (SymColor) is made of inks.
-    // The four process inks always exist, and a map adds its spot inks to them. An ink does not change after it
-    // is made, so that maps can share it. Its identity is the object: two inks with the same name are two inks.
+    // An ink: a printing ink, approximated with the colorants of its coloring technique as a mixture of them, each with
+    // its share (InkComponent). An ink of the CMYK process colorants of laser printing has a share of each of the four
+    // process colorants, which are its CMYK appearance, and an ink of the spot colorants of plate printing has only spot
+    // colorants. An ink does not change after it is made, so that palette colors can share it. Its identity is the
+    // object: two inks with the same name and the same shares are two inks.
     public sealed class Ink
     {
-        public static readonly Ink Cyan = new Ink("Cyan", CmykColor.FromCmyk(1, 0, 0, 0), null, true);
-        public static readonly Ink Magenta = new Ink("Magenta", CmykColor.FromCmyk(0, 1, 0, 0), null, true);
-        public static readonly Ink Yellow = new Ink("Yellow", CmykColor.FromCmyk(0, 0, 1, 0), null, true);
-        public static readonly Ink Black = new Ink("Black", CmykColor.FromCmyk(0, 0, 0, 1), null, true);
-
-        // The process inks, in the order cyan, magenta, yellow, black.
-        public static readonly ReadOnlyCollection<Ink> ProcessInks = Array.AsReadOnly(new Ink[] { Cyan, Magenta, Yellow, Black });
+        // The coloring techniques, in the order of their values.
+        public static readonly ReadOnlyCollection<ColoringTechnique> ColoringTechniques =
+            Array.AsReadOnly((ColoringTechnique[])Enum.GetValues(typeof(ColoringTechnique)));
 
         private readonly string name;
-        private readonly CmykColor appearance;
-        private readonly InkScreen? screen;
-        private readonly bool isProcessInk;
+        private readonly ColoringTechnique coloringTechnique;
+        private readonly ReadOnlyCollection<InkComponent> components;
 
-        // Make a spot ink.
-        // name: the name of the ink, which a format can use to refer to it.
-        // appearance: the CMYK value that shows the ink at full tone.
-        // screen: the halftone screen of the ink, or null where none is defined.
-        public Ink(string name, CmykColor appearance, InkScreen? screen)
-            : this(name, appearance, screen, false)
-        {
-        }
-
-        private Ink(string name, CmykColor appearance, InkScreen? screen, bool isProcessInk)
+        // Make an ink.
+        // name: the name of the ink.
+        // coloringTechnique: the coloring technique of the ink, which gives the colorants that it can have.
+        // components: the colorants of the ink, each with its share, each colorant once. An ink of the CMYK process
+        //   colorants of laser printing has each of the four process colorants.
+        public Ink(string name, ColoringTechnique coloringTechnique, IEnumerable<InkComponent> components)
         {
             if (name == null)
-                throw new ArgumentNullException("name");
-            if (appearance == null)
-                throw new ArgumentNullException("appearance");
+                throw new ArgumentNullException(nameof(name));
+            if (components == null)
+                throw new ArgumentNullException(nameof(components));
+
+            List<InkComponent> list = new List<InkComponent>();
+            foreach (InkComponent component in components) {
+                if (component.Colorant == null)
+                    throw new ArgumentException("An ink component has a colorant.", nameof(components));
+                if (!IsColorantOfColoringTechnique(component.Colorant, coloringTechnique))
+                    throw new ArgumentException(string.Format("Colorant '{0}' is not a colorant of the coloring technique {1}.", component.Colorant.Name, coloringTechnique), nameof(components));
+                if (list.Exists(existing => existing.Colorant == component.Colorant))
+                    throw new ArgumentException(string.Format("Colorant '{0}' is in the ink more than once.", component.Colorant.Name), nameof(components));
+                list.Add(component);
+            }
+            if (coloringTechnique == ColoringTechnique.LaserPrinting && list.Count != Colorant.ProcessColorants.Count)
+                throw new ArgumentException("An ink of the CMYK process colorants of laser printing has each of the four process colorants.", nameof(components));
 
             this.name = name;
-            this.appearance = appearance;
-            this.screen = screen;
-            this.isProcessInk = isProcessInk;
+            this.coloringTechnique = coloringTechnique;
+            this.components = list.AsReadOnly();
+        }
+
+        // Make the ink of the CMYK process colorants of laser printing whose shares are a CMYK value. A value outside
+        // the range from 0 to 1 is bounded to it (InkComponent.BoundFactor).
+        // name: the name of the ink.
+        // cyan, magenta, yellow, black: the shares of the process colorants.
+        public static Ink FromCmyk(string name, float cyan, float magenta, float yellow, float black)
+        {
+            return new Ink(name, ColoringTechnique.LaserPrinting, ComponentsOfCmyk(cyan, magenta, yellow, black));
+        }
+
+        // The components of the process colorants whose shares are a CMYK value, in the order cyan, magenta, yellow,
+        // black. A value outside the range from 0 to 1 is bounded to it (InkComponent.BoundFactor).
+        // cyan, magenta, yellow, black: the shares of the process colorants.
+        public static IReadOnlyList<InkComponent> ComponentsOfCmyk(float cyan, float magenta, float yellow, float black)
+        {
+            return Array.AsReadOnly(new InkComponent[] {
+                new InkComponent(Colorant.Cyan, InkComponent.BoundFactor(cyan)), new InkComponent(Colorant.Magenta, InkComponent.BoundFactor(magenta)),
+                new InkComponent(Colorant.Yellow, InkComponent.BoundFactor(yellow)), new InkComponent(Colorant.Black, InkComponent.BoundFactor(black)) });
+        }
+
+        // Whether an ink of a coloring technique can have a colorant: the process colorants in an ink of laser printing,
+        // and the spot colorants in an ink of plate printing.
+        // colorant: the colorant.
+        // coloringTechnique: the coloring technique of the ink.
+        public static bool IsColorantOfColoringTechnique(Colorant colorant, ColoringTechnique coloringTechnique)
+        {
+            switch (coloringTechnique) {
+                case ColoringTechnique.LaserPrinting:
+                    return colorant.IsProcessColorant;
+                case ColoringTechnique.PlatePrinting:
+                    return !colorant.IsProcessColorant;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(coloringTechnique), coloringTechnique, "The coloring technique of an ink is a value of ColoringTechnique.");
+            }
         }
 
         public string Name
@@ -83,22 +98,28 @@ namespace PurplePen.MapModel
             get { return name; }
         }
 
-        // The CMYK value that shows the ink at full tone.
-        public CmykColor Appearance
+        // The coloring technique of the ink, which gives the colorants that it uses.
+        public ColoringTechnique ColoringTechnique
         {
-            get { return appearance; }
+            get { return coloringTechnique; }
         }
 
-        // The halftone screen of the ink, or null where none is defined.
-        public InkScreen? Screen
+        // The colorants of the ink, each with its share. A colorant that is not in the list is not a component of the
+        // ink, which is not the same as a component with the share 0.
+        public IReadOnlyList<InkComponent> Components
         {
-            get { return screen; }
+            get { return components; }
         }
 
-        // Is this one of the four process inks?
-        public bool IsProcessInk
+        // The share of a colorant in the ink, or 0 when the colorant is not a component of the ink.
+        // colorant: the colorant.
+        public float ShareOf(Colorant colorant)
         {
-            get { return isProcessInk; }
+            foreach (InkComponent component in components) {
+                if (component.Colorant == colorant)
+                    return component.Factor;
+            }
+            return 0;
         }
 
         public override string ToString()
@@ -107,22 +128,22 @@ namespace PurplePen.MapModel
         }
     }
 
-    // The share of one ink in a palette color: the ink, and the factor of its full tone, from 0 to 1. A factor of 0 is
-    // a component: it erases the ink where the palette color is drawn. An ink that is not a component of a palette
-    // color leaves the ink as it is.
+    // The share of one colorant in an ink: the colorant, and the factor of its full tone, from 0 to 1. A component with
+    // the factor 0 erases the colorant where the ink is drawn. A colorant that is not a component of an ink is left as
+    // it is.
     public struct InkComponent : IEquatable<InkComponent>
     {
-        public readonly Ink Ink;
+        public readonly Colorant Colorant;
         public readonly float Factor;
 
-        public InkComponent(Ink ink, float factor)
+        public InkComponent(Colorant colorant, float factor)
         {
-            if (ink == null)
-                throw new ArgumentNullException("ink");
+            if (colorant == null)
+                throw new ArgumentNullException("colorant");
             if (!(factor >= 0 && factor <= 1))
                 throw new ArgumentOutOfRangeException("factor", factor, "The factor of an ink component is from 0 to 1.");
 
-            Ink = ink;
+            Colorant = colorant;
             Factor = factor;
         }
 
@@ -137,7 +158,7 @@ namespace PurplePen.MapModel
 
         public bool Equals(InkComponent other)
         {
-            return Ink == other.Ink && Factor == other.Factor;
+            return Colorant == other.Colorant && Factor == other.Factor;
         }
 
         public override bool Equals(object obj)
@@ -147,12 +168,12 @@ namespace PurplePen.MapModel
 
         public override int GetHashCode()
         {
-            return (Ink == null ? 0 : Ink.GetHashCode()) ^ Factor.GetHashCode();
+            return (Colorant == null ? 0 : Colorant.GetHashCode()) ^ Factor.GetHashCode();
         }
 
         public override string ToString()
         {
-            return string.Format("{0} {1}", Ink, Factor);
+            return string.Format("{0} {1}", Colorant, Factor);
         }
     }
 }
