@@ -80,10 +80,10 @@ The section "Words that are not names" lists the words that are not used as name
 
 - **`SymColor`** · palettiväri · *palette color* — A color of the normal layer (`SymLayer.Normal`). A palette color has
   a color or ink components, an opacity, a blend mode, a knockout and a priority. Upstream calls it a color, and the
-  comments of upstream also call the colors layers. A palette color has one ink for each set of colorants, and a user
-  of its colorants selects the ink of the kind that its target format uses (decision of Dec 15). The palette color
-  order, PDF and SVG use its ink of the process colorants, and the exports to OCAD and Mapper write the shares of this
-  ink as the CMYK value of the palette color.
+  comments of upstream also call the colors layers. A palette color keeps its inks by their kind, one ink for each
+  kind, and a user of its colorants takes the ink of the kind that its target format uses (decision of Dec 15). The
+  palette color order, PDF and SVG use its ink of the process colorants, and the exports to OCAD and Mapper write the
+  shares of this ink as the CMYK value of the palette color.
 - **`PaletteStack`** · palettipino, palettijärjestys, prioriteetti · *palette stack, palette order, priority* — The
   transparency groups of the palette colors in palette order, and the order in which pass 2 composites them. The colors
   of a map are `Map.AllColors`, and upstream draws them from the lowest to the highest. One palette stack is for all the
@@ -122,9 +122,10 @@ The section "Words that are not names" lists the words that are not used as name
   an OCAD map, B = Darken is the larger share of each ink, and not the RGB minimum.
 - **`Colorant`** (proposed name) · väriaine · *colorant* — A concrete colorant that a printing method uses in its job.
   The ideal laser printer has the four process colorants. In plate printing, the colorants are the spot inks of the
-  plates of the job, and the process colorants where the job uses them. A colorant of plate printing keeps its screen
-  frequency and angle (`InkScreen`), and the depth reduction method of an ink is in addition to it. The decision of
-  Dec 15 separates the colorant from the ink in the code.
+  plates of the job, and the process colorants where the job uses them. A colorant can have a depth reduction method:
+  the screen frequency and angle of a colorant of plate printing (`InkScreen`) are its threshold method, and the
+  process colorants can have methods of their own (decision of Dec 16). The decision of Dec 15 separates the colorant
+  from the ink in the code (draft 051).
 - **prosessiväri** · *process colorant* — A colorant C, M, Y or K of the ideal laser printer. The TIFF of the image
   export writes a plane of 1 bit for each process colorant (`ExportBitmap.CreateSeparatedTiff`). Plate printing that
   uses the process colorants prints each from a plate of its own.
@@ -134,14 +135,17 @@ The section "Words that are not names" lists the words that are not used as name
 - **`Ink`** (work) · muste · *ink* — A mixture of colorants, apart from the palette color (decision of Dec 15). An ink
   approximates a printing ink with its shares of the colorants of a printing method, and with its depth reduction method
   (`DepthReductionMethod`, draft 031), which applies to the whole mixture. With the ideal laser printer, the shares are
-  the CMYK appearance of the ink (`Appearance`). Two inks can have the same appearance. A palette color has one ink for
-  each set of colorants, and a tint is an ink of its own. To print with the laser printer, a palette color needs an ink
-  of the process colorants. A palette color without a named ink of the process colorants gets an ink of its own: the
-  CMYK value from the source of the palette color, for example from an OCAD or Mapper file, with the default method of
-  the export. Whether that ink is derived from another ink of the palette color, for example from its ink of plate
-  printing, is a separate choice, as the evaluation of spot colors in Mapper. In the code, an `Ink` is also a spot
-  ink, with a name (`Name`), and with a screen frequency and angle where they are defined (`Screen`, `InkScreen`). A
-  spot ink can be a palette color by itself, at full tint (`SymColor.SpotInk`).
+  the CMYK appearance of the ink (`Appearance`). Two inks can have the same appearance. A palette color keeps one ink
+  of each kind, and a tint is an ink of its own. To print with the laser printer, a palette color needs an ink of the
+  process colorants. A palette color without a named ink of the process colorants gets an ink of its own: the CMYK
+  value from the source of the palette color, for example from an OCAD or Mapper file. Whether that ink is derived
+  from another ink of the palette color, for example from its ink of plate printing, is a separate choice, as the
+  evaluation of spot colors in Mapper. An ink without a method uses the methods of its colorants (decision of Dec 16).
+  In the code, an `Ink` is also a spot ink, with a name (`Name`), and with a screen frequency and angle where they are
+  defined (`Screen`, `InkScreen`). A spot ink can be a palette color by itself, at full tint (`SymColor.SpotInk`).
+- **mustelaji** · *kind of ink* — The set of colorants that an ink uses, for example the process colorants of the laser
+  printer or the colorants of a job of plate printing. A palette color keeps one ink of each kind, and a user of its
+  colorants takes the ink by its kind (decision of Dec 16).
 - **`Ink.ProcessInks`** · prosessimuste · *process ink* — The four inks C, M, Y and K, which always exist. Each has a
   share of 100 % of one process colorant. Now a palette color without a spot definition consists of them, with its CMYK
   values as the factors. The decision of Dec 15 gives such a palette color an ink of its own (`Ink`).
