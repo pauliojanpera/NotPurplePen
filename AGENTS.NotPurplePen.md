@@ -66,7 +66,7 @@ What the change does, and what in the code made it necessary. Not why someone wo
 
 ## How the work is done
 
-- **Language.** The documents are in Simplified Technical English, with lines of at most 120 characters and LF line endings. A word that the glossary (`doc/devdocs/PaletteStack/Glossary.md`) does not have gets an entry before a ticket that uses it goes for approval.
+- **Language.** The documents are in Simplified Technical English, with each paragraph, list item and quote on one line, and with LF line endings. A word that the glossary (`doc/devdocs/PaletteStack/Glossary.md`) does not have gets an entry before a ticket that uses it goes for approval.
 - **A cloud session.**
   - Clone the repository with `git clone --filter=blob:none`, and make a worktree for each branch. Push with `git -c push.negotiate=true push origin <branch>`. A `git log -S` in a partial clone fetches the blobs of the whole history, and takes too long.
   - With `dot.net`, `builds.dotnet.microsoft.com` and `api.nuget.org` allowed, `dotnet-install.sh --channel 10.0 --install-dir ~/.dotnet` installs the SDK. The SDK is `~/.dotnet/dotnet`, outside `PATH`.
