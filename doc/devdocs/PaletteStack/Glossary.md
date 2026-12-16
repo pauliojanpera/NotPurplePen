@@ -82,8 +82,8 @@ The section "Words that are not names" lists the words that are not used as name
   a color or ink components, an opacity, a blend mode, a knockout and a priority. Upstream calls it a color, and the
   comments of upstream also call the colors layers. A palette color keeps its inks by their kind, one ink for each
   kind, and a user of its colorants takes the ink of the kind that its target format uses (decision of Dec 15). The
-  palette color order, PDF and SVG use its ink of the process colorants, and the exports to OCAD and Mapper write the
-  shares of this ink as the CMYK value of the palette color.
+  palette color order, PDF and SVG use its ink of the CMYK process colorants of laser printing, and the exports to OCAD
+  and Mapper write the shares of this ink as the CMYK value of the palette color.
 - **`PaletteStack`** · palettipino, palettijärjestys, prioriteetti · *palette stack, palette order, priority* — The
   transparency groups of the palette colors in palette order, and the order in which pass 2 composites them. The colors
   of a map are `Map.AllColors`, and upstream draws them from the lowest to the highest. One palette stack is for all the
@@ -137,11 +137,11 @@ The section "Words that are not names" lists the words that are not used as name
   (`DepthReductionMethod`, draft 031), which applies to the whole mixture. With the ideal laser printer, the shares are
   the CMYK appearance of the ink (`Appearance`). Two inks can have the same appearance. A palette color keeps one ink
   of each kind, and a tint is an ink of its own. The ink of a kind can be derived from the ink of another kind: for
-  example an ink of the process colorants from an ink of the colorants of plate printing, as the evaluation of spot
-  colors in Mapper, or the reverse where it is possible (decision of Dec 16). To print with the laser printer, a
-  palette color needs an ink of the process colorants. The CMYK value of a color in an OCAD or Mapper file is where the
-  CMYK values of the ink of the process colorants of the palette color are kept. An ink without a method uses the
-  methods of its colorants (decision of Dec 16).
+  example an ink of the CMYK process colorants of laser printing from an ink of the spot colorants of plate printing,
+  as the evaluation of spot colors in Mapper, or the reverse where it is possible (decision of Dec 16). To print with
+  the laser printer, a palette color needs an ink of the CMYK process colorants of laser printing. The CMYK value of a
+  color in an OCAD or Mapper file is where the palette color keeps the CMYK values of this ink. An ink without a method
+  uses the methods of its colorants (decision of Dec 16).
   In the code, an `Ink` is also a spot ink, with a name (`Name`), and with a screen frequency and angle where they are
   defined (`Screen`, `InkScreen`). A spot ink can be a palette color by itself, at full tint (`SymColor.SpotInk`).
 - **mustelaji** · *kind of ink* — The set of colorants that an ink uses, for example the process colorants of the laser
@@ -790,7 +790,8 @@ encodings make themselves.
   which each palette color composites as one color, in palette order. The Skia encoding converts the color C of each
   palette color with the color conversion of the drawing, and blends in RGB, as upstream draws. The PDF and SVG
   encodings draw only this mode. The View menu calls it *Palette Color Order* (*Paletin värijärjestys*). In the model
-  of Dec 15, this mode draws a palette color with its ink of the process colorants in place of its color C.
+  of Dec 15, this mode draws a palette color with its ink of the CMYK process colorants of laser printing in place of
+  its color C.
 - **`RenderingMode.Inks`** (work) · musteet, musteittainen piirtotila · *inks* — The rendering mode in which the palette
   colors split into their inks (`TransparencyGroup.InkComponents`), and the coverage of each ink is its ink separation.
   The group of a palette color composites in the blending color space of each of its inks. The shares of the visible
@@ -964,7 +965,9 @@ encodings make themselves.
 - **litistys, litistäminen** · *flattening* — Not a term without a qualifier. The terms are *läpinäkyvyyden litistys* ·
   *transparency flattening* and *polun litistäminen* · *path flattening*.
 - **lasermuste** · *laser ink* — Not used, because plate printing has no counterpart to it (decision of Dec 16). The
-  term is *prosessivärejä käyttävä muste* · *ink of the process colorants*.
+  terms are *lasertulostuksen CMYK-prosessiväreistä koostuva muste* · *ink of the CMYK process colorants of laser
+  printing* and its counterpart *levypainon spottiväriaineista koostuva muste* · *ink of the spot colorants of plate
+  printing*.
 - **muunnos** · *transformation, conversion* — Too generic to be a term without a qualifier, as *malli* is. The terms
   are *affiininen muunnos* · *affine transformation*, for example M, L, E and the steps of a placement, and
   *kanavamuunnos* · *channel conversion*.
