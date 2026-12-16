@@ -1,6 +1,6 @@
 # Vector graphics architecture of the palette stack
 
-> This is a working document converted from `Palette_Layer_Vector_Graphics_Specification_Revised.docx`. This specification was never the basis of NotPurplePen. Rather this is the reference for an architecture change of upstream's `Map` and its consumers, to be later on integrated into NotPurplePen. Where NotPurplePen already knows how to take `Map` and its consumers further, this specification does not bind as such, and the knowledge can be used to develop this specification further. By default, the branch feature/multiply-blending is the oracle of this work. That branch is an oracle of the appearance only, not a model of the implementation. The goal of this work is the architecture that this specification separates: pass 1 makes the palette separations and their palette cutters, and pass 2 composites them. feature/multiply-blending gets its appearance in another way: it blends an ink as a layer around the drawing of the symbols. Where this specification leaves room to do the same, the room is not meant. The work does not read the code of that branch. OCAD and OpenOrienteering Mapper are the authorities on the appearance of the files that they export from their own maps: the normal export and the ink separations. An export is an authority only on the functions that it implements, and not where the work finds a bug in it. A view of the programs is not an authority, and neither is a simulation that a view or an export applies, for example the overprinting simulation of Mapper and the spot color view of OCAD. A screenshot of a view can stand in for an export where the program draws both with the same code. The rendering modes of this work are its own design.
+> This is a working document converted from `Palette_Layer_Vector_Graphics_Specification_Revised.docx`. This specification was never the basis of NotPurplePen. Rather this is the reference for an architecture change of upstream's `Map` and its consumers, to be later on integrated into NotPurplePen. Where NotPurplePen already knows how to take `Map` and its consumers further, this specification does not bind as such, and the knowledge can be used to develop this specification further. By default, the branch feature/multiply-blending is the oracle of this work. That branch is an oracle of the appearance only, not a model of the implementation. The goal of this work is the architecture that this specification separates: pass 1 makes the palette separations and their palette cutters, and pass 2 composites them. feature/multiply-blending gets its appearance in another way: it blends a colorant as a layer around the drawing of the symbols. Where this specification leaves room to do the same, the room is not meant. The work does not read the code of that branch. OCAD and OpenOrienteering Mapper are the authorities on the appearance of the files that they export from their own maps: the normal export and the colorant separations. An export is an authority only on the functions that it implements, and not where the work finds a bug in it. A view of the programs is not an authority, and neither is a simulation that a view or an export applies, for example the overprinting simulation of Mapper and the spot color view of OCAD. A screenshot of a view can stand in for an export where the program draws both with the same code. The rendering modes of this work are its own design.
 
 Design specification / Cartographic rendering
 
@@ -28,7 +28,7 @@ Both applications draw by a table of colors in priority order, and not only by t
 
 ## Scope of equivalence
 
-The architecture keeps the palette color apart from the ink. It supports the direct compositing of the colors and the ink separations. RGB and CMYK are representations of a color, and not properties of a coverage. [1, 2, 4]
+The architecture keeps the palette color apart from its inks and from the colorants. It supports the direct compositing of the colors and the colorant separations. RGB and CMYK are representations of a color, and not properties of a coverage. [1, 2, 4]
 
 ## 01 / The structure of the passes
 
@@ -39,7 +39,7 @@ The architecture has three parts: the map side, the intermediate layer that pass
 | Unit | Part | Role |
 |---|---|---|
 | `Map` | Map side | The source. It keeps the ideal forms. |
-| `SymColor`, palette color | Map side | The color C, the opacity α, the blend mode B, the knockout, the ink components and the priority. |
+| `SymColor`, palette color | Map side | The color C, the opacity α, the blend mode B, the knockout, the inks and the priority. |
 | `CoveragePrototype`, coverage prototype | Map side | The coverage G in its origin-bound form: the full coverage, a hatching, or an area pattern of a `SymDef` in a palette color. |
 | `Symbol`, symbol | Map side | One object of a map, with its symbol key (`Symbol.Key`). |
 | `SymbolCoverage`, palette color coverage of a symbol | Intermediate layer | The coverage of one `Symbol` in one palette color with one G: the triple (`Symbol`, `SymColor`, G). |
@@ -78,11 +78,11 @@ In compositing, the alpha has two parts: the coverage and the opacity. This arch
 - The palette colors of a map are drawn by pass 2 only. The palette color order and the inks are the rendering modes of pass 2 (section 04).
 - An encoding writes its channel directly. `IGraphicsTarget` stays beside the palette stack, and it draws what does not belong to the palette stack.
 - One palette stack is for all the maps, the courses included.
-- The coverages and the compositing of the colors are at different levels of the architecture. The number of palette cutters can grow apart from the number of palette colors. The inks are independent of both.
+- The coverages and the compositing of the colors are at different levels of the architecture. The number of palette cutters can grow apart from the number of palette colors. The inks and the colorants are independent of both.
 
 ## 02 / The map side
 
-`Map` is the source, and it keeps the structure in its ideal form. This section gives what `Map` keeps: the palette colors and the inks, the symbol definitions and the symbols with their keys, the coverage prototypes and the ideal forms of the lines. It also gives what is beside the palette stack.
+`Map` is the source, and it keeps the structure in its ideal form. This section gives what `Map` keeps: the palette colors, their inks and the colorants, the symbol definitions and the symbols with their keys, the coverage prototypes and the ideal forms of the lines. It also gives what is beside the palette stack.
 
 ### The map and the ideal form
 
@@ -98,28 +98,31 @@ A palette color (`SymColor`) is a color of the normal layer (`SymLayer.Normal`).
 
 | Property | Meaning |
 |---|---|
-| C, color | A spatially constant color, independent of the color space. Upstream keeps a CMYK color (`CmykColor`). |
+| C, color | A spatially constant color, independent of the color space. Upstream keeps a CMYK color (`CmykColor`), which is the shares of the ink of the CMYK process colorants of laser printing of the palette color. |
 | α, opacity (`SymColor.Opacity`) | A spatially constant opacity. |
 | B, blend mode (`SymColor.BlendMode`) | The compositing operation (`ColorBlendMode`). |
-| Ink components (`SymColor.InkComponents`) | The inks of the palette color, each with its factor. |
-| Knockout (`SymColor.Knockout`) | The printing intent: keep the inks below, or remove them. |
+| Inks (`SymColor.GetInk`) | The inks of the palette color, one of each kind (`InkKind`). |
+| Knockout (`SymColor.Knockout`) | The printing intent: keep the colorants below, or remove them. |
 | Priority | The place of the palette color in the palette order. |
 
 - C, α and B belong to the palette color alone. The coverage prototype G and the affine transformation M give where the palette color takes part, and they do not belong to the palette color. Section 03 gives M.
 - The opacity of OCAD corresponds to α.
-- For an OCAD map, B = Darken is the larger share of each ink, and not the RGB minimum.
+- For an OCAD map, B = Darken is the larger share of each colorant, and not the RGB minimum.
 - The palette order is the order of `Map.AllColors`. Upstream draws the colors from the lowest to the highest.
 - The palette stack is the transparency groups of the palette colors in palette order. Pass 2 composites them in this order (section 04). One palette stack is for all the maps, the courses included.
 
 ### The inks
 
-- An ink (`Ink`) is a mixture of colorants, apart from the palette color. A colorant is a concrete colorant that a printing method uses in its job: the process colorants C, M, Y and K of the ideal laser printer, or the spot inks of the plates of plate printing. An ink approximates a printing ink with its shares of the colorants, and with its depth reduction method (`DepthReductionMethod`), which applies to the whole mixture. With the ideal laser printer, the shares are the CMYK appearance (`Appearance`). An ink has a name (`Name`). A colorant of plate printing keeps its screen frequency and angle where they are defined (`Screen`, `InkScreen`). In the code, an `Ink` is also a colorant of plate printing.
-- The process inks C, M, Y and K always exist (`Ink.ProcessInks`), and each has a share of 100 % of one process colorant. They are the same for all the maps, and they have no screen.
-- A palette color holds ink components (`SymColor.InkComponents`). Each ink component (`InkComponent`) has an ink and a factor from 0 to 1. A missing component and the factor 0 are different.
-- A palette color can refer to one ink at a factor, to a mixture of inks, or to a direct color. A palette color that has no spot definition consists of the process inks, with its CMYK values as the factors. A spot ink can be a palette color by itself, at full tint (`SymColor.SpotInk`).
-- The CMYK process colors are the case of four inks, and the spot inks extend it. RGB describes a direct color or a simulated appearance. [1, 4]
-- The overprint flag of an OCAD process color (`SymColor.OverPrint`) keeps the inks below. The knockout flag of OOM removes them. The two flags give inverse printing intents. The knockout is apart from α and from B. The Mapper import sets `SymColor.OverPrint` only for a color that has a spot definition and whose knockout is off, and `SymColor.Knockout` only for a color that has a spot definition and whose knockout is on. The other imports set no knockout. The course map gives the knockout to its palette colors that do not overprint. The overprint flag does not tell whether a palette color erases the inks that it has no component for: OCAD does not erase a spot ink that a color has no share of.
-- An ink separation is the coverage of one ink. A palette color with a missing share of an ink leaves the ink separation as it is. The share 0 % erases it, and a positive share sets the coverage. [1, 4, 12–13]
+- A colorant (`Colorant`) is a concrete colorant that a printing method uses in its job: the process colorants C, M, Y and K of the ideal laser printer, or the spot inks of the plates of plate printing. A colorant has a name (`Name`) and the CMYK value that shows it at full tone (`Appearance`). A colorant of plate printing keeps its screen frequency and angle where they are defined (`Screen`, `ColorantScreen`).
+- The process colorants C, M, Y and K always exist (`Colorant.ProcessColorants`). They are the same for all the maps, and they have no screen. A map adds its spot colorants to them (`Map.AllColorants`).
+- An ink (`Ink`) is a mixture of colorants, apart from the palette color. An ink approximates a printing ink with the colorants of its kind (`InkKind`), each with its share from 0 to 1 (`InkComponent`), and with its depth reduction method (`DepthReductionMethod`), which applies to the whole mixture. An ink has a name (`Name`). A missing component and the share 0 are different. Two inks can have the same shares.
+- The kind of an ink is the set of colorants that it uses. An ink of the CMYK process colorants of laser printing (`InkKind.CmykProcessColorantsOfLaserPrinting`) has a share of each of the four process colorants, and the shares are its CMYK appearance. An ink of the spot colorants of plate printing (`InkKind.SpotColorantsOfPlatePrinting`) has shares of spot colorants.
+- A palette color keeps its inks by their kind, one ink of each kind (`SymColor.GetInk`). A user of the colorants of a palette color takes the ink of the kind that its target uses. Each palette color has an ink of the CMYK process colorants of laser printing, and its CMYK value (`SymColor.CmykColor`) is the shares of this ink. A palette color with a spot definition has an ink of the spot colorants of plate printing. A spot colorant can be a palette color by itself, at full tint (`SymColor.SpotColorant`): the ink of the spot colorants of plate printing of the palette color is the colorant alone, at the share 1.
+- The CMYK value of a color in an OCAD or Mapper file is where the palette color keeps the shares of its ink of the CMYK process colorants of laser printing. The imports make this ink from the CMYK value, and the ink of the spot colorants of plate printing from the spot definition. A value outside the range from 0 to 1 is bounded to it. The exports write the shares of the ink of the CMYK process colorants of laser printing as the CMYK value of the color, and the ink of the spot colorants of plate printing as its spot definition.
+- The palette color order, PDF and SVG draw a palette color with its ink of the CMYK process colorants of laser printing. The rendering mode Inks draws it with its ink of the spot colorants of plate printing, or with its ink of the CMYK process colorants of laser printing when it has no spot definition (section 04).
+- The CMYK process colors are the case of the four process colorants, and the spot colorants extend it. RGB describes a direct color or a simulated appearance. [1, 4]
+- The overprint flag of an OCAD process color (`SymColor.OverPrint`) keeps the colorants below. The knockout flag of OOM removes them. The two flags give inverse printing intents. The knockout is apart from α and from B. The Mapper import sets `SymColor.OverPrint` only for a color that has a spot definition and whose knockout is off, and `SymColor.Knockout` only for a color that has a spot definition and whose knockout is on. The other imports set no knockout. The course map gives the knockout to its palette colors that do not overprint. The overprint flag does not tell whether a palette color erases the colorants that its ink has no component for: OCAD does not erase a spot colorant that a color has no share of.
+- A colorant separation is the coverage of one colorant. A palette color whose ink has no share of a colorant leaves the colorant separation as it is. The share 0 % erases it, and a positive share sets the coverage. [1, 4, 12–13]
 
 ### The symbol definitions and the symbols
 
@@ -211,7 +214,7 @@ Figure 4. The lattice can turn apart from its elements, and both can also turn t
 - A palette color coverage of a symbol (`SymbolCoverage`) is the coverage of one `Symbol` in one palette color with one coverage prototype G: the triple (`Symbol`, `SymColor`, G). Its coverage is G under M inside the union of its clipping objects.
 - A symbol has one palette color coverage for each G in a palette color. Usually it has one. A cross hatching gives two, as upstream imports it as two hatchings of one color (`OcadImport`).
 - A palette color coverage of a symbol refers to its `Symbol`, its `SymColor` and its G, and it copies nothing. It keeps its own derived values.
-- A palette color coverage of a symbol is a coverage, and not a separation. A separation is named by what it separates by, as the ink separation and the palette separation are.
+- A palette color coverage of a symbol is a coverage, and not a separation. A separation is named by what it separates by, as the colorant separation and the palette separation are.
 - A palette separation (`PaletteSeparation`) is the palette color coverages of the symbols in one palette color. It keeps its palette cutters as a derived value.
 - A palette cutter (`PaletteCutter`) is the palette color coverages of the symbols in one palette separation that have the same configuration. It cuts the uniform color of the palette color to the coverage that G under M gives inside the union of its clipping objects.
 - Each palette color coverage of a symbol is in one palette cutter, and each palette cutter is in one palette separation.
@@ -307,7 +310,7 @@ The rendering side reads the intermediate layer. It keeps none of the results of
 
 - Pass 2, layer composition, takes the palette separations in palette order. For each palette separation, an encoding writes the transparency group of its palette color. Each palette color has one transparency group.
 - The content of the transparency group of a palette color is the color C on the coverage of its palette separation. The group is composited once onto the backdrop, with the opacity α and the blend mode B of the palette color. So the overlaps of one palette color do not get α twice.
-- The palette color coverages of the symbols in one palette color give its binary coverage together, by union. In the direct compositing of the colors, C, α and B apply once to that coverage, and not to each palette color coverage separately. The operations by ink are a separate concern of the rendering modes.
+- The palette color coverages of the symbols in one palette color give its binary coverage together, by union. In the direct compositing of the colors, C, α and B apply once to that coverage, and not to each palette color coverage separately. The operations by colorant are a separate concern of the rendering modes.
 - In the group, the encoding writes each palette cutter with one fill and one clip, or each palette color coverage of a symbol separately.
 - Pass 2 does not call the drawing code of the symbols (`Draw`). The palette colors of a map are drawn from the intermediate layer only.
 - The union can stay implicit in the rendering, but the palette color coverages cannot be left out. To draw the shapes of a palette color into one layer while the symbols are drawn, and to apply α and B to that layer, gives the same appearance, but not this architecture.
@@ -319,34 +322,34 @@ The rendering side reads the intermediate layer. It keeps none of the results of
 Figure 6. The overlap of two palette color coverages of one palette color must not get the opacity α of the palette color twice. The full coverage isolates the principle of the compositing.
 
 - In the transparency model of PDF (ISO 32000), this unit is a transparency group. The objects of the group are composited into one result, and the result is composited onto the backdrop with the opacity and the blend mode of the group. The model of W3C (Compositing and Blending) calls it a group, and image editing and `saveLayer` of Skia call it a layer. [10]
-- A group is composited in a blending color space, which can be RGB, or CMYK with spot inks. The separable blend modes, for example Darken and Multiply, apply to each color component. So the group is the same in all the rendering modes, and only the blending space changes. In a CMYK group, Darken takes the larger share of each ink, as the PDF export of OCAD does.
+- A group is composited in a blending color space, which can be RGB, or CMYK with spot colorants. The separable blend modes, for example Darken and Multiply, apply to each color component. So the group is the same in all the rendering modes, and only the blending space changes. In a CMYK group, Darken takes the larger share of each colorant, as the PDF export of OCAD does.
 - OCAD applies B only in its PDF export, and not in its own view. Mapper applies α to each shape, so Mapper is not the oracle of α where the shapes of one color overlap.
 
 ### The rendering modes
 
 - A rendering mode (`RenderingMode`) is a color configuration of pass 2. The work has two rendering modes:
   - The palette color order (`PaletteColorOrder`). Each palette color composites as one color, in palette order. The Skia encoding converts the color C of each palette color with the color conversion of the drawing, and blends in RGB, as upstream draws.
-  - The inks (`Inks`). The palette colors split into their inks (`TransparencyGroup.InkComponents`), and the coverage of each ink is its ink separation. The shares of the visible process inks in a pixel convert together, as one CMYK color, with the color conversion of the drawing. So a palette color of the process inks looks the same in the two modes. The ink separation of each visible spot ink is tinted with the CMYK appearance of the ink and multiplied into the image.
+  - The inks (`Inks`). The palette colors split into the colorants of their inks (`TransparencyGroup.InkComponents`), and the coverage of each colorant is its colorant separation. The shares of the visible process colorants in a pixel convert together, as one CMYK color, with the color conversion of the drawing. So a palette color without a spot definition looks the same in the two modes. The colorant separation of each visible spot colorant is tinted with the CMYK appearance of the colorant and multiplied into the image.
 - All the rendering modes use the same intermediate layer, and a rendering mode does not change it. The transparency group of a palette color is the same in each mode, and only the blending color space changes.
-- The intermediate layer is independent of the color configuration. The same coverages serve the views of the editing, the simulated overprinting, the physical ink separations and the output of the transparency flattening. This is a capability of the architecture, and not a prescription of the implementations of the rendering modes. OCAD keeps its view apart from the behavior of the colors in print, and OOM simulates the overprinting. [2, 4, 11]
-- The render options give the rendering mode (`RenderOptions.renderingMode`) and the inks that the drawing shows (`RenderOptions.visibleInks`). Their default is the palette color order, so the tests of upstream draw as upstream does. The map display draws by inks by default (`MapDisplay.RenderingMode`), and the View menu sets the mode and the inks that the display shows. An encoding that does not compose by inks (`IInkCompositionEncoding`), and a graphics target without an encoding, draw each mode as the palette color order. The PDF and SVG encodings do not compose by inks.
-- In the rendering mode Inks, the color of the group of a palette color in the ink separation of an ink is the share of the ink in the palette color. The group composites in the blending color space of the ink, with α and B: Normal sets the share, Darken takes the larger share, and Multiply takes the complement of the product of the complements. An ink that the palette color has no component for stays as it is, or is erased when the palette color has the knockout (`SymColor.Knockout`). A palette color without a spot definition is the process inks, with the CMYK values of its color C as their shares.
-- The palette colors of the course map that do not overprint have the knockout (`CourseLayout.CreateCourseColor`). So they erase the inks of the maps below them, as they cover them in the palette color order. An overprint color of the course, such as the purple that the course appearance blends (`PurpleColorBlend.Blend`), leaves them. Purple Pen prints and exports the courses together with the map, and in the imaging model of PDF a color that does not overprint erases the colorants that it does not name (ISO 32000-1, 8.6.7).
-- A drawing with only the process inks (`RenderOptions.processInksOnly`) makes each palette color the process inks of its color C. The TIFF of the image export draws its ink separations in this way.
-- What is drawn beside the palette stack covers the inks below it in its place in the stack, as it covers the palette colors below it in the palette color order. With only the process inks, it gives the shares of C, M and Y as the complements of its red, green and blue, and no K.
+- The intermediate layer is independent of the color configuration. The same coverages serve the views of the editing, the simulated overprinting, the physical colorant separations and the output of the transparency flattening. This is a capability of the architecture, and not a prescription of the implementations of the rendering modes. OCAD keeps its view apart from the behavior of the colors in print, and OOM simulates the overprinting. [2, 4, 11]
+- The render options give the rendering mode (`RenderOptions.renderingMode`) and the colorants that the drawing shows (`RenderOptions.visibleColorants`). Their default is the palette color order, so the tests of upstream draw as upstream does. The map display draws in the rendering mode Inks by default (`MapDisplay.RenderingMode`), and the View menu sets the mode and the colorants that the display shows. An encoding that does not compose by colorants (`IColorantCompositionEncoding`), and a graphics target without an encoding, draw each mode as the palette color order. The PDF and SVG encodings do not compose by colorants.
+- In the rendering mode Inks, the color of the group of a palette color in the colorant separation of a colorant is the share of the colorant in the ink that the group writes: the ink of the spot colorants of plate printing of the palette color, or its ink of the CMYK process colorants of laser printing with the color matrix of the map, its color C, when it has no spot definition. The group composites in the blending color space of the colorant, with α and B: Normal sets the share, Darken takes the larger share, and Multiply takes the complement of the product of the complements. A colorant that the ink has no component for stays as it is, or is erased when the palette color has the knockout (`SymColor.Knockout`).
+- The palette colors of the course map that do not overprint have the knockout (`CourseLayout.CreateCourseColor`). So they erase the colorants of the maps below them, as they cover them in the palette color order. An overprint color of the course, such as the purple that the course appearance blends (`PurpleColorBlend.Blend`), leaves them. Purple Pen prints and exports the courses together with the map, and in the imaging model of PDF a color that does not overprint erases the colorants that it does not name (ISO 32000-1, 8.6.7).
+- A drawing with only the process colorants (`RenderOptions.processInksOnly`) draws each palette color with its ink of the CMYK process colorants of laser printing, its color C. The TIFF of the image export draws its colorant separations in this way.
+- What is drawn beside the palette stack covers the colorants below it in its place in the stack, as it covers the palette colors below it in the palette color order. With only the process colorants, it gives the shares of C, M and Y as the complements of its red, green and blue, and no K.
 - Upstream gives the rendering with the render options (`RenderOptions`). For example, `blendOverprintedColors` blends the colors that have the overprint flag with Darken, and `colorBeginDrawExclusive` and `colorEndDrawInclusive` draw only some of the colors.
-- The reuse of the coverage prototypes avoids copies of the geometry. The composition by palette color prevents the repeated application of a palette color. Neither of them resolves the inks that different palette colors share. For example, the cyan in a green mixture of inks and the cyan in a blue palette color are resolved in the same ink separation before they mix with the other inks.
+- The reuse of the coverage prototypes avoids copies of the geometry. The composition by palette color prevents the repeated application of a palette color. Neither of them resolves the colorants that different palette colors share. For example, the cyan in a green ink of cyan and yellow and the cyan in a blue palette color are resolved in the same colorant separation before they mix with the other colorants.
 
 ![Figure 7](figures/figure-7.png)
 
-Figure 7. An illustrative comparison: a green of cyan and yellow overlaps a blue of cyan. The example with the inks assumes that the overprinting keeps the yellow. The colors are not color-managed simulations.
+Figure 7. An illustrative comparison: a green of cyan and yellow overlaps a blue of cyan. The example in the rendering mode Inks assumes that the overprinting keeps the yellow. The colors are not color-managed simulations.
 
-- For the Mapper maps, the ink separations that Mapper exports are the oracle of the ink separations. Mapper draws the ink separation of each ink in priority order: the mixtures draw with their factors, the knockout erases the inks that the palette color has no component for, and a later palette color replaces an earlier one. A palette color without a spot definition is not in the separations. The rendering mode Inks draws the ink separations by the same rules. The overprinting simulation of Mapper tints each ink separation with the CMYK appearance of its ink, multiplies it into the image, and blends the normal drawing over the result with an alpha of 0.25. It is a simulation, and not an oracle (the preface).
+- For the Mapper maps, the separations that Mapper exports are the oracle of the colorant separations. Mapper draws the separation of each spot colorant in priority order: the mixtures draw with their factors, the knockout erases the colorants that the palette color has no component for, and a later palette color replaces an earlier one. A palette color without a spot definition is not in the separations. The rendering mode Inks draws the colorant separations by the same rules. The overprinting simulation of Mapper tints each separation with the CMYK appearance of its colorant, multiplies it into the image, and blends the normal drawing over the result with an alpha of 0.25. It is a simulation, and not an oracle (the preface).
 
 ### The color representation
 
-- The colors of the architecture are independent of the color space. The architecture supports RGB, CMYK and compositions of spot inks without a change of the coverages.
-- An encoding keeps the explicit CMYK components where its channel can keep them, with an RGB representation for the display. OOM distinguishes the RGB of the desktop, the process CMYK and the settings of the spot inks. [4]
+- The colors of the architecture are independent of the color space. The architecture supports RGB, CMYK and compositions of spot colorants without a change of the coverages.
+- An encoding keeps the explicit CMYK components where its channel can keep them, with an RGB representation for the display. OOM distinguishes the RGB of the desktop, the process CMYK and the settings of the spot colorants. [4]
 
 ### The encodings and the channels
 
@@ -434,7 +437,7 @@ SVG 1.1 supports color definitions that are based on ICC, beside a fallback in s
       clip-path="url(#green-cutter)"/>
 ```
 
-This fragment is illustrative. The surrounding SVG must declare the namespace of xlink, and it must supply the actual ICC profile and the clipping path. The RGB fallback is illustrative, and not a conversion by the profile. Some browsers reject the ICC paint declarations, and they do not show the fallback. A CMYK serialization alone does not implement the overprinting by ink.
+This fragment is illustrative. The surrounding SVG must declare the namespace of xlink, and it must supply the actual ICC profile and the clipping path. The RGB fallback is illustrative, and not a conversion by the profile. Some browsers reject the ICC paint declarations, and they do not show the fallback. A CMYK serialization alone does not implement the overprinting by colorant.
 
 The SVG fragments of this specification are illustrative. Their behavior in Inkscape, in Scribus and in the rendering engines of the browsers is not tested.
 
@@ -474,7 +477,7 @@ Minimize the total encoded size of the flattened vector drawing, with the palett
 
 - The flattening must take place entirely in the vector domain. Rasterization, raster sampling, geometry processing that depends on a resolution, and reconstruction from raster data are excluded. The output must stay independent of the resolution, and it must keep the original composited appearance and the spatial alignment.
 - No particular method of partition, algorithm of intersection or organization of the output is prescribed. An exhaustive enumeration of all the possible combinations of the palette colors is not a viable general strategy, because of its exponential growth. The choice of the algorithm stays open.
-- In an ink-aware flattened output, keep the calculated CMYK or ink values where they are relevant. Do not convert an RGB simulation back into ink components when the ink values are available.
+- In a colorant-aware flattened output, keep the calculated CMYK or colorant values where they are relevant. Do not convert an RGB simulation back into ink components when the colorant values are available.
 - OOM advertises an overprinting simulation for raster output. The objective here is to give the flattened appearance as vector objects. [11]
 
 ## References

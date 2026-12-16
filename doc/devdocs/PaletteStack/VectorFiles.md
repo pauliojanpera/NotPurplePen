@@ -7,12 +7,19 @@ Dec 5, 2026. This document tells the structure that the vector files of NotPurpl
 A self-supporting vector file carries the content of each `Map` that it draws. The content of a map is an XML tree. `MapContentWriter` in `MapModel` writes it for all channels. The file holds the trees in one document, in the namespace `https://pauliojanpera.github.io/NotPurplePen/svg` with the prefix `npp:`:
 
 ```xml
-<npp:document version="2">
+<npp:document version="3">
 <npp:map n="1" label="Madrona.11.ocd" views="Course_1" map-scale="2400" print-scale="2700" symbol-key-counter="701">
 <npp:real-world-coords real-world-on="1" real-world-offset-x="..." .../>
-<npp:ink position="0" name="Cyan" appearance="1,0,0,0" is-process-ink="1"/>
-<npp:color position="0" name="Black" ocad-id="0" cmyk="0,0,0,1" overprint="1">
-<npp:ink-component ink="4" factor="1"/>
+<npp:colorant position="0" name="Cyan" appearance="1,0,0,0" is-process-colorant="1"/>
+<npp:color position="0" name="Black" ocad-id="0" overprint="1">
+<npp:ink kind="cmyk-process-colorants-of-laser-printing" name="Black">
+<npp:ink-component colorant="0" factor="0"/>
+...
+<npp:ink-component colorant="3" factor="1"/>
+</npp:ink>
+<npp:ink kind="spot-colorants-of-plate-printing" name="Black">
+<npp:ink-component colorant="4" factor="1"/>
+</npp:ink>
 </npp:color>
 <npp:symdef n="1" kind="point" id="101.0" name="Contour knoll" allow-rotation="0">...</npp:symdef>
 <npp:symbol key="1" symdef="1" kind="point" location="12.68,-18.48"/>
@@ -49,8 +56,8 @@ A self-supporting vector file carries the content of each `Map` that it draws. T
 
 - `npp:real-world-coords`: the fields of `RealWorldCoords`, with `epsg`, `real-world-grid-and-zone` and `proj4`.
 - `npp:gps-reference-info`: `gps-reference-on` and `angle`, with an `npp:gps-reference-point` for each point: `name`, `map-coord`, `longitude`, `latitude` and `active`.
-- `npp:ink`: `position`, `name`, `appearance`, `screen-frequency`, `screen-angle` and `is-process-ink`.
-- `npp:color`: `position`, `name`, `ocad-id`, `cmyk`, `overprint`, `knockout`, `opacity`, `blend-mode` and `spot-ink`, with an `npp:ink-component` for each ink component: `ink` and `factor`.
+- `npp:colorant`: `position`, `name`, `appearance`, `screen-frequency`, `screen-angle` and `is-process-colorant`.
+- `npp:color`: `position`, `name`, `ocad-id`, `overprint`, `knockout`, `opacity`, `blend-mode` and `spot-colorant`, with an `npp:ink` for each of its inks: `kind` and `name`, with an `npp:ink-component` for each component of the ink: `colorant` and `factor`. The ink of the CMYK process colorants of laser printing gives the CMYK value of the palette color.
 - `npp:symdef`: `n`, `kind`, `id`, `name`, `visible`, and the fields and the records of its kind.
 - `npp:symbol`: `key`, `symdef`, `kind`, and the fields and the records of its kind.
 - `npp:template`: `file-name`, `center-point`, `dpi`, `angle`, `scale-x`, `scale-y`, `shear-angle`, `visible`, `draw-above-map` and `map`.
@@ -95,7 +102,7 @@ A record refers to another record by its number or its position, and does not co
 
 The references between the records:
 
-- `spot-ink` of an `npp:color` and `ink` of an `npp:ink-component` name an `npp:ink` by `position`.
+- `spot-colorant` of an `npp:color` and `colorant` of an `npp:ink-component` name an `npp:colorant` by `position`.
 - `color`, `line-color`, `fill-color` and the other colors of the symbol definitions and the symbols name an `npp:color` by `position`. The image layer has CMYK values of its own.
 - `symdef` of an `npp:symbol` or an `npp:component`, `border-symdef` and `center-point-symdef` name an `npp:symdef` by `n`.
 - `map` of an `npp:template` names the record of the map of the template, when the file draws the template.
@@ -103,7 +110,7 @@ The references between the records:
 The numbers and the keys:
 
 - `n` of a symbol definition is its place in the list of the symbol definitions of the map (`Map.AllSymdefs`), counting from 1. A symbol definition that is not in the list has no `n`. It is written in the record that uses it: in `npp:component`, `npp:border-symdef` or `npp:center-point-symdef`. A component of a combination can be such a symbol definition, and the border of such a component.
-- `position` of a palette color is its place in the palette order of the map (`Map.AllColors`), and `position` of an ink is its place in the list of the inks (`Map.AllInks`). Both count from 0.
+- `position` of a palette color is its place in the palette order of the map (`Map.AllColors`), and `position` of a colorant is its place in the list of the colorants (`Map.AllColorants`). Both count from 0.
 - `n` of a map counts from 1, in the order in which the maps begin in the file.
 - `key` is the text of the symbol key (`Symbol.Key`). The key of a symbol of a course object is the key of the object, a slash and the index of the symbol: `control.1.0.0/0`.
 - `data-g` is `hatching.<index>` or `pattern.<index>`: the place of the `npp:hatch-info` or the `npp:pattern-info` in the area symbol definition, counting from 0. In a combination, the index of the `npp:component` at each level and a period come first: `1.hatching.0`.
