@@ -136,11 +136,12 @@ The section "Words that are not names" lists the words that are not used as name
   approximates a printing ink with its shares of the colorants of a printing method, and with its depth reduction method
   (`DepthReductionMethod`, draft 031), which applies to the whole mixture. With the ideal laser printer, the shares are
   the CMYK appearance of the ink (`Appearance`). Two inks can have the same appearance. A palette color keeps one ink
-  of each kind, and a tint is an ink of its own. To print with the laser printer, a palette color needs an ink of the
-  process colorants. A palette color without a named ink of the process colorants gets an ink of its own: the CMYK
-  value from the source of the palette color, for example from an OCAD or Mapper file. Whether that ink is derived
-  from another ink of the palette color, for example from its ink of plate printing, is a separate choice, as the
-  evaluation of spot colors in Mapper. An ink without a method uses the methods of its colorants (decision of Dec 16).
+  of each kind, and a tint is an ink of its own. The ink of a kind is given, or derived from the ink of another kind,
+  as the evaluation of spot colors in Mapper (decision of Dec 16). To print with the laser printer, a palette color
+  needs an ink of the process colorants. A palette color without a named or derived ink of the process colorants gets
+  an ink of its own: the CMYK value from the source of the palette color, for example from an OCAD or Mapper file. The
+  import from Mapper keeps a derived ink for a color whose CMYK is the evaluation of its spot colors, and a given ink
+  for a custom process color. An ink without a method uses the methods of its colorants (decision of Dec 16).
   In the code, an `Ink` is also a spot ink, with a name (`Name`), and with a screen frequency and angle where they are
   defined (`Screen`, `InkScreen`). A spot ink can be a palette color by itself, at full tint (`SymColor.SpotInk`).
 - **mustelaji** · *kind of ink* — The set of colorants that an ink uses, for example the process colorants of the laser
