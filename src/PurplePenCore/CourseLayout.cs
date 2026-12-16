@@ -390,9 +390,9 @@ namespace PurplePen
         }
 
         // Make a palette color of a course map: a color of a CMYK value that overprints, or that has the knockout when
-        // it does not overprint (SymColor.Knockout). So in the rendering mode Inks, a palette color of the course that
-        // does not overprint erases the colorants of the maps below it that it has no component for, as it covers them
-        // in the rendering mode PaletteColorOrder.
+        // it does not overprint (SymColor.Knockout). So in the rendering mode Colorants, a palette color of the course
+        // that does not overprint erases the colorants of the maps below it that it has no component for, as it covers
+        // them in the rendering mode PaletteColorOrder.
         // name, ocadId, cyan, magenta, yellow, black, overprint: the color.
         internal static SymColor CreateCourseColor(string name, short ocadId, float cyan, float magenta, float yellow, float black, bool overprint)
         {

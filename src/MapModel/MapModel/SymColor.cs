@@ -274,9 +274,9 @@ namespace PurplePen.MapModel
 
         // Whether this palette color erases the colorants below it that it has no component for, as the knockout of a
         // color of OpenOrienteering Mapper erases them in its colorant separations. Without it, such a colorant is left
-        // as it is. The rendering mode Inks applies it (RenderingMode.Inks). It is apart from the overprint flag: the
-        // Mapper import gives it to a palette color with a spot definition whose knockout is on, and OCAD has no such
-        // flag.
+        // as it is. The rendering mode Colorants applies it (RenderingMode.Colorants). It is apart from the overprint
+        // flag: the Mapper import gives it to a palette color with a spot definition whose knockout is on, and OCAD has
+        // no such flag.
         public bool Knockout
         {
             get { return knockout; }

@@ -54,15 +54,15 @@ namespace PurplePen
     {
         private MapDisplay mapDisplay;
 
-        // Create an instance for displaying the given mapDisplay. This should be
-        // a clone, since it will be changed. The images are drawn in the rendering mode Inks, with all the colorants.
+        // Create an instance for displaying the given mapDisplay. This should be a clone, since it will be changed.
+        // The images are drawn in the rendering mode Colorants, with all the colorants.
         public ExportBitmap(MapDisplay mapDisplay)
         {
             this.mapDisplay = mapDisplay;
             this.mapDisplay.AntiAlias = true;
             this.mapDisplay.MapIntensity = 1.0F;
             this.mapDisplay.Printing = false;
-            this.mapDisplay.RenderingMode = RenderingMode.Inks;
+            this.mapDisplay.RenderingMode = RenderingMode.Colorants;
             this.mapDisplay.HiddenColorants = null;
         }
 
@@ -135,7 +135,7 @@ namespace PurplePen
 
         // Create a TIFF of the colorant separations of the process colorants of the mapDisplay supplied at
         // construction, 1 bit to a sample at 1200 × 600 samples to an inch (SeparatedTiffWriter). The separations are
-        // drawn in the rendering mode Inks with laser printing, which has only the process colorants
+        // drawn in the rendering mode Colorants with laser printing, which has only the process colorants
         // (MapDisplay.ColoringTechnique), with the plain conversion of the colors, which tints the share s of cyan,
         // magenta and yellow as the red, green and blue 1 − s, and that of black as the gray 1 − s: the separations of
         // C, M and Y into the red, green and blue of a bitmap, and that of K into another drawing. Each colorant is

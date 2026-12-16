@@ -25,8 +25,8 @@ namespace PurplePen.MapModel
     // area: it is a pattern brush of its pattern tile where the old drawing used a pattern brush, and the expansion of
     // its coverage prototype inside the clip of the area otherwise. The encoding does not keep the results of its own
     // conversions over the groups: the bitmaps of the pattern brushes are made for each group. In the rendering mode
-    // Inks, the encoding writes the groups into the colorant separations of the colorant composition of the drawing
-    // (SkiaColorantComposition).
+    // Colorants, the encoding writes the groups into the colorant separations of the colorant composition of the
+    // drawing (SkiaColorantComposition).
     public sealed class SkiaEncoding : IPaletteStackEncoding, IColorantCompositionEncoding, IDisposable
     {
         private readonly Skia_GraphicsTarget target;
@@ -48,15 +48,15 @@ namespace PurplePen.MapModel
         }
 
         // Write the transparency group of a palette color on the canvas, over what is drawn there. In the rendering
-        // mode Inks, the group goes into the colorant separations of the open colorant composition, or of a composition
-        // of the group alone when none is open.
+        // mode Colorants, the group goes into the colorant separations of the open colorant composition, or of a
+        // composition of the group alone when none is open.
         // group: the transparency group.
         public void WriteTransparencyGroup(TransparencyGroup group)
         {
             if (group == null)
                 throw new ArgumentNullException(nameof(group));
 
-            if (group.RenderingMode == RenderingMode.Inks) {
+            if (group.RenderingMode == RenderingMode.Colorants) {
                 bool isOwnComposition = (colorantComposition == null);
                 if (isOwnComposition)
                     BeginColorantComposition(new ColorantComposition(null, ColoringTechnique.PlatePrinting));

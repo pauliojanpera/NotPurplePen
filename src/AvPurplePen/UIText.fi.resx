@@ -1733,8 +1733,8 @@
   <data name="MainFrame_paletteColorOrderMenu_Text" xml:space="preserve">
     <value>Paletin värijärjestys</value>
   </data>
-  <data name="MainFrame_inksMenu_Text" xml:space="preserve">
-    <value>Musteet</value>
+  <data name="MainFrame_platePrintingMenu_Text" xml:space="preserve">
+    <value>Levypaino</value>
   </data>
   <data name="MainFrame_cyanColorantMenu_Text" xml:space="preserve">
     <value>Syaani</value>

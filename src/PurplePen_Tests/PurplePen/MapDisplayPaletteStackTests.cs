@@ -15,9 +15,9 @@ namespace PurplePen.Tests
     // The palette stack of a map display (ticket 037), checked without a drawing: the entries of the stack and their
     // order in the purple blendings None, Blend and UpperLowerPurple, the lower palette colors of the course that the
     // course layout gives and the stack reads, the slices of the stack that the layers of the map display are, and the
-    // settings of the maps of the stack. In a drawing in the rendering mode Inks (ticket 047), the palette colors of the
-    // course that do not overprint erase the colorants of the map below them. The event of Lord Hill draws its courses on
-    // a Mapper map.
+    // settings of the maps of the stack. In a drawing in the rendering mode Colorants (ticket 047), the palette colors
+    // of the course that do not overprint erase the colorants of the map below them. The event of Lord Hill draws its
+    // courses on a Mapper map.
     [TestClass]
     public class MapDisplayPaletteStackTests : TestFixtureBase
     {
@@ -251,8 +251,8 @@ namespace PurplePen.Tests
         public async Task CourseColorsThatDoNotOverprintEraseTheColorantsOfTheMapBelowThem(PurpleColorBlend blend)
         {
             // A white-out and a purple line of a course over the middle of the Mapper map of Lord Hill, drawn in the
-            // rendering mode Inks with the spot colorants of the map other than its purple. The palette colors of the
-            // course map that do not overprint have the knockout, the white always and the purple in the purple
+            // rendering mode Colorants with the spot colorants of the map other than its purple. The palette colors of
+            // the course map that do not overprint have the knockout, the white always and the purple in the purple
             // blending None, so they erase the colorants of the map below them. In Blend the purple overprints and
             // leaves them as they are. The purple of the courses comes from the map, so its colorant is the spot
             // colorant of the purple of the map, which the drawing hides.
@@ -268,7 +268,7 @@ namespace PurplePen.Tests
             mapDisplay.SetPrintArea(null);
             mapDisplay.MapIntensity = 1;
             mapDisplay.AntiAlias = false;
-            mapDisplay.RenderingMode = RenderingMode.Inks;
+            mapDisplay.RenderingMode = RenderingMode.Colorants;
             SymColor mapPurple = FindPurple.GetMapPurpleColor(mapDisplay, appearance);
             Assert.IsNotNull(mapPurple, "the purple of the map");
             mapDisplay.HiddenColorants = Colorant.ProcessColorants

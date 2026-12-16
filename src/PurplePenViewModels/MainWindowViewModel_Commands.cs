@@ -132,8 +132,8 @@ namespace PurplePen.ViewModels
             // Update checked status of Quality.
             HighQualityMapDisplay = MapDisplay?.AntiAlias ?? true;
 
-            // Update checked status of the rendering mode, and the colorants of the palette stack below Inks.
-            InksRenderingMode = (MapDisplay?.RenderingMode ?? RenderingMode.Inks) == RenderingMode.Inks;
+            // Update checked status of the rendering mode, and the colorants of the palette stack below Plate Printing.
+            ColorantsRenderingMode = (MapDisplay?.RenderingMode ?? RenderingMode.Colorants) == RenderingMode.Colorants;
             UpdateColorants();
 
             // Update checked status of Show All Controls.
@@ -642,13 +642,13 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Draws the map in the rendering mode Inks: the colorant separations of the colorants that are shown, multiplied
-        /// into the image.
+        /// Draws the map in the rendering mode Colorants: the colorant separations of the colorants that are shown,
+        /// multiplied into the image.
         /// </summary>
         [RelayCommand]
-        private void SetInks()
+        private void SetColorants()
         {
-            SetRenderingMode(RenderingMode.Inks);
+            SetRenderingMode(RenderingMode.Colorants);
         }
 
         private void SetRenderingMode(RenderingMode renderingMode)
@@ -658,13 +658,13 @@ namespace PurplePen.ViewModels
             MapDisplay.RenderingMode = renderingMode;
         }
 
-        // Whether the map display draws in the rendering mode Inks: the check marks of Palette Color Order and Inks in the
-        // View menu.
+        // Whether the map display draws in the rendering mode Colorants: the check marks of Palette Color Order and
+        // Plate Printing in the View menu.
         [ObservableProperty]
-        bool inksRenderingMode = true;
+        bool colorantsRenderingMode = true;
 
-        // The colorants of the palette stack of the map display, each with whether the rendering mode Inks shows it:
-        // the check boxes below Inks in the View menu, which the view makes from this list.
+        // The colorants of the palette stack of the map display, each with whether the rendering mode Colorants shows
+        // it: the check boxes below Plate Printing in the View menu, which the view makes from this list.
         public ObservableCollection<ColorantVisibility> Colorants { get; } = new();
 
         // Make the colorants of the View menu the colorants of the palette stack of the map display, the process

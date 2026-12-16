@@ -9,7 +9,7 @@ namespace PurplePen.MapModel
     using PurplePen.Graphics2D;
     using SkiaSharp;
 
-    // The colorant composition of a drawing on the canvas of a Skia graphics target, in the rendering mode Inks
+    // The colorant composition of a drawing on the canvas of a Skia graphics target, in the rendering mode Colorants
     // (specification, section 04, "The rendering modes"). The colorant separation of each visible colorant is a plane
     // of the size of the clip of the canvas, whose byte at each pixel is the share s of the colorant, from 0 to 255.
     // The transparency group of a palette color is written as a coverage mask, the union of its palette color
@@ -94,7 +94,7 @@ namespace PurplePen.MapModel
         // Write the transparency group of a palette color into the colorant separations: its share of each visible
         // colorant that is its component, with its α and B, and the erasure of the other visible colorants with its α,
         // when the palette color has the knockout. A group that changes no visible colorant is not written.
-        // group: the transparency group, in the rendering mode Inks.
+        // group: the transparency group, in the rendering mode Colorants.
         public void WriteGroup(TransparencyGroup group)
         {
             if (IsEmpty)

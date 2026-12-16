@@ -109,7 +109,8 @@ namespace AvPurplePen.Views
             UpdateColorantItems();
         }
 
-        // The check boxes of the colorants below the item Inks of the View menu, which UpdateColorantItems made.
+        // The check boxes of the colorants below the item Plate Printing of the View menu, which UpdateColorantItems
+        // made.
         private readonly List<NativeMenuItem> colorantItems = new List<NativeMenuItem>();
 
         // The colorants of the palette stack changed in the ViewModel: make their check boxes again.
@@ -118,17 +119,17 @@ namespace AvPurplePen.Views
             UpdateColorantItems();
         }
 
-        // Make a check box for each colorant of the ViewModel (MainWindowViewModel.Colorants) below the item Inks of
-        // the View menu, in place of those made before: NativeMenu has no items source. A check box shows whether the
-        // rendering mode Inks shows the colorant, and is enabled in that mode. The process colorants have translated
-        // names, and the spot colorants the names that their maps give them.
+        // Make a check box for each colorant of the ViewModel (MainWindowViewModel.Colorants) below the item Plate
+        // Printing of the View menu, in place of those made before: NativeMenu has no items source. A check box shows
+        // whether the rendering mode Colorants shows the colorant, and is enabled in that mode. The process colorants
+        // have translated names, and the spot colorants the names that their maps give them.
         private void UpdateColorantItems()
         {
             NativeMenu? mainMenu = NativeMenu.GetMenu(this);
             if (mainMenu == null)
                 return;
-            (NativeMenu? viewMenu, NativeMenuItem? inksItem) = FindMarkedItem(mainMenu, "inks");
-            if (viewMenu == null || inksItem == null)
+            (NativeMenu? viewMenu, NativeMenuItem? colorantsItem) = FindMarkedItem(mainMenu, "colorants");
+            if (viewMenu == null || colorantsItem == null)
                 return;
 
             foreach (NativeMenuItem item in colorantItems)
@@ -138,7 +139,7 @@ namespace AvPurplePen.Views
             if (subscribedViewModel == null)
                 return;
 
-            int index = viewMenu.Items.IndexOf(inksItem);
+            int index = viewMenu.Items.IndexOf(colorantsItem);
             foreach (ColorantVisibility colorant in subscribedViewModel.Colorants) {
                 NativeMenuItem item = new NativeMenuItem() { ToggleType = MenuItemToggleType.CheckBox };
                 if (colorant.IsProcessColorant)
@@ -146,7 +147,7 @@ namespace AvPurplePen.Views
                 else
                     item.Header = colorant.Name;
                 item.Bind(NativeMenuItem.IsCheckedProperty, new Binding(nameof(ColorantVisibility.IsShown)) { Source = colorant, Mode = BindingMode.TwoWay });
-                item.Bind(NativeMenuItem.IsEnabledProperty, new Binding(nameof(MainWindowViewModel.InksRenderingMode)) { Source = subscribedViewModel });
+                item.Bind(NativeMenuItem.IsEnabledProperty, new Binding(nameof(MainWindowViewModel.ColorantsRenderingMode)) { Source = subscribedViewModel });
                 viewMenu.Items.Insert(++index, item);
                 colorantItems.Add(item);
             }

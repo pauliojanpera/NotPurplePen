@@ -4,8 +4,8 @@ using System;
 
 namespace PurplePen.ViewModels
 {
-    // A colorant of the palette stack of the map display, with whether the rendering mode Inks shows it: a check box
-    // below Inks in the View menu (MainWindowViewModel.Colorants).
+    // A colorant of the palette stack of the map display, with whether the rendering mode Colorants shows it: a check
+    // box below Plate Printing in the View menu (MainWindowViewModel.Colorants).
     public partial class ColorantVisibility : ObservableObject
     {
         private readonly Action<ColorantVisibility> shownChanged;
@@ -30,7 +30,7 @@ namespace PurplePen.ViewModels
         // The name of the colorant.
         public string Name => Colorant.Name;
 
-        // Whether the rendering mode Inks shows the colorant.
+        // Whether the rendering mode Colorants shows the colorant.
         [ObservableProperty]
         private bool isShown;
 

@@ -89,7 +89,7 @@ namespace Map_Svg.Tests
 
             foreach (MapRenderingCheck check in MapRenderingTestCases.All.SelectMany(test => test.Checks)) {
                 // The SVG export draws the palette color order alone.
-                if (check.RenderingMode == RenderingMode.Inks)
+                if (check.RenderingMode == RenderingMode.Colorants)
                     continue;
 
                 string name = Path.GetFileNameWithoutExtension(check.DescriptorFileName) + (check.BlendOverprintedColors ? "_overprinted" : "");

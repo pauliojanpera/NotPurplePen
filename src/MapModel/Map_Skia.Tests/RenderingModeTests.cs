@@ -8,12 +8,12 @@ using SkiaSharp;
 
 namespace Map_Skia.Tests
 {
-    // The rendering mode Inks of pass 2 and the Skia encoding (ticket NPP-047): the colorant separations that it makes
-    // with process colorants and with spot colorants, the blend modes of the palette colors in the blending color space
-    // of each colorant, the knockout, what is drawn beside the palette stack, and the drawing with only the process
-    // colorants. A test reads the colorant separation of one colorant from a drawing that shows that colorant alone.
-    // The plain conversion of the colors (SkiaColorConverter) tints the share s of cyan as the red 1 − s, and of black,
-    // the appearance of each spot colorant of these tests, as the gray 1 − s. Each test makes its map.
+    // The rendering mode Colorants of pass 2 and the Skia encoding (ticket NPP-047): the colorant separations that it
+    // makes with process colorants and with spot colorants, the blend modes of the palette colors in the blending color
+    // space of each colorant, the knockout, what is drawn beside the palette stack, and the drawing with only the
+    // process colorants. A test reads the colorant separation of one colorant from a drawing that shows that colorant
+    // alone. The plain conversion of the colors (SkiaColorConverter) tints the share s of cyan as the red 1 − s, and of
+    // black, the appearance of each spot colorant of these tests, as the gray 1 − s. Each test makes its map.
     [TestFixture]
     public class RenderingModeTests
     {
@@ -279,8 +279,8 @@ namespace Map_Skia.Tests
         [Test]
         public void DeferredDrawingComposesTheColorantsAtThePlayback()
         {
-            // A recording of a drawing in the rendering mode Inks, played back on Skia, draws as the drawing on Skia: the
-            // palette colors and what is beside the stack are composed at the playback.
+            // A recording of a drawing in the rendering mode Colorants, played back on Skia, draws as the drawing on
+            // Skia: the palette colors and what is beside the stack are composed at the playback.
             Map map = CreateMap();
             using (map.Write()) {
                 AddArea(map, AddProcessColor(map, "Green", 0.76F, 0, 0.91F, 0), 0, 0);
@@ -304,7 +304,7 @@ namespace Map_Skia.Tests
                 AssertPixel(direct.At(point.X, point.Y), played.At(point.X, point.Y), point.ToString());
         }
 
-        // The share of a colorant at a point of a map: the drawing of the map in the rendering mode Inks with that
+        // The share of a colorant at a point of a map: the drawing of the map in the rendering mode Colorants with that
         // colorant alone, whose pixel is the tint of the share, 1 − s in red for cyan, in green for magenta, in blue
         // for yellow and in gray for black and the spot colorants of the tests.
         // map: the map.
@@ -328,7 +328,7 @@ namespace Map_Skia.Tests
             Assert.AreEqual(expected.Blue, actual.Blue, 1, "{0}, blue", message);
         }
 
-        // The render options of a drawing in the rendering mode Inks, with the visible colorants.
+        // The render options of a drawing in the rendering mode Colorants, with the visible colorants.
         // visibleColorants: the visible colorants, or null for all.
         static RenderOptions CreateOptions(ICollection<Colorant> visibleColorants)
         {
@@ -337,7 +337,7 @@ namespace Map_Skia.Tests
                 usePatternBitmaps = true,
                 renderTemplates = RenderTemplateOption.MapAndTemplates,
                 overprintMode = OverprintMode.ByPaletteColor,
-                renderingMode = RenderingMode.Inks,
+                renderingMode = RenderingMode.Colorants,
                 visibleColorants = visibleColorants,
             };
         }

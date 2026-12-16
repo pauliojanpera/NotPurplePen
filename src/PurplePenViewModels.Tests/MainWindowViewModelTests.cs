@@ -60,16 +60,16 @@ namespace PurplePenViewModels.Tests
         }
 
         [Test]
-        public void PaletteColorOrderAndInksSetTheRenderingModeOfTheMapDisplay()
+        public void PaletteColorOrderAndColorantsSetTheRenderingModeOfTheMapDisplay()
         {
             viewModel.MapDisplay = new MapDisplay();
-            Assert.That(viewModel.MapDisplay.RenderingMode, Is.EqualTo(RenderingMode.Inks), "the default");
+            Assert.That(viewModel.MapDisplay.RenderingMode, Is.EqualTo(RenderingMode.Colorants), "the default");
 
             viewModel.SetPaletteColorOrderCommand.Execute(null);
             Assert.That(viewModel.MapDisplay.RenderingMode, Is.EqualTo(RenderingMode.PaletteColorOrder));
 
-            viewModel.SetInksCommand.Execute(null);
-            Assert.That(viewModel.MapDisplay.RenderingMode, Is.EqualTo(RenderingMode.Inks));
+            viewModel.SetColorantsCommand.Execute(null);
+            Assert.That(viewModel.MapDisplay.RenderingMode, Is.EqualTo(RenderingMode.Colorants));
         }
 
         [Test]

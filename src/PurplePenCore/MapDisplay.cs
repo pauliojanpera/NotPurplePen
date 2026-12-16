@@ -96,8 +96,8 @@ namespace PurplePen
         ColorModel colorModel = ColorModel.CMYK; // color model to use (cannot be OCADCompatible)
         bool antialiased = false;        // anti-alias (high quality) the map display?
         OverprintMode overprintMode = OverprintMode.None; // the blend mode of the colors in the OCAD map (not the purple of the course on top).
-        RenderingMode renderingMode = RenderingMode.Inks;  // the color configuration of the drawing (RenderingMode).
-        IReadOnlyCollection<Colorant> hiddenColorants = new Colorant[0];  // the colorants whose separations the rendering mode Inks does not show.
+        RenderingMode renderingMode = RenderingMode.Colorants;  // the color configuration of the drawing (RenderingMode).
+        IReadOnlyCollection<Colorant> hiddenColorants = new Colorant[0];  // the colorants whose separations the rendering mode Colorants does not show.
         ColoringTechnique coloringTechnique = ColoringTechnique.PlatePrinting;  // the coloring technique of the drawing (RenderOptions.coloringTechnique).
         bool showBounds = false;       // show symbols bounds (for testing)
 
@@ -166,15 +166,15 @@ namespace PurplePen
         }
 
         // Clones this map display for the printing and the exports, and set the clone to full intensity, in the rendering
-        // mode Inks with all the colorants. An output whose target does not compose by colorants sets the palette color
-        // order (CoursePdf, CourseSvg).
+        // mode Colorants with all the colorants. An output whose target does not compose by colorants sets the palette
+        // color order (CoursePdf, CourseSvg).
         public MapDisplay CloneToFullIntensity()
         {
             MapDisplay newMapDisplay = (MapDisplay)MemberwiseClone();
 
             newMapDisplay.dimmedBitmap = null;         // clones should not share dimmed bitmaps.
             newMapDisplay.mapIntensity = 1;
-            newMapDisplay.renderingMode = RenderingMode.Inks;
+            newMapDisplay.renderingMode = RenderingMode.Colorants;
             newMapDisplay.hiddenColorants = new Colorant[0];
 
             return newMapDisplay;
@@ -455,8 +455,8 @@ namespace PurplePen
             }
         }
 
-        // The rendering mode of the drawing: Inks, by default, or the palette color order. A target whose encoding does
-        // not compose by colorants draws the palette color order in either mode (RenderOptions.renderingMode).
+        // The rendering mode of the drawing: Colorants, by default, or the palette color order. A target whose encoding
+        // does not compose by colorants draws the palette color order in either mode (RenderOptions.renderingMode).
         public RenderingMode RenderingMode
         {
             get { return renderingMode; }
@@ -469,8 +469,8 @@ namespace PurplePen
             }
         }
 
-        // The colorants whose colorant separations the rendering mode Inks does not show. By default, all the colorants
-        // are shown.
+        // The colorants whose colorant separations the rendering mode Colorants does not show. By default, all the
+        // colorants are shown.
         public IReadOnlyCollection<Colorant> HiddenColorants
         {
             get { return hiddenColorants; }
@@ -484,7 +484,7 @@ namespace PurplePen
             }
         }
 
-        // The coloring technique of the drawing, whose inks the rendering mode Inks draws
+        // The coloring technique of the drawing, whose inks the rendering mode Colorants draws
         // (RenderOptions.coloringTechnique). By default, it is plate printing. The process separations of the TIFF export
         // are drawn with laser printing (ExportBitmap): each palette color is the process colorants of its CMYK value,
         // and the images beside the palette stack give the shares of cyan, magenta and yellow as the complements of
@@ -873,8 +873,9 @@ namespace PurplePen
 
             // The layers are the slices of the palette stack, from the bottom up: first the background map up to the place
             // of the course, then the course's lower palette colors, and when the course has a place in the background map,
-            // the rest of the background map and then the rest of the course. In the rendering mode Inks, the layers are one
-            // colorant composition, so that the colorants of the course composite with those of the map below them.
+            // the rest of the background map and then the rest of the course. In the rendering mode Colorants, the
+            // layers are one colorant composition, so that the colorants of the course composite with those of the map
+            // below them.
             bool drawn = false;
             ColorantComposition.Begin(grTarget, renderOptions);
             try {
@@ -978,7 +979,7 @@ namespace PurplePen
         // anti-aliasing.
         // grTarget: the target drawn onto.
         // minResolution: the smallest distance worth drawing, in map coordinates.
-        // stack: the palette stack of the drawing, whose colorants the rendering mode Inks shows unless they are
+        // stack: the palette stack of the drawing, whose colorants the rendering mode Colorants shows unless they are
         // hidden.
         private RenderOptions CreateRenderOptions(IGraphicsTarget grTarget, float minResolution, PaletteStack stack)
         {
@@ -1007,7 +1008,7 @@ namespace PurplePen
             renderOptions.overprintMode = overprintMode;
             renderOptions.renderingMode = renderingMode;
             renderOptions.coloringTechnique = coloringTechnique;
-            if (renderingMode == RenderingMode.Inks && hiddenColorants.Count > 0) {
+            if (renderingMode == RenderingMode.Colorants && hiddenColorants.Count > 0) {
                 HashSet<Colorant> hidden = new HashSet<Colorant>(hiddenColorants);
                 renderOptions.visibleColorants = GetColorants(stack).Where(colorant => !hidden.Contains(colorant)).ToList();
             }

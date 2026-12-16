@@ -2697,7 +2697,7 @@ namespace PurplePen.MapModel
                     continue;
 
                 List<Symbol> shownSymbols = renderOpts.showSymbolBounds ? new List<Symbol>() : null;
-                IReadOnlyList<InkComponent> inkComponents = (renderOpts.renderingMode == RenderingMode.Inks) ? GetInkComponentsOfGroup(color, renderOpts) : noInkComponents;
+                IReadOnlyList<InkComponent> inkComponents = (renderOpts.renderingMode == RenderingMode.Colorants) ? GetInkComponentsOfGroup(color, renderOpts) : noInkComponents;
                 TransparencyGroup group = new TransparencyGroup(color, renderOpts.renderingMode, inkComponents, color.Opacity,
                                                                 TransparencyGroup.GetBlendMode(color, renderOpts.overprintMode), renderOpts.minResolution,
                                                                 renderOpts.usePatternBitmaps, renderOpts.patternsWithEachArea, renderOpts.useUnionForm,
@@ -2719,7 +2719,7 @@ namespace PurplePen.MapModel
         // writes none.
         private static readonly IReadOnlyList<InkComponent> noInkComponents = Array.AsReadOnly(new InkComponent[0]);
 
-        // The ink components that the transparency group of a palette color writes in the rendering mode Inks
+        // The ink components that the transparency group of a palette color writes in the rendering mode Colorants
         // (TransparencyGroup.InkComponents): those of its ink of the coloring technique of the drawing
         // (RenderOptions.coloringTechnique), and when the technique is laser printing or the palette color has no ink
         // of the technique, those of its ink of the CMYK process colorants of laser printing with the color matrix of
@@ -3449,14 +3449,14 @@ namespace PurplePen.MapModel
         public RenderingMode renderingMode; // the color configuration of pass 2 (RenderingMode). An encoding that does not
                                             // compose by colorants (IColorantCompositionEncoding), and a graphics
                                             // target without an encoding, draw each mode as PaletteColorOrder.
-        public ICollection<Colorant> visibleColorants;  // the colorants whose colorant separations the rendering mode Inks
+        public ICollection<Colorant> visibleColorants;  // the colorants whose colorant separations the rendering mode Colorants
                                                         // multiplies into the image, or null for all colorants.
-        // the coloring technique of the drawing, whose inks the rendering mode Inks draws (SymColor.GetInk): each palette
-        // color is its ink of the technique, or its ink of the CMYK process colorants of laser printing with the color
-        // matrix of the map (SymColor.ColorValue) when the technique is laser printing or the palette color has no ink of
-        // the technique. With laser printing, the drawing has only the process colorants, and what is drawn beside the
-        // palette stack gives the shares of cyan, magenta and yellow as the complements of its red, green and blue, and
-        // no black (the process separations of the TIFF export).
+        // the coloring technique of the drawing, whose inks the rendering mode Colorants draws (SymColor.GetInk): each
+        // palette color is its ink of the technique, or its ink of the CMYK process colorants of laser printing with
+        // the color matrix of the map (SymColor.ColorValue) when the technique is laser printing or the palette color
+        // has no ink of the technique. With laser printing, the drawing has only the process colorants, and what is
+        // drawn beside the palette stack gives the shares of cyan, magenta and yellow as the complements of its red,
+        // green and blue, and no black (the process separations of the TIFF export).
         public ColoringTechnique coloringTechnique = ColoringTechnique.PlatePrinting;
 
         // These options allow drawing just some colors (layers) of the maps.

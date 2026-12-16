@@ -47,9 +47,9 @@ namespace PurplePen.MapModel.Tests
             return string.Format("colorant {0} {1} screen {2}{3}", colorant.Name, DescribeCmyk(colorant.Appearance), screen, colorant.IsProcessColorant ? " process" : "");
         }
 
-        // The ink of a color that the rendering mode Inks draws: its ink of the spot colorants of plate printing, or its
-        // ink of the CMYK process colorants of laser printing when it has none.
-        static Ink InkDrawnInTheRenderingModeInks(SymColor color)
+        // The ink of a color that the rendering mode Colorants draws: its ink of the spot colorants of plate printing,
+        // or its ink of the CMYK process colorants of laser printing when it has none.
+        static Ink InkDrawnInTheRenderingModeColorants(SymColor color)
         {
             return color.GetInk(ColoringTechnique.PlatePrinting) ?? color.GetInk(ColoringTechnique.LaserPrinting);
         }
@@ -61,11 +61,11 @@ namespace PurplePen.MapModel.Tests
 
         static string DescribeComponents(SymColor color)
         {
-            return DescribeComponents(InkDrawnInTheRenderingModeInks(color));
+            return DescribeComponents(InkDrawnInTheRenderingModeColorants(color));
         }
 
         // A color: its name, its CMYK value, its overprint flag if asked, whether it is a spot colorant as such, and
-        // the components of the ink that the rendering mode Inks draws.
+        // the components of the ink that the rendering mode Colorants draws.
         static string DescribeColor(SymColor color, bool withOverprint)
         {
             string definition = (color.SpotColorant != null) ? "colorant " + color.SpotColorant.Name : (color.HasSpotDefinition ? "spot" : "process");
@@ -91,7 +91,7 @@ namespace PurplePen.MapModel.Tests
             return string.Join(", ", expected);
         }
 
-        // The ink that the rendering mode Inks draws of a color has the given colorants with the given factors.
+        // The ink that the rendering mode Colorants draws of a color has the given colorants with the given factors.
         static void AssertComponents(SymColor color, params object[] colorantNamesAndFactors)
         {
             Assert.AreEqual(DescribeExpectedComponents(colorantNamesAndFactors), DescribeComponents(color), color.Name);
