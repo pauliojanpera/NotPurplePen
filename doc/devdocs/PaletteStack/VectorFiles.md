@@ -12,12 +12,12 @@ A self-supporting vector file carries the content of each `Map` that it draws. T
 <npp:real-world-coords real-world-on="1" real-world-offset-x="..." .../>
 <npp:colorant position="0" name="Cyan" appearance="1,0,0,0" is-process-colorant="1"/>
 <npp:color position="0" name="Black" ocad-id="0" overprint="1">
-<npp:ink kind="cmyk-process-colorants-of-laser-printing" name="Black">
+<npp:ink coloring-technique="laser-printing" name="Black">
 <npp:ink-component colorant="0" factor="0"/>
 ...
 <npp:ink-component colorant="3" factor="1"/>
 </npp:ink>
-<npp:ink kind="spot-colorants-of-plate-printing" name="Black">
+<npp:ink coloring-technique="plate-printing" name="Black">
 <npp:ink-component colorant="4" factor="1"/>
 </npp:ink>
 </npp:color>
@@ -57,7 +57,7 @@ A self-supporting vector file carries the content of each `Map` that it draws. T
 - `npp:real-world-coords`: the fields of `RealWorldCoords`, with `epsg`, `real-world-grid-and-zone` and `proj4`.
 - `npp:gps-reference-info`: `gps-reference-on` and `angle`, with an `npp:gps-reference-point` for each point: `name`, `map-coord`, `longitude`, `latitude` and `active`.
 - `npp:colorant`: `position`, `name`, `appearance`, `screen-frequency`, `screen-angle` and `is-process-colorant`.
-- `npp:color`: `position`, `name`, `ocad-id`, `overprint`, `knockout`, `opacity`, `blend-mode` and `spot-colorant`, with an `npp:ink` for each of its inks: `kind` and `name`, with an `npp:ink-component` for each component of the ink: `colorant` and `factor`. The ink of the CMYK process colorants of laser printing gives the CMYK value of the palette color.
+- `npp:color`: `position`, `name`, `ocad-id`, `overprint`, `knockout`, `opacity`, `blend-mode` and `spot-colorant`, with an `npp:ink` for each of its inks: `coloring-technique` and `name`, with an `npp:ink-component` for each component of the ink: `colorant` and `factor`. The ink of the CMYK process colorants of laser printing gives the CMYK value of the palette color.
 - `npp:symdef`: `n`, `kind`, `id`, `name`, `visible`, and the fields and the records of its kind.
 - `npp:symbol`: `key`, `symdef`, `kind`, and the fields and the records of its kind.
 - `npp:template`: `file-name`, `center-point`, `dpi`, `angle`, `scale-x`, `scale-y`, `shear-angle`, `visible`, `draw-above-map` and `map`.
