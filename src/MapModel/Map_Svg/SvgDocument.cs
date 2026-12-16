@@ -424,9 +424,10 @@ namespace PurplePen.MapModel
         // The namespace of the metadata, which the records of the content of the maps share (MapContentWriter), and the
         // version of its format, which grows without breaking its readers (F-3). Version 2 names the record of a symbol
         // definition npp:symdef and the record of a symbol npp:symbol, and numbers the symbol definitions by their places
-        // in the lists of their maps.
+        // in the lists of their maps. Version 3 names the record of a colorant npp:colorant, and writes the inks of a
+        // palette color as its records npp:ink, with their components.
         public const string MetadataNamespace = MapContentWriter.Namespace;
-        public const string FormatVersion = "2";
+        public const string FormatVersion = "3";
 
         // The namespaces of Inkscape's elements and attributes, which mark the pages as Inkscape's own pages (L-6, F-3).
         public const string InkscapeNamespace = "http://www.inkscape.org/namespaces/inkscape";
