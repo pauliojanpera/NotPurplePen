@@ -46,7 +46,7 @@ namespace Map_Skia.Tests
         {
             ThresholdMethod lines = ThresholdMethod.AmScreen("Lines", 150, 45, SpotFunction.Euclidean);
             ThresholdMethod array = new ThresholdMethod("Array", 3, 2, new byte[] { 1, 64, 128, 192, 255, 32 });
-            ThresholdMethod black = ThresholdMethod.AmScreen("Black", 106.07F, 45, SpotFunction.Euclidean);
+            ThresholdMethod black = ThresholdMethod.AmScreen("Screen of the process black", 106.07F, 45, SpotFunction.Euclidean);
             DepthReductionMethods methods = new DepthReductionMethods(
                 new[] { new PaletteColorMethod("Brown", 2, lines), new PaletteColorMethod("Blue", 3, array) },
                 new[] { new KeyValuePair<Colorant, DepthReductionMethod>(Colorant.Black, black) });
@@ -79,7 +79,7 @@ namespace Map_Skia.Tests
                     string again = MapContentComparison.ContentRecord(read);
                     StringAssert.Contains("name=\"Lines\"", again);
                     StringAssert.Contains("name=\"Array\"", again);
-                    StringAssert.DoesNotContain("name=\"Black\"", again);
+                    StringAssert.DoesNotContain("name=\"Screen of the process black\"", again);
                 }
             }
         }
