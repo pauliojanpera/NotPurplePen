@@ -218,7 +218,7 @@ namespace PurplePen.Tests
                 CollectionAssert.AreEqual(new byte[] { 1, 2, 128, 129, 254, 255 }, method.GetThresholds());
 
                 WriteGrayImage(fileName, ThresholdArrayImage.MaxSize + 1, 1, (x, y) => 0);
-                Assert.ThrowsException<ApplicationException>(() => ThresholdArrayImage.Read(fileName, "Too wide"));
+                Assert.Throws<ApplicationException>(() => ThresholdArrayImage.Read(fileName, "Too wide"));
             }
             finally {
                 File.Delete(fileName);
