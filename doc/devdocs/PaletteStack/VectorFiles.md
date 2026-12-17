@@ -7,7 +7,7 @@ Dec 5, 2026. This document tells the structure that the vector files of NotPurpl
 A self-supporting vector file carries the content of each `Map` that it draws. The content of a map is an XML tree. `MapContentWriter` in `MapModel` writes it for all channels. The file holds the trees in one document, in the namespace `https://pauliojanpera.github.io/NotPurplePen/svg` with the prefix `npp:`:
 
 ```xml
-<npp:document version="3">
+<npp:document version="4">
 <npp:map n="1" label="Madrona.11.ocd" views="Course_1" map-scale="2400" print-scale="2700" symbol-key-counter="701">
 <npp:real-world-coords real-world-on="1" real-world-offset-x="..." .../>
 <npp:colorant position="0" name="Cyan" appearance="1,0,0,0" is-process-colorant="1"/>
@@ -46,7 +46,7 @@ A self-supporting vector file carries the content of each `Map` that it draws. T
 - A truth value is `1` or `0`. A point is `x,y`. A CMYK color is `c,m,y,k`, each from 0 to 1. A rectangle is `x y width height`. A list of numbers has spaces between them.
 - A path has the attributes `points`, `kinds`, `start-stop-flags` and `last-point-synthesized`. `kinds` has one letter for each point, in the order of `PointKind`: `N` normal, `B` Bézier control, `C` corner, `D` dash and `I` interpolated.
 - A text has an element `npp:text-line` for each line, whose attribute `text` holds the line, so that its spaces stay.
-- The data of an image is base64 text in the element `npp:embedded-data`.
+- The data of an image and the thresholds of an array of thresholds are base64 text in the element `npp:embedded-data`.
 - The writer leaves out some attributes whose value is the default, such as a rotation of 0. The reader then takes the default.
 - The order of the records is the order of the lists of `Map`. The same map gives the same text each time.
 
@@ -56,8 +56,9 @@ A self-supporting vector file carries the content of each `Map` that it draws. T
 
 - `npp:real-world-coords`: the fields of `RealWorldCoords`, with `epsg`, `real-world-grid-and-zone` and `proj4`.
 - `npp:gps-reference-info`: `gps-reference-on` and `angle`, with an `npp:gps-reference-point` for each point: `name`, `map-coord`, `longitude`, `latitude` and `active`.
-- `npp:colorant`: `position`, `name`, `appearance`, `screen-frequency`, `screen-angle` and `is-process-colorant`.
-- `npp:color`: `position`, `name`, `ocad-id`, `overprint`, `knockout`, `opacity`, `blend-mode` and `spot-colorant`, with an `npp:ink` for each of its inks: `coloring-technique` and `name`, with an `npp:ink-component` for each component of the ink: `colorant` and `factor`. The ink of the CMYK process colorants of laser printing gives the CMYK value of the palette color.
+- `npp:colorant`: `position`, `name`, `appearance`, `screen-frequency`, `screen-angle` and `is-process-colorant`. The screen of a spot colorant is its depth reduction method. A process colorant has an `npp:depth-reduction-method` of the method that the export gives to it.
+- `npp:color`: `position`, `name`, `ocad-id`, `overprint`, `knockout`, `opacity`, `blend-mode` and `spot-colorant`, with an `npp:ink` for each of its inks: `coloring-technique` and `name`, with an `npp:ink-component` for each component of the ink: `colorant` and `factor`, and an `npp:depth-reduction-method` for the method of the ink. The ink of the CMYK process colorants of laser printing gives the CMYK value of the palette color, and its method is the method that the export gives to the palette color (`IDepthReductionMethodSource`). Another ink has the method that it carries.
+- `npp:depth-reduction-method`: `name` and `kind`, the name of the class of the method without `Method`: `threshold`. An AM screen has `is-am-screen`, `frequency`, `angle` and `spot-function`. An array of thresholds has `tile-width` and `tile-height`, with its thresholds, row by row, in `npp:embedded-data`.
 - `npp:symdef`: `n`, `kind`, `id`, `name`, `visible`, and the fields and the records of its kind.
 - `npp:symbol`: `key`, `symdef`, `kind`, and the fields and the records of its kind.
 - `npp:template`: `file-name`, `center-point`, `dpi`, `angle`, `scale-x`, `scale-y`, `shear-angle`, `visible`, `draw-above-map` and `map`.
