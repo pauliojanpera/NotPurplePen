@@ -186,7 +186,8 @@ namespace PurplePen.MapModel
         // target supports them and the brush is not too coarse at the resolution, as the old drawing chooses
         // (AreaSymDef.DrawPatterns), and
         // otherwise the expansion of the coverage prototype inside the clip of the area, as the old drawing clips a
-        // hatching (DrawHatchings) and an area pattern that it draws glyph by glyph (DrawPattern).
+        // hatching (DrawHatchings) and an area pattern that it draws glyph by glyph (DrawPattern). The clip is antialiased
+        // when the drawing is.
         // writer: the writer of the content of the group.
         // group: the transparency group.
         // coverage: the palette color coverage, or the first palette color coverage of an area cluster, whose
@@ -213,7 +214,7 @@ namespace PurplePen.MapModel
             else {
                 canvas.Save();
                 using (SKPath clip = Skia_GraphicsTarget.GetPath(new List<GraphicsPathPart>(areaPath.Parts), area.FillRule))
-                    canvas.ClipPath(clip, SKClipOperation.Intersect, target.AntiAliasesClips);
+                    canvas.ClipPath(clip, SKClipOperation.Intersect, writer.AntiAlias || target.AntiAliasesClips);
                 writer.Write(clusterBounds.HasValue ? coverage.ExpandPrototype(clusterBounds.Value) : coverage.ExpandPrototype());
                 canvas.Restore();
             }
@@ -223,11 +224,10 @@ namespace PurplePen.MapModel
         // (AreaSymDef.DrawPatternWithTexBrush). The shader of the brush repeats the bitmap of the tile and turns it by the
         // angle of the tile, within the placement of the brush for the area symbol, so the tile lies where M of the palette
         // color coverage places the coverage prototype. A placement that does not turn the brush, of an area symbol whose
-        // angle is 0, is a step of the matrix of the shader, and the area is filled with the brush, as the old drawing fills
-        // such an area. A placement that turns the brush is a step of the canvas, within the clip of the area, and the
-        // rectangle that bounds the area in the coordinates of the placement is filled with the brush, as the old drawing
-        // fills a turned area. So the pixels of the brush stay where the old brush was placed as M places it. The old brush
-        // left out the rotation center of an area symbol whose angle is 0.
+        // angle is 0, is a step of the matrix of the shader, and a placement that turns the brush is a step of the canvas,
+        // in whose coordinates the path of the area is, as the old drawing places the brush. The area is filled with the
+        // brush, antialiased when the drawing is. So the pixels of the brush stay where the old brush was placed as M
+        // places it. The old brush left out the rotation center of an area symbol whose angle is 0.
         // writer: the writer of the content of the group, whose paint the brush takes.
         // tile: the pattern tile.
         // coverage: the palette color coverage, or the first palette color coverage of an area cluster.
@@ -245,31 +245,18 @@ namespace PurplePen.MapModel
             float[] elements = placement.Elements;
             bool turns = !(elements[0] == 1 && elements[1] == 0 && elements[2] == 0 && elements[3] == 1);
 
-            if (!turns) {
-                // The placement is a step of the matrix of the shader, and the area is filled with the brush.
-                using (SKPaint brushPaint = new SKPaint()) {
-                    brushPaint.Shader = MakePatternShader(tile, bitmapSize, placement, brushPaints, brushes);
-                    brushPaint.IsAntialias = writer.AntiAlias;
-                    brushPaint.BlendMode = writer.BlendMode;
-                    using (SKPath path = Skia_GraphicsTarget.GetPath(new List<GraphicsPathPart>(areaPath.Parts), area.FillRule))
-                        canvas.DrawPath(path, brushPaint);
-                }
-                return;
-            }
-
-            // The placement is a step of the canvas, within the clip of the area.
-            using (SKPaint brushPaint = new SKPaint()) {
-                brushPaint.Shader = MakePatternShader(tile, bitmapSize, null, brushPaints, brushes);
+            using (SKPaint brushPaint = new SKPaint())
+            using (SKPath path = Skia_GraphicsTarget.GetPath(new List<GraphicsPathPart>(areaPath.Parts), area.FillRule)) {
+                brushPaint.Shader = MakePatternShader(tile, bitmapSize, turns ? null : placement, brushPaints, brushes);
                 brushPaint.IsAntialias = writer.AntiAlias;
                 brushPaint.BlendMode = writer.BlendMode;
-
                 canvas.Save();
-                using (SKPath clip = Skia_GraphicsTarget.GetPath(new List<GraphicsPathPart>(areaPath.Parts), area.FillRule))
-                    canvas.ClipPath(clip, SKClipOperation.Intersect, target.AntiAliasesClips);
-                canvas.Concat(Skia_GraphicsTarget.GetSkMatrix(placement));
-                placement.Invert();
-                RectangleF bounding = Geometry.BoundsOfTransformedRectangle(area.Shape.Bounds, placement);
-                canvas.DrawRect(Skia_GraphicsTarget.GetSKRect(bounding), brushPaint);
+                if (turns) {
+                    canvas.Concat(Skia_GraphicsTarget.GetSkMatrix(placement));
+                    placement.Invert();
+                    path.Transform(Skia_GraphicsTarget.GetSkMatrix(placement));
+                }
+                canvas.DrawPath(path, brushPaint);
                 canvas.Restore();
             }
         }

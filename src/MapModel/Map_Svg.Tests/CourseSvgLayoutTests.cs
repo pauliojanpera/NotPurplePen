@@ -22,12 +22,12 @@ namespace Map_Svg.Tests
     // page's; and the structure walk of V-7 holds. Then Chromium draws each page through its view, as a link to the
     // file with the view's id draws it, and the image matches the page as the application draws it with the Skia
     // target, within the tolerance of the exported pages' comparison: each view shows its own page's print area, and
-    // nothing of the pages beside it. The culture is fixed, as the baseline tests fix it.
+    // nothing of the pages beside it. The culture and the measurement system are fixed, as the baseline tests fix them.
     //
     // A file goes to the loop's results as svg/layout-<export>-<file>.svg, and the image of a page through its view is
     // compared as layout-<export>-<file>-<page>, its images kept as those of CourseSvgPageTests are: with the results only
     // when it falls outside the tolerance, and of every page in the directory of renderings, when there is one.
-    [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
+    [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US"), UsMeasurementSystem]
     public class CourseSvgLayoutTests
     {
         private static readonly XNamespace Svg = "http://www.w3.org/2000/svg";

@@ -22,7 +22,7 @@ namespace Map_Svg.Tests
     // CD-2). An object of the map's image or layout layer, which the map draws beside its palette colors, sits under the
     // group of its symbol definition outside any transparency group and carries its symbol key, and the record of its
     // symbol definition names no palette colors. A bitmap of the map carries no key.
-    [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
+    [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US"), UsMeasurementSystem]
     public class CourseSvgStructureTests
     {
         private static readonly XNamespace Svg = "http://www.w3.org/2000/svg";
