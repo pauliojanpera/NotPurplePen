@@ -245,6 +245,45 @@ namespace PurplePen.Tests
             Assert.AreEqual(1, mapDisplay.Colorants.Count(colorant => colorant == purpleColorant), "the purple colorant among the colorants of the palette stack");
         }
 
+        // The depth reduction methods of the color definition dialog (ticket 031): a palette color of the map gets the
+        // method of its name and OCAD id, the purple and the lower purple of the course map, which take the inks of the
+        // purple of the map, get its method, and the other palette colors get none. The change can be undone.
+        [TestMethod]
+        public async Task CoursePurpleFromTheMapTakesTheDepthReductionMethodOfThePurpleOfTheMap()
+        {
+            Assert.IsTrue(await controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\Lord Hill Feb 2024 - Final.ppen"), true), ui.output.ToString());
+            CourseAppearance appearance = (CourseAppearance)controller.GetCourseAppearance().Clone();
+            appearance.useDefaultPurple = true;
+            appearance.purpleColorBlend = PurpleColorBlend.UpperLowerPurple;
+            appearance.mapLayerForLowerPurple = controller.GetDefaultLowerPurpleLayer();
+            controller.SetCourseAppearance(appearance);
+            MapDisplay mapDisplay = controller.MapDisplay;
+            mapDisplay.LowerPurpleMapLayer = controller.LowerPurpleMapLayer;
+            mapDisplay.SetCourse(CourseOutputPages.CreateCourseLayout(controller.GetEventDB(), ui.symbolDB, mapDisplay, controller.GetCourseAppearance(), Designator(), false));
+
+            SymColor mapPurple = FindPurple.GetMapPurpleColor(mapDisplay, controller.GetCourseAppearance());
+            Assert.IsNotNull(mapPurple, "the purple of the map");
+            DepthReductionMethod lines = ThresholdMethod.AmScreen("Lines", 150, 45, SpotFunction.Euclidean);
+            controller.SetDepthReductionMethods(new DepthReductionMethods(new[] { new PaletteColorMethod(mapPurple.Name, mapPurple.OcadId, lines) }, null));
+            IDepthReductionMethodSource source = mapDisplay.GetDepthReductionMethodSource(controller.GetDepthReductionMethods());
+
+            foreach (SymColor color in mapDisplay.GetMapColors()) {
+                bool isPurple = color.Name == mapPurple.Name && color.OcadId == mapPurple.OcadId;
+                Assert.AreSame(isPurple ? lines : null, source.GetMethodOfPaletteColor(color), "the palette color " + color.Name + " of the map");
+            }
+            int coursePurples = 0;
+            foreach (SymColor color in ColorsOf(CourseMap(mapDisplay.PaletteStack))) {
+                bool isPurple = color.Name == NormalCourseAppearance.courseColorName || color.Name == NormalCourseAppearance.lowerPurpleColorName;
+                Assert.AreSame(isPurple ? lines : null, source.GetMethodOfPaletteColor(color), "the palette color " + color.Name + " of the course map");
+                if (isPurple)
+                    ++coursePurples;
+            }
+            Assert.AreEqual(2, coursePurples, "the purple and the lower purple of the course map");
+
+            controller.Undo();
+            Assert.IsTrue(controller.GetDepthReductionMethods().IsEmpty, "the methods after the undo");
+        }
+
         [DataTestMethod]
         [DataRow(PurpleColorBlend.None)]
         [DataRow(PurpleColorBlend.Blend)]

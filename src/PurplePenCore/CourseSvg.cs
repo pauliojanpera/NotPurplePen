@@ -245,6 +245,7 @@ namespace PurplePen
             target.BeginMap(mapKey, label);
             if (georeference != null)
                 target.SetGeoreference(mapKey, georeference);
+            target.SetDepthReductionMethods(mapKey, mapDisplay.GetDepthReductionMethodSource(eventDB.GetEvent().depthReductionMethods));
             mapDisplay.Draw(target, layer, mapArea, MinResolution, null);
             target.EndMap();
             target.EndPart();

@@ -3459,6 +3459,11 @@ namespace PurplePen.MapModel
         // green and blue, and no black (the process separations of the TIFF export).
         public ColoringTechnique coloringTechnique = ColoringTechnique.PlatePrinting;
 
+        // the receiver of the colorant separations of the rendering mode Colorants, which gets them with the context
+        // layer, the topmost palette color of each pixel, in place of their composition into the surface, as the
+        // four-color route of the TIFF export takes them (IColorantSeparationReceiver), or null.
+        public IColorantSeparationReceiver colorantSeparationReceiver;
+
         // These options allow drawing just some colors (layers) of the maps.
         public int? colorBeginDrawExclusive; // If null, start drawing at the bottom, otherwise draw beginning after this color.
         public int? colorEndDrawInclusive;   // If null, draw to top, otherwise end after drawing this color.

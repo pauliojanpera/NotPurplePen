@@ -72,6 +72,62 @@ namespace PurplePen.MapModel
         void EndColorantComposition(bool compose);
     }
 
+    // A receiver of the colorant separations of a drawing in the rendering mode Colorants, which gets them when the
+    // composition of the drawing ends, in place of their composition into the surface (RenderOptions.colorantSeparationReceiver).
+    public interface IColorantSeparationReceiver
+    {
+        // Receive the colorant separations of a drawing. The receiver uses them during the call only.
+        // separations: the colorant separations, with the context layer.
+        void Receive(ColorantSeparations separations);
+    }
+
+    // The colorant separations of a drawing, which a receiver gets (IColorantSeparationReceiver): the share of each
+    // colorant in each pixel, from 0 to 255, row by row, and the context layer, which gives for each pixel its topmost
+    // palette color. A pixel that no palette color covers, or that what is drawn beside the palette stack covers, has no
+    // palette color in the context layer. The arrays can be longer than the pixels.
+    public sealed class ColorantSeparations
+    {
+        private readonly IReadOnlyDictionary<Colorant, byte[]> planes;
+
+        // Make the colorant separations of a drawing.
+        // width, height: the size of the planes, in pixels.
+        // planes: the colorant separation of each colorant that the drawing has.
+        // context: the context layer: for each pixel, the number of its topmost palette color, counting from 1 in
+        //   paletteColors, or 0 for none.
+        // paletteColors: the palette colors of the context layer, in the order of the palette stack.
+        public ColorantSeparations(int width, int height, IReadOnlyDictionary<Colorant, byte[]> planes, ushort[] context, IReadOnlyList<SymColor> paletteColors)
+        {
+            Width = width;
+            Height = height;
+            this.planes = planes;
+            Context = context;
+            PaletteColors = paletteColors;
+        }
+
+        // The width of the planes, in pixels.
+        public int Width { get; }
+
+        // The height of the planes, in pixels.
+        public int Height { get; }
+
+        // The context layer: for each pixel, the number of its topmost palette color, counting from 1 in PaletteColors, or
+        // 0 for none.
+        public ushort[] Context { get; }
+
+        // The palette colors of the context layer, in the order of the palette stack: a later palette color is above an
+        // earlier one.
+        public IReadOnlyList<SymColor> PaletteColors { get; }
+
+        // The colorant separation of a colorant, or null when the drawing has none of it: the share of the colorant in
+        // each pixel, row by row.
+        // colorant: the colorant.
+        public byte[] GetPlane(Colorant colorant)
+        {
+            byte[] plane;
+            return planes.TryGetValue(colorant, out plane) ? plane : null;
+        }
+    }
+
     // The settings of the colorant composition of a drawing in the rendering mode Colorants: the colorants whose
     // colorant separations the drawing multiplies into the image, and the coloring technique of the drawing. The static
     // methods make the calls of a composition on a graphics target: on the encoding of the target that composes by
@@ -82,15 +138,19 @@ namespace PurplePen.MapModel
     {
         private readonly HashSet<Colorant> visibleColorants;
         private readonly ColoringTechnique coloringTechnique;
+        private readonly IColorantSeparationReceiver receiver;
 
         // Make the settings of a colorant composition.
         // visibleColorants: the colorants whose colorant separations are multiplied into the image, or null for all
         // colorants.
         // coloringTechnique: the coloring technique of the drawing (RenderOptions.coloringTechnique).
-        public ColorantComposition(IEnumerable<Colorant> visibleColorants, ColoringTechnique coloringTechnique)
+        // receiver: the receiver of the colorant separations, which gets them in place of their composition into the
+        //   surface, or null (RenderOptions.colorantSeparationReceiver).
+        public ColorantComposition(IEnumerable<Colorant> visibleColorants, ColoringTechnique coloringTechnique, IColorantSeparationReceiver receiver = null)
         {
             this.visibleColorants = (visibleColorants != null) ? new HashSet<Colorant>(visibleColorants) : null;
             this.coloringTechnique = coloringTechnique;
+            this.receiver = receiver;
         }
 
         // Whether the colorant separation of a colorant is tinted and multiplied into the image.
@@ -106,6 +166,13 @@ namespace PurplePen.MapModel
         public ColoringTechnique ColoringTechnique
         {
             get { return coloringTechnique; }
+        }
+
+        // The receiver of the colorant separations, which gets them with the context layer in place of their composition
+        // into the surface, or null.
+        public IColorantSeparationReceiver Receiver
+        {
+            get { return receiver; }
         }
 
         // Open the colorant composition of a drawing on a graphics target, in the rendering mode Colorants.
@@ -124,7 +191,7 @@ namespace PurplePen.MapModel
 
             IColorantCompositionEncoding encoding = GetEncoding(g);
             if (encoding != null)
-                encoding.BeginColorantComposition(new ColorantComposition(renderOpts.visibleColorants, renderOpts.coloringTechnique));
+                encoding.BeginColorantComposition(new ColorantComposition(renderOpts.visibleColorants, renderOpts.coloringTechnique, renderOpts.colorantSeparationReceiver));
         }
 
         // Draw what a drawing draws beside the palette stack on a graphics target, in its place among the palette colors.

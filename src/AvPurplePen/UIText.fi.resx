@@ -3765,4 +3765,49 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="SettingsDialog_Title" xml:space="preserve">
     <value>Asetukset</value>
   </data>
+  <data name="MainFrame_colorDefinitionsMenu_Text" xml:space="preserve">
+    <value>_Värimäärittelyt...</value>
+  </data>
+  <data name="ColorDefinitionsDialog_Text" xml:space="preserve">
+    <value>Värimäärittelyt</value>
+  </data>
+  <data name="ColorDefinitionsDialog_colorsLabel_Text" xml:space="preserve">
+    <value>Prosessivärit ja kartan palettivärit:</value>
+  </data>
+  <data name="ColorDefinitionsDialog_processColorantTag_Text" xml:space="preserve">
+    <value>prosessiväri</value>
+  </data>
+  <data name="ColorDefinitionsDialog_methodLabel_Text" xml:space="preserve">
+    <value>TIFF-viennin typistysmenetelmä:</value>
+  </data>
+  <data name="ColorDefinitionsDialog_noMethodRadio_Text" xml:space="preserve">
+    <value>Ei omaa menetelmää</value>
+  </data>
+  <data name="ColorDefinitionsDialog_noMethodHint_Text" xml:space="preserve">
+    <value>Palettiväri ilman menetelmää käyttää väriaineidensa menetelmiä, ja prosessiväri ilman menetelmää viennin oletusta.</value>
+  </data>
+  <data name="ColorDefinitionsDialog_amScreenRadio_Text" xml:space="preserve">
+    <value>AM-rasteri</value>
+  </data>
+  <data name="ColorDefinitionsDialog_frequencyLabel_Text" xml:space="preserve">
+    <value>Taajuus (linjaa/tuuma):</value>
+  </data>
+  <data name="ColorDefinitionsDialog_angleLabel_Text" xml:space="preserve">
+    <value>Kulma (astetta):</value>
+  </data>
+  <data name="ColorDefinitionsDialog_spotFunctionLabel_Text" xml:space="preserve">
+    <value>Pistefunktio: euklidinen</value>
+  </data>
+  <data name="ColorDefinitionsDialog_thresholdArrayRadio_Text" xml:space="preserve">
+    <value>Kynnystaulukko</value>
+  </data>
+  <data name="ColorDefinitionsDialog_loadArrayButton_Text" xml:space="preserve">
+    <value>Lue kuvasta...</value>
+  </data>
+  <data name="ColorDefinitionsDialog_arraySizeLabel_Text" xml:space="preserve">
+    <value>Koko (pikseliä):</value>
+  </data>
+  <data name="ColorDefinitionsDialog_nameLabel_Text" xml:space="preserve">
+    <value>Menetelmän nimi:</value>
+  </data>
 </root>
