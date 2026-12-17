@@ -192,7 +192,7 @@ namespace PurplePen.Tests
         [TestMethod]
         public void ThresholdMethodPacksTheBitsOfARow()
         {
-            ThresholdMethod method = new ThresholdMethod(3, 1, new byte[] { 1, 128, 255 });
+            ThresholdMethod method = new ThresholdMethod("three thresholds", 3, 1, new byte[] { 1, 128, 255 });
             byte[] shares = { 0, 128, 255, 1, 127, 254, 255, 255, 255, 1 };
             byte[] bits = { 0xFF, 0xFF };
             method.ReduceRow(5, shares, shares.Length, bits);

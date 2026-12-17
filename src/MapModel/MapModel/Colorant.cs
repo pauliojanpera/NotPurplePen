@@ -56,6 +56,7 @@ namespace PurplePen.MapModel
         private readonly CmykColor appearance;
         private readonly ColorantScreen? screen;
         private readonly bool isProcessColorant;
+        private readonly Lazy<DepthReductionMethod> depthReductionMethod;
 
         // Make a spot colorant.
         // name: the name of the colorant, which a format can use to refer to it.
@@ -77,6 +78,17 @@ namespace PurplePen.MapModel
             this.appearance = appearance;
             this.screen = screen;
             this.isProcessColorant = isProcessColorant;
+            depthReductionMethod = new Lazy<DepthReductionMethod>(() => MethodOfScreen(screen));
+        }
+
+        // The depth reduction method of a screen: an AM screen of its frequency and angle with the Euclidean spot function,
+        // or null for no screen or a screen without a frequency.
+        // screen: the screen, or null.
+        private static DepthReductionMethod MethodOfScreen(ColorantScreen? screen)
+        {
+            if (!screen.HasValue || !(screen.Value.Frequency > 0) || float.IsInfinity(screen.Value.Frequency) || float.IsNaN(screen.Value.Angle) || float.IsInfinity(screen.Value.Angle))
+                return null;
+            return ThresholdMethod.AmScreen(ThresholdMethod.NameOfAmScreen(screen.Value.Frequency, screen.Value.Angle), screen.Value.Frequency, screen.Value.Angle, SpotFunction.Euclidean);
         }
 
         public string Name
@@ -100,6 +112,13 @@ namespace PurplePen.MapModel
         public bool IsProcessColorant
         {
             get { return isProcessColorant; }
+        }
+
+        // The depth reduction method of the colorant: the threshold method of its screen, or null when it has no screen.
+        // The process colorants have none, and an export gives them its default (DepthReductionMethod.SelectMethods).
+        public DepthReductionMethod DepthReductionMethod
+        {
+            get { return depthReductionMethod.Value; }
         }
 
         public override string ToString()

@@ -27,6 +27,7 @@ namespace PurplePen.MapModel
         private readonly string name;
         private readonly ColoringTechnique coloringTechnique;
         private readonly ReadOnlyCollection<InkComponent> components;
+        private readonly DepthReductionMethod depthReductionMethod;
 
         // Make an ink.
         // name: the name of the ink.
@@ -34,6 +35,17 @@ namespace PurplePen.MapModel
         // components: the colorants of the ink, each with its share, each colorant once. An ink of the CMYK process
         //   colorants of laser printing has each of the four process colorants.
         public Ink(string name, ColoringTechnique coloringTechnique, IEnumerable<InkComponent> components)
+            : this(name, coloringTechnique, components, null)
+        {
+        }
+
+        // Make an ink with a depth reduction method, which applies to the whole mixture.
+        // name: the name of the ink.
+        // coloringTechnique: the coloring technique of the ink, which gives the colorants that it can have.
+        // components: the colorants of the ink, each with its share, each colorant once. An ink of the CMYK process
+        //   colorants of laser printing has each of the four process colorants.
+        // depthReductionMethod: the depth reduction method of the ink, or null for none.
+        public Ink(string name, ColoringTechnique coloringTechnique, IEnumerable<InkComponent> components, DepthReductionMethod depthReductionMethod)
         {
             if (name == null)
                 throw new ArgumentNullException(nameof(name));
@@ -56,6 +68,7 @@ namespace PurplePen.MapModel
             this.name = name;
             this.coloringTechnique = coloringTechnique;
             this.components = list.AsReadOnly();
+            this.depthReductionMethod = depthReductionMethod;
         }
 
         // Make the ink of the CMYK process colorants of laser printing whose shares are a CMYK value. A value outside
@@ -109,6 +122,21 @@ namespace PurplePen.MapModel
         public IReadOnlyList<InkComponent> Components
         {
             get { return components; }
+        }
+
+        // The depth reduction method of the ink, which applies to the whole mixture, or null when it has none: then each of
+        // its colorants is reduced with the method of the colorant (DepthReductionMethod.SelectMethods).
+        public DepthReductionMethod DepthReductionMethod
+        {
+            get { return depthReductionMethod; }
+        }
+
+        // The ink with the same name, coloring technique and shares as this one, and a depth reduction method. It is an
+        // ink of its own.
+        // method: the depth reduction method, or null for none.
+        public Ink WithDepthReductionMethod(DepthReductionMethod method)
+        {
+            return new Ink(name, coloringTechnique, components, method);
         }
 
         // The share of a colorant in the ink, or 0 when the colorant is not a component of the ink.
