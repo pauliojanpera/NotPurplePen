@@ -23,8 +23,9 @@ namespace Map_Svg.Tests
     // every platform, so the runs on Windows and on Linux check that the export is the same on both. A missing or
     // changed file is written to the loop's results under svg_export/, from where it is committed; and each file's
     // size, plain and gzip-compressed, to export-sizes.tsv there, which the loop's summary reports (V-5). The culture
-    // is fixed too, as an event without paper of its own prints on the paper its culture's region uses.
-    [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
+    // and the measurement system are fixed too, as an event without paper of its own prints on the default paper of its
+    // measurement system: Letter for the United States (UsMeasurementSystemAttribute).
+    [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US"), UsMeasurementSystem]
     public class CourseSvgBaselineTests
     {
         // The reference events, each with the name its baselines go under, its file, the kind of map it is drawn on,

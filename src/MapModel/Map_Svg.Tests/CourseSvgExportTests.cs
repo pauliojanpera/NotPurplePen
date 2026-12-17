@@ -12,8 +12,8 @@ namespace Map_Svg.Tests
 {
     // Exports events through the application's SVG export, as its command does, on whatever platform the tests run on
     // (A-1 to A-6, V-4): the controller loads an event, CourseSvg writes a file for each page, and the files come out
-    // the same each time and draw in Chromium. The culture is fixed, as the baseline tests fix it.
-    [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
+    // the same each time and draw in Chromium. The culture and the measurement system are fixed, as the baseline tests fix them.
+    [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US"), UsMeasurementSystem]
     public class CourseSvgExportTests
     {
         [Test]

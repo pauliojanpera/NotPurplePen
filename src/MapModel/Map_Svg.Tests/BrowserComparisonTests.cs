@@ -159,8 +159,8 @@ namespace Map_Svg.Tests
     // draws, each exported anew as it exports them, and the pages of one file of several, mapexchange1's Course 5 as
     // the baseline tests export it, each shown through its view (L-6), rendered at the resolution the page tests draw
     // at, in Firefox and in WebKit, and compared with Chromium's image as BrowserComparisonTests compares its documents.
-    // The culture is fixed, as the page tests fix it.
-    [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
+    // The culture and the measurement system are fixed, as the page tests fix them.
+    [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US"), UsMeasurementSystem]
     public class BrowserPageComparisonTests
     {
         // The number of pages of the file of several pages, one for each part of mapexchange1's Course 5.
