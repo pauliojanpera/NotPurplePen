@@ -503,7 +503,7 @@ namespace PurplePen.MapModel
             private void WriteRepeated(IReadOnlyList<ClippingObject> clippingObjects, int first, int last, RepeatedPlacement repeated)
             {
                 List<ClippingObject> expanded = new List<ClippingObject>();
-                using (SKPath carrier = MakeCarrier(repeated)) {
+                using (SKPath carrier = (repeated == null) ? MakeCarrier(repeated) : null) {
                     int saveCount = canvas.Save();
                     foreach (Matrix step in repeated.Steps)
                         canvas.Concat(Skia_GraphicsTarget.GetSkMatrix(step));
