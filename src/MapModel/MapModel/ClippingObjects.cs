@@ -218,9 +218,8 @@ namespace PurplePen.MapModel
         // The stroke shapes of the stroked shape: each the outline of the band that the pen covers along a path, a filled
         // path under the nonzero rule in the coordinates of the shape, at the placement of the shape. The geometric
         // conversions of a graphics library make them within a tolerance (IPathGeometry.GetStrokeShape), as the offset of a
-        // curve is not a curve of its kind. A run of dashes gives the stroke shape of each dash, as the Skia encoding
-        // expands it (ExpandDashes), an offset path the stroke shape of its offset curve, and a text run the stroke shape
-        // of the outlines of its glyphs. A pen of no width covers nothing, as it draws nothing (D-5). It is a channel
+        // curve is not a curve of its kind. A run of dashes gives the stroke shape of each of its dashes (ExpandDashes), an
+        // offset path the stroke shape of its offset curve, and a text run the stroke shape of the outlines of its glyphs. A pen of no width covers nothing, as it draws nothing (D-5). It is a channel
         // conversion, which each call makes again.
         // pathGeometry: the geometric conversions.
         // tolerance: the largest distance of a stroke shape from the exact stroke shape, in the coordinates of the shape.
