@@ -19,9 +19,11 @@ namespace PurplePen.MapModel
     // so the union of a palette separation stays implicit, apart from the patterns of the area clusters: the pattern of a
     // cluster of several areas is written once, in the union of its areas (AreaCluster.Union), where the group gives the
     // first of its palette color coverages. The clipping objects at the resolution of the drawing are
-    // written with the steps of their placements, the runs of dashes, the offset paths and the repeated placements
-    // expanded into single dashes and single placements, as the old drawing draws them, with the same Skia calls as the
-    // graphics target makes for the same shapes. A hatching or a clipped area pattern is cut by its clipping object, the
+    // written with the steps of their placements, with the same Skia calls as the graphics target makes for the same
+    // shapes. In their base cases, a run of dashes is one path with the dash effect of Skia, and each clipping object of a
+    // repeated placement is one path with the 1D path effect of Skia (ShapeWriter). The other runs of dashes, the offset
+    // paths and the other repeated placements are expanded into single dashes and single placements, as the old drawing
+    // draws them. A hatching or a clipped area pattern is cut by its clipping object, the
     // area: it is a pattern brush of its pattern tile where the old drawing used a pattern brush, and the expansion of
     // its coverage prototype inside the clip of the area otherwise. The encoding does not keep the results of its own
     // conversions over the groups: the bitmaps of the pattern brushes are made for each group. In the rendering mode
@@ -469,9 +471,7 @@ namespace PurplePen.MapModel
             }
 
             // Write clipping objects in their order. The consecutive clipping objects of one repeated placement are written
-            // one pose at a time, in their order at each pose, as the old drawing draws a glyph at a time. The runs of
-            // dashes are expanded into single dashes (StrokedShape.ExpandDashes), and an offset path is drawn as its
-            // offset curve.
+            // together (WriteRepeated), and each other clipping object at its single placement (WriteExpanded).
             // clippingObjects: the clipping objects.
             public void Write(IReadOnlyList<ClippingObject> clippingObjects)
             {
@@ -482,10 +482,7 @@ namespace PurplePen.MapModel
                         int last = i;
                         while (last + 1 < clippingObjects.Count && clippingObjects[last + 1].Placement == repeated)
                             ++last;
-                        foreach (SinglePlacement placement in repeated.Expand()) {
-                            for (int k = i; k <= last; ++k)
-                                WriteExpanded(clippingObjects[k], placement);
-                        }
+                        WriteRepeated(clippingObjects, i, last, repeated);
                         i = last + 1;
                     }
                     else {
@@ -495,21 +492,194 @@ namespace PurplePen.MapModel
                 }
             }
 
-            // Write a clipping object at a single placement, with its runs of dashes expanded into single dashes and its
-            // offset path as its offset curve.
+            // Write the consecutive clipping objects of one repeated placement. When the placement has a carrier
+            // (MakeCarrier), each clipping object that has a stamp (MakeStamp) is one path: the carrier, with the 1D path
+            // effect of Skia that stamps the stamp at each pose, turned to the direction of the path when the placement
+            // turns its poses. The other clipping objects are written one pose at a time, in their order at each pose, as
+            // the old drawing draws a glyph at a time.
+            // clippingObjects: the clipping objects.
+            // first, last: the indices of the first and the last clipping object of the placement.
+            // repeated: the repeated placement.
+            private void WriteRepeated(IReadOnlyList<ClippingObject> clippingObjects, int first, int last, RepeatedPlacement repeated)
+            {
+                List<ClippingObject> expanded = new List<ClippingObject>();
+                using (SKPath carrier = MakeCarrier(repeated)) {
+                    int saveCount = canvas.Save();
+                    foreach (Matrix step in repeated.Steps)
+                        canvas.Concat(Skia_GraphicsTarget.GetSkMatrix(step));
+                    SKPath1DPathEffectStyle style = repeated.IsTurnedToPath ? SKPath1DPathEffectStyle.Rotate : SKPath1DPathEffectStyle.Translate;
+                    for (int k = first; k <= last; ++k) {
+                        using (SKPath stamp = (carrier == null) ? null : MakeStamp(clippingObjects[k]))
+                        using (SKPathEffect stamps = (stamp == null) ? null : SKPathEffect.Create1DPath(stamp, repeated.Step, 0, style)) {
+                            if (stamps == null) {
+                                expanded.Add(clippingObjects[k]);
+                                continue;
+                            }
+                            using (SKPaint paint = fillPaint.Clone()) {
+                                paint.PathEffect = stamps;
+                                canvas.DrawPath(carrier, paint);
+                            }
+                        }
+                    }
+                    canvas.RestoreToCount(saveCount);
+                }
+
+                if (expanded.Count == 0)
+                    return;
+                foreach (SinglePlacement placement in repeated.Expand()) {
+                    foreach (ClippingObject clippingObject in expanded)
+                        WriteExpanded(clippingObject, placement);
+                }
+            }
+
+            // The distance along a path within which two positions are the same, in the coordinates of the path.
+            private const double PositionTolerance = 0.002;
+
+            // The relative precision of a float: half the distance from 1 to the next float.
+            private const double FloatPrecision = 1.0 / (1 << 24);
+
+            // The carrier of a repeated placement, or null: the piece of its path, in the coordinates of the path, from its
+            // first position to half a step after its last. The 1D path effect of Skia stamps at each step from the start of
+            // the carrier, before its end, so at the poses of the placement. At a vertex, the effect turns a stamp to the edge
+            // that ends there, but the placement turns a pose to the edge that starts there (SymPath.FindPointsAlongLine), and
+            // the effect measures the path and adds the steps in floats. So a placement has no carrier when its last position
+            // is not before the end of its path, when a position is at an inner vertex of the path, or when the floats can move
+            // a position by more than PositionTolerance.
+            // repeated: the repeated placement.
+            private static SKPath MakeCarrier(RepeatedPlacement repeated)
+            {
+                List<PointF> points = new List<PointF>();
+                foreach (GraphicsPathPart part in repeated.Path.Parts) {
+                    if (part.Points != null)
+                        points.AddRange(part.Points);
+                }
+
+                double[] vertexPositions = new double[points.Count];
+                for (int i = 1; i < points.Count; ++i) {
+                    double dx = points[i].X - points[i - 1].X, dy = points[i].Y - points[i - 1].Y;
+                    vertexPositions[i] = vertexPositions[i - 1] + Math.Sqrt(dx * dx + dy * dy);
+                }
+                double length = (points.Count == 0) ? 0 : vertexPositions[points.Count - 1];
+                double first = repeated.First, step = repeated.Step;
+                double last = first + (repeated.Count - 1) * step;
+                double drift = (repeated.Count + points.Count) * length * FloatPrecision;
+                if (step <= 0 || first < -PositionTolerance || last >= length - 2 * PositionTolerance || drift > PositionTolerance)
+                    return null;
+
+                int vertex = 1;
+                for (int k = 0; k < repeated.Count; ++k) {
+                    double position = first + k * step;
+                    while (vertex < points.Count - 1 && vertexPositions[vertex] < position - 2 * PositionTolerance)
+                        ++vertex;
+                    if (vertex < points.Count - 1 && vertexPositions[vertex] <= position + 2 * PositionTolerance)
+                        return null;
+                }
+
+                using (SKPath path = Skia_GraphicsTarget.GetPath(new List<GraphicsPathPart>(repeated.Path.Parts), AreaFillMode.Winding))
+                using (SKPathMeasure measure = new SKPathMeasure(path, false)) {
+                    SKPath carrier = new SKPath();
+                    if (measure.GetSegment((float)Math.Max(first, 0), (float)Math.Min(last + step / 2, length), carrier, true))
+                        return carrier;
+                    carrier.Dispose();
+                    return null;
+                }
+            }
+
+            // The stamp of a clipping object for the 1D path effect of Skia, in the coordinates of its shape, or null. The
+            // effect fills its stamps under the nonzero rule. So a filled path or ellipse is its own stamp under the nonzero
+            // rule, and a stroked path, ellipse or arc is its stroke shape, which its pen makes as Skia strokes a path under
+            // the total matrix of the canvas (SKPaint.GetFillPath). A shape under the even-odd rule, a pen that Skia can draw
+            // as a hairline (IsDrawnAsHairline), a pen with dashes, an offset path and a text run have no stamp.
+            // clippingObject: the clipping object.
+            private SKPath MakeStamp(ClippingObject clippingObject)
+            {
+                FilledShape filled = clippingObject as FilledShape;
+                if (filled != null)
+                    return (filled.FillRule == AreaFillMode.Winding) ? MakeSkPath(filled.Shape) : null;
+
+                Stroke stroke = ((StrokedShape)clippingObject).Stroke;
+                if (stroke.DashPattern != null || IsDrawnAsHairline(stroke.Width))
+                    return null;
+                using (SKPath centerLine = MakeSkPath(clippingObject.Shape)) {
+                    if (centerLine == null)
+                        return null;
+                    SKPath strokeShape = new SKPath();
+                    if (GetStrokePaint(stroke).GetFillPath(centerLine, strokeShape, canvas.TotalMatrix) && !strokeShape.IsEmpty)
+                        return strokeShape;
+                    strokeShape.Dispose();
+                    return null;
+                }
+            }
+
+            // The path of Skia of a path, an ellipse or an arc, as the graphics target fills or strokes them, or null for an
+            // offset path and a text run.
+            // shape: the shape.
+            private static SKPath MakeSkPath(Shape shape)
+            {
+                PathShape path = shape as PathShape;
+                if (path != null) {
+                    if (!path.Rectangle.HasValue)
+                        return path.Parts.Count == 0 ? null : Skia_GraphicsTarget.GetPath(new List<GraphicsPathPart>(path.Parts), AreaFillMode.Winding);
+                    SKPath rectangle = new SKPath();
+                    rectangle.AddRect(Skia_GraphicsTarget.GetSKRect(path.Rectangle.Value));
+                    return rectangle;
+                }
+
+                EllipseShape ellipse = shape as EllipseShape;
+                if (ellipse != null) {
+                    SKPath oval = new SKPath();
+                    oval.AddOval(GetEllipseRect(ellipse));
+                    return oval;
+                }
+
+                ArcShape arc = shape as ArcShape;
+                if (arc != null) {
+                    SKPath arcPath = new SKPath();
+                    arcPath.AddArc(GetArcRect(arc), arc.StartAngle, arc.SweepAngle);
+                    return arcPath;
+                }
+
+                return null;
+            }
+
+            // Whether Skia can draw a pen of a width as a hairline under the total matrix of the canvas, at a pose of any
+            // angle, and so not as its stroke shape: a pen of no width, and with antialiasing a pen that covers at most a
+            // pixel across, which the least stretch of the matrix times the width tells, or any pen under a perspective.
+            // width: the width of the pen.
+            private bool IsDrawnAsHairline(float width)
+            {
+                if (width <= 0)
+                    return true;
+                if (!antiAlias)
+                    return false;
+
+                SKMatrix matrix = canvas.TotalMatrix;
+                if (matrix.Persp0 != 0 || matrix.Persp1 != 0)
+                    return true;
+                double a = matrix.ScaleX, b = matrix.SkewY, c = matrix.SkewX, d = matrix.ScaleY;
+                double sum = a * a + b * b + c * c + d * d, determinant = a * d - b * c;
+                double leastStretch = Math.Sqrt(Math.Max(0, (sum - Math.Sqrt(Math.Max(0, sum * sum - 4 * determinant * determinant))) / 2));
+                return leastStretch * width <= 1;
+            }
+
+            // Write a clipping object at a single placement. A run of dashes on its own path is one path with the dash effect
+            // of Skia (GetStrokePaint), which measures the path euclidean as the run does, unless a dash of its pattern has
+            // the length 0: the dash effect starts no dash at the end of the path, where the run can end with a dash of
+            // length 0 (StrokedShape.ExpandDashes). Such a run and a run on an offset path, whose pattern measures the base
+            // path, are expanded into single dashes, and an offset path is drawn as its offset curve.
             // clippingObject: the clipping object.
             // placement: the single placement.
             private void WriteExpanded(ClippingObject clippingObject, SinglePlacement placement)
             {
                 StrokedShape stroked = clippingObject as StrokedShape;
                 if (stroked != null) {
-                    if (stroked.Stroke.DashPattern != null) {
+                    OffsetPathShape offsetPath = stroked.Shape as OffsetPathShape;
+                    if (stroked.Stroke.DashPattern != null && (offsetPath != null || HasDashOfNoLength(stroked.Stroke))) {
                         foreach (StrokedShape dash in stroked.ExpandDashes())
                             WriteShape(dash, placement);
                         return;
                     }
 
-                    OffsetPathShape offsetPath = stroked.Shape as OffsetPathShape;
                     if (offsetPath != null) {
                         WriteShape(new StrokedShape(offsetPath.OffsetCurve, stroked.Stroke, placement), placement);
                         return;
@@ -517,6 +687,18 @@ namespace PurplePen.MapModel
                 }
 
                 WriteShape(clippingObject, placement);
+            }
+
+            // Whether a dash of the pattern of a pen with dashes has the length 0.
+            // stroke: the pen.
+            private static bool HasDashOfNoLength(Stroke stroke)
+            {
+                IReadOnlyList<float> pattern = stroke.DashPattern;
+                for (int i = 0; i < pattern.Count; i += 2) {
+                    if (pattern[i] <= 0)
+                        return true;
+                }
+                return false;
             }
 
             // Write the shape of a clipping object, filled or stroked, at a single placement: within the steps of the
@@ -613,9 +795,8 @@ namespace PurplePen.MapModel
 
                 ArcShape arc = shape as ArcShape;
                 if (arc != null) {
-                    SKRect oval = Skia_GraphicsTarget.GetSKRect(Geometry.RectangleFromCenterSize(arc.Center, new SizeF(arc.Radius * 2, arc.Radius * 2)));
                     using (SKPath skPath = new SKPath()) {
-                        skPath.AddArc(oval, arc.StartAngle, arc.SweepAngle);
+                        skPath.AddArc(GetArcRect(arc), arc.StartAngle, arc.SweepAngle);
                         canvas.DrawPath(skPath, strokePaint);
                     }
                     return;
@@ -648,8 +829,16 @@ namespace PurplePen.MapModel
                 return Skia_GraphicsTarget.GetSKRect(Geometry.RectangleFromCenterSize(ellipse.Center, new SizeF(ellipse.RadiusX * 2, ellipse.RadiusY * 2)));
             }
 
+            // The rectangle of the circle of an arc, as the graphics target makes it for DrawArc.
+            // arc: the arc.
+            private static SKRect GetArcRect(ArcShape arc)
+            {
+                return Skia_GraphicsTarget.GetSKRect(Geometry.RectangleFromCenterSize(arc.Center, new SizeF(arc.Radius * 2, arc.Radius * 2)));
+            }
+
             // The paint of a pen, as the graphics target makes the paint of a pen (CreatePen): the color, the width, the
-            // caps, the join, and the miter limit for a miter join.
+            // caps, the join, and the miter limit for a miter join. A pen with dashes has the dash effect of Skia with its
+            // pattern and its phase.
             // stroke: the pen.
             private SKPaint GetStrokePaint(Stroke stroke)
             {
@@ -658,6 +847,10 @@ namespace PurplePen.MapModel
                     paint = Skia_GraphicsTarget.MakePenPaint(color, stroke.Width, stroke.Caps, stroke.Join, stroke.MiterLimit);
                     paint.IsAntialias = antiAlias;
                     paint.BlendMode = blendMode;
+                    if (stroke.DashPattern != null) {
+                        using (SKPathEffect dashes = SKPathEffect.CreateDash(new List<float>(stroke.DashPattern).ToArray(), stroke.DashPhase))
+                            paint.PathEffect = dashes;
+                    }
                     strokePaints.Add(stroke, paint);
                 }
                 return paint;
