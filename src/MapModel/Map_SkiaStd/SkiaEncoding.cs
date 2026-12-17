@@ -223,10 +223,11 @@ namespace PurplePen.MapModel
         // Write a pattern brush of a pattern tile cut by an area, as the old drawing writes the brush
         // (AreaSymDef.DrawPatternWithTexBrush). The shader of the brush repeats the bitmap of the tile and turns it by the
         // angle of the tile, within the placement of the brush for the area symbol, so the tile lies where M of the palette
-        // color coverage places the coverage prototype. The placement is a step of the matrix of the shader, whether it
-        // turns the brush or not, and the area is filled with the brush, antialiased when the drawing is. So the pixels of
-        // the brush stay where the old brush was placed as M places it. The old brush left out the rotation center of an
-        // area symbol whose angle is 0.
+        // color coverage places the coverage prototype. A placement that does not turn the brush, of an area symbol whose
+        // angle is 0, is a step of the matrix of the shader, and a placement that turns the brush is a step of the canvas,
+        // in whose coordinates the path of the area is, as the old drawing places the brush. The area is filled with the
+        // brush, antialiased when the drawing is. So the pixels of the brush stay where the old brush was placed as M
+        // places it. The old brush left out the rotation center of an area symbol whose angle is 0.
         // writer: the writer of the content of the group, whose paint the brush takes.
         // tile: the pattern tile.
         // coverage: the palette color coverage, or the first palette color coverage of an area cluster.
@@ -239,12 +240,24 @@ namespace PurplePen.MapModel
                                        Dictionary<(PatternTile, int, int), PatternBrush> brushPaints, List<IDisposable> brushes)
         {
             Size bitmapSize = tile.GetBitmapSize(resolution);
-            using (SKPaint brushPaint = new SKPaint()) {
-                brushPaint.Shader = MakePatternShader(tile, bitmapSize, tile.GetBrushPlacement(coverage.Symbol), brushPaints, brushes);
+            SKCanvas canvas = writer.Canvas;
+            Matrix placement = tile.GetBrushPlacement(coverage.Symbol);
+            float[] elements = placement.Elements;
+            bool turns = !(elements[0] == 1 && elements[1] == 0 && elements[2] == 0 && elements[3] == 1);
+
+            using (SKPaint brushPaint = new SKPaint())
+            using (SKPath path = Skia_GraphicsTarget.GetPath(new List<GraphicsPathPart>(areaPath.Parts), area.FillRule)) {
+                brushPaint.Shader = MakePatternShader(tile, bitmapSize, turns ? null : placement, brushPaints, brushes);
                 brushPaint.IsAntialias = writer.AntiAlias;
                 brushPaint.BlendMode = writer.BlendMode;
-                using (SKPath path = Skia_GraphicsTarget.GetPath(new List<GraphicsPathPart>(areaPath.Parts), area.FillRule))
-                    writer.Canvas.DrawPath(path, brushPaint);
+                canvas.Save();
+                if (turns) {
+                    canvas.Concat(Skia_GraphicsTarget.GetSkMatrix(placement));
+                    placement.Invert();
+                    path.Transform(Skia_GraphicsTarget.GetSkMatrix(placement));
+                }
+                canvas.DrawPath(path, brushPaint);
+                canvas.Restore();
             }
         }
 
