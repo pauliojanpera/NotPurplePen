@@ -25,4 +25,5 @@ using System.Runtime.Versioning;
 [assembly: AssemblyFileVersion(PurplePen.MapModel.VersionNumber.Current)]
 
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("PurplePen_Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Map_Svg.Tests")]
 
