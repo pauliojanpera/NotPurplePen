@@ -225,6 +225,151 @@ namespace PurplePen.Tests
             }
         }
 
+        // The TIFF export gives each palette color of the map the depth reduction method that the event gives to it (ticket
+        // 031). With an array of thresholds of 1 for each palette color of the map, each sample with a share of one of them
+        // inks, so no plane has fewer inked samples than with the default screens, and one has more.
+        [TestMethod]
+        public async Task TiffGivesThePaletteColorsOfTheMapTheMethodsOfTheEvent()
+        {
+            await LoadEvent();
+            BitmapCreationSettings settings = TiffSettings("tiff_methods", 1);
+            string fileName = Path.Combine(settings.outputDirectory, "Course 1.tif");
+            try {
+                Assert.IsTrue(controller.CreateBitmapFiles(settings), ui.output.ToString());
+                ReadTiff withDefaults = ReadTiff.Read(fileName);
+
+                ThresholdMethod everyShare = new ThresholdMethod("Every share", 1, 1, new byte[] { 1 });
+                List<PaletteColorMethod> methods = controller.GetMapPaletteColors()
+                    .GroupBy(color => (color.name, color.ocadId)).Select(group => new PaletteColorMethod(group.Key.name, group.Key.ocadId, everyShare)).ToList();
+                Assert.IsTrue(methods.Count > 0, "the palette colors of the map");
+                controller.SetDepthReductionMethods(new DepthReductionMethods(methods, null));
+                File.Delete(fileName);
+                Assert.IsTrue(controller.CreateBitmapFiles(settings), ui.output.ToString());
+                ReadTiff withMethods = ReadTiff.Read(fileName);
+
+                for (int plane = 0; plane < 4; ++plane)
+                    Assert.IsTrue(withMethods.InkedSamples(plane) >= withDefaults.InkedSamples(plane), "plane " + plane);
+                Assert.IsTrue(Enumerable.Range(0, 4).Any(plane => withMethods.InkedSamples(plane) > withDefaults.InkedSamples(plane)), "a plane with more inked samples");
+            }
+            finally {
+                Directory.Delete(settings.outputDirectory, true);
+            }
+        }
+
+        // The input of the four-color route, the mean share of each process colorant in the subsamples of each result
+        // pixel, drawn without antialiasing, is the antialiased drawing of the TIFF of earlier versions within the
+        // thresholds of this comparison: the shares differ only at edges, where the eight subsamples of a pixel give its
+        // coverage in steps of 1/8 and the antialiasing gives it exactly, so the mean difference of a plane is below one
+        // step of a byte, and few pixels differ by more than a quarter.
+        [TestMethod]
+        public async Task SupersampledInputIsTheAntialiasedDrawingOnAverage()
+        {
+            await LoadEvent();
+            RectangleF printArea = controller.GetCurrentPrintAreaRectangle(Designator(1));
+            RectangleF rect = new RectangleF(printArea.X + printArea.Width / 3, printArea.Y + printArea.Height / 3, 25, 20);
+            int width = (int)Math.Ceiling(rect.Width / 25.4F * SeparatedTiffWriter.SamplesPerInchAcross);
+            int height = (int)Math.Ceiling(rect.Height / 25.4F * SeparatedTiffWriter.SamplesPerInchDown);
+            Matrix transform = Geometry.CreateInvertedRectangleTransform(rect, new RectangleF(0, 0, rect.Width / 25.4F, rect.Height / 25.4F));
+            transform.Multiply(new Matrix(SeparatedTiffWriter.SamplesPerInchAcross, 0, 0, SeparatedTiffWriter.SamplesPerInchDown, 0, 0), MatrixOrder.Append);
+
+            byte[][] antialiased = AntialiasedShares(controller.MapDisplay.CloneToFullIntensity(), transform, width, height);
+            byte[][] supersampled = MeanSharesOfSubsamples(controller.MapDisplay.CloneToFullIntensity(), transform, width, height);
+            for (int plane = 0; plane < 4; ++plane) {
+                long sum = 0;
+                int far = 0;
+                for (int i = 0; i < width * height; ++i) {
+                    int difference = Math.Abs(antialiased[plane][i] - supersampled[plane][i]);
+                    sum += difference;
+                    if (difference > 64)
+                        ++far;
+                }
+                double mean = (double)sum / (width * height);
+                Console.WriteLine("plane {0}: mean difference {1:0.000}, {2} of {3} pixels differ by more than 64", plane, mean, far, width * height);
+                Assert.IsTrue(mean < 1.0, "the mean difference of plane {0}: {1:0.000}", plane, mean);
+                Assert.IsTrue(far <= width * height / 200, "plane {0}: {1} pixels differ by more than 64", plane, far);
+            }
+        }
+
+        // The shares of the process colorants of an antialiased drawing, as the TIFF of earlier versions took them: cyan,
+        // magenta and yellow as the complements of red, green and blue of a drawing without black, and black as the
+        // complement of red of a drawing of black alone.
+        private static byte[][] AntialiasedShares(MapDisplay display, Matrix transform, int width, int height)
+        {
+            display.ColoringTechnique = ColoringTechnique.LaserPrinting;
+            display.ColorModel = ColorModel.RGB;
+            display.AntiAlias = true;
+            byte[][] shares = Enumerable.Range(0, 4).Select(plane => new byte[width * height]).ToArray();
+            byte[] rgb = new byte[3 * width];
+            using (IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(width, height)) {
+                display.HiddenColorants = new[] { Colorant.Black };
+                display.Draw(bitmap, transform);
+                for (int row = 0; row < height; ++row) {
+                    bitmap.CopyRowRgb(row, rgb);
+                    for (int x = 0; x < width; ++x)
+                        for (int plane = 0; plane < 3; ++plane)
+                            shares[plane][row * width + x] = (byte)(255 - rgb[3 * x + plane]);
+                }
+                display.HiddenColorants = new[] { Colorant.Cyan, Colorant.Magenta, Colorant.Yellow };
+                display.Draw(bitmap, transform);
+                for (int row = 0; row < height; ++row) {
+                    bitmap.CopyRowRgb(row, rgb);
+                    for (int x = 0; x < width; ++x)
+                        shares[3][row * width + x] = (byte)(255 - rgb[3 * x]);
+                }
+            }
+            return shares;
+        }
+
+        // The mean shares of the process colorants in the subsamples of each result pixel, as the four-color route of the
+        // TIFF export draws them: supersampled and without antialiasing.
+        private static byte[][] MeanSharesOfSubsamples(MapDisplay display, Matrix transform, int width, int height)
+        {
+            display.ColoringTechnique = ColoringTechnique.LaserPrinting;
+            display.ColorModel = ColorModel.RGB;
+            display.HiddenColorants = null;
+            display.Printing = true;
+            display.AntiAliasWhenPrinting = false;
+            Matrix subsampleTransform = transform.Clone();
+            subsampleTransform.Multiply(new Matrix(ExportBitmap.SubsamplesAcross, 0, 0, ExportBitmap.SubsamplesDown, 0, 0), MatrixOrder.Append);
+            MeanShares means = new MeanShares(width, height);
+            display.ColorantSeparationReceiver = means;
+            using (IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(width * ExportBitmap.SubsamplesAcross, height * ExportBitmap.SubsamplesDown))
+                display.Draw(bitmap, subsampleTransform);
+            Assert.IsNotNull(means.Shares, "the drawing gives its colorant separations");
+            return means.Shares;
+        }
+
+        // A receiver that keeps the mean share of each process colorant in the subsamples of each result pixel.
+        private sealed class MeanShares : IColorantSeparationReceiver
+        {
+            private readonly int width, height;
+            public byte[][] Shares;
+
+            public MeanShares(int width, int height)
+            {
+                this.width = width;
+                this.height = height;
+            }
+
+            public void Receive(ColorantSeparations separations)
+            {
+                int subsamples = ExportBitmap.SubsamplesAcross * ExportBitmap.SubsamplesDown;
+                Shares = new byte[4][];
+                for (int plane = 0; plane < 4; ++plane) {
+                    byte[] separation = separations.GetPlane(Colorant.ProcessColorants[plane]);
+                    Shares[plane] = new byte[width * height];
+                    for (int row = 0; row < height; ++row)
+                        for (int x = 0; x < width; ++x) {
+                            int sum = 0;
+                            for (int j = 0; j < ExportBitmap.SubsamplesDown; ++j)
+                                for (int i = 0; i < ExportBitmap.SubsamplesAcross; ++i)
+                                    sum += separation[(row * ExportBitmap.SubsamplesDown + j) * separations.Width + x * ExportBitmap.SubsamplesAcross + i];
+                            Shares[plane][row * width + x] = (byte)((sum + subsamples / 2) / subsamples);
+                        }
+                }
+            }
+        }
+
         // Write a gray image as a PNG file.
         private static void WriteGrayImage(string fileName, int width, int height, Func<int, int, byte> grayAt)
         {
