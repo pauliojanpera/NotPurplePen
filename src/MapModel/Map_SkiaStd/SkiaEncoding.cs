@@ -674,7 +674,7 @@ namespace PurplePen.MapModel
                 StrokedShape stroked = clippingObject as StrokedShape;
                 if (stroked != null) {
                     OffsetPathShape offsetPath = stroked.Shape as OffsetPathShape;
-                    if (stroked.Stroke.DashPattern != null && (offsetPath != null || HasDashOfNoLength(stroked.Stroke))) {
+                    if (stroked.Stroke.DashPattern != null) {
                         foreach (StrokedShape dash in stroked.ExpandDashes())
                             WriteShape(dash, placement);
                         return;
