@@ -285,8 +285,8 @@ namespace PurplePen.Tests
                 }
                 double mean = (double)sum / (width * height);
                 Console.WriteLine("plane {0}: mean difference {1:0.000}, {2} of {3} pixels differ by more than 64", plane, mean, far, width * height);
-                Assert.IsTrue(mean < 1.0, "the mean difference of plane {0}: {1:0.000}", plane, mean);
-                Assert.IsTrue(far <= width * height / 200, "plane {0}: {1} pixels differ by more than 64", plane, far);
+                Assert.IsTrue(mean < 1.0, $"the mean difference of plane {plane}: {mean:0.000}");
+                Assert.IsTrue(far <= width * height / 200, $"plane {plane}: {far} pixels differ by more than 64");
             }
         }
 
