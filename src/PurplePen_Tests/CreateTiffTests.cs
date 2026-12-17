@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PurplePen.Graphics2D;
 using PurplePen.MapModel;
+using SkiaSharp;
 using TestingUtils;
 
 namespace PurplePen.Tests
@@ -198,6 +199,44 @@ namespace PurplePen.Tests
             method.ReduceRow(5, shares, shares.Length, bits);
             // Inked: 1 (128 >= 128), 2 (255 >= 255), 3 (1 >= 1), 6, 7, 8 and 9 (1 >= 1).
             CollectionAssert.AreEqual(new byte[] { 0b0111_0011, 0b1100_0000 }, bits);
+        }
+
+        // The color definition dialog reads an array of thresholds from a gray image (ticket 031): each pixel is the
+        // threshold of its sample, 1 + g × 254 / 255 for its gray value g, so a black pixel inks its sample at the lowest
+        // share and a white pixel only at the full share. An image larger than the largest array is refused.
+        [TestMethod]
+        public void ThresholdArrayImageReadsTheGrayOfEachPixel()
+        {
+            string fileName = Path.Combine(Path.GetTempPath(), "thresholds-" + Guid.NewGuid().ToString("N") + ".png");
+            try {
+                byte[] grays = { 0, 1, 127, 128, 254, 255 };
+                WriteGrayImage(fileName, 3, 2, (x, y) => grays[y * 3 + x]);
+                ThresholdMethod method = ThresholdArrayImage.Read(fileName, "Grays");
+                Assert.AreEqual("Grays", method.Name);
+                Assert.AreEqual(3, method.TileWidth);
+                Assert.AreEqual(2, method.TileHeight);
+                CollectionAssert.AreEqual(new byte[] { 1, 2, 128, 129, 254, 255 }, method.GetThresholds());
+
+                WriteGrayImage(fileName, ThresholdArrayImage.MaxSize + 1, 1, (x, y) => 0);
+                Assert.ThrowsException<ApplicationException>(() => ThresholdArrayImage.Read(fileName, "Too wide"));
+            }
+            finally {
+                File.Delete(fileName);
+            }
+        }
+
+        // Write a gray image as a PNG file.
+        private static void WriteGrayImage(string fileName, int width, int height, Func<int, int, byte> grayAt)
+        {
+            using (SKBitmap bitmap = new SKBitmap(width, height)) {
+                for (int y = 0; y < height; ++y)
+                    for (int x = 0; x < width; ++x) {
+                        byte gray = grayAt(x, y);
+                        bitmap.SetPixel(x, y, new SKColor(gray, gray, gray));
+                    }
+                using (SKData data = bitmap.Encode(SKEncodedImageFormat.Png, 100))
+                    File.WriteAllBytes(fileName, data.ToArray());
+            }
         }
 
         [TestMethod]

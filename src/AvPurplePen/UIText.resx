@@ -4043,4 +4043,49 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="SettingsDialog_Title" xml:space="preserve">
     <value>Settings</value>
   </data>
+  <data name="MainFrame_colorDefinitionsMenu_Text" xml:space="preserve">
+    <value>Color _Definitions...</value>
+  </data>
+  <data name="ColorDefinitionsDialog_Text" xml:space="preserve">
+    <value>Color Definitions</value>
+  </data>
+  <data name="ColorDefinitionsDialog_colorsLabel_Text" xml:space="preserve">
+    <value>Process colorants and palette colors of the map:</value>
+  </data>
+  <data name="ColorDefinitionsDialog_processColorantTag_Text" xml:space="preserve">
+    <value>process colorant</value>
+  </data>
+  <data name="ColorDefinitionsDialog_methodLabel_Text" xml:space="preserve">
+    <value>Depth reduction method of the TIFF export for</value>
+  </data>
+  <data name="ColorDefinitionsDialog_noMethodRadio_Text" xml:space="preserve">
+    <value>No method of its own</value>
+  </data>
+  <data name="ColorDefinitionsDialog_noMethodHint_Text" xml:space="preserve">
+    <value>A palette color without a method uses the methods of its colorants, and a process colorant without a method the default of the export.</value>
+  </data>
+  <data name="ColorDefinitionsDialog_amScreenRadio_Text" xml:space="preserve">
+    <value>AM screen</value>
+  </data>
+  <data name="ColorDefinitionsDialog_frequencyLabel_Text" xml:space="preserve">
+    <value>Frequency (lines/inch):</value>
+  </data>
+  <data name="ColorDefinitionsDialog_angleLabel_Text" xml:space="preserve">
+    <value>Angle (degrees):</value>
+  </data>
+  <data name="ColorDefinitionsDialog_spotFunctionLabel_Text" xml:space="preserve">
+    <value>Spot function: Euclidean</value>
+  </data>
+  <data name="ColorDefinitionsDialog_thresholdArrayRadio_Text" xml:space="preserve">
+    <value>Array of thresholds</value>
+  </data>
+  <data name="ColorDefinitionsDialog_loadArrayButton_Text" xml:space="preserve">
+    <value>Read from Image...</value>
+  </data>
+  <data name="ColorDefinitionsDialog_arraySizeLabel_Text" xml:space="preserve">
+    <value>Size (pixels):</value>
+  </data>
+  <data name="ColorDefinitionsDialog_nameLabel_Text" xml:space="preserve">
+    <value>Name of the method:</value>
+  </data>
 </root>
