@@ -2074,6 +2074,19 @@ namespace PurplePen
             eventDB.ChangeEvent(e);
         }
 
+        // Set the depth reduction methods of the event, which the color definition dialog gives.
+        // eventDB: the event database.
+        // methods: the methods.
+        public static void ChangeDepthReductionMethods(EventDB eventDB, DepthReductionMethods methods)
+        {
+            Event e = eventDB.GetEvent();
+
+            e = (Event) e.Clone();
+            e.depthReductionMethods = methods;
+
+            eventDB.ChangeEvent(e);
+        }
+
         // Change the custom system text for the event.
         public static void ChangeCustomSymbolText(EventDB eventDB, Dictionary<string, List<SymbolText>> customSymbolText, Dictionary<string, bool> customSymbolKey)
         {

@@ -160,8 +160,9 @@ namespace PurplePen.MapModel
                 draw();
         }
 
-        // Close a composition: the outermost composes the colorants into the canvas, or drops them.
-        // compose: whether the colorants are composed into the canvas.
+        // Close a composition: the outermost composes the colorants into the canvas, or gives them to the receiver of its
+        // settings (ColorantComposition.Receiver), or drops them.
+        // compose: whether the colorants are composed into the canvas or given to the receiver.
         public void EndColorantComposition(bool compose)
         {
             if (inkCompositionDepth == 0)
@@ -173,7 +174,7 @@ namespace PurplePen.MapModel
                 colorantComposition = null;
                 using (ended) {
                     if (compose)
-                        ended.ComposeIntoCanvas();
+                        ended.Finish();
                 }
             }
         }

@@ -704,6 +704,75 @@ namespace PurplePen.Tests
 
         // The element ocad of a course file, which keeps the attributes of the overprint mode.
         // fileName: the course file.
+        // The course file keeps the depth reduction methods of the color definition dialog in its element
+        // depth-reduction-methods (ticket 031): an AM screen of a process colorant, and an AM screen and an array of
+        // thresholds of palette colors by their names and OCAD ids. They come back as they were, and a file without
+        // them has none.
+        [TestMethod]
+        public void CourseFileWritesAndReadsTheDepthReductionMethods()
+        {
+            string fileName = TestUtil.GetTestFile("eventdb\\depthreductionmethods_temp.xml");
+            PurplePen.MapModel.DepthReductionMethods methods = new PurplePen.MapModel.DepthReductionMethods(
+                new[] {
+                    new PurplePen.MapModel.PaletteColorMethod("Ruskea 100% - Viivakohde", 23, PurplePen.MapModel.ThresholdMethod.AmScreen("Lines", 150, 45, PurplePen.MapModel.SpotFunction.Euclidean)),
+                    new PurplePen.MapModel.PaletteColorMethod("", 7, new PurplePen.MapModel.ThresholdMethod("Array", 3, 2, new byte[] { 1, 64, 128, 192, 255, 32 })),
+                },
+                new[] {
+                    new KeyValuePair<PurplePen.MapModel.Colorant, PurplePen.MapModel.DepthReductionMethod>(PurplePen.MapModel.Colorant.Black,
+                        PurplePen.MapModel.ThresholdMethod.AmScreen("Screen of the process black", 106.07F, 45, PurplePen.MapModel.SpotFunction.Euclidean)),
+                });
+
+            UndoMgr undomgr = new UndoMgr(5);
+            EventDB eventDB = new EventDB(undomgr);
+            Event e = new Event();
+            e.title = "Methods";
+            e.depthReductionMethods = methods;
+            undomgr.BeginCommand(198, "change event");
+            eventDB.ChangeEvent(e);
+            undomgr.EndCommand(198);
+            eventDB.Save(fileName);
+
+            XmlDocument document = new XmlDocument();
+            document.Load(fileName);
+            Assert.IsNotNull(document.SelectSingleNode("//depth-reduction-methods/process-colorant[@name='Black']/threshold-method[@frequency='106.07']"), "the method of the process black");
+            Assert.IsNotNull(document.SelectSingleNode("//depth-reduction-methods/color[@name='Ruskea 100% - Viivakohde'][@ocad-id='23']/threshold-method[@spot-function='euclidean']"), "the AM screen of a palette color");
+            Assert.IsNotNull(document.SelectSingleNode("//depth-reduction-methods/color[@ocad-id='7']/threshold-method[@tile-width='3'][@tile-height='2']"), "the array of a palette color");
+            Assert.AreEqual(methods, LoadEvent(fileName).depthReductionMethods);
+
+            e = (Event)eventDB.GetEvent().Clone();
+            e.depthReductionMethods = PurplePen.MapModel.DepthReductionMethods.None;
+            undomgr.BeginCommand(198, "change event");
+            eventDB.ChangeEvent(e);
+            undomgr.EndCommand(198);
+            eventDB.Save(fileName);
+            document.Load(fileName);
+            Assert.IsNull(document.SelectSingleNode("//depth-reduction-methods"), "a file without methods");
+            Assert.IsTrue(LoadEvent(fileName).depthReductionMethods.IsEmpty);
+        }
+
+        // The depth reduction methods change as one change of the event, which can be undone.
+        [TestMethod]
+        public void DepthReductionMethodsChangeAsAChangeThatCanBeUndone()
+        {
+            UndoMgr undomgr = new UndoMgr(5);
+            EventDB eventDB = new EventDB(undomgr);
+            Event e = new Event();
+            e.title = "Methods";
+            undomgr.BeginCommand(198, "change event");
+            eventDB.ChangeEvent(e);
+            undomgr.EndCommand(198);
+
+            PurplePen.MapModel.DepthReductionMethods methods = new PurplePen.MapModel.DepthReductionMethods(
+                new[] { new PurplePen.MapModel.PaletteColorMethod("Brown", 2, PurplePen.MapModel.ThresholdMethod.AmScreen("Lines", 150, 45, PurplePen.MapModel.SpotFunction.Euclidean)) }, null);
+            undomgr.BeginCommand(319, "change methods");
+            ChangeEvent.ChangeDepthReductionMethods(eventDB, methods);
+            undomgr.EndCommand(319);
+            Assert.AreEqual(methods, eventDB.GetEvent().depthReductionMethods);
+
+            undomgr.Undo();
+            Assert.IsTrue(eventDB.GetEvent().depthReductionMethods.IsEmpty);
+        }
+
         static XmlElement ReadOcadElement(string fileName)
         {
             XmlDocument document = new XmlDocument();

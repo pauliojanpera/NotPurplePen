@@ -28,6 +28,7 @@ namespace Map_Skia.Tests
         private const string ColorElement = MapContentWriter.Prefix + "color";
         private const string InkElement = MapContentWriter.Prefix + "ink";
         private const string InkComponentElement = MapContentWriter.Prefix + "ink-component";
+        private const string DepthReductionMethodElement = MapContentWriter.Prefix + "depth-reduction-method";
         private const string SymdefElement = MapContentWriter.Prefix + "symdef";
         private const string SymbolElement = MapContentWriter.Prefix + "symbol";
         private const string TemplateElement = MapContentWriter.Prefix + "template";
@@ -58,12 +59,24 @@ namespace Map_Skia.Tests
         // pathGeometry: the geometric conversions of the map, or null.
         public static Map Read(string mapRecord, ITextMetrics textMetrics, IFileLoader fileLoader, IPathGeometry pathGeometry)
         {
+            Dictionary<Colorant, DepthReductionMethod> methodsOfProcessColorants;
+            return Read(mapRecord, textMetrics, fileLoader, pathGeometry, out methodsOfProcessColorants);
+        }
+
+        // Read the content of a map from the record of the map, and the depth reduction methods that the records of the
+        // process colorants keep. The inks of the palette colors of the map carry their methods.
+        // mapRecord, textMetrics, fileLoader, pathGeometry: as Read takes them.
+        // methodsOfProcessColorants: gets the methods of the process colorants.
+        public static Map Read(string mapRecord, ITextMetrics textMetrics, IFileLoader fileLoader, IPathGeometry pathGeometry,
+                               out Dictionary<Colorant, DepthReductionMethod> methodsOfProcessColorants)
+        {
             Map map = new Map(textMetrics, fileLoader, pathGeometry);
             using (XmlInput input = new XmlInput(new StringReader(mapRecord), "map content"))
             using (map.Write()) {
                 input.CheckElement(MapElement);
                 Reading reading = new Reading(input, map, fileLoader);
                 reading.ReadMap();
+                methodsOfProcessColorants = reading.MethodsOfProcessColorants;
             }
             return map;
         }
@@ -79,6 +92,9 @@ namespace Map_Skia.Tests
             private readonly List<SymColor> colors = new List<SymColor>();
             private readonly Dictionary<int, SymDef> symdefsByNumber = new Dictionary<int, SymDef>();
             private readonly List<TemplateInfo> templates = new List<TemplateInfo>();
+
+            // The depth reduction methods of the process colorants, which their records keep.
+            public readonly Dictionary<Colorant, DepthReductionMethod> MethodsOfProcessColorants = new Dictionary<Colorant, DepthReductionMethod>();
 
             // Make the state of the reading of a record of a map.
             // input: the input, on the start of the record of the map.
@@ -170,7 +186,11 @@ namespace Map_Skia.Tests
                 if (position != colorants.Count)
                     throw new InvalidDataException("The colorants are not in the order of their positions.");
                 if (Flag("is-process-colorant", false)) {
-                    colorants.Add(map.AllColorants[position]);
+                    Colorant processColorant = map.AllColorants[position];
+                    colorants.Add(processColorant);
+                    foreach (string child in Children(DepthReductionMethodElement))
+                        MethodsOfProcessColorants.Add(processColorant, ReadDepthReductionMethod());
+                    return;
                 }
                 else {
                     ColorantScreen? screen = null;
@@ -200,10 +220,16 @@ namespace Map_Skia.Tests
                 string spotColorant = Text("spot-colorant");
 
                 Dictionary<ColoringTechnique, List<InkComponent>> componentsOfInks = new Dictionary<ColoringTechnique, List<InkComponent>>();
+                Dictionary<ColoringTechnique, DepthReductionMethod> methodsOfInks = new Dictionary<ColoringTechnique, DepthReductionMethod>();
                 foreach (string child in Children(InkElement)) {
                     List<InkComponent> components = new List<InkComponent>();
-                    componentsOfInks.Add(Enumeration("coloring-technique", ColoringTechnique.LaserPrinting), components);
-                    foreach (string inner in Children(InkComponentElement)) {
+                    ColoringTechnique coloringTechnique = Enumeration("coloring-technique", ColoringTechnique.LaserPrinting);
+                    componentsOfInks.Add(coloringTechnique, components);
+                    foreach (string inner in Children(InkComponentElement, DepthReductionMethodElement)) {
+                        if (inner == DepthReductionMethodElement) {
+                            methodsOfInks.Add(coloringTechnique, ReadDepthReductionMethod());
+                            continue;
+                        }
                         components.Add(new InkComponent(colorants[Int("colorant", 0)], Float("factor", 0)));
                         SkipRecord();
                     }
@@ -221,9 +247,32 @@ namespace Map_Skia.Tests
                     color.SetSpotColorant(colorants[int.Parse(spotColorant, CultureInfo.InvariantCulture)]);
                 else if (componentsOfInks.TryGetValue(ColoringTechnique.PlatePrinting, out componentsOfSpotColorants))
                     color.SetSpotComposition(componentsOfSpotColorants);
+                foreach (KeyValuePair<ColoringTechnique, DepthReductionMethod> pair in methodsOfInks)
+                    color.SetDepthReductionMethod(pair.Key, pair.Value);
 
                 map.AddColor(color);
                 colors.Add(color);
+            }
+
+            // Read the record of a depth reduction method: a threshold method, which is an AM screen or an array of
+            // thresholds.
+            private DepthReductionMethod ReadDepthReductionMethod()
+            {
+                string name = Text("name") ?? "";
+                string kind = Text("kind");
+                if (kind != "threshold")
+                    throw new InvalidDataException(string.Format("A depth reduction method of the unknown kind '{0}'.", kind));
+                if (Flag("is-am-screen", false)) {
+                    DepthReductionMethod screen = ThresholdMethod.AmScreen(name, Float("frequency", 0), Float("angle", 0), Enumeration("spot-function", SpotFunction.Euclidean));
+                    SkipRecord();
+                    return screen;
+                }
+                int tileWidth = Int("tile-width", 0);
+                int tileHeight = Int("tile-height", 0);
+                byte[] thresholds = null;
+                foreach (string child in Children(EmbeddedDataElement))
+                    thresholds = input.GetContentBase64().ToArray();
+                return new ThresholdMethod(name, tileWidth, tileHeight, thresholds);
             }
 
             // Read the record of a symbol definition in the list of the map, add it to the map, and keep it by its number.
