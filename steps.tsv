@@ -1,0 +1,11 @@
+step	outcome	seconds
+Set up job	success	1
+Checkout source	success	34
+Name the results	success	0
+Merge what this is built on	skipped	0
+Setup .NET	success	12
+Cache NuGet packages	success	0
+Build	success	30
+Cache the Playwright browsers	success	0
+Install the browsers	success	34
+Test	success	655
