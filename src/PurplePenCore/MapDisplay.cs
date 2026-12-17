@@ -509,6 +509,11 @@ namespace PurplePen
             }
         }
 
+        // The receiver of the colorant separations of a drawing in the rendering mode Colorants, which gets them with the
+        // context layer in place of their composition into the target (RenderOptions.colorantSeparationReceiver), or null.
+        // The four-color route of the TIFF export sets it (ExportBitmap.CreateSeparatedTiff).
+        public IColorantSeparationReceiver ColorantSeparationReceiver { get; set; }
+
         // The colorants of the palette stack that the map display draws: the process colorants, and then the spot
         // colorants of its palette colors in the order of the stack, each once.
         public IReadOnlyList<Colorant> Colorants
@@ -1016,6 +1021,7 @@ namespace PurplePen
             renderOptions.overprintMode = overprintMode;
             renderOptions.renderingMode = renderingMode;
             renderOptions.coloringTechnique = coloringTechnique;
+            renderOptions.colorantSeparationReceiver = ColorantSeparationReceiver;
             if (renderingMode == RenderingMode.Colorants && hiddenColorants.Count > 0) {
                 HashSet<Colorant> hidden = new HashSet<Colorant>(hiddenColorants);
                 renderOptions.visibleColorants = GetColorants(stack).Where(colorant => !hidden.Contains(colorant)).ToList();
