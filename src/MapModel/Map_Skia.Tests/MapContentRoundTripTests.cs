@@ -38,6 +38,52 @@ namespace Map_Skia.Tests
             }
         }
 
+        // The records keep the depth reduction methods that a drawing gives to the inks of the palette colors and to the
+        // process colorants, an AM screen and an array of thresholds, and the reader gives them back: the inks of the
+        // palette colors that it reads carry theirs (ticket 031).
+        [Test]
+        public void DepthReductionMethodsOfTheInksAndOfTheProcessColorantsComeBack()
+        {
+            ThresholdMethod lines = ThresholdMethod.AmScreen("Lines", 150, 45, SpotFunction.Euclidean);
+            ThresholdMethod array = new ThresholdMethod("Array", 3, 2, new byte[] { 1, 64, 128, 192, 255, 32 });
+            ThresholdMethod black = ThresholdMethod.AmScreen("Black", 106.07F, 45, SpotFunction.Euclidean);
+            DepthReductionMethods methods = new DepthReductionMethods(
+                new[] { new PaletteColorMethod("Brown", 2, lines), new PaletteColorMethod("Blue", 3, array) },
+                new[] { new KeyValuePair<Colorant, DepthReductionMethod>(Colorant.Black, black) });
+
+            using (Map map = CreateMap()) {
+                System.Text.StringBuilder text = new System.Text.StringBuilder();
+                text.Append('<').Append(MapContentWriter.Prefix).Append("map xmlns:npp=\"").Append(MapContentWriter.Namespace).Append('"');
+                MapContentWriter.WriteAttributes(text, map);
+                text.Append(">\n");
+                MapContentWriter.WriteRecords(text, map, null, methods.ForMap(map));
+                text.Append("</").Append(MapContentWriter.Prefix).Append("map>\n");
+
+                Dictionary<Colorant, DepthReductionMethod> methodsOfProcessColorants;
+                using (Map read = MapContentReader.Read(text.ToString(), new Skia_TextMetrics(), new Skia_FileLoader(TestContext.CurrentContext.TestDirectory), null,
+                                                        out methodsOfProcessColorants))
+                using (read.Read()) {
+                    int withMethods = 0;
+                    foreach (SymColor color in read.AllColors) {
+                        DepthReductionMethod expected = methods.GetMethodOfPaletteColor(color.Name, color.OcadId);
+                        Assert.AreEqual(expected, color.GetInk(ColoringTechnique.LaserPrinting).DepthReductionMethod, color.Name);
+                        if (expected != null)
+                            ++withMethods;
+                    }
+                    Assert.AreEqual(2, withMethods);
+                    Assert.AreEqual(1, methodsOfProcessColorants.Count);
+                    Assert.AreEqual(black, methodsOfProcessColorants[Colorant.Black]);
+
+                    // The map that was read gives the same records without the methods of the drawing, as its inks carry them,
+                    // apart from the method of the process colorant, which is no part of the map.
+                    string again = MapContentComparison.ContentRecord(read);
+                    StringAssert.Contains("name=\"Lines\"", again);
+                    StringAssert.Contains("name=\"Array\"", again);
+                    StringAssert.DoesNotContain("name=\"Black\"", again);
+                }
+            }
+        }
+
         // The render options of the drawings: the resolution of their pixels, with pattern fills.
         private static RenderOptions CreateRenderOptions()
         {

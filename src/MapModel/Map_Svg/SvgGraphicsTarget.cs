@@ -554,6 +554,20 @@ namespace PurplePen.MapModel
             map.Georeference = georeference;
         }
 
+        // Record the depth reduction methods that the export gives to the inks of the palette colors of a map that has
+        // begun and to the process colorants, which the content of the map then keeps; a later call for the same map
+        // replaces them.
+        // mapKey: the key of a map that has begun.
+        // methods: the methods, or null for none.
+        public void SetDepthReductionMethods(object mapKey, IDepthReductionMethodSource methods)
+        {
+            RequireDocumentTarget(nameof(SetDepthReductionMethods));
+            SvgMapRecord map;
+            if (!mapsByKey.TryGetValue(mapKey, out map))
+                throw new InvalidOperationException("SetDepthReductionMethods: no map has begun with this key.");
+            map.DepthReductionMethods = methods;
+        }
+
         // Record the course that a map draws, with the map (CD-1).
         // mapKey: the key of a map that has begun.
         // course: the course.

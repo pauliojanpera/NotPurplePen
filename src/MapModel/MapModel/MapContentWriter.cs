@@ -16,7 +16,8 @@ namespace PurplePen.MapModel
     // which the vector file writes, and this writer gives its attributes and its children:
     // - the georeferencing (npp:real-world-coords, npp:gps-reference-info),
     // - the colorants (npp:colorant) and the palette colors (npp:color), each with its position in its list, and the
-    //   inks of each palette color (npp:ink),
+    //   inks of each palette color (npp:ink), with the depth reduction method of an ink and of a process colorant
+    //   (npp:depth-reduction-method),
     // - the symbol definitions (npp:symdef), each with its number, its place in the list of the symbol definitions of
     //   the map counting from 1,
     // - the symbols (npp:symbol), each with its symbol key (Symbol.Key), and the holes of an area with theirs,
@@ -47,6 +48,10 @@ namespace PurplePen.MapModel
         // graphics target, or 0 when the file holds no record of it.
         private readonly Func<object, int> recordNumberOfMapKey;
 
+        // The depth reduction methods that the drawing gives to the inks of the palette colors and to the process
+        // colorants, or null.
+        private readonly IDepthReductionMethodSource depthReductionMethods;
+
         // The positions of the colorants, the positions of the palette colors and the numbers of the symbol definitions
         // of the map.
         private readonly Dictionary<Colorant, int> positionsOfColorants = new Dictionary<Colorant, int>();
@@ -57,11 +62,13 @@ namespace PurplePen.MapModel
         // text: the text that gets the records.
         // map: the map.
         // recordNumberOfMapKey: the number of the record of a map in the vector file by the key of the map, or null.
-        private MapContentWriter(StringBuilder text, Map map, Func<object, int> recordNumberOfMapKey)
+        // depthReductionMethods: the depth reduction methods of the drawing, or null.
+        private MapContentWriter(StringBuilder text, Map map, Func<object, int> recordNumberOfMapKey, IDepthReductionMethodSource depthReductionMethods)
         {
             this.text = text;
             this.map = map;
             this.recordNumberOfMapKey = recordNumberOfMapKey;
+            this.depthReductionMethods = depthReductionMethods;
 
             int position = 0;
             foreach (Colorant colorant in map.AllColorants)
@@ -87,7 +94,7 @@ namespace PurplePen.MapModel
                 throw new ArgumentNullException(nameof(map));
 
             using (map.Read()) {
-                MapContentWriter writer = new MapContentWriter(text, map, null);
+                MapContentWriter writer = new MapContentWriter(text, map, null, null);
                 writer.WriteMapAttributes();
             }
         }
@@ -99,7 +106,9 @@ namespace PurplePen.MapModel
         // recordNumberOfMapKey: the number of the record of a map in the vector file by the key with which the map began
         // on the graphics target (IStructuredGraphicsTarget.BeginMap), or 0; the record of a template that the file
         // draws refers to the record of its map with it. Null when the file holds no maps of templates.
-        public static void WriteRecords(StringBuilder text, Map map, Func<object, int> recordNumberOfMapKey)
+        // depthReductionMethods: the depth reduction methods that the drawing gives to the inks of the palette colors and
+        // to the process colorants, which the records keep with the methods that the inks carry, or null.
+        public static void WriteRecords(StringBuilder text, Map map, Func<object, int> recordNumberOfMapKey, IDepthReductionMethodSource depthReductionMethods = null)
         {
             if (text == null)
                 throw new ArgumentNullException(nameof(text));
@@ -107,7 +116,7 @@ namespace PurplePen.MapModel
                 throw new ArgumentNullException(nameof(map));
 
             using (map.Read()) {
-                MapContentWriter writer = new MapContentWriter(text, map, recordNumberOfMapKey);
+                MapContentWriter writer = new MapContentWriter(text, map, recordNumberOfMapKey, depthReductionMethods);
                 writer.WriteMapRecords();
             }
         }
@@ -227,10 +236,12 @@ namespace PurplePen.MapModel
         }
 
         // Write the record of a colorant (npp:colorant): its position, name and CMYK appearance, its screen where it
-        // has one, and whether it is a process colorant, which all the maps have.
+        // has one, and whether it is a process colorant, which all the maps have. The screen of a spot colorant is its
+        // depth reduction method, and a process colorant has the record of the method that the drawing gives to it.
         // colorant: the colorant.
         private void WriteColorant(Colorant colorant)
         {
+            DepthReductionMethod method = (colorant.IsProcessColorant && depthReductionMethods != null) ? depthReductionMethods.GetMethodOfProcessColorant(colorant) : null;
             Begin("colorant");
             Attribute("position", SvgNumbers.FormatInteger(positionsOfColorants[colorant]));
             Attribute("name", colorant.Name);
@@ -241,7 +252,13 @@ namespace PurplePen.MapModel
             }
             if (colorant.IsProcessColorant)
                 Attribute("is-process-colorant", Flag(true));
-            EndEmpty();
+            if (method == null) {
+                EndEmpty();
+                return;
+            }
+            EndStart();
+            WriteDepthReductionMethod(method);
+            End("colorant");
         }
 
         // Write the record of a palette color: its position, name and OCAD id, whether it overprints and whether it has
@@ -267,15 +284,21 @@ namespace PurplePen.MapModel
                 Attribute("spot-colorant", SvgNumbers.FormatInteger(positionsOfColorants[color.SpotColorant]));
             EndStart();
             foreach (Ink ink in color.Inks)
-                WriteInk(ink);
+                WriteInk(ink, color);
             End("color");
         }
 
-        // Write the record of an ink (npp:ink): its coloring technique and name, and the record of each of its components
-        // (npp:ink-component): the position of its colorant and its share.
+        // Write the record of an ink (npp:ink): its coloring technique and name, the record of each of its components
+        // (npp:ink-component): the position of its colorant and its share, and the record of its depth reduction method:
+        // for the ink of the CMYK process colorants of laser printing the method that the drawing gives to the palette
+        // color, and otherwise the method that the ink carries.
         // ink: the ink.
-        private void WriteInk(Ink ink)
+        // color: the palette color of the ink.
+        private void WriteInk(Ink ink, SymColor color)
         {
+            DepthReductionMethod method = (ink.ColoringTechnique == ColoringTechnique.LaserPrinting && depthReductionMethods != null) ? depthReductionMethods.GetMethodOfPaletteColor(color) : null;
+            if (method == null)
+                method = ink.DepthReductionMethod;
             Begin("ink");
             Attribute("coloring-technique", Name(ink.ColoringTechnique));
             if (!string.IsNullOrEmpty(ink.Name))
@@ -287,7 +310,40 @@ namespace PurplePen.MapModel
                 Attribute("factor", Number(component.Factor));
                 EndEmpty();
             }
+            if (method != null)
+                WriteDepthReductionMethod(method);
             End("ink");
+        }
+
+        // Write the record of a depth reduction method (npp:depth-reduction-method): its name and its kind, which is the
+        // name of its class without Method, and the fields of its kind. A threshold method is an AM screen with its
+        // frequency, angle and spot function, or an array of thresholds with its size, whose thresholds, row by row, are
+        // base64 text in npp:embedded-data.
+        // method: the method.
+        private void WriteDepthReductionMethod(DepthReductionMethod method)
+        {
+            ThresholdMethod thresholdMethod = method as ThresholdMethod;
+            if (thresholdMethod == null)
+                throw new NotSupportedException("The records keep threshold methods only, not " + method.GetType().Name + ".");
+
+            Begin("depth-reduction-method");
+            Attribute("name", method.Name);
+            Attribute("kind", "threshold");
+            if (thresholdMethod.IsAmScreen) {
+                Attribute("is-am-screen", Flag(true));
+                Attribute("frequency", Number(thresholdMethod.Frequency));
+                Attribute("angle", Number(thresholdMethod.Angle));
+                Attribute("spot-function", Name(thresholdMethod.SpotFunction));
+                EndEmpty();
+                return;
+            }
+            Attribute("tile-width", SvgNumbers.FormatInteger(thresholdMethod.TileWidth));
+            Attribute("tile-height", SvgNumbers.FormatInteger(thresholdMethod.TileHeight));
+            EndStart();
+            Begin("embedded-data");
+            text.Append('>').Append(Convert.ToBase64String(thresholdMethod.GetThresholds()));
+            End("embedded-data");
+            End("depth-reduction-method");
         }
 
         // Write the record of a symbol definition: its number, unless it is not in the list of the map, its kind, its
