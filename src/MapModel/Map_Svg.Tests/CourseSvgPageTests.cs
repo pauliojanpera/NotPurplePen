@@ -13,7 +13,7 @@ namespace Map_Svg.Tests
     // application draws it with the Skia target, within the pixel tolerance of the rendering comparison (F-1): each
     // exported page draws as the application draws it. A page is drawn whole, its paper filling the image, at a
     // resolution at which every page of the reference events, on Letter or Tabloid paper, is a whole number of pixels
-    // across and down. The culture is fixed, as the baseline tests fix it.
+    // across and down. The culture and the measurement system are fixed, as the baseline tests fix them.
     //
     // A page goes to the loop's results named page-<name>, as the comparison names its cases. Its SVG goes under svg/
     // and its measurements under measurements/ in every run. Its images go there only when it falls outside the
@@ -23,7 +23,7 @@ namespace Map_Svg.Tests
     // directory of renderings, when there is one, keeps Chromium's image and the application's of every page, under
     // renderings/ and course-pages/, as the gallery needs them, and its course-pages/ serves as the reference folder of
     // the gallery's tools.
-    [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
+    [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US"), UsMeasurementSystem]
     public class CourseSvgPageTests
     {
         // The resolution pages are drawn at, in pixels to the inch. At 100, the smallest text of the reference pages,
