@@ -151,25 +151,21 @@ namespace Map_Skia.Tests
             return map;
         }
 
-        // Draw the map area of a map into a bitmap, antialiased, with y pointing up, as the screen draws it.
+        // Draw the map area of a map into a bitmap, with y pointing up, as the screen draws it.
         // map: the map.
         // usePatternBitmaps: whether the clipped area patterns are filled with pattern brushes rather than glyph by glyph.
         // drawColorsDirectly: whether the palette colors are drawn with the old drawing code rather than with pass 2.
-        static SKBitmap Render(Map map, bool usePatternBitmaps, bool drawColorsDirectly = false)
+        // antiAlias: whether the drawing is antialiased, as the screen draws it.
+        static SKBitmap Render(Map map, bool usePatternBitmaps, bool drawColorsDirectly = false, bool antiAlias = true)
         {
-            int bitmapHeight = (int)Math.Round(bitmapWidth * mapArea.Height / mapArea.Width);
-            SKBitmap bitmap = new SKBitmap(bitmapWidth, bitmapHeight);
+            SKBitmap bitmap = new SKBitmap(bitmapWidth, BitmapHeight);
 
             using (SKCanvas canvas = new SKCanvas(bitmap)) {
                 canvas.Clear(SKColors.White);
 
                 using (Skia_GraphicsTarget grTarget = new Skia_GraphicsTarget(canvas, false)) {
-                    Matrix matrix = new Matrix();
-                    matrix.Translate(0, bitmapHeight);
-                    matrix.Scale(bitmapWidth / mapArea.Width, -bitmapHeight / mapArea.Height);
-                    matrix.Translate(-mapArea.Left, -mapArea.Top);
-                    grTarget.PushTransform(matrix);
-                    grTarget.PushAntiAliasing(true);
+                    grTarget.PushTransform(CreateMapToBitmapTransform());
+                    grTarget.PushAntiAliasing(antiAlias);
 
                     RenderOptions renderOpts = new RenderOptions();
                     renderOpts.minResolution = mapArea.Width / bitmapWidth;
@@ -187,10 +183,46 @@ namespace Map_Skia.Tests
             return bitmap;
         }
 
+        // The height of the bitmap that the map area is drawn into.
+        static int BitmapHeight
+        {
+            get { return (int)Math.Round(bitmapWidth * mapArea.Height / mapArea.Width); }
+        }
+
+        // The transform from the map area to the pixels of its bitmap, with y pointing up.
+        static Matrix CreateMapToBitmapTransform()
+        {
+            Matrix matrix = new Matrix();
+            matrix.Translate(0, BitmapHeight);
+            matrix.Scale(bitmapWidth / mapArea.Width, -BitmapHeight / mapArea.Height);
+            matrix.Translate(-mapArea.Left, -mapArea.Top);
+            return matrix;
+        }
+
+        // Draw the outlines and the holes of areas into a bitmap of the map area, 3 pixels wide without antialiasing, so
+        // that each pixel that an edge of an area crosses is drawn.
+        // areas: the areas.
+        static SKBitmap RenderEdges(TestArea[] areas)
+        {
+            SKBitmap bitmap = new SKBitmap(bitmapWidth, BitmapHeight);
+            using (SKCanvas canvas = new SKCanvas(bitmap))
+            using (SKPaint pen = new SKPaint() { Style = SKPaintStyle.Stroke, StrokeWidth = 3 * mapArea.Width / bitmapWidth, Color = SKColors.Black, IsAntialias = false }) {
+                canvas.Clear(SKColors.Transparent);
+                float[] elements = CreateMapToBitmapTransform().Elements;
+                canvas.SetMatrix(new SKMatrix(elements[0], elements[2], elements[4], elements[1], elements[3], elements[5], 0, 0, 1));
+                foreach (TestArea area in areas) {
+                    using (SKPath path = ToSkPath(((PathShape)area.Path.MakeFilledShape(Placement.Identity).Shape).Parts, SKPathFillType.EvenOdd))
+                        canvas.DrawPath(path, pen);
+                }
+            }
+            return bitmap;
+        }
+
         // Count the pixels of two bitmaps of one size that differ by more than a tolerance in a component.
         // a, b: the bitmaps.
         // tolerance: the largest difference of a component that counts as none.
-        static int CountDifferingPixels(SKBitmap a, SKBitmap b, int tolerance)
+        // leftOut: a bitmap of the same size whose pixels that are not transparent are not counted, or null.
+        static int CountDifferingPixels(SKBitmap a, SKBitmap b, int tolerance, SKBitmap leftOut = null)
         {
             Assert.That(b.Width, Is.EqualTo(a.Width));
             Assert.That(b.Height, Is.EqualTo(a.Height));
@@ -198,6 +230,8 @@ namespace Map_Skia.Tests
             int count = 0;
             for (int y = 0; y < a.Height; ++y) {
                 for (int x = 0; x < a.Width; ++x) {
+                    if (leftOut != null && leftOut.GetPixel(x, y).Alpha != 0)
+                        continue;
                     SKColor ca = a.GetPixel(x, y), cb = b.GetPixel(x, y);
                     if (Math.Abs(ca.Red - cb.Red) > tolerance || Math.Abs(ca.Green - cb.Green) > tolerance ||
                         Math.Abs(ca.Blue - cb.Blue) > tolerance || Math.Abs(ca.Alpha - cb.Alpha) > tolerance)
@@ -234,12 +268,11 @@ namespace Map_Skia.Tests
         // Check that the areas of one area symbol definition draw as one area whose outline is their union, and that the
         // same areas, each of a definition of its own that draws the same, draw differently: the palette cutters of the
         // definitions are apart, so each writes its pattern itself, twice where the areas overlap, and with a seam where
-        // they touch and a pattern brush fills them.
+        // they touch, as each pattern is cut with antialiasing.
         // addPatterns: what the area symbol definitions draw.
         // usePatternBitmaps: whether the clipped area patterns are filled with pattern brushes.
         // union: the area whose outline is the union of the areas.
-        // differencesWhenSeparate: how many pixels at least differ when each area has a definition of its own: none where
-        //   the areas only touch and a clip without antialiasing cuts their patterns.
+        // differencesWhenSeparate: how many pixels at least differ when each area has a definition of its own.
         // areas: the areas, which overlap or touch.
         static void CheckDrawnAsUnion(Action<AreaSymDef, SymColor> addPatterns, bool usePatternBitmaps, TestArea union, int differencesWhenSeparate, params TestArea[] areas)
         {
@@ -264,18 +297,31 @@ namespace Map_Skia.Tests
             }
         }
 
-        // Check that areas draw with pass 2 exactly as the old drawing draws them (RenderOptions.drawColorsDirectly), each
-        // area its own pattern: with a hatching and with dots, drawn glyph by glyph and with pattern brushes.
+        // Check that areas draw with pass 2 as the old drawing draws them (RenderOptions.drawColorsDirectly), each area its
+        // own pattern: with a hatching and with dots, drawn glyph by glyph and with pattern brushes. Without antialiasing,
+        // the drawings are the same. With antialiasing, pass 2 cuts the patterns with antialiasing, where the old drawing
+        // clips them without it, so the pixels that the edges of the areas cross differ, and in the other pixels a component
+        // differs by at most 1, as Skia rounds a pixel that a shape covers in part otherwise inside an antialiased clip.
         // areas: the areas.
         static void CheckDrawnAsTheOldDrawing(params TestArea[] areas)
         {
-            foreach (bool usePatternBitmaps in new bool[] { false, true }) {
-                foreach (Action<AreaSymDef, SymColor> addPatterns in new Action<AreaSymDef, SymColor>[] { Hatching(30, AreaSymDef.RotateMode.Always), Dots(false) }) {
-                    Map map = CreateMap(addPatterns, null, areas);
-                    using (SKBitmap passTwo = Render(map, usePatternBitmaps))
-                    using (SKBitmap old = Render(map, usePatternBitmaps, true)) {
-                        Assert.That(CountInkedPixels(old), Is.GreaterThan(1000), "the old drawing draws the patterns");
-                        Assert.That(CountDifferingPixels(old, passTwo, 0), Is.EqualTo(0), $"pass 2 draws as the old drawing, pattern bitmaps {usePatternBitmaps}");
+            using (SKBitmap edges = RenderEdges(areas)) {
+                foreach (bool antiAlias in new bool[] { false, true }) {
+                    foreach (bool usePatternBitmaps in new bool[] { false, true }) {
+                        foreach (Action<AreaSymDef, SymColor> addPatterns in new Action<AreaSymDef, SymColor>[] { Hatching(30, AreaSymDef.RotateMode.Always), Dots(false) }) {
+                            Map map = CreateMap(addPatterns, null, areas);
+                            using (SKBitmap passTwo = Render(map, usePatternBitmaps, antiAlias: antiAlias))
+                            using (SKBitmap old = Render(map, usePatternBitmaps, drawColorsDirectly: true, antiAlias: antiAlias)) {
+                                Assert.That(CountInkedPixels(old), Is.GreaterThan(1000), "the old drawing draws the patterns");
+                                if (antiAlias) {
+                                    Assert.That(CountDifferingPixels(old, passTwo, ComponentTolerance, edges), Is.EqualTo(0),
+                                                $"pass 2 draws as the old drawing apart from the edges of the areas, antialiased, pattern bitmaps {usePatternBitmaps}");
+                                }
+                                else {
+                                    Assert.That(CountDifferingPixels(old, passTwo, 0), Is.EqualTo(0), $"pass 2 draws as the old drawing without antialiasing, pattern bitmaps {usePatternBitmaps}");
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -366,7 +412,7 @@ namespace Map_Skia.Tests
         [Test]
         public void HatchingOfTouchingAreasIsDrawnOnce()
         {
-            CheckDrawnAsUnion(Hatching(60, AreaSymDef.RotateMode.Always), false, Rectangle(0, 2, 2, 14, 14), 0,
+            CheckDrawnAsUnion(Hatching(60, AreaSymDef.RotateMode.Always), false, Rectangle(0, 2, 2, 14, 14), 20,
                               Rectangle(0, 2, 2, 8.02F, 14), Rectangle(0, 8.02F, 2, 14, 14, true));
         }
 
