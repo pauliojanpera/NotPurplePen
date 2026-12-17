@@ -66,6 +66,7 @@ namespace PurplePen.MapModel
 		private short ocadId;
         private readonly Dictionary<ColoringTechnique, Ink> inks = new Dictionary<ColoringTechnique, Ink>();   // The inks, by their coloring technique.
         private Colorant spotColorant;      // The spot colorant that this palette color is as such, or null.
+        private SymColor inksOf;            // The palette color of another map whose inks this one takes, or null.
         private float opacity = 1;
         private ColorBlendMode blendMode = ColorBlendMode.Normal;
         private bool knockout;
@@ -144,6 +145,7 @@ namespace PurplePen.MapModel
             foreach (KeyValuePair<ColoringTechnique, Ink> pair in other.inks)
                 this.inks.Add(pair.Key, pair.Value);
             this.spotColorant = other.spotColorant;
+            this.inksOf = other.inksOf;
             this.opacity = other.opacity;
             this.blendMode = other.blendMode;
             this.knockout = other.knockout;
@@ -319,6 +321,36 @@ namespace PurplePen.MapModel
         public bool HasSpotDefinition
         {
             get { return inks.ContainsKey(ColoringTechnique.PlatePrinting); }
+        }
+
+        // The palette color of another map whose inks this palette color takes, as the purple of the courses takes those of
+        // the purple of the map that it comes from (CourseLayout.SetLayerInks), or null. A depth reduction method that an
+        // event gives to that palette color applies to this one too (DepthReductionMethods.ForMap).
+        public SymColor InksOf
+        {
+            get { return inksOf; }
+        }
+
+        // Record the palette color of another map whose inks this palette color takes.
+        // color: the palette color, or null for none.
+        public void SetInksOf(SymColor color)
+        {
+            Debug.Assert(map == null, "Cannot change colorants after being attached to a map");
+            inksOf = color;
+        }
+
+        // Give the ink of a coloring technique of this palette color a depth reduction method, which applies to the whole
+        // mixture of the ink (Ink.WithDepthReductionMethod). A reader of a file that keeps the methods of the inks gives
+        // them here.
+        // coloringTechnique: the coloring technique of the ink, which the palette color has.
+        // method: the method, or null for none.
+        public void SetDepthReductionMethod(ColoringTechnique coloringTechnique, DepthReductionMethod method)
+        {
+            Debug.Assert(map == null, "Cannot change colorants after being attached to a map");
+            Ink ink;
+            if (!inks.TryGetValue(coloringTechnique, out ink))
+                throw new InvalidOperationException(string.Format("The palette color '{0}' has no ink of the coloring technique {1}.", name, coloringTechnique));
+            inks[coloringTechnique] = ink.WithDepthReductionMethod(method);
         }
 
         // The spot colorant that this palette color is as such, at full tone, or null if it is not one.

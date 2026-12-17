@@ -1213,6 +1213,132 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Color Definitions.
+        /// </summary>
+        public static string ColorDefinitionsDialog_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to AM screen.
+        /// </summary>
+        public static string ColorDefinitionsDialog_amScreenRadio_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_amScreenRadio_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Angle (degrees):.
+        /// </summary>
+        public static string ColorDefinitionsDialog_angleLabel_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_angleLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Size (pixels):.
+        /// </summary>
+        public static string ColorDefinitionsDialog_arraySizeLabel_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_arraySizeLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Process colorants and palette colors of the map:.
+        /// </summary>
+        public static string ColorDefinitionsDialog_colorsLabel_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_colorsLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Frequency (lines/inch):.
+        /// </summary>
+        public static string ColorDefinitionsDialog_frequencyLabel_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_frequencyLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Read from Image....
+        /// </summary>
+        public static string ColorDefinitionsDialog_loadArrayButton_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_loadArrayButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Depth reduction method of the TIFF export for.
+        /// </summary>
+        public static string ColorDefinitionsDialog_methodLabel_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_methodLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Name of the method:.
+        /// </summary>
+        public static string ColorDefinitionsDialog_nameLabel_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_nameLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A palette color without a method uses the methods of its colorants, and a process colorant without a method the default of the export..
+        /// </summary>
+        public static string ColorDefinitionsDialog_noMethodHint_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_noMethodHint_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No method of its own.
+        /// </summary>
+        public static string ColorDefinitionsDialog_noMethodRadio_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_noMethodRadio_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to process colorant.
+        /// </summary>
+        public static string ColorDefinitionsDialog_processColorantTag_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_processColorantTag_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Spot function: Euclidean.
+        /// </summary>
+        public static string ColorDefinitionsDialog_spotFunctionLabel_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_spotFunctionLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Array of thresholds.
+        /// </summary>
+        public static string ColorDefinitionsDialog_thresholdArrayRadio_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_thresholdArrayRadio_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Add Bend.
         /// </summary>
         public static string CommandNameText_AddBend {
@@ -4516,6 +4642,15 @@ namespace AvPurplePen {
         public static string MainFrame_clearOtherCoursesMenu_Text {
             get {
                 return ResourceManager.GetString("MainFrame_clearOtherCoursesMenu_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Color _Definitions....
+        /// </summary>
+        public static string MainFrame_colorDefinitionsMenu_Text {
+            get {
+                return ResourceManager.GetString("MainFrame_colorDefinitionsMenu_Text", resourceCulture);
             }
         }
         

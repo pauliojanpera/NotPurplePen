@@ -694,4 +694,13 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
   <data name="TiffTooLargeUnlessTurned" xml:space="preserve">
     <value>A TIFF for the print queue holds at most {2} × {3} samples, and this page needs {0} × {1}. Turn it to portrait with Auto rotate, or make the print area smaller.</value>
   </data>
+  <data name="ThresholdArrayImageCannotBeRead" xml:space="preserve">
+    <value>The image '{0}' cannot be read. {1}</value>
+  </data>
+  <data name="ThresholdArrayImageFileFilter" xml:space="preserve">
+    <value>Images|*.png;*.bmp;*.gif;*.tif;*.tiff;*.jpg;*.jpeg|All files|*.*</value>
+  </data>
+  <data name="ThresholdArrayImageTooLarge" xml:space="preserve">
+    <value>The image has {0} × {1} pixels. An array of thresholds has at most {2} × {2} pixels.</value>
+  </data>
 </root>

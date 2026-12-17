@@ -259,6 +259,10 @@ namespace PurplePen.MapModel
         // The course the map draws, as an export describes it, or null (CD-1).
         public CourseRecord Course;
 
+        // The depth reduction methods that the export gives to the inks of the palette colors of the map and to the
+        // process colorants, which the content of the map keeps (MapContentWriter), or null.
+        public IDepthReductionMethodSource DepthReductionMethods;
+
         // What each course object that a course added to the map draws, by the text form of the course object's key, or
         // null (CD-2, CD-3).
         public IReadOnlyDictionary<string, CourseObjectRecord> ObjectDescriptions;
@@ -425,9 +429,10 @@ namespace PurplePen.MapModel
         // version of its format, which grows without breaking its readers (F-3). Version 2 names the record of a symbol
         // definition npp:symdef and the record of a symbol npp:symbol, and numbers the symbol definitions by their places
         // in the lists of their maps. Version 3 names the record of a colorant npp:colorant, and writes the inks of a
-        // palette color as its records npp:ink, with their components.
+        // palette color as its records npp:ink, with their components. Version 4 writes the depth reduction method of an
+        // ink and of a process colorant (npp:depth-reduction-method).
         public const string MetadataNamespace = MapContentWriter.Namespace;
-        public const string FormatVersion = "3";
+        public const string FormatVersion = "4";
 
         // The namespaces of Inkscape's elements and attributes, which mark the pages as Inkscape's own pages (L-6, F-3).
         public const string InkscapeNamespace = "http://www.inkscape.org/namespaces/inkscape";
@@ -903,7 +908,7 @@ namespace PurplePen.MapModel
                 if (map.Georeference != null)
                     WriteGeoreferenceRecord(text, map.Georeference);
                 if (writesContent) {
-                    MapContentWriter.WriteRecords(text, map.Map, recordNumberOfMapKey);
+                    MapContentWriter.WriteRecords(text, map.Map, recordNumberOfMapKey, map.DepthReductionMethods);
                 }
                 else {
                     foreach (SvgColorRecord color in map.Colors)

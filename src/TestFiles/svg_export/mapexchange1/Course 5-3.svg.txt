@@ -4,7 +4,7 @@
 text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white-space:pre}
 </style>
 <metadata>
-<npp:document version="3">
+<npp:document version="4">
 <npp:map n="1" label="Course 5-3" views="Course_5-3" map-scale="0" print-scale="0" use-euclidean-metric="0" symbol-key-counter="0">
 <npp:real-world-coords real-world-on="0" real-world-offset-x="0" real-world-offset-y="0" real-world-local-offset-x="0" real-world-local-offset-y="0" real-world-angle="0" real-world-grid-distance="100" paper-grid-distance="10" grid-scale-factor="1" real-world-grid-and-zone="0" epsg="0"/>
 <npp:colorant position="0" name="Cyan" appearance="1,0,0,0" is-process-colorant="1"/>

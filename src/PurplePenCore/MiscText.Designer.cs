@@ -1550,6 +1550,33 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The image &apos;{0}&apos; cannot be read. {1}.
+        /// </summary>
+        public static string ThresholdArrayImageCannotBeRead {
+            get {
+                return ResourceManager.GetString("ThresholdArrayImageCannotBeRead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Images|*.png;*.bmp;*.gif;*.tif;*.tiff;*.jpg;*.jpeg|All files|*.*.
+        /// </summary>
+        public static string ThresholdArrayImageFileFilter {
+            get {
+                return ResourceManager.GetString("ThresholdArrayImageFileFilter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The image has {0} × {1} pixels. An array of thresholds has at most {2} × {2} pixels.
+        /// </summary>
+        public static string ThresholdArrayImageTooLarge {
+            get {
+                return ResourceManager.GetString("ThresholdArrayImageTooLarge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to A TIFF for the print queue holds at most {2} × {3} samples, and this page needs {0} × {1}. Make the print area smaller..
         /// </summary>
         public static string TiffTooLarge {
