@@ -51,6 +51,8 @@ jobs:
       RENDERINGS: ${{ github.workspace }}/svg-loop-renderings
       DOTNET_NOLOGO: 'true'
       DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+      # A check of the measurement system: the locale of the runner, without this, makes the default paper A4.
+      LC_MEASUREMENT: en_US.UTF-8
 
     steps:
     # Trees and file contents of this commit only. A dispatched branch needs
