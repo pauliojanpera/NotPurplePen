@@ -1,9 +1,9 @@
 # NotPurplePen: an introduction for a new session
 
 Nov 16, 2026. Read this first. It tells what NotPurplePen is, what it consists of, where its parts are, and the rules
-that all work keeps. Where the work stands is in the private repository `project-coordination`: the work order and
-the index of the tickets in `project-coordination@main:notpurplepen/README.md`, and the handover of each ticket under
-way.
+that all work keeps. Where the work stands is in the private repository `project-coordination`: the work order in the
+post /id/142, the index of the tickets in `project-coordination@main:notpurplepen/README.md`, and the handover of each
+ticket under way.
 
 ## What NotPurplePen is
 
