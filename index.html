@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NotPurplePen downloads</title>
+</head>
+<body>
+    <h1>NotPurplePen</h1>
+    <p>A fork of <a href="https://purple-pen.org">Purple Pen</a>, built for Windows, Linux and macOS.
+       Updated 2026-12-18 02:26:56 UTC.</p>
+    <h2>Releases</h2><p>Offered to installed copies as updates.</p><p>None yet.</p>
+    <h2>Prereleases</h2><p>Offered only to copies that are themselves prereleases.</p><ul><li>4.0.554.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.554.220-beta-linux-appimage-x64.appimage">notpurplepen-4.0.554.220-beta-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.554.220-beta-linux-x64.deb">notpurplepen-4.0.554.220-beta-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.554.220-beta-linux-x64.rpm">notpurplepen-4.0.554.220-beta-linux-x64.rpm</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.554.220-beta-osx-arm64.dmg">notpurplepen-4.0.554.220-beta-osx-arm64.dmg</a> &mdash; osx-arm64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.554.220-beta-win-x64.exe">notpurplepen-4.0.554.220-beta-win-x64.exe</a> &mdash; win-x64</li></ul><details><summary>Commit <code>6256df0f831de525ab3d7ce4480e3453e8e74b76</code></summary><pre style="white-space: pre-wrap">Merge fix/svg-loop-course-pages-on-dev, with the references of the course pages and the layouts of the SVG loop drawn in the palette color order, into dev
+
+The comparisons of the course pages and the layouts in the SVG loop draw their references with the map display that
+the SVG export sets up (CourseSvg.SetUpMapDisplay), in the palette color order, as the SVG export draws. Since
+NPP-047, the clone of the map display for the exports draws by colorants, and the copy of the setup of CourseSvg in
+ExportedPage set no rendering mode (ticket NPP-056):
+
+  Set up the map display of the reference of an exported page with the setup of CourseSvg, which draws in the palette color order (NPP-056) (57ffb86f)
+
+No conflict.</pre></details></li>
+<li>4.0.552.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.552.220-beta-linux-appimage-x64.appimage">notpurplepen-4.0.552.220-beta-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.552.220-beta-linux-x64.deb">notpurplepen-4.0.552.220-beta-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.552.220-beta-linux-x64.rpm">notpurplepen-4.0.552.220-beta-linux-x64.rpm</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.552.220-beta-win-x64.exe">notpurplepen-4.0.552.220-beta-win-x64.exe</a> &mdash; win-x64</li></ul><details><summary>Commit <code>5f9946252884ecd170842902e471c8f32adae981</code></summary><pre style="white-space: pre-wrap">Merge feature/pattern-fill-antialiasing, with the antialiased edges of the pattern fills of the Skia encoding, into dev
+
+When the drawing is antialiased, the Skia encoding smooths the edges of the pattern fills: it fills the path of the
+area with a pattern brush whose placement turns the brush, the placement a step of the canvas, and it clips the
+expansion of a hatching or of an area pattern drawn glyph by glyph with antialiasing. The tests of the SVG export
+get the measurement system of the United States (ticket NPP-046):
+
+  Record the baselines that the antialiased edges of the pattern fills of the Skia encoding move: 7 renderings of Map_Skia.Tests, and 37 images of the image export, the course renderer, the map display and the RouteGadget export (NPP-046) (65bde0a6)
+  Give the tests of the SVG export the measurement system of the United States (NPP-046) (828dc875)
+  Compare pass 2 with the old drawing with and without antialiasing in AreaClusterTests (NPP-046) (3c4bbca5)
+  Keep a placement that turns a pattern brush a step of the canvas, and fill the path of the area in its coordinates (NPP-046) (2b0ddb7e)
+  Test that the pattern fills of the Skia encoding cover the pixels of a solid fill of the area, with and without antialiasing (NPP-046) (aaa306da)
+  Smooth the edges of the pattern fills of the Skia encoding when the drawing is antialiased (NPP-046) (6c2e98a5)
+
+No conflict.</pre></details></li>
+<li>4.0.547.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.547.220-beta-linux-appimage-x64.appimage">notpurplepen-4.0.547.220-beta-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.547.220-beta-linux-x64.deb">notpurplepen-4.0.547.220-beta-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.547.220-beta-linux-x64.rpm">notpurplepen-4.0.547.220-beta-linux-x64.rpm</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-beta/notpurplepen-4.0.547.220-beta-win-x64.exe">notpurplepen-4.0.547.220-beta-win-x64.exe</a> &mdash; win-x64</li></ul><details><summary>Commit <code>9945aa191f5b16f142bef38b986a0a347b1e4eb0</code></summary><pre style="white-space: pre-wrap">Merge feature/skia-dash-and-path-effects, with the dash effect and the 1D path effect of Skia in the Skia encoding, into dev
+
+The Skia encoding draws a run of dashes on its own path as one path with the dash effect of Skia, and each
+clipping object of a repeated placement as one path with the 1D path effect of Skia, in their base cases, and it
+expands the other runs of dashes and repeated placements as before (ticket NPP-045):
+
+  Record the baselines that the dash effect and the 1D path effect of the Skia encoding move: 8 renderings of Map_Skia.Tests, and 43 images of the image export, the course printing, the course renderer, the map display and the RouteGadget export (NPP-045) (aa683627)
+  Test that the Skia encoding draws a run of dashes and the glyphs of a repeated placement with one call in their base cases, and that the stamped ticks cover the pixels of their expansion (NPP-045) (f83d2407)
+  Draw a run of dashes in the Skia encoding as one path with the dash effect of Skia, and each clipping object of a repeated placement as one path with the 1D path effect of Skia, where they give the dashes and the poses of the expansion (NPP-045) (f54383ff)
+
+No conflict.</pre></details></li></ul>
+    <h2>Upstream with this fork&rsquo;s build and bug fixes</h2><p>Purple Pen as this fork last took it from upstream, with the bug fixes this fork offers it, built and named so it can be installed beside it. Never offered as an update.</p><ul><li>4.0.512.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.512.220-base-linux-appimage-x64.appimage">notpurplepen-4.0.512.220-base-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.512.220-base-linux-x64.deb">notpurplepen-4.0.512.220-base-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.512.220-base-linux-x64.rpm">notpurplepen-4.0.512.220-base-linux-x64.rpm</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.512.220-base-osx-arm64.dmg">notpurplepen-4.0.512.220-base-osx-arm64.dmg</a> &mdash; osx-arm64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.512.220-base-win-x64.exe">notpurplepen-4.0.512.220-base-win-x64.exe</a> &mdash; win-x64</li></ul><details><summary>Commit <code>9c330e51c2587a55c4fd0b294bfca1ae5e5fc30e</code></summary><pre style="white-space: pre-wrap">Merge base, which leaves the standalone garbage collectors out of every build, into basewithfixes
+
+Leave the standalone garbage collectors of the runtime out of every build (NPP-048) (f6e4c7001)
+
+No conflict.</pre></details></li>
+<li>4.0.498.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.498.220-base-linux-appimage-x64.appimage">notpurplepen-4.0.498.220-base-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.498.220-base-linux-x64.deb">notpurplepen-4.0.498.220-base-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.498.220-base-linux-x64.rpm">notpurplepen-4.0.498.220-base-linux-x64.rpm</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.498.220-base-win-x64.exe">notpurplepen-4.0.498.220-base-win-x64.exe</a> &mdash; win-x64</li></ul><details><summary>Commit <code>085f004b819efdd5d3be255c07e5c92b51b3c75a</code></summary><pre style="white-space: pre-wrap">Merge base, which fetches the installers and the fonts from data-archives, into basewithfixes
+
+Fetch the installers and the fonts of the Tests workflow from pauliojanpera/data-archives, the new name of windows-fonts (PC-0026) (c2098d8e0)
+
+No conflict.</pre></details></li>
+<li>4.0.468.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.468.220-base-linux-appimage-x64.appimage">notpurplepen-4.0.468.220-base-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.468.220-base-linux-x64.deb">notpurplepen-4.0.468.220-base-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.468.220-base-linux-x64.rpm">notpurplepen-4.0.468.220-base-linux-x64.rpm</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.468.220-base-osx-arm64.dmg">notpurplepen-4.0.468.220-base-osx-arm64.dmg</a> &mdash; osx-arm64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/channel-base/notpurplepen-4.0.468.220-base-win-x64.exe">notpurplepen-4.0.468.220-base-win-x64.exe</a> &mdash; win-x64</li></ul><details><summary>Commit <code>08bea9eb2c465c8cfe97993eb2070df6dbd6a9c7</code></summary><pre style="white-space: pre-wrap">Merge base, which builds with the .NET SDK 10.0.1xx and keeps each channel&#39;s newest macOS package, into basewithfixes
+
+Keep each channel&#39;s newest build of every platform on the site (aeec5d8e7)
+Name the SDK, the newest patch of 10.0.1xx, in a global.json at the root (fc120d914)
+
+No conflict.
+
+Co-Authored-By: Claude Opus 5.5 &lt;noreply@anthropic.com&gt;
+Claude-Session: https://claude.ai/code/session_01WVZzdeh2KsmvTnq6K5Uoe1</pre></details></li></ul>
+    <h2>Trial builds</h2><p>A branch as it stands, packaged so it can be installed and tried. Never offered as an update.</p><ul><li>svg-loop-course-pages-on-dev, 4.0.553.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-svg-loop-course-pages-on-dev/notpurplepen-4.0.553.220-trial-svg-loop-course-pages-on-dev-linux-appimage-x64.appimage">notpurplepen-4.0.553.220-trial-svg-loop-course-pages-on-dev-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-svg-loop-course-pages-on-dev/notpurplepen-4.0.553.220-trial-svg-loop-course-pages-on-dev-linux-x64.deb">notpurplepen-4.0.553.220-trial-svg-loop-course-pages-on-dev-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-svg-loop-course-pages-on-dev/notpurplepen-4.0.553.220-trial-svg-loop-course-pages-on-dev-linux-x64.rpm">notpurplepen-4.0.553.220-trial-svg-loop-course-pages-on-dev-linux-x64.rpm</a> &mdash; linux-x64</li></ul><details><summary>Commit <code>7b8b33f4e85fa5821909335a4039308a8b45bf0b</code></summary><pre style="white-space: pre-wrap">Merge fix/svg-loop-course-pages-on-dev into dev, for a full run</pre></details></li>
+<li>pattern-fill-antialiasing, 4.0.551.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-pattern-fill-antialiasing/notpurplepen-4.0.551.220-trial-pattern-fill-antialiasing-linux-appimage-x64.appimage">notpurplepen-4.0.551.220-trial-pattern-fill-antialiasing-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-pattern-fill-antialiasing/notpurplepen-4.0.551.220-trial-pattern-fill-antialiasing-linux-x64.deb">notpurplepen-4.0.551.220-trial-pattern-fill-antialiasing-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-pattern-fill-antialiasing/notpurplepen-4.0.551.220-trial-pattern-fill-antialiasing-linux-x64.rpm">notpurplepen-4.0.551.220-trial-pattern-fill-antialiasing-linux-x64.rpm</a> &mdash; linux-x64</li></ul><details><summary>Commit <code>4f5c1a4b53aaea7497d9ef820bc7644f489c51cc</code></summary><pre style="white-space: pre-wrap">Merge feature/pattern-fill-antialiasing into dev, for a full run</pre></details></li>
+<li>skia-dash-and-path-effects, 4.0.546.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-skia-dash-and-path-effects/notpurplepen-4.0.546.220-trial-skia-dash-and-path-effects-linux-appimage-x64.appimage">notpurplepen-4.0.546.220-trial-skia-dash-and-path-effects-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-skia-dash-and-path-effects/notpurplepen-4.0.546.220-trial-skia-dash-and-path-effects-linux-x64.deb">notpurplepen-4.0.546.220-trial-skia-dash-and-path-effects-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-skia-dash-and-path-effects/notpurplepen-4.0.546.220-trial-skia-dash-and-path-effects-linux-x64.rpm">notpurplepen-4.0.546.220-trial-skia-dash-and-path-effects-linux-x64.rpm</a> &mdash; linux-x64</li></ul><details><summary>Commit <code>8fe3258d2dc6faa609d2af24d947c056d8cd466e</code></summary><pre style="white-space: pre-wrap">Merge feature/skia-dash-and-path-effects into dev, for a full run</pre></details></li>
+<li>depth-reduction-method, 4.0.542.220<ul><li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-depth-reduction-method/notpurplepen-4.0.542.220-trial-depth-reduction-method-linux-appimage-x64.appimage">notpurplepen-4.0.542.220-trial-depth-reduction-method-linux-appimage-x64.appimage</a> &mdash; linux-appimage-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-depth-reduction-method/notpurplepen-4.0.542.220-trial-depth-reduction-method-linux-x64.deb">notpurplepen-4.0.542.220-trial-depth-reduction-method-linux-x64.deb</a> &mdash; linux-x64</li>
+<li><a href="https://github.com/pauliojanpera/NotPurplePen/releases/download/trial-depth-reduction-method/notpurplepen-4.0.542.220-trial-depth-reduction-method-linux-x64.rpm">notpurplepen-4.0.542.220-trial-depth-reduction-method-linux-x64.rpm</a> &mdash; linux-x64</li></ul><details><summary>Commit <code>e9e47066e508e62bfa8e281ccc19622fd3acfc78</code></summary><pre style="white-space: pre-wrap">Merge feature/depth-reduction-method into dev, for a full run</pre></details></li></ul>
+    <h2>Notes</h2>
+    <ul>
+        <li>The downloads are served from this repository's releases, not from this site.</li>
+        <li>The .deb and .rpm packages are installed and removed by the system package manager and
+            are not offered as updates from inside the application.</li>
+        <li>The macOS disk image is not signed, so the first launch needs the usual confirmation.</li>
+    </ul>
+</body>
+</html>
