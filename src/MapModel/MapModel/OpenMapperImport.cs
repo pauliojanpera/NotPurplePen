@@ -1366,16 +1366,47 @@ namespace PurplePen.MapModel
             // Sort in reverse order by priority.
             colors.Sort((c1, c2) => c2.priority.CompareTo(c1.priority));
 
-            // Add colors to the map.
+            // A color that is a spot color as such is a spot colorant. The colorants are in the order of the priorities
+            // of their colors, the top one first.
+            Dictionary<int, Colorant> mapColorIdToColorant = new Dictionary<int, Colorant>();
+            for (int i = colors.Count - 1; i >= 0; --i) {
+                OpenMapperColor color = colors[i];
+                if (color.IsSpotColor) {
+                    ColorantScreen? screen = (color.screenFrequency > 0) ? new ColorantScreen(color.screenFrequency, color.screenAngle) : (ColorantScreen?) null;
+                    Colorant colorant = new Colorant(color.spotColorName, CmykColor.FromCmyk(color.c, color.m, color.y, color.k), screen);
+                    map.AddSpotColorant(colorant);
+                    mapColorIdToColorant[color.priority] = colorant;
+                }
+            }
+
+            // Add colors to the map. The CMYK value of a color is its ink of the CMYK process colorants of laser printing,
+            // and its spot color, or its composition of spot colors, is its ink of the spot colorants of plate printing.
             foreach (OpenMapperColor color in colors) {
-                // Use priority also as the OCAD id. 
-                // Knockout in OOM is the opposite of overprint in OCAD.
-                SymColor symColor = map.AddColor(color.name, (short)color.priority, color.c, color.m, color.y, color.k, !color.knockout);
+                // Use priority also as the OCAD id. Mapper has no blend modes.
+                SymColor symColor = new SymColor(color.name, (short)color.priority, color.c, color.m, color.y, color.k, false);
+                symColor.Opacity = SymColor.BoundOpacity(color.opacity);
+
+                // A component whose spot color is not a spot color as such is left out, as OOM leaves it out.
+                Colorant spotColorant;
+                if (mapColorIdToColorant.TryGetValue(color.priority, out spotColorant))
+                    symColor.SetSpotColorant(spotColorant);
+                else
+                    symColor.SetSpotComposition(color.components
+                        .Where(component => mapColorIdToColorant.ContainsKey(component.spotColor))
+                        .Select(component => new InkComponent(mapColorIdToColorant[component.spotColor], InkComponent.BoundFactor(component.factor))));
+
+                // Knockout in OOM is the opposite of overprint in OCAD. OOM knocks out each color that has no spot definition.
+                symColor.OverPrint = symColor.HasSpotDefinition && !color.knockout;
+                symColor.Knockout = symColor.HasSpotDefinition && color.knockout;
+
+                map.AddColor(symColor);
                 mapColorIdToSymColor[color.priority] = symColor;
             }
 
-            // Add special registration black.
-            SymColor symColorRegBlack = map.AddColor("Registration black", (short)(colors.Count > 0 ? (colors[0].priority + 1) : 1), 1.0F, 1.0F, 1.0F, 1.0F, false);
+            // Add special registration black, which is all the spot colorants at full tone.
+            SymColor symColorRegBlack = new SymColor("Registration black", (short)(colors.Count > 0 ? (colors[0].priority + 1) : 1), 1.0F, 1.0F, 1.0F, 1.0F, false);
+            symColorRegBlack.SetSpotComposition(map.AllColorants.Where(colorant => !colorant.IsProcessColorant).Select(colorant => new InkComponent(colorant, 1.0F)));
+            map.AddColor(symColorRegBlack);
             mapColorIdToSymColor[OpenMapperColor.RegistrationBlackId] = symColorRegBlack;
         }
 

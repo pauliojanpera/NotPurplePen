@@ -576,6 +576,9 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
   <data name="CannotCreatePdfs" xml:space="preserve">
     <value>Cannot create PDFs for the following reason:</value>
   </data>
+  <data name="CannotCreateSvgs" xml:space="preserve">
+    <value>Cannot create SVG files for the following reason:</value>
+  </data>
   <data name="CannotPrint" xml:space="preserve">
     <value>Cannot print '{0}' for the following reason:</value>
   </data>
@@ -675,5 +678,29 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
   </data>
   <data name="Version_Patch" xml:space="preserve">
     <value>Patch</value>
+  </data>
+  <data name="PublishFailed" xml:space="preserve">
+    <value>Failed to publish: {0}</value>
+  </data>
+  <data name="PublishSucceeded" xml:space="preserve">
+    <value>Published successfully.</value>
+  </data>
+  <data name="DefaultPublishPath" xml:space="preserve">
+    <value>../Print/System</value>
+  </data>
+  <data name="TiffTooLarge" xml:space="preserve">
+    <value>A TIFF for the print queue holds at most {2} × {3} samples, and this page needs {0} × {1}. Make the print area smaller.</value>
+  </data>
+  <data name="TiffTooLargeUnlessTurned" xml:space="preserve">
+    <value>A TIFF for the print queue holds at most {2} × {3} samples, and this page needs {0} × {1}. Turn it to portrait with Auto rotate, or make the print area smaller.</value>
+  </data>
+  <data name="ThresholdArrayImageCannotBeRead" xml:space="preserve">
+    <value>The image '{0}' cannot be read. {1}</value>
+  </data>
+  <data name="ThresholdArrayImageFileFilter" xml:space="preserve">
+    <value>Images|*.png;*.bmp;*.gif;*.tif;*.tiff;*.jpg;*.jpeg|All files|*.*</value>
+  </data>
+  <data name="ThresholdArrayImageTooLarge" xml:space="preserve">
+    <value>The image has {0} × {1} pixels. An array of thresholds has at most {2} × {2} pixels.</value>
   </data>
 </root>

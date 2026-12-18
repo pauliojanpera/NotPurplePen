@@ -32,8 +32,12 @@
  * OF SUCH DAMAGE.
  */
 
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
 using NUnit.Framework;
+using PurplePen;
+using PurplePen.MapModel;
 using PurplePen.ViewModels;
 
 namespace PurplePenViewModels.Tests
@@ -50,7 +54,38 @@ namespace PurplePenViewModels.Tests
         [SetUp]
         public void Initialize()
         {
+            if (UserSettings.Current == null)
+                UserSettings.Initialize(Path.Combine(TestContext.CurrentContext.WorkDirectory, "PurplePenSettings.json"));
             viewModel = new MainWindowViewModel();
+        }
+
+        [Test]
+        public void PaletteColorOrderAndColorantsSetTheRenderingModeOfTheMapDisplay()
+        {
+            viewModel.MapDisplay = new MapDisplay();
+            Assert.That(viewModel.MapDisplay.RenderingMode, Is.EqualTo(RenderingMode.Colorants), "the default");
+
+            viewModel.SetPaletteColorOrderCommand.Execute(null);
+            Assert.That(viewModel.MapDisplay.RenderingMode, Is.EqualTo(RenderingMode.PaletteColorOrder));
+
+            viewModel.SetColorantsCommand.Execute(null);
+            Assert.That(viewModel.MapDisplay.RenderingMode, Is.EqualTo(RenderingMode.Colorants));
+        }
+
+        [Test]
+        public void ColorantVisibilityTellsAChangeOfTheUserAndNotOneOfTheMapDisplay()
+        {
+            List<ColorantVisibility> changes = new List<ColorantVisibility>();
+            ColorantVisibility cyan = new ColorantVisibility(Colorant.Cyan, changes.Add);
+            Assert.That(cyan.IsShown, Is.True, "a colorant is shown at first");
+            Assert.That(cyan.IsProcessColorant, Is.True);
+
+            cyan.SetShownAsTheMapDisplay(false);
+            Assert.That(cyan.IsShown, Is.False);
+            Assert.That(changes, Is.Empty, "the map display hid the colorant");
+
+            cyan.IsShown = true;
+            Assert.That(changes, Is.EqualTo(new[] { cyan }), "the user showed the colorant");
         }
 
     }

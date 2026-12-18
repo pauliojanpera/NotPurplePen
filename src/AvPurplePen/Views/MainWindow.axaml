@@ -74,6 +74,8 @@
         <KeyBinding Gesture="{OnPlatform Default='Ctrl+G', macOS='Cmd+G'}" Command="{Binding AddGapCommand}"/>
         <KeyBinding Gesture="{OnPlatform Default='Ctrl+Shift+G', macOS='Cmd+Shift+G'}" Command="{Binding RemoveGapCommand}"/>
         <KeyBinding Gesture="F1" Command="{Binding HelpContentsCommand}"/>
+        <!-- On macOS, Cmd+, is the key equivalent of Settings in the application menu (App.axaml). -->
+        <KeyBinding Gesture="{OnPlatform Default='Ctrl+OemComma', macOS={x:Null}}" Command="{Binding ShowSettingsDialogCommand}"/>
      </Window.KeyBindings>
 
     <Window.Styles>
@@ -125,6 +127,7 @@
                     <NativeMenuItemSeparator/>
                     <NativeMenuItem Header="{Binding CreateOcadFilesCommandName}" Command="{Binding CreateOcadFilesCommand}"/>
                     <NativeMenuItem Header="{resx:Localize MainFrame_createImageFilesMenu_Text}" Command="{Binding CreateImageFilesCommand}"/>
+                    <NativeMenuItem Header="{resx:Localize MainFrame_createSvgFilesMenu_Text}" Command="{Binding CreateCourseSvgCommand}"/>
                     <NativeMenuItem Header="{resx:Localize MainFrame_createPDFsMenu_Text}">
                         <NativeMenu>
                             <NativeMenuItem Header="{resx:Localize MainFrame_createDescriptionPdfMenu_Text}" Command="{Binding CreateDescriptionPdfCommand}"/>
@@ -140,6 +143,8 @@
                     <NativeMenuItem Header="{resx:Localize MainFrame_createXmlMenu_Text}" Command="{Binding CreateXmlCommand}"/>
                     <NativeMenuItem Header="{resx:Localize MainFrame_createGPXFileMenu_Text}" Command="{Binding CreateGpxCommand}"/>
                     <NativeMenuItem Header="{resx:Localize MainFrame_createKMLFileMenu_Text}" Command="{Binding CreateKmlFilesCommand}"/>
+                    <NativeMenuItem Header="{resx:Localize MainFrame_publishCoursesMenu_Text}" Command="{Binding PublishCoursesCommand}"
+                                    Icon="/Assets/Toolbar/publishCourses.png"/>
                     <NativeMenuItemSeparator/>
                     <NativeMenuItem Header="{resx:Localize MainFrame_printDescriptionsMenu_Text}" Gesture="{OnPlatform Default='Ctrl+P', macOS='Cmd+P'}" Command="{Binding PrintDescriptionsCommand}"/>
                     <NativeMenuItem Header="{resx:Localize MainFrame_printPunchCardsMenu_Text}" Command="{Binding PrintPunchCardsCommand}"/>
@@ -151,8 +156,12 @@
                             <NativeMenuItem Header="{resx:Localize MainFrame_printAreaAllCoursesMenu_Text}" Command="{Binding SetPrintAreaAllCoursesCommand}"/>
                         </NativeMenu>
                     </NativeMenuItem>
-                    <!-- Program Language moves to the application menu on macOS; see MacMainMenu.cs. -->
+                    <!-- Settings and Program Language move to the application menu on macOS; see App.axaml. -->
                     <NativeMenuItemSeparator IsVisible="{Binding IsNotMacOS}"/>
+                    <NativeMenuItem Header="{resx:Localize MainFrame_settingsMenu_Text}"
+                                    IsVisible="{Binding IsNotMacOS}"
+                                    Gesture="{OnPlatform Default='Ctrl+OemComma', macOS={x:Null}}"
+                                    Command="{Binding ShowSettingsDialogCommand}"/>
                     <NativeMenuItem Header="{resx:Localize MainFrame_programLanguageMenu_Text}"
                                     IsVisible="{Binding IsNotMacOS}"
                                     Command="{Binding ShowSwitchLanguageDialogCommand}"/>
@@ -267,6 +276,19 @@
                                             ToggleType="CheckBox" IsChecked="{Binding HighQualityMapDisplay, Mode=TwoWay}"/>
                         </NativeMenu>
                     </NativeMenuItem>
+
+                    <!-- The rendering mode of the map: the palette color order, or the colorants of the inks of plate
+                         printing (RenderingMode.Colorants). Below Plate Printing, the window adds a check box for each
+                         colorant of the palette stack of the map (MainWindow.UpdateColorantItems), as a NativeMenu has
+                         no items source. -->
+                    <NativeMenuItemSeparator/>
+                    <NativeMenuItem Header="{resx:Localize MainFrame_paletteColorOrderMenu_Text}"
+                                    Command="{Binding SetPaletteColorOrderCommand}"
+                                    ToggleType="CheckBox" IsChecked="{Binding !ColorantsRenderingMode, Mode=TwoWay}"/>
+                    <NativeMenuItem Header="{resx:Localize MainFrame_platePrintingMenu_Text}" views:MenuMarks.Mark="colorants"
+                                    Command="{Binding SetColorantsCommand}"
+                                    ToggleType="CheckBox" IsChecked="{Binding ColorantsRenderingMode, Mode=TwoWay}"/>
+                    <NativeMenuItemSeparator/>
 
                     <NativeMenuItem Header="{resx:Localize MainFrame_showPrintAreaMenu_Text}"
                                     ToggleType="CheckBox" IsChecked="{Binding ShowPrintArea, Mode=TwoWay}"
@@ -399,6 +421,7 @@
                     </NativeMenuItem>
                     <NativeMenuItem Header="{resx:Localize MainFrame_customizeDescriptionsMenu_Text}" Command="{Binding CustomizeDescriptionsCommand}"/>
                     <NativeMenuItem Header="{resx:Localize MainFrame_customizeCourseAppearanceMenu_Text}" Command="{Binding CustomizeCourseAppearanceCommand}"/>
+                    <NativeMenuItem Header="{resx:Localize MainFrame_colorDefinitionsMenu_Text}" Command="{Binding ColorDefinitionsCommand}"/>
                 </NativeMenu>
             </NativeMenuItem>
 
@@ -454,6 +477,8 @@
                                     Command="{Binding RotateCommand}"/>
                     <NativeMenuItem Header="{resx:Localize MainFrame_stretchMenu_Text}"
                                     Command="{Binding StretchCommand}"/>
+                    <NativeMenuItem Header="{resx:Localize MainFrame_splitMenu_Text}"
+                                    Command="{Binding AddCuttingLineCommand}"/>
                     <NativeMenuItem Header="{resx:Localize MainFrame_legFlaggingMenu_Text}"
                                     IsEnabled="{Binding CanSetLegFlagging}">
                         <NativeMenu>
@@ -574,6 +599,14 @@
                     Command="{Binding SaveCommand}"
                     Padding="2,2">
                 <Image Source="/Assets/Toolbar/save.png" Width="16" Height="16"/>
+            </Button>
+
+            <!-- Publish courses (image only) -->
+            <Button x:Name="publishCoursesToolStripButton"
+                    ToolTip.Tip="{resx:Localize MainFrame_publishCoursesToolStripButton_ToolTipText}"
+                    Command="{Binding PublishCoursesCommand}"
+                    Padding="2,2">
+                <Image Source="/Assets/Toolbar/publishCourses.png" Width="16" Height="16"/>
             </Button>
             <Separator Width="1" Margin="3,2"/>
 

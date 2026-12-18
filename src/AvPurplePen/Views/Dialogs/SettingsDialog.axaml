@@ -1,0 +1,75 @@
+<!--
+    SettingsDialog.axaml
+
+    The settings window: the sections of the user settings one below the other, each below its title, in a view that
+    scrolls. The DataContext is a SettingsDialogViewModel. The view of each section is found by the name of its view
+    model (ViewLocator), so a new section is a new view model and a new view, and this window does not change.
+
+    OK and Cancel close the window, returning true or false to the caller via Window.Close(result).
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PurplePen.ViewModels"
+        xmlns:resx="using:AvPurplePen"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        d:DesignWidth="540" d:DesignHeight="300"
+        x:Class="AvPurplePen.Views.SettingsDialog"
+        Classes="dialog"
+        x:DataType="vm:SettingsDialogViewModel"
+        Title="{x:Static resx:UIText.SettingsDialog_Title}"
+        Width="540" Height="300"
+        MinWidth="360" MinHeight="240"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        WindowDecorations="Full">
+
+    <Design.DataContext>
+        <vm:SettingsDialogViewModel/>
+    </Design.DataContext>
+
+    <DockPanel Margin="16">
+
+        <!-- OK and Cancel at the lower right -->
+        <UniformGrid DockPanel.Dock="Bottom"
+                     HorizontalAlignment="Right"
+                     Rows="1"
+                     ColumnSpacing="8"
+                     Margin="0,16,0,0">
+            <Button Content="{x:Static resx:UIText.OKButton}"
+                    MinWidth="85"
+                    HorizontalContentAlignment="Center"
+                    Click="OkButton_Click"
+                    IsDefault="True"/>
+            <Button Content="{x:Static resx:UIText.CancelButton}"
+                    MinWidth="85"
+                    HorizontalContentAlignment="Center"
+                    Click="CancelButton_Click"
+                    IsCancel="True"/>
+        </UniformGrid>
+
+        <!-- The sections, each below its title -->
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Sections}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="20"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SettingsSectionViewModel">
+                        <StackPanel Spacing="10">
+                            <TextBlock FontSize="15"
+                                       FontWeight="SemiBold"
+                                       Text="{Binding TitleKey, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+                            <ContentControl Content="{Binding}"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+    </DockPanel>
+
+</Window>

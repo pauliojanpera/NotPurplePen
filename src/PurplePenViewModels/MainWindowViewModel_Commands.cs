@@ -7,9 +7,11 @@ using PurplePen.Graphics2D;
 using PurplePen.MapModel;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 
@@ -43,6 +45,7 @@ namespace PurplePen.ViewModels
             CanChangeText = (controller.CanChangeText() == CommandStatus.Enabled);
             CanChangeLineAppearance = (controller.CanChangeLineAppearance() == CommandStatus.Enabled);
             CanAddTextLine = (controller.CanAddTextLine() == CommandStatus.Enabled);
+            CanAddCuttingLine = (controller.CanAddCuttingLine() == CommandStatus.Enabled);
             CanAddMapFlip = (controller.CanAddMapFlipControl() == CommandStatus.Enabled);
             CanAddMapExchangeSeparate = (controller.CanAddMapExchangeSeparate() == CommandStatus.Enabled);
             CanAddMapExchangeControl = (controller.CanAddMapExchangeControl() == CommandStatus.Enabled);
@@ -128,6 +131,10 @@ namespace PurplePen.ViewModels
 
             // Update checked status of Quality.
             HighQualityMapDisplay = MapDisplay?.AntiAlias ?? true;
+
+            // Update checked status of the rendering mode, and the colorants of the palette stack below Plate Printing.
+            ColorantsRenderingMode = (MapDisplay?.RenderingMode ?? RenderingMode.Colorants) == RenderingMode.Colorants;
+            UpdateColorants();
 
             // Update checked status of Show All Controls.
             ViewAllControlsChecked = controller.ShowAllControls;
@@ -626,6 +633,66 @@ namespace PurplePen.ViewModels
         bool highQualityMapDisplay;
 
         /// <summary>
+        /// Draws the map in the palette color order: each palette color as one color, in the order of the palette stack.
+        /// </summary>
+        [RelayCommand]
+        private void SetPaletteColorOrder()
+        {
+            SetRenderingMode(RenderingMode.PaletteColorOrder);
+        }
+
+        /// <summary>
+        /// Draws the map in the rendering mode Colorants: the colorant separations of the colorants that are shown,
+        /// multiplied into the image.
+        /// </summary>
+        [RelayCommand]
+        private void SetColorants()
+        {
+            SetRenderingMode(RenderingMode.Colorants);
+        }
+
+        private void SetRenderingMode(RenderingMode renderingMode)
+        {
+            if (MapDisplay == null) { return; }
+
+            MapDisplay.RenderingMode = renderingMode;
+        }
+
+        // Whether the map display draws in the rendering mode Colorants: the check marks of Palette Color Order and
+        // Plate Printing in the View menu.
+        [ObservableProperty]
+        bool colorantsRenderingMode = true;
+
+        // The colorants of the palette stack of the map display, each with whether the rendering mode Colorants shows
+        // it: the check boxes below Plate Printing in the View menu, which the view makes from this list.
+        public ObservableCollection<ColorantVisibility> Colorants { get; } = new();
+
+        // Make the colorants of the View menu the colorants of the palette stack of the map display, the process
+        // colorants first, each checked unless the map display hides it. The list changes only when the colorants
+        // change.
+        private void UpdateColorants()
+        {
+            IReadOnlyList<Colorant> colorants = (MapDisplay != null) ? MapDisplay.Colorants : Colorant.ProcessColorants;
+            if (!Colorants.Select(item => item.Colorant).SequenceEqual(colorants)) {
+                Colorants.Clear();
+                foreach (Colorant colorant in colorants)
+                    Colorants.Add(new ColorantVisibility(colorant, ColorantShownChanged));
+            }
+
+            HashSet<Colorant> hiddenColorants = new HashSet<Colorant>(MapDisplay?.HiddenColorants ?? (IEnumerable<Colorant>)Array.Empty<Colorant>());
+            foreach (ColorantVisibility item in Colorants)
+                item.SetShownAsTheMapDisplay(!hiddenColorants.Contains(item.Colorant));
+        }
+
+        // The user showed or hid a colorant: the map display hides the colorants that are not checked.
+        private void ColorantShownChanged(ColorantVisibility changed)
+        {
+            if (MapDisplay == null) { return; }
+
+            MapDisplay.HiddenColorants = Colorants.Where(item => !item.IsShown).Select(item => item.Colorant).ToList();
+        }
+
+        /// <summary>
         /// Toggles the "show all controls" view mode.
         /// </summary>
         [RelayCommand]
@@ -830,6 +897,21 @@ namespace PurplePen.ViewModels
 
         [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AddTextLineCommand))]
         private bool canAddTextLine;
+
+        /// <summary>
+        /// Executes the Cut Description command. Cuts the description of the active course above
+        /// the selected control, so that the lines from there on are placed on their own.
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanAddCuttingLine))]
+        private void AddCuttingLine()
+        {
+            if (controller == null) { return; }
+
+            controller.AddCuttingLine();
+        }
+
+        [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AddCuttingLineCommand))]
+        private bool canAddCuttingLine;
 
 
         #endregion // Add control commands
@@ -1882,6 +1964,25 @@ namespace PurplePen.ViewModels
             }
         }
 
+        /// <summary>
+        /// Shows the color definition dialog: the depth reduction method that the event gives to each process colorant
+        /// and to each palette color of the map. OK changes the methods of the event as one change that can be undone.
+        /// </summary>
+        [RelayCommand]
+        private async Task ColorDefinitions()
+        {
+            if (controller == null) { return; }
+
+            ColorDefinitionsDialogViewModel vm = new ColorDefinitionsDialogViewModel();
+            vm.SetColors(controller.GetMapPaletteColors(), controller.GetDepthReductionMethods());
+
+            if (await Services.DialogService.ShowDialogAsync(vm)) {
+                DepthReductionMethods methods = vm.DepthReductionMethods;
+                if (!methods.Equals(controller.GetDepthReductionMethods()))
+                    controller.SetDepthReductionMethods(methods);
+            }
+        }
+
         #endregion // Event/tools commands
 
         #region IOF Standards commands
@@ -2382,6 +2483,67 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
+        /// Executes the File/Create SVG Files command: one SVG file for each page of
+        /// the chosen courses, laid out as PDF export lays its pages out (A-1, A-6).
+        /// </summary>
+        [RelayCommand]
+        private async Task CreateCourseSvg()
+        {
+            if (controller == null) { return; }
+
+            if (! await CheckForNonRenderableObjects(false, true))
+                return;
+
+            bool isPdfMap = controller.MapType == MapType.PDF;
+
+            // Seed from previous settings or build defaults.
+            CourseSvgSettings settings;
+            if (courseSvgSettings != null) {
+                settings = courseSvgSettings.Clone();
+            }
+            else {
+                settings = new CourseSvgSettings {
+                    fileDirectory = true,
+                    mapDirectory = false,
+                    outputDirectory = System.IO.Path.GetDirectoryName(controller.FileName) ?? "",
+                };
+            }
+
+            if (isPdfMap) {
+                // As for PDF export: a PDF-backed map crops courses to its page.
+                settings.CropLargePrintArea = true;
+            }
+
+            CreateSvgCoursesDialogViewModel vm = new CreateSvgCoursesDialogViewModel {
+                EventDB = controller.GetEventDB(),
+                ShowMergeParts = controller.AnyMultipart(),
+                EnableChangeCropping = !isPdfMap,
+                Settings = settings,
+            };
+
+            // Show the dialog; on OK, create the files. The loop lets the user bail
+            // out of the "overwrite?" prompt and change the dialog again.
+            while (await Services.DialogService.ShowDialogAsync(vm)) {
+                CourseSvgSettings chosen = vm.Settings;
+
+                List<string> overwritingFiles = controller.OverwritingSvgFiles(chosen);
+                if (overwritingFiles.Count > 0) {
+                    OverwritingFilesDialogViewModel overwriteVm = new OverwritingFilesDialogViewModel {
+                        Filenames = overwritingFiles,
+                    };
+                    if (!await Services.DialogService.ShowDialogAsync(overwriteVm))
+                        continue;
+                }
+
+                // Save the settings for the next invocation of the dialog.
+                courseSvgSettings = chosen;
+                controller.CreateCourseSvgs(chosen);
+
+                break;
+            }
+        }
+
+        /// <summary>
         /// Executes the File/Create OCAD Files command.
         /// </summary>
         [RelayCommand]
@@ -2538,6 +2700,101 @@ namespace PurplePen.ViewModels
                 break;
             }
         }
+
+        /// <summary>
+        /// Executes the File/Publish Courses command: a JPEG of each chosen
+        /// course in the publish target folder, and a PDF of the same courses
+        /// in a subfolder of it named after the event file.
+        /// </summary>
+        [RelayCommand]
+        private async Task PublishCourses()
+        {
+            if (controller == null) { return; }
+
+            PublishCoursesDialogViewModel vm = new PublishCoursesDialogViewModel {
+                EventDB = controller.GetEventDB(),
+                PublishTargetFolder = UserSettings.Current.PublishTargetFolder
+                                      ?? MiscText.DefaultPublishPath.Replace('/', System.IO.Path.DirectorySeparatorChar),
+            };
+
+            // The loop lets the user come back to the dialog after an empty
+            // selection or a declined overwrite prompt.
+            while (await Services.DialogService.ShowDialogAsync(vm)) {
+                if (vm.SelectedCourses.Length == 0) {
+                    await ErrorMessage(MiscText.NoCoursesSelected);
+                    continue;
+                }
+
+                // A rooted target folder stands on its own; a relative one is
+                // resolved against the file the dialog's two checkboxes name.
+                string anchorDirectory =
+                    vm.UseMapDirectory ? System.IO.Path.GetDirectoryName(controller.MapFileName) ?? ""
+                    : vm.UseFileDirectory ? System.IO.Path.GetDirectoryName(controller.FileName) ?? ""
+                    : System.IO.Directory.GetCurrentDirectory();
+
+                string targetDirectory = System.IO.Path.IsPathRooted(vm.PublishTargetFolder)
+                    ? vm.PublishTargetFolder
+                    : System.IO.Path.GetFullPath(System.IO.Path.Combine(anchorDirectory, vm.PublishTargetFolder));
+
+                BitmapCreationSettings bitmapSettings = new BitmapCreationSettings {
+                    CourseIds = vm.SelectedCourses,
+                    AllCourses = false,
+                    VariationChoicesPerCourse = vm.VariationChoicesPerCourse,
+                    ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Jpeg,
+                    Dpi = 600,
+                    AutoRotate = vm.AutoRotate,
+                    Quality = vm.Quality,
+                    ColorModel = ColorModel.RGB,
+                    fileDirectory = false,
+                    mapDirectory = false,
+                    outputDirectory = targetDirectory,
+                };
+
+                // The PDFs go in a subfolder named after the event file, with
+                // any " (...)" suffix dropped.
+                string eventName = System.IO.Path.GetFileNameWithoutExtension(controller.FileName) ?? "";
+                int suffix = eventName.LastIndexOf(" (", StringComparison.Ordinal);
+                if (suffix >= 0) {
+                    eventName = eventName.Substring(0, suffix);
+                }
+
+                CoursePdfSettings pdfSettings = new CoursePdfSettings {
+                    CourseIds = bitmapSettings.CourseIds,
+                    AllCourses = bitmapSettings.AllCourses,
+                    VariationChoicesPerCourse = bitmapSettings.VariationChoicesPerCourse,
+                    ColorModel = ColorModel.CMYK,
+                    fileDirectory = false,
+                    mapDirectory = false,
+                    outputDirectory = System.IO.Path.Combine(targetDirectory, eventName),
+                };
+
+                List<string> overwritingFiles = controller.OverwritingBitmapFiles(bitmapSettings);
+                overwritingFiles.AddRange(controller.OverwritingPdfFiles(pdfSettings));
+                if (overwritingFiles.Count > 0) {
+                    OverwritingFilesDialogViewModel overwriteVm = new OverwritingFilesDialogViewModel {
+                        Filenames = overwritingFiles,
+                    };
+                    if (!await Services.DialogService.ShowDialogAsync(overwriteVm))
+                        continue;
+                }
+
+                UserSettings.Current.PublishTargetFolder = vm.PublishTargetFolder;
+                UserSettings.Current.Save();
+
+                try {
+                    System.IO.Directory.CreateDirectory(pdfSettings.outputDirectory);
+                    controller.CreateBitmapFiles(bitmapSettings);
+                    controller.CreateCoursePdfs(pdfSettings);
+                    await InfoMessage(MiscText.PublishSucceeded);
+                }
+                catch (Exception ex) {
+                    await ErrorMessage(string.Format(MiscText.PublishFailed, ex.Message));
+                }
+
+                break;
+            }
+        }
+
 
         /// <summary>
         /// Executes the File/Create Route Gadget Files command.
@@ -2926,6 +3183,15 @@ namespace PurplePen.ViewModels
         {
             AboutDialogViewModel aboutViewModel = new AboutDialogViewModel();
             await Services.DialogService.ShowDialogAsync(aboutViewModel);
+        }
+
+        /// <summary>
+        /// Shows the settings window (SettingsDialogViewModel.ShowAndSaveAsync), from File > Settings.
+        /// </summary>
+        [RelayCommand]
+        private async Task ShowSettingsDialog()
+        {
+            await SettingsDialogViewModel.ShowAndSaveAsync();
         }
 
         /// <summary>

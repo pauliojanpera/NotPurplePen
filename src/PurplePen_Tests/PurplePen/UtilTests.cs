@@ -44,6 +44,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Resources;
 using System.Reflection;
+using System.Globalization;
 
 using PurplePen.MapModel;
 
@@ -300,6 +301,70 @@ namespace PurplePen.Tests
 
             result = MapUtil.PrintScaleList(8000);
             CollectionAssert.AreEqual(new float[] { 4000, 5000, 7500, 8000, 10000, 15000 }, result);
+        }
+
+        [TestMethod]
+        public void GetCultureWithNumberFormatOfLocale()
+        {
+            CultureInfo english = CultureInfo.GetCultureInfo("en-US");
+            Dictionary<string, string> environmentVariables = new Dictionary<string, string>();
+            Func<string, string> getEnvironmentVariable = name => environmentVariables.GetValueOrDefault(name);
+
+            // Without the locale variables, the culture stays as it is.
+            Assert.AreSame(english, Util.GetCultureWithNumberFormatOfLocale(english, getEnvironmentVariable));
+
+            // LC_NUMERIC gives the number formats, and the rest of the culture stays.
+            environmentVariables["LANG"] = "en_US.UTF-8";
+            environmentVariables["LC_NUMERIC"] = "fi_FI.UTF-8";
+            CultureInfo culture = Util.GetCultureWithNumberFormatOfLocale(english, getEnvironmentVariable);
+            Assert.AreEqual("en-US", culture.Name);
+            Assert.AreEqual("7\u00A0500,5", 7500.5.ToString("N1", culture));
+            Assert.AreEqual("10/14/2026", new DateTime(2026, 10, 14).ToString("d", culture));
+
+            // LC_ALL overrides LC_NUMERIC.
+            environmentVariables["LC_ALL"] = "en_US.UTF-8";
+            Assert.AreSame(english, Util.GetCultureWithNumberFormatOfLocale(english, getEnvironmentVariable));
+
+            // LANG gives the number formats when neither LC_ALL nor LC_NUMERIC is set.
+            environmentVariables.Clear();
+            environmentVariables["LANG"] = "fi_FI.UTF-8";
+            Assert.AreEqual("7\u00A0500,5", 7500.5.ToString("N1", Util.GetCultureWithNumberFormatOfLocale(english, getEnvironmentVariable)));
+
+            // The locale C gives the number formats of the invariant culture.
+            environmentVariables["LC_NUMERIC"] = "C.UTF-8";
+            CultureInfo finnish = CultureInfo.GetCultureInfo("fi-FI");
+            Assert.AreEqual("7,500.5", 7500.5.ToString("N1", Util.GetCultureWithNumberFormatOfLocale(finnish, getEnvironmentVariable)));
+        }
+
+        [TestMethod]
+        public void IsLocaleMetric()
+        {
+            Dictionary<string, string> environmentVariables = new Dictionary<string, string>();
+            Func<string, string> getEnvironmentVariable = name => environmentVariables.GetValueOrDefault(name);
+
+            // Without the locale variables, the locale does not give the measurement system.
+            Assert.IsNull(Util.IsLocaleMetric(getEnvironmentVariable));
+
+            // LC_MEASUREMENT gives the measurement system, and the language of the messages does not.
+            environmentVariables["LANG"] = "en_US.UTF-8";
+            environmentVariables["LC_MESSAGES"] = "en_US.UTF-8";
+            environmentVariables["LC_MEASUREMENT"] = "fi_FI.UTF-8";
+            Assert.AreEqual(true, Util.IsLocaleMetric(getEnvironmentVariable));
+
+            // LC_ALL overrides LC_MEASUREMENT.
+            environmentVariables["LC_ALL"] = "en_US.UTF-8";
+            Assert.AreEqual(false, Util.IsLocaleMetric(getEnvironmentVariable));
+
+            // LC_MEASUREMENT overrides LANG.
+            environmentVariables.Clear();
+            environmentVariables["LANG"] = "fi_FI.UTF-8";
+            environmentVariables["LC_MEASUREMENT"] = "en_US.UTF-8";
+            Assert.AreEqual(false, Util.IsLocaleMetric(getEnvironmentVariable));
+
+            // The locale C is metric.
+            environmentVariables.Clear();
+            environmentVariables["LC_MEASUREMENT"] = "C.UTF-8";
+            Assert.AreEqual(true, Util.IsLocaleMetric(getEnvironmentVariable));
         }
 
         [TestMethod]

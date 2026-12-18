@@ -358,6 +358,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Cannot create SVG files for the following reason:.
+        /// </summary>
+        public static string CannotCreateSvgs {
+            get {
+                return ResourceManager.GetString("CannotCreateSvgs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Cannot load &apos;{0}&apos; for the following reason:.
         /// </summary>
         public static string CannotLoadFile {
@@ -696,6 +705,15 @@ namespace PurplePen {
         public static string DarkBlue {
             get {
                 return ResourceManager.GetString("DarkBlue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ../Print/System.
+        /// </summary>
+        public static string DefaultPublishPath {
+            get {
+                return ResourceManager.GetString("DefaultPublishPath", resourceCulture);
             }
         }
         
@@ -1361,6 +1379,24 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Failed to publish: {0}.
+        /// </summary>
+        public static string PublishFailed {
+            get {
+                return ResourceManager.GetString("PublishFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Published successfully..
+        /// </summary>
+        public static string PublishSucceeded {
+            get {
+                return ResourceManager.GetString("PublishSucceeded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Purple.
         /// </summary>
         public static string Purple {
@@ -1510,6 +1546,51 @@ namespace PurplePen {
         public static string ThirtytwoBit {
             get {
                 return ResourceManager.GetString("ThirtytwoBit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The image &apos;{0}&apos; cannot be read. {1}.
+        /// </summary>
+        public static string ThresholdArrayImageCannotBeRead {
+            get {
+                return ResourceManager.GetString("ThresholdArrayImageCannotBeRead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Images|*.png;*.bmp;*.gif;*.tif;*.tiff;*.jpg;*.jpeg|All files|*.*.
+        /// </summary>
+        public static string ThresholdArrayImageFileFilter {
+            get {
+                return ResourceManager.GetString("ThresholdArrayImageFileFilter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The image has {0} × {1} pixels. An array of thresholds has at most {2} × {2} pixels.
+        /// </summary>
+        public static string ThresholdArrayImageTooLarge {
+            get {
+                return ResourceManager.GetString("ThresholdArrayImageTooLarge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A TIFF for the print queue holds at most {2} × {3} samples, and this page needs {0} × {1}. Make the print area smaller..
+        /// </summary>
+        public static string TiffTooLarge {
+            get {
+                return ResourceManager.GetString("TiffTooLarge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A TIFF for the print queue holds at most {2} × {3} samples, and this page needs {0} × {1}. Turn it to portrait with Auto rotate, or make the print area smaller..
+        /// </summary>
+        public static string TiffTooLargeUnlessTurned {
+            get {
+                return ResourceManager.GetString("TiffTooLargeUnlessTurned", resourceCulture);
             }
         }
         

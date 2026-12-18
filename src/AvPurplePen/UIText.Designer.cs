@@ -1213,6 +1213,132 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Color Definitions.
+        /// </summary>
+        public static string ColorDefinitionsDialog_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to AM screen.
+        /// </summary>
+        public static string ColorDefinitionsDialog_amScreenRadio_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_amScreenRadio_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Angle (degrees):.
+        /// </summary>
+        public static string ColorDefinitionsDialog_angleLabel_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_angleLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Size (pixels):.
+        /// </summary>
+        public static string ColorDefinitionsDialog_arraySizeLabel_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_arraySizeLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Process colorants and palette colors of the map:.
+        /// </summary>
+        public static string ColorDefinitionsDialog_colorsLabel_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_colorsLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Frequency (lines/inch):.
+        /// </summary>
+        public static string ColorDefinitionsDialog_frequencyLabel_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_frequencyLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Read from Image....
+        /// </summary>
+        public static string ColorDefinitionsDialog_loadArrayButton_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_loadArrayButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Depth reduction method of the TIFF export for.
+        /// </summary>
+        public static string ColorDefinitionsDialog_methodLabel_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_methodLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Name of the method:.
+        /// </summary>
+        public static string ColorDefinitionsDialog_nameLabel_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_nameLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A palette color without a method uses the methods of its colorants, and a process colorant without a method the default of the export..
+        /// </summary>
+        public static string ColorDefinitionsDialog_noMethodHint_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_noMethodHint_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No method of its own.
+        /// </summary>
+        public static string ColorDefinitionsDialog_noMethodRadio_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_noMethodRadio_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to process colorant.
+        /// </summary>
+        public static string ColorDefinitionsDialog_processColorantTag_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_processColorantTag_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Spot function: Euclidean.
+        /// </summary>
+        public static string ColorDefinitionsDialog_spotFunctionLabel_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_spotFunctionLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Array of thresholds.
+        /// </summary>
+        public static string ColorDefinitionsDialog_thresholdArrayRadio_Text {
+            get {
+                return ResourceManager.GetString("ColorDefinitionsDialog_thresholdArrayRadio_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Add Bend.
         /// </summary>
         public static string CommandNameText_AddBend {
@@ -1839,6 +1965,51 @@ namespace AvPurplePen {
         public static string CourseAppearanceDialog_checkBoxOverprint_Text {
             get {
                 return ResourceManager.GetString("CourseAppearanceDialog_checkBoxOverprint_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Overprint effect:.
+        /// </summary>
+        public static string CourseAppearanceDialog_labelOverprintMode_Text {
+            get {
+                return ResourceManager.GetString("CourseAppearanceDialog_labelOverprintMode_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not used.
+        /// </summary>
+        public static string CourseAppearanceDialog_comboBoxOverprintMode_Items {
+            get {
+                return ResourceManager.GetString("CourseAppearanceDialog_comboBoxOverprintMode_Items", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to By the blend mode of each color.
+        /// </summary>
+        public static string CourseAppearanceDialog_comboBoxOverprintMode_Items1 {
+            get {
+                return ResourceManager.GetString("CourseAppearanceDialog_comboBoxOverprintMode_Items1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Darken the colors marked &quot;overprint&quot;.
+        /// </summary>
+        public static string CourseAppearanceDialog_comboBoxOverprintMode_Items2 {
+            get {
+                return ResourceManager.GetString("CourseAppearanceDialog_comboBoxOverprintMode_Items2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Multiply the colors marked &quot;overprint&quot;.
+        /// </summary>
+        public static string CourseAppearanceDialog_comboBoxOverprintMode_Items3 {
+            get {
+                return ResourceManager.GetString("CourseAppearanceDialog_comboBoxOverprintMode_Items3", resourceCulture);
             }
         }
         
@@ -2752,6 +2923,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The name of the NotPurplePen file.
+        /// </summary>
+        public static string CreateImageFiles_prefixIsEventFileName_Text {
+            get {
+                return ResourceManager.GetString("CreateImageFiles_prefixIsEventFileName_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Select folder....
         /// </summary>
         public static string CreateImageFiles_selectOtherDirectoryButton_Text {
@@ -3407,7 +3587,25 @@ namespace AvPurplePen {
                 return ResourceManager.GetString("CreateRouteGadget_Text", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to Select a folder for the SVG files.
+        /// </summary>
+        public static string CreateSvgCourses_folderBrowserDialog_Description {
+            get {
+                return ResourceManager.GetString("CreateSvgCourses_folderBrowserDialog_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Special options.
+        /// </summary>
+        public static string CreateSvgCourses_specialOptionsGroupBox_Text {
+            get {
+                return ResourceManager.GetString("CreateSvgCourses_specialOptionsGroupBox_Text", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Change text....
         /// </summary>
@@ -4448,6 +4646,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Color _Definitions....
+        /// </summary>
+        public static string MainFrame_colorDefinitionsMenu_Text {
+            get {
+                return ResourceManager.GetString("MainFrame_colorDefinitionsMenu_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Temporary Construction.
         /// </summary>
         public static string MainFrame_constructionToolStripMenuItem_Text {
@@ -5393,6 +5600,24 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Publish courses....
+        /// </summary>
+        public static string MainFrame_publishCoursesMenu_Text {
+            get {
+                return ResourceManager.GetString("MainFrame_publishCoursesMenu_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Publish courses.
+        /// </summary>
+        public static string MainFrame_publishCoursesToolStripButton_ToolTipText {
+            get {
+                return ResourceManager.GetString("MainFrame_publishCoursesToolStripButton_ToolTipText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to _Punch Patterns....
         /// </summary>
         public static string MainFrame_punchPatternsMenu_Text {
@@ -5605,6 +5830,15 @@ namespace AvPurplePen {
         public static string MainFrame_setPrintAreaMenu_Text {
             get {
                 return ResourceManager.GetString("MainFrame_setPrintAreaMenu_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Se_ttings....
+        /// </summary>
+        public static string MainFrame_settingsMenu_Text {
+            get {
+                return ResourceManager.GetString("MainFrame_settingsMenu_Text", resourceCulture);
             }
         }
         
@@ -7939,6 +8173,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Language of textual control descriptions:.
+        /// </summary>
+        public static string NewEventSettings_descriptionLanguageLabel_Text {
+            get {
+                return ResourceManager.GetString("NewEventSettings_descriptionLanguageLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to (These settings can be changed later using Event/IOF Standards).
         /// </summary>
         public static string NewEventStandards_changeLaterLabel_Text {
@@ -9155,6 +9398,96 @@ namespace AvPurplePen {
         public static string PrintPunches_Text {
             get {
                 return ResourceManager.GetString("PrintPunches_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Publish courses.
+        /// </summary>
+        public static string PublishCoursesDialog_Text {
+            get {
+                return ResourceManager.GetString("PublishCoursesDialog_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Advanced....
+        /// </summary>
+        public static string PublishCoursesDialog_advancedSettingsButton_Text {
+            get {
+                return ResourceManager.GetString("PublishCoursesDialog_advancedSettingsButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Courses.
+        /// </summary>
+        public static string PublishCoursesDialog_coursesGroupBox_Text {
+            get {
+                return ResourceManager.GetString("PublishCoursesDialog_coursesGroupBox_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Relative to the folder of the Purple Pen file.
+        /// </summary>
+        public static string PublishCoursesDialog_fileDirectory_Text {
+            get {
+                return ResourceManager.GetString("PublishCoursesDialog_fileDirectory_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Image files.
+        /// </summary>
+        public static string PublishCoursesDialog_imageFilesGroupBox_Text {
+            get {
+                return ResourceManager.GetString("PublishCoursesDialog_imageFilesGroupBox_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Auto rotate:.
+        /// </summary>
+        public static string PublishCoursesDialog_labelAutoRotate_Text {
+            get {
+                return ResourceManager.GetString("PublishCoursesDialog_labelAutoRotate_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Image quality:.
+        /// </summary>
+        public static string PublishCoursesDialog_labelImageQuality_Text {
+            get {
+                return ResourceManager.GetString("PublishCoursesDialog_labelImageQuality_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Relative to the folder of the map file.
+        /// </summary>
+        public static string PublishCoursesDialog_mapDirectory_Text {
+            get {
+                return ResourceManager.GetString("PublishCoursesDialog_mapDirectory_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Publish target folder.
+        /// </summary>
+        public static string PublishCoursesDialog_publishTargetFolderGroupBox_Text {
+            get {
+                return ResourceManager.GetString("PublishCoursesDialog_publishTargetFolderGroupBox_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select folder....
+        /// </summary>
+        public static string PublishCoursesDialog_selectDataExchangeFolderButton_Text {
+            get {
+                return ResourceManager.GetString("PublishCoursesDialog_selectDataExchangeFolderButton_Text", resourceCulture);
             }
         }
         
@@ -10730,6 +11063,24 @@ namespace AvPurplePen {
         public static string SetPrintAreaDialog_Text {
             get {
                 return ResourceManager.GetString("SetPrintAreaDialog_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New Events.
+        /// </summary>
+        public static string SettingsDialog_newEventsSection_Text {
+            get {
+                return ResourceManager.GetString("SettingsDialog_newEventsSection_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Settings.
+        /// </summary>
+        public static string SettingsDialog_Title {
+            get {
+                return ResourceManager.GetString("SettingsDialog_Title", resourceCulture);
             }
         }
         

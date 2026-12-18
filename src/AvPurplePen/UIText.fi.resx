@@ -1210,6 +1210,30 @@
   <data name="PrintCourses_comboBoxColorModel_Items2" xml:space="preserve">
     <value>CMYK</value>
   </data>
+  <data name="CreateImageFiles_comboBoxPrintBaseMap_Items" xml:space="preserve">
+    <value>Rata ja kartta</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_comboBoxPrintBaseMap_Items" xml:space="preserve">
+    <value>Rata ja kartta</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreateImageFiles_comboBoxPrintBaseMap_Items1" xml:space="preserve">
+    <value>Vain rata</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_comboBoxPrintBaseMap_Items1" xml:space="preserve">
+    <value>Vain rata</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreateImageFiles_labelPrintBaseMap_Text" xml:space="preserve">
+    <value>Sisältö:</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_labelPrintBaseMap_Text" xml:space="preserve">
+    <value>Sisältö:</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
   <data name="CreateImageFiles_outputGroupBox_Text" xml:space="preserve">
     <value>Tuotos</value>
   </data>
@@ -1370,7 +1394,8 @@
     <value>Valitse kansio PDF-tiedostoille</value>
   </data>
   <data name="CreatePdfCourses_Text" xml:space="preserve">
-    <value>Tulosta radat</value>
+    <value>Luo PDF-tiedostoja</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
   </data>
   <data name="CreateRouteGadget_label1_Text" xml:space="preserve">
     <value>Syötä nimi (ilman .xml tai .gif -päätteitä) molemmille Reittihärveli-tiedostoille:</value>
@@ -1705,6 +1730,24 @@
   <data name="MainFrame_mapQualityMenu_Text" xml:space="preserve">
     <value>Kartan _laatu</value>
   </data>
+  <data name="MainFrame_paletteColorOrderMenu_Text" xml:space="preserve">
+    <value>Paletin värijärjestys</value>
+  </data>
+  <data name="MainFrame_platePrintingMenu_Text" xml:space="preserve">
+    <value>Levypaino</value>
+  </data>
+  <data name="MainFrame_cyanColorantMenu_Text" xml:space="preserve">
+    <value>Syaani</value>
+  </data>
+  <data name="MainFrame_magentaColorantMenu_Text" xml:space="preserve">
+    <value>Magenta</value>
+  </data>
+  <data name="MainFrame_yellowColorantMenu_Text" xml:space="preserve">
+    <value>Keltainen</value>
+  </data>
+  <data name="MainFrame_blackColorantMenu_Text" xml:space="preserve">
+    <value>Musta</value>
+  </data>
   <data name="MainFrame_showPrintAreaMenu_Text" xml:space="preserve">
     <value>Nä_ytä tulostusalue</value>
   </data>
@@ -1755,6 +1798,9 @@
   </data>
   <data name="MainFrame_addTextLineMenu_Text" xml:space="preserve">
     <value>_Tekstirivi...</value>
+  </data>
+  <data name="MainFrame_splitMenu_Text" xml:space="preserve">
+    <value>Halkai_se</value>
   </data>
   <data name="MainFrame_addMapIssueMenu_Text" xml:space="preserve">
     <value>Aikalähtö</value>
@@ -3628,5 +3674,140 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="NewEventWizard_finishButton_Text" xml:space="preserve">
     <value>_Maali</value>
+  </data>
+  <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
+    <value>Lu_o SVG-tiedostoja...</value>
+  </data>
+  <data name="CreateSvgCourses_Text" xml:space="preserve">
+    <value>Luo SVG-tiedostoja</value>
+  </data>
+  <data name="CreateSvgCourses_specialOptionsGroupBox_Text" xml:space="preserve">
+    <value>Erityisasetukset</value>
+  </data>
+  <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
+    <value>Kartan kuvat:</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items" xml:space="preserve">
+    <value>Upota jokaiseen tiedostoon</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items1" xml:space="preserve">
+    <value>Tallenna jokaisen tiedoston viereen</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items2" xml:space="preserve">
+    <value>Jätä pois</value>
+  </data>
+  <data name="CreateSvgCourses_jpegQualityLabel_Text" xml:space="preserve">
+    <value>JPEG-laatu:</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxCompress_Text" xml:space="preserve">
+    <value>Pakkaa tiedostot (.svgz)</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text" xml:space="preserve">
+    <value>Piirrä alueiden kuviot ja katkoviivat erillisinä muotoina</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
+    <value>Kirjoita unionimuoto läpinäkyvyyden litistystä varten</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
+    <value>Kirjoita karttojen sisältö tiedostoihin</value>
+  </data>
+  <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
+    <value>Valitse kansio SVG-tiedostoille</value>
+  </data>
+  <data name="MainFrame_publishCoursesMenu_Text" xml:space="preserve">
+    <value>Julkaise ratoja...</value>
+  </data>
+  <data name="PublishCoursesDialog_Text" xml:space="preserve">
+    <value>Julkaise ratoja</value>
+  </data>
+  <data name="PublishCoursesDialog_advancedSettingsButton_Text" xml:space="preserve">
+    <value>Lisäasetukset...</value>
+  </data>
+  <data name="PublishCoursesDialog_coursesGroupBox_Text" xml:space="preserve">
+    <value>Radat</value>
+  </data>
+  <data name="PublishCoursesDialog_fileDirectory_Text" xml:space="preserve">
+    <value>Suhteessa Purple Pen -tiedoston kansioon</value>
+  </data>
+  <data name="PublishCoursesDialog_imageFilesGroupBox_Text" xml:space="preserve">
+    <value>Kuvatiedostot</value>
+  </data>
+  <data name="PublishCoursesDialog_labelAutoRotate_Text" xml:space="preserve">
+    <value>Automaattinen kääntö:</value>
+  </data>
+  <data name="PublishCoursesDialog_labelImageQuality_Text" xml:space="preserve">
+    <value>Kuvanlaatu:</value>
+  </data>
+  <data name="PublishCoursesDialog_mapDirectory_Text" xml:space="preserve">
+    <value>Suhteessa kartan kansioon</value>
+  </data>
+  <data name="PublishCoursesDialog_publishTargetFolderGroupBox_Text" xml:space="preserve">
+    <value>Julkaisun kohdekansio</value>
+  </data>
+  <data name="PublishCoursesDialog_selectDataExchangeFolderButton_Text" xml:space="preserve">
+    <value>Valitse kansio...</value>
+  </data>
+  <data name="MainFrame_publishCoursesToolStripButton_ToolTipText" xml:space="preserve">
+    <value>Julkaise ratoja</value>
+  </data>
+  <data name="CreateImageFiles_prefixIsEventFileName_Text" xml:space="preserve">
+    <value>NotPurplePen-tiedoston nimi</value>
+  </data>
+  <data name="MainFrame_settingsMenu_Text" xml:space="preserve">
+    <value>As_etukset...</value>
+  </data>
+  <data name="NewEventSettings_descriptionLanguageLabel_Text" xml:space="preserve">
+    <value>Sanallisten rastinmääritteiden kieli:</value>
+  </data>
+  <data name="SettingsDialog_newEventsSection_Text" xml:space="preserve">
+    <value>Uudet tapahtumat</value>
+  </data>
+  <data name="SettingsDialog_Title" xml:space="preserve">
+    <value>Asetukset</value>
+  </data>
+  <data name="MainFrame_colorDefinitionsMenu_Text" xml:space="preserve">
+    <value>_Värimäärittelyt...</value>
+  </data>
+  <data name="ColorDefinitionsDialog_Text" xml:space="preserve">
+    <value>Värimäärittelyt</value>
+  </data>
+  <data name="ColorDefinitionsDialog_colorsLabel_Text" xml:space="preserve">
+    <value>Prosessivärit ja kartan palettivärit:</value>
+  </data>
+  <data name="ColorDefinitionsDialog_processColorantTag_Text" xml:space="preserve">
+    <value>prosessiväri</value>
+  </data>
+  <data name="ColorDefinitionsDialog_methodLabel_Text" xml:space="preserve">
+    <value>TIFF-viennin typistysmenetelmä:</value>
+  </data>
+  <data name="ColorDefinitionsDialog_noMethodRadio_Text" xml:space="preserve">
+    <value>Ei omaa menetelmää</value>
+  </data>
+  <data name="ColorDefinitionsDialog_noMethodHint_Text" xml:space="preserve">
+    <value>Palettiväri ilman menetelmää käyttää väriaineidensa menetelmiä, ja prosessiväri ilman menetelmää viennin oletusta.</value>
+  </data>
+  <data name="ColorDefinitionsDialog_amScreenRadio_Text" xml:space="preserve">
+    <value>AM-rasteri</value>
+  </data>
+  <data name="ColorDefinitionsDialog_frequencyLabel_Text" xml:space="preserve">
+    <value>Taajuus (linjaa/tuuma):</value>
+  </data>
+  <data name="ColorDefinitionsDialog_angleLabel_Text" xml:space="preserve">
+    <value>Kulma (astetta):</value>
+  </data>
+  <data name="ColorDefinitionsDialog_spotFunctionLabel_Text" xml:space="preserve">
+    <value>Pistefunktio: euklidinen</value>
+  </data>
+  <data name="ColorDefinitionsDialog_thresholdArrayRadio_Text" xml:space="preserve">
+    <value>Kynnystaulukko</value>
+  </data>
+  <data name="ColorDefinitionsDialog_loadArrayButton_Text" xml:space="preserve">
+    <value>Lue kuvasta...</value>
+  </data>
+  <data name="ColorDefinitionsDialog_arraySizeLabel_Text" xml:space="preserve">
+    <value>Koko (pikseliä):</value>
+  </data>
+  <data name="ColorDefinitionsDialog_nameLabel_Text" xml:space="preserve">
+    <value>Menetelmän nimi:</value>
   </data>
 </root>
