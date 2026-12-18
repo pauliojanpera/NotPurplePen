@@ -137,15 +137,7 @@ namespace Map_Svg.Tests
         private MapDisplay CreateMapDisplay(CourseExport.LoadedEvent loadedEvent, CourseSvgSettings settings)
         {
             MapDisplay mapDisplay = loadedEvent.Controller.MapDisplay.CloneToFullIntensity();
-            mapDisplay.MapIntensity = 1.0F;
-            mapDisplay.AntiAlias = true;
-            mapDisplay.Printing = true;
-            mapDisplay.AntiAliasWhenPrinting = true;
-            mapDisplay.AreaPatternsAndDashesAsSeparateShapes = settings.DrawAreaPatternsAndDashesAsSeparateShapes;
-            mapDisplay.ColorModel = settings.ColorModel;
-            if (settings.DontPrintBaseMap)
-                mapDisplay.SetMapFile(MapType.None, null);
-
+            CourseSvg.SetUpMapDisplay(mapDisplay, settings);
             CourseLayout layout = CourseOutputPages.CreateCourseLayout(loadedEvent.Controller.GetEventDB(), loadedEvent.SymbolDB, mapDisplay,
                                                                        loadedEvent.Controller.GetCourseAppearance(), Page.courseDesignator, settings.RenderControlDescriptions);
             mapDisplay.SetCourse(layout);
