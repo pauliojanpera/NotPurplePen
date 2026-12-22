@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -159,27 +160,44 @@ namespace PurplePen.Tests
             }
         }
 
-        // Start to draw an area of the screened map into a small bitmap, on a thread of its own.
+        // Start to draw an area of the screened map as a view of 60 pixels across, on a thread of its own.
         // area: the area, in map coordinates.
         // onThirdCheck: called when the drawing asks for the third time whether it is to stop. It asks first in the map display
         //   and then each time that it waits for its turn, and after its turn has come, as it draws.
-        // onDrawn: called when the area is drawn.
+        // onDrawn: called when the area is drawn and the drawing still has its turn, so the calls come in the order of the turns.
         private Task StartDrawing(RectangleF area, Action onThirdCheck, Action onDrawn)
         {
             return Task.Factory.StartNew(() => {
-                const int width = 60;
-                int height = (int)Math.Round(width * area.Height / area.Width), checks = 0;
-                using (IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(width, height))
-                using (IBitmapGraphicsTarget target = bitmap.GetGraphicsTarget(false, SwopColorConverter.Instance)) {
-                    target.PushTransform(Geometry.CreateInvertedRectangleTransform(area, new RectangleF(0, 0, width, height)));
-                    display.Draw(target, area, area.Width / width, () => {
-                        if (++checks == 3)
-                            onThirdCheck();
-                    });
-                    target.PopTransform();
-                }
-                onDrawn();
+                int checks = 0;
+                display.Draw(BitmapReceiver.Create(onDrawn), area, area.Width / 60, () => {
+                    if (++checks == 3)
+                        onThirdCheck();
+                });
             }, TaskCreationOptions.LongRunning);
+        }
+
+        // A graphics target that draws nothing, and tells when it gets a bitmap. A screened view is one bitmap.
+        public class BitmapReceiver : DispatchProxy
+        {
+            private Action onBitmap;
+
+            // Make a target.
+            // onBitmap: called when the target gets a bitmap.
+            internal static IGraphicsTarget Create(Action onBitmap)
+            {
+                IGraphicsTarget target = DispatchProxy.Create<IGraphicsTarget, BitmapReceiver>();
+                ((BitmapReceiver)(object)target).onBitmap = onBitmap;
+                return target;
+            }
+
+            // method: the method that is called.
+            // arguments: the arguments of the call.
+            protected override object Invoke(MethodInfo method, object[] arguments)
+            {
+                if (method.Name == nameof(IGraphicsTarget.DrawBitmap))
+                    onBitmap();
+                return null;
+            }
         }
 
         // The map display tells a change of its screened view, and a drawing of it for the printing or an export is not

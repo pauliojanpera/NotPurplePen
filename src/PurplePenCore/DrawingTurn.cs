@@ -24,16 +24,19 @@ namespace PurplePen
         {
             this.order = order;
             this.throwOnCancel = throwOnCancel;
+            lock (waitingOrders)
+                waitingOrders.Add(order);
             Take();
         }
 
-        // Let the drawings that wait and go before this one draw first. The drawing calls it where it holds no lock that they
-        // need.
+        // Let the drawings that wait and go before this one draw first. This one waits from the moment when it gives the turn, so
+        // no drawing that comes after it goes first. The drawing calls it where it holds no lock that they need.
         public void GiveWay()
         {
             lock (waitingOrders) {
                 if (!waitingOrders.Any(waitingOrder => waitingOrder < order))
                     return;
+                waitingOrders.Add(order);
                 Release();
             }
             Take();
@@ -48,11 +51,10 @@ namespace PurplePen
             }
         }
 
-        // Wait until no drawing has the turn and none of those that wait goes before this one, and take the turn.
+        // Wait until no drawing has the turn and none of those that wait goes before this one, and take the turn. The order of the
+        // drawing is among those that wait.
         private void Take()
         {
-            lock (waitingOrders)
-                waitingOrders.Add(order);
             try {
                 while (!isHeld) {
                     throwOnCancel?.Invoke();
