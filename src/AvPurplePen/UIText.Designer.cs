@@ -2329,24 +2329,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Please tell us what you did immediately before this error occurred:.
-        /// </summary>
-        public static string CrashDialog_descriptionLabel_Text {
-            get {
-                return ResourceManager.GetString("CrashDialog_descriptionLabel_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Give as much detail as possible as to what you were doing and what might have triggered the error..
-        /// </summary>
-        public static string CrashDialog_descriptionTextBox_Watermark {
-            get {
-                return ResourceManager.GetString("CrashDialog_descriptionTextBox_Watermark", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to In many cases, you can continue working without problem. You can also restart Purple Pen. If you restart, Purple Pen will attempt to save and restore your current work in progress..
         /// </summary>
         public static string CrashDialog_explanationLabel_Text {
@@ -2365,7 +2347,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to An error has occurred. In order to help us fix the problem, please give us any additional information about what caused the error, and send us an error report..
+        ///   Looks up a localized string similar to An error has occurred. To report the problem, open the error details and copy them..
         /// </summary>
         public static string CrashDialog_introLabel_Text {
             get {
@@ -2388,24 +2370,6 @@ namespace AvPurplePen {
         public static string CrashDialog_restartButton_Text {
             get {
                 return ResourceManager.GetString("CrashDialog_restartButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Sending error report....
-        /// </summary>
-        public static string CrashDialog_sendingLabel_Text {
-            get {
-                return ResourceManager.GetString("CrashDialog_sendingLabel_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Send error report.
-        /// </summary>
-        public static string CrashDialog_sendReportCheckBox_Text {
-            get {
-                return ResourceManager.GetString("CrashDialog_sendReportCheckBox_Text", resourceCulture);
             }
         }
         
