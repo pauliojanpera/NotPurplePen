@@ -367,6 +367,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Cannot export for the following reason:.
+        /// </summary>
+        public static string CannotExport {
+            get {
+                return ResourceManager.GetString("CannotExport", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Cannot load &apos;{0}&apos; for the following reason:.
         /// </summary>
         public static string CannotLoadFile {
@@ -745,6 +754,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} - Control descriptions.
+        /// </summary>
+        public static string DescriptionsFileName {
+            get {
+                return ResourceManager.GetString("DescriptionsFileName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The code &quot;{0}&quot; is used more than once..
         /// </summary>
         public static string DuplicateCode {
@@ -901,6 +919,15 @@ namespace PurplePen {
         public static string FinishButtonText {
             get {
                 return ResourceManager.GetString("FinishButtonText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The folder "{0}" does not exist..
+        /// </summary>
+        public static string FolderDoesNotExist {
+            get {
+                return ResourceManager.GetString("FolderDoesNotExist", resourceCulture);
             }
         }
         
@@ -1217,6 +1244,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Select a folder for the files..
+        /// </summary>
+        public static string NoFolderSelected {
+            get {
+                return ResourceManager.GetString("NoFolderSelected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to No symbol.
         /// </summary>
         public static string NoSymbol {
@@ -1370,6 +1406,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The print area is larger than the page, and the page shows a part of it: {0}..
+        /// </summary>
+        public static string PrintAreaIsCropped {
+            get {
+                return ResourceManager.GetString("PrintAreaIsCropped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Printing page {0} (of {1}).
         /// </summary>
         public static string PrintingPage {
@@ -1393,6 +1438,15 @@ namespace PurplePen {
         public static string PublishSucceeded {
             get {
                 return ResourceManager.GetString("PublishSucceeded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} - Punch cards.
+        /// </summary>
+        public static string PunchCardsFileName {
+            get {
+                return ResourceManager.GetString("PunchCardsFileName", resourceCulture);
             }
         }
         

@@ -703,4 +703,22 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
   <data name="ThresholdArrayImageTooLarge" xml:space="preserve">
     <value>The image has {0} × {1} pixels. An array of thresholds has at most {2} × {2} pixels.</value>
   </data>
+  <data name="PrintAreaIsCropped" xml:space="preserve">
+    <value>The print area is larger than the page, and the page shows a part of it: {0}.</value>
+  </data>
+  <data name="NoFolderSelected" xml:space="preserve">
+    <value>Select a folder for the files.</value>
+  </data>
+  <data name="FolderDoesNotExist" xml:space="preserve">
+    <value>The folder "{0}" does not exist.</value>
+  </data>
+  <data name="DescriptionsFileName" xml:space="preserve">
+    <value>{0} - Control descriptions</value>
+  </data>
+  <data name="PunchCardsFileName" xml:space="preserve">
+    <value>{0} - Punch cards</value>
+  </data>
+  <data name="CannotExport" xml:space="preserve">
+    <value>Cannot export for the following reason:</value>
+  </data>
 </root>
