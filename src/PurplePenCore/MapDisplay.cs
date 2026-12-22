@@ -534,20 +534,22 @@ namespace PurplePen
             }
         }
 
-        // The colorants of the palette stack that the map display draws: the process colorants, and then the spot
-        // colorants of its palette colors in the order of the stack, each once.
+        // The colorants that the drawings of the map display can have: those of its palette stack in print (GetColorants),
+        // and then the colorants of the display.
         public IReadOnlyList<Colorant> Colorants
         {
-            get { return GetColorants(PaletteStack); }
+            get { return GetColorants(PaletteStack).Concat(Colorant.DisplayColorants).ToList().AsReadOnly(); }
         }
 
-        // Is a colorant of the palette stack in the drawing of the display, so that the drawing changes when the colorant is
-        // hidden (HiddenColorants)? The rendering mode Colorants has each colorant, and the screened view the process
-        // colorants of its target device. The palette color order has none, as it draws each palette color as one color.
+        // Is a colorant in the drawing of the display, so that the drawing changes when the colorant is hidden
+        // (HiddenColorants)? The rendering mode Colorants has the colorants of print, the palette color order those of the
+        // display, and the screened view the process colorants of its target device.
         // colorant: the colorant.
         public bool IsInDrawing(Colorant colorant)
         {
-            return (screenedView != null) ? screenedView.TargetDevice.Colorants.Contains(colorant) : renderingMode == RenderingMode.Colorants;
+            if (screenedView != null)
+                return screenedView.TargetDevice.Colorants.Contains(colorant);
+            return (renderingMode == RenderingMode.PaletteColorOrder) == (colorant.ColoringTechnique == ColoringTechnique.Display);
         }
 
         // The colorants of a palette stack in print: the process colorants, and then the spot colorants of its palette
@@ -912,6 +914,27 @@ namespace PurplePen
 
             if (throwOnCancel != null) { throwOnCancel(); }
             DrawPrintAreaOutline(grTarget, visRect);
+
+            if (screenedView == null && renderingMode == RenderingMode.PaletteColorOrder)
+                TakeOutHiddenDisplayColorants(grTarget, visRect);
+        }
+
+        // Take the hidden colorants of the display out of the finished drawing, the paper and the images included. Red,
+        // green and blue mix apart from each other, so the drawing is darkened with a light that has the others at full
+        // tone.
+        private void TakeOutHiddenDisplayColorants(IGraphicsTarget grTarget, RectangleF visRect)
+        {
+            float[] light = Colorant.DisplayColorants.Select(colorant => hiddenColorants.Contains(colorant) ? 0F : 1F).ToArray();
+            if (light.All(share => share == 1))
+                return;
+
+            object brush = new object();
+            grTarget.CreateSolidBrush(brush, new DisplayInkColor(CmykColor.FromRgb(light[0], light[1], light[2]), Ink.FromRgb("", light[0], light[1], light[2])));
+            grTarget.PushAntiAliasing(false);
+            grTarget.PushBlending(BlendMode.Darken);
+            grTarget.FillRectangle(brush, visRect);
+            grTarget.PopBlending();
+            grTarget.PopAntiAliasing();
         }
 
         // The color converter of the color model.
@@ -1035,7 +1058,8 @@ namespace PurplePen
         // grTarget: the target drawn onto.
         // minResolution: the smallest distance worth drawing, in map coordinates.
         // stack: the palette stack of the drawing, whose colorants the rendering mode Colorants shows unless they are
-        // hidden.
+        // hidden. The palette color order takes the hidden ones out of the finished drawing
+        // (TakeOutHiddenDisplayColorants).
         private RenderOptions CreateRenderOptions(IGraphicsTarget grTarget, float minResolution, PaletteStack stack)
         {
             RenderOptions renderOptions = new RenderOptions();

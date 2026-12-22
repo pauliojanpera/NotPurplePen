@@ -1,7 +1,7 @@
 // DisplayInkTests.cs
 //
 // Tests of the palette color order, which draws each palette color with its ink of the display: the map view, the SVG export
-// and the PDF export have the same RGB value for a palette color.
+// and the PDF export have the same RGB value for a palette color, and the map view can hide red, green and blue.
 
 using System;
 using System.Collections.Generic;
@@ -83,6 +83,46 @@ namespace PurplePenViewModels.Tests
             HashSet<string> preview = DrawPreview(colorModel);
             Assert.That(preview, Is.SupersetOf((colorModel == ColorModel.CMYK) ? new[] { "#20b457" } : view), "the preview of the PDF");
             Assert.That(preview.Contains(view[0]), Is.EqualTo(colorModel == ColorModel.RGB), "the preview of a PDF in CMYK shows the CMYK values");
+        }
+
+        /// <summary>
+        /// A hidden colorant of the display has the share 0 in each pixel of the view: in the paper, in a map, in a map that is an
+        /// image, in the course, and outside the print area. The others are in each pixel as they are when none is hidden.
+        /// </summary>
+        /// <param name="mapFile">The file of the map: the map with the stripes, or an image.</param>
+        /// <param name="hiddenNames">The names of the hidden colorants.</param>
+        [TestCase(MapFile, "Red")]
+        [TestCase(MapFile, "Green")]
+        [TestCase(MapFile, "Blue")]
+        [TestCase(MapFile, "Red", "Blue")]
+        [TestCase("Waterfall.png", "Red")]
+        public void HiddenColorantOfTheDisplayIsOutOfTheWholeView(string mapFile, params string[] hiddenNames)
+        {
+            MapDisplay view = openEvent.Controller.MapDisplay.CloneToFullIntensity();
+            view.RenderingMode = RenderingMode.PaletteColorOrder;
+            if (mapFile != MapFile)
+                view.SetMapFile(MapType.Bitmap, Path.Combine(OpenEvent.FindSources(), "MapModel", "TestFiles", "bitmaps", mapFile));
+            RectangleF area = view.Bounds;
+            view.SetPrintArea(RectangleF.Inflate(area, -area.Width / 4, -area.Height / 4));
+            area = RectangleF.Inflate(area, area.Width / 8, area.Height / 8);
+
+            SKColor[] pixels = DrawView(view, area);
+            Assert.That(pixels, Has.Some.EqualTo(SKColors.White).And.Some.Not.EqualTo(SKColors.White), "the paper and the map");
+
+            view.HiddenColorants = Colorant.DisplayColorants.Where(colorant => hiddenNames.Contains(colorant.Name)).ToList();
+            byte Keep(string name, byte light) => hiddenNames.Contains(name) ? (byte)0 : light;
+            Assert.That(DrawView(view, area), Is.EqualTo(pixels.Select(pixel => new SKColor(Keep("Red", pixel.Red), Keep("Green", pixel.Green), Keep("Blue", pixel.Blue))).ToArray()));
+        }
+
+        /// <summary>The colorants of the display do not change the plate printing, which has none of them.</summary>
+        [Test]
+        public void PlatePrintingHasNoColorantOfTheDisplay()
+        {
+            MapDisplay view = openEvent.Controller.MapDisplay.CloneToFullIntensity();
+            SKColor[] pixels = DrawView(view, new RectangleF(0, 0, 100, 100));
+
+            view.HiddenColorants = Colorant.DisplayColorants;
+            Assert.That(DrawView(view, new RectangleF(0, 0, 100, 100)), Is.EqualTo(pixels));
         }
 
         // Writes the map with the stripes as a Mapper file.
