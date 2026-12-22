@@ -10,7 +10,7 @@ namespace PurplePen.ViewModels
     /// <summary>
     /// An option among options that exclude each other. It holds no state: the dialog tells whether it is selected, and selects it.
     /// </summary>
-    public sealed class PrintAndExportOption : ObservableObject
+    public class PrintAndExportOption : ObservableObject
     {
         private readonly Func<bool> isSelected;
         private readonly Action select;
@@ -49,7 +49,7 @@ namespace PurplePen.ViewModels
         /// <summary>
         /// Shows whether the option is selected, after the selection changed.
         /// </summary>
-        public void Refresh()
+        public virtual void Refresh()
         {
             OnPropertyChanged(nameof(IsSelected));
         }

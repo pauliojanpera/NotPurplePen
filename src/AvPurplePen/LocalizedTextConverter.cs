@@ -35,7 +35,7 @@ namespace AvPurplePen
             return value switch {
                 string key => GetText(key),
                 TextReference reference => GetText(reference),
-                IEnumerable<TextReference> references => string.Join(" · ", references.Select(GetText)),
+                IEnumerable<TextReference> references => GetText(TextReference.Line(references)),
                 _ => null,
             };
         }
@@ -50,13 +50,13 @@ namespace AvPurplePen
         }
 
         /// <summary>
-        /// Gives the text of a reference, with its values.
+        /// Gives the text of a reference, with its values. The texts of a line have a middle dot between them.
         /// </summary>
         /// <param name="reference">The reference.</param>
         private static string GetText(TextReference reference)
         {
-            object[] values = reference.Arguments.ToArray();
-            return (reference.Key == null) ? (string)values[0] : (values.Length == 0) ? GetText(reference.Key) : string.Format(GetText(reference.Key), values);
+            object[] values = reference.Arguments.Select(value => (value is TextReference text) ? GetText(text) : value).ToArray();
+            return (reference.Key == null) ? string.Join(" · ", values) : (values.Length == 0) ? GetText(reference.Key) : string.Format(GetText(reference.Key), values);
         }
 
         /// <summary>

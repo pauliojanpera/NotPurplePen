@@ -10,14 +10,15 @@ using System.Linq;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// The key of a text of the view and the values that fill its placeholders, or a text that needs no translation.
+    /// The key of a text of the view and the values that fill its placeholders, or a text that needs no translation, or a line of
+    /// several texts. A value can be a reference to another text.
     /// </summary>
     public sealed class TextReference : IEquatable<TextReference>
     {
         /// <summary>
         /// Refers to a text of the view.
         /// </summary>
-        /// <param name="key">The key of the text, or null for a text that needs no translation, which is the first argument.</param>
+        /// <param name="key">The key of the text, or null for a text that needs no translation and for a line, whose texts are the arguments.</param>
         /// <param name="arguments">The values of its placeholders.</param>
         public TextReference(string? key, params object[] arguments)
         {
@@ -25,7 +26,7 @@ namespace PurplePen.ViewModels
             Arguments = arguments;
         }
 
-        /// <summary>The key of the text, or null for a text that needs no translation, which is the first argument.</summary>
+        /// <summary>The key of the text, or null for a text that needs no translation and for a line, whose texts are the arguments.</summary>
         public string? Key { get; }
 
         /// <summary>The values of the placeholders of the text.</summary>
@@ -38,6 +39,15 @@ namespace PurplePen.ViewModels
         public static TextReference Literal(string text)
         {
             return new TextReference(null, text);
+        }
+
+        /// <summary>
+        /// Makes a reference of several texts in one line.
+        /// </summary>
+        /// <param name="texts">The texts.</param>
+        public static TextReference Line(IEnumerable<TextReference> texts)
+        {
+            return new TextReference(null, texts.ToArray<object>());
         }
 
         /// <inheritdoc/>
@@ -61,7 +71,7 @@ namespace PurplePen.ViewModels
         /// <inheritdoc/>
         public override string ToString()
         {
-            return (Key == null) ? (string)Arguments[0] : (Arguments.Count == 0) ? Key : Key + "(" + string.Join(", ", Arguments) + ")";
+            return (Key == null) ? string.Join(" · ", Arguments) : (Arguments.Count == 0) ? Key : Key + "(" + string.Join(", ", Arguments) + ")";
         }
     }
 }

@@ -134,6 +134,50 @@ namespace PurplePen.ViewModels
             Dialog.Update();
         }
 
+        /// <summary>The path from the selected folder to the files, or empty.</summary>
+        public string Subfolder
+        {
+            get => Settings.Subfolder ?? "";
+            set => ChangeChoice(Subfolder, value?.Trim() ?? "", newValue => Settings.Subfolder = newValue);
+        }
+
+        /// <summary>Whether the files are in a folder named after the event file, in the selected folder or in its subfolder.</summary>
+        public bool HasEventSubfolder
+        {
+            get => Settings.HasEventSubfolder == true;
+            set => ChangeChoice(HasEventSubfolder, value, newValue => Settings.HasEventSubfolder = newValue);
+        }
+
+        /// <summary>The choice of the folder named after the event file, with its name.</summary>
+        public TextReference EventSubfolderChoice => ReferToText("eventSubfolder", Dialog.EventSubfolderName);
+
+        /// <summary>The whole path of the folder of the files, or nothing when the user has not selected a folder.</summary>
+        public TextReference FolderPath
+        {
+            get {
+                string folder = (IsOtherFolder && string.IsNullOrWhiteSpace(OtherFolder)) ? "" : Dialog.FindOutputFolder();
+                return (folder.Length == 0) ? TextReference.Literal("") : ReferToText(Directory.Exists(folder) ? "folderPath" : "newFolderPath", folder);
+            }
+        }
+
+        /// <summary>
+        /// Describes the folder of the files of a route.
+        /// </summary>
+        /// <param name="settings">The settings of the route.</param>
+        /// <param name="eventSubfolderName">The name of the folder named after the event file.</param>
+        internal static IEnumerable<TextReference> DescribeFolder(RouteSettings settings, string eventSubfolderName)
+        {
+            string subfolder = Path.Combine(settings.Subfolder ?? "", (settings.HasEventSubfolder == true) ? eventSubfolderName : "");
+            if (settings.Folder == OutputFolder.Other) {
+                yield return TextReference.Literal(Path.Combine(settings.OtherFolder ?? "", subfolder));
+                yield break;
+            }
+
+            yield return ReferToText((settings.Folder == OutputFolder.MapFile) ? "mapFileFolder" : "eventFileFolder");
+            if (subfolder.Length > 0)
+                yield return TextReference.Literal(subfolder);
+        }
+
         // ===== The files that exist =====
 
         /// <summary>The names of the files that the request would overwrite.</summary>
@@ -153,17 +197,21 @@ namespace PurplePen.ViewModels
         }
 
         /// <inheritdoc/>
+        internal override void ShowSummary(bool isOpening)
+        {
+            base.ShowSummary(isOpening);
+            OnPropertyChanged(nameof(FolderPath));
+        }
+
+        /// <inheritdoc/>
         protected override IEnumerable<TextReference> DescribeChoices()
         {
             if (HasFileDivisionChoice)
                 yield return ReferToItem("CreatePdfCourses_comboBoxFileFormat", FileDivisionIndex);
             if (HasFileNameChoice)
                 yield return TextReference.Literal(FileName);
-            yield return Settings.Folder switch {
-                OutputFolder.MapFile => ReferToText("mapFileFolder"),
-                OutputFolder.Other => TextReference.Literal(OtherFolder),
-                _ => ReferToText("eventFileFolder"),
-            };
+            foreach (TextReference text in DescribeFolder(Settings, Dialog.EventSubfolderName))
+                yield return text;
         }
     }
 }

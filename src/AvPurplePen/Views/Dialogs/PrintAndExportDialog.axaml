@@ -7,11 +7,10 @@
       * The tabs at the left in the order of the choices: what, where, on which route, and then the settings of the route. Below
         the name of each tab is its current choice, and a dot marks a tab that a choice on another tab changed. A tab without
         choices on the route is hidden.
-      * The bottom row, which all the tabs share: what the route does, what the check of the request found, and the buttons.
+      * The bottom row, which all the tabs share: what the route does, what the check of the outputs found, and the buttons.
 -->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:pp="using:PurplePen"
         xmlns:vm="using:PurplePen.ViewModels"
         xmlns:views="using:AvPurplePen.Views"
         xmlns:resx="using:AvPurplePen"
@@ -55,10 +54,12 @@
                           IsVisible="{Binding Findings.Count}">
                 <ItemsControl ItemsSource="{Binding Findings}">
                     <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="pp:PrintAndExportFinding">
+                        <DataTemplate x:DataType="vm:OutputFinding">
                             <DockPanel>
                                 <TextBlock DockPanel.Dock="Left" Text="⚠" Margin="0,0,6,0" Classes.obstacle="{Binding IsObstacle}"/>
-                                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Classes.obstacle="{Binding IsObstacle}"/>
+                                <TextBlock Text="{Binding Text, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                           TextWrapping="Wrap"
+                                           Classes.obstacle="{Binding IsObstacle}"/>
                             </DockPanel>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

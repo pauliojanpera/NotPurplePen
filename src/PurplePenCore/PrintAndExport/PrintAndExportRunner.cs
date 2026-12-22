@@ -40,6 +40,27 @@ namespace PurplePen
                     select new PrintRoute(template, destination)).ToArray();
         }
 
+        // The route of a use that the user settings keep: the route that it names, or the first one to its destination when there is no
+        // such route. Without a route to the destination, null.
+        // use: the use.
+        public PrintRoute FindRoute(RouteUse use)
+        {
+            IReadOnlyList<PrintRoute> routes = FindRoutes(use.Content).Where(route => route.Destination.Id == use.Destination).ToArray();
+            return routes.FirstOrDefault(use.IsOf) ?? routes.FirstOrDefault();
+        }
+
+        // The requests of the outputs of a preset.
+        // preset: the preset.
+        // courses: the courses.
+        public IReadOnlyList<PrintAndExportRequest> CreateRequests(PrintAndExportPreset preset, CourseSelection courses)
+        {
+            return preset.Outputs.Select(output => {
+                PrintAndExportRequest request = output.CreateRequest(courses);
+                request.Route = FindRoute(output)?.Id ?? output.Route;
+                return request;
+            }).ToArray();
+        }
+
         // The settings with which a request runs on a route: the given settings, with the defaults of the route where they lack one,
         // and as the map of the event requires. A setting that the route does not take is null.
         // route: the route.
@@ -80,8 +101,22 @@ namespace PurplePen
                                                                                                        : string.Format(MiscText.FolderDoesNotExist, settings.OtherFolder),
                                                        isObstacle: true));
             }
+            if (Path.IsPathRooted(settings.Subfolder ?? ""))
+                findings.Add(new PrintAndExportFinding(string.Format(MiscText.SubfolderIsNotRelative, settings.Subfolder), isObstacle: true));
             findings.AddRange(executor.Check());
             return findings;
+        }
+
+        // The name of the subfolder of the open event (RouteSettings.HasEventSubfolder).
+        public string EventSubfolderName {
+            get { return RequestExecutor.NameEventSubfolder(controller.FileName); }
+        }
+
+        // The folder in which a request writes its files.
+        // request: the request, whose destination is files.
+        public string FindOutputFolder(PrintAndExportRequest request)
+        {
+            return CreateExecutor(request).OutputDirectory;
         }
 
         // The files that a request would overwrite.
@@ -109,12 +144,40 @@ namespace PurplePen
         // request: the request.
         public async Task<PrintAndExportResult> RunAsync(PrintAndExportRequest request)
         {
+            return (await RunAsync(new[] { request })).Single();
+        }
+
+        // Run requests one after another, as those of a preset, and return the result of each. When one of them would overwrite files
+        // and may not, none runs, and each result has the files of its request. When a request fails, the next ones still run. When the
+        // user cancels one, the next ones end in the same way.
+        // requests: the requests.
+        public async Task<IReadOnlyList<PrintAndExportResult>> RunAsync(IReadOnlyList<PrintAndExportRequest> requests)
+        {
+            PrintAndExportResult[] filesExist = requests.Select(request => PrintAndExportResult.FilesExist(request.CanOverwriteFiles ? Array.Empty<string>() : FindExistingFilesOrNone(request))).ToArray();
+            if (filesExist.Any(result => result.Files.Count > 0))
+                return filesExist;
+
+            List<PrintAndExportResult> results = new List<PrintAndExportResult>();
+            HashSet<string> writtenFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (PrintAndExportRequest request in requests) {
+                PrintAndExportResult result = results.LastOrDefault(IsCancelled) ?? await RunAsync(request, writtenFiles);
+                writtenFiles.UnionWith(result.Files);
+                results.Add(result);
+            }
+            return results;
+        }
+
+        // Run a request.
+        // request: the request.
+        // writtenFiles: the files of the requests before it, which it may not overwrite.
+        private async Task<PrintAndExportResult> RunAsync(PrintAndExportRequest request, IReadOnlySet<string> writtenFiles)
+        {
             try {
                 RequestExecutor executor = CreateExecutor(request);
-                List<string> existingFiles = executor.FindExistingFiles();
-                if (existingFiles.Count > 0 && !request.CanOverwriteFiles)
-                    return PrintAndExportResult.FilesExist(existingFiles);
+                if (executor.FindExistingFiles().Find(writtenFiles.Contains) is string writtenFile)
+                    throw new InvalidOperationException(string.Format(MiscText.AnotherOutputHasTheFile, writtenFile));
 
+                executor.CreateSubfolder();
                 await executor.RunAsync();
 
                 // The request has written each file that it would now overwrite.
@@ -123,6 +186,25 @@ namespace PurplePen
             catch (Exception e) {
                 return PrintAndExportResult.Failed(e);
             }
+        }
+
+        // The files that a request would overwrite, or none when the request cannot tell them. The run tells then why it fails.
+        // request: the request.
+        private IReadOnlyList<string> FindExistingFilesOrNone(PrintAndExportRequest request)
+        {
+            try {
+                return CreateExecutor(request).FindExistingFiles();
+            }
+            catch (Exception) {
+                return Array.Empty<string>();
+            }
+        }
+
+        // Did the user cancel a request? The exports that show their progress end then with an error that tells it.
+        // result: the result of the request.
+        private static bool IsCancelled(PrintAndExportResult result)
+        {
+            return result.Error?.Message == MiscText.CancelledByUser;
         }
 
         // The executor of a request.

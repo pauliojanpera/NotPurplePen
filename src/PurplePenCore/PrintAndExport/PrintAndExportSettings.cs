@@ -56,6 +56,8 @@ namespace PurplePen
         public CoursePdfSettings.PdfFileCreation? FileDivision { get; set; }
         public OutputFolder? Folder { get; set; }
         public string OtherFolder { get; set; }                     // The folder of OutputFolder.Other.
+        public string Subfolder { get; set; }                       // The path from that folder to the files, which may begin with "..", or empty.
+        public bool? HasEventSubfolder { get; set; }                // Are the files in a folder named after the event file, at the end of that path?
         public string FileNamePrefix { get; set; }                  // Before the name of each course.
         public bool? PrefixIsEventFileName { get; set; }            // Is the prefix the name of the event file, in place of FileNamePrefix?
         public string FileName { get; set; }                        // Of one file, without its extension. Empty is the default of the route.
@@ -92,6 +94,20 @@ namespace PurplePen
             return completed;
         }
 
+        // These settings, with the values of others in place of those that have not changed since these were loaded. A setting that the
+        // others lack stays.
+        // loaded: these settings when they were loaded.
+        // others: the settings that have the other values.
+        public RouteSettings TakeUnchangedFrom(RouteSettings loaded, RouteSettings others)
+        {
+            RouteSettings settings = new RouteSettings();
+            foreach (PropertyInfo property in properties) {
+                object value = property.GetValue(this);
+                property.SetValue(settings, Equals(value, property.GetValue(loaded)) ? property.GetValue(others) ?? value : value);
+            }
+            return settings;
+        }
+
         public RouteSettings Clone()
         {
             return (RouteSettings)MemberwiseClone();
@@ -123,6 +139,17 @@ namespace PurplePen
         // The number of courses, without all the controls.
         public int CourseCount {
             get { return CourseIds.Count(id => id.IsNotNone); }
+        }
+
+        // The same courses, with or without all the controls.
+        // hasAllControls: whether all the controls are selected.
+        public CourseSelection WithAllControls(bool hasAllControls)
+        {
+            if (hasAllControls == HasAllControls)
+                return this;
+
+            IEnumerable<Id<Course>> courses = CourseIds.Where(id => id.IsNotNone);
+            return new CourseSelection((hasAllControls ? courses.Prepend(Id<Course>.None) : courses).ToArray(), IsAllCourses, VariationChoicesPerCourse);
         }
 
         // A selection of courses of an event.

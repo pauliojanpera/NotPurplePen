@@ -70,6 +70,7 @@ namespace PurplePenViewModels.Tests
             new TestCaseData(PrintAndExportStart.Gpx, PrintContent.Courses, "file:gpx").SetArgDisplayNames("Gpx"),
             new TestCaseData(PrintAndExportStart.Kml, PrintContent.Courses, "file:kml").SetArgDisplayNames("Kml"),
             new TestCaseData(PrintAndExportStart.RouteGadget, PrintContent.Courses, "file:route-gadget").SetArgDisplayNames("RouteGadget"),
+            new TestCaseData(PrintAndExportStart.Publish, PrintContent.Courses, "file:image").SetArgDisplayNames("Publish"),
         };
 
         /// <summary>Each command of the File menu opens the dialog with its content and destination, on the first tab and without marks.</summary>
@@ -337,6 +338,30 @@ namespace PurplePenViewModels.Tests
             Assert.That(dialog.PageTab.Summary.Select(text => text.ToString()), Is.EqualTo(new[] { "A3", MiscText.Landscape }));
         }
 
+        /// <summary>The tab of the files shows the whole path of the folder, and whether the export makes the folder.</summary>
+        [Test]
+        public void FilesTabShowsThePathOfTheFolder()
+        {
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CoursePdf);
+            Assert.That(dialog.FilesTab.FolderPath, Is.EqualTo(new TextReference("PrintAndExport_folderPath", openEvent.Folder)));
+
+            List<string?> changes = new List<string?>();
+            dialog.FilesTab.PropertyChanged += (sender, change) => changes.Add(change.PropertyName);
+            dialog.FilesTab.Subfolder = " ../maps ";
+            Assert.That(changes, Does.Contain(nameof(dialog.FilesTab.FolderPath)));
+            string folder = Path.Combine(Path.GetDirectoryName(openEvent.Folder)!, "maps");
+            Assert.That(dialog.FilesTab.FolderPath, Is.EqualTo(new TextReference("PrintAndExport_newFolderPath", folder)));
+            Assert.That(dialog.FilesTab.Summary.Skip(1).Select(text => text.ToString()), Is.EqualTo(new[] { "PrintAndExport_eventFileFolder", "../maps" }));
+
+            dialog.FilesTab.HasEventSubfolder = true;
+            Assert.That(dialog.FilesTab.FolderPath, Is.EqualTo(new TextReference("PrintAndExport_newFolderPath", Path.Combine(folder, "GRC"))));
+
+            dialog.FilesTab.IsOtherFolder = true;
+            Assert.That(dialog.FilesTab.Summary.Last().ToString(), Is.EqualTo(Path.Combine(openEvent.Folder, "../maps", "GRC")));
+            dialog.FilesTab.OtherFolder = "";
+            Assert.That(dialog.FilesTab.FolderPath, Is.EqualTo(TextReference.Literal("")));
+        }
+
         /// <summary>The tab of the destinations shows the printer that NotPurplePen has selected, where it can select one.</summary>
         [Test]
         public async Task DestinationTabShowsThePrinter()
@@ -361,7 +386,7 @@ namespace PurplePenViewModels.Tests
 
             dialog.ContentTab.SelectCourses(Array.Empty<Id<Course>>(), new Dictionary<Id<Course>, VariationChoices>());
             dialog.Update();
-            Assert.That(dialog.Findings.Select(finding => finding.Message), Is.EqualTo(new[] { MiscText.NoCoursesSelected }));
+            Assert.That(dialog.Findings.Select(finding => finding.Text.ToString()), Is.EqualTo(new[] { MiscText.NoCoursesSelected }));
             Assert.That(dialog.RunCommand.CanExecute(null) || dialog.PreviewCommand.CanExecute(null), Is.False);
         }
 
@@ -421,7 +446,7 @@ namespace PurplePenViewModels.Tests
         public async Task MapIsConfirmedWhenItIsDrawn()
         {
             int questions = 0;
-            PrintAndExportDialogViewModel dialog = new PrintAndExportDialogViewModel(openEvent.Controller, null, openEvent.Printing, new PrintAndExportMemory(), eventChoices, PrintAndExportStart.PrintCourses) {
+            PrintAndExportDialogViewModel dialog = new PrintAndExportDialogViewModel(openEvent.Controller, null, openEvent.Printing, new PrintAndExportMemory(), PrintAndExportPresets.ReadFrom(new UserSettings()), eventChoices, PrintAndExportStart.PrintCourses) {
                 ConfirmMapAsync = () => {
                     ++questions;
                     return Task.FromResult(false);
@@ -476,13 +501,22 @@ namespace PurplePenViewModels.Tests
                     dialog.PageTab.AutoRotate = true;
                     dialog.JobTab.Copies = 2;
                     dialog.FilesTab.IsMapFileFolder = true;
+                    dialog.FilesTab.Subfolder = "new";
                     dialog.FormatTab.WorldFile = true;
                     dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
                     dialog.Update();
                     AddTexts(dialog, texts);
                 }
+
+                dialog = OpenDialog(PrintAndExportStart.Publish);
+                AddTexts(dialog, texts);
+                dialog.FilesTab.OtherFolder = "missing";
+                dialog.FilesTab.IsOtherFolder = true;
+                AddTexts(dialog, texts);
+                texts.UnionWith(dialog.Findings.Select(finding => finding.Text));
             }
 
+            texts.UnionWith(texts.SelectMany(text => text.Arguments).OfType<TextReference>().ToArray());
             Assert.That(texts, Has.Count.GreaterThan(60));
             foreach (TextReference text in texts.Where(text => text.Key != null)) {
                 foreach (Dictionary<string, string> language in new[] { english, finnish }) {
@@ -499,12 +533,15 @@ namespace PurplePenViewModels.Tests
             texts.UnionWith(dialog.Tabs.SelectMany(tab => tab.Summary));
             texts.UnionWith(dialog.Effects);
             texts.Add(dialog.RunName);
-            foreach (PrintAndExportOption option in new[] { dialog.ContentTab.Contents, dialog.DestinationTab.Printers, dialog.DestinationTab.PageFiles, dialog.DestinationTab.DataFiles, dialog.RouteTab.Routes }.SelectMany(options => options)) {
+            foreach (PrintAndExportOption option in new[] { dialog.ContentTab.Contents, dialog.DestinationTab.Presets, dialog.DestinationTab.Printers, dialog.DestinationTab.PageFiles, dialog.DestinationTab.DataFiles, dialog.RouteTab.Routes }.SelectMany(options => options)) {
                 texts.Add(option.Name);
                 if (option.Description != null)
                     texts.Add(option.Description);
             }
+            texts.UnionWith(dialog.DestinationTab.Presets.Select(preset => preset.OutputNames).Append(dialog.DestinationTab.DeletePresetName));
+            texts.UnionWith(dialog.DestinationTab.Presets.SelectMany(preset => preset.Outputs).Select(output => output.Name));
             texts.UnionWith(new[] { dialog.ColorTab.OverprintEffect, dialog.ColorTab.MethodEffect, dialog.DepthReductionTab.Samples, dialog.DepthReductionTab.ColorsWithMethod });
+            texts.UnionWith(new[] { dialog.FilesTab.EventSubfolderChoice, dialog.FilesTab.FolderPath });
         }
 
         private static Dictionary<string, string> ReadTexts(string file)
@@ -520,7 +557,7 @@ namespace PurplePenViewModels.Tests
         private PrintAndExportDialogViewModel OpenDialog(PrintAndExportStart? start, Func<Task>? customizeAppearanceAsync = null)
         {
             return new PrintAndExportDialogViewModel(openEvent.Controller, new SymbolDB(Util.GetFileInAppDirectory("symbols.xml")), openEvent.Printing,
-                                                     PrintAndExportMemory.ReadFrom(UserSettings.Current), eventChoices, start) {
+                                                     PrintAndExportMemory.ReadFrom(UserSettings.Current), PrintAndExportPresets.ReadFrom(UserSettings.Current), eventChoices, start) {
                 CustomizeAppearanceAsync = customizeAppearanceAsync,
             };
         }

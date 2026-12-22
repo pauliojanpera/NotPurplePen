@@ -1,6 +1,6 @@
 // PrintAndExportStart.cs
 //
-// The content and the destination with which a command of the File menu opens the print and export dialog.
+// The content and the destination, or the preset, with which a command opens the print and export dialog.
 
 using System.Collections.Generic;
 using System.Linq;
@@ -8,8 +8,8 @@ using System.Linq;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// The content and the destination with which the print and export dialog opens. When the start has several
-    /// destinations, the dialog opens with the one that the user used last, or with the first one.
+    /// The content and the destination with which the print and export dialog opens, or a preset of the application. When the
+    /// start has several destinations, the dialog opens with the one that the user used last, or with the first one.
     /// </summary>
     public sealed class PrintAndExportStart
     {
@@ -52,6 +52,9 @@ namespace PurplePen.ViewModels
         /// <summary>The event into RouteGadget files.</summary>
         public static PrintAndExportStart RouteGadget { get; } = new PrintAndExportStart(PrintContent.Courses, PrintFormat.RouteGadget);
 
+        /// <summary>The preset that publishes the courses.</summary>
+        public static PrintAndExportStart Publish { get; } = new PrintAndExportStart(PrintContent.Courses) { PresetId = PrintAndExportPreset.PublishId };
+
         private readonly PrintFormat[] fileFormats;
 
         // content: the content.
@@ -64,6 +67,9 @@ namespace PurplePen.ViewModels
 
         /// <summary>The content.</summary>
         public PrintContent Content { get; }
+
+        /// <summary>The identifier of the preset of the application, or null when the start has destinations.</summary>
+        public string? PresetId { get; private init; }
 
         /// <summary>
         /// Selects the routes to the destinations of the start, the default first.

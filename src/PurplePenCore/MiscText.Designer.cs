@@ -160,6 +160,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Another output of the preset has written the file "{0}"..
+        /// </summary>
+        public static string AnotherOutputHasTheFile {
+            get {
+                return ResourceManager.GetString("AnotherOutputHasTheFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to course setting for orienteering.
         /// </summary>
         public static string AppSubtitle {
@@ -750,6 +759,15 @@ namespace PurplePen {
         public static string DeleteMultipleControlsFromControlsCollection {
             get {
                 return ResourceManager.GetString("DeleteMultipleControlsFromControlsCollection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete the preset "{0}"?.
+        /// </summary>
+        public static string DeletePresetQuestion {
+            get {
+                return ResourceManager.GetString("DeletePresetQuestion", resourceCulture);
             }
         }
         
@@ -1433,24 +1451,6 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Failed to publish: {0}.
-        /// </summary>
-        public static string PublishFailed {
-            get {
-                return ResourceManager.GetString("PublishFailed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Published successfully..
-        /// </summary>
-        public static string PublishSucceeded {
-            get {
-                return ResourceManager.GetString("PublishSucceeded", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to {0} - Punch cards.
         /// </summary>
         public static string PunchCardsFileName {
@@ -1510,6 +1510,15 @@ namespace PurplePen {
         public static string RequireStar {
             get {
                 return ResourceManager.GetString("RequireStar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Make the preset again as the application has it?.
+        /// </summary>
+        public static string RestorePresetQuestion {
+            get {
+                return ResourceManager.GetString("RestorePresetQuestion", resourceCulture);
             }
         }
         
@@ -1600,6 +1609,15 @@ namespace PurplePen {
         public static string Start_Short {
             get {
                 return ResourceManager.GetString("Start_Short", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The subfolder "{0}" is not a path from the selected folder..
+        /// </summary>
+        public static string SubfolderIsNotRelative {
+            get {
+                return ResourceManager.GetString("SubfolderIsNotRelative", resourceCulture);
             }
         }
         

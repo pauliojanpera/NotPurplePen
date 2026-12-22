@@ -26,7 +26,8 @@ namespace PurplePen.ViewModels
                 printAndExportEventChoices = new PrintAndExportEventChoices(eventDB);
 
             await Services.DialogService.ShowDialogAsync(new PrintAndExportDialogViewModel(
-                controller, symbolDB, Services.DocumentPrinting, PrintAndExportMemory.ReadFrom(UserSettings.Current), printAndExportEventChoices, start) {
+                controller, symbolDB, Services.DocumentPrinting, PrintAndExportMemory.ReadFrom(UserSettings.Current),
+                PrintAndExportPresets.ReadFrom(UserSettings.Current), printAndExportEventChoices, start) {
                 ConfirmMapAsync = () => CheckForNonRenderableObjects(false, true),
                 CustomizeAppearanceAsync = CustomizeCourseAppearance,
                 DefineColorsAsync = ColorDefinitions,

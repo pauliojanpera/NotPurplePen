@@ -101,9 +101,9 @@ namespace PurplePenViewModels.Tests
             Assert.That(newSettings, Is.EqualTo(oldSettings));
         }
 
-        // Describes settings: each field and property in its own line.
-        // settings: the settings.
-        private static string Describe(object? settings)
+        /// <summary>Describes settings: each field and property in its own line.</summary>
+        /// <param name="settings">The settings.</param>
+        internal static string Describe(object? settings)
         {
             StringBuilder description = new StringBuilder();
             Append("", settings);
@@ -181,7 +181,7 @@ namespace PurplePenViewModels.Tests
                 bool isCompleted = false;
                 printAndExport.Completed += () => isCompleted = true;
                 route.ChooseInNewDialog(printAndExport, newChoices);
-                Assert.That(printAndExport.Findings.Where(finding => finding.IsObstacle).Select(finding => finding.Message), Is.Empty);
+                Assert.That(printAndExport.Findings.Where(finding => finding.IsObstacle).Select(finding => finding.Text), Is.Empty);
                 await printAndExport.RunCommand.ExecuteAsync(null);
                 Assert.That(isCompleted, Is.True);
                 return true;

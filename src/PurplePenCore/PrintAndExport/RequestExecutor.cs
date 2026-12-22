@@ -82,8 +82,8 @@ namespace PurplePen
             return Controller.MapDisplay.CloneToFullIntensity();
         }
 
-        // The folder of the files. An event without a map file has the folder of the event file in place of that of the map file.
-        protected string OutputDirectory {
+        // The folder that the user selects. An event without a map file has the folder of the event file in place of that of the map file.
+        private string SelectedFolder {
             get {
                 switch (Settings.Folder) {
                     case OutputFolder.MapFile: return Path.GetDirectoryName(Controller.MapFileName ?? Controller.FileName);
@@ -91,6 +91,30 @@ namespace PurplePen
                     default: return Path.GetDirectoryName(Controller.FileName);
                 }
             }
+        }
+
+        // The folder of the files: the selected folder, or a subfolder of it.
+        public string OutputDirectory {
+            get {
+                string subfolder = Path.Combine(Settings.Subfolder, Settings.HasEventSubfolder.Value ? NameEventSubfolder(Controller.FileName) : "");
+                return (subfolder.Length > 0) ? Path.GetFullPath(Path.Combine(SelectedFolder, subfolder)) : SelectedFolder;
+            }
+        }
+
+        // The name of the subfolder of an event: the name of its file, without the extension and without a suffix " (...)".
+        // eventFile: the event file.
+        internal static string NameEventSubfolder(string eventFile)
+        {
+            string name = Path.GetFileNameWithoutExtension(eventFile);
+            int suffix = name.LastIndexOf(" (", StringComparison.Ordinal);
+            return (suffix > 0) ? name.Substring(0, suffix) : name;
+        }
+
+        // Create the subfolder of the files in the selected folder, which has to exist.
+        public void CreateSubfolder()
+        {
+            if (Route.Destination.Kind == PrintDestinationKind.File && Directory.Exists(SelectedFolder))
+                Directory.CreateDirectory(OutputDirectory);
         }
 
         // The name of the file of a route that writes one, without its extension. An empty name gives the default of the route.
