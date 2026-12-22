@@ -338,7 +338,7 @@ namespace PurplePenViewModels.Tests
 
             await DeletePresetAsync(dialog, MessageBoxButton.Yes);
             Assert.That(openEvent.Messages, Is.EqualTo(new[] { MiscText.RestorePresetQuestion }));
-            Assert.That((dialog.DestinationTab.HasPreset, dialog.FilesTab.Subfolder), Is.EqualTo((true, MiscText.DefaultPublishPath)));
+            Assert.That((dialog.DestinationTab.HasPreset, dialog.FilesTab.Subfolder), Is.EqualTo((true, Path.Combine("..", "Print", "System"))));
             Assert.That(dialog.DestinationTab.DeletePresetCommand.CanExecute(null), Is.False);
         }
 

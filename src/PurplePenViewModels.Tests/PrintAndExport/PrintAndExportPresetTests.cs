@@ -116,7 +116,8 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void TargetFolderOfTheOldDialogMovesToThePreset()
         {
-            Assert.That(DescribeFolder(FindPublish(SaveAndRestart())), Is.EqualTo((OutputFolder.EventFile, "", "../Print/System")));
+            string defaultFolder = Path.Combine("..", "Print", "System");
+            Assert.That(DescribeFolder(FindPublish(SaveAndRestart())), Is.EqualTo((OutputFolder.EventFile, "", defaultFolder)));
 
             UserSettings.Current.PublishTargetFolder = "../Maps";
             PrintAndExportPresets presets = SaveAndRestart();
@@ -125,7 +126,7 @@ namespace PurplePenViewModels.Tests
 
             presets.Delete(FindPublish(presets));
             presets.WriteTo(UserSettings.Current);
-            Assert.That(DescribeFolder(FindPublish(SaveAndRestart())), Is.EqualTo((OutputFolder.EventFile, "", "../Print/System")), "the user has restored the preset");
+            Assert.That(DescribeFolder(FindPublish(SaveAndRestart())), Is.EqualTo((OutputFolder.EventFile, "", defaultFolder)), "the user has restored the preset");
 
             UserSettings.Current.PublishTargetFolder = openEvent.Folder;
             Assert.That(DescribeFolder(FindPublish(SaveAndRestart())), Is.EqualTo((OutputFolder.Other, openEvent.Folder, "")));

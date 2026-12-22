@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -79,7 +80,7 @@ namespace PurplePen
         // The presets of the application, as it has them.
         private static IEnumerable<PrintAndExportPreset> CreateApplicationPresets()
         {
-            yield return PrintAndExportPreset.CreatePublish(MiscText.DefaultPublishPath);
+            yield return PrintAndExportPreset.CreatePublish(MiscText.DefaultPublishPath.Replace('/', Path.DirectorySeparatorChar));
         }
 
         private static PrintAndExportPreset Read(JsonNode node)
