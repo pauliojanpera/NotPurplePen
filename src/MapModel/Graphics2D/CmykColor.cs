@@ -79,7 +79,7 @@ namespace PurplePen.Graphics2D
         // Create a copy of this color.
         public CmykColor Clone()
         {
-            return new CmykColor(cyan, magenta, yellow, black, alpha);
+            return (CmykColor)MemberwiseClone();
         }
 
         public float Cyan
@@ -140,7 +140,7 @@ namespace PurplePen.Graphics2D
         public override bool Equals(object obj)
         {
             CmykColor other = obj as CmykColor;
-            if (other != null) {
+            if (other != null && other.GetType() == GetType()) {
                 return (other.cyan == this.cyan &&
                         other.magenta == this.magenta &&
                         other.yellow == this.yellow &&

@@ -1,6 +1,7 @@
 #if TEST
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -228,6 +229,24 @@ namespace PurplePen.MapModel.Tests
             Assert.AreEqual("LaserPrinting Display, Display given", DescribeSources(color));
             color.SetCMYK(0.2F, 0.6F, 0, 0.1F);
             Assert.AreEqual("LaserPrinting given, Display given", DescribeSources(color));
+        }
+
+        [Test]
+        public void ColorValueHasTheInkThatADisplayShowsBesideTheCmykValue()
+        {
+            SymColor color = new SymColor("Green", 1, 0.76F, 0, 0.91F, 0, false);
+            CmykColor conversion = color.ColorValue;
+            color.SetInk(Ink.FromRgb("Green", 0.1F, 0.6F, 0.2F));
+            CmykColor given = color.ColorValue;
+
+            foreach (CmykColor value in new CmykColor[] { conversion, given, given.Clone() })
+                Assert.AreEqual("0.76,0,0.91,0", DescribeCmyk(value));
+            Assert.AreEqual(Color.FromArgb(61, 255, 23), conversion.ToDisplayColor(DefaultColorConverter.Instance));
+            Assert.AreEqual(Color.FromArgb(26, 153, 51), given.ToDisplayColor(DefaultColorConverter.Instance));
+            Assert.AreEqual(Color.FromArgb(26, 153, 51), given.Clone().ToDisplayColor(DefaultColorConverter.Instance), "a copy");
+
+            Assert.IsTrue(given.Equals(color.ColorValue) && given.Equals(given.Clone()));
+            Assert.IsFalse(given.Equals(conversion) || conversion.Equals(given), "a display shows the two in different colors");
         }
 
         [Test]
