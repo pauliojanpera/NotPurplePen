@@ -4076,4 +4076,295 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="ColorDefinitionsDialog_nameLabel_Text" xml:space="preserve">
     <value>Name of the method:</value>
   </data>
+  <data name="MainFrame_printAndExportMenu_Text" xml:space="preserve">
+    <value>Print and _Export...</value>
+  </data>
+  <data name="PrintAndExport_Text" xml:space="preserve">
+    <value>Print and Export</value>
+  </data>
+  <data name="PrintAndExport_contentTab" xml:space="preserve">
+    <value>What</value>
+  </data>
+  <data name="PrintAndExport_destinationTab" xml:space="preserve">
+    <value>Destination</value>
+  </data>
+  <data name="PrintAndExport_routeTab" xml:space="preserve">
+    <value>Route</value>
+  </data>
+  <data name="PrintAndExport_colorTab" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="PrintAndExport_depthReductionTab" xml:space="preserve">
+    <value>Depth Reduction</value>
+  </data>
+  <data name="PrintAndExport_pageTab" xml:space="preserve">
+    <value>Page</value>
+  </data>
+  <data name="PrintAndExport_jobTab" xml:space="preserve">
+    <value>Job</value>
+  </data>
+  <data name="PrintAndExport_filesTab" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="PrintAndExport_formatTab" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="PrintAndExport_unseenChange" xml:space="preserve">
+    <value>A choice on another tab changed this tab.</value>
+  </data>
+  <data name="PrintAndExport_content_Courses" xml:space="preserve">
+    <value>Courses</value>
+  </data>
+  <data name="PrintAndExport_content_Descriptions" xml:space="preserve">
+    <value>Control descriptions</value>
+  </data>
+  <data name="PrintAndExport_content_PunchCards" xml:space="preserve">
+    <value>Punch cards</value>
+  </data>
+  <data name="PrintAndExport_oneCourse" xml:space="preserve">
+    <value>1 course</value>
+  </data>
+  <data name="PrintAndExport_courseCount" xml:space="preserve">
+    <value>{0} courses</value>
+  </data>
+  <data name="PrintAndExport_wholeEvent" xml:space="preserve">
+    <value>The whole event</value>
+  </data>
+  <data name="PrintAndExport_wholeEventInfo" xml:space="preserve">
+    <value>The files have all the courses of the event.</value>
+  </data>
+  <data name="PrintAndExport_controlDescriptionsCheckBox" xml:space="preserve">
+    <value>Control descriptions on the map</value>
+  </data>
+  <data name="PrintAndExport_printerGroup" xml:space="preserve">
+    <value>Printer</value>
+  </data>
+  <data name="PrintAndExport_pageFileGroup" xml:space="preserve">
+    <value>Files with pages</value>
+  </data>
+  <data name="PrintAndExport_dataFileGroup" xml:space="preserve">
+    <value>Files with course data</value>
+  </data>
+  <data name="PrintAndExport_destination_Printer" xml:space="preserve">
+    <value>Printer of the operating system</value>
+  </data>
+  <data name="PrintAndExport_destination_Pdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="PrintAndExport_destination_Svg" xml:space="preserve">
+    <value>SVG</value>
+  </data>
+  <data name="PrintAndExport_destination_SeparatedTiff" xml:space="preserve">
+    <value>Depth-reduced TIFF (CMYK, 1 bit)</value>
+  </data>
+  <data name="PrintAndExport_destination_Image" xml:space="preserve">
+    <value>Image (PNG, JPEG, GIF)</value>
+  </data>
+  <data name="PrintAndExport_destination_MapFile" xml:space="preserve">
+    <value>OCAD or OpenOrienteering Mapper</value>
+  </data>
+  <data name="PrintAndExport_destination_IofXml" xml:space="preserve">
+    <value>IOF XML</value>
+  </data>
+  <data name="PrintAndExport_destination_Gpx" xml:space="preserve">
+    <value>GPX</value>
+  </data>
+  <data name="PrintAndExport_destination_Kml" xml:space="preserve">
+    <value>KML</value>
+  </data>
+  <data name="PrintAndExport_destination_RouteGadget" xml:space="preserve">
+    <value>RouteGadget</value>
+  </data>
+  <data name="PrintAndExport_asksPrinterLater" xml:space="preserve">
+    <value>The operating system asks for the printer and its settings when you print.</value>
+  </data>
+  <data name="PrintAndExport_route_SystemRaster_Name" xml:space="preserve">
+    <value>Raster to the printer driver</value>
+  </data>
+  <data name="PrintAndExport_route_SystemRaster_Description" xml:space="preserve">
+    <value>NotPurplePen draws the pages, and the driver of the printer converts them for the printer.</value>
+  </data>
+  <data name="PrintAndExport_route_SystemPdf_Name" xml:space="preserve">
+    <value>PDF to the printing system</value>
+  </data>
+  <data name="PrintAndExport_route_SystemPdf_Description" xml:space="preserve">
+    <value>NotPurplePen writes the pages as a PDF, and the printing system draws them for the printer.</value>
+  </data>
+  <data name="PrintAndExport_route_PdfFile_Name" xml:space="preserve">
+    <value>PDF file</value>
+  </data>
+  <data name="PrintAndExport_route_PdfFile_Description" xml:space="preserve">
+    <value>The pages are vectors, which the reader of the file draws.</value>
+  </data>
+  <data name="PrintAndExport_route_SvgFile_Name" xml:space="preserve">
+    <value>SVG file</value>
+  </data>
+  <data name="PrintAndExport_route_SvgFile_Description" xml:space="preserve">
+    <value>The pages are vectors, which the reader of the file draws.</value>
+  </data>
+  <data name="PrintAndExport_route_SeparatedTiffFile_Name" xml:space="preserve">
+    <value>TIFF of the colorant separations</value>
+  </data>
+  <data name="PrintAndExport_route_SeparatedTiffFile_Description" xml:space="preserve">
+    <value>NotPurplePen draws the print area of each course into the process colorants and reduces their depth to one bit. The print queue takes the file as it is.</value>
+  </data>
+  <data name="PrintAndExport_route_ImageFile_Name" xml:space="preserve">
+    <value>Image file</value>
+  </data>
+  <data name="PrintAndExport_route_ImageFile_Description" xml:space="preserve">
+    <value>NotPurplePen draws the print area of each course into an image.</value>
+  </data>
+  <data name="PrintAndExport_route_MapFile_Name" xml:space="preserve">
+    <value>Map file</value>
+  </data>
+  <data name="PrintAndExport_route_MapFile_Description" xml:space="preserve">
+    <value>The courses are objects of a map for OCAD or OpenOrienteering Mapper.</value>
+  </data>
+  <data name="PrintAndExport_route_IofXmlFile_Name" xml:space="preserve">
+    <value>IOF XML file</value>
+  </data>
+  <data name="PrintAndExport_route_IofXmlFile_Description" xml:space="preserve">
+    <value>The controls and the courses for the programs of the event, in the format of the International Orienteering Federation.</value>
+  </data>
+  <data name="PrintAndExport_route_GpxFile_Name" xml:space="preserve">
+    <value>GPX file</value>
+  </data>
+  <data name="PrintAndExport_route_GpxFile_Description" xml:space="preserve">
+    <value>The controls are waypoints for a GPS device or a phone.</value>
+  </data>
+  <data name="PrintAndExport_route_KmlFile_Name" xml:space="preserve">
+    <value>KML file</value>
+  </data>
+  <data name="PrintAndExport_route_KmlFile_Description" xml:space="preserve">
+    <value>The controls and the courses for a map program such as Google Earth.</value>
+  </data>
+  <data name="PrintAndExport_route_RouteGadgetFiles_Name" xml:space="preserve">
+    <value>RouteGadget files</value>
+  </data>
+  <data name="PrintAndExport_route_RouteGadgetFiles_Description" xml:space="preserve">
+    <value>An image of the map (.gif) and the courses as IOF XML (.xml), with the same name.</value>
+  </data>
+  <data name="PrintAndExport_cmykInfo" xml:space="preserve">
+    <value>The route gives the process colorants as they are.</value>
+  </data>
+  <data name="PrintAndExport_eventColorsGroup" xml:space="preserve">
+    <value>Colors of the event</value>
+  </data>
+  <data name="PrintAndExport_overprintEffectLabel" xml:space="preserve">
+    <value>Overprint effect of the map:</value>
+  </data>
+  <data name="PrintAndExport_methodsApply" xml:space="preserve">
+    <value>The depth reduction methods of the event apply on this route.</value>
+  </data>
+  <data name="PrintAndExport_methodsDoNotApply" xml:space="preserve">
+    <value>The depth reduction methods of the event do not apply on this route.</value>
+  </data>
+  <data name="PrintAndExport_customizeAppearanceButton" xml:space="preserve">
+    <value>Customize Appearance...</value>
+  </data>
+  <data name="PrintAndExport_defineColorsButton" xml:space="preserve">
+    <value>Color Definitions...</value>
+  </data>
+  <data name="PrintAndExport_samples" xml:space="preserve">
+    <value>{0} × {1} samples to an inch</value>
+  </data>
+  <data name="PrintAndExport_bitDepthInfo" xml:space="preserve">
+    <value>Each process colorant has one bit to a sample.</value>
+  </data>
+  <data name="PrintAndExport_colorsWithMethod" xml:space="preserve">
+    <value>The event gives a method to these colors: {0}. The other colors have the default method of the export.</value>
+  </data>
+  <data name="PrintAndExport_noColorsWithMethod" xml:space="preserve">
+    <value>The event gives no methods, so the colors have the default method of the export.</value>
+  </data>
+  <data name="PrintAndExport_coursePaperInfo" xml:space="preserve">
+    <value>Each page has the paper and the margins of the print area of its course.</value>
+  </data>
+  <data name="PrintAndExport_imagePageInfo" xml:space="preserve">
+    <value>Each image has the size of the print area of its course.</value>
+  </data>
+  <data name="PrintAndExport_autoRotateCheckBox" xml:space="preserve">
+    <value>Turn a wide page to portrait</value>
+  </data>
+  <data name="PrintAndExport_turnedPage" xml:space="preserve">
+    <value>Wide pages turned</value>
+  </data>
+  <data name="PrintAndExport_pageOfPrintArea" xml:space="preserve">
+    <value>As the print area</value>
+  </data>
+  <data name="PrintAndExport_oneCopy" xml:space="preserve">
+    <value>1 copy</value>
+  </data>
+  <data name="PrintAndExport_copyCount" xml:space="preserve">
+    <value>{0} copies</value>
+  </data>
+  <data name="PrintAndExport_fileNameLabel" xml:space="preserve">
+    <value>File name:</value>
+  </data>
+  <data name="PrintAndExport_eventFileFolder" xml:space="preserve">
+    <value>Folder of the event</value>
+  </data>
+  <data name="PrintAndExport_mapFileFolder" xml:space="preserve">
+    <value>Folder of the map</value>
+  </data>
+  <data name="PrintAndExport_folderPicker" xml:space="preserve">
+    <value>Select a folder for the files</value>
+  </data>
+  <data name="PrintAndExport_existingFilesLabel" xml:space="preserve">
+    <value>The export overwrites these files:</value>
+  </data>
+  <data name="PrintAndExport_imageGroup" xml:space="preserve">
+    <value>Images</value>
+  </data>
+  <data name="PrintAndExport_resolution" xml:space="preserve">
+    <value>{0} dpi</value>
+  </data>
+  <data name="PrintAndExport_worldFileCheckBox" xml:space="preserve">
+    <value>World file beside each image</value>
+  </data>
+  <data name="PrintAndExport_worldFile" xml:space="preserve">
+    <value>World file</value>
+  </data>
+  <data name="PrintAndExport_noWorldFile" xml:space="preserve">
+    <value>No world file</value>
+  </data>
+  <data name="PrintAndExport_mapFileInfo" xml:space="preserve">
+    <value>The courses get the purple that the appearance of the event gives.</value>
+  </data>
+  <data name="PrintAndExport_noPrefix" xml:space="preserve">
+    <value>No prefix</value>
+  </data>
+  <data name="PrintAndExport_effect_ApplicationDraws" xml:space="preserve">
+    <value>NotPurplePen draws the pages</value>
+  </data>
+  <data name="PrintAndExport_effect_PrintingSystemDraws" xml:space="preserve">
+    <value>The printing system draws the pages</value>
+  </data>
+  <data name="PrintAndExport_effect_ReaderDraws" xml:space="preserve">
+    <value>The reader of the file draws the pages</value>
+  </data>
+  <data name="PrintAndExport_effect_Data" xml:space="preserve">
+    <value>Data without pages</value>
+  </data>
+  <data name="PrintAndExport_effect_MethodsApply" xml:space="preserve">
+    <value>the depth reduction methods apply</value>
+  </data>
+  <data name="PrintAndExport_effect_DriverReducesDepth" xml:space="preserve">
+    <value>the driver reduces the depth of the colors</value>
+  </data>
+  <data name="PrintAndExport_effect_Cmyk" xml:space="preserve">
+    <value>CMYK as it is</value>
+  </data>
+  <data name="PrintAndExport_effect_Rgb" xml:space="preserve">
+    <value>colors in RGB</value>
+  </data>
+  <data name="PrintAndExport_previewButton" xml:space="preserve">
+    <value>Preview...</value>
+  </data>
+  <data name="PrintAndExport_nextButton" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="PrintAndExport_exportButton" xml:space="preserve">
+    <value>Export</value>
+  </data>
 </root>

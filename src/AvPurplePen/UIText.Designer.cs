@@ -1996,7 +1996,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Darken the colors marked &quot;overprint&quot;.
+        ///   Looks up a localized string similar to Darken the colors marked "overprint".
         /// </summary>
         public static string CourseAppearanceDialog_comboBoxOverprintMode_Items2 {
             get {
@@ -2005,7 +2005,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Multiply the colors marked &quot;overprint&quot;.
+        ///   Looks up a localized string similar to Multiply the colors marked "overprint".
         /// </summary>
         public static string CourseAppearanceDialog_comboBoxOverprintMode_Items3 {
             get {
@@ -5492,6 +5492,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Print and _Export....
+        /// </summary>
+        public static string MainFrame_printAndExportMenu_Text {
+            get {
+                return ResourceManager.GetString("MainFrame_printAndExportMenu_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to _All Courses.
         /// </summary>
         public static string MainFrame_printAreaAllCoursesMenu_Text {
@@ -8543,6 +8552,870 @@ namespace AvPurplePen {
         public static string PdfConversionInProgress_Text {
             get {
                 return ResourceManager.GetString("PdfConversionInProgress_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The operating system asks for the printer and its settings when you print..
+        /// </summary>
+        public static string PrintAndExport_asksPrinterLater {
+            get {
+                return ResourceManager.GetString("PrintAndExport_asksPrinterLater", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn a wide page to portrait.
+        /// </summary>
+        public static string PrintAndExport_autoRotateCheckBox {
+            get {
+                return ResourceManager.GetString("PrintAndExport_autoRotateCheckBox", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Each process colorant has one bit to a sample..
+        /// </summary>
+        public static string PrintAndExport_bitDepthInfo {
+            get {
+                return ResourceManager.GetString("PrintAndExport_bitDepthInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The route gives the process colorants as they are..
+        /// </summary>
+        public static string PrintAndExport_cmykInfo {
+            get {
+                return ResourceManager.GetString("PrintAndExport_cmykInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The event gives a method to these colors: {0}. The other colors have the default method of the export..
+        /// </summary>
+        public static string PrintAndExport_colorsWithMethod {
+            get {
+                return ResourceManager.GetString("PrintAndExport_colorsWithMethod", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Color.
+        /// </summary>
+        public static string PrintAndExport_colorTab {
+            get {
+                return ResourceManager.GetString("PrintAndExport_colorTab", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Courses.
+        /// </summary>
+        public static string PrintAndExport_content_Courses {
+            get {
+                return ResourceManager.GetString("PrintAndExport_content_Courses", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Control descriptions.
+        /// </summary>
+        public static string PrintAndExport_content_Descriptions {
+            get {
+                return ResourceManager.GetString("PrintAndExport_content_Descriptions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Punch cards.
+        /// </summary>
+        public static string PrintAndExport_content_PunchCards {
+            get {
+                return ResourceManager.GetString("PrintAndExport_content_PunchCards", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What.
+        /// </summary>
+        public static string PrintAndExport_contentTab {
+            get {
+                return ResourceManager.GetString("PrintAndExport_contentTab", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Control descriptions on the map.
+        /// </summary>
+        public static string PrintAndExport_controlDescriptionsCheckBox {
+            get {
+                return ResourceManager.GetString("PrintAndExport_controlDescriptionsCheckBox", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} copies.
+        /// </summary>
+        public static string PrintAndExport_copyCount {
+            get {
+                return ResourceManager.GetString("PrintAndExport_copyCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} courses.
+        /// </summary>
+        public static string PrintAndExport_courseCount {
+            get {
+                return ResourceManager.GetString("PrintAndExport_courseCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Each page has the paper and the margins of the print area of its course..
+        /// </summary>
+        public static string PrintAndExport_coursePaperInfo {
+            get {
+                return ResourceManager.GetString("PrintAndExport_coursePaperInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Customize Appearance....
+        /// </summary>
+        public static string PrintAndExport_customizeAppearanceButton {
+            get {
+                return ResourceManager.GetString("PrintAndExport_customizeAppearanceButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Files with course data.
+        /// </summary>
+        public static string PrintAndExport_dataFileGroup {
+            get {
+                return ResourceManager.GetString("PrintAndExport_dataFileGroup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Color Definitions....
+        /// </summary>
+        public static string PrintAndExport_defineColorsButton {
+            get {
+                return ResourceManager.GetString("PrintAndExport_defineColorsButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Depth Reduction.
+        /// </summary>
+        public static string PrintAndExport_depthReductionTab {
+            get {
+                return ResourceManager.GetString("PrintAndExport_depthReductionTab", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to GPX.
+        /// </summary>
+        public static string PrintAndExport_destination_Gpx {
+            get {
+                return ResourceManager.GetString("PrintAndExport_destination_Gpx", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Image (PNG, JPEG, GIF).
+        /// </summary>
+        public static string PrintAndExport_destination_Image {
+            get {
+                return ResourceManager.GetString("PrintAndExport_destination_Image", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to IOF XML.
+        /// </summary>
+        public static string PrintAndExport_destination_IofXml {
+            get {
+                return ResourceManager.GetString("PrintAndExport_destination_IofXml", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to KML.
+        /// </summary>
+        public static string PrintAndExport_destination_Kml {
+            get {
+                return ResourceManager.GetString("PrintAndExport_destination_Kml", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to OCAD or OpenOrienteering Mapper.
+        /// </summary>
+        public static string PrintAndExport_destination_MapFile {
+            get {
+                return ResourceManager.GetString("PrintAndExport_destination_MapFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to PDF.
+        /// </summary>
+        public static string PrintAndExport_destination_Pdf {
+            get {
+                return ResourceManager.GetString("PrintAndExport_destination_Pdf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Printer of the operating system.
+        /// </summary>
+        public static string PrintAndExport_destination_Printer {
+            get {
+                return ResourceManager.GetString("PrintAndExport_destination_Printer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to RouteGadget.
+        /// </summary>
+        public static string PrintAndExport_destination_RouteGadget {
+            get {
+                return ResourceManager.GetString("PrintAndExport_destination_RouteGadget", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Depth-reduced TIFF (CMYK, 1 bit).
+        /// </summary>
+        public static string PrintAndExport_destination_SeparatedTiff {
+            get {
+                return ResourceManager.GetString("PrintAndExport_destination_SeparatedTiff", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to SVG.
+        /// </summary>
+        public static string PrintAndExport_destination_Svg {
+            get {
+                return ResourceManager.GetString("PrintAndExport_destination_Svg", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Destination.
+        /// </summary>
+        public static string PrintAndExport_destinationTab {
+            get {
+                return ResourceManager.GetString("PrintAndExport_destinationTab", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NotPurplePen draws the pages.
+        /// </summary>
+        public static string PrintAndExport_effect_ApplicationDraws {
+            get {
+                return ResourceManager.GetString("PrintAndExport_effect_ApplicationDraws", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CMYK as it is.
+        /// </summary>
+        public static string PrintAndExport_effect_Cmyk {
+            get {
+                return ResourceManager.GetString("PrintAndExport_effect_Cmyk", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Data without pages.
+        /// </summary>
+        public static string PrintAndExport_effect_Data {
+            get {
+                return ResourceManager.GetString("PrintAndExport_effect_Data", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the driver reduces the depth of the colors.
+        /// </summary>
+        public static string PrintAndExport_effect_DriverReducesDepth {
+            get {
+                return ResourceManager.GetString("PrintAndExport_effect_DriverReducesDepth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the depth reduction methods apply.
+        /// </summary>
+        public static string PrintAndExport_effect_MethodsApply {
+            get {
+                return ResourceManager.GetString("PrintAndExport_effect_MethodsApply", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The printing system draws the pages.
+        /// </summary>
+        public static string PrintAndExport_effect_PrintingSystemDraws {
+            get {
+                return ResourceManager.GetString("PrintAndExport_effect_PrintingSystemDraws", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The reader of the file draws the pages.
+        /// </summary>
+        public static string PrintAndExport_effect_ReaderDraws {
+            get {
+                return ResourceManager.GetString("PrintAndExport_effect_ReaderDraws", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to colors in RGB.
+        /// </summary>
+        public static string PrintAndExport_effect_Rgb {
+            get {
+                return ResourceManager.GetString("PrintAndExport_effect_Rgb", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Colors of the event.
+        /// </summary>
+        public static string PrintAndExport_eventColorsGroup {
+            get {
+                return ResourceManager.GetString("PrintAndExport_eventColorsGroup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Folder of the event.
+        /// </summary>
+        public static string PrintAndExport_eventFileFolder {
+            get {
+                return ResourceManager.GetString("PrintAndExport_eventFileFolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The export overwrites these files:.
+        /// </summary>
+        public static string PrintAndExport_existingFilesLabel {
+            get {
+                return ResourceManager.GetString("PrintAndExport_existingFilesLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Export.
+        /// </summary>
+        public static string PrintAndExport_exportButton {
+            get {
+                return ResourceManager.GetString("PrintAndExport_exportButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to File name:.
+        /// </summary>
+        public static string PrintAndExport_fileNameLabel {
+            get {
+                return ResourceManager.GetString("PrintAndExport_fileNameLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Files.
+        /// </summary>
+        public static string PrintAndExport_filesTab {
+            get {
+                return ResourceManager.GetString("PrintAndExport_filesTab", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select a folder for the files.
+        /// </summary>
+        public static string PrintAndExport_folderPicker {
+            get {
+                return ResourceManager.GetString("PrintAndExport_folderPicker", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Format.
+        /// </summary>
+        public static string PrintAndExport_formatTab {
+            get {
+                return ResourceManager.GetString("PrintAndExport_formatTab", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Images.
+        /// </summary>
+        public static string PrintAndExport_imageGroup {
+            get {
+                return ResourceManager.GetString("PrintAndExport_imageGroup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Each image has the size of the print area of its course..
+        /// </summary>
+        public static string PrintAndExport_imagePageInfo {
+            get {
+                return ResourceManager.GetString("PrintAndExport_imagePageInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Job.
+        /// </summary>
+        public static string PrintAndExport_jobTab {
+            get {
+                return ResourceManager.GetString("PrintAndExport_jobTab", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Folder of the map.
+        /// </summary>
+        public static string PrintAndExport_mapFileFolder {
+            get {
+                return ResourceManager.GetString("PrintAndExport_mapFileFolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The courses get the purple that the appearance of the event gives..
+        /// </summary>
+        public static string PrintAndExport_mapFileInfo {
+            get {
+                return ResourceManager.GetString("PrintAndExport_mapFileInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The depth reduction methods of the event apply on this route..
+        /// </summary>
+        public static string PrintAndExport_methodsApply {
+            get {
+                return ResourceManager.GetString("PrintAndExport_methodsApply", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The depth reduction methods of the event do not apply on this route..
+        /// </summary>
+        public static string PrintAndExport_methodsDoNotApply {
+            get {
+                return ResourceManager.GetString("PrintAndExport_methodsDoNotApply", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Next.
+        /// </summary>
+        public static string PrintAndExport_nextButton {
+            get {
+                return ResourceManager.GetString("PrintAndExport_nextButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The event gives no methods, so the colors have the default method of the export..
+        /// </summary>
+        public static string PrintAndExport_noColorsWithMethod {
+            get {
+                return ResourceManager.GetString("PrintAndExport_noColorsWithMethod", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No prefix.
+        /// </summary>
+        public static string PrintAndExport_noPrefix {
+            get {
+                return ResourceManager.GetString("PrintAndExport_noPrefix", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No world file.
+        /// </summary>
+        public static string PrintAndExport_noWorldFile {
+            get {
+                return ResourceManager.GetString("PrintAndExport_noWorldFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 copy.
+        /// </summary>
+        public static string PrintAndExport_oneCopy {
+            get {
+                return ResourceManager.GetString("PrintAndExport_oneCopy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 course.
+        /// </summary>
+        public static string PrintAndExport_oneCourse {
+            get {
+                return ResourceManager.GetString("PrintAndExport_oneCourse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Overprint effect of the map:.
+        /// </summary>
+        public static string PrintAndExport_overprintEffectLabel {
+            get {
+                return ResourceManager.GetString("PrintAndExport_overprintEffectLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Files with pages.
+        /// </summary>
+        public static string PrintAndExport_pageFileGroup {
+            get {
+                return ResourceManager.GetString("PrintAndExport_pageFileGroup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to As the print area.
+        /// </summary>
+        public static string PrintAndExport_pageOfPrintArea {
+            get {
+                return ResourceManager.GetString("PrintAndExport_pageOfPrintArea", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Page.
+        /// </summary>
+        public static string PrintAndExport_pageTab {
+            get {
+                return ResourceManager.GetString("PrintAndExport_pageTab", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Preview....
+        /// </summary>
+        public static string PrintAndExport_previewButton {
+            get {
+                return ResourceManager.GetString("PrintAndExport_previewButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Printer.
+        /// </summary>
+        public static string PrintAndExport_printerGroup {
+            get {
+                return ResourceManager.GetString("PrintAndExport_printerGroup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} dpi.
+        /// </summary>
+        public static string PrintAndExport_resolution {
+            get {
+                return ResourceManager.GetString("PrintAndExport_resolution", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The controls are waypoints for a GPS device or a phone..
+        /// </summary>
+        public static string PrintAndExport_route_GpxFile_Description {
+            get {
+                return ResourceManager.GetString("PrintAndExport_route_GpxFile_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to GPX file.
+        /// </summary>
+        public static string PrintAndExport_route_GpxFile_Name {
+            get {
+                return ResourceManager.GetString("PrintAndExport_route_GpxFile_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NotPurplePen draws the print area of each course into an image..
+        /// </summary>
+        public static string PrintAndExport_route_ImageFile_Description {
+            get {
+                return ResourceManager.GetString("PrintAndExport_route_ImageFile_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Image file.
+        /// </summary>
+        public static string PrintAndExport_route_ImageFile_Name {
+            get {
+                return ResourceManager.GetString("PrintAndExport_route_ImageFile_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The controls and the courses for the programs of the event, in the format of the International Orienteering Federation..
+        /// </summary>
+        public static string PrintAndExport_route_IofXmlFile_Description {
+            get {
+                return ResourceManager.GetString("PrintAndExport_route_IofXmlFile_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to IOF XML file.
+        /// </summary>
+        public static string PrintAndExport_route_IofXmlFile_Name {
+            get {
+                return ResourceManager.GetString("PrintAndExport_route_IofXmlFile_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The controls and the courses for a map program such as Google Earth..
+        /// </summary>
+        public static string PrintAndExport_route_KmlFile_Description {
+            get {
+                return ResourceManager.GetString("PrintAndExport_route_KmlFile_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to KML file.
+        /// </summary>
+        public static string PrintAndExport_route_KmlFile_Name {
+            get {
+                return ResourceManager.GetString("PrintAndExport_route_KmlFile_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The courses are objects of a map for OCAD or OpenOrienteering Mapper..
+        /// </summary>
+        public static string PrintAndExport_route_MapFile_Description {
+            get {
+                return ResourceManager.GetString("PrintAndExport_route_MapFile_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Map file.
+        /// </summary>
+        public static string PrintAndExport_route_MapFile_Name {
+            get {
+                return ResourceManager.GetString("PrintAndExport_route_MapFile_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The pages are vectors, which the reader of the file draws..
+        /// </summary>
+        public static string PrintAndExport_route_PdfFile_Description {
+            get {
+                return ResourceManager.GetString("PrintAndExport_route_PdfFile_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to PDF file.
+        /// </summary>
+        public static string PrintAndExport_route_PdfFile_Name {
+            get {
+                return ResourceManager.GetString("PrintAndExport_route_PdfFile_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An image of the map (.gif) and the courses as IOF XML (.xml), with the same name..
+        /// </summary>
+        public static string PrintAndExport_route_RouteGadgetFiles_Description {
+            get {
+                return ResourceManager.GetString("PrintAndExport_route_RouteGadgetFiles_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to RouteGadget files.
+        /// </summary>
+        public static string PrintAndExport_route_RouteGadgetFiles_Name {
+            get {
+                return ResourceManager.GetString("PrintAndExport_route_RouteGadgetFiles_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NotPurplePen draws the print area of each course into the process colorants and reduces their depth to one bit. The print queue takes the file as it is..
+        /// </summary>
+        public static string PrintAndExport_route_SeparatedTiffFile_Description {
+            get {
+                return ResourceManager.GetString("PrintAndExport_route_SeparatedTiffFile_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to TIFF of the colorant separations.
+        /// </summary>
+        public static string PrintAndExport_route_SeparatedTiffFile_Name {
+            get {
+                return ResourceManager.GetString("PrintAndExport_route_SeparatedTiffFile_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The pages are vectors, which the reader of the file draws..
+        /// </summary>
+        public static string PrintAndExport_route_SvgFile_Description {
+            get {
+                return ResourceManager.GetString("PrintAndExport_route_SvgFile_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to SVG file.
+        /// </summary>
+        public static string PrintAndExport_route_SvgFile_Name {
+            get {
+                return ResourceManager.GetString("PrintAndExport_route_SvgFile_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NotPurplePen writes the pages as a PDF, and the printing system draws them for the printer..
+        /// </summary>
+        public static string PrintAndExport_route_SystemPdf_Description {
+            get {
+                return ResourceManager.GetString("PrintAndExport_route_SystemPdf_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to PDF to the printing system.
+        /// </summary>
+        public static string PrintAndExport_route_SystemPdf_Name {
+            get {
+                return ResourceManager.GetString("PrintAndExport_route_SystemPdf_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NotPurplePen draws the pages, and the driver of the printer converts them for the printer..
+        /// </summary>
+        public static string PrintAndExport_route_SystemRaster_Description {
+            get {
+                return ResourceManager.GetString("PrintAndExport_route_SystemRaster_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Raster to the printer driver.
+        /// </summary>
+        public static string PrintAndExport_route_SystemRaster_Name {
+            get {
+                return ResourceManager.GetString("PrintAndExport_route_SystemRaster_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Route.
+        /// </summary>
+        public static string PrintAndExport_routeTab {
+            get {
+                return ResourceManager.GetString("PrintAndExport_routeTab", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} × {1} samples to an inch.
+        /// </summary>
+        public static string PrintAndExport_samples {
+            get {
+                return ResourceManager.GetString("PrintAndExport_samples", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Print and Export.
+        /// </summary>
+        public static string PrintAndExport_Text {
+            get {
+                return ResourceManager.GetString("PrintAndExport_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wide pages turned.
+        /// </summary>
+        public static string PrintAndExport_turnedPage {
+            get {
+                return ResourceManager.GetString("PrintAndExport_turnedPage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A choice on another tab changed this tab..
+        /// </summary>
+        public static string PrintAndExport_unseenChange {
+            get {
+                return ResourceManager.GetString("PrintAndExport_unseenChange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The whole event.
+        /// </summary>
+        public static string PrintAndExport_wholeEvent {
+            get {
+                return ResourceManager.GetString("PrintAndExport_wholeEvent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The files have all the courses of the event..
+        /// </summary>
+        public static string PrintAndExport_wholeEventInfo {
+            get {
+                return ResourceManager.GetString("PrintAndExport_wholeEventInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to World file.
+        /// </summary>
+        public static string PrintAndExport_worldFile {
+            get {
+                return ResourceManager.GetString("PrintAndExport_worldFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to World file beside each image.
+        /// </summary>
+        public static string PrintAndExport_worldFileCheckBox {
+            get {
+                return ResourceManager.GetString("PrintAndExport_worldFileCheckBox", resourceCulture);
             }
         }
         

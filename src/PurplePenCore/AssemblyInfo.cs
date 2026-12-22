@@ -26,4 +26,5 @@ using System.Runtime.Versioning;
 
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("PurplePen_Tests")]
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Map_Svg.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("PurplePenViewModels.Tests")]
 
