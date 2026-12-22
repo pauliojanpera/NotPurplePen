@@ -141,46 +141,35 @@ namespace PurplePen.Tests
             Assert.IsTrue(colors.Count > 2 && colors.Count <= 16, colors.Count + " colors of the combinations of the process colorants");
         }
 
-        // Drawings that wait for another one go in the order in which a viewer needs them: the visible area, its surroundings
-        // and the whole map, also when the whole map is smaller than the visible area. A drawing that waits stops when it is
-        // cancelled.
+        // A viewer draws the visible area, its surroundings and the whole map at the same time. The visible area is ready before
+        // the surroundings, whose drawing gives way to it, and the whole map is the last, also when it is smaller than the
+        // visible area.
         [TestMethod]
         public void VisibleAreaIsDrawnBeforeItsSurroundingsAndTheWholeMap()
         {
             RectangleF bounds = display.Bounds;
-            RectangleF map = RectangleF.Inflate(bounds, bounds.Width, bounds.Height);
+            display.ScreenedView = new ScreenedView(DeviceProfile.Default, page, scaleRatio, methods);
             foreach (RectangleF visible in new[] { new RectangleF(page.Location, new SizeF(20, 10)), RectangleF.Inflate(bounds, 20, 30) }) {
-                (string name, RectangleF area)[] waiting = {
-                    ("whole map", bounds), ("surroundings", RectangleF.Inflate(visible, visible.Width, visible.Height)), ("cancelled", visible), ("visible area", visible)
-                };
-                display.ScreenedView = new ScreenedView(DeviceProfile.Default, page, scaleRatio, methods);
-
-                // The first drawing goes on until each of the others waits.
+                RectangleF surroundings = RectangleF.Inflate(visible, visible.Width, visible.Height);
                 ConcurrentQueue<string> drawn = new ConcurrentQueue<string>();
-                using (CountdownEvent othersWait = new CountdownEvent(waiting.Length))
-                using (ManualResetEventSlim firstDraws = new ManualResetEventSlim()) {
-                    Task first = StartDrawing(map, () => {
-                        firstDraws.Set();
+                using (CountdownEvent othersWait = new CountdownEvent(2))
+                using (ManualResetEventSlim surroundingsDraw = new ManualResetEventSlim()) {
+                    Task first = StartDrawing(surroundings, () => {
+                        surroundingsDraw.Set();
                         Assert.IsTrue(othersWait.Wait(30000), "the other drawings wait");
-                    }, () => drawn.Enqueue("first"));
-                    Assert.IsTrue(firstDraws.Wait(30000), "the first drawing draws");
-                    Task[] others = waiting.Select(drawing => StartDrawing(drawing.area, () => {
-                        othersWait.Signal();
-                        if (drawing.name == "cancelled")
-                            throw new OperationCanceledException();
-                    }, () => drawn.Enqueue(drawing.name))).ToArray();
-                    Assert.ThrowsExactly<AggregateException>(() => Task.WaitAll(others.Append(first).ToArray()));
-                    CollectionAssert.AreEqual(waiting.Select(drawing => drawing.name == "cancelled").ToArray(), others.Select(other => other.IsFaulted).ToArray());
-                    Assert.IsTrue(first.IsCompletedSuccessfully, first.Exception?.ToString());
+                    }, () => drawn.Enqueue("surroundings"));
+                    Assert.IsTrue(surroundingsDraw.Wait(30000), "the surroundings draw");
+                    Task.WaitAll(first, StartDrawing(bounds, () => othersWait.Signal(), () => drawn.Enqueue("whole map")),
+                                 StartDrawing(visible, () => othersWait.Signal(), () => drawn.Enqueue("visible area")));
                 }
-                Assert.AreEqual("first, visible area, surroundings, whole map", string.Join(", ", drawn));
+                Assert.AreEqual("visible area, surroundings, whole map", string.Join(", ", drawn));
             }
         }
 
         // Start to draw an area of the screened map into a small bitmap, on a thread of its own.
         // area: the area, in map coordinates.
         // onThirdCheck: called when the drawing asks for the third time whether it is to stop. It asks first in the map display
-        //   and then each time that it waits, and after its turn has come, as it draws.
+        //   and then each time that it waits for its turn, and after its turn has come, as it draws.
         // onDrawn: called when the area is drawn.
         private Task StartDrawing(RectangleF area, Action onThirdCheck, Action onDrawn)
         {

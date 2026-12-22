@@ -1,10 +1,7 @@
 using System;
-using System.Collections.Generic;
 using System.Drawing;
-using System.Linq;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using System.Threading;
 using System.Threading.Tasks;
 
 using PurplePen.MapModel;
@@ -27,11 +24,6 @@ namespace PurplePen
         // The subsamples of a coarse input to a pixel of the view. The time of a drawing follows the pixels of the view, and a
         // map that fills only a part of the view is drawn finer.
         private const int CoarseSubsamplesOfPixel = 16;
-
-        // Whether a drawing is going on, and the drawings that wait for their turn, each by its order (GetOrder). The list is
-        // also the lock of the two.
-        private static bool isDrawing;
-        private static readonly List<float> waitingDrawings = new List<float>();
 
         // Make a screened view.
         // targetDevice: the device.
@@ -60,22 +52,14 @@ namespace PurplePen
         // throwOnCancel: called now and then to throw if the drawing is to stop, or null.
         public void Draw(MapDisplay mapDisplay, IGraphicsTarget target, RectangleF area, float pixelSize, IColorConverter colorConverter, Action throwOnCancel)
         {
-            WaitForTurn(GetOrder(area, mapDisplay.Bounds, pixelSize), throwOnCancel);
-            try {
-                using (IGraphicsBitmap bitmap = DrawBitmap(mapDisplay, area, pixelSize, colorConverter, throwOnCancel))
-                    target.DrawBitmap(bitmap, area, BitmapScaling.NearestNeighbor);
-            }
-            finally {
-                lock (waitingDrawings) {
-                    isDrawing = false;
-                    Monitor.PulseAll(waitingDrawings);
-                }
-            }
+            using (DrawingTurn turn = new DrawingTurn(GetOrder(area, mapDisplay.Bounds, pixelSize), throwOnCancel))
+            using (IGraphicsBitmap bitmap = DrawBitmap(mapDisplay, area, pixelSize, colorConverter, turn, throwOnCancel))
+                target.DrawBitmap(bitmap, area, BitmapScaling.NearestNeighbor);
         }
 
-        // The order of a drawing among those that wait, the lowest first. A viewer draws the visible area, its surroundings and
-        // the whole map at the same time, and shows the last two until the next visible area is ready. So the smallest area
-        // goes first, and the whole map last, as the visible area can be larger than it.
+        // The order of the turn of a drawing. A viewer draws the visible area, its surroundings and the whole map at the same
+        // time, and shows the last two until the next visible area is ready. So the smallest area goes first, and the whole
+        // map last, as the visible area can be larger than it.
         // area: the area of the drawing.
         // bounds: the bounds of the map.
         // pixelSize: the size of a pixel of the view.
@@ -86,39 +70,19 @@ namespace PurplePen
             return isWholeMap ? float.MaxValue : area.Width * area.Height;
         }
 
-        // Wait for the turn of a drawing. Each drawing uses all the processors, so one is drawn at a time.
-        // order: the order of the drawing.
-        // throwOnCancel: called now and then to throw if the drawing is to stop, or null.
-        private static void WaitForTurn(float order, Action throwOnCancel)
-        {
-            lock (waitingDrawings)
-                waitingDrawings.Add(order);
-            try {
-                bool isTurn;
-                do {
-                    throwOnCancel?.Invoke();
-                    lock (waitingDrawings) {
-                        // The drawings of a viewer start at the same time and come here in any order, so the first waits too.
-                        Monitor.Wait(waitingDrawings, 20);
-                        isTurn = !isDrawing && waitingDrawings.Min() == order;
-                        isDrawing |= isTurn;
-                    }
-                } while (!isTurn);
-            }
-            finally {
-                lock (waitingDrawings)
-                    waitingDrawings.Remove(order);
-            }
-        }
-
         // Draw an area of the map into a bitmap with the pixels of the view.
         // mapDisplay, area, pixelSize, colorConverter, throwOnCancel: as in the drawing onto a graphics target.
-        private IGraphicsBitmap DrawBitmap(MapDisplay mapDisplay, RectangleF area, float pixelSize, IColorConverter colorConverter, Action throwOnCancel)
+        // turn: the turn of the drawing, which gives way after each band.
+        private IGraphicsBitmap DrawBitmap(MapDisplay mapDisplay, RectangleF area, float pixelSize, IColorConverter colorConverter, DrawingTurn turn, Action throwOnCancel)
         {
             Size size = new Size(Math.Max(1, (int)Math.Round(area.Width / pixelSize)), Math.Max(1, (int)Math.Round(area.Height / pixelSize)));
             FourColorRoute route = new FourColorRoute(mapDisplay, TargetDevice, Page, ScaleRatio, false, mapDisplay.GetDepthReductionMethodSource(Methods));
             RectangleF areaInPixels = Geometry.TransformRectangle(route.MapToPixels, area);
             LightOfPixels light = new LightOfPixels(size, areaInPixels, colorConverter);
+            Action<Rectangle, byte[][][]> receiveBand = (band, bits) => {
+                light.Add(band, bits);
+                turn.GiveWay();
+            };
 
             // Outside the map and the course, the page is blank.
             RectangleF drawn = Geometry.TransformRectangle(route.MapToPixels, RectangleF.Inflate(mapDisplay.Bounds, 5, 5));
@@ -126,9 +90,9 @@ namespace PurplePen
             if (!drawn.IsEmpty) {
                 Rectangle pixels = Rectangle.FromLTRB((int)Math.Floor(drawn.Left), (int)Math.Floor(drawn.Top), (int)Math.Ceiling(drawn.Right), (int)Math.Ceiling(drawn.Bottom));
                 if (light.PixelsAcross * light.PixelsDown <= MaxExactPixels)
-                    route.Reduce(pixels, light.Add, throwOnCancel);
+                    route.Reduce(pixels, receiveBand, throwOnCancel);
                 else
-                    route.ReduceCoarsely(pixels, CoarseSubsamplesOfPixel * size.Width * size.Height, light.Add, throwOnCancel);
+                    route.ReduceCoarsely(pixels, CoarseSubsamplesOfPixel * size.Width * size.Height, receiveBand, throwOnCancel);
             }
             return light.ToBitmap();
         }

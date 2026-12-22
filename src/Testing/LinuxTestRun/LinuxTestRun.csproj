@@ -22,6 +22,7 @@
     <Compile Include="../../PurplePen_Tests/CreateBitmapTests.cs" Link="suite/CreateBitmapTests.cs" />
     <Compile Include="../../PurplePen_Tests/CreateTiffTests.cs" Link="suite/CreateTiffTests.cs" />
     <Compile Include="../../PurplePen_Tests/ScreenedViewTests.cs" Link="suite/ScreenedViewTests.cs" />
+    <Compile Include="../../PurplePen_Tests/PurplePen/DrawingTurnTests.cs" Link="suite/DrawingTurnTests.cs" />
     <Compile Include="../../PurplePen_Tests/PurplePen/MapDisplayPaletteStackTests.cs" Link="suite/MapDisplayPaletteStackTests.cs" />
     <Compile Include="../../PurplePen_Tests/PurplePen/EventDBTests.cs" Link="suite/EventDBTests.cs" />
     <Compile Include="../../PurplePen_Tests/PurplePen/PurplePenTestUtils.cs" Link="suite/PurplePenTestUtils.cs" />
