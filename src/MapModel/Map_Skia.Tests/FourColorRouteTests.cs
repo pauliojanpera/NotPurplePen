@@ -78,14 +78,76 @@ namespace Map_Skia.Tests
         // methodOf: the method of the ink of a palette color.
         static List<byte[][]> Reduce(Capture capture, Func<SymColor, DepthReductionMethod> methodOf)
         {
-            CompositeDepthReduction reduction = new CompositeDepthReduction(capture.Width / SubsamplesAcross, SubsamplesAcross, SubsamplesDown,
+            CompositeDepthReduction reduction = MakeReduction(new Point(0, 0), capture.Width / SubsamplesAcross, new SubsampleGrid(SubsamplesAcross, SubsamplesDown), methodOf);
+            List<byte[][]> rows = reduction.ReduceRows(new[] { new DepthReductionInput(new Point(0, 0), capture.Separations) }, capture.Height / SubsamplesDown).ToList();
+            Assert.AreEqual(capture.Height / SubsamplesDown, reduction.NextRow);
+            return rows;
+        }
+
+        // Make a composite depth reduction function in which the ink of each palette color has a method, and a pixel without a
+        // palette color has the default methods of the export.
+        static CompositeDepthReduction MakeReduction(Point firstPixel, int width, SubsampleGrid grid, Func<SymColor, DepthReductionMethod> methodOf)
+        {
+            return new CompositeDepthReduction(firstPixel, width, grid,
                 color => DepthReductionMethod.SelectMethods(color.GetInk(ColoringTechnique.LaserPrinting).WithDepthReductionMethod(methodOf(color)),
                                                             Colorant.ProcessColorants, DepthReductionMethod.OfProcessColorant),
                 DepthReductionMethod.SelectMethods(null, Colorant.ProcessColorants, DepthReductionMethod.OfProcessColorant));
-            List<byte[][]> rows = new List<byte[][]>();
-            reduction.ReduceRows(capture.Separations, capture.Height / SubsamplesDown, bits => rows.Add(bits.Select(plane => (byte[])plane.Clone()).ToArray()));
-            Assert.AreEqual(capture.Height / SubsamplesDown, reduction.NextRow);
-            return rows;
+        }
+
+        // A band whose input comes in pieces side by side, and a part of the page that starts within a piece, have the bits of
+        // the page.
+        [Test]
+        public void PiecesAndPartsOfAPageHaveTheBitsOfThePage()
+        {
+            SymColor lower, upper;
+            using (Map map = CreateMap(out lower, out upper)) {
+                Capture capture = Draw(map);
+                Func<SymColor, DepthReductionMethod> methodOf = color => (color == lower) ? Areas : Lines;
+                List<byte[][]> page = Reduce(capture, methodOf);
+                int width = capture.Width / SubsamplesAcross;
+
+                // The pieces have the subsamples from 0, 90 and 200 on. The part is the pixels from (7, 3) on.
+                DepthReductionInput[] pieces = { capture.Cut(0, 90), capture.Cut(90, 110), capture.Cut(200, capture.Width - 200) };
+                CompositeDepthReduction reduction = MakeReduction(new Point(7, 3), width - 20, new SubsampleGrid(SubsamplesAcross, SubsamplesDown), methodOf);
+                List<byte[][]> part = reduction.ReduceRows(pieces, 5).Concat(reduction.ReduceRows(pieces, page.Count - 8)).ToList();
+                Assert.AreEqual(page.Count, reduction.NextRow);
+                for (int row = 0; row < part.Count; ++row)
+                    for (int plane = 0; plane < 4; ++plane)
+                        for (int x = 0; x < width - 20; ++x)
+                            Assert.AreEqual(Bit(page[row + 3][plane], x + 7), Bit(part[row][plane], x), "plane {0}, row {1}, pixel {2}", plane, row, x);
+
+                Assert.Throws<ArgumentException>(() => MakeReduction(new Point(0, 0), width, new SubsampleGrid(SubsamplesAcross, SubsamplesDown), methodOf)
+                                                           .ReduceRows(new[] { pieces[0], pieces[2] }, 1), "a gap between the pieces");
+            }
+        }
+
+        // A subsample that covers several result pixels gives each of them its shares and its topmost palette color, and
+        // each has the threshold of its own place, also to the left of the page and above it. The result pixels are those of
+        // the subsamples from column 60 on, on both sides of the left edge of the upper palette color at column 80.
+        [Test]
+        public void SubsampleOfACoarseInputGivesItsSharesToEachOfItsResultPixels()
+        {
+            SymColor lower, upper;
+            using (Map map = CreateMap(out lower, out upper)) {
+                Capture capture = Draw(map);
+                const int across = 3, down = 2;
+                Rectangle pixels = new Rectangle(-31, -7, 200, 40);
+                DepthReductionInput input = new DepthReductionInput(new Point(-71, -4), capture.Separations);
+                byte[][][] bits = MakeReduction(pixels.Location, pixels.Width, new SubsampleGrid(1, 1, across, down), color => (color == lower) ? Areas : Lines)
+                    .ReduceRows(new[] { input }, pixels.Height);
+                for (int row = 0; row < pixels.Height; ++row) {
+                    for (int x = 0; x < pixels.Width; ++x) {
+                        int column = (int)Math.Floor((pixels.X + x) / (double)across) + 71, subsampleRow = (int)Math.Floor((pixels.Y + row) / (double)down) + 4;
+                        int index = subsampleRow * capture.Width + column;
+                        ushort number = capture.Separations.Context[index];
+                        ThresholdMethod method = (number == 0) ? null : (capture.Separations.PaletteColors[number - 1] == lower) ? Areas : Lines;
+                        for (int plane = 0; plane < 4; ++plane) {
+                            int share = capture.Separations.GetPlane(Colorant.ProcessColorants[plane])[index];
+                            Assert.AreEqual(method != null && share >= method.ThresholdAt(pixels.X + x, pixels.Y + row), Bit(bits[row][plane], x), "plane {0}, row {1}, pixel {2}", plane, row, x);
+                        }
+                    }
+                }
+            }
         }
 
         // The bit of a pixel in a row.
@@ -163,6 +225,19 @@ namespace Map_Skia.Tests
                         planes.Add(colorant, plane.Take(pixels).ToArray());
                 }
                 Separations = new ColorantSeparations(Width, Height, planes, separations.Context.Take(pixels).ToArray(), separations.PaletteColors.ToList());
+            }
+
+            // A piece of the capture: the subsamples between two columns.
+            // left, width: the first column and the number of columns.
+            public DepthReductionInput Cut(int left, int width)
+            {
+                Dictionary<Colorant, byte[]> planes = Colorant.ProcessColorants.ToDictionary(colorant => colorant, colorant => CutPlane(Separations.GetPlane(colorant), left, width));
+                return new DepthReductionInput(new Point(left, 0), new ColorantSeparations(width, Height, planes, CutPlane(Separations.Context, left, width), Separations.PaletteColors));
+            }
+
+            private T[] CutPlane<T>(T[] plane, int left, int width)
+            {
+                return Enumerable.Range(0, Height).SelectMany(row => plane.Skip(row * Width + left).Take(width)).ToArray();
             }
 
             // The topmost palette color of the subsample at a point of the map, or null.

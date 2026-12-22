@@ -115,6 +115,7 @@ namespace PurplePen
         {
             MapDisplay newMapDisplay = (MapDisplay) MemberwiseClone();
 
+            newMapDisplay.Changed = null;              // the subscribers show the original.
             newMapDisplay.dimmedBitmap = null;         // clones should not share dimmed bitmaps.
             newMapDisplay.UpdateDimmedBitmap();
 
@@ -172,6 +173,7 @@ namespace PurplePen
         {
             MapDisplay newMapDisplay = (MapDisplay)MemberwiseClone();
 
+            newMapDisplay.Changed = null;              // the subscribers show the original.
             newMapDisplay.dimmedBitmap = null;         // clones should not share dimmed bitmaps.
             newMapDisplay.mapIntensity = 1;
             newMapDisplay.renderingMode = RenderingMode.Colorants;
@@ -511,7 +513,7 @@ namespace PurplePen
 
         // The receiver of the colorant separations of a drawing in the rendering mode Colorants, which gets them with the
         // context layer in place of their composition into the target (RenderOptions.colorantSeparationReceiver), or null.
-        // The four-color route of the TIFF export sets it (ExportBitmap.CreateSeparatedTiff).
+        // The four-color route sets it (FourColorRoute).
         public IColorantSeparationReceiver ColorantSeparationReceiver { get; set; }
 
         // The colorants of the palette stack that the map display draws: the process colorants, and then the spot
