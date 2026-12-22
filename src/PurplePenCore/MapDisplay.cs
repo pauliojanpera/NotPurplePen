@@ -97,7 +97,7 @@ namespace PurplePen
         bool antialiased = false;        // anti-alias (high quality) the map display?
         OverprintMode overprintMode = OverprintMode.None; // the blend mode of the colors in the OCAD map (not the purple of the course on top).
         RenderingMode renderingMode = RenderingMode.Colorants;  // the color configuration of the drawing (RenderingMode).
-        IReadOnlyCollection<Colorant> hiddenColorants = new Colorant[0];  // the colorants whose separations the rendering mode Colorants does not show.
+        IReadOnlyCollection<Colorant> hiddenColorants = new Colorant[0];  // the colorants that the display does not show.
         ColoringTechnique coloringTechnique = ColoringTechnique.PlatePrinting;  // the coloring technique of the drawing (RenderOptions.coloringTechnique).
         ScreenedView screenedView;     // the screened view of the display for a target device, or null.
         bool showBounds = false;       // show symbols bounds (for testing)
@@ -481,8 +481,8 @@ namespace PurplePen
             }
         }
 
-        // The colorants whose colorant separations the rendering mode Colorants does not show. By default, all the
-        // colorants are shown.
+        // The colorants that the display does not show when its drawing has them (IsInDrawing). By default, all the colorants
+        // are shown.
         public IReadOnlyCollection<Colorant> HiddenColorants
         {
             get { return hiddenColorants; }
@@ -519,8 +519,7 @@ namespace PurplePen
         public IColorantSeparationReceiver ColorantSeparationReceiver { get; set; }
 
         // The screened view of the display, which shows the bits that a target device gets, or null for a display that is
-        // not screened. The intensity, the antialiasing, the rendering mode and the hidden colorants of the display do not
-        // apply to it.
+        // not screened. The intensity, the antialiasing and the rendering mode of the display do not apply to it.
         public ScreenedView ScreenedView
         {
             get { return screenedView; }
@@ -538,6 +537,15 @@ namespace PurplePen
         public IReadOnlyList<Colorant> Colorants
         {
             get { return GetColorants(PaletteStack); }
+        }
+
+        // Is a colorant of the palette stack in the drawing of the display, so that the drawing changes when the colorant is
+        // hidden (HiddenColorants)? The rendering mode Colorants has each colorant, and the screened view the process
+        // colorants of its target device. The palette color order has none, as it draws each palette color as one color.
+        // colorant: the colorant.
+        public bool IsInDrawing(Colorant colorant)
+        {
+            return (screenedView != null) ? screenedView.TargetDevice.Colorants.Contains(colorant) : renderingMode == RenderingMode.Colorants;
         }
 
         // The colorants of a palette stack: the process colorants, and then the other colorants of the inks of its palette
