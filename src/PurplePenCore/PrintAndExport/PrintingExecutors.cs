@@ -19,8 +19,8 @@ namespace PurplePen
         // The paper and the margins of the pages that have none of their own.
         protected abstract PrintingPaperSizeWithMargins Paper { get; }
 
-        protected virtual ColorModel ColorModel {
-            get { return ColorModel.RGB; }
+        private ColorModel ColorModel {
+            get { return Settings.GetPageColorModel(); }
         }
 
         private string DocumentTitle {
@@ -117,10 +117,6 @@ namespace PurplePen
             get {
                 return new PrintingPaperSizeWithMargins(PrintingStandards.StandardPaperSizes[PrintingStandards.DefaultEnglishPaperSizeIndex], new PrintingMarginSize(0));
             }
-        }
-
-        protected override ColorModel ColorModel {
-            get { return Settings.ColorModel.Value; }
         }
 
         protected override CoursePrintSettings CreateClassSettings()

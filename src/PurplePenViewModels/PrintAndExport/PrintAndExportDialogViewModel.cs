@@ -667,7 +667,7 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Shows the pages of the output that the tabs show in the print preview.
+        /// Shows the pages of the output that the tabs show in the print preview, in the colors of the color model of the output.
         /// </summary>
         [RelayCommand(CanExecute = nameof(CanPreview))]
         private async Task PreviewAsync()
@@ -678,7 +678,7 @@ namespace PurplePen.ViewModels
             if (result.Status == PrintAndExportStatus.Failed)
                 await ShowErrorAsync(result);
             else
-                await Services.DialogService.ShowDialogAsync(new PrintPreviewDialogViewModel { PrintTarget = printTarget });
+                await Services.DialogService.ShowDialogAsync(new PrintPreviewDialogViewModel { PrintTarget = printTarget, ColorConverter = Settings.GetPageColorModel().GetColorConverter() });
         }
 
         private bool CanPreview => Controller != null && Route.Template.HasPreview && !HasShownObstacle;

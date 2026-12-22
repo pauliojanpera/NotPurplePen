@@ -4,6 +4,7 @@
 // printing takes one, against the pages of the print preview.
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -15,6 +16,7 @@ using PdfSharp.Pdf.IO;
 using PurplePen;
 using PurplePen.Graphics2D;
 using PurplePen.MapModel;
+using PurplePen.ViewModels;
 using SkiaSharp;
 
 namespace PurplePenViewModels.Tests
@@ -64,29 +66,25 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The only content of a page of the PDF is its raster, and the raster is the page that the print preview draws at the same
-        /// resolution, in the colors of the color model.
+        /// The only content of a page of the PDF is its raster, and the raster is the page that the print preview of the dialog draws
+        /// at the same resolution, in the same colors.
         /// </summary>
         /// <param name="colorModel">The color model of the print.</param>
         [TestCase(ColorModel.CMYK)]
         [TestCase(ColorModel.RGB)]
         public async Task RasterIsThePageOfThePreview(ColorModel colorModel)
         {
-            PrintAndExportRequest request = CreateRequest(new RouteSettings { ColorModel = colorModel });
-            using PdfDocument pdf = await PrintAsync(request);
+            using PdfDocument pdf = await PrintAsync(CreateRequest(new RouteSettings { ColorModel = colorModel }));
             Assert.That(pdf.PageCount, Is.EqualTo(1));
             using SKBitmap raster = ReadRaster(pdf.Pages[0]);
-
-            using RecordingPrintTarget preview = new RecordingPrintTarget();
-            Assert.That(openEvent.CreateRunner().DrawPreview(request, preview).Error, Is.Null);
-            using SKBitmap previewPage = DrawPage(preview, raster.Info, colorModel);
+            using SKBitmap previewPage = await DrawPreviewAsync(colorModel, raster.Info);
 
             // A band of the raster cuts the paths that cross its edges, which moves a few of the pixels on the edges of these paths.
             Assert.That(CompareImages(raster, previewPage), Is.LessThan(0.0001));
 
             using RecordingPrintTarget paletteColorOrder = new RecordingPrintTarget();
             PrintCourse(paletteColorOrder, colorModel, RenderingMode.PaletteColorOrder);
-            using SKBitmap pageInPaletteColorOrder = DrawPage(paletteColorOrder, raster.Info, colorModel);
+            using SKBitmap pageInPaletteColorOrder = DrawPage(paletteColorOrder.Pages.Single(), raster.Info, colorModel.GetColorConverter());
             Assert.That(CompareImages(raster, pageInPaletteColorOrder), Is.GreaterThan(0.01), "the spot colorants of the map overprint");
         }
 
@@ -149,19 +147,37 @@ namespace PurplePenViewModels.Tests
             printManager.DoPrinting();
         }
 
-        // Draws the only page of a recording into an image, as the print preview draws it on the screen, with the color conversion
-        // of the color model.
-        // recording: the recording.
+        // Opens the print preview of the course of the requests from the dialog, and draws its only page into an image.
+        // colorModel: the color model that the user selects.
         // info: the size and the format of the image.
-        // colorModel: the color model.
-        private static SKBitmap DrawPage(RecordingPrintTarget recording, SKImageInfo info, ColorModel colorModel)
+        private async Task<SKBitmap> DrawPreviewAsync(ColorModel colorModel, SKImageInfo info)
         {
-            RecordedPrintPage page = recording.Pages.Single();
+            SKBitmap? image = null;
+            openEvent.Answer = viewModel => {
+                PrintPreviewDialogViewModel preview = (PrintPreviewDialogViewModel)viewModel;
+                image = DrawPage(preview.Pages.Single(), info, preview.ColorConverter);
+                return Task.FromResult(true);
+            };
+            PrintAndExportDialogViewModel dialog = new PrintAndExportDialogViewModel(openEvent.Controller, symbolDB, openEvent.Printing, new PrintAndExportMemory(), PrintAndExportPresets.ReadFrom(new UserSettings()),
+                                                                                     new PrintAndExportEventChoices(openEvent.Controller.GetEventDB()), PrintAndExportStart.PrintCourses);
+            dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
+            dialog.ColorTab.ColorModelIndex = (int)colorModel;
+            await dialog.PreviewCommand.ExecuteAsync(null);
+            Assert.That(openEvent.Messages, Is.Empty);
+            return image!;
+        }
+
+        // Draws a recorded page into an image, as the print preview draws it on the screen.
+        // page: the page.
+        // info: the size and the format of the image.
+        // colorConverter: the color conversion, or null for the default one.
+        private static SKBitmap DrawPage(RecordedPrintPage page, SKImageInfo info, IColorConverter? colorConverter)
+        {
             SKBitmap image = new SKBitmap(info);
             using SKCanvas canvas = new SKCanvas(image);
             canvas.Clear(SKColors.White);
             canvas.Scale(info.Width / page.PaperSize.SizeInHundreths.Width);
-            using Skia_GraphicsTarget target = new Skia_GraphicsTarget(canvas, ownCanvas: false, (colorModel == ColorModel.CMYK) ? SwopColorConverter.Instance : null);
+            using Skia_GraphicsTarget target = new Skia_GraphicsTarget(canvas, ownCanvas: false, colorConverter);
             target.PushAntiAliasing(true);
             Assert.That(page.Draw(target), Is.True);
             target.PopAntiAliasing();
