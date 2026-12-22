@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
+using System.Runtime.Intrinsics;
 using System.Threading.Tasks;
 
 namespace PurplePen.MapModel
@@ -125,40 +127,84 @@ namespace PurplePen.MapModel
         // rows: the rows of result pixels of the band.
         public byte[][][] ReduceRows(IReadOnlyList<DepthReductionInput> band, int rows)
         {
-            Rectangle subsamples = grid.GetSubsamples(new Rectangle(firstColumn, nextRow, width, rows));
+            int firstRow = nextRow;
+            Rectangle subsamples = grid.GetSubsamples(new Rectangle(firstColumn, firstRow, width, rows));
             List<ThresholdMethod> methods = new List<ThresholdMethod>();
-            PieceOfRows[] pieces = new PieceOfRows[band.Count];
+            PieceOfBand[] pieces = MakePieces(band, subsamples, methods);
+            ThresholdsOfBand thresholds = new ThresholdsOfBand(methods, new Rectangle(firstColumn, firstRow, width, rows));
+
+            // The method of each process colorant, or -1 when it depends on the palette color of the pixel.
+            int[] methodsOfColorants = Enumerable.Range(0, Colorant.ProcessColorants.Count).Select(k => {
+                int[] methodsOfPaletteColors = pieces.SelectMany(piece => piece.GetMethods(k)).Distinct().ToArray();
+                return (methodsOfPaletteColors.Length == 1) ? methodsOfPaletteColors[0] : -1;
+            }).ToArray();
+
+            // The rows of result pixels of the same subsamples have the same shares, so they are reduced together.
+            byte[][][] bits = new byte[rows][][];
+            Parallel.For(subsamples.Top / grid.SubsamplesDown, subsamples.Bottom / grid.SubsamplesDown, () => (new byte[width], new byte[width]), (rowOfCells, state, buffers) => {
+                (byte[] shares, byte[] thresholdsOfPixels) = buffers;
+                int start = Math.Max(firstRow, rowOfCells * grid.PixelsDown), end = Math.Min(firstRow + rows, (rowOfCells + 1) * grid.PixelsDown);
+                for (int row = start; row < end; ++row)
+                    bits[row - firstRow] = methodsOfColorants.Select(method => new byte[(width + 7) / 8]).ToArray();
+
+                for (int k = 0; k < methodsOfColorants.Length; ++k) {
+                    Array.Clear(shares);
+                    if (pieces.Count(piece => piece.CopyShares(k, start, shares)) == 0)
+                        continue;
+                    for (int row = start; row < end; ++row) {
+                        if (methodsOfColorants[k] < 0) {
+                            foreach (PieceOfBand piece in pieces)
+                                piece.CopyThresholds(k, row, thresholds, thresholdsOfPixels);
+                        }
+                        InkSamples(shares, (methodsOfColorants[k] >= 0) ? thresholds.GetRow(methodsOfColorants[k], row) : thresholdsOfPixels, bits[row - firstRow][k]);
+                    }
+                }
+                return buffers;
+            }, buffers => { });
+
+            nextRow += rows;
+            return bits;
+        }
+
+        // Make the pieces of a band from its input.
+        // band: the pieces of the input.
+        // subsamples: the subsamples of the band, which the pieces hold.
+        // methods: gets the methods of the band, to whose indexes the pieces refer.
+        private PieceOfBand[] MakePieces(IReadOnlyList<DepthReductionInput> band, Rectangle subsamples, List<ThresholdMethod> methods)
+        {
+            PieceOfBand[] pieces = new PieceOfBand[band.Count];
             int right = subsamples.Left, firstPixel = 0;
             for (int i = 0; i < pieces.Length; ++i) {
                 Rectangle piece = band[i].Subsamples;
                 if (piece.Left > right || piece.Top > subsamples.Top || piece.Bottom < subsamples.Bottom)
                     throw new ArgumentException("The pieces of the input of a band hold the subsamples of its result pixels.", nameof(band));
                 right = piece.Right;
-                pieces[i] = new PieceOfRows(this, band[i], firstPixel, methods);
+                pieces[i] = new PieceOfBand(this, band[i], firstPixel, methods);
                 firstPixel = pieces[i].EndPixel;
             }
             if (right < subsamples.Right)
                 throw new ArgumentException("The pieces of the input of a band hold the subsamples of its result pixels.", nameof(band));
+            return pieces;
+        }
 
-            byte[][][] bits = new byte[rows][][];
-            int firstRow = nextRow;
-            Parallel.For(0, rows, () => new byte[methods.Count][], (row, state, thresholds) => {
-                for (int i = 0; i < thresholds.Length; ++i) {
-                    if (thresholds[i] == null)
-                        thresholds[i] = new byte[width];
-                    methods[i].CopyThresholds(firstColumn, firstRow + row, thresholds[i]);
-                }
-
-                bits[row] = new byte[Colorant.ProcessColorants.Count][];
-                for (int k = 0; k < bits[row].Length; ++k)
-                    bits[row][k] = new byte[(width + 7) / 8];
-                foreach (PieceOfRows piece in pieces)
-                    piece.ReduceRow(firstRow + row, thresholds, bits[row]);
-                return thresholds;
-            }, thresholds => { });
-
-            nextRow += rows;
-            return bits;
+        // Set the bits of the result pixels whose share reaches their threshold.
+        // shares, thresholds: the shares and the thresholds of the result pixels of a row.
+        // bits: the bits of the row, all 0.
+        private static void InkSamples(byte[] shares, byte[] thresholds, byte[] bits)
+        {
+            // The first of eight result pixels has the high bit of their byte.
+            Vector128<byte> lastOfEightFirst = Vector128.Create((byte)7, 6, 5, 4, 3, 2, 1, 0, 15, 14, 13, 12, 11, 10, 9, 8);
+            int x = 0;
+            for (; x <= shares.Length - Vector128<byte>.Count; x += Vector128<byte>.Count) {
+                Vector128<byte> isInked = Vector128.GreaterThanOrEqual(Vector128.Create(shares, x), Vector128.Create(thresholds, x));
+                uint bitsOfPixels = Vector128.Shuffle(isInked, lastOfEightFirst).ExtractMostSignificantBits();
+                bits[x >> 3] = (byte)bitsOfPixels;
+                bits[(x >> 3) + 1] = (byte)(bitsOfPixels >> 8);
+            }
+            for (; x < shares.Length; ++x) {
+                if (shares[x] >= thresholds[x])
+                    bits[x >> 3] |= (byte)(0x80 >> (x & 7));
+            }
         }
 
         // The threshold methods of the process colorants for a palette color, which the function asks once.
@@ -188,9 +234,36 @@ namespace PurplePen.MapModel
             return thresholdMethods;
         }
 
+        // The thresholds of the methods of a band. The array of a method tiles the page, so its rows come again in the band.
+        private sealed class ThresholdsOfBand
+        {
+            private readonly int firstRow;
+            private readonly byte[][][] rowsOfMethods;      // For each method, the thresholds in each row of the band until they come again.
+
+            // methods: the methods.
+            // band: the result pixels of the band, from the top left corner of the page.
+            public ThresholdsOfBand(List<ThresholdMethod> methods, Rectangle band)
+            {
+                firstRow = band.Top;
+                rowsOfMethods = methods.Select(method => Enumerable.Range(band.Top, Math.Min(band.Height, method.TileHeight)).Select(row => {
+                    byte[] thresholds = new byte[band.Width];
+                    method.CopyThresholds(band.Left, row, thresholds);
+                    return thresholds;
+                }).ToArray()).ToArray();
+            }
+
+            // The thresholds of a method in the result pixels of a row.
+            // method: the index of the method.
+            // row: the row of the page.
+            public byte[] GetRow(int method, int row)
+            {
+                return rowsOfMethods[method][(row - firstRow) % rowsOfMethods[method].Length];
+            }
+        }
+
         // A piece of the input of a band, as the reduction of its rows reads it: the result pixels in cells of the same
         // subsamples, each a result pixel, or the result pixels across that a subsample covers.
-        private sealed class PieceOfRows
+        private sealed class PieceOfBand
         {
             private readonly SubsampleGrid grid;
             private readonly Rectangle subsamples;
@@ -201,12 +274,12 @@ namespace PurplePen.MapModel
             private readonly int[] columnsOfCells;      // For each cell, its first subsample across, from the left of the piece.
             private readonly int[] endsOfCells;         // For each cell, the result pixel after its last.
 
-            // Make the piece of the rows of a band.
+            // Make the piece of a band.
             // reduction: the function that reduces the band.
             // input: the piece of the input.
             // firstPixel: the first result pixel across of the piece, from the first of the band.
             // methods: the methods of the band, which gets those of the piece that it does not have.
-            public PieceOfRows(CompositeDepthReduction reduction, DepthReductionInput input, int firstPixel, List<ThresholdMethod> methods)
+            public PieceOfBand(CompositeDepthReduction reduction, DepthReductionInput input, int firstPixel, List<ThresholdMethod> methods)
             {
                 grid = reduction.grid;
                 subsamples = input.Subsamples;
@@ -250,49 +323,69 @@ namespace PurplePen.MapModel
                 get { return (endsOfCells.Length > 0) ? endsOfCells[endsOfCells.Length - 1] : firstPixel; }
             }
 
-            // Reduce the result pixels of the piece in a row.
-            // row: the row of the page.
-            // thresholds: the thresholds of each method of the band in the row.
-            // bits: gets the bits of each process colorant.
-            public void ReduceRow(int row, byte[][] thresholds, byte[][] bits)
+            // The indexes of the methods of a process colorant for the numbers of the context layer.
+            // k: the index of the process colorant.
+            public IEnumerable<int> GetMethods(int k)
             {
-                int across = grid.SubsamplesAcross, down = grid.SubsamplesDown, count = across * down;
-                int firstSubsample = (grid.GetSubsamples(new Rectangle(0, row, 1, 1)).Top - subsamples.Top) * subsamples.Width;
+                return methodsOfNumbers.Where((method, i) => i % planes.Length == k);
+            }
 
+            // Copy the shares of a process colorant in the result pixels of the piece in a row: the mean share of the subsamples
+            // of each, rounded. Returns false, and copies nothing, when they have none.
+            // k: the index of the process colorant.
+            // row: the row of the page.
+            // shares: gets the shares that are more than 0, for the result pixels from the first of the band.
+            public bool CopyShares(int k, int row, byte[] shares)
+            {
+                if (planes[k] == null)
+                    return false;
+                ReadOnlySpan<byte> subsamplesOfRow = planes[k].AsSpan(FirstSubsample(row), grid.SubsamplesDown * subsamples.Width);
+                if (subsamplesOfRow.IndexOfAnyExcept((byte)0) < 0)
+                    return false;
+
+                int count = grid.SubsamplesAcross * grid.SubsamplesDown;
                 int start = firstPixel;
                 for (int cell = 0; cell < columnsOfCells.Length; ++cell) {
-                    int at = firstSubsample + columnsOfCells[cell], end = endsOfCells[cell];
-                    int topmost = -1;
-                    for (int k = 0; k < planes.Length; ++k) {
-                        byte[] plane = planes[k];
-                        if (plane == null)
-                            continue;
-
-                        int sum = 0;
-                        for (int j = 0, rowAt = at; j < down; ++j, rowAt += subsamples.Width) {
-                            for (int i = 0; i < across; ++i)
-                                sum += plane[rowAt + i];
-                        }
-                        if (sum == 0)
-                            continue;
-
-                        if (topmost < 0) {
-                            for (int j = 0, rowAt = at; j < down; ++j, rowAt += subsamples.Width) {
-                                for (int i = 0; i < across; ++i)
-                                    topmost = Math.Max(topmost, context[rowAt + i]);
-                            }
-                        }
-
-                        // The mean share, rounded, reaches the threshold when the rounded sum reaches it in each subsample.
-                        int roundedSum = sum + count / 2;
-                        byte[] thresholdsOfRow = thresholds[methodsOfNumbers[topmost * planes.Length + k]], bitsOfRow = bits[k];
-                        for (int x = start; x < end; ++x) {
-                            if (roundedSum >= thresholdsOfRow[x] * count)
-                                bitsOfRow[x >> 3] |= (byte)(0x80 >> (x & 7));
-                        }
+                    int sum = 0;
+                    for (int at = columnsOfCells[cell]; at < subsamplesOfRow.Length; at += subsamples.Width) {
+                        for (int i = 0; i < grid.SubsamplesAcross; ++i)
+                            sum += subsamplesOfRow[at + i];
                     }
+                    int end = endsOfCells[cell];
+                    if (sum != 0)
+                        shares.AsSpan(start, end - start).Fill((byte)((sum + count / 2) / count));
                     start = end;
                 }
+                return true;
+            }
+
+            // Copy the thresholds of a process colorant in the result pixels of the piece in a row, each from the method of its
+            // topmost palette color.
+            // k: the index of the process colorant.
+            // row: the row of the page.
+            // thresholds: the thresholds of the methods of the band.
+            // thresholdsOfPixels: gets the thresholds, for the result pixels from the first of the band.
+            public void CopyThresholds(int k, int row, ThresholdsOfBand thresholds, byte[] thresholdsOfPixels)
+            {
+                ReadOnlySpan<ushort> contextOfRow = context.AsSpan(FirstSubsample(row), grid.SubsamplesDown * subsamples.Width);
+                int start = firstPixel;
+                for (int cell = 0; cell < columnsOfCells.Length; ++cell) {
+                    int topmost = 0;
+                    for (int at = columnsOfCells[cell]; at < contextOfRow.Length; at += subsamples.Width) {
+                        for (int i = 0; i < grid.SubsamplesAcross; ++i)
+                            topmost = Math.Max(topmost, contextOfRow[at + i]);
+                    }
+                    int end = endsOfCells[cell];
+                    Array.Copy(thresholds.GetRow(methodsOfNumbers[topmost * planes.Length + k], row), start, thresholdsOfPixels, start, end - start);
+                    start = end;
+                }
+            }
+
+            // The place in a plane of the first subsample of a row of result pixels.
+            // row: the row of the page.
+            private int FirstSubsample(int row)
+            {
+                return (grid.GetSubsamples(new Rectangle(0, row, 1, 1)).Top - subsamples.Top) * subsamples.Width;
             }
         }
     }

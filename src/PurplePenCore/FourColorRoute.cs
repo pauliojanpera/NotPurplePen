@@ -29,7 +29,7 @@ namespace PurplePen
         private const int TileWidth = 2048, TileHeight = 512;
 
         // The most subsamples of a band of a coarse input.
-        private const int MaxCoarseSubsamples = 6 << 20;
+        private const int MaxSubsamplesOfCoarseBand = 6 << 20;
 
         private readonly MapDisplay mapDisplay;
         private readonly DeviceProfile device;
@@ -53,11 +53,12 @@ namespace PurplePen
             this.mapDisplay.Printing = true;
             this.mapDisplay.AntiAliasWhenPrinting = false;
 
-            // The map in inches, turned on request, in result pixels.
-            SizeF inches = GetInches(page, scaleRatio);
-            mapToPixels = Geometry.CreateInvertedRectangleTransform(page, new RectangleF(new PointF(0, 0), inches));
+            // The map in inches from the top left corner of the page, turned on request, in result pixels.
+            float inchesOfUnit = 1 / 25.4F / scaleRatio;
+            mapToPixels = new Matrix(1, 0, 0, 1, -page.Left, -page.Bottom);
+            mapToPixels.Multiply(new Matrix(inchesOfUnit, 0, 0, -inchesOfUnit, 0, 0), MatrixOrder.Append);
             if (turned)
-                mapToPixels.Multiply(new Matrix(0, 1, -1, 0, inches.Height, 0), MatrixOrder.Append);
+                mapToPixels.Multiply(new Matrix(0, 1, -1, 0, page.Height * inchesOfUnit, 0), MatrixOrder.Append);
             mapToPixels.Multiply(new Matrix(device.SamplesPerInchAcross, 0, 0, device.SamplesPerInchDown, 0, 0), MatrixOrder.Append);
 
             Func<Colorant, DepthReductionMethod> defaultOfColorant = colorant =>
@@ -79,7 +80,7 @@ namespace PurplePen
         // device, page, scaleRatio, turned: as the route takes them.
         public static Size GetPageSize(DeviceProfile device, RectangleF page, float scaleRatio, bool turned)
         {
-            SizeF inches = GetInches(page, scaleRatio);
+            SizeF inches = new SizeF(page.Width / 25.4F / scaleRatio, page.Height / 25.4F / scaleRatio);
             if (turned)
                 inches = new SizeF(inches.Height, inches.Width);
             return new Size((int)Math.Ceiling(inches.Width * device.SamplesPerInchAcross), (int)Math.Ceiling(inches.Height * device.SamplesPerInchDown));
@@ -103,15 +104,18 @@ namespace PurplePen
             }, receiveBand, throwOnCancel);
         }
 
-        // Reduce result pixels with an input whose subsamples cover several result pixels each, for a view that shows them too
-        // small to be told apart. The bits have the thresholds of the device, and the edges of the drawing are as coarse as
-        // the subsamples.
+        // Reduce result pixels with a coarse input, for a view that shows them too small to be told apart: each of its
+        // subsamples covers one or more result pixels whole. The bits have the thresholds of the device, and the edges of the
+        // drawing are as coarse as the subsamples.
         // pixels, receiveBand, throwOnCancel: as in the reduction to the bits that the device gets.
-        // pixelsOfSubsample: the result pixels that a subsample covers, across and down.
-        public void ReduceCoarsely(Rectangle pixels, Size pixelsOfSubsample, Action<Rectangle, byte[][][]> receiveBand, Action throwOnCancel = null)
+        // subsamples: the number of the subsamples of the input, which the time of the drawing follows. The input has about
+        //   as many, nearly square, or one to a result pixel when there are fewer of those.
+        public void ReduceCoarsely(Rectangle pixels, int subsamples, Action<Rectangle, byte[][][]> receiveBand, Action throwOnCancel = null)
         {
-            SubsampleGrid grid = new SubsampleGrid(1, 1, pixelsOfSubsample.Width, pixelsOfSubsample.Height);
-            int bandHeight = Math.Max(1, MaxCoarseSubsamples / grid.GetSubsamples(pixels).Width) * pixelsOfSubsample.Height;
+            double inchesOfSubsample = Math.Sqrt((double)pixels.Width / device.SamplesPerInchAcross * pixels.Height / device.SamplesPerInchDown / subsamples);
+            SubsampleGrid grid = new SubsampleGrid(1, 1, Math.Max(1, (int)Math.Round(inchesOfSubsample * device.SamplesPerInchAcross)),
+                                                         Math.Max(1, (int)Math.Round(inchesOfSubsample * device.SamplesPerInchDown)));
+            int bandHeight = Math.Max(1, MaxSubsamplesOfCoarseBand / grid.GetSubsamples(pixels).Width) * grid.PixelsDown;
             Reduce(pixels, grid, bandHeight, band => new List<Rectangle> { band }, receiveBand, throwOnCancel);
         }
 
@@ -176,12 +180,6 @@ namespace PurplePen
             Ink ink = color.GetInk(ColoringTechnique.LaserPrinting);
             DepthReductionMethod method = (ink != null && methods != null) ? methods.GetMethodOfPaletteColor(color) : null;
             return (method != null) ? ink.WithDepthReductionMethod(method) : ink;
-        }
-
-        // The size of a page of the map in print, in inches.
-        private static SizeF GetInches(RectangleF page, float scaleRatio)
-        {
-            return new SizeF(page.Width / 25.4F / scaleRatio, page.Height / 25.4F / scaleRatio);
         }
 
         // The subsamples of a result pixel in a direction in which the device has a number of samples to an inch.

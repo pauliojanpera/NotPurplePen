@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Numerics;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Threading.Tasks;
 
 using PurplePen.MapModel;
@@ -21,9 +22,13 @@ namespace PurplePen
         // be told apart, and the input of the reduction follows the resolution of the view.
         private const double MaxExactPixels = 1;
 
-        // The subsamples of a coarse input that a pixel of the view covers in a direction in which it covers as many result
-        // pixels.
-        private const int CoarseSubsamplesOfPixel = 4;
+        // The subsamples of a coarse input to a pixel of the view. The time of a drawing follows the pixels of the view, and a
+        // map that fills only a part of the view is drawn finer.
+        private const int CoarseSubsamplesOfPixel = 16;
+
+        // The lock of the drawings. Each of them uses all the processors, so a viewer that starts several of them at a time
+        // gets them one after another.
+        private static readonly object drawingLock = new object();
 
         // Make a screened view.
         // targetDevice: the device.
@@ -52,6 +57,21 @@ namespace PurplePen
         // throwOnCancel: called now and then to throw if the drawing is to stop, or null.
         public void Draw(MapDisplay mapDisplay, IGraphicsTarget target, RectangleF area, float pixelSize, IColorConverter colorConverter, Action throwOnCancel)
         {
+            while (!Monitor.TryEnter(drawingLock, 50))
+                throwOnCancel?.Invoke();
+            try {
+                using (IGraphicsBitmap bitmap = DrawBitmap(mapDisplay, area, pixelSize, colorConverter, throwOnCancel))
+                    target.DrawBitmap(bitmap, area, BitmapScaling.NearestNeighbor);
+            }
+            finally {
+                Monitor.Exit(drawingLock);
+            }
+        }
+
+        // Draw an area of the map into a bitmap with the pixels of the view.
+        // mapDisplay, area, pixelSize, colorConverter, throwOnCancel: as in the drawing onto a graphics target.
+        private IGraphicsBitmap DrawBitmap(MapDisplay mapDisplay, RectangleF area, float pixelSize, IColorConverter colorConverter, Action throwOnCancel)
+        {
             Size size = new Size(Math.Max(1, (int)Math.Round(area.Width / pixelSize)), Math.Max(1, (int)Math.Round(area.Height / pixelSize)));
             FourColorRoute route = new FourColorRoute(mapDisplay, TargetDevice, Page, ScaleRatio, false, mapDisplay.GetDepthReductionMethodSource(Methods));
             RectangleF areaInPixels = Geometry.TransformRectangle(route.MapToPixels, area);
@@ -65,18 +85,9 @@ namespace PurplePen
                 if (light.PixelsAcross * light.PixelsDown <= MaxExactPixels)
                     route.Reduce(pixels, light.Add, throwOnCancel);
                 else
-                    route.ReduceCoarsely(pixels, new Size(PixelsOfCoarseSubsample(light.PixelsAcross), PixelsOfCoarseSubsample(light.PixelsDown)), light.Add, throwOnCancel);
+                    route.ReduceCoarsely(pixels, CoarseSubsamplesOfPixel * size.Width * size.Height, light.Add, throwOnCancel);
             }
-
-            using (IGraphicsBitmap bitmap = light.ToBitmap())
-                target.DrawBitmap(bitmap, area, BitmapScaling.NearestNeighbor);
-        }
-
-        // The result pixels that a subsample of a coarse input covers in a direction.
-        // pixelsOfViewPixel: the result pixels that a pixel of the view covers in the direction.
-        private static int PixelsOfCoarseSubsample(double pixelsOfViewPixel)
-        {
-            return Math.Max(1, (int)Math.Round(pixelsOfViewPixel / CoarseSubsamplesOfPixel));
+            return light.ToBitmap();
         }
 
         public bool Equals(ScreenedView other)
