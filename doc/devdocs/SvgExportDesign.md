@@ -1558,9 +1558,8 @@ figures of the problem again, are in [`SvgHatchingOverlap/`](project-coordinatio
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Ink in the overlaps, against one hatching | +60 % | +39 % | +27 % | +18 % | +9.4 % | +7.7 % | +5.0 % |
 
-Printing on Windows rasterizes each page with the Skia target, anti-aliased, at up to 720 dots per inch
-(`WindowsPrinter.MaxRasterDpi`), where the overlaps carry 7.7 % more ink; printing on Linux and macOS hands a PDF made
-by the PDF target to the system, whose rasterizer decides.
+Printing rasterizes each page with the Skia target, anti-aliased, at up to 720 dots per inch
+(`PageRasterizer.MaxDpi`), where the overlaps carry 7.7 % more ink.
 - **Area 1 of `suo.ocd`** turns its hatching by 179.9° about the map's origin, so its lines are not the others' and do
   not double with them: an area laid out in another frame keeps its own grid, as the map defines it.
 - **Where two areas only touch.** The Skia target clips without smoothing (`SKCanvas.ClipPath` without anti-aliasing),

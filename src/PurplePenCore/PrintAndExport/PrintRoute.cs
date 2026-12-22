@@ -83,7 +83,6 @@ namespace PurplePen
 
         // The route templates, the ones of a content and a destination in the order in which the user sees them.
         public static IReadOnlyList<RouteTemplate> All { get; } = CreatePrinterRoutes("system-raster", PrintFormat.Raster, PrintHandoff.Raster)
-            .Concat(CreatePrinterRoutes("system-pdf", PrintFormat.Pdf, PrintHandoff.Vector))
             .Concat(CreatePageFileRoutes())
             .Concat(CreateDataFileRoutes())
             .ToArray();
@@ -102,7 +101,7 @@ namespace PurplePen
 
         // The routes that print each content on the printer of the operating system.
         // id: the identifier of the routes.
-        // format: the format in which the printing of the operating system takes the pages.
+        // format: the format in which the printer gets the pages.
         // handoff: the form of the pages in the format.
         private static IEnumerable<RouteTemplate> CreatePrinterRoutes(string id, PrintFormat format, PrintHandoff handoff)
         {

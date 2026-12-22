@@ -5,9 +5,9 @@
 //
 // Unlike the WinForms version, pages are drawn with Skia rather than GDI+, because
 // everything else in the Avalonia app (bitmaps, fonts, font fallback, text metrics) is
-// Skia-based. Each page is rendered with Skia into horizontal bands of a bitmap at (up
-// to) the printer's resolution, and the bands are drawn onto the printer's Graphics.
-// The output is therefore always raster.
+// Skia-based. Each page is drawn into a raster, as on the other platforms (PageRasterizer),
+// and the bands of the raster are drawn onto the printer's Graphics. The output is
+// therefore always raster.
 //
 // Only compiled when targeting Windows (see AvPurplePen.csproj).
 
@@ -31,16 +31,6 @@ namespace AvPurplePen.Platform.Windows
     /// </summary>
     internal class WindowsPrinter : IPrintingTarget
     {
-        // Pages are rasterized at the printer resolution, divided by the smallest whole number
-        // that brings it to at most this, so each raster pixel covers a whole number of printer dots.
-        private const float MaxRasterDpi = 720F;
-
-        // The resolution to assume if the printer can't be queried.
-        private const float DefaultRasterDpi = 600F;
-
-        // The maximum size of a band bitmap, in bytes. Larger pages are rendered in several bands.
-        private const long MaxBandBytes = 48L * 1024 * 1024;
-
         private readonly PrinterSettings printerSettings;
         private readonly ColorModel colorModel;
         private string documentTitle = "";
@@ -97,11 +87,11 @@ namespace AvPurplePen.Platform.Windows
             // Always check if the printer is valid before querying
             if (printerSettings.IsValid) {
                 using (Graphics g = printerSettings.CreateMeasurementGraphics()) {
-                    return RasterDpi(Math.Max(g.DpiX, g.DpiY));
+                    return CreateRasterizer(g).Dpi;
                 }
             }
             else {
-                return DefaultRasterDpi;
+                return new PageRasterizer(colorModel).Dpi;
             }
         }
 
@@ -161,8 +151,7 @@ namespace AvPurplePen.Platform.Windows
             // (0,0) is the top-left corner of the paper. The units are hundredths of an inch.
             g.TranslateTransform(-e.PageSettings.HardMarginX, -e.PageSettings.HardMarginY);
 
-            float dpi = RasterDpi(Math.Max(g.DpiX, g.DpiY));
-            DrawRasterizedPage(g, page, dpi);
+            DrawRasterizedPage(g, page);
 
             // Update page count.
             ++currentPage;
@@ -173,63 +162,31 @@ namespace AvPurplePen.Platform.Windows
 #endif
         }
 
-        // Render a page with Skia, a horizontal band at a time, and draw the bands onto
-        // the printer's graphics. The page is drawn once for each band.
+        // Draw the raster of a page onto the printer's graphics.
         // g: the printer graphics, transformed so (0,0) is the top-left of the paper, in hundredths of an inch.
         // page: the page to print; it draws in hundredths of an inch from the top-left of the paper.
-        // dpi: the resolution to render at.
-        private void DrawRasterizedPage(Graphics g, DocumentPage page, float dpi)
+        private void DrawRasterizedPage(Graphics g, DocumentPage page)
         {
-            float pixelsPerHundredth = dpi / 100F;
-            int pixelWidth = Math.Max(1, (int)Math.Ceiling(page.PaperSize.SizeInHundreths.Width * pixelsPerHundredth));
-            int pixelHeight = Math.Max(1, (int)Math.Ceiling(page.PaperSize.SizeInHundreths.Height * pixelsPerHundredth));
-            int bandHeight = (int)Math.Clamp(MaxBandBytes / (pixelWidth * 4L), 1, pixelHeight);
-
-            IColorConverter? colorConverter = (colorModel == ColorModel.CMYK) ? SwopColorConverter.Instance : null;
-
             // Each raster pixel covers a whole number of printer dots, so nearest-neighbor scaling
             // is exact and keeps the band edges from blending into each other.
             g.InterpolationMode = InterpolationMode.NearestNeighbor;
             g.PixelOffsetMode = PixelOffsetMode.Half;
 
-            // Bgra8888 has the same memory layout as GDI+ 32bpp formats, so GDI+ can use the pixels directly.
-            SKImageInfo bandInfo = new SKImageInfo(pixelWidth, bandHeight, SKColorType.Bgra8888, SKAlphaType.Premul);
-            using (SKBitmap bandBitmap = new SKBitmap(bandInfo))
-            using (SKCanvas canvas = new SKCanvas(bandBitmap)) {
-                for (int bandTop = 0; bandTop < pixelHeight; bandTop += bandHeight) {
-                    int bandRows = Math.Min(bandHeight, pixelHeight - bandTop);
-
-                    // Render the band: page coordinates are hundredths of an inch, with the band's top at the top of the bitmap.
-                    canvas.ResetMatrix();
-                    canvas.Clear(SKColors.White);
-                    canvas.Scale(pixelsPerHundredth);
-                    canvas.Translate(0, -bandTop / pixelsPerHundredth);
-                    using (Skia_GraphicsTarget grTarget = new Skia_GraphicsTarget(canvas, false, colorConverter)) {
-                        grTarget.PushAntiAliasing(true);
-                        page.DrawPage(grTarget);
-                        grTarget.PopAntiAliasing();
-                    }
-                    canvas.Flush();
-
-                    // Draw the band onto the printer. The band is opaque, so its alpha is ignored. The GDI+ bitmap
-                    // uses the Skia pixels without copying, so it must be disposed before the band is reused.
-                    using (Bitmap gdiBand = new Bitmap(pixelWidth, bandRows, bandBitmap.RowBytes, PixelFormat.Format32bppRgb, bandBitmap.GetPixels())) {
-                        RectangleF destRect = new RectangleF(0, bandTop / pixelsPerHundredth, pixelWidth / pixelsPerHundredth, bandRows / pixelsPerHundredth);
-                        g.DrawImage(gdiBand, destRect, new RectangleF(0, 0, pixelWidth, bandRows), GraphicsUnit.Pixel);
-                    }
+            CreateRasterizer(g).Rasterize(page.PaperSize, page.DrawPage, (band, destRect) => {
+                // On Windows, Skia bitmaps have the same memory layout as GDI+ 32bpp formats, so GDI+ can use the
+                // pixels directly. The band is opaque, so its alpha is ignored.
+                SKBitmap pixels = ((Skia_Bitmap)band).Bitmap;
+                using (Bitmap gdiBand = new Bitmap(pixels.Width, pixels.Height, pixels.RowBytes, PixelFormat.Format32bppRgb, pixels.GetPixels())) {
+                    g.DrawImage(gdiBand, destRect, new RectangleF(0, 0, pixels.Width, pixels.Height), GraphicsUnit.Pixel);
                 }
-            }
+            });
         }
 
-        // The resolution to rasterize pages at for a printer resolution: the printer resolution
-        // divided by the smallest whole number that brings it to at most MaxRasterDpi.
-        private static float RasterDpi(float printerDpi)
+        // Create the rasterizer for the resolution of a printer.
+        // g: the printer graphics.
+        private PageRasterizer CreateRasterizer(Graphics g)
         {
-            if (printerDpi <= 0)
-                return DefaultRasterDpi;
-
-            int divisor = Math.Max(1, (int)Math.Ceiling(printerDpi / MaxRasterDpi));
-            return printerDpi / divisor;
+            return new PageRasterizer(colorModel, Math.Max(g.DpiX, g.DpiY));
         }
 
         // Get the WinForms PaperSize object corresponding to the given PrintingPaperSize.

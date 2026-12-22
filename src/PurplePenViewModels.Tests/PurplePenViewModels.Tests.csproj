@@ -10,6 +10,8 @@
     <ProjectReference Include="..\PurplePenViewModels\PurplePenViewModels.csproj" />
     <!-- Used for real page recordings (RecordingGraphicsTarget) in the print preview tests, and to draw the pages and the files of the print and export tests. -->
     <ProjectReference Include="..\MapModel\Map_SkiaStd\Map_SkiaStd.csproj" />
+    <!-- Used to write and to read the PDF that a printing takes. -->
+    <ProjectReference Include="..\MapModel\Map_PDF\Map_PDF.csproj" />
   </ItemGroup>
 
   <ItemGroup>

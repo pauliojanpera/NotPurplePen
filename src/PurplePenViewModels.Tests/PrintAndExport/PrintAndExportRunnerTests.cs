@@ -46,6 +46,7 @@ namespace PurplePenViewModels.Tests
             runner = new PrintAndExportRunner(controller, new SymbolDB(Util.GetFileInAppDirectory("symbols.xml")), printing);
             openEvent.DeleteWrittenFiles();
             userInterface.Calls.Clear();
+            userInterface.IsCancelled = false;
         }
 
         /// <summary>Closes the event.</summary>
@@ -90,6 +91,35 @@ namespace PurplePenViewModels.Tests
             Assert.That(result.Files, Is.Empty);
             Assert.That(printing.Jobs, Has.Count.EqualTo(1));
             Assert.That(userInterface.Calls, Is.Empty);
+        }
+
+        /// <summary>A printing that takes a PDF shows its progress before each page, when the request asks for it.</summary>
+        [Test]
+        public async Task PrintingShowsItsProgress()
+        {
+            PrintAndExportRequest request = CreateRequest(PrintContent.Courses);
+            request.RouteSettings.Copies = 2;
+            request.ShowsProgress = true;
+            PrintAndExportResult result = await runner.RunAsync(request);
+
+            Assert.That(result.Status, Is.EqualTo(PrintAndExportStatus.Completed));
+            Assert.That(printing.Jobs, Has.Count.EqualTo(1));
+            Assert.That(userInterface.Calls, Is.EqualTo(new[] { "ShowProgressDialog", "UpdateProgressDialog", "UpdateProgressDialog", "EndProgressDialog" }));
+        }
+
+        /// <summary>A printing that the user cancels while its pages are drawn prints nothing.</summary>
+        [Test]
+        public async Task CancelledPrintingPrintsNothing()
+        {
+            userInterface.IsCancelled = true;
+            PrintAndExportRequest request = CreateRequest(PrintContent.Courses);
+            request.ShowsProgress = true;
+            PrintAndExportResult result = await runner.RunAsync(request);
+
+            Assert.That(result.Status, Is.EqualTo(PrintAndExportStatus.Failed));
+            Assert.That(result.Error.Message, Is.EqualTo(MiscText.CancelledByUser));
+            Assert.That(printing.Jobs, Is.Empty);
+            Assert.That(userInterface.Calls, Is.EqualTo(new[] { "ShowProgressDialog", "UpdateProgressDialog", "EndProgressDialog" }));
         }
 
         /// <summary>An error of an export comes back in the result.</summary>
@@ -293,10 +323,15 @@ namespace PurplePenViewModels.Tests
             /// <summary>The names of the calls.</summary>
             public List<string> Calls { get; } = new List<string>();
 
+            /// <summary>Whether the user has cancelled what shows its progress.</summary>
+            public bool IsCancelled { get; set; }
+
             /// <inheritdoc/>
             protected override object? Invoke(MethodInfo? method, object?[]? arguments)
             {
                 Calls.Add(method!.Name);
+                if (method.Name == nameof(IUserInterface.UpdateProgressDialog))
+                    return IsCancelled;
                 Type type = method.ReturnType;
                 if (type == typeof(Task))
                     return Task.CompletedTask;

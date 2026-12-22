@@ -1294,7 +1294,7 @@ namespace PurplePen
         // Print to a printer, through the platform's printing support. The print function draws the document onto the
         // IPrintingTarget passed to it and returns success or failure, e.g.
         //     target => controller.PrintDescriptions(target, settings, paperSizeWithMargins)
-        // If documentPrinting.PrintUsingPdf is true, the document is drawn into a temporary PDF file, which is then
+        // If documentPrinting.PrintUsingPdf is true, the rasters of the pages go into a temporary PDF file, which is then
         // printed with documentPrinting.PrintPdfAsync and deleted. Otherwise, it is drawn onto documentPrinting.GetPrintingTarget.
         // colorModel: the color model used to render the pages.
         // Returns success or failure; any errors are already reported to the user. Cancelling the print isn't a failure.
@@ -1318,7 +1318,7 @@ namespace PurplePen
                 if (!HandleExceptions(() => Directory.CreateDirectory(tempDirectory), MiscText.CannotPrint, documentTitle))
                     return false;
 
-                if (!print(new PdfPrintTarget(pdfPath, cmykMode: colorModel == ColorModel.CMYK)))
+                if (!print(new RasterPdfPrintTarget(pdfPath, colorModel)))
                     return false;
 
                 try {
