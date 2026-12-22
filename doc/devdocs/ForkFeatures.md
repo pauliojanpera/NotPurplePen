@@ -64,6 +64,7 @@ NotPurplePen draws each page that goes to the printer into a raster, with Skia a
 - **The resolution** is that of the printer, divided by the smallest whole number that brings it to at most 720 dpi, so each pixel covers a whole number of printer dots. When the resolution of the printer is not known, it is 600 dpi.
 - **The colors** are RGB. With the color model CMYK, the CMYK values of the colors convert with the SWOP profile.
 - **The transport.** On Windows, GDI takes the rasters. On Linux and macOS, a PDF carries them: the only content of each page is its raster, as one image (`RasterPdfPrintTarget`). The print portal of the desktop (XDG) takes the PDF on Linux, and PDFKit takes it on macOS. Both ask for the printer after they get the PDF, so its rasters have 600 dpi.
+- **The paper.** On Linux and macOS, the print dialog of the operating system starts with the paper and the orientation of the first page, so the map prints at its scale. On Linux, this is so when the page has a standard paper size, and on macOS, when the printer has the paper. In the other cases, the dialog starts with its default paper. When the user selects another paper on Linux, the printing system can scale the page to it.
 - **The progress.** While NotPurplePen makes the PDF, a window shows the page that it draws, and the user can cancel the printing. On Windows, the window of the operating system does this.
 
 ## The SVG export
