@@ -23,18 +23,13 @@ namespace PurplePen
 
         public PrintDestinationKind Kind { get; }
 
-        // The format that the destination takes: the format of the files, or the form in which the printing of the operating
-        // system takes the pages, Raster or Pdf.
+        // The format that the destination takes: the format of the files, or the one in which the printer gets the pages.
         public PrintFormat Format { get; }
 
         public string Id { get; }
 
-        // The printer of the operating system.
-        // documentPrinting: the printing of the platform.
-        public static PrintDestination OfPrinter(IDocumentPrinting documentPrinting)
-        {
-            return new PrintDestination(PrintDestinationKind.Printer, documentPrinting.PrintUsingPdf ? PrintFormat.Pdf : PrintFormat.Raster);
-        }
+        // The printer of the operating system, which gets the rasters of the pages on each platform (PageRasterizer).
+        public static PrintDestination Printer { get; } = new PrintDestination(PrintDestinationKind.Printer, PrintFormat.Raster);
 
         // Files of a format.
         // format: the format.

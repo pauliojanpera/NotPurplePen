@@ -48,7 +48,6 @@ namespace PurplePenViewModels.Tests
                 { typeof(IPathGeometry), new Skia_PathGeometry() },
                 { typeof(IFontSubsetProvider), new SkiaFontSubsetProvider() },
                 { typeof(IFileLoaderProvider), new SkiaFileLoaderProvider() },
-                { typeof(IPdfWriter), new StandInPdfWriter() },
             };
             Services.RegisterServiceProvider(this);
             otherTextMetrics = MapUtil.TextMetricsProvider;
@@ -87,6 +86,9 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>The printing of the platform, or null.</summary>
         public StandInPrinting? Printing { get; set; }
+
+        /// <summary>The writer of PDF files, at first the stand-in.</summary>
+        public IPdfWriter PdfWriter { get; set; } = new StandInPdfWriter();
 
         /// <summary>The view model of the main window.</summary>
         public MainWindowViewModel ViewModel { get; }
@@ -159,7 +161,9 @@ namespace PurplePenViewModels.Tests
 
         object? IServiceProvider.GetService(Type serviceType)
         {
-            return (serviceType == typeof(IDocumentPrinting)) ? Printing : services.GetValueOrDefault(serviceType);
+            if (serviceType == typeof(IDocumentPrinting))
+                return Printing;
+            return (serviceType == typeof(IPdfWriter)) ? PdfWriter : services.GetValueOrDefault(serviceType);
         }
 
         Task<bool> IDialogService.ShowDialogAsync<TViewModel>(TViewModel viewModel)

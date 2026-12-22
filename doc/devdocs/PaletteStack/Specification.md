@@ -354,7 +354,7 @@ Figure 7. An illustrative comparison: a green of cyan and yellow overlaps a blue
 
 ### The encodings and the channels
 
-- An encoding writes the drawing for one channel. A channel is an output for which an encoding writes. The rendering channels of the work are Skia, PDF and SVG. The printing draws the pages with Skia on Windows, and as PDF on Linux and macOS.
+- An encoding writes the drawing for one channel. A channel is an output for which an encoding writes. The rendering channels of the work are Skia, PDF and SVG. The printing draws the pages with Skia.
 - An encoding writes its channel directly, and not through `IGraphicsTarget`. The SVG encoding writes SVG, the PDF encoding writes the objects of PdfSharp, and the Skia encoding writes an `SKCanvas`. The vocabulary of a channel belongs to its encoding. A shared drawing interface would level it to the subset that all the channels share.
 - An encoding chooses the channel conversions of `Map` that its channel can use, and it writes their results in the vocabulary of its channel. Its own conversions are only the conversions into that vocabulary, for example into SVG elements and attributes, PDF operators and resources, or Skia objects, and the adaptations to the deviations of its channel that no general conversion covers. An encoding does not keep the results of its own conversions.
 - When an encoding needs information, `Map` keeps it, and the encoding recognizes no structure. Where the implementation of a channel does not agree with the ideal form, the encoding chooses a channel conversion of `Map`, for example a polyline.

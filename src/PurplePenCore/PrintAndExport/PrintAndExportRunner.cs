@@ -32,7 +32,7 @@ namespace PurplePen
         {
             IEnumerable<PrintDestination> destinations = Enum.GetValues<PrintFormat>().Select(PrintDestination.OfFiles);
             if (documentPrinting != null)
-                destinations = destinations.Prepend(PrintDestination.OfPrinter(documentPrinting));
+                destinations = destinations.Prepend(PrintDestination.Printer);
 
             return (from destination in destinations
                     from template in RouteTemplate.All
