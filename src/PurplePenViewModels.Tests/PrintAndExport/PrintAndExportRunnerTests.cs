@@ -158,13 +158,14 @@ namespace PurplePenViewModels.Tests
             Assert.That(File.ReadAllText(file), Does.Contain("CourseData"));
         }
 
-        /// <summary>Requests run in their order, and an error of one does not stop the next ones.</summary>
+        /// <summary>The outputs of a preset run in their order, and an error of one does not stop the next ones. The result of each tells how it went.</summary>
         [Test]
-        public async Task ErrorDoesNotStopTheNextRequests()
+        public async Task ErrorDoesNotStopTheNextOutputs()
         {
-            PrintAndExportRequest[] requests = { CreateRequest(PrintContent.Courses), CreateRequest(PrintContent.Courses, PrintFormat.Pdf), CreateRequest(PrintContent.Courses, PrintFormat.IofXml) };
+            PrintAndExportRequest[] choices = { CreateRequest(PrintContent.Courses), CreateRequest(PrintContent.Courses, PrintFormat.Pdf), CreateRequest(PrintContent.Courses, PrintFormat.IofXml) };
+            PrintAndExportPreset preset = new PrintAndExportPreset { Name = "Race day", Outputs = choices.Select(RouteUse.Of).ToArray() };
             printing.Error = new IOException("no paper");
-            IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(requests);
+            IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(runner.CreateRequests(preset, choices[0].Courses));
 
             Assert.That(results.Select(result => result.Status), Is.EqualTo(new[] { PrintAndExportStatus.Failed, PrintAndExportStatus.Completed, PrintAndExportStatus.Completed }));
             Assert.That(results[0].Error.Message, Is.EqualTo("no paper"));
