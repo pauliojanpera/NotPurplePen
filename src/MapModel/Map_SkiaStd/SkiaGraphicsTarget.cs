@@ -1406,6 +1406,24 @@ namespace PurplePen.MapModel
             rgb[3 * x + 2] = color.Blue;
         }
 
+        // Set the pixels of a row in the memory of the bitmap.
+        public void SetRowRgb(int y, byte[] rgb)
+        {
+            SKColorType colorType = bitmap.ColorType;
+            if (colorType != SKColorType.Bgra8888 && colorType != SKColorType.Rgba8888)
+                throw new NotSupportedException();
+
+            originalData = null;
+            int red = (colorType == SKColorType.Bgra8888) ? 2 : 0;
+            Span<byte> row = bitmap.GetPixelSpan().Slice(y * bitmap.RowBytes, bitmap.Width * 4);
+            for (int x = 0; x < bitmap.Width; ++x) {
+                row[4 * x + red] = rgb[3 * x];
+                row[4 * x + 1] = rgb[3 * x + 1];
+                row[4 * x + 2 - red] = rgb[3 * x + 2];
+                row[4 * x + 3] = 255;
+            }
+        }
+
 
         public IGraphicsBitmap Crop(int x, int y, int width, int height)
         {

@@ -3665,6 +3665,14 @@ namespace PurplePen
             return eventDB.GetEvent().depthReductionMethods;
         }
 
+        // Get the screened view of the active course, or of its active part, for a target device. Its page is the print area,
+        // as in the TIFF export.
+        // targetDevice: the target device.
+        public ScreenedView GetScreenedView(DeviceProfile targetDevice)
+        {
+            return new ScreenedView(targetDevice, GetCurrentPrintAreaRectangle(PrintAreaKind.OnePart), selectionMgr.ActiveCourseView.ScaleRatio, GetDepthReductionMethods());
+        }
+
         // Change the depth reduction methods of the event, as one change that can be undone.
         // methods: the methods.
         public void SetDepthReductionMethods(DepthReductionMethods methods)

@@ -1733,6 +1733,9 @@
   <data name="MainFrame_paletteColorOrderMenu_Text" xml:space="preserve">
     <value>Paletin värijärjestys</value>
   </data>
+  <data name="MainFrame_screenedLaserPrintingMenu_Text" xml:space="preserve">
+    <value>Typistetty lasertulostus</value>
+  </data>
   <data name="MainFrame_platePrintingMenu_Text" xml:space="preserve">
     <value>Levypaino</value>
   </data>
@@ -3761,6 +3764,24 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="SettingsDialog_newEventsSection_Text" xml:space="preserve">
     <value>Uudet tapahtumat</value>
+  </data>
+  <data name="SettingsDialog_targetDeviceSection_Text" xml:space="preserve">
+    <value>Kohdelaite</value>
+  </data>
+  <data name="TargetDeviceSettings_deviceLabel_Text" xml:space="preserve">
+    <value>Tulostin, jonka bitit näkymä näyttää valinnalla Typistetty lasertulostus:</value>
+  </data>
+  <data name="TargetDeviceSettings_addButton_Text" xml:space="preserve">
+    <value>Uusi</value>
+  </data>
+  <data name="TargetDeviceSettings_removeButton_Text" xml:space="preserve">
+    <value>Poista</value>
+  </data>
+  <data name="TargetDeviceSettings_nameLabel_Text" xml:space="preserve">
+    <value>Nimi:</value>
+  </data>
+  <data name="TargetDeviceSettings_resolutionLabel_Text" xml:space="preserve">
+    <value>Tarkkuus (näytettä/tuuma):</value>
   </data>
   <data name="SettingsDialog_Title" xml:space="preserve">
     <value>Asetukset</value>

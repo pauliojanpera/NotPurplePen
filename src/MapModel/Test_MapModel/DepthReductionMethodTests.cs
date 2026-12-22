@@ -47,6 +47,45 @@ namespace PurplePen.MapModel.Tests
             CollectionAssert.AreEqual(ThresholdMethod.ClusteredDotScreen(1, 0).GetThresholds(), ThresholdMethod.AmScreen("Fine", 1000, 80, SpotFunction.Euclidean).GetThresholds());
         }
 
+        // On the grid of another device, an AM screen has the lattice nearest to its frequency and angle there: the same
+        // lattice of squares of 1/600 in with one sample or with eight in each, and a finer one on 1200 samples to an inch in
+        // both directions. An array that is given as such stays.
+        [Test]
+        public void AmScreenMakesItsArrayForTheGridOfADevice()
+        {
+            ThresholdMethod screen = ThresholdMethod.ClusteredDotScreen(6, 2);
+            Assert.AreSame(screen, screen.OnGrid(1200, 600));
+            foreach (var (across, down, width, height, levels) in new[] { (600, 600, 20, 20, 40), (4800, 600, 160, 20, 320), (600, 1200, 20, 40, 80), (1200, 1200, 40, 40, 160) }) {
+                ThresholdMethod onGrid = (ThresholdMethod)screen.OnGrid(across, down);
+                string grid = across + " × " + down;
+                Assert.AreEqual(width, onGrid.TileWidth, grid);
+                Assert.AreEqual(height, onGrid.TileHeight, grid);
+                Assert.AreEqual(screen.Frequency, onGrid.Frequency, grid);
+                Assert.AreEqual(screen.Angle, onGrid.Angle, grid);
+                Assert.AreEqual(screen.Name, onGrid.Name, grid);
+                Assert.AreNotEqual(screen, onGrid, grid);
+
+                // A cell of the lattice has one sample of each level, so half the share inks half the samples of the tile.
+                int inked = onGrid.GetThresholds().Count(threshold => threshold <= 128);
+                Assert.AreEqual(width * height / 2, inked, (double)width * height / levels, grid);
+            }
+
+            ThresholdMethod array = new ThresholdMethod("Array", 2, 1, new byte[] { 1, 128 });
+            Assert.AreSame(array, array.OnGrid(600, 600));
+        }
+
+        // The array of thresholds tiles the plane, also at negative places.
+        [Test]
+        public void ThresholdsOfARowTileThePlane()
+        {
+            ThresholdMethod method = new ThresholdMethod("Array", 3, 2, new byte[] { 1, 2, 3, 4, 5, 6 });
+            byte[] row = new byte[8];
+            method.CopyThresholds(-4, -1, row);
+            CollectionAssert.AreEqual(new byte[] { 6, 4, 5, 6, 4, 5, 6, 4 }, row);
+            for (int x = 0; x < row.Length; ++x)
+                Assert.AreEqual(row[x], method.ThresholdAt(x - 4, -1));
+        }
+
         [Test]
         public void AmScreenHasAFrequencyAndAnAngle()
         {

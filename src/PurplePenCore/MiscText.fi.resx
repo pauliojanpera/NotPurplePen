@@ -261,6 +261,9 @@ Käytä | -merkkiä erottamaan rivit</value>
 
 Haluatko ladata ja asentaa viimeisimmän version?</value>
   </data>
+  <data name="NewDevice" xml:space="preserve">
+    <value>Uusi laite</value>
+  </data>
   <data name="HelpFileNotFound" xml:space="preserve">
     <value>Ohjetiedostoa '{0}' ei voida avata.</value>
   </data>

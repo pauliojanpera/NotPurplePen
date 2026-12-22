@@ -32,7 +32,7 @@ namespace PurplePen.Tests
 
         // A TIFF as a reader of the print queue reads it: the values of the fields of its image file directory, and the
         // rows of each plane.
-        private sealed class ReadTiff
+        internal sealed class ReadTiff
         {
             public readonly Dictionary<int, uint[]> Fields = new Dictionary<int, uint[]>();
             public readonly List<byte[][]> Planes = new List<byte[][]>();
@@ -256,6 +256,9 @@ namespace PurplePen.Tests
             }
         }
 
+        // The subsamples of a result pixel of the TIFF, across and down: squares of 1/2400 in.
+        private const int SubsamplesAcross = 2, SubsamplesDown = 4;
+
         // The input of the four-color route, the mean share of each process colorant in the subsamples of each result
         // pixel, drawn without antialiasing, is the antialiased drawing of the TIFF of earlier versions within the
         // thresholds of this comparison: the shares differ only at edges, where the eight subsamples of a pixel give its
@@ -330,10 +333,10 @@ namespace PurplePen.Tests
             display.Printing = true;
             display.AntiAliasWhenPrinting = false;
             Matrix subsampleTransform = transform.Clone();
-            subsampleTransform.Multiply(new Matrix(ExportBitmap.SubsamplesAcross, 0, 0, ExportBitmap.SubsamplesDown, 0, 0), MatrixOrder.Append);
+            subsampleTransform.Multiply(new Matrix(SubsamplesAcross, 0, 0, SubsamplesDown, 0, 0), MatrixOrder.Append);
             MeanShares means = new MeanShares(width, height);
             display.ColorantSeparationReceiver = means;
-            using (IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(width * ExportBitmap.SubsamplesAcross, height * ExportBitmap.SubsamplesDown))
+            using (IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(width * SubsamplesAcross, height * SubsamplesDown))
                 display.Draw(bitmap, subsampleTransform);
             Assert.IsNotNull(means.Shares, "the drawing gives its colorant separations");
             return means.Shares;
@@ -353,7 +356,7 @@ namespace PurplePen.Tests
 
             public void Receive(ColorantSeparations separations)
             {
-                int subsamples = ExportBitmap.SubsamplesAcross * ExportBitmap.SubsamplesDown;
+                int subsamples = SubsamplesAcross * SubsamplesDown;
                 Shares = new byte[4][];
                 for (int plane = 0; plane < 4; ++plane) {
                     byte[] separation = separations.GetPlane(Colorant.ProcessColorants[plane]);
@@ -361,9 +364,9 @@ namespace PurplePen.Tests
                     for (int row = 0; row < height; ++row)
                         for (int x = 0; x < width; ++x) {
                             int sum = 0;
-                            for (int j = 0; j < ExportBitmap.SubsamplesDown; ++j)
-                                for (int i = 0; i < ExportBitmap.SubsamplesAcross; ++i)
-                                    sum += separation[(row * ExportBitmap.SubsamplesDown + j) * separations.Width + x * ExportBitmap.SubsamplesAcross + i];
+                            for (int j = 0; j < SubsamplesDown; ++j)
+                                for (int i = 0; i < SubsamplesAcross; ++i)
+                                    sum += separation[(row * SubsamplesDown + j) * separations.Width + x * SubsamplesAcross + i];
                             Shares[plane][row * width + x] = (byte)((sum + subsamples / 2) / subsamples);
                         }
                 }

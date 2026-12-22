@@ -4,7 +4,6 @@
 // into the user settings file and Cancel leaves the file as it is.
 
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -22,10 +21,7 @@ namespace PurplePenViewModels.Tests
     [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
     public class SettingsDialogViewModelTests
     {
-        private string folder = "";
-        private string settingsPath = "";
-        private UserSettings? otherSettings;
-        private string? otherSettingsPath;
+        private UserSettingsOfTest settings = null!;
         private SymbolDB symbolDB = null!;
         private StandInDialogService dialogs = null!;
 
@@ -35,14 +31,7 @@ namespace PurplePenViewModels.Tests
         [SetUp]
         public void Initialize()
         {
-            folder = Path.Combine(Path.GetTempPath(), "PurplePenViewModels.Tests-" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(folder);
-            settingsPath = Path.Combine(folder, "NotPurplePenSettings.json");
-
-            otherSettings = UserSettings.Current;
-            otherSettingsPath = UserSettings.SettingsPath;
-            InitializeUserSettings(settingsPath);
-
+            settings = new UserSettingsOfTest();
             symbolDB = new SymbolDB(Util.GetFileInAppDirectory("symbols.xml"));
             dialogs = new StandInDialogService();
             Services.RegisterServiceProvider(new StandInServices(dialogs));
@@ -54,10 +43,7 @@ namespace PurplePenViewModels.Tests
         [TearDown]
         public void CleanUp()
         {
-            if (otherSettingsPath != null)
-                InitializeUserSettings(otherSettingsPath);
-            UserSettings.Current = otherSettings!;
-            Directory.Delete(folder, true);
+            settings.Dispose();
         }
 
         /// <summary>The section shows the standards and the language of the description of the user settings.</summary>
@@ -132,7 +118,7 @@ namespace PurplePenViewModels.Tests
             dialog.WriteTo(UserSettings.Current);
             UserSettings.Current.Save();
 
-            InitializeUserSettings(settingsPath);
+            settings.Read();
             Assert.That(UserSettings.Current.DefaultDescriptionLanguage, Is.EqualTo("sv"));
             Assert.That(UserSettings.Current.NewEventMapStandard, Is.EqualTo("Spr2019"));
             Assert.That(UserSettings.Current.NewEventDescriptionStandard, Is.EqualTo("2004"));
@@ -152,7 +138,7 @@ namespace PurplePenViewModels.Tests
 
             Assert.That(await SettingsDialogViewModel.ShowAndSaveAsync(), Is.True);
 
-            InitializeUserSettings(settingsPath);
+            settings.Read();
             Assert.That(UserSettings.Current.DefaultDescriptionLanguage, Is.EqualTo("sv"));
             Assert.That(UserSettings.Current.NewEventMapStandard, Is.EqualTo("Spr2019"));
             Assert.That(UserSettings.Current.NewEventDescriptionStandard, Is.EqualTo("2004"));
@@ -168,7 +154,7 @@ namespace PurplePenViewModels.Tests
         public async Task CancelLeavesTheSettingsFile()
         {
             UserSettings.Current.Save();
-            string savedFile = File.ReadAllText(settingsPath);
+            string savedFile = File.ReadAllText(settings.FileName);
             dialogs.Answer = dialog => {
                 ChooseOtherValues(NewEventSection((SettingsDialogViewModel)dialog));
                 return false;
@@ -176,7 +162,7 @@ namespace PurplePenViewModels.Tests
 
             Assert.That(await SettingsDialogViewModel.ShowAndSaveAsync(), Is.False);
 
-            Assert.That(File.ReadAllText(settingsPath), Is.EqualTo(savedFile));
+            Assert.That(File.ReadAllText(settings.FileName), Is.EqualTo(savedFile));
         }
 
         /// <summary>
@@ -200,7 +186,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task FileOfAnEarlierVersionLoadsAsBefore()
         {
-            File.WriteAllText(settingsPath, "{\n" +
+            File.WriteAllText(settings.FileName, "{\n" +
                 "  \"UILanguage\": \"fi\",\n" +
                 "  \"LastLoadedFile\": \"C:\\\\Events\\\\Iltarastit.ppen\",\n" +
                 "  \"MapIntensity\": 0.5,\n" +
@@ -215,7 +201,7 @@ namespace PurplePenViewModels.Tests
                 "  \"LiveloxSettings\": null,\n" +
                 "  \"PublishTargetFolder\": null\n" +
                 "}\n");
-            InitializeUserSettings(settingsPath);
+            settings.Read();
 
             NewEventSettingsViewModel shown = NewEventSection(new SettingsDialogViewModel(symbolDB));
             Assert.That(shown.SelectedLanguage?.LangId, Is.EqualTo("de"));
@@ -228,7 +214,7 @@ namespace PurplePenViewModels.Tests
             };
             Assert.That(await SettingsDialogViewModel.ShowAndSaveAsync(), Is.True);
 
-            InitializeUserSettings(settingsPath);
+            settings.Read();
             Assert.That(UserSettings.Current.NewEventMapStandard, Is.EqualTo("2017"));
             Assert.That(UserSettings.Current.UILanguage, Is.EqualTo("fi"));
             Assert.That(UserSettings.Current.LastLoadedFile, Is.EqualTo("C:\\Events\\Iltarastit.ppen"));
@@ -239,14 +225,6 @@ namespace PurplePenViewModels.Tests
             Assert.That(UserSettings.Current.ShowPrintArea, Is.False);
             Assert.That(UserSettings.Current.DefaultDescriptionLanguage, Is.EqualTo("de"));
             Assert.That(UserSettings.Current.NewEventDescriptionStandard, Is.EqualTo("2004"));
-        }
-
-        // Read the user settings from a settings file, as the application does when it starts.
-        // path: the settings file, which need not exist.
-        private static void InitializeUserSettings(string path)
-        {
-            UserSettings.Current = null!;
-            UserSettings.Initialize(path);
         }
 
         // The section New Events of a settings window.
@@ -264,48 +242,6 @@ namespace PurplePenViewModels.Tests
             section.SelectedLanguage = section.Languages.Single(language => language.LangId == "sv");
             section.IsMapSprint2019 = true;
             section.IsDescriptions2004 = true;
-        }
-
-        // The services that the window asks for: the dialog service.
-        private sealed class StandInServices : IServiceProvider
-        {
-            private readonly Dictionary<Type, object> services;
-
-            // Create the services.
-            // dialogs: the dialog service.
-            public StandInServices(IDialogService dialogs)
-            {
-                services = new Dictionary<Type, object> { { typeof(IDialogService), dialogs } };
-            }
-
-            // Get a service, or null when there is no stand-in for it.
-            // serviceType: the type of the service.
-            public object? GetService(Type serviceType)
-            {
-                return services.TryGetValue(serviceType, out object? service) ? service : null;
-            }
-        }
-
-        // A dialog service that answers each dialog with the test's function, without showing it.
-        private sealed class StandInDialogService : IDialogService
-        {
-            // How a dialog is answered: the function may change the dialog's view model, and returns whether the
-            // dialog is confirmed. Without one, every dialog is cancelled.
-            public Func<object, bool>? Answer;
-
-            // Answer a dialog.
-            // viewModel: the dialog's view model.
-            public Task<bool> ShowDialogAsync<TViewModel>(TViewModel viewModel) where TViewModel : class
-            {
-                return Task.FromResult(Answer != null && Answer(viewModel));
-            }
-
-            // Not used by the settings window.
-            // viewModel, disableOwner: not used.
-            public INonModalDialog<TViewModel> ShowOwnedDialog<TViewModel>(TViewModel viewModel, bool disableOwner) where TViewModel : class
-            {
-                throw new NotSupportedException();
-            }
         }
     }
 }

@@ -99,6 +99,7 @@ namespace PurplePen
         RenderingMode renderingMode = RenderingMode.Colorants;  // the color configuration of the drawing (RenderingMode).
         IReadOnlyCollection<Colorant> hiddenColorants = new Colorant[0];  // the colorants whose separations the rendering mode Colorants does not show.
         ColoringTechnique coloringTechnique = ColoringTechnique.PlatePrinting;  // the coloring technique of the drawing (RenderOptions.coloringTechnique).
+        ScreenedView screenedView;     // the screened view of the display for a target device, or null.
         bool showBounds = false;       // show symbols bounds (for testing)
 
         int? lowerPurpleMapLayer;      // If non-null, place the lower purple of the map just above this OCAD ID color.
@@ -115,6 +116,7 @@ namespace PurplePen
         {
             MapDisplay newMapDisplay = (MapDisplay) MemberwiseClone();
 
+            newMapDisplay.Changed = null;              // the subscribers show the original.
             newMapDisplay.dimmedBitmap = null;         // clones should not share dimmed bitmaps.
             newMapDisplay.UpdateDimmedBitmap();
 
@@ -166,16 +168,18 @@ namespace PurplePen
         }
 
         // Clones this map display for the printing and the exports, and set the clone to full intensity, in the rendering
-        // mode Colorants with all the colorants. An output whose target does not compose by colorants sets the palette
-        // color order (CoursePdf, CourseSvg).
+        // mode Colorants with all the colorants, not screened. An output whose target does not compose by colorants sets the
+        // palette color order (CoursePdf, CourseSvg).
         public MapDisplay CloneToFullIntensity()
         {
             MapDisplay newMapDisplay = (MapDisplay)MemberwiseClone();
 
+            newMapDisplay.Changed = null;              // the subscribers show the original.
             newMapDisplay.dimmedBitmap = null;         // clones should not share dimmed bitmaps.
             newMapDisplay.mapIntensity = 1;
             newMapDisplay.renderingMode = RenderingMode.Colorants;
             newMapDisplay.hiddenColorants = new Colorant[0];
+            newMapDisplay.screenedView = null;
 
             return newMapDisplay;
         }
@@ -511,8 +515,23 @@ namespace PurplePen
 
         // The receiver of the colorant separations of a drawing in the rendering mode Colorants, which gets them with the
         // context layer in place of their composition into the target (RenderOptions.colorantSeparationReceiver), or null.
-        // The four-color route of the TIFF export sets it (ExportBitmap.CreateSeparatedTiff).
+        // The four-color route sets it (FourColorRoute).
         public IColorantSeparationReceiver ColorantSeparationReceiver { get; set; }
+
+        // The screened view of the display, which shows the bits that a target device gets, or null for a display that is
+        // not screened. The intensity, the antialiasing, the rendering mode and the hidden colorants of the display do not
+        // apply to it.
+        public ScreenedView ScreenedView
+        {
+            get { return screenedView; }
+            set
+            {
+                if (!object.Equals(screenedView, value)) {
+                    screenedView = value;
+                    RaiseChanged();
+                }
+            }
+        }
 
         // The colorants of the palette stack that the map display draws: the process colorants, and then the spot
         // colorants of its palette colors in the order of the stack, each once.
@@ -836,12 +855,9 @@ namespace PurplePen
             if (bitmap.PixelHeight == 0 || bitmap.PixelWidth == 0)
                 return;
 
-            Debug.Assert(colorModel == ColorModel.CMYK || colorModel == ColorModel.RGB);
-            IColorConverter colorConverter = (colorModel == ColorModel.CMYK) ? (IColorConverter) SwopColorConverter.Instance : (IColorConverter) DefaultColorConverter.Instance;
-
             Debug.Assert(!bitmap.MustCopyBitsForGraphicsTarget, "Bitmap must allow non-copying graphics target");
 
-            using (IBitmapGraphicsTarget grTarget = bitmap.GetGraphicsTarget(false, colorConverter)) {
+            using (IBitmapGraphicsTarget grTarget = bitmap.GetGraphicsTarget(false, GetColorConverter())) {
                 // Clear the bitmap with white.
                 RectangleF entireBitmapRect = RectangleF.FromLTRB(-10, -10, bitmap.PixelWidth + 10, bitmap.PixelHeight + 10);
                 object whiteBrush = new object();
@@ -879,6 +895,26 @@ namespace PurplePen
         {
             if (throwOnCancel != null) { throwOnCancel(); }
 
+            ScreenedView screenedView = this.screenedView;  // Snapshot in case it changes on another thread while we are drawing.
+            if (screenedView != null)
+                screenedView.Draw(this, grTarget, visRect, minResolution, GetColorConverter(), throwOnCancel);
+            else
+                DrawPaletteStack(grTarget, visRect, minResolution, throwOnCancel);
+
+            if (throwOnCancel != null) { throwOnCancel(); }
+            DrawPrintAreaOutline(grTarget, visRect);
+        }
+
+        // The color converter of the color model.
+        private IColorConverter GetColorConverter()
+        {
+            Debug.Assert(colorModel == ColorModel.CMYK || colorModel == ColorModel.RGB);
+            return (colorModel == ColorModel.CMYK) ? (IColorConverter) SwopColorConverter.Instance : (IColorConverter) DefaultColorConverter.Instance;
+        }
+
+        // Draw the palette stack of the map and the course, with what they draw beside it, onto a graphics.
+        private void DrawPaletteStack(IGraphicsTarget grTarget, RectangleF visRect, float minResolution, Action throwOnCancel)
+        {
             // Read the fields that the UI thread can change while we draw on a background thread once, so that every
             // layer draws the same maps from the same palette stack (see DrawSnapshot).
             DrawSnapshot snapshot = TakeDrawSnapshot();
@@ -907,9 +943,6 @@ namespace PurplePen
                 if (!drawn)
                     ColorantComposition.End(grTarget, renderOptions, false);
             }
-
-            if (throwOnCancel != null) { throwOnCancel(); }
-            DrawPrintAreaOutline(grTarget, visRect);
         }
 
         // The fields that SetMapFile, SetCourse, LowerPurpleMapLayer and the settings of the drawing can change on the UI

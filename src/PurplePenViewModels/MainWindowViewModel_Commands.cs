@@ -132,8 +132,11 @@ namespace PurplePen.ViewModels
             // Update checked status of Quality.
             HighQualityMapDisplay = MapDisplay?.AntiAlias ?? true;
 
-            // Update checked status of the rendering mode, and the colorants of the palette stack below Plate Printing.
-            ColorantsRenderingMode = (MapDisplay?.RenderingMode ?? RenderingMode.Colorants) == RenderingMode.Colorants;
+            // Update checked status of the screened view and of the rendering modes, and the colorants of the palette stack
+            // below Plate Printing.
+            ScreenedViewChecked = MapDisplay?.ScreenedView != null;
+            ColorantsRenderingMode = !ScreenedViewChecked && (MapDisplay?.RenderingMode ?? RenderingMode.Colorants) == RenderingMode.Colorants;
+            PaletteColorOrderChecked = !ScreenedViewChecked && !ColorantsRenderingMode;
             UpdateColorants();
 
             // Update checked status of Show All Controls.
@@ -655,11 +658,31 @@ namespace PurplePen.ViewModels
         {
             if (MapDisplay == null) { return; }
 
+            MapDisplay.ScreenedView = null;
             MapDisplay.RenderingMode = renderingMode;
         }
 
-        // Whether the map display draws in the rendering mode Colorants: the check marks of Palette Color Order and
-        // Plate Printing in the View menu.
+        /// <summary>
+        /// Shows the map screened: the bits that the target device of the user settings gets when it prints the page of the
+        /// active course with laser printing.
+        /// </summary>
+        [RelayCommand]
+        private void ShowScreenedView()
+        {
+            if (controller == null || MapDisplay == null) { return; }
+
+            MapDisplay.ScreenedView = controller.GetScreenedView(DeviceProfiles.ReadTargetDevice());
+        }
+
+        // The check marks of Palette Color Order, Screened Laser Printing and Plate Printing in the View menu, of which one is
+        // checked: whether the map display draws in the palette color order, is screened, or draws in the rendering mode
+        // Colorants.
+        [ObservableProperty]
+        bool paletteColorOrderChecked;
+
+        [ObservableProperty]
+        bool screenedViewChecked;
+
         [ObservableProperty]
         bool colorantsRenderingMode = true;
 
@@ -3186,12 +3209,14 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Shows the settings window (SettingsDialogViewModel.ShowAndSaveAsync), from File > Settings.
+        /// Shows the settings window (SettingsDialogViewModel.ShowAndSaveAsync), from File > Settings. A screened map changes
+        /// to the target device that the user selected.
         /// </summary>
         [RelayCommand]
         private async Task ShowSettingsDialog()
         {
-            await SettingsDialogViewModel.ShowAndSaveAsync();
+            if (await SettingsDialogViewModel.ShowAndSaveAsync() && MapDisplay?.ScreenedView != null)
+                ShowScreenedView();
         }
 
         /// <summary>
