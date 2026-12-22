@@ -66,6 +66,7 @@
                            VerticalAlignment="Center"/>
                 <TextBox x:Name="nameTextBox"
                          Grid.Column="2"
+                         MaxLength="50"
                          Text="{Binding Name, Mode=TwoWay}"/>
             </Grid>
             <!-- The text keeps its place while it does not show. -->

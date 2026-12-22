@@ -35,7 +35,7 @@
                                VerticalAlignment="Center"
                                IsVisible="{Binding IsChanged}"/>
                 </StackPanel>
-                <TextBlock Text="{Binding Description, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                <TextBlock Text="{Binding OutputNames, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
                            FontSize="12"
                            TextWrapping="Wrap"
                            Margin="24,0,0,0"

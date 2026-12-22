@@ -538,7 +538,8 @@ namespace PurplePenViewModels.Tests
                 if (option.Description != null)
                     texts.Add(option.Description);
             }
-            texts.UnionWith(dialog.DestinationTab.Presets.SelectMany(preset => preset.Outputs).Select(output => output.Name).Append(dialog.DestinationTab.DeletePresetName));
+            texts.UnionWith(dialog.DestinationTab.Presets.Select(preset => preset.OutputNames).Append(dialog.DestinationTab.DeletePresetName));
+            texts.UnionWith(dialog.DestinationTab.Presets.SelectMany(preset => preset.Outputs).Select(output => output.Name));
             texts.UnionWith(new[] { dialog.ColorTab.OverprintEffect, dialog.ColorTab.MethodEffect, dialog.DepthReductionTab.Samples, dialog.DepthReductionTab.ColorsWithMethod });
             texts.UnionWith(new[] { dialog.FilesTab.EventSubfolderChoice, dialog.FilesTab.FolderPath });
         }

@@ -12,6 +12,7 @@ namespace PurplePen.ViewModels
     /// </summary>
     public sealed class PresetOption : PrintAndExportOption
     {
+        private readonly Func<TextReference> nameOutputs;
         private readonly Func<bool> isChanged;
 
         /// <summary>
@@ -19,16 +20,17 @@ namespace PurplePen.ViewModels
         /// </summary>
         /// <param name="preset">The preset.</param>
         /// <param name="name">Its name.</param>
-        /// <param name="outputs">The names of its outputs in one line.</param>
+        /// <param name="nameOutputs">Names its outputs in one line, with the changes of the user.</param>
         /// <param name="isAvailable">Whether its outputs have routes here.</param>
         /// <param name="isChanged">Tells whether the user has changed the preset and has not saved the changes.</param>
         /// <param name="isSelected">Tells whether the dialog has selected the preset.</param>
         /// <param name="select">Selects the preset.</param>
-        public PresetOption(PrintAndExportPreset preset, TextReference name, TextReference outputs, bool isAvailable, Func<bool> isChanged, Func<bool> isSelected, Action select)
-            : base(name, outputs, isSelected, select)
+        public PresetOption(PrintAndExportPreset preset, TextReference name, Func<TextReference> nameOutputs, bool isAvailable, Func<bool> isChanged, Func<bool> isSelected, Action select)
+            : base(name, null, isSelected, select)
         {
             Preset = preset;
             IsAvailable = isAvailable;
+            this.nameOutputs = nameOutputs;
             this.isChanged = isChanged;
         }
 
@@ -40,6 +42,9 @@ namespace PurplePen.ViewModels
 
         /// <summary>Whether the user has changed the preset and has not saved the changes.</summary>
         public bool IsChanged => isChanged();
+
+        /// <summary>The names of the outputs in one line, with the changes of the user.</summary>
+        public TextReference OutputNames => nameOutputs();
 
         /// <summary>The outputs, from which the user selects the one that the tabs show. Only a selected preset with several outputs has them here.</summary>
         public IReadOnlyList<PrintAndExportOption> Outputs { get; private set; } = Array.Empty<PrintAndExportOption>();
@@ -66,6 +71,7 @@ namespace PurplePen.ViewModels
         {
             base.Refresh();
             OnPropertyChanged(nameof(IsChanged));
+            OnPropertyChanged(nameof(OutputNames));
         }
     }
 }

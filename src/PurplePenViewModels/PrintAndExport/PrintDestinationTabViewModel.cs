@@ -112,11 +112,9 @@ namespace PurplePen.ViewModels
         /// </summary>
         internal void ShowPresets()
         {
-            Presets = Dialog.FindPresets().Select(preset => {
-                TextReference names = TextReference.Line(preset.Outputs.Select(output => Dialog.DescribeOutput(output)));
-                return new PresetOption(preset, NamePreset(preset), names, Dialog.IsAvailable(preset), () => Dialog.IsChanged(preset),
-                                        () => Dialog.SelectedPreset?.Original.Key == preset.Key, () => Dialog.SelectPreset(preset));
-            }).ToArray();
+            Presets = Dialog.FindPresets().Select(preset =>
+                new PresetOption(preset, NamePreset(preset), () => Dialog.NameOutputs(preset), Dialog.IsAvailable(preset), () => Dialog.IsChanged(preset),
+                                 () => Dialog.SelectedPreset?.Original.Key == preset.Key, () => Dialog.SelectPreset(preset))).ToArray();
             OnPropertyChanged(nameof(Presets));
         }
 

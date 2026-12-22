@@ -235,9 +235,26 @@ namespace PurplePenViewModels.Tests
             dialog.DestinationTab.RemoveOutputCommand.Execute(null);
             Assert.That(dialog.Outputs.Select(output => output.Route.Id), Is.EqualTo(new[] { "svg-file" }));
             Assert.That((dialog.Route.Id, FindPreset(dialog, "Maps").IsChanged, FindPreset(dialog, "Maps").HasOutputs), Is.EqualTo(("svg-file", true, false)));
+            Assert.That(FindPreset(dialog, "Maps").OutputNames.ToString(), Is.EqualTo("PrintAndExport_destination_Svg"));
             Assert.That(ReadPreset("Maps").Outputs, Has.Count.EqualTo(2));
             dialog.DestinationTab.SavePresetChangesCommand.Execute(null);
             Assert.That(ReadPreset("Maps").Outputs.Select(output => output.Route), Is.EqualTo(new[] { "svg-file" }));
+        }
+
+        /// <summary>The names of the outputs of a preset follow the changes of the user.</summary>
+        [Test]
+        public async Task NamesOfTheOutputsFollowTheChanges()
+        {
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CourseImages);
+            await SaveAsPresetAsync(dialog, "Web");
+            PresetOption web = FindPreset(dialog, "Web");
+            List<string> names = new List<string> { web.OutputNames.ToString() };
+            web.PropertyChanged += (sender, e) => {
+                if (e.PropertyName == nameof(PresetOption.OutputNames))
+                    names.Add(web.OutputNames.ToString());
+            };
+            dialog.FormatTab.ImageFormat = dialog.FormatTab.ImageFormats.Single(format => format.Kind == BitmapCreationSettings.BitmapKind.Jpeg);
+            Assert.That((names.First(), names.Last(), web.IsChanged), Is.EqualTo(("PNG", "JPEG", true)));
         }
 
         /// <summary>Two presets whose outputs have the same names keep their own outputs.</summary>
@@ -454,7 +471,7 @@ namespace PurplePenViewModels.Tests
 
             PrintAndExportDialogViewModel dialog = OpenDialog(null);
             PresetOption newer = FindPreset(dialog, "Newer");
-            Assert.That((newer.IsAvailable, newer.IsSelected, newer.Description!.ToString()), Is.EqualTo((false, false, "queue:maps")));
+            Assert.That((newer.IsAvailable, newer.IsSelected, newer.OutputNames.ToString()), Is.EqualTo((false, false, "queue:maps")));
             Assert.That(FindPreset(dialog, null).IsAvailable, Is.True);
         }
 

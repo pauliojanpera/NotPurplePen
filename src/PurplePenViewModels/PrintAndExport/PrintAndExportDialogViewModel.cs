@@ -418,13 +418,18 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Names an output that a preset has. An output of another version may have no route here, and then it has the identifier of
-        /// its destination.
+        /// Names the outputs of a preset in one line, with the changes that the user has made since the dialog opened. An output of
+        /// another version may have no route here, and then it has the identifier of its destination.
         /// </summary>
-        /// <param name="output">The use of the route of the output.</param>
-        internal TextReference DescribeOutput(RouteUse output)
+        /// <param name="preset">The preset.</param>
+        internal TextReference NameOutputs(PrintAndExportPreset preset)
         {
-            return (runner.FindRoute(output) is PrintRoute route) ? PrintAndExportOutput.DescribeName(route.Destination, output.Settings.ImageFormat) : TextReference.Literal(output.Destination);
+            return TextReference.Line(openPresets.TryGetValue(preset.Key, out OpenPreset? openPreset) ? openPreset.Outputs.Select(output => output.Name) : preset.Outputs.Select(NameOutput));
+
+            TextReference NameOutput(RouteUse output)
+            {
+                return (runner.FindRoute(output) is PrintRoute route) ? PrintAndExportOutput.DescribeName(route.Destination, output.Settings.ImageFormat) : TextReference.Literal(output.Destination);
+            }
         }
 
         /// <summary>
