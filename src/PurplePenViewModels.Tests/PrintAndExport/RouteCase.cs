@@ -20,16 +20,17 @@ namespace PurplePenViewModels.Tests
     public sealed class RouteCase
     {
         /// <summary>
-        /// The routes, each with the old command that does the same.
+        /// The routes, each with the old command that does the same. The routes to the printer are here twice: on a platform that
+        /// takes the pages as a PDF, and on one that does not.
         /// </summary>
         public static readonly RouteCase[] All = {
             PrintingOfCourses("system-raster", printUsingPdf: false),
-            PrintingOfCourses("system-pdf", printUsingPdf: true),
+            PrintingOfCourses("system-raster", printUsingPdf: true),
             Descriptions("system-raster", PrintAndExportStart.PrintDescriptions, printUsingPdf: false, viewModel => viewModel.PrintDescriptionsCommand),
-            Descriptions("system-pdf", PrintAndExportStart.PrintDescriptions, printUsingPdf: true, viewModel => viewModel.PrintDescriptionsCommand),
+            Descriptions("system-raster", PrintAndExportStart.PrintDescriptions, printUsingPdf: true, viewModel => viewModel.PrintDescriptionsCommand),
             Descriptions("pdf-file", PrintAndExportStart.DescriptionPdf, printUsingPdf: true, viewModel => viewModel.CreateDescriptionPdfCommand),
             PunchCards("system-raster", PrintAndExportStart.PrintPunchCards, printUsingPdf: false, viewModel => viewModel.PrintPunchCardsCommand),
-            PunchCards("system-pdf", PrintAndExportStart.PrintPunchCards, printUsingPdf: true, viewModel => viewModel.PrintPunchCardsCommand),
+            PunchCards("system-raster", PrintAndExportStart.PrintPunchCards, printUsingPdf: true, viewModel => viewModel.PrintPunchCardsCommand),
             PunchCards("pdf-file", PrintAndExportStart.PunchCardPdf, printUsingPdf: true, viewModel => viewModel.CreatePunchcardPdfCommand),
 
             Of<CreatePdfCoursesDialogViewModel>("pdf-file", PrintAndExportStart.CoursePdf, viewModel => viewModel.CreateCoursePdfCommand, old => old.Settings,
@@ -175,7 +176,7 @@ namespace PurplePenViewModels.Tests
         /// <summary>The content and the destination with which the new dialog opens.</summary>
         public PrintAndExportStart Start { get; }
 
-        /// <summary>Whether the platform prints a PDF.</summary>
+        /// <summary>Whether the platform takes the pages as a PDF.</summary>
         public bool PrintUsingPdf { get; }
 
         /// <summary>The old command.</summary>
@@ -248,7 +249,7 @@ namespace PurplePenViewModels.Tests
         /// <summary>The name of the case, which NUnit shows.</summary>
         public override string ToString()
         {
-            return Start.Content + " " + Route;
+            return Start.Content + " " + Route + (PrintUsingPdf ? "" : " without a PDF");
         }
 
         // ===== The choices that several dialogs share =====

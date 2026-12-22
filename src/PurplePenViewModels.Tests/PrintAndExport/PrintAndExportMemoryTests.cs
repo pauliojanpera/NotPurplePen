@@ -88,7 +88,7 @@ namespace PurplePenViewModels.Tests
         public void CopiesAreNotRemembered()
         {
             PrintAndExportMemory memory = new PrintAndExportMemory();
-            PrintRoute route = FindRoute(PrintContent.Courses, "system-pdf");
+            PrintRoute route = FindRoute(PrintContent.Courses, "system-raster");
             PrintAndExportRequest request = CreateRequest(route, new RouteSettings { Copies = 4 }, new ContentSettings { PunchCardCopies = 4 });
             memory.Remember(request);
 

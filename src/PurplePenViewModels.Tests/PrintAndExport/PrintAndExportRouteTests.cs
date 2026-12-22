@@ -48,7 +48,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void EachRouteIsCompared()
         {
-            Assert.That(RouteCase.All.Select(route => (route.Start.Content, route.Route)), Is.EquivalentTo(RouteTemplate.All.Select(template => (template.Content, template.Id))));
+            Assert.That(RouteCase.All.Select(route => (route.Start.Content, route.Route)).Distinct(), Is.EquivalentTo(RouteTemplate.All.Select(template => (template.Content, template.Id))));
         }
 
         /// <summary>The class of the route gets the settings that it gets from the old dialog, when the user changes nothing.</summary>
