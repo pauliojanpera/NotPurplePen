@@ -12,6 +12,9 @@
 
 using Avalonia.Controls;
 using Avalonia.Platform;
+using PdfSharp.Pdf;
+using PurplePen;
+using PurplePen.MapModel;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -82,7 +85,7 @@ namespace AvPurplePen.Platform.Linux
         }
 
         /// <summary>
-        /// Shows the desktop's print dialog, then prints the PDF if the user confirms.
+        /// Shows the desktop's print dialog, which starts with the paper of the first page, then prints the PDF if the user confirms.
         /// </summary>
         /// <param name="pdfPath">The PDF file to print. It can be deleted as soon as this method completes.</param>
         /// <param name="parent">The window to attach the print dialog to, or null for none.</param>
@@ -99,6 +102,7 @@ namespace AvPurplePen.Platform.Linux
             // Open the file first so a bad path fails before any dialog is shown. The portal receives a file
             // descriptor, not the path, and keeps its own copy of it, so the file can be deleted once we return.
             using (SafeFileHandle fileHandle = File.OpenHandle(pdfPath, FileMode.Open, FileAccess.Read)) {
+                Dictionary<string, VariantValue> pageSetup = CreatePageSetup(pdfPath);
                 string title = jobTitle ?? Path.GetFileName(pdfPath);
                 string parentWindow = GetParentWindowIdentifier(parent);
 
@@ -124,7 +128,7 @@ namespace AvPurplePen.Platform.Linux
                             writer.WriteString(parentWindow);
                             writer.WriteString(title);
                             writer.WriteDictionary(settingsArg);
-                            writer.WriteDictionary(new Dictionary<string, VariantValue>()); // page_setup
+                            writer.WriteDictionary(pageSetup);
                             writer.WriteDictionary(options);
                         });
 
@@ -155,6 +159,32 @@ namespace AvPurplePen.Platform.Linux
                     return true;
                 }
             }
+        }
+
+        // Creates the page setup that the print dialog starts with, from the first page of the PDF: its paper and its orientation,
+        // with the keys of GtkPageSetup. The names of the standard paper sizes are also their PPD names, by which GTK finds the paper of
+        // the printer. For another size, the page setup is empty, and the dialog starts with its default paper: a printer without the
+        // paper of the page setup prints on its own default paper, and scales the page to it.
+        private static Dictionary<string, VariantValue> CreatePageSetup(string pdfPath)
+        {
+            Dictionary<string, VariantValue> pageSetup = new Dictionary<string, VariantValue>();
+            using (PdfImporter importer = new PdfImporter(pdfPath)) {
+                PdfPage page = importer.GetPage(0);
+                int width = (int)Math.Round(page.Width.Inch * 100), height = (int)Math.Round(page.Height.Inch * 100);
+                PrintingPaperSize? paperSize = PrintingStandards.FindStandardPaperSize(Math.Min(width, height), Math.Max(width, height));
+                if (paperSize != null) {
+                    pageSetup["PPDName"] = VariantValue.String(paperSize.Name);
+                    pageSetup["DisplayName"] = VariantValue.String(paperSize.Name);
+                    pageSetup["Width"] = VariantValue.Double(paperSize.SizeInInches.Width * 25.4);
+                    pageSetup["Height"] = VariantValue.Double(paperSize.SizeInInches.Height * 25.4);
+                    pageSetup["Orientation"] = VariantValue.String((width > height) ? "landscape" : "portrait");
+
+                    // GTK takes a page setup only with its margins.
+                    foreach (string margin in new[] { "MarginTop", "MarginBottom", "MarginLeft", "MarginRight" })
+                        pageSetup[margin] = VariantValue.Double(0);
+                }
+            }
+            return pageSetup;
         }
 
         // Calls a portal method that returns a Request object, and waits for that request's Response signal.
