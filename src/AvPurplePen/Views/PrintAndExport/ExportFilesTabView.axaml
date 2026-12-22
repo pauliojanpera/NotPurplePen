@@ -2,7 +2,7 @@
     ExportFilesTabView.axaml
 
     The tab Files of the print and export dialog: the files of the courses, their names and their folder, and the files
-    that the export overwrites.
+    that the export overwrites. The folder is the selected one or a subfolder of it, and the tab shows its whole path.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -90,6 +90,21 @@
                         <TextBox x:Name="otherFolderTextBox"
                                  Text="{Binding OtherFolder, Mode=TwoWay}"/>
                     </DockPanel>
+                    <Grid ColumnDefinitions="Auto,8,*" Margin="0,6,0,0">
+                        <TextBlock Grid.Column="0"
+                                   Text="{resx:Localize PrintAndExport_subfolderLabel}"
+                                   VerticalAlignment="Center"/>
+                        <TextBox x:Name="subfolderTextBox"
+                                 Grid.Column="2"
+                                 Text="{Binding Subfolder, Mode=TwoWay}"/>
+                    </Grid>
+                    <CheckBox x:Name="eventSubfolderCheckBox"
+                              IsChecked="{Binding HasEventSubfolder, Mode=TwoWay}">
+                        <TextBlock Text="{Binding EventSubfolderChoice, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+                    </CheckBox>
+                    <TextBlock Text="{Binding FolderPath, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                               TextWrapping="Wrap"
+                               Margin="0,4,0,0"/>
                 </StackPanel>
             </HeaderedContentControl>
 

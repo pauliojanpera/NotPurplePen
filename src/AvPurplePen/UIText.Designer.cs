@@ -3814,6 +3814,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to These outputs of the preset did not succeed:.
+        /// </summary>
+        public static string FailedOutputsDialog_failedOutputsLabel_Text {
+            get {
+                return ResourceManager.GetString("FailedOutputsDialog_failedOutputsLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Help.
         /// </summary>
         public static string HelpButton_ToolTip {
@@ -8727,6 +8736,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Delete Preset....
+        /// </summary>
+        public static string PrintAndExport_deletePresetButton {
+            get {
+                return ResourceManager.GetString("PrintAndExport_deletePresetButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Depth Reduction.
         /// </summary>
         public static string PrintAndExport_depthReductionTab {
@@ -8916,6 +8934,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to In a folder of its own for the event: {0}.
+        /// </summary>
+        public static string PrintAndExport_eventSubfolder {
+            get {
+                return ResourceManager.GetString("PrintAndExport_eventSubfolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The export overwrites these files:.
         /// </summary>
         public static string PrintAndExport_existingFilesLabel {
@@ -8948,6 +8975,15 @@ namespace AvPurplePen {
         public static string PrintAndExport_filesTab {
             get {
                 return ResourceManager.GetString("PrintAndExport_filesTab", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The files go to {0}.
+        /// </summary>
+        public static string PrintAndExport_folderPath {
+            get {
+                return ResourceManager.GetString("PrintAndExport_folderPath", resourceCulture);
             }
         }
         
@@ -9033,6 +9069,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The files go to a new folder {0}.
+        /// </summary>
+        public static string PrintAndExport_newFolderPath {
+            get {
+                return ResourceManager.GetString("PrintAndExport_newFolderPath", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Next.
         /// </summary>
         public static string PrintAndExport_nextButton {
@@ -9065,6 +9110,15 @@ namespace AvPurplePen {
         public static string PrintAndExport_noWorldFile {
             get {
                 return ResourceManager.GetString("PrintAndExport_noWorldFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: {1}.
+        /// </summary>
+        public static string PrintAndExport_ofOutput {
+            get {
+                return ResourceManager.GetString("PrintAndExport_ofOutput", resourceCulture);
             }
         }
         
@@ -9123,6 +9177,33 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Publishing.
+        /// </summary>
+        public static string PrintAndExport_preset_publish {
+            get {
+                return ResourceManager.GetString("PrintAndExport_preset_publish", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Presets.
+        /// </summary>
+        public static string PrintAndExport_presetGroup {
+            get {
+                return ResourceManager.GetString("PrintAndExport_presetGroup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to changed.
+        /// </summary>
+        public static string PrintAndExport_presetIsChanged {
+            get {
+                return ResourceManager.GetString("PrintAndExport_presetIsChanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Preview....
         /// </summary>
         public static string PrintAndExport_previewButton {
@@ -9141,11 +9222,29 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Remove Output.
+        /// </summary>
+        public static string PrintAndExport_removeOutputButton {
+            get {
+                return ResourceManager.GetString("PrintAndExport_removeOutputButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0} dpi.
         /// </summary>
         public static string PrintAndExport_resolution {
             get {
                 return ResourceManager.GetString("PrintAndExport_resolution", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restore Preset....
+        /// </summary>
+        public static string PrintAndExport_restorePresetButton {
+            get {
+                return ResourceManager.GetString("PrintAndExport_restorePresetButton", resourceCulture);
             }
         }
         
@@ -9344,6 +9443,42 @@ namespace AvPurplePen {
         public static string PrintAndExport_samples {
             get {
                 return ResourceManager.GetString("PrintAndExport_samples", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save as Preset....
+        /// </summary>
+        public static string PrintAndExport_saveAsPresetButton {
+            get {
+                return ResourceManager.GetString("PrintAndExport_saveAsPresetButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save Changes.
+        /// </summary>
+        public static string PrintAndExport_savePresetChangesButton {
+            get {
+                return ResourceManager.GetString("PrintAndExport_savePresetChangesButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The other tabs show the output:.
+        /// </summary>
+        public static string PrintAndExport_shownOutputLabel {
+            get {
+                return ResourceManager.GetString("PrintAndExport_shownOutputLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Subfolder:.
+        /// </summary>
+        public static string PrintAndExport_subfolderLabel {
+            get {
+                return ResourceManager.GetString("PrintAndExport_subfolderLabel", resourceCulture);
             }
         }
         
@@ -10230,96 +10365,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Publish courses.
-        /// </summary>
-        public static string PublishCoursesDialog_Text {
-            get {
-                return ResourceManager.GetString("PublishCoursesDialog_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Advanced....
-        /// </summary>
-        public static string PublishCoursesDialog_advancedSettingsButton_Text {
-            get {
-                return ResourceManager.GetString("PublishCoursesDialog_advancedSettingsButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Courses.
-        /// </summary>
-        public static string PublishCoursesDialog_coursesGroupBox_Text {
-            get {
-                return ResourceManager.GetString("PublishCoursesDialog_coursesGroupBox_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Relative to the folder of the Purple Pen file.
-        /// </summary>
-        public static string PublishCoursesDialog_fileDirectory_Text {
-            get {
-                return ResourceManager.GetString("PublishCoursesDialog_fileDirectory_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Image files.
-        /// </summary>
-        public static string PublishCoursesDialog_imageFilesGroupBox_Text {
-            get {
-                return ResourceManager.GetString("PublishCoursesDialog_imageFilesGroupBox_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Auto rotate:.
-        /// </summary>
-        public static string PublishCoursesDialog_labelAutoRotate_Text {
-            get {
-                return ResourceManager.GetString("PublishCoursesDialog_labelAutoRotate_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Image quality:.
-        /// </summary>
-        public static string PublishCoursesDialog_labelImageQuality_Text {
-            get {
-                return ResourceManager.GetString("PublishCoursesDialog_labelImageQuality_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Relative to the folder of the map file.
-        /// </summary>
-        public static string PublishCoursesDialog_mapDirectory_Text {
-            get {
-                return ResourceManager.GetString("PublishCoursesDialog_mapDirectory_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Publish target folder.
-        /// </summary>
-        public static string PublishCoursesDialog_publishTargetFolderGroupBox_Text {
-            get {
-                return ResourceManager.GetString("PublishCoursesDialog_publishTargetFolderGroupBox_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Select folder....
-        /// </summary>
-        public static string PublishCoursesDialog_selectDataExchangeFolderButton_Text {
-            get {
-                return ResourceManager.GetString("PublishCoursesDialog_selectDataExchangeFolderButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Box Order.
         /// </summary>
         public static string PunchcardLayoutDialog_boxOrderGroupBox_Text {
@@ -11000,6 +11045,51 @@ namespace AvPurplePen {
         public static string ReportText_RelayVariation_Title {
             get {
                 return ResourceManager.GetString("ReportText_RelayVariation_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Another preset has this name..
+        /// </summary>
+        public static string SavePresetDialog_nameIsUsed {
+            get {
+                return ResourceManager.GetString("SavePresetDialog_nameIsUsed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Name:.
+        /// </summary>
+        public static string SavePresetDialog_nameLabel_Text {
+            get {
+                return ResourceManager.GetString("SavePresetDialog_nameLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New preset.
+        /// </summary>
+        public static string SavePresetDialog_newPresetRadioButton_Text {
+            get {
+                return ResourceManager.GetString("SavePresetDialog_newPresetRadioButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add to the preset:.
+        /// </summary>
+        public static string SavePresetDialog_otherPresetRadioButton_Text {
+            get {
+                return ResourceManager.GetString("SavePresetDialog_otherPresetRadioButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save as Preset.
+        /// </summary>
+        public static string SavePresetDialog_Text {
+            get {
+                return ResourceManager.GetString("SavePresetDialog_Text", resourceCulture);
             }
         }
         

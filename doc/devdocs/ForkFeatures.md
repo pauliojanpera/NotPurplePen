@@ -29,20 +29,33 @@ The view shows the samples and not the colorants on paper: the dots do not grow 
 
 ## The print and export dialog
 
-One dialog prints and exports the courses, the control descriptions and the punch cards. The command Print and Export in the File menu opens it with the last choices of the user. The commands of the File menu that print and the ones that create files open it too, each with its content and its destination. Publish Courses has a dialog of its own ([Publish courses](#publish-courses)).
+One dialog prints and exports the courses, the control descriptions and the punch cards. The command Print and Export in the File menu opens it with the last choices of the user. The commands of the File menu that print and the ones that create files open it too, each with its content and its destination. The command Publish courses opens it with a preset ([Publish courses](#publish-courses)).
 
 The tabs at the left of the dialog are the choices in their order, and below the name of each tab is its current choice. The button Next opens the next tab, and the user can open each tab directly. When a choice changes the choice of another tab, a dot marks that tab until the user opens it.
 
 - **What.** The content: the courses with their variations, the control descriptions or the punch cards, and the choices of each. The courses can be without the base map, without the control descriptions on the map, or with the map exchanges on one map, where the route can draw them so.
-- **Destination.** The printer, the files with pages (PDF, SVG, the depth-reduced TIFF and the images) or the files with course data (OCAD or OpenOrienteering Mapper, IOF XML, GPX, KML and RouteGadget). The control descriptions and the punch cards go only to the printer and into a PDF file. On Windows, NotPurplePen selects the printer. On Linux and macOS, the operating system asks for the printer when the user prints.
+- **Destination.** The printer, the files with pages (PDF, SVG, the depth-reduced TIFF and the images) or the files with course data (OCAD or OpenOrienteering Mapper, IOF XML, GPX, KML and RouteGadget). The control descriptions and the punch cards go only to the printer and into a PDF file. The presets are destinations too ([The presets](#the-presets)). On Windows, NotPurplePen selects the printer. On Linux and macOS, the operating system asks for the printer when the user prints.
 - **Route.** The way of the content to the destination: who draws the pages, and in which form they go. Each destination has one route now. The printer gets the pages as rasters ([The raster of the printing](#the-raster-of-the-printing)).
-- **The settings of the route.** Color, Depth Reduction, Page, Job, Files and Format. The dialog shows only the tabs that the route has settings for. The overprint effect and the depth reduction methods belong to the event, so Color and Depth Reduction show them, and open the dialogs that change them ([The course appearance](#the-course-appearance), [The color definitions](#the-color-definitions)).
+- **The settings of the route.** Color, Depth Reduction, Page, Job, Files and Format. The dialog shows only the tabs that the route has settings for. The overprint effect and the depth reduction methods belong to the event, so Color and Depth Reduction show them, and open the dialogs that change them ([The course appearance](#the-course-appearance), [The color definitions](#the-color-definitions)). On Files, the user selects the folder of the event file, that of the map file or another one. The files can go to a subfolder, which is a path from that folder and can begin with `..`, and to a folder in it that has the name of the event file, without its extension and without a suffix " (...)". The export makes a subfolder that does not exist. The tab shows the whole path.
 
 The bottom row is the same on all the tabs. It tells what the route does: who draws the pages and who reduces the depth of the colors, in which colors, and with how many samples to an inch. It also tells what the check of the choices finds, for example a page that is too large for the print queue, or a print area that its page crops. The button that starts names the destination: Print or Export. The dialog asks before it overwrites files, and the tab Files shows them. When the printing or the export fails, the dialog shows the reason and stays open. Preview shows the pages of the printing and of the PDF files.
 
-The user settings file keeps the last choices of each content and of each route when the application closes. The selected courses and the name of the file are kept only while the event is open. The numbers of copies always start at 1.
+The user settings file keeps the last choices of each content and of each route when the application closes. The selected courses and the name of the file are kept only while the event is open. The numbers of copies always start at 1, except those of a preset.
 
 The core of the dialog is `src/PurplePenCore/PrintAndExport/`. A request (`PrintAndExportRequest`) names the content, the destination and the route by identifiers and has their settings, and `PrintAndExportRunner` runs it with the classes that print and export. The core shows nothing, and an error comes back in the result, so it also works without the dialog.
+
+### The presets
+
+A preset is a combination of outputs that the user saves by a name and uses again in one event after another. An output has a destination, its route, the settings of the route and the choices of the content, for example that the base map is not drawn. The outputs of a preset have the same content. The tab Destination shows the presets of the selected content above the other destinations.
+
+- **To save a preset.** Save as Preset makes a new preset of the choices of the dialog, or adds them to another preset as an output. The preset also keeps the number of copies, and whether all the controls are among the courses. It does not keep the courses or the name of the file, as they belong to an event.
+- **To use it.** A run makes all the outputs of the selected preset, with the courses that the user selects. The button that starts tells what they do: Print, Export, or Print and Export. Below the name of the preset, the user selects the output that the other tabs and Preview show. The dialog asks once before the outputs overwrite files. An output that fails does not stop the others. The dialog then tells which outputs failed and why, and stays open. When the user cancels an output, the next ones do not run. An output does not overwrite a file that another output of the same run wrote.
+- **To change it.** A change is for the runs of the open dialog, and "changed" shows beside the name of the preset until Save Changes saves it. Remove Output takes the shown output out of the preset, which is a change as the others. A setting that the open event cannot take, for example a world file for a map without real world coordinates, stays in the preset.
+- **To delete it.** Delete Preset deletes a preset of the user. For a preset of the application, the button is Restore Preset, and makes the preset again as the application has it.
+
+The dialog that the command Print and Export opens has the preset selected when the last run was that of a preset. A run of a preset does not change the last choices of its routes.
+
+The user settings file keeps the presets (`UserSettings.PrintAndExportPresets`), and the application reads each by itself. One that it cannot read stays in the file as it is. A preset (`PrintAndExportPreset`) names its destinations, its routes and their values by identifiers, and `PrintAndExportRunner` makes its requests and runs them, so a preset also runs without the dialog. When there is no such route as an output names, the output takes the first route to its destination. When there is no such destination, the dialog shows the preset, and the user cannot select it.
 
 ### The raster of the printing
 
@@ -68,12 +81,12 @@ The image export draws as plate printing prints, with all the colorants ([The dr
 
 ## Publish courses
 
-The command Publish courses, in the File menu and on the toolbar, writes the courses that the user selects:
+The command Publish courses, in the File menu and on the toolbar, opens [the print and export dialog](#the-print-and-export-dialog) with a preset of the application, Publishing ([The presets](#the-presets)). At first, it has all the courses and all the controls selected. The preset has two outputs:
 
-- a JPEG file of each course, at 600 dpi and in RGB, in the target folder;
+- a JPEG file of each course in the target folder, at 600 dpi and in RGB, with the image quality 95 and with a wide page turned to portrait;
 - a PDF file of each course, in CMYK, in a subfolder of the target folder. The name of the subfolder is the name of the event file, without its extension and without a suffix " (...)".
 
-The target folder is `../Print/System` at first, and `../Tulostus/Järjestelmä` in Finnish. A relative target folder is relative to the folder of the event file, to the folder of the map file, or to the working folder, as the user selects. The application keeps the target folder that the user selected. The button Advanced also gives the image quality, 95 at first, and auto rotate, on at first. Before the dialog writes the files, it shows the files that it would overwrite.
+The target folder is a path from the folder of the event file: `../Print/System`, and `../Tulostus/Järjestelmä` in Finnish. The user changes the target folder and the other settings as in the other presets. A target folder that the user selected in an earlier version of NotPurplePen is in the preset.
 
 ## The control descriptions
 

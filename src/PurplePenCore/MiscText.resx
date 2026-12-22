@@ -682,12 +682,6 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
   <data name="Version_Patch" xml:space="preserve">
     <value>Patch</value>
   </data>
-  <data name="PublishFailed" xml:space="preserve">
-    <value>Failed to publish: {0}</value>
-  </data>
-  <data name="PublishSucceeded" xml:space="preserve">
-    <value>Published successfully.</value>
-  </data>
   <data name="DefaultPublishPath" xml:space="preserve">
     <value>../Print/System</value>
   </data>
@@ -723,5 +717,17 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
   </data>
   <data name="CannotExport" xml:space="preserve">
     <value>Cannot export for the following reason:</value>
+  </data>
+  <data name="SubfolderIsNotRelative" xml:space="preserve">
+    <value>The subfolder "{0}" is not a path from the selected folder.</value>
+  </data>
+  <data name="AnotherOutputHasTheFile" xml:space="preserve">
+    <value>Another output of the preset has written the file "{0}".</value>
+  </data>
+  <data name="DeletePresetQuestion" xml:space="preserve">
+    <value>Delete the preset "{0}"?</value>
+  </data>
+  <data name="RestorePresetQuestion" xml:space="preserve">
+    <value>Make the preset again as the application has it?</value>
   </data>
 </root>

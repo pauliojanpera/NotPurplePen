@@ -46,7 +46,7 @@ namespace PurplePenViewModels.Tests
             runner = new PrintAndExportRunner(controller, new SymbolDB(Util.GetFileInAppDirectory("symbols.xml")), printing);
             openEvent.DeleteWrittenFiles();
             userInterface.Calls.Clear();
-            userInterface.IsCancelled = false;
+            userInterface.Answers.Clear();
         }
 
         /// <summary>Closes the event.</summary>
@@ -111,7 +111,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task CancelledPrintingPrintsNothing()
         {
-            userInterface.IsCancelled = true;
+            userInterface.Answers.Add(nameof(IUserInterface.UpdateProgressDialog), true);
             PrintAndExportRequest request = CreateRequest(PrintContent.Courses);
             request.ShowsProgress = true;
             PrintAndExportResult result = await runner.RunAsync(request);
@@ -187,6 +187,71 @@ namespace PurplePenViewModels.Tests
             Assert.That(File.ReadAllText(file), Does.Contain("CourseData"));
         }
 
+        /// <summary>The outputs of a preset run in their order, and an error of one does not stop the next ones. The result of each tells how it went.</summary>
+        [Test]
+        public async Task ErrorDoesNotStopTheNextOutputs()
+        {
+            PrintAndExportRequest[] choices = { CreateRequest(PrintContent.Courses), CreateRequest(PrintContent.Courses, PrintFormat.Pdf), CreateRequest(PrintContent.Courses, PrintFormat.IofXml) };
+            PrintAndExportPreset preset = new PrintAndExportPreset { Name = "Race day", Outputs = choices.Select(RouteUse.Of).ToArray() };
+            printing.Error = new IOException("no paper");
+            IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(runner.CreateRequests(preset, choices[0].Courses));
+
+            Assert.That(results.Select(result => result.Status), Is.EqualTo(new[] { PrintAndExportStatus.Failed, PrintAndExportStatus.Completed, PrintAndExportStatus.Completed }));
+            Assert.That(results[0].Error.Message, Is.EqualTo("no paper"));
+            Assert.That(results.SelectMany(result => result.Files).Select(Path.GetFileName), Is.EqualTo(new[] { "Course 1.pdf", "GRC.xml" }));
+            Assert.That(results.SelectMany(result => result.Files), Has.All.Exist);
+            Assert.That(userInterface.Calls, Is.Empty);
+        }
+
+        /// <summary>When one of the requests would overwrite files and may not, none runs, and each result has the files of its request.</summary>
+        [Test]
+        public async Task NoRequestRunsWhenOneMayNotOverwriteItsFiles()
+        {
+            string file = Path.Combine(openEvent.Folder, "GRC.xml");
+            File.WriteAllText(file, "old");
+            PrintAndExportRequest[] requests = { CreateRequest(PrintContent.Courses, PrintFormat.Pdf), CreateRequest(PrintContent.Courses, PrintFormat.IofXml) };
+
+            IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(requests);
+            Assert.That(results.Select(result => result.Status), Has.All.EqualTo(PrintAndExportStatus.FilesExist));
+            Assert.That(results.Select(result => result.Files), Is.EqualTo(new[] { Array.Empty<string>(), new[] { file } }));
+            Assert.That(Path.Combine(openEvent.Folder, "Course 1.pdf"), Does.Not.Exist);
+            Assert.That(File.ReadAllText(file), Is.EqualTo("old"));
+
+            requests[1].CanOverwriteFiles = true;
+            results = await runner.RunAsync(requests);
+            Assert.That(results.Select(result => result.Status), Has.All.EqualTo(PrintAndExportStatus.Completed));
+            Assert.That(File.ReadAllText(file), Does.Contain("CourseData"));
+        }
+
+        /// <summary>A request that would overwrite a file of a request before it fails, also when it may overwrite files.</summary>
+        [Test]
+        public async Task RequestDoesNotOverwriteTheFilesOfAnother()
+        {
+            PrintAndExportRequest first = CreateRequest(PrintContent.Courses, PrintFormat.Pdf), second = CreateRequest(PrintContent.Courses, PrintFormat.Pdf), third = CreateRequest(PrintContent.Courses, PrintFormat.Pdf);
+            second.RouteSettings.ColorModel = ColorModel.RGB;
+            second.CanOverwriteFiles = true;
+            third.RouteSettings.Subfolder = "maps";
+            IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(new[] { first, second, third });
+
+            Assert.That(results.Select(result => result.Status), Is.EqualTo(new[] { PrintAndExportStatus.Completed, PrintAndExportStatus.Failed, PrintAndExportStatus.Completed }));
+            Assert.That(results[1].Error.Message, Is.EqualTo(string.Format(MiscText.AnotherOutputHasTheFile, results[0].Files.Single())));
+            Assert.That(File.ReadAllText(results[0].Files.Single()), Does.Contain("CMYK"));
+        }
+
+        /// <summary>When the user cancels a request, the next ones do not run, and their results tell it.</summary>
+        [Test]
+        public async Task CancellingStopsTheNextRequests()
+        {
+            PrintAndExportRequest[] requests = { CreateRequest(PrintContent.Courses, PrintFormat.IofXml), CreateRequest(PrintContent.Courses, PrintFormat.Pdf), CreateRequest(PrintContent.Courses, PrintFormat.Gpx) };
+            requests[1].ShowsProgress = true;
+            userInterface.Answers.Add(nameof(IUserInterface.UpdateProgressDialog), true);
+            IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(requests);
+
+            Assert.That(results.Select(result => result.Status), Is.EqualTo(new[] { PrintAndExportStatus.Completed, PrintAndExportStatus.Failed, PrintAndExportStatus.Failed }));
+            Assert.That(results.Skip(1).Select(result => result.Error.Message), Has.All.EqualTo(MiscText.CancelledByUser));
+            Assert.That(Directory.GetFiles(openEvent.Folder).Select(Path.GetExtension), Does.Contain(".xml").And.Not.Contain(".gpx"));
+        }
+
         /// <summary>The preview draws the pages that the request prints, and one copy of them.</summary>
         [Test]
         public void PreviewDrawsThePagesOfOneCopy()
@@ -223,6 +288,63 @@ namespace PurplePenViewModels.Tests
 
             Directory.CreateDirectory(request.RouteSettings.OtherFolder);
             Assert.That(DescribeFindings(request), Is.Empty);
+        }
+
+        /// <summary>The files go to the subfolder of the folder that the user selects, and to a folder named after the event file in it.</summary>
+        /// <param name="folder">The folder.</param>
+        /// <param name="subfolder">The subfolder.</param>
+        /// <param name="hasEventSubfolder">Whether the files go to the folder named after the event file.</param>
+        /// <param name="expectedFolder">The path from the folder of the event to the files.</param>
+        [TestCase(OutputFolder.EventFile, "", false, "")]
+        [TestCase(OutputFolder.EventFile, "", true, "GRC")]
+        [TestCase(OutputFolder.MapFile, "maps/new", false, "maps/new")]
+        [TestCase(OutputFolder.EventFile, "a/../b", true, "b/GRC")]
+        [TestCase(OutputFolder.Other, "../c", true, "c/GRC")]
+        public async Task FilesGoToTheSubfolder(OutputFolder folder, string subfolder, bool hasEventSubfolder, string expectedFolder)
+        {
+            PrintAndExportRequest request = CreateRequest(PrintContent.Courses, PrintFormat.Pdf);
+            request.RouteSettings = new RouteSettings {
+                Folder = folder, OtherFolder = Directory.CreateDirectory(Path.Combine(openEvent.Folder, "other")).FullName, Subfolder = subfolder, HasEventSubfolder = hasEventSubfolder,
+            };
+            string expected = Path.GetFullPath(Path.Combine(openEvent.Folder, expectedFolder));
+            Assert.That(Path.GetFullPath(runner.FindOutputFolder(request)), Is.EqualTo(expected));
+            Assert.That(DescribeFindings(request), Is.Empty);
+
+            PrintAndExportResult result = await runner.RunAsync(request);
+            Assert.That(result.Error, Is.Null);
+            Assert.That(result.Files, Is.EqualTo(new[] { Path.Combine(expected, "Course 1.pdf") }));
+            Assert.That(result.Files, Has.All.Exist);
+        }
+
+        /// <summary>The name of the subfolder of an event is that of its file, without the number that a copy of the file has.</summary>
+        /// <param name="eventFile">The event file.</param>
+        /// <param name="name">The name of the subfolder.</param>
+        [TestCase("2026-12-05 Iltarasti.ppen", "2026-12-05 Iltarasti")]
+        [TestCase("2026-12-05 Iltarasti (2).ppen", "2026-12-05 Iltarasti")]
+        [TestCase("Iltarasti (Espoo) (2).ppen", "Iltarasti (Espoo)")]
+        [TestCase(" (2).ppen", " (2)")]
+        public void EventSubfolderHasTheNameOfTheEventFile(string eventFile, string name)
+        {
+            Assert.That(RequestExecutor.NameEventSubfolder(Path.Combine("folder (1)", eventFile)), Is.EqualTo(name));
+        }
+
+        /// <summary>A subfolder that is not a path from the selected folder is an obstacle.</summary>
+        [Test]
+        public void RootedSubfolderIsAnObstacle()
+        {
+            PrintAndExportRequest request = CreateRequest(PrintContent.Courses, PrintFormat.Pdf);
+            request.RouteSettings.Subfolder = openEvent.Folder;
+            Assert.That(DescribeFindings(request), Is.EqualTo(new[] { "obstacle: " + string.Format(MiscText.SubfolderIsNotRelative, openEvent.Folder) }));
+        }
+
+        /// <summary>The export does not make the folder that the user selects, only its subfolder.</summary>
+        [Test]
+        public async Task SelectedFolderIsNotMade()
+        {
+            PrintAndExportRequest request = CreateRequest(PrintContent.Courses, PrintFormat.Pdf);
+            request.RouteSettings = new RouteSettings { Folder = OutputFolder.Other, OtherFolder = Path.Combine(openEvent.Folder, "missing"), Subfolder = "maps" };
+            Assert.That((await runner.RunAsync(request)).Status, Is.EqualTo(PrintAndExportStatus.Failed));
+            Assert.That(request.RouteSettings.OtherFolder, Does.Not.Exist);
         }
 
         /// <summary>A TIFF that is larger than the print queue takes is an obstacle, and the check tells it as the export does, with the course.</summary>
@@ -316,22 +438,22 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// A user interface that keeps the names of the calls to it, and answers them with the default of their type.
+        /// A user interface that keeps the names of the calls to it, and answers them with the default of their type or as a test tells.
         /// </summary>
         public class RecordingUserInterface : DispatchProxy
         {
             /// <summary>The names of the calls.</summary>
             public List<string> Calls { get; } = new List<string>();
 
-            /// <summary>Whether the user has cancelled what shows its progress.</summary>
-            public bool IsCancelled { get; set; }
+            /// <summary>The answers to some calls by their names.</summary>
+            public Dictionary<string, object> Answers { get; } = new Dictionary<string, object>();
 
             /// <inheritdoc/>
             protected override object? Invoke(MethodInfo? method, object?[]? arguments)
             {
                 Calls.Add(method!.Name);
-                if (method.Name == nameof(IUserInterface.UpdateProgressDialog))
-                    return IsCancelled;
+                if (Answers.TryGetValue(method.Name, out object? answer))
+                    return answer;
                 Type type = method.ReturnType;
                 if (type == typeof(Task))
                     return Task.CompletedTask;

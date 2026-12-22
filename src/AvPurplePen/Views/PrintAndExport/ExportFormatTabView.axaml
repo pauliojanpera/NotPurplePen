@@ -44,7 +44,7 @@
                           ItemsSource="{Binding ImageResolutions}"
                           Text="{Binding ImageResolutionText, Mode=TwoWay}"/>
                 <TextBlock Grid.Row="4" Grid.Column="0"
-                           Text="{resx:Localize PublishCoursesDialog_labelImageQuality_Text}"
+                           Text="{resx:Localize CreateImageFiles_labelImageQuality_Text}"
                            IsEnabled="{Binding IsImageQualityEnabled}"
                            VerticalAlignment="Center"/>
                 <NumericUpDown x:Name="imageQualityUpDown"

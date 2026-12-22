@@ -3723,36 +3723,6 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="MainFrame_publishCoursesMenu_Text" xml:space="preserve">
     <value>Julkaise ratoja...</value>
   </data>
-  <data name="PublishCoursesDialog_Text" xml:space="preserve">
-    <value>Julkaise ratoja</value>
-  </data>
-  <data name="PublishCoursesDialog_advancedSettingsButton_Text" xml:space="preserve">
-    <value>Lisäasetukset...</value>
-  </data>
-  <data name="PublishCoursesDialog_coursesGroupBox_Text" xml:space="preserve">
-    <value>Radat</value>
-  </data>
-  <data name="PublishCoursesDialog_fileDirectory_Text" xml:space="preserve">
-    <value>Suhteessa Purple Pen -tiedoston kansioon</value>
-  </data>
-  <data name="PublishCoursesDialog_imageFilesGroupBox_Text" xml:space="preserve">
-    <value>Kuvatiedostot</value>
-  </data>
-  <data name="PublishCoursesDialog_labelAutoRotate_Text" xml:space="preserve">
-    <value>Automaattinen kääntö:</value>
-  </data>
-  <data name="PublishCoursesDialog_labelImageQuality_Text" xml:space="preserve">
-    <value>Kuvanlaatu:</value>
-  </data>
-  <data name="PublishCoursesDialog_mapDirectory_Text" xml:space="preserve">
-    <value>Suhteessa kartan kansioon</value>
-  </data>
-  <data name="PublishCoursesDialog_publishTargetFolderGroupBox_Text" xml:space="preserve">
-    <value>Julkaisun kohdekansio</value>
-  </data>
-  <data name="PublishCoursesDialog_selectDataExchangeFolderButton_Text" xml:space="preserve">
-    <value>Valitse kansio...</value>
-  </data>
   <data name="MainFrame_publishCoursesToolStripButton_ToolTipText" xml:space="preserve">
     <value>Julkaise ratoja</value>
   </data>
@@ -4130,5 +4100,74 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="CourseAppearanceDialog_comboBoxOverprintMode_Items3" xml:space="preserve">
     <value>Sekoita kertomalla "overprint"-merkityt värit</value>
+  </data>
+  <data name="PrintAndExport_subfolderLabel" xml:space="preserve">
+    <value>Alikansio:</value>
+  </data>
+  <data name="PrintAndExport_eventSubfolder" xml:space="preserve">
+    <value>Tapahtuman omaan kansioon: {0}</value>
+  </data>
+  <data name="PrintAndExport_folderPath" xml:space="preserve">
+    <value>Tiedostot menevät kansioon {0}</value>
+  </data>
+  <data name="PrintAndExport_newFolderPath" xml:space="preserve">
+    <value>Tiedostot menevät uuteen kansioon {0}</value>
+  </data>
+  <data name="PrintAndExport_presetGroup" xml:space="preserve">
+    <value>Esiasetukset</value>
+  </data>
+  <data name="PrintAndExport_preset_publish" xml:space="preserve">
+    <value>Julkaisu</value>
+  </data>
+  <data name="PrintAndExport_presetIsChanged" xml:space="preserve">
+    <value>muutettu</value>
+  </data>
+  <data name="PrintAndExport_shownOutputLabel" xml:space="preserve">
+    <value>Muut välilehdet näyttävät tulosteen:</value>
+  </data>
+  <data name="PrintAndExport_savePresetChangesButton" xml:space="preserve">
+    <value>Tallenna muutokset</value>
+  </data>
+  <data name="PrintAndExport_saveAsPresetButton" xml:space="preserve">
+    <value>Tallenna esiasetukseksi...</value>
+  </data>
+  <data name="PrintAndExport_removeOutputButton" xml:space="preserve">
+    <value>Poista tuloste</value>
+  </data>
+  <data name="PrintAndExport_deletePresetButton" xml:space="preserve">
+    <value>Poista esiasetus...</value>
+  </data>
+  <data name="PrintAndExport_restorePresetButton" xml:space="preserve">
+    <value>Palauta esiasetus...</value>
+  </data>
+  <data name="PrintAndExport_ofOutput" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="SavePresetDialog_Text" xml:space="preserve">
+    <value>Tallenna esiasetukseksi</value>
+  </data>
+  <data name="SavePresetDialog_newPresetRadioButton_Text" xml:space="preserve">
+    <value>Uusi esiasetus</value>
+  </data>
+  <data name="SavePresetDialog_nameLabel_Text" xml:space="preserve">
+    <value>Nimi:</value>
+  </data>
+  <data name="SavePresetDialog_nameIsUsed" xml:space="preserve">
+    <value>Toisella esiasetuksella on tämä nimi.</value>
+  </data>
+  <data name="SavePresetDialog_otherPresetRadioButton_Text" xml:space="preserve">
+    <value>Lisää esiasetukseen:</value>
+  </data>
+  <data name="FailedOutputsDialog_failedOutputsLabel_Text" xml:space="preserve">
+    <value>Nämä esiasetuksen tulosteet eivät onnistuneet:</value>
+  </data>
+  <data name="CreateImageFiles_labelImageQuality_Text" xml:space="preserve">
+    <value>Kuvanlaatu:</value>
+  </data>
+  <data name="YesButton" xml:space="preserve">
+    <value>Kyllä</value>
+  </data>
+  <data name="NoButton" xml:space="preserve">
+    <value>Ei</value>
   </data>
 </root>

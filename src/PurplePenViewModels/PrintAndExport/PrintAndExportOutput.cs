@@ -1,0 +1,68 @@
+// PrintAndExportOutput.cs
+//
+// An output of the print and export dialog: a route, with the choices that its request takes.
+
+using System;
+
+namespace PurplePen.ViewModels
+{
+    /// <summary>
+    /// A route with the choices of its content and with its settings, which the tabs of the print and export dialog change in
+    /// place. A destination has one output, and a preset can have several.
+    /// </summary>
+    public sealed class PrintAndExportOutput
+    {
+        /// <summary>
+        /// Creates an output.
+        /// </summary>
+        /// <param name="route">The route.</param>
+        /// <param name="contentSettings">The choices of the content.</param>
+        /// <param name="settings">The settings of the route.</param>
+        public PrintAndExportOutput(PrintRoute route, ContentSettings contentSettings, RouteSettings settings)
+        {
+            Route = route;
+            ContentSettings = contentSettings;
+            Settings = settings;
+        }
+
+        /// <summary>The route.</summary>
+        public PrintRoute Route { get; }
+
+        /// <summary>The choices of the content. The outputs that no preset has share them.</summary>
+        public ContentSettings ContentSettings { get; }
+
+        /// <summary>The settings of the route.</summary>
+        public RouteSettings Settings { get; }
+
+        /// <summary>The name among the outputs of a preset: the format of the images, or the destination.</summary>
+        public TextReference Name => DescribeName(Route.Destination, Settings.ImageFormat);
+
+        /// <summary>
+        /// Names an output.
+        /// </summary>
+        /// <param name="destination">The destination of the output.</param>
+        /// <param name="imageFormat">The format of its images, or null.</param>
+        internal static TextReference DescribeName(PrintDestination destination, BitmapCreationSettings.BitmapKind? imageFormat)
+        {
+            return (imageFormat != null) ? TextReference.Literal(imageFormat.Value.ToString().ToUpperInvariant())
+                                         : new TextReference("PrintAndExport_destination_" + ((destination.Kind == PrintDestinationKind.Printer) ? "Printer" : destination.Format));
+        }
+
+        /// <summary>
+        /// Makes the request of the output.
+        /// </summary>
+        /// <param name="courses">The courses.</param>
+        public PrintAndExportRequest CreateRequest(CourseSelection courses)
+        {
+            return new PrintAndExportRequest {
+                Content = Route.Template.Content,
+                ContentSettings = ContentSettings.Clone(),
+                Courses = courses,
+                Destination = Route.Destination.Id,
+                Route = Route.Id,
+                RouteSettings = Settings.Clone(),
+                ShowsProgress = true,
+            };
+        }
+    }
+}
