@@ -149,6 +149,13 @@ namespace PurplePen.Graphics2D
             }
         }
 
+        // Set the pixels of a row to opaque colors from their red, green and blue, three bytes to a pixel, as CopyRowRgb
+        // copies them. Only a backend that keeps its pixels in memory supports it.
+        void SetRowRgb(int y, byte[] rgb)
+        {
+            throw new NotSupportedException();
+        }
+
         // If copyBits is false, the graphics target will draw directly to the existing bitmap. If copyBits is true,
         // the existing bitmap will be copied and the graphics target will draw to the copy. The existing bitmap will
         // not be changed, and the only way to get access to the copy is by calling FinishBitmap() on the graphics target. 

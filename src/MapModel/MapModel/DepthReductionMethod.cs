@@ -52,6 +52,14 @@ namespace PurplePen.MapModel
         // bits: the bits of the row, at least (width + 7) / 8 bytes.
         public abstract void ReduceRow(int row, byte[] shares, int width, byte[] bits);
 
+        // The method on the grid of a device: an AM screen with its array for that grid (ThresholdMethod). Other methods
+        // are the same on each grid.
+        // samplesPerInchAcross, samplesPerInchDown: the samples to an inch of the grid.
+        public virtual DepthReductionMethod OnGrid(int samplesPerInchAcross, int samplesPerInchDown)
+        {
+            return this;
+        }
+
         // The default method of a process colorant in an export, which the colorant gets when neither its ink nor it has
         // a method (SelectMethods).
         // colorant: the process colorant.
@@ -117,29 +125,32 @@ namespace PurplePen.MapModel
 
     // A threshold method: a sample is inked when its share reaches the threshold of its place in an array of
     // thresholds that tiles the image. The array is given as such, or an AM screen makes it from its frequency, angle
-    // and spot function on the grid of the device, of 1200 × 600 samples to an inch (AmScreen). Two threshold methods
-    // are equal when their names are equal and they have the same parameters: the same AM screen, or the same array.
+    // and spot function on the grid of the device, of 1200 × 600 samples to an inch (AmScreen) or of another device
+    // (OnGrid). Two threshold methods are equal when their names are equal and they have the same parameters: the same
+    // AM screen on the same grid, or the same array.
     public sealed class ThresholdMethod : DepthReductionMethod, IEquatable<ThresholdMethod>
     {
-        // The device pixels to an inch of the grid of the device. The grid has two samples across to each device pixel.
-        public const int DevicePixelsPerInch = 600;
+        // The samples to an inch of the grid of the device, across and down, when no other grid is given.
+        public const int SamplesPerInchAcross = 1200, SamplesPerInchDown = 600;
 
         private readonly int tileWidth, tileHeight;
         private readonly byte[] thresholds;   // tileWidth × tileHeight, row by row, each from 1 to 255
         private readonly bool isAmScreen;
         private readonly float frequency, angle;
         private readonly SpotFunction spotFunction;
+        private readonly int samplesPerInchAcross, samplesPerInchDown;   // of the grid of an AM screen, or 0
 
         // Make a threshold method from an array of thresholds.
         // name: the name of the method.
         // tileWidth, tileHeight: the size of the array, in samples.
         // thresholds: the thresholds, row by row, each from 1 to 255.
         public ThresholdMethod(string name, int tileWidth, int tileHeight, byte[] thresholds)
-            : this(name, tileWidth, tileHeight, thresholds, false, 0, 0, SpotFunction.Euclidean)
+            : this(name, tileWidth, tileHeight, thresholds, false, 0, 0, SpotFunction.Euclidean, 0, 0)
         {
         }
 
-        private ThresholdMethod(string name, int tileWidth, int tileHeight, byte[] thresholds, bool isAmScreen, float frequency, float angle, SpotFunction spotFunction)
+        private ThresholdMethod(string name, int tileWidth, int tileHeight, byte[] thresholds, bool isAmScreen, float frequency, float angle, SpotFunction spotFunction,
+                                int samplesPerInchAcross, int samplesPerInchDown)
             : base(name)
         {
             if (thresholds == null)
@@ -156,6 +167,8 @@ namespace PurplePen.MapModel
             this.frequency = frequency;
             this.angle = angle;
             this.spotFunction = spotFunction;
+            this.samplesPerInchAcross = samplesPerInchAcross;
+            this.samplesPerInchDown = samplesPerInchDown;
         }
 
         // The width of the array of thresholds, in samples.
@@ -194,10 +207,25 @@ namespace PurplePen.MapModel
             get { return spotFunction; }
         }
 
-        // The threshold of a sample of the image.
+        // The threshold of a sample of the image, whose place can be negative: the array tiles the plane.
         public byte ThresholdAt(int x, int y)
         {
-            return thresholds[(y % tileHeight) * tileWidth + x % tileWidth];
+            return thresholds[Modulo(y, tileHeight) * tileWidth + Modulo(x, tileWidth)];
+        }
+
+        // Copy the thresholds of consecutive samples of a row of the image.
+        // x, y: the place of the first sample, which can be negative.
+        // row: gets the thresholds, as many as it holds.
+        public void CopyThresholds(int x, int y, Span<byte> row)
+        {
+            ReadOnlySpan<byte> rowOfTile = thresholds.AsSpan(Modulo(y, tileHeight) * tileWidth, tileWidth);
+            int column = Modulo(x, tileWidth);
+            while (row.Length > 0) {
+                int count = Math.Min(row.Length, tileWidth - column);
+                rowOfTile.Slice(column, count).CopyTo(row);
+                row = row.Slice(count);
+                column = 0;
+            }
         }
 
         // The thresholds of the array, row by row.
@@ -219,23 +247,37 @@ namespace PurplePen.MapModel
             }
         }
 
-        // Make the AM screen of a frequency, an angle and a spot function on the grid of the device. The centers of its
+        // The threshold method on the grid of a device: an AM screen makes its array for the grid, and an array that is
+        // given as such has a threshold for each sample of any grid.
+        public override DepthReductionMethod OnGrid(int samplesPerInchAcross, int samplesPerInchDown)
+        {
+            if (!isAmScreen || (samplesPerInchAcross == this.samplesPerInchAcross && samplesPerInchDown == this.samplesPerInchDown))
+                return this;
+            return AmScreen(Name, frequency, angle, spotFunction, samplesPerInchAcross, samplesPerInchDown);
+        }
+
+        // Make the AM screen of a frequency, an angle and a spot function on the grid of a device. The centers of its
         // dots are the lattice of the grid nearest to them: the lattice of the vectors (a, b) and (-b, a), in device
-        // pixels, x to the right and y down, whose length is nearest to 600 / frequency and whose angle is nearest to the
-        // angle, as the angle turned into the range from 0 to 90 degrees gives it: a lattice turned by 90 degrees is the
-        // same lattice.
+        // pixels, x to the right and y down, whose length is nearest to that of a line of the screen and whose angle is
+        // nearest to the angle, as the angle turned into the range from 0 to 90 degrees gives it: a lattice turned by 90
+        // degrees is the same lattice. A device pixel is the smallest square of whole samples, 1/600 in on the grid of
+        // 1200 × 600 samples to an inch.
         // name: the name of the method.
         // frequency: the lines to an inch, a finite number more than 0.
         // angle: the angle of the screen, in degrees.
         // spotFunction: the spot function.
-        public static ThresholdMethod AmScreen(string name, float frequency, float angle, SpotFunction spotFunction)
+        // samplesPerInchAcross, samplesPerInchDown: the samples to an inch of the grid.
+        public static ThresholdMethod AmScreen(string name, float frequency, float angle, SpotFunction spotFunction,
+                                               int samplesPerInchAcross = SamplesPerInchAcross, int samplesPerInchDown = SamplesPerInchDown)
         {
             if (!(frequency > 0) || float.IsInfinity(frequency))
                 throw new ArgumentOutOfRangeException(nameof(frequency), frequency, "The frequency of an AM screen is a finite number of lines to an inch, more than 0.");
             if (float.IsNaN(angle) || float.IsInfinity(angle))
                 throw new ArgumentOutOfRangeException(nameof(angle), angle, "The angle of an AM screen is a finite number of degrees.");
+            if (samplesPerInchAcross <= 0 || samplesPerInchDown <= 0)
+                throw new ArgumentException("The grid of a device has samples across and down.");
 
-            double length = DevicePixelsPerInch / (double)frequency;
+            double length = GreatestCommonDivisor(samplesPerInchAcross, samplesPerInchDown) / (double)frequency;
             double turned = angle % 90.0;
             if (turned < 0)
                 turned += 90;
@@ -245,21 +287,21 @@ namespace PurplePen.MapModel
                 a = Math.Max(b, 1);
                 b = 0;
             }
-            return MakeClusteredDotScreen(name, a, b, frequency, angle, spotFunction);
+            return MakeClusteredDotScreen(name, a, b, frequency, angle, spotFunction, samplesPerInchAcross, samplesPerInchDown);
         }
 
-        // The AM screen of the lattice of the vectors (a, b) and (-b, a), in device pixels: 600 / sqrt(a² + b²) lines to an
-        // inch at the angle atan(b / a), with the Euclidean spot function. Its name tells its frequency and its angle
-        // (NameOfAmScreen).
+        // The AM screen of the lattice of the vectors (a, b) and (-b, a), in device pixels of the grid of 1200 × 600 samples
+        // to an inch: 600 / sqrt(a² + b²) lines to an inch at the angle atan(b / a), with the Euclidean spot function. Its
+        // name tells its frequency and its angle (NameOfAmScreen).
         // a, b: the vector of the lattice, a > 0 and b >= 0.
         public static ThresholdMethod ClusteredDotScreen(int a, int b)
         {
             if (a <= 0 || b < 0)
                 throw new ArgumentException("The vector of the lattice has a > 0 and b >= 0.");
 
-            float frequency = (float)(DevicePixelsPerInch / Math.Sqrt(a * a + b * b));
+            float frequency = (float)(GreatestCommonDivisor(SamplesPerInchAcross, SamplesPerInchDown) / Math.Sqrt(a * a + b * b));
             float angle = (float)(Math.Atan2(b, a) * 180 / Math.PI);
-            return MakeClusteredDotScreen(NameOfAmScreen(frequency, angle), a, b, frequency, angle, SpotFunction.Euclidean);
+            return MakeClusteredDotScreen(NameOfAmScreen(frequency, angle), a, b, frequency, angle, SpotFunction.Euclidean, SamplesPerInchAcross, SamplesPerInchDown);
         }
 
         // The name of an AM screen by its frequency and angle, for example "AM 141.4 lpi 45°".
@@ -270,30 +312,35 @@ namespace PurplePen.MapModel
             return string.Format(CultureInfo.InvariantCulture, "AM {0:0.#} lpi {1:0.#}°", frequency, angle);
         }
 
-        // A clustered-dot screen on the grid of 1200 × 600 samples to an inch: two samples across to each device pixel of
-        // 1/600 in. The centers of the dots are the lattice of the vectors (a, b) and (-b, a), in device pixels, x to the
-        // right and y down. So a cell of the lattice holds 2 (a² + b²) samples, which give its levels. A dot grows from
-        // the place with the highest value of the spot function, one sample at a time.
+        // A clustered-dot screen on the grid of a device, with m × n samples across and down in each device pixel, the
+        // smallest square of whole samples: 2 × 1 on the grid of 1200 × 600 samples to an inch. The centers of the dots are
+        // the lattice of the vectors (a, b) and (-b, a), in device pixels, x to the right and y down. So a cell of the
+        // lattice holds m n (a² + b²) samples, which give its levels. A dot grows from the place with the highest value of
+        // the spot function, one sample at a time.
         // name: the name of the method.
         // a, b: the vector of the lattice, a > 0 and b >= 0.
         // frequency, angle, spotFunction: the parameters of the screen, as the method keeps them.
-        private static ThresholdMethod MakeClusteredDotScreen(string name, int a, int b, float frequency, float angle, SpotFunction spotFunction)
+        // samplesPerInchAcross, samplesPerInchDown: the samples to an inch of the grid.
+        private static ThresholdMethod MakeClusteredDotScreen(string name, int a, int b, float frequency, float angle, SpotFunction spotFunction,
+                                                              int samplesPerInchAcross, int samplesPerInchDown)
         {
+            int devicePixelsPerInch = GreatestCommonDivisor(samplesPerInchAcross, samplesPerInchDown);
+            int m = samplesPerInchAcross / devicePixelsPerInch, n = samplesPerInchDown / devicePixelsPerInch;
             int squaredLength = a * a + b * b;
             int divisor = GreatestCommonDivisor(a, b);
-            int tileWidth = 2 * squaredLength / divisor;
-            int tileHeight = squaredLength / divisor;
-            int samplesInCell = 2 * squaredLength;
+            int tileWidth = m * squaredLength / divisor;
+            int tileHeight = n * squaredLength / divisor;
+            int samplesInCell = m * n * squaredLength;
 
-            // The place of a sample in its cell, in steps of 1 / (4 (a² + b²)) of the cell along each vector: the center
-            // of sample (i, j) is at ((2i + 1) / 4, (4j + 2) / 4) device pixels. Each cell is a translation of the others
+            // The place of a sample in its cell, in steps of 1 / (2 m n (a² + b²)) of the cell along each vector: the center
+            // of sample (i, j) is at ((2i + 1) / 2m, (2j + 1) / 2n) device pixels. Each cell is a translation of the others
             // by whole samples, so the samples of each cell have the same places.
-            int steps = 4 * squaredLength;
+            int steps = 2 * samplesInCell;
             var placeOfSample = new (int along, int across)[tileWidth * tileHeight];
             for (int j = 0; j < tileHeight; ++j) {
                 for (int i = 0; i < tileWidth; ++i) {
-                    int along = Modulo((2 * i + 1) * a + (4 * j + 2) * b, steps);
-                    int across = Modulo(-(2 * i + 1) * b + (4 * j + 2) * a, steps);
+                    int along = Modulo((2 * i + 1) * n * a + (2 * j + 1) * m * b, steps);
+                    int across = Modulo(-(2 * i + 1) * n * b + (2 * j + 1) * m * a, steps);
                     placeOfSample[j * tileWidth + i] = (along, across);
                 }
             }
@@ -313,7 +360,7 @@ namespace PurplePen.MapModel
                 thresholdOfPlace[order[k]] = (byte)((2 * k + 1) * 255 / (2 * samplesInCell) + 1);
 
             byte[] thresholds = placeOfSample.Select(place => thresholdOfPlace[place]).ToArray();
-            return new ThresholdMethod(name, tileWidth, tileHeight, thresholds, true, frequency, angle, spotFunction);
+            return new ThresholdMethod(name, tileWidth, tileHeight, thresholds, true, frequency, angle, spotFunction, samplesPerInchAcross, samplesPerInchDown);
         }
 
         // The value of a spot function at a place of a cell.
@@ -367,7 +414,8 @@ namespace PurplePen.MapModel
             if (Name != other.Name || isAmScreen != other.isAmScreen)
                 return false;
             if (isAmScreen)
-                return frequency == other.frequency && angle == other.angle && spotFunction == other.spotFunction;
+                return frequency == other.frequency && angle == other.angle && spotFunction == other.spotFunction
+                    && samplesPerInchAcross == other.samplesPerInchAcross && samplesPerInchDown == other.samplesPerInchDown;
             return tileWidth == other.tileWidth && tileHeight == other.tileHeight && thresholds.AsSpan().SequenceEqual(other.thresholds);
         }
 
