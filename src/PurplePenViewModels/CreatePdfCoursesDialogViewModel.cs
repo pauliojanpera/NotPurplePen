@@ -238,6 +238,7 @@ namespace PurplePen.ViewModels
 
                 PrintPreviewDialogViewModel previewVm = new PrintPreviewDialogViewModel {
                     PrintTarget = printTarget,
+                    ColorConverter = SwopColorConverter.Instance,
                 };
                 await Services.DialogService.ShowDialogAsync(previewVm);
             }

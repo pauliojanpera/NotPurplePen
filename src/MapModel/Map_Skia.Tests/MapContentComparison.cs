@@ -96,14 +96,16 @@ namespace Map_Skia.Tests
             }
         }
 
-        // The inks of a palette color, as text: the coloring technique, the name and the components of each ink, and the
-        // spot colorant that the palette color is as such.
+        // The inks of a palette color, as text: the coloring technique, the name and the components of each ink, the sources
+        // of the derived inks, and the spot colorant that the palette color is as such.
         // color: the palette color.
         private static string DescribeInks(SymColor color)
         {
             IEnumerable<string> inks = color.Inks.Select(ink => ink.ColoringTechnique + " " + ink.Name + ": " + string.Join(", ",
                 ink.Components.Select(component => component.Colorant.Name + " " + component.Factor.ToString(CultureInfo.InvariantCulture))));
-            return string.Join("; ", inks) + ((color.SpotColorant != null) ? "; the spot colorant " + color.SpotColorant.Name : "");
+            IEnumerable<string> sources = Ink.ColoringTechniques.Where(coloringTechnique => color.GetInkSource(coloringTechnique) != null)
+                .Select(coloringTechnique => coloringTechnique + " from " + color.GetInkSource(coloringTechnique));
+            return string.Join("; ", inks.Concat(sources)) + ((color.SpotColorant != null) ? "; the spot colorant " + color.SpotColorant.Name : "");
         }
 
         // The symbol keys of the symbols of a map and of the holes of its areas, in the order of the symbols.

@@ -50,8 +50,7 @@ namespace PurplePen.ViewModels
 
         /// <summary>
         /// Converts CMYK colors to display colors when drawing the pages. Null
-        /// uses the rendering backend's default (simple) conversion, which
-        /// matches RGB PDF output.
+        /// uses the rendering backend's default (simple) conversion.
         /// </summary>
         public IColorConverter? ColorConverter { get; set; }
 

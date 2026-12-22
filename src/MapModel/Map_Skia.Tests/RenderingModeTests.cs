@@ -103,6 +103,53 @@ namespace Map_Skia.Tests
         }
 
         [Test]
+        public void PaletteColorOrderDrawsAGivenInkOfTheDisplayAsItIs()
+        {
+            Map map = CreateMap();
+            using (map.Write()) {
+                SymColor green = new SymColor("Green", 1, 0.76F, 0, 0.91F, 0, false);
+                green.SetInk(Ink.FromRgb("Green", 0.24F, 1, 0.09F));
+                AddArea(map, map.AddColor(green), 0, 0);
+                AddArea(map, AddProcessColor(map, "Green without an ink of its own", 0.76F, 0, 0.91F, 0), 10, 0);
+            }
+
+            IColorConverter converter = new SquaringColorConverter();
+            Rendering rendering = Draw(map, new RenderOptions(), true, converter, 1);
+            Assert.AreEqual(new SKColor(61, 255, 23), rendering.At(1, 1), "the ink of the display");
+            Assert.AreEqual(new SKColor(61 * 61 / 255, 255, 23 * 23 / 255), rendering.At(11, 1), "the conversion of the CMYK value");
+
+            // At half the intensity, the ink is half way to white.
+            Assert.AreEqual(new SKColor(158, 255, 139), Draw(map, new RenderOptions(), true, converter, 0.5F).At(1, 1), "at half the intensity");
+
+            // Laser printing in the palette color order draws the CMYK values, as the reader of a PDF in CMYK shows them.
+            rendering = Draw(map, new RenderOptions { coloringTechnique = ColoringTechnique.LaserPrinting }, true, converter, 1);
+            Assert.AreEqual(rendering.At(11, 1), rendering.At(1, 1), "with laser printing");
+        }
+
+        [TestCase(1)]
+        [TestCase(0.5F)]
+        public void InkOfTheDisplayFromThatOfPlatePrintingIsTheColorThatPlatePrintingShows(float intensity)
+        {
+            // Two spot colorants, whose tints overprint, in a color of another CMYK value.
+            Colorant brown = new Colorant("Brown", CmykColor.FromCmyk(0, 0.56F, 1, 0.18F), null), green = new Colorant("Green", CmykColor.FromCmyk(0.76F, 0, 0.91F, 0), null);
+            Map map = CreateMap();
+            using (map.Write()) {
+                map.AddSpotColorant(brown);
+                map.AddSpotColorant(green);
+                SymColor color = new SymColor("Brown 50 green 30", 1, 0, 0, 0, 1, false);
+                color.SetSpotComposition(new InkComponent[] { new InkComponent(brown, 0.5F), new InkComponent(green, 0.3F) });
+                color.DeriveInk(ColoringTechnique.Display, ColoringTechnique.PlatePrinting);
+                AddArea(map, map.AddColor(color), 0, 0);
+            }
+
+            IColorConverter converter = new SquaringColorConverter();
+            Rendering paletteColorOrder = Draw(map, new RenderOptions(), false, converter, intensity);
+            Rendering platePrinting = Draw(map, new RenderOptions { renderingMode = RenderingMode.Colorants }, false, converter, intensity);
+            Assert.AreEqual(platePrinting.Pixels, paletteColorOrder.Pixels);
+            Assert.AreNotEqual(SKColors.White, paletteColorOrder.At(1, 1));
+        }
+
+        [Test]
         public void OpacityAppliesOnceToTheGroupInEachColorant()
         {
             // Two overlapping squares of one palette color with the opacity 0.5 give each colorant half of its share
@@ -345,12 +392,33 @@ namespace Map_Skia.Tests
         // Draw the area of the tests of a map with Skia on white, antialiased.
         static Rendering Draw(Map map, RenderOptions options)
         {
+            return Draw(map, options, true, null, 1);
+        }
+
+        // Draw the area of the tests of a map with Skia on white.
+        // antiAlias: whether the drawing is antialiased.
+        // colorConverter: the color converter of the drawing, or null for the plain conversion.
+        // intensity: the intensity of the drawing.
+        static Rendering Draw(Map map, RenderOptions options, bool antiAlias, IColorConverter colorConverter, float intensity)
+        {
             return Rendering.Of(Area, PixelSize, target => {
-                target.PushAntiAliasing(true);
+                target.Intensity = intensity;
+                target.PushAntiAliasing(antiAlias);
                 using (map.Read())
                     map.Draw(target, Area, options, null);
                 target.PopAntiAliasing();
-            });
+            }, colorConverter);
+        }
+
+        // A color converter that no plain conversion matches: the light of each of red, green and blue is the square of that
+        // of the plain conversion.
+        sealed class SquaringColorConverter : IColorConverter
+        {
+            public Color ToColor(CmykColor cmykColor)
+            {
+                Color plain = DefaultColorConverter.Instance.ToColor(cmykColor);
+                return Color.FromArgb(plain.A, plain.R * plain.R / 255, plain.G * plain.G / 255, plain.B * plain.B / 255);
+            }
         }
 
         // An empty map that measures text with Skia, with the spot colorants of the tests.
@@ -428,14 +496,21 @@ namespace Map_Skia.Tests
             // area: the area of the map.
             // pixelSize: the size of a pixel, in the coordinates of the map.
             // draw: the drawing.
-            public static Rendering Of(RectangleF area, float pixelSize, Action<IGraphicsTarget> draw)
+            // colorConverter: the color converter of the drawing, or null for the plain conversion.
+            public static Rendering Of(RectangleF area, float pixelSize, Action<IGraphicsTarget> draw, IColorConverter colorConverter = null)
             {
                 int width = (int)Math.Round(area.Width / pixelSize), height = (int)Math.Round(area.Height / pixelSize);
-                using (Skia_BitmapGraphicsTarget target = new Skia_BitmapGraphicsTarget(width, height, false, CmykColor.FromCmyk(0, 0, 0, 0), area, true)) {
+                using (Skia_BitmapGraphicsTarget target = new Skia_BitmapGraphicsTarget(width, height, false, CmykColor.FromCmyk(0, 0, 0, 0), area, true, colorConverter)) {
                     draw(target);
                     using (Skia_Bitmap bitmap = (Skia_Bitmap)target.FinishBitmap())
                         return new Rendering(area, pixelSize, width, bitmap.Bitmap.Pixels);
                 }
+            }
+
+            // The pixels, row by row from the top.
+            public IReadOnlyList<SKColor> Pixels
+            {
+                get { return pixels; }
             }
 
             // The pixel at a point of the map.

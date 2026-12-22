@@ -61,6 +61,9 @@ namespace PurplePen.MapModel
     {
         public int priority;      // ordering, also used as the color id.
         public float c, m, y, k;
+        public string cmykMethod = Custom;   // Where the CMYK value comes from: Custom, FromSpotColors or FromRgb.
+        public float r, g, b;                // The RGB value, when rgbMethod is Custom.
+        public string rgbMethod = FromCmyk;  // Where the RGB value comes from: Custom, FromSpotColors or FromCmyk.
         public float opacity;
         public string name;
         public bool knockout;     // Mapper's knockout flag, which only a color with a spot definition has.
@@ -71,6 +74,13 @@ namespace PurplePen.MapModel
 
         // Number that is used for registration black (all colors).
         public const int RegistrationBlackId = -900;
+
+        // The methods of the elements cmyk and rgb: the value is given, or it is derived from the spot colors of the
+        // composition of the color, from its CMYK value or from its RGB value.
+        public const string Custom = "custom";
+        public const string FromSpotColors = "spotcolor";
+        public const string FromCmyk = "cmyk";
+        public const string FromRgb = "rgb";
 
         // Is this color a spot color as such? A color made of spot colors is not, as in Mapper.
         public bool IsSpotColor
@@ -95,9 +105,16 @@ namespace PurplePen.MapModel
             while (xmlInput.FindSubElement(first, "cmyk", "rgb", "spotcolors")) {
                 switch (xmlInput.Name) {
                     case "cmyk":
+                        color.cmykMethod = xmlInput.GetAttributeString("method", Custom);
                         xmlInput.Skip();
                         break;
                     case "rgb":
+                        color.rgbMethod = xmlInput.GetAttributeString("method", FromCmyk);
+                        if (color.rgbMethod == Custom) {
+                            color.r = xmlInput.GetAttributeFloat("r", 0.0F);
+                            color.g = xmlInput.GetAttributeFloat("g", 0.0F);
+                            color.b = xmlInput.GetAttributeFloat("b", 0.0F);
+                        }
                         xmlInput.Skip();
                         break;
                     case "spotcolors":
@@ -170,11 +187,16 @@ namespace PurplePen.MapModel
             }
 
             xmlWriter.WriteStartElement("cmyk");
-            xmlWriter.WriteAttributeString("method", "custom");
+            xmlWriter.WriteAttributeString("method", cmykMethod);
             xmlWriter.WriteEndElement();
 
             xmlWriter.WriteStartElement("rgb");
-            xmlWriter.WriteAttributeString("method", "cmyk");
+            xmlWriter.WriteAttributeString("method", rgbMethod);
+            if (rgbMethod == Custom) {
+                xmlWriter.WriteAttributeString("r", XmlConvert.ToString(r));
+                xmlWriter.WriteAttributeString("g", XmlConvert.ToString(g));
+                xmlWriter.WriteAttributeString("b", XmlConvert.ToString(b));
+            }
             xmlWriter.WriteEndElement();
 
             xmlWriter.WriteFullEndElement();

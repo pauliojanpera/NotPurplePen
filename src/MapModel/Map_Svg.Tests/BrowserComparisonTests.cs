@@ -58,8 +58,6 @@ namespace Map_Svg.Tests
         internal static readonly Dictionary<(Browser, string), SetApartDocument> SetApart = new Dictionary<(Browser, string), SetApartDocument> {
             { (Browser.Firefox, "teanwest"), new SetApartDocument(FirefoxFineTiles, 32198) },
             { (Browser.Firefox, "teanwest11"), new SetApartDocument(FirefoxFineTiles, 32198) },
-            { (Browser.Firefox, "fontfallback"),
-              new SetApartDocument("F-5: Firefox draws the lower part of a cluster of Bengali, below the headline, a pixel lower than Chromium", 1) },
             { (Browser.WebKit, "teanwest"), new SetApartDocument(WebKitFineTiles + "; and " + WebKitHints.Substring("F-5: ".Length), 133) },
             { (Browser.WebKit, "teanwest11"), new SetApartDocument(WebKitFineTiles + "; and " + WebKitHints.Substring("F-5: ".Length), 133) },
             { (Browser.WebKit, "ocad11templatealign"), new SetApartDocument(WebKitFineTiles, 95575) },
@@ -69,7 +67,7 @@ namespace Map_Svg.Tests
             { (Browser.WebKit, "page-LincolnPark-Short"), new SetApartDocument(WebKitScalesDown, 6) },
             { (Browser.WebKit, "fontfallback"),
               new SetApartDocument("F-5: WebKit draws nothing of a text whose characters are all Runic, in any face and in SVG alone; and " +
-                                   WebKitHints.Substring("F-5: ".Length), 829) },
+                                   WebKitHints.Substring("F-5: ".Length), 787) },
             { (Browser.WebKit, "frametext1"), new SetApartDocument(WebKitHints, 44) },
             { (Browser.WebKit, "frametext3"), new SetApartDocument(WebKitHints, 35) },
             { (Browser.WebKit, "hiddensymbols"), new SetApartDocument(WebKitHints, 7) },
