@@ -18,6 +18,7 @@ using PurplePen.MapModel;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Microsoft.Win32.SafeHandles;
 using Tmds.DBus.Protocol;
@@ -145,10 +146,13 @@ namespace AvPurplePen.Platform.Linux
                             options["token"] = VariantValue.UInt32(token);
                             options["modal"] = VariantValue.Bool(true);
 
+                            // The portals of GTK and GNOME close their file descriptor 0 when their print dialog closes, and print nothing
+                            // when it was the PDF. The first descriptor of a message can get that number, so the message has the file
+                            // twice, in an option that the portal ignores, and the argument names the second one.
                             writer.WriteString(parentWindow);
                             writer.WriteString(title);
-                            writer.WriteHandle(fileHandle);
-                            writer.WriteDictionary(options);
+                            writer.WriteUInt32(1);
+                            WriteOptionsWithHandles(ref writer, options, fileHandle, fileHandle);
                         });
 
                     if (printResponse == ResponseCancelled)
@@ -159,6 +163,22 @@ namespace AvPurplePen.Platform.Linux
                     return true;
                 }
             }
+        }
+
+        // Writes the options of a portal method, with an option more that has file descriptors.
+        private static void WriteOptionsWithHandles(ref MessageWriter writer, Dictionary<string, VariantValue> options, params SafeHandle[] handles)
+        {
+            ArrayStart start = writer.WriteDictionaryStart();
+            foreach (KeyValuePair<string, VariantValue> option in options) {
+                writer.WriteDictionaryEntryStart();
+                writer.WriteString(option.Key);
+                writer.WriteVariant(option.Value);
+            }
+            writer.WriteDictionaryEntryStart();
+            writer.WriteString("notpurplepen_descriptors");
+            writer.WriteSignature("ah");
+            writer.WriteArray(handles);
+            writer.WriteDictionaryEnd(start);
         }
 
         // Creates the page setup that the print dialog starts with, from the first page of the PDF: its paper and its orientation,
