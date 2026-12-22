@@ -51,37 +51,30 @@ namespace PurplePen.Tests
         [TestMethod]
         public void ViewShowsTheBitsOfTheTiff()
         {
-            string fileName = Path.Combine(Path.GetTempPath(), "screened-view-" + Environment.ProcessId + ".tif");
-            CreateTiffTests.ReadTiff tiff;
-            try {
-                new ExportBitmap(display.CloneToFullIntensity()).CreateSeparatedTiff(fileName, page, null, scaleRatio, false, display.GetDepthReductionMethodSource(methods));
-                tiff = CreateTiffTests.ReadTiff.Read(fileName);
-            }
-            finally {
-                File.Delete(fileName);
-            }
+            CreateTiffTests.ReadTiff tiff = ExportTiffOfPage();
+            foreach (Colorant colorant in Colorant.ProcessColorants)
+                AssertViewShowsTheBits(tiff, new DeviceProfile("Device", 1200, 600, new[] { colorant }), colorant);
+            AssertViewShowsTheBits(tiff, DeviceProfile.Default, Colorant.ProcessColorants.ToArray());
+        }
 
-            List<Colorant[]> colorantsOfDevices = Colorant.ProcessColorants.Select(colorant => new[] { colorant }).ToList();
-            colorantsOfDevices.Add(Colorant.ProcessColorants.ToArray());
-            foreach (Rectangle samples in new[] { new Rectangle(1201, 333, 500, 200), new Rectangle(-150, -60, 400, 160) }) {
-                foreach (Colorant[] colorants in colorantsOfDevices) {
-                    byte[] view = DrawView(new DeviceProfile("Device", 1200, 600, colorants), samples, samples.Width * 3, samples.Height * 6);
-                    int[] inked = new int[4];
-                    for (int row = Math.Max(0, samples.Top); row < samples.Bottom; ++row) {
-                        for (int column = Math.Max(0, samples.Left); column < samples.Right; ++column) {
-                            float[] shares = Colorant.ProcessColorants.Select((colorant, plane) => (colorants.Contains(colorant) && tiff.IsInked(plane, column, row)) ? 1F : 0F).ToArray();
-                            Color color = SwopColorConverter.Instance.ToColor(CmykColor.FromCmyk(shares[0], shares[1], shares[2], shares[3]));
-                            int at = 3 * (((row - samples.Top) * 6 + 3) * samples.Width * 3 + (column - samples.Left) * 3 + 1);
-                            if (color.R != view[at] || color.G != view[at + 1] || color.B != view[at + 2])
-                                Assert.Fail($"sample ({column}, {row}), {string.Join(" ", colorants.Select(colorant => colorant.Name))}: ({view[at]}, {view[at + 1]}, {view[at + 2]}), not {color}");
-                            for (int plane = 0; plane < 4; ++plane)
-                                inked[plane] += (int)shares[plane];
-                        }
-                    }
-                    for (int plane = 0; plane < 4; ++plane)
-                        Assert.AreEqual(colorants.Contains(Colorant.ProcessColorants[plane]), inked[plane] > 0, "the area has bits of " + Colorant.ProcessColorants[plane]);
-                }
-            }
+        // The view leaves out the colorants that the display hides, and the others have the bits of the TIFF. The TIFF has the
+        // bits of all the colorants, whatever the display hides. A hidden spot colorant changes nothing, as laser printing has
+        // no spot colorants.
+        [TestMethod]
+        public void ViewLeavesOutTheHiddenColorants()
+        {
+            Colorant spotColorant = new Colorant("Spot", CmykColor.FromCmyk(0, 1, 1, 0), null);
+            DeviceProfile deviceWithoutCyan = new DeviceProfile("Device", 1200, 600, new[] { Colorant.Magenta, Colorant.Yellow, Colorant.Black });
+
+            display.HiddenColorants = Colorant.ProcessColorants;
+            CreateTiffTests.ReadTiff tiff = ExportTiffOfPage();
+            AssertViewShowsTheBits(tiff, DeviceProfile.Default);
+
+            display.HiddenColorants = new[] { Colorant.Cyan, Colorant.Magenta, Colorant.Yellow, spotColorant };
+            AssertViewShowsTheBits(tiff, DeviceProfile.Default, Colorant.Black);
+            display.HiddenColorants = new[] { Colorant.Black };
+            AssertViewShowsTheBits(tiff, DeviceProfile.Default, Colorant.Cyan, Colorant.Magenta, Colorant.Yellow);
+            AssertViewShowsTheBits(tiff, deviceWithoutCyan, Colorant.Magenta, Colorant.Yellow);
         }
 
         // A view whose pixels cover many samples shows the tone of the bits: each pixel has the mean light of the pixels of the
@@ -209,6 +202,46 @@ namespace PurplePen.Tests
             clone.AntiAlias = !clone.AntiAlias;
             display.Clone().AntiAlias = !display.AntiAlias;
             Assert.AreEqual(2, changes, "changes of the clones");
+        }
+
+        // Export the TIFF of the page, and read it.
+        private CreateTiffTests.ReadTiff ExportTiffOfPage()
+        {
+            string fileName = Path.Combine(Path.GetTempPath(), "screened-view-" + Environment.ProcessId + ".tif");
+            try {
+                new ExportBitmap(display.CloneToFullIntensity()).CreateSeparatedTiff(fileName, page, null, scaleRatio, false, display.GetDepthReductionMethodSource(methods));
+                return CreateTiffTests.ReadTiff.Read(fileName);
+            }
+            finally {
+                File.Delete(fileName);
+            }
+        }
+
+        // Check that a magnified view has the bits of some of the colorants of a TIFF of the page, and no others. Each area has
+        // bits of each colorant.
+        // tiff: the TIFF.
+        // device: the target device, on the grid of the TIFF.
+        // colorants: the process colorants whose bits the view has.
+        private void AssertViewShowsTheBits(CreateTiffTests.ReadTiff tiff, DeviceProfile device, params Colorant[] colorants)
+        {
+            string names = "[" + string.Join(" ", colorants.Select(colorant => colorant.Name)) + "]";
+            foreach (Rectangle samples in new[] { new Rectangle(1201, 333, 500, 200), new Rectangle(-150, -60, 400, 160) }) {
+                byte[] view = DrawView(device, samples, samples.Width * 3, samples.Height * 6);
+                int[] inked = new int[4];
+                for (int row = Math.Max(0, samples.Top); row < samples.Bottom; ++row) {
+                    for (int column = Math.Max(0, samples.Left); column < samples.Right; ++column) {
+                        float[] shares = Colorant.ProcessColorants.Select((colorant, plane) => (colorants.Contains(colorant) && tiff.IsInked(plane, column, row)) ? 1F : 0F).ToArray();
+                        Color color = SwopColorConverter.Instance.ToColor(CmykColor.FromCmyk(shares[0], shares[1], shares[2], shares[3]));
+                        int at = 3 * (((row - samples.Top) * 6 + 3) * samples.Width * 3 + (column - samples.Left) * 3 + 1);
+                        if (color.R != view[at] || color.G != view[at + 1] || color.B != view[at + 2])
+                            Assert.Fail($"sample ({column}, {row}), {names}: ({view[at]}, {view[at + 1]}, {view[at + 2]}), not {color}");
+                        for (int plane = 0; plane < 4; ++plane)
+                            inked[plane] += (int)shares[plane];
+                    }
+                }
+                for (int plane = 0; plane < 4; ++plane)
+                    Assert.AreEqual(colorants.Contains(Colorant.ProcessColorants[plane]), inked[plane] > 0, names + ": the area has bits of " + Colorant.ProcessColorants[plane]);
+            }
         }
 
         // Draw a view of samples of the page into pixels, as the map viewer draws it. Returns the red, green and blue of each

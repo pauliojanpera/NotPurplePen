@@ -132,8 +132,7 @@ namespace PurplePen.ViewModels
             // Update checked status of Quality.
             HighQualityMapDisplay = MapDisplay?.AntiAlias ?? true;
 
-            // Update checked status of the screened view and of the rendering modes, and the colorants of the palette stack
-            // below Plate Printing.
+            // Update checked status of the screened view and of the rendering modes, and the colorants of the palette stack.
             ScreenedViewChecked = MapDisplay?.ScreenedView != null;
             ColorantsRenderingMode = !ScreenedViewChecked && (MapDisplay?.RenderingMode ?? RenderingMode.Colorants) == RenderingMode.Colorants;
             PaletteColorOrderChecked = !ScreenedViewChecked && !ColorantsRenderingMode;
@@ -686,13 +685,14 @@ namespace PurplePen.ViewModels
         [ObservableProperty]
         bool colorantsRenderingMode = true;
 
-        // The colorants of the palette stack of the map display, each with whether the rendering mode Colorants shows
-        // it: the check boxes below Plate Printing in the View menu, which the view makes from this list.
+        // The colorants of the palette stack of the map display, each with whether the map display shows it: the check
+        // boxes of the submenu Colorants of the View menu, which the view makes from this list.
         public ObservableCollection<ColorantVisibility> Colorants { get; } = new();
 
         // Make the colorants of the View menu the colorants of the palette stack of the map display, the process
-        // colorants first, each checked unless the map display hides it. The list changes only when the colorants
-        // change.
+        // colorants first, each checked unless the map display hides it, and in the submenu while the drawing of the map
+        // display has it. The list changes only when the colorants change, so it keeps the choices of the colorants that the
+        // present drawing does not have.
         private void UpdateColorants()
         {
             IReadOnlyList<Colorant> colorants = (MapDisplay != null) ? MapDisplay.Colorants : Colorant.ProcessColorants;
@@ -703,8 +703,10 @@ namespace PurplePen.ViewModels
             }
 
             HashSet<Colorant> hiddenColorants = new HashSet<Colorant>(MapDisplay?.HiddenColorants ?? (IEnumerable<Colorant>)Array.Empty<Colorant>());
-            foreach (ColorantVisibility item in Colorants)
+            foreach (ColorantVisibility item in Colorants) {
                 item.SetShownAsTheMapDisplay(!hiddenColorants.Contains(item.Colorant));
+                item.IsInDrawing = MapDisplay?.IsInDrawing(item.Colorant) ?? true;
+            }
         }
 
         // The user showed or hid a colorant: the map display hides the colorants that are not checked.

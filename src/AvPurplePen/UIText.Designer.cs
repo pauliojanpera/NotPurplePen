@@ -4610,6 +4610,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Colorants.
+        /// </summary>
+        public static string MainFrame_colorantsMenu_Text {
+            get {
+                return ResourceManager.GetString("MainFrame_colorantsMenu_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Color _Definitions....
         /// </summary>
         public static string MainFrame_colorDefinitionsMenu_Text {
