@@ -12,6 +12,7 @@ using System.Threading.Tasks;
 using System.Xml.Linq;
 using NUnit.Framework;
 using PurplePen;
+using PurplePen.Graphics2D;
 using PurplePen.MapModel;
 using PurplePen.ViewModels;
 
@@ -479,6 +480,35 @@ namespace PurplePenViewModels.Tests
 
             dialog.SelectDestination(PrintDestination.OfFiles(PrintFormat.Svg));
             Assert.That(dialog.PreviewCommand.CanExecute(null), Is.False);
+        }
+
+        /// <summary>
+        /// The preview converts the colors as the output does. A PDF of the courses in RGB has the RGB values of the map view, and a
+        /// content without the choice of a color model is in RGB.
+        /// </summary>
+        [Test]
+        public async Task PreviewConvertsTheColorsAsTheOutput()
+        {
+            IColorConverter? colorConverter = null;
+            openEvent.Answer = preview => {
+                colorConverter = ((PrintPreviewDialogViewModel)preview).ColorConverter;
+                return Task.FromResult(true);
+            };
+            foreach (PrintAndExportStart start in new[] { PrintAndExportStart.PrintCourses, PrintAndExportStart.CoursePdf }) {
+                PrintAndExportDialogViewModel dialog = OpenDialog(start);
+                dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
+                dialog.ColorTab.ColorModelIndex = (int)ColorModel.CMYK;
+                await dialog.PreviewCommand.ExecuteAsync(null);
+                Assert.That(colorConverter, Is.SameAs(SwopColorConverter.Instance));
+                dialog.ColorTab.ColorModelIndex = (int)ColorModel.RGB;
+                await dialog.PreviewCommand.ExecuteAsync(null);
+                Assert.That(colorConverter, Is.SameAs((start == PrintAndExportStart.CoursePdf) ? SwopColorConverter.Instance : DefaultColorConverter.Instance));
+            }
+            foreach (PrintAndExportStart start in new[] { PrintAndExportStart.PrintDescriptions, PrintAndExportStart.PrintPunchCards }) {
+                colorConverter = null;
+                await OpenDialog(start).PreviewCommand.ExecuteAsync(null);
+                Assert.That(colorConverter, Is.SameAs(DefaultColorConverter.Instance));
+            }
         }
 
         // ===== The texts =====

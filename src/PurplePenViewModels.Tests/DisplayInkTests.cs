@@ -256,13 +256,14 @@ namespace PurplePenViewModels.Tests
         private HashSet<string> DrawPreview(ColorModel colorModel)
         {
             using RecordingPrintTarget recording = new RecordingPrintTarget();
-            Assert.That(openEvent.CreateRunner().DrawPreview(CreateRequest("pdf-file", colorModel), recording).Error, Is.Null);
+            PrintAndExportRequest request = CreateRequest("pdf-file", colorModel);
+            Assert.That(openEvent.CreateRunner().DrawPreview(request, recording).Error, Is.Null);
 
             RecordedPrintPage page = recording.Pages.Single();
             using SKBitmap image = new SKBitmap((int)page.PaperSize.SizeInHundreths.Width, (int)page.PaperSize.SizeInHundreths.Height);
             using SKCanvas canvas = new SKCanvas(image);
             canvas.Clear(SKColors.White);
-            using Skia_GraphicsTarget target = new Skia_GraphicsTarget(canvas, ownCanvas: false, FindRoute("pdf-file").PreviewColorConverter);
+            using Skia_GraphicsTarget target = new Skia_GraphicsTarget(canvas, ownCanvas: false, FindRoute("pdf-file").GetPreviewColorConverter(request.RouteSettings));
             Assert.That(page.Draw(target), Is.True);
             return image.Pixels.Distinct().Select(FormatRgb).ToHashSet();
         }
