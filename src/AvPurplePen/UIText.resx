@@ -1842,6 +1842,9 @@
   <data name="MainFrame_platePrintingMenu_Text" xml:space="preserve">
     <value>Plate Printing</value>
   </data>
+  <data name="MainFrame_colorantsMenu_Text" xml:space="preserve">
+    <value>Colorants</value>
+  </data>
   <data name="MainFrame_cyanColorantMenu_Text" xml:space="preserve">
     <value>Cyan</value>
   </data>
