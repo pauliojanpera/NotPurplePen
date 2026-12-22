@@ -1451,24 +1451,6 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Failed to publish: {0}.
-        /// </summary>
-        public static string PublishFailed {
-            get {
-                return ResourceManager.GetString("PublishFailed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Published successfully..
-        /// </summary>
-        public static string PublishSucceeded {
-            get {
-                return ResourceManager.GetString("PublishSucceeded", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to {0} - Punch cards.
         /// </summary>
         public static string PunchCardsFileName {

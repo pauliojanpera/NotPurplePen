@@ -70,6 +70,7 @@ namespace PurplePenViewModels.Tests
             new TestCaseData(PrintAndExportStart.Gpx, PrintContent.Courses, "file:gpx").SetArgDisplayNames("Gpx"),
             new TestCaseData(PrintAndExportStart.Kml, PrintContent.Courses, "file:kml").SetArgDisplayNames("Kml"),
             new TestCaseData(PrintAndExportStart.RouteGadget, PrintContent.Courses, "file:route-gadget").SetArgDisplayNames("RouteGadget"),
+            new TestCaseData(PrintAndExportStart.Publish, PrintContent.Courses, "file:image").SetArgDisplayNames("Publish"),
         };
 
         /// <summary>Each command of the File menu opens the dialog with its content and destination, on the first tab and without marks.</summary>

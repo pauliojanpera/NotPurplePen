@@ -261,6 +261,42 @@ namespace PurplePenViewModels.Tests
             }
         }
 
+        // ===== The preset of the application =====
+
+        /// <summary>
+        /// The command that publishes the courses opens the dialog with its preset, which gives the classes the settings that the
+        /// command gave them when it had a dialog of its own: a JPEG file and a PDF file of each course and of all the controls. The
+        /// classes read the names of the folders, and not whether they are that of the event file.
+        /// </summary>
+        [Test]
+        public async Task PublishGivesTheSettingsOfTheOldCommand()
+        {
+            List<string> settings = new List<string>();
+            CourseSelection? courses = null;
+            openEvent.Answer = shown => {
+                PrintAndExportDialogViewModel dialog = (PrintAndExportDialogViewModel)shown;
+                Assert.That((FindPreset(dialog, null).IsSelected, FindPreset(dialog, null).IsChanged), Is.EqualTo((true, false)));
+                courses = dialog.Courses;
+                foreach (PrintAndExportOption output in FindPreset(dialog, null).Outputs) {
+                    output.IsSelected = true;
+                    settings.Add(DescribeClassSettings(dialog));
+                }
+                return Task.FromResult(false);
+            };
+            await openEvent.ViewModel.PrintAndExportCommand.ExecuteAsync(PrintAndExportStart.Publish);
+
+            Assert.That(courses!.CourseIds, Is.EqualTo(CourseSelection.AllOf(openEvent.Controller.GetEventDB(), hasAllControls: true).CourseIds));
+            string targetFolder = Path.Combine(Path.GetDirectoryName(openEvent.Folder)!, "Print", "System");
+            BitmapCreationSettings images = new BitmapCreationSettings {
+                CourseIds = courses.CourseIds, VariationChoicesPerCourse = courses.VariationChoicesPerCourse, ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Jpeg, Dpi = 600,
+                AutoRotate = true, Quality = 95, ColorModel = ColorModel.RGB, fileDirectory = true, outputDirectory = targetFolder,
+            };
+            CoursePdfSettings pdf = new CoursePdfSettings {
+                CourseIds = courses.CourseIds, VariationChoicesPerCourse = courses.VariationChoicesPerCourse, ColorModel = ColorModel.CMYK, fileDirectory = true, outputDirectory = Path.Combine(targetFolder, "GRC"),
+            };
+            Assert.That(settings, Is.EqualTo(new[] { PrintAndExportRouteSettingsTests.Describe(images), PrintAndExportRouteSettingsTests.Describe(pdf) }));
+        }
+
         // ===== Deleting =====
 
         /// <summary>A preset of the user goes after a question, and the dialog selects the destination of the output that the tabs showed.</summary>
