@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -26,9 +28,10 @@ namespace PurplePen
         // map that fills only a part of the view is drawn finer.
         private const int CoarseSubsamplesOfPixel = 16;
 
-        // The lock of the drawings. Each of them uses all the processors, so a viewer that starts several of them at a time
-        // gets them one after another.
-        private static readonly object drawingLock = new object();
+        // Whether a drawing is going on, and the drawings that wait for their turn, each by its order (GetOrder). The list is
+        // also the lock of the two.
+        private static bool isDrawing;
+        private static readonly List<float> waitingDrawings = new List<float>();
 
         // Make a screened view.
         // targetDevice: the device.
@@ -57,14 +60,54 @@ namespace PurplePen
         // throwOnCancel: called now and then to throw if the drawing is to stop, or null.
         public void Draw(MapDisplay mapDisplay, IGraphicsTarget target, RectangleF area, float pixelSize, IColorConverter colorConverter, Action throwOnCancel)
         {
-            while (!Monitor.TryEnter(drawingLock, 50))
-                throwOnCancel?.Invoke();
+            WaitForTurn(GetOrder(area, mapDisplay.Bounds, pixelSize), throwOnCancel);
             try {
                 using (IGraphicsBitmap bitmap = DrawBitmap(mapDisplay, area, pixelSize, colorConverter, throwOnCancel))
                     target.DrawBitmap(bitmap, area, BitmapScaling.NearestNeighbor);
             }
             finally {
-                Monitor.Exit(drawingLock);
+                lock (waitingDrawings) {
+                    isDrawing = false;
+                    Monitor.PulseAll(waitingDrawings);
+                }
+            }
+        }
+
+        // The order of a drawing among those that wait, the lowest first. A viewer draws the visible area, its surroundings and
+        // the whole map at the same time, and shows the last two until the next visible area is ready. So the smallest area
+        // goes first, and the whole map last, as the visible area can be larger than it.
+        // area: the area of the drawing.
+        // bounds: the bounds of the map.
+        // pixelSize: the size of a pixel of the view.
+        private static float GetOrder(RectangleF area, RectangleF bounds, float pixelSize)
+        {
+            bool isWholeMap = Math.Abs(area.Left - bounds.Left) < pixelSize && Math.Abs(area.Top - bounds.Top) < pixelSize
+                              && Math.Abs(area.Right - bounds.Right) < pixelSize && Math.Abs(area.Bottom - bounds.Bottom) < pixelSize;
+            return isWholeMap ? float.MaxValue : area.Width * area.Height;
+        }
+
+        // Wait for the turn of a drawing. Each drawing uses all the processors, so one is drawn at a time.
+        // order: the order of the drawing.
+        // throwOnCancel: called now and then to throw if the drawing is to stop, or null.
+        private static void WaitForTurn(float order, Action throwOnCancel)
+        {
+            lock (waitingDrawings)
+                waitingDrawings.Add(order);
+            try {
+                bool isTurn;
+                do {
+                    throwOnCancel?.Invoke();
+                    lock (waitingDrawings) {
+                        // The drawings of a viewer start at the same time and come here in any order, so the first waits too.
+                        Monitor.Wait(waitingDrawings, 20);
+                        isTurn = !isDrawing && waitingDrawings.Min() == order;
+                        isDrawing |= isTurn;
+                    }
+                } while (!isTurn);
+            }
+            finally {
+                lock (waitingDrawings)
+                    waitingDrawings.Remove(order);
             }
         }
 
