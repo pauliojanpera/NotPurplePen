@@ -62,3 +62,11 @@ The command Settings opens the settings window. On Windows and Linux, the comman
 - **The map standard** and **the description standard** that the New Event wizard selects first.
 
 OK writes the values into the user settings file, `NotPurplePen/NotPurplePenSettings.json` in the application data folder of the user. Cancel does not change the file. The New Event wizard keeps the standards that the user selects in it, and the dialog Customize Description Text and the change of the program language can set the language of the descriptions for new events, so they change the same settings as the window.
+
+## The starts and the errors
+
+NotPurplePen sends nothing about its starts or its errors. Upstream sends both to its own server.
+
+When an error occurs, the crash dialog opens. View Error Details shows the version of the application, the operating system, the runtime and the text of the error, and Copy to Clipboard copies them. Continue Working undoes the command that did not complete and goes on. Restart starts the application again and restores the unsaved work. When the application cannot go on after the error, the dialog does not have Continue Working.
+
+An error that gets no dialog goes to the standard error output, for example an error before the first window opens, an error that a background task leaves unread, and each error after ten dialogs.
