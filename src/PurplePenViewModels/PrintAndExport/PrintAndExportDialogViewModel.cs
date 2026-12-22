@@ -2,7 +2,8 @@
 //
 // The dialog that prints and exports the open event. Its tabs ask in order what, where and on which route, and then the
 // settings of the route, and its bottom row tells what the route does and runs the request. The dialog is a layer over the
-// core of the prints and the exports (PrintAndExportRunner), which it asks for the routes and which runs the request.
+// core of the prints and the exports (PrintAndExportRunner), which it asks for the routes and which runs the request. A preset
+// is a destination too: it has its own outputs, and the tabs show one of them.
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -15,25 +16,32 @@ namespace PurplePen.ViewModels
 {
     /// <summary>
     /// The view model of the print and export dialog. It holds the choices, and the tabs show and change them. The route decides
-    /// the content and the destination, and each route has its own settings.
+    /// the content and the destination, and each route has its own settings. A preset has an output for each of its routes, with
+    /// settings of its own.
     /// </summary>
     public partial class PrintAndExportDialogViewModel : ViewModelBase
     {
         private readonly PrintAndExportRunner runner;
         private readonly PrintAndExportMemory memory;
+        private readonly PrintAndExportPresets presets;
         private readonly PrintAndExportEventChoices? eventChoices;
 
-        // The choices that the user made since the dialog opened: the last route of each content, the settings of each route, and
-        // the courses of each content.
-        private readonly Dictionary<PrintContent, PrintRoute> routes = new();
-        private readonly Dictionary<PrintRoute, RouteSettings> settings = new();
+        // The choices that the user made since the dialog opened: the last destination of each content, the output of each route
+        // and the courses of each content without a preset, and the presets with their changes by their keys.
+        private readonly Dictionary<PrintContent, (OpenPreset? Preset, PrintAndExportOutput Output)> lastDestinations = new();
+        private readonly Dictionary<PrintRoute, PrintAndExportOutput> outputs = new();
         private readonly Dictionary<PrintContent, CourseSelection> courses = new();
+        private readonly Dictionary<string, OpenPreset> openPresets = new();
+        private readonly ContentSettings contentSettings;
+
+        // What the check found about each output.
+        private readonly Dictionary<PrintAndExportOutput, IReadOnlyList<PrintAndExportFinding>> outputFindings = new();
 
         /// <summary>
         /// Creates a dialog without an event, for the designer.
         /// </summary>
         public PrintAndExportDialogViewModel()
-            : this(null, null, null, new PrintAndExportMemory(), null, PrintAndExportStart.CoursePdf)
+            : this(null, null, null, new PrintAndExportMemory(), PrintAndExportPresets.ReadFrom(new UserSettings()), null, PrintAndExportStart.CoursePdf)
         {
         }
 
@@ -44,17 +52,19 @@ namespace PurplePen.ViewModels
         /// <param name="symbolDB">The symbols of the control descriptions.</param>
         /// <param name="documentPrinting">The printing of the platform, or null when it has none.</param>
         /// <param name="memory">The last choices of the user.</param>
+        /// <param name="presets">The presets.</param>
         /// <param name="eventChoices">The last choices for the event.</param>
         /// <param name="start">The content and the destination with which the dialog opens, or null for the last ones of the user.</param>
-        public PrintAndExportDialogViewModel(Controller? controller, SymbolDB? symbolDB, IDocumentPrinting? documentPrinting,
-                                             PrintAndExportMemory memory, PrintAndExportEventChoices? eventChoices, PrintAndExportStart? start)
+        public PrintAndExportDialogViewModel(Controller? controller, SymbolDB? symbolDB, IDocumentPrinting? documentPrinting, PrintAndExportMemory memory,
+                                             PrintAndExportPresets presets, PrintAndExportEventChoices? eventChoices, PrintAndExportStart? start)
         {
             Controller = controller;
             DocumentPrinting = documentPrinting;
             this.memory = memory;
+            this.presets = presets;
             this.eventChoices = eventChoices;
             runner = new PrintAndExportRunner(controller, symbolDB, documentPrinting);
-            ContentSettings = memory.ContentSettings.Clone();
+            contentSettings = memory.ContentSettings.Clone();
 
             Tabs = new PrintAndExportTabViewModel[] {
                 ContentTab = new PrintContentTabViewModel(this),
@@ -68,8 +78,9 @@ namespace PurplePen.ViewModels
                 FormatTab = new ExportFormatTabViewModel(this),
             };
 
-            Route = FindFirstRoute(start);
-            ShowRoute(isOpening: true);
+            SelectedPreset = FindFirstPreset(start);
+            Output = SelectedPreset?.ShownOutput ?? FindOutput(FindFirstRoute(start));
+            ShowOutput(isOpening: true);
         }
 
         /// <summary>The controller, or null in the designer.</summary>
@@ -91,23 +102,37 @@ namespace PurplePen.ViewModels
 
         // ===== The choices =====
 
+        /// <summary>The output that the tabs show and change.</summary>
+        public PrintAndExportOutput Output { get; private set; }
+
+        /// <summary>The selected preset, or null.</summary>
+        internal OpenPreset? SelectedPreset { get; private set; }
+
+        /// <summary>The outputs that a run makes: those of the preset, or the one that the tabs show.</summary>
+        public IReadOnlyList<PrintAndExportOutput> Outputs => SelectedPreset?.Outputs ?? new List<PrintAndExportOutput> { Output };
+
         /// <summary>The route.</summary>
-        public PrintRoute Route { get; private set; }
+        public PrintRoute Route => Output.Route;
 
         /// <summary>What is printed or exported.</summary>
         public PrintContent Content => Route.Template.Content;
 
         /// <summary>The settings of the route.</summary>
-        public RouteSettings Settings => settings[Route];
+        public RouteSettings Settings => Output.Settings;
 
-        /// <summary>The choices of the contents.</summary>
-        public ContentSettings ContentSettings { get; }
+        /// <summary>The choices of the content.</summary>
+        public ContentSettings ContentSettings => Output.ContentSettings;
 
-        /// <summary>The courses.</summary>
+        /// <summary>The courses. The outputs of a preset have the same ones.</summary>
         public CourseSelection Courses
         {
-            get => courses[Content];
-            internal set => courses[Content] = value;
+            get => (SelectedPreset != null) ? SelectedPreset.Courses! : courses[Content];
+            internal set {
+                if (SelectedPreset != null)
+                    SelectedPreset.Courses = value;
+                else
+                    courses[Content] = value;
+            }
         }
 
         // ===== The tabs =====
@@ -163,10 +188,10 @@ namespace PurplePen.ViewModels
         [ObservableProperty]
         private IReadOnlyList<TextReference> effects = Array.Empty<TextReference>();
 
-        /// <summary>What the check of the request found.</summary>
+        /// <summary>What the check of the outputs found.</summary>
         [ObservableProperty]
         [NotifyCanExecuteChangedFor(nameof(RunCommand), nameof(PreviewCommand))]
-        private IReadOnlyList<PrintAndExportFinding> findings = Array.Empty<PrintAndExportFinding>();
+        private IReadOnlyList<OutputFinding> findings = Array.Empty<OutputFinding>();
 
         /// <summary>Whether the request runs. The dialog takes no choices then.</summary>
         [ObservableProperty]
@@ -175,8 +200,13 @@ namespace PurplePen.ViewModels
         /// <summary>Whether the check found something with which the request would fail.</summary>
         public bool HasObstacle => Findings.Any(finding => finding.IsObstacle);
 
-        /// <summary>The name of the button that runs the request, which names the destination.</summary>
-        public TextReference RunName => new TextReference((Route.Destination.Kind == PrintDestinationKind.Printer) ? "PrintCourses_okButton_Text" : "PrintAndExport_exportButton");
+        /// <summary>The name of the button that runs the requests, which names what they do: they print, export or do both.</summary>
+        public TextReference RunName => new TextReference(Outputs.All(IsToPrinter) ? "PrintCourses_okButton_Text" : Outputs.Any(IsToPrinter) ? "PrintAndExport_Text" : "PrintAndExport_exportButton");
+
+        private static bool IsToPrinter(PrintAndExportOutput output)
+        {
+            return output.Route.Destination.Kind == PrintDestinationKind.Printer;
+        }
 
         /// <summary>The help topic of the content and the destination, or null when there is none.</summary>
         public string? HelpTopic => (Content, Route.Destination.Kind, Route.Destination.Format) switch {
@@ -208,12 +238,15 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Selects a content, with its last route.
+        /// Selects a content, with its last destination.
         /// </summary>
         /// <param name="content">The content.</param>
         public void SelectContent(PrintContent content)
         {
-            SelectRoute(routes.GetValueOrDefault(content) ?? FindLastUsedOrFirst(runner.FindRoutes(content)));
+            if (lastDestinations.TryGetValue(content, out (OpenPreset? Preset, PrintAndExportOutput Output) last))
+                Select(last.Preset, last.Output);
+            else
+                SelectRoute(FindLastUsedOrFirst(runner.FindRoutes(content)));
         }
 
         /// <summary>
@@ -226,14 +259,60 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Selects a route.
+        /// Selects a route. It is not one of a preset.
         /// </summary>
         /// <param name="route">The route.</param>
         public void SelectRoute(PrintRoute route)
         {
+            Select(null, FindOutput(route));
+        }
+
+        /// <summary>
+        /// Selects a preset, with the output that the tabs showed last of it.
+        /// </summary>
+        /// <param name="preset">The preset.</param>
+        public void SelectPreset(PrintAndExportPreset preset)
+        {
+            OpenPreset openPreset = FindOpenPreset(preset);
+            Select(openPreset, openPreset.ShownOutput);
+        }
+
+        /// <summary>
+        /// Shows an output of the selected preset on the tabs.
+        /// </summary>
+        /// <param name="output">The output.</param>
+        public void SelectOutput(PrintAndExportOutput output)
+        {
+            Select(SelectedPreset, output);
+        }
+
+        // Selects an output, of a preset or without one.
+        // preset: the preset, or null.
+        // output: the output.
+        private void Select(OpenPreset? preset, PrintAndExportOutput output)
+        {
             ContentTab.ReadCourses();
-            Route = route;
-            ShowRoute(isOpening: false);
+            if (SelectedPreset != null && SelectedPreset != preset)
+                courses[Content] = Courses.WithAllControls(courses.TryGetValue(Content, out CourseSelection? ofContent) ? ofContent.HasAllControls : HasAllControlsAtFirst);
+
+            bool isOtherPreset = SelectedPreset != preset;
+            (SelectedPreset, Output) = (preset, output);
+            if (preset != null) {
+                preset.ShownOutput = output;
+                if (isOtherPreset)
+                    preset.Courses = courses.GetValueOrDefault(Content)?.WithAllControls(preset.HasAllControls);
+            }
+            ShowOutput(isOpening: false);
+        }
+
+        // The preset with which the dialog opens: that of the start, or without a start the one of the last run. Without one, null.
+        // start: the start, or null for the last use.
+        private OpenPreset? FindFirstPreset(PrintAndExportStart? start)
+        {
+            string? key = (start == null) ? memory.LastPreset : null;
+            PrintAndExportPreset? preset = Enum.GetValues<PrintContent>().SelectMany(presets.FindPresets)
+                .FirstOrDefault(candidate => (start?.PresetId != null) ? candidate.Id == start.PresetId : candidate.Key == key);
+            return (preset != null && IsAvailable(preset)) ? FindOpenPreset(preset) : null;
         }
 
         // The route with which the dialog opens: the last one of the user among the routes of the start.
@@ -253,15 +332,52 @@ namespace PurplePen.ViewModels
             return memory.FindLastUsed(candidates) ?? candidates.First();
         }
 
-        // Shows the route, with its last settings, and the courses of its content.
-        // isOpening: whether the dialog opens.
-        private void ShowRoute(bool isOpening)
+        // The output of a route without a preset, at first with the settings of the last use of the route.
+        // route: the route.
+        private PrintAndExportOutput FindOutput(PrintRoute route)
         {
-            routes[Content] = Route;
-            if (!settings.ContainsKey(Route))
-                settings.Add(Route, FindLastSettings());
-            if (!courses.ContainsKey(Content))
-                courses.Add(Content, FindLastCourses());
+            if (!outputs.TryGetValue(route, out PrintAndExportOutput? output)) {
+                RouteSettings lastSettings = memory.FindSettings(route)?.Clone() ?? new RouteSettings();
+                lastSettings.FileName = eventChoices?.FindFileName(route);
+                output = new PrintAndExportOutput(route, contentSettings, CompleteSettings(route, lastSettings));
+                outputs.Add(route, output);
+            }
+            return output;
+        }
+
+        // A preset with the changes that the user has made since the dialog opened.
+        // preset: the preset.
+        private OpenPreset FindOpenPreset(PrintAndExportPreset preset)
+        {
+            if (!openPresets.TryGetValue(preset.Key, out OpenPreset? openPreset)) {
+                openPreset = new OpenPreset(preset, use => {
+                    PrintRoute route = runner.FindRoute(use);
+                    RouteSettings settings = use.Settings.Clone();
+                    settings.FileName = eventChoices?.FindFileName(preset, route);
+                    return new PrintAndExportOutput(route, use.ContentSettings?.Clone() ?? new ContentSettings(), CompleteSettings(route, settings));
+                });
+                openPresets.Add(preset.Key, openPreset);
+            }
+            return openPreset;
+        }
+
+        // The settings of a route for the open event.
+        // route: the route.
+        // settings: the settings.
+        private RouteSettings CompleteSettings(PrintRoute route, RouteSettings settings)
+        {
+            return (Controller == null) ? settings : runner.CompleteSettings(route, settings);
+        }
+
+        // Shows the output on the tabs, with the courses of its content.
+        // isOpening: whether the dialog opens.
+        private void ShowOutput(bool isOpening)
+        {
+            lastDestinations[Content] = (SelectedPreset, Output);
+            if (SelectedPreset != null)
+                SelectedPreset.Courses ??= FindLastCourses(eventChoices?.FindCourses(SelectedPreset.Original), SelectedPreset.HasAllControls).WithAllControls(SelectedPreset.HasAllControls);
+            else if (!courses.ContainsKey(Content))
+                courses.Add(Content, FindLastCourses(eventChoices?.FindCourses(Route), HasAllControlsAtFirst));
 
             foreach (PrintAndExportTabViewModel tab in Tabs)
                 tab.ShowRoute();
@@ -270,48 +386,173 @@ namespace PurplePen.ViewModels
             OnPropertyChanged(string.Empty);
         }
 
-        // The settings of the last use of the route, completed with its defaults.
-        private RouteSettings FindLastSettings()
-        {
-            if (Controller == null)
-                return new RouteSettings();
-
-            RouteSettings lastSettings = memory.FindSettings(Route)?.Clone() ?? new RouteSettings();
-            lastSettings.FileName = eventChoices?.FindFileName(Route);
-            return runner.CompleteSettings(Route, lastSettings);
-        }
-
-        // The courses of the last request on the route, or all the courses.
-        private CourseSelection FindLastCourses()
+        // The courses of the last run for the event, or all the courses.
+        // lastCourses: the courses of the last run, or null.
+        // hasAllControls: whether all the controls are selected at first too.
+        private CourseSelection FindLastCourses(CourseSelection? lastCourses, bool hasAllControls)
         {
             if (Controller == null)
                 return new CourseSelection(Array.Empty<Id<Course>>(), isAllCourses: true);
+            return lastCourses ?? CourseSelection.AllOf(Controller.GetEventDB(), hasAllControls);
+        }
 
-            return eventChoices?.FindCourses(Route)
-                   ?? CourseSelection.AllOf(Controller.GetEventDB(), Route.Template.CourseChoices.HasFlag(CourseChoices.AllControlsAtFirst));
+        private bool HasAllControlsAtFirst => Route.Template.CourseChoices.HasFlag(CourseChoices.AllControlsAtFirst);
+
+        // ===== The presets =====
+
+        /// <summary>
+        /// Finds the presets of the content.
+        /// </summary>
+        internal IReadOnlyList<PrintAndExportPreset> FindPresets()
+        {
+            return presets.FindPresets(Content);
+        }
+
+        /// <summary>
+        /// Tells whether each output of a preset has a route here. A preset of another version may have an output that has none.
+        /// </summary>
+        /// <param name="preset">The preset.</param>
+        internal bool IsAvailable(PrintAndExportPreset preset)
+        {
+            return preset.Outputs.All(output => runner.FindRoute(output) != null);
+        }
+
+        /// <summary>
+        /// Names an output that a preset has. An output of another version may have no route here, and then it has the identifier of
+        /// its destination.
+        /// </summary>
+        /// <param name="output">The use of the route of the output.</param>
+        internal TextReference DescribeOutput(RouteUse output)
+        {
+            return (runner.FindRoute(output) is PrintRoute route) ? PrintAndExportOutput.DescribeName(route.Destination, output.Settings.ImageFormat) : TextReference.Literal(output.Destination);
+        }
+
+        /// <summary>
+        /// Tells whether the user has changed a preset since the dialog opened and has not saved the changes.
+        /// </summary>
+        /// <param name="preset">The preset.</param>
+        internal bool IsChanged(PrintAndExportPreset preset)
+        {
+            return openPresets.TryGetValue(preset.Key, out OpenPreset? openPreset) && openPreset.IsChanged;
+        }
+
+        /// <summary>Whether the user settings have the selected preset. If not, it is a preset of the application as the application has it.</summary>
+        internal bool IsPresetSaved => SelectedPreset != null && presets.IsSaved(SelectedPreset.Original);
+
+        /// <summary>
+        /// Tells whether a preset of the user has a name.
+        /// </summary>
+        /// <param name="name">The name.</param>
+        internal bool IsPresetName(string name)
+        {
+            return Enum.GetValues<PrintContent>().SelectMany(presets.FindPresets).Any(preset => string.Equals(preset.Name, name, StringComparison.CurrentCultureIgnoreCase));
+        }
+
+        /// <summary>
+        /// Saves the outputs as a new preset of the user, and selects it. The changes of the preset from which they are go with them.
+        /// </summary>
+        /// <param name="name">The name of the new preset.</param>
+        internal void SaveAsPreset(string name)
+        {
+            PrintAndExportPreset preset = CreatePreset(null, name);
+            if (SelectedPreset != null)
+                openPresets.Remove(SelectedPreset.Original.Key);
+            SaveAndSelect(preset);
+        }
+
+        /// <summary>
+        /// Adds the outputs to another preset as it is saved, and selects it.
+        /// </summary>
+        /// <param name="preset">The preset.</param>
+        internal void AddToPreset(PrintAndExportPreset preset)
+        {
+            SaveAndSelect(new PrintAndExportPreset {
+                Id = preset.Id, Name = preset.Name, HasAllControls = preset.HasAllControls, Outputs = preset.Outputs.Concat(CreatePreset(null, null).Outputs).ToArray(),
+            });
+        }
+
+        /// <summary>
+        /// Saves the changes of the selected preset.
+        /// </summary>
+        internal void SavePresetChanges()
+        {
+            SaveAndSelect(CreatePreset(SelectedPreset!.Original.Id, SelectedPreset.Original.Name));
+        }
+
+        /// <summary>
+        /// Takes the shown output out of the selected preset. The user saves it as any other change.
+        /// </summary>
+        internal void RemoveOutput()
+        {
+            int index = SelectedPreset!.Outputs.IndexOf(Output);
+            SelectedPreset.Outputs.RemoveAt(index);
+            SelectOutput(SelectedPreset.Outputs[Math.Min(index, SelectedPreset.Outputs.Count - 1)]);
+        }
+
+        /// <summary>
+        /// Deletes the selected preset of the user, and selects the destination of its shown output. A preset of the application is
+        /// then again as the application has it.
+        /// </summary>
+        internal void DeletePreset()
+        {
+            PrintAndExportPreset preset = SelectedPreset!.Original;
+            presets.Delete(preset);
+            WritePresets();
+            openPresets.Remove(preset.Key);
+            if (preset.Id == null)
+                SelectRoute(Route);
+            else
+                SelectPreset(presets.FindPresets(preset.Content).Single(candidate => candidate.Key == preset.Key));
+        }
+
+        // Makes a preset of the outputs and of the choice of all the controls.
+        // id: the identifier of the preset of the application, or null.
+        // name: the name of the preset of the user, or null.
+        private PrintAndExportPreset CreatePreset(string? id, string? name)
+        {
+            ContentTab.ReadCourses();
+            return SelectedPreset?.CreatePreset(id, name)
+                   ?? new PrintAndExportPreset { Id = id, Name = name, HasAllControls = Courses.HasAllControls, Outputs = new[] { RouteUse.Of(Output.CreateRequest(Courses)) } };
+        }
+
+        // Saves a preset whose last outputs are the present ones, and selects it. The tabs show the same output as before, and the names
+        // of the files, which a preset does not have, stay.
+        // preset: the preset.
+        private void SaveAndSelect(PrintAndExportPreset preset)
+        {
+            presets.Save(preset);
+            WritePresets();
+            openPresets.Remove(preset.Key);
+
+            OpenPreset openPreset = FindOpenPreset(preset);
+            foreach ((PrintAndExportOutput output, PrintAndExportOutput source) in openPreset.Outputs.TakeLast(Outputs.Count).Zip(Outputs).ToArray()) {
+                output.Settings.FileName = source.Settings.FileName;
+                if (source == Output)
+                    openPreset.ShownOutput = output;
+            }
+            Select(openPreset, openPreset.ShownOutput);
+        }
+
+        private void WritePresets()
+        {
+            presets.WriteTo(UserSettings.Current);
+            UserSettings.Current.Save();
+            DestinationTab.ShowPresets();
         }
 
         // ===== The request =====
 
         /// <summary>
-        /// Makes the request of the current choices.
+        /// Makes the request of the output that the tabs show.
         /// </summary>
         public PrintAndExportRequest CreateRequest()
         {
             ContentTab.ReadCourses();
-            return new PrintAndExportRequest {
-                Content = Content,
-                ContentSettings = ContentSettings.Clone(),
-                Courses = Courses,
-                Destination = Route.Destination.Id,
-                Route = Route.Id,
-                RouteSettings = Settings.Clone(),
-                ShowsProgress = true,
-            };
+            return Output.CreateRequest(Courses);
         }
 
         /// <summary>
-        /// Checks the request, and shows what the check found, what the route does and the summaries of the tabs, after a choice changed.
+        /// Checks the outputs, and shows what the check found, what the route does and the summaries of the tabs, after a choice changed.
         /// </summary>
         public void Update()
         {
@@ -320,12 +561,36 @@ namespace PurplePen.ViewModels
 
         private void Update(bool isOpening)
         {
-            if (Controller != null)
-                Findings = runner.Check(CreateRequest());
+            if (Controller != null) {
+                ContentTab.ReadCourses();
+                foreach (PrintAndExportOutput output in Outputs)
+                    outputFindings[output] = runner.Check(output.CreateRequest(Courses));
+                Findings = DescribeFindings().ToList();
+            }
             Effects = DescribeEffects().ToArray();
             foreach (PrintAndExportTabViewModel tab in Tabs)
                 tab.ShowSummary(isOpening);
             FilesTab.ShowExistingFiles();
+        }
+
+        // Tells what the check found. What it found about only some of the outputs names them.
+        private IEnumerable<OutputFinding> DescribeFindings()
+        {
+            foreach (PrintAndExportOutput output in Outputs) {
+                foreach (PrintAndExportFinding finding in outputFindings[output]) {
+                    bool isCommon = Outputs.All(other => outputFindings[other].Any(otherFinding => otherFinding.Message == finding.Message));
+                    if (!isCommon || output == Outputs[0])
+                        yield return new OutputFinding(isCommon ? TextReference.Literal(finding.Message) : DescribeOutput(output, finding.Message), finding.IsObstacle);
+                }
+            }
+        }
+
+        // Tells something about an output of a preset.
+        // output: the output.
+        // message: what is told.
+        private static TextReference DescribeOutput(PrintAndExportOutput output, string message)
+        {
+            return new TextReference("PrintAndExport_ofOutput", output.Name, message);
         }
 
         // Tells who draws the pages, who reduces the depth of their colors, in which colors, and how finely.
@@ -355,14 +620,14 @@ namespace PurplePen.ViewModels
         /// </summary>
         internal RouteSettings CreateDefaultSettings()
         {
-            return runner.CompleteSettings(Route, new RouteSettings());
+            return CompleteSettings(Route, new RouteSettings());
         }
 
         /// <summary>The name of the folder named after the event file.</summary>
         internal string EventSubfolderName => (Controller == null) ? "" : runner.EventSubfolderName;
 
         /// <summary>
-        /// Finds the folder in which the request writes its files.
+        /// Finds the folder in which the output that the tabs show writes its files.
         /// </summary>
         internal string FindOutputFolder()
         {
@@ -370,11 +635,11 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Finds the files that the request would overwrite.
+        /// Finds the files that the output that the tabs show would overwrite.
         /// </summary>
         internal IReadOnlyList<string> FindExistingFiles()
         {
-            return (Controller == null || HasObstacle) ? Array.Empty<string>() : runner.FindExistingFiles(CreateRequest());
+            return (Controller == null || HasShownObstacle) ? Array.Empty<string>() : runner.FindExistingFiles(CreateRequest());
         }
 
         // ===== The commands =====
@@ -400,7 +665,7 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Shows the pages of the request in the print preview.
+        /// Shows the pages of the output that the tabs show in the print preview.
         /// </summary>
         [RelayCommand(CanExecute = nameof(CanPreview))]
         private async Task PreviewAsync()
@@ -414,33 +679,42 @@ namespace PurplePen.ViewModels
                 await Services.DialogService.ShowDialogAsync(new PrintPreviewDialogViewModel { PrintTarget = printTarget });
         }
 
-        private bool CanPreview => Controller != null && Route.Template.HasPreview && !HasObstacle;
+        private bool CanPreview => Controller != null && Route.Template.HasPreview && !HasShownObstacle;
+
+        // Has the output that the tabs show an obstacle?
+        private bool HasShownObstacle => outputFindings.TryGetValue(Output, out IReadOnlyList<PrintAndExportFinding>? ofOutput) && ofOutput.Any(finding => finding.IsObstacle);
 
         /// <summary>
-        /// Runs the request, and closes the dialog. When the request fails, the dialog shows the reason and stays open.
+        /// Runs the requests of the outputs, and closes the dialog. When some of them fail, the dialog shows the reasons and stays open.
         /// </summary>
         [RelayCommand(CanExecute = nameof(CanRun))]
         private async Task RunAsync()
         {
-            PrintAndExportRequest request = CreateRequest();
+            ContentTab.ReadCourses();
+            PrintAndExportRequest[] requests = Outputs.Select(output => output.CreateRequest(Courses)).ToArray();
             IsRunning = true;
             try {
-                if (DrawsBaseMap && ConfirmMapAsync != null && !await ConfirmMapAsync())
+                if (Outputs.Any(DrawsBaseMap) && ConfirmMapAsync != null && !await ConfirmMapAsync())
                     return;
 
-                PrintAndExportResult result = await runner.RunAsync(request);
-                if (result.Status == PrintAndExportStatus.FilesExist) {
-                    if (!await Services.DialogService.ShowDialogAsync(new OverwritingFilesDialogViewModel { Filenames = result.Files.ToList() }))
+                IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(requests);
+                if (results.Any(result => result.Status == PrintAndExportStatus.FilesExist)) {
+                    if (!await Services.DialogService.ShowDialogAsync(new OverwritingFilesDialogViewModel { Filenames = results.SelectMany(result => result.Files).Distinct().ToList() }))
                         return;
-                    request.CanOverwriteFiles = true;
-                    result = await runner.RunAsync(request);
+                    foreach (PrintAndExportRequest request in requests)
+                        request.CanOverwriteFiles = true;
+                    results = await runner.RunAsync(requests);
                 }
 
-                Remember(request);
-                if (result.Status == PrintAndExportStatus.Failed)
-                    await ShowErrorAsync(result);
-                else
+                Remember(requests);
+                if (results.All(result => result.Status == PrintAndExportStatus.Completed))
                     Completed?.Invoke();
+                else if (results.Count == 1)
+                    await ShowErrorAsync(results[0]);
+                else
+                    await Services.DialogService.ShowDialogAsync(new FailedOutputsDialogViewModel {
+                        Failures = Outputs.Zip(results).Where(pair => pair.Second.Error != null).Select(pair => DescribeOutput(pair.First, pair.Second.Error.Message)).ToList(),
+                    });
             }
             finally {
                 IsRunning = false;
@@ -449,16 +723,27 @@ namespace PurplePen.ViewModels
 
         private bool CanRun => Controller != null && !HasObstacle;
 
-        // Does the request draw the map of the event?
-        private bool DrawsBaseMap => Content == PrintContent.Courses && Route.Template.Handoff != PrintHandoff.Data
-                                     && (ContentSettings.BaseMap || !Route.Template.CourseChoices.HasFlag(CourseChoices.WithoutBaseMap));
-
-        // Remembers the choices of a request, in the user settings and for the event.
-        // request: the request.
-        private void Remember(PrintAndExportRequest request)
+        // Does an output draw the map of the event?
+        // output: the output.
+        private static bool DrawsBaseMap(PrintAndExportOutput output)
         {
-            eventChoices?.Remember(request);
-            memory.Remember(request);
+            RouteTemplate template = output.Route.Template;
+            return template.Content == PrintContent.Courses && template.Handoff != PrintHandoff.Data
+                   && (output.ContentSettings.BaseMap || !template.CourseChoices.HasFlag(CourseChoices.WithoutBaseMap));
+        }
+
+        // Remembers the choices of the run, in the user settings and for the event. A preset leaves the last choices of its routes as they are.
+        // requests: the requests of the run.
+        private void Remember(IReadOnlyList<PrintAndExportRequest> requests)
+        {
+            if (SelectedPreset != null) {
+                eventChoices?.Remember(SelectedPreset.Original, requests);
+                memory.Remember(SelectedPreset.Original);
+            }
+            else {
+                eventChoices?.Remember(requests[0]);
+                memory.Remember(requests[0]);
+            }
             memory.WriteTo(UserSettings.Current);
             UserSettings.Current.Save();
         }
@@ -504,7 +789,7 @@ namespace PurplePen.ViewModels
 
             ContentTab.ReadCourses();
             await showDialogAsync();
-            ShowRoute(isOpening: false);
+            ShowOutput(isOpening: false);
         }
     }
 }

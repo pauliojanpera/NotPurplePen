@@ -4403,4 +4403,52 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="PrintAndExport_newFolderPath" xml:space="preserve">
     <value>The files go to a new folder {0}</value>
   </data>
+  <data name="PrintAndExport_presetGroup" xml:space="preserve">
+    <value>Presets</value>
+  </data>
+  <data name="PrintAndExport_preset_publish" xml:space="preserve">
+    <value>Publishing</value>
+  </data>
+  <data name="PrintAndExport_presetIsChanged" xml:space="preserve">
+    <value>changed</value>
+  </data>
+  <data name="PrintAndExport_shownOutputLabel" xml:space="preserve">
+    <value>The other tabs show the output:</value>
+  </data>
+  <data name="PrintAndExport_savePresetChangesButton" xml:space="preserve">
+    <value>Save Changes</value>
+  </data>
+  <data name="PrintAndExport_saveAsPresetButton" xml:space="preserve">
+    <value>Save as Preset...</value>
+  </data>
+  <data name="PrintAndExport_removeOutputButton" xml:space="preserve">
+    <value>Remove Output</value>
+  </data>
+  <data name="PrintAndExport_deletePresetButton" xml:space="preserve">
+    <value>Delete Preset...</value>
+  </data>
+  <data name="PrintAndExport_restorePresetButton" xml:space="preserve">
+    <value>Restore Preset...</value>
+  </data>
+  <data name="PrintAndExport_ofOutput" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="SavePresetDialog_Text" xml:space="preserve">
+    <value>Save as Preset</value>
+  </data>
+  <data name="SavePresetDialog_newPresetRadioButton_Text" xml:space="preserve">
+    <value>New preset</value>
+  </data>
+  <data name="SavePresetDialog_nameLabel_Text" xml:space="preserve">
+    <value>Name:</value>
+  </data>
+  <data name="SavePresetDialog_nameIsUsed" xml:space="preserve">
+    <value>Another preset has this name.</value>
+  </data>
+  <data name="SavePresetDialog_otherPresetRadioButton_Text" xml:space="preserve">
+    <value>Add to the preset:</value>
+  </data>
+  <data name="FailedOutputsDialog_failedOutputsLabel_Text" xml:space="preserve">
+    <value>These outputs of the preset did not succeed:</value>
+  </data>
 </root>

@@ -697,4 +697,10 @@ Paina OK ja yritä etsiä karttatiedoston kopio tietokoneeltasi.</value>
   <data name="AnotherOutputHasTheFile" xml:space="preserve">
     <value>Esiasetuksen toinen tuloste on kirjoittanut tiedoston "{0}".</value>
   </data>
+  <data name="DeletePresetQuestion" xml:space="preserve">
+    <value>Poistetaanko esiasetus "{0}"?</value>
+  </data>
+  <data name="RestorePresetQuestion" xml:space="preserve">
+    <value>Palautetaanko esiasetus sellaiseksi, jollaisena se on ohjelmassa?</value>
+  </data>
 </root>

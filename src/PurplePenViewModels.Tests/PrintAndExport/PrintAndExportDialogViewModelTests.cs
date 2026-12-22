@@ -385,7 +385,7 @@ namespace PurplePenViewModels.Tests
 
             dialog.ContentTab.SelectCourses(Array.Empty<Id<Course>>(), new Dictionary<Id<Course>, VariationChoices>());
             dialog.Update();
-            Assert.That(dialog.Findings.Select(finding => finding.Message), Is.EqualTo(new[] { MiscText.NoCoursesSelected }));
+            Assert.That(dialog.Findings.Select(finding => finding.Text.ToString()), Is.EqualTo(new[] { MiscText.NoCoursesSelected }));
             Assert.That(dialog.RunCommand.CanExecute(null) || dialog.PreviewCommand.CanExecute(null), Is.False);
         }
 
@@ -445,7 +445,7 @@ namespace PurplePenViewModels.Tests
         public async Task MapIsConfirmedWhenItIsDrawn()
         {
             int questions = 0;
-            PrintAndExportDialogViewModel dialog = new PrintAndExportDialogViewModel(openEvent.Controller, null, openEvent.Printing, new PrintAndExportMemory(), eventChoices, PrintAndExportStart.PrintCourses) {
+            PrintAndExportDialogViewModel dialog = new PrintAndExportDialogViewModel(openEvent.Controller, null, openEvent.Printing, new PrintAndExportMemory(), PrintAndExportPresets.ReadFrom(new UserSettings()), eventChoices, PrintAndExportStart.PrintCourses) {
                 ConfirmMapAsync = () => {
                     ++questions;
                     return Task.FromResult(false);
@@ -506,8 +506,16 @@ namespace PurplePenViewModels.Tests
                     dialog.Update();
                     AddTexts(dialog, texts);
                 }
+
+                dialog = OpenDialog(PrintAndExportStart.Publish);
+                AddTexts(dialog, texts);
+                dialog.FilesTab.OtherFolder = "missing";
+                dialog.FilesTab.IsOtherFolder = true;
+                AddTexts(dialog, texts);
+                texts.UnionWith(dialog.Findings.Select(finding => finding.Text));
             }
 
+            texts.UnionWith(texts.SelectMany(text => text.Arguments).OfType<TextReference>().ToArray());
             Assert.That(texts, Has.Count.GreaterThan(60));
             foreach (TextReference text in texts.Where(text => text.Key != null)) {
                 foreach (Dictionary<string, string> language in new[] { english, finnish }) {
@@ -524,11 +532,12 @@ namespace PurplePenViewModels.Tests
             texts.UnionWith(dialog.Tabs.SelectMany(tab => tab.Summary));
             texts.UnionWith(dialog.Effects);
             texts.Add(dialog.RunName);
-            foreach (PrintAndExportOption option in new[] { dialog.ContentTab.Contents, dialog.DestinationTab.Printers, dialog.DestinationTab.PageFiles, dialog.DestinationTab.DataFiles, dialog.RouteTab.Routes }.SelectMany(options => options)) {
+            foreach (PrintAndExportOption option in new[] { dialog.ContentTab.Contents, dialog.DestinationTab.Presets, dialog.DestinationTab.Printers, dialog.DestinationTab.PageFiles, dialog.DestinationTab.DataFiles, dialog.RouteTab.Routes }.SelectMany(options => options)) {
                 texts.Add(option.Name);
                 if (option.Description != null)
                     texts.Add(option.Description);
             }
+            texts.UnionWith(dialog.DestinationTab.Presets.SelectMany(preset => preset.Outputs).Select(output => output.Name).Append(dialog.DestinationTab.DeletePresetName));
             texts.UnionWith(new[] { dialog.ColorTab.OverprintEffect, dialog.ColorTab.MethodEffect, dialog.DepthReductionTab.Samples, dialog.DepthReductionTab.ColorsWithMethod });
             texts.UnionWith(new[] { dialog.FilesTab.EventSubfolderChoice, dialog.FilesTab.FolderPath });
         }
@@ -546,7 +555,7 @@ namespace PurplePenViewModels.Tests
         private PrintAndExportDialogViewModel OpenDialog(PrintAndExportStart? start, Func<Task>? customizeAppearanceAsync = null)
         {
             return new PrintAndExportDialogViewModel(openEvent.Controller, new SymbolDB(Util.GetFileInAppDirectory("symbols.xml")), openEvent.Printing,
-                                                     PrintAndExportMemory.ReadFrom(UserSettings.Current), eventChoices, start) {
+                                                     PrintAndExportMemory.ReadFrom(UserSettings.Current), PrintAndExportPresets.ReadFrom(UserSettings.Current), eventChoices, start) {
                 CustomizeAppearanceAsync = customizeAppearanceAsync,
             };
         }

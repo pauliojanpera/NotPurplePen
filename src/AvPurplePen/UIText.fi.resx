@@ -4152,4 +4152,52 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_newFolderPath" xml:space="preserve">
     <value>Tiedostot menevät uuteen kansioon {0}</value>
   </data>
+  <data name="PrintAndExport_presetGroup" xml:space="preserve">
+    <value>Esiasetukset</value>
+  </data>
+  <data name="PrintAndExport_preset_publish" xml:space="preserve">
+    <value>Julkaisu</value>
+  </data>
+  <data name="PrintAndExport_presetIsChanged" xml:space="preserve">
+    <value>muutettu</value>
+  </data>
+  <data name="PrintAndExport_shownOutputLabel" xml:space="preserve">
+    <value>Muut välilehdet näyttävät tulosteen:</value>
+  </data>
+  <data name="PrintAndExport_savePresetChangesButton" xml:space="preserve">
+    <value>Tallenna muutokset</value>
+  </data>
+  <data name="PrintAndExport_saveAsPresetButton" xml:space="preserve">
+    <value>Tallenna esiasetukseksi...</value>
+  </data>
+  <data name="PrintAndExport_removeOutputButton" xml:space="preserve">
+    <value>Poista tuloste</value>
+  </data>
+  <data name="PrintAndExport_deletePresetButton" xml:space="preserve">
+    <value>Poista esiasetus...</value>
+  </data>
+  <data name="PrintAndExport_restorePresetButton" xml:space="preserve">
+    <value>Palauta esiasetus...</value>
+  </data>
+  <data name="PrintAndExport_ofOutput" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="SavePresetDialog_Text" xml:space="preserve">
+    <value>Tallenna esiasetukseksi</value>
+  </data>
+  <data name="SavePresetDialog_newPresetRadioButton_Text" xml:space="preserve">
+    <value>Uusi esiasetus</value>
+  </data>
+  <data name="SavePresetDialog_nameLabel_Text" xml:space="preserve">
+    <value>Nimi:</value>
+  </data>
+  <data name="SavePresetDialog_nameIsUsed" xml:space="preserve">
+    <value>Toisella esiasetuksella on tämä nimi.</value>
+  </data>
+  <data name="SavePresetDialog_otherPresetRadioButton_Text" xml:space="preserve">
+    <value>Lisää esiasetukseen:</value>
+  </data>
+  <data name="FailedOutputsDialog_failedOutputsLabel_Text" xml:space="preserve">
+    <value>Nämä esiasetuksen tulosteet eivät onnistuneet:</value>
+  </data>
 </root>

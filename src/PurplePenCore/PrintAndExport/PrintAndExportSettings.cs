@@ -94,7 +94,8 @@ namespace PurplePen
             return completed;
         }
 
-        // These settings, with the values of others in place of those that have not changed since these were loaded.
+        // These settings, with the values of others in place of those that have not changed since these were loaded. A setting that the
+        // others lack stays.
         // loaded: these settings when they were loaded.
         // others: the settings that have the other values.
         public RouteSettings TakeUnchangedFrom(RouteSettings loaded, RouteSettings others)
@@ -102,7 +103,7 @@ namespace PurplePen
             RouteSettings settings = new RouteSettings();
             foreach (PropertyInfo property in properties) {
                 object value = property.GetValue(this);
-                property.SetValue(settings, Equals(value, property.GetValue(loaded)) ? property.GetValue(others) : value);
+                property.SetValue(settings, Equals(value, property.GetValue(loaded)) ? property.GetValue(others) ?? value : value);
             }
             return settings;
         }

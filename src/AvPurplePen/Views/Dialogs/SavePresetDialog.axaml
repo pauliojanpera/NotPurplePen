@@ -1,0 +1,98 @@
+<!--
+    SavePresetDialog.axaml
+
+    Asks how to save the choices of the print and export dialog: as a new preset with a name of its own, or as an output of
+    another preset. The DataContext is a SavePresetDialogViewModel.
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PurplePen.ViewModels"
+        xmlns:resx="using:AvPurplePen"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        x:Class="AvPurplePen.Views.SavePresetDialog"
+        Classes="dialog"
+        x:DataType="vm:SavePresetDialogViewModel"
+        Title="{resx:Localize SavePresetDialog_Text}"
+        Icon="/Assets/transparent.ico"
+        d:DesignWidth="420" d:DesignHeight="230"
+        Width="420"
+        SizeToContent="Height"
+        CanResize="False"
+        CanMinimize="False"
+        CanMaximize="False"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+
+    <Design.DataContext>
+        <vm:SavePresetDialogViewModel/>
+    </Design.DataContext>
+
+    <DockPanel Margin="12">
+
+        <!-- OK / Cancel buttons at the bottom -->
+        <UniformGrid DockPanel.Dock="Bottom"
+                     Rows="1"
+                     HorizontalAlignment="Right"
+                     ColumnSpacing="8"
+                     Margin="0,16,0,0">
+            <Button x:Name="okButton"
+                    Content="{resx:Localize OKButton}"
+                    MinWidth="85"
+                    HorizontalContentAlignment="Center"
+                    IsDefault="True"
+                    IsEnabled="{Binding CanSave}"
+                    Click="OkButton_Click"/>
+            <Button x:Name="cancelButton"
+                    Content="{resx:Localize CancelButton}"
+                    MinWidth="85"
+                    HorizontalContentAlignment="Center"
+                    IsCancel="True"
+                    Click="CancelButton_Click"/>
+        </UniformGrid>
+
+        <StackPanel Spacing="4">
+
+            <!-- A new preset. Without other presets, it is the only choice. -->
+            <RadioButton x:Name="newPresetRadioButton"
+                         GroupName="SavePreset"
+                         Content="{resx:Localize SavePresetDialog_newPresetRadioButton_Text}"
+                         IsVisible="{Binding HasPresets}"
+                         IsChecked="{Binding IsNew, Mode=TwoWay}"/>
+            <Grid ColumnDefinitions="Auto,8,*" IsEnabled="{Binding IsNew}">
+                <TextBlock Grid.Column="0"
+                           Text="{resx:Localize SavePresetDialog_nameLabel_Text}"
+                           VerticalAlignment="Center"/>
+                <TextBox x:Name="nameTextBox"
+                         Grid.Column="2"
+                         Text="{Binding Name, Mode=TwoWay}"/>
+            </Grid>
+            <!-- The text keeps its place while it does not show. -->
+            <TextBlock Text="{resx:Localize SavePresetDialog_nameIsUsed}"
+                       Foreground="{DynamicResource SemiColorDanger}"
+                       TextWrapping="Wrap"
+                       Opacity="{Binding UsedNameOpacity}"/>
+
+            <!-- An output of another preset -->
+            <StackPanel Spacing="4" IsVisible="{Binding HasPresets}">
+                <RadioButton x:Name="otherPresetRadioButton"
+                             GroupName="SavePreset"
+                             Content="{resx:Localize SavePresetDialog_otherPresetRadioButton_Text}"
+                             IsChecked="{Binding !IsNew, Mode=TwoWay}"/>
+                <ComboBox x:Name="otherPresetComboBox"
+                          HorizontalAlignment="Stretch"
+                          IsEnabled="{Binding !IsNew}"
+                          ItemsSource="{Binding PresetNames}"
+                          SelectedIndex="{Binding PresetIndex, Mode=TwoWay}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TextReference">
+                            <TextBlock Text="{Binding Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+        </StackPanel>
+
+    </DockPanel>
+</Window>

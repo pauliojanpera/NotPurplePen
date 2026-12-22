@@ -763,6 +763,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Delete the preset "{0}"?.
+        /// </summary>
+        public static string DeletePresetQuestion {
+            get {
+                return ResourceManager.GetString("DeletePresetQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0} - Control descriptions.
         /// </summary>
         public static string DescriptionsFileName {
@@ -1519,6 +1528,15 @@ namespace PurplePen {
         public static string RequireStar {
             get {
                 return ResourceManager.GetString("RequireStar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Make the preset again as the application has it?.
+        /// </summary>
+        public static string RestorePresetQuestion {
+            get {
+                return ResourceManager.GetString("RestorePresetQuestion", resourceCulture);
             }
         }
         
