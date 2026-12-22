@@ -144,7 +144,7 @@ namespace PurplePen
         {
             mapDisplay.SetPrintArea(null);
 
-            IColorConverter colorConverter = settings.ColorModel == ColorModel.CMYK ? (IColorConverter) SwopColorConverter.Instance : (IColorConverter) DefaultColorConverter.Instance;
+            IColorConverter colorConverter = settings.ColorModel.GetColorConverter();
             SvgBitmapOptions bitmapOptions = new SvgBitmapOptions(settings.BitmapHandling, settings.JpegQuality,
                                                                   settings.BitmapHandling == SvgBitmapHandling.Linked ? BitmapStoreBeside(fileName) : null);
 

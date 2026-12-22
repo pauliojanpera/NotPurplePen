@@ -81,6 +81,12 @@ namespace PurplePen
         public int? XmlVersion { get; set; }                        // Of IOF XML: 2 or 3.
         public string WaypointPrefix { get; set; }                  // Before the codes of the controls in a GPX file.
 
+        // The color model of the pages. A route that does not take one draws them in RGB.
+        public ColorModel GetPageColorModel()
+        {
+            return ColorModel ?? PurplePen.ColorModel.RGB;
+        }
+
         // The settings that a route takes, from these settings, and from its defaults where these lack one.
         // defaults: the defaults of the route, which are null for the settings that it does not take.
         public RouteSettings CompleteFrom(RouteSettings defaults)
