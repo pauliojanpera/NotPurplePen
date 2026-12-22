@@ -548,23 +548,22 @@ namespace PurplePen
             return (screenedView != null) ? screenedView.TargetDevice.Colorants.Contains(colorant) : renderingMode == RenderingMode.Colorants;
         }
 
-        // The colorants of a palette stack: the process colorants, and then the other colorants of the inks of its palette
+        // The colorants of a palette stack in print: the process colorants, and then the spot colorants of its palette
         // colors, in the order of the stack, each once.
         // stack: the palette stack.
-        private static IReadOnlyList<Colorant> GetColorants(PaletteStack stack)
+        private static List<Colorant> GetColorants(PaletteStack stack)
         {
             List<Colorant> colorants = new List<Colorant>(Colorant.ProcessColorants);
             foreach (PaletteStackEntry entry in stack.Entries) {
-                if (entry.Kind != PaletteStackEntryKind.PaletteColor)
+                Ink ink = (entry.Kind == PaletteStackEntryKind.PaletteColor) ? entry.Color.GetInk(ColoringTechnique.PlatePrinting) : null;
+                if (ink == null)
                     continue;
-                foreach (Ink ink in entry.Color.Inks) {
-                    foreach (InkComponent component in ink.Components) {
-                        if (!colorants.Contains(component.Colorant))
-                            colorants.Add(component.Colorant);
-                    }
+                foreach (InkComponent component in ink.Components) {
+                    if (!colorants.Contains(component.Colorant))
+                        colorants.Add(component.Colorant);
                 }
             }
-            return colorants.AsReadOnly();
+            return colorants;
         }
 
         // If non-null, place the lower purple of the map just above this OCAD ID color.

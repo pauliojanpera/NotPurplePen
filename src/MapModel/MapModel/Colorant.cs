@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 
 namespace PurplePen.MapModel
 {
@@ -38,24 +39,39 @@ namespace PurplePen.MapModel
         }
     }
 
-    // A colorant: a concrete colorant that a printing method uses in its job. A print has a colorant separation of each
-    // colorant. The four process colorants of the ideal laser printer always exist, and a map adds to them its spot
-    // colorants, the spot inks of the plates of plate printing. A colorant does not change after it is made, so that
-    // maps can share it. Its identity is the object: two colorants with the same name are two colorants.
+    // A colorant: a concrete colorant with which a coloring technique produces the colors. A print has a colorant
+    // separation of each colorant. The colorants of laser printing, of the display and of PMS printing always exist, and
+    // they are the same for all the maps. A map adds to them its spot colorants, the spot inks of the plates of plate
+    // printing. A colorant does not change after it is made, so that maps can share it. Its identity is the object: two
+    // colorants with the same name are two colorants.
     public sealed class Colorant
     {
-        public static readonly Colorant Cyan = new Colorant("Cyan", CmykColor.FromCmyk(1, 0, 0, 0), null, true);
-        public static readonly Colorant Magenta = new Colorant("Magenta", CmykColor.FromCmyk(0, 1, 0, 0), null, true);
-        public static readonly Colorant Yellow = new Colorant("Yellow", CmykColor.FromCmyk(0, 0, 1, 0), null, true);
-        public static readonly Colorant Black = new Colorant("Black", CmykColor.FromCmyk(0, 0, 0, 1), null, true);
+        public static readonly Colorant Cyan = new Colorant("Cyan", CmykColor.FromCmyk(1, 0, 0, 0), null, ColoringTechnique.LaserPrinting);
+        public static readonly Colorant Magenta = new Colorant("Magenta", CmykColor.FromCmyk(0, 1, 0, 0), null, ColoringTechnique.LaserPrinting);
+        public static readonly Colorant Yellow = new Colorant("Yellow", CmykColor.FromCmyk(0, 0, 1, 0), null, ColoringTechnique.LaserPrinting);
+        public static readonly Colorant Black = new Colorant("Black", CmykColor.FromCmyk(0, 0, 0, 1), null, ColoringTechnique.LaserPrinting);
 
         // The process colorants, in the order cyan, magenta, yellow, black.
         public static readonly ReadOnlyCollection<Colorant> ProcessColorants = Array.AsReadOnly(new Colorant[] { Cyan, Magenta, Yellow, Black });
 
+        // The colorants of the display, which mix additively: white has each of them at full tone.
+        public static readonly Colorant Red = new Colorant("Red", CmykColor.FromRgb(1, 0, 0), null, ColoringTechnique.Display);
+        public static readonly Colorant Green = new Colorant("Green", CmykColor.FromRgb(0, 1, 0), null, ColoringTechnique.Display);
+        public static readonly Colorant Blue = new Colorant("Blue", CmykColor.FromRgb(0, 0, 1), null, ColoringTechnique.Display);
+
+        // The colorants of the display, in the order red, green, blue.
+        public static readonly ReadOnlyCollection<Colorant> DisplayColorants = Array.AsReadOnly(new Colorant[] { Red, Green, Blue });
+
+        // The colorants of PMS printing: the PMS colors of the IOF, in the order of ISOM 2017, section 2.12.1. How they
+        // look in CMYK is a matter of the interpretation of the IOF colors, so they have no appearance.
+        public static readonly ReadOnlyCollection<Colorant> PmsColorants = Array.AsReadOnly(
+            new string[] { "Process black", "471", "136", "299", "361", "428", "Purple" }
+                .Select(name => new Colorant(name, null, null, ColoringTechnique.PmsPrinting)).ToArray());
+
         private readonly string name;
         private readonly CmykColor appearance;
         private readonly ColorantScreen? screen;
-        private readonly bool isProcessColorant;
+        private readonly ColoringTechnique coloringTechnique;
         private readonly Lazy<DepthReductionMethod> depthReductionMethod;
 
         // Make a spot colorant.
@@ -63,21 +79,19 @@ namespace PurplePen.MapModel
         // appearance: the CMYK value that shows the colorant at full tone.
         // screen: the halftone screen of the colorant, or null where none is defined.
         public Colorant(string name, CmykColor appearance, ColorantScreen? screen)
-            : this(name, appearance, screen, false)
+            : this(name, appearance ?? throw new ArgumentNullException("appearance"), screen, ColoringTechnique.PlatePrinting)
         {
         }
 
-        private Colorant(string name, CmykColor appearance, ColorantScreen? screen, bool isProcessColorant)
+        private Colorant(string name, CmykColor appearance, ColorantScreen? screen, ColoringTechnique coloringTechnique)
         {
             if (name == null)
                 throw new ArgumentNullException("name");
-            if (appearance == null)
-                throw new ArgumentNullException("appearance");
 
             this.name = name;
             this.appearance = appearance;
             this.screen = screen;
-            this.isProcessColorant = isProcessColorant;
+            this.coloringTechnique = coloringTechnique;
             depthReductionMethod = new Lazy<DepthReductionMethod>(() => MethodOfScreen(screen));
         }
 
@@ -96,7 +110,7 @@ namespace PurplePen.MapModel
             get { return name; }
         }
 
-        // The CMYK value that shows the colorant at full tone.
+        // The CMYK value that shows the colorant at full tone, or null for a colorant of PMS printing.
         public CmykColor Appearance
         {
             get { return appearance; }
@@ -108,10 +122,22 @@ namespace PurplePen.MapModel
             get { return screen; }
         }
 
+        // The coloring technique whose inks have the colorant.
+        public ColoringTechnique ColoringTechnique
+        {
+            get { return coloringTechnique; }
+        }
+
         // Is this one of the four process colorants?
         public bool IsProcessColorant
         {
-            get { return isProcessColorant; }
+            get { return coloringTechnique == ColoringTechnique.LaserPrinting; }
+        }
+
+        // Is this a spot colorant, a spot ink of a plate of plate printing, which a map adds to its colorants?
+        public bool IsSpotColorant
+        {
+            get { return coloringTechnique == ColoringTechnique.PlatePrinting; }
         }
 
         // The depth reduction method of the colorant: the threshold method of its screen, or null when it has no screen.

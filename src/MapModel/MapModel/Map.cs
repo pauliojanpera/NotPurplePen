@@ -1827,8 +1827,8 @@ namespace PurplePen.MapModel
             return AddColorAtIndex(index, new SymColor(name, ocadId, cyan, magenta, yellow, black, overprint));
         }
 
-        // Add a color that is in no map yet, at the given index. The colorants of its inks must be colorants of this
-        // map.
+        // Add a color that is in no map yet, at the given index. The spot colorants of its inks must be colorants of this
+        // map. The other colorants are the same for all the maps.
         public SymColor AddColorAtIndex(int index, SymColor color)
         {
             CheckWritable();
@@ -1836,7 +1836,7 @@ namespace PurplePen.MapModel
 
             foreach (Ink ink in color.Inks) {
                 foreach (InkComponent component in ink.Components) {
-                    if (!colorants.Contains(component.Colorant))
+                    if (component.Colorant.IsSpotColorant && !colorants.Contains(component.Colorant))
                         throw new MapUsageException(string.Format("Color '{0}' uses colorant '{1}', which is not a colorant of the map.", color.Name, component.Colorant.Name));
                 }
             }
@@ -1894,8 +1894,8 @@ namespace PurplePen.MapModel
 
             if (colorant == null)
                 throw new ArgumentNullException("colorant");
-            if (colorant.IsProcessColorant || colorants.Contains(colorant))
-                throw new MapUsageException(string.Format("Colorant '{0}' can't be added; it is a process colorant or a colorant of the map already.", colorant.Name));
+            if (!colorant.IsSpotColorant || colorants.Contains(colorant))
+                throw new MapUsageException(string.Format("Colorant '{0}' can't be added; it is not a spot colorant, or it is a colorant of the map already.", colorant.Name));
             Debug.Assert(index >= Colorant.ProcessColorants.Count && index <= colorants.Count);
 
             if (undoMgr != null)
@@ -1936,12 +1936,18 @@ namespace PurplePen.MapModel
         // that is in use.
         public void ChangeColorAtIndex(int index, string name, short ocadId, float cyan, float magenta, float yellow, float black, bool overprint)
         {
+            ChangeColorAtIndex(index, color => color.Update(name, ocadId, cyan, magenta, yellow, black, overprint));
+        }
+
+        // Change the color at the given index with the given change, which can be undone.
+        private void ChangeColorAtIndex(int index, Action<SymColor> change)
+        {
             CheckWritable();
 
             SymColor color = colors[index];
             SymColor oldColor = new SymColor(SymLayer.Normal);
             oldColor.CopyFrom(color);
-            color.Update(name, ocadId, cyan, magenta, yellow, black, overprint);
+            change(color);
 
             if (undoMgr != null)
                 undoMgr.RecordAction(new ChangeColorTableAction(this, index, oldColor, color));
@@ -3342,7 +3348,7 @@ namespace PurplePen.MapModel
                 }
                 else {
                     // Changing color
-                    map.ChangeColorAtIndex(index, to.Name, to.OcadId, to.CmykColor.Cyan, to.CmykColor.Magenta, to.CmykColor.Yellow, to.CmykColor.Black, to.OverPrint);
+                    map.ChangeColorAtIndex(index, color => color.CopyFrom(to));
                 }
             }
         }
