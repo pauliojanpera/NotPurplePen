@@ -4,7 +4,7 @@ using System;
 
 namespace PurplePen.ViewModels
 {
-    // A colorant of the palette stack of the map display, with whether the map display shows it: a check box of the
+    // A colorant that a drawing of the map display can have, with whether the map display shows it: a check box of the
     // submenu Colorants of the View menu (MainWindowViewModel.Colorants).
     public partial class ColorantVisibility : ObservableObject
     {
@@ -25,8 +25,8 @@ namespace PurplePen.ViewModels
         // The colorant.
         public Colorant Colorant { get; }
 
-        // Whether the colorant is a process colorant, whose name the view translates.
-        public bool IsProcessColorant => Colorant.IsProcessColorant;
+        // Whether the colorant is a spot colorant, whose name its map gives. The view translates the names of the others.
+        public bool IsSpotColorant => Colorant.IsSpotColorant;
 
         // The name of the colorant.
         public string Name => Colorant.Name;

@@ -79,6 +79,7 @@ namespace PurplePen
             mapDisplay.Printing = true;
             mapDisplay.ColorModel = coursePdfSettings.ColorModel;
             mapDisplay.RenderingMode = RenderingMode.PaletteColorOrder;    // The PDF target does not compose by colorants, and the preview shows its pages.
+            mapDisplay.ColoringTechnique = (coursePdfSettings.ColorModel == ColorModel.CMYK) ? ColoringTechnique.LaserPrinting : ColoringTechnique.Display;
 
             mapBounds = mapDisplay.MapBounds;
 
@@ -190,7 +191,8 @@ namespace PurplePen
         void CreateOnePdfFile(string fileName, IEnumerable<CourseDesignator> courseDesignators)
         {
             List<CoursePage> pages = LayoutPages(courseDesignators);
-            IPdfDocumentWriter pdfDocumentWriter = Services.PdfWriter.CreateDocument(fileName, Path.GetFileNameWithoutExtension(fileName), coursePdfSettings.ColorModel == ColorModel.CMYK);
+            IPdfDocumentWriter pdfDocumentWriter = Services.PdfWriter.CreateDocument(fileName, Path.GetFileNameWithoutExtension(fileName), coursePdfSettings.ColorModel == ColorModel.CMYK,
+                                                                                     SwopColorConverter.Instance);
 
             foreach (CoursePage page in pages) {
                 CoursePage pageToDraw = page;

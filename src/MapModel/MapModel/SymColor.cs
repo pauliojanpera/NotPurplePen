@@ -65,6 +65,9 @@ namespace PurplePen.MapModel
         private Map map;
 		private short ocadId;
         private readonly Dictionary<ColoringTechnique, Ink> inks = new Dictionary<ColoringTechnique, Ink>();   // The inks, by their coloring technique.
+
+        // The sources of the derived inks: the coloring technique of the ink from which the ink of each is derived.
+        private readonly Dictionary<ColoringTechnique, ColoringTechnique> inkSources = new Dictionary<ColoringTechnique, ColoringTechnique>();
         private Colorant spotColorant;      // The spot colorant that this palette color is as such, or null.
         private SymColor inksOf;            // The palette color of another map whose inks this one takes, or null.
         private float opacity = 1;
@@ -80,13 +83,14 @@ namespace PurplePen.MapModel
         }
 
         // Make a color of the normal layer, with no spot definition. Its CMYK value is its ink of the CMYK process
-        // colorants of laser printing.
+        // colorants of laser printing, from which its ink of the display is derived.
         public SymColor(string name, short ocadId, float cyan, float magenta, float yellow, float black, bool overprint)
             : this(SymLayer.Normal)
         {
             this.name = name;
             this.ocadId = ocadId;
             KeepCmykValueAsInk(cyan, magenta, yellow, black);
+            inkSources.Add(ColoringTechnique.Display, ColoringTechnique.LaserPrinting);
             this.overprint = overprint;
         }
 
@@ -109,14 +113,27 @@ namespace PurplePen.MapModel
             } 
         }
 
-        // The ColorValue property returns the color as possibly transformed by the containing map.
+        // The color value with which the palette color draws as one color, in the palette color order: its CMYK value, with
+        // its ink of the display, which a display shows (GetColorValue).
         public CmykColor ColorValue { 
-            get {
-                if (map == null)
-                    return RawColorValue;
-                else
-                    return map.TransformColor(RawColorValue);
-            } 
+            get { return GetColorValue(ColoringTechnique.Display); }
+        }
+
+        // The color value with which a drawing with the inks of a coloring technique draws the palette color as one color,
+        // possibly transformed by the containing map. It is the CMYK value, whose conversion a display shows when the ink of
+        // the display is derived from it. A display shows another ink of the display in place of the conversion
+        // (DisplayInkColor), unless the technique is laser printing, or the map has a color matrix, which transforms the
+        // CMYK value.
+        // coloringTechnique: the coloring technique of the drawing.
+        public CmykColor GetColorValue(ColoringTechnique coloringTechnique)
+        {
+            if (map != null && map.ColorMatrix != null)
+                return map.TransformColor(RawColorValue);
+
+            ColoringTechnique shown = GetInkSource(ColoringTechnique.Display) ?? ColoringTechnique.Display;
+            if (coloringTechnique == ColoringTechnique.LaserPrinting || shown == ColoringTechnique.LaserPrinting)
+                return RawColorValue;
+            return new DisplayInkColor(RawColorValue, GetInk(shown));
         }
 
         public object GetBrushKey(IGraphicsTarget g)
@@ -144,6 +161,9 @@ namespace PurplePen.MapModel
             this.inks.Clear();
             foreach (KeyValuePair<ColoringTechnique, Ink> pair in other.inks)
                 this.inks.Add(pair.Key, pair.Value);
+            this.inkSources.Clear();
+            foreach (KeyValuePair<ColoringTechnique, ColoringTechnique> pair in other.inkSources)
+                this.inkSources.Add(pair.Key, pair.Value);
             this.spotColorant = other.spotColorant;
             this.inksOf = other.inksOf;
             this.opacity = other.opacity;
@@ -184,10 +204,18 @@ namespace PurplePen.MapModel
         // the palette color. A value outside the range from 0 to 1 is bounded to it, as a share of an ink is.
         private void KeepCmykValueAsInk(float cyan, float magenta, float yellow, float black)
         {
-            Ink ink = Ink.FromCmyk(name ?? "", cyan, magenta, yellow, black);
-            inks[ColoringTechnique.LaserPrinting] = ink;
-            cmykColor = CmykColor.FromCmyk(ink.ShareOf(Colorant.Cyan), ink.ShareOf(Colorant.Magenta), ink.ShareOf(Colorant.Yellow),
-                                           ink.ShareOf(Colorant.Black));
+            KeepInk(Ink.FromCmyk(name ?? "", cyan, magenta, yellow, black));
+        }
+
+        // Keep a given ink in place of the ink of its coloring technique.
+        // ink: the ink. The shares of an ink of laser printing are the CMYK value of the palette color.
+        private void KeepInk(Ink ink)
+        {
+            inks[ink.ColoringTechnique] = ink;
+            inkSources.Remove(ink.ColoringTechnique);
+            if (ink.ColoringTechnique == ColoringTechnique.LaserPrinting)
+                cmykColor = CmykColor.FromCmyk(ink.ShareOf(Colorant.Cyan), ink.ShareOf(Colorant.Magenta), ink.ShareOf(Colorant.Yellow),
+                                               ink.ShareOf(Colorant.Black));
         }
 
 		public void GetCMYK(out float cyan, out float magenta, out float yellow, out float black) {
@@ -294,7 +322,8 @@ namespace PurplePen.MapModel
         // color of the normal layer has an ink of the CMYK process colorants of laser printing, whose shares are its
         // CMYK value (CmykColor), and a palette color with a spot definition has an ink of the spot colorants of plate
         // printing. A user of the colorants of the palette color takes the ink of the coloring technique of its target.
-        // A special layer has no inks.
+        // An ink of the display that is derived has no shares before a drawing converts its source, so it is null here
+        // (GetInkSource, ColorValue). A special layer has no inks.
         // coloringTechnique: the coloring technique of the ink.
         public Ink GetInk(ColoringTechnique coloringTechnique)
         {
@@ -302,8 +331,56 @@ namespace PurplePen.MapModel
             return inks.TryGetValue(coloringTechnique, out ink) ? ink : null;
         }
 
+        // The coloring technique of the ink of this palette color from which its ink of a coloring technique is derived, or
+        // null when that ink is given, or when the palette color has none.
+        // coloringTechnique: the coloring technique of the ink.
+        public ColoringTechnique? GetInkSource(ColoringTechnique coloringTechnique)
+        {
+            ColoringTechnique source;
+            return inkSources.TryGetValue(coloringTechnique, out source) ? source : (ColoringTechnique?)null;
+        }
+
+        // Give this palette color an ink in place of its ink of the same coloring technique. The ink is then given, and not
+        // derived.
+        // ink: the ink. The shares of an ink of laser printing are the CMYK value of the palette color.
+        public void SetInk(Ink ink)
+        {
+            Debug.Assert(map == null, "Cannot change colorants after being attached to a map");
+            Debug.Assert(!IsSpecialLayer);
+            if (ink == null)
+                throw new ArgumentNullException(nameof(ink));
+
+            KeepInk(ink);
+            if (ink.ColoringTechnique == ColoringTechnique.PlatePrinting)
+                spotColorant = null;
+        }
+
+        // Derive the ink of a coloring technique from another ink of this palette color. An ink of the display loses its
+        // shares, as a drawing converts its source (ColorValue). Another ink keeps the shares that it has.
+        // coloringTechnique: the coloring technique of the derived ink.
+        // source: the coloring technique of the ink from which it is derived. An ink of PMS printing is no source, as how
+        //   the PMS colors look is a matter of the interpretation of the IOF colors.
+        public void DeriveInk(ColoringTechnique coloringTechnique, ColoringTechnique source)
+        {
+            Debug.Assert(map == null, "Cannot change colorants after being attached to a map");
+            if (source == ColoringTechnique.PmsPrinting)
+                throw new ArgumentException("No ink is derived from an ink of PMS printing.", nameof(source));
+            if (GetInk(source) == null && GetInkSource(source) == null)
+                throw new InvalidOperationException(string.Format("The palette color '{0}' has no ink of the coloring technique {1}, from which another is derived.", name, source));
+            for (ColoringTechnique? current = source; current != null; current = GetInkSource(current.Value)) {
+                if (current == coloringTechnique)
+                    throw new ArgumentException("An ink is not derived from itself.", nameof(source));
+            }
+
+            if (coloringTechnique == ColoringTechnique.Display)
+                inks.Remove(coloringTechnique);
+            else if (!inks.ContainsKey(coloringTechnique))
+                throw new InvalidOperationException(string.Format("The palette color '{0}' has no ink of the coloring technique {1}, whose shares it keeps.", name, coloringTechnique));
+            inkSources[coloringTechnique] = source;
+        }
+
         // The inks of this palette color, one of each coloring technique that it has, in the order of the coloring
-        // techniques (Ink.ColoringTechniques).
+        // techniques (Ink.ColoringTechniques), without a derived ink of the display, which has no shares.
         public IEnumerable<Ink> Inks
         {
             get
@@ -365,7 +442,7 @@ namespace PurplePen.MapModel
         {
             Debug.Assert(map == null, "Cannot change colorants after being attached to a map");
             Debug.Assert(!IsSpecialLayer);
-            if (colorant != null && colorant.IsProcessColorant)
+            if (colorant != null && !colorant.IsSpotColorant)
                 throw new ArgumentException("A spot definition is made of spot colorants.", "colorant");
 
             SetInkOfSpotColorants((colorant != null) ? new InkComponent[] { new InkComponent(colorant, 1) } : null);
@@ -383,7 +460,7 @@ namespace PurplePen.MapModel
             List<InkComponent> distinctComponents = new List<InkComponent>();
             if (components != null) {
                 foreach (InkComponent component in components) {
-                    if (component.Colorant == null || component.Colorant.IsProcessColorant)
+                    if (component.Colorant == null || !component.Colorant.IsSpotColorant)
                         throw new ArgumentException("A spot definition is made of spot colorants.", "components");
                     if (!distinctComponents.Exists(existing => existing.Colorant == component.Colorant))
                         distinctComponents.Add(component);
@@ -395,14 +472,23 @@ namespace PurplePen.MapModel
         }
 
         // Keep the components of spot colorants as the ink of the spot colorants of plate printing of this palette
-        // color, named as the palette color, or keep no such ink when there are none.
+        // color, named as the palette color, or keep no such ink when there are none. Without it, an ink of laser printing
+        // that was derived from it is given, and an ink of the display that was derived from it is derived from that of
+        // laser printing.
         // components: the components, each colorant once, or null.
         private void SetInkOfSpotColorants(IReadOnlyCollection<InkComponent> components)
         {
-            if (components != null && components.Count > 0)
-                inks[ColoringTechnique.PlatePrinting] = new Ink(name ?? "", ColoringTechnique.PlatePrinting, components);
-            else
-                inks.Remove(ColoringTechnique.PlatePrinting);
+            if (components != null && components.Count > 0) {
+                KeepInk(new Ink(name ?? "", ColoringTechnique.PlatePrinting, components));
+                return;
+            }
+
+            inks.Remove(ColoringTechnique.PlatePrinting);
+            bool isSourceOfDisplayInk = GetInkSource(ColoringTechnique.Display) == ColoringTechnique.PlatePrinting;
+            if (isSourceOfDisplayInk || GetInkSource(ColoringTechnique.LaserPrinting) == ColoringTechnique.PlatePrinting)
+                inkSources.Remove(ColoringTechnique.LaserPrinting);
+            if (isSourceOfDisplayInk)
+                inkSources[ColoringTechnique.Display] = ColoringTechnique.LaserPrinting;
         }
 
         public override string ToString()

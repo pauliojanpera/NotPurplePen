@@ -115,7 +115,7 @@ namespace PurplePenViewModels.Tests
     internal sealed class StandInPdfWriter : IPdfWriter
     {
         /// <inheritdoc/>
-        public IPdfDocumentWriter CreateDocument(string fileName, string title, bool cmykMode)
+        public IPdfDocumentWriter CreateDocument(string fileName, string title, bool cmykMode, IColorConverter? colorConverter = null)
         {
             return new Document(fileName, title + (cmykMode ? ", CMYK" : ", RGB"));
         }

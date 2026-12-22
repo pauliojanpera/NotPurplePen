@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using PurplePen.Graphics2D;
 
@@ -16,8 +17,8 @@ namespace PurplePen.MapModel
     // which the vector file writes, and this writer gives its attributes and its children:
     // - the georeferencing (npp:real-world-coords, npp:gps-reference-info),
     // - the colorants (npp:colorant) and the palette colors (npp:color), each with its position in its list, and the
-    //   inks of each palette color (npp:ink), with the depth reduction method of an ink and of a process colorant
-    //   (npp:depth-reduction-method),
+    //   inks of each palette color (npp:ink), given or derived, with the depth reduction method of an ink and of a
+    //   process colorant (npp:depth-reduction-method),
     // - the symbol definitions (npp:symdef), each with its number, its place in the list of the symbol definitions of
     //   the map counting from 1,
     // - the symbols (npp:symbol), each with its symbol key (Symbol.Key), and the holes of an area with theirs,
@@ -52,6 +53,10 @@ namespace PurplePen.MapModel
         // colorants, or null.
         private readonly IDepthReductionMethodSource depthReductionMethods;
 
+        // The colorants of the map, and then the colorants of the display and of PMS printing that the inks of its palette
+        // colors have, each once.
+        private readonly List<Colorant> colorants;
+
         // The positions of the colorants, the positions of the palette colors and the numbers of the symbol definitions
         // of the map.
         private readonly Dictionary<Colorant, int> positionsOfColorants = new Dictionary<Colorant, int>();
@@ -70,8 +75,9 @@ namespace PurplePen.MapModel
             this.recordNumberOfMapKey = recordNumberOfMapKey;
             this.depthReductionMethods = depthReductionMethods;
 
+            colorants = map.AllColorants.Union(map.AllColors.SelectMany(color => color.Inks).SelectMany(ink => ink.Components).Select(component => component.Colorant)).ToList();
             int position = 0;
-            foreach (Colorant colorant in map.AllColorants)
+            foreach (Colorant colorant in colorants)
                 positionsOfColorants[colorant] = position++;
             position = 0;
             foreach (SymColor color in map.AllColors)
@@ -167,7 +173,7 @@ namespace PurplePen.MapModel
         {
             WriteRealWorldCoords(map.RealWorldCoords);
             WriteGpsReferenceInfo(map.GpsReferenceInfo);
-            foreach (Colorant colorant in map.AllColorants)
+            foreach (Colorant colorant in colorants)
                 WriteColorant(colorant);
             foreach (SymColor color in map.AllColors)
                 WriteColor(color);
@@ -235,9 +241,10 @@ namespace PurplePen.MapModel
             End("gps-reference-info");
         }
 
-        // Write the record of a colorant (npp:colorant): its position, name and CMYK appearance, its screen where it
-        // has one, and whether it is a process colorant, which all the maps have. The screen of a spot colorant is its
-        // depth reduction method, and a process colorant has the record of the method that the drawing gives to it.
+        // Write the record of a colorant (npp:colorant): its position, name and coloring technique, its CMYK appearance and
+        // its screen where it has them. The colorants of the other coloring techniques than plate printing are the same
+        // for all the maps. The screen of a spot colorant is its depth reduction method, and a process colorant has the
+        // record of the method that the drawing gives to it.
         // colorant: the colorant.
         private void WriteColorant(Colorant colorant)
         {
@@ -245,13 +252,13 @@ namespace PurplePen.MapModel
             Begin("colorant");
             Attribute("position", SvgNumbers.FormatInteger(positionsOfColorants[colorant]));
             Attribute("name", colorant.Name);
-            Attribute("appearance", Cmyk(colorant.Appearance));
+            Attribute("coloring-technique", Name(colorant.ColoringTechnique));
+            if (colorant.Appearance != null)
+                Attribute("appearance", Cmyk(colorant.Appearance));
             if (colorant.Screen.HasValue) {
                 Attribute("screen-frequency", Number(colorant.Screen.Value.Frequency));
                 Attribute("screen-angle", Number(colorant.Screen.Value.Angle));
             }
-            if (colorant.IsProcessColorant)
-                Attribute("is-process-colorant", Flag(true));
             if (method == null) {
                 EndEmpty();
                 return;
@@ -283,24 +290,38 @@ namespace PurplePen.MapModel
             if (color.SpotColorant != null)
                 Attribute("spot-colorant", SvgNumbers.FormatInteger(positionsOfColorants[color.SpotColorant]));
             EndStart();
-            foreach (Ink ink in color.Inks)
-                WriteInk(ink, color);
+            foreach (ColoringTechnique coloringTechnique in Ink.ColoringTechniques)
+                WriteInk(color, coloringTechnique);
             End("color");
         }
 
-        // Write the record of an ink (npp:ink): its coloring technique and name, the record of each of its components
-        // (npp:ink-component): the position of its colorant and its share, and the record of its depth reduction method:
-        // for the ink of the CMYK process colorants of laser printing the method that the drawing gives to the palette
-        // color, and otherwise the method that the ink carries.
-        // ink: the ink.
-        // color: the palette color of the ink.
-        private void WriteInk(Ink ink, SymColor color)
+        // Write the record of an ink (npp:ink), when the palette color has it: its coloring technique, the coloring
+        // technique of the ink from which it is derived (source), unless it is given, and its name, the record of each of
+        // its components (npp:ink-component): the position of its colorant and its share, and the record of its depth
+        // reduction method: for the ink of the CMYK process colorants of laser printing the method that the drawing gives
+        // to the palette color, and otherwise the method that the ink carries. A derived ink of the display has no
+        // components, as a drawing converts its source.
+        // color: the palette color.
+        // coloringTechnique: the coloring technique of the ink.
+        private void WriteInk(SymColor color, ColoringTechnique coloringTechnique)
         {
-            DepthReductionMethod method = (ink.ColoringTechnique == ColoringTechnique.LaserPrinting && depthReductionMethods != null) ? depthReductionMethods.GetMethodOfPaletteColor(color) : null;
+            Ink ink = color.GetInk(coloringTechnique);
+            ColoringTechnique? source = color.GetInkSource(coloringTechnique);
+            if (ink == null && source == null)
+                return;
+
+            Begin("ink");
+            Attribute("coloring-technique", Name(coloringTechnique));
+            if (source != null)
+                Attribute("source", Name(source.Value));
+            if (ink == null) {
+                EndEmpty();
+                return;
+            }
+
+            DepthReductionMethod method = (coloringTechnique == ColoringTechnique.LaserPrinting && depthReductionMethods != null) ? depthReductionMethods.GetMethodOfPaletteColor(color) : null;
             if (method == null)
                 method = ink.DepthReductionMethod;
-            Begin("ink");
-            Attribute("coloring-technique", Name(ink.ColoringTechnique));
             if (!string.IsNullOrEmpty(ink.Name))
                 Attribute("name", ink.Name);
             EndStart();

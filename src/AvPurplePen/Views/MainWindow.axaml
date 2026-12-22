@@ -281,9 +281,9 @@
                         </NativeMenu>
                     </NativeMenuItem>
 
-                    <!-- How the map is drawn: in the palette color order, screened for the target device
-                         (MapDisplay.ScreenedView), or in the colorants of the inks of plate printing
-                         (RenderingMode.Colorants). The submenu Colorants selects the colorants that the last two show.
+                    <!-- How the map is drawn: in the palette color order, with the inks of the display, screened for the
+                         target device (MapDisplay.ScreenedView), or in the colorants of the inks of plate printing
+                         (RenderingMode.Colorants). The submenu Colorants selects the colorants that the drawing shows.
                          The window adds its check boxes (MainWindow.UpdateColorantItems), as a NativeMenu has no items
                          source. -->
                     <NativeMenuItemSeparator/>
@@ -296,8 +296,7 @@
                     <NativeMenuItem Header="{resx:Localize MainFrame_platePrintingMenu_Text}"
                                     Command="{Binding SetColorantsCommand}"
                                     ToggleType="CheckBox" IsChecked="{Binding ColorantsRenderingMode, Mode=TwoWay}"/>
-                    <NativeMenuItem Header="{resx:Localize MainFrame_colorantsMenu_Text}" views:MenuMarks.Mark="colorants"
-                                    IsEnabled="{Binding !PaletteColorOrderChecked}">
+                    <NativeMenuItem Header="{resx:Localize MainFrame_colorantsMenu_Text}" views:MenuMarks.Mark="colorants">
                         <NativeMenu/>
                     </NativeMenuItem>
                     <NativeMenuItemSeparator/>
