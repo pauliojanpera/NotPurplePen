@@ -241,6 +241,13 @@ namespace PurplePen
             new PrintingPaperSize("Tabloid", 1100, 1700)
         };
 
+        // Find the standard paper size with the given dimensions in portrait orientation, in hundredths of an inch, or null if there is none.
+        public static PrintingPaperSize FindStandardPaperSize(int widthInHundreths, int heightInHundreths)
+        {
+            return Array.Find(StandardPaperSizes, paperSize => (int)Math.Round(paperSize.SizeInHundreths.Width) == widthInHundreths &&
+                                                               (int)Math.Round(paperSize.SizeInHundreths.Height) == heightInHundreths);
+        }
+
         public const int FirstMetricPaperSizeIndex = 0;
         public const int FirstEnglishPaperSizeIndex = 5;
         public const int DefaultEnglishPaperSizeIndex = 5;
