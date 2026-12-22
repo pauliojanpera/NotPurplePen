@@ -168,12 +168,9 @@ namespace PurplePen
 
             int width = TiffSamples(rotate ? heightInches : widthInches, SeparatedTiffWriter.SamplesPerInchAcross);
             int height = TiffSamples(rotate ? widthInches : heightInches, SeparatedTiffWriter.SamplesPerInchDown);
-            if (width > MaxTiffWidth || height > MaxTiffHeight) {
-                bool fitsTurned = !rotate && TiffSamples(heightInches, SeparatedTiffWriter.SamplesPerInchAcross) <= MaxTiffWidth
-                                          && TiffSamples(widthInches, SeparatedTiffWriter.SamplesPerInchDown) <= MaxTiffHeight;
-                throw new ApplicationException(string.Format(fitsTurned ? MiscText.TiffTooLargeUnlessTurned : MiscText.TiffTooLarge,
-                                                             width, height, MaxTiffWidth, MaxTiffHeight));
-            }
+            string tooLarge = DescribeTooLargeTiff(rect, scaleRatio, autoRotate);
+            if (tooLarge != null)
+                throw new ApplicationException(tooLarge);
 
             mapDisplay.ColoringTechnique = ColoringTechnique.LaserPrinting;
             mapDisplay.ColorModel = ColorModel.RGB;
@@ -220,6 +217,32 @@ namespace PurplePen
                 string worldFileName = Path.ChangeExtension(fileName, WorldFileExtension(Path.GetExtension(fileName)));
                 CreateWorldFile(worldFileName, sampleToMap, mapperForWorldFile);
             }
+        }
+
+        // Tell why a TIFF of a rectangle of the map is larger than the reader of the print queue takes, or null when it takes the
+        // TIFF.
+        // rect: the rectangle.
+        // scaleRatio: the ratio of the print scale to the map scale.
+        // autoRotate: whether a page that is wider than it is tall is turned to portrait.
+        public static string DescribeTooLargeTiff(RectangleF rect, float scaleRatio, bool autoRotate)
+        {
+            float widthInches = rect.Width / 25.4F / scaleRatio;
+            float heightInches = rect.Height / 25.4F / scaleRatio;
+            Size upright = new Size(TiffSamples(widthInches, SeparatedTiffWriter.SamplesPerInchAcross), TiffSamples(heightInches, SeparatedTiffWriter.SamplesPerInchDown));
+            Size turned = new Size(TiffSamples(heightInches, SeparatedTiffWriter.SamplesPerInchAcross), TiffSamples(widthInches, SeparatedTiffWriter.SamplesPerInchDown));
+            bool isTurned = autoRotate && widthInches > heightInches;
+            Size size = isTurned ? turned : upright;
+            if (IsTiffSizeTaken(size))
+                return null;
+            return string.Format(!isTurned && IsTiffSizeTaken(turned) ? MiscText.TiffTooLargeUnlessTurned : MiscText.TiffTooLarge,
+                                 size.Width, size.Height, MaxTiffWidth, MaxTiffHeight);
+        }
+
+        // Does the reader of the print queue take a TIFF of a size?
+        // size: the size, in samples.
+        private static bool IsTiffSizeTaken(Size size)
+        {
+            return size.Width <= MaxTiffWidth && size.Height <= MaxTiffHeight;
         }
 
         // The ink of the CMYK process colorants of laser printing of a palette color, with the method that the export gives

@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -28,6 +29,7 @@ namespace PurplePen
         public string NewEventDescriptionStandard = "2018";
         public string LiveloxSettings;
         public string PublishTargetFolder;
+        public JsonNode PrintAndExport;     // The last choices of the print and export dialog (PrintAndExportMemory).
 
         public static UserSettings Current;
 

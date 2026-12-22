@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
+using System.Runtime;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using HarfBuzzSharp;
@@ -46,6 +48,39 @@ namespace Map_Svg.Tests
             new object[] { "fallback/NotoSansCJKjp-Regular.otf", "\u4E2D\u6587\u5B57" },
             new object[] { "fallback/NotoSansMath-Regular.ttf", "\U0001D434\U0001D467\u2234" },
         };
+
+        // The blob of the data of a font keeps the data when the array that it was made from is collected and its memory
+        // gets other data.
+        [Test]
+        public void ABlobKeepsTheDataOfTheFontWhenItsArrayIsCollected()
+        {
+            const int length = 1 << 20;
+            using (Blob blob = CreateBlobOfPattern(length)) {
+                GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
+                GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
+                List<byte[]> others = new List<byte[]>();
+                for (int count = 0; count < 16; ++count) {
+                    others.Add(new byte[length]);
+                    Array.Fill(others[count], (byte)0xFF);
+                }
+
+                byte[] data = blob.AsSpan().ToArray();
+                Assert.AreEqual(length, data.Length);
+                Assert.AreEqual(-1, Array.FindIndex(data, value => value == 0xFF), "the memory of the blob has other data");
+                GC.KeepAlive(others);
+            }
+        }
+
+        // Make a blob of bytes from 0 to 250, whose array nothing holds when the method returns.
+        // length: the number of the bytes.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static Blob CreateBlobOfPattern(int length)
+        {
+            byte[] data = new byte[length];
+            for (int index = 0; index < length; ++index)
+                data[index] = (byte)(index % 251);
+            return HarfBuzzSubsetter.CreateBlob(data);
+        }
 
         [Test]
         public void ASubsetHoldsTheGlyphsOfItsCharactersTheLicenseAndNoHinting()
@@ -358,7 +393,7 @@ namespace Map_Svg.Tests
             // location: the coordinates of its axes, by tag, or null for the default location.
             public Shaper(byte[] data, IDictionary<string, float> location = null)
             {
-                blob = Blob.FromStream(new MemoryStream(data));
+                blob = HarfBuzzSubsetter.CreateBlob(data);
                 face = new Face(blob, 0);
                 font = new HarfBuzzSharp.Font(face);
                 if (location != null) {
