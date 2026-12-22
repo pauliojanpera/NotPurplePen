@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Runtime.InteropServices;
 using HarfBuzzSharp;
 
@@ -76,7 +75,7 @@ namespace Map_SkiaStd
             if (unicodeFont == null)
                 return font.Write();
             byte[] data = unicodeFont.Write();
-            using (Blob blob = Blob.FromStream(new MemoryStream(data)))
+            using (Blob blob = CreateBlob(data))
             using (Face face = new Face(blob, 0))
             using (HarfBuzzSharp.Font shaping = new HarfBuzzSharp.Font(face)) {
                 SortedSet<int> kept = new SortedSet<int>();
@@ -102,6 +101,19 @@ namespace Map_SkiaStd
                 if (subset == null)
                     return data;
                 return boxed.Count > 0 ? MissingCharacterBox.Add(subset, boxed) : subset;
+            }
+        }
+
+        // Make a blob that has its own copy of the data of a font.
+        // data: the data.
+        public static Blob CreateBlob(byte[] data)
+        {
+            GCHandle pinnedData = GCHandle.Alloc(data, GCHandleType.Pinned);
+            try {
+                return new Blob(pinnedData.AddrOfPinnedObject(), data.Length, MemoryMode.Duplicate);
+            }
+            finally {
+                pinnedData.Free();
             }
         }
 
