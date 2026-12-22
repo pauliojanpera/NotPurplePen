@@ -1,8 +1,7 @@
 // CrashHandler.cs
 //
 // Catches unhandled exceptions from everywhere an Avalonia application can catch them,
-// shows the crash dialog, sends an error report, and restarts with the user's unsaved
-// work when they ask for it.
+// shows the crash dialog, and restarts with the user's unsaved work when they ask for it.
 //
 // The overriding rule in this file is that nothing in here may throw. It runs when the
 // process is already in an unknown state, and an exception escaping the crash handler
@@ -16,14 +15,12 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
 using AvPurplePen.ViewModels;
 using AvPurplePen.Views;
-using Microsoft.Extensions.DependencyInjection;
 using PurplePen;
 using PurplePen.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace AvPurplePen
@@ -35,8 +32,8 @@ namespace AvPurplePen
     {
         /// <summary>
         /// The most crash dialogs to show in one run of the application. Past this, further
-        /// crashes are reported silently. A user who has already seen three crash dialogs has
-        /// made their point; continuing to interrupt them is just noise.
+        /// crashes go only to the standard error output. A user who has already seen three
+        /// crash dialogs has made their point; continuing to interrupt them is just noise.
         /// </summary>
         private const int maxDialogsPerSession = 10;
 
@@ -54,12 +51,6 @@ namespace AvPurplePen
         /// on the dialog for a while does not let a storm resume the moment it is closed.
         /// </summary>
         private static readonly TimeSpan repeatSuppressionWindow = TimeSpan.FromSeconds(10);
-
-        /// <summary>
-        /// How long to wait for a report to go out when there is no UI to show progress in
-        /// (the fatal-startup and no-UI-thread paths).
-        /// </summary>
-        private static readonly TimeSpan silentReportTimeout = TimeSpan.FromSeconds(10);
 
         /// <summary>
         /// How long a terminating background-thread crash waits for the UI thread to show the
@@ -80,9 +71,7 @@ namespace AvPurplePen
         // broken is broken badly enough that another attempt would just recurse.
         private static bool crashHandlerFailed;
 
-        // How many crash dialogs have been shown so far this run. Note that this limits
-        // dialogs only; the number of reports actually sent is capped separately, inside
-        // StatisticsReporter.ReportExceptionAsync, which every send path goes through.
+        // How many crash dialogs have been shown so far this run.
         private static int dialogsShownThisSession;
 
         // When a dialog for a given failure signature was last dismissed, so that a burst of
@@ -183,8 +172,8 @@ namespace AvPurplePen
                     return;
                 }
 
-                // Otherwise there is no way to show anything. Send what we can and give up.
-                ReportSilently(exception);
+                // Otherwise there is no way to show anything. Write the error and give up.
+                WriteToStandardError(exception);
             }
             catch (Exception) {
                 // Nothing left to try.
@@ -260,7 +249,8 @@ namespace AvPurplePen
         /// Deliberately no dialog: these surface at an arbitrary later time, during a garbage
         /// collection, with no relationship to what the user is doing right now. A dialog
         /// would be confusing and the user could not usefully describe what caused it. The
-        /// process is unaffected, so the exception is simply observed and reported quietly.
+        /// process is unaffected, so the exception is simply observed and written to the
+        /// standard error output.
         /// </summary>
         private static void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
         {
@@ -268,10 +258,10 @@ namespace AvPurplePen
                 e.SetObserved();
 
                 if (e.Exception != null)
-                    _ = Task.Run(() => ReportInBackground(e.Exception, userDescription: ""));
+                    _ = Task.Run(() => WriteToStandardError(e.Exception));
             }
             catch (Exception) {
-                // Never let crash reporting destabilize the finalizer thread.
+                // Never let the crash handling destabilize the finalizer thread.
             }
         }
 
@@ -293,13 +283,13 @@ namespace AvPurplePen
 #pragma warning disable VSTHRD002    // Synchronously waiting on tasks or awaiters.
                 if (!uiTask.Wait(uiThreadHandoffTimeout)) {
 #pragma warning restore VSTHRD002
-                    // The UI thread never got to us -- it may be wedged, or already gone. Send
-                    // the report from here instead so the crash isn't lost entirely.
-                    ReportSilently(exception);
+                    // The UI thread never got to us -- it may be wedged, or already gone. Write
+                    // the error from here instead so the crash isn't lost entirely.
+                    WriteToStandardError(exception);
                 }
             }
             catch (Exception) {
-                ReportSilently(exception);
+                WriteToStandardError(exception);
             }
         }
 
@@ -322,9 +312,9 @@ namespace AvPurplePen
                 return;
 
             // Decide whether this crash gets a dialog. All the shared state is inspected and
-            // updated under the lock, but neither the dialog nor the report is handled inside
-            // it. Set when the crash is worth reporting but not worth interrupting the user over.
-            bool reportWithoutDialog = false;
+            // updated under the lock, but neither the dialog nor the output is handled inside
+            // it. Set when the crash is worth writing out but not worth interrupting the user over.
+            bool writeWithoutDialog = false;
             string signature = BuildSignature(exception);
 
             lock (gate) {
@@ -344,8 +334,8 @@ namespace AvPurplePen
                 }
 
                 if (dialogsShownThisSession >= maxDialogsPerSession) {
-                    // Enough. Report it, but stop interrupting the user.
-                    reportWithoutDialog = true;
+                    // Enough. Write it out, but stop interrupting the user.
+                    writeWithoutDialog = true;
                 }
                 else {
                     dialogActive = true;
@@ -353,14 +343,14 @@ namespace AvPurplePen
                 }
             }
 
-            if (reportWithoutDialog) {
-                // Past the session limit: report it, but stop interrupting. Still record the
+            if (writeWithoutDialog) {
+                // Past the session limit: write it out, but stop interrupting. Still record the
                 // time, so the suppression window applies to these too.
                 lock (gate) {
                     signatureLastDismissed[signature] = DateTime.UtcNow;
                 }
 
-                ReportInBackground(exception, userDescription: "");
+                WriteToStandardError(exception);
                 return;
             }
 
@@ -386,8 +376,6 @@ namespace AvPurplePen
                 CrashDialogResult result = ShowCrashDialogBlocking(viewModel);
 
                 if (result == CrashDialogResult.Restart) {
-                    // The dialog has already waited for the error report to be sent, so it is
-                    // safe to terminate now.
                     RecoveryManager.RestartApplication(controller?.FileName, snapshot);
 
                     // Environment.Exit rather than desktop.Shutdown(): Shutdown runs the normal
@@ -402,11 +390,6 @@ namespace AvPurplePen
                 // Not restarting, so the snapshot has no one to restore it.
                 RecoveryManager.DiscardSnapshot(snapshot);
                 snapshot = null;
-
-                if (result == CrashDialogResult.Continue) {
-                    // Send in the background: the user asked to get back to work, not to wait.
-                    ReportInBackground(exception, viewModel.UserDescription);
-                }
             }
             catch (Exception) {
                 // The crash handler itself failed. Latch that so we don't try again and
@@ -490,59 +473,26 @@ namespace AvPurplePen
 
         #endregion
 
-        #region Reporting
-
-        /// <summary>
-        /// Sends an error report on a background thread without waiting for it. Used on the
-        /// "Continue Working" path and for crashes that get no dialog.
-        /// </summary>
-        /// <param name="exception">The exception to report.</param>
-        /// <param name="userDescription">What the user typed, if anything.</param>
-        private static void ReportInBackground(Exception exception, string userDescription)
-        {
-            try {
-                StatisticsReporter reporter = Services.ServiceProvider.GetRequiredService<StatisticsReporter>();
-                _ = reporter.ReportExceptionAsync(exception, userDescription);
-            }
-            catch (Exception) {
-                // The DI container may be the thing that failed. A lost report is acceptable.
-            }
-        }
-
-        /// <summary>
-        /// Sends an error report and waits, briefly, for it to complete. Used where there is no
-        /// UI to show progress in and the process is about to terminate, so the request has to
-        /// finish before we exit.
-        /// </summary>
-        /// <param name="exception">The exception to report.</param>
-        private static void ReportSilently(Exception exception)
-        {
-            try {
-                StatisticsReporter reporter = Services.ServiceProvider.GetRequiredService<StatisticsReporter>();
-
-                using CancellationTokenSource cancellation = new CancellationTokenSource(silentReportTimeout);
-
-                // Blocking on purpose: the caller terminates the process immediately after this
-                // returns, so the request has to complete first. Bounded by the timeout, and
-                // there is no UI thread involved on any path that reaches here, so the usual
-                // synchronization-context deadlock the analyzer warns about cannot occur.
-#pragma warning disable VSTHRD002    // Synchronously waiting on tasks or awaiters.
-                reporter.ReportExceptionAsync(exception, "", cancellation.Token)
-                        .Wait(silentReportTimeout);
-#pragma warning restore VSTHRD002
-            }
-            catch (Exception) {
-                // Nothing more to try; the process is going down.
-            }
-        }
-
-        #endregion
-
         #region Helpers
 
         /// <summary>
-        /// Builds a signature identifying "the same failure", used to avoid reporting and
-        /// re-prompting for a fault that repeats every frame.
+        /// Writes an error to the standard error output. Used for the crashes that get no
+        /// dialog, so that they still show when the application runs from a terminal.
+        /// </summary>
+        /// <param name="exception">The exception to write.</param>
+        private static void WriteToStandardError(Exception exception)
+        {
+            try {
+                Console.Error.WriteLine(exception);
+            }
+            catch (Exception) {
+                // The output may be closed, or the exception's ToString may itself fail.
+            }
+        }
+
+        /// <summary>
+        /// Builds a signature identifying "the same failure", used to avoid re-prompting for
+        /// a fault that repeats every frame.
         ///
         /// Only the exception type and the first few stack frames are used. Line numbers and
         /// argument values are excluded so that the same bug hit with different data still
