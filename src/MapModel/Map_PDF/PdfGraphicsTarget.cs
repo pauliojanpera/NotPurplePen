@@ -625,6 +625,13 @@ namespace PurplePen.MapModel
             }
         }
 
+        // The format in which PdfSharp gets the pixels of a bitmap. The PDF file has the pixels alone, so the format does not
+        // change it, and BMP, which has no alpha, takes less time to write and to read than PNG.
+        private static GraphicsBitmapFormat GetTransferFormat(IGraphicsBitmap bm)
+        {
+            return bm.IsOpaque ? GraphicsBitmapFormat.BMP : GraphicsBitmapFormat.PNG;
+        }
+
         // Draw a bitmap
         public void DrawBitmap(IGraphicsBitmap bm, RectangleF rectangle, BitmapScaling scalingMode)
         {
@@ -635,7 +642,7 @@ namespace PurplePen.MapModel
             }
 
             using (MemoryStream memStream = new MemoryStream()) {
-                if (bm.WriteToStream(GraphicsBitmapFormat.PNG, memStream, 100)) {
+                if (bm.WriteToStream(GetTransferFormat(bm), memStream, 100)) {
                     using (XImage image = XImage.FromStream(memStream)) {
                         if (scalingMode == BitmapScaling.NearestNeighbor)
                             image.Interpolate = false;
@@ -659,7 +666,7 @@ namespace PurplePen.MapModel
 
             using (MemoryStream memStream = new MemoryStream())
             using (IGraphicsBitmap croppedBitmap = bm.Crop(x, y, width, height)) {
-                if (croppedBitmap.WriteToStream(GraphicsBitmapFormat.PNG, memStream, 100)) {
+                if (croppedBitmap.WriteToStream(GetTransferFormat(croppedBitmap), memStream, 100)) {
                     using (XImage image = XImage.FromStream(memStream)) {
                         if (scalingMode == BitmapScaling.NearestNeighbor)
                             image.Interpolate = false;

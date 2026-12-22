@@ -1343,6 +1343,11 @@ namespace PurplePen.MapModel
             set { verticalResolution = value; }
         }
 
+        public bool IsOpaque
+        {
+            get { return bitmap != null && bitmap.AlphaType == SKAlphaType.Opaque; }
+        }
+
         public int PixelWidth
         {
             get { return bitmap != null ? bitmap.Width : 0; }
@@ -1569,6 +1574,10 @@ namespace PurplePen.MapModel
             set { verticalResolution = value; }
         }
 
+        public bool IsOpaque {
+            get { return pixmap != null && pixmap.AlphaType == SKAlphaType.Opaque; }
+        }
+
         public int PixelWidth {
             get { return pixmap != null ? pixmap.Width : 0; }
         }
@@ -1666,7 +1675,8 @@ namespace PurplePen.MapModel
 
         public IGraphicsBitmap CreateEmptyBitmap(int width, int height, System.Drawing.Color? color)
         {
-            SKBitmap bitmap = new SKBitmap(width, height, SKImageInfo.PlatformColorType, SKAlphaType.Premul);
+            SKAlphaType alphaType = (color.HasValue && color.Value.A == 255) ? SKAlphaType.Opaque : SKAlphaType.Premul;
+            SKBitmap bitmap = new SKBitmap(width, height, SKImageInfo.PlatformColorType, alphaType);
 
             if (color.HasValue) {
                 SKColor skColor = new SKColor(color.Value.R, color.Value.G, color.Value.B, color.Value.A);
