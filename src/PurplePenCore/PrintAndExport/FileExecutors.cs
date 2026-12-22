@@ -161,20 +161,17 @@ namespace PurplePen
             return CreateExport().OverwrittenFiles();
         }
 
-        // The reader of the print queue takes a TIFF up to a size.
+        // The reader of the print queue takes a TIFF up to a size. The first course whose TIFF is larger is the obstacle.
         public override IEnumerable<PrintAndExportFinding> Check()
         {
             if (!IsSeparatedTiff)
-                yield break;
+                return base.Check();
 
-            foreach (CourseDesignator designator in EnumeratePrintAreas()) {
-                string tooLarge = ExportBitmap.DescribeTooLargeTiff(Controller.GetCurrentPrintAreaRectangle(designator),
-                                                                    CourseView.CreatePrintingCourseView(EventDB, designator).ScaleRatio, Settings.AutoRotate.Value);
-                if (tooLarge != null) {
-                    yield return new PrintAndExportFinding(tooLarge, isObstacle: true);
-                    yield break;
-                }
-            }
+            return (from designator in EnumeratePrintAreas()
+                    let courseView = CourseView.CreatePrintingCourseView(EventDB, designator)
+                    let tooLarge = ExportBitmap.DescribeTooLargeTiff(Controller.GetCurrentPrintAreaRectangle(designator), courseView.ScaleRatio, Settings.AutoRotate.Value)
+                    where tooLarge != null
+                    select new PrintAndExportFinding(courseView.CourseNameAndPart + ": " + tooLarge, isObstacle: true)).Take(1);
         }
 
         protected override void WriteFiles()

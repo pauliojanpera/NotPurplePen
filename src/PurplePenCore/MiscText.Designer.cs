@@ -1640,7 +1640,7 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to A TIFF for the print queue holds at most {2} × {3} samples, and this page needs {0} × {1}. Turn it to portrait with Auto rotate, or make the print area smaller..
+        ///   Looks up a localized string similar to A TIFF for the print queue holds at most {2} × {3} samples, and this page needs {0} × {1}. Turn it to portrait, or make the print area smaller..
         /// </summary>
         public static string TiffTooLargeUnlessTurned {
             get {
