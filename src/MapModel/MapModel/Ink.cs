@@ -1,23 +1,29 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Drawing;
 
 namespace PurplePen.MapModel
 {
-    // A coloring technique: a way to print the colors, which gives the colorants that its inks use. A palette color keeps
-    // one ink of each coloring technique (SymColor.GetInk), and a user of its colorants takes the ink of the coloring
-    // technique of its target.
+    using PurplePen.Graphics2D;
+
+    // A coloring technique: a way to produce the colors, which gives the colorants that its inks use. A palette color
+    // keeps one ink of each coloring technique (SymColor.GetInk), and a user of its colorants takes the ink of the
+    // coloring technique of its target.
     public enum ColoringTechnique
     {
         LaserPrinting,   // The ideal laser printer: its inks are made of the process colorants C, M, Y and K.
         PlatePrinting,   // Plate printing: its inks are made of the spot inks of its plates.
+        Display,         // The display: its inks are made of the additive colorants R, G and B.
+        PmsPrinting,     // PMS printing: its inks are made of the PMS colors of the IOF (Colorant.PmsColorants).
     }
 
-    // An ink: a printing ink, approximated with the colorants of its coloring technique as a mixture of them, each with
-    // its share (InkComponent). An ink of the CMYK process colorants of laser printing has a share of each of the four
-    // process colorants, which are its CMYK appearance, and an ink of the spot colorants of plate printing has only spot
-    // colorants. An ink does not change after it is made, so that palette colors can share it. Its identity is the
-    // object: two inks with the same name and the same shares are two inks.
+    // An ink: a printing ink, or the color of a display, approximated with the colorants of its coloring technique as a
+    // mixture of them, each with its share (InkComponent). An ink of the CMYK process colorants of laser printing has a
+    // share of each of the four process colorants, which are its CMYK appearance, an ink of the display has a share of
+    // each of red, green and blue, and an ink of the spot colorants of plate printing has only spot colorants. An ink
+    // does not change after it is made, so that palette colors can share it. Its identity is the object: two inks with
+    // the same name and the same shares are two inks.
     public sealed class Ink
     {
         // The coloring techniques, in the order of their values.
@@ -33,7 +39,8 @@ namespace PurplePen.MapModel
         // name: the name of the ink.
         // coloringTechnique: the coloring technique of the ink, which gives the colorants that it can have.
         // components: the colorants of the ink, each with its share, each colorant once. An ink of the CMYK process
-        //   colorants of laser printing has each of the four process colorants.
+        //   colorants of laser printing has each of the four process colorants, and an ink of the display each of red,
+        //   green and blue.
         public Ink(string name, ColoringTechnique coloringTechnique, IEnumerable<InkComponent> components)
             : this(name, coloringTechnique, components, null)
         {
@@ -43,7 +50,8 @@ namespace PurplePen.MapModel
         // name: the name of the ink.
         // coloringTechnique: the coloring technique of the ink, which gives the colorants that it can have.
         // components: the colorants of the ink, each with its share, each colorant once. An ink of the CMYK process
-        //   colorants of laser printing has each of the four process colorants.
+        //   colorants of laser printing has each of the four process colorants, and an ink of the display each of red,
+        //   green and blue.
         // depthReductionMethod: the depth reduction method of the ink, or null for none.
         public Ink(string name, ColoringTechnique coloringTechnique, IEnumerable<InkComponent> components, DepthReductionMethod depthReductionMethod)
         {
@@ -56,7 +64,7 @@ namespace PurplePen.MapModel
             foreach (InkComponent component in components) {
                 if (component.Colorant == null)
                     throw new ArgumentException("An ink component has a colorant.", nameof(components));
-                if (!IsColorantOfColoringTechnique(component.Colorant, coloringTechnique))
+                if (component.Colorant.ColoringTechnique != coloringTechnique)
                     throw new ArgumentException(string.Format("Colorant '{0}' is not a colorant of the coloring technique {1}.", component.Colorant.Name, coloringTechnique), nameof(components));
                 if (list.Exists(existing => existing.Colorant == component.Colorant))
                     throw new ArgumentException(string.Format("Colorant '{0}' is in the ink more than once.", component.Colorant.Name), nameof(components));
@@ -64,6 +72,8 @@ namespace PurplePen.MapModel
             }
             if (coloringTechnique == ColoringTechnique.LaserPrinting && list.Count != Colorant.ProcessColorants.Count)
                 throw new ArgumentException("An ink of the CMYK process colorants of laser printing has each of the four process colorants.", nameof(components));
+            if (coloringTechnique == ColoringTechnique.Display && list.Count != Colorant.DisplayColorants.Count)
+                throw new ArgumentException("An ink of the display has each of the colorants red, green and blue.", nameof(components));
 
             this.name = name;
             this.coloringTechnique = coloringTechnique;
@@ -90,20 +100,15 @@ namespace PurplePen.MapModel
                 new InkComponent(Colorant.Yellow, InkComponent.BoundFactor(yellow)), new InkComponent(Colorant.Black, InkComponent.BoundFactor(black)) });
         }
 
-        // Whether an ink of a coloring technique can have a colorant: the process colorants in an ink of laser printing,
-        // and the spot colorants in an ink of plate printing.
-        // colorant: the colorant.
-        // coloringTechnique: the coloring technique of the ink.
-        public static bool IsColorantOfColoringTechnique(Colorant colorant, ColoringTechnique coloringTechnique)
+        // Make the ink of the display whose shares are an RGB value. A value outside the range from 0 to 1 is bounded to it
+        // (InkComponent.BoundFactor).
+        // name: the name of the ink.
+        // red, green, blue: the shares of the colorants of the display.
+        public static Ink FromRgb(string name, float red, float green, float blue)
         {
-            switch (coloringTechnique) {
-                case ColoringTechnique.LaserPrinting:
-                    return colorant.IsProcessColorant;
-                case ColoringTechnique.PlatePrinting:
-                    return !colorant.IsProcessColorant;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(coloringTechnique), coloringTechnique, "The coloring technique of an ink is a value of ColoringTechnique.");
-            }
+            return new Ink(name, ColoringTechnique.Display, new InkComponent[] {
+                new InkComponent(Colorant.Red, InkComponent.BoundFactor(red)), new InkComponent(Colorant.Green, InkComponent.BoundFactor(green)),
+                new InkComponent(Colorant.Blue, InkComponent.BoundFactor(blue)) });
         }
 
         public string Name
@@ -150,6 +155,31 @@ namespace PurplePen.MapModel
             return 0;
         }
 
+        // The color in which a display shows the ink alone, without a color converter for an ink of the display, whose
+        // shares are the color. A display shows an ink of plate printing as the rendering mode Colorants shows it: the
+        // tints of its colorants (Colorant.GetTint), multiplied.
+        // intensity: the intensity, from 0 to 1, which moves the color toward white.
+        // colorConverter: the color converter of the drawing.
+        internal Color ToDisplayColor(float intensity, IColorConverter colorConverter)
+        {
+            switch (coloringTechnique) {
+                case ColoringTechnique.Display:
+                    byte ToLight(Colorant colorant) => InkComponent.ToByte((intensity < 1) ? 1 - (1 - ShareOf(colorant)) * intensity : ShareOf(colorant));
+                    return Color.FromArgb(ToLight(Colorant.Red), ToLight(Colorant.Green), ToLight(Colorant.Blue));
+
+                case ColoringTechnique.PlatePrinting:
+                    Color color = Color.White;
+                    foreach (InkComponent component in components) {
+                        Color tint = component.Colorant.GetTint(InkComponent.ToByte(component.Factor * intensity), colorConverter);
+                        color = Color.FromArgb(Colorant.MultiplyLight(color.R, tint.R), Colorant.MultiplyLight(color.G, tint.G), Colorant.MultiplyLight(color.B, tint.B));
+                    }
+                    return color;
+
+                default:
+                    throw new NotSupportedException(string.Format("A display does not show an ink of the coloring technique {0} as such.", coloringTechnique));
+            }
+        }
+
         public override string ToString()
         {
             return name;
@@ -182,6 +212,12 @@ namespace PurplePen.MapModel
                 return 0;
             else
                 return Math.Min(Math.Max(factor, 0), 1);
+        }
+
+        // A share from 0 to 1 as a byte, as a colorant separation has it. A value outside the range is bounded to it.
+        public static byte ToByte(float share)
+        {
+            return (byte)Math.Round(255 * BoundFactor(share));
         }
 
         public bool Equals(InkComponent other)

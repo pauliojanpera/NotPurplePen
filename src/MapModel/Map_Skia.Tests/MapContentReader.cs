@@ -178,18 +178,21 @@ namespace Map_Skia.Tests
                 map.GpsReferenceInfo = new GpsReferenceInfo(gpsReferenceOn, angle, points);
             }
 
-            // Read the record of a colorant. A process colorant is the colorant of the map at its position, as all the
-            // maps have the process colorants, and a spot colorant is added to the map.
+            // Read the record of a colorant. A colorant of laser printing, of the display or of PMS printing is the colorant
+            // of its name, as these are the same for all the maps, and a spot colorant is added to the map.
             private void ReadColorant()
             {
                 int position = Int("position", colorants.Count);
                 if (position != colorants.Count)
                     throw new InvalidDataException("The colorants are not in the order of their positions.");
-                if (Flag("is-process-colorant", false)) {
-                    Colorant processColorant = map.AllColorants[position];
-                    colorants.Add(processColorant);
+                ColoringTechnique coloringTechnique = Enumeration("coloring-technique", ColoringTechnique.PlatePrinting);
+                if (coloringTechnique != ColoringTechnique.PlatePrinting) {
+                    string name = Text("name");
+                    Colorant colorantOfAllMaps = Colorant.ProcessColorants.Concat(Colorant.DisplayColorants).Concat(Colorant.PmsColorants)
+                        .Single(colorant => colorant.ColoringTechnique == coloringTechnique && colorant.Name == name);
+                    colorants.Add(colorantOfAllMaps);
                     foreach (string child in Children(DepthReductionMethodElement))
-                        MethodsOfProcessColorants.Add(processColorant, ReadDepthReductionMethod());
+                        MethodsOfProcessColorants.Add(colorantOfAllMaps, ReadDepthReductionMethod());
                     return;
                 }
                 else {
@@ -205,7 +208,8 @@ namespace Map_Skia.Tests
 
             // Read the record of a palette color, with the records of its inks, and add it to the map. Its ink of the CMYK
             // process colorants of laser printing gives its CMYK value, and its ink of the spot colorants of plate printing
-            // its spot definition: the spot colorant that it is as such, or the components of the ink.
+            // its spot definition: the spot colorant that it is as such, or the components of the ink. The derived inks are
+            // derived from their sources after all the inks are read.
             private void ReadColor()
             {
                 int position = Int("position", colors.Count);
@@ -221,9 +225,14 @@ namespace Map_Skia.Tests
 
                 Dictionary<ColoringTechnique, List<InkComponent>> componentsOfInks = new Dictionary<ColoringTechnique, List<InkComponent>>();
                 Dictionary<ColoringTechnique, DepthReductionMethod> methodsOfInks = new Dictionary<ColoringTechnique, DepthReductionMethod>();
+                Dictionary<ColoringTechnique, ColoringTechnique> sourcesOfInks = new Dictionary<ColoringTechnique, ColoringTechnique>();
+                Dictionary<ColoringTechnique, string> namesOfInks = new Dictionary<ColoringTechnique, string>();
                 foreach (string child in Children(InkElement)) {
                     List<InkComponent> components = new List<InkComponent>();
                     ColoringTechnique coloringTechnique = Enumeration("coloring-technique", ColoringTechnique.LaserPrinting);
+                    if (Text("source") != null)
+                        sourcesOfInks.Add(coloringTechnique, Enumeration("source", ColoringTechnique.LaserPrinting));
+                    namesOfInks.Add(coloringTechnique, Text("name") ?? "");
                     componentsOfInks.Add(coloringTechnique, components);
                     foreach (string inner in Children(InkComponentElement, DepthReductionMethodElement)) {
                         if (inner == DepthReductionMethodElement) {
@@ -247,8 +256,17 @@ namespace Map_Skia.Tests
                     color.SetSpotColorant(colorants[int.Parse(spotColorant, CultureInfo.InvariantCulture)]);
                 else if (componentsOfInks.TryGetValue(ColoringTechnique.PlatePrinting, out componentsOfSpotColorants))
                     color.SetSpotComposition(componentsOfSpotColorants);
+                foreach (ColoringTechnique coloringTechnique in new ColoringTechnique[] { ColoringTechnique.Display, ColoringTechnique.PmsPrinting }) {
+                    List<InkComponent> components;
+                    if (componentsOfInks.TryGetValue(coloringTechnique, out components) && !sourcesOfInks.ContainsKey(coloringTechnique))
+                        color.SetInk(new Ink(namesOfInks[coloringTechnique], coloringTechnique, components));
+                }
                 foreach (KeyValuePair<ColoringTechnique, DepthReductionMethod> pair in methodsOfInks)
                     color.SetDepthReductionMethod(pair.Key, pair.Value);
+
+                // The ink of the display first, as that of laser printing can be derived from it.
+                foreach (ColoringTechnique derived in sourcesOfInks.Keys.OrderByDescending(coloringTechnique => coloringTechnique == ColoringTechnique.Display))
+                    color.DeriveInk(derived, sourcesOfInks[derived]);
 
                 map.AddColor(color);
                 colors.Add(color);

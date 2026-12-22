@@ -1754,6 +1754,15 @@
   <data name="MainFrame_blackColorantMenu_Text" xml:space="preserve">
     <value>Musta</value>
   </data>
+  <data name="MainFrame_redColorantMenu_Text" xml:space="preserve">
+    <value>Punainen</value>
+  </data>
+  <data name="MainFrame_greenColorantMenu_Text" xml:space="preserve">
+    <value>Vihreä</value>
+  </data>
+  <data name="MainFrame_blueColorantMenu_Text" xml:space="preserve">
+    <value>Sininen</value>
+  </data>
   <data name="MainFrame_showPrintAreaMenu_Text" xml:space="preserve">
     <value>Nä_ytä tulostusalue</value>
   </data>

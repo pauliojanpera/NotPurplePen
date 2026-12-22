@@ -678,7 +678,7 @@ namespace PurplePen.ViewModels
             if (result.Status == PrintAndExportStatus.Failed)
                 await ShowErrorAsync(result);
             else
-                await Services.DialogService.ShowDialogAsync(new PrintPreviewDialogViewModel { PrintTarget = printTarget });
+                await Services.DialogService.ShowDialogAsync(new PrintPreviewDialogViewModel { PrintTarget = printTarget, ColorConverter = Route.PreviewColorConverter });
         }
 
         private bool CanPreview => Controller != null && Route.Template.HasPreview && !HasShownObstacle;
