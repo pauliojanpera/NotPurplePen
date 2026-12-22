@@ -114,11 +114,13 @@ namespace PurplePenViewModels.Tests
             InitializeUserSettings(Path.Combine(Folder, "settings.json"));
         }
 
-        /// <summary>Deletes the files that the tests have written beside the event.</summary>
+        /// <summary>Deletes the files and the folders that the tests have written beside the event.</summary>
         public void DeleteWrittenFiles()
         {
             foreach (string file in Directory.GetFiles(Folder).Where(file => !eventFiles.Contains(Path.GetFileName(file))))
                 File.Delete(file);
+            foreach (string folder in Directory.GetDirectories(Folder))
+                Directory.Delete(folder, true);
         }
 
         /// <summary>Creates the core of the prints and the exports for the event.</summary>

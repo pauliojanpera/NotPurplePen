@@ -8925,6 +8925,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to In a folder of its own for the event: {0}.
+        /// </summary>
+        public static string PrintAndExport_eventSubfolder {
+            get {
+                return ResourceManager.GetString("PrintAndExport_eventSubfolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The export overwrites these files:.
         /// </summary>
         public static string PrintAndExport_existingFilesLabel {
@@ -8957,6 +8966,15 @@ namespace AvPurplePen {
         public static string PrintAndExport_filesTab {
             get {
                 return ResourceManager.GetString("PrintAndExport_filesTab", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The files go to {0}.
+        /// </summary>
+        public static string PrintAndExport_folderPath {
+            get {
+                return ResourceManager.GetString("PrintAndExport_folderPath", resourceCulture);
             }
         }
         
@@ -9038,6 +9056,15 @@ namespace AvPurplePen {
         public static string PrintAndExport_methodsDoNotApply {
             get {
                 return ResourceManager.GetString("PrintAndExport_methodsDoNotApply", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The files go to a new folder {0}.
+        /// </summary>
+        public static string PrintAndExport_newFolderPath {
+            get {
+                return ResourceManager.GetString("PrintAndExport_newFolderPath", resourceCulture);
             }
         }
         
@@ -9371,6 +9398,15 @@ namespace AvPurplePen {
         public static string PrintAndExport_samples {
             get {
                 return ResourceManager.GetString("PrintAndExport_samples", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Subfolder:.
+        /// </summary>
+        public static string PrintAndExport_subfolderLabel {
+            get {
+                return ResourceManager.GetString("PrintAndExport_subfolderLabel", resourceCulture);
             }
         }
         

@@ -195,6 +195,63 @@ namespace PurplePenViewModels.Tests
             Assert.That(DescribeFindings(request), Is.Empty);
         }
 
+        /// <summary>The files go to the subfolder of the folder that the user selects, and to a folder named after the event file in it.</summary>
+        /// <param name="folder">The folder.</param>
+        /// <param name="subfolder">The subfolder.</param>
+        /// <param name="hasEventSubfolder">Whether the files go to the folder named after the event file.</param>
+        /// <param name="expectedFolder">The path from the folder of the event to the files.</param>
+        [TestCase(OutputFolder.EventFile, "", false, "")]
+        [TestCase(OutputFolder.EventFile, "", true, "GRC")]
+        [TestCase(OutputFolder.MapFile, "maps/new", false, "maps/new")]
+        [TestCase(OutputFolder.EventFile, "a/../b", true, "b/GRC")]
+        [TestCase(OutputFolder.Other, "../c", true, "c/GRC")]
+        public async Task FilesGoToTheSubfolder(OutputFolder folder, string subfolder, bool hasEventSubfolder, string expectedFolder)
+        {
+            PrintAndExportRequest request = CreateRequest(PrintContent.Courses, PrintFormat.Pdf);
+            request.RouteSettings = new RouteSettings {
+                Folder = folder, OtherFolder = Directory.CreateDirectory(Path.Combine(openEvent.Folder, "other")).FullName, Subfolder = subfolder, HasEventSubfolder = hasEventSubfolder,
+            };
+            string expected = Path.GetFullPath(Path.Combine(openEvent.Folder, expectedFolder));
+            Assert.That(Path.GetFullPath(runner.FindOutputFolder(request)), Is.EqualTo(expected));
+            Assert.That(DescribeFindings(request), Is.Empty);
+
+            PrintAndExportResult result = await runner.RunAsync(request);
+            Assert.That(result.Error, Is.Null);
+            Assert.That(result.Files, Is.EqualTo(new[] { Path.Combine(expected, "Course 1.pdf") }));
+            Assert.That(result.Files, Has.All.Exist);
+        }
+
+        /// <summary>The name of the subfolder of an event is that of its file, without the number that a copy of the file has.</summary>
+        /// <param name="eventFile">The event file.</param>
+        /// <param name="name">The name of the subfolder.</param>
+        [TestCase("2026-12-05 Iltarasti.ppen", "2026-12-05 Iltarasti")]
+        [TestCase("2026-12-05 Iltarasti (2).ppen", "2026-12-05 Iltarasti")]
+        [TestCase("Iltarasti (Espoo) (2).ppen", "Iltarasti (Espoo)")]
+        [TestCase(" (2).ppen", " (2)")]
+        public void EventSubfolderHasTheNameOfTheEventFile(string eventFile, string name)
+        {
+            Assert.That(RequestExecutor.NameEventSubfolder(Path.Combine("folder (1)", eventFile)), Is.EqualTo(name));
+        }
+
+        /// <summary>A subfolder that is not a path from the selected folder is an obstacle.</summary>
+        [Test]
+        public void RootedSubfolderIsAnObstacle()
+        {
+            PrintAndExportRequest request = CreateRequest(PrintContent.Courses, PrintFormat.Pdf);
+            request.RouteSettings.Subfolder = openEvent.Folder;
+            Assert.That(DescribeFindings(request), Is.EqualTo(new[] { "obstacle: " + string.Format(MiscText.SubfolderIsNotRelative, openEvent.Folder) }));
+        }
+
+        /// <summary>The export does not make the folder that the user selects, only its subfolder.</summary>
+        [Test]
+        public async Task SelectedFolderIsNotMade()
+        {
+            PrintAndExportRequest request = CreateRequest(PrintContent.Courses, PrintFormat.Pdf);
+            request.RouteSettings = new RouteSettings { Folder = OutputFolder.Other, OtherFolder = Path.Combine(openEvent.Folder, "missing"), Subfolder = "maps" };
+            Assert.That((await runner.RunAsync(request)).Status, Is.EqualTo(PrintAndExportStatus.Failed));
+            Assert.That(request.RouteSettings.OtherFolder, Does.Not.Exist);
+        }
+
         /// <summary>A TIFF that is larger than the print queue takes is an obstacle, and the check tells it as the export does, with the course.</summary>
         [Test]
         public async Task TooLargeTiffIsAnObstacle()

@@ -56,6 +56,8 @@ namespace PurplePen
         public CoursePdfSettings.PdfFileCreation? FileDivision { get; set; }
         public OutputFolder? Folder { get; set; }
         public string OtherFolder { get; set; }                     // The folder of OutputFolder.Other.
+        public string Subfolder { get; set; }                       // The path from that folder to the files, which may begin with "..", or empty.
+        public bool? HasEventSubfolder { get; set; }                // Are the files in a folder named after the event file, at the end of that path?
         public string FileNamePrefix { get; set; }                  // Before the name of each course.
         public bool? PrefixIsEventFileName { get; set; }            // Is the prefix the name of the event file, in place of FileNamePrefix?
         public string FileName { get; set; }                        // Of one file, without its extension. Empty is the default of the route.

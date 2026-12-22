@@ -358,6 +358,17 @@ namespace PurplePen.ViewModels
             return runner.CompleteSettings(Route, new RouteSettings());
         }
 
+        /// <summary>The name of the folder named after the event file.</summary>
+        internal string EventSubfolderName => (Controller == null) ? "" : runner.EventSubfolderName;
+
+        /// <summary>
+        /// Finds the folder in which the request writes its files.
+        /// </summary>
+        internal string FindOutputFolder()
+        {
+            return (Controller == null || Route.Destination.Kind != PrintDestinationKind.File) ? "" : runner.FindOutputFolder(CreateRequest());
+        }
+
         /// <summary>
         /// Finds the files that the request would overwrite.
         /// </summary>

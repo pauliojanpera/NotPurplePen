@@ -96,6 +96,8 @@ namespace PurplePen
             if (DestinationKind == PrintDestinationKind.File) {
                 settings.Folder = OutputFolder.EventFile;
                 settings.OtherFolder = "";
+                settings.Subfolder = "";
+                settings.HasEventSubfolder = false;
             }
             return settings;
         }

@@ -80,8 +80,22 @@ namespace PurplePen
                                                                                                        : string.Format(MiscText.FolderDoesNotExist, settings.OtherFolder),
                                                        isObstacle: true));
             }
+            if (Path.IsPathRooted(settings.Subfolder ?? ""))
+                findings.Add(new PrintAndExportFinding(string.Format(MiscText.SubfolderIsNotRelative, settings.Subfolder), isObstacle: true));
             findings.AddRange(executor.Check());
             return findings;
+        }
+
+        // The name of the subfolder of the open event (RouteSettings.HasEventSubfolder).
+        public string EventSubfolderName {
+            get { return RequestExecutor.NameEventSubfolder(controller.FileName); }
+        }
+
+        // The folder in which a request writes its files.
+        // request: the request, whose destination is files.
+        public string FindOutputFolder(PrintAndExportRequest request)
+        {
+            return CreateExecutor(request).OutputDirectory;
         }
 
         // The files that a request would overwrite.
@@ -115,6 +129,7 @@ namespace PurplePen
                 if (existingFiles.Count > 0 && !request.CanOverwriteFiles)
                     return PrintAndExportResult.FilesExist(existingFiles);
 
+                executor.CreateSubfolder();
                 await executor.RunAsync();
 
                 // The request has written each file that it would now overwrite.

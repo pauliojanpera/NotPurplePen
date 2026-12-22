@@ -4140,4 +4140,16 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="CourseAppearanceDialog_comboBoxOverprintMode_Items3" xml:space="preserve">
     <value>Sekoita kertomalla "overprint"-merkityt värit</value>
   </data>
+  <data name="PrintAndExport_subfolderLabel" xml:space="preserve">
+    <value>Alikansio:</value>
+  </data>
+  <data name="PrintAndExport_eventSubfolder" xml:space="preserve">
+    <value>Tapahtuman omaan kansioon: {0}</value>
+  </data>
+  <data name="PrintAndExport_folderPath" xml:space="preserve">
+    <value>Tiedostot menevät kansioon {0}</value>
+  </data>
+  <data name="PrintAndExport_newFolderPath" xml:space="preserve">
+    <value>Tiedostot menevät uuteen kansioon {0}</value>
+  </data>
 </root>

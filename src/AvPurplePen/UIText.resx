@@ -4391,4 +4391,16 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="PrintAndExport_exportButton" xml:space="preserve">
     <value>Export</value>
   </data>
+  <data name="PrintAndExport_subfolderLabel" xml:space="preserve">
+    <value>Subfolder:</value>
+  </data>
+  <data name="PrintAndExport_eventSubfolder" xml:space="preserve">
+    <value>In a folder of its own for the event: {0}</value>
+  </data>
+  <data name="PrintAndExport_folderPath" xml:space="preserve">
+    <value>The files go to {0}</value>
+  </data>
+  <data name="PrintAndExport_newFolderPath" xml:space="preserve">
+    <value>The files go to a new folder {0}</value>
+  </data>
 </root>

@@ -1604,6 +1604,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The subfolder "{0}" is not a path from the selected folder..
+        /// </summary>
+        public static string SubfolderIsNotRelative {
+            get {
+                return ResourceManager.GetString("SubfolderIsNotRelative", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 32-bit.
         /// </summary>
         public static string ThirtytwoBit {

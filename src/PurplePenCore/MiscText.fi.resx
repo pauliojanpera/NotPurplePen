@@ -691,4 +691,7 @@ Paina OK ja yritä etsiä karttatiedoston kopio tietokoneeltasi.</value>
   <data name="CannotExport" xml:space="preserve">
     <value>Vienti ei onnistu seuraavasta syystä:</value>
   </data>
+  <data name="SubfolderIsNotRelative" xml:space="preserve">
+    <value>Alikansio "{0}" ei ole polku valitusta kansiosta.</value>
+  </data>
 </root>
