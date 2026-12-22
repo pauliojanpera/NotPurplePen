@@ -34,9 +34,6 @@ namespace AvPurplePen
                 InitUILanguage();
                 FontDesc.InitializeFonts();
 
-                // Report statistics about the invocation of Purple Pen. This is done asynchronously, so it doesn't block the startup of the application.
-                Services.ServiceProvider.GetRequiredService<StatisticsReporter>().ReportStatistics();
-
                 // Initialization code. Don't use any Avalonia APIs or any
                 // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
                 // yet and stuff might break.
@@ -78,7 +75,6 @@ namespace AvPurplePen
             services.AddSingleton<IUILanguage, UILanguageService>();
             services.AddSingleton<IWebsiteLauncher, WebsiteLauncherService>();
             services.AddSingleton<IEventDispatcherService, EventDispatcherService>();
-            services.AddSingleton<StatisticsReporter>();
 
             // Direct printing is platform-specific; with no implementation registered,
             // the print commands tell the user to create a PDF instead.

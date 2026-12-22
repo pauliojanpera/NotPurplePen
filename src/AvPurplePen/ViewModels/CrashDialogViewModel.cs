@@ -18,12 +18,10 @@
 // source generators work here exactly as they do in PurplePenViewModels.
 
 using CommunityToolkit.Mvvm.ComponentModel;
-using Microsoft.Extensions.DependencyInjection;
 using PurplePen;
 using PurplePen.ViewModels;
 using System;
-using System.Threading;
-using System.Threading.Tasks;
+using System.Runtime.InteropServices;
 
 namespace AvPurplePen.ViewModels
 {
@@ -33,14 +31,10 @@ namespace AvPurplePen.ViewModels
     public enum CrashDialogResult
     {
         /// <summary>
-        /// Keep running without sending a report. This is what closing the dialog with the
-        /// window's close button does, even if the "send error report" box was checked.
-        /// It is also the default, so any path that dismisses the dialog without an
-        /// explicit choice errs on the side of not sending anything.
+        /// Keep running. This is also what closing the dialog with the window's close button
+        /// does, and the default, so any path that dismisses the dialog without an explicit
+        /// choice keeps the application running.
         /// </summary>
-        ContinueWithoutSending,
-
-        /// <summary>Keep running, and send an error report in the background.</summary>
         Continue,
 
         /// <summary>Restart Purple Pen, restoring any unsaved work.</summary>
@@ -48,39 +42,11 @@ namespace AvPurplePen.ViewModels
     }
 
     /// <summary>
-    /// ViewModel for the crash dialog. Holds the state the dialog displays and collects,
-    /// and knows how to send the error report.
+    /// ViewModel for the crash dialog. Holds the state the dialog displays, and what the
+    /// user chose.
     /// </summary>
     public partial class CrashDialogViewModel : ViewModelBase
     {
-        // The exception being reported. Not exposed as a bindable property: the dialog only
-        // ever displays ExceptionText, and the reporting code needs the exception itself.
-        private readonly Exception? exception;
-
-        /// <summary>
-        /// Whether to send an error report. Checked by default, since a report that nobody
-        /// sends helps nobody. Clearing it also hides the description box, because there is
-        /// nowhere for that text to go.
-        /// </summary>
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(DescriptionOpacity))]
-        private bool sendErrorReport = true;
-
-        /// <summary>
-        /// What the user typed about what they were doing when the error occurred. This is
-        /// the only part of the report that isn't derivable from the exception itself.
-        /// </summary>
-        [ObservableProperty]
-        private string userDescription = "";
-
-        /// <summary>
-        /// True while the error report is being sent, so the dialog can show progress and
-        /// disable its buttons. Only used on the Restart path, which has to wait for the
-        /// send to finish before the process can terminate.
-        /// </summary>
-        [ObservableProperty]
-        private bool isSending;
-
         /// <summary>
         /// Whether the application can actually keep running. False for exceptions caught
         /// outside the Avalonia dispatcher (a background thread, or a failure during
@@ -99,24 +65,17 @@ namespace AvPurplePen.ViewModels
         private bool hasRecoverableChanges;
 
         /// <summary>
-        /// The full text of the exception, shown by the error details dialog.
+        /// The text that the error details dialog shows: the application and what it runs on,
+        /// and then the full text of the exception.
         /// </summary>
         public string ExceptionText { get; } = "";
 
         /// <summary>
-        /// Opacity of the description label and text box: they are faded out rather than
-        /// hidden when the checkbox is cleared, so that the dialog's layout does not jump.
-        /// A double (rather than the bool) because compiled bindings require the target's
-        /// exact type.
-        /// </summary>
-        public double DescriptionOpacity => SendErrorReport ? 1.0 : 0.0;
-
-        /// <summary>
         /// What the user chose. Read by the crash handler after the dialog closes. Defaults
-        /// to ContinueWithoutSending so that dismissing the dialog any other way (the window
-        /// close button, or the dialog being destroyed) neither sends a report nor exits.
+        /// to Continue so that dismissing the dialog any other way (the window close button,
+        /// or the dialog being destroyed) does not exit.
         /// </summary>
-        public CrashDialogResult Result { get; set; } = CrashDialogResult.ContinueWithoutSending;
+        public CrashDialogResult Result { get; set; } = CrashDialogResult.Continue;
 
         /// <summary>
         /// Parameterless constructor, required so the Avalonia designer can instantiate the
@@ -139,13 +98,11 @@ namespace AvPurplePen.ViewModels
         /// </param>
         public CrashDialogViewModel(Exception exception, bool canContinue, bool hasRecoverableChanges)
         {
-            this.exception = exception;
-
             // ToString() includes the message, the stack trace, and the whole chain of inner
             // exceptions. Captured once here, because reading it later could itself throw if
             // a custom exception type has a misbehaving ToString.
             try {
-                ExceptionText = exception?.ToString() ?? "";
+                ExceptionText = DescribeApplication() + exception;
             }
             catch (Exception e) {
                 ExceptionText = "Exception.ToString() failed: " + e.Message;
@@ -156,36 +113,18 @@ namespace AvPurplePen.ViewModels
         }
 
         /// <summary>
-        /// Sends the error report and waits for the attempt to complete. Used by the Restart
-        /// button, which must not terminate the process until the report has gone out.
-        /// Never throws.
+        /// Describes the application and what it runs on, for whoever reads the copied details.
         /// </summary>
-        /// <param name="timeout">
-        /// Hard ceiling on how long to wait. The shared HttpClient already has the standard
-        /// resilience handler (retries with backoff), which can keep trying for considerably
-        /// longer than a user should be made to stare at a crash dialog waiting for their
-        /// application to come back.
-        /// </param>
-        /// <returns>True if the report was sent successfully within the timeout.</returns>
-        public async Task<bool> SendReportAsync(TimeSpan timeout)
+        /// <returns>
+        /// One line each for the version, the operating system and the runtime, and an empty line.
+        /// </returns>
+        private static string DescribeApplication()
         {
-            if (exception == null)
-                return false;
-
-            IsSending = true;
-            try {
-                StatisticsReporter reporter = Services.ServiceProvider.GetRequiredService<StatisticsReporter>();
-
-                using CancellationTokenSource cancellation = new CancellationTokenSource(timeout);
-                return await reporter.ReportExceptionAsync(exception, UserDescription, cancellation.Token);
-            }
-            catch (Exception) {
-                // Reporting must never itself throw on the crash path.
-                return false;
-            }
-            finally {
-                IsSending = false;
-            }
+            return string.Join(Environment.NewLine,
+                               MiscText.AppTitle + " " + VersionNumber.Current,
+                               RuntimeInformation.OSDescription + " (" + RuntimeInformation.RuntimeIdentifier + ")",
+                               RuntimeInformation.FrameworkDescription,
+                               "", "");
         }
     }
 }
