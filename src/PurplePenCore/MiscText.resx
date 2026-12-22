@@ -264,6 +264,9 @@ Use | to separate lines</value>
 
 Would you like to download and install the latest version?</value>
   </data>
+  <data name="NewDevice" xml:space="preserve">
+    <value>New device</value>
+  </data>
   <data name="HelpFileNotFound" xml:space="preserve">
     <value>Help file '{0}' could not be opened.</value>
   </data>

@@ -23,6 +23,7 @@ namespace PurplePen
         public Guid ClientId = Guid.NewGuid();
         public bool ViewAllControls = false;
         public bool ShowPrintArea = true;
+        public string TargetDeviceProfile;      // The file of the device profile of the target device (DeviceProfiles), or null for the default device.
         public string DefaultDescriptionLanguage;
         public string NewEventMapStandard = "2017";
         public string NewEventDescriptionStandard = "2018";

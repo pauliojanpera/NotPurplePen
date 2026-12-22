@@ -246,7 +246,7 @@
 
                     <NativeMenuItemSeparator/>
 
-                    <NativeMenuItem Header="{resx:Localize MainFrame_mapIntensityMenu_Text}">
+                    <NativeMenuItem Header="{resx:Localize MainFrame_mapIntensityMenu_Text}" IsEnabled="{Binding !ScreenedViewChecked}">
                         <NativeMenu>
                             <NativeMenuItem Header="{resx:Localize MainFrame_veryLowIntensityMenu_Text}" Command="{Binding SetMapIntensityCommand}"
                                             CommandParameter="{Binding Source=0.4, Converter={x:Static avutil:StringToDoubleConverter.Instance}}"
@@ -266,7 +266,7 @@
                         </NativeMenu>
                     </NativeMenuItem>
 
-                    <NativeMenuItem Header="{resx:Localize MainFrame_mapQualityMenu_Text}">
+                    <NativeMenuItem Header="{resx:Localize MainFrame_mapQualityMenu_Text}" IsEnabled="{Binding !ScreenedViewChecked}">
                         <NativeMenu>
                             <NativeMenuItem Header="{resx:Localize MainFrame_normalQualityMenu_Text}"
                                             Command="{Binding SetNormalQualityCommand}"
@@ -277,14 +277,18 @@
                         </NativeMenu>
                     </NativeMenuItem>
 
-                    <!-- The rendering mode of the map: the palette color order, or the colorants of the inks of plate
-                         printing (RenderingMode.Colorants). Below Plate Printing, the window adds a check box for each
-                         colorant of the palette stack of the map (MainWindow.UpdateColorantItems), as a NativeMenu has
-                         no items source. -->
+                    <!-- How the map is drawn: in the palette color order, screened for the target device
+                         (MapDisplay.ScreenedView), or in the colorants of the inks of plate printing
+                         (RenderingMode.Colorants). Below Plate Printing, the window adds a check box for each colorant of
+                         the palette stack of the map (MainWindow.UpdateColorantItems), as a NativeMenu has no items
+                         source. -->
                     <NativeMenuItemSeparator/>
                     <NativeMenuItem Header="{resx:Localize MainFrame_paletteColorOrderMenu_Text}"
                                     Command="{Binding SetPaletteColorOrderCommand}"
-                                    ToggleType="CheckBox" IsChecked="{Binding !ColorantsRenderingMode, Mode=TwoWay}"/>
+                                    ToggleType="CheckBox" IsChecked="{Binding PaletteColorOrderChecked, Mode=TwoWay}"/>
+                    <NativeMenuItem Header="{resx:Localize MainFrame_screenedLaserPrintingMenu_Text}"
+                                    Command="{Binding ShowScreenedViewCommand}"
+                                    ToggleType="CheckBox" IsChecked="{Binding ScreenedViewChecked, Mode=TwoWay}"/>
                     <NativeMenuItem Header="{resx:Localize MainFrame_platePrintingMenu_Text}" views:MenuMarks.Mark="colorants"
                                     Command="{Binding SetColorantsCommand}"
                                     ToggleType="CheckBox" IsChecked="{Binding ColorantsRenderingMode, Mode=TwoWay}"/>

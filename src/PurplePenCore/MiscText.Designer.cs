@@ -1188,6 +1188,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to New device.
+        /// </summary>
+        public static string NewDevice {
+            get {
+                return ResourceManager.GetString("NewDevice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Version {0} of Purple Pen is now available for download. (You are currently running version {1}.)
         ///
         ///Would you like to download and install the latest version?.

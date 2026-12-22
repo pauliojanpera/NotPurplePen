@@ -5789,6 +5789,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Screened Laser Printing.
+        /// </summary>
+        public static string MainFrame_screenedLaserPrintingMenu_Text {
+            get {
+                return ResourceManager.GetString("MainFrame_screenedLaserPrintingMenu_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Set Print A_rea.
         /// </summary>
         public static string MainFrame_setPrintAreaMenu_Text {
@@ -11040,6 +11049,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Target Device.
+        /// </summary>
+        public static string SettingsDialog_targetDeviceSection_Text {
+            get {
+                return ResourceManager.GetString("SettingsDialog_targetDeviceSection_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Settings.
         /// </summary>
         public static string SettingsDialog_Title {
@@ -11441,6 +11459,51 @@ namespace AvPurplePen {
         public static string SwitchLanguageDialog_Title {
             get {
                 return ResourceManager.GetString("SwitchLanguageDialog_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New.
+        /// </summary>
+        public static string TargetDeviceSettings_addButton_Text {
+            get {
+                return ResourceManager.GetString("TargetDeviceSettings_addButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The printer whose bits the view shows in Screened Laser Printing:.
+        /// </summary>
+        public static string TargetDeviceSettings_deviceLabel_Text {
+            get {
+                return ResourceManager.GetString("TargetDeviceSettings_deviceLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Name:.
+        /// </summary>
+        public static string TargetDeviceSettings_nameLabel_Text {
+            get {
+                return ResourceManager.GetString("TargetDeviceSettings_nameLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove.
+        /// </summary>
+        public static string TargetDeviceSettings_removeButton_Text {
+            get {
+                return ResourceManager.GetString("TargetDeviceSettings_removeButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Resolution (samples/inch):.
+        /// </summary>
+        public static string TargetDeviceSettings_resolutionLabel_Text {
+            get {
+                return ResourceManager.GetString("TargetDeviceSettings_resolutionLabel_Text", resourceCulture);
             }
         }
         

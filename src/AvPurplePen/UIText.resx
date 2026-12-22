@@ -1836,6 +1836,9 @@
   <data name="MainFrame_paletteColorOrderMenu_Text" xml:space="preserve">
     <value>Palette Color Order</value>
   </data>
+  <data name="MainFrame_screenedLaserPrintingMenu_Text" xml:space="preserve">
+    <value>Screened Laser Printing</value>
+  </data>
   <data name="MainFrame_platePrintingMenu_Text" xml:space="preserve">
     <value>Plate Printing</value>
   </data>
@@ -4027,6 +4030,24 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   </data>
   <data name="SettingsDialog_newEventsSection_Text" xml:space="preserve">
     <value>New Events</value>
+  </data>
+  <data name="SettingsDialog_targetDeviceSection_Text" xml:space="preserve">
+    <value>Target Device</value>
+  </data>
+  <data name="TargetDeviceSettings_deviceLabel_Text" xml:space="preserve">
+    <value>The printer whose bits the view shows in Screened Laser Printing:</value>
+  </data>
+  <data name="TargetDeviceSettings_addButton_Text" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="TargetDeviceSettings_removeButton_Text" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="TargetDeviceSettings_nameLabel_Text" xml:space="preserve">
+    <value>Name:</value>
+  </data>
+  <data name="TargetDeviceSettings_resolutionLabel_Text" xml:space="preserve">
+    <value>Resolution (samples/inch):</value>
   </data>
   <data name="SettingsDialog_Title" xml:space="preserve">
     <value>Settings</value>
