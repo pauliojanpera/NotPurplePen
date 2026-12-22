@@ -3794,19 +3794,10 @@ For printing competition maps, it is suggested that courses be exported to OCAD 
     <value>NotPurplePen has crashed</value>
   </data>
   <data name="CrashDialog_introLabel_Text" xml:space="preserve">
-    <value>An error has occurred. In order to help us fix the problem, please give us any additional information about what caused the error, and send us an error report.</value>
-  </data>
-  <data name="CrashDialog_sendReportCheckBox_Text" xml:space="preserve">
-    <value>Send error report</value>
+    <value>An error has occurred. To report the problem, open the error details and copy them.</value>
   </data>
   <data name="CrashDialog_viewDetailsButton_Text" xml:space="preserve">
     <value>View Error Details...</value>
-  </data>
-  <data name="CrashDialog_descriptionLabel_Text" xml:space="preserve">
-    <value>Please tell us what you did immediately before this error occurred:</value>
-  </data>
-  <data name="CrashDialog_descriptionTextBox_Watermark" xml:space="preserve">
-    <value>Give as much detail as possible as to what you were doing and what might have triggered the error.</value>
   </data>
   <data name="CrashDialog_explanationLabel_Text" xml:space="preserve">
     <value>In many cases, you can continue working without problem. You can also restart NotPurplePen. If you restart, NotPurplePen will attempt to save and restore your current work in progress.</value>
@@ -3822,9 +3813,6 @@ For printing competition maps, it is suggested that courses be exported to OCAD 
   </data>
   <data name="CrashDialog_restartButton_Text" xml:space="preserve">
     <value>Restart</value>
-  </data>
-  <data name="CrashDialog_sendingLabel_Text" xml:space="preserve">
-    <value>Sending error report...</value>
   </data>
   <data name="ErrorDetailsDialog_Text" xml:space="preserve">
     <value>Error Details</value>
