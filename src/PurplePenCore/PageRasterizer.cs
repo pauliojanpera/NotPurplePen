@@ -23,7 +23,7 @@ namespace PurplePen
         // printerDpi: the resolution of the printer in dots per inch, or 0 when it is not known.
         public PageRasterizer(ColorModel colorModel, float printerDpi = 0)
         {
-            colorConverter = (colorModel == ColorModel.CMYK) ? SwopColorConverter.Instance : null;
+            colorConverter = colorModel.GetColorConverter();
 
             // The resolution of the printer divided by the smallest whole number that brings it to at most the highest
             // resolution, so that each pixel covers a whole number of printer dots.
