@@ -40,7 +40,7 @@ The tabs at the left of the dialog are the choices in their order, and below the
 
 The bottom row is the same on all the tabs. It tells what the route does: who draws the pages and who reduces the depth of the colors, in which colors, and with how many samples to an inch. It also tells what the check of the choices finds, for example a page that is too large for the print queue, or a print area that its page crops. The button that starts names the destination: Print or Export. The dialog asks before it overwrites files, and the tab Files shows them. When the printing or the export fails, the dialog shows the reason and stays open. Preview shows the pages of the printing and of the PDF files.
 
-The user settings file keeps the last choices of each content and of each route when the application closes. The selected courses and the name of the file are kept only while the event is open. The numbers of copies always start at 1.
+The user settings file keeps the last choices of each content and of each route when the application closes. The selected courses and the name of the file are kept only while the event is open. The numbers of copies always start at 1, except those of a preset.
 
 The core of the dialog is `src/PurplePenCore/PrintAndExport/`. A request (`PrintAndExportRequest`) names the content, the destination and the route by identifiers and has their settings, and `PrintAndExportRunner` runs it with the classes that print and export. The core shows nothing, and an error comes back in the result, so it also works without the dialog.
 
