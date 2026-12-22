@@ -84,6 +84,52 @@ namespace Map_Skia.Tests
             }
         }
 
+        // The records keep the inks of the display and of PMS printing, with their colorants, and which ink of a palette
+        // color is derived from which (ticket 070).
+        [Test]
+        public void InksOfTheDisplayAndOfPmsPrintingAndTheSourcesOfTheDerivedInksComeBack()
+        {
+            using (Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestContext.CurrentContext.TestDirectory), null)) {
+                using (map.Write()) {
+                    Colorant brown = new Colorant("BROWN", CmykColor.FromCmyk(0, 0.56F, 1, 0.18F), new ColorantScreen(150, 45));
+                    map.AddSpotColorant(brown);
+
+                    SymColor derivedFromPlates = new SymColor("Brown 50%", 1, 0, 0.28F, 0.5F, 0.09F, false);
+                    derivedFromPlates.SetSpotComposition(new InkComponent[] { new InkComponent(brown, 0.5F) });
+                    derivedFromPlates.DeriveInk(ColoringTechnique.LaserPrinting, ColoringTechnique.PlatePrinting);
+                    derivedFromPlates.DeriveInk(ColoringTechnique.Display, ColoringTechnique.PlatePrinting);
+                    derivedFromPlates.SetInk(new Ink("471 50%", ColoringTechnique.PmsPrinting, new InkComponent[] { new InkComponent(Colorant.PmsColorants[1], 0.5F) }));
+                    map.AddColor(derivedFromPlates);
+
+                    SymColor derivedFromDisplay = new SymColor("Green", 2, 0.76F, 0, 0.91F, 0, false);
+                    derivedFromDisplay.SetInk(Ink.FromRgb("Green of the display", 0.24F, 1, 0.09F));
+                    derivedFromDisplay.DeriveInk(ColoringTechnique.LaserPrinting, ColoringTechnique.Display);
+                    map.AddColor(derivedFromDisplay);
+
+                    map.AddColor("Black", 3, 0, 0, 0, 1, true);
+                }
+
+                string record = MapContentComparison.ContentRecord(map);
+                foreach (string line in new string[] {
+                    "<npp:colorant position=\"4\" name=\"BROWN\" coloring-technique=\"plate-printing\" appearance=\"0,.56,1,.18\" screen-frequency=\"150\" screen-angle=\"45\"/>",
+                    "<npp:colorant position=\"5\" name=\"471\" coloring-technique=\"pms-printing\"/>",
+                    "<npp:colorant position=\"6\" name=\"Red\" coloring-technique=\"display\" appearance=\"0,1,1,0\"/>",
+                    "<npp:ink coloring-technique=\"laser-printing\" source=\"plate-printing\" name=\"Brown 50%\">",
+                    "<npp:ink coloring-technique=\"display\" source=\"plate-printing\"/>",
+                    "<npp:ink coloring-technique=\"pms-printing\" name=\"471 50%\">",
+                    "<npp:ink coloring-technique=\"laser-printing\" source=\"display\" name=\"Green\">",
+                    "<npp:ink coloring-technique=\"display\" name=\"Green of the display\">",
+                    "<npp:ink coloring-technique=\"display\" source=\"laser-printing\"/>",
+                })
+                    StringAssert.Contains(line + "\n", record);
+
+                using (Map read = MapContentReader.Read(record, new Skia_TextMetrics(), new Skia_FileLoader(TestContext.CurrentContext.TestDirectory), null)) {
+                    MapContentComparison.AssertSameNonDrawingParts(map, read);
+                    MapContentComparison.AssertSameText(record, MapContentComparison.ContentRecord(read));
+                }
+            }
+        }
+
         // The render options of the drawings: the resolution of their pixels, with pattern fills.
         private static RenderOptions CreateRenderOptions()
         {

@@ -430,9 +430,11 @@ namespace PurplePen.MapModel
         // definition npp:symdef and the record of a symbol npp:symbol, and numbers the symbol definitions by their places
         // in the lists of their maps. Version 3 names the record of a colorant npp:colorant, and writes the inks of a
         // palette color as its records npp:ink, with their components. Version 4 writes the depth reduction method of an
-        // ink and of a process colorant (npp:depth-reduction-method).
+        // ink and of a process colorant (npp:depth-reduction-method). Version 5 writes the coloring technique of each
+        // colorant in place of whether it is a process colorant, the inks of the display and of PMS printing, and the
+        // source of a derived ink.
         public const string MetadataNamespace = MapContentWriter.Namespace;
-        public const string FormatVersion = "4";
+        public const string FormatVersion = "5";
 
         // The namespaces of Inkscape's elements and attributes, which mark the pages as Inkscape's own pages (L-6, F-3).
         public const string InkscapeNamespace = "http://www.inkscape.org/namespaces/inkscape";
