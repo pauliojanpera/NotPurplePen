@@ -1438,11 +1438,15 @@ namespace PurplePen
             return ev.descriptionLangId;
         }
 
-        public static int GetDescriptionColumns(EventDB eventDB, Id<Special> specialId)
+        // Get the number of columns of the fragment of a descriptions object that begins at the
+        // given description line.
+        public static int GetDescriptionColumns(EventDB eventDB, Id<Special> specialId, int startLine = 0)
         {
             Special special = eventDB.GetSpecial(specialId);
             Debug.Assert(special.kind == SpecialKind.Descriptions);
-            return special.numColumns;
+            int index = special.FindDescriptionFragment(startLine);
+            Debug.Assert(index >= 0);
+            return special.fragments[index].numColumns;
         }
 
         // Get the event title, with particular string for newlines.
@@ -1455,7 +1459,8 @@ namespace PurplePen
         // Get the full output file name. Uses the name of the course, removes bad characters,
         // checks for duplication of the map file name. 
         // If courseDesignator is null, uses the event title insteand.
-        public static string CreateOutputFileName(EventDB eventDB, CourseDesignator courseDesignator, string filePrefix, string fileSuffix, string extension)
+        // prefixSeparator: the text between the prefix and the rest of the name.
+        public static string CreateOutputFileName(EventDB eventDB, CourseDesignator courseDesignator, string filePrefix, string fileSuffix, string extension, string prefixSeparator = "-")
         {
             string basename;
 
@@ -1469,7 +1474,7 @@ namespace PurplePen
 
             // Add prefix, if requested.
             if (!string.IsNullOrEmpty(filePrefix))
-                basename = filePrefix + "-" + basename;
+                basename = filePrefix + prefixSeparator + basename;
 
             // Add variation.
             if (courseDesignator != null && courseDesignator.IsVariation) {

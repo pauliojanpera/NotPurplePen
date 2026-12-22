@@ -1,0 +1,142 @@
+<!--
+    ExportFormatTabView.axaml
+
+    The tab Format of the print and export dialog: the settings of the images, the SVG files, the map files, the IOF XML
+    files and the GPX files, of which the tab shows those that the route takes.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PurplePen.ViewModels"
+             xmlns:resx="using:AvPurplePen"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="600" d:DesignHeight="420"
+             x:Class="AvPurplePen.Views.ExportFormatTabView"
+             x:DataType="vm:ExportFormatTabViewModel">
+
+    <Design.DataContext>
+        <vm:ExportFormatTabViewModel/>
+    </Design.DataContext>
+
+    <ScrollViewer>
+        <StackPanel Spacing="8">
+
+            <!-- === The images === -->
+            <Grid ColumnDefinitions="Auto,8,180"
+                  RowDefinitions="Auto,6,Auto,6,Auto"
+                  IsVisible="{Binding HasImageChoices}">
+                <TextBlock Grid.Row="0" Grid.Column="0"
+                           Text="{resx:Localize CreateImageFiles_fileFormatLabel_Text}"
+                           VerticalAlignment="Center"/>
+                <ComboBox x:Name="imageFormatComboBox"
+                          Grid.Row="0" Grid.Column="2"
+                          HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding ImageFormats}"
+                          SelectedItem="{Binding ImageFormat, Mode=TwoWay}"/>
+                <TextBlock Grid.Row="2" Grid.Column="0"
+                           Text="{resx:Localize CreateImageFiles_dpiLabel_Text}"
+                           VerticalAlignment="Center"/>
+                <ComboBox x:Name="imageResolutionComboBox"
+                          Grid.Row="2" Grid.Column="2"
+                          HorizontalAlignment="Stretch"
+                          IsEditable="True"
+                          ItemsSource="{Binding ImageResolutions}"
+                          Text="{Binding ImageResolutionText, Mode=TwoWay}"/>
+                <TextBlock Grid.Row="4" Grid.Column="0"
+                           Text="{resx:Localize CreateImageFiles_labelImageQuality_Text}"
+                           IsEnabled="{Binding IsImageQualityEnabled}"
+                           VerticalAlignment="Center"/>
+                <NumericUpDown x:Name="imageQualityUpDown"
+                               Grid.Row="4" Grid.Column="2"
+                               Minimum="1" Maximum="100" Increment="1" FormatString="0"
+                               IsEnabled="{Binding IsImageQualityEnabled}"
+                               Value="{Binding ImageQuality, Mode=TwoWay}"/>
+            </Grid>
+            <CheckBox x:Name="worldFileCheckBox"
+                      Content="{resx:Localize PrintAndExport_worldFileCheckBox}"
+                      IsChecked="{Binding WorldFile, Mode=TwoWay}"
+                      IsVisible="{Binding HasWorldFileChoice}"/>
+
+            <!-- === The SVG files === -->
+            <StackPanel Spacing="8" IsVisible="{Binding HasSvgChoices}">
+                <Grid ColumnDefinitions="Auto,8,*"
+                      RowDefinitions="Auto,6,Auto">
+                    <TextBlock Grid.Row="0" Grid.Column="0"
+                               Text="{resx:Localize CreateSvgCourses_bitmapsLabel_Text}"
+                               VerticalAlignment="Center"/>
+                    <ComboBox x:Name="svgBitmapsComboBox"
+                              Grid.Row="0" Grid.Column="2"
+                              HorizontalAlignment="Stretch"
+                              SelectedIndex="{Binding SvgBitmapsIndex, Mode=TwoWay}">
+                        <ComboBoxItem Content="{resx:Localize CreateSvgCourses_comboBoxBitmaps_Items}"/>
+                        <ComboBoxItem Content="{resx:Localize CreateSvgCourses_comboBoxBitmaps_Items1}"/>
+                        <ComboBoxItem Content="{resx:Localize CreateSvgCourses_comboBoxBitmaps_Items2}"/>
+                    </ComboBox>
+                    <TextBlock Grid.Row="2" Grid.Column="0"
+                               Text="{resx:Localize CreateSvgCourses_jpegQualityLabel_Text}"
+                               VerticalAlignment="Center"/>
+                    <NumericUpDown x:Name="svgJpegQualityUpDown"
+                                   Grid.Row="2" Grid.Column="2"
+                                   HorizontalAlignment="Left"
+                                   Width="100"
+                                   Minimum="1" Maximum="100" Increment="5" FormatString="0"
+                                   Value="{Binding SvgJpegQuality, Mode=TwoWay}"/>
+                </Grid>
+                <CheckBox x:Name="svgCompressionCheckBox"
+                          Content="{resx:Localize CreateSvgCourses_checkBoxCompress_Text}"
+                          IsChecked="{Binding SvgIsCompressed, Mode=TwoWay}"/>
+                <CheckBox x:Name="svgPatternsAsShapesCheckBox"
+                          Content="{resx:Localize CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text}"
+                          IsChecked="{Binding SvgPatternsAsShapes, Mode=TwoWay}"/>
+                <CheckBox x:Name="svgUnionFormCheckBox"
+                          Content="{resx:Localize CreateSvgCourses_checkBoxUnionForm_Text}"
+                          IsChecked="{Binding SvgUnionForm, Mode=TwoWay}"/>
+                <CheckBox x:Name="mapContentCheckBox"
+                          Content="{resx:Localize CreateSvgCourses_checkBoxWriteMapContent_Text}"
+                          IsChecked="{Binding MapContent, Mode=TwoWay}"/>
+            </StackPanel>
+
+            <!-- === The map files === -->
+            <StackPanel Spacing="8" IsVisible="{Binding HasMapFileChoices}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="{resx:Localize CreateOcadFiles_fileFormatLabel_Text}"
+                               VerticalAlignment="Center"/>
+                    <ComboBox x:Name="mapFileFormatComboBox"
+                              MinWidth="240"
+                              ItemsSource="{Binding MapFileFormats}"
+                              SelectedItem="{Binding MapFileFormat, Mode=TwoWay}"/>
+                </StackPanel>
+                <TextBlock Text="{resx:Localize PrintAndExport_mapFileInfo}"
+                           TextWrapping="Wrap"/>
+            </StackPanel>
+
+            <!-- === The IOF XML files === -->
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasXmlChoices}">
+                <TextBlock Text="{resx:Localize CreateRouteGadget_labelIofXml_Text}"
+                           VerticalAlignment="Center"/>
+                <ComboBox x:Name="xmlVersionComboBox"
+                          MinWidth="100"
+                          SelectedIndex="{Binding XmlVersionIndex, Mode=TwoWay}">
+                    <ComboBoxItem Content="{resx:Localize CreateRouteGadget_comboBoxIofXml_Items}"/>
+                    <ComboBoxItem Content="{resx:Localize CreateRouteGadget_comboBoxIofXml_Items1}"/>
+                </ComboBox>
+            </StackPanel>
+
+            <!-- === The GPX files === -->
+            <HeaderedContentControl Header="{resx:Localize CreateGpx_waypointGroupBox_Text}"
+                                    Padding="8,10,8,8"
+                                    IsVisible="{Binding HasGpxChoices}">
+                <Grid ColumnDefinitions="Auto,8,*">
+                    <TextBlock Grid.Column="0"
+                               Text="{resx:Localize CreateGpx_namePrefixLabel_Text}"
+                               VerticalAlignment="Center"/>
+                    <TextBox x:Name="waypointPrefixTextBox"
+                             Grid.Column="2"
+                             Text="{Binding WaypointPrefix, Mode=TwoWay}"/>
+                </Grid>
+            </HeaderedContentControl>
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>

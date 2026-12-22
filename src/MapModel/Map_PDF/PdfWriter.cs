@@ -35,6 +35,9 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
+using System.IO.Compression;
+using System.Text;
 
 using SysDraw = System.Drawing;
 using PointF = System.Drawing.PointF;
@@ -56,6 +59,8 @@ namespace PurplePen.MapModel
         private string fileName;
         private PdfDocument document;
         private PdfGlyphSubstituter glyphSubstituter;
+        private IColorConverter colorConverter;    // Gives the RGB values of a document in RGB, or null for the plain conversion.
+        private PdfDictionary lastPageImage;    // The image of the last page that AddImagePage added.
 
         static PdfDocumentWriter()
         {
@@ -65,9 +70,10 @@ namespace PurplePen.MapModel
         }
 
         // Create a PdfDocumentWriter with the given title.
-        public PdfDocumentWriter(string fileName, string title, bool cmykMode)
+        public PdfDocumentWriter(string fileName, string title, bool cmykMode, IColorConverter colorConverter)
         {
             this.fileName = fileName;
+            this.colorConverter = colorConverter;
             document = new PdfDocument();
 
             // Declare PDF 1.4 rather than PdfSharp's default of 1.7. Everything we emit is within
@@ -91,21 +97,27 @@ namespace PurplePen.MapModel
             document.RenderEvents.RenderTextEvent += glyphSubstituter.OnRenderText;
         }
 
-        // Get a page.
-        public IGraphicsTarget BeginPage(SizeF sizeInInches)
+        // Create an empty page of the given size.
+        private PdfPage AddPage(SizeF sizeInInches)
         {
-            // Create an empty page
             PdfPage page = document.AddPage();
 
             // Set the sizes
             var pageSize = new PdfRectangle(new XRect(0, 0, sizeInInches.Width * 72.0F, sizeInInches.Height * 72.0F));
             page.MediaBox = page.ArtBox = page.BleedBox = page.TrimBox = page.CropBox = pageSize;
+            return page;
+        }
+
+        // Get a page.
+        public IGraphicsTarget BeginPage(SizeF sizeInInches)
+        {
+            PdfPage page = AddPage(sizeInInches);
 
             // Get an XGraphics object for drawing
             XGraphics gfx = XGraphics.FromPdfPage(page);
 
             // Get a graphics target
-            IGraphicsTarget target = new Pdf_GraphicsTarget(gfx, document.Options.ColorMode == PdfColorMode.Cmyk, glyphSubstituter);
+            IGraphicsTarget target = new Pdf_GraphicsTarget(gfx, document.Options.ColorMode == PdfColorMode.Cmyk, glyphSubstituter, colorConverter);
 
             // Change units to hundreths of inch from points.
             Matrix matrix = new Matrix();
@@ -113,6 +125,49 @@ namespace PurplePen.MapModel
             target.PushTransform(matrix);
 
             return target;
+        }
+
+        // Add a page whose only content is an image. The pixels are compressed as they come, so the image is never whole in
+        // memory, and it is one image, so a reader that smooths the edges of images shows no seams in it.
+        public void AddImagePage(SizeF sizeInInches, SysDraw.Size imageSize, float dpi, Action<Stream> writePixels)
+        {
+            PdfPage page = AddPage(sizeInInches);
+            byte[] data;
+            using (MemoryStream compressed = new MemoryStream()) {
+                using (ZLibStream pixels = new ZLibStream(compressed, CompressionLevel.Optimal))
+                    writePixels(pixels);
+                data = compressed.ToArray();
+            }
+
+            if (lastPageImage == null || lastPageImage.Elements.GetInteger("/Width") != imageSize.Width || !lastPageImage.Stream.Value.AsSpan().SequenceEqual(data))
+                lastPageImage = CreateImage(imageSize, data);
+
+            const string imageName = "/Image";
+            PdfDictionary images = new PdfDictionary(document);
+            images.Elements[imageName] = lastPageImage.Reference;
+            page.Resources.Elements["/XObject"] = images;
+
+            double width = imageSize.Width * 72.0 / dpi, height = imageSize.Height * 72.0 / dpi;
+            string content = FormattableString.Invariant($"q {width:0.####} 0 0 {height:0.####} 0 {page.Height.Point - height:0.####} cm {imageName} Do Q");
+            page.Contents.AppendContent().CreateStream(Encoding.ASCII.GetBytes(content));
+        }
+
+        // Create an image of the document.
+        // size: the size of the image, in pixels.
+        // data: the pixels as red, green and blue, compressed with Flate.
+        private PdfDictionary CreateImage(SysDraw.Size size, byte[] data)
+        {
+            PdfDictionary image = new PdfDictionary(document);
+            image.Elements.SetName("/Type", "/XObject");
+            image.Elements.SetName("/Subtype", "/Image");
+            image.Elements.SetInteger("/Width", size.Width);
+            image.Elements.SetInteger("/Height", size.Height);
+            image.Elements.SetName("/ColorSpace", "/DeviceRGB");
+            image.Elements.SetInteger("/BitsPerComponent", 8);
+            image.Elements.SetName("/Filter", "/FlateDecode");
+            image.CreateStream(data);
+            document.Internals.AddObject(image);
+            return image;
         }
 
         // Test whether a page is readable. Throws an exception if not.
@@ -138,7 +193,7 @@ namespace PurplePen.MapModel
                 XGraphics gfx = XGraphics.FromPdfPage(page);
 
                 // Get a graphics target
-                IGraphicsTarget target = new Pdf_GraphicsTarget(gfx, document.Options.ColorMode == PdfColorMode.Cmyk, glyphSubstituter);
+                IGraphicsTarget target = new Pdf_GraphicsTarget(gfx, document.Options.ColorMode == PdfColorMode.Cmyk, glyphSubstituter, colorConverter);
 
                 PointF cropBoxOriginInPoints = CropboxOriginInPoints(pageToCopy);
 
@@ -228,9 +283,9 @@ namespace PurplePen.MapModel
             return true;
         }
 
-        public IPdfDocumentWriter CreateDocument(string fileName, string title, bool cmykMode)
+        public IPdfDocumentWriter CreateDocument(string fileName, string title, bool cmykMode, IColorConverter colorConverter = null)
         {
-            return new PdfDocumentWriter(fileName, title, cmykMode);
+            return new PdfDocumentWriter(fileName, title, cmykMode, colorConverter);
         }
     }
 }

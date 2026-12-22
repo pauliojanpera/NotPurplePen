@@ -7,9 +7,11 @@ using PurplePen.Graphics2D;
 using PurplePen.MapModel;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 
@@ -43,6 +45,7 @@ namespace PurplePen.ViewModels
             CanChangeText = (controller.CanChangeText() == CommandStatus.Enabled);
             CanChangeLineAppearance = (controller.CanChangeLineAppearance() == CommandStatus.Enabled);
             CanAddTextLine = (controller.CanAddTextLine() == CommandStatus.Enabled);
+            CanAddCuttingLine = (controller.CanAddCuttingLine() == CommandStatus.Enabled);
             CanAddMapFlip = (controller.CanAddMapFlipControl() == CommandStatus.Enabled);
             CanAddMapExchangeSeparate = (controller.CanAddMapExchangeSeparate() == CommandStatus.Enabled);
             CanAddMapExchangeControl = (controller.CanAddMapExchangeControl() == CommandStatus.Enabled);
@@ -128,6 +131,12 @@ namespace PurplePen.ViewModels
 
             // Update checked status of Quality.
             HighQualityMapDisplay = MapDisplay?.AntiAlias ?? true;
+
+            // Update checked status of the screened view and of the rendering modes, and the colorants of the palette stack.
+            ScreenedViewChecked = MapDisplay?.ScreenedView != null;
+            ColorantsRenderingMode = !ScreenedViewChecked && (MapDisplay?.RenderingMode ?? RenderingMode.Colorants) == RenderingMode.Colorants;
+            PaletteColorOrderChecked = !ScreenedViewChecked && !ColorantsRenderingMode;
+            UpdateColorants();
 
             // Update checked status of Show All Controls.
             ViewAllControlsChecked = controller.ShowAllControls;
@@ -626,6 +635,88 @@ namespace PurplePen.ViewModels
         bool highQualityMapDisplay;
 
         /// <summary>
+        /// Draws the map in the palette color order: each palette color as one color, in the order of the palette stack.
+        /// </summary>
+        [RelayCommand]
+        private void SetPaletteColorOrder()
+        {
+            SetRenderingMode(RenderingMode.PaletteColorOrder);
+        }
+
+        /// <summary>
+        /// Draws the map in the rendering mode Colorants: the colorant separations of the colorants that are shown,
+        /// multiplied into the image.
+        /// </summary>
+        [RelayCommand]
+        private void SetColorants()
+        {
+            SetRenderingMode(RenderingMode.Colorants);
+        }
+
+        private void SetRenderingMode(RenderingMode renderingMode)
+        {
+            if (MapDisplay == null) { return; }
+
+            MapDisplay.ScreenedView = null;
+            MapDisplay.RenderingMode = renderingMode;
+        }
+
+        /// <summary>
+        /// Shows the map screened: the bits that the target device of the user settings gets when it prints the page of the
+        /// active course with laser printing.
+        /// </summary>
+        [RelayCommand]
+        private void ShowScreenedView()
+        {
+            if (controller == null || MapDisplay == null) { return; }
+
+            MapDisplay.ScreenedView = controller.GetScreenedView(DeviceProfiles.ReadTargetDevice());
+        }
+
+        // The check marks of Palette Color Order, Screened Laser Printing and Plate Printing in the View menu, of which one is
+        // checked: whether the map display draws in the palette color order, is screened, or draws in the rendering mode
+        // Colorants.
+        [ObservableProperty]
+        bool paletteColorOrderChecked;
+
+        [ObservableProperty]
+        bool screenedViewChecked;
+
+        [ObservableProperty]
+        bool colorantsRenderingMode = true;
+
+        // The colorants that the drawings of the map display can have, each with whether the map display shows it: the
+        // check boxes of the submenu Colorants of the View menu, which the view makes from this list.
+        public ObservableCollection<ColorantVisibility> Colorants { get; } = new();
+
+        // Make the colorants of the View menu those of the map display (MapDisplay.Colorants), each checked unless the map
+        // display hides it, and in the submenu while the drawing of the map display has it. The list changes only when the
+        // colorants change, so it keeps the choices of the colorants that the present drawing does not have.
+        private void UpdateColorants()
+        {
+            IReadOnlyList<Colorant> colorants = (MapDisplay != null) ? MapDisplay.Colorants : Colorant.ProcessColorants;
+            if (!Colorants.Select(item => item.Colorant).SequenceEqual(colorants)) {
+                Colorants.Clear();
+                foreach (Colorant colorant in colorants)
+                    Colorants.Add(new ColorantVisibility(colorant, ColorantShownChanged));
+            }
+
+            HashSet<Colorant> hiddenColorants = new HashSet<Colorant>(MapDisplay?.HiddenColorants ?? (IEnumerable<Colorant>)Array.Empty<Colorant>());
+            foreach (ColorantVisibility item in Colorants) {
+                item.SetShownAsTheMapDisplay(!hiddenColorants.Contains(item.Colorant));
+                item.IsInDrawing = MapDisplay?.IsInDrawing(item.Colorant) ?? true;
+            }
+        }
+
+        // The user showed or hid a colorant: the map display hides the colorants that are not checked.
+        private void ColorantShownChanged(ColorantVisibility changed)
+        {
+            if (MapDisplay == null) { return; }
+
+            MapDisplay.HiddenColorants = Colorants.Where(item => !item.IsShown).Select(item => item.Colorant).ToList();
+        }
+
+        /// <summary>
         /// Toggles the "show all controls" view mode.
         /// </summary>
         [RelayCommand]
@@ -830,6 +921,21 @@ namespace PurplePen.ViewModels
 
         [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AddTextLineCommand))]
         private bool canAddTextLine;
+
+        /// <summary>
+        /// Executes the Cut Description command. Cuts the description of the active course above
+        /// the selected control, so that the lines from there on are placed on their own.
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanAddCuttingLine))]
+        private void AddCuttingLine()
+        {
+            if (controller == null) { return; }
+
+            controller.AddCuttingLine();
+        }
+
+        [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AddCuttingLineCommand))]
+        private bool canAddCuttingLine;
 
 
         #endregion // Add control commands
@@ -1882,6 +1988,25 @@ namespace PurplePen.ViewModels
             }
         }
 
+        /// <summary>
+        /// Shows the color definition dialog: the depth reduction method that the event gives to each process colorant
+        /// and to each palette color of the map. OK changes the methods of the event as one change that can be undone.
+        /// </summary>
+        [RelayCommand]
+        private async Task ColorDefinitions()
+        {
+            if (controller == null) { return; }
+
+            ColorDefinitionsDialogViewModel vm = new ColorDefinitionsDialogViewModel();
+            vm.SetColors(controller.GetMapPaletteColors(), controller.GetDepthReductionMethods());
+
+            if (await Services.DialogService.ShowDialogAsync(vm)) {
+                DepthReductionMethods methods = vm.DepthReductionMethods;
+                if (!methods.Equals(controller.GetDepthReductionMethods()))
+                    controller.SetDepthReductionMethods(methods);
+            }
+        }
+
         #endregion // Event/tools commands
 
         #region IOF Standards commands
@@ -2376,6 +2501,67 @@ namespace PurplePen.ViewModels
                 // Save the settings for the next invocation of the dialog.
                 coursePdfSettings = chosen;
                 controller.CreateCoursePdfs(chosen);
+
+                break;
+            }
+        }
+
+        /// <summary>
+        /// Executes the File/Create SVG Files command: one SVG file for each page of
+        /// the chosen courses, laid out as PDF export lays its pages out (A-1, A-6).
+        /// </summary>
+        [RelayCommand]
+        private async Task CreateCourseSvg()
+        {
+            if (controller == null) { return; }
+
+            if (! await CheckForNonRenderableObjects(false, true))
+                return;
+
+            bool isPdfMap = controller.MapType == MapType.PDF;
+
+            // Seed from previous settings or build defaults.
+            CourseSvgSettings settings;
+            if (courseSvgSettings != null) {
+                settings = courseSvgSettings.Clone();
+            }
+            else {
+                settings = new CourseSvgSettings {
+                    fileDirectory = true,
+                    mapDirectory = false,
+                    outputDirectory = System.IO.Path.GetDirectoryName(controller.FileName) ?? "",
+                };
+            }
+
+            if (isPdfMap) {
+                // As for PDF export: a PDF-backed map crops courses to its page.
+                settings.CropLargePrintArea = true;
+            }
+
+            CreateSvgCoursesDialogViewModel vm = new CreateSvgCoursesDialogViewModel {
+                EventDB = controller.GetEventDB(),
+                ShowMergeParts = controller.AnyMultipart(),
+                EnableChangeCropping = !isPdfMap,
+                Settings = settings,
+            };
+
+            // Show the dialog; on OK, create the files. The loop lets the user bail
+            // out of the "overwrite?" prompt and change the dialog again.
+            while (await Services.DialogService.ShowDialogAsync(vm)) {
+                CourseSvgSettings chosen = vm.Settings;
+
+                List<string> overwritingFiles = controller.OverwritingSvgFiles(chosen);
+                if (overwritingFiles.Count > 0) {
+                    OverwritingFilesDialogViewModel overwriteVm = new OverwritingFilesDialogViewModel {
+                        Filenames = overwritingFiles,
+                    };
+                    if (!await Services.DialogService.ShowDialogAsync(overwriteVm))
+                        continue;
+                }
+
+                // Save the settings for the next invocation of the dialog.
+                courseSvgSettings = chosen;
+                controller.CreateCourseSvgs(chosen);
 
                 break;
             }
@@ -2926,6 +3112,17 @@ namespace PurplePen.ViewModels
         {
             AboutDialogViewModel aboutViewModel = new AboutDialogViewModel();
             await Services.DialogService.ShowDialogAsync(aboutViewModel);
+        }
+
+        /// <summary>
+        /// Shows the settings window (SettingsDialogViewModel.ShowAndSaveAsync), from File > Settings. A screened map changes
+        /// to the target device that the user selected.
+        /// </summary>
+        [RelayCommand]
+        private async Task ShowSettingsDialog()
+        {
+            if (await SettingsDialogViewModel.ShowAndSaveAsync() && MapDisplay?.ScreenedView != null)
+                ShowScreenedView();
         }
 
         /// <summary>

@@ -51,10 +51,12 @@ namespace PurplePen.MapModel
     using System.Drawing;
     using System.Drawing.Imaging;
 
-    // A GraphicsTarget encapsulates an SKCanvas
-    public class Skia_GraphicsTarget: IGraphicsTarget
+    // A GraphicsTarget encapsulates an SKCanvas. It gives the Skia encoding (SkiaEncoding), which writes the palette colors
+    // of a map on the same canvas (Map.Draw).
+    public class Skia_GraphicsTarget: IGraphicsTarget, IPaletteStackEncodingProvider
     {
         protected SKCanvas canvas;
+        private SkiaEncoding encoding;  // The encoding that writes on the canvas, after the first read made it.
         private bool ownCanvas;     // If true, the canvas is disposed when this target is disposed.
         private IColorConverter colorConverter;
         private float intensity;    // color intensity level, 1.0F is full intensity (no lightening)
@@ -115,15 +117,78 @@ namespace PurplePen.MapModel
             get { return canvas; }
         }
 
-
-        private SKColor ConvertColor(CmykColor cmykColor)
+        // The Skia encoding, which writes the transparency groups of the palette colors on the canvas of this target. It
+        // shares the transformations and the clips of the canvas, and the conversion of the colors, the intensity and the
+        // antialiasing of this target.
+        public IPaletteStackEncoding PaletteStackEncoding
         {
-            if (intensity < 1.0F) {
-                cmykColor = CmykColor.FromCmyka(cmykColor.Cyan * intensity, cmykColor.Magenta * intensity, cmykColor.Yellow * intensity, cmykColor.Black * intensity, cmykColor.Alpha);
+            get
+            {
+                if (encoding == null)
+                    encoding = new SkiaEncoding(this);
+                return encoding;
             }
+        }
 
-            Color sysColor = colorConverter.ToColor(cmykColor);
-            return new SKColor(sysColor.R, sysColor.G, sysColor.B, sysColor.A);
+        // Whether the target antialiases what it draws now (PushAntiAliasing).
+        internal bool AntiAlias
+        {
+            get { return antiAlias; }
+        }
+
+        // Whether the clips of the target and of its encoding are anti-aliased. Off by default: SkiaSharp clips aliased,
+        // and so do the target and its encoding. A reference image that is compared with the drawing of a renderer that
+        // anti-aliases every clip, as a browser draws an SVG, turns it on.
+        public bool AntiAliasesClips { get; set; }
+
+        // The blend mode with which the target draws now (PushBlending).
+        internal SKBlendMode CurrentBlendMode
+        {
+            get { return blendMode; }
+        }
+
+        // Convert a color as the target converts the colors of its brushes and pens: with the intensity and the color
+        // converter of the target.
+        // cmykColor: the color.
+        internal SKColor ConvertColor(CmykColor cmykColor)
+        {
+            return ConvertColorAtFullIntensity(cmykColor.AtIntensity(intensity));
+        }
+
+        // Convert a color with the color converter of the target, without its intensity.
+        // cmykColor: the color.
+        internal SKColor ConvertColorAtFullIntensity(CmykColor cmykColor)
+        {
+            return ToSkColor(cmykColor.ToDisplayColor(colorConverter));
+        }
+
+        // The tint of a colorant with the color converter of the target, without its intensity (Colorant.GetTint).
+        // colorant: the colorant.
+        // share: the share of the colorant, from 0 to 255.
+        internal SKColor GetTint(Colorant colorant, byte share)
+        {
+            return ToSkColor(colorant.GetTint(share, colorConverter));
+        }
+
+        private static SKColor ToSkColor(Color color)
+        {
+            return new SKColor(color.R, color.G, color.B, color.A);
+        }
+
+        // Make a drawing of the target on another canvas, which the target draws on until the drawing ends: the encoding
+        // draws offscreen what is drawn beside the palette stack (SkiaColorantComposition).
+        // other: the canvas, with the transformation and the clip that the drawing starts from.
+        // draw: the drawing.
+        internal void DrawOnCanvas(SKCanvas other, Action draw)
+        {
+            SKCanvas own = canvas;
+            canvas = other;
+            try {
+                draw();
+            }
+            finally {
+                canvas = own;
+            }
         }
 
 
@@ -145,6 +210,26 @@ namespace PurplePen.MapModel
                 throw new InvalidOperationException("Key already has a pen created for it");
 
             SKPaint paint = basePaint.Clone();
+            SetPen(paint, width, caps, join, miterLimit);
+            penMap.Add(penKey, paint);
+        }
+
+        // The paint of a pen in a color, as CreatePen makes it.
+        // color: the color.
+        // width, caps, join, miterLimit: the pen.
+        internal static SKPaint MakePenPaint(SKColor color, float width, LineCapMode caps, LineJoinMode join, float miterLimit)
+        {
+            SKPaint paint = new SKPaint();
+            paint.Color = color;
+            SetPen(paint, width, caps, join, miterLimit);
+            return paint;
+        }
+
+        // Make a paint a pen: a stroke of a width, caps and a join, with the miter limit for a miter join.
+        // paint: the paint.
+        // width, caps, join, miterLimit: the pen.
+        private static void SetPen(SKPaint paint, float width, LineCapMode caps, LineJoinMode join, float miterLimit)
+        {
             paint.IsStroke = true;
             paint.StrokeWidth = width;
 
@@ -176,8 +261,6 @@ namespace PurplePen.MapModel
                 default:
                     throw new ArgumentException("bad line join", "join");
             }
-
-            penMap.Add(penKey, paint);
         }
 
         public void CreatePen(object penKey, CmykColor color, float width, LineCapMode caps, LineJoinMode join, float miterLimit)
@@ -193,10 +276,11 @@ namespace PurplePen.MapModel
             CreatePenCore(penKey, brushPaint, width, caps, join, miterLimit);
         }
 
-        public bool SupportsPatternBrushes
-        {
-            get { return true; }
-        }
+        // Whether the target draws with pattern brushes, and its encoding fills the regular area patterns with them where
+        // the drawing asks for them (TransparencyGroup.UsePatternBrushes). On by default. A reference image that is
+        // compared with the vectors of a pattern fill, as a browser draws an SVG, turns it off: the old drawing and the
+        // encoding then draw each element of an area pattern.
+        public bool SupportsPatternBrushes { get; set; } = true;
 
         public IBrushTarget CreatePatternBrush(SizeF size, float angle, int bitmapWidth, int bitmapHeight)
         {
@@ -232,7 +316,10 @@ namespace PurplePen.MapModel
             pathMap.Add(pathKey, path);
         }
 
-        private SKPath GetPath(List<GraphicsPathPart> parts, AreaFillMode windingMode)
+        // The Skia path of the parts of a path, with a fill rule.
+        // parts: the parts.
+        // windingMode: the fill rule.
+        internal static SKPath GetPath(List<GraphicsPathPart> parts, AreaFillMode windingMode)
         {
             SKPath path = new SKPath();
             
@@ -257,6 +344,18 @@ namespace PurplePen.MapModel
                     case GraphicsPathPartKind.Beziers: 
                         for (int i = 0; i < part.Points.Length; i += 3) {
                             path.CubicTo(part.Points[i].X, part.Points[i].Y, part.Points[i+1].X, part.Points[i+1].Y, part.Points[i+2].X, part.Points[i+2].Y);
+                        }
+                        break;
+
+                    case GraphicsPathPartKind.Quadratics:
+                        for (int i = 0; i < part.Points.Length; i += 2) {
+                            path.QuadTo(part.Points[i].X, part.Points[i].Y, part.Points[i + 1].X, part.Points[i + 1].Y);
+                        }
+                        break;
+
+                    case GraphicsPathPartKind.Conics:
+                        for (int i = 0; i < part.Points.Length; i += 2) {
+                            path.ConicTo(part.Points[i].X, part.Points[i].Y, part.Points[i + 1].X, part.Points[i + 1].Y, part.Weights[i / 2]);
                         }
                         break;
 
@@ -291,7 +390,7 @@ namespace PurplePen.MapModel
             canvas.Save();
             ++pushLevel;
 
-            canvas.ClipPath(path);
+            canvas.ClipPath(path, SKClipOperation.Intersect, AntiAliasesClips);
             ++pushLevel;
         }
 
@@ -313,7 +412,7 @@ namespace PurplePen.MapModel
             canvas.Save();
             ++pushLevel;
 
-            canvas.ClipRect(GetSKRect(rect));
+            canvas.ClipRect(GetSKRect(rect), SKClipOperation.Intersect, AntiAliasesClips);
             ++pushLevel;
         }
 
@@ -652,6 +751,11 @@ namespace PurplePen.MapModel
                 canvas = null;
             }
 
+            if (encoding != null) {
+                encoding.Dispose();
+                encoding = null;
+            }
+
             foreach (SKPaint paint in penMap.Values)
                 paint.Dispose();
             penMap.Clear();
@@ -685,7 +789,7 @@ namespace PurplePen.MapModel
             return mat;
         }
 
-        private static SKRect GetSKRect(RectangleF rect)
+        internal static SKRect GetSKRect(RectangleF rect)
         {
             return new SKRect(rect.Left, rect.Top, rect.Right, rect.Bottom);
         }
@@ -1225,6 +1329,9 @@ namespace PurplePen.MapModel
         double horizontalResolution = 96;
         double verticalResolution = 96;
 
+        // The JPEG data the bitmap was decoded from, kept until a graphics target may draw on its pixels; else null.
+        byte[] originalData;
+
         public SKBitmap Bitmap
         {
             get { return bitmap; }
@@ -1261,10 +1368,68 @@ namespace PurplePen.MapModel
             return originalFormat;
         }
 
+        // Get the JPEG data the bitmap was decoded from, while its pixels are those of the data; else null.
+        public byte[] GetOriginalData()
+        {
+            return originalData;
+        }
+
         public Color GetPixel(int x, int y)
         {
             SKColor color = bitmap.GetPixel(x, y);
             return Color.FromArgb(color.Alpha, color.Red, color.Green, color.Blue);
+        }
+
+        // Copy the red, green and blue of a row from the memory of the bitmap. A pixel that is not opaque is read with
+        // GetPixel, which takes its components out of their premultiplied form.
+        public void CopyRowRgb(int y, byte[] rgb)
+        {
+            SKColorType colorType = bitmap.ColorType;
+            if (colorType != SKColorType.Bgra8888 && colorType != SKColorType.Rgba8888) {
+                for (int x = 0; x < bitmap.Width; ++x)
+                    CopyPixelRgb(x, y, rgb);
+                return;
+            }
+
+            int red = (colorType == SKColorType.Bgra8888) ? 2 : 0;
+            int blue = 2 - red;
+            ReadOnlySpan<byte> row = bitmap.GetPixelSpan().Slice(y * bitmap.RowBytes, bitmap.Width * 4);
+            for (int x = 0; x < bitmap.Width; ++x) {
+                if (row[4 * x + 3] == 255) {
+                    rgb[3 * x] = row[4 * x + red];
+                    rgb[3 * x + 1] = row[4 * x + 1];
+                    rgb[3 * x + 2] = row[4 * x + blue];
+                }
+                else {
+                    CopyPixelRgb(x, y, rgb);
+                }
+            }
+        }
+
+        private void CopyPixelRgb(int x, int y, byte[] rgb)
+        {
+            SKColor color = bitmap.GetPixel(x, y);
+            rgb[3 * x] = color.Red;
+            rgb[3 * x + 1] = color.Green;
+            rgb[3 * x + 2] = color.Blue;
+        }
+
+        // Set the pixels of a row in the memory of the bitmap.
+        public void SetRowRgb(int y, byte[] rgb)
+        {
+            SKColorType colorType = bitmap.ColorType;
+            if (colorType != SKColorType.Bgra8888 && colorType != SKColorType.Rgba8888)
+                throw new NotSupportedException();
+
+            originalData = null;
+            int red = (colorType == SKColorType.Bgra8888) ? 2 : 0;
+            Span<byte> row = bitmap.GetPixelSpan().Slice(y * bitmap.RowBytes, bitmap.Width * 4);
+            for (int x = 0; x < bitmap.Width; ++x) {
+                row[4 * x + red] = rgb[3 * x];
+                row[4 * x + 1] = rgb[3 * x + 1];
+                row[4 * x + 2 - red] = rgb[3 * x + 2];
+                row[4 * x + 3] = 255;
+            }
         }
 
 
@@ -1286,6 +1451,10 @@ namespace PurplePen.MapModel
 
         public IBitmapGraphicsTarget GetGraphicsTarget(bool copyBits, IColorConverter colorConverter = null)
         {
+            // The target may draw on this bitmap's pixels, which then are no longer those of the data it was decoded
+            // from.
+            originalData = null;
+
             SKBitmap newBitmap;
             if (copyBits) {
                 // Create a new bitmap to draw on, and copy the pixmap content to it.
@@ -1372,6 +1541,15 @@ namespace PurplePen.MapModel
             this.originalFormat = originalFormat;
             this.horizontalResolution = horizontalResolution;
             this.verticalResolution = verticalResolution;
+        }
+
+        // Create a bitmap of what BitmapIO decoded: its pixels, format and resolution, with the JPEG data it was decoded
+        // from, if BitmapIO kept that.
+        // decoded: what BitmapIO decoded.
+        public Skia_Bitmap(BitmapWithResolution decoded)
+            : this(decoded.Bitmap, decoded.Format, decoded.HorizontalResolution, decoded.VerticalResolution)
+        {
+            originalData = decoded.OriginalData;
         }
     }
 
@@ -1510,8 +1688,7 @@ namespace PurplePen.MapModel
 
         public IGraphicsBitmap ReadBitmapFromStream(Stream stream)
         {
-            BitmapWithResolution bwr = BitmapIO.ReadBitmapFromStream(stream);
-            return new Skia_Bitmap(bwr.Bitmap, bwr.Format, bwr.HorizontalResolution, bwr.VerticalResolution);
+            return new Skia_Bitmap(BitmapIO.ReadBitmapFromStream(stream));
         }
     }
 
