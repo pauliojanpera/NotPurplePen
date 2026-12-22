@@ -6,9 +6,7 @@ using PurplePen;
 using PurplePen.MapModel;
 using SkiaSharp;
 
-using DefaultColorConverter = PurplePen.Graphics2D.DefaultColorConverter;
 using Geometry = PurplePen.Graphics2D.Geometry;
-using IColorConverter = PurplePen.Graphics2D.IColorConverter;
 using Matrix = PurplePen.Graphics2D.Matrix;
 using MatrixOrder = PurplePen.Graphics2D.MatrixOrder;
 
@@ -102,12 +100,10 @@ namespace Map_Svg.Tests
         public SKBitmap RenderReference(CourseExport.LoadedEvent loadedEvent, CourseSvgSettings settings, Size pixelSize)
         {
             MapDisplay mapDisplay = CreateMapDisplay(loadedEvent, settings);
-            IColorConverter colorConverter = settings.ColorModel == ColorModel.CMYK ? (IColorConverter)SwopColorConverter.Instance : (IColorConverter)DefaultColorConverter.Instance;
-
             SKBitmap reference = new SKBitmap(pixelSize.Width, pixelSize.Height);
             using (SKCanvas canvas = new SKCanvas(reference)) {
                 canvas.Clear(SKColors.White);
-                using (Skia_GraphicsTarget skiaTarget = new Skia_GraphicsTarget(canvas, false, colorConverter))
+                using (Skia_GraphicsTarget skiaTarget = new Skia_GraphicsTarget(canvas, false, SwopColorConverter.Instance))
                 using (AntiAliasedClipsTarget target = new AntiAliasedClipsTarget(skiaTarget, true))
                 using (Matrix paperToImage = CreatePaperToImageTransform(pixelSize))
                 using (Matrix mapToPaper = CreateMapToPaperTransform()) {

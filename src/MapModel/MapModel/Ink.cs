@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Drawing;
 
 namespace PurplePen.MapModel
 {
+    using PurplePen.Graphics2D;
+
     // A coloring technique: a way to produce the colors, which gives the colorants that its inks use. A palette color
     // keeps one ink of each coloring technique (SymColor.GetInk), and a user of its colorants takes the ink of the
     // coloring technique of its target.
@@ -152,6 +155,31 @@ namespace PurplePen.MapModel
             return 0;
         }
 
+        // The color in which a display shows the ink alone, without a color converter for an ink of the display, whose
+        // shares are the color. A display shows an ink of plate printing as the rendering mode Colorants shows it: the
+        // tints of its colorants (Colorant.GetTint), multiplied.
+        // intensity: the intensity, from 0 to 1, which moves the color toward white.
+        // colorConverter: the color converter of the drawing.
+        internal Color ToDisplayColor(float intensity, IColorConverter colorConverter)
+        {
+            switch (coloringTechnique) {
+                case ColoringTechnique.Display:
+                    byte ToLight(Colorant colorant) => InkComponent.ToByte((intensity < 1) ? 1 - (1 - ShareOf(colorant)) * intensity : ShareOf(colorant));
+                    return Color.FromArgb(ToLight(Colorant.Red), ToLight(Colorant.Green), ToLight(Colorant.Blue));
+
+                case ColoringTechnique.PlatePrinting:
+                    Color color = Color.White;
+                    foreach (InkComponent component in components) {
+                        Color tint = component.Colorant.GetTint(InkComponent.ToByte(component.Factor * intensity), colorConverter);
+                        color = Color.FromArgb(Colorant.MultiplyLight(color.R, tint.R), Colorant.MultiplyLight(color.G, tint.G), Colorant.MultiplyLight(color.B, tint.B));
+                    }
+                    return color;
+
+                default:
+                    throw new NotSupportedException(string.Format("A display does not show an ink of the coloring technique {0} as such.", coloringTechnique));
+            }
+        }
+
         public override string ToString()
         {
             return name;
@@ -184,6 +212,12 @@ namespace PurplePen.MapModel
                 return 0;
             else
                 return Math.Min(Math.Max(factor, 0), 1);
+        }
+
+        // A share from 0 to 1 as a byte, as a colorant separation has it. A value outside the range is bounded to it.
+        public static byte ToByte(float share)
+        {
+            return (byte)Math.Round(255 * BoundFactor(share));
         }
 
         public bool Equals(InkComponent other)

@@ -113,14 +113,27 @@ namespace PurplePen.MapModel
             } 
         }
 
-        // The ColorValue property returns the color as possibly transformed by the containing map.
+        // The color value with which the palette color draws as one color, in the palette color order: its CMYK value, with
+        // its ink of the display, which a display shows (GetColorValue).
         public CmykColor ColorValue { 
-            get {
-                if (map == null)
-                    return RawColorValue;
-                else
-                    return map.TransformColor(RawColorValue);
-            } 
+            get { return GetColorValue(ColoringTechnique.Display); }
+        }
+
+        // The color value with which a drawing with the inks of a coloring technique draws the palette color as one color,
+        // possibly transformed by the containing map. It is the CMYK value, whose conversion a display shows when the ink of
+        // the display is derived from it. A display shows another ink of the display in place of the conversion
+        // (DisplayInkColor), unless the technique is laser printing, or the map has a color matrix, which transforms the
+        // CMYK value.
+        // coloringTechnique: the coloring technique of the drawing.
+        public CmykColor GetColorValue(ColoringTechnique coloringTechnique)
+        {
+            if (map != null && map.ColorMatrix != null)
+                return map.TransformColor(RawColorValue);
+
+            ColoringTechnique shown = GetInkSource(ColoringTechnique.Display) ?? ColoringTechnique.Display;
+            if (coloringTechnique == ColoringTechnique.LaserPrinting || shown == ColoringTechnique.LaserPrinting)
+                return RawColorValue;
+            return new DisplayInkColor(RawColorValue, GetInk(shown));
         }
 
         public object GetBrushKey(IGraphicsTarget g)
@@ -310,7 +323,7 @@ namespace PurplePen.MapModel
         // CMYK value (CmykColor), and a palette color with a spot definition has an ink of the spot colorants of plate
         // printing. A user of the colorants of the palette color takes the ink of the coloring technique of its target.
         // An ink of the display that is derived has no shares before a drawing converts its source, so it is null here
-        // (GetInkSource). A special layer has no inks.
+        // (GetInkSource, ColorValue). A special layer has no inks.
         // coloringTechnique: the coloring technique of the ink.
         public Ink GetInk(ColoringTechnique coloringTechnique)
         {
@@ -343,7 +356,7 @@ namespace PurplePen.MapModel
         }
 
         // Derive the ink of a coloring technique from another ink of this palette color. An ink of the display loses its
-        // shares, as a drawing converts its source. Another ink keeps the shares that it has.
+        // shares, as a drawing converts its source (ColorValue). Another ink keeps the shares that it has.
         // coloringTechnique: the coloring technique of the derived ink.
         // source: the coloring technique of the ink from which it is derived. An ink of PMS printing is no source, as how
         //   the PMS colors look is a matter of the interpretation of the IOF colors.

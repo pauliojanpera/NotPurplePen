@@ -280,19 +280,14 @@ namespace PurplePen.MapModel
             return color;
         }
 
-        // The tints of a colorant, as pixels of Rgba8888, by its share from 0 to 255: the CMYK appearance of the
-        // colorant times the share, with the color converter of the target and without its intensity, which the shares
-        // already have.
+        // The tints of a colorant, as pixels of Rgba8888, by its share from 0 to 255, with the color converter of the
+        // target and without its intensity, which the shares already have.
         // colorant: the colorant.
         private uint[] GetTints(Colorant colorant)
         {
             uint[] tints = new uint[256];
-            CmykColor appearance = colorant.Appearance;
-            for (int share = 0; share < tints.Length; ++share) {
-                float factor = share / 255F;
-                tints[share] = ToPixel(target.ConvertColorAtFullIntensity(CmykColor.FromCmyk(appearance.Cyan * factor, appearance.Magenta * factor,
-                                                                                               appearance.Yellow * factor, appearance.Black * factor)));
-            }
+            for (int share = 0; share < tints.Length; ++share)
+                tints[share] = ToPixel(target.GetTint(colorant, (byte)share));
             return tints;
         }
 
@@ -488,7 +483,7 @@ namespace PurplePen.MapModel
         {
             uint product = 0xFF000000u;
             for (int shift = 0; shift < 24; shift += 8)
-                product |= ((((first >> shift) & 0xFF) * ((second >> shift) & 0xFF) + 127) / 255) << shift;
+                product |= (uint)Colorant.MultiplyLight((int)((first >> shift) & 0xFF), (int)((second >> shift) & 0xFF)) << shift;
             return product;
         }
 
@@ -496,13 +491,6 @@ namespace PurplePen.MapModel
         private static uint ToPixel(SKColor color)
         {
             return (uint)color.Red | ((uint)color.Green << 8) | ((uint)color.Blue << 16) | 0xFF000000u;
-        }
-
-        // A value from 0 to 1 as a byte.
-        // value: the value.
-        private static byte ToByte(float value)
-        {
-            return (byte)Math.Round(255 * Math.Max(0, Math.Min(1, value)));
         }
 
         public void Dispose()
@@ -589,7 +577,7 @@ namespace PurplePen.MapModel
                 float blended = (blendMode == ColorBlendMode.Normal) ? share
                               : (blendMode == ColorBlendMode.Darken) ? Math.Max(current, share)
                               : current + share - current * share;
-                return ToByte(current + alpha * (blended - current));
+                return InkComponent.ToByte(current + alpha * (blended - current));
             }
         }
     }

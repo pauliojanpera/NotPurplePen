@@ -29,7 +29,8 @@ namespace PurplePen.MapModel
     // blending color space changes.
     public enum RenderingMode
     {
-        PaletteColorOrder,  // Each palette color is composited as one color, in the order of the palette stack.
+        PaletteColorOrder,  // Each palette color is composited as one color, its ink of the display, in the order of the
+                            // palette stack.
         Colorants,          // The palette colors are split into the colorants of their inks of the coloring technique
                             // of the drawing (TransparencyGroup.InkComponents), and the coverage of each colorant is
                             // its colorant separation. The colorant separations of the visible colorants are tinted
@@ -265,7 +266,7 @@ namespace PurplePen.MapModel
     }
 
     // The transparency group of a palette color in a drawing, which pass 2 makes and an encoding writes. Its content is
-    // the color C of the palette color on the coverage of the palette color coverages of the symbols that the rectangle
+    // the color C of the palette color (ColorValue) on the coverage of the palette color coverages of the symbols that the rectangle
     // of the drawing can show, in the order of the palette separation. The group is composited once onto the backdrop
     // with the opacity α of the palette color and the blend mode B that the overprint mode gives, so the overlaps of
     // the palette color do not get α twice. The encoding writes the clipping objects of the palette color coverages at
@@ -276,6 +277,7 @@ namespace PurplePen.MapModel
     public sealed class TransparencyGroup
     {
         private readonly SymColor color;
+        private readonly CmykColor colorValue;
         private readonly RenderingMode renderingMode;
         private readonly IReadOnlyList<InkComponent> inkComponents;
         private readonly float opacity;
@@ -289,6 +291,7 @@ namespace PurplePen.MapModel
 
         // Make the transparency group of a palette color.
         // color: the palette color.
+        // colorValue: the color C of the palette color in the drawing (SymColor.GetColorValue).
         // renderingMode: the rendering mode of the drawing.
         // inkComponents: the components of the ink of the group, which the rendering mode Colorants writes.
         // opacity: the opacity α of the palette color.
@@ -304,7 +307,7 @@ namespace PurplePen.MapModel
         //   Pass 2 gives them as the encoding reads them, and calls the cancellation of the drawing between them.
         // separation: the palette separation of the palette color, whose palette cutters give the area clusters of the
         //   palette color coverages.
-        internal TransparencyGroup(SymColor color, RenderingMode renderingMode, IReadOnlyList<InkComponent> inkComponents, float opacity, ColorBlendMode blendMode,
+        internal TransparencyGroup(SymColor color, CmykColor colorValue, RenderingMode renderingMode, IReadOnlyList<InkComponent> inkComponents, float opacity, ColorBlendMode blendMode,
                                    float resolution, bool usePatternBrushes, bool patternsWithEachArea, bool useUnionForm, IEnumerable<SymbolCoverage> symbolCoverages,
                                    PaletteSeparation separation)
         {
@@ -318,6 +321,7 @@ namespace PurplePen.MapModel
                 throw new ArgumentNullException(nameof(separation));
 
             this.color = color;
+            this.colorValue = colorValue;
             this.renderingMode = renderingMode;
             this.inkComponents = inkComponents;
             this.opacity = opacity;
@@ -330,11 +334,18 @@ namespace PurplePen.MapModel
             this.separation = separation;
         }
 
-        // The palette color. Its color C is SymColor.ColorValue, with the color matrix of the map, which an encoding
-        // converts as its graphics target converts the colors of the drawing.
+        // The palette color.
         public SymColor Color
         {
             get { return color; }
+        }
+
+        // The color C of the palette color in the rendering mode PaletteColorOrder: its CMYK value, with its ink of the
+        // display unless the coloring technique of the drawing is laser printing (SymColor.GetColorValue). An encoding
+        // converts it as its graphics target converts the colors of the drawing (CmykColor.ToDisplayColor).
+        public CmykColor ColorValue
+        {
+            get { return colorValue; }
         }
 
         // The rendering mode of the drawing (RenderOptions.renderingMode).
@@ -345,7 +356,7 @@ namespace PurplePen.MapModel
 
         // The components of the ink of the group: those of the ink of the palette color of the coloring technique of
         // the drawing (RenderOptions.coloringTechnique), or those of its ink of the CMYK process colorants of laser
-        // printing with the color matrix of the map, its color C, when the technique is laser printing or the palette
+        // printing with the color matrix of the map, its CMYK value, when the technique is laser printing or the palette
         // color has no ink of the technique. In the rendering mode Colorants, the group sets the colorant separation of
         // each colorant by its share with α and B. A colorant that is not a component is left as it is, or erased when
         // the palette color has the knockout (SymColor.Knockout).

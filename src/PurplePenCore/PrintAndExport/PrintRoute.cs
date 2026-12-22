@@ -238,6 +238,12 @@ namespace PurplePen
             get { return Template.Id; }
         }
 
+        // The color converter with which the print preview shows the pages of the route, or null for the plain conversion.
+        // The PDF files of the courses have the RGB values of the map view.
+        public IColorConverter PreviewColorConverter {
+            get { return (Template.Content == PrintContent.Courses && Template.Format == PrintFormat.Pdf) ? SwopColorConverter.Instance : null; }
+        }
+
         // Is this the route that a request names?
         // content: the content of the request.
         // destination: the identifier of its destination.

@@ -2704,7 +2704,7 @@ namespace PurplePen.MapModel
 
                 List<Symbol> shownSymbols = renderOpts.showSymbolBounds ? new List<Symbol>() : null;
                 IReadOnlyList<InkComponent> inkComponents = (renderOpts.renderingMode == RenderingMode.Colorants) ? GetInkComponentsOfGroup(color, renderOpts) : noInkComponents;
-                TransparencyGroup group = new TransparencyGroup(color, renderOpts.renderingMode, inkComponents, color.Opacity,
+                TransparencyGroup group = new TransparencyGroup(color, color.GetColorValue(renderOpts.coloringTechnique), renderOpts.renderingMode, inkComponents, color.Opacity,
                                                                 TransparencyGroup.GetBlendMode(color, renderOpts.overprintMode), renderOpts.minResolution,
                                                                 renderOpts.usePatternBitmaps, renderOpts.patternsWithEachArea, renderOpts.useUnionForm,
                                                                 SelectSymbolCoverages(separation, rect, throwOnCancel, shownSymbols),
@@ -2729,8 +2729,7 @@ namespace PurplePen.MapModel
         // (TransparencyGroup.InkComponents): those of its ink of the coloring technique of the drawing
         // (RenderOptions.coloringTechnique), and when the technique is laser printing or the palette color has no ink
         // of the technique, those of its ink of the CMYK process colorants of laser printing with the color matrix of
-        // the map, which is its color C (SymColor.ColorValue), as the color C is drawn in the rendering mode
-        // PaletteColorOrder.
+        // the map, which is its CMYK value (SymColor.GetColorValue).
         // color: the palette color.
         // renderOpts: the render options of the drawing.
         private static IReadOnlyList<InkComponent> GetInkComponentsOfGroup(SymColor color, RenderOptions renderOpts)
@@ -2741,7 +2740,7 @@ namespace PurplePen.MapModel
                     return ink.Components;
             }
 
-            CmykColor cmyk = color.ColorValue;
+            CmykColor cmyk = color.GetColorValue(ColoringTechnique.LaserPrinting);
             return Ink.ComponentsOfCmyk(cmyk.Cyan, cmyk.Magenta, cmyk.Yellow, cmyk.Black);
         }
 
@@ -3457,12 +3456,14 @@ namespace PurplePen.MapModel
                                             // target without an encoding, draw each mode as PaletteColorOrder.
         public ICollection<Colorant> visibleColorants;  // the colorants whose colorant separations the rendering mode Colorants
                                                         // multiplies into the image, or null for all colorants.
-        // the coloring technique of the drawing, whose inks the rendering mode Colorants draws (SymColor.GetInk): each
-        // palette color is its ink of the technique, or its ink of the CMYK process colorants of laser printing with
-        // the color matrix of the map (SymColor.ColorValue) when the technique is laser printing or the palette color
-        // has no ink of the technique. With laser printing, the drawing has only the process colorants, and what is
-        // drawn beside the palette stack gives the shares of cyan, magenta and yellow as the complements of its red,
-        // green and blue, and no black (the process separations of the TIFF export).
+        // the coloring technique of the drawing, whose inks the drawing draws (SymColor.GetInk). In the rendering mode
+        // Colorants, each palette color is its ink of the technique, or its ink of the CMYK process colorants of laser
+        // printing with the color matrix of the map when the technique is laser printing or the palette color has no ink
+        // of the technique. With laser printing, the drawing has only the process colorants, and what is drawn beside
+        // the palette stack gives the shares of cyan, magenta and yellow as the complements of its red, green and blue,
+        // and no black (the process separations of the TIFF export). In the rendering mode PaletteColorOrder, each
+        // palette color is its ink of the display, or with laser printing the conversion of its CMYK value, as the
+        // reader of a PDF in CMYK shows it (SymColor.GetColorValue).
         public ColoringTechnique coloringTechnique = ColoringTechnique.PlatePrinting;
 
         // the receiver of the colorant separations of the rendering mode Colorants, which gets them with the context

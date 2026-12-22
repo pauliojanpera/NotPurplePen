@@ -467,8 +467,9 @@ namespace PurplePen
             }
         }
 
-        // The rendering mode of the drawing: Colorants, by default, or the palette color order. A target whose encoding
-        // does not compose by colorants draws the palette color order in either mode (RenderOptions.renderingMode).
+        // The rendering mode of the drawing: Colorants, by default, or the palette color order, which draws each palette
+        // color as one color, its ink of the display. A target whose encoding does not compose by colorants draws the
+        // palette color order in either mode (RenderOptions.renderingMode).
         public RenderingMode RenderingMode
         {
             get { return renderingMode; }
@@ -496,11 +497,12 @@ namespace PurplePen
             }
         }
 
-        // The coloring technique of the drawing, whose inks the rendering mode Colorants draws
-        // (RenderOptions.coloringTechnique). By default, it is plate printing. The process separations of the TIFF export
-        // are drawn with laser printing (ExportBitmap): each palette color is the process colorants of its CMYK value,
-        // and the images beside the palette stack give the shares of cyan, magenta and yellow as the complements of
-        // their red, green and blue, and no black.
+        // The coloring technique of the drawing, whose inks the drawing draws (RenderOptions.coloringTechnique). By
+        // default, it is plate printing. The process separations of the TIFF export are drawn with laser printing
+        // (ExportBitmap): each palette color is the process colorants of its CMYK value, and the images beside the
+        // palette stack give the shares of cyan, magenta and yellow as the complements of their red, green and blue, and
+        // no black. In the palette color order, laser printing draws the CMYK values in place of the inks of the display
+        // (CoursePdf).
         public ColoringTechnique ColoringTechnique
         {
             get { return coloringTechnique; }

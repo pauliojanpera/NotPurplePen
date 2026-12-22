@@ -17,7 +17,7 @@ namespace PurplePen.Graphics2D
     {
         private readonly float cyan, magenta, yellow, black, alpha;
 
-        private CmykColor(float cyan, float magenta, float yellow, float black, float alpha)
+        protected CmykColor(float cyan, float magenta, float yellow, float black, float alpha)
         {
             this.cyan = cyan;
             this.magenta = magenta;
@@ -60,6 +60,20 @@ namespace PurplePen.Graphics2D
             blue = color.B / 255F;
             alpha = color.A / 255F;
             return FromRgba(red, green, blue, alpha);
+        }
+
+        // This color at an intensity, which moves it toward white: its CMYK shares times the intensity.
+        // intensity: the intensity, from 0 to 1. 1 gives the color as it is.
+        public virtual CmykColor AtIntensity(float intensity)
+        {
+            return (intensity < 1) ? new CmykColor(cyan * intensity, magenta * intensity, yellow * intensity, black * intensity, alpha) : this;
+        }
+
+        // The color in which a display shows this color: the conversion of its CMYK value.
+        // colorConverter: the color converter.
+        public virtual Color ToDisplayColor(IColorConverter colorConverter)
+        {
+            return colorConverter.ToColor(this);
         }
 
         // Create a copy of this color.

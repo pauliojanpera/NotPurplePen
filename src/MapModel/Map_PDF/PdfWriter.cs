@@ -59,6 +59,7 @@ namespace PurplePen.MapModel
         private string fileName;
         private PdfDocument document;
         private PdfGlyphSubstituter glyphSubstituter;
+        private IColorConverter colorConverter;    // Gives the RGB values of a document in RGB, or null for the plain conversion.
         private PdfDictionary lastPageImage;    // The image of the last page that AddImagePage added.
 
         static PdfDocumentWriter()
@@ -69,9 +70,10 @@ namespace PurplePen.MapModel
         }
 
         // Create a PdfDocumentWriter with the given title.
-        public PdfDocumentWriter(string fileName, string title, bool cmykMode)
+        public PdfDocumentWriter(string fileName, string title, bool cmykMode, IColorConverter colorConverter)
         {
             this.fileName = fileName;
+            this.colorConverter = colorConverter;
             document = new PdfDocument();
 
             // Declare PDF 1.4 rather than PdfSharp's default of 1.7. Everything we emit is within
@@ -115,7 +117,7 @@ namespace PurplePen.MapModel
             XGraphics gfx = XGraphics.FromPdfPage(page);
 
             // Get a graphics target
-            IGraphicsTarget target = new Pdf_GraphicsTarget(gfx, document.Options.ColorMode == PdfColorMode.Cmyk, glyphSubstituter);
+            IGraphicsTarget target = new Pdf_GraphicsTarget(gfx, document.Options.ColorMode == PdfColorMode.Cmyk, glyphSubstituter, colorConverter);
 
             // Change units to hundreths of inch from points.
             Matrix matrix = new Matrix();
@@ -191,7 +193,7 @@ namespace PurplePen.MapModel
                 XGraphics gfx = XGraphics.FromPdfPage(page);
 
                 // Get a graphics target
-                IGraphicsTarget target = new Pdf_GraphicsTarget(gfx, document.Options.ColorMode == PdfColorMode.Cmyk, glyphSubstituter);
+                IGraphicsTarget target = new Pdf_GraphicsTarget(gfx, document.Options.ColorMode == PdfColorMode.Cmyk, glyphSubstituter, colorConverter);
 
                 PointF cropBoxOriginInPoints = CropboxOriginInPoints(pageToCopy);
 
@@ -281,9 +283,9 @@ namespace PurplePen.MapModel
             return true;
         }
 
-        public IPdfDocumentWriter CreateDocument(string fileName, string title, bool cmykMode)
+        public IPdfDocumentWriter CreateDocument(string fileName, string title, bool cmykMode, IColorConverter colorConverter = null)
         {
-            return new PdfDocumentWriter(fileName, title, cmykMode);
+            return new PdfDocumentWriter(fileName, title, cmykMode, colorConverter);
         }
     }
 }

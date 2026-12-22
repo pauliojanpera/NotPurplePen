@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Drawing;
 using System.Linq;
 
 namespace PurplePen.MapModel
@@ -138,6 +139,21 @@ namespace PurplePen.MapModel
         public bool IsSpotColorant
         {
             get { return coloringTechnique == ColoringTechnique.PlatePrinting; }
+        }
+
+        // The tint of the colorant on a display: its CMYK appearance times a share, with a color converter.
+        // share: the share of the colorant, from 0 to 255, as a colorant separation has it.
+        // colorConverter: the color converter.
+        public Color GetTint(byte share, IColorConverter colorConverter)
+        {
+            return colorConverter.ToColor(appearance.AtIntensity(share / 255F));
+        }
+
+        // The red, green or blue of a pixel where two tints overprint: their product.
+        // first, second: the red, green or blue of the tints, from 0 to 255.
+        public static int MultiplyLight(int first, int second)
+        {
+            return (first * second + 127) / 255;
         }
 
         // The depth reduction method of the colorant: the threshold method of its screen, or null when it has no screen.

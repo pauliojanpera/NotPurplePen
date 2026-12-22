@@ -152,19 +152,27 @@ namespace PurplePen.MapModel
         // cmykColor: the color.
         internal SKColor ConvertColor(CmykColor cmykColor)
         {
-            if (intensity < 1.0F) {
-                cmykColor = CmykColor.FromCmyka(cmykColor.Cyan * intensity, cmykColor.Magenta * intensity, cmykColor.Yellow * intensity, cmykColor.Black * intensity, cmykColor.Alpha);
-            }
-
-            return ConvertColorAtFullIntensity(cmykColor);
+            return ConvertColorAtFullIntensity(cmykColor.AtIntensity(intensity));
         }
 
         // Convert a color with the color converter of the target, without its intensity.
         // cmykColor: the color.
         internal SKColor ConvertColorAtFullIntensity(CmykColor cmykColor)
         {
-            Color sysColor = colorConverter.ToColor(cmykColor);
-            return new SKColor(sysColor.R, sysColor.G, sysColor.B, sysColor.A);
+            return ToSkColor(cmykColor.ToDisplayColor(colorConverter));
+        }
+
+        // The tint of a colorant with the color converter of the target, without its intensity (Colorant.GetTint).
+        // colorant: the colorant.
+        // share: the share of the colorant, from 0 to 255.
+        internal SKColor GetTint(Colorant colorant, byte share)
+        {
+            return ToSkColor(colorant.GetTint(share, colorConverter));
+        }
+
+        private static SKColor ToSkColor(Color color)
+        {
+            return new SKColor(color.R, color.G, color.B, color.A);
         }
 
         // Make a drawing of the target on another canvas, which the target draws on until the drawing ends: the encoding
