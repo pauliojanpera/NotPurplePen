@@ -266,14 +266,14 @@ namespace PurplePen.MapModel
     }
 
     // The transparency group of a palette color in a drawing, which pass 2 makes and an encoding writes. Its content is
-    // the color C of the palette color (ColorValue) on the coverage of the palette color coverages of the symbols that the rectangle
-    // of the drawing can show, in the order of the palette separation. The group is composited once onto the backdrop
-    // with the opacity α of the palette color and the blend mode B that the overprint mode gives, so the overlaps of
-    // the palette color do not get α twice. The encoding writes the clipping objects of the palette color coverages at
-    // the resolution of the drawing (SymbolCoverage.GetClippingObjects(float)). In the rendering mode Colorants, the
-    // color of the group in the colorant separation of each colorant is the share of the colorant in the ink of the
-    // palette color that the group writes (InkComponents), and the group is composited in the blending color space of
-    // the colorant, with α and B.
+    // the color C of the palette color (ColorValue) on the coverage of the palette color coverages of the symbols that
+    // the rectangle of the drawing can show, in the order of the palette separation. The group is composited once onto
+    // the backdrop with the opacity α of the palette color and the blend mode B that the overprint mode gives, so the
+    // overlaps of the palette color do not get α twice. The encoding writes the clipping objects of the palette color
+    // coverages at the resolution of the drawing (SymbolCoverage.GetClippingObjects(float)). In the rendering mode
+    // Colorants, the color of the group in the colorant separation of each colorant is the share of the colorant in the
+    // ink of the palette color that the group writes (InkComponents), and the group is composited in the blending color
+    // space of the colorant, with α and B.
     public sealed class TransparencyGroup
     {
         private readonly SymColor color;
