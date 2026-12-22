@@ -4173,4 +4173,10 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="CreateImageFiles_labelImageQuality_Text" xml:space="preserve">
     <value>Kuvanlaatu:</value>
   </data>
+  <data name="YesButton" xml:space="preserve">
+    <value>Kyllä</value>
+  </data>
+  <data name="NoButton" xml:space="preserve">
+    <value>Ei</value>
+  </data>
 </root>
