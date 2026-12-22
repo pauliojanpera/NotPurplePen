@@ -26,7 +26,7 @@
         Icon="/Assets/transparent.ico"
         d:DesignWidth="820" d:DesignHeight="580"
         Width="820" Height="580"
-        MinWidth="640" MinHeight="440"
+        MinWidth="760" MinHeight="440"
         CanResize="True"
         CanMinimize="False"
         CanMaximize="False"
