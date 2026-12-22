@@ -44,11 +44,11 @@ namespace PurplePen
 
         protected override void WriteFiles()
         {
-            Print(CreatePdfTarget(FilePath(".pdf")), isPreview: false);
+            Print(new PdfPrintTarget(FilePath(".pdf"), cmykMode: ColorModel == ColorModel.CMYK), isPreview: false);
         }
 
-        // Print the pages on the printer of the operating system. A printing that takes a PDF gets it from a temporary folder of
-        // its own, so that the file can have the title of the document, which may be the name of the print job.
+        // Print the rasters of the pages on the printer of the operating system. A printing that takes a PDF gets them in one, from
+        // a temporary folder of its own, so that the file can have the title of the document, which may be the name of the print job.
         private async Task PrintOnSystemPrinterAsync()
         {
             if (!DocumentPrinting.PrintUsingPdf) {
@@ -61,7 +61,7 @@ namespace PurplePen
                 Directory.CreateDirectory(folder);
                 string title = Util.FilterInvalidPathChars(DocumentTitle).Trim();
                 string pdfFile = Path.Combine(folder, ((title.Length > 0) ? title : Path.GetFileNameWithoutExtension(Controller.FileName)) + ".pdf");
-                Print(CreatePdfTarget(pdfFile), isPreview: false);
+                WriteRasters(pdfFile);
                 await DocumentPrinting.PrintPdfAsync(pdfFile);
             }
             finally {
@@ -74,9 +74,27 @@ namespace PurplePen
             }
         }
 
-        private PdfPrintTarget CreatePdfTarget(string pdfFile)
+        // Write the rasters of the pages into a PDF file. When the request shows its progress, the user can cancel it.
+        // pdfFile: the file.
+        private void WriteRasters(string pdfFile)
         {
-            return new PdfPrintTarget(pdfFile, cmykMode: ColorModel == ColorModel.CMYK);
+            RasterizingPrintTarget printingTarget = RasterizingPrintTarget.CreatePdf(pdfFile, ColorModel);
+            if (!Request.ShowsProgress) {
+                Print(printingTarget, isPreview: false);
+                return;
+            }
+
+            printingTarget.PageStarting += (pageNumber, pageCount) => {
+                if (Controller.UpdateProgressDialog(string.Format(MiscText.PrintingPage, pageNumber, pageCount), (double)(pageNumber - 1) / pageCount))
+                    throw new Exception(MiscText.CancelledByUser);
+            };
+            Controller.ShowProgressDialog(true);
+            try {
+                Print(printingTarget, isPreview: false);
+            }
+            finally {
+                Controller.EndProgressDialog();
+            }
         }
 
         private void Print(IPrintingTarget printingTarget, bool isPreview)

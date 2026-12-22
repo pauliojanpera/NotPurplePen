@@ -3939,12 +3939,6 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_route_SystemRaster_Description" xml:space="preserve">
     <value>NotPurplePen piirtää sivut, ja tulostimen ajuri muuntaa ne tulostimelle.</value>
   </data>
-  <data name="PrintAndExport_route_SystemPdf_Name" xml:space="preserve">
-    <value>PDF tulostusjärjestelmälle</value>
-  </data>
-  <data name="PrintAndExport_route_SystemPdf_Description" xml:space="preserve">
-    <value>NotPurplePen kirjoittaa sivut PDF:nä, ja tulostusjärjestelmä piirtää ne tulostimelle.</value>
-  </data>
   <data name="PrintAndExport_route_PdfFile_Name" xml:space="preserve">
     <value>PDF-tiedosto</value>
   </data>
@@ -4091,9 +4085,6 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="PrintAndExport_effect_ApplicationDraws" xml:space="preserve">
     <value>NotPurplePen piirtää sivut</value>
-  </data>
-  <data name="PrintAndExport_effect_PrintingSystemDraws" xml:space="preserve">
-    <value>Tulostusjärjestelmä piirtää sivut</value>
   </data>
   <data name="PrintAndExport_effect_ReaderDraws" xml:space="preserve">
     <value>Tiedoston lukija piirtää sivut</value>

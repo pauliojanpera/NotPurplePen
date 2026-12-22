@@ -189,7 +189,8 @@ namespace PurplePen
 
         // True if printing is done by creating a PDF and printing it with PrintPdfAsync, instead of
         // drawing onto the IPrintingTarget from GetPrintingTarget. Controller.PrintToPrinterAsync
-        // handles both kinds of printing.
+        // handles both kinds of printing. In both, a page is printed as its raster, which is drawn in
+        // the same way (PageRasterizer): the PDF only carries the rasters (RasterizingPrintTarget).
         bool PrintUsingPdf { get; }
 
         // Get a printing target that prints to the current printer. Only used if PrintUsingPdf is false.

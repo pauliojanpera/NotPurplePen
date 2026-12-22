@@ -8871,15 +8871,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The printing system draws the pages.
-        /// </summary>
-        public static string PrintAndExport_effect_PrintingSystemDraws {
-            get {
-                return ResourceManager.GetString("PrintAndExport_effect_PrintingSystemDraws", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to The reader of the file draws the pages.
         /// </summary>
         public static string PrintAndExport_effect_ReaderDraws {
@@ -9308,24 +9299,6 @@ namespace AvPurplePen {
         public static string PrintAndExport_route_SvgFile_Name {
             get {
                 return ResourceManager.GetString("PrintAndExport_route_SvgFile_Name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to NotPurplePen writes the pages as a PDF, and the printing system draws them for the printer..
-        /// </summary>
-        public static string PrintAndExport_route_SystemPdf_Description {
-            get {
-                return ResourceManager.GetString("PrintAndExport_route_SystemPdf_Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to PDF to the printing system.
-        /// </summary>
-        public static string PrintAndExport_route_SystemPdf_Name {
-            get {
-                return ResourceManager.GetString("PrintAndExport_route_SystemPdf_Name", resourceCulture);
             }
         }
         

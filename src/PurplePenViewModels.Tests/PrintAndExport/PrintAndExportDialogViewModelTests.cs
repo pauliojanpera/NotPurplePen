@@ -288,7 +288,7 @@ namespace PurplePenViewModels.Tests
             dialog.JobTab.Copies = 3;
             dialog.SelectDestination(PrintDestination.OfFiles(PrintFormat.Pdf));
             Assert.That(dialog.JobTab.HasChoices, Is.False);
-            dialog.SelectDestination(PrintDestination.OfPrinter(openEvent.Printing));
+            dialog.SelectDestination(PrintDestination.Printer);
             Assert.That(dialog.JobTab.Copies, Is.EqualTo(3));
         }
 
@@ -370,7 +370,7 @@ namespace PurplePenViewModels.Tests
         public async Task FailedRunKeepsTheDialogOpen()
         {
             PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.PunchCardPdf);
-            dialog.SelectDestination(PrintDestination.OfPrinter(openEvent.Printing));
+            dialog.SelectDestination(PrintDestination.Printer);
             bool isCompleted = false;
             dialog.Completed += () => isCompleted = true;
 

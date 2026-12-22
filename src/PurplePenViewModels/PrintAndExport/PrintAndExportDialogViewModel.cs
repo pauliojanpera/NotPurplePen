@@ -332,18 +332,15 @@ namespace PurplePen.ViewModels
         private IEnumerable<TextReference> DescribeEffects()
         {
             RouteEffects effects = Route.FindEffects(Settings);
-            bool isPrinter = Route.Destination.Kind == PrintDestinationKind.Printer;
-
             if (effects.Handoff == PrintHandoff.Data) {
                 yield return new TextReference("PrintAndExport_effect_Data");
                 yield break;
             }
 
-            yield return new TextReference((effects.Handoff != PrintHandoff.Vector) ? "PrintAndExport_effect_ApplicationDraws"
-                                           : isPrinter ? "PrintAndExport_effect_PrintingSystemDraws" : "PrintAndExport_effect_ReaderDraws");
+            yield return new TextReference((effects.Handoff == PrintHandoff.Vector) ? "PrintAndExport_effect_ReaderDraws" : "PrintAndExport_effect_ApplicationDraws");
             if (effects.Handoff == PrintHandoff.ReducedRaster)
                 yield return new TextReference("PrintAndExport_effect_MethodsApply");
-            else if (effects.Handoff == PrintHandoff.Raster && isPrinter)
+            else if (effects.Handoff == PrintHandoff.Raster && Route.Destination.Kind == PrintDestinationKind.Printer)
                 yield return new TextReference("PrintAndExport_effect_DriverReducesDepth");
             yield return new TextReference("PrintAndExport_effect_" + effects.Colors);
             if (!effects.SamplesPerInch.IsEmpty)

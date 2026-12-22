@@ -35,6 +35,9 @@ namespace PurplePenViewModels.Tests
         /// <summary>The print jobs.</summary>
         public List<string> Jobs { get; } = new List<string>();
 
+        /// <summary>The PDF of the last print job, or null.</summary>
+        public byte[]? Pdf { get; private set; }
+
         /// <summary>An error with which the printing fails, or null.</summary>
         public Exception? Error { get; set; }
 
@@ -65,7 +68,8 @@ namespace PurplePenViewModels.Tests
         {
             if (Error != null)
                 return Task.FromException(Error);
-            Jobs.Add(Path.GetFileName(pathName) + "\n" + File.ReadAllText(pathName));
+            Pdf = File.ReadAllBytes(pathName);
+            Jobs.Add(Path.GetFileName(pathName) + "\n" + Encoding.UTF8.GetString(Pdf));
             return Task.CompletedTask;
         }
 
