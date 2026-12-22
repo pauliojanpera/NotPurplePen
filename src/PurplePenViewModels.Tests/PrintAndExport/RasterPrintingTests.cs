@@ -4,15 +4,13 @@
 // printing takes one, against the pages of the print preview.
 
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Numerics;
+using System.Runtime.InteropServices;
+using System.Text;
 using System.Threading.Tasks;
 using NUnit.Framework;
 using PdfSharp.Pdf;
-using PdfSharp.Pdf.Content;
-using PdfSharp.Pdf.Content.Objects;
 using PdfSharp.Pdf.IO;
 using PurplePen;
 using PurplePen.Graphics2D;
@@ -74,37 +72,77 @@ namespace PurplePenViewModels.Tests
         [TestCase(ColorModel.RGB)]
         public async Task RasterIsThePageOfThePreview(ColorModel colorModel)
         {
-            PrintAndExportRunner runner = openEvent.CreateRunner();
-            PrintRoute route = runner.FindRoutes(PrintContent.Courses).Single(candidate => candidate.Destination == PrintDestination.Printer);
-            CourseSelection courses = CourseSelection.Of(openEvent.Controller.GetEventDB(), new[] { openEvent.FindCourse("Course 1") });
-            PrintAndExportRequest request = new PrintAndExportRequest {
-                Content = PrintContent.Courses, Courses = courses, Destination = route.Destination.Id, Route = route.Id, RouteSettings = new RouteSettings { ColorModel = colorModel },
-            };
-            Assert.That((await runner.RunAsync(request)).Error, Is.Null);
-            using SKBitmap raster = ReadRaster(openEvent.Printing!.Pdf!);
+            PrintAndExportRequest request = CreateRequest(new RouteSettings { ColorModel = colorModel });
+            using PdfDocument pdf = await PrintAsync(request);
+            Assert.That(pdf.PageCount, Is.EqualTo(1));
+            using SKBitmap raster = ReadRaster(pdf.Pages[0]);
 
             using RecordingPrintTarget preview = new RecordingPrintTarget();
-            Assert.That(runner.DrawPreview(request, preview).Error, Is.Null);
+            Assert.That(openEvent.CreateRunner().DrawPreview(request, preview).Error, Is.Null);
             using SKBitmap previewPage = DrawPage(preview, raster.Info, colorModel);
 
             // A band of the raster cuts the paths that cross its edges, which moves a few of the pixels on the edges of these paths.
             Assert.That(CompareImages(raster, previewPage), Is.LessThan(0.0001));
 
             using RecordingPrintTarget paletteColorOrder = new RecordingPrintTarget();
-            PrintInPaletteColorOrder(paletteColorOrder, courses, colorModel);
+            PrintCourse(paletteColorOrder, colorModel, RenderingMode.PaletteColorOrder);
             using SKBitmap pageInPaletteColorOrder = DrawPage(paletteColorOrder, raster.Info, colorModel);
             Assert.That(CompareImages(raster, pageInPaletteColorOrder), Is.GreaterThan(0.01), "the spot colorants of the map overprint");
         }
 
-        // Prints courses with the palette colors of the map in the palette color order.
-        // printingTarget: the target that gets the pages.
-        // courses: the courses.
+        /// <summary>The copies of a page have their raster once in the PDF.</summary>
+        [Test]
+        public async Task CopiesShareTheRaster()
+        {
+            using PdfDocument pdf = await PrintAsync(CreateRequest(new RouteSettings { Copies = 2 }));
+
+            Assert.That(pdf.PageCount, Is.EqualTo(2));
+            Assert.That(pdf.Pages.Cast<PdfPage>().Select(page => FindImage(page).Reference!.ObjectID).Distinct().Count(), Is.EqualTo(1));
+        }
+
+        /// <summary>An error before the first page is drawn, as when the user cancels, ends the print and comes back as it is.</summary>
+        [Test]
+        public void ErrorEndsThePrint()
+        {
+            RasterPdfPrintTarget printingTarget = new RasterPdfPrintTarget(Path.Combine(openEvent.Folder, "error.pdf"), ColorModel.CMYK);
+            printingTarget.PageStarting += (pageNumber, pageCount) => throw new IOException(pageNumber + " of " + pageCount);
+
+            Assert.That(() => PrintCourse(printingTarget, ColorModel.CMYK, RenderingMode.Colorants), Throws.InstanceOf<IOException>().With.Message.EqualTo("1 of 1"));
+        }
+
+        // Creates a request to print a course.
+        // settings: the settings of the route.
+        private PrintAndExportRequest CreateRequest(RouteSettings settings)
+        {
+            PrintRoute route = openEvent.CreateRunner().FindRoutes(PrintContent.Courses).Single(candidate => candidate.Destination == PrintDestination.Printer);
+            return new PrintAndExportRequest {
+                Content = PrintContent.Courses,
+                Courses = CourseSelection.Of(openEvent.Controller.GetEventDB(), new[] { openEvent.FindCourse("Course 1") }),
+                Destination = route.Destination.Id,
+                Route = route.Id,
+                RouteSettings = settings,
+            };
+        }
+
+        // Runs a request, and reads the PDF that the printing got.
+        // request: the request.
+        private async Task<PdfDocument> PrintAsync(PrintAndExportRequest request)
+        {
+            Assert.That((await openEvent.CreateRunner().RunAsync(request)).Error, Is.Null);
+            return PdfReader.Open(new MemoryStream(openEvent.Printing!.Pdf!), PdfDocumentOpenMode.Import);
+        }
+
+        // Prints the course of the requests without a request.
+        // printingTarget: the target that gets the page.
         // colorModel: the color model.
-        private void PrintInPaletteColorOrder(IPrintingTarget printingTarget, CourseSelection courses, ColorModel colorModel)
+        // renderingMode: the rendering mode of the map and the course.
+        private void PrintCourse(IPrintingTarget printingTarget, ColorModel colorModel, RenderingMode renderingMode)
         {
             MapDisplay mapDisplay = openEvent.Controller.MapDisplay.CloneToFullIntensity();
-            mapDisplay.RenderingMode = RenderingMode.PaletteColorOrder;
-            CoursePrintSettings settings = new CoursePrintSettings { CourseIds = courses.CourseIds, Count = 1, CropLargePrintArea = true, PrintingColorModel = colorModel };
+            mapDisplay.RenderingMode = renderingMode;
+            CoursePrintSettings settings = new CoursePrintSettings {
+                CourseIds = new[] { openEvent.FindCourse("Course 1") }, Count = 1, CropLargePrintArea = true, PrintingColorModel = colorModel,
+            };
             PrintManager printManager = new PrintManager("", printingTarget, new CoursePrinting(openEvent.Controller.GetEventDB(), symbolDB, openEvent.Controller, mapDisplay, settings,
                                                                                                openEvent.Controller.GetCourseAppearance()));
             printManager.SetDefaultPaperSize(new PrintingPaperSizeWithMargins(PrintingStandards.StandardPaperSizes[0], new PrintingMarginSize(0)));
@@ -130,84 +168,43 @@ namespace PurplePenViewModels.Tests
             return image;
         }
 
-        // Reads the raster of the only page of a PDF from the images that the page draws, and checks that it draws nothing else, and
-        // that the images cover the page once at the resolution of the raster.
-        // pdf: the PDF.
-        private static SKBitmap ReadRaster(byte[] pdf)
+        // The image of a page of a PDF. The page has no other object to draw with.
+        // page: the page.
+        private static PdfDictionary FindImage(PdfPage page)
         {
-            const float PixelsPerPoint = Dpi / 72F;
-
-            using PdfDocument document = PdfReader.Open(new MemoryStream(pdf), PdfDocumentOpenMode.Import);
-            PdfPage page = document.Pages[0];
-            Assert.That(document.PageCount, Is.EqualTo(1));
-            PdfDictionary images = page.Resources.Elements.GetDictionary("/XObject")!;
-            SKBitmap raster = new SKBitmap(new SKImageInfo((int)Math.Round(page.Width.Point * PixelsPerPoint), (int)Math.Round(page.Height.Point * PixelsPerPoint),
-                                                           SKColorType.Bgra8888, SKAlphaType.Opaque));
-            int pixelCount = 0;
-            Matrix3x2 transform = Matrix3x2.Identity;
-            Stack<Matrix3x2> transforms = new Stack<Matrix3x2>();
-            foreach (COperator operation in ContentReader.ReadContent(page).OfType<COperator>()) {
-                switch (operation.OpCode.OpCodeName) {
-                    case OpCodeName.q:
-                        transforms.Push(transform);
-                        break;
-                    case OpCodeName.Q:
-                        transform = transforms.Pop();
-                        break;
-                    case OpCodeName.cm:
-                        float[] elements = operation.Operands.Select(operand => (operand is CInteger integer) ? integer.Value : (float)((CReal)operand).Value).ToArray();
-                        transform = new Matrix3x2(elements[0], elements[1], elements[2], elements[3], elements[4], elements[5]) * transform;
-                        break;
-                    case OpCodeName.Do:
-                        pixelCount += CopyImage(images.Elements.GetDictionary(((CName)operation.Operands[0]).Name)!, transform * Matrix3x2.CreateScale(PixelsPerPoint), raster);
-                        break;
-                    case OpCodeName.gs:
-                    case OpCodeName.rg:
-                        break;
-                    default:
-                        Assert.Fail("The page draws something else than images: " + operation.Name);
-                        break;
-                }
-            }
-
-            Assert.That(pixelCount, Is.EqualTo(raster.Width * raster.Height), "the images cover the page");
-            return raster;
+            PdfDictionary objects = page.Resources.Elements.GetDictionary("/XObject")!;
+            Assert.That(objects.Elements.Keys, Is.EqualTo(new[] { "/Image" }));
+            return objects.Elements.GetDictionary("/Image")!;
         }
 
-        // Copies an image of a PDF to its place on a raster, and returns the number of its pixels.
-        // image: the image.
-        // transform: takes the unit square, on which a PDF draws an image, to the pixels of the page, whose origin is at the bottom left.
-        // raster: the raster.
-        private static int CopyImage(PdfDictionary image, Matrix3x2 transform, SKBitmap raster)
+        // Reads the raster of a page of a PDF, and checks that the page draws only its image, which covers the page at the
+        // resolution of the raster.
+        // page: the page.
+        private static SKBitmap ReadRaster(PdfPage page)
         {
-            const float Tolerance = 0.01F;
+            string content = Encoding.ASCII.GetString(page.Contents.CreateSingleContent().Stream!.UnfilteredValue).Trim();
+            Assert.That(content, Is.EqualTo(FormattableString.Invariant($"q {page.Width.Point} 0 0 {page.Height.Point} 0 0 cm /Image Do Q")));
 
+            PdfDictionary image = FindImage(page);
             int width = image.Elements.GetInteger("/Width"), height = image.Elements.GetInteger("/Height");
-            Vector2 topLeft = Vector2.Transform(new Vector2(0, 1), transform);
-            int left = (int)MathF.Round(topLeft.X), top = (int)MathF.Round(raster.Height - topLeft.Y);
+            Assert.That((width, height), Is.EqualTo((page.Width.Point * Dpi / 72, page.Height.Point * Dpi / 72)));
             Assert.That((image.Elements.GetName("/ColorSpace"), image.Elements.GetInteger("/BitsPerComponent")), Is.EqualTo(("/DeviceRGB", 8)));
-            Assert.That(new[] { transform.M11, transform.M22, topLeft.X, raster.Height - topLeft.Y }, Is.EqualTo(new float[] { width, height, left, top }).Within(Tolerance), "a pixel of the image is one of the raster");
+            byte[] rgb = image.Stream!.UnfilteredValue;
+            Assert.That(rgb, Has.Length.EqualTo(3 * width * height));
 
-            byte[] rgb = image.Stream.UnfilteredValue;
+            SKBitmap raster = new SKBitmap(new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Opaque));
             Span<byte> pixels = raster.GetPixelSpan();
-            for (int y = 0; y < height; ++y) {
-                int source = 3 * width * y, destination = raster.RowBytes * (top + y) + 4 * left;
-                for (int x = 0; x < width; ++x, source += 3, destination += 4) {
-                    pixels[destination] = rgb[source + 2];
-                    pixels[destination + 1] = rgb[source + 1];
-                    pixels[destination + 2] = rgb[source];
-                    pixels[destination + 3] = 255;
-                }
-            }
-            return width * height;
+            for (int source = 0, pixel = 0; source < rgb.Length; source += 3, pixel += 4)
+                (pixels[pixel], pixels[pixel + 1], pixels[pixel + 2], pixels[pixel + 3]) = (rgb[source + 2], rgb[source + 1], rgb[source], 255);
+            return raster;
         }
 
         // The share of the pixels that differ between two images of the same size and format.
         private static double CompareImages(SKBitmap image, SKBitmap otherImage)
         {
             Assert.That(otherImage.Info, Is.EqualTo(image.Info));
-            ReadOnlySpan<int> pixels = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, int>(image.GetPixelSpan());
-            ReadOnlySpan<int> otherPixels = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, int>(otherImage.GetPixelSpan());
+            ReadOnlySpan<int> pixels = MemoryMarshal.Cast<byte, int>(image.GetPixelSpan());
+            ReadOnlySpan<int> otherPixels = MemoryMarshal.Cast<byte, int>(otherImage.GetPixelSpan());
             int differentCount = 0;
             for (int i = 0; i < pixels.Length; ++i) {
                 if (pixels[i] != otherPixels[i])

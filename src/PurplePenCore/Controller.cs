@@ -1318,7 +1318,7 @@ namespace PurplePen
                 if (!HandleExceptions(() => Directory.CreateDirectory(tempDirectory), MiscText.CannotPrint, documentTitle))
                     return false;
 
-                if (!print(RasterizingPrintTarget.CreatePdf(pdfPath, colorModel)))
+                if (!print(new RasterPdfPrintTarget(pdfPath, colorModel)))
                     return false;
 
                 try {

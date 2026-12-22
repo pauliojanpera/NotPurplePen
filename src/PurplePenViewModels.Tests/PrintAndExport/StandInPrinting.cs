@@ -131,7 +131,7 @@ namespace PurplePenViewModels.Tests
         {
             private readonly string fileName;
             private readonly string heading;
-            private readonly List<DescribedPage> pages = new List<DescribedPage>();
+            private readonly List<Func<string>> describePages = new List<Func<string>>();
 
             public Document(string fileName, string heading)
             {
@@ -142,8 +142,21 @@ namespace PurplePenViewModels.Tests
             public IGraphicsTarget BeginPage(SizeF pageSizeInInches)
             {
                 DescribedPage page = new DescribedPage(pageSizeInInches);
-                pages.Add(page);
+                describePages.Add(() => {
+                    using (page)
+                        return page.Describe();
+                });
                 return page.Target;
+            }
+
+            public void AddImagePage(SizeF pageSizeInInches, Size imageSize, float dpi, Action<Stream> writePixels)
+            {
+                using MemoryStream stream = new MemoryStream(3 * imageSize.Width * imageSize.Height);
+                writePixels(stream);
+                byte[] pixels = stream.GetBuffer();
+                bool isBlank = Array.TrueForAll(pixels, value => value == 255);
+                string description = FormattableString.Invariant($"{pageSizeInInches.Width} x {pageSizeInInches.Height}, image {imageSize} at {dpi} dpi, {(isBlank ? "blank" : Convert.ToHexString(SHA256.HashData(pixels)))}");
+                describePages.Add(() => description);
             }
 
             public IGraphicsTarget BeginCopiedPage(string pdfImport, int pageImport)
@@ -164,10 +177,8 @@ namespace PurplePenViewModels.Tests
             public void Save()
             {
                 StringBuilder text = new StringBuilder(heading);
-                foreach (DescribedPage page in pages) {
-                    text.Append('\n').Append(page.Describe());
-                    page.Dispose();
-                }
+                foreach (Func<string> describePage in describePages)
+                    text.Append('\n').Append(describePage());
                 File.WriteAllText(fileName, text.ToString());
             }
         }

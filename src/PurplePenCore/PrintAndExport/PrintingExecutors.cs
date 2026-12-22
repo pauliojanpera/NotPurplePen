@@ -78,7 +78,7 @@ namespace PurplePen
         // pdfFile: the file.
         private void WriteRasters(string pdfFile)
         {
-            RasterizingPrintTarget printingTarget = RasterizingPrintTarget.CreatePdf(pdfFile, ColorModel);
+            RasterPdfPrintTarget printingTarget = new RasterPdfPrintTarget(pdfFile, ColorModel);
             if (!Request.ShowsProgress) {
                 Print(printingTarget, isPreview: false);
                 return;
