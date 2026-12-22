@@ -4,20 +4,20 @@
 text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white-space:pre}
 </style>
 <metadata>
-<npp:document version="4">
+<npp:document version="5">
 <npp:map n="1" label="overprint.ocd" views="Course_12" map-scale="10000" print-scale="0" use-euclidean-metric="1" symbol-key-counter="8">
 <npp:real-world-coords real-world-on="0" real-world-offset-x="0" real-world-offset-y="0" real-world-local-offset-x="0" real-world-local-offset-y="0" real-world-angle="0" real-world-grid-distance="100" paper-grid-distance="1000" grid-scale-factor="1" real-world-grid-and-zone="1000" epsg="0"/>
-<npp:colorant position="0" name="Cyan" appearance="1,0,0,0" is-process-colorant="1"/>
-<npp:colorant position="1" name="Magenta" appearance="0,1,0,0" is-process-colorant="1"/>
-<npp:colorant position="2" name="Yellow" appearance="0,0,1,0" is-process-colorant="1"/>
-<npp:colorant position="3" name="Black" appearance="0,0,0,1" is-process-colorant="1"/>
-<npp:colorant position="4" name="Black" appearance="0,0,0,1" screen-frequency="150" screen-angle="45"/>
-<npp:colorant position="5" name="Blue" appearance=".87,.185,0,0" screen-frequency="150" screen-angle="45"/>
-<npp:colorant position="6" name="Brown" appearance="0,.56,.815,.185" screen-frequency="150" screen-angle="45"/>
-<npp:colorant position="7" name="Green" appearance=".76,0,.91,0" screen-frequency="150" screen-angle="45"/>
-<npp:colorant position="8" name="Yellow" appearance="0,.275,.79,0" screen-frequency="150" screen-angle="30"/>
-<npp:colorant position="9" name="Purple" appearance="0,1,0,0" screen-frequency="150" screen-angle="45"/>
-<npp:colorant position="10" name="Gray" appearance="0,0,0,.3" screen-frequency="150" screen-angle="45"/>
+<npp:colorant position="0" name="Cyan" coloring-technique="laser-printing" appearance="1,0,0,0"/>
+<npp:colorant position="1" name="Magenta" coloring-technique="laser-printing" appearance="0,1,0,0"/>
+<npp:colorant position="2" name="Yellow" coloring-technique="laser-printing" appearance="0,0,1,0"/>
+<npp:colorant position="3" name="Black" coloring-technique="laser-printing" appearance="0,0,0,1"/>
+<npp:colorant position="4" name="Black" coloring-technique="plate-printing" appearance="0,0,0,1" screen-frequency="150" screen-angle="45"/>
+<npp:colorant position="5" name="Blue" coloring-technique="plate-printing" appearance=".87,.185,0,0" screen-frequency="150" screen-angle="45"/>
+<npp:colorant position="6" name="Brown" coloring-technique="plate-printing" appearance="0,.56,.815,.185" screen-frequency="150" screen-angle="45"/>
+<npp:colorant position="7" name="Green" coloring-technique="plate-printing" appearance=".76,0,.91,0" screen-frequency="150" screen-angle="45"/>
+<npp:colorant position="8" name="Yellow" coloring-technique="plate-printing" appearance="0,.275,.79,0" screen-frequency="150" screen-angle="30"/>
+<npp:colorant position="9" name="Purple" coloring-technique="plate-printing" appearance="0,1,0,0" screen-frequency="150" screen-angle="45"/>
+<npp:colorant position="10" name="Gray" coloring-technique="plate-printing" appearance="0,0,0,.3" screen-frequency="150" screen-angle="45"/>
 <npp:color position="0" name="Yellow 50%/Green 20%" ocad-id="129">
 <npp:ink coloring-technique="laser-printing" name="Yellow 50%/Green 20%">
 <npp:ink-component colorant="0" factor=".01"/>
@@ -29,6 +29,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink-component colorant="7" factor=".2"/>
 <npp:ink-component colorant="8" factor=".5"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="1" name="Yellow 50%/Green 50%" ocad-id="128">
 <npp:ink coloring-technique="laser-printing" name="Yellow 50%/Green 50%">
@@ -41,6 +42,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink-component colorant="7" factor=".5"/>
 <npp:ink-component colorant="8" factor=".5"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="2" name="Gray 20%" ocad-id="127">
 <npp:ink coloring-technique="laser-printing" name="Gray 20%">
@@ -52,6 +54,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Gray 20%">
 <npp:ink-component colorant="10" factor=".2"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="3" name="Gray 50%" ocad-id="126">
 <npp:ink coloring-technique="laser-printing" name="Gray 50%">
@@ -63,6 +66,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Gray 50%">
 <npp:ink-component colorant="10" factor=".5"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="4" name="Gray" ocad-id="125">
 <npp:ink coloring-technique="laser-printing" name="Gray">
@@ -74,6 +78,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Gray">
 <npp:ink-component colorant="10" factor="1"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="5" name="Yellow 20%" ocad-id="124">
 <npp:ink coloring-technique="laser-printing" name="Yellow 20%">
@@ -85,6 +90,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Yellow 20%">
 <npp:ink-component colorant="8" factor=".2"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="6" name="Yellow 50%" ocad-id="123">
 <npp:ink coloring-technique="laser-printing" name="Yellow 50%">
@@ -96,6 +102,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Yellow 50%">
 <npp:ink-component colorant="8" factor=".5"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="7" name="Yellow 70%" ocad-id="122">
 <npp:ink coloring-technique="laser-printing" name="Yellow 70%">
@@ -107,6 +114,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Yellow 70%">
 <npp:ink-component colorant="8" factor=".7"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="8" name="Yellow" ocad-id="121">
 <npp:ink coloring-technique="laser-printing" name="Yellow">
@@ -118,6 +126,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Yellow">
 <npp:ink-component colorant="8" factor="1"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="9" name="White for yellow" ocad-id="120">
 <npp:ink coloring-technique="laser-printing" name="White for yellow">
@@ -129,6 +138,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="White for yellow">
 <npp:ink-component colorant="8" factor="0"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="10" name="Black 30%" ocad-id="119">
 <npp:ink coloring-technique="laser-printing" name="Black 30%">
@@ -140,6 +150,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Black 30%">
 <npp:ink-component colorant="4" factor=".3"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="11" name="Black 50%" ocad-id="118">
 <npp:ink coloring-technique="laser-printing" name="Black 50%">
@@ -151,6 +162,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Black 50%">
 <npp:ink-component colorant="4" factor=".5"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="12" name="Brown 30%" ocad-id="117">
 <npp:ink coloring-technique="laser-printing" name="Brown 30%">
@@ -162,6 +174,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Brown 30%">
 <npp:ink-component colorant="6" factor=".3"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="13" name="Brown 50%" ocad-id="116">
 <npp:ink coloring-technique="laser-printing" name="Brown 50%">
@@ -173,6 +186,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Brown 50%">
 <npp:ink-component colorant="6" factor=".5"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="14" name="Green 30%" ocad-id="115">
 <npp:ink coloring-technique="laser-printing" name="Green 30%">
@@ -184,6 +198,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Green 30%">
 <npp:ink-component colorant="7" factor=".3"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="15" name="Black" ocad-id="101" overprint="1">
 <npp:ink coloring-technique="laser-printing" name="Black">
@@ -195,6 +210,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Black">
 <npp:ink-component colorant="4" factor="1"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="16" name="Green 60%" ocad-id="114">
 <npp:ink coloring-technique="laser-printing" name="Green 60%">
@@ -206,6 +222,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Green 60%">
 <npp:ink-component colorant="7" factor=".6"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="17" name="Green" ocad-id="113" overprint="1">
 <npp:ink coloring-technique="laser-printing" name="Green">
@@ -217,6 +234,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Green">
 <npp:ink-component colorant="7" factor="1"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="18" name="White for green" ocad-id="112">
 <npp:ink coloring-technique="laser-printing" name="White for green">
@@ -228,6 +246,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="White for green">
 <npp:ink-component colorant="7" factor="0"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="19" name="Yellow100%/Green 50%" ocad-id="111">
 <npp:ink coloring-technique="laser-printing" name="Yellow100%/Green 50%">
@@ -240,6 +259,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink-component colorant="7" factor=".5"/>
 <npp:ink-component colorant="8" factor="1"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="20" name="Brown" ocad-id="110" overprint="1">
 <npp:ink coloring-technique="laser-printing" name="Brown">
@@ -251,6 +271,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Brown">
 <npp:ink-component colorant="6" factor="1"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="21" name="Blue 20%" ocad-id="109">
 <npp:ink coloring-technique="laser-printing" name="Blue 20%">
@@ -262,6 +283,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Blue 20%">
 <npp:ink-component colorant="5" factor=".2"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="22" name="Blue No Overprint" ocad-id="108">
 <npp:ink coloring-technique="laser-printing" name="Blue No Overprint">
@@ -276,6 +298,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink-component colorant="8" factor="0"/>
 <npp:ink-component colorant="10" factor="0"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="23" name="Blue" ocad-id="107" overprint="1">
 <npp:ink coloring-technique="laser-printing" name="Blue">
@@ -287,6 +310,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Blue">
 <npp:ink-component colorant="5" factor="1"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="24" name="Street borderlines 50%" ocad-id="106">
 <npp:ink coloring-technique="laser-printing" name="Street borderlines 50%">
@@ -298,6 +322,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Street borderlines 50%">
 <npp:ink-component colorant="4" factor=".5"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="25" name="Street borderlines" ocad-id="105">
 <npp:ink coloring-technique="laser-printing" name="Street borderlines">
@@ -309,6 +334,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Street borderlines">
 <npp:ink-component colorant="4" factor="1"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="26" name="Street infill 30%" ocad-id="104">
 <npp:ink coloring-technique="laser-printing" name="Street infill 30%">
@@ -321,6 +347,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink-component colorant="4" factor="0"/>
 <npp:ink-component colorant="6" factor=".3"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="27" name="Street infill" ocad-id="103">
 <npp:ink coloring-technique="laser-printing" name="Street infill">
@@ -333,6 +360,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink-component colorant="4" factor="0"/>
 <npp:ink-component colorant="6" factor=".5"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="28" name="White for road under construct." ocad-id="102">
 <npp:ink coloring-technique="laser-printing" name="White for road under construct.">
@@ -345,6 +373,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink-component colorant="4" factor="0"/>
 <npp:ink-component colorant="6" factor="0"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="29" name="Green for Ski-O" ocad-id="208">
 <npp:ink coloring-technique="laser-printing" name="Green for Ski-O">
@@ -356,6 +385,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Green for Ski-O">
 <npp:ink-component colorant="7" factor="1"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="30" name="All color separations" ocad-id="207">
 <npp:ink coloring-technique="laser-printing" name="All color separations">
@@ -373,6 +403,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink-component colorant="9" factor="1"/>
 <npp:ink-component colorant="10" factor="1"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="31" name="Purple 20%" ocad-id="206">
 <npp:ink coloring-technique="laser-printing" name="Purple 20%">
@@ -384,6 +415,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Purple 20%">
 <npp:ink-component colorant="9" factor=".2"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="32" name="Purple 50%" ocad-id="205">
 <npp:ink coloring-technique="laser-printing" name="Purple 50%">
@@ -395,6 +427,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Purple 50%">
 <npp:ink-component colorant="9" factor=".5"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="33" name="Purple transparent" ocad-id="204">
 <npp:ink coloring-technique="laser-printing" name="Purple transparent">
@@ -406,6 +439,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Purple transparent">
 <npp:ink-component colorant="9" factor="1"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="34" name="White background" ocad-id="203">
 <npp:ink coloring-technique="laser-printing" name="White background">
@@ -423,6 +457,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink-component colorant="9" factor="0"/>
 <npp:ink-component colorant="10" factor="0"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="35" name="Purple" ocad-id="202">
 <npp:ink coloring-technique="laser-printing" name="Purple">
@@ -434,6 +469,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Purple">
 <npp:ink-component colorant="9" factor="1"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="36" name="Layout color Brown" ocad-id="201">
 <npp:ink coloring-technique="laser-printing" name="Layout color Brown">
@@ -445,6 +481,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Layout color Brown">
 <npp:ink-component colorant="6" factor="1"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:symdef n="1" kind="line" id="101.0" name="Contour" line-color="20" thickness=".21" line-cap="round" line-join="round"/>
 <npp:symdef n="2" kind="line" id="102.0" name="Index Contour" line-color="20" thickness=".38" line-cap="round" line-join="round"/>
@@ -1231,11 +1268,11 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 </npp:map>
 <npp:map n="2" label="Course 12" views="Course_12" map-scale="0" print-scale="0" use-euclidean-metric="0" symbol-key-counter="0">
 <npp:real-world-coords real-world-on="0" real-world-offset-x="0" real-world-offset-y="0" real-world-local-offset-x="0" real-world-local-offset-y="0" real-world-angle="0" real-world-grid-distance="100" paper-grid-distance="10" grid-scale-factor="1" real-world-grid-and-zone="0" epsg="0"/>
-<npp:colorant position="0" name="Cyan" appearance="1,0,0,0" is-process-colorant="1"/>
-<npp:colorant position="1" name="Magenta" appearance="0,1,0,0" is-process-colorant="1"/>
-<npp:colorant position="2" name="Yellow" appearance="0,0,1,0" is-process-colorant="1"/>
-<npp:colorant position="3" name="Black" appearance="0,0,0,1" is-process-colorant="1"/>
-<npp:colorant position="4" name="Purple" appearance="0,1,0,0" screen-frequency="150" screen-angle="45"/>
+<npp:colorant position="0" name="Cyan" coloring-technique="laser-printing" appearance="1,0,0,0"/>
+<npp:colorant position="1" name="Magenta" coloring-technique="laser-printing" appearance="0,1,0,0"/>
+<npp:colorant position="2" name="Yellow" coloring-technique="laser-printing" appearance="0,0,1,0"/>
+<npp:colorant position="3" name="Black" coloring-technique="laser-printing" appearance="0,0,0,1"/>
+<npp:colorant position="4" name="Purple" coloring-technique="plate-printing" appearance="0,1,0,0" screen-frequency="150" screen-angle="45"/>
 <npp:color position="0" name="White" ocad-id="44" knockout="1">
 <npp:ink coloring-technique="laser-printing" name="White">
 <npp:ink-component colorant="0" factor="0"/>
@@ -1243,6 +1280,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink-component colorant="2" factor="0"/>
 <npp:ink-component colorant="3" factor="0"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="1" name="Black" ocad-id="0" knockout="1">
 <npp:ink coloring-technique="laser-printing" name="Black">
@@ -1251,6 +1289,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink-component colorant="2" factor="0"/>
 <npp:ink-component colorant="3" factor="1"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="2" name="Lower purple" ocad-id="12" overprint="1">
 <npp:ink coloring-technique="laser-printing" name="Lower purple">
@@ -1262,6 +1301,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Lower purple">
 <npp:ink-component colorant="4" factor="1"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:color position="3" name="Purple" ocad-id="204" overprint="1">
 <npp:ink coloring-technique="laser-printing" name="Purple">
@@ -1273,6 +1313,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink coloring-technique="plate-printing" name="Purple">
 <npp:ink-component colorant="4" factor="1"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:symdef n="1" kind="area" id="890" name="White out" fill-color="0"/>
 <npp:symdef n="2" kind="image" id="-4" name="Layout object" layer="layout"/>

@@ -78,7 +78,7 @@ namespace PurplePenViewModels.Tests
             List<ColorantVisibility> changes = new List<ColorantVisibility>();
             ColorantVisibility cyan = new ColorantVisibility(Colorant.Cyan, changes.Add);
             Assert.That(cyan.IsShown, Is.True, "a colorant is shown at first");
-            Assert.That(cyan.IsProcessColorant, Is.True);
+            Assert.That(cyan.IsSpotColorant, Is.False);
 
             cyan.SetShownAsTheMapDisplay(false);
             Assert.That(cyan.IsShown, Is.False);

@@ -7,10 +7,10 @@ Dec 5, 2026. This document tells the structure that the vector files of NotPurpl
 A self-supporting vector file carries the content of each `Map` that it draws. The content of a map is an XML tree. `MapContentWriter` in `MapModel` writes it for all channels. The file holds the trees in one document, in the namespace `https://pauliojanpera.github.io/NotPurplePen/svg` with the prefix `npp:`:
 
 ```xml
-<npp:document version="4">
+<npp:document version="5">
 <npp:map n="1" label="Madrona.11.ocd" views="Course_1" map-scale="2400" print-scale="2700" symbol-key-counter="701">
 <npp:real-world-coords real-world-on="1" real-world-offset-x="..." .../>
-<npp:colorant position="0" name="Cyan" appearance="1,0,0,0" is-process-colorant="1"/>
+<npp:colorant position="0" name="Cyan" coloring-technique="laser-printing" appearance="1,0,0,0"/>
 <npp:color position="0" name="Black" ocad-id="0" overprint="1">
 <npp:ink coloring-technique="laser-printing" name="Black">
 <npp:ink-component colorant="0" factor="0"/>
@@ -20,6 +20,7 @@ A self-supporting vector file carries the content of each `Map` that it draws. T
 <npp:ink coloring-technique="plate-printing" name="Black">
 <npp:ink-component colorant="4" factor="1"/>
 </npp:ink>
+<npp:ink coloring-technique="display" source="laser-printing"/>
 </npp:color>
 <npp:symdef n="1" kind="point" id="101.0" name="Contour knoll" allow-rotation="0">...</npp:symdef>
 <npp:symbol key="1" symdef="1" kind="point" location="12.68,-18.48"/>
@@ -56,8 +57,8 @@ A self-supporting vector file carries the content of each `Map` that it draws. T
 
 - `npp:real-world-coords`: the fields of `RealWorldCoords`, with `epsg`, `real-world-grid-and-zone` and `proj4`.
 - `npp:gps-reference-info`: `gps-reference-on` and `angle`, with an `npp:gps-reference-point` for each point: `name`, `map-coord`, `longitude`, `latitude` and `active`.
-- `npp:colorant`: `position`, `name`, `appearance`, `screen-frequency`, `screen-angle` and `is-process-colorant`. The screen of a spot colorant is its depth reduction method. A process colorant has an `npp:depth-reduction-method` of the method that the export gives to it.
-- `npp:color`: `position`, `name`, `ocad-id`, `overprint`, `knockout`, `opacity`, `blend-mode` and `spot-colorant`, with an `npp:ink` for each of its inks: `coloring-technique` and `name`, with an `npp:ink-component` for each component of the ink: `colorant` and `factor`, and an `npp:depth-reduction-method` for the method of the ink. The ink of the CMYK process colorants of laser printing gives the CMYK value of the palette color, and its method is the method that the export gives to the palette color (`IDepthReductionMethodSource`). Another ink has the method that it carries.
+- `npp:colorant`: `position`, `name`, `coloring-technique`, `appearance`, `screen-frequency` and `screen-angle`. The colorants of laser printing, of the display and of PMS printing are the same for all the maps, so a reader takes them by their names. A PMS color has no `appearance`. The screen of a spot colorant is its depth reduction method. A process colorant has an `npp:depth-reduction-method` of the method that the export gives to it.
+- `npp:color`: `position`, `name`, `ocad-id`, `overprint`, `knockout`, `opacity`, `blend-mode` and `spot-colorant`, with an `npp:ink` for each of its inks: `coloring-technique`, `source` and `name`, with an `npp:ink-component` for each component of the ink: `colorant` and `factor`, and an `npp:depth-reduction-method` for the method of the ink. The attribute `source` tells that the ink is derived, and gives the coloring technique of the ink of the palette color from which it is derived. A given ink has no `source`. An ink of the display that is derived has no components: its color is the conversion of its source, and the drawn objects have it. The ink of the CMYK process colorants of laser printing gives the CMYK value of the palette color, and its method is the method that the export gives to the palette color (`IDepthReductionMethodSource`). Another ink has the method that it carries.
 - `npp:depth-reduction-method`: `name` and `kind`, the name of the class of the method without `Method`: `threshold`. An AM screen has `is-am-screen`, `frequency`, `angle` and `spot-function`. An array of thresholds has `tile-width` and `tile-height`, with its thresholds, row by row, in `npp:embedded-data`.
 - `npp:symdef`: `n`, `kind`, `id`, `name`, `visible`, and the fields and the records of its kind.
 - `npp:symbol`: `key`, `symdef`, `kind`, and the fields and the records of its kind.
@@ -111,7 +112,7 @@ The references between the records:
 The numbers and the keys:
 
 - `n` of a symbol definition is its place in the list of the symbol definitions of the map (`Map.AllSymdefs`), counting from 1. A symbol definition that is not in the list has no `n`. It is written in the record that uses it: in `npp:component`, `npp:border-symdef` or `npp:center-point-symdef`. A component of a combination can be such a symbol definition, and the border of such a component.
-- `position` of a palette color is its place in the palette order of the map (`Map.AllColors`), and `position` of a colorant is its place in the list of the colorants (`Map.AllColorants`). Both count from 0.
+- `position` of a palette color is its place in the palette order of the map (`Map.AllColors`), and `position` of a colorant is its place in the list of the colorants: those of the map (`Map.AllColorants`), and then the colorants of the display and of PMS printing that an ink of the map has. Both count from 0.
 - `n` of a map counts from 1, in the order in which the maps begin in the file.
 - `key` is the text of the symbol key (`Symbol.Key`). The key of a symbol of a course object is the key of the object, a slash and the index of the symbol: `control.1.0.0/0`.
 - `data-g` is `hatching.<index>` or `pattern.<index>`: the place of the `npp:hatch-info` or the `npp:pattern-info` in the area symbol definition, counting from 0. In a combination, the index of the `npp:component` at each level and a period come first: `1.hatching.0`.

@@ -296,7 +296,7 @@ namespace PurplePen.MapModel
         private bool antiAlias = true;
 
         // Create a target that writes a document.
-        // colorConverter: converts colors to sRGB, as the chosen color model does (COL-2).
+        // colorConverter: converts the CMYK values of the colors to sRGB, under each color model (COL-2).
         // declaresCmykColors: whether colors also carry their CMYK values, as under the CMYK color model (COL-1).
         public Svg_GraphicsTarget(IColorConverter colorConverter, bool declaresCmykColors)
             : this(colorConverter, declaresCmykColors, SvgBitmapOptions.Default)
@@ -305,7 +305,7 @@ namespace PurplePen.MapModel
 
         // Create a target that writes a document, with the bitmaps drawn into it written as the options say (B-3, B-4),
         // and draws no text.
-        // colorConverter: converts colors to sRGB, as the chosen color model does (COL-2).
+        // colorConverter: converts the CMYK values of the colors to sRGB, under each color model (COL-2).
         // declaresCmykColors: whether colors also carry their CMYK values, as under the CMYK color model (COL-1).
         // bitmapOptions: how bitmaps reach the document.
         public Svg_GraphicsTarget(IColorConverter colorConverter, bool declaresCmykColors, SvgBitmapOptions bitmapOptions)
@@ -315,7 +315,7 @@ namespace PurplePen.MapModel
 
         // Create a target that writes a document, with the bitmaps drawn into it written as the options say (B-3, B-4),
         // and its text laid out with the application's metrics, in the faces the font data embeds (T-1, T-6, T-7).
-        // colorConverter: converts colors to sRGB, as the chosen color model does (COL-2).
+        // colorConverter: converts the CMYK values of the colors to sRGB, under each color model (COL-2).
         // declaresCmykColors: whether colors also carry their CMYK values, as under the CMYK color model (COL-1).
         // bitmapOptions: how bitmaps reach the document.
         // textMetrics: the metrics the application lays text out with, or null to draw no text.
@@ -1395,9 +1395,7 @@ namespace PurplePen.MapModel
         // color: the color at full intensity.
         internal CmykColor AtIntensity(CmykColor color)
         {
-            if (intensity >= 1)
-                return color;
-            return CmykColor.FromCmyka(color.Cyan * intensity, color.Magenta * intensity, color.Yellow * intensity, color.Black * intensity, color.Alpha);
+            return color.AtIntensity(intensity);
         }
 
         // The style of a fill under its rule: nonzero, the default, or even-odd (D-3).

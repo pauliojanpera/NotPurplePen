@@ -1144,7 +1144,7 @@ What the browsers drew otherwise than Chromium, in the 205 documents, and what b
 | --- | --- | --- | --- |
 | Firefox | 56 cases with text | Firefox hinted the glyphs, by fontconfig's defaults | Hinting turned off in the fontconfig file, as Chromium's flag turns it off |
 | Firefox | fontfallback | A list of positions counts a character outside the Basic Multilingual Plane as two characters in Firefox, as SVG 2's addressable characters are UTF-16 code units, and as one in Chromium and WebKit, so every character after one stood a place further on | The target ends a list of positions at such a character, as at a cluster of several characters, and keeps such a character along a line out of a line text (T-5); Chromium draws every case as before |
-| Firefox | fontfallback | Firefox draws the lower part of a Bengali cluster a pixel lower: one pixel outside the tolerance | Set apart |
+| Firefox | fontfallback | Firefox draws the lower part of a Bengali cluster a pixel lower: one pixel outside the tolerance | Set apart, until the case drew with the RGB values that its map derives from its spot colors, in which no pixel is outside the tolerance |
 | Firefox | teanwest, teanwest11 | Patterns whose tiles are a pixel or two across: Chromium shades them evenly and Firefox a few levels lighter, each within F-1 of the reference | Set apart |
 | WebKit | teanwest, teanwest11, ocad11templatealign | Patterns whose tiles are a few pixels across: WebKit shades them darker and with a grain, and before its first frames otherwise again | Two frames drawn before the screenshot, which makes WebKit draw alike every time; set apart |
 | WebKit | fontfallback | WebKit draws nothing of a text whose characters are all Runic, in any face, in SVG alone | Set apart |

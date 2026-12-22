@@ -1380,7 +1380,8 @@ namespace PurplePen.MapModel
             }
 
             // Add colors to the map. The CMYK value of a color is its ink of the CMYK process colorants of laser printing,
-            // and its spot color, or its composition of spot colors, is its ink of the spot colorants of plate printing.
+            // its spot color, or its composition of spot colors, is its ink of the spot colorants of plate printing, and
+            // its RGB value is its ink of the display.
             foreach (OpenMapperColor color in colors) {
                 // Use priority also as the OCAD id. Mapper has no blend modes.
                 SymColor symColor = new SymColor(color.name, (short)color.priority, color.c, color.m, color.y, color.k, false);
@@ -1394,6 +1395,19 @@ namespace PurplePen.MapModel
                     symColor.SetSpotComposition(color.components
                         .Where(component => mapColorIdToColorant.ContainsKey(component.spotColor))
                         .Select(component => new InkComponent(mapColorIdToColorant[component.spotColor], InkComponent.BoundFactor(component.factor))));
+
+                // The RGB value and the CMYK value are given, or derived from each other or from the composition of spot
+                // colors. OOM derives none from a spot color as such, or from a composition that is left empty: the CMYK
+                // value is then given, and the RGB value derived from it. The file has the shares of a derived CMYK value.
+                bool hasComposition = symColor.HasSpotDefinition && symColor.SpotColorant == null;
+                if (color.rgbMethod == OpenMapperColor.Custom)
+                    symColor.SetInk(Ink.FromRgb(color.name, color.r, color.g, color.b));
+                else if (color.rgbMethod == OpenMapperColor.FromSpotColors && hasComposition)
+                    symColor.DeriveInk(ColoringTechnique.Display, ColoringTechnique.PlatePrinting);
+                if (color.cmykMethod == OpenMapperColor.FromSpotColors && hasComposition)
+                    symColor.DeriveInk(ColoringTechnique.LaserPrinting, ColoringTechnique.PlatePrinting);
+                else if (color.cmykMethod == OpenMapperColor.FromRgb && symColor.GetInkSource(ColoringTechnique.Display) != ColoringTechnique.LaserPrinting)
+                    symColor.DeriveInk(ColoringTechnique.LaserPrinting, ColoringTechnique.Display);
 
                 // Knockout in OOM is the opposite of overprint in OCAD. OOM knocks out each color that has no spot definition.
                 symColor.OverPrint = symColor.HasSpotDefinition && !color.knockout;

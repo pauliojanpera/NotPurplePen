@@ -66,6 +66,7 @@ namespace PurplePen.MapModel
         private const int BITMAP_DRAW_LIMIT = 4000000;
 
         private bool cmykMode;   // true=CMYK, false=RGB
+        private IColorConverter colorConverter;   // converts the colors to RGB, when not cmykMode
         private XGraphics gfx;
         private PdfGlyphSubstituter glyphSubstituter;   // supplies shaped glyphs to PDFsharp
         private Stack<XGraphicsState> stateStack;
@@ -83,7 +84,7 @@ namespace PurplePen.MapModel
         //   gfx - the PDFsharp graphics object to draw into.
         //   cmykMode - true for CMYK output, false for RGB.
         public Pdf_GraphicsTarget(XGraphics gfx, bool cmykMode)
-            : this(gfx, cmykMode, null)
+            : this(gfx, cmykMode, null, null)
         {
         }
 
@@ -96,10 +97,12 @@ namespace PurplePen.MapModel
         //   glyphSubstituter - the substituter hooked to the owning document's RenderTextEvent,
         //     used to hand PDFsharp the shaped glyph for each character drawn. May be null, in
         //     which case PDFsharp maps characters to glyphs itself.
-        internal Pdf_GraphicsTarget(XGraphics gfx, bool cmykMode, PdfGlyphSubstituter glyphSubstituter)
+        //   colorConverter - converts the colors of RGB output, or null for the plain conversion.
+        internal Pdf_GraphicsTarget(XGraphics gfx, bool cmykMode, PdfGlyphSubstituter glyphSubstituter, IColorConverter colorConverter)
         {
             this.gfx = gfx;
             this.cmykMode = cmykMode;
+            this.colorConverter = colorConverter ?? DefaultColorConverter.Instance;
             this.glyphSubstituter = glyphSubstituter;
             stateStack = new Stack<XGraphicsState>();
             stringFormat = new XStringFormat();
@@ -225,7 +228,7 @@ namespace PurplePen.MapModel
             if (cmykMode)
                 return XColor.FromCmyk(color.Alpha, color.Cyan, color.Magenta, color.Yellow, color.Black);
             else {
-                System.Drawing.Color sysDrawColor = PurplePen.Graphics2D.ColorConverter.ToColor(color);
+                System.Drawing.Color sysDrawColor = color.ToDisplayColor(colorConverter);
                 return XColor.FromArgb(sysDrawColor.A, sysDrawColor.R, sysDrawColor.G, sysDrawColor.B);
             }
         }

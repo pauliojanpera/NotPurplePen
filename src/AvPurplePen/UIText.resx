@@ -1857,6 +1857,15 @@
   <data name="MainFrame_blackColorantMenu_Text" xml:space="preserve">
     <value>Black</value>
   </data>
+  <data name="MainFrame_redColorantMenu_Text" xml:space="preserve">
+    <value>Red</value>
+  </data>
+  <data name="MainFrame_greenColorantMenu_Text" xml:space="preserve">
+    <value>Green</value>
+  </data>
+  <data name="MainFrame_blueColorantMenu_Text" xml:space="preserve">
+    <value>Blue</value>
+  </data>
   <data name="MainFrame_showPrintAreaMenu_Text" xml:space="preserve">
     <value>Show P_rint Area</value>
   </data>

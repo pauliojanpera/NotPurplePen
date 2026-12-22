@@ -180,7 +180,7 @@ namespace PurplePen.MapModel
             SvgSymbolRecord symbol = map.RecordSymbol(definition, definition.SymbolId, definition.Name);
             symbol.AddColor(position);
             identity += " data-s=\"" + SvgNumbers.FormatInteger(symbol.Number) + "\" data-g=\"" + PlaceOfPrototype(definition, cutter.Prototype) + "\"";
-            SvgPattern pattern = UsesPatternFill(group, cutter.Prototype) ? ConfigurationOf(color, cutter, first) : null;
+            SvgPattern pattern = UsesPatternFill(group, cutter.Prototype) ? ConfigurationOf(group.ColorValue, cutter, first) : null;
             SvgGroup patternFill = PatternInClip(group, first, pattern, clip, bounds);
             patternFill.Identity = identity;
             return patternFill;
@@ -217,7 +217,7 @@ namespace PurplePen.MapModel
         // group: the transparency group.
         private string GroupDeclarations(TransparencyGroup group)
         {
-            StringBuilder declarations = new StringBuilder(PaintDeclarations(group.Color));
+            StringBuilder declarations = new StringBuilder(PaintDeclarations(group.ColorValue));
             float opacity = Math.Max(0, Math.Min(1, group.Opacity));
             if (opacity < 1)
                 declarations.Append(";opacity:").Append(SvgNumbers.FormatShortest(opacity));
@@ -234,10 +234,10 @@ namespace PurplePen.MapModel
 
         // The declarations that paint the fills and the strokes with the color C of a palette color, at the intensity of
         // the target (COL-1).
-        // color: the palette color.
-        private string PaintDeclarations(SymColor color)
+        // color: the color C.
+        private string PaintDeclarations(CmykColor color)
         {
-            CmykColor value = target.AtIntensity(color.ColorValue);
+            CmykColor value = target.AtIntensity(color);
             SvgPaints paints = target.Document.Paints;
             return paints.Paint("fill", value) + ";" + paints.Paint("stroke", value);
         }
@@ -294,7 +294,7 @@ namespace PurplePen.MapModel
                 Identity = Svg_GraphicsTarget.KeyIdentity(keys) + " data-g=\"" + PlaceOfPrototype(coverage.Symbol.Definition, coverage.Prototype) + "\"",
                 IsCoverage = true,
             };
-            SvgPattern pattern = UsesPatternFill(group, coverage.Prototype) ? ConfigurationOf(group.Color, cutter, coverage) : null;
+            SvgPattern pattern = UsesPatternFill(group, coverage.Prototype) ? ConfigurationOf(group.ColorValue, cutter, coverage) : null;
 
             if (clusterBounds.HasValue) {
                 List<string> clipData = new List<string>();
@@ -438,10 +438,10 @@ namespace PurplePen.MapModel
         // the normal form does not scale the pattern. The definition of an area pattern is its pattern tile, which
         // includes the offset of the area pattern, so it is referred to with M · T(-offset). The document defines each
         // configuration once.
-        // color: the palette color.
+        // color: the color C of the palette color.
         // cutter: the palette cutter.
         // coverage: the palette color coverage of the palette cutter that refers to the configuration.
-        private SvgPattern ConfigurationOf(SymColor color, PaletteCutter cutter, SymbolCoverage coverage)
+        private SvgPattern ConfigurationOf(CmykColor color, PaletteCutter cutter, SymbolCoverage coverage)
         {
             CoveragePrototype prototype = cutter.Prototype;
             SvgPattern definition = DefinitionOf(color, prototype);
@@ -459,9 +459,9 @@ namespace PurplePen.MapModel
         // spacing from it whose width reaches into the tile, each running on past both sides of the tile, so that the
         // tiles join without a seam. An area pattern is its pattern tile (AreaPatternPrototype.Tile), its glyph parts the
         // shared shapes of the glyph of its element. The document defines each once for each paint.
-        // color: the palette color.
+        // color: the color C of the palette color.
         // prototype: the coverage prototype.
-        private SvgPattern DefinitionOf(SymColor color, CoveragePrototype prototype)
+        private SvgPattern DefinitionOf(CmykColor color, CoveragePrototype prototype)
         {
             string paint = PaintDeclarations(color);
             return target.Document.PatternOf(new DefinitionKey(prototype, paint), () => {

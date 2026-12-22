@@ -108,7 +108,7 @@ namespace AvPurplePen.Views
             UpdateColorantItems();
         }
 
-        // The colorants of the palette stack changed in the ViewModel: make their check boxes again.
+        // The colorants of the map display changed in the ViewModel: make their check boxes again.
         private void ViewModel_ColorantsChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
             UpdateColorantItems();
@@ -116,8 +116,8 @@ namespace AvPurplePen.Views
 
         // Make a check box for each colorant of the ViewModel (MainWindowViewModel.Colorants) in the submenu Colorants of
         // the View menu, in place of those made before: NativeMenu has no items source. A check box tells whether the map
-        // display shows the colorant, and is visible while the drawing has the colorant. The process colorants have
-        // translated names, and the spot colorants the names that their maps give them.
+        // display shows the colorant, and is visible while the drawing has the colorant. The spot colorants have the names
+        // that their maps give them, and the others translated names.
         private void UpdateColorantItems()
         {
             NativeMenu? mainMenu = NativeMenu.GetMenu(this);
@@ -131,19 +131,20 @@ namespace AvPurplePen.Views
 
             foreach (ColorantVisibility colorant in subscribedViewModel.Colorants) {
                 NativeMenuItem item = new NativeMenuItem() { ToggleType = MenuItemToggleType.CheckBox };
-                if (colorant.IsProcessColorant)
-                    item.Bind(NativeMenuItem.HeaderProperty, new Binding(nameof(LocalizedString.Value)) { Source = LocalizedStringManager.Instance.GetLocalizedString(ProcessColorantNameKey(colorant.Name)) });
-                else
+                if (colorant.IsSpotColorant)
                     item.Header = colorant.Name;
+                else
+                    item.Bind(NativeMenuItem.HeaderProperty, new Binding(nameof(LocalizedString.Value)) { Source = LocalizedStringManager.Instance.GetLocalizedString(ColorantNameKey(colorant.Name)) });
                 item.Bind(NativeMenuItem.IsCheckedProperty, new Binding(nameof(ColorantVisibility.IsShown)) { Source = colorant, Mode = BindingMode.TwoWay });
                 item.Bind(NativeMenuItem.IsVisibleProperty, new Binding(nameof(ColorantVisibility.IsInDrawing)) { Source = colorant });
                 colorantsMenu.Items.Add(item);
             }
         }
 
-        // The key of the translated name of a process colorant (Colorant.ProcessColorants), by its name.
-        // name: the name of the process colorant.
-        private static string ProcessColorantNameKey(string name)
+        // The key of the translated name of a process colorant or a colorant of the display (Colorant.ProcessColorants,
+        // Colorant.DisplayColorants), by its name.
+        // name: the name of the colorant.
+        private static string ColorantNameKey(string name)
         {
             return "MainFrame_" + name.ToLowerInvariant() + "ColorantMenu_Text";
         }

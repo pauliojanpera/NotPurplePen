@@ -62,6 +62,15 @@ namespace PurplePen
 
     public enum ColorModel { RGB, CMYK };
 
+    public static class ColorModelExtensions
+    {
+        // The conversion of the CMYK values of the colors in a color model: with the SWOP profile in CMYK, and without a profile in RGB.
+        public static IColorConverter GetColorConverter(this ColorModel colorModel)
+        {
+            return (colorModel == ColorModel.CMYK) ? (IColorConverter) SwopColorConverter.Instance : (IColorConverter) DefaultColorConverter.Instance;
+        }
+    }
+
     // The layers a MapDisplay draws a page in, from the bottom up, which are slices of its palette stack: the background map
     // up to the place of the course (MapDisplay.PlaceOfCourse), the lower palette colors of the course, the rest of the
     // background map, and the rest of the course. Without a place of the course, the first is the whole background map and
@@ -467,8 +476,9 @@ namespace PurplePen
             }
         }
 
-        // The rendering mode of the drawing: Colorants, by default, or the palette color order. A target whose encoding
-        // does not compose by colorants draws the palette color order in either mode (RenderOptions.renderingMode).
+        // The rendering mode of the drawing: Colorants, by default, or the palette color order, which draws each palette
+        // color as one color, its ink of the display. A target whose encoding does not compose by colorants draws the
+        // palette color order in either mode (RenderOptions.renderingMode).
         public RenderingMode RenderingMode
         {
             get { return renderingMode; }
@@ -496,11 +506,12 @@ namespace PurplePen
             }
         }
 
-        // The coloring technique of the drawing, whose inks the rendering mode Colorants draws
-        // (RenderOptions.coloringTechnique). By default, it is plate printing. The process separations of the TIFF export
-        // are drawn with laser printing (ExportBitmap): each palette color is the process colorants of its CMYK value,
-        // and the images beside the palette stack give the shares of cyan, magenta and yellow as the complements of
-        // their red, green and blue, and no black.
+        // The coloring technique of the drawing, whose inks the drawing draws (RenderOptions.coloringTechnique). By
+        // default, it is plate printing. The process separations of the TIFF export are drawn with laser printing
+        // (ExportBitmap): each palette color is the process colorants of its CMYK value, and the images beside the
+        // palette stack give the shares of cyan, magenta and yellow as the complements of their red, green and blue, and
+        // no black. In the palette color order, laser printing draws the CMYK values in place of the inks of the display
+        // (CoursePdf).
         public ColoringTechnique ColoringTechnique
         {
             get { return coloringTechnique; }
@@ -532,39 +543,40 @@ namespace PurplePen
             }
         }
 
-        // The colorants of the palette stack that the map display draws: the process colorants, and then the spot
-        // colorants of its palette colors in the order of the stack, each once.
+        // The colorants that the drawings of the map display can have: those of its palette stack in print (GetColorants),
+        // and then the colorants of the display.
         public IReadOnlyList<Colorant> Colorants
         {
-            get { return GetColorants(PaletteStack); }
+            get { return GetColorants(PaletteStack).Concat(Colorant.DisplayColorants).ToList().AsReadOnly(); }
         }
 
-        // Is a colorant of the palette stack in the drawing of the display, so that the drawing changes when the colorant is
-        // hidden (HiddenColorants)? The rendering mode Colorants has each colorant, and the screened view the process
-        // colorants of its target device. The palette color order has none, as it draws each palette color as one color.
+        // Is a colorant in the drawing of the display, so that the drawing changes when the colorant is hidden
+        // (HiddenColorants)? The rendering mode Colorants has the colorants of print, the palette color order those of the
+        // display, and the screened view the process colorants of its target device.
         // colorant: the colorant.
         public bool IsInDrawing(Colorant colorant)
         {
-            return (screenedView != null) ? screenedView.TargetDevice.Colorants.Contains(colorant) : renderingMode == RenderingMode.Colorants;
+            if (screenedView != null)
+                return screenedView.TargetDevice.Colorants.Contains(colorant);
+            return (renderingMode == RenderingMode.PaletteColorOrder) == (colorant.ColoringTechnique == ColoringTechnique.Display);
         }
 
-        // The colorants of a palette stack: the process colorants, and then the other colorants of the inks of its palette
+        // The colorants of a palette stack in print: the process colorants, and then the spot colorants of its palette
         // colors, in the order of the stack, each once.
         // stack: the palette stack.
-        private static IReadOnlyList<Colorant> GetColorants(PaletteStack stack)
+        private static List<Colorant> GetColorants(PaletteStack stack)
         {
             List<Colorant> colorants = new List<Colorant>(Colorant.ProcessColorants);
             foreach (PaletteStackEntry entry in stack.Entries) {
-                if (entry.Kind != PaletteStackEntryKind.PaletteColor)
+                Ink ink = (entry.Kind == PaletteStackEntryKind.PaletteColor) ? entry.Color.GetInk(ColoringTechnique.PlatePrinting) : null;
+                if (ink == null)
                     continue;
-                foreach (Ink ink in entry.Color.Inks) {
-                    foreach (InkComponent component in ink.Components) {
-                        if (!colorants.Contains(component.Colorant))
-                            colorants.Add(component.Colorant);
-                    }
+                foreach (InkComponent component in ink.Components) {
+                    if (!colorants.Contains(component.Colorant))
+                        colorants.Add(component.Colorant);
                 }
             }
-            return colorants.AsReadOnly();
+            return colorants;
         }
 
         // If non-null, place the lower purple of the map just above this OCAD ID color.
@@ -865,7 +877,7 @@ namespace PurplePen
 
             Debug.Assert(!bitmap.MustCopyBitsForGraphicsTarget, "Bitmap must allow non-copying graphics target");
 
-            using (IBitmapGraphicsTarget grTarget = bitmap.GetGraphicsTarget(false, GetColorConverter())) {
+            using (IBitmapGraphicsTarget grTarget = bitmap.GetGraphicsTarget(false, colorModel.GetColorConverter())) {
                 // Clear the bitmap with white.
                 RectangleF entireBitmapRect = RectangleF.FromLTRB(-10, -10, bitmap.PixelWidth + 10, bitmap.PixelHeight + 10);
                 object whiteBrush = new object();
@@ -905,19 +917,33 @@ namespace PurplePen
 
             ScreenedView screenedView = this.screenedView;  // Snapshot in case it changes on another thread while we are drawing.
             if (screenedView != null)
-                screenedView.Draw(this, grTarget, visRect, minResolution, GetColorConverter(), throwOnCancel);
+                screenedView.Draw(this, grTarget, visRect, minResolution, colorModel.GetColorConverter(), throwOnCancel);
             else
                 DrawPaletteStack(grTarget, visRect, minResolution, throwOnCancel);
 
             if (throwOnCancel != null) { throwOnCancel(); }
             DrawPrintAreaOutline(grTarget, visRect);
+
+            if (screenedView == null && renderingMode == RenderingMode.PaletteColorOrder)
+                TakeOutHiddenDisplayColorants(grTarget, visRect);
         }
 
-        // The color converter of the color model.
-        private IColorConverter GetColorConverter()
+        // Take the hidden colorants of the display out of the finished drawing, the paper and the images included. Red,
+        // green and blue mix apart from each other, so the drawing is darkened with a light that has the others at full
+        // tone.
+        private void TakeOutHiddenDisplayColorants(IGraphicsTarget grTarget, RectangleF visRect)
         {
-            Debug.Assert(colorModel == ColorModel.CMYK || colorModel == ColorModel.RGB);
-            return (colorModel == ColorModel.CMYK) ? (IColorConverter) SwopColorConverter.Instance : (IColorConverter) DefaultColorConverter.Instance;
+            float[] light = Colorant.DisplayColorants.Select(colorant => hiddenColorants.Contains(colorant) ? 0F : 1F).ToArray();
+            if (light.All(share => share == 1))
+                return;
+
+            object brush = new object();
+            grTarget.CreateSolidBrush(brush, new DisplayInkColor(CmykColor.FromRgb(light[0], light[1], light[2]), Ink.FromRgb("", light[0], light[1], light[2])));
+            grTarget.PushAntiAliasing(false);
+            grTarget.PushBlending(BlendMode.Darken);
+            grTarget.FillRectangle(brush, visRect);
+            grTarget.PopBlending();
+            grTarget.PopAntiAliasing();
         }
 
         // Draw the palette stack of the map and the course, with what they draw beside it, onto a graphics.
@@ -1034,7 +1060,8 @@ namespace PurplePen
         // grTarget: the target drawn onto.
         // minResolution: the smallest distance worth drawing, in map coordinates.
         // stack: the palette stack of the drawing, whose colorants the rendering mode Colorants shows unless they are
-        // hidden.
+        // hidden. The palette color order takes the hidden ones out of the finished drawing
+        // (TakeOutHiddenDisplayColorants).
         private RenderOptions CreateRenderOptions(IGraphicsTarget grTarget, float minResolution, PaletteStack stack)
         {
             RenderOptions renderOptions = new RenderOptions();

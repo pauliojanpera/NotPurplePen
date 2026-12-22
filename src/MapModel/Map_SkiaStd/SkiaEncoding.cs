@@ -86,7 +86,7 @@ namespace PurplePen.MapModel
             }
 
             try {
-                WriteContent(canvas, group, target.ConvertColor(group.Color.ColorValue), contentBlendMode, null);
+                WriteContent(canvas, group, target.ConvertColor(group.ColorValue), contentBlendMode, null);
             }
             finally {
                 canvas.RestoreToCount(saveCount);
@@ -247,7 +247,7 @@ namespace PurplePen.MapModel
 
             using (SKPaint brushPaint = new SKPaint())
             using (SKPath path = Skia_GraphicsTarget.GetPath(new List<GraphicsPathPart>(areaPath.Parts), area.FillRule)) {
-                brushPaint.Shader = MakePatternShader(tile, bitmapSize, turns ? null : placement, brushPaints, brushes);
+                brushPaint.Shader = MakePatternShader(tile, bitmapSize, writer.Color, turns ? null : placement, brushPaints, brushes);
                 brushPaint.IsAntialias = writer.AntiAlias;
                 brushPaint.BlendMode = writer.BlendMode;
                 canvas.Save();
@@ -267,14 +267,15 @@ namespace PurplePen.MapModel
         // with it.
         // tile: the pattern tile.
         // bitmapSize: the size of the bitmap.
+        // color: the color of the glyph parts of the tile.
         // outer: the outer step of the matrix of the shader, or null for none.
         // brushPaints: the pattern brushes of the group, by tile and size of bitmap.
         // brushes: the objects of the pattern brushes, which are disposed after the group.
-        private SKShader MakePatternShader(PatternTile tile, Size bitmapSize, Matrix outer, Dictionary<(PatternTile, int, int), PatternBrush> brushPaints, List<IDisposable> brushes)
+        private SKShader MakePatternShader(PatternTile tile, Size bitmapSize, SKColor color, Matrix outer, Dictionary<(PatternTile, int, int), PatternBrush> brushPaints, List<IDisposable> brushes)
         {
             PatternBrush brush;
             if (!brushPaints.TryGetValue((tile, bitmapSize.Width, bitmapSize.Height), out brush)) {
-                brush = MakePatternBrush(tile, bitmapSize, brushes);
+                brush = MakePatternBrush(tile, bitmapSize, color, brushes);
                 brushPaints.Add((tile, bitmapSize.Width, bitmapSize.Height), brush);
             }
             if (outer == null)
@@ -308,8 +309,9 @@ namespace PurplePen.MapModel
         // the bitmap with cubic sampling and turns it by the angle of the tile.
         // tile: the pattern tile.
         // bitmapSize: the size of the bitmap.
+        // color: the color of the glyph parts of the tile.
         // brushes: the list that gets the objects of the brush, which are disposed after the group.
-        private PatternBrush MakePatternBrush(PatternTile tile, Size bitmapSize, List<IDisposable> brushes)
+        private PatternBrush MakePatternBrush(PatternTile tile, Size bitmapSize, SKColor color, List<IDisposable> brushes)
         {
             int bitmapWidth = bitmapSize.Width, bitmapHeight = bitmapSize.Height;
             SizeF size = tile.Size;
@@ -325,7 +327,7 @@ namespace PurplePen.MapModel
                 tileCanvas.Translate((float)bitmapWidth / 2F, (float)bitmapHeight / 2F);
                 tileCanvas.Scale((float)bitmapWidth / size.Width, (float)bitmapHeight / size.Height);
 
-                using (ShapeWriter tileWriter = new ShapeWriter(tileCanvas, target.ConvertColor(GetColorOfTile(tile)), true, SKBlendMode.SrcOver, this))
+                using (ShapeWriter tileWriter = new ShapeWriter(tileCanvas, color, true, SKBlendMode.SrcOver, this))
                     tileWriter.Write(tile.ClippingObjects);
             }
 
@@ -356,13 +358,6 @@ namespace PurplePen.MapModel
                 Image = image;
                 Shader = shader;
             }
-        }
-
-        // The color of the glyph parts of a pattern tile: the color C of the palette color of its area pattern.
-        // tile: the pattern tile.
-        private static CmykColor GetColorOfTile(PatternTile tile)
-        {
-            return tile.Color.ColorValue;
         }
 
         // The font of a text run, which the encoding makes once for each family, size and effects.
@@ -443,6 +438,12 @@ namespace PurplePen.MapModel
             public SKCanvas Canvas
             {
                 get { return canvas; }
+            }
+
+            // The color of the shapes.
+            public SKColor Color
+            {
+                get { return color; }
             }
 
             // Whether the shapes are antialiased.

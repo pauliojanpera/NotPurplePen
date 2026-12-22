@@ -11,7 +11,9 @@ namespace PurplePen.Graphics2D
     public interface IPdfWriter
     {
         // Create a PDF document writer to write a PDF.
-        IPdfDocumentWriter CreateDocument(string fileName, string title, bool cmykMode);
+        // cmykMode: whether the document has the CMYK values of the colors, or RGB values.
+        // colorConverter: gives the RGB values of a document in RGB, or null for the plain conversion.
+        IPdfDocumentWriter CreateDocument(string fileName, string title, bool cmykMode, IColorConverter colorConverter = null);
 
         // Test whether we can read a page of a PDF. Returns true if we can, false if not.
         bool CanReadPdfPage(string pdfImport, int pageImport);

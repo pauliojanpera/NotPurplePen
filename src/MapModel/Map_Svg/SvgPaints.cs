@@ -4,10 +4,10 @@ using PurplePen.Graphics2D;
 
 namespace PurplePen.MapModel
 {
-    // Writes the declarations that paint a fill or a stroke with a color (COL-1 to COL-6). The sRGB value comes from the
-    // color converter of the chosen color model. Under the CMYK color model the color is declared a second time, as
-    // the same sRGB followed by icc-color() with the map's CMYK values: a browser, which rejects that declaration,
-    // keeps the first, and a print tool reads the second.
+    // Writes the declarations that paint a fill or a stroke with a color (COL-1 to COL-6). The sRGB value is the color in
+    // which a display shows the color (CmykColor.ToDisplayColor). Under the CMYK color model the color is declared a
+    // second time, as the same sRGB followed by icc-color() with the map's CMYK values: a browser, which rejects that
+    // declaration, keeps the first, and a print tool reads the second.
     public sealed class SvgPaints
     {
         // The name of the device CMYK profile that icc-color() refers to, which is also the id of its declaration: the
@@ -60,7 +60,7 @@ namespace PurplePen.MapModel
         // color: the color.
         public string Paint(string property, CmykColor color)
         {
-            string rgb = FormatRgb(colorConverter.ToColor(color));
+            string rgb = FormatRgb(color.ToDisplayColor(colorConverter));
             StringBuilder declarations = new StringBuilder();
             declarations.Append(property).Append(':').Append(rgb);
             if (declaresCmykColors) {
