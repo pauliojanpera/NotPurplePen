@@ -202,7 +202,7 @@ namespace PurplePenViewModels.Tests
         {
             return Directory.GetFiles(folder).ToDictionary(file => Path.GetFileName(file), file => {
                 byte[] content = File.ReadAllBytes(file);
-                return (Path.GetExtension(file) is ".xml" or ".pdf") ? Regex.Replace(Encoding.UTF8.GetString(content), "createTime=\"[^\"]*\"|<ModifyDate.*?</ModifyDate>", "")
+                return (Path.GetExtension(file) is ".xml" or ".pdf") ? Regex.Replace(Encoding.UTF8.GetString(content), "createTime=\"[^\"]*\"|<ModifyDate.*?</ModifyDate>", "", RegexOptions.Singleline)
                                                                       : Convert.ToBase64String(content);
             });
         }

@@ -1739,6 +1739,9 @@
   <data name="MainFrame_platePrintingMenu_Text" xml:space="preserve">
     <value>Levypaino</value>
   </data>
+  <data name="MainFrame_colorantsMenu_Text" xml:space="preserve">
+    <value>Väriaineet</value>
+  </data>
   <data name="MainFrame_cyanColorantMenu_Text" xml:space="preserve">
     <value>Syaani</value>
   </data>

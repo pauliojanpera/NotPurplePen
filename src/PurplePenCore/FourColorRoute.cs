@@ -38,7 +38,8 @@ namespace PurplePen
         private readonly DepthReductionMethod[] methodsWithoutPaletteColor;
 
         // Make the route of a page.
-        // mapDisplay: the map display, which the route draws as it is now, at full intensity.
+        // mapDisplay: the map display, which the route draws as it is now, at full intensity. A process colorant that it hides
+        //   has no bits, and the others have the same bits as without hidden colorants.
         // device: the device. A process colorant that it does not print has no bits.
         // page: the page on the map.
         // scaleRatio: the ratio of the print scale to the map scale (CourseView.ScaleRatio).
@@ -49,7 +50,7 @@ namespace PurplePen
             this.device = device;
             this.mapDisplay = mapDisplay.CloneToFullIntensity();
             this.mapDisplay.ColoringTechnique = ColoringTechnique.LaserPrinting;
-            this.mapDisplay.HiddenColorants = Colorant.ProcessColorants.Except(device.Colorants).ToList();
+            this.mapDisplay.HiddenColorants = Colorant.ProcessColorants.Except(device.Colorants).Union(mapDisplay.HiddenColorants).ToList();
             this.mapDisplay.Printing = true;
             this.mapDisplay.AntiAliasWhenPrinting = false;
 

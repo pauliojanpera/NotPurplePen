@@ -15,7 +15,6 @@ using AvUtil;
 using PurplePen;
 using PurplePen.ViewModels;
 using System;
-using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Drawing;
 using System.Globalization;
@@ -109,37 +108,27 @@ namespace AvPurplePen.Views
             UpdateColorantItems();
         }
 
-        // The check boxes of the colorants below the item Plate Printing of the View menu, which UpdateColorantItems
-        // made.
-        private readonly List<NativeMenuItem> colorantItems = new List<NativeMenuItem>();
-
         // The colorants of the palette stack changed in the ViewModel: make their check boxes again.
         private void ViewModel_ColorantsChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
             UpdateColorantItems();
         }
 
-        // Make a check box for each colorant of the ViewModel (MainWindowViewModel.Colorants) below the item Plate
-        // Printing of the View menu, in place of those made before: NativeMenu has no items source. A check box shows
-        // whether the rendering mode Colorants shows the colorant, and is enabled in that mode. The process colorants
-        // have translated names, and the spot colorants the names that their maps give them.
+        // Make a check box for each colorant of the ViewModel (MainWindowViewModel.Colorants) in the submenu Colorants of
+        // the View menu, in place of those made before: NativeMenu has no items source. A check box tells whether the map
+        // display shows the colorant, and is visible while the drawing has the colorant. The process colorants have
+        // translated names, and the spot colorants the names that their maps give them.
         private void UpdateColorantItems()
         {
             NativeMenu? mainMenu = NativeMenu.GetMenu(this);
-            if (mainMenu == null)
-                return;
-            (NativeMenu? viewMenu, NativeMenuItem? colorantsItem) = FindMarkedItem(mainMenu, "colorants");
-            if (viewMenu == null || colorantsItem == null)
+            NativeMenu? colorantsMenu = (mainMenu != null) ? FindMarkedItem(mainMenu, "colorants")?.Menu : null;
+            if (colorantsMenu == null)
                 return;
 
-            foreach (NativeMenuItem item in colorantItems)
-                viewMenu.Items.Remove(item);
-            colorantItems.Clear();
-
+            colorantsMenu.Items.Clear();
             if (subscribedViewModel == null)
                 return;
 
-            int index = viewMenu.Items.IndexOf(colorantsItem);
             foreach (ColorantVisibility colorant in subscribedViewModel.Colorants) {
                 NativeMenuItem item = new NativeMenuItem() { ToggleType = MenuItemToggleType.CheckBox };
                 if (colorant.IsProcessColorant)
@@ -147,9 +136,8 @@ namespace AvPurplePen.Views
                 else
                     item.Header = colorant.Name;
                 item.Bind(NativeMenuItem.IsCheckedProperty, new Binding(nameof(ColorantVisibility.IsShown)) { Source = colorant, Mode = BindingMode.TwoWay });
-                item.Bind(NativeMenuItem.IsEnabledProperty, new Binding(nameof(MainWindowViewModel.ColorantsRenderingMode)) { Source = subscribedViewModel });
-                viewMenu.Items.Insert(++index, item);
-                colorantItems.Add(item);
+                item.Bind(NativeMenuItem.IsVisibleProperty, new Binding(nameof(ColorantVisibility.IsInDrawing)) { Source = colorant });
+                colorantsMenu.Items.Add(item);
             }
         }
 
@@ -160,23 +148,17 @@ namespace AvPurplePen.Views
             return "MainFrame_" + name.ToLowerInvariant() + "ColorantMenu_Text";
         }
 
-        // Find the item of a menu, or of its submenus, that has a mark (MenuMarks), and the menu that holds it.
+        // Find the item of a menu, or of its submenus, that has a mark (MenuMarks), or null.
         // menu: the menu.
         // mark: the mark.
-        private static (NativeMenu?, NativeMenuItem?) FindMarkedItem(NativeMenu menu, string mark)
+        private static NativeMenuItem? FindMarkedItem(NativeMenu menu, string mark)
         {
-            foreach (NativeMenuItemBase itemBase in menu.Items) {
-                if (itemBase is NativeMenuItem item) {
-                    if (MenuMarks.GetMark(item) == mark)
-                        return (menu, item);
-                    if (item.Menu != null) {
-                        (NativeMenu?, NativeMenuItem?) found = FindMarkedItem(item.Menu, mark);
-                        if (found.Item1 != null)
-                            return found;
-                    }
-                }
+            foreach (NativeMenuItem item in menu.Items.OfType<NativeMenuItem>()) {
+                NativeMenuItem? found = (MenuMarks.GetMark(item) == mark) ? item : (item.Menu != null) ? FindMarkedItem(item.Menu, mark) : null;
+                if (found != null)
+                    return found;
             }
-            return (null, null);
+            return null;
         }
 
         // Raised by the ViewModel when the current file has been closed but a new event could not be
