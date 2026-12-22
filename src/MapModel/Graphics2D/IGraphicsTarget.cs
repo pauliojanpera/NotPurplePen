@@ -96,8 +96,6 @@ namespace PurplePen.Graphics2D
     public interface IGraphicsBitmapLoader : IDisposable
     {
         IGraphicsBitmap ReadBitmapFromStream(Stream stream);
-
-        // Create a bitmap. A bitmap that begins with an opaque color can be opaque (IGraphicsBitmap.IsOpaque).
         IGraphicsBitmap CreateEmptyBitmap(int width, int height, System.Drawing.Color? initialColor = null);
     }
 
@@ -116,13 +114,6 @@ namespace PurplePen.Graphics2D
         // Resolution in dots per inch. Defaults to 96 if unknown.
         double HorizontalResolution { get; set; }
         double VerticalResolution { get; set; }
-
-        // Whether the bitmap has no alpha, so that each of its pixels is opaque. False when the backend does not tell, as by
-        // default.
-        bool IsOpaque
-        {
-            get { return false; }
-        }
 
         // Get the format this bitmap was loaded from, if read from stream/file.
         // Otherwise, return None. Return Other if format not in the enum, or Unknown
