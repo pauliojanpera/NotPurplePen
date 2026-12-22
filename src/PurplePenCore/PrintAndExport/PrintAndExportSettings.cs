@@ -94,6 +94,19 @@ namespace PurplePen
             return completed;
         }
 
+        // These settings, with the values of others in place of those that have not changed since these were loaded.
+        // loaded: these settings when they were loaded.
+        // others: the settings that have the other values.
+        public RouteSettings TakeUnchangedFrom(RouteSettings loaded, RouteSettings others)
+        {
+            RouteSettings settings = new RouteSettings();
+            foreach (PropertyInfo property in properties) {
+                object value = property.GetValue(this);
+                property.SetValue(settings, Equals(value, property.GetValue(loaded)) ? property.GetValue(others) : value);
+            }
+            return settings;
+        }
+
         public RouteSettings Clone()
         {
             return (RouteSettings)MemberwiseClone();
@@ -125,6 +138,17 @@ namespace PurplePen
         // The number of courses, without all the controls.
         public int CourseCount {
             get { return CourseIds.Count(id => id.IsNotNone); }
+        }
+
+        // The same courses, with or without all the controls.
+        // hasAllControls: whether all the controls are selected.
+        public CourseSelection WithAllControls(bool hasAllControls)
+        {
+            if (hasAllControls == HasAllControls)
+                return this;
+
+            IEnumerable<Id<Course>> courses = CourseIds.Where(id => id.IsNotNone);
+            return new CourseSelection((hasAllControls ? courses.Prepend(Id<Course>.None) : courses).ToArray(), IsAllCourses, VariationChoicesPerCourse);
         }
 
         // A selection of courses of an event.

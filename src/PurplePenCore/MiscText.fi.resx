@@ -694,4 +694,7 @@ Paina OK ja yritä etsiä karttatiedoston kopio tietokoneeltasi.</value>
   <data name="SubfolderIsNotRelative" xml:space="preserve">
     <value>Alikansio "{0}" ei ole polku valitusta kansiosta.</value>
   </data>
+  <data name="AnotherOutputHasTheFile" xml:space="preserve">
+    <value>Esiasetuksen toinen tuloste on kirjoittanut tiedoston "{0}".</value>
+  </data>
 </root>

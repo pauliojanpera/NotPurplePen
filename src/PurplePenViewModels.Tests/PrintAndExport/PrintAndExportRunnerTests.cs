@@ -46,6 +46,7 @@ namespace PurplePenViewModels.Tests
             runner = new PrintAndExportRunner(controller, new SymbolDB(Util.GetFileInAppDirectory("symbols.xml")), printing);
             openEvent.DeleteWrittenFiles();
             userInterface.Calls.Clear();
+            userInterface.Answers.Clear();
         }
 
         /// <summary>Closes the event.</summary>
@@ -155,6 +156,70 @@ namespace PurplePenViewModels.Tests
             result = await runner.RunAsync(request);
             Assert.That(result.Status, Is.EqualTo(PrintAndExportStatus.Completed));
             Assert.That(File.ReadAllText(file), Does.Contain("CourseData"));
+        }
+
+        /// <summary>Requests run in their order, and an error of one does not stop the next ones.</summary>
+        [Test]
+        public async Task ErrorDoesNotStopTheNextRequests()
+        {
+            PrintAndExportRequest[] requests = { CreateRequest(PrintContent.Courses), CreateRequest(PrintContent.Courses, PrintFormat.Pdf), CreateRequest(PrintContent.Courses, PrintFormat.IofXml) };
+            printing.Error = new IOException("no paper");
+            IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(requests);
+
+            Assert.That(results.Select(result => result.Status), Is.EqualTo(new[] { PrintAndExportStatus.Failed, PrintAndExportStatus.Completed, PrintAndExportStatus.Completed }));
+            Assert.That(results[0].Error.Message, Is.EqualTo("no paper"));
+            Assert.That(results.SelectMany(result => result.Files).Select(Path.GetFileName), Is.EqualTo(new[] { "Course 1.pdf", "GRC.xml" }));
+            Assert.That(results.SelectMany(result => result.Files), Has.All.Exist);
+            Assert.That(userInterface.Calls, Is.Empty);
+        }
+
+        /// <summary>When one of the requests would overwrite files and may not, none runs, and each result has the files of its request.</summary>
+        [Test]
+        public async Task NoRequestRunsWhenOneMayNotOverwriteItsFiles()
+        {
+            string file = Path.Combine(openEvent.Folder, "GRC.xml");
+            File.WriteAllText(file, "old");
+            PrintAndExportRequest[] requests = { CreateRequest(PrintContent.Courses, PrintFormat.Pdf), CreateRequest(PrintContent.Courses, PrintFormat.IofXml) };
+
+            IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(requests);
+            Assert.That(results.Select(result => result.Status), Has.All.EqualTo(PrintAndExportStatus.FilesExist));
+            Assert.That(results.Select(result => result.Files), Is.EqualTo(new[] { Array.Empty<string>(), new[] { file } }));
+            Assert.That(Path.Combine(openEvent.Folder, "Course 1.pdf"), Does.Not.Exist);
+            Assert.That(File.ReadAllText(file), Is.EqualTo("old"));
+
+            requests[1].CanOverwriteFiles = true;
+            results = await runner.RunAsync(requests);
+            Assert.That(results.Select(result => result.Status), Has.All.EqualTo(PrintAndExportStatus.Completed));
+            Assert.That(File.ReadAllText(file), Does.Contain("CourseData"));
+        }
+
+        /// <summary>A request that would overwrite a file of a request before it fails, also when it may overwrite files.</summary>
+        [Test]
+        public async Task RequestDoesNotOverwriteTheFilesOfAnother()
+        {
+            PrintAndExportRequest first = CreateRequest(PrintContent.Courses, PrintFormat.Pdf), second = CreateRequest(PrintContent.Courses, PrintFormat.Pdf), third = CreateRequest(PrintContent.Courses, PrintFormat.Pdf);
+            second.RouteSettings.ColorModel = ColorModel.RGB;
+            second.CanOverwriteFiles = true;
+            third.RouteSettings.Subfolder = "maps";
+            IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(new[] { first, second, third });
+
+            Assert.That(results.Select(result => result.Status), Is.EqualTo(new[] { PrintAndExportStatus.Completed, PrintAndExportStatus.Failed, PrintAndExportStatus.Completed }));
+            Assert.That(results[1].Error.Message, Is.EqualTo(string.Format(MiscText.AnotherOutputHasTheFile, results[0].Files.Single())));
+            Assert.That(File.ReadAllText(results[0].Files.Single()), Does.Contain("CMYK"));
+        }
+
+        /// <summary>When the user cancels a request, the next ones do not run, and their results tell it.</summary>
+        [Test]
+        public async Task CancellingStopsTheNextRequests()
+        {
+            PrintAndExportRequest[] requests = { CreateRequest(PrintContent.Courses, PrintFormat.IofXml), CreateRequest(PrintContent.Courses, PrintFormat.Pdf), CreateRequest(PrintContent.Courses, PrintFormat.Gpx) };
+            requests[1].ShowsProgress = true;
+            userInterface.Answers.Add(nameof(IUserInterface.UpdateProgressDialog), true);
+            IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(requests);
+
+            Assert.That(results.Select(result => result.Status), Is.EqualTo(new[] { PrintAndExportStatus.Completed, PrintAndExportStatus.Failed, PrintAndExportStatus.Failed }));
+            Assert.That(results.Skip(1).Select(result => result.Error.Message), Has.All.EqualTo(MiscText.CancelledByUser));
+            Assert.That(Directory.GetFiles(openEvent.Folder).Select(Path.GetExtension), Does.Contain(".xml").And.Not.Contain(".gpx"));
         }
 
         /// <summary>The preview draws the pages that the request prints, and one copy of them.</summary>
@@ -343,17 +408,22 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// A user interface that keeps the names of the calls to it, and answers them with the default of their type.
+        /// A user interface that keeps the names of the calls to it, and answers them with the default of their type or as a test tells.
         /// </summary>
         public class RecordingUserInterface : DispatchProxy
         {
             /// <summary>The names of the calls.</summary>
             public List<string> Calls { get; } = new List<string>();
 
+            /// <summary>The answers to some calls by their names.</summary>
+            public Dictionary<string, object> Answers { get; } = new Dictionary<string, object>();
+
             /// <inheritdoc/>
             protected override object? Invoke(MethodInfo? method, object?[]? arguments)
             {
                 Calls.Add(method!.Name);
+                if (Answers.TryGetValue(method.Name, out object? answer))
+                    return answer;
                 Type type = method.ReturnType;
                 if (type == typeof(Task))
                     return Task.CompletedTask;

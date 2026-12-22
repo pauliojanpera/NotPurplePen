@@ -160,6 +160,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Another output of the preset has written the file "{0}"..
+        /// </summary>
+        public static string AnotherOutputHasTheFile {
+            get {
+                return ResourceManager.GetString("AnotherOutputHasTheFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to course setting for orienteering.
         /// </summary>
         public static string AppSubtitle {

@@ -29,8 +29,9 @@ namespace PurplePen
         public string NewEventMapStandard = "2017";
         public string NewEventDescriptionStandard = "2018";
         public string LiveloxSettings;
-        public string PublishTargetFolder;
+        public string PublishTargetFolder;      // The folder of the dialog that published the courses, which PrintAndExportPresets takes over.
         public JsonNode PrintAndExport;     // The last choices of the print and export dialog (PrintAndExportMemory).
+        public JsonNode PrintAndExportPresets;      // The presets of the print and export dialog (PrintAndExportPresets).
 
         public static UserSettings Current;
 
