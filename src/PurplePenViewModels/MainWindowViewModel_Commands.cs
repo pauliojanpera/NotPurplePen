@@ -690,8 +690,9 @@ namespace PurplePen.ViewModels
         public ObservableCollection<ColorantVisibility> Colorants { get; } = new();
 
         // Make the colorants of the View menu the colorants of the palette stack of the map display, the process
-        // colorants first, each checked unless the map display hides it, and enabled when the drawing of the map display
-        // has it. The list changes only when the colorants change.
+        // colorants first, each checked unless the map display hides it, and in the submenu while the drawing of the map
+        // display has it. The list changes only when the colorants change, so it keeps the choices of the colorants that the
+        // present drawing does not have.
         private void UpdateColorants()
         {
             IReadOnlyList<Colorant> colorants = (MapDisplay != null) ? MapDisplay.Colorants : Colorant.ProcessColorants;

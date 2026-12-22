@@ -35,8 +35,8 @@ namespace PurplePen.ViewModels
         [ObservableProperty]
         private bool isShown;
 
-        // Whether the drawing of the map display has the colorant, so that the user can show and hide it
-        // (MapDisplay.IsInDrawing).
+        // Whether the drawing of the map display has the colorant (MapDisplay.IsInDrawing). The submenu has the check boxes
+        // of these colorants only.
         [ObservableProperty]
         private bool isInDrawing;
 

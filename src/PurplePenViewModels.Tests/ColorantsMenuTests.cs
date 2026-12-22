@@ -13,9 +13,9 @@ using PurplePen.ViewModels;
 namespace PurplePenViewModels.Tests
 {
     /// <summary>
-    /// Tests that the submenu has the colorants of the map, that a check box shows and hides its colorant, and in which views it
-    /// is enabled. The view model of the main window drives a controller on an event whose map has spot colorants, and the
-    /// tests update the view model as the application does when it is idle.
+    /// Tests which colorants the submenu has in each view, and that a check box shows and hides its colorant. The view model of
+    /// the main window drives a controller on an event whose map has spot colorants, and the tests update the view model as the
+    /// application does when it is idle.
     /// </summary>
     [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
     public class ColorantsMenuTests
@@ -55,30 +55,33 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The check boxes are enabled for the colorants that the drawing has: each colorant in Plate Printing, the process
-        /// colorants of the target device in Screened Laser Printing, and none in Palette Color Order.
+        /// The submenu has the colorants that the drawing has: each colorant in Plate Printing, the process colorants of the
+        /// target device in Screened Laser Printing, and none in Palette Color Order.
         /// </summary>
         [Test]
-        public void CheckBoxesOfTheColorantsInTheDrawingAreEnabled()
+        public void SubmenuHasTheColorantsInTheDrawing()
         {
             string[] all = viewModel.Colorants.Select(item => item.Name).ToArray();
-            AssertEnabled("Plate Printing", all);
+            AssertInSubmenu("Plate Printing", all);
 
             viewModel.ShowScreenedViewCommand.Execute(null);
-            AssertEnabled("Screened Laser Printing", processColorants);
+            AssertInSubmenu("Screened Laser Printing", processColorants);
 
             UserSettings.Current.TargetDeviceProfile = DeviceProfiles.Write(new DeviceProfile("Mustavalko", 600, 600, new[] { Colorant.Black }));
             viewModel.ShowScreenedViewCommand.Execute(null);
-            AssertEnabled("Screened Laser Printing on a device with black", "Black");
+            AssertInSubmenu("Screened Laser Printing on a device with black", "Black");
 
             viewModel.SetPaletteColorOrderCommand.Execute(null);
-            AssertEnabled("Palette Color Order");
+            AssertInSubmenu("Palette Color Order");
 
             viewModel.SetColorantsCommand.Execute(null);
-            AssertEnabled("Plate Printing again", all);
+            AssertInSubmenu("Plate Printing again", all);
         }
 
-        /// <summary>A check box hides its colorant from the map display and shows it again, and the choice is the same in each view.</summary>
+        /// <summary>
+        /// A check box hides its colorant from the map display and shows it again. The choice is the same in each view, and that
+        /// of a spot colorant stays while the submenu does not have it.
+        /// </summary>
         [Test]
         public void CheckBoxHidesItsColorantInEachView()
         {
@@ -98,8 +101,8 @@ namespace PurplePenViewModels.Tests
             Assert.That(viewModel.Colorants.Where(item => !item.IsShown), Is.EqualTo(new[] { spotColorant }));
         }
 
-        // Check which colorants have an enabled check box, after an update.
-        private void AssertEnabled(string view, params string[] names)
+        // Check which colorants the submenu has, after an update.
+        private void AssertInSubmenu(string view, params string[] names)
         {
             viewModel.UpdateStateOnIdle();
             Assert.That(viewModel.Colorants.Where(item => item.IsInDrawing).Select(item => item.Name), Is.EqualTo(names), view);

@@ -115,8 +115,8 @@ namespace AvPurplePen.Views
         }
 
         // Make a check box for each colorant of the ViewModel (MainWindowViewModel.Colorants) in the submenu Colorants of
-        // the View menu, in place of those made before: NativeMenu has no items source. A check box shows whether the map
-        // display shows the colorant, and is enabled when the drawing has the colorant. The process colorants have
+        // the View menu, in place of those made before: NativeMenu has no items source. A check box tells whether the map
+        // display shows the colorant, and is visible while the drawing has the colorant. The process colorants have
         // translated names, and the spot colorants the names that their maps give them.
         private void UpdateColorantItems()
         {
@@ -136,7 +136,7 @@ namespace AvPurplePen.Views
                 else
                     item.Header = colorant.Name;
                 item.Bind(NativeMenuItem.IsCheckedProperty, new Binding(nameof(ColorantVisibility.IsShown)) { Source = colorant, Mode = BindingMode.TwoWay });
-                item.Bind(NativeMenuItem.IsEnabledProperty, new Binding(nameof(ColorantVisibility.IsInDrawing)) { Source = colorant });
+                item.Bind(NativeMenuItem.IsVisibleProperty, new Binding(nameof(ColorantVisibility.IsInDrawing)) { Source = colorant });
                 colorantsMenu.Items.Add(item);
             }
         }
