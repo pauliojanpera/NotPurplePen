@@ -617,6 +617,80 @@ namespace PurplePen.MapModel.Tests
             CollectionAssert.AreEqual(colors.Skip(1).Select(DescribeComponents), ColorsTopFirst(ocadMap).Skip(1).Select(DescribeComponents));
         }
 
+        // The elements of the colors of a Mapper file, in the order of the file, the top one first.
+        static List<XmlElement> ReadColorElements(string path)
+        {
+            XmlDocument document = new XmlDocument();
+            document.Load(path);
+            return document.GetElementsByTagName("color").Cast<XmlElement>().ToList();
+        }
+
+        // The values of an element of a Mapper file.
+        static string DescribeValues(XmlElement element, params string[] names)
+        {
+            return string.Join(",", names.Select(name => Number(float.Parse(element.GetAttribute(name), CultureInfo.InvariantCulture))));
+        }
+
+        // The element of a color that has a name, for example cmyk or rgb.
+        static XmlElement ValueElement(XmlElement color, string name)
+        {
+            return color.GetElementsByTagName(name).Cast<XmlElement>().Single();
+        }
+
+        // The CMYK value and the RGB value of the element of a color, each with the method that gives it. The RGB value is
+        // left out when it is derived.
+        static string DescribeColorElement(XmlElement color)
+        {
+            XmlElement cmyk = ValueElement(color, "cmyk"), rgb = ValueElement(color, "rgb");
+            return string.Format("{0}: cmyk {1} {2}, rgb {3}{4}", color.GetAttribute("name"), cmyk.GetAttribute("method"), DescribeValues(color, "c", "m", "y", "k"),
+                                 rgb.GetAttribute("method"), rgb.GetAttribute("method") == "custom" ? " " + DescribeValues(rgb, "r", "g", "b") : "");
+        }
+
+        // The Mapper files have each way in which Mapper gives a CMYK value and an RGB value: custom, from the spot colors,
+        // and the RGB value from the CMYK value.
+        [TestCase(MapperMap)]
+        [TestCase("openmapper\\GeorefTemplate.omap")]
+        [TestCase("openmapper\\HG_Mar28.omap")]
+        [TestCase("openmapper\\NSeattleCollege.omap")]
+        public void MapperFileKeepsWhichInksAreGivenAndWhichAreDerived(string fileName)
+        {
+            List<XmlElement> elements = ReadColorElements(TestUtil.GetTestFile(fileName));
+            Map map = LoadMap(fileName);
+            List<SymColor> colors = ColorsTopFirst(map).Skip(1).ToList();  // without registration black.
+            Assert.AreEqual(elements.Count, colors.Count);
+
+            Dictionary<string, string> sourcesOfMethods = new Dictionary<string, string> { { "custom", "given" }, { "spotcolor", "PlatePrinting" }, { "cmyk", "LaserPrinting" } };
+            for (int i = 0; i < elements.Count; ++i) {
+                XmlElement rgb = ValueElement(elements[i], "rgb");
+                string rgbMethod = rgb.GetAttribute("method");
+                Assert.AreEqual("LaserPrinting " + sourcesOfMethods[ValueElement(elements[i], "cmyk").GetAttribute("method")] + ", Display " + sourcesOfMethods[rgbMethod],
+                                DescribeSources(colors[i]), colors[i].Name);
+                if (rgbMethod == "custom")
+                    AssertInk(colors[i], ColoringTechnique.Display, "Red", rgb.GetAttribute("r"), "Green", rgb.GetAttribute("g"), "Blue", rgb.GetAttribute("b"));
+            }
+
+            string path = WriteMap(map, fileName, Format(MapFileFormatKind.OpenMapper, 9));
+            CollectionAssert.AreEqual(elements.Select(DescribeColorElement), ReadColorElements(path).Select(DescribeColorElement));
+        }
+
+        [Test]
+        public void MapperColorCanDeriveItsCmykValueFromItsRgbValue()
+        {
+            Map map = new Map(new GDIPlus_TextMetrics(), null);
+            using (map.Write()) {
+                SymColor color = new SymColor("Green", 0, 0.76F, 0, 0.91F, 0, false);
+                color.SetInk(Ink.FromRgb("Green", 0.24F, 1, 0.09F));
+                color.DeriveInk(ColoringTechnique.LaserPrinting, ColoringTechnique.Display);
+                map.AddColor(color);
+            }
+
+            string path = WriteMap(map, MapperMap, Format(MapFileFormatKind.OpenMapper, 9));
+            Assert.AreEqual("Green: cmyk rgb 0.76,0,0.91,0, rgb custom 0.24,1,0.09", DescribeColorElement(ReadColorElements(path).Single()));
+            SymColor read = ColorNamed(ReadMap(path), "Green");
+            Assert.AreEqual("LaserPrinting Display, Display given", DescribeSources(read));
+            AssertCmyk(read, 0.76F, 0, 0.91F, 0);
+        }
+
         [Test]
         public void MapperExportNumbersColorsByPlace()
         {
@@ -625,25 +699,21 @@ namespace PurplePen.MapModel.Tests
             string fileName = Path.ChangeExtension(TestUtil.GetTestFile(MapperMap), null) + " places_temp.omap";
             InputOutput.WriteFile(fileName, map, Format(MapFileFormatKind.OpenMapper, 9));
 
-            XmlDocument document = new XmlDocument();
-            document.Load(fileName);
-            XmlNamespaceManager namespaces = new XmlNamespaceManager(document.NameTable);
-            namespaces.AddNamespace("m", document.DocumentElement.NamespaceURI);
-            List<XmlElement> colorElements = document.SelectNodes("/m:map/m:colors/m:color", namespaces).Cast<XmlElement>().ToList();
+            List<XmlElement> colorElements = ReadColorElements(fileName);
 
             Assert.AreEqual(74, colorElements.Count);
             for (int place = 0; place < colorElements.Count; ++place)
                 Assert.AreEqual(place.ToString(CultureInfo.InvariantCulture), colorElements[place].GetAttribute("priority"));
 
-            foreach (XmlElement component in document.SelectNodes("//m:component", namespaces)) {
+            foreach (XmlElement component in colorElements.SelectMany(element => element.GetElementsByTagName("component").Cast<XmlElement>())) {
                 int spotColor = int.Parse(component.GetAttribute("spotcolor"), CultureInfo.InvariantCulture);
-                Assert.IsNotNull(colorElements[spotColor].SelectSingleNode("m:spotcolors/m:namedcolor", namespaces));
+                Assert.AreEqual(1, colorElements[spotColor].GetElementsByTagName("namedcolor").Count);
             }
 
             XmlElement brown50 = colorElements.First(element => element.GetAttribute("name") == "Ruskea 50% - Aluekohde");
-            Assert.AreEqual("true", ((XmlElement) brown50.SelectSingleNode("m:spotcolors", namespaces)).GetAttribute("knockout"));
+            Assert.AreEqual("true", ValueElement(brown50, "spotcolors").GetAttribute("knockout"));
             XmlElement brown = colorElements.Single(element => element.GetAttribute("name") == "Ruskea 100%  - Pistekohde");
-            Assert.IsNull(brown.SelectSingleNode("m:spotcolors", namespaces));
+            Assert.AreEqual(0, brown.GetElementsByTagName("spotcolors").Count);
         }
     }
 }

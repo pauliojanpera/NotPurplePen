@@ -232,6 +232,14 @@ namespace PurplePen.MapModel
                 omColor.m = color.CmykColor.Magenta;
                 omColor.y = color.CmykColor.Yellow;
                 omColor.k = color.CmykColor.Black;
+                omColor.cmykMethod = GetMethodOfInk(color, ColoringTechnique.LaserPrinting);
+                omColor.rgbMethod = GetMethodOfInk(color, ColoringTechnique.Display);
+                if (omColor.rgbMethod == OpenMapperColor.Custom) {
+                    Ink displayInk = color.GetInk(ColoringTechnique.Display);
+                    omColor.r = displayInk.ShareOf(Colorant.Red);
+                    omColor.g = displayInk.ShareOf(Colorant.Green);
+                    omColor.b = displayInk.ShareOf(Colorant.Blue);
+                }
                 omColor.opacity = color.Opacity;
                 omColor.knockout = !color.OverPrint;  // Knockout is the opposite of overprint.
 
@@ -261,6 +269,24 @@ namespace PurplePen.MapModel
             }
 
             xmlWriter.WriteEndElement();  // </colors>
+        }
+
+        // The method of the CMYK value or the RGB value of a Mapper color: where its ink comes from.
+        // color: the palette color.
+        // coloringTechnique: the coloring technique of the ink: laser printing for the CMYK value, and the display for the
+        //   RGB value.
+        private static string GetMethodOfInk(SymColor color, ColoringTechnique coloringTechnique)
+        {
+            switch (color.GetInkSource(coloringTechnique)) {
+                case ColoringTechnique.LaserPrinting:
+                    return OpenMapperColor.FromCmyk;
+                case ColoringTechnique.PlatePrinting:
+                    return OpenMapperColor.FromSpotColors;
+                case ColoringTechnique.Display:
+                    return OpenMapperColor.FromRgb;
+                default:
+                    return OpenMapperColor.Custom;
+            }
         }
 
         // Make a Mapper color the given spot colorant as such.
