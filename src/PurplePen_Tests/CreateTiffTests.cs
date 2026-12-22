@@ -528,20 +528,20 @@ namespace PurplePen.Tests
             Assert.IsFalse(controller.CreateBitmapFiles(settings));
             StringAssert.Contains(ui.output.ToString(), "at most 9984 × 9472 samples, and this page needs 1020");
             StringAssert.Contains(ui.output.ToString(), "Make the print area smaller.");
-            Assert.IsFalse(ui.output.ToString().Contains("Auto rotate"));
+            Assert.IsFalse(ui.output.ToString().Contains("Turn it to portrait"));
             Assert.IsFalse(File.Exists(fileName));
             Directory.Delete(settings.outputDirectory, true);
         }
 
         [TestMethod]
-        public async Task TiffThatFitsTurnedNamesAutoRotate()
+        public async Task TiffThatFitsTurnedTellsToTurnIt()
         {
             // An A4 page across is 14032 × 4961 samples, and turned to portrait 9922 × 7016.
             await LoadEvent();
             string fileName = Path.Combine(Path.GetTempPath(), "a4-across-" + Environment.ProcessId + ".tif");
             ApplicationException refusal = Assert.ThrowsExactly<ApplicationException>(
                 () => new ExportBitmap(controller.MapDisplay.CloneToFullIntensity()).CreateSeparatedTiff(fileName, new RectangleF(0, 100, 297, 210), null, 1.0F, false));
-            StringAssert.Contains(refusal.Message, "this page needs 14032 × 4961. Turn it to portrait with Auto rotate, or make the print area smaller.");
+            StringAssert.Contains(refusal.Message, "this page needs 14032 × 4961. Turn it to portrait, or make the print area smaller.");
             Assert.IsFalse(File.Exists(fileName));
         }
 

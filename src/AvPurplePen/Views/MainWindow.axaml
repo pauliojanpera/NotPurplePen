@@ -55,7 +55,7 @@
     <Window.KeyBindings>
         <KeyBinding Gesture="{OnPlatform Default='Ctrl+O', macOS='Cmd+O'}" Command="{Binding FileOpenPurplePenFileCommand}"/>
         <KeyBinding Gesture="{OnPlatform Default='Ctrl+S', macOS='Cmd+S'}" Command="{Binding SaveCommand}"/>
-        <KeyBinding Gesture="{OnPlatform Default='Ctrl+P', macOS='Cmd+P'}" Command="{Binding PrintDescriptionsCommand}"/>
+        <KeyBinding Gesture="{OnPlatform Default='Ctrl+P', macOS='Cmd+P'}" Command="{Binding PrintAndExportCommand}" CommandParameter="{x:Static vm:PrintAndExportStart.PrintDescriptions}"/>
         <KeyBinding Gesture="{OnPlatform Default='Ctrl+Z', macOS='Cmd+Z'}" Command="{Binding UndoCommand}"/>
         <KeyBinding Gesture="{OnPlatform Default='Ctrl+Y', macOS='Cmd+Y'}" Command="{Binding RedoCommand}"/>
         <KeyBinding Gesture="Delete" Command="{Binding DeleteSelectionCommand}"/>
@@ -125,30 +125,34 @@
                     <NativeMenuItem Header="{resx:Localize MainFrame_saveAsMenu_Text}" Command="{Binding SaveAsCommand}"
                                     Icon="/Assets/Toolbar/noIcon.png"/>
                     <NativeMenuItemSeparator/>
-                    <NativeMenuItem Header="{Binding CreateOcadFilesCommandName}" Command="{Binding CreateOcadFilesCommand}"/>
-                    <NativeMenuItem Header="{resx:Localize MainFrame_createImageFilesMenu_Text}" Command="{Binding CreateImageFilesCommand}"/>
-                    <NativeMenuItem Header="{resx:Localize MainFrame_createSvgFilesMenu_Text}" Command="{Binding CreateCourseSvgCommand}"/>
+                    <!-- The print and export dialog. The commands below other than the publishing open it with their content and
+                         destination (PrintAndExportStart). -->
+                    <NativeMenuItem Header="{resx:Localize MainFrame_printAndExportMenu_Text}" Command="{Binding PrintAndExportCommand}"/>
+                    <NativeMenuItemSeparator/>
+                    <NativeMenuItem Header="{Binding CreateOcadFilesCommandName}" Command="{Binding PrintAndExportCommand}" CommandParameter="{x:Static vm:PrintAndExportStart.CourseMapFiles}"/>
+                    <NativeMenuItem Header="{resx:Localize MainFrame_createImageFilesMenu_Text}" Command="{Binding PrintAndExportCommand}" CommandParameter="{x:Static vm:PrintAndExportStart.CourseImages}"/>
+                    <NativeMenuItem Header="{resx:Localize MainFrame_createSvgFilesMenu_Text}" Command="{Binding PrintAndExportCommand}" CommandParameter="{x:Static vm:PrintAndExportStart.CourseSvg}"/>
                     <NativeMenuItem Header="{resx:Localize MainFrame_createPDFsMenu_Text}">
                         <NativeMenu>
-                            <NativeMenuItem Header="{resx:Localize MainFrame_createDescriptionPdfMenu_Text}" Command="{Binding CreateDescriptionPdfCommand}"/>
-                            <NativeMenuItem Header="{resx:Localize MainFrame_createPunchcardPdfMenu_Text}" Command="{Binding CreatePunchcardPdfCommand}"/>
-                            <NativeMenuItem Header="{resx:Localize MainFrame_createCoursePdfMenu_Text}" Command="{Binding CreateCoursePdfCommand}"/>
+                            <NativeMenuItem Header="{resx:Localize MainFrame_createDescriptionPdfMenu_Text}" Command="{Binding PrintAndExportCommand}" CommandParameter="{x:Static vm:PrintAndExportStart.DescriptionPdf}"/>
+                            <NativeMenuItem Header="{resx:Localize MainFrame_createPunchcardPdfMenu_Text}" Command="{Binding PrintAndExportCommand}" CommandParameter="{x:Static vm:PrintAndExportStart.PunchCardPdf}"/>
+                            <NativeMenuItem Header="{resx:Localize MainFrame_createCoursePdfMenu_Text}" Command="{Binding PrintAndExportCommand}" CommandParameter="{x:Static vm:PrintAndExportStart.CoursePdf}"/>
                         </NativeMenu>
                     </NativeMenuItem>
                     <NativeMenuItem Header="{resx:Localize MainFrame_createRouteReviewFilesToolStripMenuItem_Text}">
                         <NativeMenu>
-                            <NativeMenuItem Header="{resx:Localize MainFrame_createRouteGadgetFilesMenu_Text}" Command="{Binding CreateRouteGadgetFilesCommand}"/>
+                            <NativeMenuItem Header="{resx:Localize MainFrame_createRouteGadgetFilesMenu_Text}" Command="{Binding PrintAndExportCommand}" CommandParameter="{x:Static vm:PrintAndExportStart.RouteGadget}"/>
                         </NativeMenu>
                     </NativeMenuItem>
-                    <NativeMenuItem Header="{resx:Localize MainFrame_createXmlMenu_Text}" Command="{Binding CreateXmlCommand}"/>
-                    <NativeMenuItem Header="{resx:Localize MainFrame_createGPXFileMenu_Text}" Command="{Binding CreateGpxCommand}"/>
-                    <NativeMenuItem Header="{resx:Localize MainFrame_createKMLFileMenu_Text}" Command="{Binding CreateKmlFilesCommand}"/>
+                    <NativeMenuItem Header="{resx:Localize MainFrame_createXmlMenu_Text}" Command="{Binding PrintAndExportCommand}" CommandParameter="{x:Static vm:PrintAndExportStart.IofXml}"/>
+                    <NativeMenuItem Header="{resx:Localize MainFrame_createGPXFileMenu_Text}" Command="{Binding PrintAndExportCommand}" CommandParameter="{x:Static vm:PrintAndExportStart.Gpx}"/>
+                    <NativeMenuItem Header="{resx:Localize MainFrame_createKMLFileMenu_Text}" Command="{Binding PrintAndExportCommand}" CommandParameter="{x:Static vm:PrintAndExportStart.Kml}"/>
                     <NativeMenuItem Header="{resx:Localize MainFrame_publishCoursesMenu_Text}" Command="{Binding PublishCoursesCommand}"
                                     Icon="/Assets/Toolbar/publishCourses.png"/>
                     <NativeMenuItemSeparator/>
-                    <NativeMenuItem Header="{resx:Localize MainFrame_printDescriptionsMenu_Text}" Gesture="{OnPlatform Default='Ctrl+P', macOS='Cmd+P'}" Command="{Binding PrintDescriptionsCommand}"/>
-                    <NativeMenuItem Header="{resx:Localize MainFrame_printPunchCardsMenu_Text}" Command="{Binding PrintPunchCardsCommand}"/>
-                    <NativeMenuItem Header="{resx:Localize MainFrame_printCoursesMenu_Text}" Command="{Binding PrintCoursesCommand}"/>
+                    <NativeMenuItem Header="{resx:Localize MainFrame_printDescriptionsMenu_Text}" Gesture="{OnPlatform Default='Ctrl+P', macOS='Cmd+P'}" Command="{Binding PrintAndExportCommand}" CommandParameter="{x:Static vm:PrintAndExportStart.PrintDescriptions}"/>
+                    <NativeMenuItem Header="{resx:Localize MainFrame_printPunchCardsMenu_Text}" Command="{Binding PrintAndExportCommand}" CommandParameter="{x:Static vm:PrintAndExportStart.PrintPunchCards}"/>
+                    <NativeMenuItem Header="{resx:Localize MainFrame_printCoursesMenu_Text}" Command="{Binding PrintAndExportCommand}" CommandParameter="{x:Static vm:PrintAndExportStart.PrintCourses}"/>
                     <NativeMenuItem Header="{resx:Localize MainFrame_setPrintAreaMenu_Text}">
                         <NativeMenu>
                             <NativeMenuItem Header="{resx:Localize MainFrame_printAreaThisPartMenu_Text}" IsVisible="{Binding IsVisibleSetPrintAreaThisPart}" Command="{Binding SetPrintAreaThisPartCommand}"/>

@@ -138,15 +138,13 @@ namespace PurplePen
         public void CreateSeparatedTiff(string fileName, RectangleF rect, CoordinateMapper mapperForWorldFile, float scaleRatio = 1.0F, bool autoRotate = false,
                                         IDepthReductionMethodSource depthReductionMethods = null)
         {
+            string tooLarge = DescribeTooLargeTiff(rect, scaleRatio, autoRotate);
+            if (tooLarge != null)
+                throw new ApplicationException(tooLarge);
+
             // The map is turned a quarter turn clockwise to portrait on request.
             bool rotate = autoRotate && rect.Width > rect.Height;
             Size size = FourColorRoute.GetPageSize(DeviceProfile.Default, rect, scaleRatio, rotate);
-            if (!FitsTiff(size)) {
-                bool fitsTurned = !rotate && FitsTiff(FourColorRoute.GetPageSize(DeviceProfile.Default, rect, scaleRatio, true));
-                throw new ApplicationException(string.Format(fitsTurned ? MiscText.TiffTooLargeUnlessTurned : MiscText.TiffTooLarge,
-                                                             size.Width, size.Height, MaxTiffWidth, MaxTiffHeight));
-            }
-
             FourColorRoute route = new FourColorRoute(mapDisplay, DeviceProfile.Default, rect, scaleRatio, rotate, depthReductionMethods);
             SeparatedTiffWriter tiff = new SeparatedTiffWriter(size.Width, size.Height);
             route.Reduce(new Rectangle(new Point(0, 0), size), (band, bits) => {
@@ -168,8 +166,24 @@ namespace PurplePen
             }
         }
 
-        // Whether the reader of the print queue takes a TIFF of a size.
-        private static bool FitsTiff(Size size)
+        // Tell why a TIFF of a rectangle of the map is larger than the reader of the print queue takes, or null when it takes the
+        // TIFF.
+        // rect: the rectangle.
+        // scaleRatio: the ratio of the print scale to the map scale.
+        // autoRotate: whether a page that is wider than it is tall is turned to portrait.
+        public static string DescribeTooLargeTiff(RectangleF rect, float scaleRatio, bool autoRotate)
+        {
+            bool isTurned = autoRotate && rect.Width > rect.Height;
+            Size size = FourColorRoute.GetPageSize(DeviceProfile.Default, rect, scaleRatio, isTurned);
+            if (IsTiffSizeTaken(size))
+                return null;
+            bool fitsTurned = !isTurned && IsTiffSizeTaken(FourColorRoute.GetPageSize(DeviceProfile.Default, rect, scaleRatio, true));
+            return string.Format(fitsTurned ? MiscText.TiffTooLargeUnlessTurned : MiscText.TiffTooLarge, size.Width, size.Height, MaxTiffWidth, MaxTiffHeight);
+        }
+
+        // Does the reader of the print queue take a TIFF of a size?
+        // size: the size, in samples.
+        private static bool IsTiffSizeTaken(Size size)
         {
             return size.Width <= MaxTiffWidth && size.Height <= MaxTiffHeight;
         }

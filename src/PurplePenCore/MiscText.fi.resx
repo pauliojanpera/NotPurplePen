@@ -662,7 +662,7 @@ Paina OK ja yritä etsiä karttatiedoston kopio tietokoneeltasi.</value>
     <value>Tulostusjonon TIFFissä on enintään {2} × {3} näytettä, ja tämä sivu tarvitsee {0} × {1}. Pienennä tulostusaluetta.</value>
   </data>
   <data name="TiffTooLargeUnlessTurned" xml:space="preserve">
-    <value>Tulostusjonon TIFFissä on enintään {2} × {3} näytettä, ja tämä sivu tarvitsee {0} × {1}. Käännä sivu pystyyn valinnalla Auto rotate tai pienennä tulostusaluetta.</value>
+    <value>Tulostusjonon TIFFissä on enintään {2} × {3} näytettä, ja tämä sivu tarvitsee {0} × {1}. Käännä sivu pystyyn tai pienennä tulostusaluetta.</value>
   </data>
   <data name="ThresholdArrayImageCannotBeRead" xml:space="preserve">
     <value>Kuvaa '{0}' ei voi lukea. {1}</value>
@@ -672,5 +672,23 @@ Paina OK ja yritä etsiä karttatiedoston kopio tietokoneeltasi.</value>
   </data>
   <data name="ThresholdArrayImageTooLarge" xml:space="preserve">
     <value>Kuvassa on {0} × {1} pikseliä. Kynnystaulukossa on enintään {2} × {2} pikseliä.</value>
+  </data>
+  <data name="PrintAreaIsCropped" xml:space="preserve">
+    <value>Tulostusalue on sivua suurempi, ja sivu näyttää osan siitä: {0}.</value>
+  </data>
+  <data name="NoFolderSelected" xml:space="preserve">
+    <value>Valitse tiedostoille kansio.</value>
+  </data>
+  <data name="FolderDoesNotExist" xml:space="preserve">
+    <value>Kansiota "{0}" ei ole.</value>
+  </data>
+  <data name="DescriptionsFileName" xml:space="preserve">
+    <value>{0} - Rastinmääritteet</value>
+  </data>
+  <data name="PunchCardsFileName" xml:space="preserve">
+    <value>{0} - Leimauskuviot</value>
+  </data>
+  <data name="CannotExport" xml:space="preserve">
+    <value>Vienti ei onnistu seuraavasta syystä:</value>
   </data>
 </root>

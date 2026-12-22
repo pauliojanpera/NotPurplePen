@@ -1,0 +1,552 @@
+// PrintAndExportDialogViewModelTests.cs
+//
+// Tests of the view model of the print and export dialog: how it opens, its tabs, its bottom row and its run.
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using System.Xml.Linq;
+using NUnit.Framework;
+using PurplePen;
+using PurplePen.MapModel;
+using PurplePen.ViewModels;
+
+namespace PurplePenViewModels.Tests
+{
+    /// <summary>
+    /// Tests the dialog on an event that is open in the main window's view model. A stand-in dialog service answers the dialogs
+    /// that the dialog opens.
+    /// </summary>
+    [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
+    public class PrintAndExportDialogViewModelTests
+    {
+        private OpenEvent openEvent = null!;
+        private PrintAndExportEventChoices eventChoices = null!;
+
+        /// <summary>Opens the event.</summary>
+        [OneTimeSetUp]
+        public async Task OpenTheEvent()
+        {
+            openEvent = await OpenEvent.OpenAsync();
+        }
+
+        /// <summary>Closes the event.</summary>
+        [OneTimeTearDown]
+        public void CloseTheEvent()
+        {
+            openEvent.Dispose();
+        }
+
+        /// <summary>Forgets what the other tests chose, wrote and asked.</summary>
+        [SetUp]
+        public void Initialize()
+        {
+            openEvent.DeleteWrittenFiles();
+            openEvent.RestartUserSettings();
+            openEvent.Messages.Clear();
+            openEvent.Answer = null;
+            openEvent.Printing = new StandInPrinting(printUsingPdf: true);
+            eventChoices = new PrintAndExportEventChoices(openEvent.Controller.GetEventDB());
+        }
+
+        // ===== How the dialog opens =====
+
+        /// <summary>The starts of the File menu, with the content and the destination of each.</summary>
+        public static readonly TestCaseData[] Starts = {
+            new TestCaseData(PrintAndExportStart.PrintCourses, PrintContent.Courses, "printer").SetArgDisplayNames("PrintCourses"),
+            new TestCaseData(PrintAndExportStart.PrintDescriptions, PrintContent.Descriptions, "printer").SetArgDisplayNames("PrintDescriptions"),
+            new TestCaseData(PrintAndExportStart.PrintPunchCards, PrintContent.PunchCards, "printer").SetArgDisplayNames("PrintPunchCards"),
+            new TestCaseData(PrintAndExportStart.CoursePdf, PrintContent.Courses, "file:pdf").SetArgDisplayNames("CoursePdf"),
+            new TestCaseData(PrintAndExportStart.DescriptionPdf, PrintContent.Descriptions, "file:pdf").SetArgDisplayNames("DescriptionPdf"),
+            new TestCaseData(PrintAndExportStart.PunchCardPdf, PrintContent.PunchCards, "file:pdf").SetArgDisplayNames("PunchCardPdf"),
+            new TestCaseData(PrintAndExportStart.CourseSvg, PrintContent.Courses, "file:svg").SetArgDisplayNames("CourseSvg"),
+            new TestCaseData(PrintAndExportStart.CourseImages, PrintContent.Courses, "file:image").SetArgDisplayNames("CourseImages"),
+            new TestCaseData(PrintAndExportStart.CourseMapFiles, PrintContent.Courses, "file:map-file").SetArgDisplayNames("CourseMapFiles"),
+            new TestCaseData(PrintAndExportStart.IofXml, PrintContent.Courses, "file:iof-xml").SetArgDisplayNames("IofXml"),
+            new TestCaseData(PrintAndExportStart.Gpx, PrintContent.Courses, "file:gpx").SetArgDisplayNames("Gpx"),
+            new TestCaseData(PrintAndExportStart.Kml, PrintContent.Courses, "file:kml").SetArgDisplayNames("Kml"),
+            new TestCaseData(PrintAndExportStart.RouteGadget, PrintContent.Courses, "file:route-gadget").SetArgDisplayNames("RouteGadget"),
+        };
+
+        /// <summary>Each command of the File menu opens the dialog with its content and destination, on the first tab and without marks.</summary>
+        /// <param name="start">The start of the command.</param>
+        /// <param name="content">The content.</param>
+        /// <param name="destination">The destination.</param>
+        [TestCaseSource(nameof(Starts))]
+        public async Task CommandOpensTheDialogWithItsContentAndDestination(PrintAndExportStart start, PrintContent content, string destination)
+        {
+            // The last use of the user has another content and another destination.
+            Remember(content == PrintContent.Descriptions ? PrintContent.Courses : PrintContent.Descriptions, "file:pdf");
+
+            PrintAndExportDialogViewModel? shown = null;
+            openEvent.Answer = dialog => {
+                shown = (PrintAndExportDialogViewModel)dialog;
+                return Task.FromResult(false);
+            };
+            await openEvent.ViewModel.PrintAndExportCommand.ExecuteAsync(start);
+
+            Assert.That((shown!.Content, shown.Route.Destination.Id), Is.EqualTo((content, destination)));
+            Assert.That(shown.SelectedTab, Is.SameAs(shown.ContentTab));
+            Assert.That(shown.Tabs.Where(tab => tab.HasUnseenChange), Is.Empty);
+        }
+
+        /// <summary>Without a start, the dialog opens with the last use of the user, and at first with the courses to the printer.</summary>
+        [Test]
+        public void DialogWithoutAStartOpensWithTheLastUse()
+        {
+            PrintAndExportDialogViewModel dialog = OpenDialog(null);
+            Assert.That((dialog.Content, dialog.Route.Destination.Id), Is.EqualTo((PrintContent.Courses, "printer")));
+
+            Remember(PrintContent.Descriptions, "file:pdf");
+            dialog = OpenDialog(null);
+            Assert.That((dialog.Content, dialog.Route.Destination.Id), Is.EqualTo((PrintContent.Descriptions, "file:pdf")));
+        }
+
+        /// <summary>The command of the images opens the dialog with the kind of image that the user exported last.</summary>
+        [Test]
+        public void ImagesOpenWithTheLastKindOfImage()
+        {
+            Remember(PrintContent.Courses, "file:separated-tiff");
+            Remember(PrintContent.Courses, "file:pdf");
+            Assert.That(OpenDialog(PrintAndExportStart.CourseImages).Route.Id, Is.EqualTo("separated-tiff-file"));
+        }
+
+        /// <summary>On a platform that has no printing, the commands that print open the dialog with a PDF.</summary>
+        [Test]
+        public void PrintingWithoutAPrinterOpensWithAPdf()
+        {
+            openEvent.Printing = null;
+            Assert.That(OpenDialog(PrintAndExportStart.PrintCourses).Route.Destination.Id, Is.EqualTo("file:pdf"));
+        }
+
+        /// <summary>The last choices are there after the application restarts, and the courses are again all the courses.</summary>
+        [Test]
+        public async Task LastChoicesSurviveARestart()
+        {
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CourseSvg);
+            dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
+            dialog.ContentTab.BaseMapIndex = 1;
+            dialog.FilesTab.FileNamePrefix = "p";
+            dialog.FormatTab.SvgIsCompressed = true;
+            await dialog.RunCommand.ExecuteAsync(null);
+            Assert.That(Path.Combine(openEvent.Folder, "p-Course 1.svgz"), Does.Exist);
+
+            Assert.That(OpenDialog(null).Courses.CourseIds, Is.EqualTo(new[] { openEvent.FindCourse("Course 1") }), "the event stays open");
+
+            openEvent.RestartUserSettings();
+            eventChoices = new PrintAndExportEventChoices(openEvent.Controller.GetEventDB());
+            dialog = OpenDialog(null);
+            Assert.That(dialog.Route.Id, Is.EqualTo("svg-file"));
+            Assert.That(dialog.ContentTab.BaseMapIndex, Is.EqualTo(1));
+            Assert.That(dialog.FilesTab.FileNamePrefix, Is.EqualTo("p"));
+            Assert.That(dialog.FormatTab.SvgIsCompressed, Is.True);
+            Assert.That(dialog.Courses.CourseIds, Has.Length.EqualTo(4));
+        }
+
+        /// <summary>The name of the file belongs to the open event, so another event that the application opens does not have it.</summary>
+        [Test]
+        public async Task FileNameBelongsToTheEvent()
+        {
+            Assert.That(await RunIofXmlCommandAsync("other"), Is.EqualTo("GRC"));
+            Assert.That(await RunIofXmlCommandAsync(null), Is.EqualTo("other"));
+
+            Assert.That(await openEvent.Controller.LoadNewFile(Path.Combine(openEvent.Folder, "GRC.ppen")), Is.True);
+            Assert.That(await RunIofXmlCommandAsync(null), Is.EqualTo("GRC"));
+
+            // Returns the name of the file with which the dialog opens. The user exports with a new name, or cancels when it is null.
+            async Task<string?> RunIofXmlCommandAsync(string? newFileName)
+            {
+                string? fileName = null;
+                openEvent.Answer = async dialog => {
+                    PrintAndExportDialogViewModel printAndExport = (PrintAndExportDialogViewModel)dialog;
+                    fileName = printAndExport.FilesTab.FileName;
+                    if (newFileName == null)
+                        return false;
+                    printAndExport.FilesTab.FileName = newFileName;
+                    await printAndExport.RunCommand.ExecuteAsync(null);
+                    return true;
+                };
+                await openEvent.ViewModel.PrintAndExportCommand.ExecuteAsync(PrintAndExportStart.IofXml);
+                return fileName;
+            }
+        }
+
+        /// <summary>The courses of an event are kept without those that the event does not have any more, and all the courses stay all the courses.</summary>
+        [Test]
+        public void CoursesFollowTheEvent()
+        {
+            EventDB eventDB = openEvent.Controller.GetEventDB();
+            Id<Course> course = openEvent.FindCourse("Course 1"), otherCourse = openEvent.FindCourse("Course 2");
+            PrintAndExportDialogViewModel some = OpenDialog(PrintAndExportStart.CoursePdf), all = OpenDialog(PrintAndExportStart.CourseSvg);
+            some.ContentTab.SelectCourses(new[] { Id<Course>.None, course, otherCourse }, new Dictionary<Id<Course>, VariationChoices>());
+            eventChoices.Remember(some.CreateRequest());
+            eventChoices.Remember(all.CreateRequest());
+
+            UndoMgr undoMgr = openEvent.Controller.GetUndoMgr();
+            undoMgr.BeginCommand(1, "delete");
+            ChangeEvent.DeleteCourse(eventDB, course);
+            Id<Course> newCourse = ChangeEvent.CreateCourse(eventDB, CourseKind.Normal, "New", ControlLabelKind.Sequence, 0, "", 10000, -1, null, DescriptionKind.Symbols, 0, false, false);
+            undoMgr.EndCommand(1);
+
+            Assert.That(OpenDialog(PrintAndExportStart.CoursePdf).Courses.CourseIds, Is.EqualTo(new[] { Id<Course>.None, otherCourse }));
+            CourseSelection courses = OpenDialog(PrintAndExportStart.CourseSvg).Courses;
+            Assert.That(courses.CourseIds, Does.Contain(newCourse).And.Not.Contain(course));
+            Assert.That(courses.IsAllCourses, Is.True);
+            openEvent.Controller.Undo();
+        }
+
+        /// <summary>The designer shows the dialog and each tab without an event.</summary>
+        [Test]
+        public void DesignerShowsEachTab()
+        {
+            foreach (PrintAndExportTabViewModel tab in new PrintAndExportDialogViewModel().Tabs) {
+                object ofDesigner = Activator.CreateInstance(tab.GetType())!;
+                foreach (PropertyInfo property in tab.GetType().GetProperties().Where(property => property.GetIndexParameters().Length == 0))
+                    Assert.DoesNotThrow(() => property.GetValue(ofDesigner), tab.GetType().Name + "." + property.Name);
+            }
+        }
+
+        // ===== The tabs =====
+
+        /// <summary>A route shows only the tabs of its own settings.</summary>
+        /// <param name="content">The content.</param>
+        /// <param name="destination">The destination.</param>
+        /// <param name="tabs">The names of the tabs.</param>
+        [TestCase(PrintContent.Courses, "printer", "content destination route color page job")]
+        [TestCase(PrintContent.Courses, "file:pdf", "content destination route color page files")]
+        [TestCase(PrintContent.Courses, "file:svg", "content destination route color page files format")]
+        [TestCase(PrintContent.Courses, "file:separated-tiff", "content destination route color depthReduction page files format")]
+        [TestCase(PrintContent.Courses, "file:image", "content destination route color page files format")]
+        [TestCase(PrintContent.Courses, "file:map-file", "content destination route files format")]
+        [TestCase(PrintContent.Courses, "file:iof-xml", "content destination route files format")]
+        [TestCase(PrintContent.Courses, "file:gpx", "content destination route files format")]
+        [TestCase(PrintContent.Courses, "file:kml", "content destination route files")]
+        [TestCase(PrintContent.Courses, "file:route-gadget", "content destination route files format")]
+        [TestCase(PrintContent.Descriptions, "printer", "content destination route page")]
+        [TestCase(PrintContent.Descriptions, "file:pdf", "content destination route page files")]
+        [TestCase(PrintContent.PunchCards, "printer", "content destination route page")]
+        [TestCase(PrintContent.PunchCards, "file:pdf", "content destination route page files")]
+        public void RouteShowsTheTabsOfItsSettings(PrintContent content, string destination, string tabs)
+        {
+            PrintAndExportDialogViewModel dialog = OpenDialog(null);
+            Select(dialog, content, destination);
+            Assert.That(DescribeTabs(dialog, tab => tab.HasChoices), Is.EqualTo(tabs));
+
+            // The button Next goes through them, and ends at the last.
+            List<PrintAndExportTabViewModel> visited = new List<PrintAndExportTabViewModel> { dialog.SelectedTab };
+            while (dialog.NextCommand.CanExecute(null)) {
+                dialog.NextCommand.Execute(null);
+                visited.Add(dialog.SelectedTab);
+            }
+            Assert.That(DescribeTabs(dialog, visited.Contains), Is.EqualTo(tabs));
+            Assert.That(visited, Has.All.Matches<PrintAndExportTabViewModel>(tab => tab.Summary.Count > 0));
+        }
+
+        /// <summary>The descriptions go to the printer or into a PDF, and a content gets its last destination back.</summary>
+        [Test]
+        public void ContentLimitsTheDestinationsAndKeepsItsOwn()
+        {
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CourseSvg);
+            Assert.That(dialog.DestinationTab.PageFiles.Concat(dialog.DestinationTab.DataFiles).Count(), Is.EqualTo(9));
+
+            dialog.ContentTab.Contents[1].IsSelected = true;
+            Assert.That(dialog.Content, Is.EqualTo(PrintContent.Descriptions));
+            Assert.That(dialog.DestinationTab.Printers, Has.Count.EqualTo(1));
+            Assert.That(dialog.DestinationTab.PageFiles, Has.Count.EqualTo(1));
+            Assert.That(dialog.DestinationTab.DataFiles, Is.Empty);
+
+            dialog.ContentTab.Contents[0].IsSelected = true;
+            Assert.That(dialog.Route.Destination.Id, Is.EqualTo("file:svg"));
+        }
+
+        /// <summary>A choice marks the tabs whose choices it changes, and a mark goes when the user opens the tab.</summary>
+        [Test]
+        public void ChangedTabIsMarkedUntilItIsOpened()
+        {
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CoursePdf);
+            dialog.NextCommand.Execute(null);
+            dialog.DestinationTab.PageFiles.Single(option => option.Name.Key!.EndsWith("Image")).IsSelected = true;
+            Assert.That(DescribeTabs(dialog, tab => tab.HasUnseenChange), Is.EqualTo("route page files format"));
+
+            dialog.NextCommand.Execute(null);
+            Assert.That(DescribeTabs(dialog, tab => tab.HasUnseenChange), Is.EqualTo("page files format"));
+
+            dialog.SelectedTabIndex = dialog.Tabs.ToList().IndexOf(dialog.PageTab);
+            dialog.PageTab.AutoRotate = true;
+            Assert.That(DescribeTabs(dialog, tab => tab.HasUnseenChange), Is.EqualTo("files format"));
+        }
+
+        /// <summary>A route keeps its settings while the user tries another one.</summary>
+        [Test]
+        public void RouteKeepsItsSettingsInTheDialog()
+        {
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.PrintCourses);
+            dialog.JobTab.Copies = 3;
+            dialog.SelectDestination(PrintDestination.OfFiles(PrintFormat.Pdf));
+            Assert.That(dialog.JobTab.HasChoices, Is.False);
+            dialog.SelectDestination(PrintDestination.OfPrinter(openEvent.Printing));
+            Assert.That(dialog.JobTab.Copies, Is.EqualTo(3));
+        }
+
+        /// <summary>The dialog of the appearance changes the event, and the tab of the colors shows the change.</summary>
+        [Test]
+        public async Task ColorTabShowsTheColorsOfTheEvent()
+        {
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CoursePdf, () => {
+                CourseAppearance appearance = openEvent.Controller.GetCourseAppearance();
+                appearance.overprintMode = OverprintMode.Multiply;
+                openEvent.Controller.SetCourseAppearance(appearance);
+                return Task.CompletedTask;
+            });
+            string? effect = dialog.ColorTab.OverprintEffect.Key;
+            await dialog.CustomizeAppearanceCommand.ExecuteAsync(null);
+
+            Assert.That(dialog.ColorTab.OverprintEffect.Key, Is.EqualTo("CourseAppearanceDialog_comboBoxOverprintMode_Items3").And.Not.EqualTo(effect));
+            openEvent.Controller.Undo();
+        }
+
+        /// <summary>A resolution that is no number gives the default resolution.</summary>
+        [Test]
+        public void ResolutionThatIsNoNumberIsTheDefault()
+        {
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CourseImages);
+            dialog.FormatTab.ImageResolutionText = "72.5";
+            Assert.That(dialog.CreateRequest().RouteSettings.ImageResolution, Is.EqualTo(72.5F));
+            foreach (string text in new[] { "", "many", "0", "-5" }) {
+                dialog.FormatTab.ImageResolutionText = text;
+                Assert.That(dialog.CreateRequest().RouteSettings.ImageResolution, Is.EqualTo(200F), text);
+            }
+        }
+
+        /// <summary>The paper of the descriptions changes with the paper size control.</summary>
+        [Test]
+        public void PaperIsThatOfTheControl()
+        {
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.PrintDescriptions);
+            dialog.PageTab.Paper.PaperWidth = 1169;
+            dialog.PageTab.Paper.PaperHeight = 1654;
+            dialog.PageTab.Paper.Landscape = true;
+            dialog.PageTab.Paper.PaperMarginLeft = 55;
+
+            PrintingPaperSizeWithMargins paper = dialog.CreateRequest().RouteSettings.Paper;
+            Assert.That((paper.PaperSize.Name, paper.PaperSize.Landscape, paper.MarginSize.LeftInHundreths), Is.EqualTo(("A3", true, 55F)));
+            Assert.That(dialog.PageTab.Summary.Select(text => text.ToString()), Is.EqualTo(new[] { "A3", MiscText.Landscape }));
+        }
+
+        /// <summary>The tab of the destinations shows the printer that NotPurplePen has selected, where it can select one.</summary>
+        [Test]
+        public async Task DestinationTabShowsThePrinter()
+        {
+            Assert.That(OpenDialog(PrintAndExportStart.PrintCourses).DestinationTab.ChangePrinterCommand.CanExecute(null), Is.False);
+
+            openEvent.Printing = new StandInPrinting(printUsingPdf: false);
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.PrintCourses);
+            Assert.That(dialog.DestinationTab.Summary.Single().ToString(), Is.EqualTo("Printer 1"));
+            await dialog.DestinationTab.ChangePrinterCommand.ExecuteAsync(null);
+            Assert.That(dialog.DestinationTab.Summary.Single().ToString(), Is.EqualTo("Printer 2"));
+        }
+
+        // ===== The run =====
+
+        /// <summary>A request that has an obstacle cannot run, and the bottom row tells why.</summary>
+        [Test]
+        public void ObstacleStopsTheRun()
+        {
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.PrintCourses);
+            Assert.That(dialog.RunCommand.CanExecute(null) && dialog.PreviewCommand.CanExecute(null), Is.True);
+
+            dialog.ContentTab.SelectCourses(Array.Empty<Id<Course>>(), new Dictionary<Id<Course>, VariationChoices>());
+            dialog.Update();
+            Assert.That(dialog.Findings.Select(finding => finding.Message), Is.EqualTo(new[] { MiscText.NoCoursesSelected }));
+            Assert.That(dialog.RunCommand.CanExecute(null) || dialog.PreviewCommand.CanExecute(null), Is.False);
+        }
+
+        /// <summary>When the printing fails, the dialog tells the reason and stays open, and the user can try again.</summary>
+        [Test]
+        public async Task FailedRunKeepsTheDialogOpen()
+        {
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.PunchCardPdf);
+            dialog.SelectDestination(PrintDestination.OfPrinter(openEvent.Printing));
+            bool isCompleted = false;
+            dialog.Completed += () => isCompleted = true;
+
+            openEvent.Printing!.Error = new IOException("no paper");
+            await dialog.RunCommand.ExecuteAsync(null);
+            Assert.That(openEvent.Messages, Has.Count.EqualTo(1));
+            Assert.That(openEvent.Messages[0], Does.Contain("GRC").And.EndWith("no paper"));
+            Assert.That((isCompleted, dialog.IsRunning), Is.EqualTo((false, false)));
+
+            openEvent.Printing.Error = null;
+            await dialog.RunCommand.ExecuteAsync(null);
+            Assert.That(isCompleted, Is.True);
+            Assert.That(openEvent.Printing.Jobs, Has.Count.EqualTo(1));
+        }
+
+        /// <summary>The dialog asks before it overwrites files, shows them on the tab of the files, and stays open when the user declines.</summary>
+        [Test]
+        public async Task OverwritingIsAsked()
+        {
+            string file = Path.Combine(openEvent.Folder, "GRC.xml");
+            File.WriteAllText(file, "old");
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.IofXml);
+            bool isCompleted = false;
+            dialog.Completed += () => isCompleted = true;
+            Assert.That(dialog.FilesTab.ExistingFiles, Is.Empty, "the tab is not open");
+            dialog.SelectedTabIndex = dialog.Tabs.ToList().IndexOf(dialog.FilesTab);
+            Assert.That(dialog.FilesTab.ExistingFiles, Is.EqualTo(new[] { "GRC.xml" }));
+
+            IReadOnlyList<string>? asked = null;
+            bool isAccepted = false;
+            openEvent.Answer = question => {
+                asked = ((OverwritingFilesDialogViewModel)question).Filenames;
+                return Task.FromResult(isAccepted);
+            };
+            await dialog.RunCommand.ExecuteAsync(null);
+            Assert.That(asked, Is.EqualTo(new[] { file }));
+            Assert.That(isCompleted, Is.False);
+            Assert.That(File.ReadAllText(file), Is.EqualTo("old"));
+
+            isAccepted = true;
+            await dialog.RunCommand.ExecuteAsync(null);
+            Assert.That(isCompleted, Is.True);
+            Assert.That(File.ReadAllText(file), Does.Contain("CourseData"));
+        }
+
+        /// <summary>The dialog asks about objects that are not drawn before it draws the map, and not for a file without the map.</summary>
+        [Test]
+        public async Task MapIsConfirmedWhenItIsDrawn()
+        {
+            int questions = 0;
+            PrintAndExportDialogViewModel dialog = new PrintAndExportDialogViewModel(openEvent.Controller, null, openEvent.Printing, new PrintAndExportMemory(), eventChoices, PrintAndExportStart.PrintCourses) {
+                ConfirmMapAsync = () => {
+                    ++questions;
+                    return Task.FromResult(false);
+                },
+            };
+            await dialog.RunCommand.ExecuteAsync(null);
+            Assert.That(questions, Is.EqualTo(1));
+            Assert.That(openEvent.Printing!.Jobs, Is.Empty);
+
+            dialog.SelectDestination(PrintDestination.OfFiles(PrintFormat.IofXml));
+            await dialog.RunCommand.ExecuteAsync(null);
+            Assert.That(questions, Is.EqualTo(1));
+            Assert.That(Path.Combine(openEvent.Folder, "GRC.xml"), Does.Exist);
+        }
+
+        /// <summary>The preview shows the pages of the request.</summary>
+        [Test]
+        public async Task PreviewShowsThePages()
+        {
+            int pages = 0;
+            openEvent.Answer = preview => {
+                pages = ((PrintPreviewDialogViewModel)preview).PageCount;
+                return Task.FromResult(true);
+            };
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.PrintCourses);
+            dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Course 1"), openEvent.FindCourse("Exchg") }, new Dictionary<Id<Course>, VariationChoices>());
+            dialog.JobTab.Copies = 2;
+            await dialog.PreviewCommand.ExecuteAsync(null);
+            Assert.That(pages, Is.EqualTo(3));
+
+            dialog.SelectDestination(PrintDestination.OfFiles(PrintFormat.Svg));
+            Assert.That(dialog.PreviewCommand.CanExecute(null), Is.False);
+        }
+
+        // ===== The texts =====
+
+        /// <summary>
+        /// Each text that the dialog names is among the English and the Finnish texts of the user interface, with a place for each of
+        /// its values.
+        /// </summary>
+        [Test]
+        public void TextsExist()
+        {
+            Dictionary<string, string> english = ReadTexts("UIText.resx"), finnish = ReadTexts("UIText.fi.resx");
+            HashSet<TextReference> texts = new HashSet<TextReference>();
+            foreach (StandInPrinting printing in new[] { new StandInPrinting(true), new StandInPrinting(false) }) {
+                openEvent.Printing = printing;
+                PrintAndExportDialogViewModel dialog = OpenDialog(null);
+                foreach ((PrintContent content, string destination) in RouteTemplate.All.Where(template => template.DestinationKind == PrintDestinationKind.File).Select(template => (template.Content, PrintDestination.OfFiles(template.Format).Id)).Append((PrintContent.Courses, "printer"))) {
+                    Select(dialog, content, destination);
+                    AddTexts(dialog, texts);
+                    dialog.PageTab.AutoRotate = true;
+                    dialog.JobTab.Copies = 2;
+                    dialog.FilesTab.IsMapFileFolder = true;
+                    dialog.FormatTab.WorldFile = true;
+                    dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
+                    dialog.Update();
+                    AddTexts(dialog, texts);
+                }
+            }
+
+            Assert.That(texts, Has.Count.GreaterThan(60));
+            foreach (TextReference text in texts.Where(text => text.Key != null)) {
+                foreach (Dictionary<string, string> language in new[] { english, finnish }) {
+                    Assert.That(language, Does.ContainKey(text.Key!));
+                    Assert.That(Regex.Matches(language[text.Key!], @"\{\d\}").Select(match => match.Value).Distinct().Count(), Is.EqualTo(text.Arguments.Count), text.Key);
+                }
+            }
+        }
+
+        // The texts that a dialog names now.
+        private static void AddTexts(PrintAndExportDialogViewModel dialog, HashSet<TextReference> texts)
+        {
+            texts.UnionWith(dialog.Tabs.Select(tab => tab.Title));
+            texts.UnionWith(dialog.Tabs.SelectMany(tab => tab.Summary));
+            texts.UnionWith(dialog.Effects);
+            texts.Add(dialog.RunName);
+            foreach (PrintAndExportOption option in new[] { dialog.ContentTab.Contents, dialog.DestinationTab.Printers, dialog.DestinationTab.PageFiles, dialog.DestinationTab.DataFiles, dialog.RouteTab.Routes }.SelectMany(options => options)) {
+                texts.Add(option.Name);
+                if (option.Description != null)
+                    texts.Add(option.Description);
+            }
+            texts.UnionWith(new[] { dialog.ColorTab.OverprintEffect, dialog.ColorTab.MethodEffect, dialog.DepthReductionTab.Samples, dialog.DepthReductionTab.ColorsWithMethod });
+        }
+
+        private static Dictionary<string, string> ReadTexts(string file)
+        {
+            return XDocument.Load(Path.Combine(OpenEvent.FindSources(), "AvPurplePen", file)).Root!.Elements("data").ToDictionary(data => data.Attribute("name")!.Value, data => data.Element("value")!.Value);
+        }
+
+        // ===== Helpers =====
+
+        // Opens the dialog with the last choices in the user settings.
+        // start: the start, or null for the last use.
+        // customizeAppearanceAsync: shows the dialog of the appearance.
+        private PrintAndExportDialogViewModel OpenDialog(PrintAndExportStart? start, Func<Task>? customizeAppearanceAsync = null)
+        {
+            return new PrintAndExportDialogViewModel(openEvent.Controller, new SymbolDB(Util.GetFileInAppDirectory("symbols.xml")), openEvent.Printing,
+                                                     PrintAndExportMemory.ReadFrom(UserSettings.Current), eventChoices, start) {
+                CustomizeAppearanceAsync = customizeAppearanceAsync,
+            };
+        }
+
+        // Writes a use of a route into the user settings.
+        // content: the content.
+        // destination: the destination.
+        private void Remember(PrintContent content, string destination)
+        {
+            PrintAndExportDialogViewModel dialog = OpenDialog(null);
+            Select(dialog, content, destination);
+            PrintAndExportMemory memory = PrintAndExportMemory.ReadFrom(UserSettings.Current);
+            memory.Remember(dialog.CreateRequest());
+            memory.WriteTo(UserSettings.Current);
+        }
+
+        private void Select(PrintAndExportDialogViewModel dialog, PrintContent content, string destination)
+        {
+            dialog.SelectContent(content);
+            dialog.SelectDestination(openEvent.CreateRunner().FindRoutes(content).Select(route => route.Destination).First(candidate => candidate.Id == destination));
+        }
+
+        // The names of the tabs that a condition picks.
+        private static string DescribeTabs(PrintAndExportDialogViewModel dialog, Func<PrintAndExportTabViewModel, bool> isPicked)
+        {
+            return string.Join(" ", dialog.Tabs.Where(isPicked).Select(tab => tab.Title.Key!.Replace("PrintAndExport_", "").Replace("Tab", "")));
+        }
+    }
+}
