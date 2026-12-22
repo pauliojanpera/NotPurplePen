@@ -62,6 +62,15 @@ namespace PurplePen
 
     public enum ColorModel { RGB, CMYK };
 
+    public static class ColorModelExtensions
+    {
+        // The conversion of the CMYK values of the colors in a color model: with the SWOP profile in CMYK, and without a profile in RGB.
+        public static IColorConverter GetColorConverter(this ColorModel colorModel)
+        {
+            return (colorModel == ColorModel.CMYK) ? (IColorConverter) SwopColorConverter.Instance : (IColorConverter) DefaultColorConverter.Instance;
+        }
+    }
+
     // The layers a MapDisplay draws a page in, from the bottom up, which are slices of its palette stack: the background map
     // up to the place of the course (MapDisplay.PlaceOfCourse), the lower palette colors of the course, the rest of the
     // background map, and the rest of the course. Without a place of the course, the first is the whole background map and
@@ -865,7 +874,7 @@ namespace PurplePen
 
             Debug.Assert(!bitmap.MustCopyBitsForGraphicsTarget, "Bitmap must allow non-copying graphics target");
 
-            using (IBitmapGraphicsTarget grTarget = bitmap.GetGraphicsTarget(false, GetColorConverter())) {
+            using (IBitmapGraphicsTarget grTarget = bitmap.GetGraphicsTarget(false, colorModel.GetColorConverter())) {
                 // Clear the bitmap with white.
                 RectangleF entireBitmapRect = RectangleF.FromLTRB(-10, -10, bitmap.PixelWidth + 10, bitmap.PixelHeight + 10);
                 object whiteBrush = new object();
@@ -905,19 +914,12 @@ namespace PurplePen
 
             ScreenedView screenedView = this.screenedView;  // Snapshot in case it changes on another thread while we are drawing.
             if (screenedView != null)
-                screenedView.Draw(this, grTarget, visRect, minResolution, GetColorConverter(), throwOnCancel);
+                screenedView.Draw(this, grTarget, visRect, minResolution, colorModel.GetColorConverter(), throwOnCancel);
             else
                 DrawPaletteStack(grTarget, visRect, minResolution, throwOnCancel);
 
             if (throwOnCancel != null) { throwOnCancel(); }
             DrawPrintAreaOutline(grTarget, visRect);
-        }
-
-        // The color converter of the color model.
-        private IColorConverter GetColorConverter()
-        {
-            Debug.Assert(colorModel == ColorModel.CMYK || colorModel == ColorModel.RGB);
-            return (colorModel == ColorModel.CMYK) ? (IColorConverter) SwopColorConverter.Instance : (IColorConverter) DefaultColorConverter.Instance;
         }
 
         // Draw the palette stack of the map and the course, with what they draw beside it, onto a graphics.
