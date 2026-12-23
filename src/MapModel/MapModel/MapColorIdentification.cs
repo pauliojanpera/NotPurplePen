@@ -194,7 +194,7 @@ namespace PurplePen.MapModel
     }
 
     // The answers that an identification has for the palette colors of maps. The palette colors of other maps, for example those
-    // of the courses, have none here: a palette color of a course that is an IOF color has its IOF ink itself.
+    // of the courses, have none here.
     public sealed class MapColorAnswers : IIofInkSource
     {
         private readonly MapColorIdentification identification;
@@ -213,9 +213,11 @@ namespace PurplePen.MapModel
             return maps.Contains(color.ContainingMap) ? identification.GetAnswer(PaletteColorKey.Of(color)) : null;
         }
 
+        // The IOF ink of a palette color: its own, as a palette color of a course that is an IOF color has, or that of its answer.
+        // color: the palette color.
         public Ink GetIofInk(SymColor color)
         {
-            return GetAnswer(color)?.IofColor?.Ink;
+            return color.GetInk(ColoringTechnique.IofBaseColors) ?? GetAnswer(color)?.IofColor?.Ink;
         }
     }
 }

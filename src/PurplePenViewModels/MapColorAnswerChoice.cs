@@ -14,6 +14,10 @@ namespace PurplePen.ViewModels
     /// </summary>
     public class MapColorAnswerChoice : ObservableObject
     {
+        /// <summary>The options of an IOF color: the IOF colors in the order of the IOF, and percentages.</summary>
+        public static readonly IReadOnlyList<MapColorAnswerOption> IofColors =
+            MapColorAnswerOption.Standard.Where(option => option.Answer?.IofColor is not null || option.Input == MapColorAnswerInput.Percentages).ToArray();
+
         private MapColorAnswerOption? selectedOption;
 
         /// <summary>

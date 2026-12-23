@@ -355,8 +355,8 @@ namespace PurplePen
                 .Where(entry => entry.Kind == PaletteStackEntryKind.PaletteColor && entry.Map.Map != snapshot.paletteStack.CourseMap).Select(entry => entry.Color);
         }
 
-        // The answers that the user has given for the palette colors of the background map and of its templates that are maps. An
-        // end product whose map colors are IOF colors shows them in their shades.
+        // The answers that the user has given for the palette colors of the background map and of its templates that are maps, for
+        // an end product that uses them (MapPresentation.UsesMapColorAnswers).
         public MapColorIdentification MapColorIdentification
         {
             get { return mapColorIdentification; }
@@ -364,7 +364,7 @@ namespace PurplePen
             {
                 if (!mapColorIdentification.Equals(value)) {
                     mapColorIdentification = value;
-                    if (drawing.Presentation.MapColors == PresentationMapColors.IofColors)
+                    if (drawing.Presentation.UsesMapColorAnswers)
                         RaiseChanged();
                 }
             }
@@ -522,9 +522,24 @@ namespace PurplePen
             get { return GetInkSource(TakeDrawSnapshot(drawing)); }
         }
 
+        // The source of the depth reduction methods that the end product gives to the palette colors.
+        public IDepthReductionMethodSource DepthReductionMethodSource
+        {
+            get
+            {
+                DrawSnapshot snapshot = TakeDrawSnapshot(drawing);
+                return snapshot.drawing.Presentation.DepthReductionMethods.ForInks(GetMapColorAnswers(snapshot));
+            }
+        }
+
         private static IInkSource GetInkSource(DrawSnapshot snapshot)
         {
-            return snapshot.drawing.GetInkSource(snapshot.mapColorIdentification.ForMaps(GetPaletteColorsOfMaps(snapshot).Select(color => color.ContainingMap)));
+            return snapshot.drawing.GetInkSource(GetMapColorAnswers(snapshot));
+        }
+
+        private static MapColorAnswers GetMapColorAnswers(DrawSnapshot snapshot)
+        {
+            return snapshot.mapColorIdentification.ForMaps(GetPaletteColorsOfMaps(snapshot).Select(color => color.ContainingMap));
         }
 
         // The color in which the drawing shows a palette color of its maps on the paper, without its opacity.
