@@ -256,6 +256,33 @@ namespace PurplePen.Tests
             }
         }
 
+        // The bits of a TIFF without depth reduction methods, of the map and the course. In the baseline, cyan, magenta and
+        // yellow each take 192 of red, green and blue, and black 63 of each.
+        [TestMethod]
+        public async Task TiffWithoutMethods()
+        {
+            await LoadEvent();
+            MapDisplay display = controller.MapDisplay.CloneToFullIntensity();
+            display.SetCourse(controller.GetCourseLayout());
+            RectangleF printArea = controller.GetCurrentPrintAreaRectangle(Designator(1));
+            RectangleF page = Geometry.RectangleFromCenterSize(new PointF(printArea.X + printArea.Width * 2 / 3, printArea.Y + printArea.Height * 2 / 3), new SizeF(25, 20));
+            string fileName = Path.Combine(Path.GetTempPath(), "tiff-without-methods-" + Environment.ProcessId + ".tif");
+            try {
+                new ExportBitmap(display).CreateSeparatedTiff(fileName, page, null);
+                ReadTiff tiff = ReadTiff.Read(fileName);
+                SKBitmap bits = new SKBitmap(new SKImageInfo(tiff.Width, tiff.Height, SKColorType.Rgba8888, SKAlphaType.Opaque));
+                bits.Pixels = Enumerable.Range(0, tiff.Width * tiff.Height).Select(i => {
+                    int light = tiff.IsInked(3, i % tiff.Width, i / tiff.Width) ? 0 : 63;
+                    byte[] rgb = Enumerable.Range(0, 3).Select(plane => (byte)(light + (tiff.IsInked(plane, i % tiff.Width, i / tiff.Width) ? 0 : 192))).ToArray();
+                    return new SKColor(rgb[0], rgb[1], rgb[2]);
+                }).ToArray();
+                BitmapTestUtil.CompareBitmapBaseline(bits, TestUtil.GetTestFile("bitmapcreate\\tiff_without_methods.png"));
+            }
+            finally {
+                File.Delete(fileName);
+            }
+        }
+
         // The subsamples of a result pixel of the TIFF, across and down: squares of 1/2400 in.
         private const int SubsamplesAcross = 2, SubsamplesDown = 4;
 
