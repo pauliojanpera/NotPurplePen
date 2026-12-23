@@ -56,7 +56,7 @@ namespace PurplePen.MapModel
 {
 
     // A GraphicsTarget encapsulates either a Graphics (for WinForms) or a DrawingContext (for WPF)
-    public class Pdf_GraphicsTarget: IGraphicsTarget
+    public class Pdf_GraphicsTarget: IGraphicsTarget, IPaletteStackEncodingProvider
     {
         // Bitmaps larger than this many pixels are drawn as a set of smaller tiles rather than
         // in one piece. A single very large image forces everything downstream -- our own PNG
@@ -69,6 +69,7 @@ namespace PurplePen.MapModel
         private IColorConverter colorConverter;   // converts the colors to RGB, when not cmykMode
         private XGraphics gfx;
         private PdfGlyphSubstituter glyphSubstituter;   // supplies shaped glyphs to PDFsharp
+        private PdfEncoding encoding;   // writes the palette colors of the maps on the page
         private Stack<XGraphicsState> stateStack;
         private XStringFormat stringFormat;
         private Dictionary<object, XPen> penMap = new Dictionary<object, XPen>(new IdentityComparer<object>());
@@ -84,7 +85,7 @@ namespace PurplePen.MapModel
         //   gfx - the PDFsharp graphics object to draw into.
         //   cmykMode - true for CMYK output, false for RGB.
         public Pdf_GraphicsTarget(XGraphics gfx, bool cmykMode)
-            : this(gfx, cmykMode, null, null)
+            : this(gfx, cmykMode, null, null, new PdfSharedObjects(gfx.PdfPage.Owner))
         {
         }
 
@@ -98,7 +99,8 @@ namespace PurplePen.MapModel
         //     used to hand PDFsharp the shaped glyph for each character drawn. May be null, in
         //     which case PDFsharp maps characters to glyphs itself.
         //   colorConverter - converts the colors of RGB output, or null for the plain conversion.
-        internal Pdf_GraphicsTarget(XGraphics gfx, bool cmykMode, PdfGlyphSubstituter glyphSubstituter, IColorConverter colorConverter)
+        //   sharedObjects - the objects that the palette colors of the maps share in the document.
+        internal Pdf_GraphicsTarget(XGraphics gfx, bool cmykMode, PdfGlyphSubstituter glyphSubstituter, IColorConverter colorConverter, PdfSharedObjects sharedObjects)
         {
             this.gfx = gfx;
             this.cmykMode = cmykMode;
@@ -117,6 +119,47 @@ namespace PurplePen.MapModel
             // Using the baseline keeps DrawText and DrawTextOutline consistent and keeps all
             // vertical positioning decisions in FontVerticalMetrics.
             stringFormat.LineAlignment = XLineAlignment.BaseLine;
+
+            encoding = new PdfEncoding(this, sharedObjects);
+        }
+
+        // The encoding that writes the palette colors of the maps on the page.
+        public IPaletteStackEncoding PaletteStackEncoding
+        {
+            get { return encoding; }
+        }
+
+        // The device color space of the document, with its slash.
+        internal string DeviceColorSpace
+        {
+            get { return cmykMode ? "/DeviceCMYK" : "/DeviceRGB"; }
+        }
+
+        // The components of a color in the device color space of the document.
+        // color - the color.
+        internal float[] GetDeviceComponents(CmykColor color)
+        {
+            if (cmykMode)
+                return PdfEncoding.GetProcessComponents(color);
+            System.Drawing.Color displayColor = color.ToDisplayColor(colorConverter);
+            return new float[] { displayColor.R / 255F, displayColor.G / 255F, displayColor.B / 255F };
+        }
+
+        // Set the transformation of the target on a content stream that WriteOnPage gets, so that the operators after it take
+        // the coordinates in which the target draws now.
+        // content - the content stream.
+        internal void TransformToWorld(PdfContentStream content)
+        {
+            XMatrix matrix = gfx.Internals.RealizeWorldToContentTransform();
+            content.Transform(matrix.M11, matrix.M12, matrix.M21, matrix.M22, matrix.OffsetX, matrix.OffsetY);
+        }
+
+        // Write a content stream on the page, after what the target has drawn. It leaves the graphics state as it is.
+        // content - the content stream.
+        internal void WriteOnPage(PdfContentStream content)
+        {
+            gfx.Internals.ContentStringBuilder.Append(content.Operators);
+            content.AddResourcesTo(gfx.PdfPage.Resources);
         }
 
         public float Intensity {
@@ -565,7 +608,7 @@ namespace PurplePen.MapModel
 
         // Given a Skia typeface and height, create an XFont that we can use to draw with. We encode the Skia typeface information into the family name,
         // and then use our PdfFontResolver to get the font data when needed.
-        private XFont XFontFromTypeface(SKTypeface typeFace, float height)
+        internal static XFont XFontFromTypeface(SKTypeface typeFace, float height)
         {
             string encodedFamilyName = PdfFontResolver.GetEncodedFamilyName(typeFace.FamilyName, (SKFontStyleWeight) typeFace.FontWeight, (SKFontStyleWidth) typeFace.FontWidth, typeFace.FontSlant);
             return new XFont(encodedFamilyName, height, XFontStyleEx.Regular, new XPdfFontOptions(PdfFontEncoding.Unicode, PdfFontEmbedding.TryComputeSubset));

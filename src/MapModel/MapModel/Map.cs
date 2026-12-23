@@ -2705,7 +2705,8 @@ namespace PurplePen.MapModel
                 List<Symbol> shownSymbols = renderOpts.showSymbolBounds ? new List<Symbol>() : null;
                 IReadOnlyList<InkComponent> inkComponents = (renderOpts.renderingMode == RenderingMode.Colorants) ? GetInkComponentsOfGroup(color, renderOpts) : noInkComponents;
                 TransparencyGroup group = new TransparencyGroup(color, color.GetColorValue(renderOpts.coloringTechnique), renderOpts.renderingMode, inkComponents, color.Opacity,
-                                                                TransparencyGroup.GetBlendMode(color, renderOpts.overprintMode), renderOpts.minResolution,
+                                                                TransparencyGroup.GetBlendMode(color, renderOpts.overprintMode),
+                                                                renderOpts.overprintMode == OverprintMode.ByPaletteColor && color.OverPrint, renderOpts.minResolution,
                                                                 renderOpts.usePatternBitmaps, renderOpts.patternsWithEachArea, renderOpts.useUnionForm,
                                                                 SelectSymbolCoverages(separation, rect, throwOnCancel, shownSymbols),
                                                                 separation);

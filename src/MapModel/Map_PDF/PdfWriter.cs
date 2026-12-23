@@ -59,6 +59,7 @@ namespace PurplePen.MapModel
         private string fileName;
         private PdfDocument document;
         private PdfGlyphSubstituter glyphSubstituter;
+        private PdfSharedObjects sharedObjects;    // The objects that the palette colors of the maps share.
         private IColorConverter colorConverter;    // Gives the RGB values of a document in RGB, or null for the plain conversion.
         private PdfDictionary lastPageImage;    // The image of the last page that AddImagePage added.
 
@@ -75,6 +76,7 @@ namespace PurplePen.MapModel
             this.fileName = fileName;
             this.colorConverter = colorConverter;
             document = new PdfDocument();
+            sharedObjects = new PdfSharedObjects(document);
 
             // Declare PDF 1.4 rather than PdfSharp's default of 1.7. Everything we emit is within
             // 1.4 -- transparency groups, blend modes and soft masks were all introduced there, and
@@ -117,7 +119,7 @@ namespace PurplePen.MapModel
             XGraphics gfx = XGraphics.FromPdfPage(page);
 
             // Get a graphics target
-            IGraphicsTarget target = new Pdf_GraphicsTarget(gfx, document.Options.ColorMode == PdfColorMode.Cmyk, glyphSubstituter, colorConverter);
+            IGraphicsTarget target = new Pdf_GraphicsTarget(gfx, document.Options.ColorMode == PdfColorMode.Cmyk, glyphSubstituter, colorConverter, sharedObjects);
 
             // Change units to hundreths of inch from points.
             Matrix matrix = new Matrix();
@@ -193,7 +195,7 @@ namespace PurplePen.MapModel
                 XGraphics gfx = XGraphics.FromPdfPage(page);
 
                 // Get a graphics target
-                IGraphicsTarget target = new Pdf_GraphicsTarget(gfx, document.Options.ColorMode == PdfColorMode.Cmyk, glyphSubstituter, colorConverter);
+                IGraphicsTarget target = new Pdf_GraphicsTarget(gfx, document.Options.ColorMode == PdfColorMode.Cmyk, glyphSubstituter, colorConverter, sharedObjects);
 
                 PointF cropBoxOriginInPoints = CropboxOriginInPoints(pageToCopy);
 

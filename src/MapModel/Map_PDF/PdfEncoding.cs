@@ -1,0 +1,524 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+using Map_SkiaStd;
+using PdfSharp.Drawing;
+using PdfSharp.Fonts;
+using PdfSharp.Pdf;
+using PurplePen.Graphics2D;
+using SkiaSharp;
+
+using PointF = System.Drawing.PointF;
+using RectangleF = System.Drawing.RectangleF;
+using SizeF = System.Drawing.SizeF;
+
+namespace PurplePen.MapModel
+{
+    // The PDF encoding: it writes the transparency groups of the palette colors that pass 2 makes (Map.Draw) on the page of
+    // a PDF graphics target (Pdf_GraphicsTarget), where the target draws now. It writes PDF operators and objects in the
+    // coordinates of the map:
+    // - The transparency group of a palette color is a form XObject with a transparency group dictionary, which the page
+    //   paints once with a graphics state that gives its blend mode B (/BM) and its opacity α (/ca and /CA).
+    // - A clipping object at the resolution of the drawing is a path with its fill rule or its pen, or a text in the fonts
+    //   of the target. A run of dashes is one path with the dash pattern of its pen. The dashes of a run on an offset path,
+    //   whose pattern measures the base path, and those of a pattern with a dash of length 0 are expanded.
+    // - The shared shapes of a glyph are a form XObject without a color, which each placement and each pose of a repeated
+    //   placement paints.
+    // - A hatching or a regular area pattern is an uncolored tiling pattern when the group uses pattern brushes, and the
+    //   union of an area cluster is filled with it once. Otherwise the expansion of the coverage prototype is written
+    //   within the clip of the union.
+    // In the rendering mode PaletteColorOrder, the color of a group is a color of the color model of the document. In the
+    // rendering mode Colorants, it is a color of the color space of the colorants of its ink: Separation for one colorant,
+    // and DeviceN for several. A device without a colorant shows its CMYK appearance.
+    //
+    // A colorant that the color of a group does not name stays as it is below the group. With B = Normal, the group
+    // overprints, and it is not isolated, as the colorants that an isolated group does not paint have the share 0 in it,
+    // which Normal sets. With Darken and Multiply, the share 0 leaves the colorant as it is, so the group is isolated and
+    // does not overprint: the group would blend a colorant of its backdrop with itself. A palette color with the knockout
+    // erases the colorants that its color does not name: its group is isolated and does not overprint (ISO 32000-1, 11.7.4).
+    //
+    // The objects that the groups refer to are shared in the document (PdfSharedObjects).
+    public sealed class PdfEncoding : IPaletteStackEncoding
+    {
+        // The width of the margin around the bounds of a form XObject, in millimetres, so that its bounding box does not cut
+        // what a reader draws at the bounds.
+        private const float BoundsMargin = 0.5F;
+
+        // How far the cells of a tiling pattern reach over each other, in millimetres, so that they join without a gap.
+        private const float CellOverlap = 0.05F;
+
+        // The size of the cell of a hatching along its lines and the least size across them, in millimetres. A reader can draw
+        // the cell as an image of whole pixels, so a large cell keeps the spacing, and it has few joins.
+        private const float HatchingCellLength = 50;
+        private const float LeastHatchingCellHeight = 10;
+
+        private readonly Pdf_GraphicsTarget target;
+        private readonly PdfSharedObjects sharedObjects;
+        private readonly Dictionary<(string, float, TextEffects), SkiaFont> fonts = new Dictionary<(string, float, TextEffects), SkiaFont>();
+
+        // Make the encoding of a PDF graphics target.
+        // target: the graphics target, on whose page the encoding writes.
+        // sharedObjects: the shared objects of the document of the page.
+        internal PdfEncoding(Pdf_GraphicsTarget target, PdfSharedObjects sharedObjects)
+        {
+            this.target = target;
+            this.sharedObjects = sharedObjects;
+        }
+
+        // Write the transparency group of a palette color on the page. A group that draws nothing is left out.
+        // group: the transparency group.
+        public void WriteTransparencyGroup(TransparencyGroup group)
+        {
+            if (group == null)
+                throw new ArgumentNullException(nameof(group));
+
+            GroupColor color = new GroupColor(this, group);
+            PdfContentStream content = new PdfContentStream();
+            if (color.Overprints)
+                content.SetGraphicsState(ShareOverprintState());
+            color.SetOn(content);
+            RectangleF? bounds = WriteCoverages(content, group, color);
+            if (!bounds.HasValue)
+                return;
+
+            RectangleF boundingBox = RectangleF.Inflate(bounds.Value, BoundsMargin, BoundsMargin);
+            PdfNamedObject form = sharedObjects.ShareForm("G", content, boundingBox, (target.DeviceColorSpace, !color.Overprints));
+            PdfContentStream page = new PdfContentStream();
+            page.Save();
+            target.TransformToWorld(page);
+            page.SetGraphicsState(ShareGroupState(group));
+            page.Paint(form);
+            page.Restore();
+            target.WriteOnPage(page);
+        }
+
+        // Write the palette color coverages of a transparency group in their order, the pattern of an area cluster once, at
+        // its first coverage that the group gives. Returns the bounds of what is written, or null when it is nothing.
+        // content: the content stream of the group.
+        // group: the transparency group.
+        // color: the color of the group.
+        private RectangleF? WriteCoverages(PdfContentStream content, TransparencyGroup group, GroupColor color)
+        {
+            RectangleF? bounds = null;
+            HashSet<AreaCluster> writtenClusters = new HashSet<AreaCluster>();
+            foreach (SymbolCoverage coverage in group.SymbolCoverages) {
+                RectangleF written;
+                if (coverage.Prototype == CoveragePrototype.FullCoverage) {
+                    WriteClippingObjects(content, coverage.GetClippingObjects(group.Resolution));
+                    written = coverage.Symbol.BoundingBox;
+                }
+                else {
+                    AreaCluster cluster = group.GetAreaCluster(coverage);
+                    if (!writtenClusters.Add(cluster))
+                        continue;
+                    WritePatternFill(content, group, color, cluster);
+                    written = cluster.Bounds;
+                }
+                bounds = bounds.HasValue ? RectangleF.Union(bounds.Value, written) : written;
+            }
+            return bounds;
+        }
+
+        // Write the pattern of an area cluster in the union of its areas: as a fill with a tiling pattern when the group uses
+        // pattern brushes and the coverage prototype repeats a cell, and otherwise as the expansion of the coverage prototype
+        // within the clip of the union.
+        // content: the content stream of the group.
+        // group: the transparency group.
+        // color: the color of the group.
+        // cluster: the area cluster.
+        private void WritePatternFill(PdfContentStream content, TransparencyGroup group, GroupColor color, AreaCluster cluster)
+        {
+            FilledShape union = (FilledShape)cluster.Union;
+            SymbolCoverage coverage = cluster.SymbolCoverages[0];
+            content.Save();
+            content.AppendPath(((PathShape)union.Shape).Parts);
+            if (group.UsePatternBrushes && coverage.Prototype.HasPatternCell) {
+                color.SetPatternOn(content, SharePattern(cluster.PaletteCutter, coverage, color.Overprints));
+                content.Fill(union.FillRule);
+            }
+            else {
+                content.Clip(union.FillRule);
+                WriteClippingObjects(content, coverage.ExpandPrototype(cluster.Bounds));
+            }
+            content.Restore();
+        }
+
+        // The tiling pattern of a palette cutter, whose matrix is the transformation M of the first palette color coverage of
+        // the palette cutter that refers to it, as those of the others differ from it by symmetries of the coverage
+        // prototype. The cell of a hatching is a length of several of its lines, from the line y = 0. The cell of an area
+        // pattern is its pattern tile, which includes the offset of the area pattern. The cell sets its overprint itself, as
+        // it does not inherit the one that the content stream around it sets (ISO 32000-1, 8.7.3.1).
+        // cutter: the palette cutter.
+        // coverage: the palette color coverage.
+        // overprints: whether the pattern overprints.
+        private PdfNamedObject SharePattern(PaletteCutter cutter, SymbolCoverage coverage, bool overprints)
+        {
+            return sharedObjects.Share("/Pattern", "P", (cutter, overprints), () => {
+                PdfContentStream cell = new PdfContentStream();
+                if (overprints)
+                    cell.SetGraphicsState(ShareOverprintState());
+
+                Matrix matrix = coverage.Transformation;
+                RectangleF bounds;
+                HatchingPrototype hatching = coverage.Prototype as HatchingPrototype;
+                if (hatching != null) {
+                    int lines = (int)Math.Ceiling(LeastHatchingCellHeight / hatching.Hatching.hatchSpacing);
+                    bounds = new RectangleF(-HatchingCellLength / 2, -hatching.Hatching.hatchSpacing / 2, HatchingCellLength, lines * hatching.Hatching.hatchSpacing);
+                    WriteHatchLines(cell, hatching.Hatching, lines);
+                }
+                else {
+                    AreaPatternPrototype areaPattern = (AreaPatternPrototype)coverage.Prototype;
+                    SizeF size = areaPattern.Tile.Size;
+                    bounds = new RectangleF(-size.Width / 2, -size.Height / 2, size.Width, size.Height);
+                    matrix.Translate(-areaPattern.Pattern.patternOffsetX, -areaPattern.Pattern.patternOffsetY);
+                    WriteClippingObjects(cell, areaPattern.Tile.ClippingObjects);
+                }
+
+                PdfDictionary pattern = sharedObjects.MakeStream(cell, RectangleF.Inflate(bounds, CellOverlap, CellOverlap));
+                pattern.Elements.SetName("/Type", "/Pattern");
+                pattern.Elements.SetInteger("/PatternType", 1);
+                pattern.Elements.SetInteger("/PaintType", 2);
+                pattern.Elements.SetInteger("/TilingType", 2);
+                pattern.Elements.SetReal("/XStep", bounds.Width);
+                pattern.Elements.SetReal("/YStep", bounds.Height);
+                float[] elements = matrix.Elements;
+                pattern.Elements["/Matrix"] = sharedObjects.MakeNumbers(elements[0], elements[1], elements[2], elements[3], elements[4], elements[5]);
+                return pattern;
+            });
+        }
+
+        // Write the lines of a hatching on its cell, each running past both sides of the cell: the lines whose middles are in
+        // the cell, and those below and above it whose width reaches it.
+        // cell: the content stream of the cell.
+        // hatching: the hatching.
+        // lines: the number of the lines whose middles are in the cell, from the line y = 0 up.
+        private static void WriteHatchLines(PdfContentStream cell, AreaSymDef.HatchInfo hatching, int lines)
+        {
+            float spacing = hatching.hatchSpacing;
+            int linesBeside = (int)Math.Ceiling((hatching.hatchWidth / 2 + spacing / 2 + CellOverlap) / spacing) - 1;
+            cell.SetPen(new Stroke(hatching.hatchWidth, LineCapMode.Flat, LineJoinMode.Miter, GraphicsUtil.MITER_LIMIT));
+            for (int line = -linesBeside; line < lines + linesBeside; ++line) {
+                cell.AppendPath(new GraphicsPathPart[] {
+                    new GraphicsPathPart(GraphicsPathPartKind.Start, new PointF[] { new PointF(-HatchingCellLength, line * spacing) }),
+                    new GraphicsPathPart(GraphicsPathPartKind.Lines, new PointF[] { new PointF(HatchingCellLength, line * spacing) })
+                });
+            }
+            cell.Stroke();
+        }
+
+        // Write clipping objects in their order: the shared shapes of a glyph as their form XObject at each pose of their
+        // placement, and each other clipping object as its shape at each pose.
+        // content: the content stream.
+        // clippingObjects: the clipping objects.
+        private void WriteClippingObjects(PdfContentStream content, IReadOnlyList<ClippingObject> clippingObjects)
+        {
+            foreach (PlacedShapes placed in PlacedShapes.Split(clippingObjects)) {
+                RepeatedPlacement repeated = placed.Placement as RepeatedPlacement;
+                IReadOnlyList<SinglePlacement> placements = (repeated != null) ? repeated.Expand() : new SinglePlacement[] { (SinglePlacement)placed.Placement };
+                PdfNamedObject sharedShapes = placed.AreShared ? ShareShapes(placed) : null;
+                foreach (SinglePlacement placement in placements) {
+                    bool isPlaced = placement.Steps.Count > 0;
+                    if (isPlaced) {
+                        content.Save();
+                        content.Transform(placement.Matrix);
+                    }
+                    if (sharedShapes != null)
+                        content.Paint(sharedShapes);
+                    else {
+                        foreach (ClippingObject clippingObject in placed.ClippingObjects)
+                            WriteShape(content, clippingObject);
+                    }
+                    if (isPlaced)
+                        content.Restore();
+                }
+            }
+        }
+
+        // The form XObject of the shared shapes of a glyph, which takes the color of what paints it.
+        // placed: the shared shapes at a placement.
+        private PdfNamedObject ShareShapes(PlacedShapes placed)
+        {
+            return sharedObjects.Share("/XObject", "S", placed, () => {
+                PdfContentStream shapes = new PdfContentStream();
+                foreach (ClippingObject clippingObject in placed.ClippingObjects)
+                    WriteShape(shapes, clippingObject);
+                PdfDictionary form = sharedObjects.MakeStream(shapes, RectangleF.Inflate(placed.BoundsOfShapes, BoundsMargin, BoundsMargin));
+                form.Elements.SetName("/Type", "/XObject");
+                form.Elements.SetName("/Subtype", "/Form");
+                return form;
+            });
+        }
+
+        // Write the shape of a clipping object in its own coordinates, filled by its fill rule or stroked with its pen.
+        // content: the content stream.
+        // clippingObject: the clipping object.
+        private void WriteShape(PdfContentStream content, ClippingObject clippingObject)
+        {
+            TextShape text = clippingObject.Shape as TextShape;
+            FilledShape filled = clippingObject as FilledShape;
+            if (filled != null) {
+                if (text != null) {
+                    WriteText(content, text, false);
+                    return;
+                }
+                AppendShape(content, filled.Shape);
+                content.Fill(filled.FillRule);
+                return;
+            }
+
+            StrokedShape stroked = (StrokedShape)clippingObject;
+            Stroke stroke = stroked.Stroke;
+            if (text != null) {
+                content.SetPen(stroke.WithoutDashes());
+                WriteText(content, text, true);
+            }
+            else if (stroke.DashPattern != null && (stroke.HasDashOfNoLength || stroked.Shape is OffsetPathShape)) {
+                content.SetPen(stroke.WithoutDashes());
+                foreach (StrokedShape dash in stroked.ExpandDashes())
+                    AppendShape(content, dash.Shape);
+                content.Stroke();
+            }
+            else {
+                content.SetPen(stroke);
+                AppendShape(content, stroked.Shape);
+                content.Stroke();
+            }
+        }
+
+        // Append a shape to the current path: a path, the offset curve of an offset path, an ellipse or an arc.
+        // content: the content stream.
+        // shape: the shape.
+        private static void AppendShape(PdfContentStream content, Shape shape)
+        {
+            OffsetPathShape offsetPath = shape as OffsetPathShape;
+            PathShape path = (offsetPath != null) ? offsetPath.OffsetCurve : shape as PathShape;
+            if (path != null) {
+                if (path.Rectangle.HasValue)
+                    content.AppendRectangle(path.Rectangle.Value);
+                else
+                    content.AppendPath(path.Parts);
+                return;
+            }
+
+            EllipseShape ellipse = shape as EllipseShape;
+            if (ellipse != null) {
+                content.AppendEllipse(ellipse.Center, ellipse.RadiusX, ellipse.RadiusY);
+                return;
+            }
+
+            ArcShape arc = shape as ArcShape;
+            if (arc == null)
+                throw new ArgumentException("A shape of a path is a path, an ellipse or an arc.", nameof(shape));
+            if (Math.Abs(arc.SweepAngle) >= 360)
+                content.AppendEllipse(arc.Center, arc.Radius, arc.Radius);
+            else if (arc.SweepAngle != 0)
+                content.AppendArc(arc.Center, arc.Radius, arc.Radius, arc.StartAngle, arc.SweepAngle);
+        }
+
+        // Write a text run, its glyphs at the positions at which the target draws them. The layout of the text has the Y axis
+        // down, and the text run has it up.
+        // content: the content stream.
+        // text: the text run.
+        // isOutline: whether the outlines of the glyphs are stroked with the pen set.
+        private void WriteText(PdfContentStream content, TextShape text, bool isOutline)
+        {
+            SkiaFont font;
+            if (!fonts.TryGetValue((text.FontFamily, text.EmHeight, text.Effects), out font)) {
+                font = new SkiaFont(text.FontFamily, text.EmHeight, text.Effects);
+                fonts.Add((text.FontFamily, text.EmHeight, text.Effects), font);
+            }
+
+            GlyphPosition[] positions = font.EnhancedTypeface.GetGlyphPositions(text.Text, new SKPoint(text.UpperLeft.X, -text.UpperLeft.Y), text.EmHeight);
+            if (positions.Length == 0)
+                return;
+            List<(PdfNamedObject, ushort, PointF)> glyphs = new List<(PdfNamedObject, ushort, PointF)>();
+            foreach (GlyphPosition position in positions)
+                glyphs.Add((ShareFont(position), (ushort)position.GlyphId, new PointF(position.Position.X, -position.Position.Y)));
+            content.ShowGlyphs(glyphs, text.EmHeight, isOutline);
+        }
+
+        // The font of a glyph, which the document embeds with the glyph.
+        // glyph: the glyph, with its typeface and the text that it stands for.
+        private PdfNamedObject ShareFont(GlyphPosition glyph)
+        {
+            int codePoint = string.IsNullOrEmpty(glyph.GlyphText) ? 0 : char.ConvertToUtf32(glyph.GlyphText, 0);
+            XFont font = Pdf_GraphicsTarget.XFontFromTypeface(glyph.Typeface, 1);
+            PdfObject pdfFont = sharedObjects.Document.Internals.GetFontOfGlyphs(font, new CodePointGlyphIndexPair[] { new CodePointGlyphIndexPair(codePoint, (ushort)glyph.GlyphId) });
+            return sharedObjects.Share("/Font", "T", pdfFont, () => pdfFont);
+        }
+
+        // The graphics state with which the page paints a transparency group: its blend mode B, and its opacity α with that of
+        // its color.
+        // group: the transparency group.
+        private PdfNamedObject ShareGroupState(TransparencyGroup group)
+        {
+            string blendMode = (group.BlendMode == ColorBlendMode.Darken) ? "/Darken" : (group.BlendMode == ColorBlendMode.Multiply) ? "/Multiply" : "/Normal";
+            double opacity = Math.Max(0, Math.Min(1, group.Opacity * group.ColorValue.Alpha));
+            return sharedObjects.Share("/ExtGState", "E", (blendMode, opacity), () => {
+                PdfDictionary state = new PdfDictionary(sharedObjects.Document);
+                state.Elements.SetName("/Type", "/ExtGState");
+                state.Elements.SetName("/BM", blendMode);
+                state.Elements.SetReal("/ca", opacity);
+                state.Elements.SetReal("/CA", opacity);
+                return state;
+            });
+        }
+
+        // The graphics state with which a color leaves the colorants that it does not name, and in DeviceCMYK those of which
+        // it has the share 0 (ISO 32000-1, 8.6.7).
+        private PdfNamedObject ShareOverprintState()
+        {
+            return sharedObjects.Share("/ExtGState", "E", "overprint", () => {
+                PdfDictionary state = new PdfDictionary(sharedObjects.Document);
+                state.Elements.SetName("/Type", "/ExtGState");
+                state.Elements.SetBoolean("/OP", true);
+                state.Elements.SetBoolean("/op", true);
+                state.Elements.SetInteger("/OPM", 1);
+                return state;
+            });
+        }
+
+        // The color of a transparency group: its components in the device color space of the document, in the rendering mode
+        // PaletteColorOrder, or in the color space of the colorants of its ink, in the rendering mode Colorants.
+        private sealed class GroupColor
+        {
+            private readonly PdfEncoding encoding;
+            private readonly PdfNamedObject colorSpace;         // The color space of the colorants, or null for that of the device.
+            private readonly IReadOnlyList<float> components;
+
+            // Make the color of a transparency group.
+            // encoding: the encoding.
+            // group: the transparency group.
+            public GroupColor(PdfEncoding encoding, TransparencyGroup group)
+            {
+                this.encoding = encoding;
+                if (group.RenderingMode == RenderingMode.Colorants) {
+                    List<Colorant> colorants = new List<Colorant>();
+                    List<float> shares = new List<float>();
+                    foreach (InkComponent component in group.InkComponents) {
+                        if (group.KeepsColorantsWithoutShare && component.Colorant.IsProcessColorant && component.Factor == 0)
+                            continue;
+                        colorants.Add(component.Colorant);
+                        shares.Add(component.Factor);
+                    }
+                    colorSpace = encoding.ShareColorSpace(colorants);
+                    components = shares;
+                    Overprints = !group.Color.Knockout && group.BlendMode == ColorBlendMode.Normal;
+                }
+                else {
+                    components = encoding.target.GetDeviceComponents(group.ColorValue);
+                    Overprints = group.KeepsColorantsWithoutShare && group.BlendMode == ColorBlendMode.Normal && components.Count == 4;
+                }
+            }
+
+            // Whether the color leaves the colorants that it does not name by overprinting.
+            public bool Overprints { get; }
+
+            // Set the color of the fills and the strokes on a content stream.
+            // content: the content stream.
+            public void SetOn(PdfContentStream content)
+            {
+                if (colorSpace != null) {
+                    content.SetColorSpace("cs", colorSpace);
+                    content.SetColorSpace("CS", colorSpace);
+                    content.SetColor("scn", components);
+                    content.SetColor("SCN", components);
+                }
+                else {
+                    bool isCmyk = components.Count == 4;
+                    content.SetColor(isCmyk ? "k" : "rg", components);
+                    content.SetColor(isCmyk ? "K" : "RG", components);
+                }
+            }
+
+            // Set the color of the fills on a content stream to an uncolored tiling pattern in the color.
+            // content: the content stream.
+            // pattern: the pattern.
+            public void SetPatternOn(PdfContentStream content, PdfNamedObject pattern)
+            {
+                PdfDocument document = encoding.sharedObjects.Document;
+                PdfNamedObject patternColorSpace = encoding.sharedObjects.Share("/ColorSpace", "C", ("pattern", colorSpace), () => {
+                    PdfItem underlying = (colorSpace != null) ? colorSpace.Object.Reference : new PdfName(encoding.target.DeviceColorSpace);
+                    return new PdfArray(document, new PdfName("/Pattern"), underlying);
+                });
+                content.SetColorSpace("cs", patternColorSpace);
+                content.SetColor("scn", components, pattern);
+            }
+        }
+
+        // The color space of the colorants of an ink: Separation for one colorant, and DeviceN for several. Its alternate
+        // color space shows the CMYK appearances of the colorants. An ink without a colorant has the colorant None, which
+        // paints nothing.
+        // colorants: the colorants, in the order of the components of a color.
+        private PdfNamedObject ShareColorSpace(IReadOnlyList<Colorant> colorants)
+        {
+            List<string> names = new List<string>();
+            foreach (Colorant colorant in colorants)
+                names.Add(sharedObjects.NameOf(colorant));
+            if (names.Count == 0)
+                names.Add("/None");
+
+            return sharedObjects.Share("/ColorSpace", "C", string.Join("\n", names), () => {
+                PdfDocument document = sharedObjects.Document;
+                PdfArray colorSpace = new PdfArray(document);
+                if (names.Count == 1) {
+                    colorSpace.Elements.Add(new PdfName("/Separation"));
+                    colorSpace.Elements.Add(new PdfName(names[0]));
+                }
+                else {
+                    PdfArray nameArray = new PdfArray(document);
+                    foreach (string name in names)
+                        nameArray.Elements.Add(new PdfName(name));
+                    colorSpace.Elements.Add(new PdfName("/DeviceN"));
+                    colorSpace.Elements.Add(nameArray);
+                }
+                colorSpace.Elements.Add(new PdfName("/DeviceCMYK"));
+                PdfDictionary tintTransform = MakeTintTransform(colorants, names.Count);
+                document.Internals.AddObject(tintTransform);
+                colorSpace.Elements.Add(tintTransform.Reference);
+                return colorSpace;
+            });
+        }
+
+        // Make the tint transformation of a color space of colorants: the function that gives the CMYK value which shows the
+        // shares of the colorants. The colorants multiply, as in the image of the rendering mode Colorants: the complement of
+        // each process colorant is the product of its complements in the tints of the colorants.
+        // colorants: the colorants.
+        // inputs: the number of components of the color space.
+        private PdfDictionary MakeTintTransform(IReadOnlyList<Colorant> colorants, int inputs)
+        {
+            StringBuilder calculator = new StringBuilder("{");
+            for (int process = 0; process < 4; ++process) {
+                calculator.Append(" 1");
+                for (int input = 0; input < colorants.Count; ++input) {
+                    float share = GetProcessComponents(colorants[input].Appearance)[process];
+                    if (share > 0)
+                        calculator.Append(' ').Append(SvgNumbers.FormatInteger(inputs - input + process)).Append(" index ").Append(SvgNumbers.FormatDecimal(share, 5)).Append(" mul 1 exch sub mul");
+                }
+                calculator.Append(" 1 exch sub");
+            }
+            calculator.Append(' ').Append(SvgNumbers.FormatInteger(inputs + 4)).Append(" 4 roll");
+            for (int input = 0; input < inputs; ++input)
+                calculator.Append(" pop");
+            calculator.Append(" }");
+
+            PdfDictionary function = new PdfDictionary(sharedObjects.Document);
+            function.CreateStream(Encoding.ASCII.GetBytes(calculator.ToString()));
+            function.Elements.SetInteger("/FunctionType", 4);
+            double[] domain = new double[2 * inputs];
+            for (int input = 0; input < inputs; ++input)
+                domain[2 * input + 1] = 1;
+            function.Elements["/Domain"] = sharedObjects.MakeNumbers(domain);
+            function.Elements["/Range"] = sharedObjects.MakeNumbers(0, 1, 0, 1, 0, 1, 0, 1);
+            return function;
+        }
+
+        // The shares of the process colorants in a CMYK color, in the order cyan, magenta, yellow, black.
+        // color: the color.
+        internal static float[] GetProcessComponents(CmykColor color)
+        {
+            return new float[] { color.Cyan, color.Magenta, color.Yellow, color.Black };
+        }
+    }
+}
