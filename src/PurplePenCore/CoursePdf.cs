@@ -61,6 +61,7 @@ namespace PurplePen
         private RectangleF mapBounds;  // bounds of the map, in map coordinates.
         private string sourcePdfMapFileName;
         private int totalPages, currentPage;
+        private readonly CoursePageDrawing pageDrawing;
 
         // mapDisplay is a MapDisplay that contains the correct map. All other features of the map display need to be customized.
         public CoursePdf(EventDB eventDB, SymbolDB symbolDB, Controller controller, MapDisplay mapDisplay, 
@@ -78,8 +79,12 @@ namespace PurplePen
             mapDisplay.AntiAlias = false;
             mapDisplay.Printing = true;
             mapDisplay.ColorModel = coursePdfSettings.ColorModel;
-            mapDisplay.RenderingMode = RenderingMode.PaletteColorOrder;    // The PDF target does not compose by colorants, and the preview shows its pages.
-            mapDisplay.ColoringTechnique = (coursePdfSettings.ColorModel == ColorModel.CMYK) ? ColoringTechnique.LaserPrinting : ColoringTechnique.Display;
+            mapDisplay.RenderingMode = coursePdfSettings.RenderingMode;
+            if (coursePdfSettings.RenderingMode == RenderingMode.Colorants)
+                mapDisplay.ColoringTechnique = coursePdfSettings.ColoringTechnique;
+            else
+                mapDisplay.ColoringTechnique = (coursePdfSettings.ColorModel == ColorModel.CMYK) ? ColoringTechnique.LaserPrinting : ColoringTechnique.Display;
+            pageDrawing = new CoursePageDrawing(eventDB, symbolDB, mapDisplay, appearance, coursePdfSettings.RenderControlDescriptions);
 
             mapBounds = mapDisplay.MapBounds;
 
@@ -191,8 +196,10 @@ namespace PurplePen
         void CreateOnePdfFile(string fileName, IEnumerable<CourseDesignator> courseDesignators)
         {
             List<CoursePage> pages = LayoutPages(courseDesignators);
-            IPdfDocumentWriter pdfDocumentWriter = Services.PdfWriter.CreateDocument(fileName, Path.GetFileNameWithoutExtension(fileName), coursePdfSettings.ColorModel == ColorModel.CMYK,
-                                                                                     SwopColorConverter.Instance);
+            // The colorants of printing composite in CMYK.
+            bool isCmyk = coursePdfSettings.ColorModel == ColorModel.CMYK || coursePdfSettings.RenderingMode == RenderingMode.Colorants;
+            IPdfDocumentWriter pdfDocumentWriter = Services.PdfWriter.CreateDocument(fileName, Path.GetFileNameWithoutExtension(fileName), isCmyk, SwopColorConverter.Instance);
+            pdfDocumentWriter.WriteMapContent = coursePdfSettings.WriteMapContent;
 
             foreach (CoursePage page in pages) {
                 CoursePage pageToDraw = page;
@@ -266,31 +273,13 @@ namespace PurplePen
             return pageLayout.LayoutPages(courseDesignators);
         }
 
-        // The core printing routine. 
+        // Draw a page, at a resolution that keeps the drawing accurate in print.
+        // graphicsTarget: the target to draw on.
+        // page: the page.
         void DrawPage(IGraphicsTarget graphicsTarget, CoursePage page)
         {
-            // Create the layout of the course, in its purple.
-            CourseLayout layout = CourseOutputPages.CreateCourseLayout(eventDB, symbolDB, mapDisplay, appearance, page.courseDesignator, coursePdfSettings.RenderControlDescriptions);
-
-            // Set the course layout into the map display
-            mapDisplay.SetCourse(layout);
-            mapDisplay.SetPrintArea(null);
-
-            // Set the transform, and the clip.
-            Matrix transform = Geometry.CreateInvertedRectangleTransform(page.mapRectangle, page.printRectangle);
-            graphicsTarget.PushClip(page.printRectangle);
-            graphicsTarget.PushTransform(transform);
-            // Determine the resolution in map coordinates.
-            Matrix inverseTransform = transform.Clone();
-            inverseTransform.Invert();
-            float minResolutionPage = 100F / 2400F;  // Assume 2400 DPI as the base resolution, to get very accurate print.
-            float minResolutionMap = Geometry.TransformDistance(minResolutionPage, inverseTransform);
-
-            // And draw.
-            mapDisplay.Draw(graphicsTarget, page.mapRectangle, minResolutionMap, null);
-
-            graphicsTarget.PopTransform();
-            graphicsTarget.PopClip();
+            const float dpi = 2400F;
+            pageDrawing.DrawPage(graphicsTarget, page, dpi);
         }
     }
 }

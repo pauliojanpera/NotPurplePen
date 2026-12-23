@@ -151,11 +151,8 @@ namespace PurplePen
             using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(SwopColorConverter.Instance, settings.ColorModel == ColorModel.CMYK, bitmapOptions,
                                                                       Services.TextMetricsProvider, Services.FontSubsetProvider)) {
                 target.WriteMapContent = settings.WriteMapContent;
-                object mapKey = new object();
+                VectorFileCourseMaps maps = new VectorFileCourseMaps(eventDB, mapDisplay);
                 bool hasMap = mapDisplay.MapType != MapType.None;
-                string mapLabel = hasMap ? Path.GetFileName(mapDisplay.FileName) : null;
-                CoordinateMapper coordinateMapper = hasMap ? mapDisplay.CoordinateMapper : null;
-                MapGeoreference georeference = coordinateMapper == null ? null : coordinateMapper.GetMapGeoreference();
                 RectangleF mapArea = UnionOfMapRectangles(pages);
                 object mapBelowCourse = null, mapAboveCourse = null;
 
@@ -179,15 +176,15 @@ namespace PurplePen
                     CoursePage firstPage = coursePart.Pages[0];
                     RectangleF courseArea = UnionOfMapRectangles(coursePart.Pages);
                     if (hasMap && mapBelowCourse == null)
-                        mapBelowCourse = DrawPart(target, mapKey, mapLabel, georeference, MapDisplayLayer.MapBelowCourse, mapArea);
-                    coursePart.Lower = DrawPart(target, coursePart.Key, firstPage.description, null, MapDisplayLayer.CourseLower, courseArea);
+                        mapBelowCourse = DrawPart(target, () => maps.DrawBackgroundLayer(target, MapDisplayLayer.MapBelowCourse, mapArea, MinResolution));
+                    coursePart.Lower = DrawPart(target, () => maps.DrawLayer(target, MapDisplayLayer.CourseLower, coursePart.Key, firstPage.description, courseArea, MinResolution));
                     if (mapDisplay.HasLayersAboveCourse) {
                         if (mapAboveCourse == null)
-                            mapAboveCourse = DrawPart(target, mapKey, mapLabel, null, MapDisplayLayer.MapAboveCourse, mapArea);
-                        coursePart.Upper = DrawPart(target, coursePart.Key, firstPage.description, null, MapDisplayLayer.CourseUpper, courseArea);
+                            mapAboveCourse = DrawPart(target, () => maps.DrawBackgroundLayer(target, MapDisplayLayer.MapAboveCourse, mapArea, MinResolution));
+                        coursePart.Upper = DrawPart(target, () => maps.DrawLayer(target, MapDisplayLayer.CourseUpper, coursePart.Key, firstPage.description, courseArea, MinResolution));
                     }
 
-                    DescribeCourse(target, coursePart.Key, firstPage, layout);
+                    maps.DescribeCourse(target, coursePart.Key, coursePart.Designator, layout);
                 }
 
                 foreach (CoursePage page in pages) {
@@ -236,119 +233,16 @@ namespace PurplePen
             return union;
         }
 
-        // Draw one layer as a part of the document, holding one map, and return the part's key.
+        // Draw one layer as a part of the document, and return the part's key.
         // target: the SVG target.
-        // mapKey: the key of the map the layer draws, the same in each of the map's parts.
-        // label: what the map is called.
-        // georeference: where the map lies in the real world, recorded with it, or null.
-        // layer: the layer to draw.
-        // mapArea: the area of the map to draw: that of all the pages that show the part.
-        private object DrawPart(Svg_GraphicsTarget target, object mapKey, string label, MapGeoreference georeference,
-                                MapDisplayLayer layer, RectangleF mapArea)
+        // draw: draws the layer.
+        private static object DrawPart(Svg_GraphicsTarget target, Action draw)
         {
             object partKey = new object();
             target.BeginPart(partKey);
-            target.BeginMap(mapKey, label);
-            if (georeference != null)
-                target.SetGeoreference(mapKey, georeference);
-            target.SetDepthReductionMethods(mapKey, mapDisplay.GetDepthReductionMethodSource(eventDB.GetEvent().depthReductionMethods));
-            mapDisplay.Draw(target, layer, mapArea, MinResolution, null);
-            target.EndMap();
+            draw();
             target.EndPart();
             return partKey;
-        }
-
-        // Describe, with the course's map, the course a page draws (CD-1), and each course object of its course layout by
-        // the text form of its key, on which the symbol keys of its symbols in the course's map build: its kind and the
-        // course's controls it belongs to (CD-2, CD-3).
-        // target: the SVG target.
-        // courseKey: the key of the course's map.
-        // page: the page.
-        // layout: the course layout, whose course objects made the course's map.
-        private void DescribeCourse(Svg_GraphicsTarget target, object courseKey, CoursePage page, CourseLayout layout)
-        {
-            CourseView courseView = CourseView.CreatePrintingCourseView(eventDB, page.courseDesignator);
-            CourseRecord course = new CourseRecord {
-                Id = page.courseDesignator.IsAllControls ? null : page.courseDesignator.CourseId.id.ToString(CultureInfo.InvariantCulture),
-                Name = courseView.CourseName,
-                Part = page.courseDesignator.AllParts ? 0 : page.courseDesignator.Part + 1,
-                Variation = page.courseDesignator.IsVariation ? page.courseDesignator.VariationInfo.CodeString : null,
-                PrintScale = courseView.PrintScale,
-            };
-            Dictionary<Id<CourseControl>, int> placeOfCourseControl = new Dictionary<Id<CourseControl>, int>();
-            Dictionary<Id<ControlPoint>, int> placeOfControl = new Dictionary<Id<ControlPoint>, int>();
-            foreach (CourseView.ControlView controlView in courseView.ControlViews) {
-                ControlPoint control = eventDB.GetControl(controlView.controlId);
-                course.Controls.Add(new CourseControlRecord {
-                    Id = controlView.controlId.id.ToString(CultureInfo.InvariantCulture), Code = control.code,
-                    Kind = ControlPoint.KindText(control.kind), Position = control.location,
-                });
-                if (!placeOfControl.ContainsKey(controlView.controlId))
-                    placeOfControl.Add(controlView.controlId, course.Controls.Count);
-                if (controlView.courseControlIds != null) {
-                    foreach (Id<CourseControl> courseControlId in controlView.courseControlIds) {
-                        if (!placeOfCourseControl.ContainsKey(courseControlId))
-                            placeOfCourseControl.Add(courseControlId, course.Controls.Count);
-                    }
-                }
-            }
-            target.DescribeCourse(courseKey, course);
-
-            // A course object without a key gives its symbols keys from the counter of the map, and is not described.
-            Dictionary<string, CourseObjectRecord> objects = new Dictionary<string, CourseObjectRecord>(StringComparer.Ordinal);
-            foreach (CourseObj courseObject in layout) {
-                CourseObjKey key = courseObject.Key;
-                if (key != null)
-                    objects[key.Text] = DescribeObject(courseObject, placeOfCourseControl, placeOfControl);
-            }
-            target.DescribeObjects(courseKey, objects);
-        }
-
-        // What a course object draws: its kind and the places of the course's controls it belongs to, its control, or
-        // a leg's two. An object of a page of all controls belongs to no course control, and to its control point
-        // instead.
-        // courseObject: the course object.
-        // placeOfCourseControl: the place, from 1, of each course control in the course's list of controls.
-        // placeOfControl: the first place, from 1, of each control point in the course's list of controls.
-        private static CourseObjectRecord DescribeObject(CourseObj courseObject, Dictionary<Id<CourseControl>, int> placeOfCourseControl,
-                                                         Dictionary<Id<ControlPoint>, int> placeOfControl)
-        {
-            List<int> controls = new List<int>();
-            int place;
-            if (courseObject.courseControlId.IsNotNone && placeOfCourseControl.TryGetValue(courseObject.courseControlId, out place))
-                controls.Add(place);
-            else if (courseObject.courseControlId.IsNone && courseObject.controlId.IsNotNone && placeOfControl.TryGetValue(courseObject.controlId, out place))
-                controls.Add(place);
-            LineCourseObj line = courseObject as LineCourseObj;
-            if (line != null && line.courseControlId2.IsNotNone && placeOfCourseControl.TryGetValue(line.courseControlId2, out place))
-                controls.Add(place);
-            return new CourseObjectRecord { Kind = KindOf(courseObject), Controls = controls.ToArray() };
-        }
-
-        // The kind of a course object, as the document names it: from its class, such as control-number for a
-        // ControlNumberCourseObj, with a few named apart.
-        // courseObject: the course object.
-        private static string KindOf(CourseObj courseObject)
-        {
-            string name = courseObject.GetType().Name;
-            if (name.EndsWith("CourseObj", StringComparison.Ordinal))
-                name = name.Substring(0, name.Length - "CourseObj".Length);
-            switch (name) {
-                case "OOB": return "out-of-bounds";
-                case "RegMark": return "registration-mark";
-                case "TempConstruction": return "construction";
-                case "TopologyLeg": return "leg";
-                case "LineSpecial": return "line";
-                case "RectSpecial": return "rectangle";
-                case "BasicText": return "text";
-            }
-            StringBuilder kind = new StringBuilder(name.Length + 4);
-            for (int index = 0; index < name.Length; ++index) {
-                if (char.IsUpper(name[index]) && index > 0)
-                    kind.Append('-');
-                kind.Append(char.ToLowerInvariant(name[index]));
-            }
-            return kind.ToString();
         }
 
         // The size of a page's paper in millimetres, turned for a landscape page (F-4). Paper sizes are whole hundredths
