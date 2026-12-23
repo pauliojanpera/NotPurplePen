@@ -124,9 +124,6 @@
   <data name="AboutForm_copyrightLabel_Text" xml:space="preserve">
     <value>Copyright © by Peter Golde</value>
   </data>
-  <data name="AboutForm_freeLabel_Text" xml:space="preserve">
-    <value>NotPurplePen はフリーソフトです。複製・再配布は自由です。</value>
-  </data>
   <data name="AboutForm_disclaimerLabel_Text" xml:space="preserve">
     <value>本ソフトウェアは、著作権者およびコントリビューターによって「現状のまま」提供されており、明示黙示を問わず、商業的な使用可能性、および特定の目的に対する適合性に関する暗黙の保証も含め、またそれに限定されない、いかなる保証もありません。</value>
   </data>
@@ -134,9 +131,6 @@
     <value>OK</value>
   </data>
   <data name="InitialScreen_okButton_Text" xml:space="preserve">
-    <value>OK</value>
-  </data>
-  <data name="LicenseForm_okButton_Text" xml:space="preserve">
     <value>OK</value>
   </data>
   <data name="MissingFonts_okButton_Text" xml:space="preserve">
@@ -147,9 +141,6 @@
   </data>
   <data name="AboutForm_creditsButton_Text" xml:space="preserve">
     <value>クレジット</value>
-  </data>
-  <data name="AboutForm_licenseButton_Text" xml:space="preserve">
-    <value>ライセンスをすべて表示</value>
   </data>
   <data name="AboutForm_Text" xml:space="preserve">
     <value>NotPurplePen について</value>
@@ -1382,7 +1373,7 @@
     <value>既存のイベントを開く...</value>
   </data>
   <data name="InitialScreen_label1_Text" xml:space="preserve">
-    <value>NotPurplePen はフリーソフトです。複製・再配布は自由です。NotPurplePen の開発は皆様の寄付のみで支えられています。</value>
+    <value>NotPurplePen の開発は皆様の寄付のみで支えられています。</value>
   </data>
   <data name="InitialScreen_donationLink_Text" xml:space="preserve">
     <value>寄付する</value>
@@ -1398,12 +1389,6 @@
   </data>
   <data name="LegAssignmentsDialog_linkLabel_Text" xml:space="preserve">
     <value>詳細情報...</value>
-  </data>
-  <data name="LicenseForm_bsdLicenseLinkLabel_Text" xml:space="preserve">
-    <value>NotPurplePen は BSD ライセンスの下で提供されています。</value>
-  </data>
-  <data name="LicenseForm_Text" xml:space="preserve">
-    <value>NotPurplePen ライセンス</value>
   </data>
   <data name="LinePropertiesDialog_buttonChangeColor_Text" xml:space="preserve">
     <value> 色を変更...</value>

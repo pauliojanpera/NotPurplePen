@@ -88,24 +88,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Purple Pen is free software and may be copied and shared..
-        /// </summary>
-        public static string AboutForm_freeLabel_Text {
-            get {
-                return ResourceManager.GetString("AboutForm_freeLabel_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to View Full License.
-        /// </summary>
-        public static string AboutForm_licenseButton_Text {
-            get {
-                return ResourceManager.GetString("AboutForm_licenseButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to OK.
         /// </summary>
         public static string AboutForm_okButton_Text {
@@ -3859,7 +3841,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Purple Pen is free software and may be copied and shared. Development of Purple Pen is supported only by your donations..
+        ///   Looks up a localized string similar to Development of NotPurplePen is supported only by your donations..
         /// </summary>
         public static string InitialScreen_label1_Text {
             get {
@@ -3954,33 +3936,6 @@ namespace AvPurplePen {
         public static string LegAssignmentsDialog_Text {
             get {
                 return ResourceManager.GetString("LegAssignmentsDialog_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Purple Pen is provided under a &quot;BSD&quot; style license..
-        /// </summary>
-        public static string LicenseForm_bsdLicenseLinkLabel_Text {
-            get {
-                return ResourceManager.GetString("LicenseForm_bsdLicenseLinkLabel_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to OK.
-        /// </summary>
-        public static string LicenseForm_okButton_Text {
-            get {
-                return ResourceManager.GetString("LicenseForm_okButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Purple Pen License.
-        /// </summary>
-        public static string LicenseForm_Text {
-            get {
-                return ResourceManager.GetString("LicenseForm_Text", resourceCulture);
             }
         }
         
