@@ -2735,7 +2735,7 @@ namespace PurplePen
                 purpleColor.GetCMYK(out c, out m, out y, out k);
                 int purpleIndex = mapColors.IndexOf(purpleColor);
                 purple50 = map.AddColorAtIndex(purpleIndex, CourseLayout.CreateCourseColor(NormalCourseAppearance.purple50ColorName, NormalCourseAppearance.purple50OcadId,
-                                                                                           c / 2F, m / 2F, y / 2F, k / 2F, purpleColor.OverPrint));
+                                                                                           c / 2F, m / 2F, y / 2F, k / 2F, purpleColor.OverPrint, IofColor.Purple50));
             }
 
             return purple50;

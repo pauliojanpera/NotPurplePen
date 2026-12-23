@@ -84,10 +84,10 @@ namespace Map_Skia.Tests
             }
         }
 
-        // The records keep the inks of the display and of PMS printing, with their colorants, and which ink of a palette
-        // color is derived from which (ticket 070).
+        // The records keep the inks of the display and of the base colors of the IOF, with their colorants, and which ink of a
+        // palette color is derived from which (tickets 070 and 076).
         [Test]
-        public void InksOfTheDisplayAndOfPmsPrintingAndTheSourcesOfTheDerivedInksComeBack()
+        public void InksOfTheDisplayAndOfTheIofBaseColorsAndTheSourcesOfTheDerivedInksComeBack()
         {
             using (Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestContext.CurrentContext.TestDirectory), null)) {
                 using (map.Write()) {
@@ -98,7 +98,7 @@ namespace Map_Skia.Tests
                     derivedFromPlates.SetSpotComposition(new InkComponent[] { new InkComponent(brown, 0.5F) });
                     derivedFromPlates.DeriveInk(ColoringTechnique.LaserPrinting, ColoringTechnique.PlatePrinting);
                     derivedFromPlates.DeriveInk(ColoringTechnique.Display, ColoringTechnique.PlatePrinting);
-                    derivedFromPlates.SetInk(new Ink("471 50%", ColoringTechnique.PmsPrinting, new InkComponent[] { new InkComponent(Colorant.PmsColorants[1], 0.5F) }));
+                    derivedFromPlates.SetInk(IofColor.FromName("Brown 50%").Ink);
                     map.AddColor(derivedFromPlates);
 
                     SymColor derivedFromDisplay = new SymColor("Green", 2, 0.76F, 0, 0.91F, 0, false);
@@ -112,11 +112,11 @@ namespace Map_Skia.Tests
                 string record = MapContentComparison.ContentRecord(map);
                 foreach (string line in new string[] {
                     "<npp:colorant position=\"4\" name=\"BROWN\" coloring-technique=\"plate-printing\" appearance=\"0,.56,1,.18\" screen-frequency=\"150\" screen-angle=\"45\"/>",
-                    "<npp:colorant position=\"5\" name=\"471\" coloring-technique=\"pms-printing\"/>",
+                    "<npp:colorant position=\"5\" name=\"Brown\" coloring-technique=\"iof-base-colors\"/>",
                     "<npp:colorant position=\"6\" name=\"Red\" coloring-technique=\"display\" appearance=\"0,1,1,0\"/>",
                     "<npp:ink coloring-technique=\"laser-printing\" source=\"plate-printing\" name=\"Brown 50%\">",
                     "<npp:ink coloring-technique=\"display\" source=\"plate-printing\"/>",
-                    "<npp:ink coloring-technique=\"pms-printing\" name=\"471 50%\">",
+                    "<npp:ink coloring-technique=\"iof-base-colors\" name=\"Brown 50%\">",
                     "<npp:ink coloring-technique=\"laser-printing\" source=\"display\" name=\"Green\">",
                     "<npp:ink coloring-technique=\"display\" name=\"Green of the display\">",
                     "<npp:ink coloring-technique=\"display\" source=\"laser-printing\"/>",

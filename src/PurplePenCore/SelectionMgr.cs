@@ -652,11 +652,8 @@ namespace PurplePen
 
             // Place the active course in the layout.
             activeCourse = new CourseLayout();
-            activeCourse.SetLayerColor(CourseLayer.Descriptions, NormalCourseAppearance.blackColorOcadId, NormalCourseAppearance.blackColorName, NormalCourseAppearance.blackColorC, NormalCourseAppearance.blackColorM, NormalCourseAppearance.blackColorY, NormalCourseAppearance.blackColorK, false);
-            activeCourse.SetLayerColor(CourseLayer.MainCourse, NormalCourseAppearance.courseOcadId, NormalCourseAppearance.courseColorName, purpleC, purpleM, purpleY, purpleK, 
-                                       (purpleOverprint && (extraCourses == null || extraCourses.Count == 0)));
-            activeCourse.SetLowerLayerColor(CourseLayer.MainCourse, NormalCourseAppearance.lowerPurpleOcadId, NormalCourseAppearance.lowerPurpleColorName, purpleC, purpleM, purpleY, purpleK,
-                                       (purpleOverprint && (extraCourses == null || extraCourses.Count == 0)));
+            activeCourse.SetCourseColors(NormalCourseAppearance.courseOcadId, purpleC, purpleM, purpleY, purpleK,
+                                         purpleOverprint && (extraCourses == null || extraCourses.Count == 0));
             FindPurple.SetPurpleInks(activeCourse, controller.MapDisplay, appearance);
             CourseFormatter.FormatCourseToLayout(symbolDB, activeCourseView, appearance, activeCourse, CourseLayer.MainCourse);
 

@@ -163,26 +163,28 @@ namespace PurplePen.MapModel.Tests
         }
 
         [Test]
-        public void ColorantsOfTheDisplayAndOfPmsPrintingAreTheSameForAllMaps()
+        public void ColorantsOfTheDisplayAndTheBaseColorsOfTheIofAreTheSameForAllMaps()
         {
             CollectionAssert.AreEqual(new string[] { "Red", "Green", "Blue" }, Colorant.DisplayColorants.Select(colorant => colorant.Name));
-            CollectionAssert.AreEqual(new string[] { "Process black", "471", "136", "299", "361", "428", "Purple" }, Colorant.PmsColorants.Select(colorant => colorant.Name));
-            foreach (Colorant colorant in Colorant.DisplayColorants.Concat(Colorant.PmsColorants))
+            CollectionAssert.AreEqual(new string[] { "Black", "Brown", "Yellow", "Blue", "Green", "Grey", "Green for Ski-O", "Purple", "Orange" },
+                                      Colorant.IofBaseColors.Select(colorant => colorant.Name));
+            foreach (Colorant colorant in Colorant.DisplayColorants.Concat(Colorant.IofBaseColors))
                 Assert.IsFalse(colorant.IsProcessColorant || colorant.IsSpotColorant, colorant.Name);
+            Assert.IsTrue(Colorant.IofBaseColors.All(baseColor => baseColor.Appearance == null && baseColor.ColoringTechnique == ColoringTechnique.IofBaseColors));
 
             // An ink can use them in each map, and they are no colorants that a map adds.
             SymColor brown = new SymColor("Brown 50%", 3, 0, 0.28F, 0.5F, 0.09F, false);
             brown.SetInk(Ink.FromRgb("Brown 50%", 0.91F, 0.655F, 0.455F));
-            brown.SetInk(new Ink("Brown 50%", ColoringTechnique.PmsPrinting, new InkComponent[] { new InkComponent(Colorant.PmsColorants[1], 0.5F) }));
+            brown.SetInk(new Ink("Brown 50%", ColoringTechnique.IofBaseColors, new InkComponent[] { new InkComponent(Colorant.IofBrown, 0.5F) }));
             Map map = new Map(new GDIPlus_TextMetrics(), null);
             using (map.Write()) {
                 map.AddColor(brown);
                 CollectionAssert.AreEqual(Colorant.ProcessColorants, map.AllColorants);
-                Assert.Throws<MapUsageException>(() => map.AddSpotColorant(Colorant.PmsColorants[1]));
+                Assert.Throws<MapUsageException>(() => map.AddSpotColorant(Colorant.IofBrown));
             }
             AssertInk(brown, ColoringTechnique.Display, "Red", 0.91, "Green", 0.655, "Blue", 0.455);
-            AssertInk(brown, ColoringTechnique.PmsPrinting, "471", 0.5);
-            CollectionAssert.AreEqual(new ColoringTechnique[] { ColoringTechnique.LaserPrinting, ColoringTechnique.Display, ColoringTechnique.PmsPrinting },
+            AssertInk(brown, ColoringTechnique.IofBaseColors, "Brown", 0.5);
+            CollectionAssert.AreEqual(new ColoringTechnique[] { ColoringTechnique.LaserPrinting, ColoringTechnique.Display, ColoringTechnique.IofBaseColors },
                                       brown.Inks.Select(ink => ink.ColoringTechnique));
         }
 
@@ -204,12 +206,13 @@ namespace PurplePen.MapModel.Tests
             Assert.AreEqual("LaserPrinting given, Display LaserPrinting", DescribeSources(color));
             Assert.IsNull(color.GetInk(ColoringTechnique.Display));
 
-            // An ink is derived from another ink that the color has, and not from itself or from an ink of PMS printing.
+            // An ink is derived from another ink that the color has, and not from itself or from an ink of the base colors of the
+            // IOF.
             Assert.Throws<InvalidOperationException>(() => color.DeriveInk(ColoringTechnique.Display, ColoringTechnique.PlatePrinting));
             Assert.Throws<ArgumentException>(() => color.DeriveInk(ColoringTechnique.LaserPrinting, ColoringTechnique.Display));
             Assert.Throws<ArgumentException>(() => color.DeriveInk(ColoringTechnique.Display, ColoringTechnique.Display));
-            color.SetInk(new Ink("Purple 50%", ColoringTechnique.PmsPrinting, new InkComponent[] { new InkComponent(Colorant.PmsColorants[6], 0.5F) }));
-            Assert.Throws<ArgumentException>(() => color.DeriveInk(ColoringTechnique.Display, ColoringTechnique.PmsPrinting));
+            color.SetInk(new Ink("Purple 50%", ColoringTechnique.IofBaseColors, new InkComponent[] { new InkComponent(Colorant.IofPurple, 0.5F) }));
+            Assert.Throws<ArgumentException>(() => color.DeriveInk(ColoringTechnique.Display, ColoringTechnique.IofBaseColors));
 
             // The derived ink of laser printing keeps its shares.
             color.SetSpotComposition(new InkComponent[] { new InkComponent(purple, 0.5F) });
@@ -330,7 +333,7 @@ namespace PurplePen.MapModel.Tests
                 new InkComponent[] { new InkComponent(gray, 1), new InkComponent(gray, 0.5F) }));
 
             Assert.Throws<ArgumentException>(() => new Ink("Red", ColoringTechnique.Display, new InkComponent[] { new InkComponent(Colorant.Red, 1) }));
-            Assert.Throws<ArgumentException>(() => new Ink("Brown", ColoringTechnique.PlatePrinting, new InkComponent[] { new InkComponent(Colorant.PmsColorants[1], 1) }));
+            Assert.Throws<ArgumentException>(() => new Ink("Brown", ColoringTechnique.PlatePrinting, new InkComponent[] { new InkComponent(Colorant.IofBrown, 1) }));
 
             Ink ink = new Ink("Gray 50%", ColoringTechnique.PlatePrinting, new InkComponent[] { new InkComponent(gray, 0.5F) });
             Assert.AreEqual(0.5F, ink.ShareOf(gray));

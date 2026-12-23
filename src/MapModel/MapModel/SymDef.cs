@@ -158,6 +158,19 @@ namespace PurplePen.MapModel
         // If color is null, return if draws in the image layer (below all color layers).
         public abstract bool HasColor(SymColor color);
 
+        // What a palette color draws in the symbols of this definition: points, lines or areas, one or more of them, or none
+        // when the definition does not have the color.
+        // color: the palette color.
+        public abstract InkUse GetInkUses(SymColor color);
+
+        // Does a palette color fill the lines of this definition between their edges, as brown fills a road between its
+        // black edges?
+        // color: the palette color.
+        public virtual bool IsFillOfLine(SymColor color)
+        {
+            return false;
+        }
+
         // The coverage prototypes of a symbol of this definition in a palette color, for pass 1 of the drawing
         // (Map.PaletteSeparations): the full coverage, where the definition draws the palette color with it, or none. An
         // area symbol definition gives the coverage prototypes of its hatchings and its clipped area patterns after it
@@ -290,6 +303,12 @@ namespace PurplePen.MapModel
             return glyph.HasColor(color);
         }
 
+        // The glyph of a point symbol is a point.
+        public override InkUse GetInkUses(SymColor color)
+        {
+            return HasColor(color) ? InkUse.Points : InkUse.None;
+        }
+
         // Draw this point symbol at point pt with angle ang in this graphics (given color only).
         internal void Draw(IGraphicsTarget g, PointF pt, float angle, float[] gaps, SymColor color, RenderOptions renderOpts)
         {
@@ -365,6 +384,41 @@ namespace PurplePen.MapModel
         internal abstract void Draw(IGraphicsTarget g, SymPath path, SymColor color, RenderOptions renderOpts);
 
         internal abstract void DrawHighlight(IGraphicsTarget g, SymPath path, HighlightOptions highlightOptions);
+
+        // The strokes that this definition draws side by side or over each other along a line, each with its palette color.
+        internal abstract IEnumerable<LineStroke> GetStrokes();
+
+        // A palette color fills a line when another palette color reaches further from the middle of the line, and by no
+        // more than the width of the widest stroke of the fill. So a thin line in the middle of a wide band is no fill.
+        public override bool IsFillOfLine(SymColor color)
+        {
+            float width = 0, reach = 0, reachOfOthers = 0;
+            foreach (LineStroke stroke in GetStrokes()) {
+                if (stroke.Color == color) {
+                    width = Math.Max(width, stroke.Width);
+                    reach = Math.Max(reach, stroke.Reach);
+                }
+                else {
+                    reachOfOthers = Math.Max(reachOfOthers, stroke.Reach);
+                }
+            }
+            return width > 0 && reachOfOthers > reach && reachOfOthers - reach <= width;
+        }
+
+        // A stroke of a line: its palette color, its width, and how far it reaches from the middle of the line.
+        internal readonly struct LineStroke
+        {
+            public readonly SymColor Color;
+            public readonly float Width;
+            public readonly float Reach;
+
+            public LineStroke(SymColor color, float width, float reach)
+            {
+                Color = color;
+                Width = width;
+                Reach = reach;
+            }
+        }
 
         // The geometry method of a line of this definition along any base path: the clipping objects of the line in a
         // palette color, without a drawing target, in the order in which Draw draws them. The area border and a
@@ -450,6 +504,18 @@ namespace PurplePen.MapModel
             }
 
             return false;
+        }
+
+        // What the component definitions draw in the palette color.
+        public override InkUse GetInkUses(SymColor color)
+        {
+            return components.Aggregate(InkUse.None, (uses, component) => uses | component.GetInkUses(color));
+        }
+
+        // The strokes of the component definitions, which go along the same line.
+        internal override IEnumerable<LineStroke> GetStrokes()
+        {
+            return components.SelectMany(component => component.GetStrokes());
         }
 
         internal override RectangleF CalcBounds(SymPath path)
@@ -857,14 +923,36 @@ namespace PurplePen.MapModel
                 return true;
             }
 
-            if (glyphs != null) {
-                foreach (GlyphInfo glyphInfo in glyphs) {
-                    if (glyphInfo.glyph.HasColor(color))
-                        return true;
-                }
-            }
+            return HasGlyphOfColor(color);
+        }
 
-            return false;
+        // Does a glyph along the line have a palette color?
+        private bool HasGlyphOfColor(SymColor color)
+        {
+            return glyphs != null && glyphs.Any(glyphInfo => glyphInfo.glyph.HasColor(color));
+        }
+
+        // The strokes of a line are lines, and its glyphs are points.
+        public override InkUse GetInkUses(SymColor color)
+        {
+            return (GetStrokes().Any(stroke => stroke.Color == color) ? InkUse.Lines : InkUse.None) | (HasGlyphOfColor(color) ? InkUse.Points : InkUse.None);
+        }
+
+        // The main line, the second line, and the fill and the borders of the double line.
+        internal override IEnumerable<LineStroke> GetStrokes()
+        {
+            if (lineColor != null && thickness > 0)
+                yield return new LineStroke(lineColor, thickness, thickness / 2);
+            if (HasSecondLine)
+                yield return new LineStroke(secondLineColor, secondThickness, secondThickness / 2);
+            if (isDoubleLine) {
+                if (doubleLines.doubleFillColor != null)
+                    yield return new LineStroke(doubleLines.doubleFillColor, doubleLines.doubleThick, doubleLines.doubleThick / 2);
+                if (doubleLines.doubleLeftColor != null && doubleLines.doubleLeftWidth > 0)
+                    yield return new LineStroke(doubleLines.doubleLeftColor, doubleLines.doubleLeftWidth, doubleLines.doubleThick / 2 + doubleLines.doubleLeftWidth);
+                if (doubleLines.doubleRightColor != null && doubleLines.doubleRightWidth > 0)
+                    yield return new LineStroke(doubleLines.doubleRightColor, doubleLines.doubleRightWidth, doubleLines.doubleThick / 2 + doubleLines.doubleRightWidth);
+            }
         }
 
         internal override void Draw(IGraphicsTarget g, SymPath path, SymColor color, RenderOptions renderOpts)
@@ -2605,6 +2693,12 @@ namespace PurplePen.MapModel
             return false;
         }
 
+        // What the component definitions draw in the palette color.
+        public override InkUse GetInkUses(SymColor color)
+        {
+            return components.Aggregate(InkUse.None, (uses, component) => uses | component.GetInkUses(color));
+        }
+
         // Does a component draw the given palette color with the full coverage?
         internal override bool HasFullCoverage(SymColor color)
         {
@@ -2958,6 +3052,20 @@ namespace PurplePen.MapModel
             }
 
             return false;
+        }
+
+        // The fill is an area, a hatching is lines, the elements of an area pattern are points, and the border is a line with
+        // its glyphs.
+        public override InkUse GetInkUses(SymColor color)
+        {
+            InkUse uses = (borderSymdef != null) ? borderSymdef.GetInkUses(color) : InkUse.None;
+            if (color == fillColor)
+                uses |= InkUse.Areas;
+            if (hatchings.Any(hatchInfo => hatchInfo.hatchColor == color))
+                uses |= InkUse.Lines;
+            if (patterns.Any(patternInfo => patternInfo.patternGlyph.HasColor(color)))
+                uses |= InkUse.Points;
+            return uses;
         }
 
         // Does this area draw the given palette color with the full coverage: does it fill the area with the color, does
@@ -4141,6 +4249,15 @@ namespace PurplePen.MapModel
                    (framing.framingStyle != FramingStyle.None && color == framing.framingColor) || 
                    (underline.underlineOn && color == underline.underlineColor) ||
                    (centerPointSymdef != null && centerPointSymdef.HasColor(color));
+        }
+
+        // A text is drawn as lines are, with its framing and its underline, and its center point is a point.
+        public override InkUse GetInkUses(SymColor color)
+        {
+            InkUse uses = (centerPointSymdef != null) ? centerPointSymdef.GetInkUses(color) : InkUse.None;
+            if (color == fontColor || (framing.framingStyle != FramingStyle.None && color == framing.framingColor) || (underline.underlineOn && color == underline.underlineColor))
+                uses |= InkUse.Lines;
+            return uses;
         }
 
         public void SetFont(string fontName, float fontSize, TextEffects effects, SymColor fontColor, float lineSpacing, float paraSpacing, 
@@ -5935,6 +6052,11 @@ namespace PurplePen.MapModel
             return false;
         }
 
+        public override InkUse GetInkUses(SymColor color)
+        {
+            return InkUse.None;
+        }
+
         // A hole draws no palette color, so it has no clipping objects.
         internal override IReadOnlyList<ClippingObject> MakeClippingObjects(Symbol symbol, SymColor color, CoveragePrototype prototype, float resolution)
         {
@@ -5976,6 +6098,17 @@ namespace PurplePen.MapModel
                 return false;
             else
                 return true;
+        }
+
+        // What the graphics objects of the map draw in a palette color. They have colors of their own.
+        public override InkUse GetInkUses(SymColor color)
+        {
+            InkUse uses = InkUse.None;
+            foreach (Symbol symbol in symbols) {
+                if (symbol is IGraphicsSymbol graphicsSymbol && graphicsSymbol.HasColor(color))
+                    uses |= (symbol is GraphicsAreaSymbol) ? InkUse.Areas : InkUse.Lines;
+            }
+            return uses;
         }
 
         // The full coverage, where the graphics object has the given palette color, or none. A graphics object has its
@@ -6048,6 +6181,12 @@ namespace PurplePen.MapModel
         public override bool HasColor(SymColor color)
         {
             return (color.Layer == layer);  // only draw in the layer we are associated with.
+        }
+
+        // The image layer and the layout layer have no palette colors.
+        public override InkUse GetInkUses(SymColor color)
+        {
+            return InkUse.None;
         }
 
         // The image layer and the layout layer are beside the palette stack, so an image or a layout object has no
@@ -6188,6 +6327,12 @@ namespace PurplePen.MapModel
             if (color.IsSpecialLayer)
                 return false;
             return (lineColor == color);
+        }
+
+        // The line of a rectangle, the lines of its grid and the texts of its cells are lines.
+        public override InkUse GetInkUses(SymColor color)
+        {
+            return HasColor(color) ? InkUse.Lines : InkUse.None;
         }
 
         // Draw this point symbol at point pt with angle ang in this graphics (given color only).

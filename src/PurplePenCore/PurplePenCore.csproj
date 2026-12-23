@@ -63,6 +63,7 @@
     <EmbeddedResource Include="..\PurplePen\Images\WhiteOut_OcadToolbox.png" Link="Resources\OcadToolbox\WhiteOut_OcadToolbox.png" />
     <EmbeddedResource Include="Resources\logobkgd.png" />
     <EmbeddedResource Include="Resources\swopsamples.dat" />
+    <EmbeddedResource Include="Resources\SymbolColors.txt" />
   </ItemGroup>
 
   <ItemGroup>
