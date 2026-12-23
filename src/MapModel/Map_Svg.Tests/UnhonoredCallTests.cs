@@ -32,7 +32,7 @@ namespace Map_Svg.Tests
                 .Select(parameter => parameter.ParameterType.IsValueType ? Activator.CreateInstance(parameter.ParameterType) : null)
                 .ToArray();
 
-            Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true);
+            Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, TestCmykProfile.Data);
             TargetInvocationException invocation = Assert.Throws<TargetInvocationException>(() => method.Invoke(target, arguments));
             Svg_UnsupportedCallException unsupportedCall = invocation.InnerException as Svg_UnsupportedCallException;
             Assert.IsNotNull(unsupportedCall, string.Format("{0} raised {1}", method.Name, invocation.InnerException));

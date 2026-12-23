@@ -483,8 +483,8 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The preview converts the colors as the output does. A PDF of the courses in RGB has the RGB values of the map view, and a
-        /// content without the choice of a color model is in RGB.
+        /// The preview converts the colors as the output does: a print as the paper, and a PDF as its color model, which is RGB for a
+        /// content without the choice of one.
         /// </summary>
         [Test]
         public async Task PreviewConvertsTheColorsAsTheOutput()
@@ -494,20 +494,22 @@ namespace PurplePenViewModels.Tests
                 colorConverter = ((PrintPreviewDialogViewModel)preview).ColorConverter;
                 return Task.FromResult(true);
             };
-            foreach (PrintAndExportStart start in new[] { PrintAndExportStart.PrintCourses, PrintAndExportStart.CoursePdf }) {
-                PrintAndExportDialogViewModel dialog = OpenDialog(start);
-                dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
-                dialog.ColorTab.ColorModelIndex = (int)ColorModel.CMYK;
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CoursePdf);
+            dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
+            foreach (ColorModel colorModel in Enum.GetValues<ColorModel>()) {
+                dialog.ColorTab.ColorModelIndex = (int)colorModel;
                 await dialog.PreviewCommand.ExecuteAsync(null);
-                Assert.That(colorConverter, Is.SameAs(SwopColorConverter.Instance));
-                dialog.ColorTab.ColorModelIndex = (int)ColorModel.RGB;
-                await dialog.PreviewCommand.ExecuteAsync(null);
-                Assert.That(colorConverter, Is.SameAs((start == PrintAndExportStart.CoursePdf) ? SwopColorConverter.Instance : DefaultColorConverter.Instance));
+                Assert.That(colorConverter, Is.SameAs(colorModel.GetColorConverter()));
             }
-            foreach (PrintAndExportStart start in new[] { PrintAndExportStart.PrintDescriptions, PrintAndExportStart.PrintPunchCards }) {
+            foreach (PrintAndExportStart start in new[] { PrintAndExportStart.PrintCourses, PrintAndExportStart.PrintDescriptions, PrintAndExportStart.PrintPunchCards }) {
                 colorConverter = null;
                 await OpenDialog(start).PreviewCommand.ExecuteAsync(null);
-                Assert.That(colorConverter, Is.SameAs(DefaultColorConverter.Instance));
+                Assert.That(colorConverter, Is.SameAs(PaperColorConverter.Instance));
+            }
+            foreach (PrintAndExportStart start in new[] { PrintAndExportStart.DescriptionPdf, PrintAndExportStart.PunchCardPdf }) {
+                colorConverter = null;
+                await OpenDialog(start).PreviewCommand.ExecuteAsync(null);
+                Assert.That(colorConverter, Is.SameAs(DisplayColorConverter.Instance));
             }
         }
 

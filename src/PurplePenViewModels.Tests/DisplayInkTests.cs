@@ -174,7 +174,7 @@ namespace PurplePenViewModels.Tests
             canvas.Clear(SKColors.White);
             canvas.Scale(image.Width / area.Width, image.Height / area.Height);
             canvas.Translate(-area.Left, -area.Top);
-            using Skia_GraphicsTarget target = new Skia_GraphicsTarget(canvas, ownCanvas: false, SwopColorConverter.Instance);
+            using Skia_GraphicsTarget target = new Skia_GraphicsTarget(canvas, ownCanvas: false, view.ColorConverter);
             view.Draw(target, area, area.Width / image.Width, null);
             return image.Pixels;
         }

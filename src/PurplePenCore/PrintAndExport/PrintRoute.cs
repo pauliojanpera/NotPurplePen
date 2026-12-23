@@ -108,7 +108,7 @@ namespace PurplePen
         private static IEnumerable<RouteTemplate> CreatePrinterRoutes(string id, PrintFormat format, PrintHandoff handoff)
         {
             yield return new RouteTemplate(id, PrintContent.Courses, PrintDestinationKind.Printer, format, handoff,
-                controller => new RouteSettings { ColorModel = ColorModel.CMYK, CropLargePrintArea = true, Copies = 1, PauseAfterCourse = false },
+                controller => new RouteSettings { CropLargePrintArea = true, Copies = 1, PauseAfterCourse = false },
                 context => new CoursePrintingExecutor(context)) {
                 CourseChoices = CourseChoices.Selection | CourseChoices.Variations | CourseChoices.MapExchangesOnOneMap,
                 HasPreview = true,
@@ -166,7 +166,7 @@ namespace PurplePen
             };
             yield return new RouteTemplate("image-file", PrintContent.Courses, PrintDestinationKind.File, PrintFormat.Image, PrintHandoff.Raster,
                 controller => new RouteSettings {
-                    ColorModel = ColorModel.CMYK, AutoRotate = false, FileNamePrefix = "", PrefixIsEventFileName = false,
+                    AutoRotate = false, FileNamePrefix = "", PrefixIsEventFileName = false,
                     ImageFormat = BitmapCreationSettings.BitmapKind.Png, ImageResolution = 200, ImageQuality = 80, WorldFile = false,
                 },
                 context => new CourseImageExecutor(context)) {
@@ -238,13 +238,13 @@ namespace PurplePen
             get { return Template.Id; }
         }
 
-        // The conversion of the colors in the print preview of the route, which is that of its output: of the color model of
-        // the pages, and in a PDF file of the courses that of the map view, whose RGB values the file has in RGB.
+        // The conversion of the colors in the print preview of the route, which is that of its output: in a PDF file that of the
+        // color model, which is RGB on a route that does not take one, and on a printer that of the paper.
         // settings: the settings of the route.
         public IColorConverter GetPreviewColorConverter(RouteSettings settings)
         {
-            bool isCoursePdf = Template.Content == PrintContent.Courses && Template.Format == PrintFormat.Pdf;
-            return isCoursePdf ? SwopColorConverter.Instance : settings.GetPageColorModel().GetColorConverter();
+            ColorModel colorModel = (Template.Format == PrintFormat.Pdf) ? settings.ColorModel ?? ColorModel.RGB : ColorModel.CMYK;
+            return colorModel.GetColorConverter();
         }
 
         // Is this the route that a request names?

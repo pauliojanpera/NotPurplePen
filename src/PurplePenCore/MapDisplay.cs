@@ -52,6 +52,10 @@ namespace PurplePen
     public interface IMapDisplay
     {
         RectangleF Bounds { get; }
+
+        // The color conversion of a graphics target that shows the drawing.
+        IColorConverter ColorConverter { get; }
+
         void Draw(IGraphicsBitmap bitmap, Matrix transform, RectangleF? clipRect);
         void Draw(IGraphicsTarget grTarget, RectangleF visRect, float minResolution, Action throwOnCancel);
 
@@ -64,10 +68,10 @@ namespace PurplePen
 
     public static class ColorModelExtensions
     {
-        // The conversion of the CMYK values of the colors in a color model: with the SWOP profile in CMYK, and without a profile in RGB.
+        // The conversion of the CMYK values of the colors in a color model: that of the paper in CMYK, and that of the display in RGB.
         public static IColorConverter GetColorConverter(this ColorModel colorModel)
         {
-            return (colorModel == ColorModel.CMYK) ? (IColorConverter) SwopColorConverter.Instance : (IColorConverter) DefaultColorConverter.Instance;
+            return (colorModel == ColorModel.CMYK) ? PaperColorConverter.Instance : DisplayColorConverter.Instance;
         }
     }
 
@@ -102,7 +106,6 @@ namespace PurplePen
         IReadOnlyList<SymColor> courseLowerColors;  // The lower palette colors of the course map, which the course layout gave as it rendered it.
 
         float mapIntensity = 1.0F;   // Intensity to display the map at.
-        ColorModel colorModel = ColorModel.CMYK; // color model to use (cannot be OCADCompatible)
         bool antialiased = false;        // anti-alias (high quality) the map display?
         OverprintMode overprintMode = OverprintMode.None; // the blend mode of the colors in the OCAD map (not the purple of the course on top).
         RenderingMode renderingMode = RenderingMode.Colorants;  // the color configuration of the drawing (RenderingMode).
@@ -416,19 +419,6 @@ namespace PurplePen
             }
         }
 
-        // Color model to use
-        public ColorModel ColorModel
-        {
-            get { return colorModel; }
-            set
-            {
-                if (colorModel != value) {
-                    colorModel = value;
-                    RaiseChanged();
-                }
-            }
-        }
-
         public GraphicsBitmapFormat BitmapImageFormat
         {
             get
@@ -538,6 +528,36 @@ namespace PurplePen
                     RaiseChanged();
                 }
             }
+        }
+
+        // Does the drawing show the inks of the display, and not those of a print?
+        private bool ShowsInksOfDisplay
+        {
+            get { return screenedView == null && renderingMode == RenderingMode.PaletteColorOrder && coloringTechnique != ColoringTechnique.LaserPrinting; }
+        }
+
+        // The conversion of the CMYK values of the drawing: that of the display when it shows the inks of the display, and
+        // otherwise that of the paper.
+        public IColorConverter ColorConverter
+        {
+            get { return ShowsInksOfDisplay ? DisplayColorConverter.Instance : PaperColorConverter.Instance; }
+        }
+
+        // The color in which the drawing shows a palette color on the paper, without its opacity. The rendering mode Colorants
+        // shows a palette color with a spot definition as the tints of its spot colorants, multiplied.
+        // color: the palette color.
+        public Color GetShownColor(SymColor color)
+        {
+            if (ShowsInksOfDisplay)
+                return color.ColorValue.ToDisplayColor(ColorConverter);
+
+            bool showsSpotColorants = screenedView == null && renderingMode == RenderingMode.Colorants && coloringTechnique == ColoringTechnique.PlatePrinting;
+            if (!showsSpotColorants || !color.HasSpotDefinition)
+                return ColorConverter.ToColor(color.CmykColor);
+
+            return color.GetInk(ColoringTechnique.PlatePrinting).Components
+                .Select(component => component.Colorant.GetTint(InkComponent.ToByte(component.Factor), ColorConverter))
+                .Aggregate(Color.White, (shown, tint) => Color.FromArgb(Colorant.MultiplyLight(shown.R, tint.R), Colorant.MultiplyLight(shown.G, tint.G), Colorant.MultiplyLight(shown.B, tint.B)));
         }
 
         // The receiver of the colorant separations of a drawing in the rendering mode Colorants, which gets them with the
@@ -809,7 +829,7 @@ namespace PurplePen
             // Only dim bitmap if size isn't too large. Otherwise takes too much memory.
             if ((mapType == MapType.Bitmap || mapType == MapType.PDF) && bitmap != null && mapIntensity < 0.99F && (bitmap.PixelWidth * bitmap.PixelHeight) < 36000000) {
                 // ColorConverter doesn't actually matter since we are just drawing a bitmap.
-                using (IBitmapGraphicsTarget grTarget = Services.BitmapGraphicsTargetProvider.CreateBitmapGraphicsTarget(bitmap.PixelWidth, bitmap.PixelHeight, CmykColor.FromCmyk(0, 0, 0, 0), DefaultColorConverter.Instance)) {
+                using (IBitmapGraphicsTarget grTarget = Services.BitmapGraphicsTargetProvider.CreateBitmapGraphicsTarget(bitmap.PixelWidth, bitmap.PixelHeight, CmykColor.FromCmyk(0, 0, 0, 0), DisplayColorConverter.Instance)) {
                     grTarget.Intensity = mapIntensity;
                     grTarget.DrawBitmap(bitmap, new RectangleF(0, 0, bitmap.PixelWidth, bitmap.PixelHeight), BitmapScaling.NearestNeighbor);
                     dimmedBitmap = grTarget.FinishBitmap();
@@ -874,9 +894,8 @@ namespace PurplePen
 
 
 
-        // Draw the map and course onto a graphics target. The color model is ignored, because the color model
-        // in the IGraphicsTarget is used. The graphics target should support blending to get the right purple
-        // blending to be performed.
+        // Draw the map and course onto a graphics target, which converts the colors with its own color converter. The
+        // graphics target should support blending to get the right purple blending to be performed.
         public void Draw(IGraphicsTarget grTarget, RectangleF visRect, float minResolution, Action throwOnCancel)
         {
             DrawHelper(grTarget, visRect, minResolution, throwOnCancel);
@@ -893,7 +912,7 @@ namespace PurplePen
 
             Debug.Assert(!bitmap.MustCopyBitsForGraphicsTarget, "Bitmap must allow non-copying graphics target");
 
-            using (IBitmapGraphicsTarget grTarget = bitmap.GetGraphicsTarget(false, colorModel.GetColorConverter())) {
+            using (IBitmapGraphicsTarget grTarget = bitmap.GetGraphicsTarget(false, ColorConverter)) {
                 // Clear the bitmap with white.
                 RectangleF entireBitmapRect = RectangleF.FromLTRB(-10, -10, bitmap.PixelWidth + 10, bitmap.PixelHeight + 10);
                 object whiteBrush = new object();
@@ -933,7 +952,7 @@ namespace PurplePen
 
             ScreenedView screenedView = this.screenedView;  // Snapshot in case it changes on another thread while we are drawing.
             if (screenedView != null)
-                screenedView.Draw(this, grTarget, visRect, minResolution, colorModel.GetColorConverter(), throwOnCancel);
+                screenedView.Draw(this, grTarget, visRect, minResolution, PaperColorConverter.Instance, throwOnCancel);
             else
                 DrawPaletteStack(grTarget, visRect, minResolution, throwOnCancel);
 

@@ -46,7 +46,7 @@ namespace Map_Svg.Tests
         //   when asked to, rather than as pattern fills.
         private static XDocument WriteMap(string name, Map map, bool separateShapes = false)
         {
-            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true))
+            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, TestCmykProfile.Data))
             using (Matrix mapToPage = new Matrix()) {
                 Assert.IsTrue(GraphicsUtil.PatternBrushesAreVectors(target));
                 RenderOptions options = new RenderOptions();

@@ -29,10 +29,6 @@
   </PropertyGroup>
   
   <ItemGroup>
-    <None Remove="swopsamples.dat" />
-  </ItemGroup>
-  
-  <ItemGroup>
     <Content Include="symbols.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <SubType>Designer</SubType>
@@ -42,7 +38,6 @@
   <ItemGroup>
     <EmbeddedResource Include="Resources\OcadToolbox\*.png" />
     <EmbeddedResource Include="Resources\logobkgd.png" />
-    <EmbeddedResource Include="Resources\swopsamples.dat" />
     <EmbeddedResource Include="Resources\FOGRA51.icc" />
     <EmbeddedResource Include="Resources\SymbolColors.txt" />
   </ItemGroup>

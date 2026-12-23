@@ -432,7 +432,7 @@ namespace Map_Skia.Tests
         {
             public Color ToColor(CmykColor cmykColor)
             {
-                Color plain = DefaultColorConverter.Instance.ToColor(cmykColor);
+                Color plain = DisplayColorConverter.Instance.ToColor(cmykColor);
                 return Color.FromArgb(plain.A, plain.R * plain.R / 255, plain.G * plain.G / 255, plain.B * plain.B / 255);
             }
         }

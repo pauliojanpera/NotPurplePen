@@ -35,7 +35,7 @@ namespace Map_Svg.Tests
                 }
 
                 string document;
-                using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true, SvgBitmapOptions.Default, new Skia_TextMetrics(), new SkiaFontSubsetProvider()))
+                using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, TestCmykProfile.Data, SvgBitmapOptions.Default, new Skia_TextMetrics(), new SkiaFontSubsetProvider()))
                 using (Matrix areaToImage = AreaInImage.CreateTransform(area, pixels, false)) {
                     object part = new object(), map = new object();
                     target.BeginPart(part);

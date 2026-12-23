@@ -160,21 +160,6 @@
                             <ComboBoxItem Content="{resx:Localize PrintCourses_comboBoxMultiPage_Items1}"/>
                         </ComboBox>
 
-                        <!-- Color model. The items are in ColorModel order (RGB, CMYK). -->
-                        <Grid ColumnDefinitions="Auto,8,*"
-                              Margin="0,4,0,0">
-                            <TextBlock Grid.Column="0"
-                                       Text="{resx:Localize PrintCourses_labelColorModel_Text}"
-                                       VerticalAlignment="Center"/>
-                            <ComboBox x:Name="comboBoxColorModel"
-                                      Grid.Column="2"
-                                      HorizontalAlignment="Stretch"
-                                      SelectedIndex="{Binding ColorModelIndex, Mode=TwoWay}">
-                                <ComboBoxItem Content="{resx:Localize PrintCourses_comboBoxColorModel_Items1}"/>
-                                <ComboBoxItem Content="{resx:Localize PrintCourses_comboBoxColorModel_Items2}"/>
-                            </ComboBox>
-                        </Grid>
-
                         <!-- "Print Map Exchanges on Same Map" — only shown when
                              the event has at least one multi-part course. -->
                         <CheckBox x:Name="checkBoxMergeParts"

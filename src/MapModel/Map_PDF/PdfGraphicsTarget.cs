@@ -101,13 +101,13 @@ namespace PurplePen.MapModel
         //   glyphSubstituter - the substituter hooked to the owning document's RenderTextEvent,
         //     used to hand PDFsharp the shaped glyph for each character drawn. May be null, in
         //     which case PDFsharp maps characters to glyphs itself.
-        //   colorConverter - converts the colors of RGB output, or null for the plain conversion.
+        //   colorConverter - converts the colors of RGB output, or null for the conversion of the display.
         //   sharedObjects - the objects that the palette colors of the maps share in the document.
         internal Pdf_GraphicsTarget(XGraphics gfx, bool cmykMode, PdfGlyphSubstituter glyphSubstituter, IColorConverter colorConverter, PdfSharedObjects sharedObjects)
         {
             this.gfx = gfx;
             this.cmykMode = cmykMode;
-            this.colorConverter = colorConverter ?? DefaultColorConverter.Instance;
+            this.colorConverter = colorConverter ?? DisplayColorConverter.Instance;
             this.glyphSubstituter = glyphSubstituter;
             stateStack = new Stack<XGraphicsState>();
             stringFormat = new XStringFormat();
