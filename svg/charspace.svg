@@ -1,0 +1,766 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:npp="https://pauliojanpera.github.io/NotPurplePen/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="1205mm" height="974mm" viewBox="0 0 1205 974" xml:lang="und">
+<style>
+@font-face{font-family:'Arial';src:url(data:font/ttf;base64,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)}
+text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white-space:pre}
+</style>
+<metadata>
+<npp:document version="6">
+<npp:map n="1" label="charspace" views="page">
+<npp:color position="0" name="Red" cmyk="0,1,1,0"/>
+<npp:color position="1" name="Black" cmyk="0,0,0,1"/>
+<npp:symdef n="2" id="1.2" colors="0"/>
+<npp:symdef n="3" id="1.1" name="character spacing" colors="1"/>
+<npp:symdef n="4" id="1.3" name="right character spacing" colors="1"/>
+<npp:symdef n="5" id="1.4" name="center character spacing" colors="1"/>
+<npp:symdef n="6" id="9.0" name="very wide char space" colors="1"/>
+</npp:map>
+</npp:document>
+</metadata>
+<sodipodi:namedview>
+<inkscape:page x="0" y="0" width="1205" height="974"/>
+</sodipodi:namedview>
+<defs>
+<color-profile id="cmyk" name="cmyk" xlink:href="data:application/vnd.iccprofile;base64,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"/>
+<clipPath id="b">
+<path d="M-126702-170278h259878V39781h-259878z"/>
+</clipPath>
+<g id="a">
+<g data-m="1">
+<g style="fill:#f00;fill:#f00 icc-color(cmyk,0,1,1,0);stroke:#f00;stroke:#f00 icc-color(cmyk,0,1,1,0)" data-c="0">
+<g style="fill:none;stroke-width:50;stroke-linejoin:bevel" data-s="2">
+<path data-k="8" d="M52240 33820 37840 45020"/>
+<path data-k="9" d="M49200 15900l-9920 12640"/>
+<path data-k="A" d="M45360 10940l-9120 12160"/>
+<path data-k="B" d="M42800 5180l-12160 5600"/>
+<path data-k="C" d="M43280-100 30480 1660"/>
+<path data-k="D" d="M40560-47300l-8160 15200"/>
+<path data-k="E" d="M52720-71300l-14880 2400"/>
+<path data-k="F" d="M72560-71940l-3520-16800"/>
+<path data-k="G" d="M74480-34980l3360 14400"/>
+<path data-k="H" d="M-72720-9380-74000 2460"/>
+<path data-k="I" d="M-79600-31460l-5920 1600"/>
+<path data-k="J" d="M-36240-30820l15840 4480"/>
+<path data-k="K" d="M-35440-19780l9280 12320"/>
+<path data-k="L" d="M6480 35260l10560 7040"/>
+<path data-k="M" d="M-69680 35420-79920 47900"/>
+<path data-k="N" d="M-31440-59620l16640 8480"/>
+<path data-k="O" d="M-71920-73380l-8960 14720"/>
+<path data-k="P" d="M-45200-43940l16000 5120"/>
+<path data-k="Q" d="M-52400-83300l-5280-11840"/>
+<path data-k="R" d="M-6320 7260V-99620"/>
+<path data-k="S" d="M19440-2180v-75040"/>
+<path data-k="T" d="M25520-4260l10560-480"/>
+<path data-k="U" d="M5840 6140l10560 6720"/>
+<path data-k="V" d="M5680-29380l9120 11520"/>
+<path data-k="W" d="M4080-90180l12960-8000"/>
+<path data-k="X" d="M25680-66660l10560-15200"/>
+<path data-k="Z" d="M-32560-101060l5440 6400"/>
+<path data-k="a" d="M-76400-101220l-6240 7520"/>
+<path data-k="b" d="M-76400-126180l-7680 3360"/>
+<path data-k="c" d="M-39920-113060h9920"/>
+<path data-k="d" d="M-22800-123780l7040 7360"/>
+<path data-k="e" d="M-26800-131300l6400-7040"/>
+<path data-k="g" d="M77040-111300l5920 9760"/>
+<path data-k="h" d="M55760-92100l1280 5600"/>
+<path data-k="i" d="M21200-128260l-16000 5280"/>
+<path data-k="j" d="M24080-136260l-2720-5760"/>
+<path data-k="k" d="M41200-139460l-10880-480"/>
+<path data-k="l" d="M47920-144100l8480-320"/>
+<path data-k="n" d="M-75760-160260l-1920 8960"/>
+<path data-k="o" d="M-64400-160260l9120 10240"/>
+<path data-k="p" d="M-54320-163460l-160-8800"/>
+<path data-k="q" d="M-45360-163140l160-9920"/>
+<path data-k="r" d="M-33520-163140l960-11680"/>
+<path data-k="s" d="M-10960-161220l4640 9440"/>
+<path data-k="t" d="M17680-164260l4320-8000"/>
+<path data-k="u" d="M30800-161060l2240 5760"/>
+<path data-k="v" d="M39280-163300l3680-9120"/>
+<path data-k="w" d="M50320-160260l2400 4160"/>
+<path data-k="x" d="M60720-163140l6240-11680"/>
+</g>
+</g>
+<g style="fill:#000;fill:#000 icc-color(cmyk,0,0,0,1);stroke:#000;stroke:#000 icc-color(cmyk,0,0,0,1)" data-c="1">
+<g style="font-size:4.233px;font-family:'Arial';stroke:none" data-s="3">
+<g transform="matrix(1 0 0-1-6050 3922)" data-k="1">
+<text transform="scale(1000)">T</text>
+<text transform="translate(3468)scale(1000)">h</text>
+<text transform="translate(6705)scale(1000)">e</text>
+<text transform="translate(9941)scale(1000)">s</text>
+<text transform="translate(0 5080)scale(1000)">e</text>
+<text transform="translate(0 10160)scale(1000)">a</text>
+<text transform="translate(3236 10160)scale(1000)">r</text>
+<text transform="translate(5528 10160)scale(1000)">e</text>
+<text transform="translate(0 15240)scale(1000)">s</text>
+<text transform="translate(2999 15240)scale(1000)">o</text>
+<text transform="translate(6235 15240)scale(1000)">m</text>
+<text transform="translate(0 20320)scale(1000)">e</text>
+<text transform="translate(0 25400)scale(1000)">e</text>
+<text transform="translate(3236 25400)scale(1000)">x</text>
+<text transform="translate(6235 25400)scale(1000)">t</text>
+<text transform="translate(8294 25400)scale(1000)">r</text>
+<text transform="translate(0 30480)scale(1000)">e</text>
+<text transform="translate(3236 30480)scale(1000)">m</text>
+<text transform="translate(7645 30480)scale(1000)">e</text>
+<text transform="translate(10882 30480)scale(1000)">l</text>
+<text transform="translate(0 35560)scale(1000)">y</text>
+<text transform="translate(2999 35560)scale(1000)">u</text>
+<text transform="translate(6235 35560)scale(1000)">t</text>
+<text transform="translate(8294 35560)scale(1000)">l</text>
+<text transform="translate(10116 35560)scale(1000)">r</text>
+<text transform="translate(0 40640)scale(1000)">a</text>
+<text transform="translate(3236 40640)scale(1000)">s</text>
+<text transform="translate(6235 40640)scale(1000)">u</text>
+<text transform="translate(9472 40640)scale(1000)">p</text>
+<text transform="translate(0 45720)scale(1000)">e</text>
+<text transform="translate(3236 45720)scale(1000)">r</text>
+<text transform="translate(0 50800)scale(1000)">l</text>
+<text transform="translate(1823 50800)scale(1000)">o</text>
+<text transform="translate(5059 50800)scale(1000)">n</text>
+<text transform="translate(8296 50800)scale(1000)">g</text>
+<text transform="translate(0 55880)scale(1000)">w</text>
+<text transform="translate(3939 55880)scale(1000)">o</text>
+<text transform="translate(7176 55880)scale(1000)">r</text>
+<text transform="translate(9468 55880)scale(1000)">d</text>
+<text transform="translate(0 60960)scale(1000)">s</text>
+<text transform="translate(0 67740)scale(1000)">T</text>
+<text transform="translate(3468 67740)scale(1000)">h</text>
+<text transform="translate(6705 67740)scale(1000)">e</text>
+<text transform="translate(0 72820)scale(1000)">p</text>
+<text transform="translate(3236 72820)scale(1000)">a</text>
+<text transform="translate(6473 72820)scale(1000)">r</text>
+<text transform="translate(8765 72820)scale(1000)">a</text>
+<text transform="translate(0 77900)scale(1000)">g</text>
+<text transform="translate(3236 77900)scale(1000)">r</text>
+<text transform="translate(5528 77900)scale(1000)">a</text>
+<text transform="translate(8765 77900)scale(1000)">p</text>
+<text transform="translate(0 82980)scale(1000)">h</text>
+<text transform="translate(4413 82980)scale(1000)">i</text>
+<text transform="translate(6235 82980)scale(1000)">s</text>
+<text transform="translate(0 88060)scale(1000)">n</text>
+<text transform="translate(3236 88060)scale(1000)">o</text>
+<text transform="translate(6473 88060)scale(1000)">w</text>
+<text transform="translate(0 93140)scale(1000)">w</text>
+<text transform="translate(3939 93140)scale(1000)">r</text>
+<text transform="translate(6231 93140)scale(1000)">a</text>
+<text transform="translate(9468 93140)scale(1000)">p</text>
+<text transform="translate(0 98220)scale(1000)">p</text>
+<text transform="translate(3236 98220)scale(1000)">e</text>
+<text transform="translate(6473 98220)scale(1000)">d</text>
+<text transform="translate(0 103300)scale(1000)">s</text>
+<text transform="translate(2999 103300)scale(1000)">o</text>
+<text transform="translate(0 108380)scale(1000)">c</text>
+<text transform="translate(2999 108380)scale(1000)">o</text>
+<text transform="translate(6235 108380)scale(1000)">o</text>
+<text transform="translate(9472 108380)scale(1000)">l</text>
+<text transform="translate(0 113460)scale(1000)">.</text>
+</g>
+<g transform="matrix(1 0 0-1 19600-5698)" data-k="2">
+<text transform="scale(1000)">S</text>
+<text transform="translate(3706)scale(1000)">o</text>
+<text transform="translate(0 5080)scale(1000)">m</text>
+<text transform="translate(0 10160)scale(1000)">e</text>
+<text transform="translate(0 15240)scale(1000)">r</text>
+<text transform="translate(2292 15240)scale(1000)">e</text>
+<text transform="translate(0 20320)scale(1000)">a</text>
+<text transform="translate(0 25400)scale(1000)">l</text>
+<text transform="translate(1823 25400)scale(1000)">l</text>
+<text transform="translate(3645 25400)scale(1000)">l</text>
+<text transform="translate(0 30480)scale(1000)">y</text>
+<text transform="translate(0 35560)scale(1000)">W</text>
+<text transform="translate(0 40640)scale(1000)">W</text>
+<text transform="translate(0 45720)scale(1000)">W</text>
+<text transform="translate(0 50800)scale(1000)">W</text>
+<text transform="translate(4878 50800)scale(1000)">i</text>
+<text transform="translate(0 55880)scale(1000)">d</text>
+<text transform="translate(3236 55880)scale(1000)">e</text>
+<text transform="translate(0 60960)scale(1000)">l</text>
+<text transform="translate(1823 60960)scale(1000)">e</text>
+<text transform="translate(5059 60960)scale(1000)">t</text>
+<text transform="translate(0 66040)scale(1000)">t</text>
+<text transform="translate(2058 66040)scale(1000)">e</text>
+<text transform="translate(0 71120)scale(1000)">r</text>
+<text transform="translate(2292 71120)scale(1000)">s</text>
+</g>
+<g transform="matrix(1 0 0-1-69680 32220)" data-k="3">
+<text transform="scale(1000)">T</text>
+<text transform="translate(3468)scale(1000)">h</text>
+<text transform="translate(6705)scale(1000)">i</text>
+<text transform="translate(8527)scale(1000)">s</text>
+<text transform="translate(12702)scale(1000)">i</text>
+<text transform="translate(14525)scale(1000)">s</text>
+<text transform="translate(18700)scale(1000)">s</text>
+<text transform="translate(21698)scale(1000)">o</text>
+<text transform="translate(24935)scale(1000)">m</text>
+<text transform="translate(29343)scale(1000)">e</text>
+<text transform="translate(33756)scale(1000)">u</text>
+<text transform="translate(36993)scale(1000)">n</text>
+<text transform="translate(40229)scale(1000)">f</text>
+<text transform="translate(42287)scale(1000)">o</text>
+<text transform="translate(45524)scale(1000)">r</text>
+<text transform="translate(47816)scale(1000)">m</text>
+<text transform="translate(52224)scale(1000)">a</text>
+<text transform="translate(55461)scale(1000)">t</text>
+<text transform="translate(57519)scale(1000)">t</text>
+<text transform="translate(59577)scale(1000)">e</text>
+<text transform="translate(62814)scale(1000)">d</text>
+<text transform="translate(67226)scale(1000)">t</text>
+<text transform="translate(69285)scale(1000)">e</text>
+<text transform="translate(72521)scale(1000)">x</text>
+<text transform="translate(75520)scale(1000)">t</text>
+</g>
+<g transform="matrix(1 0 0-1-76720-104218)" data-k="Y">
+<text transform="scale(1000)">L</text>
+<text transform="translate(3236)scale(1000)">e</text>
+<text transform="translate(6473)scale(1000)">f</text>
+<text transform="translate(8531)scale(1000)">t</text>
+<text transform="translate(11766)scale(1000)">a</text>
+<text transform="translate(15002)scale(1000)">l</text>
+<text transform="translate(16825)scale(1000)">i</text>
+<text transform="translate(18647)scale(1000)">g</text>
+<text transform="translate(21884)scale(1000)">n</text>
+<text transform="translate(25120)scale(1000)">e</text>
+<text transform="translate(28357)scale(1000)">d</text>
+<text transform="translate(32770)scale(1000)">w</text>
+<text transform="translate(36709)scale(1000)">o</text>
+<text transform="translate(39945)scale(1000)">r</text>
+<text transform="translate(42237)scale(1000)">d</text>
+<text transform="translate(0 5080)scale(1000)">w</text>
+<text transform="translate(3939 5080)scale(1000)">r</text>
+<text transform="translate(6231 5080)scale(1000)">a</text>
+<text transform="translate(9468 5080)scale(1000)">p</text>
+<text transform="translate(12704 5080)scale(1000)">p</text>
+<text transform="translate(15941 5080)scale(1000)">e</text>
+<text transform="translate(19177 5080)scale(1000)">d</text>
+<text transform="translate(23590 5080)scale(1000)">t</text>
+<text transform="translate(25648 5080)scale(1000)">e</text>
+<text transform="translate(28885 5080)scale(1000)">x</text>
+<text transform="translate(31883 5080)scale(1000)">t</text>
+<text transform="translate(35118 5080)scale(1000)">w</text>
+<text transform="translate(39057 5080)scale(1000)">i</text>
+<text transform="translate(40880 5080)scale(1000)">t</text>
+<text transform="translate(42938 5080)scale(1000)">h</text>
+<text transform="translate(0 11860)scale(1000)">s</text>
+<text transform="translate(2999 11860)scale(1000)">o</text>
+<text transform="translate(6235 11860)scale(1000)">m</text>
+<text transform="translate(10644 11860)scale(1000)">e</text>
+<text transform="translate(15056 11860)scale(1000)">d</text>
+<text transform="translate(18293 11860)scale(1000)">i</text>
+<text transform="translate(20116 11860)scale(1000)">f</text>
+<text transform="translate(22174 11860)scale(1000)">f</text>
+<text transform="translate(24232 11860)scale(1000)">e</text>
+<text transform="translate(27469 11860)scale(1000)">r</text>
+<text transform="translate(29760 11860)scale(1000)">e</text>
+<text transform="translate(32997 11860)scale(1000)">n</text>
+<text transform="translate(36233 11860)scale(1000)">t</text>
+<text transform="translate(0 16940)scale(1000)">p</text>
+<text transform="translate(3236 16940)scale(1000)">a</text>
+<text transform="translate(6473 16940)scale(1000)">r</text>
+<text transform="translate(8765 16940)scale(1000)">a</text>
+<text transform="translate(12001 16940)scale(1000)">g</text>
+<text transform="translate(15238 16940)scale(1000)">r</text>
+<text transform="translate(17530 16940)scale(1000)">a</text>
+<text transform="translate(20766 16940)scale(1000)">p</text>
+<text transform="translate(24003 16940)scale(1000)">h</text>
+<text transform="translate(27239 16940)scale(1000)">s</text>
+<text transform="translate(31414 16940)scale(1000)">t</text>
+<text transform="translate(33472 16940)scale(1000)">h</text>
+<text transform="translate(36709 16940)scale(1000)">a</text>
+<text transform="translate(39945 16940)scale(1000)">t</text>
+<text transform="translate(43180 16940)scale(1000)">a</text>
+<text transform="translate(46416 16940)scale(1000)">r</text>
+<text transform="translate(48708 16940)scale(1000)">e</text>
+<text transform="translate(0 22020)scale(1000)">h</text>
+<text transform="translate(3236 22020)scale(1000)">e</text>
+<text transform="translate(6473 22020)scale(1000)">r</text>
+<text transform="translate(8765 22020)scale(1000)">e</text>
+<text transform="translate(12001 22020)scale(1000)">.</text>
+<text transform="translate(15236 22020)scale(1000)">D</text>
+<text transform="translate(19175 22020)scale(1000)">o</text>
+<text transform="translate(22412 22020)scale(1000)">e</text>
+<text transform="translate(25648 22020)scale(1000)">s</text>
+<text transform="translate(29823 22020)scale(1000)">i</text>
+<text transform="translate(31646 22020)scale(1000)">s</text>
+<text transform="translate(35821 22020)scale(1000)">d</text>
+<text transform="translate(39057 22020)scale(1000)">i</text>
+<text transform="translate(40880 22020)scale(1000)">s</text>
+<text transform="translate(43878 22020)scale(1000)">p</text>
+<text transform="translate(47115 22020)scale(1000)">l</text>
+<text transform="translate(48938 22020)scale(1000)">a</text>
+<text transform="translate(52174 22020)scale(1000)">y</text>
+<text transform="translate(0 27100)scale(1000)">a</text>
+<text transform="translate(3236 27100)scale(1000)">n</text>
+<text transform="translate(6473 27100)scale(1000)">d</text>
+<text transform="translate(10886 27100)scale(1000)">w</text>
+<text transform="translate(14825 27100)scale(1000)">r</text>
+<text transform="translate(17117 27100)scale(1000)">a</text>
+<text transform="translate(20353 27100)scale(1000)">p</text>
+<text transform="translate(24766 27100)scale(1000)">c</text>
+<text transform="translate(27765 27100)scale(1000)">o</text>
+<text transform="translate(31001 27100)scale(1000)">r</text>
+<text transform="translate(33293 27100)scale(1000)">r</text>
+<text transform="translate(35585 27100)scale(1000)">e</text>
+<text transform="translate(38821 27100)scale(1000)">c</text>
+<text transform="translate(41820 27100)scale(1000)">t</text>
+<text transform="translate(43878 27100)scale(1000)">l</text>
+<text transform="translate(45701 27100)scale(1000)">y</text>
+<text transform="translate(48700 27100)scale(1000)">?</text>
+</g>
+<g transform="translate(74873-109056)rotate(-131.6)scale(1-1)" data-k="f">
+<text transform="scale(1000)">L</text>
+<text transform="translate(3236)scale(1000)">e</text>
+<text transform="translate(6473)scale(1000)">f</text>
+<text transform="translate(8531)scale(1000)">t</text>
+<text transform="translate(11766)scale(1000)">a</text>
+<text transform="translate(15002)scale(1000)">l</text>
+<text transform="translate(16825)scale(1000)">i</text>
+<text transform="translate(18647)scale(1000)">g</text>
+<text transform="translate(21884)scale(1000)">n</text>
+<text transform="translate(25120)scale(1000)">e</text>
+<text transform="translate(28357)scale(1000)">d</text>
+<text transform="translate(32770)scale(1000)">w</text>
+<text transform="translate(36709)scale(1000)">o</text>
+<text transform="translate(39945)scale(1000)">r</text>
+<text transform="translate(42237)scale(1000)">d</text>
+<text transform="translate(0 5080)scale(1000)">w</text>
+<text transform="translate(3939 5080)scale(1000)">r</text>
+<text transform="translate(6231 5080)scale(1000)">a</text>
+<text transform="translate(9468 5080)scale(1000)">p</text>
+<text transform="translate(12704 5080)scale(1000)">p</text>
+<text transform="translate(15941 5080)scale(1000)">e</text>
+<text transform="translate(19177 5080)scale(1000)">d</text>
+<text transform="translate(23590 5080)scale(1000)">t</text>
+<text transform="translate(25648 5080)scale(1000)">e</text>
+<text transform="translate(28885 5080)scale(1000)">x</text>
+<text transform="translate(31883 5080)scale(1000)">t</text>
+<text transform="translate(35118 5080)scale(1000)">w</text>
+<text transform="translate(39057 5080)scale(1000)">i</text>
+<text transform="translate(40880 5080)scale(1000)">t</text>
+<text transform="translate(42938 5080)scale(1000)">h</text>
+<text transform="translate(0 11860)scale(1000)">s</text>
+<text transform="translate(2999 11860)scale(1000)">o</text>
+<text transform="translate(6235 11860)scale(1000)">m</text>
+<text transform="translate(10644 11860)scale(1000)">e</text>
+<text transform="translate(15056 11860)scale(1000)">d</text>
+<text transform="translate(18293 11860)scale(1000)">i</text>
+<text transform="translate(20116 11860)scale(1000)">f</text>
+<text transform="translate(22174 11860)scale(1000)">f</text>
+<text transform="translate(24232 11860)scale(1000)">e</text>
+<text transform="translate(27469 11860)scale(1000)">r</text>
+<text transform="translate(29760 11860)scale(1000)">e</text>
+<text transform="translate(32997 11860)scale(1000)">n</text>
+<text transform="translate(36233 11860)scale(1000)">t</text>
+<text transform="translate(0 16940)scale(1000)">p</text>
+<text transform="translate(3236 16940)scale(1000)">a</text>
+<text transform="translate(6473 16940)scale(1000)">r</text>
+<text transform="translate(8765 16940)scale(1000)">a</text>
+<text transform="translate(12001 16940)scale(1000)">g</text>
+<text transform="translate(15238 16940)scale(1000)">r</text>
+<text transform="translate(17530 16940)scale(1000)">a</text>
+<text transform="translate(20766 16940)scale(1000)">p</text>
+<text transform="translate(24003 16940)scale(1000)">h</text>
+<text transform="translate(27239 16940)scale(1000)">s</text>
+<text transform="translate(31414 16940)scale(1000)">t</text>
+<text transform="translate(33472 16940)scale(1000)">h</text>
+<text transform="translate(36709 16940)scale(1000)">a</text>
+<text transform="translate(39945 16940)scale(1000)">t</text>
+<text transform="translate(43180 16940)scale(1000)">a</text>
+<text transform="translate(46416 16940)scale(1000)">r</text>
+<text transform="translate(48708 16940)scale(1000)">e</text>
+<text transform="translate(0 22020)scale(1000)">h</text>
+<text transform="translate(3236 22020)scale(1000)">e</text>
+<text transform="translate(6473 22020)scale(1000)">r</text>
+<text transform="translate(8765 22020)scale(1000)">e</text>
+<text transform="translate(12001 22020)scale(1000)">.</text>
+<text transform="translate(15236 22020)scale(1000)">D</text>
+<text transform="translate(19175 22020)scale(1000)">o</text>
+<text transform="translate(22412 22020)scale(1000)">e</text>
+<text transform="translate(25648 22020)scale(1000)">s</text>
+<text transform="translate(29823 22020)scale(1000)">i</text>
+<text transform="translate(31646 22020)scale(1000)">s</text>
+<text transform="translate(35821 22020)scale(1000)">d</text>
+<text transform="translate(39057 22020)scale(1000)">i</text>
+<text transform="translate(40880 22020)scale(1000)">s</text>
+<text transform="translate(43878 22020)scale(1000)">p</text>
+<text transform="translate(47115 22020)scale(1000)">l</text>
+<text transform="translate(48938 22020)scale(1000)">a</text>
+<text transform="translate(52174 22020)scale(1000)">y</text>
+<text transform="translate(0 27100)scale(1000)">a</text>
+<text transform="translate(3236 27100)scale(1000)">n</text>
+<text transform="translate(6473 27100)scale(1000)">d</text>
+<text transform="translate(10886 27100)scale(1000)">w</text>
+<text transform="translate(14825 27100)scale(1000)">r</text>
+<text transform="translate(17117 27100)scale(1000)">a</text>
+<text transform="translate(20353 27100)scale(1000)">p</text>
+<text transform="translate(24766 27100)scale(1000)">c</text>
+<text transform="translate(27765 27100)scale(1000)">o</text>
+<text transform="translate(31001 27100)scale(1000)">r</text>
+<text transform="translate(33293 27100)scale(1000)">r</text>
+<text transform="translate(35585 27100)scale(1000)">e</text>
+<text transform="translate(38821 27100)scale(1000)">c</text>
+<text transform="translate(41820 27100)scale(1000)">t</text>
+<text transform="translate(43878 27100)scale(1000)">l</text>
+<text transform="translate(45701 27100)scale(1000)">y</text>
+<text transform="translate(48700 27100)scale(1000)">?</text>
+</g>
+</g>
+<g style="font-size:4.233px;font-family:'Arial';stroke:none" data-s="4">
+<g transform="matrix(1 0 0-1 87280 30612)" data-k="4">
+<text transform="translate(-35297)scale(1000)">R</text>
+<text transform="translate(-31358)scale(1000)">i</text>
+<text transform="translate(-29535)scale(1000)">g</text>
+<text transform="translate(-26299)scale(1000)">h</text>
+<text transform="translate(-23062)scale(1000)">t</text>
+<text transform="translate(-19828)scale(1000)">a</text>
+<text transform="translate(-16591)scale(1000)">l</text>
+<text transform="translate(-14769)scale(1000)">i</text>
+<text transform="translate(-12946)scale(1000)">g</text>
+<text transform="translate(-9709)scale(1000)">n</text>
+<text transform="translate(-6473)scale(1000)">e</text>
+<text transform="translate(-3236)scale(1000)">d</text>
+<text transform="matrix(1000 0 0 1000-36294 5080)">w</text>
+<text transform="matrix(1000 0 0 1000-32355 5080)">o</text>
+<text transform="matrix(1000 0 0 1000-29118 5080)">r</text>
+<text transform="matrix(1000 0 0 1000-26826 5080)">d</text>
+<text transform="matrix(1000 0 0 1000-22414 5080)">w</text>
+<text transform="matrix(1000 0 0 1000-18474 5080)">r</text>
+<text transform="matrix(1000 0 0 1000-16182 5080)">a</text>
+<text transform="matrix(1000 0 0 1000-12946 5080)">p</text>
+<text transform="matrix(1000 0 0 1000-9709 5080)">p</text>
+<text transform="matrix(1000 0 0 1000-6473 5080)">e</text>
+<text transform="matrix(1000 0 0 1000-3236 5080)">d</text>
+<text transform="matrix(1000 0 0 1000-22585 10160)">t</text>
+<text transform="matrix(1000 0 0 1000-20526 10160)">e</text>
+<text transform="matrix(1000 0 0 1000-17290 10160)">x</text>
+<text transform="matrix(1000 0 0 1000-14291 10160)">t</text>
+<text transform="matrix(1000 0 0 1000-11057 10160)">w</text>
+<text transform="matrix(1000 0 0 1000-7117 10160)">i</text>
+<text transform="matrix(1000 0 0 1000-5295 10160)">t</text>
+<text transform="matrix(1000 0 0 1000-3236 10160)">h</text>
+<text transform="matrix(1000 0 0 1000-38292 16940)">s</text>
+<text transform="matrix(1000 0 0 1000-35293 16940)">o</text>
+<text transform="matrix(1000 0 0 1000-32056 16940)">m</text>
+<text transform="matrix(1000 0 0 1000-27648 16940)">e</text>
+<text transform="matrix(1000 0 0 1000-23235 16940)">d</text>
+<text transform="matrix(1000 0 0 1000-19999 16940)">i</text>
+<text transform="matrix(1000 0 0 1000-18176 16940)">f</text>
+<text transform="matrix(1000 0 0 1000-16118 16940)">f</text>
+<text transform="matrix(1000 0 0 1000-14060 16940)">e</text>
+<text transform="matrix(1000 0 0 1000-10823 16940)">r</text>
+<text transform="matrix(1000 0 0 1000-8531 16940)">e</text>
+<text transform="matrix(1000 0 0 1000-5295 16940)">n</text>
+<text transform="matrix(1000 0 0 1000-2058 16940)">t</text>
+<text transform="matrix(1000 0 0 1000-42004 22020)">p</text>
+<text transform="matrix(1000 0 0 1000-38767 22020)">a</text>
+<text transform="matrix(1000 0 0 1000-35531 22020)">r</text>
+<text transform="matrix(1000 0 0 1000-33239 22020)">a</text>
+<text transform="matrix(1000 0 0 1000-30002 22020)">g</text>
+<text transform="matrix(1000 0 0 1000-26766 22020)">r</text>
+<text transform="matrix(1000 0 0 1000-24474 22020)">a</text>
+<text transform="matrix(1000 0 0 1000-21237 22020)">p</text>
+<text transform="matrix(1000 0 0 1000-18001 22020)">h</text>
+<text transform="matrix(1000 0 0 1000-14764 22020)">s</text>
+<text transform="matrix(1000 0 0 1000-10590 22020)">t</text>
+<text transform="matrix(1000 0 0 1000-8531 22020)">h</text>
+<text transform="matrix(1000 0 0 1000-5295 22020)">a</text>
+<text transform="matrix(1000 0 0 1000-2058 22020)">t</text>
+<text transform="matrix(1000 0 0 1000-44585 27100)">a</text>
+<text transform="matrix(1000 0 0 1000-41349 27100)">r</text>
+<text transform="matrix(1000 0 0 1000-39057 27100)">e</text>
+<text transform="matrix(1000 0 0 1000-34644 27100)">h</text>
+<text transform="matrix(1000 0 0 1000-31408 27100)">e</text>
+<text transform="matrix(1000 0 0 1000-28171 27100)">r</text>
+<text transform="matrix(1000 0 0 1000-25880 27100)">e</text>
+<text transform="matrix(1000 0 0 1000-22643 27100)">.</text>
+<text transform="matrix(1000 0 0 1000-19409 27100)">D</text>
+<text transform="matrix(1000 0 0 1000-15469 27100)">o</text>
+<text transform="matrix(1000 0 0 1000-12233 27100)">e</text>
+<text transform="matrix(1000 0 0 1000-8996 27100)">s</text>
+<text transform="matrix(1000 0 0 1000-4821 27100)">i</text>
+<text transform="matrix(1000 0 0 1000-2999 27100)">s</text>
+<text transform="matrix(1000 0 0 1000-44118 32180)">d</text>
+<text transform="matrix(1000 0 0 1000-40882 32180)">i</text>
+<text transform="matrix(1000 0 0 1000-39059 32180)">s</text>
+<text transform="matrix(1000 0 0 1000-36060 32180)">p</text>
+<text transform="matrix(1000 0 0 1000-32824 32180)">l</text>
+<text transform="matrix(1000 0 0 1000-31001 32180)">a</text>
+<text transform="matrix(1000 0 0 1000-27765 32180)">y</text>
+<text transform="matrix(1000 0 0 1000-23590 32180)">a</text>
+<text transform="matrix(1000 0 0 1000-20353 32180)">n</text>
+<text transform="matrix(1000 0 0 1000-17117 32180)">d</text>
+<text transform="matrix(1000 0 0 1000-12704 32180)">w</text>
+<text transform="matrix(1000 0 0 1000-8765 32180)">r</text>
+<text transform="matrix(1000 0 0 1000-6473 32180)">a</text>
+<text transform="matrix(1000 0 0 1000-3236 32180)">p</text>
+<text transform="matrix(1000 0 0 1000-27170 37260)">c</text>
+<text transform="matrix(1000 0 0 1000-24172 37260)">o</text>
+<text transform="matrix(1000 0 0 1000-20935 37260)">r</text>
+<text transform="matrix(1000 0 0 1000-18643 37260)">r</text>
+<text transform="matrix(1000 0 0 1000-16351 37260)">e</text>
+<text transform="matrix(1000 0 0 1000-13115 37260)">c</text>
+<text transform="matrix(1000 0 0 1000-10116 37260)">t</text>
+<text transform="matrix(1000 0 0 1000-8058 37260)">l</text>
+<text transform="matrix(1000 0 0 1000-6235 37260)">y</text>
+<text transform="matrix(1000 0 0 1000-3236 37260)">?</text>
+</g>
+<g transform="translate(68857-26672)rotate(41.4)scale(1-1)" data-k="6">
+<text transform="translate(-35297)scale(1000)">R</text>
+<text transform="translate(-31358)scale(1000)">i</text>
+<text transform="translate(-29535)scale(1000)">g</text>
+<text transform="translate(-26299)scale(1000)">h</text>
+<text transform="translate(-23062)scale(1000)">t</text>
+<text transform="translate(-19828)scale(1000)">a</text>
+<text transform="translate(-16591)scale(1000)">l</text>
+<text transform="translate(-14769)scale(1000)">i</text>
+<text transform="translate(-12946)scale(1000)">g</text>
+<text transform="translate(-9709)scale(1000)">n</text>
+<text transform="translate(-6473)scale(1000)">e</text>
+<text transform="translate(-3236)scale(1000)">d</text>
+<text transform="matrix(1000 0 0 1000-36294 5080)">w</text>
+<text transform="matrix(1000 0 0 1000-32355 5080)">o</text>
+<text transform="matrix(1000 0 0 1000-29118 5080)">r</text>
+<text transform="matrix(1000 0 0 1000-26826 5080)">d</text>
+<text transform="matrix(1000 0 0 1000-22414 5080)">w</text>
+<text transform="matrix(1000 0 0 1000-18474 5080)">r</text>
+<text transform="matrix(1000 0 0 1000-16182 5080)">a</text>
+<text transform="matrix(1000 0 0 1000-12946 5080)">p</text>
+<text transform="matrix(1000 0 0 1000-9709 5080)">p</text>
+<text transform="matrix(1000 0 0 1000-6473 5080)">e</text>
+<text transform="matrix(1000 0 0 1000-3236 5080)">d</text>
+<text transform="matrix(1000 0 0 1000-22585 10160)">t</text>
+<text transform="matrix(1000 0 0 1000-20526 10160)">e</text>
+<text transform="matrix(1000 0 0 1000-17290 10160)">x</text>
+<text transform="matrix(1000 0 0 1000-14291 10160)">t</text>
+<text transform="matrix(1000 0 0 1000-11057 10160)">w</text>
+<text transform="matrix(1000 0 0 1000-7117 10160)">i</text>
+<text transform="matrix(1000 0 0 1000-5295 10160)">t</text>
+<text transform="matrix(1000 0 0 1000-3236 10160)">h</text>
+<text transform="matrix(1000 0 0 1000-38292 16940)">s</text>
+<text transform="matrix(1000 0 0 1000-35293 16940)">o</text>
+<text transform="matrix(1000 0 0 1000-32056 16940)">m</text>
+<text transform="matrix(1000 0 0 1000-27648 16940)">e</text>
+<text transform="matrix(1000 0 0 1000-23235 16940)">d</text>
+<text transform="matrix(1000 0 0 1000-19999 16940)">i</text>
+<text transform="matrix(1000 0 0 1000-18176 16940)">f</text>
+<text transform="matrix(1000 0 0 1000-16118 16940)">f</text>
+<text transform="matrix(1000 0 0 1000-14060 16940)">e</text>
+<text transform="matrix(1000 0 0 1000-10823 16940)">r</text>
+<text transform="matrix(1000 0 0 1000-8531 16940)">e</text>
+<text transform="matrix(1000 0 0 1000-5295 16940)">n</text>
+<text transform="matrix(1000 0 0 1000-2058 16940)">t</text>
+<text transform="matrix(1000 0 0 1000-42004 22020)">p</text>
+<text transform="matrix(1000 0 0 1000-38767 22020)">a</text>
+<text transform="matrix(1000 0 0 1000-35531 22020)">r</text>
+<text transform="matrix(1000 0 0 1000-33239 22020)">a</text>
+<text transform="matrix(1000 0 0 1000-30002 22020)">g</text>
+<text transform="matrix(1000 0 0 1000-26766 22020)">r</text>
+<text transform="matrix(1000 0 0 1000-24474 22020)">a</text>
+<text transform="matrix(1000 0 0 1000-21237 22020)">p</text>
+<text transform="matrix(1000 0 0 1000-18001 22020)">h</text>
+<text transform="matrix(1000 0 0 1000-14764 22020)">s</text>
+<text transform="matrix(1000 0 0 1000-10590 22020)">t</text>
+<text transform="matrix(1000 0 0 1000-8531 22020)">h</text>
+<text transform="matrix(1000 0 0 1000-5295 22020)">a</text>
+<text transform="matrix(1000 0 0 1000-2058 22020)">t</text>
+<text transform="matrix(1000 0 0 1000-44585 27100)">a</text>
+<text transform="matrix(1000 0 0 1000-41349 27100)">r</text>
+<text transform="matrix(1000 0 0 1000-39057 27100)">e</text>
+<text transform="matrix(1000 0 0 1000-34644 27100)">h</text>
+<text transform="matrix(1000 0 0 1000-31408 27100)">e</text>
+<text transform="matrix(1000 0 0 1000-28171 27100)">r</text>
+<text transform="matrix(1000 0 0 1000-25880 27100)">e</text>
+<text transform="matrix(1000 0 0 1000-22643 27100)">.</text>
+<text transform="matrix(1000 0 0 1000-19409 27100)">D</text>
+<text transform="matrix(1000 0 0 1000-15469 27100)">o</text>
+<text transform="matrix(1000 0 0 1000-12233 27100)">e</text>
+<text transform="matrix(1000 0 0 1000-8996 27100)">s</text>
+<text transform="matrix(1000 0 0 1000-4821 27100)">i</text>
+<text transform="matrix(1000 0 0 1000-2999 27100)">s</text>
+<text transform="matrix(1000 0 0 1000-44118 32180)">d</text>
+<text transform="matrix(1000 0 0 1000-40882 32180)">i</text>
+<text transform="matrix(1000 0 0 1000-39059 32180)">s</text>
+<text transform="matrix(1000 0 0 1000-36060 32180)">p</text>
+<text transform="matrix(1000 0 0 1000-32824 32180)">l</text>
+<text transform="matrix(1000 0 0 1000-31001 32180)">a</text>
+<text transform="matrix(1000 0 0 1000-27765 32180)">y</text>
+<text transform="matrix(1000 0 0 1000-23590 32180)">a</text>
+<text transform="matrix(1000 0 0 1000-20353 32180)">n</text>
+<text transform="matrix(1000 0 0 1000-17117 32180)">d</text>
+<text transform="matrix(1000 0 0 1000-12704 32180)">w</text>
+<text transform="matrix(1000 0 0 1000-8765 32180)">r</text>
+<text transform="matrix(1000 0 0 1000-6473 32180)">a</text>
+<text transform="matrix(1000 0 0 1000-3236 32180)">p</text>
+<text transform="matrix(1000 0 0 1000-27170 37260)">c</text>
+<text transform="matrix(1000 0 0 1000-24172 37260)">o</text>
+<text transform="matrix(1000 0 0 1000-20935 37260)">r</text>
+<text transform="matrix(1000 0 0 1000-18643 37260)">r</text>
+<text transform="matrix(1000 0 0 1000-16351 37260)">e</text>
+<text transform="matrix(1000 0 0 1000-13115 37260)">c</text>
+<text transform="matrix(1000 0 0 1000-10116 37260)">t</text>
+<text transform="matrix(1000 0 0 1000-8058 37260)">l</text>
+<text transform="matrix(1000 0 0 1000-6235 37260)">y</text>
+<text transform="matrix(1000 0 0 1000-3236 37260)">?</text>
+</g>
+</g>
+<g style="font-size:4.233px;font-family:'Arial';stroke:none" data-s="5">
+<g transform="matrix(1 0 0-1-56800-12588)" data-k="5">
+<text transform="translate(-16290)scale(1000)">T</text>
+<text transform="translate(-12822)scale(1000)">h</text>
+<text transform="translate(-9585)scale(1000)">i</text>
+<text transform="translate(-7763)scale(1000)">s</text>
+<text transform="translate(-3588)scale(1000)">i</text>
+<text transform="translate(-1765)scale(1000)">s</text>
+<text transform="translate(2410)scale(1000)">s</text>
+<text transform="translate(5408)scale(1000)">o</text>
+<text transform="translate(8645)scale(1000)">m</text>
+<text transform="translate(13053)scale(1000)">e</text>
+<text transform="matrix(1000 0 0 1000-17209 5080)">c</text>
+<text transform="matrix(1000 0 0 1000-14210 5080)">e</text>
+<text transform="matrix(1000 0 0 1000-10973 5080)">n</text>
+<text transform="matrix(1000 0 0 1000-7737 5080)">t</text>
+<text transform="matrix(1000 0 0 1000-5678 5080)">e</text>
+<text transform="matrix(1000 0 0 1000-2442 5080)">r</text>
+<text transform="matrix(1000 0 0 1000-150 5080)">e</text>
+<text transform="translate(3086 5080)scale(1000)">d</text>
+<text transform="translate(7499 5080)scale(1000)">a</text>
+<text transform="translate(10736 5080)scale(1000)">n</text>
+<text transform="translate(13972 5080)scale(1000)">d</text>
+<text transform="matrix(1000 0 0 1000-22854 10160)">w</text>
+<text transform="matrix(1000 0 0 1000-18914 10160)">r</text>
+<text transform="matrix(1000 0 0 1000-16623 10160)">a</text>
+<text transform="matrix(1000 0 0 1000-13386 10160)">p</text>
+<text transform="matrix(1000 0 0 1000-10150 10160)">p</text>
+<text transform="matrix(1000 0 0 1000-6913 10160)">e</text>
+<text transform="matrix(1000 0 0 1000-3677 10160)">d</text>
+<text transform="translate(736 10160)scale(1000)">t</text>
+<text transform="translate(2794 10160)scale(1000)">e</text>
+<text transform="translate(6031 10160)scale(1000)">x</text>
+<text transform="translate(9030 10160)scale(1000)">t</text>
+<text transform="translate(12264 10160)scale(1000)">t</text>
+<text transform="translate(14322 10160)scale(1000)">h</text>
+<text transform="translate(17559 10160)scale(1000)">a</text>
+<text transform="translate(20795 10160)scale(1000)">t</text>
+<text transform="matrix(1000 0 0 1000-20204 15240)">w</text>
+<text transform="matrix(1000 0 0 1000-16265 15240)">e</text>
+<text transform="matrix(1000 0 0 1000-11852 15240)">a</text>
+<text transform="matrix(1000 0 0 1000-8616 15240)">r</text>
+<text transform="matrix(1000 0 0 1000-6324 15240)">e</text>
+<text transform="matrix(1000 0 0 1000-1911 15240)">t</text>
+<text transform="translate(147 15240)scale(1000)">r</text>
+<text transform="translate(2439 15240)scale(1000)">y</text>
+<text transform="translate(5438 15240)scale(1000)">i</text>
+<text transform="translate(7260 15240)scale(1000)">n</text>
+<text transform="translate(10497 15240)scale(1000)">g</text>
+<text transform="translate(14909 15240)scale(1000)">t</text>
+<text transform="translate(16968 15240)scale(1000)">o</text>
+<text transform="matrix(1000 0 0 1000-22819 20320)">d</text>
+<text transform="matrix(1000 0 0 1000-19583 20320)">i</text>
+<text transform="matrix(1000 0 0 1000-17760 20320)">s</text>
+<text transform="matrix(1000 0 0 1000-14761 20320)">p</text>
+<text transform="matrix(1000 0 0 1000-11525 20320)">l</text>
+<text transform="matrix(1000 0 0 1000-9702 20320)">a</text>
+<text transform="matrix(1000 0 0 1000-6466 20320)">y</text>
+<text transform="matrix(1000 0 0 1000-2291 20320)">c</text>
+<text transform="translate(708 20320)scale(1000)">o</text>
+<text transform="translate(3944 20320)scale(1000)">r</text>
+<text transform="translate(6236 20320)scale(1000)">r</text>
+<text transform="translate(8528 20320)scale(1000)">e</text>
+<text transform="translate(11765 20320)scale(1000)">c</text>
+<text transform="translate(14763 20320)scale(1000)">t</text>
+<text transform="translate(16822 20320)scale(1000)">l</text>
+<text transform="translate(18644 20320)scale(1000)">y</text>
+</g>
+<g transform="translate(-43748-70957)rotate(-126.4)scale(1-1)" data-k="7">
+<text transform="translate(-16290)scale(1000)">T</text>
+<text transform="translate(-12822)scale(1000)">h</text>
+<text transform="translate(-9585)scale(1000)">i</text>
+<text transform="translate(-7763)scale(1000)">s</text>
+<text transform="translate(-3588)scale(1000)">i</text>
+<text transform="translate(-1765)scale(1000)">s</text>
+<text transform="translate(2410)scale(1000)">s</text>
+<text transform="translate(5408)scale(1000)">o</text>
+<text transform="translate(8645)scale(1000)">m</text>
+<text transform="translate(13053)scale(1000)">e</text>
+<text transform="matrix(1000 0 0 1000-17209 5080)">c</text>
+<text transform="matrix(1000 0 0 1000-14210 5080)">e</text>
+<text transform="matrix(1000 0 0 1000-10973 5080)">n</text>
+<text transform="matrix(1000 0 0 1000-7737 5080)">t</text>
+<text transform="matrix(1000 0 0 1000-5678 5080)">e</text>
+<text transform="matrix(1000 0 0 1000-2442 5080)">r</text>
+<text transform="matrix(1000 0 0 1000-150 5080)">e</text>
+<text transform="translate(3086 5080)scale(1000)">d</text>
+<text transform="translate(7499 5080)scale(1000)">a</text>
+<text transform="translate(10736 5080)scale(1000)">n</text>
+<text transform="translate(13972 5080)scale(1000)">d</text>
+<text transform="matrix(1000 0 0 1000-22854 10160)">w</text>
+<text transform="matrix(1000 0 0 1000-18914 10160)">r</text>
+<text transform="matrix(1000 0 0 1000-16623 10160)">a</text>
+<text transform="matrix(1000 0 0 1000-13386 10160)">p</text>
+<text transform="matrix(1000 0 0 1000-10150 10160)">p</text>
+<text transform="matrix(1000 0 0 1000-6913 10160)">e</text>
+<text transform="matrix(1000 0 0 1000-3677 10160)">d</text>
+<text transform="translate(736 10160)scale(1000)">t</text>
+<text transform="translate(2794 10160)scale(1000)">e</text>
+<text transform="translate(6031 10160)scale(1000)">x</text>
+<text transform="translate(9030 10160)scale(1000)">t</text>
+<text transform="translate(12264 10160)scale(1000)">t</text>
+<text transform="translate(14322 10160)scale(1000)">h</text>
+<text transform="translate(17559 10160)scale(1000)">a</text>
+<text transform="translate(20795 10160)scale(1000)">t</text>
+<text transform="matrix(1000 0 0 1000-20204 15240)">w</text>
+<text transform="matrix(1000 0 0 1000-16265 15240)">e</text>
+<text transform="matrix(1000 0 0 1000-11852 15240)">a</text>
+<text transform="matrix(1000 0 0 1000-8616 15240)">r</text>
+<text transform="matrix(1000 0 0 1000-6324 15240)">e</text>
+<text transform="matrix(1000 0 0 1000-1911 15240)">t</text>
+<text transform="translate(147 15240)scale(1000)">r</text>
+<text transform="translate(2439 15240)scale(1000)">y</text>
+<text transform="translate(5438 15240)scale(1000)">i</text>
+<text transform="translate(7260 15240)scale(1000)">n</text>
+<text transform="translate(10497 15240)scale(1000)">g</text>
+<text transform="translate(14909 15240)scale(1000)">t</text>
+<text transform="translate(16968 15240)scale(1000)">o</text>
+<text transform="matrix(1000 0 0 1000-22819 20320)">d</text>
+<text transform="matrix(1000 0 0 1000-19583 20320)">i</text>
+<text transform="matrix(1000 0 0 1000-17760 20320)">s</text>
+<text transform="matrix(1000 0 0 1000-14761 20320)">p</text>
+<text transform="matrix(1000 0 0 1000-11525 20320)">l</text>
+<text transform="matrix(1000 0 0 1000-9702 20320)">a</text>
+<text transform="matrix(1000 0 0 1000-6466 20320)">y</text>
+<text transform="matrix(1000 0 0 1000-2291 20320)">c</text>
+<text transform="translate(708 20320)scale(1000)">o</text>
+<text transform="translate(3944 20320)scale(1000)">r</text>
+<text transform="translate(6236 20320)scale(1000)">r</text>
+<text transform="translate(8528 20320)scale(1000)">e</text>
+<text transform="translate(11765 20320)scale(1000)">c</text>
+<text transform="translate(14763 20320)scale(1000)">t</text>
+<text transform="translate(16822 20320)scale(1000)">l</text>
+<text transform="translate(18644 20320)scale(1000)">y</text>
+</g>
+</g>
+<g style="font-size:4.233px;font-family:'Arial';stroke:none" data-s="6">
+<g transform="matrix(1 0 0-1-75920-163460)" data-k="m">
+<text transform="scale(1000)">T</text>
+<text transform="translate(10819)scale(1000)">h</text>
+<text transform="translate(21406)scale(1000)">i</text>
+<text transform="translate(30580)scale(1000)">s</text>
+<text transform="translate(42106)scale(1000)">i</text>
+<text transform="translate(51280)scale(1000)">s</text>
+<text transform="translate(62805)scale(1000)">v</text>
+<text transform="translate(73155)scale(1000)">e</text>
+<text transform="translate(83743)scale(1000)">r</text>
+<text transform="translate(93386)scale(1000)">y</text>
+<text transform="translate(103735)scale(1000)">w</text>
+<text transform="translate(115026)scale(1000)">i</text>
+<text transform="translate(124199)scale(1000)">d</text>
+<text transform="translate(134787)scale(1000)">e</text>
+</g>
+</g>
+</g>
+</g>
+</g>
+</defs>
+<view id="page" viewBox="0 0 1205 974"/>
+<g transform="matrix(.004636791 0 0-.004636791 587.49 184.457)" clip-path="url(#b)">
+<use xlink:href="#a"/>
+</g>
+</svg>
