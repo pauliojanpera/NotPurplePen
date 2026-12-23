@@ -627,6 +627,10 @@ assemble_bundle() {
     [[ -f "$APP_BUNDLE/Contents/MonoBundle/libpdfium.dylib" ]] \
         || warn "libpdfium.dylib is not in the bundle; PDF map templates will not work."
 
+    # The license of Purple Pen asks for its notice in each copy of the program.
+    [[ -f "$APP_BUNDLE/Contents/MonoBundle/PurplePen-NOTICE.txt" ]] \
+        || die "PurplePen-NOTICE.txt is not in the bundle. The PlaceMacContentFiles target in AvPurplePen.csproj should have put it there."
+
     [[ -f "$APP_BUNDLE/Contents/Resources/$APP_NAME.icns" ]] \
         || die "The bundle has no Contents/Resources/$APP_NAME.icns. The BuildMacAppIcon target in AvPurplePen.csproj should have made it."
 

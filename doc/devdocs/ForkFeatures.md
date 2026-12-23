@@ -131,3 +131,9 @@ NotPurplePen sends nothing about its starts or its errors. Upstream sends both t
 When an error occurs, the crash dialog opens. View Error Details shows the version of the application, the operating system, the runtime and the text of the error, and Copy to Clipboard copies them. Continue Working undoes the command that did not complete and goes on. Restart starts the application again and restores the unsaved work. When the application cannot go on after the error, the dialog does not have Continue Working.
 
 An error that gets no dialog goes to the standard error output, for example an error before the first window opens, an error that a background task leaves unread, and each error after ten dialogs.
+
+## The copyrights
+
+The About window shows the copyright of Purple Pen and the copyright of NotPurplePen. The changes and the additions of NotPurplePen have no license, so the window has no button for one.
+
+The license of Purple Pen asks that its copyright notice, its conditions and its disclaimer go with the source code and with each copy of the program. They are in the file `PurplePen-NOTICE.txt`, which is in the root of the repository and in each package: on Windows in the installation folder, on Linux in `/opt/notpurplepen`, and on macOS in `Contents/MonoBundle` of the application. A package without the file does not build. On Linux, the copyright file of the package has the same text.

@@ -124,9 +124,6 @@
   <data name="AboutForm_copyrightLabel_Text" xml:space="preserve">
     <value>Copyright © by Peter Golde</value>
   </data>
-  <data name="AboutForm_freeLabel_Text" xml:space="preserve">
-    <value>NotPurplePen є вільним програмним забезпеченням. Дозволяється копіювати та поширювати його.</value>
-  </data>
   <data name="AboutForm_disclaimerLabel_Text" xml:space="preserve">
     <value>ЦЕ ПРОГРАМНЕ ЗАБЕЗПЕЧЕННЯ НАДАЄТЬСЯ РОЗРОБНИКАМИ ТА ВЛАСНИКАМИ АВТОРСЬКИХ ПРАВ ЗА ПРИНЦИПОМ "ЯК Є" БЕЗ БУДЬ-ЯКИХ ЯВНИХ ЧИ НЕЯВНИХ ГАРАНТІЙ, В ТОМУ ЧИСЛІ, АЛЕ НЕ ВИКЛЮЧНО, БЕЗ ГАРАНТІЙ КОМЕРЦІЙНОЇ ЦІННОСТІ ТА ПРИДАТНОСТІ ДО ВИКОРИСТАННЯ.</value>
   </data>
@@ -134,9 +131,6 @@
     <value>OK</value>
   </data>
   <data name="InitialScreen_okButton_Text" xml:space="preserve">
-    <value>OK</value>
-  </data>
-  <data name="LicenseForm_okButton_Text" xml:space="preserve">
     <value>OK</value>
   </data>
   <data name="MissingFonts_okButton_Text" xml:space="preserve">
@@ -147,9 +141,6 @@
   </data>
   <data name="AboutForm_creditsButton_Text" xml:space="preserve">
     <value>Учасники</value>
-  </data>
-  <data name="AboutForm_licenseButton_Text" xml:space="preserve">
-    <value>Переглянути текст ліцензії</value>
   </data>
   <data name="AboutForm_Text" xml:space="preserve">
     <value>Про NotPurplePen</value>
@@ -1436,7 +1427,7 @@
     <value>Відкрити існуючий захід...</value>
   </data>
   <data name="InitialScreen_label1_Text" xml:space="preserve">
-    <value>NotPurplePen є безкоштовною програмою, яку дозволяється копіювати та поширювати. Розробка NotPurplePen підтримується виключно завдяки пожертвам.</value>
+    <value>Розробка NotPurplePen підтримується виключно завдяки пожертвам.</value>
   </data>
   <data name="InitialScreen_donationLink_Text" xml:space="preserve">
     <value>Зробити пожертву</value>
@@ -1458,12 +1449,6 @@
   </data>
   <data name="LegAssignmentsDialog_Text" xml:space="preserve">
     <value>Призначення етапів</value>
-  </data>
-  <data name="LicenseForm_bsdLicenseLinkLabel_Text" xml:space="preserve">
-    <value>NotPurplePen надається на умовах "BSD"-подібної ліцензії.</value>
-  </data>
-  <data name="LicenseForm_Text" xml:space="preserve">
-    <value>Ліцензія NotPurplePen</value>
   </data>
   <data name="LinePropertiesDialog_buttonChangeColor_Text" xml:space="preserve">
     <value> Змінити колір...</value>

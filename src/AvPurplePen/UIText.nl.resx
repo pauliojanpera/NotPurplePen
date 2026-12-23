@@ -120,9 +120,6 @@
   <data name="AboutForm_copyrightLabel_Text" xml:space="preserve">
     <value>Copyright © by Peter Golde</value>
   </data>
-  <data name="AboutForm_freeLabel_Text" xml:space="preserve">
-    <value>NotPurplePen is gratis software en mag worden gekopieerd en gedeeld.</value>
-  </data>
   <data name="AboutForm_disclaimerLabel_Text" xml:space="preserve">
     <value>Deze software wordt verstrekt door de auteursrechthouders en de medewerkers "zoals ze is", en om het even welke uitdrukkelijke of impliciete garanties, inclusief -maar niet uitsluitend- de impliciete garanties van handelsgoed en geschiktheid voor een bepaald doel, worden afgewezen.</value>
   </data>
@@ -130,9 +127,6 @@
     <value>Ok</value>
   </data>
   <data name="InitialScreen_okButton_Text" xml:space="preserve">
-    <value>Ok</value>
-  </data>
-  <data name="LicenseForm_okButton_Text" xml:space="preserve">
     <value>Ok</value>
   </data>
   <data name="MissingFonts_okButton_Text" xml:space="preserve">
@@ -143,9 +137,6 @@
   </data>
   <data name="AboutForm_creditsButton_Text" xml:space="preserve">
     <value>Met dank aan</value>
-  </data>
-  <data name="AboutForm_licenseButton_Text" xml:space="preserve">
-    <value>Bekijke de volledige licentie</value>
   </data>
   <data name="AboutForm_Text" xml:space="preserve">
     <value>Over NotPurplePen</value>

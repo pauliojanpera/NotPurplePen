@@ -124,9 +124,6 @@
   <data name="AboutForm_copyrightLabel_Text" xml:space="preserve">
     <value>Авторски права © Peter Golde</value>
   </data>
-  <data name="AboutForm_freeLabel_Text" xml:space="preserve">
-    <value>NotPurplePen е безплатен софтуер и може свободно да се копира и разпространява.</value>
-  </data>
   <data name="AboutForm_disclaimerLabel_Text" xml:space="preserve">
     <value>Този софтуер се предоставя „както е“, без никакви изрични или подразбиращи се гаранции, включително за пригодност или търговска стойност.</value>
   </data>
@@ -134,9 +131,6 @@
     <value>Добре</value>
   </data>
   <data name="InitialScreen_okButton_Text" xml:space="preserve">
-    <value>Добре</value>
-  </data>
-  <data name="LicenseForm_okButton_Text" xml:space="preserve">
     <value>Добре</value>
   </data>
   <data name="MissingFonts_okButton_Text" xml:space="preserve">
@@ -147,9 +141,6 @@
   </data>
   <data name="AboutForm_creditsButton_Text" xml:space="preserve">
     <value>Заслуги</value>
-  </data>
-  <data name="AboutForm_licenseButton_Text" xml:space="preserve">
-    <value>Преглед на пълния лиценз</value>
   </data>
   <data name="AboutForm_Text" xml:space="preserve">
     <value>Относно NotPurplePen</value>
@@ -1508,7 +1499,7 @@
     <value>Отвори съществуващо състезание...</value>
   </data>
   <data name="InitialScreen_label1_Text" xml:space="preserve">
-    <value>NotPurplePen е безплатен софтуер и може свободно да се копира и разпространява. Развитието на NotPurplePen се поддържа единствено чрез вашите дарения.</value>
+    <value>Развитието на NotPurplePen се поддържа единствено чрез вашите дарения.</value>
   </data>
   <data name="InitialScreen_donationLink_Text" xml:space="preserve">
     <value>Направи дарение</value>
@@ -1530,12 +1521,6 @@
   </data>
   <data name="LegAssignmentsDialog_Text" xml:space="preserve">
     <value>Разпределение на отсечките</value>
-  </data>
-  <data name="LicenseForm_bsdLicenseLinkLabel_Text" xml:space="preserve">
-    <value>NotPurplePen се предоставя под лиценз от типа „BSD“.</value>
-  </data>
-  <data name="LicenseForm_Text" xml:space="preserve">
-    <value>Лиценз на NotPurplePen</value>
   </data>
   <data name="LinePropertiesDialog_buttonChangeColor_Text" xml:space="preserve">
     <value> Промени цвета...</value>

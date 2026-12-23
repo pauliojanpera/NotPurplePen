@@ -120,9 +120,6 @@
   <data name="AboutForm_copyrightLabel_Text" xml:space="preserve">
     <value>版權為  Peter Golde 所有</value>
   </data>
-  <data name="AboutForm_freeLabel_Text" xml:space="preserve">
-    <value>NotPurplePen 是自由軟體，可以複製與分享。</value>
-  </data>
   <data name="AboutForm_disclaimerLabel_Text" xml:space="preserve">
     <value>此軟體的版權所有者和貢獻者以“原樣”提供此軟體，不提供任何可預期或未知的產品保證，也包含，但不限於，針對特定目的之適合性和適用性而無法預知的產品保證。</value>
   </data>
@@ -130,9 +127,6 @@
     <value>確定</value>
   </data>
   <data name="InitialScreen_okButton_Text" xml:space="preserve">
-    <value>確定</value>
-  </data>
-  <data name="LicenseForm_okButton_Text" xml:space="preserve">
     <value>確定</value>
   </data>
   <data name="MissingFonts_okButton_Text" xml:space="preserve">
@@ -143,9 +137,6 @@
   </data>
   <data name="AboutForm_creditsButton_Text" xml:space="preserve">
     <value>致謝</value>
-  </data>
-  <data name="AboutForm_licenseButton_Text" xml:space="preserve">
-    <value>檢視完整的授權內容</value>
   </data>
   <data name="AboutForm_Text" xml:space="preserve">
     <value>關於 NotPurplePen 軟體</value>
@@ -1471,7 +1462,7 @@
     <value>開啟既有的賽事...</value>
   </data>
   <data name="InitialScreen_label1_Text" xml:space="preserve">
-    <value>NotPurplePen 是自由軟體，可以複製和共享。 NotPurplePen 的研發僅靠您的捐款支持。</value>
+    <value>NotPurplePen 的研發僅靠您的捐款支持。</value>
   </data>
   <data name="InitialScreen_donationLink_Text" xml:space="preserve">
     <value>進行捐款</value>
@@ -1493,12 +1484,6 @@
   </data>
   <data name="LegAssignmentsDialog_Text" xml:space="preserve">
     <value>賽段分配</value>
-  </data>
-  <data name="LicenseForm_bsdLicenseLinkLabel_Text" xml:space="preserve">
-    <value>NotPurplePen 是在BSD授權條款下提供的。</value>
-  </data>
-  <data name="LicenseForm_Text" xml:space="preserve">
-    <value>NotPurplePen 授權條款</value>
   </data>
   <data name="LinePropertiesDialog_buttonChangeColor_Text" xml:space="preserve">
     <value> 變更顏色...</value>
