@@ -62,6 +62,11 @@ namespace PurplePen
         public float courseObjRatio;                   // scale to display in (1.0 is normal scale).
         public CourseAppearance appearance;       // customize course appearance
 
+        // The role and the identifiers of the course object key (Key), which the course formatter that made the course
+        // object gives (SetKey), or null. The key is not a part of Equals or ToString.
+        CourseObjRole keyRole;
+        int[] keyIdentifiers;
+
         static object highlightBrushKey = new object();             // brush used to draw highlights.
 
         private object blueBrushKey = new object();
@@ -73,6 +78,24 @@ namespace PurplePen
             this.specialId = specialId;
             this.courseObjRatio = courseObjRatio;
             this.appearance = appearance;
+        }
+
+        // The course object key: the identity of the course object, or null if no course formatter made it. It has the
+        // role of the place of the formatter that made the course object, the identifiers of EventDB that the place
+        // uses, and the layer of the course object, which the key takes from the field layer when it is read, as the
+        // formatters set the layer after they make the course object.
+        public CourseObjKey Key
+        {
+            get { return (keyIdentifiers == null) ? null : new CourseObjKey(keyRole, keyIdentifiers, layer); }
+        }
+
+        // Give the course object the role and the identifiers of its key, where a course formatter makes it.
+        // role: the role of the place.
+        // identifiers: the identifiers of EventDB that the place uses.
+        internal void SetKey(CourseObjRole role, params int[] identifiers)
+        {
+            keyRole = role;
+            keyIdentifiers = (int[])identifiers.Clone();
         }
 
         // Add the given course object to the map, creating a SymDef if needed. The passed dictionary
@@ -201,7 +224,7 @@ namespace PurplePen
         public void DrawHighlight(IGraphicsTarget g, Matrix xformWorldToPixel, double layoutScale)
         {
             if (! g.HasBrush(highlightBrushKey)) {
-                g.CreateSolidBrush(highlightBrushKey, CmykColor.FromColor(NormalCourseAppearance.highlightColor));
+                g.CreateSolidBrush(highlightBrushKey, RgbColor.FromColor(NormalCourseAppearance.highlightColor));
             }
 
             Highlight(g, xformWorldToPixel, highlightBrushKey, false);
@@ -235,7 +258,7 @@ namespace PurplePen
             int handleSize = HandleSize(layoutScale);
             Rectangle rect = new Rectangle(pixelLocation.X - (handleSize - 1) / 2, pixelLocation.Y - (handleSize - 1) / 2, handleSize, handleSize);
             if (! g.HasBrush(blueBrushKey))
-                g.CreateSolidBrush(blueBrushKey, CmykColor.FromRgb(0, 0, 1));  
+                g.CreateSolidBrush(blueBrushKey, RgbColor.FromRgb(0, 0, 1));  
             g.FillRectangle(blueBrushKey, rect);
         }
 
@@ -717,7 +740,7 @@ namespace PurplePen
             else {
                 // 25% transparent brush.
                 fillBrushKey = new object();
-                grTarget.CreateSolidBrush(fillBrushKey, CmykColor.FromRgba(NormalCourseAppearance.highlightColor.R / 255F, NormalCourseAppearance.highlightColor.G / 255F, NormalCourseAppearance.highlightColor.B / 255F, 0.25F));
+                grTarget.CreateSolidBrush(fillBrushKey, RgbColor.FromRgba(NormalCourseAppearance.highlightColor.R / 255F, NormalCourseAppearance.highlightColor.G / 255F, NormalCourseAppearance.highlightColor.B / 255F, 0.25F));
             }
 
             // Draw the interior
@@ -850,7 +873,7 @@ namespace PurplePen
             else {
                 // 25% transparent brush.
                 object fillBrushKey = new object();
-                g.CreateSolidBrush(fillBrushKey, CmykColor.FromRgba(NormalCourseAppearance.highlightColor.R / 255F, NormalCourseAppearance.highlightColor.G / 255F, NormalCourseAppearance.highlightColor.B / 255F, 0.25F));
+                g.CreateSolidBrush(fillBrushKey, RgbColor.FromRgba(NormalCourseAppearance.highlightColor.R / 255F, NormalCourseAppearance.highlightColor.G / 255F, NormalCourseAppearance.highlightColor.B / 255F, 0.25F));
                 fillBrush = fillBrushKey;
             }
 
@@ -2706,12 +2729,13 @@ namespace PurplePen
 
             if (purple50 == null) {
                 // Create a new 50% purple color, directly below the purple color, with 50% of the CMYK values,
-                // and the same overprint setting.
+                // and the same overprint setting, and the knockout of a color of the course map that does not overprint.
 
                 float c, m, y, k;
                 purpleColor.GetCMYK(out c, out m, out y, out k);
                 int purpleIndex = mapColors.IndexOf(purpleColor);
-                purple50 = map.AddColorAtIndex(purpleIndex, NormalCourseAppearance.purple50ColorName, NormalCourseAppearance.purple50OcadId, c / 2F, m / 2F, y / 2F, k / 2F, purpleColor.OverPrint);
+                purple50 = map.AddColorAtIndex(purpleIndex, CourseLayout.CreateCourseColor(NormalCourseAppearance.purple50ColorName, NormalCourseAppearance.purple50OcadId,
+                                                                                           c / 2F, m / 2F, y / 2F, k / 2F, purpleColor.OverPrint, IofColor.Purple50));
             }
 
             return purple50;
@@ -3037,9 +3061,10 @@ namespace PurplePen
     {
         DescriptionRenderer renderer;        // The description renderer that holds the description.
         float[] aspectAnglesByColumns;       // array describing the angles that are closest for each number of columns.
+        int startLine;                       // First description line of the fragment this object shows.
 
         // Create a new description course object.
-        public DescriptionCourseObj(Id<Special> specialId, PointF topLeft, float cellSize, SymbolDB symbolDB, DescriptionLine[] description, DescriptionKind kind, bool columnHScore, int numColumns)
+        public DescriptionCourseObj(Id<Special> specialId, PointF topLeft, float cellSize, SymbolDB symbolDB, DescriptionLine[] description, DescriptionKind kind, bool columnHScore, int numColumns, int startLine = 0)
             : base(Id<ControlPoint>.None, Id<CourseControl>.None, specialId, 1, new CourseAppearance(), GetRect(topLeft, cellSize, symbolDB, description, kind, numColumns))
         {
             // Create the renderer.
@@ -3051,6 +3076,14 @@ namespace PurplePen
             renderer.CellSize = cellSize;
             renderer.NumberOfColumns = numColumns;
             aspectAnglesByColumns = ComputeAspectAngles();
+            this.startLine = startLine;
+        }
+
+        // The first description line shown by this object. Zero unless the descriptions object
+        // it belongs to has been split into fragments.
+        public int StartLine
+        {
+            get { return startLine; }
         }
 
         // Get the rectangle used by the description.
@@ -3190,6 +3223,8 @@ namespace PurplePen
                 return false;
             if (renderer.ColumnHScore != other.renderer.ColumnHScore)
                 return false;
+            if (startLine != other.startLine)
+                return false;
 
             // Check description 
             DescriptionLine[] myDesc = renderer.Description;
@@ -3217,6 +3252,8 @@ namespace PurplePen
             string text = base.ToString();
             if (NumberOfColumns > 1)
                 text += string.Format(" columns:{0}", NumberOfColumns);
+            if (StartLine > 0)
+                text += string.Format(" start-line:{0}", StartLine);
             return text;
         }
     }

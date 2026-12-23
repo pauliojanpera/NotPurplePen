@@ -41,7 +41,6 @@ using System.IO;
 using System.Diagnostics;
 using System.Globalization;
 using System.Drawing;
-using System.Windows.Forms;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using TestingUtils;
 

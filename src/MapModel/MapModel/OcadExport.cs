@@ -49,6 +49,7 @@ namespace PurplePen.MapModel {
         Map map;
         int version;
         BinaryWriter writer;
+        Encoding stringEncoding;   // the encoding of the strings of the version written.
         string filename;
         bool useOcadSaved;
         Dictionary<SymDef, short> mapSymdefToSingleColor = new Dictionary<SymDef, short>();  // for OCAD 9, maps symdefs to a single color they use, if any. (-1 if not).
@@ -65,6 +66,41 @@ namespace PurplePen.MapModel {
         short AngleToOcad(float degrees) {
             short angle = (short) Math.Round(degrees * 10.0F);
             return angle;
+        }
+
+        // Format a number of a parameter string, which the import reads as a float and converts to a value of the map. The
+        // number has the fewest decimals with which the import gets the same value, so a number read from an OCAD file is
+        // written as it was. When no number gives the same value, it is the nearest float.
+        //   value: the value in the map.
+        //   ocadValue: the value in the unit of the parameter string, calculated in double precision.
+        //   convertFromOcad: the calculation with which the import converts the number to the value.
+        static string FormatNumber(float value, double ocadValue, Func<float, float> convertFromOcad)
+        {
+            for (int decimals = 0; decimals <= 9; ++decimals) {
+                string number = ocadValue.ToString("F" + decimals, CultureInfo.InvariantCulture);
+                if (convertFromOcad(float.Parse(number, CultureInfo.InvariantCulture)) == value)
+                    return number;
+            }
+
+            return ((float)ocadValue).ToString(CultureInfo.InvariantCulture);
+        }
+
+        // Format a fraction as a percentage.
+        static string FormatPercentage(float fraction)
+        {
+            return FormatNumber(fraction, fraction * 100.0, percentage => percentage / 100.0F);
+        }
+
+        // Format a frequency in lines per inch as tenths of lines per inch.
+        static string FormatTenths(float frequency)
+        {
+            return FormatNumber(frequency, frequency * 10.0, tenths => tenths / 10.0F);
+        }
+
+        // Format a font size in mm as points.
+        static string FormatFontSize(float fontSize)
+        {
+            return FormatNumber(fontSize, fontSize / 25.4 * 72.0, Geometry.MmFromPoints);
         }
 
         static OcadCoord OcadCoordFromPoint(PointF pt) {
@@ -110,7 +146,8 @@ namespace PurplePen.MapModel {
 
                 OcadFileHeader fileHeader = new OcadFileHeader();
 
-                writer = new BinaryWriter(stream, Util.GetDefaultOcadEncoding());
+                stringEncoding = Util.GetOcadEncoding(version);
+                writer = new BinaryWriter(stream, stringEncoding);
 
                 fileHeader.OCADMark = 3245;
 
@@ -258,41 +295,95 @@ namespace PurplePen.MapModel {
                 symheader.MagentaFreq = 1500;
                 symheader.YellowAng = 0;
                 symheader.YellowFreq = 1500;
-
-                OcadColorSep emptyColorSep = new OcadColorSep();
-                for (i = 0; i < symheader.aColorSep.Length; ++i)
-                    symheader.aColorSep[i] = emptyColorSep;
             }
 
-            ICollection<SymColor> colors = map.AllColors;
+            // The spot color separations are the spot colorants. New arrays keep the structure that the map holds as it
+            // is.
+            List<Colorant> separationColorants = SpotColorants().Take(OcadSymbolHeader.MaxSeparations).ToList();
+            symheader.nColorSep = (short) separationColorants.Count;
+            symheader.aColorSep = new OcadColorSep[symheader.aColorSep.Length];
+            for (i = 0; i < symheader.aColorSep.Length; ++i) {
+                OcadColorSep colorSep = new OcadColorSep();
+                if (i < separationColorants.Count) {
+                    Colorant colorant = separationColorants[i];
+                    colorSep.SepName = colorant.Name;
+                    colorSep.Color = OcadCmykFromCmykColor(colorant.Appearance);
+                    if (colorant.Screen.HasValue) {
+                        // Tenths of lines per inch, and tenths of degrees.
+                        colorSep.RasterFreq = (short) Math.Round(colorant.Screen.Value.Frequency * 10.0F);
+                        colorSep.RasterAngle = (short) Math.Round(colorant.Screen.Value.Angle * 10.0F);
+                    }
+                }
+                symheader.aColorSep[i] = colorSep;
+            }
 
+            // The colors, the top one first. The share of a color in a spot color separation is in half percents; 255
+            // is no share.
+            List<SymColor> colors = ColorsToWrite();
             symheader.nColors = (short) colors.Count;
-            i = colors.Count - 1;
-            foreach (SymColor color in colors) {
+            symheader.aColorInfo = new OcadColorInfo[symheader.aColorInfo.Length];
+            for (i = 0; i < symheader.aColorInfo.Length; ++i) {
                 OcadColorInfo colorInfo = new OcadColorInfo();
-                colorInfo.ColorNum = color.OcadId;
-                colorInfo.ColorName = color.Name;
-                float cyan, magenta, yellow, black;
-                color.GetCMYK(out cyan, out magenta, out yellow, out black);
-                colorInfo.Color.cyan = (byte) Math.Round(200.0F * cyan);
-                colorInfo.Color.magenta = (byte) Math.Round(200.0F * magenta);
-                colorInfo.Color.yellow = (byte) Math.Round(200.0F * yellow);
-                colorInfo.Color.black = (byte) Math.Round(200.0F * black);
-                colorInfo.Overprint = color.OverPrint ? (short)-1 : (short)0;
+                if (i < colors.Count) {
+                    SymColor color = colors[colors.Count - 1 - i];
+                    colorInfo.ColorNum = color.OcadId;
+                    colorInfo.ColorName = color.Name;
+                    colorInfo.Color = OcadCmykFromCmykColor(color.CmykColor);
+                    colorInfo.Overprint = color.OverPrint ? (short)-1 : (short)0;
 
-                for (int j = 0; j < colorInfo.SepPercentage.Length; ++j)
-                    colorInfo.SepPercentage[j] = 255;
-                symheader.aColorInfo[i--] = colorInfo;
-            }
-
-            // Fill in the rest of the array with empty colors.
-            OcadColorInfo emptyColor = new OcadColorInfo();
-            i = colors.Count;
-            while (i < symheader.aColorInfo.Length) {
-                symheader.aColorInfo[i++] = emptyColor;
+                    for (int j = 0; j < colorInfo.SepPercentage.Length; ++j)
+                        colorInfo.SepPercentage[j] = 255;
+                    foreach (InkComponent component in ComponentsOfSpotDefinition(color)) {
+                        int separation = separationColorants.IndexOf(component.Colorant);
+                        if (separation >= 0)
+                            colorInfo.SepPercentage[separation] = (byte) Math.Round(200.0F * component.Factor);
+                    }
+                }
+                symheader.aColorInfo[i] = colorInfo;
             }
 
             symheader.Write(writer);
+        }
+
+        // The spot colorants of the map, in the order of their colorant separations.
+        List<Colorant> SpotColorants()
+        {
+            return map.AllColorants.Where(colorant => !colorant.IsProcessColorant).ToList();
+        }
+
+        // The shares of a color in the spot color separations: the components of its ink of the spot colorants of plate
+        // printing, or none when it has no such ink. The CMYK value of the color is its ink of the CMYK process colorants
+        // of laser printing.
+        // color: the color.
+        static IReadOnlyList<InkComponent> ComponentsOfSpotDefinition(SymColor color)
+        {
+            Ink ink = color.GetInk(ColoringTechnique.PlatePrinting);
+            return (ink != null) ? ink.Components : Array.Empty<InkComponent>();
+        }
+
+        // The colors that the export writes, from the bottom one up. A spot colorant as such that is below all other
+        // colors and that no symbol uses is a spot color separation only: Mapper keeps a spot color separation of an
+        // OCAD file so.
+        List<SymColor> ColorsToWrite()
+        {
+            List<SymColor> colors = new List<SymColor>(map.AllColors);
+            int separationsOnly = 0;
+            while (separationsOnly < colors.Count && colors[separationsOnly].SpotColorant != null && !map.IsColorUsed(colors[separationsOnly]))
+                ++separationsOnly;
+
+            colors.RemoveRange(0, separationsOnly);
+            return colors;
+        }
+
+        // The CMYK value of an OCAD 6 to 8 color, whose channels are in half percents.
+        static OcadCmyk OcadCmykFromCmykColor(CmykColor color)
+        {
+            OcadCmyk ocadCmyk = new OcadCmyk();
+            ocadCmyk.cyan = (byte) Math.Round(200.0F * color.Cyan);
+            ocadCmyk.magenta = (byte) Math.Round(200.0F * color.Magenta);
+            ocadCmyk.yellow = (byte) Math.Round(200.0F * color.Yellow);
+            ocadCmyk.black = (byte) Math.Round(200.0F * color.Black);
+            return ocadCmyk;
         }
 
         // Write all symdefs, return the file pos of first symbol block.
@@ -1138,10 +1229,14 @@ namespace PurplePen.MapModel {
             case GlyphPartKind.Circle:
                 elt.stType = 3;
                 elt.stLineWidth = (short) ToOcadDimensions(part.lineWidth);
+                // A ring keeps its diameter from the outer edges of its line, and a circle whose line is at least as
+                // wide as its diameter keeps the diameter from the middle of the line, which OCAD draws filled
+                // (OcadImport). OCAD 9+ writes the diameter from the middle, and OCAD 6-8 from the outer edges.
+                bool isFilled = part.circleDiam <= part.lineWidth;
                 if (version > 8)
-                    elt.stDiameter = (short) ToOcadDimensions(part.circleDiam - part.lineWidth);
+                    elt.stDiameter = (short) ToOcadDimensions(isFilled ? part.circleDiam : part.circleDiam - part.lineWidth);
                 else
-                    elt.stDiameter = (short) ToOcadDimensions(part.circleDiam);
+                    elt.stDiameter = (short) ToOcadDimensions(isFilled ? part.circleDiam + part.lineWidth : part.circleDiam);
                 elt.stCoords = new OcadCoord[1] { OcadCoordFromPoint(part.point) };
                 break;
 
@@ -1547,7 +1642,7 @@ namespace PurplePen.MapModel {
                     paramString.codes[0] = 'o';
                     paramString.values[0] = "100";
                     paramString.codes[1] = 's';
-                    paramString.values[1] = (itsym.FontSize / 25.4F * 72F).ToString(CultureInfo.InvariantCulture);
+                    paramString.values[1] = FormatFontSize(itsym.FontSize);
                     paramString.codes[2] = 'b';
                     paramString.values[2] = "0"; // UNDONE: bold.
                     paramString.codes[3] = 'i';
@@ -1737,10 +1832,47 @@ namespace PurplePen.MapModel {
         }
 
 
-        // Create the parameter strings for all the colors.
+        // Create the parameter strings for the spot color separations, which are the spot colorants. The frequency of a
+        // screen is in tenths of lines per inch, and its angle in degrees. A frequency of 0 defines no screen.
+        List<OcadParamString> CreateSpotColorStringParameters()
+        {
+            List<Colorant> separationColorants = SpotColorants();
+            List<OcadParamString> paramStrings = new List<OcadParamString>(separationColorants.Count);
+
+            for (int i = 0; i < separationColorants.Count; ++i) {
+                Colorant colorant = separationColorants[i];
+                ColorantScreen screen = colorant.Screen ?? new ColorantScreen(0, 0);
+
+                OcadParamString paramString = new OcadParamString();
+                paramString.StType = (int) OcadStringParam.SpotColor;
+                paramString.ObjIndex = 0;
+                paramString.firstField = colorant.Name;
+                paramString.codes = new char[] { 'v', 'n', 'c', 'm', 'y', 'k', 'f', 'a' };
+                paramString.values = new string[] {
+                    "1",
+                    i.ToString(CultureInfo.InvariantCulture),
+                    FormatPercentage(colorant.Appearance.Cyan),
+                    FormatPercentage(colorant.Appearance.Magenta),
+                    FormatPercentage(colorant.Appearance.Yellow),
+                    FormatPercentage(colorant.Appearance.Black),
+                    FormatTenths(screen.Frequency),
+                    screen.Angle.ToString(CultureInfo.InvariantCulture)
+                };
+
+                paramStrings.Add(paramString);
+            }
+
+            return paramStrings;
+        }
+
+        // Create the parameter strings for all the colors. As OCAD writes them, the overprint flag (o) is followed by the
+        // transparency (t), which is the opacity in whole percents, and from OCAD 12 on by the name of the blend mode (b).
+        // Each share of a color in a spot color separation is a pair of the name of the spot color separation (s) and
+        // the percentage (p).
         List<OcadParamString> CreateColorStringParameters()
         {
-            List<SymColor> colors = new List<SymColor>(map.AllColors);
+            List<SymColor> colors = ColorsToWrite();
+            List<Colorant> separationColorants = SpotColorants();
             List<OcadParamString> paramStrings = new List<OcadParamString>(colors.Count);
 
             int colorCount = colors.Count;
@@ -1748,28 +1880,38 @@ namespace PurplePen.MapModel {
                 // Process colors in reverse order.
                 SymColor color = colors[i];
 
-                OcadParamString paramString = new OcadParamString();
                 float cyan, magenta, yellow, black;
-
                 color.GetCMYK(out cyan, out magenta, out yellow, out black);
 
+                List<char> codes = new List<char> { 'n', 'c', 'm', 'y', 'k', 'o', 't' };
+                List<string> values = new List<string> {
+                    color.OcadId.ToString(),
+                    FormatPercentage(cyan),
+                    FormatPercentage(magenta),
+                    FormatPercentage(yellow),
+                    FormatPercentage(black),
+                    color.OverPrint ? "1" : "0",
+                    Math.Round(color.Opacity * 100, MidpointRounding.AwayFromZero).ToString(CultureInfo.InvariantCulture)
+                };
+                if (version >= 12) {
+                    codes.Add('b');
+                    values.Add(OcadBlendMode.ToName(color.BlendMode));
+                }
+                foreach (InkComponent component in ComponentsOfSpotDefinition(color)) {
+                    if (separationColorants.Contains(component.Colorant)) {
+                        codes.Add('s');
+                        values.Add(component.Colorant.Name);
+                        codes.Add('p');
+                        values.Add(FormatPercentage(component.Factor));
+                    }
+                }
+
+                OcadParamString paramString = new OcadParamString();
                 paramString.StType = (int) OcadStringParam.Color;
                 paramString.ObjIndex = 0;
                 paramString.firstField = color.Name;
-                paramString.codes = new char[6];
-                paramString.values = new string[6];
-                paramString.codes[0] = 'n';
-                paramString.values[0] = color.OcadId.ToString();
-                paramString.codes[1] = 'c';
-                paramString.values[1] = (cyan * 100F) .ToString(CultureInfo.InvariantCulture);
-                paramString.codes[2] = 'm';
-                paramString.values[2] = (magenta * 100F).ToString(CultureInfo.InvariantCulture);
-                paramString.codes[3] = 'y';
-                paramString.values[3] = (yellow * 100F).ToString(CultureInfo.InvariantCulture);
-                paramString.codes[4] = 'k';
-                paramString.values[4] = (black * 100F).ToString(CultureInfo.InvariantCulture);
-                paramString.codes[5] = 'o';
-                paramString.values[5] = color.OverPrint ? "1" : "0";
+                paramString.codes = codes.ToArray();
+                paramString.values = values.ToArray();
 
                 paramStrings.Add(paramString);
             }
@@ -1875,12 +2017,10 @@ namespace PurplePen.MapModel {
             return paramString;
         }
 
-        // Create the parameter string for the print parameters.
+        // Create the parameter string for the view parameters.
         OcadParamString CreateViewParameters()
         {
-            int numCodes = 2;
-            if (version >= 11)
-                numCodes += 1;
+            int numCodes = 3;
 
             OcadParamString paramString = new OcadParamString();
             paramString.StType = (int)OcadStringParam.ViewPar;
@@ -1891,10 +2031,8 @@ namespace PurplePen.MapModel {
             paramString.values[0] = map.HideTemplates ? "1" : "0";
             paramString.codes[1] = 'l';
             paramString.values[1] = map.HideLayout ? "1" : "0";
-            if (version >= 11) {
-                paramString.codes[2] = 'p';
-                paramString.values[2] = map.UseEuclideanMetric ? "0" : "1";
-            }
+            paramString.codes[2] = 'p';
+            paramString.values[2] = map.UseEuclideanMetric ? "0" : "1";
 
             return paramString;
         }
@@ -1906,6 +2044,7 @@ namespace PurplePen.MapModel {
 
             if (version >= 9) {
                 // Add all the string parameters needed to the list of string parameters.
+                paramStrings.AddRange(CreateSpotColorStringParameters());
                 paramStrings.AddRange(CreateColorStringParameters());
                 paramStrings.Add(CreateScaleParameter());
                 paramStrings.Add(CreatePrintParameter());
@@ -1936,10 +2075,9 @@ namespace PurplePen.MapModel {
             index = 0; count = 0;
             foreach (OcadParamString paramString in paramStrings) {
                 currBlock.Table[index].Pos = (int) writer.Seek(0, SeekOrigin.Current);
-                currBlock.Table[index].Len = (paramString.CharacterCount() + 2) & ~1;  // add 1 for terminating nul, pad to even boundary.
                 currBlock.Table[index].ObjIndex = paramString.ObjIndex;
                 currBlock.Table[index].StType = paramString.StType;
-                paramString.Write(writer, currBlock.Table[index].Len);
+                currBlock.Table[index].Len = paramString.Write(writer, stringEncoding);
 
                 ++index; ++count;
                 if (index == 256 || count == total) {
@@ -2081,7 +2219,7 @@ namespace PurplePen.MapModel {
                     paramString.codes = new char[1];
                     paramString.values = new string[1];
                     paramString.codes[0] = 's';
-                    paramString.values[0] = (font.FontSize / 25.4F * 72F).ToString(CultureInfo.InvariantCulture);
+                    paramString.values[0] = FormatFontSize(font.FontSize);
 
                     paramStrings.Add(paramString);
                 }

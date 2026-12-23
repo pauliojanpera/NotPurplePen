@@ -120,9 +120,6 @@
   <data name="AboutForm_copyrightLabel_Text" xml:space="preserve">
     <value>Copyright © by Peter Golde</value>
   </data>
-  <data name="AboutForm_freeLabel_Text" xml:space="preserve">
-    <value>NotPurplePen is gratis software en mag worden gekopieerd en gedeeld.</value>
-  </data>
   <data name="AboutForm_disclaimerLabel_Text" xml:space="preserve">
     <value>Deze software wordt verstrekt door de auteursrechthouders en de medewerkers "zoals ze is", en om het even welke uitdrukkelijke of impliciete garanties, inclusief -maar niet uitsluitend- de impliciete garanties van handelsgoed en geschiktheid voor een bepaald doel, worden afgewezen.</value>
   </data>
@@ -130,9 +127,6 @@
     <value>Ok</value>
   </data>
   <data name="InitialScreen_okButton_Text" xml:space="preserve">
-    <value>Ok</value>
-  </data>
-  <data name="LicenseForm_okButton_Text" xml:space="preserve">
     <value>Ok</value>
   </data>
   <data name="MissingFonts_okButton_Text" xml:space="preserve">
@@ -143,9 +137,6 @@
   </data>
   <data name="AboutForm_creditsButton_Text" xml:space="preserve">
     <value>Met dank aan</value>
-  </data>
-  <data name="AboutForm_licenseButton_Text" xml:space="preserve">
-    <value>Bekijke de volledige licentie</value>
   </data>
   <data name="AboutForm_Text" xml:space="preserve">
     <value>Over NotPurplePen</value>
@@ -954,6 +945,30 @@
   <data name="PrintCourses_comboBoxColorModel_Items2" xml:space="preserve">
     <value>CMYK</value>
   </data>
+  <data name="CreateImageFiles_comboBoxPrintBaseMap_Items" xml:space="preserve">
+    <value>Route en kaart</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_comboBoxPrintBaseMap_Items" xml:space="preserve">
+    <value>Route en kaart</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreateImageFiles_comboBoxPrintBaseMap_Items1" xml:space="preserve">
+    <value>Alleen route</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_comboBoxPrintBaseMap_Items1" xml:space="preserve">
+    <value>Alleen route</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreateImageFiles_labelPrintBaseMap_Text" xml:space="preserve">
+    <value>Inhoud:</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_labelPrintBaseMap_Text" xml:space="preserve">
+    <value>Inhoud:</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
   <data name="CreateImageFiles_outputGroupBox_Text" xml:space="preserve">
     <value>Uitvoer</value>
   </data>
@@ -1760,5 +1775,35 @@ Om wedstrijdkaarten af te drukken, wordt voorgesteld de routes als OCAD bestande
   </data>
   <data name="UnusedControls_okButton_Text" xml:space="preserve">
     <value>Verwijder</value>
+  </data>
+  <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
+    <value>Creëer S_VG bestanden...</value>
+  </data>
+  <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
+    <value>Bitmaps in de kaart:</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items" xml:space="preserve">
+    <value>In elk bestand insluiten</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items1" xml:space="preserve">
+    <value>Naast elk bestand opslaan</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items2" xml:space="preserve">
+    <value>Weglaten</value>
+  </data>
+  <data name="CreateSvgCourses_jpegQualityLabel_Text" xml:space="preserve">
+    <value>JPEG kwaliteit:</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxCompress_Text" xml:space="preserve">
+    <value>Bestanden comprimeren (.svgz)</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text" xml:space="preserve">
+    <value>Vlakpatronen en gestreepte lijnen als losse vormen tekenen</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
+    <value>Verenigingsvorm voor het afvlakken van transparantie schrijven</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
+    <value>Inhoud van de kaarten in de bestanden schrijven</value>
   </data>
 </root>

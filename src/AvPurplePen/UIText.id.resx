@@ -120,9 +120,6 @@
   <data name="AboutForm_copyrightLabel_Text" xml:space="preserve">
     <value>Hak Cipta © by Peter Golde</value>
   </data>
-  <data name="AboutForm_freeLabel_Text" xml:space="preserve">
-    <value>Puple Pen  adalah perangkat lunak gratis dan dapat disalin dan berbagi.</value>
-  </data>
   <data name="AboutForm_disclaimerLabel_Text" xml:space="preserve">
     <value>SOFTWARE INI DISEDIAKAN OLEH PEMEGANG HAK CIPTA DAN KONTRIBUTOR "APA ADANYA" DAN JAMINAN TERSURAT MAUPUN TERSIRAT, TERMASUK, NAMUN TIDAK TERBATAS PADA, JAMINAN DIPERDAGANGKAN DAN KESESUAIAN UNTUK TUJUAN TERTENTU.</value>
   </data>
@@ -130,9 +127,6 @@
     <value>Setuju</value>
   </data>
   <data name="InitialScreen_okButton_Text" xml:space="preserve">
-    <value>Setuju</value>
-  </data>
-  <data name="LicenseForm_okButton_Text" xml:space="preserve">
     <value>Setuju</value>
   </data>
   <data name="MissingFonts_okButton_Text" xml:space="preserve">
@@ -143,9 +137,6 @@
   </data>
   <data name="AboutForm_creditsButton_Text" xml:space="preserve">
     <value>Kredit</value>
-  </data>
-  <data name="AboutForm_licenseButton_Text" xml:space="preserve">
-    <value>Lihat Lisensi Penuh</value>
   </data>
   <data name="AboutForm_Text" xml:space="preserve">
     <value>Tentang NotPurplePen</value>

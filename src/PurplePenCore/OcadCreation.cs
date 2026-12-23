@@ -153,10 +153,7 @@ namespace PurplePen
         {
             // Create the CourseLayout.
             CourseLayout courseLayout = new CourseLayout();
-            courseLayout.SetLayerColor(CourseLayer.Descriptions, NormalCourseAppearance.blackColorOcadId, NormalCourseAppearance.blackColorName, NormalCourseAppearance.blackColorC, NormalCourseAppearance.blackColorM, NormalCourseAppearance.blackColorY, NormalCourseAppearance.blackColorK, false);
-            courseLayout.SetLayerColor(CourseLayer.MainCourse, NormalCourseAppearance.courseOcadId, NormalCourseAppearance.courseColorName,
-                creationSettings.cyan, creationSettings.magenta, creationSettings.yellow, creationSettings.black, creationSettings.purpleOverprint);
-            courseLayout.SetLowerLayerColor(CourseLayer.MainCourse, NormalCourseAppearance.lowerPurpleOcadId, NormalCourseAppearance.lowerPurpleColorName,
+            courseLayout.SetCourseColors(NormalCourseAppearance.courseOcadId,
                 creationSettings.cyan, creationSettings.magenta, creationSettings.yellow, creationSettings.black, creationSettings.purpleOverprint);
 
             CourseFormatter.FormatCourseToLayout(symbolDB, courseView, courseAppearance, courseLayout, CourseLayer.MainCourse);
@@ -251,8 +248,6 @@ namespace PurplePen
         }
 
         // Create all the OCAD files according to their creation settings. Throws exception on I/O error.
-        // The "mapDirectory" and "fileDirectory" fields are not used -- the "outputDirectory" MUST be
-        // set to the directory to use.
         public void CreateOcadFiles()
         {
             foreach (CourseDesignator courseDesignator in EnumerateCourseDesignators()) {

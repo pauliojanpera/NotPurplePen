@@ -39,8 +39,6 @@ using System.Drawing;
 using System.IO;
 using TestingUtils;
 
-using PurplePen.MapView;
-
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Threading.Tasks;
 

@@ -264,6 +264,9 @@ Use | to separate lines</value>
 
 Would you like to download and install the latest version?</value>
   </data>
+  <data name="NewDevice" xml:space="preserve">
+    <value>New device</value>
+  </data>
   <data name="HelpFileNotFound" xml:space="preserve">
     <value>Help file '{0}' could not be opened.</value>
   </data>
@@ -675,5 +678,89 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
   </data>
   <data name="Version_Patch" xml:space="preserve">
     <value>Patch</value>
+  </data>
+  <data name="DefaultPublishPath" xml:space="preserve">
+    <value>../Print/System</value>
+  </data>
+  <data name="TiffTooLarge" xml:space="preserve">
+    <value>A TIFF for the print queue holds at most {2} × {3} samples, and this page needs {0} × {1}. Make the print area smaller.</value>
+  </data>
+  <data name="TiffTooLargeUnlessTurned" xml:space="preserve">
+    <value>A TIFF for the print queue holds at most {2} × {3} samples, and this page needs {0} × {1}. Turn it to portrait, or make the print area smaller.</value>
+  </data>
+  <data name="ThresholdArrayImageCannotBeRead" xml:space="preserve">
+    <value>The image '{0}' cannot be read. {1}</value>
+  </data>
+  <data name="ThresholdArrayImageFileFilter" xml:space="preserve">
+    <value>Images|*.png;*.bmp;*.gif;*.tif;*.tiff;*.jpg;*.jpeg|All files|*.*</value>
+  </data>
+  <data name="ThresholdArrayImageTooLarge" xml:space="preserve">
+    <value>The image has {0} × {1} pixels. An array of thresholds has at most {2} × {2} pixels.</value>
+  </data>
+  <data name="PrintAreaIsCropped" xml:space="preserve">
+    <value>The print area is larger than the page, and the page shows a part of it: {0}.</value>
+  </data>
+  <data name="NoFolderSelected" xml:space="preserve">
+    <value>Select a folder for the files.</value>
+  </data>
+  <data name="FolderDoesNotExist" xml:space="preserve">
+    <value>The folder "{0}" does not exist.</value>
+  </data>
+  <data name="DescriptionsFileName" xml:space="preserve">
+    <value>{0} - Control descriptions</value>
+  </data>
+  <data name="PunchCardsFileName" xml:space="preserve">
+    <value>{0} - Punch cards</value>
+  </data>
+  <data name="CannotExport" xml:space="preserve">
+    <value>Cannot export for the following reason:</value>
+  </data>
+  <data name="SubfolderIsNotRelative" xml:space="preserve">
+    <value>The subfolder "{0}" is not a path from the selected folder.</value>
+  </data>
+  <data name="AnotherOutputHasTheFile" xml:space="preserve">
+    <value>Another output of the preset has written the file "{0}".</value>
+  </data>
+  <data name="DeletePresetQuestion" xml:space="preserve">
+    <value>Delete the preset "{0}"?</value>
+  </data>
+  <data name="RestorePresetQuestion" xml:space="preserve">
+    <value>Make the preset again as the application has it?</value>
+  </data>
+  <data name="NewEndProductName" xml:space="preserve">
+    <value>New End Product</value>
+  </data>
+  <data name="DeleteEndProductQuestion" xml:space="preserve">
+    <value>Delete the end product "{0}"?</value>
+  </data>
+  <data name="RestoreEndProductQuestion" xml:space="preserve">
+    <value>Make the end product again as the application has it?</value>
+  </data>
+  <data name="SaveEndProductQuestion" xml:space="preserve">
+    <value>Save the changes of the end product?</value>
+  </data>
+  <data name="TiffHasOtherResolution" xml:space="preserve">
+    <value>The print queue takes a TIFF of {3} × {4} samples to an inch, and the target device {0} has {1} × {2}.</value>
+  </data>
+  <data name="RouteTakesNoReducedEndProduct" xml:space="preserve">
+    <value>Does not take an end product that NotPurplePen rasterizes.</value>
+  </data>
+  <data name="RouteTakesOnlyReducedEndProduct" xml:space="preserve">
+    <value>Takes only an end product that NotPurplePen rasterizes.</value>
+  </data>
+  <data name="RouteTakesNoSpotColors" xml:space="preserve">
+    <value>Does not take spot colors yet.</value>
+  </data>
+  <data name="DestinationIsMissing" xml:space="preserve">
+    <value>This version has no destination "{0}".</value>
+  </data>
+  <data name="EndProductIsMissing" xml:space="preserve">
+    <value>There is no end product "{0}".</value>
+  </data>
+  <data name="EndProductIsInPresets" xml:space="preserve">
+    <value>The end product "{0}" cannot be deleted, because these presets of Print and Export use it: {1}.</value>
+  </data>
+  <data name="PublishingPresetName" xml:space="preserve">
+    <value>Publishing</value>
   </data>
 </root>

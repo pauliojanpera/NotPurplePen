@@ -24,26 +24,6 @@ namespace PurplePen
             }
         }
 
-        // The smaller of the two paper dimensions, in inches (independent of orientation).
-        public float SmallerDimensionInInches {
-            get { return Math.Min(SizeInInches.Width, SizeInInches.Height); }
-        }
-
-        // The larger of the two paper dimensions, in inches (independent of orientation).
-        public float LargerDimensionInInches {
-            get { return Math.Max(SizeInInches.Width, SizeInInches.Height); }
-        }
-
-        // The smaller of the two paper dimensions, in hundredths of an inch (independent of orientation).
-        public float SmallerDimensionInHundreths {
-            get { return SmallerDimensionInInches * 100F; }
-        }
-
-        // The larger of the two paper dimensions, in hundredths of an inch (independent of orientation).
-        public float LargerDimensionInHundreths {
-            get { return LargerDimensionInInches * 100F; }
-        }
-
         public PrintingPaperSize(string name, float widthInHundreths, float heightInHundreths)
         {
             Name = name;
@@ -188,13 +168,14 @@ namespace PurplePen
         Task<bool> ChangePrinterDialogAsync();
 
         // True if printing is done by creating a PDF and printing it with PrintPdfAsync, instead of
-        // drawing onto the IPrintingTarget from GetPrintingTarget. Controller.PrintToPrinterAsync
-        // handles both kinds of printing.
+        // drawing onto the IPrintingTarget from GetPrintingTarget. PagePrintingExecutor
+        // handles both kinds of printing. In both, a page is printed as its raster, which is drawn in
+        // the same way (PageRasterizer): the PDF only carries the rasters (RasterPdfPrintTarget).
         bool PrintUsingPdf { get; }
 
         // Get a printing target that prints to the current printer. Only used if PrintUsingPdf is false.
-        // colorModel: the color model used to render the pages.
-        IPrintingTarget GetPrintingTarget(ColorModel colorModel);
+        // colorConverter: gives the RGB values of the colors in the rasters of the pages.
+        IPrintingTarget GetPrintingTarget(IColorConverter colorConverter);
 
         // Print a PDF file, letting the user choose the printer and printing options. Only used if
         // PrintUsingPdf is true. Completes once the user has cancelled, or the job has been handed to
@@ -239,6 +220,13 @@ namespace PurplePen
             new PrintingPaperSize("Legal", 850, 1400),
             new PrintingPaperSize("Tabloid", 1100, 1700)
         };
+
+        // Find the standard paper size with the given dimensions in portrait orientation, in hundredths of an inch, or null if there is none.
+        public static PrintingPaperSize FindStandardPaperSize(int widthInHundreths, int heightInHundreths)
+        {
+            return Array.Find(StandardPaperSizes, paperSize => (int)Math.Round(paperSize.SizeInHundreths.Width) == widthInHundreths &&
+                                                               (int)Math.Round(paperSize.SizeInHundreths.Height) == heightInHundreths);
+        }
 
         public const int FirstMetricPaperSizeIndex = 0;
         public const int FirstEnglishPaperSizeIndex = 5;

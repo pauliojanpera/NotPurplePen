@@ -36,11 +36,11 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PurplePen.Graphics2D;
 using PurplePen_Tests.PurplePen;
+using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
-using System.Drawing.Printing;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
@@ -61,7 +61,7 @@ namespace PurplePen.Tests
             controller = ui.controller;
         }
 
-        private void DescriptionPrintingTest(string basename, DescriptionPrintSettings descPrintSettings, PageSettings descPrintPageSettings)
+        private void DescriptionPrintingTest(string basename, DescriptionPrintSettings descPrintSettings, PrintingPaperSizeWithMargins page)
         {
             // Get the pages of the printing.
             DescriptionPrinting descPrinter = new DescriptionPrinting(controller.GetEventDB(), ui.symbolDB, descPrintSettings);
@@ -69,55 +69,53 @@ namespace PurplePen.Tests
             BitmapPrintingTarget bitmapPrintTarget = new BitmapPrintingTarget();
 
             PrintManager printManager = new PrintManager("", bitmapPrintTarget, descPrinter);
-            printManager.SetDefaultPaperSize(WindowsUtil.PrintingPaperSizeWithMarginsFromPageSettings(descPrintPageSettings));
+            printManager.SetDefaultPaperSize(page);
             printManager.DoPrinting();
 
             // Check all the pages against the baseline.
-            Bitmap[] bitmaps = bitmapPrintTarget.Bitmaps;
+            SKBitmap[] bitmaps = bitmapPrintTarget.Bitmaps;
 
-            for (int page = 0; page < bitmaps.Length; ++page) {
-                Bitmap bm = bitmaps[page];
-                string baseFileName = basename + "_page" + (page + 1).ToString();
-                BitmapTestUtil.CheckBitmapsBase(bm, baseFileName);
+            for (int pageIndex = 0; pageIndex < bitmaps.Length; ++pageIndex) {
+                string baseFileName = basename + "_page" + (pageIndex + 1).ToString();
+                BitmapTestUtil.CheckBitmapsBase(bitmaps[pageIndex], baseFileName);
             }
         }
 
         // Record the descriptions with a RecordingPrintTarget (as print preview does), then play back each recorded page
         // onto a bitmap and check it against the same baselines as printing directly.
-        private void DescriptionRecordingTest(string basename, DescriptionPrintSettings descPrintSettings, PageSettings descPrintPageSettings)
+        private void DescriptionRecordingTest(string basename, DescriptionPrintSettings descPrintSettings, PrintingPaperSizeWithMargins page)
         {
             DescriptionPrinting descPrinter = new DescriptionPrinting(controller.GetEventDB(), ui.symbolDB, descPrintSettings);
             BitmapPrintingTarget bitmapPrintTarget = new BitmapPrintingTarget();
 
             using (RecordingPrintTarget recordingPrintTarget = new RecordingPrintTarget(bitmapPrintTarget.GetPrinterDpi())) {
                 PrintManager printManager = new PrintManager("Recording Title", recordingPrintTarget, descPrinter);
-                printManager.SetDefaultPaperSize(WindowsUtil.PrintingPaperSizeWithMarginsFromPageSettings(descPrintPageSettings));
+                printManager.SetDefaultPaperSize(page);
                 printManager.DoPrinting();
 
                 Assert.AreEqual("Recording Title", recordingPrintTarget.DocumentTitle);
 
                 // Play back each page onto a bitmap.
                 bitmapPrintTarget.StartPrinting(recordingPrintTarget.DocumentTitle, recordingPrintTarget.Pages.Count);
-                foreach (RecordedPrintPage page in recordingPrintTarget.Pages) {
-                    bitmapPrintTarget.PrintPage(page.PageNumber, page.PaperSize, grTarget => Assert.IsTrue(page.Draw(grTarget)));
+                foreach (RecordedPrintPage recordedPage in recordingPrintTarget.Pages) {
+                    bitmapPrintTarget.PrintPage(recordedPage.PageNumber, recordedPage.PaperSize, grTarget => Assert.IsTrue(recordedPage.Draw(grTarget)));
                 }
                 bitmapPrintTarget.EndPrinting();
             }
 
             // Check all the pages against the baseline, and that there are no extra pages.
-            Bitmap[] bitmaps = bitmapPrintTarget.Bitmaps;
+            SKBitmap[] bitmaps = bitmapPrintTarget.Bitmaps;
 
-            for (int page = 0; page < bitmaps.Length; ++page) {
-                Bitmap bm = bitmaps[page];
-                string baseFileName = basename + "_page" + (page + 1).ToString();
-                BitmapTestUtil.CheckBitmapsBase(bm, baseFileName);
+            for (int pageIndex = 0; pageIndex < bitmaps.Length; ++pageIndex) {
+                string baseFileName = basename + "_page" + (pageIndex + 1).ToString();
+                BitmapTestUtil.CheckBitmapsBase(bitmaps[pageIndex], baseFileName);
             }
 
             string nextPageBaseline = TestUtil.GetTestFile(basename + "_page" + (bitmaps.Length + 1).ToString() + "_baseline.png");
             Assert.IsNull(TestUtil.GetSpecificFileName(nextPageBaseline, throwOnNotFound: false), "Recording has fewer pages than the baseline");
         }
 
-        private void DescriptionPdfTest(string basename, DescriptionPrintSettings descPrintSettings, PageSettings descPrintPageSettings)
+        private void DescriptionPdfTest(string basename, DescriptionPrintSettings descPrintSettings, PrintingPaperSizeWithMargins page)
         {
             string pdfFileName = TestUtil.GetTestFile(basename + ".pdf");
 
@@ -126,7 +124,7 @@ namespace PurplePen.Tests
             PdfPrintTarget pdfPrintTarget = new PdfPrintTarget(pdfFileName, cmykMode: false);
 
             PrintManager printManager = new PrintManager("", pdfPrintTarget, descPrinter);
-            printManager.SetDefaultPaperSize(WindowsUtil.PrintingPaperSizeWithMarginsFromPageSettings(descPrintPageSettings));
+            printManager.SetDefaultPaperSize(page);
             printManager.DoPrinting();
 
             CheckPdfDump(pdfFileName, TestUtil.GetTestFile(basename + "_baseline_page%d.png"));
@@ -151,9 +149,7 @@ namespace PurplePen.Tests
 
                 Assert.AreEqual(expectedPageExists, actualPageExists);
                 if (expectedPageExists) {
-                    using (Bitmap bmNew = (Bitmap)Image.FromFile(pngActualPage)) {
-                        BitmapTestUtil.CompareBitmapBaseline(bmNew, pngExpectedPage);
-                    }
+                    BitmapTestUtil.CompareBitmapBaseline(pngActualPage, pngExpectedPage);
                 }
                 else {
                     break;
@@ -176,10 +172,9 @@ namespace PurplePen.Tests
 
             descPrintSettings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(3) };
 
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Margins = new Margins(50, 50, 50, 50);        // default to 1/2" margins.
+            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(false, new PrintingMarginSize(50));        // 1/2" margins.
 
-            DescriptionPrintingTest("printdesc\\desc1", descPrintSettings, pageSettings);
+            DescriptionPrintingTest("printdesc\\desc1", descPrintSettings, page);
         }
 
         [TestMethod]
@@ -190,11 +185,9 @@ namespace PurplePen.Tests
             DescriptionPrintSettings descPrintSettings = new DescriptionPrintSettings();
             descPrintSettings.CourseIds = new Id<Course>[] { CourseId(0), CourseId(1), CourseId(2), CourseId(3) };
 
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Landscape = true;
-            pageSettings.Margins = new Margins(50, 50, 200, 200);
+            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(true, new PrintingMarginSize(50, 200, 50, 200));
 
-            DescriptionPrintingTest("printdesc\\desc2", descPrintSettings, pageSettings);
+            DescriptionPrintingTest("printdesc\\desc2", descPrintSettings, page);
         }
 
         // Same as PrintDescriptions1, but recorded and played back (as print preview does).
@@ -206,10 +199,9 @@ namespace PurplePen.Tests
 
             descPrintSettings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(3) };
 
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Margins = new Margins(50, 50, 50, 50);        // default to 1/2" margins.
+            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(false, new PrintingMarginSize(50));        // 1/2" margins.
 
-            DescriptionRecordingTest("printdesc\\desc1", descPrintSettings, pageSettings);
+            DescriptionRecordingTest("printdesc\\desc1", descPrintSettings, page);
         }
 
         // Same as PrintDescriptions2 (landscape), but recorded and played back (as print preview does).
@@ -221,11 +213,9 @@ namespace PurplePen.Tests
             DescriptionPrintSettings descPrintSettings = new DescriptionPrintSettings();
             descPrintSettings.CourseIds = new Id<Course>[] { CourseId(0), CourseId(1), CourseId(2), CourseId(3) };
 
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Landscape = true;
-            pageSettings.Margins = new Margins(50, 50, 200, 200);
+            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(true, new PrintingMarginSize(50, 200, 50, 200));
 
-            DescriptionRecordingTest("printdesc\\desc2", descPrintSettings, pageSettings);
+            DescriptionRecordingTest("printdesc\\desc2", descPrintSettings, page);
         }
 
         // After a RecordingPrintTarget is disposed, its pages no longer draw.
@@ -236,20 +226,21 @@ namespace PurplePen.Tests
             DescriptionPrintSettings descPrintSettings = new DescriptionPrintSettings();
             descPrintSettings.CourseIds = new Id<Course>[] { CourseId(1) };
 
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Margins = new Margins(50, 50, 50, 50);
+            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(false, new PrintingMarginSize(50));        // 1/2" margins.
 
             RecordingPrintTarget recordingPrintTarget = new RecordingPrintTarget();
-            Assert.IsTrue(controller.PrintDescriptions(recordingPrintTarget, descPrintSettings, WindowsUtil.PrintingPaperSizeWithMarginsFromPageSettings(pageSettings)));
+            PrintManager printManager = new PrintManager("", recordingPrintTarget, new DescriptionPrinting(controller.GetEventDB(), ui.symbolDB, descPrintSettings));
+            printManager.SetDefaultPaperSize(page);
+            printManager.DoPrinting();
             Assert.AreEqual(1, recordingPrintTarget.Pages.Count);
-            RecordedPrintPage page = recordingPrintTarget.Pages[0];
-            Assert.AreEqual(1, page.PageNumber);
+            RecordedPrintPage recordedPage = recordingPrintTarget.Pages[0];
+            Assert.AreEqual(1, recordedPage.PageNumber);
 
             recordingPrintTarget.Dispose();
 
             BitmapPrintingTarget bitmapPrintTarget = new BitmapPrintingTarget();
             bitmapPrintTarget.StartPrinting("", 1);
-            bitmapPrintTarget.PrintPage(1, page.PaperSize, grTarget => Assert.IsFalse(page.Draw(grTarget)));
+            bitmapPrintTarget.PrintPage(1, recordedPage.PaperSize, grTarget => Assert.IsFalse(recordedPage.Draw(grTarget)));
             bitmapPrintTarget.EndPrinting();
         }
 
@@ -262,11 +253,9 @@ namespace PurplePen.Tests
             DescriptionPrintSettings descPrintSettings = new DescriptionPrintSettings();
             descPrintSettings.CourseIds = new Id<Course>[] { CourseId(0) };
 
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Landscape = true;
-            pageSettings.Margins = new Margins(50, 50, 200, 200);
+            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(true, new PrintingMarginSize(50, 200, 50, 200));
 
-            DescriptionPrintingTest("printdesc\\desc3", descPrintSettings, pageSettings);
+            DescriptionPrintingTest("printdesc\\desc3", descPrintSettings, page);
         }
 
         [TestMethod]
@@ -277,10 +266,9 @@ namespace PurplePen.Tests
             DescriptionPrintSettings descPrintSettings = new DescriptionPrintSettings();
             descPrintSettings.CourseIds = new Id<Course>[] { CourseId(2), CourseId(0) };
 
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Margins = new Margins(50, 50, 50, 50);        // default to 1/2" margins.
+            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(false, new PrintingMarginSize(50));        // 1/2" margins.
 
-            DescriptionPrintingTest("printdesc\\relay_desc1", descPrintSettings, pageSettings);
+            DescriptionPrintingTest("printdesc\\relay_desc1", descPrintSettings, page);
         }
 
         [TestMethod]
@@ -293,10 +281,9 @@ namespace PurplePen.Tests
             descPrintSettings.Count = 1;
             descPrintSettings.CourseIds = new Id<Course>[] { CourseId(2), CourseId(0) };
 
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Margins = new Margins(50, 50, 50, 50);        // default to 1/2" margins.
+            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(false, new PrintingMarginSize(50));        // 1/2" margins.
 
-            DescriptionPrintingTest("printdesc\\relay_desc2", descPrintSettings, pageSettings);
+            DescriptionPrintingTest("printdesc\\relay_desc2", descPrintSettings, page);
         }
 
         [TestMethod]
@@ -312,10 +299,9 @@ namespace PurplePen.Tests
             };
             descPrintSettings.CourseIds = new Id<Course>[] { CourseId(2) };
 
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Margins = new Margins(50, 50, 50, 50);        // default to 1/2" margins.
+            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(false, new PrintingMarginSize(50));        // 1/2" margins.
 
-            DescriptionPrintingTest("printdesc\\relay_desc3", descPrintSettings, pageSettings);
+            DescriptionPrintingTest("printdesc\\relay_desc3", descPrintSettings, page);
         }
 
         [TestMethod]
@@ -326,10 +312,9 @@ namespace PurplePen.Tests
 
             descPrintSettings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(3) };
 
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Margins = new Margins(50, 50, 50, 50);        // default to 1/2" margins.
+            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(false, new PrintingMarginSize(50));        // 1/2" margins.
 
-            DescriptionPdfTest("printdesc\\descpdf1", descPrintSettings, pageSettings);
+            DescriptionPdfTest("printdesc\\descpdf1", descPrintSettings, page);
         }
 
         [TestMethod]
@@ -340,11 +325,9 @@ namespace PurplePen.Tests
             DescriptionPrintSettings descPrintSettings = new DescriptionPrintSettings();
             descPrintSettings.CourseIds = new Id<Course>[] { CourseId(0), CourseId(1), CourseId(2), CourseId(3) };
 
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Landscape = true;
-            pageSettings.Margins = new Margins(50, 50, 200, 200);
+            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(true, new PrintingMarginSize(50, 200, 50, 200));
 
-            DescriptionPdfTest("printdesc\\descpdf2", descPrintSettings, pageSettings);
+            DescriptionPdfTest("printdesc\\descpdf2", descPrintSettings, page);
         }
 
         // Should be symbols and text for all controls.
@@ -356,11 +339,9 @@ namespace PurplePen.Tests
             DescriptionPrintSettings descPrintSettings = new DescriptionPrintSettings();
             descPrintSettings.CourseIds = new Id<Course>[] { CourseId(0) };
 
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Landscape = true;
-            pageSettings.Margins = new Margins(50, 50, 200, 200);
+            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(true, new PrintingMarginSize(50, 200, 50, 200));
 
-            DescriptionPdfTest("printdesc\\descpdf3", descPrintSettings, pageSettings);
+            DescriptionPdfTest("printdesc\\descpdf3", descPrintSettings, page);
         }
 
         [TestMethod]
@@ -371,10 +352,9 @@ namespace PurplePen.Tests
             DescriptionPrintSettings descPrintSettings = new DescriptionPrintSettings();
             descPrintSettings.CourseIds = new Id<Course>[] { CourseId(2), CourseId(0) };
 
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Margins = new Margins(50, 50, 50, 50);        // default to 1/2" margins.
+            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(false, new PrintingMarginSize(50));        // 1/2" margins.
 
-            DescriptionPdfTest("printdesc\\relay_pdf_desc1", descPrintSettings, pageSettings);
+            DescriptionPdfTest("printdesc\\relay_pdf_desc1", descPrintSettings, page);
         }
 
         [TestMethod]
@@ -387,10 +367,9 @@ namespace PurplePen.Tests
             descPrintSettings.Count = 1;
             descPrintSettings.CourseIds = new Id<Course>[] { CourseId(2), CourseId(0) };
 
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Margins = new Margins(50, 50, 50, 50);        // default to 1/2" margins.
+            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(false, new PrintingMarginSize(50));        // 1/2" margins.
 
-            DescriptionPdfTest("printdesc\\relay_pdf_desc2", descPrintSettings, pageSettings);
+            DescriptionPdfTest("printdesc\\relay_pdf_desc2", descPrintSettings, page);
         }
 
         [TestMethod]
@@ -406,37 +385,13 @@ namespace PurplePen.Tests
             };
             descPrintSettings.CourseIds = new Id<Course>[] { CourseId(2) };
 
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Margins = new Margins(50, 50, 50, 50);        // default to 1/2" margins.
+            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(false, new PrintingMarginSize(50));        // 1/2" margins.
 
-            DescriptionPdfTest("printdesc\\relay_pdf_desc3", descPrintSettings, pageSettings);
+            DescriptionPdfTest("printdesc\\relay_pdf_desc3", descPrintSettings, page);
         }
 
 
 
-        [TestMethod]
-        public async Task PrintingException()
-        {
-            await controller.LoadInitialFile(TestUtil.GetTestFile("printdesc\\marymoor.ppen"), true);
-
-            DescriptionPrintSettings descPrintSettings = new DescriptionPrintSettings();
-            descPrintSettings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(3) };
-
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Margins = new Margins(50, 50, 50, 50);        // default to 1/2" margins.
-            pageSettings.PrinterSettings.PrinterName = "foobar";
-
-            bool success = controller.PrintDescriptions(WindowsUtil.GetWinFormsPrintTarget(pageSettings, null, false), descPrintSettings, WindowsUtil.PrintingPaperSizeWithMarginsFromPageSettings(pageSettings));
-
-            Assert.IsFalse(success);
-            string expected =
-@"ERROR: 'Cannot print 'Marymoor WIOL 2' for the following reason:
-
-Settings to access printer 'foobar' are not valid.'
-";
-
-            Assert.AreEqual(expected, ui.output.ToString());
-        }
 	
 	
     }

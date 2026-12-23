@@ -59,21 +59,16 @@ namespace PurplePen
         private MapDisplay mapDisplay;
         private CourseAppearance appearance;
 
-        // mapDisplay is a MapDisplay that contains the correct map. All other features of the map display need to be customized.
+        // mapDisplay is a MapDisplay that contains the correct map.
         public BitmapCreation(EventDB eventDB, SymbolDB symbolDB, Controller controller, MapDisplay mapDisplay,
                               BitmapCreationSettings bitmapCreationSettings, CourseAppearance appearance)
         {
             this.eventDB = eventDB;
             this.symbolDB = symbolDB;
             this.controller = controller;
-            this.mapDisplay = mapDisplay.CloneToFullIntensity();
+            this.mapDisplay = mapDisplay.CloneForOutput(bitmapCreationSettings.Presentation, DrawingTarget.Raster);
             this.bitmapCreationSettings = bitmapCreationSettings;
             this.appearance = appearance;
-
-            // Set default features for creating bitmaps.
-            this.mapDisplay.MapIntensity = 1.0F;
-            this.mapDisplay.AntiAlias = true;
-            this.mapDisplay.ColorModel = bitmapCreationSettings.ColorModel;
         }
 
         public List<string> OverwrittenFiles()
@@ -104,7 +99,7 @@ namespace PurplePen
             // Create a file for each course part or variation (or both)
             foreach (CourseDesignator designator in
                      QueryEvent.EnumerateCourseDesignators(eventDB, bitmapCreationSettings.CourseIds,
-                                                           bitmapCreationSettings.VariationChoicesPerCourse, !bitmapCreationSettings.PrintMapExchangesOnOneMap)) {
+                                                           bitmapCreationSettings.VariationChoicesPerCourse, !bitmapCreationSettings.Presentation.HasMapExchangesOnOneMap)) {
                 fileList.Add(new Pair<string, CourseDesignator>(CreateOutputFileName(designator), designator));
             }
 
@@ -115,7 +110,11 @@ namespace PurplePen
         // checks for duplication of the map file name. Puts in the directory given in the creationSettings.
         string CreateOutputFileName(CourseDesignator courseDesignator)
         {
-            string basename = QueryEvent.CreateOutputFileName(eventDB, courseDesignator, bitmapCreationSettings.filePrefix, "", GetFileExtension());
+            string basename;
+            if (bitmapCreationSettings.PrefixIsEventFileName)
+                basename = QueryEvent.CreateOutputFileName(eventDB, courseDesignator, Path.GetFileNameWithoutExtension(controller.FileName), "", GetFileExtension(), " - ");
+            else
+                basename = QueryEvent.CreateOutputFileName(eventDB, courseDesignator, bitmapCreationSettings.filePrefix, "", GetFileExtension());
 
             return Path.GetFullPath(Path.Combine(bitmapCreationSettings.outputDirectory, basename));
         }
@@ -130,6 +129,8 @@ namespace PurplePen
                     return ".png";
                 case BitmapCreationSettings.BitmapKind.Jpeg:
                     return ".jpg";
+                case BitmapCreationSettings.BitmapKind.Tiff:
+                    return ".tif";
                 default:
                     throw new ApplicationException("Unknown bitmap kind");
             }
@@ -160,18 +161,8 @@ namespace PurplePen
             // Get the course view for the course we are printing.
             CourseView courseView = CourseView.CreatePrintingCourseView(eventDB, courseDesignator);
 
-            // Get the correct purple color to print the course in.
-            short ocadId;
-            float purpleC, purpleM, purpleY, purpleK;
-            bool purpleOverprint;
-            FindPurple.GetPurpleColor(currentMapDisplay, appearance, out ocadId, out purpleC, out purpleM, out purpleY, out purpleK, out purpleOverprint);
-
-            // Create a course layout from the view.
-            CourseLayout layout = new CourseLayout();
-            layout.SetLayerColor(CourseLayer.Descriptions, NormalCourseAppearance.blackColorOcadId, NormalCourseAppearance.blackColorName, NormalCourseAppearance.blackColorC, NormalCourseAppearance.blackColorM, NormalCourseAppearance.blackColorY, NormalCourseAppearance.blackColorK, false);
-            layout.SetLayerColor(CourseLayer.MainCourse, ocadId, NormalCourseAppearance.courseColorName, purpleC, purpleM, purpleY, purpleK, purpleOverprint);
-            layout.SetLowerLayerColor(CourseLayer.MainCourse, NormalCourseAppearance.lowerPurpleOcadId, NormalCourseAppearance.lowerPurpleColorName, purpleC, purpleM, purpleY, purpleK, purpleOverprint);
-            CourseFormatter.FormatCourseToLayout(symbolDB, courseView, appearance, layout, CourseLayer.MainCourse);
+            CourseLayout layout = CourseOutputPages.CreateCourseLayout(eventDB, symbolDB, currentMapDisplay, appearance, courseDesignator,
+                                                                       bitmapCreationSettings.Presentation.HasControlDescriptions);
 
             // Set the course layout into the map display
             currentMapDisplay.SetCourse(layout);
@@ -179,13 +170,14 @@ namespace PurplePen
 
             CoordinateMapper coordinateMapper = bitmapCreationSettings.WorldFile ? currentMapDisplay.CoordinateMapper : null;
 
-            if (bitmapCreationSettings.DontPrintBaseMap) {
-                // Remove the base map.
-                currentMapDisplay.SetMapFile(MapType.None, null);
-            }
-
             ExportBitmap exportBitmap = new ExportBitmap(currentMapDisplay);
-            exportBitmap.CreateBitmap(fileName, mapRectangle, GetImageFormat(), bitmapCreationSettings.Dpi, coordinateMapper);
+            if (bitmapCreationSettings.ExportedBitmapKind == BitmapCreationSettings.BitmapKind.Tiff) {
+                exportBitmap.CreateSeparatedTiff(fileName, mapRectangle, bitmapCreationSettings.TargetDevice, coordinateMapper, courseView.ScaleRatio);
+            }
+            else {
+                exportBitmap.CreateBitmap(fileName, mapRectangle, GetImageFormat(), bitmapCreationSettings.Dpi, coordinateMapper, courseView.ScaleRatio,
+                                          bitmapCreationSettings.Quality);
+            }
         }
     }
 }

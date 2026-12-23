@@ -1,0 +1,35 @@
+<!--
+    PrintJobTabView.axaml
+
+    The tab Job of the print and export dialog: the copies of each course, and the pauses between the courses.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PurplePen.ViewModels"
+             xmlns:resx="using:AvPurplePen"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="600" d:DesignHeight="420"
+             x:Class="AvPurplePen.Views.PrintJobTabView"
+             x:DataType="vm:PrintJobTabViewModel">
+
+    <Design.DataContext>
+        <vm:PrintJobTabViewModel/>
+    </Design.DataContext>
+
+    <StackPanel Spacing="8">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="{resx:Localize PrintCourses_copiesLabel_Text}"
+                       VerticalAlignment="Center"/>
+            <NumericUpDown x:Name="copiesUpDown"
+                           Width="80"
+                           Minimum="1" Maximum="9999" FormatString="0"
+                           Value="{Binding Copies, Mode=TwoWay}"/>
+        </StackPanel>
+        <CheckBox x:Name="pauseCheckBox"
+                  Content="{resx:Localize PrintCourses_checkBoxPausePrinting_Text}"
+                  IsChecked="{Binding PauseAfterCourse, Mode=TwoWay}"/>
+    </StackPanel>
+
+</UserControl>

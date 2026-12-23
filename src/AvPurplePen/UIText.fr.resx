@@ -138,9 +138,6 @@
   <data name="AboutForm_copyrightLabel_Text" xml:space="preserve">
     <value>Copyright © par Peter Golde</value>
   </data>
-  <data name="AboutForm_freeLabel_Text" xml:space="preserve">
-    <value>NotPurplePen est un logiciel libre et peut être copié et partagé.</value>
-  </data>
   <data name="AboutForm_disclaimerLabel_Text" xml:space="preserve">
     <value>CE LOGICIEL EST FOURNI TEL QUEL PAR LES DÉTENTEURS DES DROITS D'AUTEUR ET PAR LES CONTRIBUTEURS. TOUTES GARANTIES EXPLICITES OU IMPLICITES (INCLUANT, MAIS NON LIMITÉE À LA GARANTIE IMPLICITE DE COMMERCIALISATION ET CELLE D'ADÉQUATION À UN USAGE SPÉCIFIQUE) SONT REJETÉES.</value>
   </data>
@@ -148,9 +145,6 @@
     <value>Valider</value>
   </data>
   <data name="InitialScreen_okButton_Text" xml:space="preserve">
-    <value>Valider</value>
-  </data>
-  <data name="LicenseForm_okButton_Text" xml:space="preserve">
     <value>Valider</value>
   </data>
   <data name="MissingFonts_okButton_Text" xml:space="preserve">
@@ -161,9 +155,6 @@
   </data>
   <data name="AboutForm_creditsButton_Text" xml:space="preserve">
     <value>Contributeurs</value>
-  </data>
-  <data name="AboutForm_licenseButton_Text" xml:space="preserve">
-    <value>Voir la licence complète</value>
   </data>
   <data name="AboutForm_Text" xml:space="preserve">
     <value>À propos de NotPurplePen</value>
@@ -1230,6 +1221,30 @@
   <data name="PrintCourses_comboBoxColorModel_Items2" xml:space="preserve">
     <value>CMJN</value>
   </data>
+  <data name="CreateImageFiles_comboBoxPrintBaseMap_Items" xml:space="preserve">
+    <value>Circuit et carte</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_comboBoxPrintBaseMap_Items" xml:space="preserve">
+    <value>Circuit et carte</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreateImageFiles_comboBoxPrintBaseMap_Items1" xml:space="preserve">
+    <value>Circuit seul</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_comboBoxPrintBaseMap_Items1" xml:space="preserve">
+    <value>Circuit seul</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreateImageFiles_labelPrintBaseMap_Text" xml:space="preserve">
+    <value>Contenu :</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_labelPrintBaseMap_Text" xml:space="preserve">
+    <value>Contenu :</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
   <data name="CreateImageFiles_outputGroupBox_Text" xml:space="preserve">
     <value>Sortie</value>
   </data>
@@ -1390,7 +1405,8 @@
     <value>Sélectionner un répertoire pour les fichiers PDF</value>
   </data>
   <data name="CreatePdfCourses_Text" xml:space="preserve">
-    <value>Imprimer les circuits</value>
+    <value>Créer des fichiers PDF</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
   </data>
   <data name="CreateRouteGadget_label1_Text" xml:space="preserve">
     <value>Entrer le nom valable pour les 2 fichiers RouteGadget (sans indiquer .xml ou .gif)</value>
@@ -1486,7 +1502,7 @@
     <value>Ouvrir une course existante...</value>
   </data>
   <data name="InitialScreen_label1_Text" xml:space="preserve">
-    <value>NotPurplePen est une application gratuite qui peut être copiée et partagée. Le développement de NotPurplePen est uniquement supporté par vos donations.</value>
+    <value>Le développement de NotPurplePen est uniquement supporté par vos donations.</value>
   </data>
   <data name="InitialScreen_donationLink_Text" xml:space="preserve">
     <value>Faire un don</value>
@@ -1505,12 +1521,6 @@
   </data>
   <data name="LegAssignmentsDialog_Text" xml:space="preserve">
     <value>Affectations des interpostes</value>
-  </data>
-  <data name="LicenseForm_bsdLicenseLinkLabel_Text" xml:space="preserve">
-    <value>NotPurplePen est fourni sous une licence "BSD".</value>
-  </data>
-  <data name="LicenseForm_Text" xml:space="preserve">
-    <value>Licence de NotPurplePen</value>
   </data>
   <data name="LinePropertiesDialog_buttonChangeColor_Text" xml:space="preserve">
     <value> Modifier la couleur...</value>
@@ -3547,5 +3557,35 @@ Afin d'imprimer des cartes de compétition, nous vous suggérons d'exporter les 
   </data>
   <data name="NewEventWizard_finishButton_Text" xml:space="preserve">
     <value>_Terminer</value>
+  </data>
+  <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
+    <value>Créer des fichiers S_VG...</value>
+  </data>
+  <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
+    <value>Bitmaps de la carte :</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items" xml:space="preserve">
+    <value>Intégrer dans chaque fichier</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items1" xml:space="preserve">
+    <value>Enregistrer à côté de chaque fichier</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items2" xml:space="preserve">
+    <value>Omettre</value>
+  </data>
+  <data name="CreateSvgCourses_jpegQualityLabel_Text" xml:space="preserve">
+    <value>Qualité JPEG :</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxCompress_Text" xml:space="preserve">
+    <value>Compresser les fichiers (.svgz)</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text" xml:space="preserve">
+    <value>Dessiner les motifs surfaciques et les lignes en pointillé en formes séparées</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
+    <value>Écrire la forme d'union pour l'aplatissement de la transparence</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
+    <value>Écrire le contenu des cartes dans les fichiers</value>
   </data>
 </root>

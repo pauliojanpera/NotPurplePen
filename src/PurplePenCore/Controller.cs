@@ -290,7 +290,9 @@ namespace PurplePen
                 mapDisplay.SetMapFile(MapType.None, null);
             }
 
-            mapDisplay.OcadOverprintEffect = (eventDB != null && eventDB.GetEvent().courseAppearance.useOcadOverprint);
+            mapDisplay.OverprintMode = (eventDB != null) ? eventDB.GetEvent().courseAppearance.overprintMode : OverprintMode.None;
+
+            TakeRememberedMapColors();
 
             checkForMissingFonts = true;          // Warn about missing fonts once for this map.
             checkForUnrenderableObjects = true;   // warn about non-renderable objects.
@@ -301,6 +303,24 @@ namespace PurplePen
             // at the top of this method) while the map was still loading. Make sure the UI updates again now.
             ForceChangeUpdate(true);
             QueueIdleEvent();
+        }
+
+        // Give the event the answers that the user has confirmed before for the palettes of its maps, where the event has no
+        // answer of its own. They join the last command, or the event as it was loaded, so that they are no change that can be
+        // undone, and the event does not ask to be saved because of them. The next save writes them.
+        private void TakeRememberedMapColors()
+        {
+            if (undoMgr.CommandInProgress)
+                return;
+
+            MapColorIdentification identification = GetMapColorIdentification();
+            MapColorIdentification completed = MapColorMemory.Read().Complete(identification, GetIdentifiableMaps());
+            if (completed.Equals(identification))
+                return;
+
+            undoMgr.ReopenLastCommand(320);
+            ChangeEvent.ChangeMapColorIdentification(eventDB, completed);
+            undoMgr.EndCommand(320);
         }
 
         // Try to recover from a missing map file. If the map file can be found in the same directory as the event file, then
@@ -710,113 +730,6 @@ namespace PurplePen
                 return true;
             }
         }
-
-        // Export GPX file to the give file name.
-        public bool ExportGpx(string filename, GpxCreationSettings settings)
-        {
-            bool success = HandleExceptions(
-                delegate {
-                    string msg;
-                    if (!CanExportGpxOrKml(out msg)) {
-                        throw new Exception(msg);
-                    }
-
-                    GpxFile gpxFile = new GpxFile(eventDB, mapDisplay.CoordinateMapper, settings);
-
-                    gpxFile.WriteGpx(filename);
-                },
-                MiscText.CannotCreateFile, filename);
-
-            return success;
-        }
-
-        // Export XML interchange file to the give file name.
-        public bool ExportXml(string filename, RectangleF mapBounds, int version)
-        {
-            ExportXmlBase exportXml;
-
-            if (version == 2)
-                exportXml = new ExportXmlVersion2();
-            else if (version == 3)
-                exportXml = new ExportXmlVersion3();
-            else
-                throw new ArgumentException("Bad version");
-
-            bool success = HandleExceptions(
-                delegate {
-                    exportXml.WriteXml(filename, eventDB, mapBounds, mapDisplay.CoordinateMapper);
-                },
-                MiscText.CannotCreateFile, filename);
-
-            return success;
-        }
-
-        // Export RouteGadget files
-        public bool ExportRouteGadget(string xmlFileName, string gifFileName, int xmlVersion)
-        {
-            ExportRouteGadget exportRouteGadget = new ExportRouteGadget(symbolDB, eventDB, this, mapDisplay);
-
-            bool successXml = HandleExceptions(
-                delegate {
-                    exportRouteGadget.ExportXml(xmlFileName, xmlVersion);
-                },
-                MiscText.CannotCreateFile, xmlFileName);
-
-            bool successGif = HandleExceptions(
-                delegate {
-                    exportRouteGadget.ExportGif(gifFileName);
-                },
-                MiscText.CannotCreateFile, gifFileName);
-
-            return successXml && successGif;
-        }
-
-        // Get the route gadget file names.
-        public void GetRouteGadgetFileNames(RouteGadgetCreationSettings settings, out string xmlFileName, out string gifFileName)
-        {
-            string outputDirectory;
-
-            // Process the fileDirectory and mapDirectory fields.
-            if (settings.fileDirectory) {
-                outputDirectory = Path.GetDirectoryName(FileName);
-            }
-            else if (settings.mapDirectory) {
-                outputDirectory = Path.GetDirectoryName(MapFileName);
-            }
-            else {
-                outputDirectory = settings.outputDirectory;
-            }
-
-            xmlFileName = Path.Combine(outputDirectory, settings.fileBaseName + ".xml");
-            gifFileName = Path.Combine(outputDirectory, settings.fileBaseName + ".gif");
-        }
-
-        // Get the list of files that will be overwritteing by creating RouteGadget files
-        public List<string> OverwritingRouteGadgetFiles(RouteGadgetCreationSettings settings)
-        {
-            string xmlFileName, gifFileName;
-
-            GetRouteGadgetFileNames(settings, out xmlFileName, out gifFileName);
-
-            List<string> overwrittenFiles = new List<string>();
-            if (File.Exists(xmlFileName))
-                overwrittenFiles.Add(xmlFileName);
-            if (File.Exists(gifFileName))
-                overwrittenFiles.Add(gifFileName);
-
-            return overwrittenFiles;
-        }
-
-
-        // Create the RouteGadgetFiles, given the settings.
-        public bool CreateRouteGadgetFiles(RouteGadgetCreationSettings settings)
-        {
-            string xmlFileName, gifFileName;
-
-            GetRouteGadgetFileNames(settings, out xmlFileName, out gifFileName);
-            return ExportRouteGadget(xmlFileName, gifFileName, settings.xmlVersion);
-        }
-
 
         // Get the list of tab names.
         public string[] GetTabNames()
@@ -1291,270 +1204,6 @@ namespace PurplePen
         }
 
 
-        // Print to a printer, through the platform's printing support. The print function draws the document onto the
-        // IPrintingTarget passed to it and returns success or failure, e.g.
-        //     target => controller.PrintDescriptions(target, settings, paperSizeWithMargins)
-        // If documentPrinting.PrintUsingPdf is true, the document is drawn into a temporary PDF file, which is then
-        // printed with documentPrinting.PrintPdfAsync and deleted. Otherwise, it is drawn onto documentPrinting.GetPrintingTarget.
-        // colorModel: the color model used to render the pages.
-        // Returns success or failure; any errors are already reported to the user. Cancelling the print isn't a failure.
-        public async Task<bool> PrintToPrinterAsync(IDocumentPrinting documentPrinting, ColorModel colorModel, Func<IPrintingTarget, bool> print)
-        {
-            if (!documentPrinting.PrintUsingPdf) {
-                return print(documentPrinting.GetPrintingTarget(colorModel));
-            }
-
-            string documentTitle = QueryEvent.GetEventTitle(eventDB, " ");
-
-            // The PDF goes into its own temporary directory, so it can be named after the document; the
-            // name of the file may be shown as the name of the print job.
-            string tempDirectory = Path.Combine(Path.GetTempPath(), "PurplePen-" + Guid.NewGuid().ToString("N"));
-            string fileName = Util.FilterInvalidPathChars(documentTitle).Trim();
-            if (fileName == "")
-                fileName = "PurplePen";
-            string pdfPath = Path.Combine(tempDirectory, fileName + ".pdf");
-
-            try {
-                if (!HandleExceptions(() => Directory.CreateDirectory(tempDirectory), MiscText.CannotPrint, documentTitle))
-                    return false;
-
-                if (!print(new PdfPrintTarget(pdfPath, cmykMode: colorModel == ColorModel.CMYK)))
-                    return false;
-
-                try {
-                    await documentPrinting.PrintPdfAsync(pdfPath);
-                    return true;
-                }
-                catch (Exception e) {
-                    await ui.ErrorMessage(string.Format(MiscText.CannotPrint, documentTitle) + "\r\n\r\n" + e.Message);
-                    return false;
-                }
-            }
-            finally {
-                try {
-                    if (Directory.Exists(tempDirectory))
-                        Directory.Delete(tempDirectory, true);
-                }
-                catch (IOException) {
-                    // Leaving a temporary file behind is harmless.
-                }
-                catch (UnauthorizedAccessException) {
-                }
-            }
-        }
-
-        // Print or print preview the descriptions. Returns success or failure; any errors are already reported to the user.
-        public bool PrintDescriptions(IPrintingTarget printingTarget, DescriptionPrintSettings descriptionPrintSettings, PrintingPaperSizeWithMargins paperSizeWithMargins)
-        {
-            string documentTitle = QueryEvent.GetEventTitle(eventDB, " ");
-
-            bool success = HandleExceptions(
-                delegate {
-                    DescriptionPrinting descriptionPrinter = new DescriptionPrinting(eventDB, symbolDB, descriptionPrintSettings);
-
-                    PrintManager printManager = new PrintManager(documentTitle, printingTarget, descriptionPrinter);
-                    printManager.SetDefaultPaperSize(paperSizeWithMargins);
-                    printManager.DoPrinting();
-                },
-                MiscText.CannotPrint, documentTitle);
-
-            return success;
-        }
-
-        // Create a PDF for descriptions. Returns success or failure; any errors are already reported to the user.
-        public bool CreateDescriptionsPdf(DescriptionPrintSettings descriptionPrintSettings, PrintingPaperSizeWithMargins paperSizeWithMargins, string pathName)
-        {
-            string documentTitle = QueryEvent.GetEventTitle(eventDB, " ");
-
-            bool success = HandleExceptions(
-                delegate {
-                    DescriptionPrinting descriptionPrinter = new DescriptionPrinting(eventDB, symbolDB, descriptionPrintSettings);
-
-                    PdfPrintTarget pdfPrintTarget = new PdfPrintTarget(pathName, cmykMode: false);
-
-                    PrintManager printManager = new PrintManager(documentTitle, pdfPrintTarget, descriptionPrinter);
-                    printManager.SetDefaultPaperSize(paperSizeWithMargins);
-                    printManager.DoPrinting();
-                },
-                MiscText.CannotCreatePdfs);
-
-            return success;
-        }
-
-
-        // Print or print preview punch cards. Returns success or failure; any errors are already reported to the user.
-        // punchcardFormat: the punch card layout to use, or null to use the event's. Lets a preview show a layout
-        // that hasn't been applied to the event yet.
-        public bool PrintPunches(IPrintingTarget printingTarget, CorePunchPrintSettings punchPrintSettings, PrintingPaperSizeWithMargins paperSizeWithMargins,
-                                 PunchcardFormat punchcardFormat = null)
-        {
-            string documentTitle = QueryEvent.GetEventTitle(eventDB, " ");
-
-            bool success = HandleExceptions(
-                delegate {
-                    PunchPrinting punchPrinter = new PunchPrinting(eventDB, punchPrintSettings, punchcardFormat);
-
-                    PrintManager printManager = new PrintManager(documentTitle, printingTarget, punchPrinter);
-                    printManager.SetDefaultPaperSize(paperSizeWithMargins);
-                    printManager.DoPrinting();
-                },
-                MiscText.CannotPrint, documentTitle);
-
-            return success;
-        }
-
-        // Create PDF for punch cards. Returns success or failure; any errors are already reported to the user.
-        public bool CreatePunchesPdf(CorePunchPrintSettings punchPrintSettings, PrintingPaperSizeWithMargins paperSizeWithMargins, string pathName)
-        {
-            string documentTitle = QueryEvent.GetEventTitle(eventDB, " ");
-
-            bool success = HandleExceptions(
-                delegate {
-                    PunchPrinting punchPrinter = new PunchPrinting(eventDB, punchPrintSettings);
-
-                    PdfPrintTarget pdfPrintTarget = new PdfPrintTarget(pathName, cmykMode: false);
-
-                    PrintManager printManager = new PrintManager(documentTitle, pdfPrintTarget, punchPrinter);
-                    printManager.SetDefaultPaperSize(paperSizeWithMargins);
-                    printManager.DoPrinting();
-                },
-                MiscText.CannotCreatePdfs);
-
-            return success;
-        }
-
-        // Return true if we must rasterize before printing.
-        public bool MustRasterizePrinting {
-            get {
-                /* 
-                // Windows XP -> must rasterize because print drivers don't work well.
-                // Bitmap/PDF maps should rasterize because they are already bitmaps so more efficient to.
-                // Purple color blend requires rasterization to work properly.
-                return (Environment.OSVersion.Version.Major <= 5 ||
-                        MapType != MapType.OCAD ||
-                        (eventDB.GetEvent().courseAppearance.purpleColorBlend == PurpleColorBlend.Blend)||
-                        eventDB.GetEvent().courseAppearance.useOcadOverprint);
-                */
-                return true;  // We always rasterize now.
-            }
-        }
-
-        // Print or print preview the courses. Returns success or failure; any errors are already reported to the user.
-        public bool PrintCourses(IPrintingTarget printingTarget, CoursePrintSettings coursePrintSettings)
-        {
-            string documentTitle = QueryEvent.GetEventTitle(eventDB, " ");
-
-            bool success = HandleExceptions(
-                delegate {
-                    CoursePrinting coursePrinter = new CoursePrinting(eventDB, symbolDB, this, mapDisplay.CloneToFullIntensity(), coursePrintSettings, GetCourseAppearance());
-
-                    PrintManager printManager = new PrintManager(documentTitle, printingTarget, coursePrinter);
-                    // Each course page supplies its own paper size, so the default paper size is never used. The
-                    // margins must be zero, because each page's print area already includes its margins.
-                    printManager.SetDefaultPaperSize(new PrintingPaperSizeWithMargins(
-                        PrintingStandards.StandardPaperSizes[PrintingStandards.DefaultEnglishPaperSizeIndex], new PrintingMarginSize(0)));
-                    printManager.DoPrinting();
-                },
-                MiscText.CannotPrint, QueryEvent.GetEventTitle(eventDB, " "));
-
-            return success;
-        }
-
-        // Create PDFs for the courses. Returns success or failure; any errors are already reported to the user.
-        public bool CreateCoursePdfs(CoursePdfSettings coursePdfSettings)
-        {
-            SetOutputDirectory(coursePdfSettings);
-
-            bool success = HandleExceptions(
-                delegate {
-                    MapDisplay clonedMapDisplay = mapDisplay.CloneToFullIntensity();
-
-                    CourseAppearance courseAppearance = GetCourseAppearance();
-                    CoursePdf coursePdf = new CoursePdf(eventDB, symbolDB, this, clonedMapDisplay, coursePdfSettings, courseAppearance);
-                    coursePdf.CreatePdfs();
-                },
-                MiscText.CannotCreatePdfs);
-
-            return success;
-        }
-
-        // Draw the pages that CreateCoursePdfs would put into the PDF files onto a printing target instead, to preview them.
-        // printing: whether to draw the map as for printing; false for a print preview shown on screen.
-        // Returns success or failure; any errors are already reported to the user.
-        public bool PrintCoursePdfPages(IPrintingTarget printingTarget, CoursePdfSettings coursePdfSettings, bool printing)
-        {
-            SetOutputDirectory(coursePdfSettings);
-
-            bool success = HandleExceptions(
-                delegate {
-                    MapDisplay clonedMapDisplay = mapDisplay.CloneToFullIntensity();
-
-                    CourseAppearance courseAppearance = GetCourseAppearance();
-                    CoursePdf coursePdf = new CoursePdf(eventDB, symbolDB, this, clonedMapDisplay, coursePdfSettings, courseAppearance);
-                    coursePdf.PrintPdfPages(printingTarget, printing);
-                },
-                MiscText.CannotCreatePdfs);
-
-            return success;
-        }
-
-        // Get the list of files that will be overwritteing by creating PDF files
-        public List<string> OverwritingPdfFiles(CoursePdfSettings coursePdfSettings)
-        {
-            SetOutputDirectory(coursePdfSettings);
-
-            CoursePdf coursePdf = new CoursePdf(eventDB, symbolDB, this, mapDisplay.CloneToFullIntensity(), coursePdfSettings, GetCourseAppearance());
-            return coursePdf.OverwrittenFiles();
-        }
-
-        // Set the outputDirectory field of OcadCreationSettings.
-        private void SetOutputDirectory(OcadCreationSettings creationSettings)
-        {
-            // Process the fileDirectory and mapDirectory fields.
-            if (creationSettings.fileDirectory) {
-                creationSettings.outputDirectory = Path.GetDirectoryName(FileName);
-            }
-            else if (creationSettings.mapDirectory) {
-                creationSettings.outputDirectory = Path.GetDirectoryName(MapFileName);
-            }
-        }
-
-        // Set the outputDirectory field of ExportKmlSettings.
-        private void SetOutputDirectory(ExportKmlSettings creationSettings)
-        {
-            // Process the fileDirectory and mapDirectory fields.
-            if (creationSettings.fileDirectory) {
-                creationSettings.outputDirectory = Path.GetDirectoryName(FileName);
-            }
-            else if (creationSettings.mapDirectory) {
-                creationSettings.outputDirectory = Path.GetDirectoryName(MapFileName);
-            }
-        }
-
-        // Set the outputDirectory field of BitmapCreationSettings.
-        private void SetOutputDirectory(BitmapCreationSettings creationSettings)
-        {
-            // Process the fileDirectory and mapDirectory fields.
-            if (creationSettings.fileDirectory) {
-                creationSettings.outputDirectory = Path.GetDirectoryName(FileName);
-            }
-            else if (creationSettings.mapDirectory) {
-                creationSettings.outputDirectory = Path.GetDirectoryName(MapFileName);
-            }
-        }
-
-        // Set the outputDirectory field of OcadCreationSettings.
-        private void SetOutputDirectory(CoursePdfSettings coursePdfSettings)
-        {
-            // Process the fileDirectory and mapDirectory fields.
-            if (coursePdfSettings.fileDirectory) {
-                coursePdfSettings.outputDirectory = Path.GetDirectoryName(FileName);
-            }
-            else if (coursePdfSettings.mapDirectory) {
-                coursePdfSettings.outputDirectory = Path.GetDirectoryName(MapFileName);
-            }
-        }
-
         // Get the text name of the Create OCAD/OOM Files command. Does not include the "..."
         public string CreateOcadFilesText(bool includeShortcutKey)
         {
@@ -1572,130 +1221,6 @@ namespace PurplePen
                 insertText = MiscText.OCAD + "/" + MiscText.OpenOrienteeringMapper;
 
             return string.Format(formatText, insertText);
-        }
-
-        // Create OCAD files.
-        // Returns success or failure; any errors are already reported to the user.
-        // If mapDirectory or fileDirectory is set, the outputDirectory fields is filled in.
-        public bool CreateOcadFiles(OcadCreationSettings creationSettings)
-        {
-            SetOutputDirectory(creationSettings);
-
-            bool success = HandleExceptions(
-                delegate {
-                    OcadCreation creation = new OcadCreation(symbolDB, eventDB, this, GetCourseAppearance(), creationSettings);
-                    creation.CreateOcadFiles();
-                },
-                MiscText.CannotCreateOcadFiles);
-
-            return success;
-        }
-
-        // Any warnings other that overwriting for creating OCAD files.
-        public List<string> OcadFilesWarnings(OcadCreationSettings creationSettings)
-        {
-            SetOutputDirectory(creationSettings);
-
-            OcadCreation creation = new OcadCreation(symbolDB, eventDB, this, GetCourseAppearance(), creationSettings);
-            return creation.WarningMessages();
-        }
-
-        // Get the list of files that will be overwritteing by creating OCAD files
-        public List<string> OverwritingOcadFiles(OcadCreationSettings creationSettings)
-        {
-            SetOutputDirectory(creationSettings);
-
-            OcadCreation creation = new OcadCreation(symbolDB, eventDB, this, GetCourseAppearance(), creationSettings);
-            return creation.OverwrittenFiles();
-        }
-
-        // Check if the system needs to have Roboto fonts installed on it.
-        public bool ShouldInstallRobotoFonts()
-        {
-#if PORTING
-            throw new NotImplementedException("Unported Controller method");
-#else //!PORTING
-
-
-            // Install Roboto fonts if they are not installed. (Hence the not).
-            return !FontInstallation.AreRobotoFontsInstalledOnSystem();
-        
-#endif
-        }
-
-        // Install the Roboto fonts. Return true if succeeded, return false if didn't.
-        public bool InstallRobotoFonts()
-        {
-#if PORTING
-            throw new NotImplementedException("Unported Controller method");
-#else //!PORTING
-
-
-            return FontInstallation.RunRobotoFontInstaller();
-        
-#endif
-        }
-
-        // Create KML files.
-        // Returns success or failure; any errors are already reported to the user.
-        // If mapDirectory or fileDirectory is set, the outputDirectory fields is filled in.
-        public bool CreateKmlFiles(ExportKmlSettings creationSettings)
-        {
-            SetOutputDirectory(creationSettings);
-
-            bool success = HandleExceptions(
-                delegate {
-                    string msg;
-                    if (!CanExportGpxOrKml(out msg)) {
-                        throw new Exception(msg);
-                    }
-
-                    ExportKml exportKml = new ExportKml(eventDB, creationSettings, mapDisplay.CoordinateMapper);
-                    exportKml.CreateKmlFiles();
-                },
-                MiscText.CannotCreateOcadFiles);
-
-            return success;
-        }
-
-        // Get the list of files that will be overwritteing by creating KML files
-        public List<string> OverwritingKmlFiles(ExportKmlSettings creationSettings)
-        {
-            string msg;
-            if (!CanExportGpxOrKml(out msg)) {
-                return new List<string>();
-            }
-
-            SetOutputDirectory(creationSettings);
-
-            ExportKml exportKml = new ExportKml(eventDB, creationSettings, mapDisplay.CoordinateMapper);
-            return exportKml.OverwrittenFiles();
-        }
-
-        // Create Bitmap files.
-        // Returns success or failure; any errors are already reported to the user.
-        // If mapDirectory or fileDirectory is set, the outputDirectory fields is filled in.
-        public bool CreateBitmapFiles(BitmapCreationSettings creationSettings)
-        {
-            SetOutputDirectory(creationSettings);
-
-            bool success = HandleExceptions(
-                delegate {
-                    BitmapCreation creation = new BitmapCreation(eventDB, symbolDB, this, mapDisplay.CloneToFullIntensity(), creationSettings, GetCourseAppearance());
-                    creation.CreateBitmaps();
-                },
-                MiscText.CannotCreateImageFiles);
-
-            return success;
-        }
-
-        // Get the list of files that will be overwritteing by creating Bitmaps files
-        public List<string> OverwritingBitmapFiles(BitmapCreationSettings creationSettings)
-        {
-            SetOutputDirectory(creationSettings);
-
-            BitmapCreation creation = new BitmapCreation(eventDB, symbolDB, this, mapDisplay.CloneToFullIntensity(), creationSettings, GetCourseAppearance());
-            return creation.OverwrittenFiles();
         }
 
         // Should bitmap files enable world file.
@@ -1730,7 +1255,8 @@ namespace PurplePen
 
             // We can delete any selected control or a special or a text line
             if (selection.SelectionKind == SelectionKind.Control || selection.SelectionKind == SelectionKind.Special ||
-                selection.SelectionKind == SelectionKind.TextLine || selection.SelectionKind == SelectionKind.MapExchangeOrFlipAtControl)
+                selection.SelectionKind == SelectionKind.TextLine || selection.SelectionKind == SelectionKind.MapExchangeOrFlipAtControl ||
+                selection.SelectionKind == SelectionKind.CuttingLine)
                 return true;
 
             return false;
@@ -1771,6 +1297,17 @@ namespace PurplePen
                     ChangeEvent.ChangeTextLine(eventDB, selection.SelectedCourseControl, null, (textLineKind == DescriptionLine.TextLineKind.BeforeCourseControl));
 
                 undoMgr.EndCommand(811);
+                return true;
+            }
+            else if (selection.SelectionKind == SelectionKind.CuttingLine) {
+                // Join the fragment below the cutting line back to the one above it.
+                Id<Special> descriptionsId = FindActiveCourseDescriptionsSpecial();
+                if (descriptionsId.IsNone)
+                    return false;
+
+                undoMgr.BeginCommand(813, CommandNameText.RemoveDescriptionFragment);
+                ChangeEvent.RemoveDescriptionFragment(eventDB, descriptionsId, selection.SelectedFragmentStartLine);
+                undoMgr.EndCommand(813);
                 return true;
             }
             else if (selection.SelectionKind == SelectionKind.MapExchangeOrFlipAtControl) {
@@ -2318,16 +1855,31 @@ namespace PurplePen
             undoMgr.EndCommand(871);
         }
 
-        // Move a descripion to a new location, and possibly change the number of columns also.
-        public void MoveSpecial(Id<Special> specialId, PointF[] newLocations, int numColumns)
+        // Move one fragment of a descriptions object to a new location, and possibly change the
+        // number of columns also. An unsplit description has its one fragment starting at line 0.
+        public void MoveDescriptionFragment(Id<Special> specialId, int startLine, PointF[] newLocations, int numColumns)
         {
             undoMgr.BeginCommand(871, CommandNameText.MoveObject);
-            ChangeEvent.ChangeSpecialLocations(eventDB, specialId, newLocations);
-            int currentNumColumns = QueryEvent.GetDescriptionColumns(eventDB, specialId);
-            if (numColumns != currentNumColumns) {
-                ChangeEvent.ChangeDescriptionColumns(eventDB, specialId, numColumns);
-            }
+            ChangeEvent.ChangeDescriptionFragmentLocations(eventDB, specialId, startLine, newLocations);
+            ChangeEvent.ChangeDescriptionColumns(eventDB, specialId, numColumns, startLine);
             undoMgr.EndCommand(871);
+        }
+
+        // Move one fragment of a descriptions object by translation, leaving the others where
+        // they are.
+        public void MoveDescriptionFragmentDelta(Id<Special> specialId, int startLine, float deltaX, float deltaY)
+        {
+            Special special = eventDB.GetSpecial(specialId);
+            int index = special.FindDescriptionFragment(startLine);
+            if (index < 0)
+                return;
+
+            PointF[] newLocations = new PointF[2] {
+                new PointF(special.locations[2 * index].X + deltaX, special.locations[2 * index].Y + deltaY),
+                new PointF(special.locations[2 * index + 1].X + deltaX, special.locations[2 * index + 1].Y + deltaY)
+            };
+
+            MoveDescriptionFragment(specialId, startLine, newLocations, special.fragments[index].numColumns);
         }
 
         // Move a special to a new location by translation
@@ -3265,25 +2817,7 @@ namespace PurplePen
         // Get/Set the default description language for new events.
         public string DefaultDescriptionLanguage {
             get {
-                // Use language set as default language.
-                string defaultLang = UserSettings.Current.DefaultDescriptionLanguage;
-
-                // If none, use current.
-                if (string.IsNullOrEmpty(defaultLang))
-                    defaultLang = System.Threading.Thread.CurrentThread.CurrentUICulture.Name;
-
-                if (HasDescriptionLanguage(defaultLang))
-                    return defaultLang;
-
-                // Truncate at the dash.
-                int dash = defaultLang.IndexOf('-');
-                if (dash > 0)
-                    defaultLang = defaultLang.Substring(0, dash);
-                if (HasDescriptionLanguage(defaultLang))
-                    return defaultLang;
-
-                // Use English.
-                return "en";
+                return ChooseDefaultDescriptionLanguage(symbolDB);
             }
             set {
                 if (HasDescriptionLanguage(value)) {
@@ -3291,6 +2825,33 @@ namespace PurplePen
                     UserSettings.Current.Save();
                 }
             }
+        }
+
+        // Choose the description language of new events: the default description language of the user settings, or the
+        // language of the user interface if the settings have none; else that language up to its dash; else English. A
+        // language is chosen only if the symbol database has it.
+        // symbolDB: the symbol database, which has the languages of the descriptions.
+        public static string ChooseDefaultDescriptionLanguage(SymbolDB symbolDB)
+        {
+            // Use language set as default language.
+            string defaultLang = UserSettings.Current.DefaultDescriptionLanguage;
+
+            // If none, use current.
+            if (string.IsNullOrEmpty(defaultLang))
+                defaultLang = System.Threading.Thread.CurrentThread.CurrentUICulture.Name;
+
+            if (symbolDB.HasLanguage(defaultLang))
+                return defaultLang;
+
+            // Truncate at the dash.
+            int dash = defaultLang.IndexOf('-');
+            if (dash > 0)
+                defaultLang = defaultLang.Substring(0, dash);
+            if (symbolDB.HasLanguage(defaultLang))
+                return defaultLang;
+
+            // Use English.
+            return "en";
         }
 
         // Can we add a variation.
@@ -3430,6 +2991,55 @@ namespace PurplePen
             return true;
         }
 
+        // A description can be cut above the control or leg that is selected, as long as the
+        // active course shows a descriptions object to cut.
+        public CommandStatus CanAddCuttingLine()
+        {
+            SelectionInfo selection = selectionMgr.Selection;
+
+            if (selection.SelectionKind != SelectionKind.Control && selection.SelectionKind != SelectionKind.Leg)
+                return CommandStatus.Disabled;
+
+            if (FindActiveCourseDescriptionsSpecial().IsNone)
+                return CommandStatus.Disabled;
+
+            return CommandStatus.Enabled;
+        }
+
+        // Cut the descriptions of the active course above the selected control, so that the lines
+        // from there on are placed as a rectangle of their own.
+        public void AddCuttingLine()
+        {
+            if (CanAddCuttingLine() != CommandStatus.Enabled)
+                return;
+
+            SelectionInfo selection = selectionMgr.Selection;
+
+            // Count the description lines above the selected one. Cutting lines are shown in the
+            // description but are not description lines, so they do not count.
+            int startLine = 0;
+            foreach (DescriptionLine line in selectionMgr.ActiveDescription) {
+                if (line.courseControlId.IsNotNone && line.courseControlId == selection.SelectedCourseControl)
+                    break;
+                if (line.kind != DescriptionLineKind.CuttingLine)
+                    ++startLine;
+            }
+
+            undoMgr.BeginCommand(814, CommandNameText.AddDescriptionFragment);
+            ChangeEvent.AddDescriptionFragment(eventDB, FindActiveCourseDescriptionsSpecial(), startLine);
+            undoMgr.EndCommand(814);
+        }
+
+        // The descriptions object shown on the active course, or none if it shows none.
+        private Id<Special> FindActiveCourseDescriptionsSpecial()
+        {
+            Id<Course> activeCourseId = selectionMgr.Selection.ActiveCourseDesignator.CourseId;
+
+            return eventDB.AllSpecialIds.FirstOrDefault(specialId =>
+                eventDB.GetSpecial(specialId).kind == SpecialKind.Descriptions &&
+                QueryEvent.GetSpecialDisplayedCourses(eventDB, specialId, false).Any(courseDesignator => courseDesignator.CourseId == activeCourseId));
+        }
+
         public CommandStatus CanAddTextLine()
         {
             string dummy1;
@@ -3512,6 +3122,83 @@ namespace PurplePen
             undoMgr.EndCommand(318);
         }
 
+        // The end product that the map view shows.
+        public MapPresentation Presentation
+        {
+            get { return mapDisplay.Drawing.Presentation; }
+        }
+
+        // Show an end product in the map view. When NotPurplePen makes its dots, the map view shows the bits that a device gets of
+        // the print area of the active course, or of its active part, as in the TIFF export.
+        // presentation: the end product.
+        // targetDevice: the device.
+        public void ShowPresentation(MapPresentation presentation, DeviceProfile targetDevice)
+        {
+            ScreenedView screenedView = null;
+            if (presentation.Rasterizer == PresentationRasterizer.NotPurplePen) {
+                RectangleF page = GetCurrentPrintAreaRectangle(PrintAreaKind.OnePart);
+                screenedView = new ScreenedView(targetDevice, page, selectionMgr.ActiveCourseView.ScaleRatio, presentation.IsTurned(page));
+            }
+
+            bool changesDescriptions = presentation.HasControlDescriptions != Presentation.HasControlDescriptions;
+            mapDisplay.Drawing = new PresentationDrawing(presentation, DrawingTarget.Raster, screenedView);
+            if (changesDescriptions) {
+                if (currentMode is AddDescriptionMode)
+                    CancelMode();
+                ForceChangeUpdate(true);
+            }
+        }
+
+        // Update the page of an end product whose bits the map view shows, after a change of the event or of the active course.
+        public void UpdatePresentation()
+        {
+            PresentationDrawing drawing = mapDisplay.Drawing;
+            if (drawing.ScreenedView != null)
+                ShowPresentation(drawing.Presentation, drawing.ScreenedView.TargetDevice);
+        }
+
+        // The maps whose palette colors can be identified: the background map, when it is an OCAD or Mapper map, and its
+        // templates that are maps.
+        private IEnumerable<Map> GetIdentifiableMaps()
+        {
+            return mapDisplay.GetPaletteColorsOfMaps().Select(color => color.ContainingMap).Distinct();
+        }
+
+        // Can the user identify the palette colors of the background map? An image or a PDF has none.
+        public bool CanIdentifyMapColors
+        {
+            get { return mapDisplay.MapType == MapType.OCAD; }
+        }
+
+        // The palette colors that the symbols of the background map and of its templates use, from top to bottom, with a
+        // suggestion for each.
+        public IReadOnlyList<MapColorToIdentify> GetMapColorsToIdentify()
+        {
+            return MapColorToIdentify.FindAll(mapDisplay, eventDB.GetEvent().courseAppearance.mapStandard, MapColorMemory.Read());
+        }
+
+        // Which IOF colors the palette colors of the map are, by the answers that the user has confirmed.
+        public MapColorIdentification GetMapColorIdentification()
+        {
+            return eventDB.GetEvent().mapColorIdentification;
+        }
+
+        // Take the answers that the user has confirmed: the event gets them as one change that can be undone, and the memory
+        // keeps them for the palettes of the maps, also for other events.
+        // identification: the answers.
+        public void SetMapColorIdentification(MapColorIdentification identification)
+        {
+            if (!identification.Equals(GetMapColorIdentification())) {
+                undoMgr.BeginCommand(320, CommandNameText.IdentifyMapColors);
+                ChangeEvent.ChangeMapColorIdentification(eventDB, identification);
+                undoMgr.EndCommand(320);
+            }
+
+            MapColorMemory memory = MapColorMemory.Read();
+            memory.Remember(GetIdentifiableMaps(), identification);
+            memory.Write();
+        }
+
         // Get the map colors for the underlying map, from top to bottom, as a pair
         // of OCAD ID, name. Used for the Course Appearance dialog. If the underlying map isn't
         // an OCAD or OOM file, returns an empty list.
@@ -3540,8 +3227,9 @@ namespace PurplePen
             return FindPurple.FindBestLowerPurpleLayer(symColors);
         }
 
-        public bool OcadOverprintEffect {
-            get { return GetCourseAppearance().useOcadOverprint; }
+        // The overprint mode of the course appearance, which the map display applies to the OCAD map.
+        public OverprintMode OverprintMode {
+            get { return GetCourseAppearance().overprintMode; }
         }
 
         // Map layer of lower purple if using upper/lower purple blending method.

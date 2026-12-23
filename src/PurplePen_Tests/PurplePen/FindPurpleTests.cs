@@ -36,9 +36,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Windows.Forms;
 
-using PurplePen.MapView;
 using PurplePen.MapModel;
 
 using TestingUtils;
@@ -81,6 +79,8 @@ namespace PurplePen.Tests
             Assert.IsTrue(FindPurple.IsSolidGreen(0.76F, 0, 0.91F, 0));
             Assert.IsTrue(FindPurple.IsSolidGreen(0.91F, 0, 0.83F, 0));
             Assert.IsFalse(FindPurple.IsSolidGreen(0.46F, 0, 0.55F, 0));
+            Assert.IsTrue(FindPurple.IsSolidGreen(0.5F, 0, 0.5F, 0.5F));
+            Assert.IsTrue(FindPurple.IsSolidGreen(0.21F, 0, 0.64F, 0.37F));
         }
 
 
@@ -142,6 +142,16 @@ namespace PurplePen.Tests
         }
 
 
+
+        // The lower purple goes below the green of the settlements, which has black in it.
+        [TestMethod]
+        public void GreenWithBlack()
+        {
+            Map map = new Map(new Skia_TextMetrics(), null);
+            InputOutput.ReadFile(TestUtil.GetTestFile("gpx\\LickCr2014Apr.ocd"), map);
+            using (map.Read())
+                Assert.AreEqual(13, FindPurple.FindBestLowerPurpleLayer(new List<SymColor>(map.AllColors)));
+        }
 
         [TestMethod]
         public async Task OCAD_ISOM()

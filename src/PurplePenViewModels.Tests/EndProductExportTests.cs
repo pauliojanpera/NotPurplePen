@@ -1,0 +1,426 @@
+// EndProductExportTests.cs
+//
+// Tests that a print and an export of an end product have what the map view shows of it.
+
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using System.Xml.Linq;
+using NUnit.Framework;
+using PdfSharp.Pdf;
+using PdfSharp.Pdf.IO;
+using PurplePen;
+using PurplePen.Graphics2D;
+using PurplePen.MapModel;
+using PurplePen.ViewModels;
+using SkiaSharp;
+
+namespace PurplePenViewModels.Tests
+{
+    /// <summary>
+    /// Shows an end product in the map view, as the user does, prints or exports it on a route, and compares the map view with what goes
+    /// out. ScreenedViewTests compares the bits of the map view with those of a TIFF, and PrintAndExportRunnerTests has the end products that
+    /// a route cannot draw.
+    /// </summary>
+    [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
+    public class EndProductExportTests
+    {
+        private const string MapWithInks = "inks.omap";
+        private const float Dpi = 100;
+
+        private OpenEvent openEvent = null!;
+
+        /// <summary>Opens the event. The page of Course 1 is tall and has the control descriptions, and that of Course 2 is wide.</summary>
+        [SetUp]
+        public async Task OpenTheEvent()
+        {
+            openEvent = await OpenEvent.OpenAsync(new StandInPrinting(printUsingPdf: true));
+            openEvent.PdfWriter = new PdfWriter();
+        }
+
+        /// <summary>Closes the event.</summary>
+        [TearDown]
+        public void CloseTheEvent()
+        {
+            openEvent.Dispose();
+        }
+
+        // End products of the application, and some of the user that leave out a part of the content.
+        private static IEnumerable<MapPresentation> EndProducts => new[] {
+            MapPresentation.Display, MapPresentation.PlatePrinting, MapPresentation.PublishedImage, MapPresentation.PublishedPdf,
+            MapPresentation.PublishedImage with { Id = null, Name = "Without the base map", HasBaseMap = false },
+            MapPresentation.PublishedImage with { Id = null, Name = "Without the control descriptions", HasControlDescriptions = false },
+        };
+
+        // The routes that draw pages in colors, each with each end product of the application that it can draw.
+        private static IEnumerable<TestCaseData> EndProductsOfRoutes =>
+            from template in RouteTemplate.All
+            where template.DrawsPresentation && template.Handoff != PrintHandoff.ReducedRaster
+            from presentation in EndProducts
+            where presentation.Id != null && template.DescribeObstacle(presentation) == null
+            select new TestCaseData(template.Id, presentation).SetArgDisplayNames(template.Id, presentation.Id);
+
+        /// <summary>
+        /// An image has the pixels that the map view draws of the same area at the same resolution, also when the end product turns the
+        /// page to portrait, and when it has no base map or no control descriptions.
+        /// </summary>
+        /// <param name="presentation">The end product.</param>
+        /// <param name="course">The name of the course.</param>
+        [Test]
+        public async Task ImageHasThePixelsOfTheView([ValueSource(nameof(EndProducts))] MapPresentation presentation, [Values("Course 1", "Course 2")] string course)
+        {
+            Show(presentation, course);
+            using SKBitmap image = SKBitmap.Decode((await RunAsync("image-file", course, new RouteSettings { ImageResolution = Dpi })).Single());
+
+            RectangleF page = GetPage(course);
+            bool isWide = course == "Course 2";
+            Assert.That(page.Width > page.Height, Is.EqualTo(isWide));
+            Assert.That(image.Width > image.Height, Is.EqualTo(isWide && !presentation.TurnsWidePage));
+
+            Matrix mapToPixels = CreateMapToPixels(course, Dpi, presentation.IsTurned(page));
+            SKColor[] view = Draw(Shown, mapToPixels, image.Info.Size);
+            Assert.That(view.Distinct().Count(), Is.GreaterThan(100), "the map view shows a map or a course");
+            Assert.That(image.Pixels.Zip(view).Count(pair => pair.First != pair.Second), Is.Zero);
+
+            // The page of Course 2 has no control descriptions.
+            MapPresentation withTheContent = presentation with { HasBaseMap = true, HasControlDescriptions = isWide ? presentation.HasControlDescriptions : true };
+            if (withTheContent != presentation)
+                Assert.That(Draw(Show(withTheContent, course), mapToPixels, image.Info.Size), Is.Not.EqualTo(view), "the map view leaves out the content");
+        }
+
+        /// <summary>
+        /// The raster of a print has the content of the map view. The edges of the view are smooth and those of the raster are not, so the test
+        /// compares the mean colors of squares.
+        /// </summary>
+        /// <param name="presentation">The end product.</param>
+        [TestCaseSource(nameof(EndProducts))]
+        public async Task PrintHasTheContentOfTheView(MapPresentation presentation)
+        {
+            const int rasterDpi = 600, width = 2, height = 3, side = 12;
+            SetPage("Course 1", width, height);
+            Show(presentation, "Course 1");
+            await RunAsync("system-raster", "Course 1");
+            Size size = new Size(width * rasterDpi, height * rasterDpi);
+            SKColor[] printed = GetMeanColors(ReadPrintedRaster(), size, side);
+            Matrix mapToPixels = CreateMapToPixels("Course 1", rasterDpi, isTurned: false);
+
+            Assert.That(GetDifferentShare(printed, DrawView(presentation)), Is.LessThan(0.001));
+            foreach (MapPresentation other in new[] { presentation with { HasBaseMap = !presentation.HasBaseMap }, presentation with { HasControlDescriptions = !presentation.HasControlDescriptions } })
+                Assert.That(GetDifferentShare(printed, DrawView(other)), Is.GreaterThan(0.05), "another content");
+
+            SKColor[] DrawView(MapPresentation shown) => GetMeanColors(Draw(Show(shown, "Course 1"), mapToPixels, new SKSizeI(size.Width, size.Height)), size, side);
+        }
+
+        /// <summary>
+        /// The raster of a print, an image, the preview of a PDF and an SVG have each palette color as the map view shows it, within the level
+        /// that the rounding of the shares of the colorants moves. The PDF of an end product in spot colors has the spot colorants of the map.
+        /// </summary>
+        /// <param name="route">The route.</param>
+        /// <param name="presentation">The end product.</param>
+        [TestCaseSource(nameof(EndProductsOfRoutes))]
+        public async Task PaletteColorHasTheColorOfTheView(string route, MapPresentation presentation)
+        {
+            UseMapWithInks();
+            SKColor[] inks = StripedMap.DrawInks(Show(presentation, "Course 1"));
+            IReadOnlyList<string> files = await RunAsync(route, "Course 1");
+            switch (route) {
+                case "system-raster":
+                    AssertHasInks(ReadPrintedRaster(), inks);
+                    break;
+                case "image-file":
+                    using (SKBitmap image = SKBitmap.Decode(files.Single()))
+                        AssertHasInks(image.Pixels, inks);
+                    break;
+                case "pdf-file":
+                    AssertHasInks(openEvent.DrawPreview(openEvent.CreateRequest(route, presentation)), inks);
+                    Assert.That(PdfFileContent.ReadSpotColorants(files.Single()), Is.EqualTo((presentation.Colorants == PresentationColorants.SpotColors) ? StripedMap.SpotColorantNames : Array.Empty<string>()));
+                    break;
+                case "svg-file":
+                    Assert.That(StripedMap.ReadInksOfSvg(XElement.Load(files.Single()), MapWithInks).Zip(inks).All(pair => OutputColors.IsWithinALevel(pair.First.Rgb, pair.Second)), Is.True);
+                    break;
+                default:
+                    Assert.Fail("no way to read the colors of " + route);
+                    break;
+            }
+        }
+
+        /// <summary>Without the base map, a PDF and an SVG have only the course, in the purple of the map, as the map view shows it.</summary>
+        [Test]
+        public async Task CourseWithoutTheBaseMapHasThePurpleOfTheMap()
+        {
+            const int dpiOfView = 300;      // The lines of the course are some pixels wide.
+            MapPresentation presentation = MapPresentation.PublishedPdf with { HasBaseMap = false, HasControlDescriptions = false };
+            FindPurple.GetMapPurpleColor(Show(presentation, "Course 1"), openEvent.Controller.GetCourseAppearance()).GetCMYK(out float cyan, out float magenta, out float yellow, out float black);
+            CmykColor purple = CmykColor.FromCmyk(cyan, magenta, yellow, black);
+            Color color = PaperColorConverter.Instance.ToColor(purple);
+            SKColor[] inks = { new SKColor(color.R, color.G, color.B) };
+
+            AssertHasInks(Draw(Shown, CreateMapToPixels("Course 1", dpiOfView, isTurned: false), new SKSizeI(850 * dpiOfView / 100, 11 * dpiOfView)), inks, tolerance: 0);
+            Assert.That(openEvent.DrawPreview(openEvent.CreateRequest("pdf-file", presentation)).Contains(inks[0]), Is.True, "the preview has the purple");
+            Assert.That(OutputColors.ReadCmykOfPdf((await RunAsync("pdf-file", "Course 1")).Single()), Is.EqualTo(new[] { OutputColors.FormatCmyk(purple) }));
+            Assert.That(OutputColors.ReadSvg(File.ReadAllText((await RunAsync("svg-file", "Course 1")).Single())), Is.EqualTo(new[] { (inks[0], OutputColors.FormatCmyk(purple)) }));
+        }
+
+        /// <summary>The preset that publishes the courses gives an image and a PDF the colors of their end products, whatever the map view shows.</summary>
+        [Test]
+        public async Task PublishingHasTheColorsOfItsEndProducts()
+        {
+            UseMapWithInks();
+            SKColor[] inksOfImage = StripedMap.DrawInks(Show(MapPresentation.PublishedImage, "Course 1"));
+            Show(MapPresentation.Display, "Course 1");
+            PrintAndExportDialogViewModel dialog = openEvent.OpenDialog(PrintAndExportStart.Publish);
+            dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
+            await dialog.RunCommand.ExecuteAsync(null);
+            Assert.That(openEvent.ListWrittenFiles().Where(file => file != MapWithInks), Is.EqualTo(new[] { "../Print/System/Course 1.jpg", "../Print/System/GRC/Course 1.pdf" }));
+
+            // JPEG moves the colors by a few levels.
+            using SKBitmap image = SKBitmap.Decode(Path.Combine(openEvent.Folder, "..", "Print", "System", "Course 1.jpg"));
+            Assert.That(image.Width, Is.EqualTo(1200).Within(1), "2 in at 600 dpi");
+            AssertHasInks(image.Pixels, inksOfImage, tolerance: 3);
+            Assert.That(OutputColors.ReadCmykOfPdf(Path.Combine(openEvent.Folder, "..", "Print", "System", "GRC", "Course 1.pdf")), Does.Contain(OutputColors.FormatCmyk(StripedMap.CmykValueOfInks)));
+        }
+
+        /// <summary>
+        /// The parts of a course with a map exchange go out on one page when the end product has them on one map, and otherwise each on its own.
+        /// </summary>
+        /// <param name="route">The route.</param>
+        /// <param name="isOnOneMap">Whether the parts are on one map.</param>
+        [Test]
+        public async Task EndProductTellsWhetherMapExchangesAreOnOneMap([Values("system-raster", "pdf-file", "svg-file", "image-file", "separated-tiff-file")] string route, [Values] bool isOnOneMap)
+        {
+            MapPresentation presentation = ((route == "separated-tiff-file") ? MapPresentation.ScreenedLaserPrinting : MapPresentation.PublishedPdf) with { HasMapExchangesOnOneMap = isOnOneMap };
+            Show(presentation, "Exchg");
+            IReadOnlyList<string> files = await RunAsync(route, "Exchg", new RouteSettings { ImageResolution = 40 });
+            int pages = route switch {
+                "system-raster" => CountPages(openEvent.Printing!.Pdf!),
+                "pdf-file" => CountPages(File.ReadAllBytes(files.Single())),
+                "svg-file" => Regex.Matches(File.ReadAllText(files.Single()), "<inkscape:page ").Count,
+                _ => files.Count,
+            };
+            Assert.That(pages, Is.EqualTo(isOnOneMap ? 1 : 2));
+
+            static int CountPages(byte[] file)
+            {
+                using PdfDocument pdf = PdfReader.Open(new MemoryStream(file), PdfDocumentOpenMode.Import);
+                return pdf.PageCount;
+            }
+        }
+
+        /// <summary>
+        /// An end product that turns a wide page gives a print, a PDF and an SVG a portrait page, whose drawing is that of the wide page after a
+        /// quarter turn clockwise. A tall page stays as it is.
+        /// </summary>
+        [Test]
+        public async Task WidePageIsTurnedClockwise()
+        {
+            const int width = 3, height = 2;
+            SetPage("Course 1", width, height);
+            MapPresentation presentation = MapPresentation.PublishedPdf, turned = presentation with { TurnsWidePage = true };
+
+            // The raster of the print. The edges of the shapes can move by a part of a pixel.
+            Show(presentation, "Course 1");
+            await RunAsync("system-raster", "Course 1");
+            SKColor[] wide = ReadPrintedRaster();
+            Show(turned, "Course 1");
+            await RunAsync("system-raster", "Course 1");
+            Size size = new Size(width * 600, height * 600);
+            Assert.That(ReadPageSize(openEvent.Printing!.Pdf!), Is.EqualTo((height, width)));
+            SKColor[] turnedBack = new SKColor[wide.Length], portrait = ReadPrintedRaster();
+            for (int y = 0; y < size.Height; ++y) {
+                for (int x = 0; x < size.Width; ++x)
+                    turnedBack[y * size.Width + x] = portrait[x * size.Height + (size.Height - 1 - y)];
+            }
+            Assert.That(GetDifferentShare(GetMeanColors(turnedBack, size, 12), GetMeanColors(wide, size, 12)), Is.LessThan(0.001));
+
+            // The points of the paths of the PDF, in points of the page from its bottom left corner.
+            PointF[] ofWide = await ExportPointsOfPdfAsync(presentation), ofTurned = await ExportPointsOfPdfAsync(turned);
+            Assert.That(ofWide, Has.Length.GreaterThan(1000));
+            Assert.That(ofTurned, Has.Length.EqualTo(ofWide.Length));
+            Assert.That(ofTurned.Zip(ofWide.Select(point => new PointF(point.Y, 72 * width - point.X))).Max(pair => Math.Max(Math.Abs(pair.First.X - pair.Second.X), Math.Abs(pair.First.Y - pair.Second.Y))), Is.LessThan(0.05));
+
+            // The size of the SVG. CourseSvgPageTests draws a turned page.
+            foreach ((MapPresentation endProduct, string sizeOfSvg) in new[] { (presentation, "76.2mm 50.8mm"), (turned, "50.8mm 76.2mm") }) {
+                Show(endProduct, "Course 1");
+                XElement svg = XElement.Load((await RunAsync("svg-file", "Course 1")).Single());
+                Assert.That((string?)svg.Attribute("width") + " " + (string?)svg.Attribute("height"), Is.EqualTo(sizeOfSvg));
+            }
+
+            SetPage("Course 1", height, width);
+            Show(turned, "Course 1");
+            await RunAsync("system-raster", "Course 1");
+            Assert.That(ReadPageSize(openEvent.Printing.Pdf!), Is.EqualTo((height, width)), "a tall page");
+
+            async Task<PointF[]> ExportPointsOfPdfAsync(MapPresentation endProduct)
+            {
+                Show(endProduct, "Course 1");
+                string file = (await RunAsync("pdf-file", "Course 1")).Single();
+                Assert.That(ReadPageSize(File.ReadAllBytes(file)), Is.EqualTo((endProduct == turned) ? (height, width) : (width, height)));
+                const int cornersOfTheClip = 4;     // The first path is the clip of the page, which begins at the top left corner of each page.
+                return PdfFileContent.ReadPathPoints(file).Skip(cornersOfTheClip).ToArray();
+            }
+
+            static (float Width, float Height) ReadPageSize(byte[] file)
+            {
+                using PdfDocument pdf = PdfReader.Open(new MemoryStream(file), PdfDocumentOpenMode.Import);
+                return ((float)pdf.Pages[0].Width.Inch, (float)pdf.Pages[0].Height.Inch);
+            }
+        }
+
+        /// <summary>
+        /// A TIFF is for the target device of the user settings, as the map view of its end product, and it has the depth reduction methods that
+        /// the map view shows, also those that the user has not saved.
+        /// </summary>
+        [Test]
+        public void TiffIsForTheDeviceOfTheView()
+        {
+            DeviceProfile device = new DeviceProfile("Kirjuri", 600, 300, Colorant.ProcessColorants);
+            UserSettings.Current.TargetDeviceProfile = DeviceProfiles.Write(device);
+            Show(MapPresentation.ScreenedLaserPrinting with {
+                DepthReductionMethods = new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> { { InkUse.Lines, ThresholdMethod.AmScreen("Fine", 150, 45, SpotFunction.Euclidean) } }, null)
+            }, "Course 1");
+
+            BitmapCreationSettings settings = (BitmapCreationSettings)openEvent.CreateRunner().CreateExecutor(openEvent.CreateRequest("separated-tiff-file", openEvent.Controller.Presentation)).ClassSettings;
+            Assert.That((settings.Presentation, settings.TargetDevice), Is.EqualTo((Shown.Drawing.Presentation, device)));
+            Assert.That(Shown.Drawing.ScreenedView!.TargetDevice, Is.EqualTo(device));
+        }
+
+        private MapDisplay Shown => openEvent.ViewModel.MapDisplay!;
+
+        // Shows an end product of a course in the map view, at full intensity, in high quality and without the outline of the print
+        // area, which the exports do not have.
+        // presentation: the end product.
+        // course: the name of the course.
+        private MapDisplay Show(MapPresentation presentation, string course)
+        {
+            openEvent.Controller.SelectTab(Array.IndexOf(openEvent.Controller.GetTabNames(), course));
+            openEvent.ViewModel.SelectEndProductCommand.Execute(presentation);
+            openEvent.ViewModel.UpdateStateOnIdle();
+            Shown.MapIntensity = 1;
+            Shown.AntiAlias = true;
+            Shown.SetPrintArea(null);
+            return Shown;
+        }
+
+        // Changes the map to the one with the stripes, and gives Course 1 a page of 2 × 2 in, which has a stripe of each ink.
+        private void UseMapWithInks()
+        {
+            StripedMap.WriteWithInks(Path.Combine(openEvent.Folder, MapWithInks));
+            openEvent.Controller.ChangeMapFile(MapType.OCAD, Path.Combine(openEvent.Folder, MapWithInks), 10000, 0);
+            SetPage("Course 1", 2, 2);
+        }
+
+        // Gives a course a page without margins, whose print area fills it from the left edge of the present one, at the middle of its height.
+        // course: the name of the course.
+        // width, height: the size of the page, in inches.
+        private void SetPage(string course, int width, int height)
+        {
+            CourseDesignator designator = new CourseDesignator(openEvent.FindCourse(course));
+            RectangleF area = GetPage(course);
+            SizeF size = new SizeF(width * 25.4F * GetScaleRatio(course), height * 25.4F * GetScaleRatio(course));
+            openEvent.Controller.GetUndoMgr().BeginCommand(1, "Set the page");
+            ChangeEvent.ChangePrintArea(openEvent.Controller.GetEventDB(), designator, false, new PrintArea(false, true, new RectangleF(new PointF(area.Left, area.Top + (area.Height - size.Height) / 2), size)) {
+                pageWidth = Math.Min(width, height) * 100, pageHeight = Math.Max(width, height) * 100, pageMargins = 0, pageLandscape = width > height,
+            });
+            openEvent.Controller.GetUndoMgr().EndCommand(1);
+        }
+
+        private RectangleF GetPage(string course)
+        {
+            return openEvent.Controller.GetCurrentPrintAreaRectangle(new CourseDesignator(openEvent.FindCourse(course)));
+        }
+
+        private float GetScaleRatio(string course)
+        {
+            return CourseView.CreatePrintingCourseView(openEvent.Controller.GetEventDB(), new CourseDesignator(openEvent.FindCourse(course))).ScaleRatio;
+        }
+
+        // Creates the transformation from the map to the pixels of the page of a course.
+        // isTurned: whether the page is turned a quarter turn clockwise.
+        private Matrix CreateMapToPixels(string course, float dpi, bool isTurned)
+        {
+            RectangleF page = GetPage(course);
+            float pixelsPerUnit = dpi / 25.4F / GetScaleRatio(course);
+            Matrix mapToPixels = Geometry.CreateInvertedRectangleTransform(page, new RectangleF(0, 0, page.Width * pixelsPerUnit, page.Height * pixelsPerUnit));
+            if (isTurned)
+                mapToPixels.Multiply(new Matrix(0, 1, -1, 0, page.Height * pixelsPerUnit, 0), MatrixOrder.Append);
+            return mapToPixels;
+        }
+
+        // Prints or exports the end product that the map view shows of a course, and returns the files.
+        // route: the identifier of the route.
+        // settings: the settings of the route that are not its defaults, or null.
+        private Task<IReadOnlyList<string>> RunAsync(string route, string course, RouteSettings? settings = null)
+        {
+            return openEvent.RunAsync(openEvent.CreateRequest(route, openEvent.Controller.Presentation, settings, course));
+        }
+
+        // Draws a map display into an image, and returns the pixels.
+        // mapToPixels: takes the map to the pixels.
+        // size: the size of the image.
+        private static SKColor[] Draw(MapDisplay view, Matrix mapToPixels, SKSizeI size)
+        {
+            using IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(size.Width, size.Height);
+            view.Draw(bitmap, mapToPixels);
+            SKColor[] pixels = new SKColor[size.Width * size.Height];
+            byte[] row = new byte[3 * size.Width];
+            for (int y = 0; y < size.Height; ++y) {
+                bitmap.CopyRowRgb(y, row);
+                for (int x = 0; x < size.Width; ++x)
+                    pixels[y * size.Width + x] = new SKColor(row[3 * x], row[3 * x + 1], row[3 * x + 2]);
+            }
+            return pixels;
+        }
+
+        // Reads the pixels of the raster that is the only content of the printed page.
+        private SKColor[] ReadPrintedRaster()
+        {
+            using PdfDocument pdf = PdfReader.Open(new MemoryStream(openEvent.Printing!.Pdf!), PdfDocumentOpenMode.Import);
+            byte[] rgb = pdf.Pages[0].Resources.Elements.GetDictionary("/XObject")!.Elements.GetDictionary("/Image")!.Stream!.UnfilteredValue;
+            SKColor[] pixels = new SKColor[rgb.Length / 3];
+            for (int pixel = 0; pixel < pixels.Length; ++pixel)
+                pixels[pixel] = new SKColor(rgb[3 * pixel], rgb[3 * pixel + 1], rgb[3 * pixel + 2]);
+            return pixels;
+        }
+
+        // The mean colors of the squares of an image.
+        // pixels: the pixels of the image.
+        // size: the size of the image, a multiple of the side.
+        // side: the side of a square, in pixels.
+        private static SKColor[] GetMeanColors(SKColor[] pixels, Size size, int side)
+        {
+            Assert.That(pixels, Has.Length.EqualTo(size.Width * size.Height));
+            int across = size.Width / side;
+            int[] red = new int[across * (size.Height / side)], green = new int[red.Length], blue = new int[red.Length];
+            for (int index = 0; index < pixels.Length; ++index) {
+                int square = index / size.Width / side * across + index % size.Width / side;
+                (red[square], green[square], blue[square]) = (red[square] + pixels[index].Red, green[square] + pixels[index].Green, blue[square] + pixels[index].Blue);
+            }
+            int count = side * side;
+            return red.Select((sum, square) => new SKColor((byte)(sum / count), (byte)(green[square] / count), (byte)(blue[square] / count))).ToArray();
+        }
+
+        // The share of the squares whose mean colors differ clearly between two images.
+        private static double GetDifferentShare(SKColor[] colors, SKColor[] otherColors)
+        {
+            const int clearDifference = 24;
+            Assert.That(otherColors, Has.Length.EqualTo(colors.Length));
+            return (double)colors.Zip(otherColors).Count(pair => Math.Abs(pair.First.Red - pair.Second.Red) > clearDifference || Math.Abs(pair.First.Green - pair.Second.Green) > clearDifference
+                                                                  || Math.Abs(pair.First.Blue - pair.Second.Blue) > clearDifference) / colors.Length;
+        }
+
+        // Checks that the stripes of a page, which have its most frequent colors beside the paper, have the inks of the map view.
+        // pixels: the pixels of the page.
+        // inks: the inks.
+        // tolerance: the most levels by which a component can differ.
+        private static void AssertHasInks(SKColor[] pixels, SKColor[] inks, int tolerance = 1)
+        {
+            SKColor[] distinctInks = inks.Distinct().ToArray();
+            SKColor[] stripes = pixels.Where(pixel => pixel != SKColors.White).GroupBy(pixel => pixel).OrderByDescending(group => group.Count()).Take(distinctInks.Length).Select(group => group.Key).ToArray();
+            Assert.That(distinctInks.Where(ink => !stripes.Any(stripe => OutputColors.IsWithin(tolerance, stripe, ink))), Is.Empty, "the page has " + string.Join(", ", stripes));
+        }
+    }
+}

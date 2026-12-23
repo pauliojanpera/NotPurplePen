@@ -1,0 +1,49 @@
+<!--
+    PrintRouteTabView.axaml
+
+    The tab Route of the print and export dialog: the routes to the destination, each with what it does.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PurplePen.ViewModels"
+             xmlns:resx="using:AvPurplePen"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="600" d:DesignHeight="420"
+             x:Class="AvPurplePen.Views.PrintRouteTabView"
+             x:DataType="vm:PrintRouteTabViewModel">
+
+    <Design.DataContext>
+        <vm:PrintRouteTabViewModel/>
+    </Design.DataContext>
+
+    <ScrollViewer>
+        <ItemsControl ItemsSource="{Binding Routes}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Spacing="12"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PrintAndExportOption">
+                    <StackPanel Spacing="2">
+                        <RadioButton GroupName="PrintRoute"
+                                     Content="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                     IsEnabled="{Binding IsAvailable}"
+                                     IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
+                        <TextBlock Text="{Binding Description, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                   TextWrapping="Wrap"
+                                   Margin="24,0,0,0"/>
+                        <TextBlock Text="{Binding Obstacle, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   Margin="24,0,0,0"
+                                   IsVisible="{Binding !IsAvailable}"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </ScrollViewer>
+
+</UserControl>

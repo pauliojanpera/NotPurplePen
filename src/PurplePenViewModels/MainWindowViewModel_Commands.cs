@@ -7,9 +7,11 @@ using PurplePen.Graphics2D;
 using PurplePen.MapModel;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 
@@ -40,9 +42,11 @@ namespace PurplePen.ViewModels
             CanRemoveGap = (controller.CanRemoveGap() == CommandStatus.Enabled);
             CanRotate = (controller.CanRotate() == CommandStatus.Enabled);
             CanStretch = (controller.CanStretch() == CommandStatus.Enabled);
+            CanIdentifyMapColors = controller.CanIdentifyMapColors;
             CanChangeText = (controller.CanChangeText() == CommandStatus.Enabled);
             CanChangeLineAppearance = (controller.CanChangeLineAppearance() == CommandStatus.Enabled);
             CanAddTextLine = (controller.CanAddTextLine() == CommandStatus.Enabled);
+            CanAddCuttingLine = (controller.CanAddCuttingLine() == CommandStatus.Enabled);
             CanAddMapFlip = (controller.CanAddMapFlipControl() == CommandStatus.Enabled);
             CanAddMapExchangeSeparate = (controller.CanAddMapExchangeSeparate() == CommandStatus.Enabled);
             CanAddMapExchangeControl = (controller.CanAddMapExchangeControl() == CommandStatus.Enabled);
@@ -128,6 +132,10 @@ namespace PurplePen.ViewModels
 
             // Update checked status of Quality.
             HighQualityMapDisplay = MapDisplay?.AntiAlias ?? true;
+
+            // Update the end products, and the colorants of the palette stack.
+            UpdateEndProducts();
+            UpdateColorants();
 
             // Update checked status of Show All Controls.
             ViewAllControlsChecked = controller.ShowAllControls;
@@ -625,6 +633,37 @@ namespace PurplePen.ViewModels
         [ObservableProperty]
         bool highQualityMapDisplay;
 
+        // The colorants that the drawings of the map display can have, each with whether the map display shows it: the
+        // check boxes of the submenu Colorants of the View menu, which the view makes from this list.
+        public ObservableCollection<ColorantVisibility> Colorants { get; } = new();
+
+        // Make the colorants of the View menu those of the map display (MapDisplay.Colorants), each checked unless the map
+        // display hides it, and in the submenu while the drawing of the map display has it. The list changes only when the
+        // colorants change, so it keeps the choices of the colorants that the present drawing does not have.
+        private void UpdateColorants()
+        {
+            IReadOnlyList<Colorant> colorants = (MapDisplay != null) ? MapDisplay.Colorants : Colorant.ProcessColorants;
+            if (!Colorants.Select(item => item.Colorant).SequenceEqual(colorants)) {
+                Colorants.Clear();
+                foreach (Colorant colorant in colorants)
+                    Colorants.Add(new ColorantVisibility(colorant, ColorantShownChanged));
+            }
+
+            HashSet<Colorant> hiddenColorants = new HashSet<Colorant>(MapDisplay?.HiddenColorants ?? (IEnumerable<Colorant>)Array.Empty<Colorant>());
+            foreach (ColorantVisibility item in Colorants) {
+                item.SetShownAsTheMapDisplay(!hiddenColorants.Contains(item.Colorant));
+                item.IsInDrawing = MapDisplay?.IsInDrawing(item.Colorant) ?? true;
+            }
+        }
+
+        // The user showed or hid a colorant: the map display hides the colorants that are not checked.
+        private void ColorantShownChanged(ColorantVisibility changed)
+        {
+            if (MapDisplay == null) { return; }
+
+            MapDisplay.HiddenColorants = Colorants.Where(item => !item.IsShown).Select(item => item.Colorant).ToList();
+        }
+
         /// <summary>
         /// Toggles the "show all controls" view mode.
         /// </summary>
@@ -771,7 +810,7 @@ namespace PurplePen.ViewModels
         /// <summary>
         /// Executes the Add/Descriptions command. Begins adding a description block.
         /// </summary>
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(CanAddDescriptions))]
         private void AddDescriptions()
         {
             if (controller == null) { return; }
@@ -830,6 +869,21 @@ namespace PurplePen.ViewModels
 
         [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AddTextLineCommand))]
         private bool canAddTextLine;
+
+        /// <summary>
+        /// Executes the Cut Description command. Cuts the description of the active course above
+        /// the selected control, so that the lines from there on are placed on their own.
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanAddCuttingLine))]
+        private void AddCuttingLine()
+        {
+            if (controller == null) { return; }
+
+            controller.AddCuttingLine();
+        }
+
+        [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AddCuttingLineCommand))]
+        private bool canAddCuttingLine;
 
 
         #endregion // Add control commands
@@ -992,6 +1046,7 @@ namespace PurplePen.ViewModels
             controller.GetAddTextDefaultProperties(out fontName, out fontBold, out fontItalic, out fontColor, out fontHeight, out fontAutoSize);
 
             TextPropertiesDialogViewModel vm = new TextPropertiesDialogViewModel {
+                ColorConverter = controller.MapDisplay.ColorConverter,
                 DialogTitle = MiscText.AddTextSpecialTitle,
                 HelpTopic = "EditAddText.htm",
                 UsageText = MiscText.AddTextSpecialExplanation,
@@ -1051,6 +1106,7 @@ namespace PurplePen.ViewModels
             controller.GetLineSpecialProperties(SpecialKind.Line, false, out color, out lineKind, out lineWidth, out gapSize, out dashSize, out cornerRadius);
 
             LinePropertiesDialogViewModel vm = new LinePropertiesDialogViewModel {
+                ColorConverter = controller.MapDisplay.ColorConverter,
                 DialogTitle = MiscText.AddLineTitle,
                 HelpTopic = "EditAddLine.htm",
                 UsageText = MiscText.AddLineExplanation,
@@ -1091,6 +1147,7 @@ namespace PurplePen.ViewModels
             controller.GetLineSpecialProperties(SpecialKind.Rectangle, false, out color, out lineKind, out lineWidth, out gapSize, out dashSize, out cornerRadius);
 
             LinePropertiesDialogViewModel vm = new LinePropertiesDialogViewModel {
+                ColorConverter = controller.MapDisplay.ColorConverter,
                 DialogTitle = MiscText.AddRectangleTitle,
                 HelpTopic = "EditAddRectangle.htm",
                 UsageText = MiscText.AddRectangleExplanation,
@@ -1132,6 +1189,7 @@ namespace PurplePen.ViewModels
             controller.GetLineSpecialProperties(SpecialKind.Ellipse, false, out color, out lineKind, out lineWidth, out gapSize, out dashSize, out cornerRadius);
 
             LinePropertiesDialogViewModel vm = new LinePropertiesDialogViewModel {
+                ColorConverter = controller.MapDisplay.ColorConverter,
                 DialogTitle = MiscText.AddEllipseTitle,
                 HelpTopic = "EditAddEllipse.htm",
                 UsageText = MiscText.AddEllipseExplanation,
@@ -1263,6 +1321,7 @@ namespace PurplePen.ViewModels
             controller.GetChangableTextProperties(out fontName, out fontBold, out fontItalic, out fontColor, out fontHeight);
 
             TextPropertiesDialogViewModel vm = new TextPropertiesDialogViewModel {
+                ColorConverter = controller.MapDisplay.ColorConverter,
                 DialogTitle = MiscText.ChangeTextTitle,
                 HelpTopic = "ItemChangeText.htm",
                 UsageText = MiscText.ChangeTextSpecialExplanation,
@@ -1308,6 +1367,7 @@ namespace PurplePen.ViewModels
             controller.GetChangableLineProperties(out showRadius, out color, out lineKind, out lineWidth, out gapSize, out dashSize, out cornerRadius);
 
             LinePropertiesDialogViewModel vm = new LinePropertiesDialogViewModel {
+                ColorConverter = controller.MapDisplay.ColorConverter,
                 DialogTitle = MiscText.ChangeLineAppearanceTitle,
                 HelpTopic = "ItemChangeLineAppearance.htm",
                 UsageText = MiscText.ChangeLineAppearanceExplanation,
@@ -1868,6 +1928,7 @@ namespace PurplePen.ViewModels
             }
 
             CourseAppearanceDialogViewModel vm = new CourseAppearanceDialogViewModel {
+                ColorConverter = controller.MapDisplay.ColorConverter,
                 DefaultPurpleC = c,
                 DefaultPurpleM = m,
                 DefaultPurpleY = y,
@@ -1881,6 +1942,25 @@ namespace PurplePen.ViewModels
                 controller.SetCourseAppearance(vm.Settings);
             }
         }
+
+        /// <summary>
+        /// Shows the dialog in which the user identifies the palette colors of the map, as IOF colors or as own colors. OK takes the
+        /// confirmed answers as one change that can be undone.
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanIdentifyMapColors))]
+        private async Task IdentifyMapColors()
+        {
+            if (controller == null) { return; }
+
+            MapColorIdentificationDialogViewModel vm = new MapColorIdentificationDialogViewModel();
+            vm.SetColors(controller.GetMapColorsToIdentify(), controller.GetMapColorIdentification());
+
+            if (await Services.DialogService.ShowDialogAsync(vm))
+                controller.SetMapColorIdentification(vm.Identification);
+        }
+
+        [ObservableProperty, NotifyCanExecuteChangedFor(nameof(IdentifyMapColorsCommand))]
+        private bool canIdentifyMapColors;
 
         #endregion // Event/tools commands
 
@@ -2050,709 +2130,6 @@ namespace PurplePen.ViewModels
         }
 
 #endregion // Print area commands
-
-        #region Print and export commands
-
-        /// <summary>
-        /// Executes the File/Print Descriptions command.
-        /// </summary>
-        [RelayCommand]
-        private async Task PrintDescriptions()
-        {
-            if (controller == null) { return; }
-
-            IDocumentPrinting? documentPrinting = Services.DocumentPrinting;
-            if (documentPrinting == null) {
-                await ShowDirectPrintingUnavailable();
-                return;
-            }
-
-            // Seed from previous settings or build defaults.
-            DescriptionPrintSettings settings = descPrintSettings ?? new DescriptionPrintSettings();
-            PrintingPaperSizeWithMargins paperSizeWithMargins =
-                descPaperSizeWithMargins ?? BuildDefaultPaperSizeWithMargins();
-
-            PrintDescriptionsDialogViewModel vm = new PrintDescriptionsDialogViewModel {
-                EventDB = controller.GetEventDB(),
-                Controller = controller,
-                IsPdfCreation = false,
-                DocumentPrinting = documentPrinting,
-                PaperSizeWithMargins = paperSizeWithMargins,
-                Settings = settings,
-            };
-
-            if (!await Services.DialogService.ShowDialogAsync(vm))
-                return;
-
-            // Save the settings for the next invocation of the dialog, then print.
-            descPrintSettings = vm.Settings;
-            descPaperSizeWithMargins = vm.PaperSizeWithMargins;
-
-            DescriptionPrintSettings printSettings = descPrintSettings;
-            PrintingPaperSizeWithMargins printPaperSize = descPaperSizeWithMargins;
-            await controller.PrintToPrinterAsync(documentPrinting, ColorModel.RGB,
-                target => controller.PrintDescriptions(target, printSettings, printPaperSize));
-        }
-
-        // Tells the user that direct printing isn't available on this platform, and to
-        // create a PDF instead. Used when no IDocumentPrinting service is registered.
-        private async Task ShowDirectPrintingUnavailable()
-        {
-            MessageBoxDialogViewModel vm = new MessageBoxDialogViewModel {
-                Message = "Direct printing is not yet implemented in this beta release. For now, please use the PDF creation feature.",
-                Buttons = MessageBoxButtons.Ok,
-                DefaultButton = MessageBoxButton.Ok,
-                Icon = MessageBoxIcon.Warning
-            };
-            await Services.DialogService.ShowDialogAsync(vm);
-        }
-
-        /// <summary>
-        /// Executes the File/Create Description PDF command.
-        /// </summary>
-        [RelayCommand]
-        private async Task CreateDescriptionPdf()
-        {
-            if (controller == null) { return; }
-
-            // Seed from previous settings or build defaults. The printer
-            // isn't shown in PDF mode, so no DocumentPrinting is passed.
-            DescriptionPrintSettings settings = descPrintSettings ?? new DescriptionPrintSettings();
-            PrintingPaperSizeWithMargins paperSizeWithMargins =
-                descPaperSizeWithMargins ?? BuildDefaultPaperSizeWithMargins();
-
-            PrintDescriptionsDialogViewModel vm = new PrintDescriptionsDialogViewModel {
-                EventDB = controller.GetEventDB(),
-                Controller = controller,
-                IsPdfCreation = true,
-                PaperSizeWithMargins = paperSizeWithMargins,
-                Settings = settings,
-            };
-
-            if (!await Services.DialogService.ShowDialogAsync(vm))
-                return;
-
-            // Ask where to save. The file-save picker is hosted by
-            // DialogService via FileSaveViewModel's special case.
-            FileSaveViewModel saveVm = new FileSaveViewModel {
-                FileFilters = MiscText.PdfFilter,
-                FileFilterIndex = 1,
-                DefaultExtension = "pdf",
-                ShowOverwritePrompt = true,
-                InitialDirectory = System.IO.Path.GetDirectoryName(controller.FileName),
-            };
-
-            if (!await Services.DialogService.ShowDialogAsync(saveVm))
-                return;
-            if (saveVm.SelectedFile == null)
-                return;
-
-            // Persist the user's choices for next time, then create the PDF.
-            descPrintSettings = vm.Settings;
-            descPaperSizeWithMargins = vm.PaperSizeWithMargins;
-
-            controller.CreateDescriptionsPdf(descPrintSettings,
-                                             descPaperSizeWithMargins,
-                                             saveVm.SelectedFile);
-        }
-
-        // Builds a default PrintingPaperSizeWithMargins (Letter + 0.25" margins
-        // on US English, A4 + 7mm margins on metric). Used to seed the PDF
-        // description dialog the first time it's opened, before the user has
-        // picked anything via Change Margins.
-        private static PrintingPaperSizeWithMargins BuildDefaultPaperSizeWithMargins()
-        {
-            bool metric = Util.IsCurrentCultureMetric();
-            PrintingPaperSize paperSize = PrintingStandards.StandardPaperSizes[
-                metric ? PrintingStandards.DefaultMetricPaperSizeindex
-                       : PrintingStandards.DefaultEnglishPaperSizeIndex];
-            int margin = metric ? PrintingStandards.DefaultDescriptionsMetricMarginInHundreths
-                                : PrintingStandards.DefaultDescriptionsEnglishMarginInHundreths;
-            return new PrintingPaperSizeWithMargins(paperSize, new PrintingMarginSize(margin));
-        }
-
-        /// <summary>
-        /// Executes the File/Print Punch Cards command.
-        /// </summary>
-        [RelayCommand]
-        private async Task PrintPunchCards()
-        {
-            if (controller == null) { return; }
-
-            IDocumentPrinting? documentPrinting = Services.DocumentPrinting;
-            if (documentPrinting == null) {
-                await ShowDirectPrintingUnavailable();
-                return;
-            }
-
-            // Seed from previous settings or build defaults.
-            CorePunchPrintSettings settings = punchPrintSettings ?? new CorePunchPrintSettings();
-            settings.Count = 1;
-            PrintingPaperSizeWithMargins paperSizeWithMargins =
-                punchPaperSizeWithMargins ?? BuildDefaultPaperSizeWithMargins();
-
-            PunchcardFormat punchcardFormat = controller.GetPunchcardFormat();
-
-            PrintPunchesDialogViewModel vm = new PrintPunchesDialogViewModel {
-                EventDB = controller.GetEventDB(),
-                Controller = controller,
-                IsPdfCreation = false,
-                DocumentPrinting = documentPrinting,
-                PaperSizeWithMargins = paperSizeWithMargins,
-                PunchcardFormat = punchcardFormat,
-                Settings = settings,
-            };
-
-            if (!await Services.DialogService.ShowDialogAsync(vm))
-                return;
-
-            // The Punch Card Layout… button edits an event-wide setting; apply
-            // it through the controller if the user changed it.
-            if (vm.PunchcardFormat != null && !vm.PunchcardFormat.Equals(punchcardFormat))
-                controller.SetPunchcardFormat(vm.PunchcardFormat);
-
-            // Save the settings for the next invocation of the dialog, then print.
-            punchPrintSettings = vm.Settings;
-            punchPaperSizeWithMargins = vm.PaperSizeWithMargins;
-
-            CorePunchPrintSettings printSettings = punchPrintSettings;
-            PrintingPaperSizeWithMargins printPaperSize = punchPaperSizeWithMargins;
-            await controller.PrintToPrinterAsync(documentPrinting, ColorModel.RGB,
-                target => controller.PrintPunches(target, printSettings, printPaperSize));
-        }
-
-        /// <summary>
-        /// Executes the File/Create Punchcard PDF command.
-        /// </summary>
-        [RelayCommand]
-        private async Task CreatePunchcardPdf()
-        {
-            if (controller == null) { return; }
-
-            // Seed from previous settings or build defaults. The printer
-            // isn't shown in PDF mode, so no DocumentPrinting is passed.
-            CorePunchPrintSettings settings = punchPrintSettings ?? new CorePunchPrintSettings();
-            settings.Count = 1;
-            PrintingPaperSizeWithMargins paperSizeWithMargins =
-                punchPaperSizeWithMargins ?? BuildDefaultPaperSizeWithMargins();
-
-            PunchcardFormat punchcardFormat = controller.GetPunchcardFormat();
-
-            PrintPunchesDialogViewModel vm = new PrintPunchesDialogViewModel {
-                EventDB = controller.GetEventDB(),
-                Controller = controller,
-                IsPdfCreation = true,
-                PaperSizeWithMargins = paperSizeWithMargins,
-                PunchcardFormat = punchcardFormat,
-                Settings = settings,
-            };
-
-            if (!await Services.DialogService.ShowDialogAsync(vm))
-                return;
-
-            // The Punch Card Layout… button edits an event-wide setting; apply
-            // it through the controller if the user changed it.
-            if (vm.PunchcardFormat != null && !vm.PunchcardFormat.Equals(punchcardFormat))
-                controller.SetPunchcardFormat(vm.PunchcardFormat);
-
-            // Ask where to save. The file-save picker is hosted by
-            // DialogService via FileSaveViewModel's special case.
-            FileSaveViewModel saveVm = new FileSaveViewModel {
-                FileFilters = MiscText.PdfFilter,
-                FileFilterIndex = 1,
-                DefaultExtension = "pdf",
-                ShowOverwritePrompt = true,
-                InitialDirectory = System.IO.Path.GetDirectoryName(controller.FileName),
-            };
-
-            if (!await Services.DialogService.ShowDialogAsync(saveVm))
-                return;
-            if (saveVm.SelectedFile == null)
-                return;
-
-            // Persist the user's choices for next time, then create the PDF.
-            punchPrintSettings = vm.Settings;
-            punchPaperSizeWithMargins = vm.PaperSizeWithMargins;
-
-            controller.CreatePunchesPdf(punchPrintSettings,
-                                        punchPaperSizeWithMargins,
-                                        saveVm.SelectedFile);
-        }
-
-        /// <summary>
-        /// Executes the File/Print Courses command.
-        /// </summary>
-        [RelayCommand]
-        private async Task PrintCourses()
-        {
-            if (controller == null) { return; }
-
-            IDocumentPrinting? documentPrinting = Services.DocumentPrinting;
-            if (documentPrinting == null) {
-                await ShowDirectPrintingUnavailable();
-                return;
-            }
-
-            if (! await CheckForNonRenderableObjects(false, true))
-                return;
-
-            // Seed from previous settings or build defaults. Always start with one copy.
-            CoursePrintSettings settings = coursePrintSettings ?? new CoursePrintSettings();
-            settings.Count = 1;
-
-            PrintCoursesDialogViewModel vm = new PrintCoursesDialogViewModel {
-                EventDB = controller.GetEventDB(),
-                Controller = controller,
-                DocumentPrinting = documentPrinting,
-                ShowMergeParts = controller.AnyMultipart(),
-                Settings = settings,
-            };
-
-            if (!await Services.DialogService.ShowDialogAsync(vm))
-                return;
-
-            // Save the settings for the next invocation of the dialog, then print.
-            coursePrintSettings = vm.Settings;
-
-            CoursePrintSettings printSettings = coursePrintSettings;
-            await controller.PrintToPrinterAsync(documentPrinting, printSettings.PrintingColorModel,
-                target => controller.PrintCourses(target, printSettings));
-        }
-
-        /// <summary>
-        /// Executes the File/Create Course PDF command.
-        /// </summary>
-        [RelayCommand]
-        private async Task CreateCoursePdf()
-        {
-            if (controller == null) { return; }
-
-            if (! await CheckForNonRenderableObjects(false, true))
-                return;
-
-            bool isPdfMap = controller.MapType == MapType.PDF;
-
-            // Seed from previous settings or build defaults.
-            CoursePdfSettings settings;
-            if (coursePdfSettings != null) {
-                settings = coursePdfSettings.Clone();
-            }
-            else {
-                settings = new CoursePdfSettings {
-                    fileDirectory = true,
-                    mapDirectory = false,
-                    outputDirectory = System.IO.Path.GetDirectoryName(controller.FileName) ?? "",
-                };
-            }
-
-            if (isPdfMap) {
-                // PDF-backed maps must use that paper size with zero margins and
-                // crop courses to it; the dialog disables the multi-page combo.
-                settings.CropLargePrintArea = true;
-            }
-
-            CreatePdfCoursesDialogViewModel vm = new CreatePdfCoursesDialogViewModel {
-                EventDB = controller.GetEventDB(),
-                Controller = controller,
-                ShowMergeParts = controller.AnyMultipart(),
-                EnableChangeCropping = !isPdfMap,
-                Settings = settings,
-            };
-
-            // Show the dialog; on OK, create the PDFs. Loop lets the user bail
-            // out of the "overwrite?" prompt and tweak the dialog again.
-            while (await Services.DialogService.ShowDialogAsync(vm)) {
-                CoursePdfSettings chosen = vm.Settings;
-
-                List<string> overwritingFiles = controller.OverwritingPdfFiles(chosen);
-                if (overwritingFiles.Count > 0) {
-                    OverwritingFilesDialogViewModel overwriteVm = new OverwritingFilesDialogViewModel {
-                        Filenames = overwritingFiles,
-                    };
-                    if (!await Services.DialogService.ShowDialogAsync(overwriteVm))
-                        continue;
-                }
-
-                // Save the settings for the next invocation of the dialog.
-                coursePdfSettings = chosen;
-                controller.CreateCoursePdfs(chosen);
-
-                break;
-            }
-        }
-
-        /// <summary>
-        /// Executes the File/Create OCAD Files command.
-        /// </summary>
-        [RelayCommand]
-        private async Task CreateOcadFiles()
-        {
-            if (controller == null || MapDisplay == null) { return; }
-
-            bool success = false;
-
-            // Restrict the format dropdown to matching kinds if the current map already
-            // has a kind (so an OCAD map only lists OCAD output formats, etc.).
-            MapFileFormatKind restrictToKind;
-            if (MapDisplay.MapType == MapType.OCAD) {
-                restrictToKind = MapDisplay.MapVersion.kind;
-            }
-            else {
-                restrictToKind = MapFileFormatKind.None;
-            }
-
-            // Start from the previously-used settings, or build a default set.
-            OcadCreationSettings settings;
-            if (ocadCreationSettingsPrevious != null) {
-                settings = ocadCreationSettingsPrevious.Clone();
-                if (restrictToKind != MapFileFormatKind.None && restrictToKind != ocadCreationSettingsPrevious.fileFormat.kind) {
-                    settings.fileFormat = MapDisplay.MapVersion;
-                }
-            }
-            else {
-                // Default settings: creating in file directory, use format of the current map file.
-                settings = new OcadCreationSettings();
-
-                settings.fileDirectory = true;
-                settings.mapDirectory = false;
-                settings.outputDirectory = System.IO.Path.GetDirectoryName(controller.FileName) ?? "";
-                if (MapDisplay.MapType == MapType.OCAD) {
-                    settings.fileFormat = MapDisplay.MapVersion;
-                }
-                else {
-                    settings.fileFormat = new MapFileFormat(MapFileFormatKind.OCAD, 8);
-                }
-            }
-
-            // Get the correct purple color to use.
-            FindPurple.GetPurpleColor(MapDisplay, controller.GetCourseAppearance(), out settings.colorOcadId, out settings.cyan, out settings.magenta, out settings.yellow, out settings.black, out settings.purpleOverprint);
-
-            // Initialize the dialog ViewModel.
-            CreateOcadFilesDialogViewModel vm = new CreateOcadFilesDialogViewModel {
-                EventDB = controller.GetEventDB(),
-                RestrictToFormat = restrictToKind,
-                DialogTitle = controller.CreateOcadFilesText(false),
-                Settings = settings,
-            };
-
-            // Show the dialog; on OK, create the files. The loop allows the user to
-            // cancel out of the "overwrite files?" prompt and tweak the dialog again,
-            // although currently the WinForms behavior is a single pass via break.
-            while (await Services.DialogService.ShowDialogAsync(vm)) {
-                OcadCreationSettings chosen = vm.Settings;
-
-                // Warn about files that will be overwritten.
-                List<string> overwritingFiles = controller.OverwritingOcadFiles(chosen);
-                if (overwritingFiles.Count > 0) {
-                    OverwritingFilesDialogViewModel overwriteVm = new OverwritingFilesDialogViewModel {
-                        Filenames = overwritingFiles,
-                    };
-                    if (!await Services.DialogService.ShowDialogAsync(overwriteVm))
-                        continue;
-                }
-
-                // Give any other warning messages.
-                List<string> warnings = controller.OcadFilesWarnings(chosen);
-                foreach (string warning in warnings) {
-                    await WarningMessage(warning);
-                }
-
-                // Save settings persisted between invocations of this dialog.
-                ocadCreationSettingsPrevious = chosen;
-                success = controller.CreateOcadFiles(chosen);
-
-                break;
-            }
-
-            // The Windows Store version doesn't install Roboto fonts into the system.
-            // So we may need to tell the user to install them.
-            if (success) {
-#if !PORTING  // ShouldInstallRobotoFonts NYI.
-                if (controller.ShouldInstallRobotoFonts()) {
-                    if (await YesNoQuestion(MiscText.AskInstallRobotoFonts, true)) {
-                        bool installSucceeded = controller.InstallRobotoFonts();
-                        if (!installSucceeded)
-                            await ErrorMessage(MiscText.RobotoFontsInstallFailed);
-                    }
-                }
-#endif
-            }
-        }
-
-        /// <summary>
-        /// Executes the File/Create Image Files command.
-        /// </summary>
-        [RelayCommand]
-        private async Task CreateImageFiles()
-        {
-            if (controller == null) { return; }
-
-            // Seed from previous settings or build defaults.
-            BitmapCreationSettings settings;
-            if (bitmapCreationSettingsPrevious != null) {
-                settings = bitmapCreationSettingsPrevious.Clone();
-            }
-            else {
-                settings = new BitmapCreationSettings {
-                    fileDirectory = true,
-                    mapDirectory = false,
-                    outputDirectory = System.IO.Path.GetDirectoryName(controller.FileName) ?? "",
-                    Dpi = 200,
-                    ColorModel = ColorModel.CMYK,
-                    ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Png,
-                };
-            }
-
-            // World file is only meaningful if the current map has real-world
-            // coordinates; otherwise disable the combo and force the setting off.
-            bool worldFileEnabled = controller.BitmapFilesCanCreateWorldFile();
-            if (!worldFileEnabled) {
-                settings.WorldFile = false;
-            }
-
-            CreateImageFilesDialogViewModel vm = new CreateImageFilesDialogViewModel {
-                EventDB = controller.GetEventDB(),
-                WorldFileEnabled = worldFileEnabled,
-                Settings = settings,
-            };
-
-            // Show the dialog; on OK, create the files. The loop lets the user
-            // bail out of the "overwrite?" prompt and tweak the dialog again.
-            while (await Services.DialogService.ShowDialogAsync(vm)) {
-                BitmapCreationSettings chosen = vm.Settings;
-
-                // Warn about files that will be overwritten.
-                List<string> overwritingFiles = controller.OverwritingBitmapFiles(chosen);
-                if (overwritingFiles.Count > 0) {
-                    OverwritingFilesDialogViewModel overwriteVm = new OverwritingFilesDialogViewModel {
-                        Filenames = overwritingFiles,
-                    };
-                    if (!await Services.DialogService.ShowDialogAsync(overwriteVm))
-                        continue;
-                }
-
-                // Save settings persisted between invocations of this dialog.
-                bitmapCreationSettingsPrevious = chosen;
-                controller.CreateBitmapFiles(chosen);
-
-                break;
-            }
-        }
-
-        /// <summary>
-        /// Executes the File/Create Route Gadget Files command.
-        /// </summary>
-        [RelayCommand]
-        private async Task CreateRouteGadgetFiles()
-        {
-            if (controller == null) { return; }
-
-            RouteGadgetCreationSettings settings;
-            if (routeGadgetCreationSettingsPrevious != null) {
-                settings = routeGadgetCreationSettingsPrevious.Clone();
-            }
-            else {
-                settings = new RouteGadgetCreationSettings();
-                settings.fileDirectory = true;
-                settings.mapDirectory = false;
-                settings.outputDirectory = System.IO.Path.GetDirectoryName(controller.FileName) ?? "";
-                settings.fileBaseName = System.IO.Path.GetFileNameWithoutExtension(controller.FileName) ?? "";
-            }
-
-            CreateRouteGadgetDialogViewModel vm = new CreateRouteGadgetDialogViewModel {
-                Settings = settings,
-            };
-
-            while (await Services.DialogService.ShowDialogAsync(vm)) {
-                RouteGadgetCreationSettings chosen = vm.Settings;
-
-                List<string> overwritingFiles = controller.OverwritingRouteGadgetFiles(chosen);
-                if (overwritingFiles.Count > 0) {
-                    OverwritingFilesDialogViewModel overwriteVm = new OverwritingFilesDialogViewModel {
-                        Filenames = overwritingFiles,
-                    };
-                    if (!await Services.DialogService.ShowDialogAsync(overwriteVm))
-                        continue;
-                }
-
-                routeGadgetCreationSettingsPrevious = chosen;
-                controller.CreateRouteGadgetFiles(chosen);
-
-                break;
-            }
-        }
-
-        /// <summary>
-        /// Executes the File/Export XML command. Shows a Save File dialog and,
-        /// if the user picks a file, exports the event as an IOF XML interchange file.
-        /// </summary>
-        [RelayCommand]
-        private async Task CreateXml()
-        {
-            if (controller == null || MapDisplay == null) { return; }
-
-            // The default output for the XML is the same as the event file name, with xml extension.
-            string xmlFileName = Path.ChangeExtension(controller.FileName, ".xml");
-
-            // Ask where to save. The file-save picker is hosted by
-            // DialogService via FileSaveViewModel's special case.
-            FileSaveViewModel saveVm = new FileSaveViewModel {
-                Title = MiscText.SaveXmlFileDialog_Title,
-                FileFilters = MiscText.SaveXmlFileDialog_Filter,
-                FileFilterIndex = 1,
-                DefaultExtension = "xml",
-                ShowOverwritePrompt = true,
-                InitialDirectory = Path.GetDirectoryName(xmlFileName),
-                SuggestedFileName = Path.GetFileName(xmlFileName),
-            };
-
-            if (!await Services.DialogService.ShowDialogAsync(saveVm))
-                return;
-            if (saveVm.SelectedFile == null)
-                return;
-
-            // The first filter (default) selects IOF XML version 3; the second selects version 2.
-            int version = (saveVm.FileFilterIndex == 2) ? 2 : 3;
-            controller.ExportXml(saveVm.SelectedFile, MapDisplay.MapBounds, version);
-        }
-
-        /// <summary>
-        /// Executes the File/Export GPX command.
-        /// </summary>
-        [RelayCommand]
-        private async Task CreateGpx()
-        {
-            if (controller == null)
-                return;
-
-            // First check and give immediate message if we can't do coordinate mapping.
-            string message;
-            if (!controller.CanExportGpxOrKml(out message)) {
-                await ErrorMessage(message);
-                return;
-            }
-
-            GpxCreationSettings settings;
-            if (gpxCreationSettingsPrevious != null)
-                settings = gpxCreationSettingsPrevious.Clone();
-            else
-                settings = new GpxCreationSettings();
-
-            CreateGpxDialogViewModel vm = new CreateGpxDialogViewModel {
-                EventDB = controller.GetEventDB(),
-                Settings = settings,
-            };
-
-            if (!await Services.DialogService.ShowDialogAsync(vm))
-                return;
-
-            // Show save dialog to choose output file name.
-            FileSaveViewModel saveVm = new FileSaveViewModel {
-                FileFilters = MiscText.GpxFilter,
-                FileFilterIndex = 1,
-                DefaultExtension = "gpx",
-                ShowOverwritePrompt = true,
-                InitialDirectory = System.IO.Path.GetDirectoryName(controller.FileName),
-            };
-
-            if (!await Services.DialogService.ShowDialogAsync(saveVm))
-                return;
-            if (saveVm.SelectedFile == null)
-                return;
-
-            // Persist the user's choices for next time, then export.
-            gpxCreationSettingsPrevious = vm.Settings;
-            controller.ExportGpx(saveVm.SelectedFile, vm.Settings);
-        }
-
-        /// <summary>
-        /// Executes the File/Create KML Files command.
-        /// </summary>
-        [RelayCommand]
-        private async Task CreateKmlFiles()
-        {
-            if (controller == null) { return; }
-
-            string message;
-            if (!controller.CanExportGpxOrKml(out message)) {
-                await ErrorMessage(message);
-                return;
-            }
-
-            ExportKmlSettings settings;
-            if (exportKmlSettingsPrevious != null) {
-                settings = exportKmlSettingsPrevious.Clone();
-            }
-            else {
-                settings = new ExportKmlSettings();
-                settings.fileDirectory = true;
-                settings.mapDirectory = false;
-                settings.outputDirectory = System.IO.Path.GetDirectoryName(controller.FileName) ?? "";
-            }
-
-            CreateKmlFilesDialogViewModel vm = new CreateKmlFilesDialogViewModel {
-                EventDB = controller.GetEventDB(),
-                Settings = settings,
-            };
-
-            while (await Services.DialogService.ShowDialogAsync(vm)) {
-                ExportKmlSettings chosen = vm.Settings;
-
-                List<string> overwritingFiles = controller.OverwritingKmlFiles(chosen);
-                if (overwritingFiles.Count > 0) {
-                    OverwritingFilesDialogViewModel overwriteVm = new OverwritingFilesDialogViewModel {
-                        Filenames = overwritingFiles,
-                    };
-                    if (!await Services.DialogService.ShowDialogAsync(overwriteVm))
-                        continue;
-                }
-
-                exportKmlSettingsPrevious = chosen;
-                controller.CreateKmlFiles(chosen);
-
-                break;
-            }
-        }
-
-        /// <summary>
-        /// Executes the File/Publish to Livelox command.
-        /// </summary>
-        [RelayCommand]
-        private void PublishToLivelox()
-        {
-#if !PORTING
-            LiveloxPublishSettings settings;
-            if (liveloxPublishSettingsPrevious != null)
-            {
-                settings = liveloxPublishSettingsPrevious.Clone();
-            }
-            else
-            {
-                settings = new LiveloxPublishSettings();
-            }
-
-            var publishToLiveloxDialog = new PublishToLiveloxDialog(controller, symbolDB, settings);
-            publishToLiveloxDialog.InitializeImportableEvent(this, call =>
-            {
-                // must invoke on UI thread
-                this.InvokeOnUiThread(() => {
-                    controller.EndProgressDialog();
-                    if (call.Success)
-                    {
-                        publishToLiveloxDialog.ShowDialog(this);
-                        liveloxPublishSettingsPrevious = publishToLiveloxDialog.PublishSettings;
-                    }
-                    else
-                    {
-                        MessageBox.Show(this, call.Exception?.Message, MiscText.AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
-                    publishToLiveloxDialog.Dispose();
-                });
-            });
-#endif
-        }
-
-        #endregion // Print and export commands
 
         #region Report commands
 
@@ -2929,6 +2306,17 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
+        /// Shows the settings window (SettingsDialogViewModel.ShowAndSaveAsync), from File > Settings. The map view changes to the
+        /// target device that the user selected.
+        /// </summary>
+        [RelayCommand]
+        private async Task ShowSettingsDialog()
+        {
+            if (await SettingsDialogViewModel.ShowAndSaveAsync() && controller != null)
+                ShowPresentation(controller.Presentation);
+        }
+
+        /// <summary>
         /// Shows the Switch Language dialog and applies the selected language. If the current description
         /// language differs from the new program language, and the event has a description language matching
         /// it, offers to switch the description language too.
@@ -2968,48 +2356,11 @@ namespace PurplePen.ViewModels
         #region Localization commands
 
         /// <summary>
-        /// Executes the Translate/Add Description Language command.
-        /// </summary>
-        [RelayCommand]
-        private void AddDescriptionLanguage()
-        {
-#if !PORTING
-            DebugUI.NewLanguage newLanguageDialog = new NewLanguage(symbolDB);
-
-            if (newLanguageDialog.ShowDialog(this) == DialogResult.OK) {
-                SymbolLanguage symLanguage = new SymbolLanguage(newLanguageDialog.LanguageName, newLanguageDialog.LangId, newLanguageDialog.PluralNouns,
-                    newLanguageDialog.PluralModifiers, newLanguageDialog.GenderModifiers,
-                    newLanguageDialog.GenderModifiers ? newLanguageDialog.Genders.Split(new string[] {",", " "}, StringSplitOptions.RemoveEmptyEntries) : new string[0],
-                    newLanguageDialog.CaseModifiers,
-                    newLanguageDialog.CaseModifiers ? newLanguageDialog.Cases.Split(new string[] { ",", " " }, StringSplitOptions.RemoveEmptyEntries) : new string[0]);
-                controller.AddDescriptionLanguage(symLanguage, newLanguageDialog.CopyFromLangId);
-                controller.SetDescriptionLanguage(symLanguage.LangId);
-            }
-#endif
-        }
-
-        /// <summary>
         /// Executes the Translate/Add Translated Texts command.
         /// </summary>
         [RelayCommand]
         private async Task AddTranslatedTexts()
         {
-#if !PORTING
-            // Initialize the dialog
-            CustomSymbolText dialog = new CustomSymbolText(symbolDB, true);
-            dialog.LangId = controller.GetDescriptionLanguage();
-
-            // Show the dialog.
-            DialogResult result = dialog.ShowDialog(this);
-
-            // Apply the changes
-            if (result == DialogResult.OK) {
-                controller.AddDescriptionTexts(dialog.CustomSymbolTexts, dialog.SymbolNames);
-                controller.SetDescriptionLanguage(dialog.LangId);
-            }
-
-            dialog.Dispose();
-#else
             if (controller == null) { return; }
 
             CustomSymbolTextDialogViewModel vm = new CustomSymbolTextDialogViewModel {
@@ -3022,26 +2373,6 @@ namespace PurplePen.ViewModels
                 controller.AddDescriptionTexts(vm.CustomSymbolTexts, vm.SymbolNames);
                 controller.SetDescriptionLanguage(vm.LangId);
             }
-#endif
-        }
-
-        /// <summary>
-        /// Executes the Translate/Merge Symbols command.
-        /// </summary>
-        [RelayCommand]
-        private void MergeSymbols()
-        {
-#if !PORTING
-            OpenFileDialog openFile = new OpenFileDialog();
-            openFile.DefaultExt = ".xml";
-            if (openFile.ShowDialog() == DialogResult.OK) {
-                string filename = openFile.FileName;
-                string langId = Microsoft.VisualBasic.Interaction.InputBox("Language code to import", "Merge Symbols.xml", null, 0, 0);
-                controller.MergeSymbolsXml(filename, langId);
-            }
-
-            openFile.Dispose();
-#endif
         }
 
         #endregion // Localization commands
@@ -3053,22 +2384,6 @@ namespace PurplePen.ViewModels
         // any application state.
         [ObservableProperty]
         private bool showHiddenHelpMenus;
-
-        /// <summary>
-        /// Shows the Missing Translations debug dialog.
-        /// </summary>
-        [RelayCommand]
-        private void ShowMissingTranslations()
-        {
-#if !PORTING
-            UntranslatedSymbolTexts untranslatedSymbolTexts = new UntranslatedSymbolTexts();
-            string report = untranslatedSymbolTexts.ReportOnUntranslatedSymbolTexts(symbolDB);
-
-            DebugTextForm debugTextForm = new DebugTextForm("Missing Translations", report);
-            debugTextForm.ShowDialog(this);
-            debugTextForm.Dispose();
-#endif
-        }
 
         /// <summary>
         /// Intentional crash for testing error handling.

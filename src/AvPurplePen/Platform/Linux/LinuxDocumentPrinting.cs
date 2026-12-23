@@ -13,6 +13,7 @@
 // registered when running on Linux (see Program.cs).
 
 using PurplePen;
+using PurplePen.Graphics2D;
 using PurplePen.ViewModels;
 using System;
 using System.Collections.Generic;
@@ -61,8 +62,8 @@ namespace AvPurplePen.Platform.Linux
         /// <summary>
         /// Not supported, because PrintUsingPdf is true.
         /// </summary>
-        /// <param name="colorModel">The color model used to render the pages.</param>
-        public IPrintingTarget GetPrintingTarget(ColorModel colorModel)
+        /// <param name="colorConverter">Gives the RGB values of the colors.</param>
+        public IPrintingTarget GetPrintingTarget(IColorConverter colorConverter)
         {
             throw new NotSupportedException("Linux only supports printing using a PDF.");
         }

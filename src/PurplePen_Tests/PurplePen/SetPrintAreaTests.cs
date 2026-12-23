@@ -36,11 +36,9 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Windows.Forms;
 using System.IO;
 
 using PurplePen.MapModel;
-using PurplePen.MapView;
 
 using TestingUtils;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -257,8 +255,7 @@ namespace PurplePen.Tests
                 File.Delete(expectedOcadFiles[i]);
             }
 
-            bool success = controller.CreateOcadFiles(settings);
-            Assert.IsTrue(success, ui.output.ToString());
+            ui.MakeOcadCreation(settings).CreateOcadFiles();
 
             for (int i = 0; i < expectedOcadFiles.Length; ++i) {
                 Map newMap = new Map(new Skia_TextMetrics(), null);
@@ -278,7 +275,6 @@ namespace PurplePen.Tests
             await SetPrintArea(0, new RectangleF(-48.27457F, -133.2415F, 215.9F, 279.4F), RectangleF.FromLTRB(-250F, -110F, -170F, -10F), PrintAreaKind.OneCourse);
 
             OcadCreationSettings settings = new OcadCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("modes\\ocad_print_area");
 
             settings.CourseIds = new Id<Course>[4] { CourseId(1), CourseId(2), CourseId(4), Id<Course>.None };

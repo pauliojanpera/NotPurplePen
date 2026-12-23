@@ -514,7 +514,7 @@ namespace PurplePen.Tests
             e.allControlsPrintScale = 7500;
             e.allControlsDescKind = DescriptionKind.Text;
             e.descriptionLangId = "bg";
-            e.courseAppearance.useOcadOverprint = true;
+            e.courseAppearance.overprintMode = PurplePen.MapModel.OverprintMode.Darken;
             e.courseAppearance.numberRoboto = false;
             e.courseAppearance.itemScaling = ItemScaling.RelativeTo15000;
             e.courseAppearance.purpleColorBlend = PurpleColorBlend.UpperLowerPurple;
@@ -621,6 +621,135 @@ namespace PurplePen.Tests
             Assert.AreEqual(e, eventDB.GetEvent());
         }
 
+        // The course file keeps the overprint mode of the course appearance in its element ocad. The attribute
+        // overprint-colors is true in the modes that blend the overprint colors, as the overprint effect of earlier
+        // versions was. The attribute overprint-mode is written only in the modes that overprint-colors cannot tell, so
+        // a file in the mode None or Darken has the attributes of an earlier version.
+        [TestMethod]
+        public void CourseFileWritesAndReadsTheOverprintMode()
+        {
+            string fileName = TestUtil.GetTestFile("eventdb\\overprintmode_temp.xml");
+            (OverprintMode, string, string)[] cases = {
+                (OverprintMode.None, "false", null),
+                (OverprintMode.ByPaletteColor, "false", "by-palette-color"),
+                (OverprintMode.Darken, "true", null),
+                (OverprintMode.Multiply, "true", "multiply"),
+            };
+
+            foreach ((OverprintMode mode, string overprintColors, string overprintMode) in cases) {
+                UndoMgr undomgr = new UndoMgr(5);
+                EventDB eventDB = new EventDB(undomgr);
+                Event e = new Event();
+                e.title = "Overprint";
+                e.courseAppearance.overprintMode = mode;
+                undomgr.BeginCommand(198, "change event");
+                eventDB.ChangeEvent(e);
+                undomgr.EndCommand(198);
+                eventDB.Save(fileName);
+
+                XmlElement ocad = ReadOcadElement(fileName);
+                Assert.AreEqual(overprintColors, ocad.GetAttribute("overprint-colors"), $"overprint-colors in the mode {mode}");
+                Assert.AreEqual(overprintMode != null, ocad.HasAttribute("overprint-mode"), $"overprint-mode in the mode {mode}");
+                if (overprintMode != null)
+                    Assert.AreEqual(overprintMode, ocad.GetAttribute("overprint-mode"), $"overprint-mode in the mode {mode}");
+
+                undomgr.Clear();
+                eventDB = new EventDB(undomgr);
+                eventDB.Load(fileName);
+                Assert.AreEqual(mode, eventDB.GetEvent().courseAppearance.overprintMode, $"the mode {mode} read back");
+            }
+        }
+
+        // A course file of an earlier version has only the attribute overprint-colors, which gives Darken or None. A
+        // file whose attribute overprint-mode names no overprint mode is read in the same way.
+        [TestMethod]
+        public void CourseFileWithoutAnOverprintModeIsReadByItsOverprintEffect()
+        {
+            Assert.AreEqual(OverprintMode.Darken, LoadEvent(TestUtil.GetTestFile("courseprinting\\Overprint test.ppen")).courseAppearance.overprintMode,
+                            "a file of an earlier version with overprint-colors=\"true\"");
+            Assert.AreEqual(OverprintMode.None, LoadEvent(TestUtil.GetTestFile("variations.ppen")).courseAppearance.overprintMode,
+                            "a file of an earlier version with overprint-colors=\"false\"");
+
+            string fileName = TestUtil.GetTestFile("eventdb\\overprintmode_temp.xml");
+            (string, string, OverprintMode)[] cases = {
+                ("true", "lighten", OverprintMode.Darken),
+                ("false", "lighten", OverprintMode.None),
+                (null, null, OverprintMode.None),
+            };
+
+            foreach ((string overprintColors, string overprintMode, OverprintMode expected) in cases) {
+                UndoMgr undomgr = new UndoMgr(5);
+                EventDB eventDB = new EventDB(undomgr);
+                Event e = new Event();
+                e.title = "Overprint";
+                undomgr.BeginCommand(198, "change event");
+                eventDB.ChangeEvent(e);
+                undomgr.EndCommand(198);
+                eventDB.Save(fileName);
+
+                XmlDocument document = new XmlDocument();
+                document.Load(fileName);
+                XmlElement ocad = (XmlElement)document.SelectSingleNode("//ocad");
+                ocad.RemoveAttribute("overprint-colors");
+                if (overprintColors != null)
+                    ocad.SetAttribute("overprint-colors", overprintColors);
+                if (overprintMode != null)
+                    ocad.SetAttribute("overprint-mode", overprintMode);
+                document.Save(fileName);
+
+                Assert.AreEqual(expected, LoadEvent(fileName).courseAppearance.overprintMode,
+                                $"overprint-colors {overprintColors ?? "missing"} and overprint-mode {overprintMode ?? "missing"}");
+            }
+        }
+
+        // An earlier version of NotPurplePen kept depth reduction methods in the element depth-reduction-methods. The reading of
+        // the file skips the element, and the next save leaves it out.
+        [TestMethod]
+        public void DepthReductionMethodsOfAnEarlierVersionAreSkipped()
+        {
+            string fileName = TestUtil.GetTestFile("eventdb\\depthreductionmethods_temp.xml");
+            UndoMgr undomgr = new UndoMgr(5);
+            EventDB eventDB = new EventDB(undomgr);
+            undomgr.BeginCommand(198, "change event");
+            eventDB.ChangeEvent(new Event { title = "Methods" });
+            undomgr.EndCommand(198);
+            eventDB.Save(fileName);
+
+            XmlDocument document = new XmlDocument();
+            document.Load(fileName);
+            XmlElement methods = document.CreateElement("depth-reduction-methods");
+            methods.InnerXml = "<color name=\"Brown\" ocad-id=\"2\"><threshold-method name=\"Lines\" frequency=\"150\" angle=\"45\" spot-function=\"euclidean\"/></color>";
+            XmlNode ocad = document.SelectSingleNode("//ocad");
+            ocad.ParentNode.InsertAfter(methods, ocad);
+            document.Save(fileName);
+
+            undomgr = new UndoMgr(5);
+            eventDB = new EventDB(undomgr);
+            eventDB.Load(fileName);
+            Assert.AreEqual("Methods", eventDB.GetEvent().title);
+            eventDB.Save(fileName);
+            document.Load(fileName);
+            Assert.IsNull(document.SelectSingleNode("//depth-reduction-methods"));
+        }
+
+        // The element ocad of a course file, which keeps the attributes of the overprint mode.
+        // fileName: the course file.
+        static XmlElement ReadOcadElement(string fileName)
+        {
+            XmlDocument document = new XmlDocument();
+            document.Load(fileName);
+            return (XmlElement)document.SelectSingleNode("//ocad");
+        }
+
+        // The event of a course file.
+        // fileName: the course file.
+        static Event LoadEvent(string fileName)
+        {
+            EventDB eventDB = new EventDB(new UndoMgr(5));
+            eventDB.Load(fileName);
+            return eventDB.GetEvent();
+        }
+
         [TestMethod]
         public void RoundTripSpecials()
         {
@@ -649,7 +778,7 @@ namespace PurplePen.Tests
             sp5.color = new SpecialColor(0.2F, 0.5F, 0.3F, 0F);
             sp5.courses = new CourseDesignator[2] { Designator(2), new CourseDesignator(CourseId(3), 1) };
             sp6 = new Special(SpecialKind.Descriptions, new PointF[2] { new PointF(5, 6), new PointF(11, 6) });
-            sp6.numColumns = 2;
+            sp6.fragments[0] = new Special.DescriptionFragment(0, 2);
             sp7 = new Special(SpecialKind.Text, new PointF[2] { new PointF(8, 7), new PointF(18, 5) });
             sp7.fontName = "Courier New";
             sp7.fontBold = false;

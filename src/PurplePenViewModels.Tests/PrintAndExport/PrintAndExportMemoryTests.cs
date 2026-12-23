@@ -1,0 +1,171 @@
+// PrintAndExportMemoryTests.cs
+//
+// Tests of the last choices of the print and export dialog in the user settings.
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+using NUnit.Framework;
+using PurplePen;
+using PurplePen.MapModel;
+
+namespace PurplePenViewModels.Tests
+{
+    /// <summary>
+    /// Tests that the memory survives the file of the user settings, and which use of a route it finds.
+    /// </summary>
+    [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
+    public class PrintAndExportMemoryTests
+    {
+        private OpenEvent openEvent = null!;
+        private PrintAndExportRunner runner = null!;
+
+        /// <summary>Opens the event, which the default settings of the routes need.</summary>
+        [OneTimeSetUp]
+        public async Task OpenTheEvent()
+        {
+            openEvent = await OpenEvent.OpenAsync(new StandInPrinting(printUsingPdf: true));
+            runner = openEvent.CreateRunner();
+        }
+
+        /// <summary>Closes the event.</summary>
+        [OneTimeTearDown]
+        public void CloseTheEvent()
+        {
+            openEvent.Dispose();
+        }
+
+        /// <summary>The settings of each route and the choices of the contents are the same after a restart.</summary>
+        [Test]
+        public void MemorySurvivesARestart()
+        {
+            PrintRoute[] routes = Enum.GetValues<PrintContent>().SelectMany(runner.FindRoutes).ToArray();
+            ContentSettings contentSettings = new ContentSettings {
+                DescriptionLayout = CorePrintingCountKind.DescriptionCount, DescriptionCount = 7, DescriptionLineSize = 5.5F, DescriptionKind = DescriptionKind.SymbolsAndText,
+                PunchBoxSize = 17.5F,
+            };
+
+            PrintAndExportMemory memory = new PrintAndExportMemory();
+            foreach (PrintRoute route in routes)
+                memory.Remember(CreateRequest(route, runner.CompleteSettings(route, new RouteSettings()), contentSettings));
+            memory = SaveAndRestart(memory);
+
+            Assert.That(Describe(memory.ContentSettings), Is.EqualTo(Describe(contentSettings)));
+            foreach (PrintRoute route in routes) {
+                RouteSettings expected = runner.CompleteSettings(route, new RouteSettings());
+                expected.Copies = null;
+                expected.FileName = null;
+                Assert.That(Describe(memory.FindSettings(route)), Is.EqualTo(Describe(expected)), route.Template.Content + " " + route.Id);
+            }
+        }
+
+        /// <summary>The file of the settings names the formats of the map files and the values of the enumerations by identifiers.</summary>
+        [Test]
+        public void SettingsFileHasIdentifiers()
+        {
+            PrintAndExportMemory memory = new PrintAndExportMemory();
+            PrintRoute route = FindRoute(PrintContent.Courses, "map-file");
+            memory.Remember(CreateRequest(route, new RouteSettings { MapFileFormat = new MapFileFormat(MapFileFormatKind.OpenMapper, OpenMapperSubKind.XMap, 9), Folder = OutputFolder.MapFile }));
+            Assert.That(SaveAndRestart(memory).FindSettings(route).MapFileFormat, Is.EqualTo(new MapFileFormat(MapFileFormatKind.OpenMapper, OpenMapperSubKind.XMap, 9)));
+
+            JsonNode use = UserSettings.Current.PrintAndExportMemory["Uses"]![0]!;
+            Assert.That(use["Content"]!.GetValue<string>(), Is.EqualTo("courses"));
+            Assert.That(use["Destination"]!.GetValue<string>(), Is.EqualTo("file:map-file"));
+            Assert.That(use["Route"]!.GetValue<string>(), Is.EqualTo("map-file"));
+            Assert.That(use["Settings"]!["MapFileFormat"]!.GetValue<string>(), Is.EqualTo("xmap-9"));
+            Assert.That(use["Settings"]!["Folder"]!.GetValue<string>(), Is.EqualTo("map-file"));
+            Assert.That(use["Settings"]!["XmlVersion"], Is.Null);
+        }
+
+        /// <summary>The numbers of copies are not remembered.</summary>
+        [Test]
+        public void CopiesAreNotRemembered()
+        {
+            PrintAndExportMemory memory = new PrintAndExportMemory();
+            PrintRoute route = FindRoute(PrintContent.Courses, "system-raster");
+            PrintAndExportRequest request = CreateRequest(route, new RouteSettings { Copies = 4 }, new ContentSettings { PunchCardCopies = 4 });
+            memory.Remember(request);
+
+            Assert.That(memory.FindSettings(route).Copies, Is.Null);
+            Assert.That(memory.ContentSettings.PunchCardCopies, Is.EqualTo(1));
+            Assert.That(request.RouteSettings.Copies, Is.EqualTo(4), "the request does not change");
+            Assert.That(request.ContentSettings.PunchCardCopies, Is.EqualTo(4));
+        }
+
+        /// <summary>The last route among some is the one that was used last, and each route has one use.</summary>
+        [Test]
+        public void LastUsedRouteIsFound()
+        {
+            PrintAndExportMemory memory = new PrintAndExportMemory();
+            PrintRoute pdf = FindRoute(PrintContent.Courses, "pdf-file"), svg = FindRoute(PrintContent.Courses, "svg-file"), descriptions = FindRoute(PrintContent.Descriptions, "pdf-file");
+            Assert.That(memory.FindLastUsed(new[] { pdf, svg }), Is.Null);
+
+            memory.Remember(CreateRequest(pdf, new RouteSettings { FileNamePrefix = "first" }));
+            memory.Remember(CreateRequest(svg, new RouteSettings()));
+            memory.Remember(CreateRequest(descriptions, new RouteSettings()));
+            Assert.That(memory.FindLastUsed(new[] { pdf, svg }), Is.EqualTo(svg));
+
+            memory.Remember(CreateRequest(pdf, new RouteSettings { FileNamePrefix = "second" }));
+            Assert.That(memory.FindLastUsed(new[] { pdf, svg }), Is.EqualTo(pdf));
+            Assert.That(memory.FindLastUsed(new[] { svg, descriptions }), Is.EqualTo(descriptions));
+            Assert.That(memory.FindSettings(pdf).FileNamePrefix, Is.EqualTo("second"));
+            Assert.That(memory.Uses, Has.Count.EqualTo(3));
+        }
+
+        /// <summary>User settings with a memory that cannot be read give an empty memory, and keep the other settings.</summary>
+        /// <param name="memory">The memory in the file.</param>
+        [TestCase("\"text\"")]
+        [TestCase("{ \"Uses\": [ { \"Content\": \"stickers\" } ] }")]
+        [TestCase("{ \"Uses\": [ { \"Content\": \"courses\", \"Settings\": { \"MapFileFormat\": \"ocad\" } } ] }")]
+        [TestCase("null")]
+        public void UnreadableMemoryIsEmpty(string memory)
+        {
+            UserSettings.Current.LiveloxSettings = "livelox";
+            UserSettings.Current.PrintAndExportMemory = JsonNode.Parse(memory);
+            UserSettings.Current.Save();
+            openEvent.RestartUserSettings();
+
+            Assert.That(PrintAndExportMemory.ReadFrom(UserSettings.Current).Uses, Is.Empty);
+            Assert.That(UserSettings.Current.LiveloxSettings, Is.EqualTo("livelox"));
+        }
+
+        private PrintRoute FindRoute(PrintContent content, string id)
+        {
+            return runner.FindRoutes(content).Single(route => route.Id == id);
+        }
+
+        private static PrintAndExportRequest CreateRequest(PrintRoute route, RouteSettings settings, ContentSettings? contentSettings = null)
+        {
+            return new PrintAndExportRequest {
+                Content = route.Template.Content, ContentSettings = contentSettings ?? new ContentSettings(),
+                Destination = route.Destination.Id, Route = route.Id, RouteSettings = settings,
+            };
+        }
+
+        // Writes a memory into the file of the user settings, and reads it as the application does after a restart.
+        private PrintAndExportMemory SaveAndRestart(PrintAndExportMemory memory)
+        {
+            memory.WriteTo(UserSettings.Current);
+            UserSettings.Current.Save();
+            openEvent.RestartUserSettings();
+            return PrintAndExportMemory.ReadFrom(UserSettings.Current);
+        }
+
+        // Describes settings by their properties.
+        private static IEnumerable<string> Describe(object settings)
+        {
+            return settings.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance).Select(property => property.Name + " = " + DescribeValue(property.GetValue(settings))).ToArray();
+
+            string DescribeValue(object? value) => value switch {
+                PrintingPaperSizeWithMargins paper => string.Join(" ", paper.PaperSize.Name, paper.PaperSize.SizeInHundreths, paper.MarginSize.LeftInHundreths, paper.MarginSize.TopInHundreths, paper.MarginSize.RightInHundreths, paper.MarginSize.BottomInHundreths),
+                MapFileFormat format => string.Join(" ", format.kind, format.subKind, format.version),
+                _ => value?.ToString() ?? "null",
+            };
+        }
+    }
+}

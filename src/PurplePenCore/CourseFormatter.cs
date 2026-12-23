@@ -89,8 +89,10 @@ namespace PurplePen
             // Go through all the specials in the view and process them to create course objects
             foreach(Id<Special> specialId in courseView.SpecialIds) {
                 courseObj = CreateSpecial(eventDB, courseView, courseObjRatio, appearance, specialId, layer);
-                if (courseObj != null)
+                if (courseObj != null) {
+                    courseObj.SetKey(CourseObjRole.Special, specialId.id);
                     courseLayout.AddCourseObject(courseObj);
+                }
             }
 
             // Go through all the descriptions in the view and process them to create course objects
@@ -98,9 +100,8 @@ namespace PurplePen
             {
                 foreach (CourseView.DescriptionView descriptionView in courseView.DescriptionViews) {
                     // The layer depends on "descriptions in purple" setting in the course appearance.
-                    courseObj = CreateDescriptionSpecial(eventDB, symbolDB, descriptionView, appearance.descriptionsPurple ? layer : CourseLayer.Descriptions);
-                    if (courseObj != null)
-                        courseLayout.AddCourseObject(courseObj);
+                    foreach (DescriptionCourseObj descriptionObj in CreateDescriptionFragmentCourseObjects(eventDB, symbolDB, descriptionView, appearance.descriptionsPurple ? layer : CourseLayer.Descriptions))
+                        courseLayout.AddCourseObject(descriptionObj);
                 }
             }
 
@@ -117,6 +118,7 @@ namespace PurplePen
                     courseObj = CreateCourseObject(eventDB, courseView.Kind, courseObjRatio, appearance, courseView.CircleGapScale(appearance), controlView, angleOut);
                     if (courseObj != null) {
                         courseObj.layer = layer;
+                        courseObj.SetKey(CourseObjRole.Control, controlView.controlId.id, controlView.courseControlIds[0].id);
                         courseLayout.AddCourseObject(courseObj);
                     }
 
@@ -131,6 +133,7 @@ namespace PurplePen
 
                         if (courseObj != null) {
                             courseObj.layer = layer;
+                            courseObj.SetKey(CourseObjRole.Label, controlView.controlId.id, controlView.courseControlIds[0].id);
                             courseLayout.AddCourseObject(courseObj);
                         }
                     }
@@ -156,8 +159,11 @@ namespace PurplePen
 
             // Add any additional controls
             foreach (Id<CourseControl> extraCourseControl in courseView.ExtraCourseControls) {
-                courseLayout.AddCourseObject(CreateCourseObject(eventDB, courseView.Kind, courseObjRatio, appearance, courseView.CircleGapScale(appearance),
-                                                                eventDB.GetCourseControl(extraCourseControl).control, extraCourseControl, false, double.NaN));
+                Id<ControlPoint> extraControl = eventDB.GetCourseControl(extraCourseControl).control;
+                courseObj = CreateCourseObject(eventDB, courseView.Kind, courseObjRatio, appearance, courseView.CircleGapScale(appearance),
+                                               extraControl, extraCourseControl, false, double.NaN);
+                courseObj.SetKey(CourseObjRole.ExtraCourseControl, extraControl.id, extraCourseControl.id);
+                courseLayout.AddCourseObject(courseObj);
             }
 
             // No go through each control again and add an automatically placed number/code to each. We do this last so that the placement
@@ -177,6 +183,7 @@ namespace PurplePen
 
                         if (courseObj != null) {
                             courseObj.layer = layer;
+                            courseObj.SetKey(CourseObjRole.Label, controlView.controlId.id, controlView.courseControlIds[0].id);
                             courseLayout.AddCourseObject(courseObj);
                         }
                     }
@@ -607,8 +614,10 @@ namespace PurplePen
             return courseObj;
         }
 
-        // Create the course objects associated with this special. Assign the given layer to it.
-        static CourseObj CreateDescriptionSpecial(EventDB eventDB, SymbolDB symbolDB, CourseView.DescriptionView descriptionView, CourseLayer layer)
+        // Create the course objects associated with this descriptions special: one for each
+        // fragment it has been split into, showing the description lines that begin there.
+        // Assign the given layer to them.
+        static IEnumerable<DescriptionCourseObj> CreateDescriptionFragmentCourseObjects(EventDB eventDB, SymbolDB symbolDB, CourseView.DescriptionView descriptionView, CourseLayer layer)
         {
             Special special = eventDB.GetSpecial(descriptionView.SpecialId);
             Debug.Assert(special.kind == SpecialKind.Descriptions);
@@ -616,10 +625,29 @@ namespace PurplePen
             DescriptionKind descKind;
             bool columnHScore;
             DescriptionLine[] description = GetCourseDescription(eventDB, symbolDB, descriptionView.CourseDesignator, out descKind, out columnHScore);
-            CourseObj courseObj = new DescriptionCourseObj(descriptionView.SpecialId, special.locations[0], (float)Geometry.Distance(special.locations[0], special.locations[1]), 
-                                                          symbolDB, description, descKind, columnHScore, special.numColumns);
-            courseObj.layer = layer;
-            return courseObj;
+
+            for (int i = 0; i < special.fragments.Count; ++i) {
+                int startLine = special.fragments[i].startLine;
+                if (startLine >= description.Length)
+                    continue;           // The description has grown shorter since it was split here.
+
+                int endLine = (i + 1 < special.fragments.Count) ? Math.Min(special.fragments[i + 1].startLine, description.Length) : description.Length;
+                DescriptionLine[] fragmentLines = new DescriptionLine[endLine - startLine];
+                Array.Copy(description, startLine, fragmentLines, 0, fragmentLines.Length);
+
+                PointF topLeft = special.locations[2 * i];
+                float cellSize = (float) Geometry.Distance(topLeft, special.locations[2 * i + 1]);
+                DescriptionCourseObj courseObj = new DescriptionCourseObj(descriptionView.SpecialId, topLeft, cellSize,
+                                                                          symbolDB, fragmentLines, descKind, columnHScore, special.fragments[i].numColumns, startLine);
+                courseObj.layer = layer;
+                // The first fragment has the key of the description. A fragment split off it adds the line it begins
+                // on, which stays as fragments before it are split or joined.
+                if (startLine == 0)
+                    courseObj.SetKey(CourseObjRole.Description, descriptionView.SpecialId.id);
+                else
+                    courseObj.SetKey(CourseObjRole.Description, descriptionView.SpecialId.id, startLine);
+                yield return courseObj;
+            }
         }
 
         // Return the description and description kind for a given CourseView.
@@ -792,13 +820,20 @@ namespace PurplePen
                 isFlagged.Add(flagging == FlaggingKind.All);
             }
 
-            // Create course objects for this leg from the paths/isFlagged lists.
+            // Create course objects for this leg from the paths/isFlagged lists. The key of a whole leg stays when its
+            // flagging changes, and a leg that is flagged in part has a beginning and an end.
             List<CourseObj> objs = new List<CourseObj>();
+            Id<CourseControl> courseControlId2 = controlView2.courseControlIds[0];
             for (int i = 0; i < paths.Count; ++i) {
+                CourseObj legObj;
                 if (isFlagged[i]) 
-                    objs.Add(new FlaggedLegCourseObj(controlView1.controlId, courseControlId1, controlView2.courseControlIds[0], courseObjRatio, appearance, paths[i], gapsList[i]));
+                    legObj = new FlaggedLegCourseObj(controlView1.controlId, courseControlId1, courseControlId2, courseObjRatio, appearance, paths[i], gapsList[i]);
                 else
-                    objs.Add(new LegCourseObj(controlView1.controlId, courseControlId1, controlView2.courseControlIds[0], courseObjRatio, appearance, paths[i], gapsList[i]));
+                    legObj = new LegCourseObj(controlView1.controlId, courseControlId1, courseControlId2, courseObjRatio, appearance, paths[i], gapsList[i]);
+
+                CourseObjRole role = (paths.Count == 1) ? CourseObjRole.Leg : ((i == 0) ? CourseObjRole.LegBeginning : CourseObjRole.LegEnd);
+                legObj.SetKey(role, courseControlId1.id, courseControlId2.id);
+                objs.Add(legObj);
             }
 
             // If there is a map issue point along the leg, draw it.
@@ -806,9 +841,11 @@ namespace PurplePen
             // and weird things happen otherwise.
             if (leg != null && leg.flagging == FlaggingKind.IssuePointMiddle) {
                 float angleOfIssuePoint = legPath.TangentAngleAtPoint(leg.flagStartStop) + 90.0F;
-                objs.Add(new MapIssueCourseObj(Id<ControlPoint>.None, Id<CourseControl>.None, courseObjRatio, appearance,
+                CourseObj issuePointObj = new MapIssueCourseObj(Id<ControlPoint>.None, Id<CourseControl>.None, courseObjRatio, appearance,
                                 angleOfIssuePoint, leg.flagStartStop,
-                                MapIssueCourseObj.RenderStyle.WithoutTail));
+                                MapIssueCourseObj.RenderStyle.WithoutTail);
+                issuePointObj.SetKey(CourseObjRole.LegMapIssuePoint, courseControlId1.id, courseControlId2.id);
+                objs.Add(issuePointObj);
             }
 
             return objs;

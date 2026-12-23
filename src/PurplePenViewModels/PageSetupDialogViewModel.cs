@@ -79,9 +79,9 @@ namespace PurplePen.ViewModels
         {
             get
             {
-                // FindPaperSize matches the portrait dimensions to a standard size
-                // (preserving its name); applying the Landscape flag rotates it.
-                PrintingPaperSize portraitSize = FindPaperSize(PaperWidth, PaperHeight);
+                // A standard size with the portrait dimensions preserves its name;
+                // applying the Landscape flag rotates it.
+                PrintingPaperSize portraitSize = PrintingStandards.FindStandardPaperSize(PaperWidth, PaperHeight) ?? new PrintingPaperSize(PaperWidth, PaperHeight);
                 PrintingPaperSize paperSize = new PrintingPaperSize(Landscape, portraitSize);
                 PrintingMarginSize marginSize = new PrintingMarginSize(
                     PaperMarginLeft, PaperMarginTop, PaperMarginRight, PaperMarginBottom);
@@ -104,23 +104,6 @@ namespace PurplePen.ViewModels
                 PaperMarginRight = (int)Math.Round(marginSize.RightInHundreths);
                 PaperMarginBottom = (int)Math.Round(marginSize.BottomInHundreths);
             }
-        }
-
-        /// <summary>
-        /// Returns the standard paper size whose (portrait) dimensions match the
-        /// given width and height (in hundredths of an inch), so the standard name
-        /// is preserved; falls back to a "Custom" size when nothing matches.
-        /// </summary>
-        private static PrintingPaperSize FindPaperSize(int widthInHundreths, int heightInHundreths)
-        {
-            foreach (PrintingPaperSize ps in PrintingStandards.StandardPaperSizes) {
-                if ((int)Math.Round(ps.SizeInHundreths.Width) == widthInHundreths &&
-                    (int)Math.Round(ps.SizeInHundreths.Height) == heightInHundreths) {
-                    return ps;
-                }
-            }
-
-            return new PrintingPaperSize(widthInHundreths, heightInHundreths);
         }
     }
 }

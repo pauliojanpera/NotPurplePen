@@ -20,14 +20,12 @@ namespace AvPurplePen
     class CacheableMapDisplay : IThreadsafeSkiaDrawing, IDisposable
     {
         IMapDisplay mapDisplay;
-        IColorConverter colorConverter;
         RectangleF bounds;
 
-        public CacheableMapDisplay(IMapDisplay mapDisplay, IColorConverter colorConverter)
+        public CacheableMapDisplay(IMapDisplay mapDisplay)
         {
             this.mapDisplay = mapDisplay;
             mapDisplay.Changed += MapDisplay_Changed;
-            this.colorConverter = colorConverter;
             bounds = mapDisplay.Bounds;
         }
 
@@ -43,7 +41,7 @@ namespace AvPurplePen
             canvas.Clear(SKColors.White);
 
             if (mapDisplay != null) {
-                using (IGraphicsTarget grTarget = new Skia_GraphicsTarget(canvas, false, colorConverter)) {
+                using (IGraphicsTarget grTarget = new Skia_GraphicsTarget(canvas, false, mapDisplay.ColorConverter)) {
                     mapDisplay.Draw(grTarget, Conv.ToRectangleF(rectToDraw), minResolution, () => cancelToken.ThrowIfCancellationRequested());
                 }
             }

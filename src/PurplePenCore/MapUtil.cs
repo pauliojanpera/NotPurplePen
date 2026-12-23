@@ -89,11 +89,18 @@ namespace PurplePen
 
     public static class FindPurple
     {
+        // The hue, the saturation and the value by which a color of a map is recognized. The share of black adds to the share of each
+        // other process colorant, so they are not those of the RGB value of the color (DisplayColorConverter.ToRgb).
+        private static void GetHsvOfShares(float cyan, float magenta, float yellow, float black, out float h, out float s, out float v)
+        {
+            ColorConverter.RgbToHsv(Math.Max(0, 1 - (cyan + black)), Math.Max(0, 1 - (magenta + black)), Math.Max(0, 1 - (yellow + black)), out h, out s, out v);
+        }
+
         // Determine if a color is actually some shade of purple.
         public static bool IsPurple(float cyan, float magenta, float yellow, float black)
         {
             float h, s, v;
-            ColorConverter.CmykToHsv(cyan, magenta, yellow, black, out h, out s, out v);
+            GetHsvOfShares(cyan, magenta, yellow, black, out h, out s, out v);
             return (h >= 0.70 && h <= 0.95 && s >= 0.5 && v >= 0.50);
         }
 
@@ -101,7 +108,7 @@ namespace PurplePen
         public static bool IsSolidGreen(float cyan, float magenta, float yellow, float black)
         {
             float h, s, v;
-            ColorConverter.CmykToHsv(cyan, magenta, yellow, black, out h, out s, out v);
+            GetHsvOfShares(cyan, magenta, yellow, black, out h, out s, out v);
             return (h >= 0.20 && h <= 0.45 && s >= 0.7 && v >= 0.50);
         }
 
@@ -252,6 +259,31 @@ namespace PurplePen
             }
         }
 
+
+        // The palette color of the map whose color is the purple of the courses, as GetPurpleColor finds it, or null when
+        // the purple does not come from the map: when the course appearance gives its own purple, or the map has no purple.
+        // mapDisplay: the map display, or null.
+        // courseAppearance: the course appearance, or null.
+        public static SymColor GetMapPurpleColor(MapDisplay mapDisplay, CourseAppearance courseAppearance)
+        {
+            if (courseAppearance != null && !courseAppearance.useDefaultPurple)
+                return null;
+            if (mapDisplay == null)
+                return null;
+            return FindClosestToIofPurple(mapDisplay.GetMapColors());
+        }
+
+        // Give the purple of the main course of a course layout, and its lower purple, the ink of the spot colorants of
+        // plate printing of the purple of the map when the purple comes from the map (GetMapPurpleColor), so that in the
+        // palette stack the purples of the courses and that of the map are the same spot colorants. A purple without such
+        // an ink needs nothing: the purple of the courses has its CMYK value.
+        // layout: the course layout.
+        // mapDisplay: the map display, or null.
+        // courseAppearance: the course appearance, or null.
+        public static void SetPurpleInks(CourseLayout layout, MapDisplay mapDisplay, CourseAppearance courseAppearance)
+        {
+            layout.SetLayerInks(CourseLayer.MainCourse, GetMapPurpleColor(mapDisplay, courseAppearance));
+        }
 
         // Get the purple color to use for display, taking into account the user preferences in courseAppearance, the map loaded into the mapDisplay, 
         // and the default purple if none of those provide a color. MapDisplay and courseAppearance can be null, in which case they won't be used.

@@ -44,8 +44,8 @@ namespace PurplePen
             PointF offsetTextLocation = new PointF(textLocation.X + offset, textLocation.Y + offset);
 
             object brushGray = new object(), brushColor = new object();
-            g.CreateSolidBrush(brushGray, CmykColor.FromColor(Color.Gray));
-            g.CreateSolidBrush(brushColor, CmykColor.FromColor(color));
+            g.CreateSolidBrush(brushGray, RgbColor.FromColor(Color.Gray));
+            g.CreateSolidBrush(brushColor, RgbColor.FromColor(color));
 
             g.DrawText(text, fontKey, brushGray, offsetTextLocation);
             g.DrawText(text, fontKey, brushColor, textLocation);

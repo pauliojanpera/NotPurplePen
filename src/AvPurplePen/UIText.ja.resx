@@ -124,9 +124,6 @@
   <data name="AboutForm_copyrightLabel_Text" xml:space="preserve">
     <value>Copyright © by Peter Golde</value>
   </data>
-  <data name="AboutForm_freeLabel_Text" xml:space="preserve">
-    <value>NotPurplePen はフリーソフトです。複製・再配布は自由です。</value>
-  </data>
   <data name="AboutForm_disclaimerLabel_Text" xml:space="preserve">
     <value>本ソフトウェアは、著作権者およびコントリビューターによって「現状のまま」提供されており、明示黙示を問わず、商業的な使用可能性、および特定の目的に対する適合性に関する暗黙の保証も含め、またそれに限定されない、いかなる保証もありません。</value>
   </data>
@@ -134,9 +131,6 @@
     <value>OK</value>
   </data>
   <data name="InitialScreen_okButton_Text" xml:space="preserve">
-    <value>OK</value>
-  </data>
-  <data name="LicenseForm_okButton_Text" xml:space="preserve">
     <value>OK</value>
   </data>
   <data name="MissingFonts_okButton_Text" xml:space="preserve">
@@ -147,9 +141,6 @@
   </data>
   <data name="AboutForm_creditsButton_Text" xml:space="preserve">
     <value>クレジット</value>
-  </data>
-  <data name="AboutForm_licenseButton_Text" xml:space="preserve">
-    <value>ライセンスをすべて表示</value>
   </data>
   <data name="AboutForm_Text" xml:space="preserve">
     <value>NotPurplePen について</value>
@@ -1117,6 +1108,30 @@
   <data name="PrintCourses_comboBoxColorModel_Items2" xml:space="preserve">
     <value>CMYK</value>
   </data>
+  <data name="CreateImageFiles_comboBoxPrintBaseMap_Items" xml:space="preserve">
+    <value>コースと地図</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_comboBoxPrintBaseMap_Items" xml:space="preserve">
+    <value>コースと地図</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreateImageFiles_comboBoxPrintBaseMap_Items1" xml:space="preserve">
+    <value>コースのみ</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_comboBoxPrintBaseMap_Items1" xml:space="preserve">
+    <value>コースのみ</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreateImageFiles_labelPrintBaseMap_Text" xml:space="preserve">
+    <value>内容:</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_labelPrintBaseMap_Text" xml:space="preserve">
+    <value>内容:</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
   <data name="CreateImageFiles_outputGroupBox_Text" xml:space="preserve">
     <value>出力</value>
   </data>
@@ -1358,7 +1373,7 @@
     <value>既存のイベントを開く...</value>
   </data>
   <data name="InitialScreen_label1_Text" xml:space="preserve">
-    <value>NotPurplePen はフリーソフトです。複製・再配布は自由です。NotPurplePen の開発は皆様の寄付のみで支えられています。</value>
+    <value>NotPurplePen の開発は皆様の寄付のみで支えられています。</value>
   </data>
   <data name="InitialScreen_donationLink_Text" xml:space="preserve">
     <value>寄付する</value>
@@ -1374,12 +1389,6 @@
   </data>
   <data name="LegAssignmentsDialog_linkLabel_Text" xml:space="preserve">
     <value>詳細情報...</value>
-  </data>
-  <data name="LicenseForm_bsdLicenseLinkLabel_Text" xml:space="preserve">
-    <value>NotPurplePen は BSD ライセンスの下で提供されています。</value>
-  </data>
-  <data name="LicenseForm_Text" xml:space="preserve">
-    <value>NotPurplePen ライセンス</value>
   </data>
   <data name="LinePropertiesDialog_buttonChangeColor_Text" xml:space="preserve">
     <value> 色を変更...</value>
@@ -2015,7 +2024,8 @@
     <value>フォルダ '{0}' を作成できません。以下の理由:</value>
   </data>
   <data name="MiscText_CannotCreateOcadFiles" xml:space="preserve">
-    <value>OCAD ファイル '{0}' を作成できません。以下の理由:</value>
+    <value>OCAD ファイルを作成できません。以下の理由:</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
   </data>
   <data name="MiscText_SaveChanges" xml:space="preserve">
     <value>'{0}' への変更を保存しますか?</value>
@@ -2271,7 +2281,8 @@ OKを押し、コンピュータ上で地図ファイルのコピーを探して
     <value>ファイル '{0}' からのPDF変換の結果が読み込めませんでした</value>
   </data>
   <data name="MiscText_CannotCreatePdfs" xml:space="preserve">
-    <value>PDF '{0}' を作成できません。以下の理由:</value>
+    <value>PDF を作成できません。以下の理由:</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
   </data>
   <data name="MiscText_UserDefined" xml:space="preserve">
     <value>ユーザ定義</value>
@@ -2994,13 +3005,15 @@ OKを押し、コンピュータ上で地図ファイルのコピーを探して
     <value>テキスト行</value>
   </data>
   <data name="SelectionDescriptionText_TextLine_AboveAllCourses" xml:space="preserve">
-    <value>{0} の上に表示、(0} を含む全てのコース</value>
+    <value>{0} の上に表示、{0} を含む全てのコース</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
   </data>
   <data name="SelectionDescriptionText_TextLine_AboveThisCourse" xml:space="preserve">
     <value>{0} の上に表示、現在のコースのみ</value>
   </data>
   <data name="SelectionDescriptionText_TextLine_BelowAllCourses" xml:space="preserve">
-    <value>{0} の下に表示、(0} を含む全てのコース</value>
+    <value>{0} の下に表示、{0} を含む全てのコース</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
   </data>
   <data name="SelectionDescriptionText_TextLine_BelowThisCourse" xml:space="preserve">
     <value>{0} の下に表示、現在のコースのみ</value>
@@ -3223,5 +3236,35 @@ OKを押し、コンピュータ上で地図ファイルのコピーを探して
   </data>
   <data name="NewEventWizard_finishButton_Text" xml:space="preserve">
     <value>フィニッシュ(_F)</value>
+  </data>
+  <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
+    <value>SVGファイルを作成(_V)...</value>
+  </data>
+  <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
+    <value>地図のビットマップ:</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items" xml:space="preserve">
+    <value>各ファイルに埋め込む</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items1" xml:space="preserve">
+    <value>各ファイルの横に保存する</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items2" xml:space="preserve">
+    <value>含めない</value>
+  </data>
+  <data name="CreateSvgCourses_jpegQualityLabel_Text" xml:space="preserve">
+    <value>JPEGの画質:</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxCompress_Text" xml:space="preserve">
+    <value>ファイルを圧縮する (.svgz)</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text" xml:space="preserve">
+    <value>面のパターンと破線を個別の図形として描画する</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
+    <value>透明の分割・統合用に和集合形式で書き出す</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
+    <value>地図の内容をファイルに書き出す</value>
   </data>
 </root>

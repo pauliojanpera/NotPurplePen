@@ -50,10 +50,41 @@ namespace PurplePen
         public CourseDesignator courseDesignator;             // course to print
         public string description;           // description of course
         public RectangleF mapRectangle;      // rectangle to print in map coordinates
-        public RectangleF printRectangle;     // rectangle to print to on page, in hundredth of inch.
+        public RectangleF printRectangle;     // rectangle to print to on page, in hundredth of inch, before the turn.
         public bool landscape;                       // true if page should be printed in landscape orientation
         public PrintingPaperSize paperSize;            // the paper size for that page.
+        public bool isTurned;                  // true if the page is turned a quarter turn clockwise, from a wide page to portrait
         public bool lastPageOfCourseOrPart;    // true if last page of a course or part of course (used for pausing printing)
+
+        // The size of the page before the turn.
+        public PrintingPaperSize UnturnedSize {
+            get { return landscape ? paperSize.Flip() : paperSize; }
+        }
+
+        // The size of the page as it is printed.
+        public PrintingPaperSize PrintedSize {
+            get { return isTurned ? UnturnedSize.Flip() : UnturnedSize; }
+        }
+
+        // The rectangle to print to on the page as it is printed, in hundredths of an inch.
+        public RectangleF PrintedRectangle {
+            get { return isTurned ? Geometry.TransformRectangle(CreateTurn(), printRectangle) : printRectangle; }
+        }
+
+        // Create the transformation from map coordinates to the page as it is printed, in hundredths of an inch from its top left corner.
+        public Matrix CreateMapToPageTransform()
+        {
+            Matrix transform = Geometry.CreateInvertedRectangleTransform(mapRectangle, printRectangle);
+            if (isTurned)
+                transform.Multiply(CreateTurn(), MatrixOrder.Append);
+            return transform;
+        }
+
+        // A quarter turn clockwise: (x, y) -> (height - y, x).
+        private Matrix CreateTurn()
+        {
+            return new Matrix(0, 1, -1, 0, UnturnedSize.SizeInHundreths.Height, 0);
+        }
     }
 
     // Class to layout the printing onto pages. Used for both printing and PDF creation.
@@ -83,17 +114,17 @@ namespace PurplePen
         private SymbolDB symbolDB;
         private Controller controller;
         private CourseAppearance appearance;
-        private bool cropLargePrintArea;
+        private MapPresentation presentation;
 
-        // mapDisplay is a MapDisplay that contains the correct map. All other features of the map display need to be customized.
+        // presentation: the end product, which tells whether a large print area is cropped to one page, and whether a wide page is turned.
         public CoursePageLayout(EventDB eventDB, SymbolDB symbolDB, Controller controller,  
-                                CourseAppearance appearance, bool cropLargePrintArea)
+                                CourseAppearance appearance, MapPresentation presentation)
         {
             this.eventDB = eventDB;
             this.symbolDB = symbolDB;
             this.controller = controller;
             this.appearance = appearance;
-            this.cropLargePrintArea = cropLargePrintArea;
+            this.presentation = presentation;
         }
 
         // Layout all the pages, return the total number of pages.
@@ -153,6 +184,7 @@ namespace PurplePen
                     page.description = description;
                     page.landscape = landscape;
                     page.paperSize = paperSize;
+                    page.isTurned = presentation.IsTurned(new RectangleF(new PointF(), page.UnturnedSize.SizeInInches));
                     page.mapRectangle = new RectangleF(horizontalLayout.startMap, verticalLayout.startMap, horizontalLayout.lengthMap, verticalLayout.lengthMap);
                     page.printRectangle = new RectangleF(horizontalLayout.startPage, verticalLayout.startPage, horizontalLayout.lengthPage, verticalLayout.lengthPage);
                     pageList.Add(page);
@@ -225,7 +257,7 @@ namespace PurplePen
             paperSize = new PrintingPaperSize("Custom", printArea.pageWidth, printArea.pageHeight);
             margins = printArea.pageMargins;
 
-            if (cropLargePrintArea) {
+            if (presentation.CropsLargePrintArea) {
                 // Crop the print area to a single page, portrait or landscape.
                 // Try to keep CourseObjects in view as much as possible.
                 CourseLayout layout = new CourseLayout();

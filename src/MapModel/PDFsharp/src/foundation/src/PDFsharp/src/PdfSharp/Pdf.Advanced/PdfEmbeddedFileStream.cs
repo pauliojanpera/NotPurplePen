@@ -35,6 +35,8 @@ namespace PdfSharp.Pdf.Advanced
             Elements.SetObject(Keys.Params, objParams);
 
             Stream = new PdfStream(_data, this);
+            if (!_document.Options.NoCompression)
+                Stream.Zip();
         }
 
         /// <summary>
