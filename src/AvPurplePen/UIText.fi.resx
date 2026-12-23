@@ -1715,31 +1715,31 @@
   <data name="MainFrame_mapQualityMenu_Text" xml:space="preserve">
     <value>Kartan _laatu</value>
   </data>
-  <data name="MainFrame_endProductMenu_Text" xml:space="preserve">
-    <value>Lopputuote</value>
+  <data name="MainFrame_presentationMenu_Text" xml:space="preserve">
+    <value>Esitystapa</value>
   </data>
-  <data name="MainFrame_editEndProductMenu_Text" xml:space="preserve">
-    <value>Muokkaa lopputuotetta...</value>
+  <data name="MainFrame_editPresentationMenu_Text" xml:space="preserve">
+    <value>Muokkaa esitystapaa...</value>
   </data>
-  <data name="MainFrame_newEndProductMenu_Text" xml:space="preserve">
-    <value>Uusi lopputuote...</value>
+  <data name="MainFrame_newPresentationMenu_Text" xml:space="preserve">
+    <value>Uusi esitystapa...</value>
   </data>
   <data name="MainFrame_unidentifiedMapColors" xml:space="preserve">
     <value>Tunnistamattomia karttavärejä: {0}</value>
   </data>
-  <data name="EndProduct_display" xml:space="preserve">
+  <data name="Presentation_display" xml:space="preserve">
     <value>Näyttö</value>
   </data>
-  <data name="EndProduct_plate-printing" xml:space="preserve">
+  <data name="Presentation_plate-printing" xml:space="preserve">
     <value>Levypaino</value>
   </data>
-  <data name="EndProduct_screened-laser-printing" xml:space="preserve">
+  <data name="Presentation_screened-laser-printing" xml:space="preserve">
     <value>Typistetty lasertulostus</value>
   </data>
-  <data name="EndProduct_published-image" xml:space="preserve">
+  <data name="Presentation_published-image" xml:space="preserve">
     <value>Julkaisu: JPEG</value>
   </data>
-  <data name="EndProduct_published-pdf" xml:space="preserve">
+  <data name="Presentation_published-pdf" xml:space="preserve">
     <value>Julkaisu: PDF</value>
   </data>
   <data name="MainFrame_colorantsMenu_Text" xml:space="preserve">
@@ -4108,10 +4108,10 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
     <value>{0}: {1}</value>
   </data>
   <data name="PrintAndExport_presentationGroup" xml:space="preserve">
-    <value>Lopputuote</value>
+    <value>Esitystapa</value>
   </data>
   <data name="PrintAndExport_presentationInfo" xml:space="preserve">
-    <value>Lopputuote näkyy kartassa. Se valitaan ja sitä muokataan Näytä-valikon kohdassa Lopputuote.</value>
+    <value>Esitystapa näkyy kartassa. Se valitaan ja sitä muokataan Näytä-valikon kohdassa Esitystapa.</value>
   </data>
   <data name="PrintAndExport_croppedPrintArea" xml:space="preserve">
     <value>Suuri tulostusalue rajattu yhdelle sivulle</value>
@@ -4120,7 +4120,7 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
     <value>Suuri tulostusalue jaettu sivuille</value>
   </data>
   <data name="PrintAndExport_unsavedPresentation" xml:space="preserve">
-    <value>Kartassa näkyy lopputuotteen muutoksia, joita ei ole tallennettu. Tallenna ne ennen esiasetusta.</value>
+    <value>Kartassa näkyy esitystavan muutoksia, joita ei ole tallennettu. Tallenna ne ennen esiasetusta.</value>
   </data>
   <data name="PrintAndExport_effect_PrintInRgb" xml:space="preserve">
     <value>painetun näköiset värit RGB:nä</value>
@@ -4261,13 +4261,13 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
     <value>{0} + {1}</value>
   </data>
   <data name="MapPresentationDialog_Text" xml:space="preserve">
-    <value>Lopputuote: {0}</value>
+    <value>Esitystapa: {0}</value>
   </data>
   <data name="MapPresentationDialog_nameLabel_Text" xml:space="preserve">
     <value>Nimi:</value>
   </data>
   <data name="MapPresentationDialog_nameIsUsed" xml:space="preserve">
-    <value>Toisella lopputuotteella on tämä nimi.</value>
+    <value>Toisella esitystavalla on tämä nimi.</value>
   </data>
   <data name="MapPresentationDialog_mediumLabel_Text" xml:space="preserve">
     <value>Esitysmuoto:</value>

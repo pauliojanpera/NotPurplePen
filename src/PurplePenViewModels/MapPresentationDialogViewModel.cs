@@ -1,6 +1,6 @@
 // MapPresentationDialogViewModel.cs
 //
-// The dialog End Product: the choices of an end product, which the map view shows as the user changes them.
+// The dialog Presentation: the choices of a presentation, which the map view shows as the user changes them.
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -14,7 +14,7 @@ using System.Windows.Input;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// A shade table that an end product can have.
+    /// A shade table that a presentation can have.
     /// </summary>
     public sealed class ShadeTableOption : ObservableObject
     {
@@ -58,14 +58,14 @@ namespace PurplePen.ViewModels
     }
 
     /// <summary>
-    /// The view model of the dialog End Product, which changes the selected end product or makes a new one. The map view shows each
-    /// change at once, and Save keeps the changes in the end products of the user settings.
+    /// The view model of the dialog Presentation, which changes the selected presentation or makes a new one. The map view shows each
+    /// change at once, and Save keeps the changes in the presentations of the user settings.
     /// </summary>
     public partial class MapPresentationDialogViewModel : ViewModelBase
     {
         private readonly MapPresentations presentations;
         private readonly Action<MapPresentation> show;
-        private MapPresentation? saved;     // The end product without the changes, or null for a new one.
+        private MapPresentation? saved;     // The presentation without the changes, or null for a new one.
 
         /// <summary>
         /// Creates the view model of a dialog that shows nothing in a map, for the designer.
@@ -75,10 +75,10 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Creates the view model, with the selected end product.
+        /// Creates the view model, with the selected presentation.
         /// </summary>
-        /// <param name="presentations">The end products.</param>
-        /// <param name="show">Shows an end product in the map view.</param>
+        /// <param name="presentations">The presentations.</param>
+        /// <param name="show">Shows a presentation in the map view.</param>
         public MapPresentationDialogViewModel(MapPresentations presentations, Action<MapPresentation> show)
         {
             this.presentations = presentations;
@@ -94,31 +94,31 @@ namespace PurplePen.ViewModels
         [ObservableProperty]
         private bool isBlocked;
 
-        /// <summary>The end product with the changes of the user.</summary>
+        /// <summary>The presentation with the changes of the user.</summary>
         [ObservableProperty]
         private MapPresentation presentation;
 
-        /// <summary>Whether the end product has changes that the user has not saved. A new one is not saved.</summary>
+        /// <summary>Whether the presentation has changes that the user has not saved. A new one is not saved.</summary>
         public bool IsChanged => Presentation != saved;
 
         /// <summary>
-        /// Names an end product: with a text of the view for one of the application, and with its own name for one of the user.
+        /// Names a presentation: with a text of the view for one of the application, and with its own name for one of the user.
         /// </summary>
-        /// <param name="presentation">The end product.</param>
+        /// <param name="presentation">The presentation.</param>
         public static TextReference NameOf(MapPresentation presentation)
         {
-            return (presentation.Id != null) ? new TextReference("EndProduct_" + presentation.Id) : TextReference.Literal(presentation.Name);
+            return (presentation.Id != null) ? new TextReference("Presentation_" + presentation.Id) : TextReference.Literal(presentation.Name);
         }
 
-        /// <summary>The title of the dialog, with the name of the end product.</summary>
+        /// <summary>The title of the dialog, with the name of the presentation.</summary>
         public TextReference Title => new TextReference("MapPresentationDialog_Text", NameOf(Presentation));
 
-        // ===== The name, which only an end product of the user has =====
+        // ===== The name, which only a presentation of the user has =====
 
-        /// <summary>Whether the end product is one of the user, whose name the user gives.</summary>
+        /// <summary>Whether the presentation is one of the user, whose name the user gives.</summary>
         public bool IsOfTheUser => Presentation.Id == null;
 
-        /// <summary>The name of an end product of the user.</summary>
+        /// <summary>The name of a presentation of the user.</summary>
         public string Name
         {
             get => Presentation.Name ?? "";
@@ -128,15 +128,15 @@ namespace PurplePen.ViewModels
             }
         }
 
-        /// <summary>The opacity of the text that tells that another end product has the name. The text keeps its place in the dialog.</summary>
+        /// <summary>The opacity of the text that tells that another presentation has the name. The text keeps its place in the dialog.</summary>
         public double UsedNameOpacity => (IsOfTheUser && IsNameUsed(Name)) ? 1.0 : 0.0;
 
         // ===== The choices. A choice can take choices away from the rows below it. =====
 
-        /// <summary>Whether the end product is on paper.</summary>
+        /// <summary>Whether the presentation is on paper.</summary>
         public bool IsPaper { get => Presentation.Medium == PresentationMedium.Paper; set => Select(value, Presentation with { Medium = PresentationMedium.Paper }); }
 
-        /// <summary>Whether the end product is on a display.</summary>
+        /// <summary>Whether the presentation is on a display.</summary>
         public bool IsDisplay { get => Presentation.Medium == PresentationMedium.Display; set => Select(value, Presentation with { Medium = PresentationMedium.Display }); }
 
         /// <summary>Whether the map has its own numbers.</summary>
@@ -178,10 +178,10 @@ namespace PurplePen.ViewModels
                 Change(edited with { DepthReductionMethods = dialog.Methods });
         }
 
-        /// <summary>Whether the end product has the base map.</summary>
+        /// <summary>Whether the presentation has the base map.</summary>
         public bool HasBaseMap { get => Presentation.HasBaseMap; set => Change(Presentation with { HasBaseMap = value }); }
 
-        /// <summary>Whether the end product has the control descriptions that the courses place on the map.</summary>
+        /// <summary>Whether the presentation has the control descriptions that the courses place on the map.</summary>
         public bool HasControlDescriptions { get => Presentation.HasControlDescriptions; set => Change(Presentation with { HasControlDescriptions = value }); }
 
         /// <summary>Whether the parts of a course with map exchanges are on one map in an export.</summary>
@@ -195,15 +195,15 @@ namespace PurplePen.ViewModels
 
         // Select the choice of a radio button. One that another radio button unchecks selects nothing.
         // isChecked: whether the radio button is checked.
-        // changed: the end product with the choice.
+        // changed: the presentation with the choice.
         private void Select(bool isChecked, MapPresentation changed)
         {
             if (isChecked)
                 Change(changed);
         }
 
-        // Change the end product, and show it in the map. A choice that does not go with that of a row above it becomes the first one of its row.
-        // changed: the end product with the change.
+        // Change the presentation, and show it in the map. A choice that does not go with that of a row above it becomes the first one of its row.
+        // changed: the presentation with the change.
         private void Change(MapPresentation changed)
         {
             if (changed.Medium == PresentationMedium.Display || (changed.MapColors == PresentationMapColors.IofColors && changed.Colorants == PresentationColorants.SpotColors))
@@ -216,7 +216,7 @@ namespace PurplePen.ViewModels
                 Show(changed);
         }
 
-        // Show an end product in the dialog and in the map.
+        // Show a presentation in the dialog and in the map.
         private void Show(MapPresentation presentation)
         {
             Presentation = presentation;
@@ -247,12 +247,12 @@ namespace PurplePen.ViewModels
             : new TextReference("MapPresentationDialog_mapColorCounts", MapColors.Count(color => color.Value?.IofColor != null), MapColors.Count(color => color.Value?.IsOwnColor == true), MapColors.Count(color => color.Value == null));
 
         /// <summary>
-        /// The IOF colors of the map and of the courses, and the own colors, whose shades the end product does not have, as its CMYK values
+        /// The IOF colors of the map and of the courses, and the own colors, whose shades the presentation does not have, as its CMYK values
         /// do not reach them.
         /// </summary>
         public TextReference ColorsOutsideCmyk => new TextReference("MapPresentationDialog_colorsOutsideCmyk", TextReference.Line(GetColorsOutsideCmyk()));
 
-        /// <summary>The opacity of the text that tells the colors whose shades the end product does not have. The text keeps its place in the dialog.</summary>
+        /// <summary>The opacity of the text that tells the colors whose shades the presentation does not have. The text keeps its place in the dialog.</summary>
         public double ColorsOutsideCmykOpacity => GetColorsOutsideCmyk().Any() ? 1.0 : 0.0;
 
         private IEnumerable<TextReference> GetColorsOutsideCmyk()
@@ -266,10 +266,10 @@ namespace PurplePen.ViewModels
                 .Concat(MapColors.Where(color => color.Value?.OwnShade is System.Drawing.Color ownShade && !Shade.FromRgb(ownShade).IsReachedByCmyk).Select(color => TextReference.Literal(color.Key.Name)));
         }
 
-        // ===== The end products =====
+        // ===== The presentations =====
 
         /// <summary>
-        /// Goes on with the selected end product. Its former changes are gone.
+        /// Goes on with the selected presentation. Its former changes are gone.
         /// </summary>
         public void OpenSelected()
         {
@@ -278,19 +278,19 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Goes on with a new end product of the user, a copy of the selected one, which the user can change and save.
+        /// Goes on with a new presentation of the user, a copy of the selected one, which the user can change and save.
         /// </summary>
         public void OpenCopy()
         {
             saved = null;
-            string name = MiscText.NewEndProductName;
+            string name = MiscText.NewPresentationName;
             for (int number = 2; IsNameUsed(name); ++number)
-                name = MiscText.NewEndProductName + " " + number;
+                name = MiscText.NewPresentationName + " " + number;
             Show(presentations.Selected with { Id = null, Name = name });
         }
 
         /// <summary>
-        /// Saves the end product, and selects it. The presets of the print and export dialog follow a new name.
+        /// Saves the presentation, and selects it. The presets of the print and export dialog follow a new name.
         /// </summary>
         [RelayCommand(CanExecute = nameof(CanSave))]
         private void Save()
@@ -310,8 +310,8 @@ namespace PurplePen.ViewModels
         private bool CanSave => IsChanged && (!IsOfTheUser || (Name.Trim().Length > 0 && !IsNameUsed(Name)));
 
         /// <summary>
-        /// Deletes an end product of the user and closes the dialog, or makes an end product of the application again as the application
-        /// has it, after a question. An end product that a preset of the print and export dialog uses is not deleted.
+        /// Deletes a presentation of the user and closes the dialog, or makes a presentation of the application again as the application
+        /// has it, after a question. A presentation that a preset of the print and export dialog uses is not deleted.
         /// </summary>
         [RelayCommand(CanExecute = nameof(CanDelete))]
         private async Task Delete()
@@ -320,13 +320,13 @@ namespace PurplePen.ViewModels
             IReadOnlyList<PrintAndExportPreset> presets = PrintAndExportPresets.ReadFrom(UserSettings.Current).FindPresetsOf(saved!);
             if (isOfTheUser && presets.Count > 0) {
                 await Services.DialogService.ShowDialogAsync(new MessageBoxDialogViewModel {
-                    Message = string.Format(MiscText.EndProductIsInPresets, saved!.Name, string.Join(", ", presets.Select(preset => preset.DisplayName))),
+                    Message = string.Format(MiscText.PresentationIsInPresets, saved!.Name, string.Join(", ", presets.Select(preset => preset.DisplayName))),
                     Buttons = MessageBoxButtons.Ok, DefaultButton = MessageBoxButton.Ok, Icon = MessageBoxIcon.Information,
                 });
                 return;
             }
 
-            string message = isOfTheUser ? string.Format(MiscText.DeleteEndProductQuestion, saved!.Name) : MiscText.RestoreEndProductQuestion;
+            string message = isOfTheUser ? string.Format(MiscText.DeletePresentationQuestion, saved!.Name) : MiscText.RestorePresentationQuestion;
             if (await AskAsync(message, MessageBoxButtons.YesNo, MessageBoxButton.No) != MessageBoxButton.Yes)
                 return;
 
@@ -337,11 +337,11 @@ namespace PurplePen.ViewModels
                 RequestClose?.Invoke();
         }
 
-        // A new end product is not there to delete, and one of the application can be made again when the user has changed it.
+        // A new presentation is not there to delete, and one of the application can be made again when the user has changed it.
         private bool CanDelete => saved != null && (IsOfTheUser || IsChanged || presentations.IsSaved(saved));
 
         /// <summary>
-        /// Asks what to do with the changes that the user has not saved, before the dialog closes or goes on with another end product.
+        /// Asks what to do with the changes that the user has not saved, before the dialog closes or goes on with another presentation.
         /// Changes that the user does not save go from the map view too.
         /// </summary>
         /// <returns>False if the user goes on with the changes.</returns>
@@ -350,7 +350,7 @@ namespace PurplePen.ViewModels
             if (!IsChanged)
                 return true;
 
-            MessageBoxButton answer = await AskAsync(MiscText.SaveEndProductQuestion, MessageBoxButtons.YesNoCancel, MessageBoxButton.Yes);
+            MessageBoxButton answer = await AskAsync(MiscText.SavePresentationQuestion, MessageBoxButtons.YesNoCancel, MessageBoxButton.Yes);
             if (answer == MessageBoxButton.Yes && CanSave)
                 Save();
             else if (answer == MessageBoxButton.No)
@@ -373,7 +373,7 @@ namespace PurplePen.ViewModels
             UserSettings.Current.Save();
         }
 
-        // Does another end product of the user have a name?
+        // Does another presentation of the user have a name?
         private bool IsNameUsed(string name)
         {
             return presentations.All.Any(other => other.Id == null && other.Key != saved?.Key && string.Equals(other.Name, name.Trim(), StringComparison.CurrentCultureIgnoreCase));

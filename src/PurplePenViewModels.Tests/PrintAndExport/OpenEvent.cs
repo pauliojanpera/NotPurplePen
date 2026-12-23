@@ -107,14 +107,14 @@ namespace PurplePenViewModels.Tests
         /// <summary>The view models of the dialogs that do not wait for the user, in the order in which they were shown.</summary>
         public List<object> OwnedDialogs { get; } = new List<object>();
 
-        /// <summary>The end products of the user settings.</summary>
+        /// <summary>The presentations of the user settings.</summary>
         public static MapPresentations Presentations => MapPresentations.ReadFrom(UserSettings.Current);
 
         /// <summary>The presets of the user settings.</summary>
         public static PrintAndExportPresets Presets => PrintAndExportPresets.ReadFrom(UserSettings.Current);
 
-        /// <summary>Saves an end product into the user settings.</summary>
-        /// <param name="presentation">The end product.</param>
+        /// <summary>Saves a presentation into the user settings.</summary>
+        /// <param name="presentation">The presentation.</param>
         public static void Save(MapPresentation presentation)
         {
             MapPresentations presentations = Presentations;
@@ -122,8 +122,8 @@ namespace PurplePenViewModels.Tests
             presentations.WriteTo(UserSettings.Current);
         }
 
-        /// <summary>Shows an end product in the map view, for the target device of the user settings.</summary>
-        /// <param name="presentation">The end product.</param>
+        /// <summary>Shows a presentation in the map view, for the target device of the user settings.</summary>
+        /// <param name="presentation">The presentation.</param>
         public void Show(MapPresentation presentation)
         {
             Controller.ShowPresentation(presentation, DeviceProfiles.ReadTargetDevice());
@@ -138,8 +138,8 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// Opens the print and export dialog with the end products, the last choices and the presets of the user settings. It takes the end
-        /// product that the map view shows.
+        /// Opens the print and export dialog with the presentations, the last choices and the presets of the user settings. It takes the
+        /// presentation that the map view shows.
         /// </summary>
         /// <param name="start">The start, or null for the last use.</param>
         /// <param name="eventChoices">The last choices for the event, or null for none.</param>
@@ -194,7 +194,7 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>Creates a request of one course.</summary>
         /// <param name="route">The identifier of the route.</param>
-        /// <param name="presentation">The end product, which a route that draws none leaves out.</param>
+        /// <param name="presentation">The presentation, which a route that draws none leaves out.</param>
         /// <param name="settings">The settings of the route that are not its defaults, or null.</param>
         /// <param name="course">The name of the course.</param>
         /// <param name="content">The content.</param>

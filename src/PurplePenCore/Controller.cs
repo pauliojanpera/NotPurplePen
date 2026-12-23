@@ -3123,15 +3123,15 @@ namespace PurplePen
             undoMgr.EndCommand(318);
         }
 
-        // The end product that the map view shows.
+        // The presentation that the map view shows.
         public MapPresentation Presentation
         {
             get { return mapDisplay.Drawing.Presentation; }
         }
 
-        // Show an end product in the map view. When NotPurplePen makes its dots, the map view shows the bits that a device gets of
+        // Show a presentation in the map view. When NotPurplePen makes its dots, the map view shows the bits that a device gets of
         // the print area of the active course, or of its active part, as in the TIFF export.
-        // presentation: the end product.
+        // presentation: the presentation.
         // targetDevice: the device.
         public void ShowPresentation(MapPresentation presentation, DeviceProfile targetDevice)
         {
@@ -3150,8 +3150,8 @@ namespace PurplePen
             }
         }
 
-        // Update what the end product of the map view takes from the event, after a change of the event or of the active course: the
-        // IOF colors that the palette colors of the map are, and the page of an end product whose bits the map view shows.
+        // Update what the presentation of the map view takes from the event, after a change of the event or of the active course: the
+        // IOF colors that the palette colors of the map are, and the page of a presentation whose bits the map view shows.
         public void UpdatePresentation()
         {
             mapDisplay.MapColorIdentification = GetMapColorIdentification();

@@ -114,7 +114,7 @@ namespace PurplePen
             get { return Route.Template.Format == PrintFormat.SeparatedTiff; }
         }
 
-        // The target device of the user settings, for which the map view shows the end product too.
+        // The target device of the user settings, for which the map view shows the presentation too.
         private static DeviceProfile TargetDevice {
             get { return DeviceProfiles.ReadTargetDevice(); }
         }

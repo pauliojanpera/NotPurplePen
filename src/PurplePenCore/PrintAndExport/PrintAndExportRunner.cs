@@ -51,9 +51,9 @@ namespace PurplePen
         }
 
         // Tell why an output of a preset cannot be made here, or null when it can. A preset can name a destination of another version, or an
-        // end product that there is no longer or whose changes the route cannot follow.
+        // presentation that there is no longer or whose changes the route cannot follow.
         // output: the output.
-        // presentations: the end products.
+        // presentations: the presentations.
         public string DescribeObstacle(RouteUse output, MapPresentations presentations)
         {
             PrintRoute route = FindRoute(output);
@@ -63,13 +63,13 @@ namespace PurplePen
                 return null;
 
             MapPresentation presentation = presentations.Find(output.Presentation);
-            return (presentation != null) ? route.Template.DescribeObstacle(presentation) : string.Format(MiscText.EndProductIsMissing, MapPresentation.NameOfKey(output.Presentation));
+            return (presentation != null) ? route.Template.DescribeObstacle(presentation) : string.Format(MiscText.PresentationIsMissing, MapPresentation.NameOfKey(output.Presentation));
         }
 
         // The requests of the outputs of a preset.
         // preset: the preset.
         // courses: the courses.
-        // presentations: the end products.
+        // presentations: the presentations.
         public IReadOnlyList<PrintAndExportRequest> CreateRequests(PrintAndExportPreset preset, CourseSelection courses, MapPresentations presentations)
         {
             return preset.Outputs.Select(output => {
@@ -127,7 +127,7 @@ namespace PurplePen
             return findings;
         }
 
-        // Tell how many palette colors of the map the user has not identified, when the end product of a request needs the answers, or null
+        // Tell how many palette colors of the map the user has not identified, when the presentation of a request needs the answers, or null
         // when none is missing.
         // request: the request.
         private string DescribeMissingMapColorAnswers(PrintAndExportRequest request)
@@ -260,7 +260,7 @@ namespace PurplePen
             route = FindRoutes(request.Content).FirstOrDefault(candidate => candidate.IsNamed(request.Content, request.Destination, request.Route))
                     ?? throw new ArgumentException(string.Format("No route {0} takes {1} to {2}.", request.Route, request.Content, request.Destination), nameof(request));
             if (route.Template.DrawsPresentation && request.Presentation == null)
-                throw new ArgumentException(string.Format("The route {0} draws an end product.", request.Route), nameof(request));
+                throw new ArgumentException(string.Format("The route {0} draws a presentation.", request.Route), nameof(request));
             settings = CompleteSettings(route, request.RouteSettings);
             return route.Template.CreateExecutor(new RequestContext {
                 Request = request, Route = route, Settings = settings,

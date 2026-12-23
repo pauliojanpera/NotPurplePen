@@ -1,6 +1,6 @@
 // MapPresentationsTests.cs
 //
-// Tests of the end products in the user settings.
+// Tests of the presentations in the user settings.
 
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +13,7 @@ using PurplePen.MapModel;
 namespace PurplePenViewModels.Tests
 {
     /// <summary>
-    /// Tests that the end products survive the file of the user settings, each by itself, with the one that the user selected.
+    /// Tests that the presentations survive the file of the user settings, each by itself, with the one that the user selected.
     /// </summary>
     [TestFixture]
     public class MapPresentationsTests
@@ -24,7 +24,7 @@ namespace PurplePenViewModels.Tests
 
         private static readonly MapPresentation eveningMap = MapPresentation.PublishedPdf with { Id = null, Name = "Evening map", HasBaseMap = false, TurnsWidePage = true };
 
-        // An end product with an AM screen for the lines, an array of thresholds for the areas, and screens of their own for two IOF colors.
+        // A presentation with an AM screen for the lines, an array of thresholds for the areas, and screens of their own for two IOF colors.
         private static readonly MapPresentation mapWithMethods = MapPresentation.ScreenedLaserPrinting with {
             Id = null, Name = "Map with methods", DepthReductionMethods = new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> {
                 { InkUse.Lines, ThresholdMethod.AmScreen("Fine", 150, 45, SpotFunction.Euclidean) }, { InkUse.Areas, new ThresholdMethod("Noise", 3, 2, new byte[] { 1, 100, 50, 200, 255, 150 }) },
@@ -34,9 +34,9 @@ namespace PurplePenViewModels.Tests
             })
         };
 
-        /// <summary>The first start shows the display, and the next start the end product that the user selected last.</summary>
+        /// <summary>The first start shows the display, and the next start the presentation that the user selected last.</summary>
         [Test]
-        public void SelectedEndProductSurvivesARestart()
+        public void SelectedPresentationSurvivesARestart()
         {
             MapPresentations presentations = MapPresentations.ReadFrom(new UserSettings());
             Assert.That(presentations.All.Select(presentation => presentation.Key), Is.EqualTo(keysOfTheApplication));
@@ -51,19 +51,19 @@ namespace PurplePenViewModels.Tests
             Assert.That(presentations.Selected, Is.EqualTo(eveningMap));
 
             presentations.Delete(eveningMap);
-            Assert.That(presentations.Selected, Is.EqualTo(MapPresentation.Display), "the end product that the user selected is deleted");
+            Assert.That(presentations.Selected, Is.EqualTo(MapPresentation.Display), "the presentation that the user selected is deleted");
 
             presentations.Selected = MapPresentation.PlatePrinting;
             presentations.Selected = eveningMap;
-            Assert.That(presentations.Selected, Is.EqualTo(MapPresentation.PlatePrinting), "there is no longer such an end product");
+            Assert.That(presentations.Selected, Is.EqualTo(MapPresentation.PlatePrinting), "there is no longer such a presentation");
         }
 
         /// <summary>
-        /// The user adds an end product and changes one of the application. Both survive a restart, and the one of the application can be
+        /// The user adds a presentation and changes one of the application. Both survive a restart, and the one of the application can be
         /// made again as the application has it.
         /// </summary>
         [Test]
-        public void EndProductsOfTheUserAndChangedOnesSurviveARestart()
+        public void PresentationsOfTheUserAndChangedOnesSurviveARestart()
         {
             MapPresentation changed = MapPresentation.PlatePrinting with { MapColors = PresentationMapColors.IofColors, ShadeTableId = "iof-2024", Colorants = PresentationColorants.Cmyk };
             MapPresentations presentations = MapPresentations.ReadFrom(new UserSettings());
@@ -99,8 +99,8 @@ namespace PurplePenViewModels.Tests
             Assert.That(node["Rasterizer"]!.GetValue<string>(), Is.EqualTo("not-purple-pen"));
         }
 
-        /// <summary>An end product that cannot be read, or that there is no such combination of, stays in the file as it is, and the others can be used.</summary>
-        /// <param name="unreadable">The end product in the file.</param>
+        /// <summary>A presentation that cannot be read, or that there is no such combination of, stays in the file as it is, and the others can be used.</summary>
+        /// <param name="unreadable">The presentation in the file.</param>
         [TestCase("\"text\"")]
         [TestCase("null")]
         [TestCase("{ \"Medium\": \"paper\" }")]
@@ -112,7 +112,7 @@ namespace PurplePenViewModels.Tests
         [TestCase("{ \"Name\": \"Methods of the device\", \"Colorants\": \"cmyk\", \"DepthReductionMethods\": { \"Uses\": { \"lines\": { \"Name\": \"Fine\", \"Frequency\": 150 } } } }")]
         [TestCase("{ \"Name\": \"Spot colors of the IOF\", \"MapColors\": \"iof-colors\", \"Colorants\": \"spot-colors\" }")]
         [TestCase("{ \"Name\": \"Measured\", \"MapColors\": \"iof-colors\", \"ShadeTableId\": \"iof-2030\" }")]
-        public void UnreadableEndProductStaysInTheSettings(string unreadable)
+        public void UnreadablePresentationStaysInTheSettings(string unreadable)
         {
             UserSettings settings = new UserSettings { MapPresentations = new JsonArray(JsonNode.Parse(unreadable)) };
             MapPresentations presentations = MapPresentations.ReadFrom(settings);
@@ -123,8 +123,8 @@ namespace PurplePenViewModels.Tests
             Assert.That(JsonNode.DeepEquals(settings.MapPresentations[0], JsonNode.Parse(unreadable)), Is.True);
         }
 
-        // The end products after a restart, which reads the user settings from their file.
-        // presentations: the end products before it.
+        // The presentations after a restart, which reads the user settings from their file.
+        // presentations: the presentations before it.
         private static MapPresentations Restart(MapPresentations presentations)
         {
             JsonSerializerOptions options = new JsonSerializerOptions { IncludeFields = true };

@@ -7,7 +7,7 @@ using System.Text.Json.Serialization;
 namespace PurplePen
 {
     // A preset of the print and export dialog: one or more outputs of a content, which the user repeats in one event after another.
-    // An output names its end product, and several can name the same one. The outputs of a run have the same courses. The courses
+    // An output names its presentation, and several can name the same one. The outputs of a run have the same courses. The courses
     // belong to an event, so a preset only tells whether all the controls are among them.
     public sealed class PrintAndExportPreset : ISavedItem
     {

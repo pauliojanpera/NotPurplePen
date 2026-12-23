@@ -34,7 +34,7 @@ namespace PurplePen
         protected PrintAndExportRequest Request { get { return context.Request; } }
         protected ContentSettings ContentSettings { get { return context.Request.ContentSettings; } }
 
-        // The end product of a route that draws one. The pages of a PDF map always have the size of the map, so they are not divided.
+        // The presentation of a route that draws one. The pages of a PDF map always have the size of the map, so they are not divided.
         protected MapPresentation Presentation {
             get { return (Controller.MapType == MapType.PDF) ? Request.Presentation with { CropsLargePrintArea = true } : Request.Presentation; }
         }

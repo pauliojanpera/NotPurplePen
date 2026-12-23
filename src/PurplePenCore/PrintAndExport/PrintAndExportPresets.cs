@@ -7,7 +7,7 @@ namespace PurplePen
     // The presets of the print and export dialog: those of the application, and those of the user (SavedItems).
     public sealed class PrintAndExportPresets : SavedItems<PrintAndExportPreset>
     {
-        private PrintAndExportPresets(UserSettings userSettings) : base(userSettings.EndProductPresets)
+        private PrintAndExportPresets(UserSettings userSettings) : base(userSettings.PresentationPresets)
         {
         }
 
@@ -22,7 +22,7 @@ namespace PurplePen
         // userSettings: the user settings.
         public void WriteTo(UserSettings userSettings)
         {
-            userSettings.EndProductPresets = ToJson();
+            userSettings.PresentationPresets = ToJson();
         }
 
         // The presets of a content.
@@ -32,16 +32,16 @@ namespace PurplePen
             return All.Where(preset => preset.Content == content).ToArray();
         }
 
-        // The presets that have an output of an end product.
-        // presentation: the end product.
+        // The presets that have an output of a presentation.
+        // presentation: the presentation.
         public IReadOnlyList<PrintAndExportPreset> FindPresetsOf(MapPresentation presentation)
         {
             return All.Where(preset => preset.Outputs.Any(output => output.Presentation == presentation.Key)).ToArray();
         }
 
-        // Make the outputs of an end product name it by its new key, when the user gives it another name.
-        // former: the end product with its former name.
-        // renamed: the end product.
+        // Make the outputs of a presentation name it by its new key, when the user gives it another name.
+        // former: the presentation with its former name.
+        // renamed: the presentation.
         public void RenamePresentation(MapPresentation former, MapPresentation renamed)
         {
             foreach (PrintAndExportPreset preset in FindPresetsOf(former)) {

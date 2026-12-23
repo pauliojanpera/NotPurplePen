@@ -1,6 +1,6 @@
 // DisplayInkTests.cs
 //
-// Tests of the inks of the display, with which an end product on a display has the palette colors: the map view, the SVG export and
+// Tests of the inks of the display, with which a presentation on a display has the palette colors: the map view, the SVG export and
 // the PDF export in RGB have the same RGB value for a palette color, and the map view can hide red, green and blue.
 
 using System;
@@ -52,11 +52,11 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// A palette color has the RGB value of its ink of the display in the map view of an end product on a display, and in its SVG and its
+        /// A palette color has the RGB value of its ink of the display in the map view of a presentation on a display, and in its SVG and its
         /// PDF with the preview. The files of a print in CMYK have its CMYK value, which shows as the paper, also when the map gives an ink of
         /// the display.
         /// </summary>
-        /// <param name="isPaper">Whether the end product of the exports is a print in CMYK.</param>
+        /// <param name="isPaper">Whether the presentation of the exports is a print in CMYK.</param>
         [Test]
         public async Task PaletteColorHasTheRgbValueOfItsInkInTheViewAndTheExports([Values] bool isPaper)
         {
@@ -82,10 +82,10 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>
         /// The map display tells the color in which it shows a palette color, for example to a dialog, within the level that the rounding
-        /// of the shares in a view of colorants moves. An end product in spot colors shows the tints of the spot colorants, and one in RGB
+        /// of the shares in a view of colorants moves. A presentation in spot colors shows the tints of the spot colorants, and one in RGB
         /// or in CMYK on paper the CMYK value.
         /// </summary>
-        /// <param name="medium">The medium of the end product.</param>
+        /// <param name="medium">The medium of the presentation.</param>
         /// <param name="colorants">Its colorants.</param>
         [TestCase(PresentationMedium.Display, PresentationColorants.Rgb)]
         [TestCase(PresentationMedium.Paper, PresentationColorants.Rgb)]
@@ -145,7 +145,7 @@ namespace PurplePenViewModels.Tests
         }
 
         // Creates a map display that shows the map and the course as the map view.
-        // presentation: the end product of the view.
+        // presentation: the presentation of the view.
         private MapDisplay CreateView(MapPresentation presentation)
         {
             MapDisplay view = openEvent.Controller.MapDisplay.CloneForOutput(presentation, DrawingTarget.Raster);

@@ -684,7 +684,7 @@ namespace PurplePen.Tests
 
         }
 
-        // An end product that turns a wide page gives the base map of a PDF map, and the course on it, a quarter turn clockwise: the whole page
+        // A presentation that turns a wide page gives the base map of a PDF map, and the course on it, a quarter turn clockwise: the whole page
         // of the map at its scale, and a part of the page at another scale. The test compares the mean colors of squares, as an image in the
         // map can move by a part of a pixel.
         [TestMethod]

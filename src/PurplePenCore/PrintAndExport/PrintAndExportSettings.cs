@@ -9,7 +9,7 @@ namespace PurplePen
     using PurplePen.MapModel;
 
     // The choices of what a request prints or exports, apart from the courses, which belong to an event (CourseSelection), and from
-    // the content of an end product (MapPresentation).
+    // the content of a presentation (MapPresentation).
     public sealed class ContentSettings
     {
         // The control descriptions.

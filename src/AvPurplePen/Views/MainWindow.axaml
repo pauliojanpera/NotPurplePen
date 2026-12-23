@@ -281,15 +281,15 @@
                         </NativeMenu>
                     </NativeMenuItem>
 
-                    <!-- The end product that the map view shows, and the colorants of its drawing. The window adds the end products at the
-                         top of the submenu End Product (MainWindow.UpdateEndProductItems), and the check boxes of the submenu
+                    <!-- The presentation that the map view shows, and the colorants of its drawing. The window adds the presentations at the
+                         top of the submenu Presentation (MainWindow.UpdatePresentationItems), and the check boxes of the submenu
                          Colorants (MainWindow.UpdateColorantItems), as a NativeMenu has no items source. -->
                     <NativeMenuItemSeparator/>
-                    <NativeMenuItem Header="{resx:Localize MainFrame_endProductMenu_Text}" views:MenuMarks.Mark="end products">
+                    <NativeMenuItem Header="{resx:Localize MainFrame_presentationMenu_Text}" views:MenuMarks.Mark="presentations">
                         <NativeMenu>
                             <NativeMenuItemSeparator/>
-                            <NativeMenuItem Header="{resx:Localize MainFrame_editEndProductMenu_Text}" Command="{Binding EditEndProductCommand}"/>
-                            <NativeMenuItem Header="{resx:Localize MainFrame_newEndProductMenu_Text}" Command="{Binding NewEndProductCommand}"/>
+                            <NativeMenuItem Header="{resx:Localize MainFrame_editPresentationMenu_Text}" Command="{Binding EditPresentationCommand}"/>
+                            <NativeMenuItem Header="{resx:Localize MainFrame_newPresentationMenu_Text}" Command="{Binding NewPresentationCommand}"/>
                         </NativeMenu>
                     </NativeMenuItem>
                     <NativeMenuItem Header="{resx:Localize MainFrame_colorantsMenu_Text}" views:MenuMarks.Mark="colorants">
@@ -907,7 +907,7 @@
                        TextTrimming="WordEllipsis"
                        Text="{Binding StatusBarText}"/>
 
-            <!-- The palette colors of the map that an end product in IOF colors shows with their own numbers -->
+            <!-- The palette colors of the map that a presentation in IOF colors shows with their own numbers -->
             <HyperlinkButton x:Name="unidentifiedMapColors" Grid.Column="1"
                              VerticalAlignment="Center" Margin="4,0"
                              Content="{Binding UnidentifiedMapColors, Converter={x:Static resx:LocalizedTextConverter.Instance}}"

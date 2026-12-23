@@ -1,6 +1,6 @@
 // MapPresentationDialogViewModelTests.cs
 //
-// Tests of the dialog End Product, which the commands of the submenu End Product open.
+// Tests of the dialog Presentation, which the commands of the submenu Presentation open.
 
 using System;
 using System.Collections.Generic;
@@ -76,12 +76,12 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The dialog of the depth reduction methods opens with the methods of the end product when NotPurplePen makes the dots. OK gives
-        /// the methods to the end product, which the map view shows at once, and Cancel changes nothing. An end product whose dots the
+        /// The dialog of the depth reduction methods opens with the methods of the presentation when NotPurplePen makes the dots. OK gives
+        /// the methods to the presentation, which the map view shows at once, and Cancel changes nothing. A presentation whose dots the
         /// device makes has no methods.
         /// </summary>
         [Test]
-        public async Task EndProductHasTheMethodsOfTheDotsThatNotPurplePenMakes()
+        public async Task PresentationHasTheMethodsOfTheDotsThatNotPurplePenMakes()
         {
             MapPresentation screened = MapPresentation.ScreenedLaserPrinting;
             MapPresentation withFineLines = screened with {
@@ -197,9 +197,9 @@ namespace PurplePenViewModels.Tests
             Assert.That(dialog.ColorsOutsideCmykOpacity, Is.Zero, "RGB shows the shades");
         }
 
-        /// <summary>The map view shows the content that the end product has, as the user selects it.</summary>
+        /// <summary>The map view shows the content that the presentation has, as the user selects it.</summary>
         [Test]
-        public void MapViewShowsTheContentOfTheEndProduct()
+        public void MapViewShowsTheContentOfThePresentation()
         {
             MapPresentationDialogViewModel dialog = Edit(MapPresentation.PlatePrinting);
             dialog.HasBaseMap = dialog.HasControlDescriptions = false;
@@ -213,17 +213,17 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// Save keeps the changes of an end product of the application in the user settings, and Restore makes it again as the
+        /// Save keeps the changes of a presentation of the application in the user settings, and Restore makes it again as the
         /// application has it.
         /// </summary>
         [Test]
-        public async Task ChangedEndProductOfTheApplicationIsSavedAndRestored()
+        public async Task ChangedPresentationOfTheApplicationIsSavedAndRestored()
         {
             MapPresentation changed = MapPresentation.PlatePrinting with { HasControlDescriptions = false };
             MapPresentationDialogViewModel dialog = Edit(MapPresentation.PlatePrinting);
             Assert.That((dialog.IsOfTheUser, dialog.SaveCommand.CanExecute(null), dialog.DeleteCommand.CanExecute(null)), Is.EqualTo((false, false, false)));
             Assert.That(dialog.Title.Key, Is.EqualTo("MapPresentationDialog_Text"));
-            Assert.That(dialog.Title.Arguments, Is.EqualTo(new object[] { new TextReference("EndProduct_plate-printing") }));
+            Assert.That(dialog.Title.Arguments, Is.EqualTo(new object[] { new TextReference("Presentation_plate-printing") }));
 
             dialog.HasControlDescriptions = false;
             Assert.That((dialog.IsChanged, dialog.SaveCommand.CanExecute(null), dialog.DeleteCommand.CanExecute(null)), Is.EqualTo((true, true, true)));
@@ -236,7 +236,7 @@ namespace PurplePenViewModels.Tests
 
             answers.Enqueue(MessageBoxButton.Yes);
             await dialog.DeleteCommand.ExecuteAsync(null);
-            Assert.That(openEvent.Messages, Is.EqualTo(new[] { MiscText.RestoreEndProductQuestion }));
+            Assert.That(openEvent.Messages, Is.EqualTo(new[] { MiscText.RestorePresentationQuestion }));
             Assert.That(SavedPresentations.All[1], Is.EqualTo(MapPresentation.PlatePrinting));
             Assert.That(dialog.Presentation, Is.EqualTo(MapPresentation.PlatePrinting));
             Assert.That(Shown.Drawing.Presentation, Is.EqualTo(MapPresentation.PlatePrinting));
@@ -244,15 +244,15 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// A new end product starts as a copy of the selected one, with a name that no other has. The user names it, saves it, and
+        /// A new presentation starts as a copy of the selected one, with a name that no other has. The user names it, saves it, and
         /// deletes it, which closes the dialog and shows the display.
         /// </summary>
         [Test]
-        public async Task EndProductOfTheUserIsMadeRenamedAndDeleted()
+        public async Task PresentationOfTheUserIsMadeRenamedAndDeleted()
         {
-            openEvent.ViewModel.SelectEndProductCommand.Execute(MapPresentation.PublishedImage);
-            MapPresentationDialogViewModel dialog = Open(openEvent.ViewModel.NewEndProductCommand.ExecuteAsync(null));
-            Assert.That(dialog.Presentation, Is.EqualTo(MapPresentation.PublishedImage with { Id = null, Name = MiscText.NewEndProductName }));
+            openEvent.ViewModel.SelectPresentationCommand.Execute(MapPresentation.PublishedImage);
+            MapPresentationDialogViewModel dialog = Open(openEvent.ViewModel.NewPresentationCommand.ExecuteAsync(null));
+            Assert.That(dialog.Presentation, Is.EqualTo(MapPresentation.PublishedImage with { Id = null, Name = MiscText.NewPresentationName }));
             Assert.That((dialog.IsOfTheUser, dialog.SaveCommand.CanExecute(null), dialog.DeleteCommand.CanExecute(null)), Is.EqualTo((true, true, false)));
 
             dialog.Name = " ";
@@ -265,9 +265,9 @@ namespace PurplePenViewModels.Tests
             Assert.That(SavedPresentations.Selected, Is.EqualTo(eveningMap));
             Assert.That(MenuItems.Last(), Is.EqualTo(eveningMap));
 
-            Assert.That(openEvent.ViewModel.NewEndProductCommand.CanExecute(null), Is.True, "the dialog is open");
-            await openEvent.ViewModel.NewEndProductCommand.ExecuteAsync(null);
-            Assert.That(dialog.Name, Is.EqualTo(MiscText.NewEndProductName));
+            Assert.That(openEvent.ViewModel.NewPresentationCommand.CanExecute(null), Is.True, "the dialog is open");
+            await openEvent.ViewModel.NewPresentationCommand.ExecuteAsync(null);
+            Assert.That(dialog.Name, Is.EqualTo(MiscText.NewPresentationName));
             dialog.Name = "evening map";
             Assert.That((dialog.UsedNameOpacity, dialog.SaveCommand.CanExecute(null)), Is.EqualTo((1.0, false)));
             dialog.Name = "Night map";
@@ -283,20 +283,20 @@ namespace PurplePenViewModels.Tests
             Assert.That(MenuItems, Has.Count.EqualTo(7));
             answers.Enqueue(MessageBoxButton.Yes);
             await dialog.DeleteCommand.ExecuteAsync(null);
-            Assert.That(openEvent.Messages, Is.EqualTo(Enumerable.Repeat(string.Format(MiscText.DeleteEndProductQuestion, "Dark map"), 2)));
+            Assert.That(openEvent.Messages, Is.EqualTo(Enumerable.Repeat(string.Format(MiscText.DeletePresentationQuestion, "Dark map"), 2)));
             Assert.That(MenuItems.Skip(5), Is.EqualTo(new[] { eveningMap }));
             Assert.That(Shown.Drawing.Presentation, Is.EqualTo(MapPresentation.Display));
             Assert.That(closed.IsCompleted, Is.True);
         }
 
         /// <summary>
-        /// An end product that presets of the print and export dialog use is not deleted, and the dialog names the presets. The presets follow a
-        /// new name of the end product.
+        /// A presentation that presets of the print and export dialog use is not deleted, and the dialog names the presets. The presets follow a
+        /// new name of the presentation.
         /// </summary>
         [Test]
-        public async Task EndProductOfAPresetStaysAndCanBeRenamed()
+        public async Task PresentationOfAPresetStaysAndCanBeRenamed()
         {
-            MapPresentationDialogViewModel dialog = Open(openEvent.ViewModel.NewEndProductCommand.ExecuteAsync(null));
+            MapPresentationDialogViewModel dialog = Open(openEvent.ViewModel.NewPresentationCommand.ExecuteAsync(null));
             dialog.Name = "Evening map";
             dialog.SaveCommand.Execute(null);
             PrintAndExportPresets presets = OpenEvent.Presets;
@@ -306,7 +306,7 @@ namespace PurplePenViewModels.Tests
 
             answers.Enqueue(MessageBoxButton.Ok);
             await dialog.DeleteCommand.ExecuteAsync(null);
-            Assert.That(openEvent.Messages, Is.EqualTo(new[] { string.Format(MiscText.EndProductIsInPresets, "Evening map", "Race day, Web") }));
+            Assert.That(openEvent.Messages, Is.EqualTo(new[] { string.Format(MiscText.PresentationIsInPresets, "Evening map", "Race day, Web") }));
             Assert.That(MenuItems.Last(), Is.EqualTo(dialog.Presentation));
             Assert.That(closed.IsCompleted, Is.False);
 
@@ -317,7 +317,7 @@ namespace PurplePenViewModels.Tests
             Assert.That(OpenEvent.Presets.All.Last().Outputs[0].CreateRequest(null, OpenEvent.Presentations).Presentation, Is.EqualTo(dialog.Presentation));
         }
 
-        /// <summary>The dialog takes no changes while the print and export dialog is open, which makes the end product that the map view shows.</summary>
+        /// <summary>The dialog takes no changes while the print and export dialog is open, which makes the presentation that the map view shows.</summary>
         [Test]
         public async Task DialogWaitsForThePrintAndExportDialog()
         {
@@ -333,11 +333,11 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The dialog asks about the changes that the user has not saved when it closes, and when the user selects another end product in
+        /// The dialog asks about the changes that the user has not saved when it closes, and when the user selects another presentation in
         /// the submenu. Changes that the user does not save go from the map view too.
         /// </summary>
         /// <param name="answer">The answer of the user.</param>
-        /// <param name="closes">Whether the dialog closes, or selects the other end product.</param>
+        /// <param name="closes">Whether the dialog closes, or selects the other presentation.</param>
         [Test]
         public async Task DialogAsksAboutTheChanges([Values(MessageBoxButton.Yes, MessageBoxButton.No, MessageBoxButton.Cancel)] MessageBoxButton answer, [Values] bool closes)
         {
@@ -350,9 +350,9 @@ namespace PurplePenViewModels.Tests
             if (closes)
                 Assert.That(await dialog.DecideOnChangesAsync(), Is.EqualTo(answer != MessageBoxButton.Cancel));
             else
-                await openEvent.ViewModel.SelectEndProductCommand.ExecuteAsync(MapPresentation.PublishedPdf);
+                await openEvent.ViewModel.SelectPresentationCommand.ExecuteAsync(MapPresentation.PublishedPdf);
 
-            Assert.That(openEvent.Messages, Is.EqualTo(new[] { MiscText.SaveEndProductQuestion }));
+            Assert.That(openEvent.Messages, Is.EqualTo(new[] { MiscText.SavePresentationQuestion }));
             Assert.That(SavedPresentations.All[1], Is.EqualTo((answer == MessageBoxButton.Yes) ? changed : MapPresentation.PlatePrinting));
             MapPresentation goesOnWith = (answer == MessageBoxButton.Cancel) ? changed : closes ? SavedPresentations.All[1] : MapPresentation.PublishedPdf;
             Assert.That(dialog.Presentation, Is.EqualTo(goesOnWith));
@@ -360,19 +360,19 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The submenu has the former name of an end product that the user has renamed and not saved. When the user selects it there and
+        /// The submenu has the former name of a presentation that the user has renamed and not saved. When the user selects it there and
         /// saves the changes, the dialog and the map view go on with it.
         /// </summary>
         [Test]
-        public async Task RenamedEndProductStaysSelected()
+        public async Task RenamedPresentationStaysSelected()
         {
-            MapPresentationDialogViewModel dialog = Open(openEvent.ViewModel.NewEndProductCommand.ExecuteAsync(null));
+            MapPresentationDialogViewModel dialog = Open(openEvent.ViewModel.NewPresentationCommand.ExecuteAsync(null));
             dialog.SaveCommand.Execute(null);
             MapPresentation former = MenuItems.Last();
             dialog.Name = "Evening map";
 
             answers.Enqueue(MessageBoxButton.Yes);
-            await openEvent.ViewModel.SelectEndProductCommand.ExecuteAsync(former);
+            await openEvent.ViewModel.SelectPresentationCommand.ExecuteAsync(former);
             Assert.That(dialog.Presentation, Is.EqualTo(former with { Name = "Evening map" }));
             Assert.That(SavedPresentations.Selected, Is.EqualTo(dialog.Presentation));
             Assert.That(Shown.Drawing.Presentation, Is.EqualTo(dialog.Presentation));
@@ -382,7 +382,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void MapViewDrawsAgainForAChoiceAndNotForAName()
         {
-            MapPresentationDialogViewModel dialog = Open(openEvent.ViewModel.NewEndProductCommand.ExecuteAsync(null));
+            MapPresentationDialogViewModel dialog = Open(openEvent.ViewModel.NewPresentationCommand.ExecuteAsync(null));
             int drawings = 0;
             Shown.Changed += () => ++drawings;
 
@@ -409,24 +409,24 @@ namespace PurplePenViewModels.Tests
         // What the map view shows.
         private MapDisplay Shown => openEvent.ViewModel.MapDisplay!;
 
-        // The end products that the user settings have.
+        // The presentations that the user settings have.
         private static MapPresentations SavedPresentations => MapPresentations.ReadFrom(UserSettings.Current);
 
-        // The end products in the submenu, after an update.
+        // The presentations in the submenu, after an update.
         private IReadOnlyList<MapPresentation> MenuItems {
             get {
                 openEvent.ViewModel.UpdateStateOnIdle();
-                return openEvent.ViewModel.EndProducts.Select(item => item.Presentation).ToList();
+                return openEvent.ViewModel.PresentationItems.Select(item => item.Presentation).ToList();
             }
         }
 
-        // Selects an end product, and opens the dialog that changes it.
+        // Selects a presentation, and opens the dialog that changes it.
         private MapPresentationDialogViewModel Edit(MapPresentation presentation)
         {
-            openEvent.ViewModel.SelectEndProductCommand.Execute(presentation);
-            Assert.That(openEvent.ViewModel.EditEndProductCommand.CanExecute(null), Is.True);
-            MapPresentationDialogViewModel dialog = Open(openEvent.ViewModel.EditEndProductCommand.ExecuteAsync(null));
-            Assert.That(openEvent.ViewModel.EditEndProductCommand.CanExecute(null), Is.False, "the dialog is open");
+            openEvent.ViewModel.SelectPresentationCommand.Execute(presentation);
+            Assert.That(openEvent.ViewModel.EditPresentationCommand.CanExecute(null), Is.True);
+            MapPresentationDialogViewModel dialog = Open(openEvent.ViewModel.EditPresentationCommand.ExecuteAsync(null));
+            Assert.That(openEvent.ViewModel.EditPresentationCommand.CanExecute(null), Is.False, "the dialog is open");
             Assert.That(dialog.Presentation, Is.EqualTo(presentation));
             return dialog;
         }

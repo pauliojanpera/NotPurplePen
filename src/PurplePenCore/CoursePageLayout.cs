@@ -116,7 +116,7 @@ namespace PurplePen
         private CourseAppearance appearance;
         private MapPresentation presentation;
 
-        // presentation: the end product, which tells whether a large print area is cropped to one page, and whether a wide page is turned.
+        // presentation: the presentation, which tells whether a large print area is cropped to one page, and whether a wide page is turned.
         public CoursePageLayout(EventDB eventDB, SymbolDB symbolDB, Controller controller,  
                                 CourseAppearance appearance, MapPresentation presentation)
         {

@@ -2,7 +2,7 @@
     PrintContentTabView.axaml
 
     The tab What of the print and export dialog: the contents at the top, the courses at the left, and at the right the
-    choices of the control descriptions and of the punch cards, or the end product of the courses.
+    choices of the control descriptions and of the punch cards, or the presentation of the courses.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -57,7 +57,7 @@
                 </Panel>
             </HeaderedContentControl>
 
-            <!-- === Right: the end product that the courses go out as === -->
+            <!-- === Right: the presentation that the courses go out as === -->
             <HeaderedContentControl Grid.Column="1"
                                     Width="290"
                                     Margin="12,0,0,0"

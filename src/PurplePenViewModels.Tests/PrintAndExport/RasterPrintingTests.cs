@@ -23,7 +23,7 @@ namespace PurplePenViewModels.Tests
 {
     /// <summary>
     /// Prints a course on a platform that takes a PDF, with the PDF writer of the application, and reads the raster of the page
-    /// from the PDF. The map has spot colorants, which overprint in the plate printing of the print preview and not in an end product
+    /// from the PDF. The map has spot colorants, which overprint in the plate printing of the print preview and not in a presentation
     /// in RGB.
     /// </summary>
     [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
@@ -116,7 +116,7 @@ namespace PurplePenViewModels.Tests
 
         // Prints the course of the requests without a request.
         // printingTarget: the target that gets the page.
-        // presentation: the end product.
+        // presentation: the presentation.
         private void PrintCourse(IPrintingTarget printingTarget, MapPresentation presentation)
         {
             CoursePrintSettings settings = new CoursePrintSettings {

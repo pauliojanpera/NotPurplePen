@@ -225,11 +225,11 @@ namespace PurplePen.Tests
             }
         }
 
-        // The TIFF export reduces the depth with the methods of its end product. With an array of thresholds of 1 for the areas,
+        // The TIFF export reduces the depth with the methods of its presentation. With an array of thresholds of 1 for the areas,
         // each sample of an area with a share inks, so no plane has fewer inked samples than with the default screens, and one
         // has more.
         [TestMethod]
-        public async Task TiffHasTheDepthReductionMethodsOfItsEndProduct()
+        public async Task TiffHasTheDepthReductionMethodsOfItsPresentation()
         {
             await LoadEvent();
             BitmapCreationSettings settings = TiffSettings("tiff_methods", 1);
@@ -281,7 +281,7 @@ namespace PurplePen.Tests
             }
         }
 
-        // The TIFF of an end product in IOF colors has the CMYK value of the shade, the same on two maps that give the palette color
+        // The TIFF of a presentation in IOF colors has the CMYK value of the shade, the same on two maps that give the palette color
         // other CMYK values. An own color and a palette color that is not identified have their own CMYK values.
         [TestMethod]
         public async Task TiffHasTheShadesOfTheIofColors()
@@ -651,7 +651,7 @@ namespace PurplePen.Tests
         }
 
         [TestMethod]
-        public async Task TiffOfALandscapePageTurnsToPortraitWhenTheEndProductTurnsIt()
+        public async Task TiffOfALandscapePageTurnsToPortraitWhenThePresentationTurnsIt()
         {
             await LoadEvent();
             RectangleF landscape = new RectangleF(0, 200, 60, 25);

@@ -1815,31 +1815,31 @@
   <data name="MainFrame_mapQualityMenu_Text" xml:space="preserve">
     <value>Map _Quality</value>
   </data>
-  <data name="MainFrame_endProductMenu_Text" xml:space="preserve">
-    <value>End Product</value>
+  <data name="MainFrame_presentationMenu_Text" xml:space="preserve">
+    <value>Presentation</value>
   </data>
-  <data name="MainFrame_editEndProductMenu_Text" xml:space="preserve">
-    <value>Edit End Product...</value>
+  <data name="MainFrame_editPresentationMenu_Text" xml:space="preserve">
+    <value>Edit Presentation...</value>
   </data>
-  <data name="MainFrame_newEndProductMenu_Text" xml:space="preserve">
-    <value>New End Product...</value>
+  <data name="MainFrame_newPresentationMenu_Text" xml:space="preserve">
+    <value>New Presentation...</value>
   </data>
   <data name="MainFrame_unidentifiedMapColors" xml:space="preserve">
     <value>Map colors that are not identified: {0}</value>
   </data>
-  <data name="EndProduct_display" xml:space="preserve">
+  <data name="Presentation_display" xml:space="preserve">
     <value>Display</value>
   </data>
-  <data name="EndProduct_plate-printing" xml:space="preserve">
+  <data name="Presentation_plate-printing" xml:space="preserve">
     <value>Plate Printing</value>
   </data>
-  <data name="EndProduct_screened-laser-printing" xml:space="preserve">
+  <data name="Presentation_screened-laser-printing" xml:space="preserve">
     <value>Screened Laser Printing</value>
   </data>
-  <data name="EndProduct_published-image" xml:space="preserve">
+  <data name="Presentation_published-image" xml:space="preserve">
     <value>Publishing: JPEG</value>
   </data>
-  <data name="EndProduct_published-pdf" xml:space="preserve">
+  <data name="Presentation_published-pdf" xml:space="preserve">
     <value>Publishing: PDF</value>
   </data>
   <data name="MainFrame_colorantsMenu_Text" xml:space="preserve">
@@ -4356,10 +4356,10 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
     <value>{0}: {1}</value>
   </data>
   <data name="PrintAndExport_presentationGroup" xml:space="preserve">
-    <value>End product</value>
+    <value>Presentation</value>
   </data>
   <data name="PrintAndExport_presentationInfo" xml:space="preserve">
-    <value>The map view shows the end product. Select and change it with End Product in the View menu.</value>
+    <value>The map view shows the presentation. Select and change it with Presentation in the View menu.</value>
   </data>
   <data name="PrintAndExport_croppedPrintArea" xml:space="preserve">
     <value>Large print area cropped to one page</value>
@@ -4368,7 +4368,7 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
     <value>Large print area divided into pages</value>
   </data>
   <data name="PrintAndExport_unsavedPresentation" xml:space="preserve">
-    <value>The map view shows changes of the end product that are not saved. Save them before you save a preset.</value>
+    <value>The map view shows changes of the presentation that are not saved. Save them before you save a preset.</value>
   </data>
   <data name="PrintAndExport_effect_PrintInRgb" xml:space="preserve">
     <value>colors as in print, in RGB</value>
@@ -4500,13 +4500,13 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
     <value>{0} + {1}</value>
   </data>
   <data name="MapPresentationDialog_Text" xml:space="preserve">
-    <value>End Product: {0}</value>
+    <value>Presentation: {0}</value>
   </data>
   <data name="MapPresentationDialog_nameLabel_Text" xml:space="preserve">
     <value>Name:</value>
   </data>
   <data name="MapPresentationDialog_nameIsUsed" xml:space="preserve">
-    <value>Another end product has this name.</value>
+    <value>Another presentation has this name.</value>
   </data>
   <data name="MapPresentationDialog_mediumLabel_Text" xml:space="preserve">
     <value>Medium:</value>

@@ -8,7 +8,7 @@ using System.ComponentModel;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// The tab of the paper. The print area of each course has the paper of its pages, and the end product tells the other choices of
+    /// The tab of the paper. The print area of each course has the paper of its pages, and the presentation tells the other choices of
     /// the page, so the courses have no such tab.
     /// </summary>
     public partial class PrintPageTabViewModel : PrintAndExportTabViewModel

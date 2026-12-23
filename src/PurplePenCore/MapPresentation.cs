@@ -5,26 +5,26 @@ namespace PurplePen
 {
     using PurplePen.MapModel;
 
-    // The surface on which an end product is seen. It selects the conversion of the CMYK values of the map.
+    // The surface on which a presentation is seen. It selects the conversion of the CMYK values of the map.
     public enum PresentationMedium { Paper, Display }
 
-    // Where the colors of the map in an end product come from: the own numbers of the map, or the IOF colors that the user has
+    // Where the colors of the map in a presentation come from: the own numbers of the map, or the IOF colors that the user has
     // identified in it (MapColorIdentification), whose shades a shade table gives.
     public enum PresentationMapColors { NumbersOfMap, IofColors }
 
-    // The colorants of an end product. RGB is for a display, or for a device that takes only RGB.
+    // The colorants of a presentation. RGB is for a display, or for a device that takes only RGB.
     public enum PresentationColorants { Rgb, Cmyk, SpotColors }
 
-    // Who makes the dots of an end product: the device that shows or prints it, or NotPurplePen with the depth reduction methods, for
+    // Who makes the dots of a presentation: the device that shows or prints it, or NotPurplePen with the depth reduction methods, for
     // the target device of the settings.
     public enum PresentationRasterizer { Device, NotPurplePen }
 
-    // An end product: a named way to present the map, which the map view shows and an export makes. It has all that shows in the
+    // A presentation: a named way to present the map, which the map view shows and an export makes. It has all that shows in the
     // map, and nothing else. It does not change after it is made, and two are equal when they present the map in the same way under
     // the same name.
     public sealed record MapPresentation : ISavedItem
     {
-        // The end products of the application. The names are texts of the user interface.
+        // The presentations of the application. The names are texts of the user interface.
         public static readonly MapPresentation Display = new MapPresentation {
             Id = "display", Medium = PresentationMedium.Display, Colorants = PresentationColorants.Rgb
         };
@@ -41,10 +41,10 @@ namespace PurplePen
             Id = "published-pdf", Colorants = PresentationColorants.Cmyk
         };
 
-        // The identifier of an end product of the application, or null for one of the user.
+        // The identifier of a presentation of the application, or null for one of the user.
         public string Id { get; init; }
 
-        // The name of an end product of the user, or null for one of the application.
+        // The name of a presentation of the user, or null for one of the application.
         public string Name { get; init; }
 
         public PresentationMedium Medium { get; init; }
@@ -53,15 +53,15 @@ namespace PurplePen
         // The identifier of the shade table of the IOF colors (ShadeTable.Id). The own numbers of the map do not take it.
         public string ShadeTableId { get; init; } = ShadeTable.All[0].Id;
 
-        // Does the end product change with the answers of the user for the palette colors of the map? The answers give a palette color its
-        // shade, and the depth reduction methods of its IOF color. Without the base map, the end product shows only the colors of the
+        // Does the presentation change with the answers of the user for the palette colors of the map? The answers give a palette color its
+        // shade, and the depth reduction methods of its IOF color. Without the base map, the presentation shows only the colors of the
         // courses, which are known.
         [JsonIgnore]
         public bool UsesMapColorAnswers {
             get { return HasBaseMap && (MapColors == PresentationMapColors.IofColors || DepthReductionMethods.MethodsOfIofColors.Count > 0); }
         }
 
-        // Does the end product need an answer for each palette color of the map? The shades need it. The methods do not, as a palette color
+        // Does the presentation need an answer for each palette color of the map? The shades need it. The methods do not, as a palette color
         // that is not identified has the method of its use.
         [JsonIgnore]
         public bool NeedsMapColorAnswers {
@@ -71,7 +71,7 @@ namespace PurplePen
         public PresentationColorants Colorants { get; init; }
         public PresentationRasterizer Rasterizer { get; init; }
 
-        // The methods by which NotPurplePen makes the dots, the same for all the maps. An end product whose dots the device makes has
+        // The methods by which NotPurplePen makes the dots, the same for all the maps. A presentation whose dots the device makes has
         // none.
         public DepthReductionMethods DepthReductionMethods { get; init; } = DepthReductionMethods.None;
 
@@ -99,7 +99,7 @@ namespace PurplePen
             get { return (Id != null) ? "application:" + Id : "user:" + Name; }
         }
 
-        // The name, or the identifier, of the end product that has a key.
+        // The name, or the identifier, of the presentation that has a key.
         // key: the key, or null.
         public static string NameOfKey(string key)
         {

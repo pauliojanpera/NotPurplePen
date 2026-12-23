@@ -304,7 +304,7 @@ namespace PurplePen.ViewModels
                 controller.MapDisplay.MapIntensity = UserSettings.Current.MapIntensity;
                 controller.MapDisplay.AntiAlias = UserSettings.Current.MapHighQuality;
                 controller.ShowAllControls = UserSettings.Current.ViewAllControls;
-                ShowPresentation(endProductDialog?.Presentation ?? presentations.Selected);
+                ShowPresentation(presentationDialog?.Presentation ?? presentations.Selected);
                 ShowMapRectangle(MapDisplay.MapBounds);
             }
 

@@ -52,7 +52,7 @@ namespace PurplePen
             this.appearance = appearance;
         }
 
-        // Make the map display that draws the pages: its end product as for the PDF export, but with smooth edges, with a bitmap
+        // Make the map display that draws the pages: its presentation as for the PDF export, but with smooth edges, with a bitmap
         // map scaled smoothly, and with the regular area patterns and the hatchings as pattern brushes, which the map display
         // draws for the SVG target, whose brushes are vectors; unless the settings ask for area patterns as separate shapes,
         // drawn element by element (S-7).

@@ -12,7 +12,7 @@ namespace PurplePen.ViewModels
 {
     /// <summary>
     /// The tab of the content: the courses, the control descriptions or the punch cards, and the choices of each. For the courses, it tells
-    /// the end product.
+    /// the presentation.
     /// </summary>
     public partial class PrintContentTabViewModel : PrintAndExportTabViewModel
     {
@@ -75,17 +75,17 @@ namespace PurplePen.ViewModels
             ReadingCourses?.Invoke();
         }
 
-        // ===== The end product, which the user selects and changes in the map view =====
+        // ===== The presentation, which the user selects and changes in the map view =====
 
         private MapPresentation? Presentation => Dialog.Output.Presentation;
 
-        /// <summary>Whether the route draws an end product.</summary>
+        /// <summary>Whether the route draws a presentation.</summary>
         public bool HasPresentation => Presentation != null;
 
-        /// <summary>The name of the end product, or empty.</summary>
+        /// <summary>The name of the presentation, or empty.</summary>
         public TextReference PresentationName => (Presentation != null) ? MapPresentationDialogViewModel.NameOf(Presentation) : TextReference.Literal("");
 
-        /// <summary>What the end product tells about the pages, which the map view does not show, in one line.</summary>
+        /// <summary>What the presentation tells about the pages, which the map view does not show, in one line.</summary>
         public TextReference PresentationPages => TextReference.Line(DescribePages());
 
         // Tells when the parts of a course are on one map and the event has a course with parts, what becomes of a print area that is larger

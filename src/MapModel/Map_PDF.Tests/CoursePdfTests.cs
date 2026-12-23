@@ -75,7 +75,7 @@ namespace Map_PDF.Tests
         [TestCase(PresentationMedium.Paper, PresentationColorants.Rgb, "/DeviceRGB")]
         [TestCase(PresentationMedium.Paper, PresentationColorants.Cmyk, "/DeviceCMYK")]
         [TestCase(PresentationMedium.Paper, PresentationColorants.SpotColors, "/DeviceN /Separation")]
-        public void ExportHasTheColorantsOfItsEndProduct(PresentationMedium medium, PresentationColorants colorants, string colorSpaces)
+        public void ExportHasTheColorantsOfItsPresentation(PresentationMedium medium, PresentationColorants colorants, string colorSpaces)
         {
             PdfPageStructure exported = new PdfPageStructure(Export(medium + "-" + colorants, new CoursePdfSettings { Presentation = new MapPresentation { Medium = medium, Colorants = colorants } }));
             Assert.AreEqual(colorSpaces, DescribeColorSpaces(exported));

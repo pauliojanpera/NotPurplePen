@@ -1,6 +1,6 @@
-// IofColorProductTests.cs
+// IofColorPresentationTests.cs
 //
-// Tests of the end products that use the IOF colors of a map: the shades of the shade table in the map view and in the exports, and
+// Tests of the presentations that use the IOF colors of a map: the shades of the shade table in the map view and in the exports, and
 // what the main window tells of the palette colors that are not identified.
 
 using System;
@@ -23,7 +23,7 @@ namespace PurplePenViewModels.Tests
     /// Shows and exports a course on maps with a stripe of each palette color. CreateTiffTests has the test of the TIFF.
     /// </summary>
     [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
-    public class IofColorProductTests
+    public class IofColorPresentationTests
     {
         private const string ColorWithoutAnswer = "Not identified";
 
@@ -58,8 +58,8 @@ namespace PurplePenViewModels.Tests
             openEvent.Dispose();
         }
 
-        // The end products in IOF colors that a file can have, with each shade table.
-        private static IEnumerable<MapPresentation> EndProducts =>
+        // The presentations in IOF colors that a file can have, with each shade table.
+        private static IEnumerable<MapPresentation> Presentations =>
             from shadeTable in ShadeTable.All
             from presentation in new[] { MapPresentation.Display, MapPresentation.PublishedPdf with { Colorants = PresentationColorants.Rgb }, MapPresentation.PublishedPdf }
             select presentation with { MapColors = PresentationMapColors.IofColors, ShadeTableId = shadeTable.Id };
@@ -70,8 +70,8 @@ namespace PurplePenViewModels.Tests
         /// paper on a display too, and so has a palette color that is not identified, which only the map view can have. The colors are within
         /// two levels, as the rounding of the shares of the colorants moves them.
         /// </summary>
-        /// <param name="presentation">The end product.</param>
-        [TestCaseSource(nameof(EndProducts))]
+        /// <param name="presentation">The presentation.</param>
+        [TestCaseSource(nameof(Presentations))]
         public async Task IofColorHasItsShadeWhateverTheNumbersOfTheMapAre(MapPresentation presentation)
         {
             for (int map = 0; map < 2; ++map) {
@@ -107,9 +107,9 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// An end product whose map colors are the own numbers of the map does not change with the answers of the user.
+        /// A presentation whose map colors are the own numbers of the map does not change with the answers of the user.
         /// </summary>
-        /// <param name="medium">The medium of the end product.</param>
+        /// <param name="medium">The medium of the presentation.</param>
         /// <param name="colorants">Its colorants.</param>
         [TestCase(PresentationMedium.Display, PresentationColorants.Rgb)]
         [TestCase(PresentationMedium.Paper, PresentationColorants.Cmyk)]
@@ -147,7 +147,7 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The main window tells how many palette colors are not identified, when the end product is in IOF colors. The map view changes with the
+        /// The main window tells how many palette colors are not identified, when the presentation is in IOF colors. The map view changes with the
         /// answers, also when the user undoes them.
         /// </summary>
         [Test]
@@ -178,8 +178,8 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// An end product with the depth reduction method of an IOF color uses the answers of the user, also with the own numbers of the map. The
-        /// main window and the dialog End Product tell how many palette colors are not identified. Such a color has the method of its use, and
+        /// A presentation with the depth reduction method of an IOF color uses the answers of the user, also with the own numbers of the map. The
+        /// main window and the dialog Presentation tell how many palette colors are not identified. Such a color has the method of its use, and
         /// the map view shows the dots of the IOF color when the user has identified it. Without the base map, there is nothing to tell.
         /// </summary>
         [Test]
@@ -194,7 +194,7 @@ namespace PurplePenViewModels.Tests
             Assert.That(fineDots, Is.Not.EqualTo(coarseDots));
 
             Show(MakePresentation(coarse, fine));
-            openEvent.ViewModel.EditEndProductCommand.Execute(null);
+            openEvent.ViewModel.EditPresentationCommand.Execute(null);
             MapPresentationDialogViewModel dialog = openEvent.OwnedDialogs.OfType<MapPresentationDialogViewModel>().Single();
             Assert.That(openEvent.ViewModel.UnidentifiedMapColors, Is.EqualTo(new TextReference("MainFrame_unidentifiedMapColors", 1)));
             Assert.That(dialog.MapColorCounts, Is.EqualTo(new TextReference("MapPresentationDialog_mapColorCounts", 4, 2, 1)));
@@ -215,7 +215,7 @@ namespace PurplePenViewModels.Tests
             dialog.HasBaseMap = false;
             Assert.That(openEvent.ViewModel.UnidentifiedMapColors, Is.Null);
 
-            // An end product with a method for the areas, and one of their own for those in brown 100 %, or null for none.
+            // A presentation with a method for the areas, and one of their own for those in brown 100 %, or null for none.
             static MapPresentation MakePresentation(DepthReductionMethod areas, DepthReductionMethod? brownAreas) => MapPresentation.ScreenedLaserPrinting with {
                 DepthReductionMethods = new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> { { InkUse.Areas, areas } }, null,
                     (brownAreas != null) ? new Dictionary<IofColorUse, DepthReductionMethod> { { new IofColorUse(IofColor.FromName("Brown 100%"), InkUse.Areas), brownAreas } } : null)
@@ -253,11 +253,11 @@ namespace PurplePenViewModels.Tests
             openEvent.Controller.GetUndoMgr().EndCommand(1);
         }
 
-        // Shows an end product in the map view, at full intensity and in high quality.
-        // presentation: the end product.
+        // Shows a presentation in the map view, at full intensity and in high quality.
+        // presentation: the presentation.
         private void Show(MapPresentation presentation)
         {
-            openEvent.ViewModel.SelectEndProductCommand.Execute(presentation);
+            openEvent.ViewModel.SelectPresentationCommand.Execute(presentation);
             openEvent.ViewModel.UpdateStateOnIdle();
             Shown.MapIntensity = 1;
             Shown.AntiAlias = true;
@@ -282,7 +282,7 @@ namespace PurplePenViewModels.Tests
             return OutputColors.DrawView(Shown, new RectangleF(StripedMap.Left + StripedMap.StripeWidth * index + 1, 400, 4, 4));
         }
 
-        // The shade of an answer in an end product, or null for a palette color that has its own CMYK value.
+        // The shade of an answer in a presentation, or null for a palette color that has its own CMYK value.
         private static Shade? GetShade(MapColorAnswer? answer, MapPresentation presentation)
         {
             if (answer?.IofColor != null)

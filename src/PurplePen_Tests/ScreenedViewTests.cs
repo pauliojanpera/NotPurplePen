@@ -17,8 +17,8 @@ using TestingUtils;
 namespace PurplePen.Tests
 {
     // The screened view of the map display (PresentationDrawing.ScreenedView), which shows the bits that a target device gets when it
-    // prints a page. The page is a part of the print area of course 1 of the event of the image export's tests, and the end
-    // product gives its lines and its areas AM screens of their own.
+    // prints a page. The page is a part of the print area of course 1 of the event of the image export's tests, and the
+    // presentation gives its lines and its areas AM screens of their own.
     [TestClass]
     public class ScreenedViewTests: TestFixtureBase
     {
@@ -59,7 +59,7 @@ namespace PurplePen.Tests
             AssertViewShowsTheBits(tiff, DeviceProfile.Default, Colorant.ProcessColorants.ToArray());
         }
 
-        // The view of a page that the end product turns to portrait does not turn, but it has the bits of the turned page: in a
+        // The view of a page that the presentation turns to portrait does not turn, but it has the bits of the turned page: in a
         // magnified view, the pixel in the middle of each sample has the color of the bits of the TIFF, turned back.
         [TestMethod]
         public void ViewOfATurnedPageShowsTheBitsOfItsTiff()
@@ -88,8 +88,8 @@ namespace PurplePen.Tests
             Assert.IsTrue(inked.All(count => count > 0), "the area has bits of each colorant");
         }
 
-        // The image export makes the TIFF of an end product for the target device that it gets, with the bits that the map view shows of
-        // the end product for the same device: also with another resolution than that of the print queue, with a colorant alone, without
+        // The image export makes the TIFF of a presentation for the target device that it gets, with the bits that the map view shows of
+        // the presentation for the same device: also with another resolution than that of the print queue, with a colorant alone, without
         // the base map and without the control descriptions. The magnified view has square pixels, as in the map viewer, at least three to a
         // sample across and down.
         [TestMethod]
@@ -317,7 +317,7 @@ namespace PurplePen.Tests
             Assert.AreEqual(3, changes, "changes of the clones");
         }
 
-        // The end product of the view and of the TIFF.
+        // The presentation of the view and of the TIFF.
         // turnsWidePage: whether a page that is wider than it is tall is turned to portrait.
         private MapPresentation MakePresentation(bool turnsWidePage)
         {

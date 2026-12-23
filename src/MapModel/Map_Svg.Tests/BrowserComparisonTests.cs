@@ -241,7 +241,7 @@ namespace Map_Svg.Tests
         // courses: the ids of the courses to export, 0 for the page of all controls.
         // lowerPurpleLayer: whether to draw the course in upper and lower purple.
         // file: the name of the file the page is written in.
-        // turnsWidePage: whether the end product turns a page that is wider than it is tall to portrait.
+        // turnsWidePage: whether the presentation turns a page that is wider than it is tall to portrait.
         private static Task<BrowserCheckDocument> PageAsync(string name, string eventFile, MapType mapType, int[] courses, bool lowerPurpleLayer, string file, bool turnsWidePage)
         {
             return documents.GetOrAdd("page-" + name, documentName => new Lazy<Task<BrowserCheckDocument>>(async () => {

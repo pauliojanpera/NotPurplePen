@@ -14,7 +14,7 @@ using PurplePen.ViewModels;
 namespace PurplePenViewModels.Tests
 {
     /// <summary>
-    /// A route, with an end product that it draws, the choices that a test makes in the dialog, the settings that the class of the
+    /// A route, with a presentation that it draws, the choices that a test makes in the dialog, the settings that the class of the
     /// route gets with these choices and without them, and the files that it writes with them.
     /// </summary>
     public sealed class RouteCase
@@ -123,7 +123,7 @@ namespace PurplePenViewModels.Tests
         /// <summary>Whether the platform takes the pages as a PDF.</summary>
         public bool PrintUsingPdf { get; private init; } = true;
 
-        /// <summary>The end product that the map view shows, which the route can draw when it draws one.</summary>
+        /// <summary>The presentation that the map view shows, which the route can draw when it draws one.</summary>
         public MapPresentation Presentation { get; }
 
         /// <summary>The names of the files of the course with a map exchange, or none for the printer.</summary>
@@ -139,7 +139,7 @@ namespace PurplePenViewModels.Tests
         private Action<PrintAndExportDialogViewModel> Choose { get; init; } = null!;
 
         /// <summary>
-        /// Shows the end product in the map view, opens the dialog, and makes the choices.
+        /// Shows the presentation in the map view, opens the dialog, and makes the choices.
         /// </summary>
         /// <param name="openEvent">The event.</param>
         /// <param name="choices">The choices, or null when the user changes nothing.</param>

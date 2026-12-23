@@ -1,7 +1,7 @@
 <!--
     MapPresentationDialog.axaml
 
-    The dialog End Product: what an end product is presented on, where the colors of its map come from, its colorants, who makes
+    The dialog Presentation: what a presentation is presented on, where the colors of its map come from, its colorants, who makes
     its dots and by which methods, its content and its page. The map view of the main window, which the dialog does not block,
     shows each change at once. A choice that does not go with that of a row above it cannot be selected. The DataContext is a
     MapPresentationDialogViewModel.
@@ -33,7 +33,7 @@
 
     <DockPanel Margin="12" IsEnabled="{Binding !IsBlocked}">
 
-        <!-- An end product of the user can be deleted, and one of the application can be made again as the application has it. -->
+        <!-- A presentation of the user can be deleted, and one of the application can be made again as the application has it. -->
         <UniformGrid DockPanel.Dock="Bottom"
                      Rows="1"
                      HorizontalAlignment="Right"
@@ -71,7 +71,7 @@
 
         <StackPanel Spacing="8">
 
-            <!-- The name of an end product of the user -->
+            <!-- The name of a presentation of the user -->
             <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto" IsVisible="{Binding IsOfTheUser}">
                 <TextBlock Grid.Row="0" Grid.Column="0"
                            VerticalAlignment="Center"

@@ -1,14 +1,14 @@
 <!--
     PrintAndExportDialog.axaml
 
-    The dialog that prints and exports the end product that the map view shows. The DataContext is a PrintAndExportDialogViewModel.
+    The dialog that prints and exports the presentation that the map view shows. The DataContext is a PrintAndExportDialogViewModel.
 
     Layout:
       * The tabs at the left in the order of the choices: what, where, on which route, and then the settings of the route. Below
         the name of each tab is its current choice, and a dot marks a tab that a choice on another tab changed. A tab without
         choices on the route is hidden.
       * The bottom row, which all the tabs share: what the route does, what the check of the outputs found, and the buttons. The
-        button that prints or exports names the end product or the preset. A finding of map colors that are not identified has a
+        button that prints or exports names the presentation or the preset. A finding of map colors that are not identified has a
         button that opens their identification.
 -->
 <Window xmlns="https://github.com/avaloniaui"

@@ -25,7 +25,7 @@ namespace PurplePenViewModels.Tests
     [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
     public class PrintAndExportDialogViewModelTests
     {
-        // An end product of the user, whose pages are not those that an end product has at first.
+        // A presentation of the user, whose pages are not those that a presentation has at first.
         private static readonly MapPresentation eveningMap = MapPresentation.PublishedPdf with { Id = null, Name = "Evening map", HasMapExchangesOnOneMap = true, CropsLargePrintArea = false };
 
         private OpenEvent openEvent = null!;
@@ -45,7 +45,7 @@ namespace PurplePenViewModels.Tests
             openEvent.Dispose();
         }
 
-        /// <summary>Forgets what the other tests chose, wrote and asked, and shows an end product that each route but that of the TIFF can draw.</summary>
+        /// <summary>Forgets what the other tests chose, wrote and asked, and shows a presentation that each route but that of the TIFF can draw.</summary>
         [SetUp]
         public void Initialize()
         {
@@ -113,9 +113,9 @@ namespace PurplePenViewModels.Tests
             Assert.That((dialog.Content, dialog.Route.Destination.Id), Is.EqualTo((PrintContent.Descriptions, "file:pdf")));
         }
 
-        /// <summary>The command of the images opens the dialog with the kind of image that can have the end product.</summary>
+        /// <summary>The command of the images opens the dialog with the kind of image that can have the presentation.</summary>
         [Test]
-        public void ImagesOpenWithTheKindOfImageOfTheEndProduct()
+        public void ImagesOpenWithTheKindOfImageOfThePresentation()
         {
             foreach ((MapPresentation presentation, string route) in new[] { (MapPresentation.ScreenedLaserPrinting, "separated-tiff-file"), (MapPresentation.PublishedImage, "image-file") }) {
                 openEvent.Show(presentation);
@@ -125,11 +125,11 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// When no destination of a command can have the end product that the map view shows, the dialog opens on the destinations, which tell
+        /// When no destination of a command can have the presentation that the map view shows, the dialog opens on the destinations, which tell
         /// why, with one that can have it. The user can select neither that destination nor its preset, and does not choose a printer.
         /// </summary>
         [Test]
-        public void CommandWhoseDestinationCannotHaveTheEndProductOpensTheDestinations()
+        public void CommandWhoseDestinationCannotHaveThePresentationOpensTheDestinations()
         {
             openEvent.Show(MapPresentation.ScreenedLaserPrinting);
             foreach (PrintAndExportStart start in new[] { PrintAndExportStart.CoursePdf, PrintAndExportStart.PrintCourses }) {
@@ -137,14 +137,14 @@ namespace PurplePenViewModels.Tests
                 Assert.That((dialog.Route.Id, dialog.SelectedTab), Is.EqualTo(("separated-tiff-file", dialog.DestinationTab)));
                 PrintAndExportOption[] options = dialog.DestinationTab.Printers.Concat(dialog.DestinationTab.PageFiles).ToArray();
                 Assert.That(options.Where(option => option.IsAvailable).Select(option => option.Name.Key), Is.EqualTo(new[] { "PrintAndExport_destination_SeparatedTiff" }));
-                Assert.That(options.Where(option => !option.IsAvailable).Select(option => option.Obstacle), Is.All.EqualTo(TextReference.Literal(MiscText.RouteTakesNoReducedEndProduct)));
-                Assert.That(dialog.DestinationTab.DataFiles.Select(option => option.IsAvailable), Is.All.True, "the course data has no end product");
+                Assert.That(options.Where(option => !option.IsAvailable).Select(option => option.Obstacle), Is.All.EqualTo(TextReference.Literal(MiscText.RouteTakesNoReducedPresentation)));
+                Assert.That(dialog.DestinationTab.DataFiles.Select(option => option.IsAvailable), Is.All.True, "the course data has no presentation");
 
                 Assert.That((dialog.DestinationTab.CanChangePrinter, dialog.DestinationTab.AsksPrinterLater), Is.EqualTo((false, false)));
                 dialog.ContentTab.Contents.Single(option => option.Name.Key == "PrintAndExport_content_Descriptions").IsSelected = true;
                 Assert.That((dialog.DestinationTab.CanChangePrinter, dialog.DestinationTab.AsksPrinterLater), Is.EqualTo((openEvent.Printing!.CanChangePrinter, !openEvent.Printing.CanChangePrinter)));
             }
-            Assert.That(OpenDialog(PrintAndExportStart.PrintDescriptions).Route.Destination.Id, Is.EqualTo("printer"), "the descriptions have no end product");
+            Assert.That(OpenDialog(PrintAndExportStart.PrintDescriptions).Route.Destination.Id, Is.EqualTo("printer"), "the descriptions have no presentation");
         }
 
         /// <summary>On a platform that has no printing, the commands that print open the dialog with a PDF.</summary>
@@ -325,16 +325,16 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The tab of the content names the end product and tells what it makes of the pages, which the map view does not show: the parts of a
-        /// course on one map, a print area that is larger than the paper, and a wide page. A route that draws no end product names none.
+        /// The tab of the content names the presentation and tells what it makes of the pages, which the map view does not show: the parts of a
+        /// course on one map, a print area that is larger than the paper, and a wide page. A route that draws no presentation names none.
         /// </summary>
         [Test]
-        public void ContentTabTellsTheEndProduct()
+        public void ContentTabTellsThePresentation()
         {
             openEvent.Show(MapPresentation.PublishedImage);
             PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CourseImages);
-            Assert.That(dialog.ContentTab.PresentationName, Is.EqualTo(new TextReference("EndProduct_published-image")));
-            Assert.That(dialog.ContentTab.Summary.Last(), Is.EqualTo(new TextReference("EndProduct_published-image")));
+            Assert.That(dialog.ContentTab.PresentationName, Is.EqualTo(new TextReference("Presentation_published-image")));
+            Assert.That(dialog.ContentTab.Summary.Last(), Is.EqualTo(new TextReference("Presentation_published-image")));
             Assert.That(dialog.ContentTab.PresentationPages.ToString(), Is.EqualTo("PrintAndExport_turnedPage"), "the page of an image is the print area");
             dialog.SelectDestination(PrintDestination.Printer);
             Assert.That(dialog.ContentTab.PresentationPages.ToString(), Is.EqualTo("PrintAndExport_croppedPrintArea · PrintAndExport_turnedPage"));
@@ -351,13 +351,13 @@ namespace PurplePenViewModels.Tests
             }
         }
 
-        /// <summary>The button names the end product that goes out, with the changes that the map view shows, and only its action when there is none.</summary>
+        /// <summary>The button names the presentation that goes out, with the changes that the map view shows, and only its action when there is none.</summary>
         [Test]
-        public void ButtonNamesTheEndProduct()
+        public void ButtonNamesThePresentation()
         {
             TextReference print = new TextReference("PrintCourses_okButton_Text"), export = new TextReference("PrintAndExport_exportButton");
             openEvent.Show(MapPresentation.PlatePrinting);
-            Assert.That(OpenDialog(PrintAndExportStart.PrintCourses).RunName, Is.EqualTo(new TextReference("PrintAndExport_nameOf", print, new TextReference("EndProduct_plate-printing"))));
+            Assert.That(OpenDialog(PrintAndExportStart.PrintCourses).RunName, Is.EqualTo(new TextReference("PrintAndExport_nameOf", print, new TextReference("Presentation_plate-printing"))));
 
             openEvent.Show(eveningMap with { HasBaseMap = false });
             PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CourseSvg);
@@ -372,7 +372,7 @@ namespace PurplePenViewModels.Tests
         /// <summary>The bottom row tells who draws the pages and makes the dots, and the colors and the samples that the destination gets.</summary>
         /// <param name="route">The route.</param>
         /// <param name="content">The content.</param>
-        /// <param name="endProduct">The identifier of the end product that the map view shows.</param>
+        /// <param name="presentationId">The identifier of the presentation that the map view shows.</param>
         /// <param name="effects">The texts of the bottom row.</param>
         [TestCase("system-raster", PrintContent.Courses, "display", "ApplicationDraws DriverReducesDepth Rgb")]
         [TestCase("system-raster", PrintContent.Courses, "plate-printing", "ApplicationDraws DriverReducesDepth PrintInRgb")]
@@ -387,9 +387,9 @@ namespace PurplePenViewModels.Tests
         [TestCase("kml-file", PrintContent.Courses, "display", "Data")]
         [TestCase("system-raster", PrintContent.Descriptions, "display", "ApplicationDraws DriverReducesDepth PrintInRgb")]
         [TestCase("pdf-file", PrintContent.Descriptions, "published-pdf", "ReaderDraws Rgb")]
-        public void BottomRowTellsWhatTheRouteDoes(string route, PrintContent content, string endProduct, string effects)
+        public void BottomRowTellsWhatTheRouteDoes(string route, PrintContent content, string presentationId, string effects)
         {
-            openEvent.Show(OpenEvent.Presentations.All.Single(presentation => presentation.Id == endProduct));
+            openEvent.Show(OpenEvent.Presentations.All.Single(presentation => presentation.Id == presentationId));
             PrintAndExportDialogViewModel dialog = OpenDialog(null);
             Select(dialog, content, openEvent.CreateRunner().FindRoutes(content).Single(candidate => candidate.Id == route).Destination.Id);
             Assert.That(string.Join(" ", dialog.Effects.Select(effect => (effect.Key == "PrintAndExport_samples") ? string.Join("×", effect.Arguments) : effect.Key!.Replace("PrintAndExport_effect_", ""))), Is.EqualTo(effects));
@@ -476,7 +476,7 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The dialog tells how many palette colors of the map the end product in IOF colors needs identified, and opens the identification.
+        /// The dialog tells how many palette colors of the map the presentation in IOF colors needs identified, and opens the identification.
         /// The run is available after the user has confirmed an answer for each.
         /// </summary>
         [Test]
@@ -571,7 +571,7 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The dialog asks about objects that are not drawn before it draws the map, and neither for a file without the map nor for an end product
+        /// The dialog asks about objects that are not drawn before it draws the map, and neither for a file without the map nor for a presentation
         /// without the base map.
         /// </summary>
         [Test]
@@ -616,7 +616,7 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The preview converts the colors as the output does: as the medium of the end product, and without an end product a print as the paper
+        /// The preview converts the colors as the output does: as the medium of the presentation, and without a presentation a print as the paper
         /// and a PDF as the display.
         /// </summary>
         [Test]

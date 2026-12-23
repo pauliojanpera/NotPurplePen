@@ -14,7 +14,7 @@ namespace PurplePen
     {
         Vector,         // The receiver draws the pages and reduces the depth.
         Raster,         // NotPurplePen draws the pages in 8-bit RGB, and a printer reduces the depth.
-        ReducedRaster,  // NotPurplePen draws the pages, and reduces the depth with the methods of the end product.
+        ReducedRaster,  // NotPurplePen draws the pages, and reduces the depth with the methods of the presentation.
         Data            // The content is data, without pages.
     }
 
@@ -73,13 +73,13 @@ namespace PurplePen
         public PrintHandoff Handoff { get; }
         public CourseChoices CourseChoices { get; private init; } = CourseChoices.Selection | CourseChoices.Variations;
 
-        // Does the route draw an end product? The others give the control descriptions, the punch cards or the data of the courses.
+        // Does the route draw a presentation? The others give the control descriptions, the punch cards or the data of the courses.
         public bool DrawsPresentation {
             get { return Content == PrintContent.Courses && Handoff != PrintHandoff.Data; }
         }
 
-        // Tell why the route cannot draw an end product, or null when it can. A route that draws none takes the content with any.
-        // presentation: the end product.
+        // Tell why the route cannot draw a presentation, or null when it can. A route that draws none takes the content with any.
+        // presentation: the presentation.
         public string DescribeObstacle(MapPresentation presentation)
         {
             if (!DrawsPresentation)
@@ -87,7 +87,7 @@ namespace PurplePen
 
             bool hasOwnDots = presentation.Rasterizer == PresentationRasterizer.NotPurplePen;
             if (hasOwnDots != (Handoff == PrintHandoff.ReducedRaster))
-                return hasOwnDots ? MiscText.RouteTakesNoReducedEndProduct : MiscText.RouteTakesOnlyReducedEndProduct;
+                return hasOwnDots ? MiscText.RouteTakesNoReducedPresentation : MiscText.RouteTakesOnlyReducedPresentation;
             return (Format == PrintFormat.Svg && presentation.Colorants == PresentationColorants.SpotColors) ? MiscText.RouteTakesNoSpotColors : null;
         }
 
@@ -256,7 +256,7 @@ namespace PurplePen
 
         // What the route does to the pages.
         // settings: the settings of the route.
-        // presentation: the end product, or null on a route that does not draw one.
+        // presentation: the presentation, or null on a route that does not draw one.
         // targetDevice: the target device, for which NotPurplePen reduces the depth of the colors.
         public RouteEffects FindEffects(RouteSettings settings, MapPresentation presentation, DeviceProfile targetDevice)
         {
@@ -268,8 +268,8 @@ namespace PurplePen
             return effects;
         }
 
-        // The colors of the pages. The printer gets those of a print in RGB also of the content without an end product.
-        // presentation: the end product, or null.
+        // The colors of the pages. The printer gets those of a print in RGB also of the content without a presentation.
+        // presentation: the presentation, or null.
         private PageColors FindColors(MapPresentation presentation)
         {
             if (presentation == null)
