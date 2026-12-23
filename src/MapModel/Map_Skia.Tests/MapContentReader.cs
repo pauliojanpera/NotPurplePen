@@ -178,8 +178,8 @@ namespace Map_Skia.Tests
                 map.GpsReferenceInfo = new GpsReferenceInfo(gpsReferenceOn, angle, points);
             }
 
-            // Read the record of a colorant. A colorant of laser printing, of the display or of PMS printing is the colorant
-            // of its name, as these are the same for all the maps, and a spot colorant is added to the map.
+            // Read the record of a colorant. A colorant of laser printing or of the display, or a base color of the IOF, is the
+            // colorant of its name, as these are the same for all the maps, and a spot colorant is added to the map.
             private void ReadColorant()
             {
                 int position = Int("position", colorants.Count);
@@ -188,7 +188,7 @@ namespace Map_Skia.Tests
                 ColoringTechnique coloringTechnique = Enumeration("coloring-technique", ColoringTechnique.PlatePrinting);
                 if (coloringTechnique != ColoringTechnique.PlatePrinting) {
                     string name = Text("name");
-                    Colorant colorantOfAllMaps = Colorant.ProcessColorants.Concat(Colorant.DisplayColorants).Concat(Colorant.PmsColorants)
+                    Colorant colorantOfAllMaps = Colorant.ProcessColorants.Concat(Colorant.DisplayColorants).Concat(Colorant.IofBaseColors)
                         .Single(colorant => colorant.ColoringTechnique == coloringTechnique && colorant.Name == name);
                     colorants.Add(colorantOfAllMaps);
                     foreach (string child in Children(DepthReductionMethodElement))
@@ -256,7 +256,7 @@ namespace Map_Skia.Tests
                     color.SetSpotColorant(colorants[int.Parse(spotColorant, CultureInfo.InvariantCulture)]);
                 else if (componentsOfInks.TryGetValue(ColoringTechnique.PlatePrinting, out componentsOfSpotColorants))
                     color.SetSpotComposition(componentsOfSpotColorants);
-                foreach (ColoringTechnique coloringTechnique in new ColoringTechnique[] { ColoringTechnique.Display, ColoringTechnique.PmsPrinting }) {
+                foreach (ColoringTechnique coloringTechnique in new ColoringTechnique[] { ColoringTechnique.Display, ColoringTechnique.IofBaseColors }) {
                     List<InkComponent> components;
                     if (componentsOfInks.TryGetValue(coloringTechnique, out components) && !sourcesOfInks.ContainsKey(coloringTechnique))
                         color.SetInk(new Ink(namesOfInks[coloringTechnique], coloringTechnique, components));

@@ -85,6 +85,9 @@ namespace PurplePen
         float[] lower_colorK = new float[LAYERCOUNT];
         bool[] lower_colorOverprint = new bool[LAYERCOUNT];
 
+        // The IOF color that the color of a layer and its lower color are, or null (SetCourseColors).
+        IofColor[] iofColors = new IofColor[LAYERCOUNT];
+
         // The palette color of another map whose ink of the spot colorants of plate printing the color of a layer, and the
         // lower color, take, or null (SetLayerInks).
         SymColor[] inksOf = new SymColor[LAYERCOUNT];
@@ -118,6 +121,19 @@ namespace PurplePen
             this.lower_colorOverprint[(int)layer] = overprint;
         }
 
+
+        // Set the colors of a course on a map: the black of the descriptions, and the purple of the main course, also as its lower
+        // color. They are the black and the purple of the IOF, whatever the CMYK value of the purple is.
+        // purpleOcadId, purpleC, purpleM, purpleY, purpleK, purpleOverprint: the purple.
+        public void SetCourseColors(short purpleOcadId, float purpleC, float purpleM, float purpleY, float purpleK, bool purpleOverprint)
+        {
+            SetLayerColor(CourseLayer.Descriptions, NormalCourseAppearance.blackColorOcadId, NormalCourseAppearance.blackColorName,
+                          NormalCourseAppearance.blackColorC, NormalCourseAppearance.blackColorM, NormalCourseAppearance.blackColorY, NormalCourseAppearance.blackColorK, false);
+            SetLayerColor(CourseLayer.MainCourse, purpleOcadId, NormalCourseAppearance.courseColorName, purpleC, purpleM, purpleY, purpleK, purpleOverprint);
+            SetLowerLayerColor(CourseLayer.MainCourse, NormalCourseAppearance.lowerPurpleOcadId, NormalCourseAppearance.lowerPurpleColorName, purpleC, purpleM, purpleY, purpleK, purpleOverprint);
+            iofColors[(int)CourseLayer.Descriptions] = IofColor.Black;
+            iofColors[(int)CourseLayer.MainCourse] = IofColor.Purple;
+        }
 
         // Give the color of a layer, and its lower color, the ink of the spot colorants of plate printing of a palette
         // color of another map, its spot definition, as the purple of the courses takes that of the purple of the map that
@@ -198,13 +214,13 @@ namespace PurplePen
                             // Create the symColor for rendering.
                             lower_colors[layerIndex] = AddLayerColor(map, lower_colorName[layerIndex], lower_ocadColorId[layerIndex],
                                                               lower_colorC[layerIndex], lower_colorM[layerIndex], lower_colorY[layerIndex], lower_colorK[layerIndex], lower_colorOverprint[layerIndex],
-                                                              lower_inksOf[layerIndex]);
+                                                              lower_inksOf[layerIndex], iofColors[layerIndex]);
                         }
                     }
                 }
 
                 // Create white color and white-out symdef.
-                SymColor white = map.AddColor(CreateCourseColor("White", WHITEOUT_COLOR_OCADID, 0, 0, 0, 0, false));
+                SymColor white = map.AddColor(CreateCourseColor("White", WHITEOUT_COLOR_OCADID, 0, 0, 0, 0, false, IofColor.White));
                 AreaSymDef whiteArea = new AreaSymDef("White out", "890", white, null);
                 whiteArea.ToolboxImage = CoreMapUtil.CreateToolboxIcon(ImageResources.WhiteOut_OcadToolbox);
                 map.AddSymdef(whiteArea);
@@ -235,14 +251,14 @@ namespace PurplePen
                         // Create the lower symColor for rendering.
                         lower_colors[layerIndex] = AddLayerColor(map, lower_colorName[layerIndex], lower_ocadColorId[layerIndex],
                                                           lower_colorC[layerIndex], lower_colorM[layerIndex], lower_colorY[layerIndex], lower_colorK[layerIndex], lower_colorOverprint[layerIndex],
-                                                          lower_inksOf[layerIndex]);
+                                                          lower_inksOf[layerIndex], iofColors[layerIndex]);
                     }
 
                     if (colorName[layerIndex] != null) {
                         // Create the symColor for rendering.
                         colors[layerIndex] = AddLayerColor(map, colorName[layerIndex], ocadColorId[layerIndex],
                                                           colorC[layerIndex], colorM[layerIndex], colorY[layerIndex], colorK[layerIndex], colorOverprint[layerIndex],
-                                                          inksOf[layerIndex]);
+                                                          inksOf[layerIndex], iofColors[layerIndex]);
                     }
                 }
 
@@ -374,6 +390,8 @@ namespace PurplePen
                     return false;
                 if (other.inksOf[i] != inksOf[i] || other.lower_inksOf[i] != lower_inksOf[i])
                     return false;
+                if (!object.Equals(other.iofColors[i], iofColors[i]))
+                    return false;
             }
 
             List<CourseObj> otherList = other.objects;
@@ -394,10 +412,13 @@ namespace PurplePen
         // that does not overprint erases the colorants of the maps below it that it has no component for, as it covers
         // them in the rendering mode PaletteColorOrder.
         // name, ocadId, cyan, magenta, yellow, black, overprint: the color.
-        internal static SymColor CreateCourseColor(string name, short ocadId, float cyan, float magenta, float yellow, float black, bool overprint)
+        // iofColor: the IOF color that it is, whose IOF ink the color gets, or null.
+        internal static SymColor CreateCourseColor(string name, short ocadId, float cyan, float magenta, float yellow, float black, bool overprint, IofColor iofColor = null)
         {
             SymColor color = new SymColor(name, ocadId, cyan, magenta, yellow, black, overprint);
             color.Knockout = !overprint;
+            if (iofColor is not null)
+                color.SetInk(iofColor.Ink);
             return color;
         }
 
@@ -408,9 +429,10 @@ namespace PurplePen
         // map: the course map.
         // name, ocadId, cyan, magenta, yellow, black, overprint: the color of the layer.
         // inksOf: the palette color whose spot definition the color takes, or null.
-        static SymColor AddLayerColor(Map map, string name, short ocadId, float cyan, float magenta, float yellow, float black, bool overprint, SymColor inksOf)
+        // iofColor: the IOF color that it is, or null.
+        static SymColor AddLayerColor(Map map, string name, short ocadId, float cyan, float magenta, float yellow, float black, bool overprint, SymColor inksOf, IofColor iofColor)
         {
-            SymColor color = CreateCourseColor(name, ocadId, cyan, magenta, yellow, black, overprint);
+            SymColor color = CreateCourseColor(name, ocadId, cyan, magenta, yellow, black, overprint, iofColor);
             color.SetInksOf(inksOf);
             Ink inkOfSpotColorants = (inksOf != null) ? inksOf.GetInk(ColoringTechnique.PlatePrinting) : null;
             if (inkOfSpotColorants != null) {

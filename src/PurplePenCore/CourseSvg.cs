@@ -151,6 +151,7 @@ namespace PurplePen
             using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(SwopColorConverter.Instance, settings.ColorModel == ColorModel.CMYK, bitmapOptions,
                                                                       Services.TextMetricsProvider, Services.FontSubsetProvider)) {
                 target.WriteMapContent = settings.WriteMapContent;
+                target.IofInks = mapDisplay.GetIofInkSource(eventDB.GetEvent().mapColorIdentification);
                 object mapKey = new object();
                 bool hasMap = mapDisplay.MapType != MapType.None;
                 string mapLabel = hasMap ? Path.GetFileName(mapDisplay.FileName) : null;
