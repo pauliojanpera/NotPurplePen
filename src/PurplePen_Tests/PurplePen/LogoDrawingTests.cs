@@ -29,9 +29,7 @@ namespace PurplePen.Tests
                 bitmap.WriteToStream(GraphicsBitmapFormat.PNG, stream, 100);
             }
 
-            System.Drawing.Bitmap testBitmap = (System.Drawing.Bitmap)System.Drawing.Image.FromFile(testfile);
-            BitmapTestUtil.CompareBitmapBaseline(testBitmap, baseline);
-            testBitmap.Dispose();
+            BitmapTestUtil.CompareBitmapBaseline(testfile, baseline);
             File.Delete(testfile);
         }
     }

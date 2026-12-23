@@ -36,7 +36,6 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.IO;
 using NUnit.Framework;
 using TestingUtils;
@@ -49,7 +48,7 @@ namespace PurplePen.MapModel.Tests
         static Map ReadMap(string baseFileName)
         {
             string mapFileName = TestUtil.GetTestFile("loadmap\\" + baseFileName);
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("loadmap")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("loadmap")));
             InputOutput.ReadFile(mapFileName, map);
 
             return map;

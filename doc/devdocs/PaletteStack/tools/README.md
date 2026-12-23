@@ -14,22 +14,21 @@ Python 3 with Pillow, git, the GitHub CLI signed in to the repository, and the .
 - `windows-fonts.sh` fetches the fonts of the workflow's Windows machine from the branch `linux` of
   `pauliojanpera/data-archives`, and writes a fontconfig file that offers only these fonts. The local runs of the Skia
   tests set `FONTCONFIG_FILE` to it.
-- `linux-renderings.sh` is the local run of `Map_Skia.Tests`: it runs the tests in an integration worktree with these
-  fonts, without judging an image comparison by its baseline, and each of its tests passes. It keeps each rendering
-  that differs from its baseline, and the trx of the run.
+- `linux-renderings.sh` is the local run of the tests that draw with Skia: it runs `Map_Skia.Tests`, or the test project
+  that `--project` names, for example `MapModel/Test_MapModel` or `PurplePen_Tests`, with these fonts, without judging an
+  image comparison by its baseline. Each test of `Map_Skia.Tests` passes in it. It keeps each rendering that differs from
+  its baseline, and the trx of the run.
 - `compare-renderings.py` compares two runs of `linux-renderings.sh`: it lists the images whose renderings differ
   and the tests whose outcome differs.
 - `crlf.py` gives files CRLF line endings again after a tool wrote them with LF.
 - `keep-eol.py` gives an edited file back the line endings of its committed version, and gives the new lines CRLF.
   It is for the sources that mix CRLF with lone LFs, whose lone LFs `crlf.py` would change.
-- `int-worktree.sh` makes or updates the local integration worktree of a branch: `base` with the branch, the fixes of
-  the tests that a run on Linux needs and `LinuxMapModelTestRun` merged in. `--base` names another base branch. The
+- `int-worktree.sh` makes or updates the local integration worktree of a branch rooted at upstream: `base` with the branch
+  and the fixes of the tests that a run on Linux needs merged in. `--base` names another base branch. The
   integration branch is never pushed. The script fetches the branch from origin. It merges the local branch of the clone
   instead when the local branch holds all of it, so that commits that are not pushed can run. A local branch that is
   behind origin gives way to origin. A local branch that diverged from origin is merged only when the integration branch
   holds no commit that only origin has: after a rewrite that is not pushed, `REBUILD=1` makes it so.
-- `run-map-tests.sh` builds `LinuxMapModelTestRun` in an integration worktree and runs the tests that a filter
-  selects.
 - `push-wip.sh` rebuilds and pushes the `wip/linux/` branch of a branch for a full run on `base`, or on another base
   branch that `--base` names, and can collect the moved images. It pushes
   the collecting run to `experiment/collect-<name>`, on a commit whose `tests.yml` makes its tests collect, so it
@@ -38,8 +37,6 @@ Python 3 with Pillow, git, the GitHub CLI signed in to the repository, and the .
 - `map-color-suggestions/` prints which IOF colors the program suggests for the palette colors of map files, and counts
   the suggestions from the symbols and from the names and those in which the two disagree (ticket 076). The resolution of
   the ticket has the counts of the test maps.
-- `LinuxMapModelTestRun/` is a project that runs test files of `Test_MapModel` on Linux, as `src/Testing/LinuxTestRun`
-  runs those of `PurplePen_Tests`.
 - `union-probe/` is the probe of tickets 032 to 034: it unites the outlines of the clipping objects of the palette
   cutters of a map with the geometric conversions of Skia, and checks each union with samples without antialiasing,
   and whether the even-odd rule fills the same samples as the nonzero rule (`all`, `unite`). It finds and reduces the
@@ -61,12 +58,12 @@ Python 3 with Pillow, git, the GitHub CLI signed in to the repository, and the .
 
 1. The feature branch is rooted where `base` meets upstream (`git merge-base origin/base upstream/master`). Work in
    its worktree. Commit often and push the feature branch: its push runs nothing.
-2. `int-worktree.sh` after each commit that the local tests need, then `run-map-tests.sh` with a filter for the
-   ticket's own tests and a few existing tests that go through the changed code. A test file of `Test_MapModel`
-   joins `LinuxMapModelTestRun/LinuxMapModelTestRun.csproj` when a ticket needs it. A test that asks GDI+ for a
-   rendering is skipped there. `Map_Skia.Tests` runs on Linux with `linux-renderings.sh` in the integration worktree,
-   and each of its tests passes. Do not run it in another way: its image comparisons fail on Linux
-   (`../Handover.md`, "Local tests").
+2. `int-worktree.sh` after each commit that the local tests need, then `linux-renderings.sh` in the integration worktree
+   with a filter for the ticket's own tests and a few existing tests that go through the changed code. A branch rooted
+   at `dev` needs no integration worktree: its own worktree runs the tests. On `base`, `Test_MapModel` and
+   `PurplePen_Tests` build only for Windows, so their local run needs a worktree that holds `dev`. Do not run the tests
+   that draw in another way: their image comparisons fail on Linux
+   (`project-coordination@main:notpurplepen/archive/PaletteStack/Handover.md`, "Local tests").
    After a rewrite of the feature branch's history (an amend or a rebase), `REBUILD=1 int-worktree.sh`.
    A change of the drawing code is compared on Linux with the drawing without it: `windows-fonts.sh
    ~/windows-fonts-linux` once, then `linux-renderings.sh` in the integration worktree of the base of the change, for

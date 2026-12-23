@@ -95,7 +95,7 @@ namespace PurplePen.MapModel.Tests
         [SetUp]
         public void MakeTheMap()
         {
-            map = new Map(new GDIPlus_TextMetrics(), null);
+            map = new Map(new Skia_TextMetrics(), null);
             using (map.Write()) {
                 fill = map.AddColor("Fill", 1, 0, 0.3F, 0.5F, 0, false);
                 edge = map.AddColor("Edge", 2, 0, 0, 0, 1, false);

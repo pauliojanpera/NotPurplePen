@@ -559,8 +559,6 @@
                     <!-- Debug submenu (shown only while Ctrl+Shift or Ctrl+Alt is held; see MainWindow.TrackModifiers) -->
                     <NativeMenuItem Header="{resx:Localize MainFrame_debugMenu_Text}" IsVisible="{Binding ShowHiddenHelpMenus}">
                         <NativeMenu>
-                            <NativeMenuItem Header="{resx:Localize MainFrame_missingTranslationsMenuItem_Text}"
-                                            Command="{Binding ShowMissingTranslationsCommand}"/>
                             <NativeMenuItem Header="{resx:Localize MainFrame_crashToolStripMenuItem_Text}"
                                             Command="{Binding TriggerCrashCommand}"/>
                         </NativeMenu>
@@ -569,12 +567,8 @@
                     <!-- Translate submenu (shown only while Ctrl+Shift or Ctrl+Alt is held; see MainWindow.TrackModifiers) -->
                     <NativeMenuItem Header="{resx:Localize MainFrame_translateMenu_Text}" IsVisible="{Binding ShowHiddenHelpMenus}">
                         <NativeMenu>
-                            <NativeMenuItem Header="{resx:Localize MainFrame_addDescriptionLanguageMenu_Text}"
-                                            Command="{Binding AddDescriptionLanguageCommand}"/>
                             <NativeMenuItem Header="{resx:Localize MainFrame_addTranslatedTextsMenu_Text}"
                                             Command="{Binding AddTranslatedTextsCommand}"/>
-                            <NativeMenuItem Header="{resx:Localize MainFrame_mergeSymbolsMenu_Text}"
-                                            Command="{Binding MergeSymbolsCommand}"/>
                         </NativeMenu>
                     </NativeMenuItem>
                 </NativeMenu>

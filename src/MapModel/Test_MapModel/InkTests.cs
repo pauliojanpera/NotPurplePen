@@ -135,7 +135,7 @@ namespace PurplePen.MapModel.Tests
         [Test]
         public void ProcessColorantsAlwaysExist()
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), null);
+            Map map = new Map(new Skia_TextMetrics(), null);
             using (map.Read())
                 CollectionAssert.AreEqual(new Colorant[] { Colorant.Cyan, Colorant.Magenta, Colorant.Yellow, Colorant.Black }, map.AllColorants);
 
@@ -176,7 +176,7 @@ namespace PurplePen.MapModel.Tests
             SymColor brown = new SymColor("Brown 50%", 3, 0, 0.28F, 0.5F, 0.09F, false);
             brown.SetInk(Ink.FromRgb("Brown 50%", 0.91F, 0.655F, 0.455F));
             brown.SetInk(new Ink("Brown 50%", ColoringTechnique.IofBaseColors, new InkComponent[] { new InkComponent(Colorant.IofBrown, 0.5F) }));
-            Map map = new Map(new GDIPlus_TextMetrics(), null);
+            Map map = new Map(new Skia_TextMetrics(), null);
             using (map.Write()) {
                 map.AddColor(brown);
                 CollectionAssert.AreEqual(Colorant.ProcessColorants, map.AllColorants);
@@ -262,7 +262,7 @@ namespace PurplePen.MapModel.Tests
             color.DeriveInk(ColoringTechnique.Display, ColoringTechnique.PlatePrinting);
 
             UndoMgr undoMgr = new UndoMgr(5);
-            Map map = new Map(new GDIPlus_TextMetrics(), null);
+            Map map = new Map(new Skia_TextMetrics(), null);
             using (map.Write()) {
                 map.AddSpotColorant(purple);
                 map.AddColor(color);
@@ -407,7 +407,7 @@ namespace PurplePen.MapModel.Tests
         [Test]
         public void ColorUsesOnlyColorantsOfItsMap()
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), null);
+            Map map = new Map(new Skia_TextMetrics(), null);
             Colorant gray = new Colorant("Gray", CmykColor.FromCmyk(0, 0, 0, 0.3F), null);
             SymColor color = new SymColor("Gray 50%", 31, 0, 0, 0, 0.15F, false);
             color.SetSpotComposition(new InkComponent[] { new InkComponent(gray, 0.5F) });
@@ -698,7 +698,7 @@ namespace PurplePen.MapModel.Tests
         [Test]
         public void MapperColorCanDeriveItsCmykValueFromItsRgbValue()
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), null);
+            Map map = new Map(new Skia_TextMetrics(), null);
             using (map.Write()) {
                 SymColor color = new SymColor("Green", 0, 0.76F, 0, 0.91F, 0, false);
                 color.SetInk(Ink.FromRgb("Green", 0.24F, 1, 0.09F));

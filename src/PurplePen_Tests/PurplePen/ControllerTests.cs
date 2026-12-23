@@ -40,7 +40,6 @@ using System.IO;
 using System.Diagnostics;
 using System.Globalization;
 using System.Drawing;
-using System.Windows.Forms;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using TestingUtils;
 
@@ -861,6 +860,17 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             Assert.AreEqual(MapType.Bitmap, mapDisplay.MapType);
             Assert.AreEqual(TestUtil.GetTestFile("controller\\SampleEvent.jpg"), mapDisplay.FileName);
             Assert.AreEqual(128, mapDisplay.Dpi);
+        }
+
+        [TestMethod]
+        public async Task WrongMapScale()
+        {
+            // The map scale that the event file records is wrong. The event takes the scale of the map when it loads.
+            bool success = await controller.LoadInitialFile(TestUtil.GetTestFile("controller\\wrongscale.coursescribe"), true);
+            Assert.IsTrue(success);
+
+            Assert.AreEqual(15000, controller.GetEventDB().GetEvent().mapScale);
+            Assert.IsTrue(controller.IsDirty);
         }
 	
 

@@ -44,6 +44,7 @@ using TestingUtils;
 
 using PurplePen.Graphics2D;
 using PurplePen.MapModel;
+using SkiaSharp;
 
 namespace PurplePen.Tests
 {
@@ -51,7 +52,7 @@ namespace PurplePen.Tests
     public class PunchesRendererTests: TestFixtureBase
     {
         // Render a description to a bitmap for testing purposes. Hardcoded 70 pixel box size.
-        internal static Bitmap RenderToBitmap(EventDB eventDB, CourseView courseView, PunchcardFormat format)
+        internal static SKBitmap RenderToBitmap(EventDB eventDB, CourseView courseView, PunchcardFormat format)
         {
             PunchesRenderer punchesRenderer = new PunchesRenderer(eventDB);
             punchesRenderer.CourseView = courseView;
@@ -103,7 +104,7 @@ namespace PurplePen.Tests
 
             courseView = CourseView.CreateViewingCourseView(eventDB, new CourseDesignator(id));
 
-            Bitmap bmNew = RenderToBitmap(eventDB, courseView, format);
+            SKBitmap bmNew = RenderToBitmap(eventDB, courseView, format);
             BitmapTestUtil.CheckBitmapsBase(bmNew, GetBitmapFileName(eventDB, id, ""));
         }
 

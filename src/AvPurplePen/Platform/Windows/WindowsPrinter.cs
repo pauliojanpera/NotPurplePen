@@ -156,10 +156,6 @@ namespace AvPurplePen.Platform.Windows
             // Update page count.
             ++currentPage;
             e.HasMorePages = (currentPage < documentPages.Count);
-#if PORTING
-            // Deal with pausing after each page if that option is set (WinForms StopAfterEachPage).
-            // Maybe this goes into IPrintable in some way?
-#endif
         }
 
         // Draw the raster of a page onto the printer's graphics.

@@ -2595,8 +2595,6 @@ namespace PurplePen.ViewModels
         {
             if (controller == null || MapDisplay == null) { return; }
 
-            bool success = false;
-
             // Restrict the format dropdown to matching kinds if the current map already
             // has a kind (so an OCAD map only lists OCAD output formats, etc.).
             MapFileFormatKind restrictToKind;
@@ -2665,23 +2663,9 @@ namespace PurplePen.ViewModels
 
                 // Save settings persisted between invocations of this dialog.
                 ocadCreationSettingsPrevious = chosen;
-                success = controller.CreateOcadFiles(chosen);
+                controller.CreateOcadFiles(chosen);
 
                 break;
-            }
-
-            // The Windows Store version doesn't install Roboto fonts into the system.
-            // So we may need to tell the user to install them.
-            if (success) {
-#if !PORTING  // ShouldInstallRobotoFonts NYI.
-                if (controller.ShouldInstallRobotoFonts()) {
-                    if (await YesNoQuestion(MiscText.AskInstallRobotoFonts, true)) {
-                        bool installSucceeded = controller.InstallRobotoFonts();
-                        if (!installSucceeded)
-                            await ErrorMessage(MiscText.RobotoFontsInstallFailed);
-                    }
-                }
-#endif
             }
         }
 
@@ -2920,44 +2904,6 @@ namespace PurplePen.ViewModels
             }
         }
 
-        /// <summary>
-        /// Executes the File/Publish to Livelox command.
-        /// </summary>
-        [RelayCommand]
-        private void PublishToLivelox()
-        {
-#if !PORTING
-            LiveloxPublishSettings settings;
-            if (liveloxPublishSettingsPrevious != null)
-            {
-                settings = liveloxPublishSettingsPrevious.Clone();
-            }
-            else
-            {
-                settings = new LiveloxPublishSettings();
-            }
-
-            var publishToLiveloxDialog = new PublishToLiveloxDialog(controller, symbolDB, settings);
-            publishToLiveloxDialog.InitializeImportableEvent(this, call =>
-            {
-                // must invoke on UI thread
-                this.InvokeOnUiThread(() => {
-                    controller.EndProgressDialog();
-                    if (call.Success)
-                    {
-                        publishToLiveloxDialog.ShowDialog(this);
-                        liveloxPublishSettingsPrevious = publishToLiveloxDialog.PublishSettings;
-                    }
-                    else
-                    {
-                        MessageBox.Show(this, call.Exception?.Message, MiscText.AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
-                    publishToLiveloxDialog.Dispose();
-                });
-            });
-#endif
-        }
-
         #endregion // Print and export commands
 
         #region Report commands
@@ -3185,48 +3131,11 @@ namespace PurplePen.ViewModels
         #region Localization commands
 
         /// <summary>
-        /// Executes the Translate/Add Description Language command.
-        /// </summary>
-        [RelayCommand]
-        private void AddDescriptionLanguage()
-        {
-#if !PORTING
-            DebugUI.NewLanguage newLanguageDialog = new NewLanguage(symbolDB);
-
-            if (newLanguageDialog.ShowDialog(this) == DialogResult.OK) {
-                SymbolLanguage symLanguage = new SymbolLanguage(newLanguageDialog.LanguageName, newLanguageDialog.LangId, newLanguageDialog.PluralNouns,
-                    newLanguageDialog.PluralModifiers, newLanguageDialog.GenderModifiers,
-                    newLanguageDialog.GenderModifiers ? newLanguageDialog.Genders.Split(new string[] {",", " "}, StringSplitOptions.RemoveEmptyEntries) : new string[0],
-                    newLanguageDialog.CaseModifiers,
-                    newLanguageDialog.CaseModifiers ? newLanguageDialog.Cases.Split(new string[] { ",", " " }, StringSplitOptions.RemoveEmptyEntries) : new string[0]);
-                controller.AddDescriptionLanguage(symLanguage, newLanguageDialog.CopyFromLangId);
-                controller.SetDescriptionLanguage(symLanguage.LangId);
-            }
-#endif
-        }
-
-        /// <summary>
         /// Executes the Translate/Add Translated Texts command.
         /// </summary>
         [RelayCommand]
         private async Task AddTranslatedTexts()
         {
-#if !PORTING
-            // Initialize the dialog
-            CustomSymbolText dialog = new CustomSymbolText(symbolDB, true);
-            dialog.LangId = controller.GetDescriptionLanguage();
-
-            // Show the dialog.
-            DialogResult result = dialog.ShowDialog(this);
-
-            // Apply the changes
-            if (result == DialogResult.OK) {
-                controller.AddDescriptionTexts(dialog.CustomSymbolTexts, dialog.SymbolNames);
-                controller.SetDescriptionLanguage(dialog.LangId);
-            }
-
-            dialog.Dispose();
-#else
             if (controller == null) { return; }
 
             CustomSymbolTextDialogViewModel vm = new CustomSymbolTextDialogViewModel {
@@ -3239,26 +3148,6 @@ namespace PurplePen.ViewModels
                 controller.AddDescriptionTexts(vm.CustomSymbolTexts, vm.SymbolNames);
                 controller.SetDescriptionLanguage(vm.LangId);
             }
-#endif
-        }
-
-        /// <summary>
-        /// Executes the Translate/Merge Symbols command.
-        /// </summary>
-        [RelayCommand]
-        private void MergeSymbols()
-        {
-#if !PORTING
-            OpenFileDialog openFile = new OpenFileDialog();
-            openFile.DefaultExt = ".xml";
-            if (openFile.ShowDialog() == DialogResult.OK) {
-                string filename = openFile.FileName;
-                string langId = Microsoft.VisualBasic.Interaction.InputBox("Language code to import", "Merge Symbols.xml", null, 0, 0);
-                controller.MergeSymbolsXml(filename, langId);
-            }
-
-            openFile.Dispose();
-#endif
         }
 
         #endregion // Localization commands
@@ -3270,22 +3159,6 @@ namespace PurplePen.ViewModels
         // any application state.
         [ObservableProperty]
         private bool showHiddenHelpMenus;
-
-        /// <summary>
-        /// Shows the Missing Translations debug dialog.
-        /// </summary>
-        [RelayCommand]
-        private void ShowMissingTranslations()
-        {
-#if !PORTING
-            UntranslatedSymbolTexts untranslatedSymbolTexts = new UntranslatedSymbolTexts();
-            string report = untranslatedSymbolTexts.ReportOnUntranslatedSymbolTexts(symbolDB);
-
-            DebugTextForm debugTextForm = new DebugTextForm("Missing Translations", report);
-            debugTextForm.ShowDialog(this);
-            debugTextForm.Dispose();
-#endif
-        }
 
         /// <summary>
         /// Intentional crash for testing error handling.

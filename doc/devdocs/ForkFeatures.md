@@ -1,6 +1,6 @@
 # The features of NotPurplePen
 
-NotPurplePen is a fork of Purple Pen ([Introduction.md](Introduction.md)). This document tells the features that the fork adds to upstream, as the Avalonia application, AvPurplePen, shows them. A feature that only the WinForms application has does not reach a user, so this document does not tell it.
+NotPurplePen is a fork of Purple Pen ([Introduction.md](Introduction.md)). This document tells the features that the fork adds to upstream, as the Avalonia application, AvPurplePen, shows them.
 
 ## The drawing of the map
 

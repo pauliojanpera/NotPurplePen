@@ -63,7 +63,7 @@ namespace PurplePen.MapModel.Tests
             MapFileFormat format;
 
             // Create and open the map file.
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(directory));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(directory));
             format = InputOutput.ReadFile(mapOrigFileName, map);
 
             // Save the file again.

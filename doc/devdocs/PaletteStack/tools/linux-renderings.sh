@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
-# linux-renderings.sh [--no-build] <integration worktree> <results folder> [<filter>]
+# linux-renderings.sh [--no-build] [--project <folder>] <worktree> <results folder> [<filter>]
 #
-# The local run of the Skia tests on Linux. It runs the tests of Map_Skia.Tests in an integration worktree that
-# int-worktree.sh made, with the fonts of the Windows machine of the workflow, and keeps their renderings for
-# compare-renderings.py. FONTCONFIG_FILE names the fontconfig file that windows-fonts.sh wrote, by default
-# ~/windows-fonts-linux/fonts.conf. The filter selects the tests, as the option --filter of dotnet test does. Without a
-# filter, all the tests of Map_Skia.Tests run but those that the run leaves out.
+# The local run of the tests that draw with Skia, on Linux. It runs the tests of a test project in a worktree, with the
+# fonts of the Windows machine of the workflow, and keeps their renderings for compare-renderings.py. The worktree is of
+# a branch rooted at dev, or an integration worktree that int-worktree.sh made. --project names the folder of the test
+# project below src/, by default MapModel/Map_Skia.Tests. The other test projects that draw are MapModel/Test_MapModel
+# and PurplePen_Tests, and only a worktree that holds dev has them for Linux. FONTCONFIG_FILE names the fontconfig file
+# that windows-fonts.sh wrote, by default ~/windows-fonts-linux/fonts.conf. The filter selects the tests, as the option
+# --filter of dotnet test does. Without a filter, all the tests of the project run but those that the run leaves out.
 #
-# Each test of the run passes. A test that fails is a fault, and the script lists it and exits with 1.
+# Each test of Map_Skia.Tests passes in the run. A test that fails is a fault, and the script lists it and exits with 1.
+# Some tests of Test_MapModel and of PurplePen_Tests need Windows: they compare paths of Windows or texts with CRLF line
+# endings, or name a file in another letter case. The script lists them too.
 #
 # The image comparisons compare with the baselines of the Windows machine, which the texts on Linux do not match
 # ("Local tests" in project-coordination@main:notpurplepen/archive/PaletteStack/Handover.md). So the run sets TEST_COLLECT_DIFFERENCES, and an image comparison does not fail:
@@ -19,12 +23,19 @@
 # The run leaves out the cases of FontFallbackTests.FallbackFindsAFontFor: they need fonts for scripts that the fonts of
 # the branch linux of data-archives do not have, for example Han and Devanagari, and they fail on Linux.
 #
-# A change is judged by its renderings with the change and without it: run the script in the integration worktree of
-# each, and give compare-renderings.py the two results folders.
+# A change is judged by its renderings with the change and without it: run the script in the worktree of each, and give
+# compare-renderings.py the two results folders.
 set -euo pipefail
 build=()
-if [ "${1:-}" = --no-build ]; then build=(--no-build); shift; fi
-usage="usage: linux-renderings.sh [--no-build] <integration worktree> <results folder> [<filter>]"
+project=MapModel/Map_Skia.Tests
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --no-build) build=(--no-build); shift ;;
+        --project) project=$2; shift 2 ;;
+        *) break ;;
+    esac
+done
+usage="usage: linux-renderings.sh [--no-build] [--project <folder>] <worktree> <results folder> [<filter>]"
 [ $# -ge 2 ] || { echo "$usage" >&2; exit 2; }
 worktree=$(cd "$1" && pwd)
 left_out='FullyQualifiedName!~FontFallbackTests.FallbackFindsAFontFor'
@@ -49,7 +60,7 @@ fi
 options=(--logger "trx;LogFileName=renderings.trx" --results-directory "$results" --verbosity quiet --nologo
          --filter "$filter")
 FONTCONFIG_FILE=$fonts TEST_SILENTRUN=True TEST_COLLECT_DIFFERENCES=True "${DOTNET:-$HOME/.dotnet/dotnet}" test \
-    "${build[@]}" "$worktree/src/MapModel/Map_Skia.Tests/Map_Skia.Tests.csproj" "${options[@]}" \
+    "${build[@]}" "$worktree/src/$project/${project##*/}.csproj" "${options[@]}" \
     > "$results/renderings.log" 2>&1 || true
 grep -E "error|Passed!|Failed!" "$results/renderings.log" | grep -v "warning CS" | tail -5 || true
 

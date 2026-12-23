@@ -309,7 +309,7 @@ The rendering side reads the intermediate layer. It keeps none of the results of
 - **karttamalli** · *map model* — A vague reference. It can mean three names of the code:
   - the folder `src/MapModel`: the map model and the graphics targets, in many projects, for example `Graphics2D`, `Map_SkiaStd` and `Map_PDF`;
   - the project `src/MapModel/MapModel/MapModel.csproj`: the classes that read, hold, write and draw the maps, for example `Map`, `SymColor`, `SymDef`, `Symbol`, `Glyph` and `SymPath`. The palette-stack work adds the classes of the intermediate layer to it;
-  - the namespace `PurplePen.MapModel`: the classes of that project, and also classes of `Map_SkiaStd`, `Map_PDF`, `Map_GDIPlus`, `Map_WPF` and `Map-iOS`.
+  - the namespace `PurplePen.MapModel`: the classes of that project, and also classes of `Map_SkiaStd`, `Map_PDF` and `Map_Svg`.
 - **karttakoordinaatit, maailmankoordinaatit** · *map coordinates, world coordinates* — Ambiguous names that the comments of upstream give to the paper coordinates. They are not used.
 - **separaatio, erottelu** · *separation* — Not a term alone. *Separaatio* is *erottelu* in Finnish. The terms are *värierottelu* · *colorant separation*, *palettierottelu* · *palette separation* and *spottivärierottelu* · *spot color separation*.
 - **kerros** — Not a term. The decision concerns the Finnish word.
