@@ -15,14 +15,15 @@ namespace PurplePen.MapModel
         LaserPrinting,   // The ideal laser printer: its inks are made of the process colorants C, M, Y and K.
         PlatePrinting,   // Plate printing: its inks are made of the spot inks of its plates.
         Display,         // The display: its inks are made of the additive colorants R, G and B.
-        PmsPrinting,     // PMS printing: its inks are made of the PMS colors of the IOF (Colorant.PmsColorants).
+        IofBaseColors,   // The base colors of the IOF (Colorant.IofBaseColors): its inks tell which IOF color a color is.
     }
 
     // An ink: a printing ink, or the color of a display, approximated with the colorants of its coloring technique as a
     // mixture of them, each with its share (InkComponent). An ink of the CMYK process colorants of laser printing has a
     // share of each of the four process colorants, which are its CMYK appearance, an ink of the display has a share of
-    // each of red, green and blue, and an ink of the spot colorants of plate printing has only spot colorants. An ink
-    // does not change after it is made, so that palette colors can share it. Its identity is the object: two inks with
+    // each of red, green and blue, and an ink of the spot colorants of plate printing has only spot colorants. An ink of the
+    // base colors of the IOF is the ink of an IOF color (IofColor.Ink). An ink does not change after it is made, so that
+    // palette colors can share it. Its identity is the object: two inks with
     // the same name and the same shares are two inks.
     public sealed class Ink
     {
