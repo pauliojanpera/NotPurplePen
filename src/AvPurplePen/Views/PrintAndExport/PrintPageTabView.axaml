@@ -1,0 +1,36 @@
+<!--
+    PrintPageTabView.axaml
+
+    The tab Page of the print and export dialog: the paper of the control descriptions and of the punch cards.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PurplePen.ViewModels"
+             xmlns:views="using:AvPurplePen.Views"
+             xmlns:resx="using:AvPurplePen"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="600" d:DesignHeight="420"
+             x:Class="AvPurplePen.Views.PrintPageTabView"
+             x:DataType="vm:PrintPageTabViewModel">
+
+    <Design.DataContext>
+        <vm:PrintPageTabViewModel/>
+    </Design.DataContext>
+
+    <ScrollViewer>
+        <views:PaperSizeControl x:Name="paperSizeControl"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Top"
+                                SeparateMargins="True"
+                                PaperWidth="{Binding Paper.PaperWidth, Mode=TwoWay}"
+                                PaperHeight="{Binding Paper.PaperHeight, Mode=TwoWay}"
+                                PaperMarginTop="{Binding Paper.PaperMarginTop, Mode=TwoWay}"
+                                PaperMarginBottom="{Binding Paper.PaperMarginBottom, Mode=TwoWay}"
+                                PaperMarginLeft="{Binding Paper.PaperMarginLeft, Mode=TwoWay}"
+                                PaperMarginRight="{Binding Paper.PaperMarginRight, Mode=TwoWay}"
+                                Landscape="{Binding Paper.Landscape, Mode=TwoWay}"/>
+    </ScrollViewer>
+
+</UserControl>

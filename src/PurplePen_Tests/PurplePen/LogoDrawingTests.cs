@@ -22,16 +22,14 @@ namespace PurplePen.Tests
             string baseline = TestUtil.GetTestFile("logo\\logo1_baseline.png");
             string testfile = TestUtil.GetTestFile("logo\\logo1_temp.png");
 
-            IBitmapGraphicsTarget bmTarget = Services.BitmapGraphicsTargetProvider.CreateBitmapGraphicsTarget(559, 182, CmykColor.FromCmyk(0, 0, 0, 0), DefaultColorConverter.Instance);
+            IBitmapGraphicsTarget bmTarget = Services.BitmapGraphicsTargetProvider.CreateBitmapGraphicsTarget(559, 182, CmykColor.FromCmyk(0, 0, 0, 0), DisplayColorConverter.Instance);
             LogoDrawing.DrawPurplePenLogo(bmTarget, new System.Drawing.RectangleF(0, 0, 559, 182));
             IGraphicsBitmap bitmap = bmTarget.FinishBitmap();
             using (Stream stream = new FileStream(testfile, FileMode.Create, FileAccess.Write)) {
                 bitmap.WriteToStream(GraphicsBitmapFormat.PNG, stream, 100);
             }
 
-            System.Drawing.Bitmap testBitmap = (System.Drawing.Bitmap)System.Drawing.Image.FromFile(testfile);
-            BitmapTestUtil.CompareBitmapBaseline(testBitmap, baseline);
-            testBitmap.Dispose();
+            BitmapTestUtil.CompareBitmapBaseline(testfile, baseline);
             File.Delete(testfile);
         }
     }

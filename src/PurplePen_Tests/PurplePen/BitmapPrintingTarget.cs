@@ -1,16 +1,12 @@
-﻿using PdfSharp;
-using PurplePen;
+﻿using PurplePen;
 using PurplePen.Graphics2D;
 using PurplePen.MapModel;
 using PurplePen.Tests;
+using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
-using System.Drawing.Printing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PurplePen_Tests.PurplePen
 {
@@ -18,30 +14,26 @@ namespace PurplePen_Tests.PurplePen
     internal class BitmapPrintingTarget : IPrintingTarget
     {
         const float Dpi = 200F;   // using 200 dpi.
+        const float RasterDpi = 400F;   // the resolution of the rasters of the pages.
+        const long MaxBandBytes = 80000000;   // the size of the bands of the rasters.
 
         int currentPage;  // pages start at 1.
-        List<Bitmap> bitmaps = new List<Bitmap>();
+        List<SKBitmap> bitmaps = new List<SKBitmap>();
         string documentTitle;
 
-        public Bitmap[] Bitmaps => bitmaps.ToArray();
+        public SKBitmap[] Bitmaps => bitmaps.ToArray();
 
         public string DocumentTitle => documentTitle;
 
-        readonly ColorModel colorModel;
-        readonly bool rasterizeInBands;
+        readonly PageRasterizer pageRasterizer;
 
-        // Create a printing target that draws each page directly onto its bitmap.
-        public BitmapPrintingTarget() : this(ColorModel.RGB, false)
+        // Create a printing target.
+        // usesRasters: whether each page is drawn the way a printer gets it, into a raster (PageRasterizer) whose bands are
+        //   then drawn onto the page bitmap, and not directly onto its bitmap.
+        public BitmapPrintingTarget(bool usesRasters = false)
         {
-        }
-
-        // Create a printing target. If rasterizeInBands is true, each page is drawn the way
-        // WinFormsPrinter draws course pages: into bitmap bands at a higher resolution, which
-        // are then drawn onto the page bitmap.
-        public BitmapPrintingTarget(ColorModel colorModel, bool rasterizeInBands)
-        {
-            this.colorModel = colorModel;
-            this.rasterizeInBands = rasterizeInBands;
+            if (usesRasters)
+                pageRasterizer = new PageRasterizer(PaperColorConverter.Instance, RasterDpi, MaxBandBytes);
         }
 
         public void StartPrinting(string documentTitle, int pageCount)
@@ -62,16 +54,13 @@ namespace PurplePen_Tests.PurplePen
             int width = (int) Math.Round(paperSize.SizeInHundreths.Width * 2);
             int height = (int) Math.Round(paperSize.SizeInHundreths.Height * 2);
             RectangleF drawingRectangle = new RectangleF(0, 0, width / 2F, height / 2F);  // Drawing coordinates are 1/100 of an inch.
-            Bitmap bm = TestRenderingUtils.RenderToBitmap(width, height, drawingRectangle, false, graphicsTarget => {
+            bitmaps.Add(TestRenderingUtils.RenderToBitmap(width, height, drawingRectangle, false, graphicsTarget => {
                 graphicsTarget.PushAntiAliasing(true);
-                if (rasterizeInBands)
-                    WinFormsPrinter.DrawPageInBands(graphicsTarget, paperSize, drawPage, colorModel, WinFormsPrinter.AdjustDpi(Dpi));
+                if (pageRasterizer != null)
+                    pageRasterizer.Rasterize(paperSize, drawPage, (band, destRect) => graphicsTarget.DrawBitmap(band, destRect, BitmapScaling.HighQuality));
                 else
                     drawPage(graphicsTarget);
-            });
-            bm.SetResolution(Dpi, Dpi);
-
-            bitmaps.Add(bm);
+            }));
 
             ++currentPage;
         }

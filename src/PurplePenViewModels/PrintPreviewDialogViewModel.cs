@@ -7,7 +7,7 @@
 // Typical usage:
 //
 //     using (RecordingPrintTarget printTarget = new RecordingPrintTarget()) {
-//         if (controller.PrintDescriptions(printTarget, settings, paperSizeWithMargins)) {
+//         if (runner.DrawPreview(request, printTarget).Status == PrintAndExportStatus.Completed) {
 //             PrintPreviewDialogViewModel vm = new PrintPreviewDialogViewModel { PrintTarget = printTarget };
 //             await Services.DialogService.ShowDialogAsync(vm);
 //         }
@@ -50,8 +50,7 @@ namespace PurplePen.ViewModels
 
         /// <summary>
         /// Converts CMYK colors to display colors when drawing the pages. Null
-        /// uses the rendering backend's default (simple) conversion, which
-        /// matches RGB PDF output.
+        /// uses the rendering backend's default (simple) conversion.
         /// </summary>
         public IColorConverter? ColorConverter { get; set; }
 

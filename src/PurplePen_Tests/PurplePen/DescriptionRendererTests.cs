@@ -38,16 +38,12 @@ using PurplePen.Graphics2D;
 using PurplePen.MapModel;
 using SkiaSharp;
 using System;
-using System.CodeDom;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Text;
-using System.Windows.Media.Media3D;
 using TestingUtils;
 
 namespace PurplePen.Tests
@@ -71,7 +67,7 @@ namespace PurplePen.Tests
             DescriptionFormatter descFormatter = new DescriptionFormatter(courseView, symbolDB, DescriptionFormatter.Purpose.ForPrinting);
             DescriptionLine[] description = descFormatter.CreateDescription(kind == DescriptionKind.Symbols);
 
-            Bitmap bmNew = RenderToBitmap(symbolDB, description, kind, numColumns);
+            SKBitmap bmNew = RenderToBitmap(symbolDB, description, kind, numColumns);
             if (numColumns > 1)
                 BitmapTestUtil.CheckBitmapsBase(bmNew, GetBitmapFileName(eventDB, id, "_" + numColumns + "col", kind));
             else
@@ -79,7 +75,7 @@ namespace PurplePen.Tests
         }
 
         // Render a description to a bitmap for testing purposes. Hardcoded 40 pixel box size.
-        public static Bitmap RenderToBitmap(SymbolDB symbolDB, DescriptionLine[] description, DescriptionKind kind, int numColumns)
+        public static SKBitmap RenderToBitmap(SymbolDB symbolDB, DescriptionLine[] description, DescriptionKind kind, int numColumns)
         {
             DescriptionRenderer descriptionRenderer = new DescriptionRenderer(symbolDB);
             descriptionRenderer.Description = description;
@@ -92,25 +88,11 @@ namespace PurplePen.Tests
 
             int bmWidth = (int)size.Width;
             int bmHeight = (int)size.Height;
-            Bitmap bm = new Bitmap(bmWidth, bmHeight);
-            BitmapData bitmapData = bm.LockBits(new Rectangle(0, 0, bmWidth, bmHeight), ImageLockMode.ReadWrite, bm.PixelFormat);
-            try {
-                SKImageInfo imageInfo = new SKImageInfo(bmWidth, bmHeight, SKImageInfo.PlatformColorType, SKAlphaType.Premul);
-                using (SKSurface surface = SKSurface.Create(imageInfo, bitmapData.Scan0, bitmapData.Stride)) {
-                    SKCanvas canvas = surface.Canvas;
-                    canvas.Clear(SKColors.White);
-
-                    using (Skia_GraphicsTarget grTarget = new Skia_GraphicsTarget(canvas, false)) {
-                        grTarget.PushAntiAliasing(true);
-                        descriptionRenderer.RenderToGraphics(grTarget, new RectangleF(0, 0, bmWidth, bmHeight));
-                    }
-                }
-            }
-            finally {
-                bm.UnlockBits(bitmapData);
-            }
-
-            return bm;
+            RectangleF rectangle = new RectangleF(0, 0, bmWidth, bmHeight);
+            return TestRenderingUtils.RenderToBitmap(bmWidth, bmHeight, rectangle, false, grTarget => {
+                grTarget.PushAntiAliasing(true);
+                descriptionRenderer.RenderToGraphics(grTarget, rectangle);
+            });
         }
 
         // Get the file name for a bitmap description for testing purposes. CourseID == 0 means all controls. Extra
@@ -295,7 +277,7 @@ namespace PurplePen.Tests
 	
 
         // Render a description to a map, then to a bitmap for testing purposes. Hardcoded 6 mm box size.
-        internal static Bitmap RenderToMapThenToBitmap(SymbolDB symbolDB, DescriptionLine[] description, DescriptionKind kind, int numColumns)
+        internal static SKBitmap RenderToMapThenToBitmap(SymbolDB symbolDB, DescriptionLine[] description, DescriptionKind kind, int numColumns)
         {
             DescriptionRenderer descriptionRenderer = new DescriptionRenderer(symbolDB);
             descriptionRenderer.Description = description;
@@ -356,7 +338,7 @@ namespace PurplePen.Tests
             DescriptionFormatter descFormatter = new DescriptionFormatter(courseView, symbolDB, DescriptionFormatter.Purpose.ForPrinting);
             DescriptionLine[] description = descFormatter.CreateDescription(kind == DescriptionKind.Symbols);
 
-            Bitmap bmNew = RenderToMapThenToBitmap(symbolDB, description, kind, numColumns);
+            SKBitmap bmNew = RenderToMapThenToBitmap(symbolDB, description, kind, numColumns);
             if (numColumns > 1)
                 BitmapTestUtil.CheckBitmapsBase(bmNew, GetBitmapFileName(eventDB, id, "_ocad_" + numColumns + "col", kind));
             else
@@ -380,7 +362,7 @@ namespace PurplePen.Tests
             DescriptionFormatter descFormatter = new DescriptionFormatter(courseView, symbolDB, DescriptionFormatter.Purpose.ForPrinting);
             DescriptionLine[] description = descFormatter.CreateDescription(kind == DescriptionKind.Symbols);
 
-            Bitmap bmNew = RenderToMapThenToBitmap(symbolDB, description, kind, 1);
+            SKBitmap bmNew = RenderToMapThenToBitmap(symbolDB, description, kind, 1);
             BitmapTestUtil.CheckBitmapsBase(bmNew, GetBitmapFileName(eventDB, id, "_std_default", kind));
 
             undomgr.BeginCommand(71231, "change standard");

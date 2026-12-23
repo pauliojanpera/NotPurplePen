@@ -27,9 +27,10 @@ namespace AvPurplePen
                 RegisterServices();
 
                 // Set up user settings.
-                string userSettingsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NotPurplePen", "NotPurplePenSettings.json");
+                string userSettingsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), "NotPurplePen", "NotPurplePenSettings.json");
                 UserSettings.Initialize(userSettingsPath);
 
+                InitNumberFormat();
                 InitUILanguage();
                 FontDesc.InitializeFonts();
 
@@ -63,6 +64,8 @@ namespace AvPurplePen
             services.AddSingleton<IBitmapGraphicsTargetProvider, SkiaBitmapGraphicsTargetProvider>();
             services.AddSingleton<IFontLoader>(SkiaFontLoader.Instance); 
             services.AddSingleton<ITextMetrics, Skia_TextMetrics>();
+            services.AddSingleton<IPathGeometry, Skia_PathGeometry>();
+            services.AddSingleton<IFontSubsetProvider, SkiaFontSubsetProvider>();
             services.AddSingleton<IFileLoaderProvider, SkiaFileLoaderProvider>();
             services.AddSingleton<IPdfWriter, PdfWriter>();
             services.AddSingleton<IPdfConverter, PdfConverterService>();
@@ -96,6 +99,13 @@ namespace AvPurplePen
 
             serviceProvider = services.BuildServiceProvider();
             Services.RegisterServiceProvider(serviceProvider);
+        }
+
+        // On Linux, take the number formats from the locale category LC_NUMERIC.
+        private static void InitNumberFormat()
+        {
+            if (OperatingSystem.IsLinux())
+                CultureInfo.DefaultThreadCurrentCulture = Util.GetCultureWithNumberFormatOfLocale(CultureInfo.CurrentCulture, Environment.GetEnvironmentVariable);
         }
 
         // Initialize the UI language. If there is no language set, keep with the default language.

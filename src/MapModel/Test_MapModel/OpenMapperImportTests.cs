@@ -38,20 +38,21 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using System.Drawing;
 
+using RenderingTestCases;
 using TestingUtils;
+using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Xml;
 
 namespace PurplePen.MapModel.Tests
 {
     [TestFixture]
     public class OpenMapperImportTests
     {
-        private const int MAX_PIXEL_DIFF = 37;
-
         Map LoadMap(string baseName)
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("openmapper")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("openmapper")));
             InputOutput.ReadFile(TestUtil.GetTestFile("openmapper\\" + baseName), map);
             return map;
         }
@@ -68,7 +69,7 @@ namespace PurplePen.MapModel.Tests
 
             InputOutput.WriteFile(tempPath, map, fileFormat);
 
-            Map newMap = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("openmapper")));
+            Map newMap = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("openmapper")));
             InputOutput.ReadFile(tempPath, newMap);
 
             return newMap;
@@ -88,77 +89,31 @@ namespace PurplePen.MapModel.Tests
             return Path.ChangeExtension(pathName, null) + "_temp" + extension;
         }
 
-        void VerifyRendering(Map map, RectangleF area, Size size, string baseline, bool antiAlias)
+        // Draw an area of a map into an image whose longer side is 1000 pixels, and compare the image with its baseline.
+        // map: the map.
+        // area: the area of the map that the image shows.
+        // baseline: the file name of the baseline in TestFiles/openmapper.
+        // usePatternBitmaps: whether area patterns are drawn with pattern brushes rather than element by element.
+        // blendOverprintedColors: whether colors that overprint are blended with darken.
+        void VerifyRendering(Map map, RectangleF area, string baseline, bool usePatternBitmaps = true, bool blendOverprintedColors = false)
         {
-            Bitmap result;
+            float ratio = Math.Max(area.Width, area.Height) / 1000;
+            Size size = new Size((int)Math.Round(area.Width / ratio), (int)Math.Round(area.Height / ratio));
 
-            RenderOptions renderOpts = new RenderOptions();
-            renderOpts.usePatternBitmaps = true;
-            renderOpts.blendOverprintedColors = false;
-
-            if (antiAlias)
-                result = Rendering.RenderAntiAliasBitmap(map, size, area, renderOpts, 1.0F);
-            else
-                result = Rendering.RenderBitmap(map, size, area, renderOpts, 1.0F);
-
-            BitmapTestUtil.CompareBitmapBaseline(result, TestUtil.GetTestFile("openmapper\\" + baseline), MAX_PIXEL_DIFF);
+            MapImageTestUtil.CheckImage(size, area, TestUtil.GetTestFile("openmapper\\" + baseline),
+                                        grTarget => MapDrawing.DrawMapArea(grTarget, map, area, size, new RenderOptions(), usePatternBitmaps, blendOverprintedColors, true));
         }
 
-        void VerifyRendering(Map map, RectangleF area, string baseline)
-        {
-            Size size;
-            float ratio;
-            if (area.Width > area.Height) {
-                ratio = area.Width / 1000;
-            }
-            else {
-                ratio = area.Height / 1000;
-            }
-            size = new Size((int)Math.Round(area.Width / ratio), (int)Math.Round(area.Height / ratio));
-
-            RenderOptions renderOpts = new RenderOptions();
-            renderOpts.usePatternBitmaps = true;
-            renderOpts.blendOverprintedColors = false;
-
-            Bitmap result = Rendering.RenderBitmap(map, size, area, renderOpts, 1.0F);
-
-            BitmapTestUtil.CompareBitmapBaseline(result, TestUtil.GetTestFile("openmapper\\" + baseline), MAX_PIXEL_DIFF);
-        }
-
-        void VerifyRenderingOverprint(Map map, RectangleF area, string baseline)
-        {
-            Size size;
-            float ratio;
-            if (area.Width > area.Height) {
-                ratio = area.Width / 1000;
-            }
-            else {
-                ratio = area.Height / 1000;
-            }
-            size = new Size((int)Math.Round(area.Width / ratio), (int)Math.Round(area.Height / ratio));
-
-            RenderOptions renderOpts = new RenderOptions();
-            renderOpts.usePatternBitmaps = true;
-            renderOpts.blendOverprintedColors = true;
-
-            Bitmap result = Rendering.RenderBitmap(map, size, area, renderOpts, 1.0F);
-
-            BitmapTestUtil.CompareBitmapBaseline(result, TestUtil.GetTestFile("openmapper\\" + baseline), MAX_PIXEL_DIFF);
-        }
-
-        private void RoundTrip(string basename, RectangleF area, string baseline, int version, Map map)
+        private void RoundTrip(string basename, RectangleF area, string baseline, int version, Map map, bool blendOverprintedColors = false)
         {
             Map newMap = RoundTripMap(map, basename, version);
 
             // Can use a separate baseline for the round trip part.
             string baselineRT = TestUtil.AppendToPathName(baseline, "_rt");
+            if (!File.Exists(TestUtil.GetTestFile("openmapper\\" + baselineRT)))
+                baselineRT = baseline;
 
-            if (File.Exists(TestUtil.GetTestFile("openmapper\\" + baselineRT))) {
-                VerifyRendering(newMap, area, baselineRT);
-            }
-            else {
-                VerifyRendering(newMap, area, baseline);
-            }
+            VerifyRendering(newMap, area, baselineRT, blendOverprintedColors: blendOverprintedColors);
         }
 
 
@@ -186,42 +141,11 @@ namespace PurplePen.MapModel.Tests
         void VerifyRenderingAndRoundtripOverprint(string basename, RectangleF area, string baseline, int version = 6)
         {
             Map map = LoadMap(basename);
-            VerifyRenderingOverprint(map, area, baseline);
+            VerifyRendering(map, area, baseline, blendOverprintedColors: true);
 
-            Map newMap = RoundTripMap(map, basename, version);
-
-            // Can use a separate baseline for the round trip part.
-            string baselineRT = TestUtil.AppendToPathName(baseline, "_rt");
-
-            if (File.Exists(TestUtil.GetTestFile("openmapper\\" + baselineRT))) {
-                VerifyRenderingOverprint(newMap, area, baselineRT);
-            }
-            else {
-                VerifyRenderingOverprint(newMap, area, baseline);
-            }
+            RoundTrip(basename, area, baseline, version, map, true);
 
             //File.Delete(GetTempPath(basename));
-        }
-
-        void VerifyRenderingNoBitmap(Map map, RectangleF area, string baseline)
-        {
-            Size size;
-            float ratio;
-            if (area.Width > area.Height) {
-                ratio = area.Width / 1000;
-            }
-            else {
-                ratio = area.Height / 1000;
-            }
-            size = new Size((int)Math.Round(area.Width / ratio), (int)Math.Round(area.Height / ratio));
-
-            RenderOptions renderOpts = new RenderOptions();
-            renderOpts.usePatternBitmaps = false;
-            renderOpts.blendOverprintedColors = false;
-
-            Bitmap result = Rendering.RenderBitmap(map, size, area, renderOpts, 1.0F);
-
-            BitmapTestUtil.CompareBitmapBaseline(result, TestUtil.GetTestFile("openmapper\\" + baseline), MAX_PIXEL_DIFF);
         }
 
         [Test]
@@ -256,6 +180,45 @@ namespace PurplePen.MapModel.Tests
                 Assert.AreEqual(0.6F, yellow65.CmykColor.Yellow);
                 Assert.AreEqual(0, yellow65.CmykColor.Black);
             }
+        }
+
+        // Mapper finds the color of an id at that place in the color list of the file. Registration black, the top
+        // color of the map as it is read, is Mapper's own color, which the export does not write.
+        [Test]
+        public void ExportNumbersColorsByPlace()
+        {
+            Map map = LoadMap("teanaway.omap");
+            string tempPath = GetTempPath("teanaway_places.omap");
+            InputOutput.WriteFile(tempPath, map, new MapFileFormat(MapFileFormatKind.OpenMapper, OpenMapperSubKind.OMap, 9));
+
+            XmlDocument document = new XmlDocument();
+            document.Load(tempPath);
+            XmlNamespaceManager namespaces = new XmlNamespaceManager(document.NameTable);
+            namespaces.AddNamespace("m", document.DocumentElement.NamespaceURI);
+            List<XmlElement> colorElements = document.SelectNodes("/m:map/m:colors/m:color", namespaces).Cast<XmlElement>().ToList();
+
+            Assert.AreEqual(34, colorElements.Count);
+            for (int place = 0; place < colorElements.Count; ++place)
+                Assert.AreEqual(place.ToString(CultureInfo.InvariantCulture), colorElements[place].GetAttribute("priority"));
+
+            // The color of each line symbol is the color of its line symdef.
+            Dictionary<string, string> lineColorNames;
+            using (map.Read()) {
+                lineColorNames = map.AllSymdefs.OfType<LineSymDef>().Where(symdef => symdef.LineColor != null)
+                                    .GroupBy(symdef => symdef.Name).Where(group => group.Count() == 1)
+                                    .ToDictionary(group => group.Key, group => group.Single().LineColor.Name);
+            }
+
+            int checkedSymbols = 0;
+            foreach (XmlElement lineSymbol in document.SelectNodes("//m:symbol/m:line_symbol", namespaces)) {
+                string symbolName = ((XmlElement) lineSymbol.ParentNode).GetAttribute("name");
+                int color = int.Parse(lineSymbol.GetAttribute("color"), CultureInfo.InvariantCulture);
+                if (color >= 0 && lineColorNames.ContainsKey(symbolName)) {
+                    Assert.AreEqual(lineColorNames[symbolName], colorElements[color].GetAttribute("name"), symbolName);
+                    ++checkedSymbols;
+                }
+            }
+            Assert.Greater(checkedSymbols, 0);
         }
 
         [Test]
@@ -302,7 +265,7 @@ namespace PurplePen.MapModel.Tests
         public void IsomAreaNoBitmap()
         {
             foreach (Map map in LoadMaps("isomarea.xmap", "isomarea.omap")) {
-                VerifyRenderingNoBitmap(map, RectangleF.FromLTRB(-218, 103, -197.3F, 115), "isomarea_nobm_baseline.png");
+                VerifyRendering(map, RectangleF.FromLTRB(-218, 103, -197.3F, 115), "isomarea_nobm_baseline.png", usePatternBitmaps: false);
             }
         }
 
@@ -320,7 +283,7 @@ namespace PurplePen.MapModel.Tests
         {
             RectangleF rect = RectangleF.FromLTRB(-87, -3, -56, 16);
             foreach (Map map in LoadMaps("specialareas.xmap", "specialareas.omap")) {
-                VerifyRenderingNoBitmap(map, rect, "specialareas_nobm_baseline.png");
+                VerifyRendering(map, rect, "specialareas_nobm_baseline.png", usePatternBitmaps: false);
             }
         }
 
@@ -338,7 +301,7 @@ namespace PurplePen.MapModel.Tests
         {
             RectangleF rect = RectangleF.FromLTRB(-37, -13, -10, 2);
             foreach (Map map in LoadMaps("rotarea.xmap", "rotarea.omap")) {
-                VerifyRenderingNoBitmap(map, rect, "rotarea_nobm_baseline.png");
+                VerifyRendering(map, rect, "rotarea_nobm_baseline.png", usePatternBitmaps: false);
             }
         }
 
@@ -853,7 +816,7 @@ namespace PurplePen.MapModel.Tests
             Assert.IsTrue(InputOutput.IsOpenMapperFile(mapName));
 
             try {
-                Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("openmapper")));
+                Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("openmapper")));
                 InputOutput.ReadFile(mapName, map);
                 Assert.Fail("Should throw Exception");
             }

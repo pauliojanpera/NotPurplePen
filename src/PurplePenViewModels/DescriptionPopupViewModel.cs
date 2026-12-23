@@ -254,12 +254,12 @@ namespace PurplePen.ViewModels
                 if (symbolID == DescriptionPopupViewModel.NoSymbolId) {
                     // Draw the "no symbol" image, which is just a dark red box.
                     int pixelWidth = boxSize, pixelHeight = boxSize;
-                    using (IBitmapGraphicsTarget grTarget = Services.BitmapGraphicsTargetProvider.CreateBitmapGraphicsTarget(pixelWidth, pixelHeight, CmykColor.FromCmyka(0, 0, 0, 0, 0), DefaultColorConverter.Instance)) {
+                    using (IBitmapGraphicsTarget grTarget = Services.BitmapGraphicsTargetProvider.CreateBitmapGraphicsTarget(pixelWidth, pixelHeight, CmykColor.FromCmyka(0, 0, 0, 0, 0), DisplayColorConverter.Instance)) {
                         grTarget.PushAntiAliasing(false);
                         RectangleF rect = new RectangleF(0, 0, pixelWidth, pixelHeight);
                         rect.Inflate(-1.5F, -1.5F);
                         object pen = new object();
-                        grTarget.CreatePen(pen, CmykColor.FromColor(Color.DarkRed), 1, LineCapMode.Flat, LineJoinMode.Miter, 5);
+                        grTarget.CreatePen(pen, RgbColor.FromColor(Color.DarkRed), 1, LineCapMode.Flat, LineJoinMode.Miter, 5);
                         grTarget.DrawRectangle(pen, rect);
                         cache[symbolID] = grTarget.FinishBitmap();
                     }
@@ -271,9 +271,9 @@ namespace PurplePen.ViewModels
                     int pixelHeight = boxSize;
 
                     // Use transparent background.
-                    using (IBitmapGraphicsTarget grTarget = Services.BitmapGraphicsTargetProvider.CreateBitmapGraphicsTarget(pixelWidth, pixelHeight, CmykColor.FromCmyka(0, 0, 0, 0, 0), DefaultColorConverter.Instance)) {
+                    using (IBitmapGraphicsTarget grTarget = Services.BitmapGraphicsTargetProvider.CreateBitmapGraphicsTarget(pixelWidth, pixelHeight, CmykColor.FromCmyka(0, 0, 0, 0, 0), DisplayColorConverter.Instance)) {
                         grTarget.PushAntiAliasing(true);
-                        symbol.Draw(grTarget, CmykColor.FromColor(Color.Black), new RectangleF(0, 0, pixelWidth, pixelHeight));
+                        symbol.Draw(grTarget, RgbColor.FromColor(Color.Black), new RectangleF(0, 0, pixelWidth, pixelHeight));
                         cache[symbolID] = grTarget.FinishBitmap();
                     }
                 }

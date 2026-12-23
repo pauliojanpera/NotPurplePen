@@ -1,0 +1,66 @@
+<!--
+    FailedOutputsDialog.axaml
+
+    Tells which outputs of a preset did not succeed in the print and export dialog, and why. The DataContext is a
+    FailedOutputsDialogViewModel.
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PurplePen.ViewModels"
+        xmlns:resx="using:AvPurplePen"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        x:Class="AvPurplePen.Views.FailedOutputsDialog"
+        Classes="dialog"
+        x:DataType="vm:FailedOutputsDialogViewModel"
+        Title="{resx:Localize PrintAndExport_Text}"
+        Icon="/Assets/transparent.ico"
+        d:DesignWidth="460" d:DesignHeight="260"
+        Width="460" Height="260"
+        CanResize="True"
+        CanMinimize="False"
+        CanMaximize="False"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+
+    <Design.DataContext>
+        <vm:FailedOutputsDialogViewModel/>
+    </Design.DataContext>
+
+    <DockPanel Margin="12">
+
+        <Button x:Name="okButton"
+                DockPanel.Dock="Bottom"
+                Content="{resx:Localize OKButton}"
+                MinWidth="85"
+                HorizontalAlignment="Right"
+                HorizontalContentAlignment="Center"
+                IsDefault="True"
+                IsCancel="True"
+                Margin="0,12,0,0"
+                Click="OkButton_Click"/>
+
+        <TextBlock DockPanel.Dock="Top"
+                   Text="{resx:Localize FailedOutputsDialog_failedOutputsLabel_Text}"
+                   TextWrapping="Wrap"
+                   Margin="0,0,0,8"/>
+
+        <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding Failures}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="8"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TextReference">
+                        <SelectableTextBlock Text="{Binding Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                             TextWrapping="Wrap"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+    </DockPanel>
+</Window>

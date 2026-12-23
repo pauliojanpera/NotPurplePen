@@ -175,6 +175,7 @@
                                            Grid.ColumnSpan="3"
                                            Color="{Binding Color, Mode=TwoWay}"
                                            PurpleColor="{Binding PurpleColor}"
+                                           ColorConverter="{Binding ColorConverter}"
                                            Margin="0,0,0,8"/>
 
                 <!-- Row 3: Size -->

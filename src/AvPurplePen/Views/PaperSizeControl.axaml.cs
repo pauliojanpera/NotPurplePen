@@ -240,15 +240,7 @@ namespace AvPurplePen.Views
             suppress = true;
             try {
                 // Find a standard size matching the current width/height.
-                int standardIndex = -1;
-                for (int i = 0; i < PrintingStandards.StandardPaperSizes.Length; ++i) {
-                    PrintingPaperSize ps = PrintingStandards.StandardPaperSizes[i];
-                    if ((int)Math.Round(ps.SizeInHundreths.Width) == PaperWidth &&
-                        (int)Math.Round(ps.SizeInHundreths.Height) == PaperHeight) {
-                        standardIndex = i;
-                        break;
-                    }
-                }
+                int standardIndex = Array.IndexOf(PrintingStandards.StandardPaperSizes, PrintingStandards.FindStandardPaperSize(PaperWidth, PaperHeight));
 
                 if (standardIndex >= 0) {
                     comboBoxPaperSize.SelectedIndex = standardIndex;

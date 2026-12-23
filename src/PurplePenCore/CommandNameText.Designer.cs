@@ -169,6 +169,24 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Cut Description.
+        /// </summary>
+        public static string AddDescriptionFragment {
+            get {
+                return ResourceManager.GetString("AddDescriptionFragment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Join Description.
+        /// </summary>
+        public static string RemoveDescriptionFragment {
+            get {
+                return ResourceManager.GetString("RemoveDescriptionFragment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Add Variation.
         /// </summary>
         public static string AddVariation {
@@ -480,6 +498,15 @@ namespace PurplePen {
         public static string DuplicateCourse {
             get {
                 return ResourceManager.GetString("DuplicateCourse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Identify Map Colors.
+        /// </summary>
+        public static string IdentifyMapColors {
+            get {
+                return ResourceManager.GetString("IdentifyMapColors", resourceCulture);
             }
         }
         

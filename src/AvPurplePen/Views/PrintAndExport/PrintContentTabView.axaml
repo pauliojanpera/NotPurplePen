@@ -1,0 +1,169 @@
+<!--
+    PrintContentTabView.axaml
+
+    The tab What of the print and export dialog: the contents at the top, the courses at the left, and at the right the
+    choices of the control descriptions and of the punch cards, or the end product of the courses.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PurplePen.ViewModels"
+             xmlns:views="using:AvPurplePen.Views"
+             xmlns:resx="using:AvPurplePen"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="600" d:DesignHeight="420"
+             x:Class="AvPurplePen.Views.PrintContentTabView"
+             x:DataType="vm:PrintContentTabViewModel">
+
+    <Design.DataContext>
+        <vm:PrintContentTabViewModel/>
+    </Design.DataContext>
+
+    <DockPanel>
+
+        <!-- The contents -->
+        <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Contents}" Margin="0,0,0,8">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel ItemSpacing="20"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PrintAndExportOption">
+                    <RadioButton GroupName="PrintContent"
+                                 Content="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                 IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- The courses take the whole width when the content has no choices on the route. -->
+        <Grid ColumnDefinitions="*,Auto">
+
+            <!-- === Left: the courses === -->
+            <HeaderedContentControl Grid.Column="0"
+                                    Header="{resx:Localize PrintCourses_coursesGroupBox_Text}"
+                                    Padding="8,10,8,8">
+                <Panel>
+                    <views:CourseSelector x:Name="courseSelector"
+                                          ShowAllControls="True"
+                                          ShowCourseParts="False"
+                                          ShowVariationChooser="{Binding HasVariationSelection}"
+                                          IsVisible="{Binding HasCourseSelection}"/>
+                    <TextBlock Text="{resx:Localize PrintAndExport_wholeEventInfo}"
+                               TextWrapping="Wrap"
+                               IsVisible="{Binding !HasCourseSelection}"/>
+                </Panel>
+            </HeaderedContentControl>
+
+            <!-- === Right: the end product that the courses go out as === -->
+            <HeaderedContentControl Grid.Column="1"
+                                    Width="290"
+                                    Margin="12,0,0,0"
+                                    Header="{resx:Localize PrintAndExport_presentationGroup}"
+                                    Padding="8,10,8,8"
+                                    VerticalAlignment="Top"
+                                    IsVisible="{Binding HasPresentation}">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="{Binding PresentationName, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                               FontWeight="Bold"
+                               TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding PresentationPages, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                               TextWrapping="Wrap"
+                               IsVisible="{Binding PresentationPages.Arguments.Count}"/>
+                    <TextBlock Text="{resx:Localize PrintAndExport_presentationInfo}"
+                               TextWrapping="Wrap"
+                               Opacity="0.7"/>
+                </StackPanel>
+            </HeaderedContentControl>
+
+            <!-- === Right: the control descriptions === -->
+            <StackPanel Grid.Column="1" Width="290" Margin="12,0,0,0" Spacing="8" IsVisible="{Binding IsDescriptions}">
+                <HeaderedContentControl Header="{resx:Localize PrintDescriptions_copiesGroupBox_Text}"
+                                        Padding="8,10,8,8">
+                    <StackPanel Spacing="6">
+                        <ComboBox x:Name="descriptionLayoutComboBox"
+                                  HorizontalAlignment="Stretch"
+                                  SelectedIndex="{Binding DescriptionLayoutIndex, Mode=TwoWay}">
+                            <ComboBoxItem Content="{resx:Localize PrintDescriptions_copiesCombo_Items}"/>
+                            <ComboBoxItem Content="{resx:Localize PrintDescriptions_copiesCombo_Items1}"/>
+                            <ComboBoxItem Content="{resx:Localize PrintDescriptions_copiesCombo_Items2}"/>
+                        </ComboBox>
+                        <DockPanel IsEnabled="{Binding IsDescriptionCountEnabled}">
+                            <NumericUpDown x:Name="descriptionCountUpDown"
+                                           DockPanel.Dock="Left"
+                                           Width="70"
+                                           Minimum="1" Maximum="999" FormatString="0"
+                                           VerticalAlignment="Top"
+                                           Value="{Binding DescriptionCount, Mode=TwoWay}"/>
+                            <TextBlock Text="{resx:Localize PrintDescriptions_descriptionsLabel_Text}"
+                                       TextWrapping="Wrap"
+                                       VerticalAlignment="Center"
+                                       Margin="6,0,0,0"/>
+                        </DockPanel>
+                    </StackPanel>
+                </HeaderedContentControl>
+                <HeaderedContentControl Header="{resx:Localize PrintDescriptions_layoutGroup_Text}"
+                                        Padding="8,10,8,8">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="{resx:Localize PrintDescriptions_descriptionTypeLabel_Text}"/>
+                        <ComboBox x:Name="descriptionKindComboBox"
+                                  HorizontalAlignment="Stretch"
+                                  SelectedIndex="{Binding DescriptionKindIndex, Mode=TwoWay}">
+                            <ComboBoxItem Content="{resx:Localize PrintDescriptions_descriptionKindCombo_Items}"/>
+                            <ComboBoxItem Content="{resx:Localize PrintDescriptions_descriptionKindCombo_Items1}"/>
+                            <ComboBoxItem Content="{resx:Localize PrintDescriptions_descriptionKindCombo_Items2}"/>
+                            <ComboBoxItem Content="{resx:Localize PrintDescriptions_descriptionKindCombo_Items3}"/>
+                        </ComboBox>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="{resx:Localize PrintDescriptions_lineSizeLabel_Text}"
+                                       VerticalAlignment="Center"/>
+                            <NumericUpDown x:Name="descriptionLineSizeUpDown"
+                                           Width="80"
+                                           Minimum="1" Maximum="50" Increment="0.1" FormatString="0.0"
+                                           Value="{Binding DescriptionLineSize, Mode=TwoWay}"/>
+                            <TextBlock Text="{resx:Localize PrintDescriptions_mmSuffixLabel_Text}"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </StackPanel>
+                </HeaderedContentControl>
+            </StackPanel>
+
+            <!-- === Right: the punch cards === -->
+            <StackPanel Grid.Column="1" Width="290" Margin="12,0,0,0" Spacing="8" IsVisible="{Binding IsPunchCards}">
+                <HeaderedContentControl Header="{resx:Localize PrintPunches_copiesGroupBox_Text}"
+                                        Padding="8,10,8,8">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="{resx:Localize PrintPunches_descriptionsLabel_Text}"
+                                   VerticalAlignment="Center"/>
+                        <NumericUpDown x:Name="punchCardCopiesUpDown"
+                                       Width="80"
+                                       Minimum="1" Maximum="999" FormatString="0"
+                                       Value="{Binding PunchCardCopies, Mode=TwoWay}"/>
+                    </StackPanel>
+                </HeaderedContentControl>
+                <HeaderedContentControl Header="{resx:Localize PrintPunches_layoutGroup_Text}"
+                                        Padding="8,10,8,8">
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="{resx:Localize PrintPunches_punchBoxSizeLabel_Text}"
+                                       VerticalAlignment="Center"/>
+                            <NumericUpDown x:Name="punchBoxSizeUpDown"
+                                           Width="80"
+                                           Minimum="1" Maximum="100" Increment="0.5" FormatString="0.#"
+                                           Value="{Binding PunchBoxSize, Mode=TwoWay}"/>
+                            <TextBlock Text="{resx:Localize PrintPunches_mmSuffixLabel_Text}"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Button x:Name="punchCardLayoutButton"
+                                Classes="Small"
+                                Content="{resx:Localize PrintPunches_punchCardLayoutButton_Text}"
+                                Command="{Binding ShowPunchCardLayoutCommand}"/>
+                    </StackPanel>
+                </HeaderedContentControl>
+            </StackPanel>
+        </Grid>
+    </DockPanel>
+
+</UserControl>

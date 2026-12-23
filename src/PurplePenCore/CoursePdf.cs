@@ -56,34 +56,34 @@ namespace PurplePen
         private EventDB eventDB;
         private SymbolDB symbolDB;
         private Controller controller;
-        private MapDisplay mapDisplay;
+        private readonly MapDisplay mapDisplay;
         private CourseAppearance appearance;
         private RectangleF mapBounds;  // bounds of the map, in map coordinates.
         private string sourcePdfMapFileName;
         private int totalPages, currentPage;
+        private readonly CoursePageDrawing pageDrawing;
 
-        // mapDisplay is a MapDisplay that contains the correct map. All other features of the map display need to be customized.
+        // The resolution of the pages, which keeps the drawing accurate in print.
+        private const float Dpi = 2400F;
+
+        // mapDisplay is a MapDisplay that contains the correct map.
         public CoursePdf(EventDB eventDB, SymbolDB symbolDB, Controller controller, MapDisplay mapDisplay, 
                          CoursePdfSettings coursePdfSettings, CourseAppearance appearance)
         {
             this.eventDB = eventDB;
             this.symbolDB = symbolDB;
             this.controller = controller;
-            this.mapDisplay = mapDisplay;
             this.coursePdfSettings = coursePdfSettings;
             this.appearance = appearance;
 
-            // Set default features for printing.
-            mapDisplay.MapIntensity = 1.0F;
-            mapDisplay.AntiAlias = false;
-            mapDisplay.Printing = true;
-            mapDisplay.ColorModel = coursePdfSettings.ColorModel;
+            this.mapDisplay = mapDisplay.CloneForOutput(coursePdfSettings.Presentation, DrawingTarget.PdfFile);
+            pageDrawing = new CoursePageDrawing(eventDB, symbolDB, this.mapDisplay, appearance);
 
-            mapBounds = mapDisplay.MapBounds;
+            mapBounds = this.mapDisplay.MapBounds;
 
-            if (mapDisplay.MapType == MapType.PDF) {
+            if (this.mapDisplay.MapType == MapType.PDF && coursePdfSettings.Presentation.HasBaseMap) {
                 // For PDF maps, we remove the PDF map from the MapDisplay and add it in separately.
-                sourcePdfMapFileName = mapDisplay.FileName;
+                sourcePdfMapFileName = this.mapDisplay.FileName;
             }
         }
 
@@ -137,25 +137,17 @@ namespace PurplePen
             }
         }
 
-        // Draw the pages that CreatePdfs would create onto a printing target instead of into PDF files (e.g., to preview
-        // them). The pages of all the files are drawn in order, at the same paper sizes. The base map of a PDF map is drawn
-        // the normal way, rather than being copied from the PDF map file.
+        // Draw the pages that CreatePdfs would create onto a printing target instead of into PDF files, to preview them. The
+        // pages of all the files are drawn in order, at the same paper sizes. The base map of a PDF map is drawn the normal
+        // way, rather than being copied from the PDF map file.
         // printingTarget: the target to draw the pages onto.
-        // printing: whether to draw the map as for printing (no anti-aliasing, no pattern bitmaps, etc.); false for
-        //           a print preview shown on screen, which also anti-aliases the base map.
-        public void PrintPdfPages(IPrintingTarget printingTarget, bool printing)
+        public void DrawPreview(IPrintingTarget printingTarget)
         {
-            mapDisplay.Printing = printing;
-            mapDisplay.AntiAlias = !printing;
+            CoursePageDrawing previewDrawing = new CoursePageDrawing(eventDB, symbolDB, mapDisplay.CloneForOutput(coursePdfSettings.Presentation, DrawingTarget.Raster), appearance);
 
             List<CoursePage> pages = new List<CoursePage>();
             foreach (var pair in GetFilesToCreate()) {
                 pages.AddRange(LayoutPages(pair.Second));
-            }
-
-            if (coursePdfSettings.DontPrintBaseMap) {
-                // Don't print the base map, just the course.
-                mapDisplay.SetMapFile(MapType.None, null);
             }
 
             printingTarget.StartPrinting(QueryEvent.GetEventTitle(eventDB, " "), pages.Count);
@@ -163,13 +155,7 @@ namespace PurplePen
             for (int i = 0; i < pages.Count; ++i) {
                 CoursePage page = pages[i];
 
-                // Same paper size as CreateOnePdfFile uses for the page.
-                SizeF paperSizeInInches = page.paperSize.SizeInInches;
-                if (page.landscape)
-                    paperSizeInInches = new SizeF(paperSizeInInches.Height, paperSizeInInches.Width);
-                PrintingPaperSize paperSize = new PrintingPaperSize(page.paperSize.Name, paperSizeInInches.Width * 100F, paperSizeInInches.Height * 100F);
-
-                printingTarget.PrintPage(i + 1, paperSize, grTarget => DrawPage(grTarget, page));
+                printingTarget.PrintPage(i + 1, page.PrintedSize, grTarget => previewDrawing.DrawPage(grTarget, page, Dpi));
             }
 
             printingTarget.EndPrinting();
@@ -181,58 +167,22 @@ namespace PurplePen
 #endif
         List<Pair<string, IEnumerable<CourseDesignator>>> GetFilesToCreate()
         {
-            List<Pair<string, IEnumerable<CourseDesignator>>> fileList = new List<Pair<string, IEnumerable<CourseDesignator>>>();
-
-            switch (coursePdfSettings.FileCreation) {
-                case CoursePdfSettings.PdfFileCreation.SingleFile:
-                    // All pages go into a single file.
-                    fileList.Add(new Pair<string, IEnumerable<CourseDesignator>>(CreateOutputFileName(null),
-                                 QueryEvent.EnumerateCourseDesignators(eventDB, coursePdfSettings.CourseIds, coursePdfSettings.VariationChoicesPerCourse, !coursePdfSettings.PrintMapExchangesOnOneMap)));
-                    break;
-
-                case CoursePdfSettings.PdfFileCreation.FilePerCourse:
-                    // Create a file for each course.
-                    foreach (Id<Course> courseId in coursePdfSettings.CourseIds) {
-                        fileList.Add(new Pair<string, IEnumerable<CourseDesignator>>(CreateOutputFileName(new CourseDesignator(courseId)),
-                                     QueryEvent.EnumerateCourseDesignators(eventDB, new Id<Course>[1] { courseId }, coursePdfSettings.VariationChoicesPerCourse, !coursePdfSettings.PrintMapExchangesOnOneMap)));
-                    }
-                    break;
-
-                case CoursePdfSettings.PdfFileCreation.FilePerCoursePart:
-                    // Create a file for each course part or variation (or both)
-                    foreach (CourseDesignator designator in 
-                             QueryEvent.EnumerateCourseDesignators(eventDB, coursePdfSettings.CourseIds, 
-                                                                   coursePdfSettings.VariationChoicesPerCourse, !coursePdfSettings.PrintMapExchangesOnOneMap)) {
-                        fileList.Add(new Pair<string, IEnumerable<CourseDesignator>>(CreateOutputFileName(designator), new[] { designator }));
-                    }
-
-                    break;
-            }
-
-            return fileList;
-        }
-
-        // Get the full output file name. Uses the name of the course, removes bad characters,
-        // checks for duplication of the map file name. Puts in the directory given in the creationSettings.
-        string CreateOutputFileName(CourseDesignator courseDesignator)
-        {
-            string basename = QueryEvent.CreateOutputFileName(eventDB, courseDesignator, coursePdfSettings.filePrefix, "", ".pdf");
-
-            return Path.GetFullPath(Path.Combine(coursePdfSettings.outputDirectory, basename));
+            return CourseOutputPages.GetFilesToCreate(eventDB, coursePdfSettings.FileCreation, coursePdfSettings.CourseIds, coursePdfSettings.VariationChoicesPerCourse,
+                                                      coursePdfSettings.Presentation.HasMapExchangesOnOneMap, coursePdfSettings.filePrefix, coursePdfSettings.outputDirectory, ".pdf");
         }
 
         // Create a single PDF file
         void CreateOnePdfFile(string fileName, IEnumerable<CourseDesignator> courseDesignators)
         {
             List<CoursePage> pages = LayoutPages(courseDesignators);
-            IPdfDocumentWriter pdfDocumentWriter = Services.PdfWriter.CreateDocument(fileName, Path.GetFileNameWithoutExtension(fileName), coursePdfSettings.ColorModel == ColorModel.CMYK);
+            bool isCmyk = coursePdfSettings.Presentation.Colorants != PresentationColorants.Rgb;
+            IPdfDocumentWriter pdfDocumentWriter = Services.PdfWriter.CreateDocument(fileName, Path.GetFileNameWithoutExtension(fileName), isCmyk, mapDisplay.ColorConverter);
+            pdfDocumentWriter.WriteMapContent = coursePdfSettings.WriteMapContent;
 
             foreach (CoursePage page in pages) {
                 CoursePage pageToDraw = page;
 
-                SizeF paperSize = new SizeF(pageToDraw.paperSize.SizeInInches.Width, pageToDraw.paperSize.SizeInInches.Height);
-                if (pageToDraw.landscape)
-                    paperSize = new SizeF(paperSize.Height, paperSize.Width);
+                SizeF paperSize = pageToDraw.PrintedSize.SizeInInches;
 
                 if (coursePdfSettings.ShowProgressDialog)
                 {
@@ -244,12 +194,7 @@ namespace PurplePen
 
                 IGraphicsTarget grTarget;
 
-                if (coursePdfSettings.DontPrintBaseMap) {
-                    // Don't print the base map, just the course.
-                    mapDisplay.SetMapFile(MapType.None, null);
-                    grTarget = pdfDocumentWriter.BeginPage(paperSize);
-                }
-                else if (IsPdfMap) {
+                if (IsPdfMap) {
                     // Import the base map from the PDF map file, so that it is vector, not raster.
 
                     // We need to re-obtain a PdfImporter every time, or else very strange bugs start to crop up.
@@ -263,14 +208,14 @@ namespace PurplePen
                     RectangleF cropRectangleInInches = new RectangleF(page.printRectangle.Left / 100F, page.printRectangle.Top / 100F,
                                                                     page.printRectangle.Width / 100F, page.printRectangle.Height / 100F);
 
-                    if (scaleRatio == 1.0 && Geometry.SimilarRectangles(cropRectangleInInches, new RectangleF(0, 0, paperSize.Width, paperSize.Height), 0.01F) &&
+                    if (scaleRatio == 1.0 && !page.isTurned && Geometry.SimilarRectangles(cropRectangleInInches, new RectangleF(0, 0, paperSize.Width, paperSize.Height), 0.01F) &&
                         Geometry.SimilarRectangles(page.mapRectangle, mapBounds, 0.01F)) 
                     {
                         // If we're doing a PDF at scale 1, no cropping, and the print area is the same as the page size, we just copy the page directly.
                         grTarget = pdfDocumentWriter.BeginCopiedPage(sourcePdfMapFileName, 0);
                     }
                     else {
-                        grTarget = pdfDocumentWriter.BeginCopiedPartialPage(sourcePdfMapFileName, 0, paperSize, sourcePortionInInches, cropRectangleInInches);
+                        grTarget = pdfDocumentWriter.BeginCopiedPartialPage(sourcePdfMapFileName, 0, paperSize, sourcePortionInInches, cropRectangleInInches, page.isTurned);
                     }
 
                     // Don't draw the map normally, which would case the rasterized map to be drawn over the PDF map.
@@ -280,7 +225,7 @@ namespace PurplePen
                     grTarget = pdfDocumentWriter.BeginPage(paperSize);
                 }
 
-                DrawPage(grTarget, pageToDraw);
+                pageDrawing.DrawPage(grTarget, pageToDraw, Dpi);
                 pdfDocumentWriter.EndPage(grTarget);
                 grTarget.Dispose();
 
@@ -293,53 +238,9 @@ namespace PurplePen
         // Layout the pages for a set of course designators.
         List<CoursePage> LayoutPages(IEnumerable<CourseDesignator> courseDesignators)
         {
-            CoursePageLayout pageLayout = new CoursePageLayout(eventDB, symbolDB, controller, appearance,
-                                                                coursePdfSettings.CropLargePrintArea);
+            CoursePageLayout pageLayout = new CoursePageLayout(eventDB, symbolDB, controller, appearance, coursePdfSettings.Presentation);
 
             return pageLayout.LayoutPages(courseDesignators);
-        }
-
-        // The core printing routine. 
-        void DrawPage(IGraphicsTarget graphicsTarget, CoursePage page)
-        {
-            // Get the course view for the course we are printing.
-            CourseView courseView = CourseView.CreatePrintingCourseView(eventDB, page.courseDesignator);
-
-            // Get the correct purple color to print the course in.
-            short ocadId;
-            float purpleC, purpleM, purpleY, purpleK;
-            bool purpleOverprint;
-            FindPurple.GetPurpleColor(mapDisplay, appearance, out ocadId, out purpleC, out purpleM, out purpleY, out purpleK, out purpleOverprint);
-
-            // Create a course layout from the view.
-            CourseLayout layout = new CourseLayout();
-            layout.SetLayerColor(CourseLayer.Descriptions, NormalCourseAppearance.blackColorOcadId, NormalCourseAppearance.blackColorName, NormalCourseAppearance.blackColorC, NormalCourseAppearance.blackColorM, NormalCourseAppearance.blackColorY, NormalCourseAppearance.blackColorK, false);
-            layout.SetLayerColor(CourseLayer.MainCourse, ocadId, NormalCourseAppearance.courseColorName, purpleC, purpleM, purpleY, purpleK, purpleOverprint);
-            layout.SetLowerLayerColor(CourseLayer.MainCourse, NormalCourseAppearance.lowerPurpleOcadId, NormalCourseAppearance.lowerPurpleColorName, purpleC, purpleM, purpleY, purpleK, purpleOverprint);
-
-            CourseFormatterOptions formatterOptions = new CourseFormatterOptions();
-            formatterOptions.showDescriptions = coursePdfSettings.RenderControlDescriptions;
-            CourseFormatter.FormatCourseToLayout(symbolDB, courseView, appearance, layout, CourseLayer.MainCourse, formatterOptions);
-
-            // Set the course layout into the map display
-            mapDisplay.SetCourse(layout);
-            mapDisplay.SetPrintArea(null);
-
-            // Set the transform, and the clip.
-            Matrix transform = Geometry.CreateInvertedRectangleTransform(page.mapRectangle, page.printRectangle);
-            graphicsTarget.PushClip(page.printRectangle);
-            graphicsTarget.PushTransform(transform);
-            // Determine the resolution in map coordinates.
-            Matrix inverseTransform = transform.Clone();
-            inverseTransform.Invert();
-            float minResolutionPage = 100F / 2400F;  // Assume 2400 DPI as the base resolution, to get very accurate print.
-            float minResolutionMap = Geometry.TransformDistance(minResolutionPage, inverseTransform);
-
-            // And draw.
-            mapDisplay.Draw(graphicsTarget, page.mapRectangle, minResolutionMap, null);
-
-            graphicsTarget.PopTransform();
-            graphicsTarget.PopClip();
         }
     }
 }
