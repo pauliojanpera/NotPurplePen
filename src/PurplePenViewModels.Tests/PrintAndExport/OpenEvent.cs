@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -135,6 +136,42 @@ namespace PurplePenViewModels.Tests
         public void IdentifyMapColors()
         {
             Controller.SetMapColorIdentification(new MapColorIdentification(Controller.GetMapColorsToIdentify().Select(color => KeyValuePair.Create(color.Key, color.Suggestion?.Answer ?? MapColorAnswer.OwnColor))));
+        }
+
+        /// <summary>
+        /// Changes the map of the event, gives the answers for its palette colors, and gives Course 1 a square page without margins on it.
+        /// </summary>
+        /// <param name="path">The path of the map.</param>
+        /// <param name="identification">The answers.</param>
+        /// <param name="sideInHundredths">The side of the page, in hundredths of an inch.</param>
+        public void OpenMap(string path, MapColorIdentification identification, int sideInHundredths = 600)
+        {
+            Controller.ChangeMapFile(MapType.OCAD, path, 10000, 0);
+            Controller.SetMapColorIdentification(identification);
+
+            CourseDesignator course = new CourseDesignator(FindCourse("Course 1"));
+            RectangleF area = Controller.GetCurrentPrintAreaRectangle(course);
+            float side = sideInHundredths * 0.254F;
+            Controller.GetUndoMgr().BeginCommand(1, "Set the page");
+            ChangeEvent.ChangePrintArea(Controller.GetEventDB(), course, false,
+                new PrintArea(false, true, new RectangleF(area.Left + (area.Width - side) / 2, area.Top + (area.Height - side) / 2, side, side)) { pageWidth = sideInHundredths, pageHeight = sideInHundredths, pageMargins = 0, pageLandscape = false });
+            Controller.GetUndoMgr().EndCommand(1);
+        }
+
+        /// <summary>
+        /// Selects an end product in the submenu End Product, and returns the map display of the map view, which draws it at full intensity, in
+        /// high quality and without the outline of the print area.
+        /// </summary>
+        /// <param name="presentation">The end product.</param>
+        public MapDisplay ShowWholeMap(MapPresentation presentation)
+        {
+            ViewModel.SelectEndProductCommand.Execute(presentation);
+            ViewModel.UpdateStateOnIdle();
+            MapDisplay shown = ViewModel.MapDisplay!;
+            shown.MapIntensity = 1;
+            shown.AntiAlias = true;
+            shown.SetPrintArea(null);
+            return shown;
         }
 
         /// <summary>

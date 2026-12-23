@@ -14,13 +14,13 @@ namespace PurplePen
     public abstract class ShadeTable
     {
         // The old published colors of the IOF, which are PMS colors.
-        public static readonly ShadeTable Pms = new PmsShadeTable();
+        public static readonly PmsShadeTable Pms = new PmsShadeTable();
 
         // The CMYK values of the present guide of the IOF.
         public static readonly ShadeTable Iof2024 = new Iof2024ShadeTable();
 
         // The shade tables. The first is the default.
-        public static readonly IReadOnlyList<ShadeTable> All = new[] { Pms, Iof2024 };
+        public static readonly IReadOnlyList<ShadeTable> All = new ShadeTable[] { Pms, Iof2024 };
 
         private readonly ConcurrentDictionary<IofColor, Shade> shades = new ConcurrentDictionary<IofColor, Shade>();
 
@@ -60,8 +60,9 @@ namespace PurplePen
 
     // The shade table PMS. The full tones are the PMS colors that the IOF gave for spot color printing (ISOM 2017, section 2.12.1), and
     // PMS 354 for the green for Ski-O (ISOM 2000). The percentages are screens on the paper with the dot gain of offset printing, and the
-    // mixtures are overprints. The IOF gave no PMS color for orange, so it has its present CMYK value.
-    internal sealed class PmsShadeTable : ShadeTable
+    // mixtures are overprints. The IOF gave no PMS color for orange, so it has its present CMYK value. The printing inks of the IOF have the
+    // same colors on a display (IofPrintingInkConverter).
+    public sealed class PmsShadeTable : ShadeTable
     {
         // The CIELAB values of the PMS colors, relative to a white that reflects all the light, from the color book PANTONE+ Solid
         // Coated-V3 of Adobe.
@@ -81,7 +82,7 @@ namespace PurplePen
         // The tristimulus values of the base colors at full tone, each divided by that of the paper.
         private readonly Dictionary<Colorant, Vector3> fullTones;
 
-        public PmsShadeTable()
+        internal PmsShadeTable()
             : base("pms")
         {
             Vector3 paper = PaperColorConverter.Instance.Profile.Paper.ToXyz();
@@ -93,17 +94,17 @@ namespace PurplePen
         // The color of a mixture is the paper as the parts filter its light one after another. A color of black and grey is grey.
         protected override Shade MakeShade(IofColor color)
         {
-            Vector3 light = color.Parts.Aggregate(Vector3.One, (light, part) => light * GetTint(part));
+            Vector3 light = color.Parts.Aggregate(Vector3.One, (light, part) => light * GetLight(part.BaseColor, part.Percentage / 100F));
             return Shade.FromColor(CielabColor.FromXyz(light), isGrey: color.Parts.All(part => part.BaseColor == Colorant.IofBlack || part.BaseColor == Colorant.IofGrey));
         }
 
-        // The light that a percentage of a base color leaves of the light of the paper: that of the paper between the dots, and that of
-        // the full tone in the dots, which have grown.
-        // part: the base color and its percentage.
-        private Vector3 GetTint(IofColorPart part)
+        // The light that a share of a base color leaves of the light of the paper: that of the paper between the dots, and that of the
+        // full tone in the dots, which have grown. It has the tristimulus values X, Y and Z, each divided by that of the paper.
+        // baseColor: the base color.
+        // share: the share of its full tone, from 0 to 1.
+        internal Vector3 GetLight(Colorant baseColor, float share)
         {
-            float share = part.Percentage / 100F;
-            return Vector3.Lerp(Vector3.One, fullTones[part.BaseColor], share + DotGain * share * (1 - share));
+            return Vector3.Lerp(Vector3.One, fullTones[baseColor], share + DotGain * share * (1 - share));
         }
     }
 

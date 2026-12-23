@@ -656,12 +656,14 @@ namespace PurplePen.ViewModels
             }
         }
 
-        // The user showed or hid a colorant: the map display hides the colorants that are not checked.
+        // The user showed or hid a colorant: the map display shows or hides it. The colorants that are not in the submenu stay as they
+        // are.
         private void ColorantShownChanged(ColorantVisibility changed)
         {
             if (MapDisplay == null) { return; }
 
-            MapDisplay.HiddenColorants = Colorants.Where(item => !item.IsShown).Select(item => item.Colorant).ToList();
+            IEnumerable<Colorant> others = MapDisplay.HiddenColorants.Where(colorant => colorant != changed.Colorant);
+            MapDisplay.HiddenColorants = (changed.IsShown ? others : others.Append(changed.Colorant)).ToList();
         }
 
         /// <summary>

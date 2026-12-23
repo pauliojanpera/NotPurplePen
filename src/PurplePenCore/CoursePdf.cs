@@ -161,6 +161,12 @@ namespace PurplePen
             printingTarget.EndPrinting();
         }
 
+        // The plates that print the pages of the files, in the order in which they are printed (MapDisplay.Plates).
+        public IReadOnlyList<Colorant> FindPlates()
+        {
+            return mapDisplay.SortPlates(LayoutPages(GetFilesToCreate().SelectMany(file => file.Second)).SelectMany(pageDrawing.FindPlates).ToHashSet());
+        }
+
         // Get the files that we should create. along with the corresponding courses on them.
 #if TEST
         internal

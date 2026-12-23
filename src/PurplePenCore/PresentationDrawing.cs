@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace PurplePen
@@ -47,8 +48,11 @@ namespace PurplePen
 
         // The source of the inks of the palette colors.
         // answers: the answers of the event for the palette colors of its maps, which tell the IOF colors.
-        public IInkSource GetInkSource(MapColorAnswers answers)
+        // findUsesOfPaletteColors: finds the palette colors that the drawing can draw, each with what it draws in the symbols of its map.
+        public IInkSource GetInkSource(MapColorAnswers answers, Func<IReadOnlyDictionary<SymColor, InkUse>> findUsesOfPaletteColors)
         {
+            if (Presentation.HasIofPrintingInks)
+                return new InksOfPlates(answers, findUsesOfPaletteColors());
             if (Presentation.MapColors == PresentationMapColors.IofColors)
                 return new InksOfShades(Presentation, answers);
             if (Presentation.Medium == PresentationMedium.Display)
@@ -56,11 +60,20 @@ namespace PurplePen
             return (Presentation.Colorants == PresentationColorants.SpotColors) ? InksOfMaps.PlatePrinting : InksOfMaps.LaserPrinting;
         }
 
-        // The conversion of a CMYK value to the color in which a display shows the end product. Beside the shades of the IOF colors, a
-        // CMYK value has its color on the paper on a display too.
+        // Do the palette colors have blend modes (OverprintMode)? On the plates of the printing inks of the IOF, a palette color sets the
+        // shares of its colorants, and leaves or erases the others, as in a print.
+        public bool HasBlendModes
+        {
+            get { return !Presentation.HasIofPrintingInks; }
+        }
+
+        // The conversion of a CMYK value, and of the colorants of a print on each other, to the color in which a display shows the end
+        // product. Beside the shades of the IOF colors, a CMYK value has its color on the paper on a display too.
         public IColorConverter ColorConverter
         {
             get {
+                if (Presentation.HasIofPrintingInks)
+                    return IofPrintingInkConverter.Instance;
                 bool isAsOnDisplay = Presentation.Medium == PresentationMedium.Display && Presentation.MapColors == PresentationMapColors.NumbersOfMap;
                 return isAsOnDisplay ? DisplayColorConverter.Instance : PaperColorConverter.Instance;
             }

@@ -88,11 +88,19 @@ namespace PurplePenViewModels.Tests
         /// <param name="path">The path of the PDF.</param>
         public static string[] ReadSpotColorants(string path)
         {
+            return ReadColorants(path).Where(name => name is not ("Cyan" or "Magenta" or "Yellow" or "Black")).ToArray();
+        }
+
+        /// <summary>
+        /// Reads the names of the colorants in the color spaces of the PDF, in alphabetical order.
+        /// </summary>
+        /// <param name="path">The path of the PDF.</param>
+        public static string[] ReadColorants(string path)
+        {
             using PdfDocument pdf = PdfReader.Open(path, PdfDocumentOpenMode.Import);
             return (from colorSpace in pdf.Internals.GetAllObjects().OfType<PdfArray>()
-                    where colorSpace.Elements.Count == 4 && colorSpace.Elements[0] is PdfName { Value: "/Separation" or "/DeviceN" }
+                    where colorSpace.Elements.Count is 4 or 5 && colorSpace.Elements[0] is PdfName { Value: "/Separation" or "/DeviceN" }
                     from name in (colorSpace.Elements[1] as PdfArray)?.Elements.OfType<PdfName>() ?? new[] { (PdfName)colorSpace.Elements[1] }
-                    where name.Value is not ("/Cyan" or "/Magenta" or "/Yellow" or "/Black")
                     select name.Value.TrimStart('/')).Distinct().Order(StringComparer.Ordinal).ToArray();
         }
 

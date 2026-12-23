@@ -40,6 +40,7 @@ using PurplePen.MapModel;
 using PurplePen.Graphics2D;
 using System.IO;
 using System.Linq;
+using System.Threading;
 
 
 namespace PurplePen
@@ -105,6 +106,9 @@ namespace PurplePen
         // The palette stack of the last drawing, with what it was made from, or null. A drawing that draws from other maps or
         // settings makes the stack again (GetPaletteStack).
         volatile KeptPaletteStack keptPaletteStack;
+
+        // The inks of the last drawing, with what they were made from, or null (GetInks).
+        volatile KeptInks keptInks;
 
         RectangleF? printArea;          // print area to display, or null for none.
         private bool disposed = false;
@@ -519,7 +523,7 @@ namespace PurplePen
         // The source of the inks with which the drawing draws the palette colors.
         public IInkSource InkSource
         {
-            get { return GetInkSource(TakeDrawSnapshot(drawing)); }
+            get { return GetInks(TakeDrawSnapshot(drawing)).Source; }
         }
 
         // The source of the depth reduction methods that the end product gives to the palette colors.
@@ -532,14 +536,46 @@ namespace PurplePen
             }
         }
 
-        private static IInkSource GetInkSource(DrawSnapshot snapshot)
-        {
-            return snapshot.drawing.GetInkSource(GetMapColorAnswers(snapshot));
-        }
-
         private static MapColorAnswers GetMapColorAnswers(DrawSnapshot snapshot)
         {
             return snapshot.mapColorIdentification.ForMaps(GetPaletteColorsOfMaps(snapshot).Select(color => color.ContainingMap));
+        }
+
+        // The plates that print the drawing, in the order in which they are printed: the colorants of which a palette color that the
+        // symbols of the maps use has a share, and the process colorants when the drawing has images.
+        public IReadOnlyList<Colorant> Plates
+        {
+            get { return GetInks(TakeDrawSnapshot(drawing)).Plates; }
+        }
+
+        // The plates that print an area of the drawing (Plates).
+        // area: the area, in the coordinates of the map.
+        public IReadOnlyList<Colorant> FindPlates(RectangleF area)
+        {
+            return GetInks(TakeDrawSnapshot(drawing)).FindPlates(area);
+        }
+
+        // Put the plates of drawings of the end product in the order in which they are printed.
+        // colorants: the colorants of the plates.
+        public IReadOnlyList<Colorant> SortPlates(IReadOnlyCollection<Colorant> colorants)
+        {
+            return SortPlates(colorants, drawing, PaletteStack);
+        }
+
+        private static IReadOnlyList<Colorant> SortPlates(IReadOnlyCollection<Colorant> colorants, PresentationDrawing drawing, PaletteStack paletteStack)
+        {
+            return drawing.Presentation.HasIofPrintingInks ? IofPrintingInks.Sort(colorants) : GetColorants(paletteStack).Intersect(colorants).Union(colorants).ToList();
+        }
+
+        // Get the inks of a drawing: those that the map display keeps, when they were made from the maps, the answers and the end
+        // product of the drawing, and otherwise others, which the map display then keeps.
+        // snapshot: the fields the drawing draws from.
+        private KeptInks GetInks(DrawSnapshot snapshot)
+        {
+            KeptInks kept = keptInks;
+            if (kept == null || !kept.AreMadeFrom(snapshot))
+                keptInks = kept = new KeptInks(snapshot);
+            return kept;
         }
 
         // The color in which the drawing shows a palette color of its maps on the paper, without its opacity.
@@ -556,17 +592,20 @@ namespace PurplePen
         public IColorantSeparationReceiver ColorantSeparationReceiver { get; set; }
 
         // The colorants that the drawings of the map display can have: those of its palette stack in print (GetColorants),
-        // and then the colorants of the display.
+        // and then the colorants of the display. The plates of a drawing with the printing inks of the IOF are the first ones.
         public IReadOnlyList<Colorant> Colorants
         {
-            get { return GetColorants(PaletteStack).Concat(Colorant.DisplayColorants).ToList().AsReadOnly(); }
+            get {
+                IEnumerable<Colorant> plates = drawing.Presentation.HasIofPrintingInks ? Plates : Enumerable.Empty<Colorant>();
+                return plates.Union(GetColorants(PaletteStack)).Concat(Colorant.DisplayColorants).ToList().AsReadOnly();
+            }
         }
 
         // Is a colorant in the drawing, so that the drawing changes when the colorant is hidden (HiddenColorants)?
         // colorant: the colorant.
         public bool IsInDrawing(Colorant colorant)
         {
-            return drawing.HasColorant(colorant);
+            return drawing.Presentation.HasIofPrintingInks ? Plates.Contains(colorant) : drawing.HasColorant(colorant);
         }
 
         // The colorants of a palette stack in print: the process colorants, and then the spot colorants of its palette
@@ -976,6 +1015,7 @@ namespace PurplePen
             public bool courseAntiAlias;
             public bool scalesImagesSmoothly;
             public OverprintMode overprintMode;
+            public OverprintMode courseOverprintMode;
             public MapColorIdentification mapColorIdentification;
             public KeptPaletteStack paletteStack;
         }
@@ -998,7 +1038,8 @@ namespace PurplePen
             snapshot.mapAntiAlias = drawing.IsAntiAliased && snapshot.isHighQuality;
             snapshot.courseAntiAlias = drawing.IsAntiAliased;    // the course has smooth edges in each quality
             snapshot.scalesImagesSmoothly = drawing.ScalesImagesSmoothly && snapshot.isHighQuality;
-            snapshot.overprintMode = this.overprintMode;
+            snapshot.overprintMode = drawing.HasBlendModes ? this.overprintMode : OverprintMode.None;
+            snapshot.courseOverprintMode = drawing.HasBlendModes ? OverprintMode.Darken : OverprintMode.None;
             snapshot.mapColorIdentification = this.mapColorIdentification;
             snapshot.paletteStack = GetPaletteStack(snapshot);
             return snapshot;
@@ -1071,14 +1112,12 @@ namespace PurplePen
 
             renderOptions.showSymbolBounds = showBounds;
             renderOptions.renderTemplates = RenderTemplateOption.MapAndTemplates;
-            renderOptions.overprintMode = overprintMode;
+            renderOptions.overprintMode = snapshot.overprintMode;
             renderOptions.renderingMode = snapshot.drawing.RenderingMode;
-            renderOptions.inkSource = GetInkSource(snapshot);
+            renderOptions.inkSource = GetInks(snapshot).Source;
             renderOptions.colorantSeparationReceiver = ColorantSeparationReceiver;
-            if (renderOptions.renderingMode == RenderingMode.Colorants && hiddenColorants.Count > 0) {
-                HashSet<Colorant> hidden = new HashSet<Colorant>(hiddenColorants);
-                renderOptions.visibleColorants = GetColorants(snapshot.paletteStack.Stack).Where(colorant => !hidden.Contains(colorant)).ToList();
-            }
+            if (renderOptions.renderingMode == RenderingMode.Colorants && hiddenColorants.Count > 0)
+                renderOptions.visibleColorants = GetColorants(snapshot.paletteStack.Stack).Union(GetInks(snapshot).Plates).Except(hiddenColorants).ToList();
             return renderOptions;
         }
 
@@ -1174,7 +1213,8 @@ namespace PurplePen
         // first is the whole background map and the second the whole course map, and the other two are empty.
         // The background map is drawn with the intensity of the map display, its antialiasing and its overprint mode, and so
         // are its templates; the course map is drawn antialiased unless the target has sharp edges, and blends its
-        // overprint colors with Darken in each overprint mode.
+        // overprint colors with Darken in each overprint mode. A drawing without blend modes blends neither
+        // (PresentationDrawing.HasBlendModes).
         // snapshot: the fields the drawing draws from.
         private static KeptPaletteStack MakePaletteStack(DrawSnapshot snapshot)
         {
@@ -1216,7 +1256,7 @@ namespace PurplePen
             List<SymColor> courseColors = null;
             HashSet<SymColor> lowerColors = new HashSet<SymColor>();
             if (courseMap != null) {
-                course = new PaletteStackMap(courseMap, new PaletteStackMapSettings(null, snapshot.courseAntiAlias, OverprintMode.Darken));
+                course = new PaletteStackMap(courseMap, new PaletteStackMapSettings(null, snapshot.courseAntiAlias, snapshot.courseOverprintMode));
                 if (snapshot.courseLowerColors != null) {
                     foreach (SymColor color in snapshot.courseLowerColors) {
                         if (color.ContainingMap == courseMap)
@@ -1274,6 +1314,8 @@ namespace PurplePen
             private readonly bool mapAntiAlias;
             private readonly bool courseAntiAlias;
             private readonly OverprintMode overprintMode;
+            private readonly OverprintMode courseOverprintMode;
+            private readonly Lazy<IReadOnlyDictionary<SymColor, InkUse>> usesOfPaletteColors;
 
             // The stack, the place of the course in it, or null, and the slice of each layer, by MapDisplayLayer.
             public readonly PaletteStack Stack;
@@ -1296,9 +1338,18 @@ namespace PurplePen
                 mapAntiAlias = snapshot.mapAntiAlias;
                 courseAntiAlias = snapshot.courseAntiAlias;
                 overprintMode = snapshot.overprintMode;
+                courseOverprintMode = snapshot.courseOverprintMode;
                 Stack = stack;
                 PlaceOfCourse = placeOfCourse;
                 Slices = slices;
+                usesOfPaletteColors = new Lazy<IReadOnlyDictionary<SymColor, InkUse>>(() => stack.FindInkUses(null), LazyThreadSafetyMode.PublicationOnly);
+            }
+
+            // The palette colors of the stack, each with what it draws in the visible symbols of its map. The first read finds them from
+            // the maps. A thread that holds a map waits for no other thread here.
+            public IReadOnlyDictionary<SymColor, InkUse> UsesOfPaletteColors
+            {
+                get { return usesOfPaletteColors.Value; }
             }
 
             // Whether the stack was made from the maps and the settings of a drawing.
@@ -1307,7 +1358,58 @@ namespace PurplePen
             {
                 return mapType == snapshot.mapType && Map == snapshot.map && CourseMap == snapshot.courseMap && courseLowerColors == snapshot.courseLowerColors &&
                        lowerPurpleMapLayer == snapshot.lowerPurpleMapLayer && mapIntensity == snapshot.mapIntensity && mapAntiAlias == snapshot.mapAntiAlias &&
-                       courseAntiAlias == snapshot.courseAntiAlias && overprintMode == snapshot.overprintMode;
+                       courseAntiAlias == snapshot.courseAntiAlias && overprintMode == snapshot.overprintMode && courseOverprintMode == snapshot.courseOverprintMode;
+            }
+        }
+
+        // The inks of a drawing, with the palette stack, the answers and the end product that they were made from.
+        private sealed class KeptInks
+        {
+            private readonly KeptPaletteStack paletteStack;
+            private readonly MapColorIdentification mapColorIdentification;
+            private readonly PresentationDrawing drawing;
+            private readonly bool hasImageAsMap;
+            private readonly Lazy<IReadOnlyList<Colorant>> plates;
+
+            // snapshot: the fields the drawing draws from.
+            public KeptInks(DrawSnapshot snapshot)
+            {
+                paletteStack = snapshot.paletteStack;
+                mapColorIdentification = snapshot.mapColorIdentification;
+                drawing = snapshot.drawing;
+                hasImageAsMap = snapshot.bitmap != null;
+                Source = drawing.GetInkSource(GetMapColorAnswers(snapshot), () => paletteStack.UsesOfPaletteColors);
+                plates = new Lazy<IReadOnlyList<Colorant>>(() => FindPlates(null), LazyThreadSafetyMode.PublicationOnly);
+            }
+
+            // The source of the inks.
+            public IInkSource Source { get; }
+
+            // The plates that print the drawing (MapDisplay.Plates).
+            public IReadOnlyList<Colorant> Plates
+            {
+                get { return plates.Value; }
+            }
+
+            // Whether the inks were made from the maps, the answers and the end product of a drawing.
+            // snapshot: the fields the drawing draws from.
+            public bool AreMadeFrom(DrawSnapshot snapshot)
+            {
+                return paletteStack == snapshot.paletteStack && mapColorIdentification.Equals(snapshot.mapColorIdentification) && drawing == snapshot.drawing && hasImageAsMap == (snapshot.bitmap != null);
+            }
+
+            // Find the plates that print the drawing or an area of it (MapDisplay.FindPlates).
+            // area: the area, in the coordinates of the map, or null for the drawing.
+            public IReadOnlyList<Colorant> FindPlates(RectangleF? area)
+            {
+                bool IsDrawn(Map map) => drawing.Presentation.HasBaseMap || map == paletteStack.CourseMap;
+
+                IReadOnlyDictionary<SymColor, InkUse> uses = (area != null) ? paletteStack.Stack.FindInkUses(area) : paletteStack.UsesOfPaletteColors;
+                HashSet<Colorant> colorants = uses.Where(color => color.Value != InkUse.None && IsDrawn(color.Key.ContainingMap)).SelectMany(color => Source.GetInk(color.Key).Components)
+                    .Where(component => component.Factor > 0).Select(component => component.Colorant).ToHashSet();
+                if (paletteStack.Stack.HasImages(area, IsDrawn) || (hasImageAsMap && drawing.Presentation.HasBaseMap))
+                    colorants.UnionWith(Colorant.ProcessColorants);
+                return SortPlates(colorants, drawing, paletteStack.Stack);
             }
         }
 

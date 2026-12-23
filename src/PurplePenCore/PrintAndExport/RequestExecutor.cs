@@ -68,6 +68,13 @@ namespace PurplePen
             get { return new PresentationDrawing(Presentation, DrawingTarget.Raster).ColorConverter; }
         }
 
+        // The plates that print the pages of the output, in the order in which they are printed, or none for an output without spot
+        // colors.
+        public virtual IReadOnlyList<Colorant> FindPlates()
+        {
+            return Array.Empty<Colorant>();
+        }
+
         // Draw the pages of the request for the print preview.
         // printingTarget: the target that gets the pages.
         public virtual void DrawPreview(IPrintingTarget printingTarget)

@@ -110,7 +110,7 @@ namespace PurplePenViewModels.Tests
         [TestCase("{ \"Name\": \"Without an object of methods\", \"Colorants\": \"cmyk\", \"Rasterizer\": \"not-purple-pen\", \"DepthReductionMethods\": null }")]
         [TestCase("{ \"Name\": \"Without a frequency\", \"Colorants\": \"cmyk\", \"Rasterizer\": \"not-purple-pen\", \"DepthReductionMethods\": { \"Uses\": { \"lines\": { \"Name\": \"Fine\" } } } }")]
         [TestCase("{ \"Name\": \"Methods of the device\", \"Colorants\": \"cmyk\", \"DepthReductionMethods\": { \"Uses\": { \"lines\": { \"Name\": \"Fine\", \"Frequency\": 150 } } } }")]
-        [TestCase("{ \"Name\": \"Spot colors of the IOF\", \"MapColors\": \"iof-colors\", \"Colorants\": \"spot-colors\" }")]
+        [TestCase("{ \"Name\": \"Spot colors of the IOF\", \"MapColors\": \"iof-colors\", \"ShadeTableId\": \"iof-2024\", \"Colorants\": \"spot-colors\" }")]
         [TestCase("{ \"Name\": \"Measured\", \"MapColors\": \"iof-colors\", \"ShadeTableId\": \"iof-2030\" }")]
         public void UnreadableEndProductStaysInTheSettings(string unreadable)
         {

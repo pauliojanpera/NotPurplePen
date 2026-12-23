@@ -642,7 +642,7 @@ namespace PurplePen.ViewModels
             return new TextReference("PrintAndExport_nameOf", name, message);
         }
 
-        // Tells who draws the pages, who reduces the depth of their colors, in which colors, and how finely.
+        // Tells who draws the pages, who reduces the depth of their colors, in which colors, on which plates, and how finely.
         private IEnumerable<TextReference> DescribeEffects()
         {
             RouteEffects effects = Route.FindEffects(Settings, Output.Presentation, (Controller == null) ? DeviceProfile.Default : DeviceProfiles.ReadTargetDevice());
@@ -657,6 +657,8 @@ namespace PurplePen.ViewModels
             else if (effects.Handoff == PrintHandoff.Raster && Route.Destination.Kind == PrintDestinationKind.Printer)
                 yield return new TextReference("PrintAndExport_effect_DriverReducesDepth");
             yield return new TextReference("PrintAndExport_effect_" + effects.Colors);
+            if (effects.Colors == PageColors.SpotColors && Controller != null && runner.FindPlates(CreateRequest()) is { Count: > 0 } plates)
+                yield return new TextReference("PrintAndExport_plates", plates.Count, plates.Select(ColorantVisibility.NameOf).Aggregate((names, name) => new TextReference("PrintAndExport_plateNames", names, name)));
             if (!effects.SamplesPerInch.IsEmpty)
                 yield return new TextReference("PrintAndExport_samples", effects.SamplesPerInch.Width, effects.SamplesPerInch.Height);
         }

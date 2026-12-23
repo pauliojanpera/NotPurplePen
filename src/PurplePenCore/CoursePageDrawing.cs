@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Drawing;
 
 namespace PurplePen
@@ -38,11 +39,7 @@ namespace PurplePen
         // dpi: the resolution of the output, which gives the smallest distance worth drawing.
         public void DrawPage(IGraphicsTarget grTarget, CoursePage page, float dpi)
         {
-            if (layout == null || !courseDesignator.Equals(page.courseDesignator)) {
-                courseDesignator = page.courseDesignator;
-                layout = CourseOutputPages.CreateCourseLayout(eventDB, symbolDB, mapDisplay, appearance, courseDesignator, mapDisplay.Drawing.Presentation.HasControlDescriptions);
-                mapDisplay.SetCourse(layout);
-            }
+            SetCourse(page.courseDesignator);
             mapDisplay.SetPrintArea(null);
 
             Matrix transform = page.CreateMapToPageTransform();
@@ -59,6 +56,24 @@ namespace PurplePen
                 mapDisplay.Draw(grTarget, page.mapRectangle, minResolution, null);
             grTarget.PopTransform();
             grTarget.PopClip();
+        }
+
+        // The plates that print a page (MapDisplay.FindPlates).
+        // page: the page.
+        public IReadOnlyList<Colorant> FindPlates(CoursePage page)
+        {
+            SetCourse(page.courseDesignator);
+            return mapDisplay.FindPlates(page.mapRectangle);
+        }
+
+        // Give the map display the course part of a page, unless it has it already.
+        private void SetCourse(CourseDesignator courseDesignatorOfPage)
+        {
+            if (layout == null || !courseDesignator.Equals(courseDesignatorOfPage)) {
+                courseDesignator = courseDesignatorOfPage;
+                layout = CourseOutputPages.CreateCourseLayout(eventDB, symbolDB, mapDisplay, appearance, courseDesignator, mapDisplay.Drawing.Presentation.HasControlDescriptions);
+                mapDisplay.SetCourse(layout);
+            }
         }
     }
 }

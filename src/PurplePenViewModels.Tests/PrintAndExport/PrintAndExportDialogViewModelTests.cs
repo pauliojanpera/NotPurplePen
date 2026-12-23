@@ -369,7 +369,9 @@ namespace PurplePenViewModels.Tests
             Assert.That(dialog.RunName, Is.EqualTo(print));
         }
 
-        /// <summary>The bottom row tells who draws the pages and makes the dots, and the colors and the samples that the destination gets.</summary>
+        /// <summary>
+        /// The bottom row tells who draws the pages and makes the dots, and the colors, the plates and the samples that the destination gets.
+        /// </summary>
         /// <param name="route">The route.</param>
         /// <param name="content">The content.</param>
         /// <param name="endProduct">The identifier of the end product that the map view shows.</param>
@@ -380,7 +382,7 @@ namespace PurplePenViewModels.Tests
         [TestCase("image-file", PrintContent.Courses, "published-image", "ApplicationDraws PrintInRgb 200×200")]
         [TestCase("pdf-file", PrintContent.Courses, "display", "ReaderDraws Rgb")]
         [TestCase("pdf-file", PrintContent.Courses, "published-pdf", "ReaderDraws Cmyk")]
-        [TestCase("pdf-file", PrintContent.Courses, "plate-printing", "ReaderDraws SpotColors")]
+        [TestCase("pdf-file", PrintContent.Courses, "plate-printing", "ReaderDraws SpotColors 4 plates")]
         [TestCase("svg-file", PrintContent.Courses, "display", "ReaderDraws Rgb")]
         [TestCase("svg-file", PrintContent.Courses, "published-pdf", "ReaderDraws CmykAndRgb")]
         [TestCase("separated-tiff-file", PrintContent.Courses, "screened-laser-printing", "ApplicationDraws MethodsApply Cmyk 1200×600")]
@@ -392,7 +394,11 @@ namespace PurplePenViewModels.Tests
             openEvent.Show(OpenEvent.Presentations.All.Single(presentation => presentation.Id == endProduct));
             PrintAndExportDialogViewModel dialog = OpenDialog(null);
             Select(dialog, content, openEvent.CreateRunner().FindRoutes(content).Single(candidate => candidate.Id == route).Destination.Id);
-            Assert.That(string.Join(" ", dialog.Effects.Select(effect => (effect.Key == "PrintAndExport_samples") ? string.Join("×", effect.Arguments) : effect.Key!.Replace("PrintAndExport_effect_", ""))), Is.EqualTo(effects));
+            Assert.That(string.Join(" ", dialog.Effects.Select(effect => effect.Key switch {
+                "PrintAndExport_samples" => string.Join("×", effect.Arguments),
+                "PrintAndExport_plates" => effect.Arguments[0] + " plates",
+                _ => effect.Key!.Replace("PrintAndExport_effect_", ""),
+            })), Is.EqualTo(effects));
         }
 
         /// <summary>A resolution that is no number gives the default resolution.</summary>

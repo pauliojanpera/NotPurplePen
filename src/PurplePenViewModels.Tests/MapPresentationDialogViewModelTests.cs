@@ -126,36 +126,53 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// IOF colors have a shade table, and RGB and CMYK values but no spot colorants. The map view shows each choice at once, and Save keeps
-        /// it. The shade tables tell the view which one is selected.
+        /// IOF colors have a shade table, which is PMS when the printing inks of the IOF print them, as spot colors. The map view shows each
+        /// choice at once, and Save keeps it. The shade tables tell the view which ones the end product can have, and which one it has.
         /// </summary>
         [Test]
-        public void IofColorsHaveAShadeTableAndNoSpotColorants()
+        public void IofColorsHaveAShadeTable()
         {
             MapPresentationDialogViewModel dialog = Edit(MapPresentation.PlatePrinting);
-            Assert.That((dialog.HasNumbersOfMap, dialog.HasIofColors, dialog.CanHaveSpotColors), Is.EqualTo((true, false, true)));
-            Assert.That(dialog.ShadeTables.Select(shadeTable => (shadeTable.Name.Key, shadeTable.IsSelected)), Is.EqualTo(new[] { ("ShadeTable_pms", true), ("ShadeTable_iof-2024", false) }));
+            Assert.That((dialog.HasNumbersOfMap, dialog.HasIofColors), Is.EqualTo((true, false)));
+            Assert.That(dialog.ShadeTables.Select(shadeTable => shadeTable.Name.Key), Is.EqualTo(new[] { "ShadeTable_pms", "ShadeTable_iof-2024" }));
 
             dialog.HasIofColors = true;
-            AssertShown(dialog, PresentationMedium.Paper, PresentationColorants.Rgb, PresentationRasterizer.Device);
-            Assert.That((dialog.HasNumbersOfMap, dialog.HasIofColors, dialog.CanHaveSpotColors), Is.EqualTo((false, true, false)));
-            dialog.IsSpotColors = true;
-            AssertShown(dialog, PresentationMedium.Paper, PresentationColorants.Rgb, PresentationRasterizer.Device);
+            AssertShown(dialog, PresentationMedium.Paper, PresentationColorants.SpotColors, PresentationRasterizer.Device);
+            Assert.That((dialog.HasNumbersOfMap, dialog.HasIofColors), Is.EqualTo((false, true)));
+            AssertShadeTables((true, true), (false, false));
+            dialog.ShadeTables[1].IsSelected = true;        // The view does not offer it.
+            AssertShadeTables((true, true), (false, false));
 
             List<string> changed = new List<string>();
             foreach (ShadeTableOption shadeTable in dialog.ShadeTables)
-                shadeTable.PropertyChanged += (sender, e) => changed.Add(shadeTable.Id + " " + e.PropertyName);
+                shadeTable.PropertyChanged += (sender, e) => changed.Add(shadeTable.Id);
             dialog.IsCmyk = true;
+            Assert.That(changed.Distinct(), Is.EquivalentTo(new[] { "pms", "iof-2024" }));
+            AssertShadeTables((true, true), (false, true));
             changed.Clear();
             dialog.ShadeTables[1].IsSelected = true;
             dialog.ShadeTables[0].IsSelected = false;       // The radio button that the other one unchecks.
-            Assert.That(changed, Is.EquivalentTo(new[] { "pms IsSelected", "iof-2024 IsSelected" }));
-            Assert.That(dialog.ShadeTables.Select(shadeTable => shadeTable.IsSelected), Is.EqualTo(new[] { false, true }));
+            Assert.That(changed.Distinct(), Is.EquivalentTo(new[] { "pms", "iof-2024" }));
+            AssertShadeTables((false, true), (true, true));
 
             MapPresentation presentation = MapPresentation.PlatePrinting with { MapColors = PresentationMapColors.IofColors, ShadeTableId = "iof-2024", Colorants = PresentationColorants.Cmyk };
             Assert.That(Shown.Drawing.Presentation, Is.EqualTo(presentation));
             dialog.SaveCommand.Execute(null);
             Assert.That(SavedPresentations.All[1], Is.EqualTo(presentation));
+
+            dialog.IsSpotColors = true;
+            AssertShadeTables((true, true), (false, false));
+            MapPresentation withPrintingInks = MapPresentation.PlatePrinting with { MapColors = PresentationMapColors.IofColors };
+            Assert.That(Shown.Drawing.Presentation, Is.EqualTo(withPrintingInks));
+            dialog.SaveCommand.Execute(null);
+            openEvent.RestartUserSettings();
+            Assert.That(SavedPresentations.All[1], Is.EqualTo(withPrintingInks));
+
+            // Checks which shade table is selected, and which ones the view offers.
+            void AssertShadeTables(params (bool IsSelected, bool IsAvailable)[] expected)
+            {
+                Assert.That(dialog.ShadeTables.Select(shadeTable => (shadeTable.IsSelected, shadeTable.IsAvailable)), Is.EqualTo(expected));
+            }
         }
 
         /// <summary>
@@ -195,6 +212,8 @@ namespace PurplePenViewModels.Tests
             Assert.That(((TextReference)dialog.ColorsOutsideCmyk.Arguments[0]).Arguments, Is.EqualTo(new object[] { TextReference.Literal(ownColor) }));
             dialog.IsRgb = true;
             Assert.That(dialog.ColorsOutsideCmykOpacity, Is.Zero, "RGB shows the shades");
+            dialog.IsSpotColors = true;
+            Assert.That(((TextReference)dialog.ColorsOutsideCmyk.Arguments[0]).Arguments, Is.EqualTo(new object[] { TextReference.Literal(ownColor) }), "the printing inks have the shades of the IOF colors");
         }
 
         /// <summary>The map view shows the content that the end product has, as the user selects it.</summary>

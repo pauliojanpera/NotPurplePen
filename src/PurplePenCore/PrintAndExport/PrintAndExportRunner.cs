@@ -16,6 +16,7 @@ namespace PurplePen
         private readonly Controller controller;
         private readonly SymbolDB symbolDB;
         private readonly IDocumentPrinting documentPrinting;
+        private (object[] Source, IReadOnlyList<Colorant> Plates) keptPlates;     // The plates of the last request, and what they depend on (FindPlates).
 
         // controller: the controller, which has the open event.
         // symbolDB: the symbols of the control descriptions.
@@ -162,6 +163,20 @@ namespace PurplePen
         public IColorConverter FindColorConverter(PrintAndExportRequest request)
         {
             return CreateExecutor(request).ColorConverter;
+        }
+
+        // The plates that print the pages of the output of a request, in the order in which they are printed, or none for an output without
+        // spot colors. They need the layout of each page, so the runner keeps those of the last request until the end product, the courses or
+        // the event changes.
+        // request: the request.
+        public IReadOnlyList<Colorant> FindPlates(PrintAndExportRequest request)
+        {
+            EventDB eventDB = controller.GetEventDB();
+            object[] source = QueryEvent.EnumerateCourseDesignators(eventDB, request.Courses.CourseIds, request.Courses.VariationChoicesPerCourse, request.Presentation?.HasMapExchangesOnOneMap != true)
+                .Cast<object>().Append(request.Route).Append(request.Presentation).Append(eventDB.ChangeNum).ToArray();
+            if (keptPlates.Plates == null || !source.SequenceEqual(keptPlates.Source))
+                keptPlates = (source, CreateExecutor(request).FindPlates());
+            return keptPlates.Plates;
         }
 
         // Draw the pages of a request for the print preview.

@@ -235,43 +235,26 @@ namespace PurplePenViewModels.Tests
         // map: the index of the map, whose CMYK values the palette colors have.
         private void OpenMap(int map)
         {
-            const int sideInHundredths = 600;
             string path = Path.Combine(openEvent.Folder, "stripes" + map + ".ocd");
             StripedMap.Write(path, new MapFileFormat(MapFileFormatKind.OCAD, 12), paletteColors.Select((color, index) => {
                 CmykColor value = color.Values[map];
                 return new SymColor(color.Name, (short)(index + 1), value.Cyan, value.Magenta, value.Yellow, value.Black, false);
             }).ToList());
-            openEvent.Controller.ChangeMapFile(MapType.OCAD, path, 10000, 0);
-            openEvent.Controller.SetMapColorIdentification(identification);
-
-            CourseDesignator course = new CourseDesignator(openEvent.FindCourse("Course 1"));
-            RectangleF area = openEvent.Controller.GetCurrentPrintAreaRectangle(course);
-            float side = sideInHundredths * 0.254F;
-            openEvent.Controller.GetUndoMgr().BeginCommand(1, "Set the page");
-            ChangeEvent.ChangePrintArea(openEvent.Controller.GetEventDB(), course, false,
-                new PrintArea(false, true, new RectangleF(area.Left + (area.Width - side) / 2, area.Top + (area.Height - side) / 2, side, side)) { pageWidth = sideInHundredths, pageHeight = sideInHundredths, pageMargins = 0, pageLandscape = false });
-            openEvent.Controller.GetUndoMgr().EndCommand(1);
+            openEvent.OpenMap(path, identification);
         }
 
-        // Shows an end product in the map view, at full intensity and in high quality.
+        // Shows an end product in the map view.
         // presentation: the end product.
         private void Show(MapPresentation presentation)
         {
-            openEvent.ViewModel.SelectEndProductCommand.Execute(presentation);
-            openEvent.ViewModel.UpdateStateOnIdle();
-            Shown.MapIntensity = 1;
-            Shown.AntiAlias = true;
-            Shown.SetPrintArea(null);
+            openEvent.ShowWholeMap(presentation);
         }
 
-        // Draws the stripes far outside the course, without the outline of the print area, and returns the color of each.
+        // Draws the stripes, without the outline of the print area, and returns the color of each.
         private SKColor[] DrawStripes()
         {
             Shown.SetPrintArea(null);
-            float period = (paletteColors.Length + 1) * StripedMap.StripeWidth;
-            SKColor[] pixels = OutputColors.DrawView(Shown, new RectangleF(StripedMap.Left, 400, period, period));
-            int width = (int)Math.Sqrt(pixels.Length), widthOfStripe = width / (paletteColors.Length + 1);
-            return paletteColors.Select((color, index) => pixels[width / 2 * width + widthOfStripe / 2 + widthOfStripe * index]).ToArray();
+            return StripedMap.DrawStripes(Shown, paletteColors.Length);
         }
 
         // Draws a part of a stripe of the palette color that is not identified, far outside the course and so large that its dots show.

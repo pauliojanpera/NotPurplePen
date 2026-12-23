@@ -44,6 +44,11 @@ namespace PurplePen
             return CheckCroppedPrintAreas();
         }
 
+        public override IReadOnlyList<Colorant> FindPlates()
+        {
+            return (Presentation.Colorants == PresentationColorants.SpotColors) ? CreateExport().FindPlates() : base.FindPlates();
+        }
+
         public override void DrawPreview(IPrintingTarget printingTarget)
         {
             CreateExport().DrawPreview(printingTarget);
