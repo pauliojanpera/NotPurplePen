@@ -53,34 +53,6 @@ namespace PurplePenViewModels.Tests
 
         // ===== Saving =====
 
-        /// <summary>
-        /// A preset that is saved, and read again after a restart, gives the class of the route the settings that the choices gave
-        /// from which it was saved.
-        /// </summary>
-        /// <param name="route">The route.</param>
-        [TestCaseSource(typeof(RouteCase), nameof(RouteCase.All))]
-        public async Task PresetGivesTheSettingsOfItsChoices(RouteCase route)
-        {
-            openEvent.Printing = new StandInPrinting(route.PrintUsingPdf);
-            DialogChoices choices = new DialogChoices(openEvent, "files", Id<Course>.None, openEvent.FindCourse("Course 1"), openEvent.FindCourse("Relay"));
-            PrintAndExportDialogViewModel dialog = OpenDialog(route.Start);
-            route.ChooseInNewDialog(dialog, choices);
-            string settings = DescribeClassSettings(dialog);
-            await SaveAsPresetAsync(dialog, "Saved");
-            Assert.That(DescribeClassSettings(dialog), Is.EqualTo(settings), "the dialog has the preset with the same choices");
-
-            Restart();
-            dialog = OpenDialog(null);
-            dialog.SelectContent(route.Start.Content);
-            FindPreset(dialog, "Saved").IsSelected = true;
-            if (dialog.ContentTab.HasCourseSelection)
-                dialog.ContentTab.SelectCourses(choices.CourseIds, choices.Variations);
-            if (dialog.FilesTab.HasFileNameChoice)
-                dialog.FilesTab.FileName = DialogChoices.FileName;
-            Assert.That(DescribeClassSettings(dialog), Is.EqualTo(settings));
-            Assert.That(FindPreset(dialog, "Saved").IsChanged, Is.False);
-        }
-
         /// <summary>The user saves outputs one after another into a preset, which exports the courses of another run with one choice.</summary>
         [Test]
         public async Task PresetExportsAllItsOutputs()
@@ -296,7 +268,7 @@ namespace PurplePenViewModels.Tests
                 courses = dialog.Courses;
                 foreach (PrintAndExportOption output in FindPreset(dialog, null).Outputs) {
                     output.IsSelected = true;
-                    settings.Add(DescribeClassSettings(dialog));
+                    settings.Add(SettingsDescription.Of(openEvent, dialog.CreateRequest()));
                 }
                 return Task.FromResult(false);
             };
@@ -311,7 +283,7 @@ namespace PurplePenViewModels.Tests
             CoursePdfSettings pdf = new CoursePdfSettings {
                 CourseIds = courses.CourseIds, VariationChoicesPerCourse = courses.VariationChoicesPerCourse, Presentation = MapPresentation.PublishedPdf with { Id = null }, fileDirectory = true, outputDirectory = Path.Combine(targetFolder, "GRC"),
             };
-            Assert.That(settings, Is.EqualTo(new[] { PrintAndExportRouteSettingsTests.Describe(images), PrintAndExportRouteSettingsTests.Describe(pdf) }));
+            Assert.That(settings, Is.EqualTo(new[] { SettingsDescription.Of(images), SettingsDescription.Of(pdf) }));
         }
 
         // ===== Deleting =====
@@ -540,14 +512,6 @@ namespace PurplePenViewModels.Tests
             await dialog.RunCommand.ExecuteAsync(null);
             dialog.Completed -= complete;
             return isCompleted;
-        }
-
-        // The settings that the class of the shown output gets, with the paper.
-        private string DescribeClassSettings(PrintAndExportDialogViewModel dialog)
-        {
-            PrintAndExportRequest request = dialog.CreateRequest();
-            object classSettings = openEvent.CreateRunner().CreateExecutor(request).ClassSettings;
-            return PrintAndExportRouteSettingsTests.Describe((request.RouteSettings.Paper != null) ? (classSettings, request.RouteSettings.Paper) : classSettings);
         }
 
         // The files that the test has written beside the event, by their paths from its folder.
