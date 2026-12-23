@@ -130,7 +130,7 @@ namespace PurplePen.MapModel
     }
 
     // The settings of the colorant composition of a drawing in the rendering mode Colorants: the colorants whose
-    // colorant separations the drawing multiplies into the image, and the coloring technique of the drawing. The static
+    // colorant separations the drawing multiplies into the image, and the receiver that takes them instead. The static
     // methods make the calls of a composition on a graphics target: on the encoding of the target that composes by
     // colorants, and deferred on a graphics target that defers a drawing, so that they run at the playback with the
     // encoding of the target that plays the drawing back (IDeferredDrawingTarget). In the rendering mode
@@ -138,19 +138,16 @@ namespace PurplePen.MapModel
     public sealed class ColorantComposition
     {
         private readonly HashSet<Colorant> visibleColorants;
-        private readonly ColoringTechnique coloringTechnique;
         private readonly IColorantSeparationReceiver receiver;
 
         // Make the settings of a colorant composition.
         // visibleColorants: the colorants whose colorant separations are multiplied into the image, or null for all
         // colorants.
-        // coloringTechnique: the coloring technique of the drawing (RenderOptions.coloringTechnique).
         // receiver: the receiver of the colorant separations, which gets them in place of their composition into the
         //   surface, or null (RenderOptions.colorantSeparationReceiver).
-        public ColorantComposition(IEnumerable<Colorant> visibleColorants, ColoringTechnique coloringTechnique, IColorantSeparationReceiver receiver = null)
+        public ColorantComposition(IEnumerable<Colorant> visibleColorants, IColorantSeparationReceiver receiver = null)
         {
             this.visibleColorants = (visibleColorants != null) ? new HashSet<Colorant>(visibleColorants) : null;
-            this.coloringTechnique = coloringTechnique;
             this.receiver = receiver;
         }
 
@@ -161,16 +158,9 @@ namespace PurplePen.MapModel
             return visibleColorants == null || visibleColorants.Contains(colorant);
         }
 
-        // The coloring technique of the drawing. With laser printing, the drawing has only the process colorants: each
-        // palette color is the process colorants of its CMYK value, and what the drawing draws beside the palette stack
-        // gives the shares of cyan, magenta and yellow as the complements of its red, green and blue, and no black.
-        public ColoringTechnique ColoringTechnique
-        {
-            get { return coloringTechnique; }
-        }
-
         // The receiver of the colorant separations, which gets them with the context layer in place of their composition
-        // into the surface, or null.
+        // into the surface, or null. For a receiver, what the drawing draws beside the palette stack gives the shares of
+        // cyan, magenta and yellow as the complements of its red, green and blue, and no black.
         public IColorantSeparationReceiver Receiver
         {
             get { return receiver; }
@@ -192,7 +182,7 @@ namespace PurplePen.MapModel
 
             IColorantCompositionEncoding encoding = GetEncoding(g);
             if (encoding != null)
-                encoding.BeginColorantComposition(new ColorantComposition(renderOpts.visibleColorants, renderOpts.coloringTechnique, renderOpts.colorantSeparationReceiver));
+                encoding.BeginColorantComposition(new ColorantComposition(renderOpts.visibleColorants, renderOpts.colorantSeparationReceiver));
         }
 
         // Draw what a drawing draws beside the palette stack on a graphics target, in its place among the palette colors.
@@ -277,9 +267,9 @@ namespace PurplePen.MapModel
     public sealed class TransparencyGroup
     {
         private readonly SymColor color;
-        private readonly CmykColor colorValue;
+        private readonly Ink ink;
+        private readonly PaintColor colorValue;
         private readonly RenderingMode renderingMode;
-        private readonly IReadOnlyList<InkComponent> inkComponents;
         private readonly float opacity;
         private readonly ColorBlendMode blendMode;
         private readonly bool keepsColorantsWithoutShare;
@@ -292,9 +282,9 @@ namespace PurplePen.MapModel
 
         // Make the transparency group of a palette color.
         // color: the palette color.
-        // colorValue: the color C of the palette color in the drawing (SymColor.GetColorValue).
+        // ink: the ink with which the drawing draws the palette color (RenderOptions.inkSource).
+        // colorValue: the color C of the palette color in the drawing: the ink as one color (SymColor.GetColorValue).
         // renderingMode: the rendering mode of the drawing.
-        // inkComponents: the components of the ink of the group, which the rendering mode Colorants writes.
         // opacity: the opacity α of the palette color.
         // blendMode: the blend mode B that the overprint mode gives to the palette color.
         // keepsColorantsWithoutShare: whether a process colorant of which the palette color has no share stays as it is.
@@ -309,23 +299,23 @@ namespace PurplePen.MapModel
         //   Pass 2 gives them as the encoding reads them, and calls the cancellation of the drawing between them.
         // separation: the palette separation of the palette color, whose palette cutters give the area clusters of the
         //   palette color coverages.
-        internal TransparencyGroup(SymColor color, CmykColor colorValue, RenderingMode renderingMode, IReadOnlyList<InkComponent> inkComponents, float opacity, ColorBlendMode blendMode,
+        internal TransparencyGroup(SymColor color, Ink ink, PaintColor colorValue, RenderingMode renderingMode, float opacity, ColorBlendMode blendMode,
                                    bool keepsColorantsWithoutShare, float resolution, bool usePatternBrushes, bool patternsWithEachArea, bool useUnionForm, IEnumerable<SymbolCoverage> symbolCoverages,
                                    PaletteSeparation separation)
         {
             if (color == null)
                 throw new ArgumentNullException(nameof(color));
-            if (inkComponents == null)
-                throw new ArgumentNullException(nameof(inkComponents));
+            if (ink == null)
+                throw new ArgumentNullException(nameof(ink));
             if (symbolCoverages == null)
                 throw new ArgumentNullException(nameof(symbolCoverages));
             if (separation == null)
                 throw new ArgumentNullException(nameof(separation));
 
             this.color = color;
+            this.ink = ink;
             this.colorValue = colorValue;
             this.renderingMode = renderingMode;
-            this.inkComponents = inkComponents;
             this.opacity = opacity;
             this.blendMode = blendMode;
             this.keepsColorantsWithoutShare = keepsColorantsWithoutShare;
@@ -343,10 +333,9 @@ namespace PurplePen.MapModel
             get { return color; }
         }
 
-        // The color C of the palette color in the rendering mode PaletteColorOrder: its CMYK value, with its ink of the
-        // display unless the coloring technique of the drawing is laser printing (SymColor.GetColorValue). An encoding
-        // converts it as its graphics target converts the colors of the drawing (CmykColor.ToDisplayColor).
-        public CmykColor ColorValue
+        // The color C of the palette color in the rendering mode PaletteColorOrder: its ink as one color (SymColor.GetColorValue). An
+        // encoding converts it as its graphics target converts the colors of the drawing (PaintColor.ToDisplayColor).
+        public PaintColor ColorValue
         {
             get { return colorValue; }
         }
@@ -357,15 +346,12 @@ namespace PurplePen.MapModel
             get { return renderingMode; }
         }
 
-        // The components of the ink of the group: those of the ink of the palette color of the coloring technique of
-        // the drawing (RenderOptions.coloringTechnique), or those of its ink of the CMYK process colorants of laser
-        // printing with the color matrix of the map, its CMYK value, when the technique is laser printing or the palette
-        // color has no ink of the technique. In the rendering mode Colorants, the group sets the colorant separation of
-        // each colorant by its share with α and B. A colorant that is not a component is left as it is, or erased when
-        // the palette color has the knockout (SymColor.Knockout).
+        // The components of the ink with which the drawing draws the palette color. In the rendering mode Colorants, the group
+        // sets the colorant separation of each colorant by its share with α and B. A colorant that is not a component is left as
+        // it is, or erased when the palette color has the knockout (SymColor.Knockout).
         public IReadOnlyList<InkComponent> InkComponents
         {
-            get { return inkComponents; }
+            get { return ink.Components; }
         }
 
         // The opacity α of the palette color (SymColor.Opacity), from 0 to 1.

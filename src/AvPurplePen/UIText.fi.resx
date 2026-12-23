@@ -1715,14 +1715,29 @@
   <data name="MainFrame_mapQualityMenu_Text" xml:space="preserve">
     <value>Kartan _laatu</value>
   </data>
-  <data name="MainFrame_paletteColorOrderMenu_Text" xml:space="preserve">
-    <value>Paletin värijärjestys</value>
+  <data name="MainFrame_endProductMenu_Text" xml:space="preserve">
+    <value>Lopputuote</value>
   </data>
-  <data name="MainFrame_screenedLaserPrintingMenu_Text" xml:space="preserve">
+  <data name="MainFrame_editEndProductMenu_Text" xml:space="preserve">
+    <value>Muokkaa lopputuotetta...</value>
+  </data>
+  <data name="MainFrame_newEndProductMenu_Text" xml:space="preserve">
+    <value>Uusi lopputuote...</value>
+  </data>
+  <data name="EndProduct_display" xml:space="preserve">
+    <value>Näyttö</value>
+  </data>
+  <data name="EndProduct_plate-printing" xml:space="preserve">
+    <value>Levypaino</value>
+  </data>
+  <data name="EndProduct_screened-laser-printing" xml:space="preserve">
     <value>Typistetty lasertulostus</value>
   </data>
-  <data name="MainFrame_platePrintingMenu_Text" xml:space="preserve">
-    <value>Levypaino</value>
+  <data name="EndProduct_published-image" xml:space="preserve">
+    <value>Julkaisu: JPEG</value>
+  </data>
+  <data name="EndProduct_published-pdf" xml:space="preserve">
+    <value>Julkaisu: PDF</value>
   </data>
   <data name="MainFrame_colorantsMenu_Text" xml:space="preserve">
     <value>Väriaineet</value>
@@ -4250,5 +4265,71 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="IofColor_Mixture" xml:space="preserve">
     <value>{0} + {1}</value>
+  </data>
+  <data name="MapPresentationDialog_Text" xml:space="preserve">
+    <value>Lopputuote: {0}</value>
+  </data>
+  <data name="MapPresentationDialog_nameLabel_Text" xml:space="preserve">
+    <value>Nimi:</value>
+  </data>
+  <data name="MapPresentationDialog_nameIsUsed" xml:space="preserve">
+    <value>Toisella lopputuotteella on tämä nimi.</value>
+  </data>
+  <data name="MapPresentationDialog_mediumLabel_Text" xml:space="preserve">
+    <value>Esitysmuoto:</value>
+  </data>
+  <data name="MapPresentationDialog_paperRadioButton_Text" xml:space="preserve">
+    <value>Paperi</value>
+  </data>
+  <data name="MapPresentationDialog_displayRadioButton_Text" xml:space="preserve">
+    <value>Näyttö</value>
+  </data>
+  <data name="MapPresentationDialog_colorantsLabel_Text" xml:space="preserve">
+    <value>Väriaineet:</value>
+  </data>
+  <data name="MapPresentationDialog_rgbRadioButton_Text" xml:space="preserve">
+    <value>RGB</value>
+  </data>
+  <data name="MapPresentationDialog_cmykRadioButton_Text" xml:space="preserve">
+    <value>CMYK</value>
+  </data>
+  <data name="MapPresentationDialog_spotColorsRadioButton_Text" xml:space="preserve">
+    <value>Spottivärit</value>
+  </data>
+  <data name="MapPresentationDialog_rasterizerLabel_Text" xml:space="preserve">
+    <value>Rasterointi:</value>
+  </data>
+  <data name="MapPresentationDialog_deviceRadioButton_Text" xml:space="preserve">
+    <value>Laite</value>
+  </data>
+  <data name="MapPresentationDialog_notPurplePenRadioButton_Text" xml:space="preserve">
+    <value>NotPurplePen</value>
+  </data>
+  <data name="MapPresentationDialog_contentLabel_Text" xml:space="preserve">
+    <value>Sisältö:</value>
+  </data>
+  <data name="MapPresentationDialog_baseMapCheckBox_Text" xml:space="preserve">
+    <value>Pohjakartta</value>
+  </data>
+  <data name="MapPresentationDialog_controlDescriptionsCheckBox_Text" xml:space="preserve">
+    <value>Rastinmääritteet</value>
+  </data>
+  <data name="MapPresentationDialog_pageLabel_Text" xml:space="preserve">
+    <value>Sivu:</value>
+  </data>
+  <data name="MapPresentationDialog_cropLargePrintAreaCheckBox_Text" xml:space="preserve">
+    <value>Rajaa suuri tulostusalue yhdelle sivulle</value>
+  </data>
+  <data name="MapPresentationDialog_turnWidePageCheckBox_Text" xml:space="preserve">
+    <value>Käännä leveä sivu pystyyn</value>
+  </data>
+  <data name="MapPresentationDialog_saveButton_Text" xml:space="preserve">
+    <value>Tallenna</value>
+  </data>
+  <data name="MapPresentationDialog_deleteButton_Text" xml:space="preserve">
+    <value>Poista...</value>
+  </data>
+  <data name="MapPresentationDialog_restoreButton_Text" xml:space="preserve">
+    <value>Palauta...</value>
   </data>
 </root>

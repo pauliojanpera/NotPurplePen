@@ -169,15 +169,14 @@ namespace PurplePen.ViewModels
                 return new CourseSvgSettings {
                     CourseIds = courseIds,
                     AllCourses = allCourses,
-                    DontPrintBaseMap = PrintBaseMapIndex == 1,
-                    CropLargePrintArea = MultiPageIndex == 0,
+                    Presentation = MapPresentation.OfColorModel((ColorModel)ColorModelIndex) with {
+                        HasBaseMap = PrintBaseMapIndex == 0, HasControlDescriptions = RenderControlDescriptions, CropsLargePrintArea = MultiPageIndex == 0,
+                    },
                     PrintMapExchangesOnOneMap = MergeParts,
                     DrawAreaPatternsAndDashesAsSeparateShapes = DrawAreaPatternsAndDashesAsSeparateShapes,
                     UseUnionForm = UseUnionForm,
                     WriteMapContent = WriteMapContent,
                     FileCreation = (CoursePdfSettings.PdfFileCreation)FileFormatIndex,
-                    ColorModel = (ColorModel)ColorModelIndex,
-                    RenderControlDescriptions = RenderControlDescriptions,
                     ShowProgressDialog = ShowProgressDialog,
                     BitmapHandling = BitmapHandlingIndex == 1 ? SvgBitmapHandling.Linked
                                      : BitmapHandlingIndex == 2 ? SvgBitmapHandling.LeftOut
@@ -207,24 +206,21 @@ namespace PurplePen.ViewModels
                 VariationChoicesPerCourse = value.VariationChoicesPerCourse
                                             ?? new Dictionary<Id<Course>, VariationChoices>();
 
-                PrintBaseMapIndex = value.DontPrintBaseMap ? 1 : 0;
-                MultiPageIndex = value.CropLargePrintArea ? 0 : 1;
+                PrintBaseMapIndex = value.Presentation.HasBaseMap ? 0 : 1;
+                MultiPageIndex = value.Presentation.CropsLargePrintArea ? 0 : 1;
                 MergeParts = value.PrintMapExchangesOnOneMap;
                 DrawAreaPatternsAndDashesAsSeparateShapes = value.DrawAreaPatternsAndDashesAsSeparateShapes;
                 UseUnionForm = value.UseUnionForm;
                 WriteMapContent = value.WriteMapContent;
                 FileFormatIndex = (int)value.FileCreation;
-                int colorIndex = (int)value.ColorModel;
-                if (colorIndex < 0) colorIndex = 0;
-                if (colorIndex > 1) colorIndex = 1;
-                ColorModelIndex = colorIndex;
+                ColorModelIndex = (int)((value.Presentation.Colorants == PresentationColorants.Rgb) ? ColorModel.RGB : ColorModel.CMYK);
 
                 BitmapHandlingIndex = value.BitmapHandling == SvgBitmapHandling.Linked ? 1
                                       : value.BitmapHandling == SvgBitmapHandling.LeftOut ? 2 : 0;
                 JpegQuality = value.JpegQuality;
                 Compress = value.Compress;
 
-                RenderControlDescriptions = value.RenderControlDescriptions;
+                RenderControlDescriptions = value.Presentation.HasControlDescriptions;
                 ShowProgressDialog = value.ShowProgressDialog;
 
                 OutputDirectory = value.outputDirectory ?? "";

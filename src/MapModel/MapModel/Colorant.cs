@@ -55,9 +55,9 @@ namespace PurplePen.MapModel
         public static readonly ReadOnlyCollection<Colorant> ProcessColorants = Array.AsReadOnly(new Colorant[] { Cyan, Magenta, Yellow, Black });
 
         // The colorants of the display, which mix additively: white has each of them at full tone.
-        public static readonly Colorant Red = new Colorant("Red", CmykColor.FromRgb(1, 0, 0), null, ColoringTechnique.Display);
-        public static readonly Colorant Green = new Colorant("Green", CmykColor.FromRgb(0, 1, 0), null, ColoringTechnique.Display);
-        public static readonly Colorant Blue = new Colorant("Blue", CmykColor.FromRgb(0, 0, 1), null, ColoringTechnique.Display);
+        public static readonly Colorant Red = new Colorant("Red", CmykColor.FromCmyk(0, 1, 1, 0), null, ColoringTechnique.Display);
+        public static readonly Colorant Green = new Colorant("Green", CmykColor.FromCmyk(1, 0, 1, 0), null, ColoringTechnique.Display);
+        public static readonly Colorant Blue = new Colorant("Blue", CmykColor.FromCmyk(1, 1, 0, 0), null, ColoringTechnique.Display);
 
         // The colorants of the display, in the order red, green, blue.
         public static readonly ReadOnlyCollection<Colorant> DisplayColorants = Array.AsReadOnly(new Colorant[] { Red, Green, Blue });

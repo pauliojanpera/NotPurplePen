@@ -165,7 +165,7 @@ namespace PurplePen.Graphics2D
 
     public interface IBitmapGraphicsTargetProvider: IDisposable
     {
-        IBitmapGraphicsTarget CreateBitmapGraphicsTarget(int width, int height, CmykColor initialColor, IColorConverter colorConverter);
+        IBitmapGraphicsTarget CreateBitmapGraphicsTarget(int width, int height, PaintColor initialColor, IColorConverter colorConverter);
     }
 
     public interface IGraphicsTarget : IDisposable
@@ -198,11 +198,11 @@ namespace PurplePen.Graphics2D
         void CreatePath(object key, List<GraphicsPathPart> parts, AreaFillMode windingMode);
 
         // Create brushes and pens
-        void CreateSolidBrush(object key, CmykColor color);
+        void CreateSolidBrush(object key, PaintColor color);
         bool SupportsPatternBrushes { get; }
         IBrushTarget CreatePatternBrush(SizeF size, float angle, int bitmapWidth, int bitmapHeight);
         void CreatePen(object key, object brushKey, float width, LineCapMode caps, LineJoinMode join, float miterLimit);
-        void CreatePen(object key, CmykColor color, float width, LineCapMode caps, LineJoinMode join, float miterLimit);
+        void CreatePen(object key, PaintColor color, float width, LineCapMode caps, LineJoinMode join, float miterLimit);
 
         // Create font
         void CreateFont(object key, string familyName, float emHeight, TextEffects effects);

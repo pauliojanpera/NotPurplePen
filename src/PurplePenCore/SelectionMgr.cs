@@ -561,6 +561,11 @@ namespace PurplePen
                 ClearSelection();
             }
 
+            if (selectedSpecial.IsNotNone && !controller.Presentation.HasControlDescriptions && eventDB.GetSpecial(selectedSpecial).kind == SpecialKind.Descriptions) {
+                // The map view does not show the selected special.
+                ClearSelection();
+            }
+
             if (activeCourseDesignator.IsNotAllControls && activeCourseDesignator.AllParts && !activeCourseDesignator.IsVariation) {
                 // Viewing all variations. A split control appears only once in this view, and its course objects and
                 // description lines use the first course control of the split. A selection made while viewing a single
@@ -655,7 +660,8 @@ namespace PurplePen
             activeCourse.SetCourseColors(NormalCourseAppearance.courseOcadId, purpleC, purpleM, purpleY, purpleK,
                                          purpleOverprint && (extraCourses == null || extraCourses.Count == 0));
             FindPurple.SetPurpleInks(activeCourse, controller.MapDisplay, appearance);
-            CourseFormatter.FormatCourseToLayout(symbolDB, activeCourseView, appearance, activeCourse, CourseLayer.MainCourse);
+            CourseFormatter.FormatCourseToLayout(symbolDB, activeCourseView, appearance, activeCourse, CourseLayer.MainCourse,
+                new CourseFormatterOptions() { showDescriptions = controller.Presentation.HasControlDescriptions });
 
             if (showAllControls && !activeCourseDesignator.IsAllControls) {
                 // Create the all controls view.

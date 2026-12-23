@@ -133,10 +133,8 @@ namespace PurplePen.ViewModels
             // Update checked status of Quality.
             HighQualityMapDisplay = MapDisplay?.AntiAlias ?? true;
 
-            // Update checked status of the screened view and of the rendering modes, and the colorants of the palette stack.
-            ScreenedViewChecked = MapDisplay?.ScreenedView != null;
-            ColorantsRenderingMode = !ScreenedViewChecked && (MapDisplay?.RenderingMode ?? RenderingMode.Colorants) == RenderingMode.Colorants;
-            PaletteColorOrderChecked = !ScreenedViewChecked && !ColorantsRenderingMode;
+            // Update the end products, and the colorants of the palette stack.
+            UpdateEndProducts();
             UpdateColorants();
 
             // Update checked status of Show All Controls.
@@ -635,57 +633,6 @@ namespace PurplePen.ViewModels
         [ObservableProperty]
         bool highQualityMapDisplay;
 
-        /// <summary>
-        /// Draws the map in the palette color order: each palette color as one color, in the order of the palette stack.
-        /// </summary>
-        [RelayCommand]
-        private void SetPaletteColorOrder()
-        {
-            SetRenderingMode(RenderingMode.PaletteColorOrder);
-        }
-
-        /// <summary>
-        /// Draws the map in the rendering mode Colorants: the colorant separations of the colorants that are shown,
-        /// multiplied into the image.
-        /// </summary>
-        [RelayCommand]
-        private void SetColorants()
-        {
-            SetRenderingMode(RenderingMode.Colorants);
-        }
-
-        private void SetRenderingMode(RenderingMode renderingMode)
-        {
-            if (MapDisplay == null) { return; }
-
-            MapDisplay.ScreenedView = null;
-            MapDisplay.RenderingMode = renderingMode;
-        }
-
-        /// <summary>
-        /// Shows the map screened: the bits that the target device of the user settings gets when it prints the page of the
-        /// active course with laser printing.
-        /// </summary>
-        [RelayCommand]
-        private void ShowScreenedView()
-        {
-            if (controller == null || MapDisplay == null) { return; }
-
-            MapDisplay.ScreenedView = controller.GetScreenedView(DeviceProfiles.ReadTargetDevice());
-        }
-
-        // The check marks of Palette Color Order, Screened Laser Printing and Plate Printing in the View menu, of which one is
-        // checked: whether the map display draws in the palette color order, is screened, or draws in the rendering mode
-        // Colorants.
-        [ObservableProperty]
-        bool paletteColorOrderChecked;
-
-        [ObservableProperty]
-        bool screenedViewChecked;
-
-        [ObservableProperty]
-        bool colorantsRenderingMode = true;
-
         // The colorants that the drawings of the map display can have, each with whether the map display shows it: the
         // check boxes of the submenu Colorants of the View menu, which the view makes from this list.
         public ObservableCollection<ColorantVisibility> Colorants { get; } = new();
@@ -863,7 +810,7 @@ namespace PurplePen.ViewModels
         /// <summary>
         /// Executes the Add/Descriptions command. Begins adding a description block.
         /// </summary>
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(CanAddDescriptions))]
         private void AddDescriptions()
         {
             if (controller == null) { return; }
@@ -2500,7 +2447,7 @@ namespace PurplePen.ViewModels
             if (isPdfMap) {
                 // PDF-backed maps must use that paper size with zero margins and
                 // crop courses to it; the dialog disables the multi-page combo.
-                settings.CropLargePrintArea = true;
+                settings.Presentation = settings.Presentation with { CropsLargePrintArea = true };
             }
 
             CreatePdfCoursesDialogViewModel vm = new CreatePdfCoursesDialogViewModel {
@@ -2562,7 +2509,7 @@ namespace PurplePen.ViewModels
 
             if (isPdfMap) {
                 // As for PDF export: a PDF-backed map crops courses to its page.
-                settings.CropLargePrintArea = true;
+                settings.Presentation = settings.Presentation with { CropsLargePrintArea = true };
             }
 
             CreateSvgCoursesDialogViewModel vm = new CreateSvgCoursesDialogViewModel {
@@ -3087,14 +3034,14 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Shows the settings window (SettingsDialogViewModel.ShowAndSaveAsync), from File > Settings. A screened map changes
-        /// to the target device that the user selected.
+        /// Shows the settings window (SettingsDialogViewModel.ShowAndSaveAsync), from File > Settings. The map view changes to the
+        /// target device that the user selected.
         /// </summary>
         [RelayCommand]
         private async Task ShowSettingsDialog()
         {
-            if (await SettingsDialogViewModel.ShowAndSaveAsync() && MapDisplay?.ScreenedView != null)
-                ShowScreenedView();
+            if (await SettingsDialogViewModel.ShowAndSaveAsync() && controller != null)
+                ShowPresentation(controller.Presentation);
         }
 
         /// <summary>

@@ -4,6 +4,8 @@ using System.Collections.ObjectModel;
 
 namespace PurplePen.MapModel
 {
+    using PurplePen.Graphics2D;
+
     // A coloring technique: a way to produce the colors, which gives the colorants that its inks use. A palette color
     // keeps one ink of each coloring technique (SymColor.GetInk), and a user of its colorants takes the ink of the
     // coloring technique of its target.
@@ -108,6 +110,14 @@ namespace PurplePen.MapModel
                 new InkComponent(Colorant.Blue, InkComponent.BoundFactor(blue)) });
         }
 
+        // Make the ink of the display whose shares are an RGB value.
+        // name: the name of the ink.
+        // rgbColor: the RGB value.
+        public static Ink FromRgb(string name, RgbColor rgbColor)
+        {
+            return FromRgb(name, rgbColor.Red, rgbColor.Green, rgbColor.Blue);
+        }
+
         public string Name
         {
             get { return name; }
@@ -150,6 +160,20 @@ namespace PurplePen.MapModel
                     return component.Factor;
             }
             return 0;
+        }
+
+        // The ink as one color: the RGB value of an ink of the display, or the CMYK value of an ink of laser printing. It is null for
+        // an ink of another coloring technique, whose colorants only a drawing in the rendering mode Colorants shows.
+        public PaintColor ToPaintColor()
+        {
+            switch (coloringTechnique) {
+                case ColoringTechnique.Display:
+                    return RgbColor.FromRgb(ShareOf(Colorant.Red), ShareOf(Colorant.Green), ShareOf(Colorant.Blue));
+                case ColoringTechnique.LaserPrinting:
+                    return CmykColor.FromCmyk(ShareOf(Colorant.Cyan), ShareOf(Colorant.Magenta), ShareOf(Colorant.Yellow), ShareOf(Colorant.Black));
+                default:
+                    return null;
+            }
         }
 
         public override string ToString()

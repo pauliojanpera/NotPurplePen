@@ -754,6 +754,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Delete the end product "{0}"?.
+        /// </summary>
+        public static string DeleteEndProductQuestion {
+            get {
+                return ResourceManager.GetString("DeleteEndProductQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Controls {0} are no longer used by any course. Do you want to delete these controls from the control collection?.
         /// </summary>
         public static string DeleteMultipleControlsFromControlsCollection {
@@ -1242,6 +1251,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to New End Product.
+        /// </summary>
+        public static string NewEndProductName {
+            get {
+                return ResourceManager.GetString("NewEndProductName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Version {0} of Purple Pen is now available for download. (You are currently running version {1}.)
         ///
         ///Would you like to download and install the latest version?.
@@ -1514,6 +1532,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Make the end product again as the application has it?.
+        /// </summary>
+        public static string RestoreEndProductQuestion {
+            get {
+                return ResourceManager.GetString("RestoreEndProductQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Make the preset again as the application has it?.
         /// </summary>
         public static string RestorePresetQuestion {
@@ -1537,6 +1564,15 @@ namespace PurplePen {
         public static string SaveChanges {
             get {
                 return ResourceManager.GetString("SaveChanges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save the changes of the end product?.
+        /// </summary>
+        public static string SaveEndProductQuestion {
+            get {
+                return ResourceManager.GetString("SaveEndProductQuestion", resourceCulture);
             }
         }
         

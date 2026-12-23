@@ -56,40 +56,36 @@ namespace PurplePen
         private EventDB eventDB;
         private SymbolDB symbolDB;
         private Controller controller;
-        private MapDisplay mapDisplay;
+        private readonly MapDisplay mapDisplay;
         private CourseAppearance appearance;
         private RectangleF mapBounds;  // bounds of the map, in map coordinates.
         private string sourcePdfMapFileName;
         private int totalPages, currentPage;
         private readonly CoursePageDrawing pageDrawing;
 
-        // mapDisplay is a MapDisplay that contains the correct map. All other features of the map display need to be customized.
+        // The resolution of the pages, which keeps the drawing accurate in print.
+        private const float Dpi = 2400F;
+
+        // mapDisplay is a MapDisplay that contains the correct map.
         public CoursePdf(EventDB eventDB, SymbolDB symbolDB, Controller controller, MapDisplay mapDisplay, 
                          CoursePdfSettings coursePdfSettings, CourseAppearance appearance)
         {
             this.eventDB = eventDB;
             this.symbolDB = symbolDB;
             this.controller = controller;
-            this.mapDisplay = mapDisplay;
             this.coursePdfSettings = coursePdfSettings;
             this.appearance = appearance;
 
-            // Set default features for printing.
-            mapDisplay.MapIntensity = 1.0F;
-            mapDisplay.AntiAlias = false;
-            mapDisplay.Printing = true;
-            mapDisplay.RenderingMode = coursePdfSettings.RenderingMode;
-            if (coursePdfSettings.RenderingMode == RenderingMode.Colorants)
-                mapDisplay.ColoringTechnique = coursePdfSettings.ColoringTechnique;
-            else
-                mapDisplay.ColoringTechnique = (coursePdfSettings.ColorModel == ColorModel.CMYK) ? ColoringTechnique.LaserPrinting : ColoringTechnique.Display;
-            pageDrawing = new CoursePageDrawing(eventDB, symbolDB, mapDisplay, appearance, coursePdfSettings.RenderControlDescriptions);
+            this.mapDisplay = mapDisplay.CloneForOutput(coursePdfSettings.Presentation, DrawingTarget.PdfFile);
+            if (!coursePdfSettings.Presentation.HasBaseMap)
+                this.mapDisplay.SetMapFile(MapType.None, null);     // The purple of the course does not come from a map that is not shown.
+            pageDrawing = new CoursePageDrawing(eventDB, symbolDB, this.mapDisplay, appearance);
 
-            mapBounds = mapDisplay.MapBounds;
+            mapBounds = this.mapDisplay.MapBounds;
 
-            if (mapDisplay.MapType == MapType.PDF) {
+            if (this.mapDisplay.MapType == MapType.PDF) {
                 // For PDF maps, we remove the PDF map from the MapDisplay and add it in separately.
-                sourcePdfMapFileName = mapDisplay.FileName;
+                sourcePdfMapFileName = this.mapDisplay.FileName;
             }
         }
 
@@ -143,25 +139,17 @@ namespace PurplePen
             }
         }
 
-        // Draw the pages that CreatePdfs would create onto a printing target instead of into PDF files (e.g., to preview
-        // them). The pages of all the files are drawn in order, at the same paper sizes. The base map of a PDF map is drawn
-        // the normal way, rather than being copied from the PDF map file.
+        // Draw the pages that CreatePdfs would create onto a printing target instead of into PDF files, to preview them. The
+        // pages of all the files are drawn in order, at the same paper sizes. The base map of a PDF map is drawn the normal
+        // way, rather than being copied from the PDF map file.
         // printingTarget: the target to draw the pages onto.
-        // printing: whether to draw the map as for printing (no anti-aliasing, no pattern bitmaps, etc.); false for
-        //           a print preview shown on screen, which also anti-aliases the base map.
-        public void PrintPdfPages(IPrintingTarget printingTarget, bool printing)
+        public void DrawPreview(IPrintingTarget printingTarget)
         {
-            mapDisplay.Printing = printing;
-            mapDisplay.AntiAlias = !printing;
+            CoursePageDrawing previewDrawing = new CoursePageDrawing(eventDB, symbolDB, mapDisplay.CloneForOutput(coursePdfSettings.Presentation, DrawingTarget.Raster), appearance);
 
             List<CoursePage> pages = new List<CoursePage>();
             foreach (var pair in GetFilesToCreate()) {
                 pages.AddRange(LayoutPages(pair.Second));
-            }
-
-            if (coursePdfSettings.DontPrintBaseMap) {
-                // Don't print the base map, just the course.
-                mapDisplay.SetMapFile(MapType.None, null);
             }
 
             printingTarget.StartPrinting(QueryEvent.GetEventTitle(eventDB, " "), pages.Count);
@@ -175,7 +163,7 @@ namespace PurplePen
                     paperSizeInInches = new SizeF(paperSizeInInches.Height, paperSizeInInches.Width);
                 PrintingPaperSize paperSize = new PrintingPaperSize(page.paperSize.Name, paperSizeInInches.Width * 100F, paperSizeInInches.Height * 100F);
 
-                printingTarget.PrintPage(i + 1, paperSize, grTarget => DrawPage(grTarget, page));
+                printingTarget.PrintPage(i + 1, paperSize, grTarget => previewDrawing.DrawPage(grTarget, page, Dpi));
             }
 
             printingTarget.EndPrinting();
@@ -195,8 +183,7 @@ namespace PurplePen
         void CreateOnePdfFile(string fileName, IEnumerable<CourseDesignator> courseDesignators)
         {
             List<CoursePage> pages = LayoutPages(courseDesignators);
-            // The colorants of printing composite in CMYK.
-            bool isCmyk = coursePdfSettings.ColorModel == ColorModel.CMYK || coursePdfSettings.RenderingMode == RenderingMode.Colorants;
+            bool isCmyk = coursePdfSettings.Presentation.Colorants != PresentationColorants.Rgb;
             IPdfDocumentWriter pdfDocumentWriter = Services.PdfWriter.CreateDocument(fileName, Path.GetFileNameWithoutExtension(fileName), isCmyk, mapDisplay.ColorConverter);
             pdfDocumentWriter.WriteMapContent = coursePdfSettings.WriteMapContent;
 
@@ -217,12 +204,7 @@ namespace PurplePen
 
                 IGraphicsTarget grTarget;
 
-                if (coursePdfSettings.DontPrintBaseMap) {
-                    // Don't print the base map, just the course.
-                    mapDisplay.SetMapFile(MapType.None, null);
-                    grTarget = pdfDocumentWriter.BeginPage(paperSize);
-                }
-                else if (IsPdfMap) {
+                if (IsPdfMap) {
                     // Import the base map from the PDF map file, so that it is vector, not raster.
 
                     // We need to re-obtain a PdfImporter every time, or else very strange bugs start to crop up.
@@ -253,7 +235,7 @@ namespace PurplePen
                     grTarget = pdfDocumentWriter.BeginPage(paperSize);
                 }
 
-                DrawPage(grTarget, pageToDraw);
+                pageDrawing.DrawPage(grTarget, pageToDraw, Dpi);
                 pdfDocumentWriter.EndPage(grTarget);
                 grTarget.Dispose();
 
@@ -267,18 +249,9 @@ namespace PurplePen
         List<CoursePage> LayoutPages(IEnumerable<CourseDesignator> courseDesignators)
         {
             CoursePageLayout pageLayout = new CoursePageLayout(eventDB, symbolDB, controller, appearance,
-                                                                coursePdfSettings.CropLargePrintArea);
+                                                                coursePdfSettings.Presentation.CropsLargePrintArea);
 
             return pageLayout.LayoutPages(courseDesignators);
-        }
-
-        // Draw a page, at a resolution that keeps the drawing accurate in print.
-        // graphicsTarget: the target to draw on.
-        // page: the page.
-        void DrawPage(IGraphicsTarget graphicsTarget, CoursePage page)
-        {
-            const float dpi = 2400F;
-            pageDrawing.DrawPage(graphicsTarget, page, dpi);
         }
     }
 }

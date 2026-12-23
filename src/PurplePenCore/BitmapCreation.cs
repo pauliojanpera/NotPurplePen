@@ -59,20 +59,16 @@ namespace PurplePen
         private MapDisplay mapDisplay;
         private CourseAppearance appearance;
 
-        // mapDisplay is a MapDisplay that contains the correct map. All other features of the map display need to be customized.
+        // mapDisplay is a MapDisplay that contains the correct map.
         public BitmapCreation(EventDB eventDB, SymbolDB symbolDB, Controller controller, MapDisplay mapDisplay,
                               BitmapCreationSettings bitmapCreationSettings, CourseAppearance appearance)
         {
             this.eventDB = eventDB;
             this.symbolDB = symbolDB;
             this.controller = controller;
-            this.mapDisplay = mapDisplay.CloneToFullIntensity();
+            this.mapDisplay = mapDisplay.CloneForOutput(bitmapCreationSettings.Presentation, DrawingTarget.Raster);
             this.bitmapCreationSettings = bitmapCreationSettings;
             this.appearance = appearance;
-
-            // Set default features for creating bitmaps.
-            this.mapDisplay.MapIntensity = 1.0F;
-            this.mapDisplay.AntiAlias = true;
         }
 
         public List<string> OverwrittenFiles()
@@ -165,17 +161,8 @@ namespace PurplePen
             // Get the course view for the course we are printing.
             CourseView courseView = CourseView.CreatePrintingCourseView(eventDB, courseDesignator);
 
-            // Get the correct purple color to print the course in.
-            short ocadId;
-            float purpleC, purpleM, purpleY, purpleK;
-            bool purpleOverprint;
-            FindPurple.GetPurpleColor(currentMapDisplay, appearance, out ocadId, out purpleC, out purpleM, out purpleY, out purpleK, out purpleOverprint);
-
-            // Create a course layout from the view.
-            CourseLayout layout = new CourseLayout();
-            layout.SetCourseColors(ocadId, purpleC, purpleM, purpleY, purpleK, purpleOverprint);
-            FindPurple.SetPurpleInks(layout, currentMapDisplay, appearance);
-            CourseFormatter.FormatCourseToLayout(symbolDB, courseView, appearance, layout, CourseLayer.MainCourse);
+            CourseLayout layout = CourseOutputPages.CreateCourseLayout(eventDB, symbolDB, currentMapDisplay, appearance, courseDesignator,
+                                                                       bitmapCreationSettings.Presentation.HasControlDescriptions);
 
             // Set the course layout into the map display
             currentMapDisplay.SetCourse(layout);
@@ -183,19 +170,14 @@ namespace PurplePen
 
             CoordinateMapper coordinateMapper = bitmapCreationSettings.WorldFile ? currentMapDisplay.CoordinateMapper : null;
 
-            if (bitmapCreationSettings.DontPrintBaseMap) {
-                // Remove the base map.
-                currentMapDisplay.SetMapFile(MapType.None, null);
-            }
-
             ExportBitmap exportBitmap = new ExportBitmap(currentMapDisplay);
             if (bitmapCreationSettings.ExportedBitmapKind == BitmapCreationSettings.BitmapKind.Tiff) {
-                exportBitmap.CreateSeparatedTiff(fileName, mapRectangle, coordinateMapper, courseView.ScaleRatio, bitmapCreationSettings.AutoRotate,
+                exportBitmap.CreateSeparatedTiff(fileName, mapRectangle, coordinateMapper, courseView.ScaleRatio,
                                                  currentMapDisplay.GetDepthReductionMethodSource(eventDB.GetEvent().depthReductionMethods));
             }
             else {
                 exportBitmap.CreateBitmap(fileName, mapRectangle, GetImageFormat(), bitmapCreationSettings.Dpi, coordinateMapper, courseView.ScaleRatio,
-                                          bitmapCreationSettings.AutoRotate, bitmapCreationSettings.Quality);
+                                          bitmapCreationSettings.Quality);
             }
         }
     }

@@ -697,4 +697,16 @@ Paina OK ja yritä etsiä karttatiedoston kopio tietokoneeltasi.</value>
   <data name="RestorePresetQuestion" xml:space="preserve">
     <value>Palautetaanko esiasetus sellaiseksi, jollaisena se on ohjelmassa?</value>
   </data>
+  <data name="NewEndProductName" xml:space="preserve">
+    <value>Uusi lopputuote</value>
+  </data>
+  <data name="DeleteEndProductQuestion" xml:space="preserve">
+    <value>Poistetaanko lopputuote "{0}"?</value>
+  </data>
+  <data name="RestoreEndProductQuestion" xml:space="preserve">
+    <value>Palautetaanko lopputuote sellaiseksi, jollaisena se on ohjelmassa?</value>
+  </data>
+  <data name="SaveEndProductQuestion" xml:space="preserve">
+    <value>Tallennetaanko lopputuotteen muutokset?</value>
+  </data>
 </root>

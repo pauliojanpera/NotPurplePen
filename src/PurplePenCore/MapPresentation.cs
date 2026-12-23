@@ -1,0 +1,90 @@
+using System.Drawing;
+using System.Text.Json.Serialization;
+
+namespace PurplePen
+{
+    // The surface on which an end product is seen. It selects the conversion of the CMYK values of the map.
+    public enum PresentationMedium { Paper, Display }
+
+    // The colorants of an end product. RGB is for a display, or for a device that takes only RGB.
+    public enum PresentationColorants { Rgb, Cmyk, SpotColors }
+
+    // Who makes the dots of an end product: the device that shows or prints it, or NotPurplePen with the depth reduction methods, for
+    // the target device of the settings.
+    public enum PresentationRasterizer { Device, NotPurplePen }
+
+    // An end product: a named way to present the map, which the map view shows and an export makes. It has all that shows in the
+    // map, and nothing else. It does not change after it is made, and two are equal when they present the map in the same way under
+    // the same name.
+    public sealed record MapPresentation : ISavedItem
+    {
+        // The end products of the application. The names are texts of the user interface.
+        public static readonly MapPresentation Display = new MapPresentation {
+            Id = "display", Medium = PresentationMedium.Display, Colorants = PresentationColorants.Rgb
+        };
+        public static readonly MapPresentation PlatePrinting = new MapPresentation {
+            Id = "plate-printing", Colorants = PresentationColorants.SpotColors
+        };
+        public static readonly MapPresentation ScreenedLaserPrinting = new MapPresentation {
+            Id = "screened-laser-printing", Colorants = PresentationColorants.Cmyk, Rasterizer = PresentationRasterizer.NotPurplePen
+        };
+        public static readonly MapPresentation PublishedImage = new MapPresentation {
+            Id = "published-image", Colorants = PresentationColorants.SpotColors, TurnsWidePage = true
+        };
+        public static readonly MapPresentation PublishedPdf = new MapPresentation {
+            Id = "published-pdf", Colorants = PresentationColorants.Cmyk
+        };
+
+        // The identifier of an end product of the application, or null for one of the user.
+        public string Id { get; init; }
+
+        // The name of an end product of the user, or null for one of the application.
+        public string Name { get; init; }
+
+        public PresentationMedium Medium { get; init; }
+        public PresentationColorants Colorants { get; init; }
+        public PresentationRasterizer Rasterizer { get; init; }
+
+        // The content: the base map, and the control descriptions that the courses place on the map.
+        public bool HasBaseMap { get; init; } = true;
+        public bool HasControlDescriptions { get; init; } = true;
+
+        // The page: whether a print area larger than the page is cropped to it, or divided into pages, and whether a page that is
+        // wider than it is tall is turned to portrait.
+        public bool CropsLargePrintArea { get; init; } = true;
+        public bool TurnsWidePage { get; init; }
+
+        // The end product of a file in a color model. A file in RGB shows the map as a display, and a file in CMYK as a print.
+        // colorModel: the color model.
+        public static MapPresentation OfColorModel(ColorModel colorModel)
+        {
+            return ((colorModel == ColorModel.CMYK) ? PublishedPdf : Display) with { Id = null };
+        }
+
+        // Is a page turned a quarter turn clockwise to portrait?
+        // page: the page.
+        public bool IsTurned(RectangleF page)
+        {
+            return TurnsWidePage && page.Width > page.Height;
+        }
+
+        [JsonIgnore]
+        public string Key {
+            get { return (Id != null) ? "application:" + Id : "user:" + Name; }
+        }
+
+        // Is there such a combination? A display shows RGB, and NotPurplePen makes the dots of the process colorants only.
+        [JsonIgnore]
+        public bool IsPossible {
+            get {
+                return (Medium == PresentationMedium.Paper || Colorants == PresentationColorants.Rgb)
+                       && (Rasterizer == PresentationRasterizer.Device || Colorants == PresentationColorants.Cmyk);
+            }
+        }
+
+        public bool IsComplete()
+        {
+            return (Id == null) != (Name == null) && IsPossible;
+        }
+    }
+}

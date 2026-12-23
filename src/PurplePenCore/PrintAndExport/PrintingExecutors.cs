@@ -121,8 +121,8 @@ namespace PurplePen
                 CourseIds = Courses.CourseIds,
                 AllCourses = Courses.IsAllCourses,
                 VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
+                Presentation = CreatePresentation(MapPresentation.PlatePrinting),
                 Count = Settings.Copies.Value,
-                CropLargePrintArea = Settings.CropLargePrintArea.Value,
                 PrintMapExchangesOnOneMap = ContentSettings.MapExchangesOnOneMap,
                 PauseAfterCourseOrPart = Settings.PauseAfterCourse.Value,
             };
@@ -139,7 +139,7 @@ namespace PurplePen
             CoursePrintSettings settings = CreateClassSettings();
             if (isPreview)
                 settings.Count = 1;
-            return new CoursePrinting(EventDB, SymbolDB, Controller, CloneMapDisplay(), settings, CourseAppearance);
+            return new CoursePrinting(EventDB, SymbolDB, Controller, Controller.MapDisplay, settings, CourseAppearance);
         }
     }
 

@@ -444,7 +444,7 @@ namespace PurplePen.MapModel
             PaletteColorRecord record;
             if (!colorsByKey.TryGetValue(color, out record)) {
                 NoteMap(color.ContainingMap);
-                record = new PaletteColorRecord(color.PositionInColorTable, color.Name, color.CmykColor.Clone(), color.OverPrint);
+                record = new PaletteColorRecord(color.PositionInColorTable, color.Name, color.CmykColor, color.OverPrint);
                 colorsByKey.Add(color, record);
                 int index = 0;
                 while (index < Colors.Count && Colors[index].Position < record.Position)

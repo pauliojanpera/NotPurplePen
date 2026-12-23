@@ -19,8 +19,8 @@ namespace PurplePen.MapModel
     // blending color space of the colorant. Normal gives S, Darken the larger of s and S, and Multiply the complement
     // of the product of the complements, 1 − (1 − s)(1 − S). A palette color with the knockout erases the colorants
     // that it has no component for: it moves their shares toward 0. What is drawn beside the palette stack is drawn
-    // offscreen, erases the colorants below it with its alpha and is drawn on the canvas; when the drawing has only the
-    // process colorants, it gives the shares of cyan, magenta and yellow as the complements of its red, green and blue
+    // offscreen, erases the colorants below it with its alpha and is drawn on the canvas; for a receiver of the colorant
+    // separations, it gives the shares of cyan, magenta and yellow as the complements of its red, green and blue
     // instead, and is not drawn on the canvas. When the composition ends, the shares of the process colorants in each
     // pixel are converted together, as one CMYK color, with the color converter of the target, so that a palette color
     // of the process colorants looks as in the rendering mode PaletteColorOrder, and each spot colorant gives the tint
@@ -56,9 +56,8 @@ namespace PurplePen.MapModel
         private readonly Dictionary<SymColor, ushort> numbersOfContextColors = new Dictionary<SymColor, ushort>();
 
         // Open the colorant composition of a drawing on the canvas of a graphics target, over the clip of the canvas.
-        // When the drawing has only the process colorants, the visible process colorants get their colorant separations
-        // at once, so that what is drawn beside the palette stack before the first palette color gives them its
-        // complements.
+        // For a receiver, the visible process colorants get their colorant separations at once, so that what is drawn beside
+        // the palette stack before the first palette color gives them its complements.
         // target: the graphics target.
         // encoding: the encoding of the target, which writes the content of the groups.
         // settings: the settings of the composition.
@@ -79,9 +78,6 @@ namespace PurplePen.MapModel
             if (settings.Receiver != null) {
                 context = ArrayPool<ushort>.Shared.Rent(bounds.Width * bounds.Height);
                 Array.Clear(context, 0, bounds.Width * bounds.Height);
-            }
-
-            if (HasOnlyProcessColorants) {
                 foreach (Colorant colorant in Colorant.ProcessColorants) {
                     if (settings.IsVisible(colorant))
                         GetSeparation(colorant);
@@ -93,13 +89,6 @@ namespace PurplePen.MapModel
         private bool IsEmpty
         {
             get { return mask == null; }
-        }
-
-        // Whether the drawing has only the process colorants: its coloring technique is laser printing
-        // (ColorantComposition.ColoringTechnique).
-        private bool HasOnlyProcessColorants
-        {
-            get { return settings.ColoringTechnique == ColoringTechnique.LaserPrinting; }
         }
 
         // Write the transparency group of a palette color into the colorant separations: its share of each visible
@@ -150,9 +139,8 @@ namespace PurplePen.MapModel
         }
 
         // Draw what the drawing draws beside the palette stack, offscreen, and give it to the colorant separations in
-        // its place: it erases the colorants below it with its alpha, or with only the process colorants, it gives
-        // cyan, magenta and yellow the complements of its red, green and blue. Without only the process colorants, it
-        // is then drawn on the canvas.
+        // its place: it erases the colorants below it with its alpha, and is then drawn on the canvas. For a receiver, it
+        // gives cyan, magenta and yellow the complements of its red, green and blue instead.
         // draw: the drawing, which draws on the graphics target.
         public void DrawBeside(Action draw)
         {
@@ -173,7 +161,7 @@ namespace PurplePen.MapModel
 
                 CoverColorants(capture, drawn);
 
-                if (!HasOnlyProcessColorants) {
+                if (settings.Receiver == null) {
                     using (SKPixmap pixels = capture.PeekPixels())
                     using (SKImage image = SKImage.FromPixels(pixels))
                         DrawOnCanvas(image, drawn, null);
@@ -379,8 +367,8 @@ namespace PurplePen.MapModel
         }
 
         // Give the colorant separations what is drawn beside the palette stack, within a part of the planes: by the
-        // alpha a of the drawing, the share of each colorant moves toward 0, and with only the process colorants, the
-        // shares of cyan, magenta and yellow move toward the complements of the red, green and blue of the drawing. A
+        // alpha a of the drawing, the share of each colorant moves toward 0, and for a receiver, the shares of cyan,
+        // magenta and yellow move toward the complements of the red, green and blue of the drawing. A
         // pixel of the drawing has no palette color in the context layer.
         // capture: the drawing, of the size of the planes, with premultiplied alpha.
         // part: the part of the planes that the drawing covers.
@@ -391,7 +379,7 @@ namespace PurplePen.MapModel
             int[] channelsOfComplements = new int[covered.Length];
             for (int i = 0; i < covered.Length; ++i) {
                 int index = Colorant.ProcessColorants.IndexOf(covered[i].Colorant);
-                channelsOfComplements[i] = (HasOnlyProcessColorants && index >= 0 && index < 3) ? index : -1;
+                channelsOfComplements[i] = (settings.Receiver != null && index >= 0 && index < 3) ? index : -1;
             }
 
             ForEachBand(part, (top, bottom) => {

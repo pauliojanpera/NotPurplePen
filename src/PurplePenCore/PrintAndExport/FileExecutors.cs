@@ -20,12 +20,9 @@ namespace PurplePen
                 CourseIds = Courses.CourseIds,
                 AllCourses = Courses.IsAllCourses,
                 VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
-                DontPrintBaseMap = !ContentSettings.BaseMap,
-                CropLargePrintArea = Settings.CropLargePrintArea.Value,
+                Presentation = CreatePresentation(MapPresentation.OfColorModel(Settings.ColorModel.Value)),
                 PrintMapExchangesOnOneMap = ContentSettings.MapExchangesOnOneMap,
                 FileCreation = Settings.FileDivision.Value,
-                ColorModel = Settings.ColorModel.Value,
-                RenderControlDescriptions = ContentSettings.ControlDescriptions,
                 ShowProgressDialog = Request.ShowsProgress,
                 fileDirectory = Settings.Folder == OutputFolder.EventFile,
                 mapDirectory = Settings.Folder == OutputFolder.MapFile,
@@ -37,7 +34,7 @@ namespace PurplePen
 
         private CoursePdf CreateExport()
         {
-            return new CoursePdf(EventDB, SymbolDB, Controller, CloneMapDisplay(), CreateClassSettings(), CourseAppearance);
+            return new CoursePdf(EventDB, SymbolDB, Controller, Controller.MapDisplay, CreateClassSettings(), CourseAppearance);
         }
 
         public override List<string> FindExistingFiles()
@@ -52,7 +49,7 @@ namespace PurplePen
 
         public override void DrawPreview(IPrintingTarget printingTarget)
         {
-            CreateExport().PrintPdfPages(printingTarget, printing: false);
+            CreateExport().DrawPreview(printingTarget);
         }
 
         protected override void WriteFiles()
@@ -74,12 +71,9 @@ namespace PurplePen
                 CourseIds = Courses.CourseIds,
                 AllCourses = Courses.IsAllCourses,
                 VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
-                DontPrintBaseMap = !ContentSettings.BaseMap,
-                CropLargePrintArea = Settings.CropLargePrintArea.Value,
+                Presentation = CreatePresentation(MapPresentation.OfColorModel(Settings.ColorModel.Value)),
                 PrintMapExchangesOnOneMap = ContentSettings.MapExchangesOnOneMap,
                 FileCreation = Settings.FileDivision.Value,
-                ColorModel = Settings.ColorModel.Value,
-                RenderControlDescriptions = ContentSettings.ControlDescriptions,
                 ShowProgressDialog = Request.ShowsProgress,
                 fileDirectory = Settings.Folder == OutputFolder.EventFile,
                 mapDirectory = Settings.Folder == OutputFolder.MapFile,
@@ -96,7 +90,7 @@ namespace PurplePen
 
         private CourseSvg CreateExport()
         {
-            return new CourseSvg(EventDB, SymbolDB, Controller, CloneMapDisplay(), CreateClassSettings(), CourseAppearance);
+            return new CourseSvg(EventDB, SymbolDB, Controller, Controller.MapDisplay, CreateClassSettings(), CourseAppearance);
         }
 
         public override List<string> FindExistingFiles()
@@ -132,10 +126,9 @@ namespace PurplePen
                 CourseIds = Courses.CourseIds,
                 AllCourses = Courses.IsAllCourses,
                 VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
-                DontPrintBaseMap = !ContentSettings.BaseMap,
+                Presentation = CreatePresentation(IsSeparatedTiff ? MapPresentation.ScreenedLaserPrinting : MapPresentation.PlatePrinting),
                 PrintMapExchangesOnOneMap = ContentSettings.MapExchangesOnOneMap,
                 ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Tiff,
-                AutoRotate = Settings.AutoRotate.Value,
                 WorldFile = Settings.WorldFile.Value,
                 fileDirectory = Settings.Folder == OutputFolder.EventFile,
                 mapDirectory = Settings.Folder == OutputFolder.MapFile,
@@ -153,7 +146,7 @@ namespace PurplePen
 
         private BitmapCreation CreateExport()
         {
-            return new BitmapCreation(EventDB, SymbolDB, Controller, CloneMapDisplay(), CreateClassSettings(), CourseAppearance);
+            return new BitmapCreation(EventDB, SymbolDB, Controller, Controller.MapDisplay, CreateClassSettings(), CourseAppearance);
         }
 
         public override List<string> FindExistingFiles()
@@ -167,9 +160,11 @@ namespace PurplePen
             if (!IsSeparatedTiff)
                 return base.Check();
 
+            MapPresentation presentation = CreatePresentation(MapPresentation.ScreenedLaserPrinting);
             return (from designator in EnumeratePrintAreas()
                     let courseView = CourseView.CreatePrintingCourseView(EventDB, designator)
-                    let tooLarge = ExportBitmap.DescribeTooLargeTiff(Controller.GetCurrentPrintAreaRectangle(designator), courseView.ScaleRatio, Settings.AutoRotate.Value)
+                    let page = Controller.GetCurrentPrintAreaRectangle(designator)
+                    let tooLarge = ExportBitmap.DescribeTooLargeTiff(page, courseView.ScaleRatio, presentation.IsTurned(page))
                     where tooLarge != null
                     select new PrintAndExportFinding(courseView.CourseNameAndPart + ": " + tooLarge, isObstacle: true)).Take(1);
         }

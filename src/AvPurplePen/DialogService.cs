@@ -177,34 +177,25 @@ namespace AvPurplePen
         }
 
         /// <summary>
-        /// Finds the topmost currently-open dialog so a newly-shown dialog is
-        /// parented to it (and is therefore modal relative to it), instead of
-        /// always being parented to the main window. Walks the chain of owned
-        /// windows starting from <see cref="RootOwner"/>. Also used to parent
-        /// platform-native dialogs (e.g. the Windows print dialog).
+        /// Finds the window that asks for a new dialog, so that the dialog is modal relative to it: the active one of
+        /// <see cref="RootOwner"/> and its open dialogs. When none of them is active, it is the topmost modal dialog, or
+        /// <see cref="RootOwner"/> itself. Also used to parent platform-native dialogs (e.g. the Windows print dialog).
         /// </summary>
         internal static Window GetActiveOwner()
         {
-            // RootOwner guarantees the desktop lifetime exists, so this cast holds.
-            IClassicDesktopStyleApplicationLifetime desktop = (IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!;
+            Window[] usableWindows = FindUsableWindows(RootOwner).ToArray();
+            return usableWindows.FirstOrDefault(window => window.IsActive) ?? usableWindows.LastOrDefault(window => window.IsDialog) ?? RootOwner;
+        }
 
-            Window current = RootOwner;
-            while (true) {
-                // Find a visible window whose Owner is `current`. Each Avalonia
-                // dialog opened with ShowDialog(owner) records that owner on
-                // the new window, so this chain walks down to whichever dialog
-                // is on top right now.
-                Window? owned = null;
-                foreach (Window w in desktop.Windows) {
-                    if (w != current && w.IsVisible && ReferenceEquals(w.Owner, current)) {
-                        owned = w;
-                        break;
-                    }
-                }
-                if (owned == null)
-                    return current;
-                current = owned;
-            }
+        /// <summary>
+        /// Finds the windows that take input, of a window and its open dialogs. A modal dialog blocks its owner.
+        /// </summary>
+        /// <param name="window">The window.</param>
+        private static IEnumerable<Window> FindUsableWindows(Window window)
+        {
+            Window[] dialogs = window.OwnedWindows.Where(dialog => dialog.IsVisible).ToArray();
+            IEnumerable<Window> usableDialogs = dialogs.SelectMany(FindUsableWindows);
+            return dialogs.Any(dialog => dialog.IsDialog) ? usableDialogs : usableDialogs.Prepend(window);
         }
 
         /// <summary>

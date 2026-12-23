@@ -216,9 +216,9 @@ namespace PurplePen.MapModel
         // The declarations that paint the fills and the strokes with the color C of a palette color, at the intensity of
         // the target (COL-1).
         // color: the color C.
-        private string PaintDeclarations(CmykColor color)
+        private string PaintDeclarations(PaintColor color)
         {
-            CmykColor value = target.AtIntensity(color);
+            PaintColor value = target.AtIntensity(color);
             SvgPaints paints = target.Document.Paints;
             return paints.Paint("fill", value) + ";" + paints.Paint("stroke", value);
         }
@@ -357,7 +357,7 @@ namespace PurplePen.MapModel
         // color: the color C of the palette color.
         // cutter: the palette cutter.
         // coverage: the palette color coverage of the palette cutter that refers to the configuration.
-        private SvgPattern ConfigurationOf(CmykColor color, PaletteCutter cutter, SymbolCoverage coverage)
+        private SvgPattern ConfigurationOf(PaintColor color, PaletteCutter cutter, SymbolCoverage coverage)
         {
             CoveragePrototype prototype = cutter.Prototype;
             SvgPattern definition = DefinitionOf(color, prototype);
@@ -377,7 +377,7 @@ namespace PurplePen.MapModel
         // shared shapes of the glyph of its element. The document defines each once for each paint.
         // color: the color C of the palette color.
         // prototype: the coverage prototype.
-        private SvgPattern DefinitionOf(CmykColor color, CoveragePrototype prototype)
+        private SvgPattern DefinitionOf(PaintColor color, CoveragePrototype prototype)
         {
             string paint = PaintDeclarations(color);
             return target.Document.PatternOf(new DefinitionKey(prototype, paint), () => {
