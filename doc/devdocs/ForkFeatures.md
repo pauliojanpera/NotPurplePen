@@ -77,7 +77,9 @@ A sample has the method of the topmost use in it. In a palette color, the areas 
 
 The method of a use applies to all the process colorants of an ink, so their dots are nested. An SVG file and a PDF file have the methods of their end product in the content of the maps ([PaletteStack/VectorFiles.md](PaletteStack/VectorFiles.md)).
 
-The event file has no methods. An event file of an earlier version can have those of its palette colors in the element `depth-reduction-methods`, which the application skips, as upstream does.
+#### The color definitions
+
+The event file has no depth reduction methods. An event file of an earlier version can have those that the dialog Color Definitions gave to the palette colors of its map, in the element `depth-reduction-methods`. The application skips the element, as upstream does.
 
 ### The colors of the paper and of the display
 
