@@ -6311,6 +6311,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Own color with an RGB value.
+        /// </summary>
+        public static string MapColorIdentificationDialog_ownColorWithRgb_Text {
+            get {
+                return ResourceManager.GetString("MapColorIdentificationDialog_ownColorWithRgb_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Other percentages or mixture.
         /// </summary>
         public static string MapColorIdentificationDialog_percentages_Text {

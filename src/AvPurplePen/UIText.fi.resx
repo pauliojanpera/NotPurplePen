@@ -4188,6 +4188,9 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="MapColorIdentificationDialog_ownColor_Text" xml:space="preserve">
     <value>Oma väri</value>
   </data>
+  <data name="MapColorIdentificationDialog_ownColorWithRgb_Text" xml:space="preserve">
+    <value>Oma väri RGB-arvolla</value>
+  </data>
   <data name="MapColorIdentificationDialog_percentages_Text" xml:space="preserve">
     <value>Muu prosentti tai sekoitus</value>
   </data>

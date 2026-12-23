@@ -4427,6 +4427,9 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="MapColorIdentificationDialog_ownColor_Text" xml:space="preserve">
     <value>Own color</value>
   </data>
+  <data name="MapColorIdentificationDialog_ownColorWithRgb_Text" xml:space="preserve">
+    <value>Own color with an RGB value</value>
+  </data>
   <data name="MapColorIdentificationDialog_percentages_Text" xml:space="preserve">
     <value>Other percentages or mixture</value>
   </data>

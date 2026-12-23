@@ -100,12 +100,12 @@ namespace PurplePenViewModels.Tests
 
         // ===== The answers in the event =====
 
-        private static readonly PaletteColorKey brown = new PaletteColorKey("Brown", 4), white = new PaletteColorKey("Covering white", 28), red = new PaletteColorKey("Red", 3),
+        private static readonly PaletteColorKey brown = new PaletteColorKey("Brown", 4), white = new PaletteColorKey("Covering white", 28), red = new PaletteColorKey("Red", 3), grey = new PaletteColorKey("Grey (bare rock)", 22),
             olive = new PaletteColorKey("Yellow 100%,/Green 50% (527.1)", 12), other = new PaletteColorKey("Of another map", 7);
 
         private static readonly MapColorIdentification answers = new MapColorIdentification(new Dictionary<PaletteColorKey, MapColorAnswer> {
             { brown, new MapColorAnswer(IofColor.FromName("Brown 100%")) }, { white, new MapColorAnswer(IofColor.White) }, { red, MapColorAnswer.OwnColor },
-            { olive, new MapColorAnswer(new IofColor(new[] { new IofColorPart(Colorant.IofYellow, 50), new IofColorPart(Colorant.IofGreen, 20) })) },
+            { grey, new MapColorAnswer(Color.FromArgb(0, 10, 255)) }, { olive, new MapColorAnswer(new IofColor(new[] { new IofColorPart(Colorant.IofYellow, 50), new IofColorPart(Colorant.IofGreen, 20) })) },
         });
 
         /// <summary>The answers go into the course file and back, and OK is one change, which one undo takes back.</summary>
@@ -119,8 +119,8 @@ namespace PurplePenViewModels.Tests
             string path = Path.Combine(openEvent.Folder, "GRC.ppen");
             XElement element = XElement.Load(path).Descendants("map-color-identification").Single();
             Assert.That(element.Elements("color").Select(color => $"{color.Attribute("ocad-id")!.Value} {color.Attribute("name")!.Value}: "
-                    + string.Join(" + ", color.Elements().Select(answer => answer.Name + string.Concat(answer.Elements("base-color").Select(part => $" {part.Attribute("name")!.Value} {part.Attribute("percentage")!.Value}"))))),
-                Is.EqualTo(new[] { "4 Brown: iof-color Brown 100", "28 Covering white: iof-color", "3 Red: own-color", "12 Yellow 100%,/Green 50% (527.1): iof-color Yellow 50 Green 20" }));
+                    + string.Join(" + ", color.Elements().Select(answer => answer.Name + answer.Attribute("rgb")?.Value.Insert(0, " ") + string.Concat(answer.Elements("base-color").Select(part => $" {part.Attribute("name")!.Value} {part.Attribute("percentage")!.Value}"))))),
+                Is.EqualTo(new[] { "4 Brown: iof-color Brown 100", "28 Covering white: iof-color", "3 Red: own-color", "22 Grey (bare rock): own-color 000AFF", "12 Yellow 100%,/Green 50% (527.1): iof-color Yellow 50 Green 20" }));
             Assert.That(ReadIdentification(path), Is.EqualTo(answers));
 
             Controller.Undo();
@@ -244,6 +244,7 @@ namespace PurplePenViewModels.Tests
         [TestCase("[null]")]
         [TestCase("[{\"colors\":[null]}]")]
         [TestCase("[{\"colors\":[{\"name\":\"Brown\",\"ocadId\":4,\"colorValue\":\"\",\"iofColor\":\"Pink 100%\"}]}]")]
+        [TestCase("[{\"colors\":[{\"name\":\"Brown\",\"ocadId\":4,\"colorValue\":\"\",\"ownColor\":true,\"ownShade\":\"#1A993\"}]}]")]
         public void BadMemoryIsEmpty(string text)
         {
             File.WriteAllText(Path.Combine(openEvent.Folder, "MapColorIdentifications.json"), text);
@@ -252,6 +253,7 @@ namespace PurplePenViewModels.Tests
             Controller.SetMapColorIdentification(answers);
             Assert.That(MapColorMemory.Read().FindAnswer(brown), Is.EqualTo(answers.GetAnswer(brown)));
             Assert.That(MapColorMemory.Read().FindAnswer(red), Is.EqualTo(MapColorAnswer.OwnColor));
+            Assert.That(MapColorMemory.Read().FindAnswer(grey), Is.EqualTo(answers.GetAnswer(grey)));
         }
 
         // ===== The drawing and the content of the maps =====

@@ -3,8 +3,9 @@
 
     The dialog Map Color Identification: which IOF color each palette color of the maps is. A row shows a palette color with
     its name, the numbers of the symbols that it draws, the answer, and whether the user has confirmed the answer or it is
-    only a suggestion. An answer that is not in the list of the IOF colors is given as percentages of the base colors, which
-    the row shows below the answer. The DataContext is a MapColorIdentificationDialogViewModel.
+    only a suggestion. An answer that is not in the list of the IOF colors is given as percentages of the base colors, and the
+    shade of an own color as an RGB value, which the row shows below the answer. The DataContext is a
+    MapColorIdentificationDialogViewModel.
 
     OK and Cancel close the window, returning true or false to the caller via Window.Close(result).
 -->
@@ -115,6 +116,25 @@
                                           IsVisible="{Binding HasAnswer}"
                                           VerticalAlignment="Center"
                                           Margin="12,0,0,0"/>
+
+                                <!-- The RGB value of the shade of an own color, with the shade beside it -->
+                                <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4"
+                                            Orientation="Horizontal"
+                                            Spacing="8"
+                                            HorizontalAlignment="Right"
+                                            IsVisible="{Binding HasOwnShade}"
+                                            Margin="0,6,16,6">
+                                    <TextBlock Text="R" VerticalAlignment="Center"/>
+                                    <NumericUpDown Width="80" Minimum="0" Maximum="255" Increment="1" FormatString="0" Value="{Binding Red, Mode=TwoWay}"/>
+                                    <TextBlock Text="G" VerticalAlignment="Center"/>
+                                    <NumericUpDown Width="80" Minimum="0" Maximum="255" Increment="1" FormatString="0" Value="{Binding Green, Mode=TwoWay}"/>
+                                    <TextBlock Text="B" VerticalAlignment="Center"/>
+                                    <NumericUpDown Width="80" Minimum="0" Maximum="255" Increment="1" FormatString="0" Value="{Binding Blue, Mode=TwoWay}"/>
+                                    <Border Width="32" Height="24"
+                                            Background="{Binding OwnShade, Converter={x:Static resx:DisplayColorToBrushConverter.Instance}}"
+                                            BorderBrush="{DynamicResource DarkGreyBorder}"
+                                            BorderThickness="1"/>
+                                </StackPanel>
 
                                 <!-- The percentages of the base colors, when the answer is none of the list -->
                                 <ItemsControl Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4"
