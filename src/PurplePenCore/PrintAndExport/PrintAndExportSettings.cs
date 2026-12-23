@@ -8,14 +8,10 @@ namespace PurplePen
     using PurplePen.Graphics2D;
     using PurplePen.MapModel;
 
-    // The choices of what a request prints or exports, apart from the courses, which belong to an event (CourseSelection).
+    // The choices of what a request prints or exports, apart from the courses, which belong to an event (CourseSelection), and from
+    // the content of an end product (MapPresentation).
     public sealed class ContentSettings
     {
-        // The courses.
-        public bool MapExchangesOnOneMap { get; set; }              // Are the parts of a course with map exchanges on one map?
-        public bool BaseMap { get; set; } = true;                   // Is the base map drawn below the course?
-        public bool ControlDescriptions { get; set; } = true;       // Are the control descriptions of the course drawn on the map?
-
         // The control descriptions.
         public CorePrintingCountKind DescriptionLayout { get; set; } = CorePrintingCountKind.OneDescription;
         public int DescriptionCount { get; set; } = 1;              // The least number for each course, in the layout DescriptionCount.
@@ -42,8 +38,6 @@ namespace PurplePen
 
         // The pages.
         public PrintingPaperSizeWithMargins Paper { get; set; }
-        public bool? CropLargePrintArea { get; set; }               // Is a print area larger than the page cropped to it, or divided into pages?
-        public bool? AutoRotate { get; set; }                       // Is a page that is wider than it is tall turned to portrait?
 
         // The print job.
         public int? Copies { get; set; }
@@ -73,7 +67,6 @@ namespace PurplePen
         public bool? SvgUnionForm { get; set; }
 
         // The SVG and PDF files.
-        public ColorModel? ColorModel { get; set; }
         public bool? MapContent { get; set; }                       // Do the files carry the content of the maps that they draw?
 
         // The data files.

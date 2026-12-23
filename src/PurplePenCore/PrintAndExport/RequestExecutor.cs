@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 
 namespace PurplePen
 {
+    using PurplePen.Graphics2D;
     using PurplePen.MapModel;
 
     // What the executor of a request needs: the request, its route, and the open event.
@@ -32,6 +33,12 @@ namespace PurplePen
 
         protected PrintAndExportRequest Request { get { return context.Request; } }
         protected ContentSettings ContentSettings { get { return context.Request.ContentSettings; } }
+
+        // The end product of a route that draws one. The pages of a PDF map always have the size of the map, so they are not divided.
+        protected MapPresentation Presentation {
+            get { return (Controller.MapType == MapType.PDF) ? Request.Presentation with { CropsLargePrintArea = true } : Request.Presentation; }
+        }
+
         protected CourseSelection Courses { get { return context.Request.Courses; } }
         protected PrintRoute Route { get { return context.Route; } }
         protected RouteSettings Settings { get { return context.Settings; } }
@@ -56,6 +63,11 @@ namespace PurplePen
             return Enumerable.Empty<PrintAndExportFinding>();
         }
 
+        // Gives the RGB values of the colors in the output, and in its print preview.
+        public virtual IColorConverter ColorConverter {
+            get { return new PresentationDrawing(Presentation, DrawingTarget.Raster).ColorConverter; }
+        }
+
         // Draw the pages of the request for the print preview.
         // printingTarget: the target that gets the pages.
         public virtual void DrawPreview(IPrintingTarget printingTarget)
@@ -74,19 +86,6 @@ namespace PurplePen
         protected virtual void WriteFiles()
         {
             throw new NotSupportedException("The route " + Route.Id + " writes no files.");
-        }
-
-        // The end product of the request, from the present settings of the route and from the content.
-        // colors: an end product with the medium, the colorants and the rasterizer of the route.
-        protected MapPresentation CreatePresentation(MapPresentation colors)
-        {
-            return colors with {
-                Id = null,
-                HasBaseMap = ContentSettings.BaseMap || !Route.Template.CourseChoices.HasFlag(CourseChoices.WithoutBaseMap),
-                HasControlDescriptions = ContentSettings.ControlDescriptions || !Route.Template.CourseChoices.HasFlag(CourseChoices.WithoutControlDescriptions),
-                CropsLargePrintArea = Settings.CropLargePrintArea ?? true,
-                TurnsWidePage = Settings.AutoRotate ?? false,
-            };
         }
 
         // The folder that the user selects. An event without a map file has the folder of the event file in place of that of the map file.
@@ -156,10 +155,10 @@ namespace PurplePen
         // The finding that the pages of some courses crop their print areas, which are larger than a page, or none.
         protected IEnumerable<PrintAndExportFinding> CheckCroppedPrintAreas()
         {
-            if (!Settings.CropLargePrintArea.Value)
+            if (!Presentation.CropsLargePrintArea)
                 yield break;
 
-            CoursePageLayout uncroppedLayout = new CoursePageLayout(EventDB, SymbolDB, Controller, CourseAppearance, cropLargePrintArea: false);
+            CoursePageLayout uncroppedLayout = new CoursePageLayout(EventDB, SymbolDB, Controller, CourseAppearance, Presentation with { CropsLargePrintArea = false });
             string[] croppedCourses = (from designator in EnumeratePrintAreas()
                                        let printArea = Controller.GetCurrentPrintArea(designator)
                                        where !printArea.autoPrintArea && !printArea.restrictToPageSize
@@ -173,7 +172,7 @@ namespace PurplePen
         // The courses, or the parts of courses, whose print areas the request uses. The variations of a course share its print area.
         protected IEnumerable<CourseDesignator> EnumeratePrintAreas()
         {
-            return (from designator in QueryEvent.EnumerateCourseDesignators(EventDB, Courses.CourseIds, Courses.VariationChoicesPerCourse, !ContentSettings.MapExchangesOnOneMap)
+            return (from designator in QueryEvent.EnumerateCourseDesignators(EventDB, Courses.CourseIds, Courses.VariationChoicesPerCourse, !Presentation.HasMapExchangesOnOneMap)
                     group designator by (designator.CourseId, designator.AllParts ? -1 : designator.Part) into variations
                     select variations.First());
         }

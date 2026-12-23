@@ -98,9 +98,8 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\pdf_create1");
             settings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(6), Id<Course>.None };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = true };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
-            settings.PrintMapExchangesOnOneMap = false;
 
             bool success = await controller.LoadInitialFile(TestUtil.GetTestFile("controller\\mapexchange1.ppen"), true);
             Assert.IsTrue(success);
@@ -117,7 +116,7 @@ namespace PurplePen.Tests
             Assert.AreEqual(TestUtil.GetTestFile("controller\\pdf_create1\\All controls.pdf"), filesToCreate[2].First);
             CollectionAssert.AreEqual(new CourseDesignator[] { CourseDesignator.AllControls }, filesToCreate[2].Second.ToList());
 
-            settings.PrintMapExchangesOnOneMap = true;
+            settings.Presentation = settings.Presentation with { HasMapExchangesOnOneMap = true };
 
             coursePdf = new CoursePdf(eventDB, symbolDB, controller, controller.MapDisplay, settings, new CourseAppearance());
             filesToCreate = coursePdf.GetFilesToCreate();
@@ -143,9 +142,8 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\pdf_create1");
             settings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(6), Id<Course>.None };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = true };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCoursePart;
-            settings.PrintMapExchangesOnOneMap = false;
 
             bool success = await controller.LoadInitialFile(TestUtil.GetTestFile("controller\\mapexchange1.ppen"), true);
             Assert.IsTrue(success);
@@ -167,7 +165,7 @@ namespace PurplePen.Tests
             Assert.AreEqual(TestUtil.GetTestFile("controller\\pdf_create1\\All controls.pdf"), filesToCreate[5].First);
             CollectionAssert.AreEqual(new CourseDesignator[] { CourseDesignator.AllControls }, filesToCreate[5].Second.ToList());
 
-            settings.PrintMapExchangesOnOneMap = true;
+            settings.Presentation = settings.Presentation with { HasMapExchangesOnOneMap = true };
 
             coursePdf = new CoursePdf(eventDB, symbolDB, controller, controller.MapDisplay, settings, new CourseAppearance());
             filesToCreate = coursePdf.GetFilesToCreate();
@@ -192,9 +190,8 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\pdf_create1");
             settings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(6), Id<Course>.None };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = true };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.SingleFile;
-            settings.PrintMapExchangesOnOneMap = false;
 
             bool success = await controller.LoadInitialFile(TestUtil.GetTestFile("controller\\mapexchange1.ppen"), true);
             Assert.IsTrue(success);
@@ -209,7 +206,7 @@ namespace PurplePen.Tests
                                                                CourseDesignator.AllControls },
                                       filesToCreate[0].Second.ToList());
 
-            settings.PrintMapExchangesOnOneMap = true;
+            settings.Presentation = settings.Presentation with { HasMapExchangesOnOneMap = true };
 
             coursePdf = new CoursePdf(eventDB, symbolDB, controller, controller.MapDisplay, settings, new CourseAppearance());
             filesToCreate = coursePdf.GetFilesToCreate();
@@ -232,9 +229,8 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\pdf_create1");
             settings.CourseIds = new Id<Course>[] { CourseId(2), Id<Course>.None };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = true };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCoursePart;
-            settings.PrintMapExchangesOnOneMap = false;
 
             bool success = await controller.LoadInitialFile(TestUtil.GetTestFile("controller\\variations.ppen"), true);
             Assert.IsTrue(success);
@@ -268,9 +264,8 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\pdf_create1");
             settings.CourseIds = new Id<Course>[] { CourseId(2), Id<Course>.None };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = true };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
-            settings.PrintMapExchangesOnOneMap = false;
 
             bool success = await controller.LoadInitialFile(TestUtil.GetTestFile("controller\\variations.ppen"), true);
             Assert.IsTrue(success);
@@ -304,9 +299,8 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\pdf_create1");
             settings.CourseIds = new Id<Course>[] { CourseId(2), Id<Course>.None };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = true };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.SingleFile;
-            settings.PrintMapExchangesOnOneMap = false;
 
             bool success = await controller.LoadInitialFile(TestUtil.GetTestFile("controller\\variations.ppen"), true);
             Assert.IsTrue(success);
@@ -335,9 +329,8 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\pdf_create1");
             settings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(0) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = false };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = false };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.SingleFile;
-            settings.PrintMapExchangesOnOneMap = false;
 
             CourseAppearance appearance = new CourseAppearance();
             appearance.purpleColorBlend = PurpleColorBlend.None;
@@ -354,9 +347,8 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\pdf_create2");
             settings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(0) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.RGB) with { CropsLargePrintArea = false };
+            settings.Presentation = MapPresentation.Display with { CropsLargePrintArea = false };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
-            settings.PrintMapExchangesOnOneMap = false;
 
             CourseAppearance appearance = new CourseAppearance();
             appearance.controlCircleSize = 0.75F;  //smaller circles
@@ -387,9 +379,8 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\pdf_create3");
             settings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(0) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.RGB) with { CropsLargePrintArea = false };
+            settings.Presentation = MapPresentation.Display with { CropsLargePrintArea = false };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
-            settings.PrintMapExchangesOnOneMap = false;
 
             CourseAppearance appearance = new CourseAppearance();
             appearance.numberBold = true; // bold numbers.
@@ -418,9 +409,8 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\pdf_create3_nobasemap");
             settings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(0) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.RGB) with { CropsLargePrintArea = false };
+            settings.Presentation = MapPresentation.Display with { CropsLargePrintArea = false };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
-            settings.PrintMapExchangesOnOneMap = false;
             settings.Presentation = settings.Presentation with { HasBaseMap = false };
 
             CourseAppearance appearance = new CourseAppearance();
@@ -452,7 +442,7 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\pdf_create4");
             settings.CourseIds = new Id<Course>[1] { CourseId(2) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.RGB) with { CropsLargePrintArea = true };
+            settings.Presentation = MapPresentation.Display with { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
 
             CourseAppearance appearance = new CourseAppearance();
@@ -473,7 +463,7 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\pdf_create6");
             settings.CourseIds = new Id<Course>[1] { CourseId(2) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = true };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
 
             Directory.CreateDirectory(settings.outputDirectory);
@@ -490,7 +480,7 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\pdf_create9");
             settings.CourseIds = new Id<Course>[1] { CourseId(1) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = true };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
 
             CourseAppearance appearance = new CourseAppearance();
@@ -510,7 +500,7 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\pdf_create_blend\\none");
             settings.CourseIds = new Id<Course>[1] { CourseId(8) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = true };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
 
             CourseAppearance appearance = new CourseAppearance();
@@ -532,7 +522,7 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\pdf_create_blend\\blend");
             settings.CourseIds = new Id<Course>[1] { CourseId(8) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = true };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
 
             CourseAppearance appearance = new CourseAppearance();
@@ -554,7 +544,7 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\pdf_create_blend\\layer");
             settings.CourseIds = new Id<Course>[1] { CourseId(8) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = true };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
 
             CourseAppearance appearance = new CourseAppearance();
@@ -577,7 +567,7 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\pdf_create_blend\\layersprint");
             settings.CourseIds = new Id<Course>[1] { CourseId(8) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = true };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
 
             CourseAppearance appearance = new CourseAppearance();
@@ -602,7 +592,7 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\pdf_create5");
             settings.CourseIds = new Id<Course>[1] { CourseId(1) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = true };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
 
             CourseAppearance appearance = new CourseAppearance();
@@ -621,7 +611,7 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\pdf_create8");
             settings.CourseIds = new Id<Course>[1] { CourseId(1) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.RGB) with { CropsLargePrintArea = true };
+            settings.Presentation = MapPresentation.Display with { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
 
             CourseAppearance appearance = new CourseAppearance();
@@ -640,7 +630,7 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("pdfcourse\\pdf_create6");
             settings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(3), CourseId(4) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = true };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
 
             CourseAppearance appearance = new CourseAppearance();
@@ -665,7 +655,7 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("pdfcourse\\pdf_create9");
             settings.CourseIds = new Id<Course>[] { CourseId(0), CourseId(1), CourseId(2), CourseId(3) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = true };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
 
             CourseAppearance appearance = new CourseAppearance();
@@ -691,7 +681,7 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("pdfcourse\\pdf_create7");
             settings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(3), CourseId(4) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = true };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
 
             CourseAppearance appearance = new CourseAppearance();
@@ -716,7 +706,7 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("pdfcourse\\pdf_create8");
             settings.CourseIds = new Id<Course>[1] { CourseId(1) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = true };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
 
             await CreatePdfFiles(TestUtil.GetTestFile("courseprinting\\Template.ppen"), settings, new CourseAppearance(),
@@ -733,9 +723,8 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\pdf_create_overprint");
             settings.CourseIds = new Id<Course>[] { CourseId(1) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = false };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = false };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.SingleFile;
-            settings.PrintMapExchangesOnOneMap = false;
 
             CourseAppearance appearance = new CourseAppearance();
             appearance.purpleColorBlend = PurpleColorBlend.Blend;
@@ -752,9 +741,8 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\pdf_area");
             settings.CourseIds = new Id<Course>[] { CourseId(0), CourseId(1), CourseId(2), CourseId(3), CourseId(4) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = false };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = false };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
-            settings.PrintMapExchangesOnOneMap = false;
 
             CourseAppearance appearance = new CourseAppearance();
             appearance.purpleColorBlend = PurpleColorBlend.Blend;
@@ -779,9 +767,8 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("pdfcourse");
             settings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = true };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
-            settings.PrintMapExchangesOnOneMap = false;
 
             CourseAppearance appearance = new CourseAppearance();
             appearance.purpleColorBlend = PurpleColorBlend.Blend;
@@ -800,9 +787,8 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("pdfcourse\\printareascaling1");
             settings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(3), CourseId(4), CourseId(5) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = true };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
-            settings.PrintMapExchangesOnOneMap = false;
 
             CourseAppearance appearance = new CourseAppearance();
             appearance.purpleColorBlend = PurpleColorBlend.Blend;
@@ -829,9 +815,8 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("pdfcourse\\printareascaling2");
             settings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = true };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
-            settings.PrintMapExchangesOnOneMap = false;
 
             CourseAppearance appearance = new CourseAppearance();
             appearance.purpleColorBlend = PurpleColorBlend.Blend;
@@ -854,10 +839,9 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("pdfcourse\\printareascaling3");
             settings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(3), CourseId(4), CourseId(5) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = true };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
             settings.Presentation = settings.Presentation with { HasBaseMap = false };
-            settings.PrintMapExchangesOnOneMap = false;
 
             CourseAppearance appearance = new CourseAppearance();
             appearance.purpleColorBlend = PurpleColorBlend.Blend;
@@ -886,9 +870,8 @@ namespace PurplePen.Tests
             settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\pdf_badistream");
             settings.CourseIds = new Id<Course>[] { CourseId(1) };
-            settings.Presentation = MapPresentation.OfColorModel(ColorModel.CMYK) with { CropsLargePrintArea = false };
+            settings.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = false };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
-            settings.PrintMapExchangesOnOneMap = false;
 
             CourseAppearance appearance = new CourseAppearance();
             appearance.purpleColorBlend = PurpleColorBlend.Blend;

@@ -47,7 +47,7 @@ namespace PurplePen.ViewModels
         /// <summary>The settings of the route.</summary>
         protected RouteSettings Settings => Dialog.Settings;
 
-        /// <summary>The choices that the route has.</summary>
+        /// <summary>The template of the route, which tells its choices.</summary>
         protected RouteTemplate Template => Dialog.Route.Template;
 
         /// <summary>

@@ -2860,12 +2860,6 @@ Skala mapy określa powiązanie pomiędzy wydrukiem a rzeczywistością.
   <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
     <value>Utwórz pliki S_VG...</value>
   </data>
-  <data name="CreateSvgCourses_Text" xml:space="preserve">
-    <value>Utwórz pliki SVG</value>
-  </data>
-  <data name="CreateSvgCourses_specialOptionsGroupBox_Text" xml:space="preserve">
-    <value>Ustawienia specjalne</value>
-  </data>
   <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
     <value>Bitmapy na mapie:</value>
   </data>
@@ -2892,8 +2886,5 @@ Skala mapy określa powiązanie pomiędzy wydrukiem a rzeczywistością.
   </data>
   <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
     <value>Zapisuj zawartość map w plikach</value>
-  </data>
-  <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
-    <value>Wybierz katalog dla plików SVG</value>
   </data>
 </root>

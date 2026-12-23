@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PurplePen.MapModel;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -42,6 +43,10 @@ namespace PurplePen.ViewModels
 
         /// <summary>Closes the dialog. The main window sets it when it has shown the dialog.</summary>
         public Action? RequestClose { get; set; }
+
+        /// <summary>Whether the dialog takes no changes and does not close, while the print and export dialog is open.</summary>
+        [ObservableProperty]
+        private bool isBlocked;
 
         /// <summary>The end product with the changes of the user.</summary>
         [ObservableProperty]
@@ -121,6 +126,9 @@ namespace PurplePen.ViewModels
         /// <summary>Whether the end product has the control descriptions that the courses place on the map.</summary>
         public bool HasControlDescriptions { get => Presentation.HasControlDescriptions; set => Change(Presentation with { HasControlDescriptions = value }); }
 
+        /// <summary>Whether the parts of a course with map exchanges are on one map in an export.</summary>
+        public bool HasMapExchangesOnOneMap { get => Presentation.HasMapExchangesOnOneMap; set => Change(Presentation with { HasMapExchangesOnOneMap = value }); }
+
         /// <summary>Whether a print area larger than the page is cropped to it, and not divided into pages.</summary>
         public bool CropsLargePrintArea { get => Presentation.CropsLargePrintArea; set => Change(Presentation with { CropsLargePrintArea = value }); }
 
@@ -185,7 +193,7 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Saves the end product, and selects it.
+        /// Saves the end product, and selects it. The presets of the print and export dialog follow a new name.
         /// </summary>
         [RelayCommand(CanExecute = nameof(CanSave))]
         private void Save()
@@ -193,6 +201,11 @@ namespace PurplePen.ViewModels
             MapPresentation named = IsOfTheUser ? Presentation with { Name = Name.Trim() } : Presentation;
             presentations.Save(named, saved);
             presentations.Selected = named;
+            if (saved != null && saved.Key != named.Key) {
+                PrintAndExportPresets presets = PrintAndExportPresets.ReadFrom(UserSettings.Current);
+                presets.RenamePresentation(saved, named);
+                presets.WriteTo(UserSettings.Current);
+            }
             KeepPresentations();
             OpenSelected();
         }
@@ -201,12 +214,21 @@ namespace PurplePen.ViewModels
 
         /// <summary>
         /// Deletes an end product of the user and closes the dialog, or makes an end product of the application again as the application
-        /// has it, after a question.
+        /// has it, after a question. An end product that a preset of the print and export dialog uses is not deleted.
         /// </summary>
         [RelayCommand(CanExecute = nameof(CanDelete))]
         private async Task Delete()
         {
             bool isOfTheUser = IsOfTheUser;
+            IReadOnlyList<PrintAndExportPreset> presets = PrintAndExportPresets.ReadFrom(UserSettings.Current).FindPresetsOf(saved!);
+            if (isOfTheUser && presets.Count > 0) {
+                await Services.DialogService.ShowDialogAsync(new MessageBoxDialogViewModel {
+                    Message = string.Format(MiscText.EndProductIsInPresets, saved!.Name, string.Join(", ", presets.Select(preset => preset.DisplayName))),
+                    Buttons = MessageBoxButtons.Ok, DefaultButton = MessageBoxButton.Ok, Icon = MessageBoxIcon.Information,
+                });
+                return;
+            }
+
             string message = isOfTheUser ? string.Format(MiscText.DeleteEndProductQuestion, saved!.Name) : MiscText.RestoreEndProductQuestion;
             if (await AskAsync(message, MessageBoxButtons.YesNo, MessageBoxButton.No) != MessageBoxButton.Yes)
                 return;

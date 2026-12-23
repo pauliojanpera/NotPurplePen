@@ -3240,12 +3240,6 @@ OKを押し、コンピュータ上で地図ファイルのコピーを探して
   <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
     <value>SVGファイルを作成(_V)...</value>
   </data>
-  <data name="CreateSvgCourses_Text" xml:space="preserve">
-    <value>SVGファイルを作成</value>
-  </data>
-  <data name="CreateSvgCourses_specialOptionsGroupBox_Text" xml:space="preserve">
-    <value>特殊な設定</value>
-  </data>
   <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
     <value>地図のビットマップ:</value>
   </data>
@@ -3272,8 +3266,5 @@ OKを押し、コンピュータ上で地図ファイルのコピーを探して
   </data>
   <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
     <value>地図の内容をファイルに書き出す</value>
-  </data>
-  <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
-    <value>SVGファイルを保存するフォルダを選択してください</value>
   </data>
 </root>

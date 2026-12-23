@@ -12,6 +12,7 @@ using Avalonia.Controls;
 using Avalonia.Platform;
 using ObjCRuntime;
 using PurplePen;
+using PurplePen.Graphics2D;
 using System;
 using System.Threading.Tasks;
 
@@ -45,7 +46,8 @@ namespace AvPurplePen.Platform.Mac
         /// <summary>
         /// Not supported, because PrintUsingPdf is true.
         /// </summary>
-        public IPrintingTarget GetPrintingTarget()
+        /// <param name="colorConverter">Gives the RGB values of the colors.</param>
+        public IPrintingTarget GetPrintingTarget(IColorConverter colorConverter)
         {
             throw new NotSupportedException("macOS only supports printing using a PDF.");
         }

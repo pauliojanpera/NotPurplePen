@@ -5,6 +5,8 @@ using System.Threading.Tasks;
 
 namespace PurplePen
 {
+    using PurplePen.Graphics2D;
+
     // Prints the pages of an IPrintable on the printer of the operating system, or writes them into one PDF file.
     internal abstract class PagePrintingExecutor<TSettings> : RequestExecutor<TSettings>
     {
@@ -18,6 +20,11 @@ namespace PurplePen
 
         // The paper and the margins of the pages that have none of their own.
         protected abstract PrintingPaperSizeWithMargins Paper { get; }
+
+        // The printer gets the colors of the paper, and a PDF file has those of a display.
+        public override IColorConverter ColorConverter {
+            get { return (Route.Destination.Kind == PrintDestinationKind.Printer) ? PaperColorConverter.Instance : DisplayColorConverter.Instance; }
+        }
 
         private string DocumentTitle {
             get { return QueryEvent.GetEventTitle(EventDB, " "); }
@@ -48,7 +55,7 @@ namespace PurplePen
         private async Task PrintOnSystemPrinterAsync()
         {
             if (!DocumentPrinting.PrintUsingPdf) {
-                Print(DocumentPrinting.GetPrintingTarget(), isPreview: false);
+                Print(DocumentPrinting.GetPrintingTarget(ColorConverter), isPreview: false);
                 return;
             }
 
@@ -74,7 +81,7 @@ namespace PurplePen
         // pdfFile: the file.
         private void WriteRasters(string pdfFile)
         {
-            RasterPdfPrintTarget printingTarget = new RasterPdfPrintTarget(pdfFile);
+            RasterPdfPrintTarget printingTarget = new RasterPdfPrintTarget(pdfFile, ColorConverter);
             if (!Request.ShowsProgress) {
                 Print(printingTarget, isPreview: false);
                 return;
@@ -108,6 +115,11 @@ namespace PurplePen
         {
         }
 
+        // The colors of the end product.
+        public override IColorConverter ColorConverter {
+            get { return new PresentationDrawing(Presentation, DrawingTarget.PrinterRaster).ColorConverter; }
+        }
+
         // The print area of each course has its paper and its margins.
         protected override PrintingPaperSizeWithMargins Paper {
             get {
@@ -121,9 +133,8 @@ namespace PurplePen
                 CourseIds = Courses.CourseIds,
                 AllCourses = Courses.IsAllCourses,
                 VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
-                Presentation = CreatePresentation(MapPresentation.PlatePrinting),
+                Presentation = Presentation,
                 Count = Settings.Copies.Value,
-                PrintMapExchangesOnOneMap = ContentSettings.MapExchangesOnOneMap,
                 PauseAfterCourseOrPart = Settings.PauseAfterCourse.Value,
             };
         }

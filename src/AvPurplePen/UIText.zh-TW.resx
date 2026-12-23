@@ -3535,12 +3535,6 @@
   <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
     <value>建立 SVG 檔案(_V)...</value>
   </data>
-  <data name="CreateSvgCourses_Text" xml:space="preserve">
-    <value>建立SVG檔案</value>
-  </data>
-  <data name="CreateSvgCourses_specialOptionsGroupBox_Text" xml:space="preserve">
-    <value>特定選項</value>
-  </data>
   <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
     <value>地圖中的點陣圖：</value>
   </data>
@@ -3567,8 +3561,5 @@
   </data>
   <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
     <value>將地圖內容寫入檔案</value>
-  </data>
-  <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
-    <value>選擇SVG檔案的資料夾</value>
   </data>
 </root>

@@ -3639,12 +3639,6 @@ Zum Drucken der Wettkampfdateien wird empfohlen, sie nach OCAD zu exportieren (√
   <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
     <value>S_VG-Dateien erstellen...</value>
   </data>
-  <data name="CreateSvgCourses_Text" xml:space="preserve">
-    <value>SVG-Dateien erstellen</value>
-  </data>
-  <data name="CreateSvgCourses_specialOptionsGroupBox_Text" xml:space="preserve">
-    <value>Spezielle Einstellungen</value>
-  </data>
   <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
     <value>Bilder in der Karte:</value>
   </data>
@@ -3671,8 +3665,5 @@ Zum Drucken der Wettkampfdateien wird empfohlen, sie nach OCAD zu exportieren (√
   </data>
   <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
     <value>Inhalt der Karten in die Dateien schreiben</value>
-  </data>
-  <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
-    <value>W√§hlen Sie einen Ordner f√ºr die SVG-Dateien aus</value>
   </data>
 </root>

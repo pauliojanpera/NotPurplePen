@@ -84,29 +84,30 @@ namespace PurplePenViewModels.Tests
             AssertHasColors(OutputColors.DrawView(view, GetPrintArea()), isPaper: medium == PresentationMedium.Paper);
         }
 
-        /// <summary>The raster that a printer gets and the preview of the print have the colors of the paper.</summary>
+        /// <summary>The raster that a printer gets and the preview of the print have the colors of the medium of the end product.</summary>
+        /// <param name="isPaper">Whether the end product is on paper.</param>
         [Test]
-        public async Task PrintHasTheColorsOfThePaper()
+        public async Task PrintHasTheColorsOfTheMediumOfTheEndProduct([Values] bool isPaper)
         {
-            PrintAndExportRequest request = CreateRequest(PrintDestination.Printer.Id, "system-raster", new RouteSettings());
-            Assert.That((await openEvent.CreateRunner().RunAsync(request)).Error, Is.Null);
+            PrintAndExportRequest request = CreateRequest("system-raster", isPaper);
+            await openEvent.RunAsync(request);
             using PdfDocument pdf = PdfReader.Open(new MemoryStream(openEvent.Printing!.Pdf!), PdfDocumentOpenMode.Import);
             byte[] rgb = pdf.Pages[0].Resources.Elements.GetDictionary("/XObject")!.Elements.GetDictionary("/Image")!.Stream!.UnfilteredValue;
-            AssertHasColors(Enumerable.Range(0, rgb.Length / 3).Select(pixel => new SKColor(rgb[3 * pixel], rgb[3 * pixel + 1], rgb[3 * pixel + 2])), isPaper: true);
+            AssertHasColors(Enumerable.Range(0, rgb.Length / 3).Select(pixel => new SKColor(rgb[3 * pixel], rgb[3 * pixel + 1], rgb[3 * pixel + 2])), isPaper);
             Assert.That(ReadOutputIntent(pdf), Is.Null, "the PDF only carries the raster to the printing of the operating system");
 
-            AssertHasColors(DrawPreview(request), isPaper: true);
+            AssertHasColors(openEvent.DrawPreview(request), isPaper);
         }
 
-        /// <summary>An image has the colors of the paper, and it declares them sRGB.</summary>
+        /// <summary>An image has the colors of the medium of the end product, and it declares them sRGB.</summary>
         /// <param name="format">The format of the image.</param>
-        [TestCase(BitmapCreationSettings.BitmapKind.Png)]
-        [TestCase(BitmapCreationSettings.BitmapKind.Jpeg)]
-        public async Task ImageHasTheColorsOfThePaper(BitmapCreationSettings.BitmapKind format)
+        /// <param name="isPaper">Whether the end product is on paper.</param>
+        [Test]
+        public async Task ImageHasTheColorsOfTheMediumOfTheEndProduct([Values(BitmapCreationSettings.BitmapKind.Png, BitmapCreationSettings.BitmapKind.Jpeg)] BitmapCreationSettings.BitmapKind format, [Values] bool isPaper)
         {
-            string path = await ExportAsync("image-file", PrintFormat.Image, new RouteSettings { ImageFormat = format, ImageQuality = 100, ImageResolution = 100 });
+            string path = await ExportAsync("image-file", isPaper, new RouteSettings { ImageFormat = format, ImageQuality = 100, ImageResolution = 100 });
             using SKBitmap image = SKBitmap.Decode(path);
-            AssertHasColors(image.Pixels, isPaper: true);
+            AssertHasColors(image.Pixels, isPaper);
 
             byte[] file = File.ReadAllBytes(path);
             if (format == BitmapCreationSettings.BitmapKind.Png) {
@@ -125,28 +126,25 @@ namespace PurplePenViewModels.Tests
         public async Task RouteGadgetImageHasTheColorsOfThePaper()
         {
             Assume.That(source, Is.Not.EqualTo("Course"));
-            string path = await ExportAsync("route-gadget-files", PrintFormat.RouteGadget, new RouteSettings());
+            string path = await ExportAsync("route-gadget-files", isPaper: true);
             using SKBitmap image = SKBitmap.Decode(Path.ChangeExtension(path, ".gif"));
             AssertHasColors(image.Pixels, isPaper: true);
         }
 
         /// <summary>
-        /// A PDF in RGB has the colors of the display, and one in CMYK has the CMYK values, which its preview shows in the colors of the
-        /// paper. The output intent names the condition of the colors.
+        /// A PDF of an end product on a display has the colors of the display in RGB, and one of a print in CMYK has the CMYK values, which its
+        /// preview shows in the colors of the paper. The output intent names the condition of the colors.
         /// </summary>
-        /// <param name="colorModel">The color model of the PDF.</param>
-        [TestCase(ColorModel.RGB)]
-        [TestCase(ColorModel.CMYK)]
-        public async Task PdfHasTheColorsOfItsColorModel(ColorModel colorModel)
+        /// <param name="isPaper">Whether the end product is a print in CMYK.</param>
+        [Test]
+        public async Task PdfHasTheColorsOfTheEndProduct([Values] bool isPaper)
         {
-            bool isPaper = colorModel == ColorModel.CMYK;
-            RouteSettings settings = new RouteSettings { ColorModel = colorModel };
-            string path = await ExportAsync("pdf-file", PrintFormat.Pdf, settings);
+            string path = await ExportAsync("pdf-file", isPaper);
             if (isPaper)
                 Assert.That(OutputColors.ReadCmykOfPdf(path), Is.SupersetOf(cmykValues.Select(OutputColors.FormatCmyk)));
             else
                 AssertHasColors(OutputColors.ReadRgbOfPdf(path), isPaper: false);
-            AssertHasColors(DrawPreview(CreateRequest(PrintDestination.OfFiles(PrintFormat.Pdf).Id, "pdf-file", settings)), isPaper);
+            AssertHasColors(openEvent.DrawPreview(CreateRequest("pdf-file", isPaper)), isPaper);
 
             using PdfDocument pdf = PdfReader.Open(path, PdfDocumentOpenMode.Import);
             PdfDictionary outputIntent = ReadOutputIntent(pdf)!;
@@ -164,16 +162,15 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// An SVG in RGB has the colors of the display. One in CMYK has the CMYK values, and beside each of them the color of the paper. Its
-        /// CMYK profile gives the color of the paper too, within 1 ΔE2000, to these values and to the palette colors of the test maps.
+        /// An SVG of an end product on a display has the colors of the display. One of a print in CMYK has the CMYK values, and beside each of
+        /// them the color of the paper. Its CMYK profile gives the color of the paper too, within 1 ΔE2000, to these values and to the palette
+        /// colors of the test maps.
         /// </summary>
-        /// <param name="colorModel">The color model of the SVG.</param>
-        [TestCase(ColorModel.RGB)]
-        [TestCase(ColorModel.CMYK)]
-        public async Task SvgHasTheColorsOfItsColorModel(ColorModel colorModel)
+        /// <param name="isPaper">Whether the end product is a print in CMYK.</param>
+        [Test]
+        public async Task SvgHasTheColorsOfTheEndProduct([Values] bool isPaper)
         {
-            bool isPaper = colorModel == ColorModel.CMYK;
-            string svg = File.ReadAllText(await ExportAsync("svg-file", PrintFormat.Svg, new RouteSettings { ColorModel = colorModel }));
+            string svg = File.ReadAllText(await ExportAsync("svg-file", isPaper));
             List<(SKColor Rgb, string? Cmyk)> paints = OutputColors.ReadSvg(svg);
             AssertHasColors(paints.Select(paint => paint.Rgb), isPaper);
             Assert.That(paints.Select(paint => paint.Cmyk), isPaper ? Is.SupersetOf(cmykValues.Select(OutputColors.FormatCmyk)) : Is.All.Null);
@@ -198,10 +195,7 @@ namespace PurplePenViewModels.Tests
         [TestCase(PrintContent.PunchCards)]
         public async Task PdfOfDescriptionsAndOfPunchCardsIsInRgb(PrintContent content)
         {
-            PrintAndExportRequest request = CreateRequest(PrintDestination.OfFiles(PrintFormat.Pdf).Id, "pdf-file", new RouteSettings(), content);
-            PrintAndExportResult result = await openEvent.CreateRunner().RunAsync(request);
-            Assert.That(result.Error, Is.Null);
-            string path = result.Files.Single();
+            string path = (await openEvent.RunAsync(openEvent.CreateRequest("pdf-file", MapPresentation.PublishedPdf, content: content))).Single();
             Assert.That(OutputColors.ReadCmykOfPdf(path), Is.Empty);
             Assert.That(OutputColors.ReadRgbOfPdf(path), Does.Contain(SKColors.Black));
 
@@ -235,42 +229,19 @@ namespace PurplePenViewModels.Tests
         }
 
         // Creates a request to print or export the course.
-        // destination: the identifier of the destination.
         // route: the identifier of the route.
-        // settings: the settings of the route.
-        // content: the content.
-        private PrintAndExportRequest CreateRequest(string destination, string route, RouteSettings settings, PrintContent content = PrintContent.Courses)
+        // isPaper: whether the end product is a print in CMYK or on a display.
+        // settings: the settings of the route that are not its defaults, or null.
+        private PrintAndExportRequest CreateRequest(string route, bool isPaper, RouteSettings? settings = null)
         {
-            return new PrintAndExportRequest {
-                Content = content,
-                Courses = CourseSelection.Of(openEvent.Controller.GetEventDB(), new[] { openEvent.FindCourse("Course 1") }),
-                Destination = destination,
-                Route = route,
-                RouteSettings = settings,
-                CanOverwriteFiles = true,
-            };
+            return openEvent.CreateRequest(route, isPaper ? MapPresentation.PublishedPdf : MapPresentation.Display, settings);
         }
 
         // Exports the course, and returns the path of its first file.
-        // route: the identifier of the route.
-        // format: the format of the destination.
-        // settings: the settings of the route.
-        private async Task<string> ExportAsync(string route, PrintFormat format, RouteSettings settings)
+        // route, isPaper, settings: as the request takes them.
+        private async Task<string> ExportAsync(string route, bool isPaper, RouteSettings? settings = null)
         {
-            PrintAndExportResult result = await openEvent.CreateRunner().RunAsync(CreateRequest(PrintDestination.OfFiles(format).Id, route, settings));
-            Assert.That(result.Error, Is.Null);
-            return result.Files.First();
-        }
-
-        // Draws the preview of a request, as the dialog shows it.
-        // request: the request.
-        private SKColor[] DrawPreview(PrintAndExportRequest request)
-        {
-            using RecordingPrintTarget recording = new RecordingPrintTarget();
-            PrintAndExportRunner runner = openEvent.CreateRunner();
-            Assert.That(runner.DrawPreview(request, recording).Error, Is.Null);
-            PrintRoute route = runner.FindRoutes(request.Content).Single(candidate => candidate.IsNamed(request.Content, request.Destination, request.Route));
-            return OutputColors.DrawPreview(recording, route.GetPreviewColorConverter(request.RouteSettings));
+            return (await openEvent.RunAsync(CreateRequest(route, isPaper, settings))).First();
         }
 
         // Checks that an output has the green and the brown as the paper or the display shows them, within two levels, and not as the

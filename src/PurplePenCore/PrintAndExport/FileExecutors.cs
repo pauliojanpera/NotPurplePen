@@ -20,8 +20,7 @@ namespace PurplePen
                 CourseIds = Courses.CourseIds,
                 AllCourses = Courses.IsAllCourses,
                 VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
-                Presentation = CreatePresentation(MapPresentation.OfColorModel(Settings.ColorModel.Value)),
-                PrintMapExchangesOnOneMap = ContentSettings.MapExchangesOnOneMap,
+                Presentation = Presentation,
                 FileCreation = Settings.FileDivision.Value,
                 ShowProgressDialog = Request.ShowsProgress,
                 fileDirectory = Settings.Folder == OutputFolder.EventFile,
@@ -71,8 +70,7 @@ namespace PurplePen
                 CourseIds = Courses.CourseIds,
                 AllCourses = Courses.IsAllCourses,
                 VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
-                Presentation = CreatePresentation(MapPresentation.OfColorModel(Settings.ColorModel.Value)),
-                PrintMapExchangesOnOneMap = ContentSettings.MapExchangesOnOneMap,
+                Presentation = Presentation,
                 FileCreation = Settings.FileDivision.Value,
                 ShowProgressDialog = Request.ShowsProgress,
                 fileDirectory = Settings.Folder == OutputFolder.EventFile,
@@ -120,14 +118,9 @@ namespace PurplePen
             get { return Route.Template.Format == PrintFormat.SeparatedTiff; }
         }
 
-        // The end product of the files. For a TIFF, NotPurplePen makes the dots: as the map view shows them, or without such a view, as
-        // the first such end product of the user settings has them.
-        private MapPresentation Presentation {
-            get {
-                return CreatePresentation(!IsSeparatedTiff ? MapPresentation.PlatePrinting
-                    : MapPresentations.ReadFrom(UserSettings.Current).All.Prepend(Controller.Presentation).Append(MapPresentation.ScreenedLaserPrinting)
-                        .First(presentation => presentation.Rasterizer == PresentationRasterizer.NotPurplePen));
-            }
+        // The target device of the user settings, for which the map view shows the end product too.
+        private static DeviceProfile TargetDevice {
+            get { return DeviceProfiles.ReadTargetDevice(); }
         }
 
         protected override BitmapCreationSettings CreateClassSettings()
@@ -137,8 +130,8 @@ namespace PurplePen
                 AllCourses = Courses.IsAllCourses,
                 VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
                 Presentation = Presentation,
-                PrintMapExchangesOnOneMap = ContentSettings.MapExchangesOnOneMap,
                 ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Tiff,
+                TargetDevice = TargetDevice,
                 WorldFile = Settings.WorldFile.Value,
                 fileDirectory = Settings.Folder == OutputFolder.EventFile,
                 mapDirectory = Settings.Folder == OutputFolder.MapFile,
@@ -164,19 +157,23 @@ namespace PurplePen
             return CreateExport().OverwrittenFiles();
         }
 
-        // The reader of the print queue takes a TIFF up to a size. The first course whose TIFF is larger is the obstacle.
+        // The note that the reader of the print queue does not take the TIFFs of the target device, or the one of the first course whose TIFF
+        // is larger than it takes.
         public override IEnumerable<PrintAndExportFinding> Check()
         {
             if (!IsSeparatedTiff)
                 return base.Check();
 
             MapPresentation presentation = Presentation;
-            return (from designator in EnumeratePrintAreas()
-                    let courseView = CourseView.CreatePrintingCourseView(EventDB, designator)
-                    let page = Controller.GetCurrentPrintAreaRectangle(designator)
-                    let tooLarge = ExportBitmap.DescribeTooLargeTiff(page, courseView.ScaleRatio, presentation.IsTurned(page))
-                    where tooLarge != null
-                    select new PrintAndExportFinding(courseView.CourseNameAndPart + ": " + tooLarge, isObstacle: true)).Take(1);
+            DeviceProfile targetDevice = TargetDevice;
+            IEnumerable<string> tooLarge = from designator in EnumeratePrintAreas()
+                                           let courseView = CourseView.CreatePrintingCourseView(EventDB, designator)
+                                           let page = Controller.GetCurrentPrintAreaRectangle(designator)
+                                           let ofCourse = ExportBitmap.DescribeTooLargeTiff(page, targetDevice, courseView.ScaleRatio, presentation.IsTurned(page))
+                                           where ofCourse != null
+                                           select courseView.CourseNameAndPart + ": " + ofCourse;
+            string note = ExportBitmap.DescribeOtherResolution(targetDevice) ?? tooLarge.FirstOrDefault();
+            return (note != null) ? new[] { new PrintAndExportFinding(note, isObstacle: false) } : Array.Empty<PrintAndExportFinding>();
         }
 
         protected override void WriteFiles()
@@ -330,21 +327,15 @@ namespace PurplePen
     }
 
     // Writes the IOF XML file and the image of the map for RouteGadget.
-    internal sealed class RouteGadgetExecutor : RequestExecutor<RouteGadgetCreationSettings>
+    internal sealed class RouteGadgetExecutor : RequestExecutor<int>
     {
         public RouteGadgetExecutor(RequestContext context) : base(context)
         {
         }
 
-        protected override RouteGadgetCreationSettings CreateClassSettings()
+        protected override int CreateClassSettings()
         {
-            return new RouteGadgetCreationSettings {
-                fileDirectory = Settings.Folder == OutputFolder.EventFile,
-                mapDirectory = Settings.Folder == OutputFolder.MapFile,
-                outputDirectory = OutputDirectory,
-                fileBaseName = FileName,
-                xmlVersion = Settings.XmlVersion.Value,
-            };
+            return Settings.XmlVersion.Value;
         }
 
         public override List<string> FindExistingFiles()
@@ -354,9 +345,8 @@ namespace PurplePen
 
         protected override void WriteFiles()
         {
-            RouteGadgetCreationSettings settings = CreateClassSettings();
             ExportRouteGadget export = new ExportRouteGadget(SymbolDB, EventDB, Controller, Controller.MapDisplay);
-            export.ExportXml(FilePath(".xml"), settings.xmlVersion);
+            export.ExportXml(FilePath(".xml"), CreateClassSettings());
             export.ExportGif(FilePath(".gif"));
         }
     }

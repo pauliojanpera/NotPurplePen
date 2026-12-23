@@ -21,7 +21,7 @@ namespace PurplePen
         public static PrintAndExportMemory ReadFrom(UserSettings userSettings)
         {
             try {
-                return userSettings.PrintAndExport.Deserialize<PrintAndExportMemory>(PrintAndExportJson.Options) ?? new PrintAndExportMemory();
+                return userSettings.PrintAndExportMemory.Deserialize<PrintAndExportMemory>(PrintAndExportJson.Options) ?? new PrintAndExportMemory();
             }
             catch (JsonException) {
                 return new PrintAndExportMemory();
@@ -32,7 +32,7 @@ namespace PurplePen
         // userSettings: the user settings.
         public void WriteTo(UserSettings userSettings)
         {
-            userSettings.PrintAndExport = JsonSerializer.SerializeToNode(this, PrintAndExportJson.Options);
+            userSettings.PrintAndExportMemory = JsonSerializer.SerializeToNode(this, PrintAndExportJson.Options);
         }
 
         // Remember the choices of a request. The numbers of copies and the name of the file are not remembered: the dialog begins
@@ -45,6 +45,7 @@ namespace PurplePen
 
             RouteUse use = RouteUse.Of(request);
             use.ContentSettings = null;
+            use.Presentation = null;
             use.Settings.Copies = null;
             Uses.RemoveAll(other => other.Content == use.Content && other.Destination == use.Destination && other.Route == use.Route);
             Uses.Insert(0, use);

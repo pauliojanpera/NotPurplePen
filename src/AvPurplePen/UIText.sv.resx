@@ -3650,12 +3650,6 @@ För att skriva ut tävlingskartor är det rekommenderat att banorna exporteras 
   <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
     <value>Skapa S_VG-filer...</value>
   </data>
-  <data name="CreateSvgCourses_Text" xml:space="preserve">
-    <value>Skapa SVG-filer</value>
-  </data>
-  <data name="CreateSvgCourses_specialOptionsGroupBox_Text" xml:space="preserve">
-    <value>Specialinställningar</value>
-  </data>
   <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
     <value>Bitmappar i kartan:</value>
   </data>
@@ -3682,8 +3676,5 @@ För att skriva ut tävlingskartor är det rekommenderat att banorna exporteras 
   </data>
   <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
     <value>Skriv kartornas innehåll i filerna</value>
-  </data>
-  <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
-    <value>Välj en mapp för SVG-filerna</value>
   </data>
 </root>

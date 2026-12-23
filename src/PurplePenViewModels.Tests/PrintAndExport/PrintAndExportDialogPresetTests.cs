@@ -22,6 +22,9 @@ namespace PurplePenViewModels.Tests
     [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
     public class PrintAndExportDialogPresetTests
     {
+        // An end product of the user, which the PDF, the SVG and the printer take.
+        private static readonly MapPresentation eveningMap = MapPresentation.PublishedPdf with { Id = null, Name = "Evening map", HasMapExchangesOnOneMap = true };
+
         private OpenEvent openEvent = null!;
         private PrintAndExportEventChoices eventChoices = null!;
 
@@ -39,7 +42,7 @@ namespace PurplePenViewModels.Tests
             openEvent.Dispose();
         }
 
-        /// <summary>Forgets what the other tests chose, wrote and asked.</summary>
+        /// <summary>Forgets what the other tests chose, wrote and asked, and shows an end product that each route but that of the TIFF can draw.</summary>
         [SetUp]
         public void Initialize()
         {
@@ -48,10 +51,35 @@ namespace PurplePenViewModels.Tests
             openEvent.Messages.Clear();
             openEvent.Answer = null;
             openEvent.Printing = new StandInPrinting(printUsingPdf: true);
+            openEvent.Show(MapPresentation.PublishedPdf);
             eventChoices = new PrintAndExportEventChoices(openEvent.Controller.GetEventDB());
         }
 
         // ===== Saving =====
+
+        /// <summary>
+        /// A preset that is saved, and read again after a restart, gives the class of the route the settings that the choices gave
+        /// from which it was saved, with the end product that the map view showed then.
+        /// </summary>
+        /// <param name="route">The route.</param>
+        [TestCaseSource(typeof(RouteCase), nameof(RouteCase.All))]
+        public async Task PresetGivesTheSettingsOfItsChoices(RouteCase route)
+        {
+            DialogChoices choices = new DialogChoices(openEvent, "files", Id<Course>.None, openEvent.FindCourse("Course 1"), openEvent.FindCourse("Relay"));
+            PrintAndExportDialogViewModel dialog = route.OpenDialog(openEvent, choices);
+            await SaveAsPresetAsync(dialog, "Saved");
+            string settings = route.DescribeSettings(openEvent, choices);
+            Assert.That(DescribeClassSettings(dialog), Is.EqualTo(settings), "the dialog has the preset with the same choices");
+
+            Restart();
+            openEvent.Show(MapPresentation.PublishedPdf with { Colorants = PresentationColorants.Rgb });
+            dialog = OpenDialog(null);
+            dialog.SelectContent(route.Start.Content);
+            FindPreset(dialog, "Saved").IsSelected = true;
+            RouteCase.SelectCoursesAndFileName(dialog, choices);
+            Assert.That(DescribeClassSettings(dialog), Is.EqualTo(settings));
+            Assert.That(FindPreset(dialog, "Saved").IsChanged, Is.False);
+        }
 
         /// <summary>The user saves outputs one after another into a preset, which exports the courses of another run with one choice.</summary>
         [Test]
@@ -70,9 +98,9 @@ namespace PurplePenViewModels.Tests
             dialog = OpenDialog(PrintAndExportStart.CoursePdf);
             FindPreset(dialog, "Race day").IsSelected = true;
             dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
-            Assert.That(dialog.RunName.Key, Is.EqualTo("PrintAndExport_exportButton"));
+            Assert.That(dialog.RunName, Is.EqualTo(new TextReference("PrintAndExport_nameOf", new TextReference("PrintAndExport_exportButton"), TextReference.Literal("Race day"))));
             Assert.That(await RunAsync(dialog), Is.True);
-            Assert.That(ListWrittenFiles(), Is.EqualTo(new[] { "GRC.xml", "web/Course 1.png" }));
+            Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "GRC.xml", "web/Course 1.png" }));
 
             dialog = OpenDialog(null);
             Assert.That(FindPreset(dialog, "Race day").IsSelected, Is.True, "the last run was that of the preset");
@@ -101,7 +129,7 @@ namespace PurplePenViewModels.Tests
                 return Task.FromResult(false);
             };
             await dialog.DestinationTab.SaveAsPresetCommand.ExecuteAsync(null);
-            Assert.That(shown.PresetNames.Select(name => name.ToString()), Is.EqualTo(new[] { "PrintAndExport_preset_publish" }), "the presets of the content");
+            Assert.That(shown.PresetNames.Select(name => name.ToString()), Is.EqualTo(new[] { MiscText.PublishingPresetName }), "the presets of the content");
             foreach ((string name, bool canSave) in new[] { ("", false), ("  ", false), ("descriptions", false), ("Descriptions ", false), ("Maps", true) }) {
                 shown.Name = name;
                 Assert.That(shown.CanSave, Is.EqualTo(canSave), name);
@@ -133,7 +161,7 @@ namespace PurplePenViewModels.Tests
             FindPreset(dialog, "Maps").IsSelected = true;
             Assert.That(dialog.FilesTab.FileNamePrefix, Is.EqualTo("p"), "the preset keeps the change while the user tries another destination");
             Assert.That(await RunAsync(dialog), Is.True);
-            Assert.That(ListWrittenFiles(), Is.EqualTo(new[] { "p-Course 1.pdf" }));
+            Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "p-Course 1.pdf" }));
 
             dialog = OpenDialog(null);
             Assert.That((FindPreset(dialog, "Maps").IsSelected, dialog.FilesTab.FileNamePrefix), Is.EqualTo((true, "")));
@@ -181,24 +209,28 @@ namespace PurplePenViewModels.Tests
             Assert.That((dialog.FilesTab.Subfolder, FindPreset(dialog, "First").IsChanged), Is.EqualTo(("", false)));
         }
 
-        /// <summary>The user selects the output that the tabs show, and takes it out of the preset. That is a change as the others.</summary>
+        /// <summary>
+        /// The user selects the output that the tabs show, and takes it out of the preset. That is a change as the others. Each output has the
+        /// end product that the map view showed when the user added it.
+        /// </summary>
         [Test]
         public async Task TabsShowOneOutputWhichTheUserCanRemove()
         {
             PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CoursePdf);
-            dialog.ContentTab.BaseMapIndex = 1;
             await SaveAsPresetAsync(dialog, "Maps");
             Assert.That(FindPreset(dialog, "Maps").Outputs, Is.Empty, "there is nothing to select");
             Assert.That(dialog.DestinationTab.RemoveOutputCommand.CanExecute(null), Is.False);
-            dialog.SelectDestination(PrintDestination.OfFiles(PrintFormat.Svg));
-            dialog.ContentTab.BaseMapIndex = 0;
+            openEvent.Show(MapPresentation.Display);
+            dialog = OpenDialog(PrintAndExportStart.CourseSvg);
             await AddToPresetAsync(dialog, "Maps");
 
             IReadOnlyList<PrintAndExportOption> outputs = FindPreset(dialog, "Maps").Outputs;
-            Assert.That(outputs.Select(output => output.Name.ToString()), Is.EqualTo(new[] { "Pdf", "Svg" }.Select(format => $"PrintAndExport_destination_{format} · PrintAndExport_eventFileFolder")));
+            Assert.That(outputs.Select(output => output.Name.ToString()), Is.EqualTo(new[] {
+                "PrintAndExport_destination_Pdf · EndProduct_published-pdf · PrintAndExport_eventFileFolder", "PrintAndExport_destination_Svg · EndProduct_display · PrintAndExport_eventFileFolder",
+            }));
             Assert.That(outputs.Select(output => output.IsSelected), Is.EqualTo(new[] { false, true }));
             outputs[0].IsSelected = true;
-            Assert.That((dialog.Route.Id, dialog.ContentTab.BaseMapIndex), Is.EqualTo(("pdf-file", 1)));
+            Assert.That((dialog.Route.Id, dialog.ContentTab.PresentationName.Key), Is.EqualTo(("pdf-file", "EndProduct_published-pdf")));
             Assert.That(FindPreset(dialog, "Maps").Outputs, Is.SameAs(outputs), "the buttons stay while the user clicks them");
             Assert.That(dialog.PreviewCommand.CanExecute(null), Is.True);
             dialog.FilesTab.Subfolder = "maps";
@@ -210,7 +242,7 @@ namespace PurplePenViewModels.Tests
             Assert.That(FindPreset(dialog, "Maps").OutputNames.ToString(), Is.EqualTo("PrintAndExport_destination_Svg"));
             Assert.That(ReadPreset("Maps").Outputs, Has.Count.EqualTo(2));
             dialog.DestinationTab.SavePresetChangesCommand.Execute(null);
-            Assert.That(ReadPreset("Maps").Outputs.Select(output => output.Route), Is.EqualTo(new[] { "svg-file" }));
+            Assert.That(ReadPreset("Maps").Outputs.Select(output => (output.Route, output.Presentation)), Is.EqualTo(new[] { ("svg-file", MapPresentation.Display.Key) }));
         }
 
         /// <summary>The names of the outputs of a preset follow the changes of the user.</summary>
@@ -253,13 +285,13 @@ namespace PurplePenViewModels.Tests
         // ===== The preset of the application =====
 
         /// <summary>
-        /// The command that publishes the courses opens the dialog with its preset, which gives the classes the settings that the
-        /// command gave them when it had a dialog of its own: a JPEG file and a PDF file of each course and of all the controls. The
-        /// classes read the names of the folders, and not whether they are that of the event file.
+        /// The command that publishes the courses opens the dialog with its preset, whatever the map view shows. The preset gives a JPEG file of
+        /// each course and of all the controls in the target folder, and a PDF file of each in a folder of the event, each with its end product.
         /// </summary>
         [Test]
-        public async Task PublishGivesTheSettingsOfTheOldCommand()
+        public async Task PublishingGivesItsSettingsToTheClasses()
         {
+            openEvent.Show(MapPresentation.ScreenedLaserPrinting);
             List<string> settings = new List<string>();
             CourseSelection? courses = null;
             openEvent.Answer = shown => {
@@ -268,7 +300,7 @@ namespace PurplePenViewModels.Tests
                 courses = dialog.Courses;
                 foreach (PrintAndExportOption output in FindPreset(dialog, null).Outputs) {
                     output.IsSelected = true;
-                    settings.Add(SettingsDescription.Of(openEvent, dialog.CreateRequest()));
+                    settings.Add(DescribeClassSettings(dialog));
                 }
                 return Task.FromResult(false);
             };
@@ -278,12 +310,107 @@ namespace PurplePenViewModels.Tests
             string targetFolder = Path.Combine(Path.GetDirectoryName(openEvent.Folder)!, "Print", "System");
             BitmapCreationSettings images = new BitmapCreationSettings {
                 CourseIds = courses.CourseIds, VariationChoicesPerCourse = courses.VariationChoicesPerCourse, ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Jpeg, Dpi = 600,
-                Presentation = MapPresentation.PublishedImage with { Id = null }, Quality = 95, fileDirectory = true, outputDirectory = targetFolder,
+                Presentation = MapPresentation.PublishedImage, Quality = 95, fileDirectory = true, outputDirectory = targetFolder, filePrefix = "",
             };
             CoursePdfSettings pdf = new CoursePdfSettings {
-                CourseIds = courses.CourseIds, VariationChoicesPerCourse = courses.VariationChoicesPerCourse, Presentation = MapPresentation.PublishedPdf with { Id = null }, fileDirectory = true, outputDirectory = Path.Combine(targetFolder, "GRC"),
+                CourseIds = courses.CourseIds, VariationChoicesPerCourse = courses.VariationChoicesPerCourse, Presentation = MapPresentation.PublishedPdf,
+                fileDirectory = true, outputDirectory = Path.Combine(targetFolder, "GRC"), filePrefix = "",
             };
             Assert.That(settings, Is.EqualTo(new[] { SettingsDescription.Of(images), SettingsDescription.Of(pdf) }));
+        }
+
+        /// <summary>
+        /// Publishing writes the files that the command wrote when it had a dialog of its own: the images in the folder Print/System beside
+        /// the folder of the event, and the PDF files in a folder there that has the name of the event.
+        /// </summary>
+        [Test]
+        public async Task PublishingWritesItsFilesToTheirFolders()
+        {
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.Publish);
+            Assert.That(dialog.FormatTab.ImageResolutionText, Is.EqualTo("600"));
+            dialog.FormatTab.ImageResolutionText = "40";
+            dialog.ContentTab.SelectCourses(new[] { Id<Course>.None, openEvent.FindCourse("Course 1"), openEvent.FindCourse("Exchg") }, new Dictionary<Id<Course>, VariationChoices>());
+            Assert.That(await RunAsync(dialog), Is.True);
+            Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] {
+                "../Print/System/All controls.jpg", "../Print/System/Course 1.jpg", "../Print/System/Exchg-1.jpg", "../Print/System/Exchg-2.jpg",
+                "../Print/System/GRC/All controls.pdf", "../Print/System/GRC/Course 1.pdf", "../Print/System/GRC/Exchg.pdf",
+            }));
+        }
+
+        // ===== The end products =====
+
+        /// <summary>
+        /// Two outputs of a preset can have the same end product, one of the user, which they name. The preset is read again after a restart
+        /// and runs with it, while the map view shows another one.
+        /// </summary>
+        [Test]
+        public async Task OutputsCanHaveTheSameEndProduct()
+        {
+            OpenEvent.Save(eveningMap);
+            openEvent.Show(eveningMap);
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CoursePdf);
+            await SaveAsPresetAsync(dialog, "Evening");
+            dialog.SelectDestination(PrintDestination.OfFiles(PrintFormat.Svg));
+            await AddToPresetAsync(dialog, "Evening");
+            UserSettings.Current.Save();
+
+            Restart();
+            Assert.That(ReadPreset("Evening").Outputs.Select(output => output.Presentation), Is.EqualTo(new[] { "user:Evening map", "user:Evening map" }));
+            openEvent.Show(MapPresentation.PlatePrinting);
+            dialog = OpenDialog(null);
+            FindPreset(dialog, "Evening").IsSelected = true;
+            Assert.That(dialog.Outputs.Select(output => output.Presentation), Is.EqualTo(new[] { eveningMap, eveningMap }));
+            dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Exchg") }, new Dictionary<Id<Course>, VariationChoices>());
+            Assert.That(await RunAsync(dialog), Is.True);
+            Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "Exchg.pdf", "Exchg.svg" }));
+        }
+
+        /// <summary>A preset names an end product that is saved, so the user saves the changes that the map view shows before a preset.</summary>
+        [Test]
+        public void PresetNeedsASavedEndProduct()
+        {
+            openEvent.Show(MapPresentation.PublishedPdf with { HasControlDescriptions = false });
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CoursePdf);
+            Assert.That((dialog.DestinationTab.HasSavedPresentation, dialog.DestinationTab.SaveAsPresetCommand.CanExecute(null)), Is.EqualTo((false, false)));
+            Assert.That(dialog.RunCommand.CanExecute(null), Is.True, "the export takes the changes");
+
+            dialog.SelectDestination(PrintDestination.OfFiles(PrintFormat.IofXml));
+            Assert.That(dialog.DestinationTab.SaveAsPresetCommand.CanExecute(null), Is.True, "the route draws no end product");
+        }
+
+        /// <summary>
+        /// A preset whose end product there is no longer, or whose route cannot draw it any more, tells why the user cannot select it. The
+        /// command that opens the dialog with such a preset opens the destinations.
+        /// </summary>
+        [Test]
+        public void PresetTellsWhyItsEndProductCannotBeMade()
+        {
+            WritePreset("Lost", "pdf-file", new RouteSettings(), eveningMap);
+            OpenEvent.Save(MapPresentation.PublishedPdf with { Rasterizer = PresentationRasterizer.NotPurplePen });
+
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.Publish);
+            Assert.That(FindPreset(dialog, "Lost").Obstacle, Is.EqualTo(new TextReference("PrintAndExport_nameOf", new TextReference("PrintAndExport_destination_Pdf"), string.Format(MiscText.EndProductIsMissing, "Evening map"))));
+            Assert.That(FindPreset(dialog, null).Obstacle, Is.EqualTo(new TextReference("PrintAndExport_nameOf", new TextReference("PrintAndExport_destination_Pdf"), MiscText.RouteTakesNoReducedEndProduct)));
+            Assert.That(dialog.DestinationTab.Presets.Select(preset => preset.IsAvailable), Is.All.False);
+            Assert.That((dialog.DestinationTab.HasPreset, dialog.SelectedTab), Is.EqualTo((false, dialog.DestinationTab)));
+        }
+
+        /// <summary>The presets and the last choices of an earlier version, which had the settings of the end products, are not read.</summary>
+        [Test]
+        public void PresetsOfAnEarlierVersionDoNotShow()
+        {
+            const string use = "{ \"Content\": \"courses\", \"ContentSettings\": { \"BaseMap\": false }, \"Destination\": \"file:svg\", \"Route\": \"svg-file\", \"Settings\": { \"ColorModel\": \"cmyk\", \"CropLargePrintArea\": true } }";
+            UserSettings.Current.Save();
+            string file = Path.Combine(openEvent.Folder, "settings.json");
+            JsonNode settings = JsonNode.Parse(File.ReadAllText(file))!;
+            settings["PrintAndExportPresets"] = JsonNode.Parse("[ { \"Name\": \"Old\", \"Outputs\": [ " + use + " ] } ]");
+            settings["PrintAndExport"] = JsonNode.Parse("{ \"Uses\": [ " + use + " ], \"LastPreset\": \"user:Old\" }");
+            File.WriteAllText(file, settings.ToJsonString());
+
+            Restart();
+            PrintAndExportDialogViewModel dialog = OpenDialog(null);
+            Assert.That(dialog.DestinationTab.Presets.Select(option => option.Preset.Key), Is.EqualTo(new[] { "application:publish" }));
+            Assert.That((dialog.DestinationTab.HasPreset, dialog.Route.Destination.Id), Is.EqualTo((false, "printer")));
         }
 
         // ===== Deleting =====
@@ -389,7 +516,7 @@ namespace PurplePenViewModels.Tests
             dialog.FilesTab.IsOtherFolder = true;
             dialog.FilesTab.OtherFolder = "missing";
             Assert.That(dialog.Findings.Select(finding => finding.Text), Is.EqualTo(new[] {
-                new TextReference("PrintAndExport_ofOutput", new TextReference("PrintAndExport_destination_Svg"), string.Format(MiscText.FolderDoesNotExist, "missing")),
+                new TextReference("PrintAndExport_nameOf", new TextReference("PrintAndExport_destination_Svg"), string.Format(MiscText.FolderDoesNotExist, "missing")),
             }));
             Assert.That(dialog.RunCommand.CanExecute(null), Is.False);
             FindPreset(dialog, "Maps").Outputs[0].IsSelected = true;
@@ -408,7 +535,7 @@ namespace PurplePenViewModels.Tests
             await SaveAsPresetAsync(dialog, "Race day");
             dialog.SelectDestination(PrintDestination.OfFiles(PrintFormat.IofXml));
             await AddToPresetAsync(dialog, "Race day");
-            Assert.That(dialog.RunName.Key, Is.EqualTo("PrintAndExport_Text"), "the button prints and exports");
+            Assert.That(dialog.RunName.Arguments[0], Is.EqualTo(new TextReference("PrintAndExport_Text")), "the button prints and exports");
 
             openEvent.Printing!.Error = new IOException("no paper");
             IReadOnlyList<TextReference>? failures = null;
@@ -417,8 +544,8 @@ namespace PurplePenViewModels.Tests
                 return Task.FromResult(true);
             };
             Assert.That(await RunAsync(dialog, answer: false), Is.False);
-            Assert.That(failures, Is.EqualTo(new[] { new TextReference("PrintAndExport_ofOutput", new TextReference("PrintAndExport_destination_Printer"), "no paper") }));
-            Assert.That(ListWrittenFiles(), Is.EqualTo(new[] { "GRC.xml" }));
+            Assert.That(failures, Is.EqualTo(new[] { new TextReference("PrintAndExport_nameOf", new TextReference("PrintAndExport_destination_Printer"), "no paper") }));
+            Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "GRC.xml" }));
 
             openEvent.Printing.Error = null;
             IReadOnlyList<string>? asked = null;
@@ -436,7 +563,7 @@ namespace PurplePenViewModels.Tests
         public void PresetWithoutARouteIsNotAvailable()
         {
             WritePreset("Newer", "pdf-file", new RouteSettings());
-            JsonNode output = UserSettings.Current.PrintAndExportPresets[0]!["Outputs"]![0]!;
+            JsonNode output = UserSettings.Current.EndProductPresets[0]!["Outputs"]![0]!;
             (output["Destination"], output["Route"]) = ("queue:maps", "queue-tiff");
             PrintAndExportMemory memory = new PrintAndExportMemory { LastPreset = "user:Newer" };
             memory.WriteTo(UserSettings.Current);
@@ -444,6 +571,7 @@ namespace PurplePenViewModels.Tests
             PrintAndExportDialogViewModel dialog = OpenDialog(null);
             PresetOption newer = FindPreset(dialog, "Newer");
             Assert.That((newer.IsAvailable, newer.IsSelected, newer.OutputNames.ToString()), Is.EqualTo((false, false, "queue:maps")));
+            Assert.That(newer.Obstacle, Is.EqualTo(new TextReference("PrintAndExport_nameOf", TextReference.Literal("queue:maps"), string.Format(MiscText.DestinationIsMissing, "queue:maps"))));
             Assert.That(FindPreset(dialog, null).IsAvailable, Is.True);
         }
 
@@ -453,8 +581,7 @@ namespace PurplePenViewModels.Tests
         // start: the start, or null for the last use.
         private PrintAndExportDialogViewModel OpenDialog(PrintAndExportStart? start)
         {
-            return new PrintAndExportDialogViewModel(openEvent.Controller, new SymbolDB(Util.GetFileInAppDirectory("symbols.xml")), openEvent.Printing,
-                                                     PrintAndExportMemory.ReadFrom(UserSettings.Current), PrintAndExportPresets.ReadFrom(UserSettings.Current), eventChoices, start);
+            return openEvent.OpenDialog(start, eventChoices);
         }
 
         // Reads the user settings from their file, and forgets the choices for the event, as the application does when it starts.
@@ -514,20 +641,26 @@ namespace PurplePenViewModels.Tests
             return isCompleted;
         }
 
-        // The files that the test has written beside the event, by their paths from its folder.
-        private string[] ListWrittenFiles()
+        // The settings that the class of the shown output gets, with the paper.
+        private string DescribeClassSettings(PrintAndExportDialogViewModel dialog)
         {
-            return Directory.GetFiles(openEvent.Folder, "*", SearchOption.AllDirectories).Select(file => Path.GetRelativePath(openEvent.Folder, file).Replace('\\', '/'))
-                .Where(file => file != "GRC.ppen" && file != "GRC-Jan2017.ocd" && file != "settings.json").Order(StringComparer.Ordinal).ToArray();
+            return SettingsDescription.Of(openEvent, dialog.CreateRequest());
         }
 
         // Writes a preset with one output of the courses into the user settings.
-        private void WritePreset(string name, string route, RouteSettings settings)
+        // presentation: the end product of the output, or null for PublishedPdf, which a route that draws none leaves out.
+        private void WritePreset(string name, string route, RouteSettings settings, MapPresentation? presentation = null)
         {
             PrintRoute printRoute = openEvent.CreateRunner().FindRoutes(PrintContent.Courses).Single(candidate => candidate.Id == route);
-            PrintAndExportPresets presets = PrintAndExportPresets.ReadFrom(UserSettings.Current);
+            PrintAndExportPresets presets = OpenEvent.Presets;
             presets.Save(new PrintAndExportPreset {
-                Name = name, Outputs = new[] { new RouteUse { Content = PrintContent.Courses, ContentSettings = new ContentSettings(), Destination = printRoute.Destination.Id, Route = route, Settings = settings } },
+                Name = name,
+                Outputs = new[] {
+                    new RouteUse {
+                        Content = PrintContent.Courses, ContentSettings = new ContentSettings(), Presentation = (presentation ?? MapPresentation.PublishedPdf).Key,
+                        Destination = printRoute.Destination.Id, Route = route, Settings = settings,
+                    },
+                },
             });
             presets.WriteTo(UserSettings.Current);
         }
@@ -535,7 +668,7 @@ namespace PurplePenViewModels.Tests
         // A preset as the user settings have it.
         private static PrintAndExportPreset ReadPreset(string name)
         {
-            return PrintAndExportPresets.ReadFrom(UserSettings.Current).FindPresets(PrintContent.Courses).Single(preset => preset.Name == name);
+            return OpenEvent.Presets.FindPresets(PrintContent.Courses).Single(preset => preset.Name == name);
         }
     }
 }

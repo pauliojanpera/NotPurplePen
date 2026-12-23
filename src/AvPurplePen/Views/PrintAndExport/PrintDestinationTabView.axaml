@@ -3,7 +3,8 @@
 
     The tab Destination of the print and export dialog: the presets of the content, and the printer, the files with pages and
     the files with course data that take the content. Below the name of a preset are its outputs. When the selected preset has
-    several, the user selects there the one that the other tabs show.
+    several, the user selects there the one that the other tabs show. Below a destination or a preset that the user cannot select
+    is the reason.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -40,6 +41,11 @@
                            TextWrapping="Wrap"
                            Margin="24,0,0,0"
                            IsVisible="{Binding !HasOutputs}"/>
+                <TextBlock Text="{Binding Obstacle, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                           FontSize="12"
+                           TextWrapping="Wrap"
+                           Margin="24,0,0,0"
+                           IsVisible="{Binding !IsAvailable}"/>
                 <StackPanel Margin="24,0,0,0" IsVisible="{Binding HasOutputs}">
                     <TextBlock Text="{resx:Localize PrintAndExport_shownOutputLabel}" FontSize="12"/>
                     <ItemsControl ItemsSource="{Binding Outputs}">
@@ -57,9 +63,17 @@
             </StackPanel>
         </DataTemplate>
         <DataTemplate x:Key="DestinationTemplate" x:DataType="vm:PrintAndExportOption">
-            <RadioButton GroupName="PrintDestination"
-                         Content="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                         IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
+            <StackPanel>
+                <RadioButton GroupName="PrintDestination"
+                             Content="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                             IsEnabled="{Binding IsAvailable}"
+                             IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
+                <TextBlock Text="{Binding Obstacle, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                           FontSize="12"
+                           TextWrapping="Wrap"
+                           Margin="24,0,0,0"
+                           IsVisible="{Binding !IsAvailable}"/>
+            </StackPanel>
         </DataTemplate>
     </UserControl.Resources>
 
@@ -99,6 +113,9 @@
                                 IsVisible="{Binding HasPreset}"
                                 Command="{Binding DeletePresetCommand}"/>
                     </WrapPanel>
+                    <TextBlock Text="{resx:Localize PrintAndExport_unsavedPresentation}"
+                               TextWrapping="Wrap"
+                               IsVisible="{Binding !HasSavedPresentation}"/>
                 </StackPanel>
             </HeaderedContentControl>
             <HeaderedContentControl Header="{resx:Localize PrintAndExport_printerGroup}"
