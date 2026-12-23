@@ -120,9 +120,6 @@
   <data name="AboutForm_copyrightLabel_Text" xml:space="preserve">
     <value>Copyright © Peter Golde</value>
   </data>
-  <data name="AboutForm_freeLabel_Text" xml:space="preserve">
-    <value>NotPurplePen является открытым ПО и может свободно распространяться</value>
-  </data>
   <data name="AboutForm_disclaimerLabel_Text" xml:space="preserve">
     <value>ЭТО ПРОГРАММНОЕ ОБЕСПЕЧЕНИЕ ПРЕДОСТАВЛЯЕТСЯ ВЛАДЕЛЬЦАМИ АВТОРСКИХ ПРАВ И ДРУГИМИ УЧАСТНИКАМИ "КАК ЕСТЬ", И ЛЮБЫЕ ЯВНЫЕ ИЛИ ПОДРАЗУМЕВАЕМЫЕ ГАРАНТИИ, ВКЛЮЧАЯ, ПОМИМО ПРОЧЕГО, ПОДРАЗУМЕВАЕМЫЕ ГАРАНТИИ ТОВАРНОГО СОСТОЯНИЯ И ПРИГОДНОСТИ ДЛЯ ДОСТИЖЕНИЯ ЛЮБОЙ КОНКРЕТНОЙ ЦЕЛИ, ОТРИЦАЮТСЯ.</value>
   </data>
@@ -130,9 +127,6 @@
     <value>ОК</value>
   </data>
   <data name="InitialScreen_okButton_Text" xml:space="preserve">
-    <value>ОК</value>
-  </data>
-  <data name="LicenseForm_okButton_Text" xml:space="preserve">
     <value>ОК</value>
   </data>
   <data name="MissingFonts_okButton_Text" xml:space="preserve">
@@ -143,9 +137,6 @@
   </data>
   <data name="AboutForm_creditsButton_Text" xml:space="preserve">
     <value>Участники</value>
-  </data>
-  <data name="AboutForm_licenseButton_Text" xml:space="preserve">
-    <value>Открыть полную лицензию</value>
   </data>
   <data name="AboutForm_Text" xml:space="preserve">
     <value>О NotPurplePen</value>

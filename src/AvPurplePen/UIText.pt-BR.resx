@@ -124,9 +124,6 @@
   <data name="AboutForm_copyrightLabel_Text" xml:space="preserve">
     <value>Copyright © de Peter Golde</value>
   </data>
-  <data name="AboutForm_freeLabel_Text" xml:space="preserve">
-    <value>NotPurplePen é um software livre e pode ser copiado e compartilhado</value>
-  </data>
   <data name="AboutForm_disclaimerLabel_Text" xml:space="preserve">
     <value>ESTE SOFTWARE É FORNECIDO PELOS TITULARES DOS DIREITOS AUTORAIS E COLABORADORES "COMO ESTÁ" E QUALQUER GARANTIA EXPRESSA OU IMPLÍCITA, INCLUINDO, MAS NÃO SE LIMITANDO A, GARANTIAS IMPLÍCITAS DE COMERCIALIZAÇÃO E ADEQUAÇÃO A UM DETERMINADO FIM SÃO REJEITADAS.</value>
   </data>
@@ -134,9 +131,6 @@
     <value>Aceitar</value>
   </data>
   <data name="InitialScreen_okButton_Text" xml:space="preserve">
-    <value>Aceitar</value>
-  </data>
-  <data name="LicenseForm_okButton_Text" xml:space="preserve">
     <value>Aceitar</value>
   </data>
   <data name="MissingFonts_okButton_Text" xml:space="preserve">
@@ -147,9 +141,6 @@
   </data>
   <data name="AboutForm_creditsButton_Text" xml:space="preserve">
     <value>Créditos</value>
-  </data>
-  <data name="AboutForm_licenseButton_Text" xml:space="preserve">
-    <value>Visualizar a Licença Completa</value>
   </data>
   <data name="AboutForm_Text" xml:space="preserve">
     <value>Sobre o NotPurplePen</value>
@@ -1475,7 +1466,7 @@
     <value>Abrir um evento existente...</value>
   </data>
   <data name="InitialScreen_label1_Text" xml:space="preserve">
-    <value>NotPurplePen é um software livre e pode ser copiado e compartilhado. O desenvolvimento da NotPurplePen é suportado apenas por suas doações.</value>
+    <value>O desenvolvimento da NotPurplePen é suportado apenas por suas doações.</value>
   </data>
   <data name="InitialScreen_donationLink_Text" xml:space="preserve">
     <value>Fazer uma doação</value>
@@ -1497,12 +1488,6 @@
   </data>
   <data name="LegAssignmentsDialog_Text" xml:space="preserve">
     <value>Atribuições de Pernadas</value>
-  </data>
-  <data name="LicenseForm_bsdLicenseLinkLabel_Text" xml:space="preserve">
-    <value>NotPurplePen é fornecido sob uma licença estilo "BSD".</value>
-  </data>
-  <data name="LicenseForm_Text" xml:space="preserve">
-    <value>Licença NotPurplePen</value>
   </data>
   <data name="LinePropertiesDialog_buttonChangeColor_Text" xml:space="preserve">
     <value> Alterar Cor...</value>

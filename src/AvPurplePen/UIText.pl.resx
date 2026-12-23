@@ -121,16 +121,10 @@
   <data name="IncrementButton" type="System.Resources.ResXNullRef, System.Windows.Forms">
     <value />
   </data>
-  <data name="AboutForm_freeLabel_Text" xml:space="preserve">
-    <value>NotPurplePen jest darmową aplikacją i jako taka może być kopiowany i udostępniany.</value>
-  </data>
   <data name="AboutForm_okButton_Text" xml:space="preserve">
     <value>OK</value>
   </data>
   <data name="InitialScreen_okButton_Text" xml:space="preserve">
-    <value>OK</value>
-  </data>
-  <data name="LicenseForm_okButton_Text" xml:space="preserve">
     <value>OK</value>
   </data>
   <data name="MissingFonts_okButton_Text" xml:space="preserve">
@@ -141,9 +135,6 @@
   </data>
   <data name="AboutForm_creditsButton_Text" xml:space="preserve">
     <value>Podziękowania</value>
-  </data>
-  <data name="AboutForm_licenseButton_Text" xml:space="preserve">
-    <value>Pokaż Licencję</value>
   </data>
   <data name="AboutForm_Text" xml:space="preserve">
     <value>O NotPurplePen</value>
@@ -1277,19 +1268,13 @@
     <value>Otwórz istniejące zawody...</value>
   </data>
   <data name="InitialScreen_label1_Text" xml:space="preserve">
-    <value>NotPurplePen jest darmowym oprogramowaniem i może być kopiowane oraz współdzielone. Rozwój NotPurplePen jest wspierany tylko poprzez Twoje darowizny.</value>
+    <value>Rozwój NotPurplePen jest wspierany tylko poprzez Twoje darowizny.</value>
   </data>
   <data name="InitialScreen_donationLink_Text" xml:space="preserve">
     <value>Przekaż datek</value>
   </data>
   <data name="InitialScreen_Text" xml:space="preserve">
     <value>Witaj w NotPurplePen</value>
-  </data>
-  <data name="LicenseForm_bsdLicenseLinkLabel_Text" xml:space="preserve">
-    <value>NotPurplePen jest wydany na licencji typu "BSD".</value>
-  </data>
-  <data name="LicenseForm_Text" xml:space="preserve">
-    <value>Licencja NotPurplePen</value>
   </data>
   <data name="LinePropertiesDialog_buttonChangeColor_Text" xml:space="preserve">
     <value> Zmień kolor...</value>

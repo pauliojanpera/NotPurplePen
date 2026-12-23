@@ -126,9 +126,6 @@
   <data name="InitialScreen_okButton_Text" xml:space="preserve">
     <value>BAŞ E</value>
   </data>
-  <data name="LicenseForm_okButton_Text" xml:space="preserve">
-    <value>BAŞ E</value>
-  </data>
   <data name="MissingFonts_okButton_Text" xml:space="preserve">
     <value>BAŞ E</value>
   </data>

@@ -121,9 +121,6 @@
   <data name="IncrementButton" type="System.Resources.ResXNullRef, System.Windows.Forms">
     <value />
   </data>
-  <data name="AboutForm_freeLabel_Text" xml:space="preserve">
-    <value>NotPurplePen programvare kan kopieres og deles fritt</value>
-  </data>
   <data name="AboutForm_disclaimerLabel_Text" xml:space="preserve">
     <value>DENNE PROGRAMVAREN ER UTGITT AV RETTIGHETSINNEHAVERE OG BIDRAGSYTERE "SOM DET ER" OG FRASIER SEG ALLE SKREVNE OG USKREVNE GARANTIER, INKLUDERT, MEN IKKE BEGRENSET TIL DETTE ELLER OM PROGRAMVAREN ER BRUKBAR FOR SÆRKILTE FORMÅL</value>
   </data>
@@ -131,9 +128,6 @@
     <value>Greitt</value>
   </data>
   <data name="InitialScreen_okButton_Text" xml:space="preserve">
-    <value>Greitt</value>
-  </data>
-  <data name="LicenseForm_okButton_Text" xml:space="preserve">
     <value>Greitt</value>
   </data>
   <data name="MissingFonts_okButton_Text" xml:space="preserve">
@@ -144,9 +138,6 @@
   </data>
   <data name="AboutForm_creditsButton_Text" xml:space="preserve">
     <value>Bidragsytarar</value>
-  </data>
-  <data name="AboutForm_licenseButton_Text" xml:space="preserve">
-    <value>Sjå heile lisensen</value>
   </data>
   <data name="AboutForm_Text" xml:space="preserve">
     <value>Om NotPurplePen</value>
@@ -1087,12 +1078,6 @@
   </data>
   <data name="InitialScreen_Text" xml:space="preserve">
     <value>Velkommen til NotPurplePen</value>
-  </data>
-  <data name="LicenseForm_bsdLicenseLinkLabel_Text" xml:space="preserve">
-    <value>Purpel Pen er utgitt under "BSD" liknande lisens.</value>
-  </data>
-  <data name="LicenseForm_Text" xml:space="preserve">
-    <value>Lisens for NotPurplePen</value>
   </data>
   <data name="MainFrame_tabPage1_Text" xml:space="preserve">
     <value>Alle poster</value>

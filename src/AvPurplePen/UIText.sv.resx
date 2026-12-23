@@ -124,9 +124,6 @@
   <data name="AboutForm_copyrightLabel_Text" xml:space="preserve">
     <value>Copyright © by Peter Golde</value>
   </data>
-  <data name="AboutForm_freeLabel_Text" xml:space="preserve">
-    <value>NotPurplePen är fri programvara och får spridas och delas.</value>
-  </data>
   <data name="AboutForm_disclaimerLabel_Text" xml:space="preserve">
     <value>DEN HÄR PROGRAMVARAN TILLHANDAHÅLLS AV UPPHOVSRÄTTSINNEHAVARNA OCH MEDARBETARNA "SOM DEN ÄR" OCH FRÅNSÄGER SIG NÅGRA SOM HELST UTTRYCKTA ELLER UNDERFÖRSTÅDDA GARANTIER, INKLUDERANDE, MEN EJ BEGRÄNSAD TILL, DE UNDERFÖRSTÅDDA GARANTIERNA AV SÄLJBARHET OCH LÄMPLIGHET FÖR ETT SÄRSKILT ÄNDAMÅL.</value>
   </data>
@@ -134,9 +131,6 @@
     <value>OK</value>
   </data>
   <data name="InitialScreen_okButton_Text" xml:space="preserve">
-    <value>OK</value>
-  </data>
-  <data name="LicenseForm_okButton_Text" xml:space="preserve">
     <value>OK</value>
   </data>
   <data name="MissingFonts_okButton_Text" xml:space="preserve">
@@ -147,9 +141,6 @@
   </data>
   <data name="AboutForm_creditsButton_Text" xml:space="preserve">
     <value>Tack till</value>
-  </data>
-  <data name="AboutForm_licenseButton_Text" xml:space="preserve">
-    <value>Se hela licensen</value>
   </data>
   <data name="AboutForm_Text" xml:space="preserve">
     <value>Om NotPurplePen</value>
@@ -1496,7 +1487,7 @@
     <value>Öppna en befintlig tävling...</value>
   </data>
   <data name="InitialScreen_label1_Text" xml:space="preserve">
-    <value>NotPurplePen är fri mjukvara och får kopieras och delas. Vidareutvecklingen av NotPurplePen är helt beroende av frivilliga bidrag.</value>
+    <value>Vidareutvecklingen av NotPurplePen är helt beroende av frivilliga bidrag.</value>
   </data>
   <data name="InitialScreen_donationLink_Text" xml:space="preserve">
     <value>Ge ett bidrag</value>
@@ -1518,12 +1509,6 @@
   </data>
   <data name="LegAssignmentsDialog_Text" xml:space="preserve">
     <value>Sträcktilldelning</value>
-  </data>
-  <data name="LicenseForm_bsdLicenseLinkLabel_Text" xml:space="preserve">
-    <value>NotPurplePen tillhandahålls under en "BSD"-liknande licens</value>
-  </data>
-  <data name="LicenseForm_Text" xml:space="preserve">
-    <value>Licens för NotPurplePen</value>
   </data>
   <data name="LinePropertiesDialog_buttonChangeColor_Text" xml:space="preserve">
     <value> Ändra färg...</value>

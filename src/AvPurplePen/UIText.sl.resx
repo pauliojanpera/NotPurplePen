@@ -117,9 +117,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AboutForm_freeLabel_Text" xml:space="preserve">
-    <value>NotPurplePen je brezplačen program, ki se lahko kopira in posreduje.</value>
-  </data>
   <data name="AboutForm_disclaimerLabel_Text" xml:space="preserve">
     <value>THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED</value>
   </data>
@@ -127,9 +124,6 @@
     <value>Potrdi</value>
   </data>
   <data name="InitialScreen_okButton_Text" xml:space="preserve">
-    <value>Potrdi</value>
-  </data>
-  <data name="LicenseForm_okButton_Text" xml:space="preserve">
     <value>Potrdi</value>
   </data>
   <data name="MissingFonts_okButton_Text" xml:space="preserve">
@@ -140,9 +134,6 @@
   </data>
   <data name="AboutForm_creditsButton_Text" xml:space="preserve">
     <value>Zasluge</value>
-  </data>
-  <data name="AboutForm_licenseButton_Text" xml:space="preserve">
-    <value>Oglej si celotno licenco</value>
   </data>
   <data name="AboutForm_Text" xml:space="preserve">
     <value>Vizitka</value>
@@ -1058,12 +1049,6 @@
   </data>
   <data name="InitialScreen_Text" xml:space="preserve">
     <value>Dobrodošli v programu NotPurplePen</value>
-  </data>
-  <data name="LicenseForm_bsdLicenseLinkLabel_Text" xml:space="preserve">
-    <value>NotPurplePen je na voljo z "BSD" uporabniško licenco.</value>
-  </data>
-  <data name="LicenseForm_Text" xml:space="preserve">
-    <value>NotPurplePen licenca</value>
   </data>
   <data name="MainFrame_tabPage1_Text" xml:space="preserve">
     <value>Vse kontrolne točke</value>

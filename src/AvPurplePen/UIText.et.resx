@@ -124,9 +124,6 @@
   <data name="AboutForm_copyrightLabel_Text" xml:space="preserve">
     <value>© Autoriõigused kuuluvad Peter Goldile</value>
   </data>
-  <data name="AboutForm_freeLabel_Text" xml:space="preserve">
-    <value>NotPurplePen on tasuta tarkvara, mida võib kopeerida ja jagada.</value>
-  </data>
   <data name="AboutForm_disclaimerLabel_Text" xml:space="preserve">
     <value>SEE TARKVARA ON JAGATUD AUTORIÕIGUSE OMANIKE JA LEVITAJATE POOLT  "NII NAGU ON" JA OTSESEID EGA KAUDSEID GARANTIISID EI LUBATA.</value>
   </data>
@@ -134,9 +131,6 @@
     <value>OK</value>
   </data>
   <data name="InitialScreen_okButton_Text" xml:space="preserve">
-    <value>OK</value>
-  </data>
-  <data name="LicenseForm_okButton_Text" xml:space="preserve">
     <value>OK</value>
   </data>
   <data name="MissingFonts_okButton_Text" xml:space="preserve">
@@ -147,9 +141,6 @@
   </data>
   <data name="AboutForm_creditsButton_Text" xml:space="preserve">
     <value>Tunnustus</value>
-  </data>
-  <data name="AboutForm_licenseButton_Text" xml:space="preserve">
-    <value>Tutvu põhilitsentsiga</value>
   </data>
   <data name="AboutForm_Text" xml:space="preserve">
     <value>Programmist NotPurplePen</value>
@@ -1476,7 +1467,7 @@
     <value>Ava eksisteeriv võistlus...</value>
   </data>
   <data name="InitialScreen_label1_Text" xml:space="preserve">
-    <value>NotPurplePen (Lilla Pliiats) on tasuta tarkvara ja seda võib levitada. NotPurplePen arendamist saab toetada annetuste kaudu.</value>
+    <value>NotPurplePen arendamist saab toetada annetuste kaudu.</value>
   </data>
   <data name="InitialScreen_donationLink_Text" xml:space="preserve">
     <value>Tee annetus</value>
@@ -1498,12 +1489,6 @@
   </data>
   <data name="LegAssignmentsDialog_Text" xml:space="preserve">
     <value>Vahetuste omistamine</value>
-  </data>
-  <data name="LicenseForm_bsdLicenseLinkLabel_Text" xml:space="preserve">
-    <value>NotPurplePen on välja antud "BSD" litsentsi alusel.</value>
-  </data>
-  <data name="LicenseForm_Text" xml:space="preserve">
-    <value>NotPurplePen litsents</value>
   </data>
   <data name="LinePropertiesDialog_buttonChangeColor_Text" xml:space="preserve">
     <value> Muuda värvi ...</value>

@@ -113,7 +113,7 @@
        'PublishFolderType'" and leaves the file out. Ours (the fonts and symbols.xml from
        PurplePenCore, and the sample event) are looked up next to the assemblies (see
        Util.GetFileInAppDirectory), so send them to Contents/MonoBundle along with the assemblies,
-       keeping their subdirectories. -->
+       keeping their subdirectories. The notice of Purple Pen goes with them. -->
   <Target Name="PlaceMacContentFiles"
           BeforeTargets="_ComputePublishLocation"
           Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'macos'">
@@ -123,7 +123,8 @@
                              Condition="'%(ResolvedFileToPublish.PublishFolderType)' == '' And
                                         ('%(Extension)' == '.ttf' Or '%(Extension)' == '.otf' Or
                                          '%(Extension)' == '.ppen' Or '%(Extension)' == '.ocd' Or
-                                         '%(Filename)%(Extension)' == 'symbols.xml')" />
+                                         '%(Filename)%(Extension)' == 'symbols.xml' Or
+                                         '%(Filename)%(Extension)' == 'PurplePen-NOTICE.txt')" />
     </ItemGroup>
   </Target>
 
@@ -202,6 +203,13 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="..\..\doc\userdocs\Sample\SampleMap.ocd" Link="Samples\SampleMap.ocd">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <!-- The license of Purple Pen asks for its notice in the materials of each copy of the program. -->
+  <ItemGroup>
+    <None Include="..\..\PurplePen-NOTICE.txt" Link="PurplePen-NOTICE.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>

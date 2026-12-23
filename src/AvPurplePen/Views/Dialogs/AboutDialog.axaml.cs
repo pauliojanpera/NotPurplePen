@@ -1,7 +1,7 @@
 // AboutDialog.axaml.cs
 //
 // Code-behind for the About dialog. Handles button clicks for
-// License, Credits, and OK. The DataContext (AboutDialogViewModel)
+// Credits and OK. The DataContext (AboutDialogViewModel)
 // is set by the caller before showing the dialog.
 //
 // Migrated from WinForms PurplePen/AboutForm.cs.
@@ -15,7 +15,6 @@ using Avalonia.Interactivity;
 using AvUtil;
 using PurplePen;
 using PurplePen.MapModel;
-using PurplePen.ViewModels;
 using SkiaSharp;
 
 namespace AvPurplePen.Views
@@ -32,14 +31,6 @@ namespace AvPurplePen.Views
         public AboutDialog()
         {
             InitializeComponent();
-        }
-
-        /// <summary>
-        /// Opens the license dialog.
-        /// </summary>
-        private async void LicenseButton_Click(object? sender, RoutedEventArgs e)
-        {
-            await PurplePen.Services.DialogService.ShowDialogAsync(new LicenseDialogViewModel());
         }
 
         /// <summary>
