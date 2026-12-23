@@ -215,7 +215,7 @@ namespace PurplePen
                     colors = (use == InkUse.Lines) ? points : lines;
                     count = CountColors(symdef, InkUse.Points | InkUse.Lines);
                 }
-                if (count == 1 && fillOfLine.Count > 0)
+                if (count == 1 && !symdef.ContainingMap.AllColors.Any(symdef.IsFillOfLine))
                     colors = colors.Concat(fillOfLine).ToList();        // The edges of a line, or its fill, as a definition of their own.
                 if (colors.Count == 0)
                     colors = areas;
