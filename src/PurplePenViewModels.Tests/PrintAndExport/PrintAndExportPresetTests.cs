@@ -73,7 +73,7 @@ namespace PurplePenViewModels.Tests
         public void SettingsFileHasIdentifiers()
         {
             SaveAndRestart(CreatePreset("Web", CreateUse("image-file", new RouteSettings { ImageFormat = BitmapCreationSettings.BitmapKind.Png, Folder = OutputFolder.MapFile })));
-            JsonNode output = UserSettings.Current.PrintAndExportPresets[0]!["Outputs"]![0]!;
+            JsonNode output = UserSettings.Current.EndProductPresets[0]!["Outputs"]![0]!;
             Assert.That(output["Content"]!.GetValue<string>(), Is.EqualTo("courses"));
             Assert.That(output["Destination"]!.GetValue<string>(), Is.EqualTo("file:image"));
             Assert.That(output["Route"]!.GetValue<string>(), Is.EqualTo("image-file"));
@@ -95,11 +95,11 @@ namespace PurplePenViewModels.Tests
         {
             PrintAndExportPreset readable = CreatePreset("Readable", CreateUse("pdf-file"));
             SaveAndRestart(readable);
-            ((JsonArray)UserSettings.Current.PrintAndExportPresets).Insert(0, JsonNode.Parse(unreadable));
+            ((JsonArray)UserSettings.Current.EndProductPresets).Insert(0, JsonNode.Parse(unreadable));
 
             PrintAndExportPresets presets = SaveAndRestart(CreatePreset("Later", CreateUse("svg-file")));
             Assert.That(presets.FindPresets(PrintContent.Courses).Select(preset => preset.Key), Is.EqualTo(new[] { "application:publish", "user:Readable", "user:Later" }));
-            Assert.That(JsonNode.DeepEquals(UserSettings.Current.PrintAndExportPresets[0], JsonNode.Parse(unreadable)), Is.True);
+            Assert.That(JsonNode.DeepEquals(UserSettings.Current.EndProductPresets[0], JsonNode.Parse(unreadable)), Is.True);
         }
 
         /// <summary>A setting that another version wrote and this one does not know stays in the file while the user does not save that preset.</summary>
@@ -107,29 +107,40 @@ namespace PurplePenViewModels.Tests
         public void UnknownSettingStaysInTheSettings()
         {
             SaveAndRestart(CreatePreset("Newer", CreateUse("pdf-file")));
-            UserSettings.Current.PrintAndExportPresets[0]!["Outputs"]![0]!["Settings"]!["Rendering"] = "plate";
+            UserSettings.Current.EndProductPresets[0]!["Outputs"]![0]!["Settings"]!["Rendering"] = "plate";
             SaveAndRestart(CreatePreset("Later", CreateUse("svg-file")));
-            Assert.That(UserSettings.Current.PrintAndExportPresets[0]!["Outputs"]![0]!["Settings"]!["Rendering"]!.GetValue<string>(), Is.EqualTo("plate"));
+            Assert.That(UserSettings.Current.EndProductPresets[0]!["Outputs"]![0]!["Settings"]!["Rendering"]!.GetValue<string>(), Is.EqualTo("plate"));
         }
 
-        /// <summary>The target folder of the dialog that published the courses moves to the preset, once.</summary>
+        /// <summary>The preset that publishes the courses goes to the folder Print/System beside the folder of the event, and each of its outputs has an end product of the application.</summary>
         [Test]
-        public void TargetFolderOfTheOldDialogMovesToThePreset()
+        public void PublishingIsThePresetOfTheApplication()
         {
-            string defaultFolder = Path.Combine("..", "Print", "System");
-            Assert.That(DescribeFolder(FindPublish(SaveAndRestart())), Is.EqualTo((OutputFolder.EventFile, "", defaultFolder)));
+            PrintAndExportPreset publishing = OpenEvent.Presets.FindPresets(PrintContent.Courses).Single();
+            Assert.That((publishing.Key, publishing.DisplayName, publishing.HasAllControls), Is.EqualTo(("application:publish", MiscText.PublishingPresetName, true)));
+            Assert.That(publishing.Outputs.Select(output => (output.Route, output.Presentation)), Is.EqualTo(new[] { ("image-file", "application:published-image"), ("pdf-file", "application:published-pdf") }));
+            Assert.That(publishing.Outputs.Select(output => (output.Settings.Folder, output.Settings.Subfolder)), Is.All.EqualTo(((OutputFolder?)OutputFolder.EventFile, Path.Combine("..", "Print", "System"))));
+            Assert.That(runner.CreateRequests(publishing, SelectCourse("Course 1"), OpenEvent.Presentations).Select(request => request.Presentation), Is.EqualTo(new[] { MapPresentation.PublishedImage, MapPresentation.PublishedPdf }));
+        }
 
-            UserSettings.Current.PublishTargetFolder = "../Maps";
-            PrintAndExportPresets presets = SaveAndRestart();
-            Assert.That(DescribeFolder(FindPublish(presets)), Is.EqualTo((OutputFolder.EventFile, "", "../Maps")));
-            Assert.That(UserSettings.Current.PublishTargetFolder, Is.Null);
-
-            presets.Delete(FindPublish(presets));
-            presets.WriteTo(UserSettings.Current);
-            Assert.That(DescribeFolder(FindPublish(SaveAndRestart())), Is.EqualTo((OutputFolder.EventFile, "", defaultFolder)), "the user has restored the preset");
-
-            UserSettings.Current.PublishTargetFolder = openEvent.Folder;
-            Assert.That(DescribeFolder(FindPublish(SaveAndRestart())), Is.EqualTo((OutputFolder.Other, openEvent.Folder, "")));
+        /// <summary>
+        /// A preset cannot be made when its destination is not here, when its end product is not there any more, and when its route cannot draw
+        /// the end product as the user has changed it.
+        /// </summary>
+        [Test]
+        public void ObstacleOfAPresetTellsWhyItCannotBeMade()
+        {
+            MapPresentation eveningMap = new MapPresentation { Name = "Evening map", Colorants = PresentationColorants.Cmyk };
+            RouteUse use = CreateUse("pdf-file", presentation: eveningMap);
+            Assert.That(runner.DescribeObstacle(use, OpenEvent.Presentations), Is.EqualTo(string.Format(MiscText.EndProductIsMissing, "Evening map")));
+            OpenEvent.Save(eveningMap);
+            Assert.That(runner.DescribeObstacle(use, OpenEvent.Presentations), Is.Null);
+            OpenEvent.Save(eveningMap with { Rasterizer = PresentationRasterizer.NotPurplePen });
+            Assert.That(runner.DescribeObstacle(use, OpenEvent.Presentations), Is.EqualTo(MiscText.RouteTakesNoReducedEndProduct));
+            Assert.That(runner.DescribeObstacle(CreateUse("separated-tiff-file", presentation: eveningMap), OpenEvent.Presentations), Is.Null);
+            Assert.That(runner.DescribeObstacle(CreateUse("gpx-file"), OpenEvent.Presentations), Is.Null);
+            use.Destination = "queue:maps";
+            Assert.That(runner.DescribeObstacle(use, OpenEvent.Presentations), Is.EqualTo(string.Format(MiscText.DestinationIsMissing, "queue:maps")));
         }
 
         /// <summary>An output whose route there is no more goes on the first route to its destination, with its settings.</summary>
@@ -141,7 +152,7 @@ namespace PurplePenViewModels.Tests
             PrintAndExportPreset preset = SaveAndRestart(CreatePreset("Old", use)).FindPresets(PrintContent.Courses)[1];
 
             Assert.That(runner.FindRoute(preset.Outputs[0]).Id, Is.EqualTo("pdf-file"));
-            PrintAndExportResult result = (await runner.RunAsync(runner.CreateRequests(preset, SelectCourse("Course 1")))).Single();
+            PrintAndExportResult result = (await runner.RunAsync(runner.CreateRequests(preset, SelectCourse("Course 1"), OpenEvent.Presentations))).Single();
             Assert.That(result.Error, Is.Null);
             Assert.That(result.Files.Select(Path.GetFileName), Is.EqualTo(new[] { "p-Course 1.pdf" }));
 
@@ -149,15 +160,19 @@ namespace PurplePenViewModels.Tests
             Assert.That(runner.FindRoute(use), Is.Null);
         }
 
-        /// <summary>A preset runs from the core: its outputs have the same courses, and a file has the name that the open event gives.</summary>
+        /// <summary>
+        /// A preset runs from the core: its outputs have the same courses, each has its end product as it is saved, and a file has the name that
+        /// the open event gives.
+        /// </summary>
         [Test]
         public async Task PresetRunsWithTheCoursesOfTheEvent()
         {
-            RouteUse image = CreateUse("image-file", new RouteSettings { ImageResolution = 40, Subfolder = "web" });
-            image.ContentSettings.BaseMap = false;
+            RouteUse image = CreateUse("image-file", new RouteSettings { ImageResolution = 40, Subfolder = "web" }, presentation: MapPresentation.PublishedImage);
             PrintAndExportPreset preset = SaveAndRestart(CreatePreset("Race day", CreateUse("pdf-file", new RouteSettings { HasEventSubfolder = true }), image, CreateUse("iof-xml-file"))).FindPresets(PrintContent.Courses)[1];
-            IReadOnlyList<PrintAndExportRequest> requests = runner.CreateRequests(preset, SelectCourse("Course 1"));
-            Assert.That(requests.Select(request => request.ContentSettings.BaseMap), Is.EqualTo(new[] { true, false, true }));
+            MapPresentation withoutTheMap = MapPresentation.PublishedImage with { HasBaseMap = false };
+            OpenEvent.Save(withoutTheMap);
+            IReadOnlyList<PrintAndExportRequest> requests = runner.CreateRequests(preset, SelectCourse("Course 1"), OpenEvent.Presentations);
+            Assert.That(requests.Select(request => request.Presentation), Is.EqualTo(new[] { MapPresentation.PublishedPdf, withoutTheMap, null }));
 
             IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(requests);
             Assert.That(results.Select(result => result.Error), Has.All.Null);
@@ -169,11 +184,13 @@ namespace PurplePenViewModels.Tests
         // Creates a use of a route.
         // route: the identifier of the route.
         // settings: the settings that are not the defaults of the route.
-        private RouteUse CreateUse(string route, RouteSettings? settings = null, PrintContent content = PrintContent.Courses)
+        // presentation: the end product, or null for PublishedPdf, which a route that draws none leaves out.
+        private RouteUse CreateUse(string route, RouteSettings? settings = null, PrintContent content = PrintContent.Courses, MapPresentation? presentation = null)
         {
             PrintRoute printRoute = runner.FindRoutes(content).Single(candidate => candidate.Id == route);
             return RouteUse.Of(new PrintAndExportRequest {
-                Content = content, Destination = printRoute.Destination.Id, Route = route, RouteSettings = runner.CompleteSettings(printRoute, settings ?? new RouteSettings()),
+                Content = content, Presentation = printRoute.Template.DrawsPresentation ? presentation ?? MapPresentation.PublishedPdf : null,
+                Destination = printRoute.Destination.Id, Route = route, RouteSettings = runner.CompleteSettings(printRoute, settings ?? new RouteSettings()),
             });
         }
 
@@ -187,28 +204,16 @@ namespace PurplePenViewModels.Tests
             return CourseSelection.Of(openEvent.Controller.GetEventDB(), new[] { openEvent.FindCourse(name) });
         }
 
-        private static PrintAndExportPreset FindPublish(PrintAndExportPresets presets)
-        {
-            return presets.FindPresets(PrintContent.Courses).Single(preset => preset.Id == PrintAndExportPreset.PublishId);
-        }
-
-        // The folder of the first output of a preset.
-        private static (OutputFolder? Folder, string OtherFolder, string Subfolder) DescribeFolder(PrintAndExportPreset preset)
-        {
-            RouteSettings settings = preset.Outputs[0].Settings;
-            return (settings.Folder, settings.OtherFolder, settings.Subfolder);
-        }
-
         // Saves presets into the file of the user settings, and reads the presets as the application does after a restart.
         private PrintAndExportPresets SaveAndRestart(params PrintAndExportPreset[] newPresets)
         {
-            PrintAndExportPresets presets = PrintAndExportPresets.ReadFrom(UserSettings.Current);
+            PrintAndExportPresets presets = OpenEvent.Presets;
             foreach (PrintAndExportPreset preset in newPresets)
                 presets.Save(preset);
             presets.WriteTo(UserSettings.Current);
             UserSettings.Current.Save();
             openEvent.RestartUserSettings();
-            return PrintAndExportPresets.ReadFrom(UserSettings.Current);
+            return OpenEvent.Presets;
         }
     }
 }

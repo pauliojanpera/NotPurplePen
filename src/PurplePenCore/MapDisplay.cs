@@ -62,17 +62,6 @@ namespace PurplePen
 
     public delegate void MapDisplayChanged();
 
-    public enum ColorModel { RGB, CMYK };
-
-    public static class ColorModelExtensions
-    {
-        // The conversion of the CMYK values of the colors in a color model: that of the paper in CMYK, and that of the display in RGB.
-        public static IColorConverter GetColorConverter(this ColorModel colorModel)
-        {
-            return (colorModel == ColorModel.CMYK) ? PaperColorConverter.Instance : DisplayColorConverter.Instance;
-        }
-    }
-
     // The layers a MapDisplay draws a page in, from the bottom up, which are slices of its palette stack: the background map
     // up to the place of the course (MapDisplay.PlaceOfCourse), the lower palette colors of the course, the rest of the
     // background map, and the rest of the course. Without a place of the course, the first is the whole background map and

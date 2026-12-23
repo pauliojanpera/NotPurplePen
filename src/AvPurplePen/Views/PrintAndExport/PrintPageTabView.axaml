@@ -1,8 +1,7 @@
 <!--
     PrintPageTabView.axaml
 
-    The tab Page of the print and export dialog: a print area that is larger than a page, the rotation, and the paper of
-    the descriptions and of the punch cards.
+    The tab Page of the print and export dialog: the paper of the control descriptions and of the punch cards.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -21,45 +20,17 @@
     </Design.DataContext>
 
     <ScrollViewer>
-        <StackPanel Spacing="12">
-
-            <!-- "If the print area is too large to fit on one page:" -->
-            <StackPanel Spacing="6" IsVisible="{Binding HasPrintAreaChoice}">
-                <TextBlock Text="{resx:Localize PrintAndExport_coursePaperInfo}"
-                           TextWrapping="Wrap"
-                           Margin="0,0,0,6"/>
-                <TextBlock Text="{resx:Localize PrintCourses_labelAppearanceInfo_Text}"
-                           TextWrapping="Wrap"/>
-                <ComboBox x:Name="printAreaComboBox"
-                          MinWidth="240"
-                          IsEnabled="{Binding IsPrintAreaChoiceEnabled}"
-                          SelectedIndex="{Binding PrintAreaIndex, Mode=TwoWay}">
-                    <ComboBoxItem Content="{resx:Localize PrintCourses_comboBoxMultiPage_Items}"/>
-                    <ComboBoxItem Content="{resx:Localize PrintCourses_comboBoxMultiPage_Items1}"/>
-                </ComboBox>
-            </StackPanel>
-
-            <StackPanel Spacing="6" IsVisible="{Binding HasRotationChoice}">
-                <TextBlock Text="{resx:Localize PrintAndExport_imagePageInfo}"
-                           TextWrapping="Wrap"
-                           Margin="0,0,0,6"/>
-                <CheckBox x:Name="autoRotateCheckBox"
-                          Content="{resx:Localize PrintAndExport_autoRotateCheckBox}"
-                          IsChecked="{Binding AutoRotate, Mode=TwoWay}"/>
-            </StackPanel>
-
-            <views:PaperSizeControl x:Name="paperSizeControl"
-                                    HorizontalAlignment="Left"
-                                    IsVisible="{Binding HasPaperChoice}"
-                                    SeparateMargins="True"
-                                    PaperWidth="{Binding Paper.PaperWidth, Mode=TwoWay}"
-                                    PaperHeight="{Binding Paper.PaperHeight, Mode=TwoWay}"
-                                    PaperMarginTop="{Binding Paper.PaperMarginTop, Mode=TwoWay}"
-                                    PaperMarginBottom="{Binding Paper.PaperMarginBottom, Mode=TwoWay}"
-                                    PaperMarginLeft="{Binding Paper.PaperMarginLeft, Mode=TwoWay}"
-                                    PaperMarginRight="{Binding Paper.PaperMarginRight, Mode=TwoWay}"
-                                    Landscape="{Binding Paper.Landscape, Mode=TwoWay}"/>
-        </StackPanel>
+        <views:PaperSizeControl x:Name="paperSizeControl"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Top"
+                                SeparateMargins="True"
+                                PaperWidth="{Binding Paper.PaperWidth, Mode=TwoWay}"
+                                PaperHeight="{Binding Paper.PaperHeight, Mode=TwoWay}"
+                                PaperMarginTop="{Binding Paper.PaperMarginTop, Mode=TwoWay}"
+                                PaperMarginBottom="{Binding Paper.PaperMarginBottom, Mode=TwoWay}"
+                                PaperMarginLeft="{Binding Paper.PaperMarginLeft, Mode=TwoWay}"
+                                PaperMarginRight="{Binding Paper.PaperMarginRight, Mode=TwoWay}"
+                                Landscape="{Binding Paper.Landscape, Mode=TwoWay}"/>
     </ScrollViewer>
 
 </UserControl>

@@ -3561,12 +3561,6 @@ Afin d'imprimer des cartes de compétition, nous vous suggérons d'exporter les 
   <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
     <value>Créer des fichiers S_VG...</value>
   </data>
-  <data name="CreateSvgCourses_Text" xml:space="preserve">
-    <value>Créer des fichiers SVG</value>
-  </data>
-  <data name="CreateSvgCourses_specialOptionsGroupBox_Text" xml:space="preserve">
-    <value>Options spéciales</value>
-  </data>
   <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
     <value>Bitmaps de la carte :</value>
   </data>
@@ -3593,8 +3587,5 @@ Afin d'imprimer des cartes de compétition, nous vous suggérons d'exporter les 
   </data>
   <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
     <value>Écrire le contenu des cartes dans les fichiers</value>
-  </data>
-  <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
-    <value>Sélectionner un répertoire pour les fichiers SVG</value>
   </data>
 </root>

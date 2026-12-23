@@ -30,10 +30,16 @@
                     <StackPanel Spacing="2">
                         <RadioButton GroupName="PrintRoute"
                                      Content="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                     IsEnabled="{Binding IsAvailable}"
                                      IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
                         <TextBlock Text="{Binding Description, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
                                    TextWrapping="Wrap"
                                    Margin="24,0,0,0"/>
+                        <TextBlock Text="{Binding Obstacle, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   Margin="24,0,0,0"
+                                   IsVisible="{Binding !IsAvailable}"/>
                     </StackPanel>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>

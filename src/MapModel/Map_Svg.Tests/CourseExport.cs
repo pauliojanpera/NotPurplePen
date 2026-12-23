@@ -109,9 +109,10 @@ namespace Map_Svg.Tests
         // drawAreaPatternsAndDashesAsSeparateShapes: whether every area pattern is drawn as separate shapes, element by element,
         // and every dashed line dash by dash, rather than as a pattern fill and a dash pattern.
         // compress: whether the files are written gzip-compressed, as .svgz.
+        // turnsWidePage: whether the end product turns a page that is wider than it is tall to portrait.
         public static CourseSvgSettings Export(LoadedEvent loadedEvent, string name, Id<Course>[] courseIds,
                                                CoursePdfSettings.PdfFileCreation fileCreation = CoursePdfSettings.PdfFileCreation.FilePerCoursePart,
-                                               bool drawAreaPatternsAndDashesAsSeparateShapes = false, bool compress = false)
+                                               bool drawAreaPatternsAndDashesAsSeparateShapes = false, bool compress = false, bool turnsWidePage = false)
         {
             string directory = Path.Combine(Path.GetTempPath(), "svg-export-tests-" + Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture), name);
             if (Directory.Exists(directory))
@@ -122,11 +123,11 @@ namespace Map_Svg.Tests
                 courseIds = new Id<Course>[] { Id<Course>.None }.Concat(QueryEvent.SortedCourseIds(loadedEvent.Controller.GetEventDB(), true)).ToArray();
 
             CourseSvgSettings settings = new CourseSvgSettings {
-                mapDirectory = false, fileDirectory = false, outputDirectory = directory,
-                CourseIds = courseIds, AllCourses = false, ShowProgressDialog = false, Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = false },
+                outputDirectory = directory, CourseIds = courseIds, AllCourses = false, ShowProgressDialog = false, Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = false, TurnsWidePage = turnsWidePage },
                 FileCreation = fileCreation, DrawAreaPatternsAndDashesAsSeparateShapes = drawAreaPatternsAndDashesAsSeparateShapes, Compress = compress,
             };
-            Assert.IsTrue(loadedEvent.Controller.CreateCourseSvgs(settings), "exports: " + string.Join(" ", loadedEvent.Messages));
+            Controller controller = loadedEvent.Controller;
+            new CourseSvg(controller.GetEventDB(), loadedEvent.SymbolDB, controller, controller.MapDisplay, settings, controller.GetCourseAppearance()).CreateSvgs();
             return settings;
         }
 

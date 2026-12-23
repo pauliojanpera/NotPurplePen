@@ -198,37 +198,6 @@ namespace AvPurplePen.Views
         }
 
         /// <summary>
-        /// Get or set whether all courses (other than All Controls) are selected.
-        /// Only use when ShowCourseParts is false.
-        /// </summary>
-        public bool AllCoursesSelected
-        {
-            get
-            {
-                Debug.Assert(!ShowCourseParts);
-                List<Id<Course>> selectedCourseIds = SelectedCourses.ToList();
-                selectedCourseIds.Remove(Id<Course>.None);
-                return EventDB != null && selectedCourseIds.Count == EventDB.AllCourseIds.Count;
-            }
-            set
-            {
-                Debug.Assert(!ShowCourseParts);
-
-                List<Id<Course>> selectedCourseIds = SelectedCourses.ToList();
-                bool allControls = selectedCourseIds.Contains(Id<Course>.None);
-                selectedCourseIds.Clear();
-                if (allControls)
-                    selectedCourseIds.Add(Id<Course>.None);
-
-                if (value && EventDB != null) {
-                    selectedCourseIds.AddRange(EventDB.AllCourseIds);
-                }
-
-                SelectedCourses = selectedCourseIds.ToArray();
-            }
-        }
-
-        /// <summary>
         /// Get or set the selected course designators. This is the primary way
         /// to read/write the selection, supporting both courses and course parts.
         /// </summary>

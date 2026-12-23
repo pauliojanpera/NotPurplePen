@@ -30,7 +30,7 @@
         <vm:MapPresentationDialogViewModel/>
     </Design.DataContext>
 
-    <DockPanel Margin="12">
+    <DockPanel Margin="12" IsEnabled="{Binding !IsBlocked}">
 
         <!-- An end product of the user can be deleted, and one of the application can be made again as the application has it. -->
         <UniformGrid DockPanel.Dock="Bottom"
@@ -84,7 +84,7 @@
                            Text="{resx:Localize MapPresentationDialog_nameIsUsed}"/>
             </Grid>
 
-            <Grid ColumnDefinitions="110,120,120,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+            <Grid ColumnDefinitions="110,120,120,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
 
                 <!-- The medium -->
                 <TextBlock Grid.Row="0" Grid.Column="0"
@@ -156,6 +156,10 @@
                           Grid.Row="4" Grid.Column="2" Grid.ColumnSpan="2"
                           Content="{resx:Localize MapPresentationDialog_controlDescriptionsCheckBox_Text}"
                           IsChecked="{Binding HasControlDescriptions, Mode=TwoWay}"/>
+                <CheckBox x:Name="mapExchangesCheckBox"
+                          Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="3"
+                          Content="{resx:Localize MapPresentationDialog_mapExchangesCheckBox_Text}"
+                          IsChecked="{Binding HasMapExchangesOnOneMap, Mode=TwoWay}"/>
             </Grid>
 
             <!-- The page -->

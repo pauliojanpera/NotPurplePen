@@ -3533,12 +3533,6 @@ Võisluste jaoks on soovitav eksportida radade failid OCADi formaati (menüüst 
   <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
     <value>Salvesta S_VG failid...</value>
   </data>
-  <data name="CreateSvgCourses_Text" xml:space="preserve">
-    <value>Salvesta SVG failid</value>
-  </data>
-  <data name="CreateSvgCourses_specialOptionsGroupBox_Text" xml:space="preserve">
-    <value>Eriseaded</value>
-  </data>
   <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
     <value>Rasterpildid kaardil:</value>
   </data>
@@ -3565,8 +3559,5 @@ Võisluste jaoks on soovitav eksportida radade failid OCADi formaati (menüüst 
   </data>
   <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
     <value>Kirjuta kaartide sisu failidesse</value>
-  </data>
-  <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
-    <value>Vali kaust SVG failide jaoks</value>
   </data>
 </root>

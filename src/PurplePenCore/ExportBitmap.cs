@@ -120,24 +120,22 @@ namespace PurplePen
             CreateBitmap(fileName, rect, imageFormat, dpi, mapperForWorldFile);
         }
 
-        // The most samples across and down that the reader of the print queue of orienteering-tools takes in a TIFF.
-        public const int MaxTiffWidth = 9984;
-        public const int MaxTiffHeight = 9472;
+        // The TIFFs that the reader of the print queue of orienteering-tools takes: their samples to an inch, and the most samples
+        // across and down.
+        public const int QueueSamplesPerInchAcross = 1200, QueueSamplesPerInchDown = 600;
+        public const int MaxQueueTiffWidth = 9984;
+        public const int MaxQueueTiffHeight = 9472;
 
         // Create a TIFF of the colorant separations of the process colorants of the mapDisplay supplied at construction, 1
-        // bit to a sample at 1200 × 600 samples to an inch (SeparatedTiffWriter), on the four-color route (FourColorRoute),
-        // which draws with laser printing. If mapperForWorldFile is not null and real world coords are defined, also create
-        // a world file.
-        public void CreateSeparatedTiff(string fileName, RectangleF rect, CoordinateMapper mapperForWorldFile, float scaleRatio = 1.0F)
+        // bit to a sample (SeparatedTiffWriter), on the four-color route (FourColorRoute), which draws with laser printing. Its
+        // samples are those that a target device gets. If mapperForWorldFile is not null and real world coords are defined, also
+        // create a world file.
+        public void CreateSeparatedTiff(string fileName, RectangleF rect, DeviceProfile targetDevice, CoordinateMapper mapperForWorldFile, float scaleRatio = 1.0F)
         {
             bool rotate = mapDisplay.Drawing.Presentation.IsTurned(rect);
-            string tooLarge = DescribeTooLargeTiff(rect, scaleRatio, rotate);
-            if (tooLarge != null)
-                throw new ApplicationException(tooLarge);
-
-            Size size = FourColorRoute.GetPageSize(DeviceProfile.Default, rect, scaleRatio, rotate);
-            FourColorRoute route = new FourColorRoute(mapDisplay, DeviceProfile.Default, rect, scaleRatio, rotate);
-            SeparatedTiffWriter tiff = new SeparatedTiffWriter(size.Width, size.Height);
+            Size size = FourColorRoute.GetPageSize(targetDevice, rect, scaleRatio, rotate);
+            FourColorRoute route = new FourColorRoute(mapDisplay, targetDevice, rect, scaleRatio, rotate);
+            SeparatedTiffWriter tiff = new SeparatedTiffWriter(size.Width, size.Height, targetDevice.SamplesPerInchAcross, targetDevice.SamplesPerInchDown);
             route.Reduce(new Rectangle(new Point(0, 0), size), (band, bits) => {
                 foreach (byte[][] row in bits) {
                     for (int plane = 0; plane < row.Length; ++plane)
@@ -157,25 +155,36 @@ namespace PurplePen
             }
         }
 
+        // Tell why the reader of the print queue does not take the TIFFs of a target device, or null when it takes those that are not
+        // too large.
+        // targetDevice: the target device.
+        public static string DescribeOtherResolution(DeviceProfile targetDevice)
+        {
+            bool isTaken = targetDevice.SamplesPerInchAcross == QueueSamplesPerInchAcross && targetDevice.SamplesPerInchDown == QueueSamplesPerInchDown;
+            return isTaken ? null : string.Format(MiscText.TiffHasOtherResolution, targetDevice.Name, targetDevice.SamplesPerInchAcross, targetDevice.SamplesPerInchDown,
+                                                  QueueSamplesPerInchAcross, QueueSamplesPerInchDown);
+        }
+
         // Tell why a TIFF of a rectangle of the map is larger than the reader of the print queue takes, or null when it takes the
         // TIFF.
         // rect: the rectangle.
+        // targetDevice: the target device.
         // scaleRatio: the ratio of the print scale to the map scale.
         // isTurned: whether the page is turned a quarter turn.
-        public static string DescribeTooLargeTiff(RectangleF rect, float scaleRatio, bool isTurned)
+        public static string DescribeTooLargeTiff(RectangleF rect, DeviceProfile targetDevice, float scaleRatio, bool isTurned)
         {
-            Size size = FourColorRoute.GetPageSize(DeviceProfile.Default, rect, scaleRatio, isTurned);
+            Size size = FourColorRoute.GetPageSize(targetDevice, rect, scaleRatio, isTurned);
             if (IsTiffSizeTaken(size))
                 return null;
-            bool fitsTurned = !isTurned && IsTiffSizeTaken(FourColorRoute.GetPageSize(DeviceProfile.Default, rect, scaleRatio, true));
-            return string.Format(fitsTurned ? MiscText.TiffTooLargeUnlessTurned : MiscText.TiffTooLarge, size.Width, size.Height, MaxTiffWidth, MaxTiffHeight);
+            bool fitsTurned = !isTurned && IsTiffSizeTaken(FourColorRoute.GetPageSize(targetDevice, rect, scaleRatio, true));
+            return string.Format(fitsTurned ? MiscText.TiffTooLargeUnlessTurned : MiscText.TiffTooLarge, size.Width, size.Height, MaxQueueTiffWidth, MaxQueueTiffHeight);
         }
 
         // Does the reader of the print queue take a TIFF of a size?
         // size: the size, in samples.
         private static bool IsTiffSizeTaken(Size size)
         {
-            return size.Width <= MaxTiffWidth && size.Height <= MaxTiffHeight;
+            return size.Width <= MaxQueueTiffWidth && size.Height <= MaxQueueTiffHeight;
         }
 
         // Get the file extension for a world file.

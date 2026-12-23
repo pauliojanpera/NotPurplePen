@@ -30,13 +30,8 @@ namespace PurplePen.ViewModels
         /// <param name="dialog">The dialog.</param>
         internal ExportFormatTabViewModel(PrintAndExportDialogViewModel dialog) : base(dialog, "formatTab")
         {
-            // The formats and the resolutions are the ones of the dialogs of the images and of the map files.
-            ImageFormats = new CreateImageFilesDialogViewModel().AvailableFileFormats.Where(option => option.Kind != BitmapCreationSettings.BitmapKind.Tiff).ToArray();
-            ImageResolutions = new CreateImageFilesDialogViewModel().DpiOptions;
             MapDisplay? mapDisplay = dialog.Controller?.MapDisplay;
-            MapFileFormats = new CreateOcadFilesDialogViewModel {
-                RestrictToFormat = (mapDisplay?.MapType == MapType.OCAD) ? mapDisplay.MapVersion.kind : MapFileFormatKind.None,
-            }.AvailableFileFormats;
+            MapFileFormats = FileFormatOption.CreateAll((mapDisplay?.MapType == MapType.OCAD) ? mapDisplay.MapVersion.kind : MapFileFormatKind.None);
         }
 
         /// <inheritdoc/>
@@ -48,7 +43,7 @@ namespace PurplePen.ViewModels
         public bool HasImageChoices => Settings.ImageFormat != null;
 
         /// <summary>The formats of the images.</summary>
-        public IReadOnlyList<BitmapKindOption> ImageFormats { get; }
+        public IReadOnlyList<BitmapKindOption> ImageFormats => BitmapKindOption.All;
 
         /// <summary>The format of the images.</summary>
         public BitmapKindOption? ImageFormat
@@ -62,7 +57,7 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>Some resolutions, in pixels to an inch.</summary>
-        public IReadOnlyList<string> ImageResolutions { get; }
+        public IReadOnlyList<string> ImageResolutions { get; } = new[] { "100", "150", "200", "300", "400", "500", "600" };
 
         /// <summary>The resolution of the images as the user writes it. A text that is no resolution gives the default one.</summary>
         public string ImageResolutionText
