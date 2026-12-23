@@ -15,9 +15,9 @@ ticket under way.
   features of its own. The largest of them is the SVG export. Upstream may not be built under Purple Pen's name, so
   the fork has an identity of its own.
 - **What ships.** The fork's packages for Windows, Linux and macOS are at <https://pauliojanpera.github.io/NotPurplePen/>.
-  They hold the Avalonia application, AvPurplePen, and PdfConverter, and nothing else. The WinForms application in
-  `src/PurplePen`, which upstream ships, is compiled but not shipped. So a feature must be in the Avalonia application
-  to reach a user.
+  They hold the Avalonia application, AvPurplePen, and PdfConverter, and nothing else. The WinForms application of
+  upstream, `src/PurplePen`, is not in `dev`: only `base` and `basewithfixes` have it. So a feature must be in the
+  Avalonia application to reach a user.
 
 ## What it consists of
 
@@ -28,15 +28,15 @@ The code is in `src`. `PPen.slnx` is the solution.
 | `AvPurplePen` | The Avalonia application: its views (AXAML), its platform code, and its strings, `UIText.resx` and a satellite `UIText.<language>.resx` for each language. |
 | `PurplePenViewModels` | The view models of the Avalonia application. They do not depend on the UI. |
 | `PurplePenCore` | The logic of the application: `Controller`, `EventDB` (the course data, with undo), `CourseView`, `CourseLayout`, `MapDisplay`, printing and export, and the texts in `MiscText`, `CommandNameText`, `StatusBarText`, `SelectionDescriptionText` and `ReportText`. `AGENTS.md` still names `src/PurplePen` for these files; they are in `PurplePenCore` now. |
-| `MapModel` | The map model, which reads OCAD and OpenOrienteering Mapper files, and the drawing targets behind `IGraphicsTarget`: Skia, PDF, GDI+, WPF, Direct2D, and the fork's SVG target (`Map_Svg`). |
-| `PurplePen` | The WinForms application. Its form resources and satellites are in it too. |
+| `MapModel` | The map model, which reads OCAD and OpenOrienteering Mapper files, and the drawing targets behind `IGraphicsTarget`: Skia (`Map_SkiaStd`), PDF (`Map_PDF`) and the fork's SVG target (`Map_Svg`). |
 | `PurplePen_Tests`, `PurplePenViewModels.Tests`, `PdfConverter.Tests`, `MapModel/*Tests*`, `Testing`, `TestFiles` | The tests and their files. |
-| `Installer`, `Innosetup` and the other installer folders | The packaging. |
+| `Installer`, `Innosetup` | The packaging. |
 
 The languages of the application are the satellites of its six resources: `UIText` of AvPurplePen, and the five
 resources of PurplePenCore. The application offers each language that has a satellite folder. Upstream's
 translators work on Launchpad (<https://translations.launchpad.net/purple-pen>), and upstream brings their work into
-the WinForms project with its TranslateTool. [Translations/README.md](Translations/README.md) tells more.
+its WinForms project, which `dev` does not have, with its TranslateTool.
+[Translations/README.md](Translations/README.md) tells more.
 
 ## Where the work runs
 
@@ -51,7 +51,7 @@ the WinForms project with its TranslateTool. [Translations/README.md](Translatio
   | --- | --- |
   | `base` | Upstream, what it takes to build and test upstream here, and the fork's identity. |
   | `basewithfixes` | `base` and the fixes of upstream's bugs that the fork offers upstream. |
-  | `dev` | `basewithfixes` and the fork's features. The default branch. |
+  | `dev` | `basewithfixes` and the fork's features, without the WinForms application and the drawing targets that only it used. The default branch. |
   | `master` | The same as `dev`, as a release (`AGENTS.NotPurplePen.md`). It is not on GitHub on Nov 16. |
   | `fix/<name>` | A fix of upstream's code, rooted where `base` meets upstream, so that it can be offered as it stands. |
   | `feature/<name>` | A feature, rooted at upstream or at `dev`. |
