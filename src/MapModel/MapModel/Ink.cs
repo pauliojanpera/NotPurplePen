@@ -23,8 +23,7 @@ namespace PurplePen.MapModel
     // share of each of the four process colorants, which are its CMYK appearance, an ink of the display has a share of
     // each of red, green and blue, and an ink of the spot colorants of plate printing has only spot colorants. An ink of the
     // base colors of the IOF is the ink of an IOF color (IofColor.Ink). An ink does not change after it is made, so that
-    // palette colors can share it. Its identity is the object: two inks with
-    // the same name and the same shares are two inks.
+    // palette colors can share it. Its identity is the object: two inks with the same name and the same shares are two inks.
     public sealed class Ink
     {
         // The coloring techniques, in the order of their values.

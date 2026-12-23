@@ -28,8 +28,8 @@ specification: ISOM 2000 = 2000
 304: lines Black 100%; fill Blue 50%; areas Blue 50%
 305, 306, 307, 308, 310, 311: lines Blue 100%
 309: lines Black 100% or Blue 100%
-401: areas Yellow 100%
-402: points White or Yellow 100%; areas Yellow 100%
+401: areas Yellow 100% or Yellow 75%
+402: points White or Yellow 100% or Yellow 75%; areas Yellow 100% or Yellow 75%
 403: areas Yellow 50%
 404: points White; areas Yellow 70%
 405: areas White
@@ -155,8 +155,9 @@ specification: ISOM 2017-2 = 2017
 704, 705, 707, 708, 709, 710, 711: lines Purple 100%
 
 
-# International Specification for Ski Orienteering Maps, ISSkiOM 2019, revision 3, September 2024, chapter 3
-# (https://orienteering.sport/iof/mapping/). Its yellow of the open land is 75 % (section 3.1).
+# International Specification for Ski Orienteering Maps, ISSkiOM 2019, revision 3, valid from December 2024, chapter 3
+# (https://www.fiso.it/_files/f_media/2026/01/40152.pdf). Section 3.1 takes the symbols of ISOM 2017-2 with yellow 75 % in place
+# of yellow 100 %, and with the black line of 416. Section 3.3.1 puts a white mask under each green and orange track.
 specification: ISSkiOM 2019 = 2017
 include: ISOM 2017-2
 301.1: lines Blue 100%; areas Blue 50%
@@ -164,20 +165,22 @@ include: ISOM 2017-2
 310.1: lines Blue 50%
 401: areas Yellow 75%
 402: points White; areas Yellow 75%
-413: points Green 100%; areas Yellow 75%
-414: lines Green 100%; areas Yellow 75%
-801.1, 802.1, 803.1, 804.1: lines White; fill Green for Ski-O 100%
+413: points Green 100%; areas Yellow 75% or Yellow 50%
+414: lines Green 100%; areas Yellow 75% or Yellow 50%
+416: lines Black 100%
+801.1, 802.1, 803.1, 804.1, 813.1: lines White; fill Green for Ski-O 100%
 801.2, 802.2, 803.2, 804.2, 813.2: lines White; fill Orange 100%
 805, 807: lines Black 100%
-808, 813.1: lines Green for Ski-O 100%
+808: lines Green for Ski-O 100% or Green 100%
 701, 702, 703, 706, 715, 717, 719, 720: points Purple 100%
 704: lines Purple 100% or White
 705, 707, 709, 716: lines Purple 100%
 841: points Purple 100% or White
 
 
-# International Specification for Mountain Bike Orienteering Maps, ISMTBOM 2022, revision 4, January 2025, chapter 4
-# (https://orienteering.sport/iof/mapping/).
+# International Specification for Mountain Bike Orienteering Maps, ISMTBOM 2022, revision 4, mandatory from January 2025,
+# chapter 4 (https://www.orienteeringaustria.at/wp-content/uploads/2025/04/ISMTBOM-2022-Revision-4-January-2025.pdf). The text of
+# 214 gives black 30 %, and its drawing 35 %.
 specification: ISMTBOM 2022 = 2017
 101, 102, 104, 105, 107, 108: lines Brown 100%
 109: points Brown 100%
@@ -185,7 +188,7 @@ specification: ISMTBOM 2022 = 2017
 204, 210: points Black 60%
 206: areas Black 60%
 213: points Black 60%; areas Yellow 50%
-214: areas Black 30%
+214: areas Black 30% or Black 35%
 301: lines Blue 100%; areas Blue 100% or Blue 50%
 304, 305, 306, 307, 308: lines Blue 100%
 313: points Blue 100%
@@ -223,7 +226,7 @@ specification: ISMTBOM 2022 = 2017
 
 
 # International Specification for Sprint Orienteering Maps, ISSprOM 2019-2, revision 6, January 2024, chapter 4
-# (https://orienteering.sport/iof/mapping/).
+# (https://www.orienteeringaustria.at/wp-content/uploads/2025/01/IOF-ISSprOM-2019-2-Revision-6-January-2024.pdf).
 specification: ISSprOM 2019-2 = Spr2019
 101, 102, 103, 104, 105.1, 107, 108: lines Brown 100%
 109, 110, 111, 112, 113, 115: points Brown 100%
