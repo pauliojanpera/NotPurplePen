@@ -37,10 +37,6 @@ namespace Map_Svg.Tests
         // The variant whose colours the application converts to sRGB, so that its bitmap does not hold the pixels of its data.
         private const string ColorProfileVariant = "profile";
 
-        // How many pixels of that variant, whose colours are those of a wide gamut, lie outside the tolerance, by up to 2 levels, as the
-        // encoding at the export's quality of 90 changes them.
-        private const int PixelsOutsideOfColorProfileVariant = 11;
-
         // Each variant, with whether the browsers draw its data as the application decodes it.
         private static IEnumerable<TestCaseData> Variants()
         {
@@ -85,16 +81,17 @@ namespace Map_Svg.Tests
         {
             using (IGraphicsBitmap bitmap = LoadVariant(variant)) {
                 string svgPath = LoopResults.SaveSvg("jpeg-" + variant, WriteDocument(bitmap));
+                PixelTolerance tolerance = (variant == ColorProfileVariant) ? PixelTolerance.Default.WithLossOfJpegEncoding() : PixelTolerance.Default;
                 Size pixelSize = new Size(bitmap.PixelWidth, bitmap.PixelHeight);
                 using (SKBitmap application = ApplicationDrawing((Skia_Bitmap)bitmap))
                 using (SKBitmap rendering = SKBitmap.Decode(await BrowserRenderer.RenderPngAsync(browser, svgPath, pixelSize))) {
-                    int[] excess = ImageComparison.MeasureExcess(application, rendering, PixelTolerance.Default);
+                    int[] excess = ImageComparison.MeasureExcess(application, rendering, tolerance);
                     int pixelsOutside = excess.Count(pixelExcess => pixelExcess > 0);
-                    if (pixelsOutside > (variant == ColorProfileVariant ? PixelsOutsideOfColorProfileVariant : 0)) {
+                    if (pixelsOutside > 0) {
                         string name = "jpeg-" + variant + "-" + browser.ToString().ToLowerInvariant();
                         LoopResults.SaveImage(Path.Combine("renderings", name + ".png"), rendering);
                         Assert.Fail(browser + "'s image of the " + variant + " variant has " + pixelsOutside + " pixels outside the tolerance (" +
-                                    PixelTolerance.Default + "), by up to " + excess.Max() + " levels; see renderings/" + name + ".png.");
+                                    tolerance + "), by up to " + excess.Max() + " levels; see renderings/" + name + ".png.");
                     }
                 }
             }
