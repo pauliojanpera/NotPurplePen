@@ -492,6 +492,10 @@ stage_payload() {
     [[ -f "$PAYLOAD_DIR/libpdfium.so" ]] \
         || warn "libpdfium.so is not in the payload; PDF map templates will not work."
 
+    # The license of Purple Pen asks for its notice in each copy of the program.
+    [[ -f "$PAYLOAD_DIR/PurplePen-NOTICE.txt" ]] \
+        || die "PurplePen-NOTICE.txt is not in the payload. AvPurplePen.csproj copies it there. Check publish-exclude.txt."
+
     # Belt and braces. The exclusions above are computed from the same rule, so
     # this should be unreachable -- but shipping another platform's runtime is
     # invisible in testing (nothing loads it, so nothing breaks) and shows up
@@ -913,10 +917,7 @@ install_documentation() {
 $DISPLAY_NAME
 $PACKAGE_URL
 
-$COPYRIGHT
-
-Licensed under the $PACKAGE_LICENSE license. The full license text is in the
-source distribution.
+$(cat "$PAYLOAD_DIR/PurplePen-NOTICE.txt")
 
 This package bundles the .NET runtime, which is distributed by Microsoft under
 the MIT license, together with its native dependencies (SkiaSharp, HarfBuzz,
