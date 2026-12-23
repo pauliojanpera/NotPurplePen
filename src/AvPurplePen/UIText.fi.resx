@@ -4104,6 +4104,9 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_effect_CmykAndRgb" xml:space="preserve">
     <value>CMYK sellaisenaan ja RGB sen rinnalla</value>
   </data>
+  <data name="PrintAndExport_effect_SpotColors" xml:space="preserve">
+    <value>spottivärit sellaisinaan</value>
+  </data>
   <data name="PrintAndExport_presetGroup" xml:space="preserve">
     <value>Esiasetukset</value>
   </data>

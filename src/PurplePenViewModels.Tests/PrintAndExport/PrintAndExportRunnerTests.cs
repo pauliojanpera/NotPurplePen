@@ -366,7 +366,7 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>
         /// A request of a route that cannot draw its end product has only that obstacle, whatever the request lacks beside it, and fails with it.
-        /// The TIFF has the dots that NotPurplePen makes, and the others do not. A PDF and an SVG have no spot colorants yet.
+        /// The TIFF has the dots that NotPurplePen makes, and the others do not. An SVG has no spot colorants yet.
         /// </summary>
         /// <param name="route">The route.</param>
         /// <param name="endProduct">The identifier of the end product.</param>
@@ -376,7 +376,7 @@ namespace PurplePenViewModels.Tests
         {
             string? obstacle = (route == "separated-tiff-file") ? (endProduct == "screened-laser-printing") ? null : MiscText.RouteTakesOnlyReducedEndProduct
                                                                 : (endProduct == "screened-laser-printing") ? MiscText.RouteTakesNoReducedEndProduct
-                                                                : (route is "pdf-file" or "svg-file" && endProduct is "plate-printing" or "published-image") ? MiscText.RouteTakesNoSpotColors : null;
+                                                                : (route == "svg-file" && endProduct is "plate-printing" or "published-image") ? MiscText.RouteTakesNoSpotColors : null;
             PrintRoute printRoute = runner.FindRoutes(PrintContent.Courses).Single(candidate => candidate.Id == route);
             PrintAndExportRequest request = CreateRequest(printRoute, OpenEvent.Presentations.All.Single(presentation => presentation.Id == endProduct));
             Assert.That(printRoute.Template.DescribeObstacle(request.Presentation), Is.EqualTo(obstacle));

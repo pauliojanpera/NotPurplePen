@@ -4352,6 +4352,9 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="PrintAndExport_effect_CmykAndRgb" xml:space="preserve">
     <value>CMYK as it is, and RGB beside it</value>
   </data>
+  <data name="PrintAndExport_effect_SpotColors" xml:space="preserve">
+    <value>spot colors as they are</value>
+  </data>
   <data name="PrintAndExport_presetGroup" xml:space="preserve">
     <value>Presets</value>
   </data>

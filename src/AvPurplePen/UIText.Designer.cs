@@ -9348,6 +9348,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to spot colors as they are.
+        /// </summary>
+        public static string PrintAndExport_effect_SpotColors {
+            get {
+                return ResourceManager.GetString("PrintAndExport_effect_SpotColors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Folder of the event.
         /// </summary>
         public static string PrintAndExport_eventFileFolder {

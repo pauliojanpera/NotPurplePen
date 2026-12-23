@@ -82,6 +82,20 @@ namespace PurplePenViewModels.Tests
             return points.ToArray();
         }
 
+        /// <summary>
+        /// Reads the names of the spot colorants in the color spaces of the PDF, in alphabetical order.
+        /// </summary>
+        /// <param name="path">The path of the PDF.</param>
+        public static string[] ReadSpotColorants(string path)
+        {
+            using PdfDocument pdf = PdfReader.Open(path, PdfDocumentOpenMode.Import);
+            return (from colorSpace in pdf.Internals.GetAllObjects().OfType<PdfArray>()
+                    where colorSpace.Elements.Count == 4 && colorSpace.Elements[0] is PdfName { Value: "/Separation" or "/DeviceN" }
+                    from name in (colorSpace.Elements[1] as PdfArray)?.Elements.OfType<PdfName>() ?? new[] { (PdfName)colorSpace.Elements[1] }
+                    where name.Value is not ("/Cyan" or "/Magenta" or "/Yellow" or "/Black")
+                    select name.Value.TrimStart('/')).Distinct().Order(StringComparer.Ordinal).ToArray();
+        }
+
         // Reads a content stream, with those of the form XObjects that it paints in their places.
         // content: the stream.
         // resources: the resources that the content stream names.

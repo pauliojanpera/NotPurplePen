@@ -77,13 +77,11 @@ namespace PurplePen
             this.appearance = appearance;
 
             this.mapDisplay = mapDisplay.CloneForOutput(coursePdfSettings.Presentation, DrawingTarget.PdfFile);
-            if (!coursePdfSettings.Presentation.HasBaseMap)
-                this.mapDisplay.SetMapFile(MapType.None, null);     // The purple of the course does not come from a map that is not shown.
             pageDrawing = new CoursePageDrawing(eventDB, symbolDB, this.mapDisplay, appearance);
 
             mapBounds = this.mapDisplay.MapBounds;
 
-            if (this.mapDisplay.MapType == MapType.PDF) {
+            if (this.mapDisplay.MapType == MapType.PDF && coursePdfSettings.Presentation.HasBaseMap) {
                 // For PDF maps, we remove the PDF map from the MapDisplay and add it in separately.
                 sourcePdfMapFileName = this.mapDisplay.FileName;
             }

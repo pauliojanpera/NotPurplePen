@@ -63,8 +63,6 @@ namespace PurplePen
             MapDisplay mapDisplayOfPages = mapDisplay.CloneForOutput(settings.Presentation, DrawingTarget.SvgFile);
             mapDisplayOfPages.AreaPatternsAndDashesAsSeparateShapes = settings.DrawAreaPatternsAndDashesAsSeparateShapes;
             mapDisplayOfPages.UseUnionForm = settings.UseUnionForm;
-            if (!settings.Presentation.HasBaseMap)
-                mapDisplayOfPages.SetMapFile(MapType.None, null);       // The purple of the course does not come from a map that is not shown.
             return mapDisplayOfPages;
         }
 
@@ -145,7 +143,7 @@ namespace PurplePen
                                                                       Services.TextMetricsProvider, Services.FontSubsetProvider)) {
                 target.WriteMapContent = settings.WriteMapContent;
                 VectorFileCourseMaps maps = new VectorFileCourseMaps(eventDB, mapDisplay);
-                bool hasMap = mapDisplay.MapType != MapType.None;
+                bool hasMap = mapDisplay.MapType != MapType.None && settings.Presentation.HasBaseMap;
                 RectangleF mapArea = UnionOfMapRectangles(pages);
                 object mapBelowCourse = null, mapAboveCourse = null;
 
@@ -172,7 +170,7 @@ namespace PurplePen
                         mapBelowCourse = DrawPart(target, () => maps.DrawBackgroundLayer(target, MapDisplayLayer.MapBelowCourse, mapArea, MinResolution));
                     coursePart.Lower = DrawPart(target, () => maps.DrawLayer(target, MapDisplayLayer.CourseLower, coursePart.Key, firstPage.description, courseArea, MinResolution));
                     if (mapDisplay.HasLayersAboveCourse) {
-                        if (mapAboveCourse == null)
+                        if (hasMap && mapAboveCourse == null)
                             mapAboveCourse = DrawPart(target, () => maps.DrawBackgroundLayer(target, MapDisplayLayer.MapAboveCourse, mapArea, MinResolution));
                         coursePart.Upper = DrawPart(target, () => maps.DrawLayer(target, MapDisplayLayer.CourseUpper, coursePart.Key, firstPage.description, courseArea, MinResolution));
                     }

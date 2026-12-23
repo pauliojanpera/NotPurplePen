@@ -117,7 +117,7 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>
         /// The raster of a print, an image, the preview of a PDF and an SVG have each palette color as the map view shows it, within the level
-        /// that the rounding of the shares of the colorants moves.
+        /// that the rounding of the shares of the colorants moves. The PDF of an end product in spot colors has the spot colorants of the map.
         /// </summary>
         /// <param name="route">The route.</param>
         /// <param name="presentation">The end product.</param>
@@ -137,6 +137,7 @@ namespace PurplePenViewModels.Tests
                     break;
                 case "pdf-file":
                     AssertHasInks(openEvent.DrawPreview(openEvent.CreateRequest(route, presentation)), inks);
+                    Assert.That(PdfFileContent.ReadSpotColorants(files.Single()), Is.EqualTo((presentation.Colorants == PresentationColorants.SpotColors) ? StripedMap.SpotColorantNames : Array.Empty<string>()));
                     break;
                 case "svg-file":
                     Assert.That(StripedMap.ReadInksOfSvg(XElement.Load(files.Single()), MapWithInks).Zip(inks).All(pair => OutputColors.IsWithinALevel(pair.First.Rgb, pair.Second)), Is.True);
@@ -145,6 +146,23 @@ namespace PurplePenViewModels.Tests
                     Assert.Fail("no way to read the colors of " + route);
                     break;
             }
+        }
+
+        /// <summary>Without the base map, a PDF and an SVG have only the course, in the purple of the map, as the map view shows it.</summary>
+        [Test]
+        public async Task CourseWithoutTheBaseMapHasThePurpleOfTheMap()
+        {
+            const int dpiOfView = 300;      // The lines of the course are some pixels wide.
+            MapPresentation presentation = MapPresentation.PublishedPdf with { HasBaseMap = false, HasControlDescriptions = false };
+            FindPurple.GetMapPurpleColor(Show(presentation, "Course 1"), openEvent.Controller.GetCourseAppearance()).GetCMYK(out float cyan, out float magenta, out float yellow, out float black);
+            CmykColor purple = CmykColor.FromCmyk(cyan, magenta, yellow, black);
+            Color color = PaperColorConverter.Instance.ToColor(purple);
+            SKColor[] inks = { new SKColor(color.R, color.G, color.B) };
+
+            AssertHasInks(Draw(Shown, CreateMapToPixels("Course 1", dpiOfView, isTurned: false), new SKSizeI(850 * dpiOfView / 100, 11 * dpiOfView)), inks, tolerance: 0);
+            Assert.That(openEvent.DrawPreview(openEvent.CreateRequest("pdf-file", presentation)).Contains(inks[0]), Is.True, "the preview has the purple");
+            Assert.That(OutputColors.ReadCmykOfPdf((await RunAsync("pdf-file", "Course 1")).Single()), Is.EqualTo(new[] { OutputColors.FormatCmyk(purple) }));
+            Assert.That(OutputColors.ReadSvg(File.ReadAllText((await RunAsync("svg-file", "Course 1")).Single())), Is.EqualTo(new[] { (inks[0], OutputColors.FormatCmyk(purple)) }));
         }
 
         /// <summary>The preset that publishes the courses gives an image and a PDF the colors of their end products, whatever the map view shows.</summary>

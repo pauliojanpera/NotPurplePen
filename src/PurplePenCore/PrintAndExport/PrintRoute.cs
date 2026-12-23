@@ -28,9 +28,9 @@ namespace PurplePen
         AllControlsAtFirst = 4,         // The first selection for an event has all the controls too.
     }
 
-    // The colors that a route gives to its destination: RGB, the colors of a print in RGB, CMYK, or CMYK with the colors of the print in
-    // RGB beside it.
-    public enum PageColors { Rgb, PrintInRgb, Cmyk, CmykAndRgb }
+    // The colors that a route gives to its destination: RGB, the colors of a print in RGB, CMYK, CMYK with the colors of the print in RGB
+    // beside it, or the spot colors of the map.
+    public enum PageColors { Rgb, PrintInRgb, Cmyk, CmykAndRgb, SpotColors }
 
     // What a route does to the pages, for the user to see before the request runs.
     public sealed class RouteEffects
@@ -88,7 +88,7 @@ namespace PurplePen
             bool hasOwnDots = presentation.Rasterizer == PresentationRasterizer.NotPurplePen;
             if (hasOwnDots != (Handoff == PrintHandoff.ReducedRaster))
                 return hasOwnDots ? MiscText.RouteTakesNoReducedEndProduct : MiscText.RouteTakesOnlyReducedEndProduct;
-            return (Handoff == PrintHandoff.Vector && presentation.Colorants == PresentationColorants.SpotColors) ? MiscText.RouteTakesNoSpotColors : null;
+            return (Format == PrintFormat.Svg && presentation.Colorants == PresentationColorants.SpotColors) ? MiscText.RouteTakesNoSpotColors : null;
         }
 
         // Do the pages of the route have the paper of the print area? The page of an image is the print area itself.
@@ -278,7 +278,9 @@ namespace PurplePen
                 return PageColors.Rgb;
             if (presentation.Colorants == PresentationColorants.Rgb || Template.Handoff == PrintHandoff.Raster)
                 return PageColors.PrintInRgb;
-            return (Template.Format == PrintFormat.Svg) ? PageColors.CmykAndRgb : PageColors.Cmyk;
+            if (Template.Format == PrintFormat.Svg)
+                return PageColors.CmykAndRgb;
+            return (presentation.Colorants == PresentationColorants.SpotColors) ? PageColors.SpotColors : PageColors.Cmyk;
         }
     }
 }

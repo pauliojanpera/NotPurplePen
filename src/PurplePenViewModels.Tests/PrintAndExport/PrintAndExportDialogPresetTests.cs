@@ -386,11 +386,11 @@ namespace PurplePenViewModels.Tests
         public void PresetTellsWhyItsEndProductCannotBeMade()
         {
             WritePreset("Lost", "pdf-file", new RouteSettings(), eveningMap);
-            OpenEvent.Save(MapPresentation.PublishedPdf with { Colorants = PresentationColorants.SpotColors });
+            OpenEvent.Save(MapPresentation.PublishedPdf with { Rasterizer = PresentationRasterizer.NotPurplePen });
 
             PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.Publish);
             Assert.That(FindPreset(dialog, "Lost").Obstacle, Is.EqualTo(new TextReference("PrintAndExport_nameOf", new TextReference("PrintAndExport_destination_Pdf"), string.Format(MiscText.EndProductIsMissing, "Evening map"))));
-            Assert.That(FindPreset(dialog, null).Obstacle, Is.EqualTo(new TextReference("PrintAndExport_nameOf", new TextReference("PrintAndExport_destination_Pdf"), MiscText.RouteTakesNoSpotColors)));
+            Assert.That(FindPreset(dialog, null).Obstacle, Is.EqualTo(new TextReference("PrintAndExport_nameOf", new TextReference("PrintAndExport_destination_Pdf"), MiscText.RouteTakesNoReducedEndProduct)));
             Assert.That(dialog.DestinationTab.Presets.Select(preset => preset.IsAvailable), Is.All.False);
             Assert.That((dialog.DestinationTab.HasPreset, dialog.SelectedTab), Is.EqualTo((false, dialog.DestinationTab)));
         }

@@ -125,7 +125,7 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>
         /// When no destination of a command can have the end product that the map view shows, the dialog opens on the destinations, which tell
-        /// why, with one that can have it. The user can select neither that destination nor its preset.
+        /// why, with one that can have it. The user can select neither that destination nor its preset, and does not choose a printer.
         /// </summary>
         [Test]
         public void CommandWhoseDestinationCannotHaveTheEndProductOpensTheDestinations()
@@ -138,6 +138,10 @@ namespace PurplePenViewModels.Tests
                 Assert.That(options.Where(option => option.IsAvailable).Select(option => option.Name.Key), Is.EqualTo(new[] { "PrintAndExport_destination_SeparatedTiff" }));
                 Assert.That(options.Where(option => !option.IsAvailable).Select(option => option.Obstacle), Is.All.EqualTo(TextReference.Literal(MiscText.RouteTakesNoReducedEndProduct)));
                 Assert.That(dialog.DestinationTab.DataFiles.Select(option => option.IsAvailable), Is.All.True, "the course data has no end product");
+
+                Assert.That((dialog.DestinationTab.CanChangePrinter, dialog.DestinationTab.AsksPrinterLater), Is.EqualTo((false, false)));
+                dialog.ContentTab.Contents.Single(option => option.Name.Key == "PrintAndExport_content_Descriptions").IsSelected = true;
+                Assert.That((dialog.DestinationTab.CanChangePrinter, dialog.DestinationTab.AsksPrinterLater), Is.EqualTo((openEvent.Printing!.CanChangePrinter, !openEvent.Printing.CanChangePrinter)));
             }
             Assert.That(OpenDialog(PrintAndExportStart.PrintDescriptions).Route.Destination.Id, Is.EqualTo("printer"), "the descriptions have no end product");
         }
@@ -375,6 +379,7 @@ namespace PurplePenViewModels.Tests
         [TestCase("image-file", PrintContent.Courses, "published-image", "ApplicationDraws PrintInRgb 200×200")]
         [TestCase("pdf-file", PrintContent.Courses, "display", "ReaderDraws Rgb")]
         [TestCase("pdf-file", PrintContent.Courses, "published-pdf", "ReaderDraws Cmyk")]
+        [TestCase("pdf-file", PrintContent.Courses, "plate-printing", "ReaderDraws SpotColors")]
         [TestCase("svg-file", PrintContent.Courses, "display", "ReaderDraws Rgb")]
         [TestCase("svg-file", PrintContent.Courses, "published-pdf", "ReaderDraws CmykAndRgb")]
         [TestCase("separated-tiff-file", PrintContent.Courses, "screened-laser-printing", "ApplicationDraws MethodsApply Cmyk 1200×600")]

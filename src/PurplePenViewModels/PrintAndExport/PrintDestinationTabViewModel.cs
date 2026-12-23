@@ -177,11 +177,14 @@ namespace PurplePen.ViewModels
         /// <summary>The files with course data.</summary>
         public IReadOnlyList<PrintAndExportOption> DataFiles { get; private set; } = Array.Empty<PrintAndExportOption>();
 
-        /// <summary>Whether NotPurplePen selects the printer. If not, the operating system asks for it.</summary>
-        public bool CanChangePrinter => Dialog.DocumentPrinting?.CanChangePrinter == true;
+        // Can the user select the printer of the operating system as the destination?
+        private bool IsPrinterAvailable => Printers.Any(printer => printer.IsAvailable);
+
+        /// <summary>Whether the user selects the printer in the dialog.</summary>
+        public bool CanChangePrinter => IsPrinterAvailable && Dialog.DocumentPrinting?.CanChangePrinter == true;
 
         /// <summary>Whether the operating system asks for the printer when the request runs.</summary>
-        public bool AsksPrinterLater => Dialog.DocumentPrinting?.CanChangePrinter == false;
+        public bool AsksPrinterLater => IsPrinterAvailable && Dialog.DocumentPrinting?.CanChangePrinter == false;
 
         /// <summary>The name of the printer that NotPurplePen has selected.</summary>
         public string PrinterName => CanChangePrinter ? Dialog.DocumentPrinting!.CurrentPrinterName ?? "" : "";
@@ -211,6 +214,7 @@ namespace PurplePen.ViewModels
             }
             foreach (PrintAndExportOption option in Printers.Concat(PageFiles).Concat(DataFiles))
                 option.Refresh();
+            ChangePrinterCommand.NotifyCanExecuteChanged();
             base.ShowRoute();
         }
 
