@@ -318,7 +318,7 @@ namespace PurplePen.MapModel
 
         // Write the coverage mask of a transparency group: its palette color coverages in one opaque color, at the
         // transformation of the canvas, after clearing what the last group wrote. Return the part of the planes that it
-        // wrote: the bounds of the symbols and the area clusters of its coverages, with a margin.
+        // wrote: the bounds of what its coverages write, with a margin.
         // group: the transparency group.
         private SKRectI WriteMask(TransparencyGroup group)
         {

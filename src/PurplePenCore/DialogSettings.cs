@@ -51,6 +51,9 @@ namespace PurplePen
         public ColorModel ColorModel = ColorModel.CMYK;
         public bool RenderControlDescriptions = true;
         public bool ShowProgressDialog = true;
+        public bool WriteMapContent = true;          // Whether the files carry the content of each map that they draw, so that they are self-supporting vector files (MapContentWriter).
+        public RenderingMode RenderingMode = RenderingMode.PaletteColorOrder;        // The rendering mode of the pages. The colorants are composited in CMYK, whatever the color model.
+        public ColoringTechnique ColoringTechnique = ColoringTechnique.PlatePrinting;    // The coloring technique whose colorants the rendering mode Colorants draws.
 
         public bool mapDirectory, fileDirectory;     // directory to place output files in
         public string outputDirectory;               // the output directory if mapDirectory and fileDirectoy are false.

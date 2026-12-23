@@ -5360,6 +5360,18 @@ namespace PdfSharp.Drawing
                     return null;
                 }
             }
+
+            /// <summary>
+            /// Ends the text mode of the content stream of XGraphicsPdfRenderer, realizes the current transformation
+            /// matrix, and gets the matrix that converts world space to the user space at the end of the content stream.
+            /// Operators that are appended to ContentStringBuilder can use it.
+            /// </summary>
+            public XMatrix RealizeWorldToContentTransform()
+            {
+                if (_gfx._renderer is XGraphicsPdfRenderer renderer)
+                    return renderer.RealizeWorldToView();
+                throw new InvalidOperationException("The XGraphics object has no content stream.");
+            }
         }
 
         /// <summary>

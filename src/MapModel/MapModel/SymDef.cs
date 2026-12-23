@@ -3409,7 +3409,7 @@ namespace PurplePen.MapModel
                 colStart -= 1;
             }
 
-            List<ClippingObject> clippingObjects = new List<ClippingObject>();
+            List<ClippingObject> clippingObjects = new List<ClippingObject>(), clippingObjectsOfCell = new List<ClippingObject>();
             for (int col = colStart; col <= colEnd; ++col) {
                 for (int row = rowStart; row <= rowEnd; ++row) {
                     Matrix matrix = new Matrix();
@@ -3419,11 +3419,14 @@ namespace PurplePen.MapModel
                         matrix.Translate(-patternInfo.patternWidth / 2, 0);
                     matrix.Rotate(-patternInfo.patternAngle);
 
-                    clippingObjects.AddRange(patternInfo.patternGlyph.MakeClippingObjects(new PointF(0F, 0F), 0, null, color, null, Placement.Identity.Within(matrix)));
+                    IReadOnlyList<ClippingObject> clippingObjectsOfElement = patternInfo.patternGlyph.MakeClippingObjects(new PointF(0F, 0F), 0, null, color, null, Placement.Identity.Within(matrix));
+                    clippingObjects.AddRange(clippingObjectsOfElement);
+                    if (col == 0 && (row == 0 || (patternInfo.offsetRows && row == 1)))
+                        clippingObjectsOfCell.AddRange(clippingObjectsOfElement);
                 }
             }
 
-            return new PatternTile(this, index, color, size, patternInfo.patternAngle, clippingObjects);
+            return new PatternTile(this, index, color, size, patternInfo.patternAngle, clippingObjects, clippingObjectsOfCell);
         }
 
         // The expansion of a hatching over a rectangle, the bounds of an area or of an area cluster: the hatch lines that

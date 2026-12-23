@@ -1191,7 +1191,7 @@ namespace PurplePen.MapModel
         // Escape text for the value of an attribute, so that a reader gets it back as it is: the characters of the
         // markup, and the white space that a reader of XML would turn into spaces in an attribute.
         // value: the text.
-        private static string EscapeAttribute(string value)
+        internal static string EscapeAttribute(string value)
         {
             StringBuilder escaped = new StringBuilder(value.Length);
             foreach (char character in value) {

@@ -17,7 +17,7 @@ namespace PurplePen.MapModel
     // raises an Svg_UnsupportedCallException naming it, and a call out of turn an InvalidOperationException naming it
     // (D-12). The target gives the SVG encoding (SvgEncoding), which writes the palette colors of a map into the same
     // document, within the part, the map and the groups that the target has open.
-    public class Svg_GraphicsTarget : IStructuredGraphicsTarget, IPaletteStackEncodingProvider
+    public class Svg_GraphicsTarget : ISharedPartsGraphicsTarget, IVectorFileTarget, IPaletteStackEncodingProvider
     {
         // The calls the target fully implements, each to its whole requirement (DL-5).
         private static readonly HashSet<string> fullyImplementedCalls = new HashSet<string>(StringComparer.Ordinal) {
@@ -267,9 +267,8 @@ namespace PurplePen.MapModel
         // The part begun last, which the maps begun within it are recorded in.
         private SvgPart openPart;
 
-        // The parts and the maps, by their keys.
+        // The parts, by their keys.
         private readonly Dictionary<object, SvgPart> partsByKey = new Dictionary<object, SvgPart>(new IdentityComparer<object>());
-        private readonly Dictionary<object, SvgMapRecord> mapsByKey = new Dictionary<object, SvgMapRecord>(new IdentityComparer<object>());
 
         // The brushes, the style each pen strokes with, the paths and the fonts, by their keys (D-10).
         private readonly Dictionary<object, SvgBrush> brushes = new Dictionary<object, SvgBrush>(new IdentityComparer<object>());
@@ -387,23 +386,23 @@ namespace PurplePen.MapModel
         // colors and the symbol definitions that it draws. The export sets it from its setting; it is off by default.
         public bool WriteMapContent
         {
-            get { return document.WritesMapContent; }
-            set { document.WritesMapContent = value; }
+            get { return document.MapDocument.WritesMapContent; }
+            set { document.MapDocument.WritesMapContent = value; }
         }
 
         // The IOF inks that the export gives to the palette colors of the maps, also of the templates, which the content of the
         // maps keeps, or null.
         public IIofInkSource IofInks
         {
-            get { return document.IofInks; }
-            set { document.IofInks = value; }
+            get { return document.MapDocument.IofInks; }
+            set { document.MapDocument.IofInks = value; }
         }
 
         // Begin a drawing of the encoding within the map that is open: close the group of a symbol definition that the
         // objects of the map left open, as the encoding writes its transparency groups around such groups, and return
         // the record of the map.
         // callName: the name of the call of the encoding.
-        internal SvgMapRecord BeginEncodedDrawing(string callName)
+        internal MapRecord BeginEncodedDrawing(string callName)
         {
             RequireDocumentTarget(callName);
             RequireOpenPart(callName);
@@ -411,7 +410,7 @@ namespace PurplePen.MapModel
                 throw new InvalidOperationException(callName + ": an object is open; the palette colors are written outside the objects.");
             OpenGroup map = FindOpenMap(callName);
             CloseSymbolGroup(callName);
-            return (SvgMapRecord)map.Record;
+            return (MapRecord)map.Record;
         }
 
         // Add a node that the encoding writes within the innermost open group.
@@ -478,12 +477,7 @@ namespace PurplePen.MapModel
             RequireDocumentTarget(nameof(BeginMap));
             RequireOpenPart(nameof(BeginMap));
 
-            SvgMapRecord map;
-            if (!mapsByKey.TryGetValue(mapKey, out map)) {
-                map = new SvgMapRecord(document.Maps.Count + 1, label, mapKey);
-                mapsByKey.Add(mapKey, map);
-                document.Maps.Add(map);
-            }
+            MapRecord map = document.MapDocument.BeginMap(mapKey, label);
             if (!openPart.Maps.Contains(map))
                 openPart.Maps.Add(map);
             Open(Opener.BeginMap, new SvgGroup { Identity = "data-m=\"" + SvgNumbers.FormatInteger(map.Number) + "\"" }, map);
@@ -509,7 +503,7 @@ namespace PurplePen.MapModel
                 throw new InvalidOperationException("BeginObject: an object is open already; objects do not nest.");
             OpenGroup map = FindOpenMap(nameof(BeginObject));
 
-            SvgSymbolRecord symbol = ((SvgMapRecord)map.Record).RecordSymbol(symbolKey, symbolId, symbolName);
+            SymdefRecord symbol = ((MapRecord)map.Record).RecordSymbol(symbolKey, symbolId, symbolName);
             if (openGroups.Peek().Record != symbol) {
                 CloseSymbolGroup(nameof(BeginObject));
                 Open(Opener.BeginObject, new SvgGroup { Identity = "data-s=\"" + SvgNumbers.FormatInteger(symbol.Number) + "\"" }, symbol);
@@ -556,10 +550,7 @@ namespace PurplePen.MapModel
         public void SetGeoreference(object mapKey, MapGeoreference georeference)
         {
             RequireDocumentTarget(nameof(SetGeoreference));
-            SvgMapRecord map;
-            if (!mapsByKey.TryGetValue(mapKey, out map))
-                throw new InvalidOperationException("SetGeoreference: no map has begun with this key.");
-            map.Georeference = georeference;
+            document.MapDocument.GetMap(mapKey, nameof(SetGeoreference)).Georeference = georeference;
         }
 
         // Record the depth reduction methods that the export gives to the inks of the palette colors of a map that has
@@ -570,10 +561,7 @@ namespace PurplePen.MapModel
         public void SetDepthReductionMethods(object mapKey, IDepthReductionMethodSource methods)
         {
             RequireDocumentTarget(nameof(SetDepthReductionMethods));
-            SvgMapRecord map;
-            if (!mapsByKey.TryGetValue(mapKey, out map))
-                throw new InvalidOperationException("SetDepthReductionMethods: no map has begun with this key.");
-            map.DepthReductionMethods = methods;
+            document.MapDocument.GetMap(mapKey, nameof(SetDepthReductionMethods)).DepthReductionMethods = methods;
         }
 
         // Record the course that a map draws, with the map (CD-1).
@@ -582,10 +570,7 @@ namespace PurplePen.MapModel
         public void DescribeCourse(object mapKey, CourseRecord course)
         {
             RequireDocumentTarget(nameof(DescribeCourse));
-            SvgMapRecord map;
-            if (!mapsByKey.TryGetValue(mapKey, out map))
-                throw new InvalidOperationException("DescribeCourse: no map has begun with this key.");
-            map.Course = course;
+            document.MapDocument.GetMap(mapKey, nameof(DescribeCourse)).Course = course;
         }
 
         // Record what each course object that a course added to a map draws, by the text forms of the keys of the course
@@ -595,10 +580,7 @@ namespace PurplePen.MapModel
         public void DescribeObjects(object mapKey, IReadOnlyDictionary<string, CourseObjectRecord> objects)
         {
             RequireDocumentTarget(nameof(DescribeObjects));
-            SvgMapRecord map;
-            if (!mapsByKey.TryGetValue(mapKey, out map))
-                throw new InvalidOperationException("DescribeObjects: no map has begun with this key.");
-            map.ObjectDescriptions = objects;
+            document.MapDocument.GetMap(mapKey, nameof(DescribeObjects)).ObjectDescriptions = objects;
         }
 
         // The intensity at which colors are drawn; setting it discards the brushes and pens, whose colors it changed.
@@ -1083,7 +1065,7 @@ namespace PurplePen.MapModel
             if (openObjectKey != null) {
                 element.Identity = KeyIdentity(openObjectKey);
                 OpenGroup map = FindOpenMap(callName);
-                ((SvgMapRecord)map.Record).RecordSymbolKey(openObjectKey);
+                ((MapRecord)map.Record).RecordSymbolKey(openObjectKey);
             }
             openGroups.Peek().Group.Children.Add(element);
         }

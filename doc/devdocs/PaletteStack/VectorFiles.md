@@ -1,10 +1,10 @@
 # The structure of the vector files
 
-Dec 5, 2026. This document tells the structure that the vector files of NotPurplePen share: the records of the content of `Map`, their fields, and the references from the drawn objects and between the records. The SVG export writes this structure (ticket [035](project-coordination@main:notpurplepen/tickets/035-vector-file-structure.md)). The PDF ticket writes the same records. The reasons are in [Specification.md](Specification.md), section 02, "The map and the ideal form", and section 04, "The drawn objects and the files".
+Dec 5, 2026. This document tells the structure that the vector files of NotPurplePen share: the records of the content of `Map`, their fields, and the references from the drawn objects and between the records. The SVG export (ticket [035](project-coordination@main:notpurplepen/tickets/035-vector-file-structure.md)) and the PDF export (ticket [044](project-coordination@main:notpurplepen/tickets/044-pdf-encoding.md)) write this structure. The reasons are in [Specification.md](Specification.md), section 02, "The map and the ideal form", and section 04, "The drawn objects and the files".
 
 ## The document
 
-A self-supporting vector file carries the content of each `Map` that it draws. The content of a map is an XML tree. `MapContentWriter` in `MapModel` writes it for all channels. The file holds the trees in one document, in the namespace `https://pauliojanpera.github.io/NotPurplePen/svg` with the prefix `npp:`:
+A self-supporting vector file carries the content of each `Map` that it draws. The content of a map is an XML tree. `MapContentWriter` in `MapModel` writes it for all channels. `VectorFileDocument` keeps the records of the maps while a graphics target draws, and writes them. The file holds the trees in one document, in the namespace `https://pauliojanpera.github.io/NotPurplePen/svg` with the prefix `npp:`:
 
 ```xml
 <npp:document version="6">
@@ -36,10 +36,10 @@ A self-supporting vector file carries the content of each `Map` that it draws. T
 ```
 
 - SVG carries the document in the `<metadata>` element of the root (SVG 1.1, section 21).
-- PDF carries the same document as an embedded file (ISO 32000-1, 7.11.4; `PdfDocument.AddEmbeddedFile` of the fork's PDFsharp). The PDF ticket gives the details.
+- PDF carries the same document as the embedded file `npp-document.xml` (ISO 32000-1, 7.11.4): an XML file in UTF-8, compressed, whose root is `npp:document` with the declaration of the namespace. `PdfWriter` embeds it when it saves a file on whose pages a map began. The files of the PDF export of the courses have it, and so has a PDF file to which the courses are printed (`PdfPrintTarget`). A PDF file of the control descriptions or of the punch cards draws no map, and has no document.
 - Each map that the file draws has a record `npp:map`: the map of the event, the course map, and the map of an OCAD template. A bitmap map and a bitmap template have a record without content, as they are not a `Map`.
-- The channel writes the number `n`, the `label` and, in SVG, the views of the pages (`views`). It also writes its own records: the georeference (`npp:georeference`), the course (`npp:course`, `npp:control`) and the course objects (`npp:object`). `MapContentWriter.WriteAttributes` and `MapContentWriter.WriteRecords` write the rest.
-- The setting "Write the content of the maps into the files" (`CourseSvgSettings.WriteMapContent`) is on by default. When it is off, the record of a map holds only the tables of the palette colors and the symbol definitions that the file draws: `npp:color` (`position`, `name`, `cmyk`, `overprint`) and `npp:symdef` (`n`, `id`, `name`, `colors`).
+- The channel writes the number `n`, the `label` and, in SVG, the views of the pages (`views`). It also writes its own records: the georeference (`npp:georeference`), the course (`npp:course`, `npp:control`) and the course objects (`npp:object`). The coordinates of these records are steps of 0.001 mm in both channels, as the document is the same. `VectorFileCourseMaps` in `PurplePenCore` gives them to the graphics target for the SVG export, the PDF export and the printing. `MapContentWriter.WriteAttributes` and `MapContentWriter.WriteRecords` write the rest.
+- The setting "Write the content of the maps into the files" (`CourseSvgSettings.WriteMapContent`, `CoursePdfSettings.WriteMapContent`) is on by default. When it is off, the record of a map holds only the tables of the palette colors and the symbol definitions that the file draws: `npp:color` (`position`, `name`, `cmyk`, `overprint`) and `npp:symdef` (`n`, `id`, `name`, `colors`).
 
 ## The names and the values
 
@@ -121,7 +121,32 @@ The numbers and the keys:
 - `data-g` is `hatching.<index>` or `pattern.<index>`: the place of the `npp:hatch-info` or the `npp:pattern-info` in the area symbol definition, counting from 0. In a combination, the index of the `npp:component` at each level and a period come first: `1.hatching.0`.
 - `data-u` and the hit layer (`data-h`) of the union form are the SVG's own. They refer to no record.
 
-In PDF, the drawn objects are marked content (ISO 32000-1, 14.6), whose properties carry the same references. The PDF ticket gives their form.
+In PDF, marked content carries the same references (ISO 32000-1, 14.6). Its tag is `/NPP`, and its property list has the letter of the SVG attribute as the key of each reference: `/m`, `/c` and `/s` are integers, and `/k` and `/g` are text strings. `/k` of an area pattern that fills several areas has the keys of all of them with spaces between them, as `data-k` has. The page refers to the map and the palette color:
+
+```
+/NPP <</m 1>> BDC
+/NPP <</c 12>> BDC
+q 2.8346457 0 0 -2.8346457 -24.8 512.3 cm
+/E3 gs /G7 Do Q
+EMC
+EMC
+```
+
+The form XObject of the transparency group refers to the symbol definition and the symbols:
+
+```
+/NPP <</s 217>> BDC
+/NPP <</k (94 95)/g (hatching.0)>> BDC
+...
+EMC
+EMC
+```
+
+- The marked content of `/s` holds the consecutive drawn objects of one symbol definition, and that of `/k` one drawn object.
+- Pages with the same group share its form XObject. So the group has no reference to the map or to the palette color, and a reader takes them from the page.
+- An object of the image layer or of the layout layer is on the page, with `/s` and `/k` in one property list.
+- A graphics target on which no map began, as in a direct `Map.Draw`, writes no references.
+- A page that is copied from a PDF map (`IPdfDocumentWriter.BeginCopiedPage`, `BeginCopiedPartialPage`) keeps its own marked content. If NotPurplePen wrote the PDF map, those references are to the document of that file.
 
 ## What the content does not hold
 
@@ -136,3 +161,4 @@ In PDF, the drawn objects are marked content (ISO 32000-1, 14.6), whose properti
 - `RenderingUtil.VerifyTestFile` writes and reads the map of each rendering check (`RenderingUtil.CheckContentRoundTrip`). The text written from the map that was read must be the same, the parts that do not draw must be the same, and the map that was read must draw the same, pixel for pixel.
 - `MapContentRoundTripTests` does the same for a map that holds the records that the maps of the rendering checks do not have.
 - `MapContentTests` in `Map_Svg.Tests` checks that the SVG carries the records that the writer gives, and the reference of a drawn template to the record of its map. `CourseSvgStructureTests` checks the target of each reference of the drawn objects. `CourseSvgBaselineTests` compares the text of the exported files with their baselines.
+- `PdfEncodingTests` in `Map_PDF.Tests` checks the target of each reference of the marked content in the embedded document. `CoursePdfTests` checks that the document of the PDF export and that of the printing are the document of the SVG export, apart from its views.

@@ -9213,6 +9213,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to With map content.
+        /// </summary>
+        public static string PrintAndExport_mapContent {
+            get {
+                return ResourceManager.GetString("PrintAndExport_mapContent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Folder of the map.
         /// </summary>
         public static string PrintAndExport_mapFileFolder {
@@ -9272,6 +9281,15 @@ namespace AvPurplePen {
         public static string PrintAndExport_noColorsWithMethod {
             get {
                 return ResourceManager.GetString("PrintAndExport_noColorsWithMethod", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Without map content.
+        /// </summary>
+        public static string PrintAndExport_noMapContent {
+            get {
+                return ResourceManager.GetString("PrintAndExport_noMapContent", resourceCulture);
             }
         }
         
