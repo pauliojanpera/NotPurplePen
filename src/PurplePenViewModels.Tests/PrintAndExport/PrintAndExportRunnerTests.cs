@@ -45,6 +45,7 @@ namespace PurplePenViewModels.Tests
             UsePrinting(printUsingPdf: true);
             openEvent.DeleteWrittenFiles();
             openEvent.RestartUserSettings();
+            controller.SetMapColorIdentification(MapColorIdentification.None);
             userInterface.Calls.Clear();
             userInterface.Answers.Clear();
         }
@@ -385,6 +386,38 @@ namespace PurplePenViewModels.Tests
             Assert.That(DescribeFindings(request), Is.EqualTo(new[] { "obstacle: " + (obstacle ?? MiscText.NoCoursesSelected) }));
             PrintAndExportResult result = await runner.RunAsync(request);
             Assert.That(result.Error?.Message, Is.EqualTo(obstacle));
+        }
+
+        /// <summary>
+        /// An end product in IOF colors needs the answer of the user for each palette color of the map: each route stops without one, tells how
+        /// many are missing, and runs after the user has given them. An end product without the base map, or with the own numbers of the map,
+        /// and a route that draws no end product need none.
+        /// </summary>
+        /// <param name="route">The route.</param>
+        [Test]
+        public async Task EndProductInIofColorsNeedsTheAnswerOfEachMapColor([Values("system-raster", "pdf-file", "svg-file", "image-file", "separated-tiff-file")] string route)
+        {
+            PrintRoute printRoute = runner.FindRoutes(PrintContent.Courses).Single(candidate => candidate.Id == route);
+            MapPresentation inNumbers = (route == "separated-tiff-file") ? MapPresentation.ScreenedLaserPrinting : MapPresentation.PublishedPdf, inIofColors = inNumbers with { MapColors = PresentationMapColors.IofColors };
+            PrintAndExportRequest request = CreateRequest(printRoute, inIofColors);
+            request.CanOverwriteFiles = true;
+            KeyValuePair<PaletteColorKey, MapColorAnswer>[] answers = controller.GetMapColorsToIdentify().Select(color => KeyValuePair.Create(color.Key, color.Suggestion?.Answer ?? MapColorAnswer.OwnColor)).ToArray();
+            Assert.That(answers, Has.Length.GreaterThan(3));
+
+            foreach (int missingCount in new[] { answers.Length, 2 }) {
+                controller.SetMapColorIdentification(new MapColorIdentification(answers.Skip(missingCount)));
+                string message = string.Format(MiscText.MapColorsAreNotIdentified, missingCount);
+                Assert.That(runner.Check(request).Select(finding => (finding.Message, finding.IsObstacle, finding.IsOfMapColorIdentification)), Is.EqualTo(new[] { (message, true, true) }));
+                Assert.That((await runner.RunAsync(request)).Error?.Message, Is.EqualTo(message));
+                Assert.That(printing.Jobs, Is.Empty);
+                Assert.That(openEvent.ListWrittenFiles(), Is.Empty);
+                foreach (MapPresentation presentation in new[] { inNumbers, inIofColors with { HasBaseMap = false } })
+                    Assert.That(DescribeFindings(CreateRequest(printRoute, presentation)), Is.Empty);
+            }
+
+            controller.SetMapColorIdentification(new MapColorIdentification(answers));
+            Assert.That(DescribeFindings(request), Is.Empty);
+            Assert.That((await runner.RunAsync(request)).Status, Is.EqualTo(PrintAndExportStatus.Completed));
         }
 
         /// <summary>A request of a route that draws an end product fails without one.</summary>

@@ -53,6 +53,13 @@ namespace PurplePen
         // The identifier of the shade table of the IOF colors (ShadeTable.Id). The own numbers of the map do not take it.
         public string ShadeTableId { get; init; } = ShadeTable.All[0].Id;
 
+        // Does the end product need the answer of the user for each palette color of the map? Without the base map, it shows only the
+        // colors of the courses, which are known.
+        [JsonIgnore]
+        public bool NeedsMapColorAnswers {
+            get { return MapColors == PresentationMapColors.IofColors && HasBaseMap; }
+        }
+
         public PresentationColorants Colorants { get; init; }
         public PresentationRasterizer Rasterizer { get; init; }
 

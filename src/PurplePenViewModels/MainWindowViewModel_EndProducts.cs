@@ -41,15 +41,15 @@ namespace PurplePen.ViewModels
         // window calls it after a change of the event, and when the map view shows another end product.
         private void UpdateMapColors()
         {
-            bool hasIofColors = controller?.Presentation.MapColors == PresentationMapColors.IofColors;
-            if (controller == null || (!hasIofColors && endProductDialog == null)) {
+            bool needsAnswers = controller?.Presentation.NeedsMapColorAnswers == true;
+            if (controller == null || (!needsAnswers && endProductDialog == null)) {
                 UnidentifiedMapColors = null;
                 return;
             }
 
             IReadOnlyList<KeyValuePair<PaletteColorKey, MapColorAnswer?>> mapColors = controller.GetAnswersOfMapColors();
             int unidentified = mapColors.Count(color => color.Value == null);
-            UnidentifiedMapColors = (hasIofColors && unidentified > 0) ? new TextReference("MainFrame_unidentifiedMapColors", unidentified) : null;
+            UnidentifiedMapColors = (needsAnswers && unidentified > 0) ? new TextReference("MainFrame_unidentifiedMapColors", unidentified) : null;
             if (endProductDialog != null)
                 endProductDialog.MapColors = mapColors;
         }

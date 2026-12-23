@@ -8,7 +8,8 @@
         the name of each tab is its current choice, and a dot marks a tab that a choice on another tab changed. A tab without
         choices on the route is hidden.
       * The bottom row, which all the tabs share: what the route does, what the check of the outputs found, and the buttons. The
-        button that prints or exports names the end product or the preset.
+        button that prints or exports names the end product or the preset. A finding of map colors that are not identified has a
+        button that opens their identification.
 -->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -58,6 +59,13 @@
                         <DataTemplate x:DataType="vm:OutputFinding">
                             <DockPanel>
                                 <TextBlock DockPanel.Dock="Left" Text="⚠" Margin="0,0,6,0" Classes.obstacle="{Binding IsObstacle}"/>
+                                <Button DockPanel.Dock="Right"
+                                        Classes="Small"
+                                        Margin="8,0,0,0"
+                                        VerticalAlignment="Top"
+                                        Content="{resx:Localize MapPresentationDialog_identifyMapColorsButton_Text}"
+                                        IsVisible="{Binding IsOfMapColorIdentification}"
+                                        Command="{Binding $parent[ItemsControl].((vm:PrintAndExportDialogViewModel)DataContext).IdentifyMapColorsCommand}"/>
                                 <TextBlock Text="{Binding Text, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
                                            TextWrapping="Wrap"
                                            Classes.obstacle="{Binding IsObstacle}"/>
