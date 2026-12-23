@@ -281,6 +281,65 @@ namespace PurplePen.Tests
             }
         }
 
+        // The TIFF of an end product in IOF colors has the CMYK value of the shade, the same on two maps that give the palette color
+        // other CMYK values. An own color and a palette color that is not identified have their own CMYK values.
+        [TestMethod]
+        public async Task TiffHasTheShadesOfTheIofColors()
+        {
+            await LoadEvent();
+            string folder = Path.Combine(Path.GetTempPath(), "tiff-tests-" + Environment.ProcessId, "tiff_iof_colors"), tiffFile = Path.Combine(folder, "map.tif");
+            IofColor lightBrown = IofColor.FromName("Brown 50%");
+            RectangleF[] stripes = { new RectangleF(500, 500, 25.4F, 25.4F), new RectangleF(525.4F, 500, 25.4F, 25.4F), new RectangleF(550.8F, 500, 25.4F, 25.4F) };
+            Directory.CreateDirectory(folder);
+            try {
+                foreach (CmykColor value in new[] { CmykColor.FromCmyk(0, 0.28F, 0.5F, 0.09F), CmykColor.FromCmyk(0.6F, 0.2F, 0, 0.3F) }) {
+                    string mapFile = Path.Combine(folder, FormattableString.Invariant($"map{100 * value.Cyan}.ocd"));
+                    WriteMapWithStripes(mapFile, value, stripes);
+                    controller.ChangeMapFile(MapType.OCAD, mapFile, 10000, 0);
+                    controller.MapDisplay.MapColorIdentification = new MapColorIdentification(new Dictionary<PaletteColorKey, MapColorAnswer> {
+                        { new PaletteColorKey("Stripe 0", 1), new MapColorAnswer(lightBrown) }, { new PaletteColorKey("Stripe 1", 2), MapColorAnswer.OwnColor } });
+
+                    foreach (ShadeTable shadeTable in ShadeTable.All) {
+                        MapPresentation presentation = MapPresentation.ScreenedLaserPrinting with { MapColors = PresentationMapColors.IofColors, ShadeTableId = shadeTable.Id };
+                        new ExportBitmap(controller.MapDisplay.CloneForOutput(presentation, DrawingTarget.Separations)).CreateSeparatedTiff(tiffFile, RectangleF.Union(stripes[0], stripes[2]), DeviceProfile.Default, null);
+                        ReadTiff tiff = ReadTiff.Read(tiffFile);
+                        for (int stripe = 0; stripe < stripes.Length; ++stripe) {
+                            CmykColor expected = (stripe == 0) ? shadeTable.GetShade(lightBrown).Cmyk : value;
+                            float[] shares = { expected.Cyan, expected.Magenta, expected.Yellow, expected.Black };
+                            for (int plane = 0; plane < 4; ++plane) {
+                                int inked = Enumerable.Range(0, 600).Sum(y => Enumerable.Range(1200 * stripe, 1200).Count(x => tiff.IsInked(plane, x, y)));
+                                Assert.AreEqual(shares[plane], inked / (1200.0 * 600), 0.01, $"{shadeTable}, stripe {stripe}, plane {plane}");
+                            }
+                        }
+                    }
+                }
+            }
+            finally {
+                Directory.Delete(folder, true);
+            }
+        }
+
+        // Write an OCAD map with stripes, each in a palette color of its own.
+        // fileName: the path of the file.
+        // value: the CMYK value of the palette colors.
+        // stripes: the areas of the stripes.
+        private static void WriteMapWithStripes(string fileName, CmykColor value, RectangleF[] stripes)
+        {
+            using (Map map = new Map(new Skia_TextMetrics(), null)) {
+                using (map.Write()) {
+                    for (int index = 0; index < stripes.Length; ++index) {
+                        SymColor color = map.AddColor("Stripe " + index, (short)(index + 1), value.Cyan, value.Magenta, value.Yellow, value.Black, false);
+                        AreaSymDef symdef = new AreaSymDef(color.Name, (index + 1) + ".0", color, null);
+                        map.AddSymdef(symdef);
+                        RectangleF area = stripes[index];
+                        map.AddSymbol(new AreaSymbol(symdef, new SymPathWithHoles(new SymPath(new[] {
+                            new PointF(area.Left, area.Top), new PointF(area.Right, area.Top), new PointF(area.Right, area.Bottom), new PointF(area.Left, area.Bottom), new PointF(area.Left, area.Top) }), null), 0, new PointF()));
+                    }
+                }
+                InputOutput.WriteFile(fileName, map, new MapFileFormat(MapFileFormatKind.OCAD, 12));
+            }
+        }
+
         // The subsamples of a result pixel of the TIFF, across and down: squares of 1/2400 in.
         private const int SubsamplesAcross = 2, SubsamplesDown = 4;
 
