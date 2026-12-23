@@ -1,0 +1,1 @@
+F-5: Firefox smooths a bitmap scaled down to a fraction of its size otherwise than Chromium, which shows along the thin lines of a drawing

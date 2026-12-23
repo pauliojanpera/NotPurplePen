@@ -1,0 +1,1 @@
+F-1, ticket 075: Chromium smooths a photo that a map draws scaled down, and the reference does not, so they differ at a few pixels of its fine detail; a difference of a few pixels of a photo is insignificant
