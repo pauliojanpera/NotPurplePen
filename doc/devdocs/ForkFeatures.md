@@ -98,6 +98,8 @@ The files tell which colors they have:
 - An SVG in CMYK has the CMYK value of each color, the color of the paper in sRGB beside it, and the ICC profile of FOGRA51.
 - PNG and JPEG images declare their colors sRGB.
 
+An image that a map or a course has can have an ICC profile. Its colors are converted to sRGB as the image is read, and an image without a profile is in sRGB.
+
 The dialogs show their samples of the colors in the conversion of the map view. The profile of FOGRA51 is `src/PurplePenCore/Resources/FOGRA51.icc`, and the tool `src/Tools/PrintingConditionProfile` makes it from the measurement file of Fogra.
 
 ### The screened view
@@ -220,7 +222,7 @@ The dialog has a row for each palette color that a symbol definition of the map 
 
 ![The dialog on a sprint map. The user has confirmed some of the suggestions, made a blue an own color, and given the percentages of a black. An orange has no suggestion.](MapColorIdentification/dialog.png)
 
-- **The answer** is an IOF color, or an own color, which is no IOF color, for example a color of a logo. The list has the 25 IOF colors that the symbols of the present map specifications of the IOF use. For another percentage or mixture, the user gives the percentages of the nine base colors of the IOF. Several palette colors can be the same IOF color.
+- **The answer** is an IOF color, or an own color, which is no IOF color, for example a color of a logo. The user can give an own color its shade as an RGB value, for example from the guide of the logo. The list has the 25 IOF colors that the symbols of the present map specifications of the IOF use. For another percentage or mixture, the user gives the percentages of the nine base colors of the IOF. Several palette colors can be the same IOF color.
 - **The suggestion** comes from the first of these that gives one:
   - the last answer that the user confirmed for a palette color with the same name and OCAD id in another palette;
   - the symbols: the IOF color that most of the symbols of the palette color have, in the map specification of the IOF, for what the palette color draws in them: points, lines or areas. The specification is the one that fits the symbols of the map best, and the map standard of the event decides between those that fit equally. When the symbols give several colors equally, the name of the palette color decides. When the name tells a color that an earlier edition of the specification gave to a symbol, for example black 30 % for bare rock, this color counts too;
