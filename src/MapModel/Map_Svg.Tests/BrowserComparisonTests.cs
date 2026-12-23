@@ -53,18 +53,27 @@ namespace Map_Svg.Tests
             "F-5: Firefox shades a pattern whose tile is a pixel or two across a few levels lighter than Chromium, from the one tile the " +
             "document gives; each lies within F-1's tolerance of the reference";
 
+        // Why Firefox's bitmaps differ: it smooths them otherwise as it scales them down.
+        internal const string FirefoxScalesDown =
+            "F-5: Firefox smooths a bitmap scaled down to a fraction of its size otherwise than Chromium, which shows along the thin lines " +
+            "of a drawing";
+
         // The documents set apart, each for a browser, with why the browser draws it otherwise than Chromium, and how
         // many pixels of the browser's image lay outside the tolerance when it was set apart.
         internal static readonly Dictionary<(Browser, string), SetApartDocument> SetApart = new Dictionary<(Browser, string), SetApartDocument> {
             { (Browser.Firefox, "teanwest"), new SetApartDocument(FirefoxFineTiles, 32198) },
             { (Browser.Firefox, "teanwest11"), new SetApartDocument(FirefoxFineTiles, 32198) },
+            { (Browser.Firefox, "teanwest2018"), new SetApartDocument(FirefoxFineTiles, 32194) },
+            { (Browser.Firefox, "layoutbitmap_embed11"), new SetApartDocument(FirefoxScalesDown, 113) },
             { (Browser.WebKit, "teanwest"), new SetApartDocument(WebKitFineTiles + "; and " + WebKitHints.Substring("F-5: ".Length), 133) },
             { (Browser.WebKit, "teanwest11"), new SetApartDocument(WebKitFineTiles + "; and " + WebKitHints.Substring("F-5: ".Length), 133) },
+            { (Browser.WebKit, "teanwest2018"), new SetApartDocument(WebKitFineTiles + "; and " + WebKitHints.Substring("F-5: ".Length), 133) },
             { (Browser.WebKit, "ocad11templatealign"), new SetApartDocument(WebKitFineTiles, 95575) },
             { (Browser.WebKit, "marymoor11_lowerlayers"), new SetApartDocument(WebKitFineTiles, 3) },
             { (Browser.WebKit, "RobotoTest"), new SetApartDocument(WebKitFineTiles, 136) },
             { (Browser.WebKit, "Bitmap"), new SetApartDocument(WebKitScalesDown, 4) },
             { (Browser.WebKit, "page-LincolnPark-Short"), new SetApartDocument(WebKitScalesDown, 6) },
+            { (Browser.WebKit, "layoutbitmap_embed11"), new SetApartDocument(WebKitScalesDown, 11) },
             { (Browser.WebKit, "fontfallback"),
               new SetApartDocument("F-5: WebKit draws nothing of a text whose characters are all Runic, in any face and in SVG alone; and " +
                                    WebKitHints.Substring("F-5: ".Length), 787) },

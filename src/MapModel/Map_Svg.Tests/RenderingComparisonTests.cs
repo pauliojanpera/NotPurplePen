@@ -45,6 +45,11 @@ namespace Map_Svg.Tests
             "F-1, ticket 040: Chromium resamples a photo that a template draws sheared and scaled unevenly otherwise than the " +
             "reference at a few pixels of its fine detail; a difference of a few pixels of a photo is insignificant";
 
+        // Why Chromium draws a photo that a map draws scaled down otherwise than its reference image: it smooths the photo.
+        internal const string ScaledDownPhotoSmoothing =
+            "F-1, ticket 075: Chromium smooths a photo that a map draws scaled down, and the reference does not, so they differ at a few " +
+            "pixels of its fine detail; a difference of a few pixels of a photo is insignificant";
+
         // The cases whose images differ from their reference images by a known difference, each with why Chromium draws
         // it otherwise, and how many pixels of its image lay outside the tolerance when it was set apart. As the
         // browser check holds its documents set apart, such a case is still rendered and compared: while its image
@@ -63,6 +68,7 @@ namespace Map_Svg.Tests
             { "decreasesymbols_union", new SetApartDocument(ThinLinesInTheClip, 1862) },
             { "decreasesymbols6_union", new SetApartDocument(ThinLinesInTheClip, 1862) },
             { "template2", new SetApartDocument(ShearedPhotoResampling, 6) },
+            { "layoutbitmap_embed11", new SetApartDocument(ScaledDownPhotoSmoothing, 10) },
         };
 
         // Make the cases of the drawing cases.
