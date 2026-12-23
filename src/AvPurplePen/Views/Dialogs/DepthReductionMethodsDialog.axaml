@@ -1,15 +1,17 @@
 <!--
     DepthReductionMethodsDialog.axaml
 
-    The dialog of the depth reduction methods. The list shows the points, the lines and the areas and the process
-    colorants C, M, Y and K with their methods. The panel beside it gives the method of the selected row: none, an AM
-    screen, or an array of thresholds read from a gray image. The DataContext is a DepthReductionMethodsDialogViewModel.
+    The dialog of the depth reduction methods. The list shows the points, the lines and the areas, each with the IOF colors
+    that have a method of their own below it, and the process colorants C, M, Y and K. The panel beside it gives the method of
+    the selected row: none, an AM screen, or an array of thresholds read from a gray image. For an IOF color, it gives the
+    color too. The DataContext is a DepthReductionMethodsDialogViewModel.
 
     OK and Cancel close the window, returning true or false to the caller via Window.Close(result).
 -->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:PurplePen.ViewModels"
+        xmlns:views="using:AvPurplePen.Views"
         xmlns:resx="using:AvPurplePen"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -29,27 +31,52 @@
         <vm:DepthReductionMethodsDialogViewModel/>
     </Design.DataContext>
 
+    <Window.Styles>
+        <!-- An IOF color is an exception to the use above it. -->
+        <Style Selector="TextBlock.iofColor">
+            <Setter Property="Margin" Value="20,0,0,0"/>
+        </Style>
+    </Window.Styles>
+
     <DockPanel Margin="12">
 
-        <!-- OK and Cancel at the lower right -->
-        <UniformGrid DockPanel.Dock="Bottom"
-                     HorizontalAlignment="Right"
-                     Rows="1"
-                     ColumnSpacing="8"
-                     Margin="0,12,0,0">
-            <Button x:Name="okButton"
-                    Content="{resx:Localize OKButton}"
-                    MinWidth="85"
-                    HorizontalContentAlignment="Center"
-                    IsDefault="True"
-                    Click="OkButton_Click"/>
-            <Button x:Name="cancelButton"
-                    Content="{resx:Localize CancelButton}"
-                    MinWidth="85"
-                    HorizontalContentAlignment="Center"
-                    IsCancel="True"
-                    Click="CancelButton_Click"/>
-        </UniformGrid>
+        <!-- The buttons of the IOF colors at the lower left, OK and Cancel at the lower right -->
+        <Grid DockPanel.Dock="Bottom"
+              ColumnDefinitions="Auto,*,Auto"
+              Margin="0,12,0,0">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                <Button x:Name="addIofColorButton"
+                        Content="{resx:Localize DepthReductionMethodsDialog_addIofColorButton_Text}"
+                        Command="{Binding AddIofColorCommand}"/>
+                <Button x:Name="removeIofColorButton"
+                        Content="{resx:Localize DepthReductionMethodsDialog_removeIofColorButton_Text}"
+                        Command="{Binding RemoveIofColorCommand}"/>
+            </StackPanel>
+            <UniformGrid Grid.Column="2"
+                         Rows="1"
+                         ColumnSpacing="8">
+                <Button x:Name="okButton"
+                        Content="{resx:Localize OKButton}"
+                        MinWidth="85"
+                        HorizontalContentAlignment="Center"
+                        IsDefault="True"
+                        IsEnabled="{Binding AreIofColorsComplete}"
+                        Click="OkButton_Click"/>
+                <Button x:Name="cancelButton"
+                        Content="{resx:Localize CancelButton}"
+                        MinWidth="85"
+                        HorizontalContentAlignment="Center"
+                        IsCancel="True"
+                        Click="CancelButton_Click"/>
+            </UniformGrid>
+        </Grid>
+
+        <!-- What the rows of the IOF colors lack -->
+        <TextBlock DockPanel.Dock="Bottom"
+                   Text="{resx:Localize DepthReductionMethodsDialog_incompleteIofColors}"
+                   Opacity="{Binding IncompleteIofColorsOpacity}"
+                   TextWrapping="Wrap"
+                   Margin="0,8,0,0"/>
 
         <!-- Why the last image could not be read -->
         <TextBlock DockPanel.Dock="Bottom"
@@ -61,7 +88,7 @@
 
         <Grid ColumnDefinitions="3*,16,2*">
 
-            <!-- The uses of the inks and the process colorants -->
+            <!-- The uses of the inks with their IOF colors, and the process colorants -->
             <ListBox x:Name="rowsListBox"
                      Grid.Column="0"
                      ItemsSource="{Binding Rows}"
@@ -69,74 +96,99 @@
                 <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:DepthReductionMethodRow">
                         <Grid ColumnDefinitions="*,*">
-                            <TextBlock Grid.Column="0" Text="{Binding Title, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+                            <TextBlock Grid.Column="0"
+                                       Classes.iofColor="{Binding IsIofColor}"
+                                       Text="{Binding Title, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                       TextTrimming="CharacterEllipsis"/>
                             <TextBlock Grid.Column="1" Text="{Binding MethodSummary}" TextTrimming="CharacterEllipsis" Margin="12,0,0,0"/>
                         </Grid>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
 
-            <!-- The method of the selected row -->
-            <StackPanel Grid.Column="2" Spacing="8" IsEnabled="{Binding HasSelectedRow}">
-                <StackPanel>
-                    <TextBlock Text="{Binding SelectedRow.Title, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                               FontWeight="Bold"/>
-                    <TextBlock Text="{Binding SelectedRow.Description, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+            <!-- The method of the selected row. The scroll bar, which the percentages of an IOF color need, is in the margin of the window. -->
+            <ScrollViewer Grid.Column="2" Margin="0,0,-12,0">
+                <StackPanel Spacing="8" Margin="0,0,12,0" IsEnabled="{Binding HasSelectedRow}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding SelectedRow.Title, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                   FontWeight="Bold"/>
+                        <TextBlock Text="{Binding SelectedRow.Description, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                   TextWrapping="Wrap"
+                                   Opacity="0.7"/>
+                    </StackPanel>
+
+                    <!-- The IOF color of a row that is one -->
+                    <StackPanel Spacing="8" IsVisible="{Binding SelectedIofColor, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <ComboBox x:Name="iofColorComboBox"
+                                  HorizontalAlignment="Stretch"
+                                  ItemsSource="{Binding SelectedIofColor.Color.Options}"
+                                  SelectedItem="{Binding SelectedIofColor.Color.SelectedOption, Mode=TwoWay}"
+                                  PlaceholderText="{resx:Localize DepthReductionMethodsDialog_noIofColor}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:MapColorAnswerOption">
+                                    <TextBlock Text="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <views:BaseColorPercentages DataContext="{Binding SelectedIofColor.Color}"
+                                                    IsVisible="{Binding HasPercentages}"/>
+                    </StackPanel>
+
+                    <!-- An IOF color without a method of its own has no row. -->
+                    <RadioButton x:Name="noMethodRadioButton"
+                                 GroupName="Method"
+                                 IsVisible="{Binding !SelectedRow.IsIofColor}"
+                                 Content="{resx:Localize DepthReductionMethodsDialog_noMethodRadio_Text}"
+                                 IsChecked="{Binding SelectedRow.HasNoMethod, Mode=TwoWay}"/>
+                    <TextBlock IsVisible="{Binding !SelectedRow.IsIofColor}"
+                               Text="{Binding SelectedRow.NoMethodHint, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
                                TextWrapping="Wrap"
-                               Opacity="0.7"/>
+                               Opacity="0.7"
+                               Margin="24,0,0,0"/>
+
+                    <RadioButton x:Name="amScreenRadioButton"
+                                 GroupName="Method"
+                                 Content="{resx:Localize DepthReductionMethodsDialog_amScreenRadio_Text}"
+                                 IsChecked="{Binding SelectedRow.IsAmScreen, Mode=TwoWay}"/>
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto"
+                          Margin="24,0,0,0"
+                          IsEnabled="{Binding SelectedRow.IsAmScreen}">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="{resx:Localize DepthReductionMethodsDialog_frequencyLabel_Text}" VerticalAlignment="Center" Margin="0,0,8,4"/>
+                        <NumericUpDown x:Name="frequencyNumericUpDown"
+                                       Grid.Row="0" Grid.Column="1"
+                                       Minimum="1" Maximum="600" Increment="1" FormatString="0.##"
+                                       Margin="0,0,0,4"
+                                       Value="{Binding SelectedRow.Frequency, Mode=TwoWay}"/>
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="{resx:Localize DepthReductionMethodsDialog_angleLabel_Text}" VerticalAlignment="Center" Margin="0,0,8,4"/>
+                        <NumericUpDown x:Name="angleNumericUpDown"
+                                       Grid.Row="1" Grid.Column="1"
+                                       Minimum="0" Maximum="360" Increment="1" FormatString="0.##"
+                                       Margin="0,0,0,4"
+                                       Value="{Binding SelectedRow.Angle, Mode=TwoWay}"/>
+                        <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                                   Text="{resx:Localize DepthReductionMethodsDialog_spotFunctionLabel_Text}"/>
+                    </Grid>
+
+                    <RadioButton x:Name="thresholdArrayRadioButton"
+                                 GroupName="Method"
+                                 Content="{resx:Localize DepthReductionMethodsDialog_thresholdArrayRadio_Text}"
+                                 IsChecked="{Binding SelectedRow.IsThresholdArray, Mode=TwoWay}"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="24,0,0,0">
+                        <Button x:Name="loadArrayButton"
+                                Content="{resx:Localize DepthReductionMethodsDialog_loadArrayButton_Text}"
+                                Command="{Binding LoadThresholdArrayCommand}"/>
+                        <TextBlock Text="{resx:Localize DepthReductionMethodsDialog_arraySizeLabel_Text}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding SelectedRow.ThresholdArraySizeText}" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Spacing="4" Margin="0,8,0,0">
+                        <TextBlock Text="{resx:Localize DepthReductionMethodsDialog_nameLabel_Text}"/>
+                        <TextBox x:Name="methodNameTextBox"
+                                 Text="{Binding SelectedRow.MethodName, Mode=TwoWay}"
+                                 Watermark="{Binding SelectedRow.MethodSummary}"/>
+                    </StackPanel>
                 </StackPanel>
-
-                <RadioButton x:Name="noMethodRadioButton"
-                             GroupName="Method"
-                             Content="{resx:Localize DepthReductionMethodsDialog_noMethodRadio_Text}"
-                             IsChecked="{Binding SelectedRow.HasNoMethod, Mode=TwoWay}"/>
-                <TextBlock Text="{Binding SelectedRow.NoMethodHint, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                           TextWrapping="Wrap"
-                           Opacity="0.7"
-                           Margin="24,0,0,0"/>
-
-                <RadioButton x:Name="amScreenRadioButton"
-                             GroupName="Method"
-                             Content="{resx:Localize DepthReductionMethodsDialog_amScreenRadio_Text}"
-                             IsChecked="{Binding SelectedRow.IsAmScreen, Mode=TwoWay}"/>
-                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto"
-                      Margin="24,0,0,0"
-                      IsEnabled="{Binding SelectedRow.IsAmScreen}">
-                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{resx:Localize DepthReductionMethodsDialog_frequencyLabel_Text}" VerticalAlignment="Center" Margin="0,0,8,4"/>
-                    <NumericUpDown x:Name="frequencyNumericUpDown"
-                                   Grid.Row="0" Grid.Column="1"
-                                   Minimum="1" Maximum="600" Increment="1" FormatString="0.##"
-                                   Margin="0,0,0,4"
-                                   Value="{Binding SelectedRow.Frequency, Mode=TwoWay}"/>
-                    <TextBlock Grid.Row="1" Grid.Column="0" Text="{resx:Localize DepthReductionMethodsDialog_angleLabel_Text}" VerticalAlignment="Center" Margin="0,0,8,4"/>
-                    <NumericUpDown x:Name="angleNumericUpDown"
-                                   Grid.Row="1" Grid.Column="1"
-                                   Minimum="0" Maximum="360" Increment="1" FormatString="0.##"
-                                   Margin="0,0,0,4"
-                                   Value="{Binding SelectedRow.Angle, Mode=TwoWay}"/>
-                    <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
-                               Text="{resx:Localize DepthReductionMethodsDialog_spotFunctionLabel_Text}"/>
-                </Grid>
-
-                <RadioButton x:Name="thresholdArrayRadioButton"
-                             GroupName="Method"
-                             Content="{resx:Localize DepthReductionMethodsDialog_thresholdArrayRadio_Text}"
-                             IsChecked="{Binding SelectedRow.IsThresholdArray, Mode=TwoWay}"/>
-                <StackPanel Orientation="Horizontal" Spacing="8" Margin="24,0,0,0">
-                    <Button x:Name="loadArrayButton"
-                            Content="{resx:Localize DepthReductionMethodsDialog_loadArrayButton_Text}"
-                            Command="{Binding LoadThresholdArrayCommand}"/>
-                    <TextBlock Text="{resx:Localize DepthReductionMethodsDialog_arraySizeLabel_Text}" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding SelectedRow.ThresholdArraySizeText}" VerticalAlignment="Center"/>
-                </StackPanel>
-
-                <StackPanel Spacing="4" Margin="0,8,0,0">
-                    <TextBlock Text="{resx:Localize DepthReductionMethodsDialog_nameLabel_Text}"/>
-                    <TextBox x:Name="methodNameTextBox"
-                             Text="{Binding SelectedRow.MethodName, Mode=TwoWay}"
-                             Watermark="{Binding SelectedRow.MethodSummary}"/>
-                </StackPanel>
-            </StackPanel>
+            </ScrollViewer>
 
         </Grid>
 

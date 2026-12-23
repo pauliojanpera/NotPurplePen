@@ -3795,6 +3795,27 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="DepthReductionMethodsDialog_processColorantWithoutMethod" xml:space="preserve">
     <value>Prosessiväri käyttää NotPurplePenin oletusrasteria.</value>
   </data>
+  <data name="DepthReductionMethodsDialog_PointsOfIofColorDescription" xml:space="preserve">
+    <value>Tämän IOF-värin pisteet kartoissa, joista väri on tunnistettu.</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_LinesOfIofColorDescription" xml:space="preserve">
+    <value>Tämän IOF-värin viivat kartoissa, joista väri on tunnistettu.</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_AreasOfIofColorDescription" xml:space="preserve">
+    <value>Tämän IOF-värin alueet kartoissa, joista väri on tunnistettu.</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_noIofColor" xml:space="preserve">
+    <value>Valitse IOF-väri</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_addIofColorButton_Text" xml:space="preserve">
+    <value>Lisää IOF-väri</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_removeIofColorButton_Text" xml:space="preserve">
+    <value>Poista</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_incompleteIofColors" xml:space="preserve">
+    <value>Jokainen lisätty rivi tarvitsee IOF-värin ja menetelmän, ja käytöllä on sama IOF-väri vain kerran.</value>
+  </data>
   <data name="DepthReductionMethodsDialog_noMethodRadio_Text" xml:space="preserve">
     <value>Ei omaa menetelmää</value>
   </data>

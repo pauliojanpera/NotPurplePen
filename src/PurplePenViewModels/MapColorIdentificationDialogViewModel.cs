@@ -63,6 +63,15 @@ namespace PurplePen.ViewModels
         /// <summary>The answer, or null when the user completes it.</summary>
         public MapColorAnswer? Answer { get; }
 
+        /// <summary>
+        /// Whether an answer is that of the option. An own color with an RGB value is that of the option that the user completes with it.
+        /// </summary>
+        /// <param name="answer">The answer.</param>
+        public bool IsOptionOf(MapColorAnswer answer)
+        {
+            return (answer.OwnShade != null) ? Input == MapColorAnswerInput.OwnShade : answer.Equals(Answer);
+        }
+
         /// <summary>The name of the option.</summary>
         public TextReference Name => Input switch {
             MapColorAnswerInput.OwnShade => new TextReference("MapColorIdentificationDialog_ownColorWithRgb_Text"),
@@ -125,33 +134,30 @@ namespace PurplePen.ViewModels
     /// A row of the dialog: a palette color, and the answer that it has. The answer is a suggestion until the user confirms it, and
     /// an answer that the user gives is confirmed.
     /// </summary>
-    public partial class MapColorRow : ObservableObject
+    public partial class MapColorRow : MapColorAnswerChoice
     {
-        private MapColorAnswerOption? selectedOption;
-
         /// <summary>
         /// Makes the row of a palette color.
         /// </summary>
         /// <param name="color">The palette color, with a suggestion or without one.</param>
         /// <param name="confirmedAnswer">The answer that the user has confirmed, or null.</param>
-        public MapColorRow(MapColorToIdentify color, MapColorAnswer? confirmedAnswer)
+        public MapColorRow(MapColorToIdentify color, MapColorAnswer? confirmedAnswer) : this(color, confirmedAnswer ?? color.Suggestion?.Answer, confirmedAnswer != null)
+        {
+        }
+
+        // Makes the row of a palette color with an answer.
+        // color: the palette color.
+        // answer: the answer, or null for none.
+        // isConfirmed: whether the user has confirmed it.
+        private MapColorRow(MapColorToIdentify color, MapColorAnswer? answer, bool isConfirmed) : base(MapColorAnswerOption.Standard, answer)
         {
             Key = color.Key;
             DisplayColor = color.ShownColor;
             SymbolNumbers = (color.SymbolNumbers.Count > 0) ? string.Join(", ", color.SymbolNumbers) : "–";
 
-            MapColorAnswer? answer = confirmedAnswer ?? color.Suggestion?.Answer;
             Color ownShade = answer?.OwnShade ?? DisplayColor;
-            (Red, Green, Blue) = (ownShade.R, ownShade.G, ownShade.B);
-            MapColorAnswerOption? option = MapColorAnswerOption.Standard.FirstOrDefault(standard => answer != null && ((answer.OwnShade != null) ? standard.Input == MapColorAnswerInput.OwnShade : answer.Equals(standard.Answer)));
-            if (answer != null && option == null) {
-                option = new MapColorAnswerOption(answer);
-                Options = MapColorAnswerOption.Standard.Prepend(option).ToArray();
-            }
-            selectedOption = option;
-            isConfirmed = confirmedAnswer != null;
-            foreach (BaseColorPercentage percentage in Percentages)
-                percentage.PropertyChanged += (sender, e) => TakeAnswer();
+            (red, green, blue) = (ownShade.R, ownShade.G, ownShade.B);
+            this.isConfirmed = isConfirmed;
         }
 
         /// <summary>The name and the OCAD id of the palette color.</summary>
@@ -166,31 +172,8 @@ namespace PurplePen.ViewModels
         /// <summary>The numbers of the symbols that the palette color draws, or a dash.</summary>
         public string SymbolNumbers { get; }
 
-        /// <summary>The answers that the row offers: the standard ones, and an answer of the row that is not one of them.</summary>
-        public IReadOnlyList<MapColorAnswerOption> Options { get; } = MapColorAnswerOption.Standard;
-
-        /// <summary>The answer that is selected, or null. An answer that the user selects is confirmed.</summary>
-        public MapColorAnswerOption? SelectedOption
-        {
-            get => selectedOption;
-            set {
-                MapColorAnswerOption? previous = selectedOption;
-                if (value == null || value == previous)
-                    return;
-                selectedOption = value;
-                if (HasPercentages) {
-                    foreach (BaseColorPercentage percentage in Percentages)
-                        percentage.Percentage = previous?.Answer?.IofColor?.Parts.FirstOrDefault(part => part.BaseColor == percentage.BaseColor).Percentage ?? 0;
-                }
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(HasPercentages));
-                OnPropertyChanged(nameof(HasOwnShade));
-                TakeAnswer();
-            }
-        }
-
         /// <summary>Whether the user gives the RGB value of the shade of an own color.</summary>
-        public bool HasOwnShade => selectedOption?.Input == MapColorAnswerInput.OwnShade;
+        public bool HasOwnShade => SelectedOption?.Input == MapColorAnswerInput.OwnShade;
 
         /// <summary>The red of the shade of an own color, from 0 to 255. At first, the shade is the palette color as the map view shows it.</summary>
         [ObservableProperty]
@@ -210,30 +193,14 @@ namespace PurplePen.ViewModels
         /// <summary>The shade of an own color.</summary>
         public Color OwnShade => Color.FromArgb(Red, Green, Blue);
 
-        partial void OnRedChanged(int value) => TakeAnswer();
+        partial void OnRedChanged(int value) => OnAnswerChanged();
 
-        partial void OnGreenChanged(int value) => TakeAnswer();
+        partial void OnGreenChanged(int value) => OnAnswerChanged();
 
-        partial void OnBlueChanged(int value) => TakeAnswer();
+        partial void OnBlueChanged(int value) => OnAnswerChanged();
 
-        /// <summary>Whether the user gives the percentages of the base colors.</summary>
-        public bool HasPercentages => selectedOption?.Input == MapColorAnswerInput.Percentages;
-
-        /// <summary>The percentages of the base colors, for an answer that is not one of the options.</summary>
-        public IReadOnlyList<BaseColorPercentage> Percentages { get; } = Colorant.IofBaseColors.Select(baseColor => new BaseColorPercentage(baseColor)).ToArray();
-
-        /// <summary>The answer, or null when no option is selected, and when no base color has a percentage.</summary>
-        public MapColorAnswer? Answer
-        {
-            get {
-                if (HasOwnShade)
-                    return new MapColorAnswer(OwnShade);
-                if (!HasPercentages)
-                    return selectedOption?.Answer;
-                IofColorPart[] parts = Percentages.Where(percentage => percentage.Percentage > 0).Select(percentage => new IofColorPart(percentage.BaseColor, percentage.Percentage)).ToArray();
-                return (parts.Length > 0) ? new MapColorAnswer(new IofColor(parts)) : null;
-            }
-        }
+        /// <inheritdoc/>
+        public override MapColorAnswer? Answer => HasOwnShade ? new MapColorAnswer(OwnShade) : base.Answer;
 
         /// <summary>Whether the row has an answer.</summary>
         public bool HasAnswer => Answer != null;
@@ -249,11 +216,13 @@ namespace PurplePen.ViewModels
         /// <summary>The text that tells whether the answer is confirmed or suggested, or null without an answer.</summary>
         public TextReference? State => HasAnswer ? new TextReference(IsConfirmed ? "MapColorIdentificationDialog_confirmed_Text" : "MapColorIdentificationDialog_suggested_Text") : null;
 
-        // Take the answer that the user has given, which is confirmed.
-        private void TakeAnswer()
+        // An answer that the user gives is confirmed.
+        /// <inheritdoc/>
+        protected override void OnAnswerChanged()
         {
             IsConfirmed = HasAnswer;
-            OnPropertyChanged(nameof(Answer));
+            base.OnAnswerChanged();
+            OnPropertyChanged(nameof(HasOwnShade));
             OnPropertyChanged(nameof(HasAnswer));
             OnPropertyChanged(nameof(IsSuggested));
             OnPropertyChanged(nameof(State));

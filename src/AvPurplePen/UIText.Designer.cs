@@ -3508,6 +3508,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Add IOF Color.
+        /// </summary>
+        public static string DepthReductionMethodsDialog_addIofColorButton_Text {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_addIofColorButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to AM screen.
         /// </summary>
         public static string DepthReductionMethodsDialog_amScreenRadio_Text {
@@ -3544,6 +3553,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The areas of this IOF color, in the maps in which it is identified..
+        /// </summary>
+        public static string DepthReductionMethodsDialog_AreasOfIofColorDescription {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_AreasOfIofColorDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Size (pixels):.
         /// </summary>
         public static string DepthReductionMethodsDialog_arraySizeLabel_Text {
@@ -3558,6 +3576,15 @@ namespace AvPurplePen {
         public static string DepthReductionMethodsDialog_frequencyLabel_Text {
             get {
                 return ResourceManager.GetString("DepthReductionMethodsDialog_frequencyLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Each added row needs an IOF color and a method, and a use has the same IOF color only once..
+        /// </summary>
+        public static string DepthReductionMethodsDialog_incompleteIofColors {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_incompleteIofColors", resourceCulture);
             }
         }
         
@@ -3580,6 +3607,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The lines of this IOF color, in the maps in which it is identified..
+        /// </summary>
+        public static string DepthReductionMethodsDialog_LinesOfIofColorDescription {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_LinesOfIofColorDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Read from Image....
         /// </summary>
         public static string DepthReductionMethodsDialog_loadArrayButton_Text {
@@ -3594,6 +3630,15 @@ namespace AvPurplePen {
         public static string DepthReductionMethodsDialog_nameLabel_Text {
             get {
                 return ResourceManager.GetString("DepthReductionMethodsDialog_nameLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select an IOF color.
+        /// </summary>
+        public static string DepthReductionMethodsDialog_noIofColor {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_noIofColor", resourceCulture);
             }
         }
         
@@ -3625,6 +3670,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The points of this IOF color, in the maps in which it is identified..
+        /// </summary>
+        public static string DepthReductionMethodsDialog_PointsOfIofColorDescription {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_PointsOfIofColorDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Process colorant {0}.
         /// </summary>
         public static string DepthReductionMethodsDialog_processColorant {
@@ -3648,6 +3702,15 @@ namespace AvPurplePen {
         public static string DepthReductionMethodsDialog_processColorantWithoutMethod {
             get {
                 return ResourceManager.GetString("DepthReductionMethodsDialog_processColorantWithoutMethod", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove.
+        /// </summary>
+        public static string DepthReductionMethodsDialog_removeIofColorButton_Text {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_removeIofColorButton_Text", resourceCulture);
             }
         }
         

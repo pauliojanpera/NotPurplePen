@@ -14,9 +14,9 @@ namespace PurplePen
     // colorants (DrawingTarget.Separations), supersampled and without antialiasing. The drawing gives the colorant
     // separations of the subsamples and its context layer to the composite depth reduction function
     // (CompositeDepthReduction), which reduces each result pixel once with the methods of the topmost use of an ink in it.
-    // A use has the method that the end product gives to it (MapPresentation.DepthReductionMethods), and otherwise its
-    // colorants have the default: the methods that the end product gives to the process colorants, or the default screens
-    // (DepthReductionMethod.OfProcessColorant).
+    // A use has the method that the end product gives to it, or to the IOF color that the palette color is
+    // (MapDisplay.DepthReductionMethodSource), and otherwise its colorants have the default: the methods that the end product
+    // gives to the process colorants, or the default screens (DepthReductionMethod.OfProcessColorant).
     public sealed class FourColorRoute
     {
         // The subsamples to an inch, across and down: squares of 1/2400 in. A resolution of the device that does not divide
@@ -60,7 +60,7 @@ namespace PurplePen
                 mapToPixels.Multiply(new Matrix(0, 1, -1, 0, page.Height * inchesOfUnit, 0), MatrixOrder.Append);
             mapToPixels.Multiply(new Matrix(device.SamplesPerInchAcross, 0, 0, device.SamplesPerInchDown, 0, 0), MatrixOrder.Append);
 
-            IDepthReductionMethodSource methods = presentation.DepthReductionMethods;
+            IDepthReductionMethodSource methods = this.mapDisplay.DepthReductionMethodSource;
             Func<Colorant, DepthReductionMethod> defaultOfColorant = colorant => methods.GetMethodOfProcessColorant(colorant) ?? DepthReductionMethod.OfProcessColorant(colorant);
             IInkSource inkSource = this.mapDisplay.InkSource;
             Func<Ink, DepthReductionMethod[]> selectMethods = ink =>

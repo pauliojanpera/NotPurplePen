@@ -31,8 +31,8 @@ namespace PurplePen.ViewModels
         private bool canAddDescriptions = true;
 
         /// <summary>
-        /// Tells how many palette colors of the map are not identified, when the end product shows the IOF colors of the map in their shades,
-        /// or null when there is nothing to tell. The map view shows these colors with their own numbers.
+        /// Tells how many palette colors of the map are not identified, when the end product uses the answers of the user, or null when
+        /// there is nothing to tell. The map view shows these colors with their own numbers and with the depth reduction methods of their uses.
         /// </summary>
         [ObservableProperty]
         private TextReference? unidentifiedMapColors;
@@ -41,15 +41,15 @@ namespace PurplePen.ViewModels
         // window calls it after a change of the event, and when the map view shows another end product.
         private void UpdateMapColors()
         {
-            bool needsAnswers = controller?.Presentation.NeedsMapColorAnswers == true;
-            if (controller == null || (!needsAnswers && endProductDialog == null)) {
+            bool usesAnswers = controller?.Presentation.UsesMapColorAnswers == true;
+            if (controller == null || (!usesAnswers && endProductDialog == null)) {
                 UnidentifiedMapColors = null;
                 return;
             }
 
             IReadOnlyList<KeyValuePair<PaletteColorKey, MapColorAnswer?>> mapColors = controller.GetAnswersOfMapColors();
             int unidentified = mapColors.Count(color => color.Value == null);
-            UnidentifiedMapColors = (needsAnswers && unidentified > 0) ? new TextReference("MainFrame_unidentifiedMapColors", unidentified) : null;
+            UnidentifiedMapColors = (usesAnswers && unidentified > 0) ? new TextReference("MainFrame_unidentifiedMapColors", unidentified) : null;
             if (endProductDialog != null)
                 endProductDialog.MapColors = mapColors;
         }

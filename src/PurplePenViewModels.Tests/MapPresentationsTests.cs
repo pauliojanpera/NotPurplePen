@@ -24,11 +24,14 @@ namespace PurplePenViewModels.Tests
 
         private static readonly MapPresentation eveningMap = MapPresentation.PublishedPdf with { Id = null, Name = "Evening map", HasBaseMap = false, TurnsWidePage = true };
 
-        // An end product with an AM screen for the lines and an array of thresholds for the areas.
+        // An end product with an AM screen for the lines, an array of thresholds for the areas, and screens of their own for two IOF colors.
         private static readonly MapPresentation mapWithMethods = MapPresentation.ScreenedLaserPrinting with {
             Id = null, Name = "Map with methods", DepthReductionMethods = new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> {
                 { InkUse.Lines, ThresholdMethod.AmScreen("Fine", 150, 45, SpotFunction.Euclidean) }, { InkUse.Areas, new ThresholdMethod("Noise", 3, 2, new byte[] { 1, 100, 50, 200, 255, 150 }) },
-            }, null)
+            }, null, new Dictionary<IofColorUse, DepthReductionMethod> {
+                { new IofColorUse(IofColor.FromName("Brown 100%"), InkUse.Lines), ThresholdMethod.AmScreen("Finer", 200, 45, SpotFunction.Euclidean) },
+                { new IofColorUse(IofColor.FromName("Yellow 50% + Green 20%"), InkUse.Areas), ThresholdMethod.AmScreen("Coarse", 75, 45, SpotFunction.Euclidean) },
+            })
         };
 
         /// <summary>The first start shows the display, and the next start the end product that the user selected last.</summary>

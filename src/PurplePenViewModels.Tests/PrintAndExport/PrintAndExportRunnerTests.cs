@@ -391,14 +391,17 @@ namespace PurplePenViewModels.Tests
         /// <summary>
         /// An end product in IOF colors needs the answer of the user for each palette color of the map: each route stops without one, tells how
         /// many are missing, and runs after the user has given them. An end product without the base map, or with the own numbers of the map,
-        /// and a route that draws no end product need none.
+        /// also when the brown lines have a depth reduction method of their own, and a route that draws no end product need none.
         /// </summary>
         /// <param name="route">The route.</param>
         [Test]
         public async Task EndProductInIofColorsNeedsTheAnswerOfEachMapColor([Values("system-raster", "pdf-file", "svg-file", "image-file", "separated-tiff-file")] string route)
         {
             PrintRoute printRoute = runner.FindRoutes(PrintContent.Courses).Single(candidate => candidate.Id == route);
-            MapPresentation inNumbers = (route == "separated-tiff-file") ? MapPresentation.ScreenedLaserPrinting : MapPresentation.PublishedPdf, inIofColors = inNumbers with { MapColors = PresentationMapColors.IofColors };
+            MapPresentation withMethodOfBrownLines = MapPresentation.ScreenedLaserPrinting with {
+                DepthReductionMethods = new DepthReductionMethods(null, null, new Dictionary<IofColorUse, DepthReductionMethod> { { new IofColorUse(IofColor.FromName("Brown 100%"), InkUse.Lines), ThresholdMethod.AmScreen("Fine", 200, 45, SpotFunction.Euclidean) } })
+            };
+            MapPresentation inNumbers = (route == "separated-tiff-file") ? withMethodOfBrownLines : MapPresentation.PublishedPdf, inIofColors = inNumbers with { MapColors = PresentationMapColors.IofColors };
             PrintAndExportRequest request = CreateRequest(printRoute, inIofColors);
             request.CanOverwriteFiles = true;
             KeyValuePair<PaletteColorKey, MapColorAnswer>[] answers = controller.GetMapColorsToIdentify().Select(color => KeyValuePair.Create(color.Key, color.Suggestion?.Answer ?? MapColorAnswer.OwnColor)).ToArray();
