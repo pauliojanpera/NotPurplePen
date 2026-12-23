@@ -31,21 +31,18 @@ namespace PurplePen
         // scaleRatio: the ratio of the print scale to the map scale (CourseView.ScaleRatio).
         // isTurned: whether the device gets the page turned a quarter turn clockwise. The view does not turn, but its bits are
         //   those of the turned page.
-        // methods: the depth reduction methods of the event.
-        public ScreenedView(DeviceProfile targetDevice, RectangleF page, float scaleRatio, bool isTurned, DepthReductionMethods methods)
+        public ScreenedView(DeviceProfile targetDevice, RectangleF page, float scaleRatio, bool isTurned)
         {
             TargetDevice = targetDevice;
             Page = page;
             ScaleRatio = scaleRatio;
             IsTurned = isTurned;
-            Methods = methods;
         }
 
         public DeviceProfile TargetDevice { get; }
         public RectangleF Page { get; }
         public float ScaleRatio { get; }
         public bool IsTurned { get; }
-        public DepthReductionMethods Methods { get; }
 
         // Draw an area of the map onto a graphics target.
         // mapDisplay: the map display.
@@ -82,7 +79,7 @@ namespace PurplePen
             Size size = new Size(Math.Max(1, (int)Math.Round(area.Width / pixelSize)), Math.Max(1, (int)Math.Round(area.Height / pixelSize)));
             if (IsTurned)
                 size = new Size(size.Height, size.Width);
-            FourColorRoute route = new FourColorRoute(mapDisplay, TargetDevice, Page, ScaleRatio, IsTurned, mapDisplay.GetDepthReductionMethodSource(Methods));
+            FourColorRoute route = new FourColorRoute(mapDisplay, TargetDevice, Page, ScaleRatio, IsTurned);
             RectangleF areaInPixels = Geometry.TransformRectangle(route.MapToPixels, area);
             LightOfPixels light = new LightOfPixels(size, areaInPixels, colorConverter);
             Action<Rectangle, byte[][][]> receiveBand = (band, bits) => {
@@ -105,7 +102,7 @@ namespace PurplePen
 
         public bool Equals(ScreenedView other)
         {
-            return other != null && TargetDevice.Equals(other.TargetDevice) && Page == other.Page && ScaleRatio == other.ScaleRatio && IsTurned == other.IsTurned && Methods.Equals(other.Methods);
+            return other != null && TargetDevice.Equals(other.TargetDevice) && Page == other.Page && ScaleRatio == other.ScaleRatio && IsTurned == other.IsTurned;
         }
 
         public override bool Equals(object obj)
@@ -115,7 +112,7 @@ namespace PurplePen
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(TargetDevice, Page, ScaleRatio, IsTurned, Methods);
+            return HashCode.Combine(TargetDevice, Page, ScaleRatio, IsTurned);
         }
 
         // The light of the pixels of a view: each gets the mean light of the result pixels that it covers, by the area that

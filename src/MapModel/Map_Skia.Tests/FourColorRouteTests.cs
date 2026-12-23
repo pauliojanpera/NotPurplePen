@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using PurplePen.Graphics2D;
 using PurplePen.MapModel;
+using SkiaSharp;
+using TestingUtils;
 
 namespace Map_Skia.Tests
 {
@@ -31,11 +34,11 @@ namespace Map_Skia.Tests
         {
             SymColor lower, upper;
             using (Map map = CreateMap(out lower, out upper)) {
-                Capture capture = Draw(map);
-                Assert.AreSame(lower, capture.TopmostAt(5, 5), "the lower palette color alone");
-                Assert.AreSame(upper, capture.TopmostAt(15, 5), "the overlap");
-                Assert.AreSame(upper, capture.TopmostAt(25, 5), "the upper palette color alone");
-                Assert.IsNull(capture.TopmostAt(35, 5), "no palette color");
+                CapturedSeparations capture = Draw(map);
+                Assert.AreEqual(new PaletteColorUse(lower, InkUse.Areas), capture.TopmostAt(5, 5), "the lower palette color alone");
+                Assert.AreEqual(new PaletteColorUse(upper, InkUse.Areas), capture.TopmostAt(15, 5), "the overlap");
+                Assert.AreEqual(new PaletteColorUse(upper, InkUse.Areas), capture.TopmostAt(25, 5), "the upper palette color alone");
+                Assert.AreEqual(default(PaletteColorUse), capture.TopmostAt(35, 5), "no palette color");
                 foreach (float x in new[] { 5F, 15F, 25F }) {
                     Assert.AreEqual(153, capture.ShareAt(Colorant.Cyan, x, 5), 1, "the cyan at " + x);
                     Assert.AreEqual(153, capture.ShareAt(Colorant.Yellow, x, 5), 1, "the yellow at " + x);
@@ -51,7 +54,7 @@ namespace Map_Skia.Tests
         {
             SymColor lower, upper;
             using (Map map = CreateMap(out lower, out upper)) {
-                Capture capture = Draw(map);
+                CapturedSeparations capture = Draw(map);
                 List<byte[][]> mixed = Reduce(capture, color => (color == lower) ? Areas : Lines);
                 List<byte[][]> areas = Reduce(capture, color => Areas);
                 List<byte[][]> lines = Reduce(capture, color => Lines);
@@ -72,11 +75,42 @@ namespace Map_Skia.Tests
             }
         }
 
+        // The colorant separations of five maps and their topmost palette colors, in the whole map and in the middle of it at
+        // 1/40 mm to a subsample. The baselines have cyan, magenta and yellow as the complements of red, green and blue, and
+        // in a second image the complement of black as red and the number of the topmost palette color in the palette as
+        // green, from 1, or 0 for none.
+        [Test]
+        public void SeparationsAndTopmostPaletteColorsOfMaps(
+            [Values("openmapper\\Hakola malli.omap", "rendering\\SalmonLaSac.ocd", "marymoor.ocd", "openmapper\\TeanawayValley.ocd",
+                    "..\\..\\TestFiles\\courseprinting\\LordHill_ver16_2024Jan_scaled.omap")] string fileName, [Values] bool isWholeMap)
+        {
+            fileName = TestUtil.GetTestFile(fileName);
+            Map map = new Map(new Skia_TextMetrics(), null);
+            InputOutput.ReadFile(fileName, map);
+            RectangleF area;
+            List<SymColor> palette;
+            using (map.Read()) {
+                area = map.Bounds;
+                palette = map.AllColors.ToList();
+            }
+            float subsampleSize = Math.Max(area.Width, area.Height) / 1000;
+            if (!isWholeMap) {
+                subsampleSize = 1 / 40F;
+                area = Geometry.RectangleFromCenterSize(Geometry.RectCenter(area), new SizeF(800 * subsampleSize, 800 * subsampleSize));
+            }
+
+            CapturedSeparations capture = CapturedSeparations.Draw(map, area, subsampleSize, OverprintMode.ByPaletteColor);
+            string baseline = TestUtil.GetTestFile("skia_render\\fourcolor_" + Path.GetFileNameWithoutExtension(fileName).Replace(' ', '_') + (isWholeMap ? "_whole" : "_middle"));
+            byte[][] planes = Colorant.ProcessColorants.Select(colorant => capture.Separations.GetPlane(colorant)).ToArray();
+            BitmapTestUtil.CompareBitmapBaseline(capture.ToImage(i => new SKColor((byte)(255 - planes[0][i]), (byte)(255 - planes[1][i]), (byte)(255 - planes[2][i]))), baseline + "_cmy.png");
+            BitmapTestUtil.CompareBitmapBaseline(capture.ToImage(i => new SKColor((byte)(255 - planes[3][i]), (byte)(1 + palette.IndexOf(capture.GetTopmost(i).Color)), 0)), baseline + "_k_topmost.png");
+        }
+
         // Reduce the result rows of a capture with the composite depth reduction function, the ink of each palette color
         // with a method, and the default methods of the export.
         // capture: the capture.
         // methodOf: the method of the ink of a palette color.
-        static List<byte[][]> Reduce(Capture capture, Func<SymColor, DepthReductionMethod> methodOf)
+        static List<byte[][]> Reduce(CapturedSeparations capture, Func<SymColor, DepthReductionMethod> methodOf)
         {
             CompositeDepthReduction reduction = MakeReduction(new Point(0, 0), capture.Width / SubsamplesAcross, new SubsampleGrid(SubsamplesAcross, SubsamplesDown), methodOf);
             List<byte[][]> rows = reduction.ReduceRows(new[] { new DepthReductionInput(new Point(0, 0), capture.Separations) }, capture.Height / SubsamplesDown).ToList();
@@ -89,7 +123,7 @@ namespace Map_Skia.Tests
         static CompositeDepthReduction MakeReduction(Point firstPixel, int width, SubsampleGrid grid, Func<SymColor, DepthReductionMethod> methodOf)
         {
             return new CompositeDepthReduction(firstPixel, width, grid,
-                color => DepthReductionMethod.SelectMethods(color.GetInk(ColoringTechnique.LaserPrinting).WithDepthReductionMethod(methodOf(color)),
+                use => DepthReductionMethod.SelectMethods(use.Color.GetInk(ColoringTechnique.LaserPrinting).WithDepthReductionMethod(methodOf(use.Color)),
                                                             Colorant.ProcessColorants, DepthReductionMethod.OfProcessColorant),
                 DepthReductionMethod.SelectMethods(null, Colorant.ProcessColorants, DepthReductionMethod.OfProcessColorant));
         }
@@ -101,7 +135,7 @@ namespace Map_Skia.Tests
         {
             SymColor lower, upper;
             using (Map map = CreateMap(out lower, out upper)) {
-                Capture capture = Draw(map);
+                CapturedSeparations capture = Draw(map);
                 Func<SymColor, DepthReductionMethod> methodOf = color => (color == lower) ? Areas : Lines;
                 List<byte[][]> page = Reduce(capture, methodOf);
                 int width = capture.Width / SubsamplesAcross;
@@ -129,7 +163,7 @@ namespace Map_Skia.Tests
         {
             SymColor lower, upper;
             using (Map map = CreateMap(out lower, out upper)) {
-                Capture capture = Draw(map);
+                CapturedSeparations capture = Draw(map);
                 const int across = 3, down = 2;
                 Rectangle pixels = new Rectangle(-31, -7, 200, 40);
                 DepthReductionInput input = new DepthReductionInput(new Point(-71, -4), capture.Separations);
@@ -140,7 +174,7 @@ namespace Map_Skia.Tests
                         int column = (int)Math.Floor((pixels.X + x) / (double)across) + 71, subsampleRow = (int)Math.Floor((pixels.Y + row) / (double)down) + 4;
                         int index = subsampleRow * capture.Width + column;
                         ushort number = capture.Separations.Context[index];
-                        ThresholdMethod method = (number == 0) ? null : (capture.Separations.PaletteColors[number - 1] == lower) ? Areas : Lines;
+                        ThresholdMethod method = (number == 0) ? null : (capture.Separations.Uses[number - 1].Color == lower) ? Areas : Lines;
                         for (int plane = 0; plane < 4; ++plane) {
                             int share = capture.Separations.GetPlane(Colorant.ProcessColorants[plane])[index];
                             Assert.AreEqual(method != null && share >= method.ThresholdAt(pixels.X + x, pixels.Y + row), Bit(bits[row][plane], x), "plane {0}, row {1}, pixel {2}", plane, row, x);
@@ -156,31 +190,10 @@ namespace Map_Skia.Tests
             return (row[x >> 3] & (0x80 >> (x & 7))) != 0;
         }
 
-        // Draw the map in the rendering mode Colorants with laser printing, without antialiasing, one pixel to a
-        // subsample, and capture its colorant separations.
-        static Capture Draw(Map map)
+        // Draw the map on the four-color route.
+        static CapturedSeparations Draw(Map map)
         {
-            Capture capture = new Capture();
-            RenderOptions options = new RenderOptions() {
-                minResolution = SubsampleSize,
-                usePatternBitmaps = false,
-                renderTemplates = RenderTemplateOption.MapAndTemplates,
-                renderingMode = RenderingMode.Colorants,
-                inkSource = InksOfMaps.LaserPrinting,
-                colorantSeparationReceiver = capture,
-            };
-            int width = (int)Math.Round(Area.Width / SubsampleSize), height = (int)Math.Round(Area.Height / SubsampleSize);
-            using (Skia_BitmapGraphicsTarget target = new Skia_BitmapGraphicsTarget(width, height, false, CmykColor.FromCmyk(0, 0, 0, 0), Area, true)) {
-                target.PushAntiAliasing(false);
-                using (map.Read())
-                    map.Draw(target, Area, options, null);
-                target.PopAntiAliasing();
-                target.FinishBitmap().Dispose();
-            }
-            Assert.IsNotNull(capture.Separations, "the drawing gives its colorant separations");
-            Assert.AreEqual(width, capture.Width);
-            Assert.AreEqual(height, capture.Height);
-            return capture;
+            return CapturedSeparations.Draw(map, Area, SubsampleSize, OverprintMode.None);
         }
 
         // A map of two palette colors of the same CMYK value, each with an area.
@@ -205,60 +218,6 @@ namespace Map_Skia.Tests
                 new PointF(left, Area.Top - 1), new PointF(right, Area.Top - 1), new PointF(right, Area.Bottom + 1),
                 new PointF(left, Area.Bottom + 1), new PointF(left, Area.Top - 1) });
             map.AddSymbol(new AreaSymbol(symdef, new SymPathWithHoles(path, null), 0, new PointF()));
-        }
-
-        // A receiver that keeps a copy of the colorant separations of a drawing and its context layer.
-        sealed class Capture : IColorantSeparationReceiver
-        {
-            public ColorantSeparations Separations;
-            public int Width, Height;
-
-            public void Receive(ColorantSeparations separations)
-            {
-                Width = separations.Width;
-                Height = separations.Height;
-                int pixels = Width * Height;
-                Dictionary<Colorant, byte[]> planes = new Dictionary<Colorant, byte[]>();
-                foreach (Colorant colorant in Colorant.ProcessColorants) {
-                    byte[] plane = separations.GetPlane(colorant);
-                    if (plane != null)
-                        planes.Add(colorant, plane.Take(pixels).ToArray());
-                }
-                Separations = new ColorantSeparations(Width, Height, planes, separations.Context.Take(pixels).ToArray(), separations.PaletteColors.ToList());
-            }
-
-            // A piece of the capture: the subsamples between two columns.
-            // left, width: the first column and the number of columns.
-            public DepthReductionInput Cut(int left, int width)
-            {
-                Dictionary<Colorant, byte[]> planes = Colorant.ProcessColorants.ToDictionary(colorant => colorant, colorant => CutPlane(Separations.GetPlane(colorant), left, width));
-                return new DepthReductionInput(new Point(left, 0), new ColorantSeparations(width, Height, planes, CutPlane(Separations.Context, left, width), Separations.PaletteColors));
-            }
-
-            private T[] CutPlane<T>(T[] plane, int left, int width)
-            {
-                return Enumerable.Range(0, Height).SelectMany(row => plane.Skip(row * Width + left).Take(width)).ToArray();
-            }
-
-            // The topmost palette color of the subsample at a point of the map, or null.
-            public SymColor TopmostAt(float x, float y)
-            {
-                ushort number = Separations.Context[IndexAt(x, y)];
-                return (number == 0) ? null : Separations.PaletteColors[number - 1];
-            }
-
-            // The share of a colorant in the subsample at a point of the map.
-            public int ShareAt(Colorant colorant, float x, float y)
-            {
-                return Separations.GetPlane(colorant)[IndexAt(x, y)];
-            }
-
-            private int IndexAt(float x, float y)
-            {
-                int column = (int)Math.Floor((x - Area.Left) / SubsampleSize);
-                int row = (int)Math.Floor((Area.Bottom - y) / SubsampleSize);
-                return row * Width + column;
-            }
         }
     }
 }

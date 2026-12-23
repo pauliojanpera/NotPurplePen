@@ -84,7 +84,8 @@ namespace PurplePen.MapModel
 
     // The colorant separations of a drawing, which a receiver gets (IColorantSeparationReceiver): the share of each
     // colorant in each pixel, from 0 to 255, row by row, and the context layer, which gives for each pixel its topmost
-    // palette color. A pixel that no palette color covers, or that what is drawn beside the palette stack covers, has no
+    // palette color and the topmost use of its ink. The areas of a palette color are above its lines, and its lines above
+    // its points. A pixel that no palette color covers, or that what is drawn beside the palette stack covers, has no
     // palette color in the context layer. The arrays can be longer than the pixels.
     public sealed class ColorantSeparations
     {
@@ -93,16 +94,16 @@ namespace PurplePen.MapModel
         // Make the colorant separations of a drawing.
         // width, height: the size of the planes, in pixels.
         // planes: the colorant separation of each colorant that the drawing has.
-        // context: the context layer: for each pixel, the number of its topmost palette color, counting from 1 in
-        //   paletteColors, or 0 for none.
-        // paletteColors: the palette colors of the context layer, in the order of the palette stack.
-        public ColorantSeparations(int width, int height, IReadOnlyDictionary<Colorant, byte[]> planes, ushort[] context, IReadOnlyList<SymColor> paletteColors)
+        // context: the context layer: for each pixel, the number of its topmost palette color and use, counting from 1 in
+        //   uses, or 0 for none.
+        // uses: the palette colors and their uses in the context layer, from the lowest.
+        public ColorantSeparations(int width, int height, IReadOnlyDictionary<Colorant, byte[]> planes, ushort[] context, IReadOnlyList<PaletteColorUse> uses)
         {
             Width = width;
             Height = height;
             this.planes = planes;
             Context = context;
-            PaletteColors = paletteColors;
+            Uses = uses;
         }
 
         // The width of the planes, in pixels.
@@ -111,13 +112,12 @@ namespace PurplePen.MapModel
         // The height of the planes, in pixels.
         public int Height { get; }
 
-        // The context layer: for each pixel, the number of its topmost palette color, counting from 1 in PaletteColors, or
-        // 0 for none.
+        // The context layer: for each pixel, the number of its topmost palette color and use, counting from 1 in Uses, or 0
+        // for none.
         public ushort[] Context { get; }
 
-        // The palette colors of the context layer, in the order of the palette stack: a later palette color is above an
-        // earlier one.
-        public IReadOnlyList<SymColor> PaletteColors { get; }
+        // The palette colors and their uses in the context layer: a later one is above an earlier one.
+        public IReadOnlyList<PaletteColorUse> Uses { get; }
 
         // The colorant separation of a colorant, or null when the drawing has none of it: the share of the colorant in
         // each pixel, row by row.

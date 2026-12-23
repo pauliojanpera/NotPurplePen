@@ -128,9 +128,7 @@ namespace PurplePen
         // bit to a sample at 1200 × 600 samples to an inch (SeparatedTiffWriter), on the four-color route (FourColorRoute),
         // which draws with laser printing. If mapperForWorldFile is not null and real world coords are defined, also create
         // a world file.
-        // depthReductionMethods: the depth reduction methods of the export, or null for none.
-        public void CreateSeparatedTiff(string fileName, RectangleF rect, CoordinateMapper mapperForWorldFile, float scaleRatio = 1.0F,
-                                        IDepthReductionMethodSource depthReductionMethods = null)
+        public void CreateSeparatedTiff(string fileName, RectangleF rect, CoordinateMapper mapperForWorldFile, float scaleRatio = 1.0F)
         {
             bool rotate = mapDisplay.Drawing.Presentation.IsTurned(rect);
             string tooLarge = DescribeTooLargeTiff(rect, scaleRatio, rotate);
@@ -138,7 +136,7 @@ namespace PurplePen
                 throw new ApplicationException(tooLarge);
 
             Size size = FourColorRoute.GetPageSize(DeviceProfile.Default, rect, scaleRatio, rotate);
-            FourColorRoute route = new FourColorRoute(mapDisplay, DeviceProfile.Default, rect, scaleRatio, rotate, depthReductionMethods);
+            FourColorRoute route = new FourColorRoute(mapDisplay, DeviceProfile.Default, rect, scaleRatio, rotate);
             SeparatedTiffWriter tiff = new SeparatedTiffWriter(size.Width, size.Height);
             route.Reduce(new Rectangle(new Point(0, 0), size), (band, bits) => {
                 foreach (byte[][] row in bits) {

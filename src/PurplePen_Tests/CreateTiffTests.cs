@@ -225,11 +225,11 @@ namespace PurplePen.Tests
             }
         }
 
-        // The TIFF export gives each palette color of the map the depth reduction method that the event gives to it (ticket
-        // 031). With an array of thresholds of 1 for each palette color of the map, each sample with a share of one of them
-        // inks, so no plane has fewer inked samples than with the default screens, and one has more.
+        // The TIFF export reduces the depth with the methods of its end product. With an array of thresholds of 1 for the areas,
+        // each sample of an area with a share inks, so no plane has fewer inked samples than with the default screens, and one
+        // has more.
         [TestMethod]
-        public async Task TiffGivesThePaletteColorsOfTheMapTheMethodsOfTheEvent()
+        public async Task TiffHasTheDepthReductionMethodsOfItsEndProduct()
         {
             await LoadEvent();
             BitmapCreationSettings settings = TiffSettings("tiff_methods", 1);
@@ -239,10 +239,9 @@ namespace PurplePen.Tests
                 ReadTiff withDefaults = ReadTiff.Read(fileName);
 
                 ThresholdMethod everyShare = new ThresholdMethod("Every share", 1, 1, new byte[] { 1 });
-                List<PaletteColorMethod> methods = controller.GetMapPaletteColors()
-                    .GroupBy(color => (color.name, color.ocadId)).Select(group => new PaletteColorMethod(group.Key.name, group.Key.ocadId, everyShare)).ToList();
-                Assert.IsTrue(methods.Count > 0, "the palette colors of the map");
-                controller.SetDepthReductionMethods(new DepthReductionMethods(methods, null));
+                settings.Presentation = MapPresentation.ScreenedLaserPrinting with {
+                    DepthReductionMethods = new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> { { InkUse.Areas, everyShare } }, null)
+                };
                 File.Delete(fileName);
                 Assert.IsTrue(controller.CreateBitmapFiles(settings), ui.output.ToString());
                 ReadTiff withMethods = ReadTiff.Read(fileName);
@@ -253,6 +252,32 @@ namespace PurplePen.Tests
             }
             finally {
                 Directory.Delete(settings.outputDirectory, true);
+            }
+        }
+
+        // The bits of a TIFF without depth reduction methods, of the map and the course. In the baseline, cyan, magenta and
+        // yellow each take 192 of red, green and blue, and black 63 of each.
+        [TestMethod]
+        public async Task TiffWithoutMethods()
+        {
+            await LoadEvent();
+            controller.MapDisplay.SetCourse(controller.GetCourseLayout());
+            RectangleF printArea = controller.GetCurrentPrintAreaRectangle(Designator(1));
+            RectangleF page = Geometry.RectangleFromCenterSize(new PointF(printArea.X + printArea.Width * 2 / 3, printArea.Y + printArea.Height * 2 / 3), new SizeF(25, 20));
+            string fileName = Path.Combine(Path.GetTempPath(), "tiff-without-methods-" + Environment.ProcessId + ".tif");
+            try {
+                CreateExporter(false).CreateSeparatedTiff(fileName, page, null);
+                ReadTiff tiff = ReadTiff.Read(fileName);
+                SKBitmap bits = new SKBitmap(new SKImageInfo(tiff.Width, tiff.Height, SKColorType.Rgba8888, SKAlphaType.Opaque));
+                bits.Pixels = Enumerable.Range(0, tiff.Width * tiff.Height).Select(i => {
+                    int light = tiff.IsInked(3, i % tiff.Width, i / tiff.Width) ? 0 : 63;
+                    byte[] rgb = Enumerable.Range(0, 3).Select(plane => (byte)(light + (tiff.IsInked(plane, i % tiff.Width, i / tiff.Width) ? 0 : 192))).ToArray();
+                    return new SKColor(rgb[0], rgb[1], rgb[2]);
+                }).ToArray();
+                BitmapTestUtil.CompareBitmapBaseline(bits, TestUtil.GetTestFile("bitmapcreate\\tiff_without_methods.png"));
+            }
+            finally {
+                File.Delete(fileName);
             }
         }
 

@@ -3437,10 +3437,10 @@ namespace PurplePen.MapModel
         public IInkSource inkSource;
 
         // the receiver of the colorant separations of the rendering mode Colorants, which gets them with the context
-        // layer, the topmost palette color of each pixel, in place of their composition into the surface, as the
-        // four-color route of the TIFF export takes them (IColorantSeparationReceiver), or null. What is drawn beside the
-        // palette stack then gives the shares of cyan, magenta and yellow as the complements of its red, green and blue, and
-        // no black.
+        // layer, the topmost palette color and use of each pixel, in place of their composition into the surface, as the
+        // four-color route of the TIFF export takes them (IColorantSeparationReceiver), or null. With a receiver, the
+        // palette colors are drawn without antialiasing, and what is drawn beside the palette stack gives the shares of
+        // cyan, magenta and yellow as the complements of its red, green and blue, and no black.
         public IColorantSeparationReceiver colorantSeparationReceiver;
 
         // These options allow drawing just some colors (layers) of the maps.

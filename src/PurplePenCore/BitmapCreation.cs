@@ -172,8 +172,7 @@ namespace PurplePen
 
             ExportBitmap exportBitmap = new ExportBitmap(currentMapDisplay);
             if (bitmapCreationSettings.ExportedBitmapKind == BitmapCreationSettings.BitmapKind.Tiff) {
-                exportBitmap.CreateSeparatedTiff(fileName, mapRectangle, coordinateMapper, courseView.ScaleRatio,
-                                                 currentMapDisplay.GetDepthReductionMethodSource(eventDB.GetEvent().depthReductionMethods));
+                exportBitmap.CreateSeparatedTiff(fileName, mapRectangle, coordinateMapper, courseView.ScaleRatio);
             }
             else {
                 exportBitmap.CreateBitmap(fileName, mapRectangle, GetImageFormat(), bitmapCreationSettings.Dpi, coordinateMapper, courseView.ScaleRatio,

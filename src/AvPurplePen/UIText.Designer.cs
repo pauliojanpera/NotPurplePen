@@ -1195,132 +1195,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Color Definitions.
-        /// </summary>
-        public static string ColorDefinitionsDialog_Text {
-            get {
-                return ResourceManager.GetString("ColorDefinitionsDialog_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to AM screen.
-        /// </summary>
-        public static string ColorDefinitionsDialog_amScreenRadio_Text {
-            get {
-                return ResourceManager.GetString("ColorDefinitionsDialog_amScreenRadio_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Angle (degrees):.
-        /// </summary>
-        public static string ColorDefinitionsDialog_angleLabel_Text {
-            get {
-                return ResourceManager.GetString("ColorDefinitionsDialog_angleLabel_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Size (pixels):.
-        /// </summary>
-        public static string ColorDefinitionsDialog_arraySizeLabel_Text {
-            get {
-                return ResourceManager.GetString("ColorDefinitionsDialog_arraySizeLabel_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Process colorants and palette colors of the map:.
-        /// </summary>
-        public static string ColorDefinitionsDialog_colorsLabel_Text {
-            get {
-                return ResourceManager.GetString("ColorDefinitionsDialog_colorsLabel_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Frequency (lines/inch):.
-        /// </summary>
-        public static string ColorDefinitionsDialog_frequencyLabel_Text {
-            get {
-                return ResourceManager.GetString("ColorDefinitionsDialog_frequencyLabel_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Read from Image....
-        /// </summary>
-        public static string ColorDefinitionsDialog_loadArrayButton_Text {
-            get {
-                return ResourceManager.GetString("ColorDefinitionsDialog_loadArrayButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Depth reduction method of the TIFF export for.
-        /// </summary>
-        public static string ColorDefinitionsDialog_methodLabel_Text {
-            get {
-                return ResourceManager.GetString("ColorDefinitionsDialog_methodLabel_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Name of the method:.
-        /// </summary>
-        public static string ColorDefinitionsDialog_nameLabel_Text {
-            get {
-                return ResourceManager.GetString("ColorDefinitionsDialog_nameLabel_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to A palette color without a method uses the methods of its colorants, and a process colorant without a method the default of the export..
-        /// </summary>
-        public static string ColorDefinitionsDialog_noMethodHint_Text {
-            get {
-                return ResourceManager.GetString("ColorDefinitionsDialog_noMethodHint_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to No method of its own.
-        /// </summary>
-        public static string ColorDefinitionsDialog_noMethodRadio_Text {
-            get {
-                return ResourceManager.GetString("ColorDefinitionsDialog_noMethodRadio_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to process colorant.
-        /// </summary>
-        public static string ColorDefinitionsDialog_processColorantTag_Text {
-            get {
-                return ResourceManager.GetString("ColorDefinitionsDialog_processColorantTag_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Spot function: Euclidean.
-        /// </summary>
-        public static string ColorDefinitionsDialog_spotFunctionLabel_Text {
-            get {
-                return ResourceManager.GetString("ColorDefinitionsDialog_spotFunctionLabel_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Array of thresholds.
-        /// </summary>
-        public static string ColorDefinitionsDialog_thresholdArrayRadio_Text {
-            get {
-                return ResourceManager.GetString("ColorDefinitionsDialog_thresholdArrayRadio_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Add Bend.
         /// </summary>
         public static string CommandNameText_AddBend {
@@ -3533,7 +3407,7 @@ namespace AvPurplePen {
                 return ResourceManager.GetString("CreateRouteGadget_Text", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Select a folder for the SVG files.
         /// </summary>
@@ -3542,7 +3416,7 @@ namespace AvPurplePen {
                 return ResourceManager.GetString("CreateSvgCourses_folderBrowserDialog_Description", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Special options.
         /// </summary>
@@ -3551,7 +3425,7 @@ namespace AvPurplePen {
                 return ResourceManager.GetString("CreateSvgCourses_specialOptionsGroupBox_Text", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Change text....
         /// </summary>
@@ -3648,6 +3522,186 @@ namespace AvPurplePen {
         public static string DecrementButton {
             get {
                 return ResourceManager.GetString("DecrementButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to AM screen.
+        /// </summary>
+        public static string DepthReductionMethodsDialog_amScreenRadio_Text {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_amScreenRadio_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Angle (degrees):.
+        /// </summary>
+        public static string DepthReductionMethodsDialog_angleLabel_Text {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_angleLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Areas.
+        /// </summary>
+        public static string DepthReductionMethodsDialog_Areas {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_Areas", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The fills of area symbols..
+        /// </summary>
+        public static string DepthReductionMethodsDialog_AreasDescription {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_AreasDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Size (pixels):.
+        /// </summary>
+        public static string DepthReductionMethodsDialog_arraySizeLabel_Text {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_arraySizeLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Frequency (lines/inch):.
+        /// </summary>
+        public static string DepthReductionMethodsDialog_frequencyLabel_Text {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_frequencyLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lines.
+        /// </summary>
+        public static string DepthReductionMethodsDialog_Lines {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_Lines", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Line symbols of any width, the borders of areas, hatchings and texts..
+        /// </summary>
+        public static string DepthReductionMethodsDialog_LinesDescription {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_LinesDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Read from Image....
+        /// </summary>
+        public static string DepthReductionMethodsDialog_loadArrayButton_Text {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_loadArrayButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Name of the method:.
+        /// </summary>
+        public static string DepthReductionMethodsDialog_nameLabel_Text {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_nameLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No method of its own.
+        /// </summary>
+        public static string DepthReductionMethodsDialog_noMethodRadio_Text {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_noMethodRadio_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Points.
+        /// </summary>
+        public static string DepthReductionMethodsDialog_Points {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_Points", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Point symbols, and the elements of area patterns and of lines..
+        /// </summary>
+        public static string DepthReductionMethodsDialog_PointsDescription {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_PointsDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Process colorant {0}.
+        /// </summary>
+        public static string DepthReductionMethodsDialog_processColorant {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_processColorant", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The points, the lines and the areas that have no method of their own, and the images..
+        /// </summary>
+        public static string DepthReductionMethodsDialog_processColorantDescription {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_processColorantDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The process colorant uses the default screen of NotPurplePen..
+        /// </summary>
+        public static string DepthReductionMethodsDialog_processColorantWithoutMethod {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_processColorantWithoutMethod", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Spot function: Euclidean.
+        /// </summary>
+        public static string DepthReductionMethodsDialog_spotFunctionLabel_Text {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_spotFunctionLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Depth Reduction Methods.
+        /// </summary>
+        public static string DepthReductionMethodsDialog_Text {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Array of thresholds.
+        /// </summary>
+        public static string DepthReductionMethodsDialog_thresholdArrayRadio_Text {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_thresholdArrayRadio_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The process colorants use their methods..
+        /// </summary>
+        public static string DepthReductionMethodsDialog_useWithoutMethod {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_useWithoutMethod", resourceCulture);
             }
         }
         
@@ -4750,15 +4804,6 @@ namespace AvPurplePen {
         public static string MainFrame_colorantsMenu_Text {
             get {
                 return ResourceManager.GetString("MainFrame_colorantsMenu_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Color _Definitions....
-        /// </summary>
-        public static string MainFrame_colorDefinitionsMenu_Text {
-            get {
-                return ResourceManager.GetString("MainFrame_colorDefinitionsMenu_Text", resourceCulture);
             }
         }
         
@@ -6460,6 +6505,15 @@ namespace AvPurplePen {
         public static string MapPresentationDialog_deleteButton_Text {
             get {
                 return ResourceManager.GetString("MapPresentationDialog_deleteButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Depth Reduction Methods....
+        /// </summary>
+        public static string MapPresentationDialog_depthReductionMethodsButton_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_depthReductionMethodsButton_Text", resourceCulture);
             }
         }
         
@@ -9060,15 +9114,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The event gives a method to these colors: {0}. The other colors have the default method of the export..
-        /// </summary>
-        public static string PrintAndExport_colorsWithMethod {
-            get {
-                return ResourceManager.GetString("PrintAndExport_colorsWithMethod", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Color.
         /// </summary>
         public static string PrintAndExport_colorTab {
@@ -9164,15 +9209,6 @@ namespace AvPurplePen {
         public static string PrintAndExport_dataFileGroup {
             get {
                 return ResourceManager.GetString("PrintAndExport_dataFileGroup", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Color Definitions....
-        /// </summary>
-        public static string PrintAndExport_defineColorsButton {
-            get {
-                return ResourceManager.GetString("PrintAndExport_defineColorsButton", resourceCulture);
             }
         }
         
@@ -9501,24 +9537,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The depth reduction methods of the event apply on this route..
-        /// </summary>
-        public static string PrintAndExport_methodsApply {
-            get {
-                return ResourceManager.GetString("PrintAndExport_methodsApply", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The depth reduction methods of the event do not apply on this route..
-        /// </summary>
-        public static string PrintAndExport_methodsDoNotApply {
-            get {
-                return ResourceManager.GetString("PrintAndExport_methodsDoNotApply", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to The files go to a new folder {0}.
         /// </summary>
         public static string PrintAndExport_newFolderPath {
@@ -9533,15 +9551,6 @@ namespace AvPurplePen {
         public static string PrintAndExport_nextButton {
             get {
                 return ResourceManager.GetString("PrintAndExport_nextButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The event gives no methods, so the colors have the default method of the export..
-        /// </summary>
-        public static string PrintAndExport_noColorsWithMethod {
-            get {
-                return ResourceManager.GetString("PrintAndExport_noColorsWithMethod", resourceCulture);
             }
         }
         

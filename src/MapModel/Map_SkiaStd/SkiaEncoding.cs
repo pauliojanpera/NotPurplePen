@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 
 namespace PurplePen.MapModel
 {
@@ -103,39 +104,40 @@ namespace PurplePen.MapModel
         //   of the canvas, of what it writes: those of its clipping objects, of its area, or of its area cluster.
         internal void WriteContent(SKCanvas canvas, TransparencyGroup group, SKColor color, SKBlendMode blendMode, Action<RectangleF> addBounds)
         {
-            List<IDisposable> brushes = new List<IDisposable>();
-            Dictionary<(PatternTile, int, int), PatternBrush> brushPaints = new Dictionary<(PatternTile, int, int), PatternBrush>();
-            HashSet<AreaCluster> writtenClusters = new HashSet<AreaCluster>();
-            try {
-                using (ShapeWriter writer = new ShapeWriter(canvas, color, target.AntiAlias, blendMode, this)) {
-                    foreach (SymbolCoverage coverage in group.SymbolCoverages) {
-                        if (coverage.Prototype == CoveragePrototype.FullCoverage) {
-                            IReadOnlyList<ClippingObject> clippingObjects = coverage.GetClippingObjects(group.Resolution);
-                            if (addBounds != null && clippingObjects.Count > 0)
-                                addBounds(ClippingObject.GetBoundsOf(clippingObjects));
-                            writer.Write(clippingObjects);
-                            continue;
-                        }
+            using (ContentWriter content = new ContentWriter(this, group, group.UsePatternBrushes, addBounds))
+            using (ShapeWriter writer = new ShapeWriter(canvas, color, target.AntiAlias, blendMode, this)) {
+                foreach (SymbolCoverage coverage in group.SymbolCoverages)
+                    content.Write(writer, coverage, coverage.GetClippingObjects(group.Resolution));
+            }
+        }
 
-                        AreaCluster cluster = group.GetAreaCluster(coverage);
-                        if (cluster.SymbolCoverages.Count == 1) {
-                            if (addBounds != null)
-                                addBounds(coverage.Symbol.BoundingBox);
-                            foreach (ClippingObject area in coverage.ClippingObjects)
-                                WritePatternFill(writer, group, coverage, area, null, brushPaints, brushes);
-                        }
-                        else if (writtenClusters.Add(cluster)) {
-                            if (addBounds != null)
-                                addBounds(cluster.Bounds);
-                            WritePatternFill(writer, group, cluster.SymbolCoverages[0], cluster.Union, cluster.Bounds, brushPaints, brushes);
-                        }
+        // Write the uses of the ink of a transparency group on a mask of alpha: each pixel that the content of the group
+        // covers gets its topmost use as its alpha. The points are written first, then the lines and last the areas, and a
+        // later use takes the place of an earlier one, so a line has no pixels in an area of its palette color. Each shape is
+        // written once, without antialiasing and without pattern brushes, so no pixel is covered in part. Returns the uses.
+        // mask: the canvas of the mask, with the transformation of the drawing.
+        // group: the transparency group.
+        // addBounds: gets the bounds of what is written, as in WriteContent.
+        internal InkUse WriteUses(SKCanvas mask, TransparencyGroup group, Action<RectangleF> addBounds)
+        {
+            SortedDictionary<InkUse, List<(SymbolCoverage, IReadOnlyList<ClippingObject>)>> contentOfUses = new SortedDictionary<InkUse, List<(SymbolCoverage, IReadOnlyList<ClippingObject>)>>();
+            foreach (SymbolCoverage coverage in group.SymbolCoverages) {
+                foreach ((InkUse use, IReadOnlyList<ClippingObject> clippingObjects) in coverage.GetClippingObjectsOfUses(group.Resolution)) {
+                    if (!contentOfUses.ContainsKey(use))
+                        contentOfUses.Add(use, new List<(SymbolCoverage, IReadOnlyList<ClippingObject>)>());
+                    contentOfUses[use].Add((coverage, clippingObjects));
+                }
+            }
+
+            using (ContentWriter content = new ContentWriter(this, group, false, addBounds)) {
+                foreach (KeyValuePair<InkUse, List<(SymbolCoverage, IReadOnlyList<ClippingObject>)>> contentOfUse in contentOfUses) {
+                    using (ShapeWriter writer = new ShapeWriter(mask, new SKColor(0, 0, 0, (byte)contentOfUse.Key), false, SKBlendMode.Src, this)) {
+                        foreach ((SymbolCoverage coverage, IReadOnlyList<ClippingObject> clippingObjects) in contentOfUse.Value)
+                            content.Write(writer, coverage, clippingObjects);
                     }
                 }
             }
-            finally {
-                foreach (IDisposable brush in brushes)
-                    brush.Dispose();
-            }
+            return contentOfUses.Keys.Aggregate(InkUse.None, (uses, use) => uses | use);
         }
 
         // Open the colorant composition of a drawing, or a composition within the open one.
@@ -183,7 +185,7 @@ namespace PurplePen.MapModel
         }
 
         // Write the pattern of a hatching or a clipped area pattern cut by an area, or by the union of the areas of an area
-        // cluster: a pattern brush of the pattern tile of a regular area pattern, when the group uses pattern brushes, the
+        // cluster: a pattern brush of the pattern tile of a regular area pattern, when the content uses pattern brushes, the
         // target supports them and the brush is not too coarse at the resolution, as the old drawing chooses
         // (AreaSymDef.DrawPatterns), and
         // otherwise the expansion of the coverage prototype inside the clip of the area, as the old drawing clips a
@@ -191,6 +193,7 @@ namespace PurplePen.MapModel
         // when the drawing is.
         // writer: the writer of the content of the group.
         // group: the transparency group.
+        // usePatternBrushes: whether the content uses pattern brushes.
         // coverage: the palette color coverage, or the first palette color coverage of an area cluster, whose
         //   transformation M places the pattern.
         // clippingObject: the clipping object of the palette color coverage, the area, or the union of the area cluster.
@@ -198,8 +201,8 @@ namespace PurplePen.MapModel
         //   bounds of the area.
         // brushPaints: the pattern brushes of the group, by tile and size of bitmap.
         // brushes: the objects of the pattern brushes, which are disposed after the group.
-        private void WritePatternFill(ShapeWriter writer, TransparencyGroup group, SymbolCoverage coverage, ClippingObject clippingObject, RectangleF? clusterBounds,
-                                      Dictionary<(PatternTile, int, int), PatternBrush> brushPaints, List<IDisposable> brushes)
+        private void WritePatternFill(ShapeWriter writer, TransparencyGroup group, bool usePatternBrushes, SymbolCoverage coverage, ClippingObject clippingObject,
+                                      RectangleF? clusterBounds, Dictionary<(PatternTile, int, int), PatternBrush> brushPaints, List<IDisposable> brushes)
         {
             SKCanvas canvas = writer.Canvas;
             FilledShape area = clippingObject as FilledShape;
@@ -208,7 +211,7 @@ namespace PurplePen.MapModel
                 throw new InvalidOperationException("The clipping object of a pattern fill is the area, a filled path at the identity placement.");
 
             AreaPatternPrototype pattern = coverage.Prototype as AreaPatternPrototype;
-            if (pattern != null && group.UsePatternBrushes && target.SupportsPatternBrushes && !pattern.Pattern.irregular &&
+            if (pattern != null && usePatternBrushes && target.SupportsPatternBrushes && !pattern.Pattern.irregular &&
                 !pattern.Tile.IsTooPixelatedAt(group.Resolution)) {
                 WritePatternBrush(writer, pattern.Tile, coverage, area, areaPath, group.Resolution, brushPaints, brushes);
             }
@@ -399,6 +402,66 @@ namespace PurplePen.MapModel
             foreach (SkiaFont font in fonts.Values)
                 font.Dispose();
             fonts.Clear();
+        }
+
+        // A writer of the content of a transparency group: its palette color coverages, each apart, but the pattern of an area
+        // cluster of several areas once, in the union of the cluster, where the first of its palette color coverages is
+        // written. It keeps the pattern brushes of the group until it is disposed.
+        private sealed class ContentWriter : IDisposable
+        {
+            private readonly SkiaEncoding encoding;
+            private readonly TransparencyGroup group;
+            private readonly bool usePatternBrushes;
+            private readonly Action<RectangleF> addBounds;
+            private readonly List<IDisposable> brushes = new List<IDisposable>();
+            private readonly Dictionary<(PatternTile, int, int), PatternBrush> brushPaints = new Dictionary<(PatternTile, int, int), PatternBrush>();
+            private readonly HashSet<AreaCluster> writtenClusters = new HashSet<AreaCluster>();
+
+            // Make a writer.
+            // encoding: the encoding.
+            // group: the transparency group.
+            // usePatternBrushes: whether the regular area patterns can be pattern brushes.
+            // addBounds: gets the bounds of what is written, or null (WriteContent).
+            public ContentWriter(SkiaEncoding encoding, TransparencyGroup group, bool usePatternBrushes, Action<RectangleF> addBounds)
+            {
+                this.encoding = encoding;
+                this.group = group;
+                this.usePatternBrushes = usePatternBrushes;
+                this.addBounds = addBounds;
+            }
+
+            // Write a palette color coverage of the group.
+            // writer: the writer of the shapes.
+            // coverage: the palette color coverage.
+            // clippingObjects: the clipping objects of the coverage that are written.
+            public void Write(ShapeWriter writer, SymbolCoverage coverage, IReadOnlyList<ClippingObject> clippingObjects)
+            {
+                if (coverage.Prototype == CoveragePrototype.FullCoverage) {
+                    if (addBounds != null && clippingObjects.Count > 0)
+                        addBounds(ClippingObject.GetBoundsOf(clippingObjects));
+                    writer.Write(clippingObjects);
+                    return;
+                }
+
+                AreaCluster cluster = group.GetAreaCluster(coverage);
+                if (cluster.SymbolCoverages.Count == 1) {
+                    if (addBounds != null)
+                        addBounds(coverage.Symbol.BoundingBox);
+                    foreach (ClippingObject area in clippingObjects)
+                        encoding.WritePatternFill(writer, group, usePatternBrushes, coverage, area, null, brushPaints, brushes);
+                }
+                else if (writtenClusters.Add(cluster)) {
+                    if (addBounds != null)
+                        addBounds(cluster.Bounds);
+                    encoding.WritePatternFill(writer, group, usePatternBrushes, cluster.SymbolCoverages[0], cluster.Union, cluster.Bounds, brushPaints, brushes);
+                }
+            }
+
+            public void Dispose()
+            {
+                foreach (IDisposable brush in brushes)
+                    brush.Dispose();
+            }
         }
 
         // A writer of clipping objects in one color on a canvas: each shape filled or stroked at its placement, with the
