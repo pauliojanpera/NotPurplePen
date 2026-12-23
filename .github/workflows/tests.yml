@@ -159,72 +159,18 @@ jobs:
         fetch-depth: 0
         filter: blob:none
 
-    # The WPF baselines have moved between two renderings and the image that runs
-    # reproduces the earlier one exactly, so keep that set to hand: a comparison
-    # that fails against the tip can then say whether it matches a baseline this
-    # project committed before, which separates a rendering that image cannot make
-    # from one that has regressed. One commit of history is enough for it.
-    - name: Take the baselines as they stood at 81379316
-      run: |
-        git archive --format=zip -o alt-baselines.zip 81379316 MapModel/TestFiles/wpfrender
-
-    - name: Setup MSBuild
-      uses: microsoft/setup-msbuild@v2
-
-    # The SDK global.json names, the newest patch of the 10.0.1xx band: the
-    # MSBuild of Visual Studio 2022 takes no newer one, and nothing else of the
-    # build may run on another SDK, as the images' newest is .NET 11's.
+    # The SDK global.json names, the newest patch of the 10.0.1xx band. Nothing of
+    # the build may run on another SDK, as the images' newest is .NET 11's.
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
         dotnet-version: '10.0.1xx'
 
-    # The help project (src/Help/Help.csproj) compiles with the help compiler of
-    # HTML Help Workshop. Microsoft no longer serves its installer, and the copy
-    # at web.archive.org that the community package downloads often answers 503.
-    # So the installer is kept on the branch ci-assets of
-    # pauliojanpera/data-archives, checked by its SHA-256, and installed as the
-    # package installs it: extracted, with the line of its INF that runs the
-    # updater commented out, and installed from the INF by the 32-bit rundll32.
-    - name: Fetch the installer of HTML Help Workshop
-      uses: actions/checkout@v4
-      with:
-        repository: pauliojanpera/data-archives
-        ref: ci-assets
-        token: ${{ secrets.FONTS_TOKEN }}
-        path: ci-assets
-
-    - name: Install HTML Help Workshop
-      run: |
-        $installer = Join-Path $env:GITHUB_WORKSPACE 'ci-assets\html-help-workshop\htmlhelp.exe'
-        $hash = (Get-FileHash $installer -Algorithm SHA256).Hash
-        if ($hash -ne 'B2B3140D42A818870C1AB13C1C7B8D4536F22BD994FA90AADE89729A6009A3AE') {
-            throw "The installer has the SHA-256 $hash, not the one that ci-assets records."
-        }
-        $extracted = Join-Path $env:RUNNER_TEMP 'htmlhelp'
-        Start-Process -FilePath $installer -ArgumentList "/Q `"/T:$extracted`" /C" -Wait
-        $inf = Join-Path $extracted 'htmlhelp.inf'
-        $fixed = Join-Path $extracted 'htmlhelp_fixed.inf'
-        # Latin-1 keeps each byte of the INF as it is.
-        $latin1 = [System.Text.Encoding]::Latin1
-        $lines = [System.IO.File]::ReadAllLines($inf, $latin1) -replace '^"hhupd.exe /C', ';$0'
-        [System.IO.File]::WriteAllLines($fixed, $lines, $latin1)
-        $rundll = @("$env:SystemRoot\SysWOW64\rundll32.exe", "$env:SystemRoot\System32\rundll32.exe") |
-            Where-Object { Test-Path $_ } | Select-Object -First 1
-        Start-Process -FilePath $rundll -ArgumentList "advpack.dll,LaunchINFSection `"$fixed`",,3,N" -Wait
-        $hhc = Join-Path ${env:ProgramFiles(x86)} 'HTML Help Workshop\hhc.exe'
-        if (-not (Test-Path $hhc)) {
-            throw "The help compiler is not at $hhc after the install."
-        }
-
-    # msbuild rather than dotnet build: the solution contains the native C++
-    # projects that Map_GDIPlus copies into its output.
     - name: Build
-      run: msbuild PPen.slnx /restore /p:Configuration=Debug
+      run: dotnet build PPen.slnx -c Debug --nologo
 
     # The collector names each test as it begins; see its own source for why a
-    # logger cannot. It is not in the solution, so it is built on its own, and it
-    # travels with the build because the image that runs cannot build it either.
+    # logger cannot. It is not in the solution, so it is built on its own.
     - name: Build the test collector
       run: dotnet build Testing/TestStartLog/TestStartLog.csproj -c Debug --nologo
 
@@ -235,17 +181,15 @@ jobs:
       with:
         name: build
         path: |
-          src/alt-baselines.zip
           src/Testing/TestStartLog/bin/Debug/netstandard2.0
           src/MapModel/Graphics2D.Tests/bin/Debug/net10.0
           src/MapModel/Map_PDF.Tests/bin/Debug/net10.0
           src/MapModel/Map_Skia.Tests/bin/Debug/net10.0
-          src/MapModel/Test_MapModel/bin/Debug/net10.0-windows
-          src/MapModel/Test_MapWPF/bin/Debug/net10.0-windows
+          src/MapModel/Test_MapModel/bin/Debug/net10.0
           src/DotSpatialProjectionsLite/DotSpatial.Projections.Tests/bin/Debug/net10.0
-          src/PdfConverter.Tests/bin/Debug/net10.0-windows
+          src/PdfConverter.Tests/bin/Debug/net10.0
           src/PurplePenViewModels.Tests/bin/Debug/net10.0
-          src/PurplePen_Tests/bin/Debug/net10.0-windows
+          src/PurplePen_Tests/bin/Debug/net10.0
           src/Testing/TestUtil/bin/Debug/net10.0
           src/MapModel/Map_Svg.Tests/bin/Debug/net10.0
           !src/MapModel/Map_Svg.Tests/bin/Debug/net10.0/.playwright
@@ -284,18 +228,15 @@ jobs:
         include:
         - id: purplepen
           name: PurplePen
-          assemblies: PurplePen_Tests/bin/Debug/net10.0-windows/PurplePen_Tests.dll
+          assemblies: PurplePen_Tests/bin/Debug/net10.0/PurplePen_Tests.dll
         - id: pdf
           name: PDF
-          assemblies: MapModel/Map_PDF.Tests/bin/Debug/net10.0/Map_PDF.Tests.dll
+          assemblies: >-
+            MapModel/Map_PDF.Tests/bin/Debug/net10.0/Map_PDF.Tests.dll
+            PdfConverter.Tests/bin/Debug/net10.0/PdfConverter.Tests.dll
         - id: mapmodel
           name: MapModel
-          assemblies: MapModel/Test_MapModel/bin/Debug/net10.0-windows/Test_MapModel.dll
-        - id: wpf
-          name: WPF
-          assemblies: >-
-            MapModel/Test_MapWPF/bin/Debug/net10.0-windows/TestProject1.dll
-            PdfConverter.Tests/bin/Debug/net10.0-windows/PdfConverter.Tests.dll
+          assemblies: MapModel/Test_MapModel/bin/Debug/net10.0/Test_MapModel.dll
         - id: projections
           name: projections
           assemblies: DotSpatialProjectionsLite/DotSpatial.Projections.Tests/bin/Debug/net10.0/DotSpatial.Projections.Tests.dll
@@ -312,10 +253,11 @@ jobs:
     - name: Checkout source
       uses: actions/checkout@v4
 
-    # The native helper Map_GDIPlus loads is x64, so the test host has to be
-    # too. On an Arm image that means the emulated build, which the default
-    # setup does not install. The band is the one global.json names, 10.0.1xx,
-    # as dotnet test runs on no other.
+    # The proj.dll that DotSpatial.Projections.Tests loads is x86 or x64, and the
+    # baselines were recorded on x64, so the test host has to be x64. On an Arm
+    # image that means the emulated build, which the default setup does not
+    # install. The band is the one global.json names, 10.0.1xx, as dotnet test
+    # runs on no other.
     - name: Setup .NET for x64
       shell: pwsh
       run: |
@@ -444,23 +386,9 @@ jobs:
         TEST_COLLECT_DIFFERENCES: ${{ inputs.collect_differences && 'True' || 'False' }}
         ASSEMBLIES: ${{ matrix.assemblies }}
       run: |
-        # The baselines as they stood at 81379316 travel with the build, so a
-        # comparison that fails against the tip can say whether it matches one
-        # this project committed before: that separates a rendering this image
-        # cannot make from one that has regressed.
-        $altRoot = Join-Path $PWD 'alt-baselines'
-        $altLog = Join-Path $PWD 'alt-baselines.log'
-        Remove-Item $altRoot -Recurse -Force -ErrorAction SilentlyContinue
-        Remove-Item $altLog -ErrorAction SilentlyContinue
-        Expand-Archive alt-baselines.zip -DestinationPath $altRoot -Force
-        $env:TEST_ALT_BASELINE_ROOT = $altRoot
-        $env:TEST_ALT_BASELINE_LOG = $altLog
-        "alternate baselines: $((Get-ChildItem $altRoot -Recurse -Filter *.png).Count) files from 81379316"
-
-        # The assemblies rather than the solution: this image has no toolset for
-        # the native projects, so nothing here may be built. Which of them this
-        # machine runs comes from the matrix, each with the filter of its tests
-        # and whether the build may lack it.
+        # The assemblies rather than the solution, as the build is made already.
+        # Which of them this machine runs comes from the matrix, each with the
+        # filter of its tests and whether the build may lack it.
         $assemblies = @(foreach ($entry in ($env:ASSEMBLIES -split '\s+' | Where-Object { $_ })) {
             $path, $filter = $entry.TrimStart('?') -split '\|', 2
             [pscustomobject]@{ Path = $path; Filter = $filter; Optional = $entry.StartsWith('?') }
@@ -494,8 +422,6 @@ jobs:
             <EnvironmentVariables>
               <TEST_SILENTRUN>True</TEST_SILENTRUN>
               <TEST_PROGRESS_LOG>$progress</TEST_PROGRESS_LOG>
-              <TEST_ALT_BASELINE_ROOT>$altRoot</TEST_ALT_BASELINE_ROOT>
-              <TEST_ALT_BASELINE_LOG>$altLog</TEST_ALT_BASELINE_LOG>
               <SVG_LOOP_RESULTS>$svgResults</SVG_LOOP_RESULTS>
             </EnvironmentVariables>
           </RunConfiguration>
@@ -550,13 +476,6 @@ jobs:
         }
 
         "$((@(Get-Content $progress -ErrorAction SilentlyContinue)).Count) tests started."
-
-        $matched = @(Get-Content $altLog -ErrorAction SilentlyContinue)
-        if ($matched.Count) {
-            ""
-            "$($matched.Count) comparisons matched the baseline as it stood at 81379316:"
-            $matched | Sort-Object -Unique
-        }
 
         if ($failed.Count) {
             ""
