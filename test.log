@@ -1,0 +1,44 @@
+Test run for /home/runner/work/NotPurplePen/NotPurplePen/src/MapModel/Map_Svg.Tests/bin/Debug/net10.0/Map_Svg.Tests.dll (.NETCoreApp,Version=v10.0)
+VSTest version 18.0.2 (x64)
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+  Skipped MapArea(clouds) [134 ms]
+  Skipped MapArea(clouds11) [257 ms]
+  Skipped MapArea(layoutbitmap_embed11) [2 s]
+  Skipped MapArea(template2) [3 s]
+  Skipped UnionForm(simpletext_union) [4 s]
+  Skipped UnionForm(simpletext9_union) [4 s]
+  Skipped UnionForm(simpletext_light_union) [4 s]
+  Skipped UnionForm(simpletext9_light_union) [4 s]
+  Skipped UnionForm(topaligntext10_union) [2 s]
+  Skipped UnionForm(midaligntext10_union) [2 s]
+  Skipped UnionForm(framing_ocad7_union) [1 s]
+  Skipped UnionForm(frametext2_union) [4 s]
+  Skipped UnionForm(decreasesymbols_union) [3 s]
+  Skipped UnionForm(decreasesymbols6_union) [3 s]
+  Skipped UnionForm(clouds_union) [12 s]
+  Skipped UnionForm(clouds11_union) [13 s]
+  Skipped InFirefox(teanwest) [10 s]
+  Skipped InFirefox(teanwest2018) [11 s]
+  Skipped InFirefox(teanwest11) [11 s]
+  Skipped InFirefox(layoutbitmap_embed11) [1 s]
+  Skipped InWebKit(Bitmap) [4 s]
+  Skipped InWebKit(teanwest2018) [12 s]
+  Skipped InWebKit(teanwest) [12 s]
+  Skipped InWebKit(teanwest11) [12 s]
+  Skipped InWebKit(hiddensymbols9) [1 s]
+  Skipped InWebKit(hiddensymbols) [2 s]
+  Skipped InWebKit(frametext3) [6 s]
+  Skipped InWebKit(frametext1) [9 s]
+  Skipped InWebKit(layoutbitmap_embed11) [1 s]
+  Skipped InWebKit(ocad11templatealign) [2 s]
+  Skipped InWebKit(PenistoneHill) [9 s]
+  Skipped InWebKit(marymoor11_lowerlayers) [2 s]
+  Skipped InWebKit(RobotoTest) [5 s]
+  Skipped InWebKit(fontfallback) [15 s]
+  Skipped InWebKit(page-printarea2-Course1) [12 s]
+  Skipped InWebKit(page-LincolnPark-Short) [3 s]
+Results File: /home/runner/work/NotPurplePen/NotPurplePen/svg-loop-results/test-report.trx
+
+Passed!  - Failed:     0, Passed:  1112, Skipped:    36, Total:  1148, Duration: 17 m 33 s - Map_Svg.Tests.dll (net10.0)
