@@ -53,8 +53,11 @@ namespace PurplePen.MapModel
         // colorants, or null.
         private readonly IDepthReductionMethodSource depthReductionMethods;
 
-        // The colorants of the map, and then the colorants of the display and of PMS printing that the inks of its palette
-        // colors have, each once.
+        // The IOF inks that the drawing gives to the palette colors, or null.
+        private readonly IIofInkSource iofInks;
+
+        // The colorants of the map, and then the colorants of the display and the base colors of the IOF that the inks of its
+        // palette colors have, each once.
         private readonly List<Colorant> colorants;
 
         // The positions of the colorants, the positions of the palette colors and the numbers of the symbol definitions
@@ -68,14 +71,17 @@ namespace PurplePen.MapModel
         // map: the map.
         // recordNumberOfMapKey: the number of the record of a map in the vector file by the key of the map, or null.
         // depthReductionMethods: the depth reduction methods of the drawing, or null.
-        private MapContentWriter(StringBuilder text, Map map, Func<object, int> recordNumberOfMapKey, IDepthReductionMethodSource depthReductionMethods)
+        // iofInks: the IOF inks of the drawing, or null.
+        private MapContentWriter(StringBuilder text, Map map, Func<object, int> recordNumberOfMapKey, IDepthReductionMethodSource depthReductionMethods, IIofInkSource iofInks)
         {
             this.text = text;
             this.map = map;
             this.recordNumberOfMapKey = recordNumberOfMapKey;
             this.depthReductionMethods = depthReductionMethods;
+            this.iofInks = iofInks;
 
-            colorants = map.AllColorants.Union(map.AllColors.SelectMany(color => color.Inks).SelectMany(ink => ink.Components).Select(component => component.Colorant)).ToList();
+            colorants = map.AllColorants.Union(map.AllColors.SelectMany(color => Ink.ColoringTechniques.Select(coloringTechnique => GetInk(color, coloringTechnique)))
+                .Where(ink => ink != null).SelectMany(ink => ink.Components).Select(component => component.Colorant)).ToList();
             int position = 0;
             foreach (Colorant colorant in colorants)
                 positionsOfColorants[colorant] = position++;
@@ -100,7 +106,7 @@ namespace PurplePen.MapModel
                 throw new ArgumentNullException(nameof(map));
 
             using (map.Read()) {
-                MapContentWriter writer = new MapContentWriter(text, map, null, null);
+                MapContentWriter writer = new MapContentWriter(text, map, null, null, null);
                 writer.WriteMapAttributes();
             }
         }
@@ -114,7 +120,8 @@ namespace PurplePen.MapModel
         // draws refers to the record of its map with it. Null when the file holds no maps of templates.
         // depthReductionMethods: the depth reduction methods that the drawing gives to the inks of the palette colors and
         // to the process colorants, which the records keep with the methods that the inks carry, or null.
-        public static void WriteRecords(StringBuilder text, Map map, Func<object, int> recordNumberOfMapKey, IDepthReductionMethodSource depthReductionMethods = null)
+        // iofInks: the IOF inks that the drawing gives to the palette colors that have none of their own, or null.
+        public static void WriteRecords(StringBuilder text, Map map, Func<object, int> recordNumberOfMapKey, IDepthReductionMethodSource depthReductionMethods = null, IIofInkSource iofInks = null)
         {
             if (text == null)
                 throw new ArgumentNullException(nameof(text));
@@ -122,7 +129,7 @@ namespace PurplePen.MapModel
                 throw new ArgumentNullException(nameof(map));
 
             using (map.Read()) {
-                MapContentWriter writer = new MapContentWriter(text, map, recordNumberOfMapKey, depthReductionMethods);
+                MapContentWriter writer = new MapContentWriter(text, map, recordNumberOfMapKey, depthReductionMethods, iofInks);
                 writer.WriteMapRecords();
             }
         }
@@ -295,6 +302,16 @@ namespace PurplePen.MapModel
             End("color");
         }
 
+        // The ink of a palette color of a coloring technique, or null: the ink that it has, and otherwise the IOF ink that the
+        // drawing gives to it.
+        // color: the palette color.
+        // coloringTechnique: the coloring technique.
+        private Ink GetInk(SymColor color, ColoringTechnique coloringTechnique)
+        {
+            Ink ink = color.GetInk(coloringTechnique);
+            return (ink == null && coloringTechnique == ColoringTechnique.IofBaseColors && iofInks != null) ? iofInks.GetIofInk(color) : ink;
+        }
+
         // Write the record of an ink (npp:ink), when the palette color has it: its coloring technique, the coloring
         // technique of the ink from which it is derived (source), unless it is given, and its name, the record of each of
         // its components (npp:ink-component): the position of its colorant and its share, and the record of its depth
@@ -305,7 +322,7 @@ namespace PurplePen.MapModel
         // coloringTechnique: the coloring technique of the ink.
         private void WriteInk(SymColor color, ColoringTechnique coloringTechnique)
         {
-            Ink ink = color.GetInk(coloringTechnique);
+            Ink ink = GetInk(color, coloringTechnique);
             ColoringTechnique? source = color.GetInkSource(coloringTechnique);
             if (ink == null && source == null)
                 return;

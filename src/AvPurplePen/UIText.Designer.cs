@@ -3895,6 +3895,132 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Black.
+        /// </summary>
+        public static string IofColor_Black {
+            get {
+                return ResourceManager.GetString("IofColor_Black", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blue.
+        /// </summary>
+        public static string IofColor_Blue {
+            get {
+                return ResourceManager.GetString("IofColor_Blue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Brown.
+        /// </summary>
+        public static string IofColor_Brown {
+            get {
+                return ResourceManager.GetString("IofColor_Brown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dark green.
+        /// </summary>
+        public static string IofColor_DarkGreen {
+            get {
+                return ResourceManager.GetString("IofColor_DarkGreen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Green.
+        /// </summary>
+        public static string IofColor_Green {
+            get {
+                return ResourceManager.GetString("IofColor_Green", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Green for Ski-O.
+        /// </summary>
+        public static string IofColor_GreenForSkiO {
+            get {
+                return ResourceManager.GetString("IofColor_GreenForSkiO", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Grey.
+        /// </summary>
+        public static string IofColor_Grey {
+            get {
+                return ResourceManager.GetString("IofColor_Grey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} + {1}.
+        /// </summary>
+        public static string IofColor_Mixture {
+            get {
+                return ResourceManager.GetString("IofColor_Mixture", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Olive green.
+        /// </summary>
+        public static string IofColor_OliveGreen {
+            get {
+                return ResourceManager.GetString("IofColor_OliveGreen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Orange.
+        /// </summary>
+        public static string IofColor_Orange {
+            get {
+                return ResourceManager.GetString("IofColor_Orange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} {1}%.
+        /// </summary>
+        public static string IofColor_Part {
+            get {
+                return ResourceManager.GetString("IofColor_Part", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Purple.
+        /// </summary>
+        public static string IofColor_Purple {
+            get {
+                return ResourceManager.GetString("IofColor_Purple", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to White.
+        /// </summary>
+        public static string IofColor_White {
+            get {
+                return ResourceManager.GetString("IofColor_White", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Yellow.
+        /// </summary>
+        public static string IofColor_Yellow {
+            get {
+                return ResourceManager.GetString("IofColor_Yellow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Branch.
         /// </summary>
         public static string LegAssignmentsDialog_BranchColumn_HeaderText {
@@ -5204,6 +5330,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Map Color _Identification....
+        /// </summary>
+        public static string MainFrame_mapColorIdentificationMenu_Text {
+            get {
+                return ResourceManager.GetString("MainFrame_mapColorIdentificationMenu_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Map Exchange at _Control Point.
         /// </summary>
         public static string MainFrame_mapExchangeControlMenuItem_Text {
@@ -6037,6 +6172,96 @@ namespace AvPurplePen {
         public static string MainFrame_zoomMenu_Text {
             get {
                 return ResourceManager.GetString("MainFrame_zoomMenu_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to confirmed.
+        /// </summary>
+        public static string MapColorIdentificationDialog_confirmed_Text {
+            get {
+                return ResourceManager.GetString("MapColorIdentificationDialog_confirmed_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to _Confirm Suggestions.
+        /// </summary>
+        public static string MapColorIdentificationDialog_confirmSuggestionsButton_Text {
+            get {
+                return ResourceManager.GetString("MapColorIdentificationDialog_confirmSuggestionsButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Map color.
+        /// </summary>
+        public static string MapColorIdentificationDialog_mapColorLabel_Text {
+            get {
+                return ResourceManager.GetString("MapColorIdentificationDialog_mapColorLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No suggestion.
+        /// </summary>
+        public static string MapColorIdentificationDialog_noAnswer_Text {
+            get {
+                return ResourceManager.GetString("MapColorIdentificationDialog_noAnswer_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Own color.
+        /// </summary>
+        public static string MapColorIdentificationDialog_ownColor_Text {
+            get {
+                return ResourceManager.GetString("MapColorIdentificationDialog_ownColor_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Other percentages or mixture.
+        /// </summary>
+        public static string MapColorIdentificationDialog_percentages_Text {
+            get {
+                return ResourceManager.GetString("MapColorIdentificationDialog_percentages_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Which IOF color is this?.
+        /// </summary>
+        public static string MapColorIdentificationDialog_questionLabel_Text {
+            get {
+                return ResourceManager.GetString("MapColorIdentificationDialog_questionLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to suggested.
+        /// </summary>
+        public static string MapColorIdentificationDialog_suggested_Text {
+            get {
+                return ResourceManager.GetString("MapColorIdentificationDialog_suggested_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Symbols.
+        /// </summary>
+        public static string MapColorIdentificationDialog_symbolsLabel_Text {
+            get {
+                return ResourceManager.GetString("MapColorIdentificationDialog_symbolsLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Map Color Identification.
+        /// </summary>
+        public static string MapColorIdentificationDialog_Text {
+            get {
+                return ResourceManager.GetString("MapColorIdentificationDialog_Text", resourceCulture);
             }
         }
         

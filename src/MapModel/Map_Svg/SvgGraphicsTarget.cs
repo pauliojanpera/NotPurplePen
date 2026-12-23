@@ -391,6 +391,14 @@ namespace PurplePen.MapModel
             set { document.WritesMapContent = value; }
         }
 
+        // The IOF inks that the export gives to the palette colors of the maps, also of the templates, which the content of the
+        // maps keeps, or null.
+        public IIofInkSource IofInks
+        {
+            get { return document.IofInks; }
+            set { document.IofInks = value; }
+        }
+
         // Begin a drawing of the encoding within the map that is open: close the group of a symbol definition that the
         // objects of the map left open, as the encoding writes its transparency groups around such groups, and return
         // the record of the map.

@@ -4,7 +4,7 @@
 text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white-space:pre}
 </style>
 <metadata>
-<npp:document version="5">
+<npp:document version="6">
 <npp:map n="1" label="overprint.ocd" views="All_controls" map-scale="10000" print-scale="0" use-euclidean-metric="1" symbol-key-counter="8">
 <npp:real-world-coords real-world-on="0" real-world-offset-x="0" real-world-offset-y="0" real-world-local-offset-x="0" real-world-local-offset-y="0" real-world-angle="0" real-world-grid-distance="100" paper-grid-distance="1000" grid-scale-factor="1" real-world-grid-and-zone="1000" epsg="0"/>
 <npp:colorant position="0" name="Cyan" coloring-technique="laser-printing" appearance="1,0,0,0"/>
@@ -1273,6 +1273,15 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:colorant position="2" name="Yellow" coloring-technique="laser-printing" appearance="0,0,1,0"/>
 <npp:colorant position="3" name="Black" coloring-technique="laser-printing" appearance="0,0,0,1"/>
 <npp:colorant position="4" name="Purple" coloring-technique="plate-printing" appearance="0,1,0,0" screen-frequency="150" screen-angle="45"/>
+<npp:colorant position="5" name="Black" coloring-technique="iof-base-colors"/>
+<npp:colorant position="6" name="Brown" coloring-technique="iof-base-colors"/>
+<npp:colorant position="7" name="Yellow" coloring-technique="iof-base-colors"/>
+<npp:colorant position="8" name="Blue" coloring-technique="iof-base-colors"/>
+<npp:colorant position="9" name="Green" coloring-technique="iof-base-colors"/>
+<npp:colorant position="10" name="Grey" coloring-technique="iof-base-colors"/>
+<npp:colorant position="11" name="Green for Ski-O" coloring-technique="iof-base-colors"/>
+<npp:colorant position="12" name="Purple" coloring-technique="iof-base-colors"/>
+<npp:colorant position="13" name="Orange" coloring-technique="iof-base-colors"/>
 <npp:color position="0" name="White" ocad-id="44" knockout="1">
 <npp:ink coloring-technique="laser-printing" name="White">
 <npp:ink-component colorant="0" factor="0"/>
@@ -1281,6 +1290,17 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink-component colorant="3" factor="0"/>
 </npp:ink>
 <npp:ink coloring-technique="display" source="laser-printing"/>
+<npp:ink coloring-technique="iof-base-colors" name="White">
+<npp:ink-component colorant="5" factor="0"/>
+<npp:ink-component colorant="6" factor="0"/>
+<npp:ink-component colorant="7" factor="0"/>
+<npp:ink-component colorant="8" factor="0"/>
+<npp:ink-component colorant="9" factor="0"/>
+<npp:ink-component colorant="10" factor="0"/>
+<npp:ink-component colorant="11" factor="0"/>
+<npp:ink-component colorant="12" factor="0"/>
+<npp:ink-component colorant="13" factor="0"/>
+</npp:ink>
 </npp:color>
 <npp:color position="1" name="Black" ocad-id="0" knockout="1">
 <npp:ink coloring-technique="laser-printing" name="Black">
@@ -1290,6 +1310,9 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink-component colorant="3" factor="1"/>
 </npp:ink>
 <npp:ink coloring-technique="display" source="laser-printing"/>
+<npp:ink coloring-technique="iof-base-colors" name="Black 100%">
+<npp:ink-component colorant="5" factor="1"/>
+</npp:ink>
 </npp:color>
 <npp:color position="2" name="Lower purple" ocad-id="12" overprint="1">
 <npp:ink coloring-technique="laser-printing" name="Lower purple">
@@ -1302,6 +1325,9 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink-component colorant="4" factor="1"/>
 </npp:ink>
 <npp:ink coloring-technique="display" source="laser-printing"/>
+<npp:ink coloring-technique="iof-base-colors" name="Purple 100%">
+<npp:ink-component colorant="12" factor="1"/>
+</npp:ink>
 </npp:color>
 <npp:color position="3" name="Purple" ocad-id="204" overprint="1">
 <npp:ink coloring-technique="laser-printing" name="Purple">
@@ -1314,6 +1340,9 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <npp:ink-component colorant="4" factor="1"/>
 </npp:ink>
 <npp:ink coloring-technique="display" source="laser-printing"/>
+<npp:ink coloring-technique="iof-base-colors" name="Purple 100%">
+<npp:ink-component colorant="12" factor="1"/>
+</npp:ink>
 </npp:color>
 <npp:symdef n="1" kind="area" id="890" name="White out" fill-color="0"/>
 <npp:symdef n="2" kind="image" id="-4" name="Layout object" layer="layout"/>

@@ -351,6 +351,22 @@ namespace PurplePen
             }
         }
 
+        // The palette colors of the background map and of its templates that are maps, in the order of the palette stack from
+        // top to bottom. None when the background map is no OCAD or Mapper map.
+        public IReadOnlyList<SymColor> GetPaletteColorsOfMaps()
+        {
+            KeptPaletteStack paletteStack = TakeDrawSnapshot().paletteStack;
+            return paletteStack.Stack.Entries.Where(entry => entry.Kind == PaletteStackEntryKind.PaletteColor && entry.Map.Map != paletteStack.CourseMap)
+                .Select(entry => entry.Color).Reverse().ToList();
+        }
+
+        // The IOF inks that an event gives to the palette colors of the background map and of its templates that are maps.
+        // identification: the identification of the event.
+        public IIofInkSource GetIofInkSource(MapColorIdentification identification)
+        {
+            return identification.ForMaps(GetPaletteColorsOfMaps().Select(color => color.ContainingMap));
+        }
+
         // The depth reduction methods that an event gives, for a drawing of the map of this map display: a palette color of
         // the map gets the method of its name and OCAD id (DepthReductionMethods.ForMap).
         // methods: the methods of the event.

@@ -42,6 +42,7 @@ namespace PurplePen.ViewModels
             CanRemoveGap = (controller.CanRemoveGap() == CommandStatus.Enabled);
             CanRotate = (controller.CanRotate() == CommandStatus.Enabled);
             CanStretch = (controller.CanStretch() == CommandStatus.Enabled);
+            CanIdentifyMapColors = controller.CanIdentifyMapColors;
             CanChangeText = (controller.CanChangeText() == CommandStatus.Enabled);
             CanChangeLineAppearance = (controller.CanChangeLineAppearance() == CommandStatus.Enabled);
             CanAddTextLine = (controller.CanAddTextLine() == CommandStatus.Enabled);
@@ -1987,6 +1988,25 @@ namespace PurplePen.ViewModels
                 controller.SetCourseAppearance(vm.Settings);
             }
         }
+
+        /// <summary>
+        /// Shows the dialog in which the user identifies the palette colors of the map, as IOF colors or as own colors. OK takes the
+        /// confirmed answers as one change that can be undone.
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanIdentifyMapColors))]
+        private async Task IdentifyMapColors()
+        {
+            if (controller == null) { return; }
+
+            MapColorIdentificationDialogViewModel vm = new MapColorIdentificationDialogViewModel();
+            vm.SetColors(controller.GetMapColorsToIdentify(), controller.GetMapColorIdentification(), controller.MapDisplay.ColorModel.GetColorConverter());
+
+            if (await Services.DialogService.ShowDialogAsync(vm))
+                controller.SetMapColorIdentification(vm.Identification);
+        }
+
+        [ObservableProperty, NotifyCanExecuteChangedFor(nameof(IdentifyMapColorsCommand))]
+        private bool canIdentifyMapColors;
 
         /// <summary>
         /// Shows the color definition dialog: the depth reduction method that the event gives to each process colorant
