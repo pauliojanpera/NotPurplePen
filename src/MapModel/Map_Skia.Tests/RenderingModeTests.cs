@@ -237,6 +237,25 @@ namespace Map_Skia.Tests
         }
 
         [Test]
+        public void LetterBeyondTheBoundsOfItsSymbolIsWhole()
+        {
+            CollectionAssert.AreEqual(DrawLetter(0), DrawLetter(2));
+
+            // Draw a letter in a text symbol of a width between two squares of the next palette color, so that the bounds of the
+            // group of the squares hold the letter.
+            IReadOnlyList<SKColor> DrawLetter(float symbolWidth)
+            {
+                Map map = CreateMap();
+                using (map.Write()) {
+                    AddLetter(map, AddProcessColor(map, "Black", 0, 0, 0, 1), 8, 5, symbolWidth);
+                    AreaSymDef squares = AddArea(map, AddProcessColor(map, "Yellow", 0, 0, 1, 0), 0, 0);
+                    map.AddSymbol(new AreaSymbol(squares, new SymPathWithHoles(CreateSquarePath(14, 0, 4), null), 0, new PointF()));
+                }
+                return Draw(map, CreateOptions(null)).Pixels;
+            }
+        }
+
+        [Test]
         public void WhatIsBesideThePaletteStackCoversTheColorantsBelowIt()
         {
             // The layout layer, above the palette colors, covers cyan: its gray shows as it is. Magenta, above the image

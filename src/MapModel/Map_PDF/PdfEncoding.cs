@@ -125,7 +125,7 @@ namespace PurplePen.MapModel
                 if (target.OpenMap != null)
                     content.EndReferences();
 
-                RectangleF written = (cluster != null) ? cluster.Bounds : coverage.Symbol.BoundingBox;
+                RectangleF written = (cluster != null) ? cluster.Bounds : ClippingObject.GetBoundsOf(clippingObjects);
                 bounds = bounds.HasValue ? RectangleF.Union(bounds.Value, written) : written;
             }
             if (referredSymdef != null)
@@ -215,7 +215,7 @@ namespace PurplePen.MapModel
                     AreaPatternPrototype areaPattern = (AreaPatternPrototype)coverage.Prototype;
                     SizeF size = areaPattern.Tile.Size;
                     bounds = new RectangleF(-size.Width / 2, -size.Height / 2, size.Width, size.Height);
-                    content = areaPattern.Tile.ClippingObjects.Select(clippingObject => clippingObject.Bounds).Aggregate(RectangleF.Union);
+                    content = ClippingObject.GetBoundsOf(areaPattern.Tile.ClippingObjects);
                     matrix.Translate(-areaPattern.Pattern.patternOffsetX, -areaPattern.Pattern.patternOffsetY);
                     WriteClippingObjects(cell, areaPattern.Tile.ClippingObjects);
                 }

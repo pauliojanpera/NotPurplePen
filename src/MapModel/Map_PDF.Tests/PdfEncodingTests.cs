@@ -119,6 +119,22 @@ namespace Map_PDF.Tests
             Assert.AreEqual(usePatternBrushes ? 0 : 1, group.Operators.Count(pdfOperator => pdfOperator.Name == "W"), "the lines within the clip of the union");
         }
 
+        // The bounding box of a group holds a letter that goes beyond the bounding box of its symbol.
+        [Test]
+        public void GroupHoldsALetterBeyondTheBoundsOfItsSymbol()
+        {
+            Assert.AreEqual(ReadBoundingBox(0), ReadBoundingBox(2));
+
+            // The bounding box of the group of a letter, in a text symbol of a width.
+            PdfRectangle ReadBoundingBox(float symbolWidth)
+            {
+                Map map = CreateMap();
+                using (map.Write())
+                    AddLetter(map, AddProcessColor(map, "Black", 0, 0, 0, 1), 0, 10, symbolWidth);
+                return DrawMap(map, "letter-" + symbolWidth, new RenderOptions()).Pages.Single().Single().Form.Elements.GetRectangle("/BBox");
+            }
+        }
+
         // Each reference of the drawn objects of a map has its record in the embedded document, and the records agree with each
         // other. The map has points, lines, dashes, hatchings, area patterns and texts.
         [Test]

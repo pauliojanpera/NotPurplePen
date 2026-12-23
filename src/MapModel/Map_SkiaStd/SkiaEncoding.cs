@@ -100,7 +100,7 @@ namespace PurplePen.MapModel
         // color: the color of the content.
         // blendMode: the blend mode with which the content is drawn.
         // addBounds: when not null, gets before each palette color coverage that is written the bounds, in the coordinates
-        //   of the canvas, of what it writes: the bounding box of its symbol, or the bounds of its area cluster.
+        //   of the canvas, of what it writes: those of its clipping objects, of its area, or of its area cluster.
         internal void WriteContent(SKCanvas canvas, TransparencyGroup group, SKColor color, SKBlendMode blendMode, Action<RectangleF> addBounds)
         {
             List<IDisposable> brushes = new List<IDisposable>();
@@ -110,9 +110,10 @@ namespace PurplePen.MapModel
                 using (ShapeWriter writer = new ShapeWriter(canvas, color, target.AntiAlias, blendMode, this)) {
                     foreach (SymbolCoverage coverage in group.SymbolCoverages) {
                         if (coverage.Prototype == CoveragePrototype.FullCoverage) {
-                            if (addBounds != null)
-                                addBounds(coverage.Symbol.BoundingBox);
-                            writer.Write(coverage.GetClippingObjects(group.Resolution));
+                            IReadOnlyList<ClippingObject> clippingObjects = coverage.GetClippingObjects(group.Resolution);
+                            if (addBounds != null && clippingObjects.Count > 0)
+                                addBounds(ClippingObject.GetBoundsOf(clippingObjects));
+                            writer.Write(clippingObjects);
                             continue;
                         }
 

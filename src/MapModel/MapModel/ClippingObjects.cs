@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Drawing;
+using System.Linq;
 using System.Threading;
 
 namespace PurplePen.MapModel
@@ -57,6 +58,14 @@ namespace PurplePen.MapModel
         public RectangleF Bounds
         {
             get { return placement.TransformBounds(CoveredBounds); }
+        }
+
+        // The bounds of the area that clipping objects cover, in the coordinates of the map. They are what an encoding draws, and
+        // the text of a text symbol can go beyond the bounding box of its symbol.
+        // clippingObjects: the clipping objects, of which there is at least one.
+        public static RectangleF GetBoundsOf(IEnumerable<ClippingObject> clippingObjects)
+        {
+            return clippingObjects.Select(clippingObject => clippingObject.Bounds).Aggregate(RectangleF.Union);
         }
 
         // The bounds of the area that the clipping object covers, in the coordinates of the shape.
@@ -390,13 +399,7 @@ namespace PurplePen.MapModel
         // The bounds of the area that the clipping objects cover, in the coordinates of their shapes.
         public RectangleF BoundsOfShapes
         {
-            get
-            {
-                RectangleF bounds = clippingObjects[0].WithPlacement(Placement.Identity).Bounds;
-                for (int index = 1; index < clippingObjects.Length; ++index)
-                    bounds = RectangleF.Union(bounds, clippingObjects[index].WithPlacement(Placement.Identity).Bounds);
-                return bounds;
-            }
+            get { return ClippingObject.GetBoundsOf(clippingObjects.Select(clippingObject => clippingObject.WithPlacement(Placement.Identity))); }
         }
 
         // Split clipping objects into the consecutive ones at one placement, in their order.

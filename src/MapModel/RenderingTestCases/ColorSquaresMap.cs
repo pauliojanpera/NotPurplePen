@@ -58,6 +58,17 @@ namespace RenderingTestCases
             return symdef;
         }
 
+        // Add a text symbol of the letter W, 4 mm high and wide, to a map. The letter goes beyond the bounding box of a symbol that is
+        // narrower.
+        // symbolWidth: the width of the symbol, or 0 for that of the letter.
+        public static void AddLetter(Map map, SymColor color, float left, float top, float symbolWidth)
+        {
+            TextSymDef symdef = new TextSymDef(color.Name, (map.AllSymdefs.Count + 1).ToString(), TextSymDef.PreferredSymbolKind.NormalText, null);
+            symdef.SetFont("Roboto", 4, TextEffects.Regular, color, 4, 0, 0, 0, null, 0, 1, TextSymDefHorizAlignment.Left, TextSymDefVertAlignment.TopAscent);
+            map.AddSymdef(symdef);
+            map.AddSymbol(new TextSymbol(symdef, new string[] { "W" }, new PointF(left, top), 0, symbolWidth, TextSymDefHorizAlignment.Default, TextSymDefVertAlignment.Default));
+        }
+
         // The closed path of a square.
         public static SymPath CreateSquarePath(float left, float bottom, float size)
         {
