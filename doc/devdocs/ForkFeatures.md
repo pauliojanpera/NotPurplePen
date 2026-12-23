@@ -69,7 +69,7 @@ NotPurplePen draws each page that goes to the printer into a raster, with Skia a
 
 ## The PDF export
 
-The command Create PDF Files in the File menu opens [the print and export dialog](#the-print-and-export-dialog) with PDF as the destination. The export writes the palette stack of the map and the courses:
+The command Courses in the submenu Create PDFs of the File menu opens [the print and export dialog](#the-print-and-export-dialog) with PDF as the destination. The export writes the palette stack of the map and the courses:
 
 - **The palette colors.** Each palette color is one transparency group in the order of the palette stack. The page paints it once, with its opacity and with the blend mode that the overprint effect of the event gives it. So the overlaps of the objects of one color do not get darker, and each choice of the overprint effect works. With the choice "By the blend mode of each color", a color that is marked "overprint" leaves the process colors that it does not have, as in the PDF files of OCAD.
 - **The patterns.** The hatchings and the regular area patterns are pattern fills, which stay sharp at each magnification. The parts of a point symbol are in the file once, and so is a map that several pages show.
