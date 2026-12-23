@@ -29,9 +29,17 @@ namespace Map_Svg.Tests
         // The variants whose data the browsers draw as the application decodes it, which the target writes as it is.
         private static readonly string[] VariantsDrawnAsDecoded = { "baseline", "progressive", "gray", "rgb", "cmyk", "upright" };
 
-        // The variants whose data a browser draws otherwise, whose bitmap the target encodes anew: the profile's colours
-        // are applied by Chromium and WebKit, and the turn and the mirroring by all three, but by the application by none.
-        private static readonly string[] VariantsDrawnOtherwise = { "turned", "mirrored", "profile" };
+        // The variants whose data a browser draws otherwise, whose bitmap the target encodes anew: the turn and the mirroring
+        // are applied by the browsers and not by the application, and the profile's colours by the application, Chromium and
+        // WebKit, but not by Firefox.
+        private static readonly string[] VariantsDrawnOtherwise = { "turned", "mirrored", ColorProfileVariant };
+
+        // The variant whose colours the application converts to sRGB, so that its bitmap does not hold the pixels of its data.
+        private const string ColorProfileVariant = "profile";
+
+        // How many pixels of that variant, whose colours are those of a wide gamut, lie outside the tolerance, by up to 2 levels, as the
+        // encoding at the export's quality of 90 changes them.
+        private const int PixelsOutsideOfColorProfileVariant = 11;
 
         // Each variant, with whether the browsers draw its data as the application decodes it.
         private static IEnumerable<TestCaseData> Variants()
@@ -54,7 +62,7 @@ namespace Map_Svg.Tests
         {
             byte[] data = File.ReadAllBytes(VariantPath(variant));
             using (IGraphicsBitmap bitmap = LoadVariant(variant)) {
-                CollectionAssert.AreEqual(data, bitmap.GetOriginalData(), "the bitmap keeps the data it was decoded from");
+                CollectionAssert.AreEqual(variant == ColorProfileVariant ? null : data, bitmap.GetOriginalData(), "the bitmap keeps the data it was decoded from, when its colours are sRGB");
                 Assert.AreEqual(drawnAsDecoded, SvgJpegData.IsDrawnAsDecoded(data, bitmap.PixelWidth, bitmap.PixelHeight));
 
                 byte[] written = WrittenImage(WriteDocument(bitmap));
@@ -82,7 +90,7 @@ namespace Map_Svg.Tests
                 using (SKBitmap rendering = SKBitmap.Decode(await BrowserRenderer.RenderPngAsync(browser, svgPath, pixelSize))) {
                     int[] excess = ImageComparison.MeasureExcess(application, rendering, PixelTolerance.Default);
                     int pixelsOutside = excess.Count(pixelExcess => pixelExcess > 0);
-                    if (pixelsOutside > 0) {
+                    if (pixelsOutside > (variant == ColorProfileVariant ? PixelsOutsideOfColorProfileVariant : 0)) {
                         string name = "jpeg-" + variant + "-" + browser.ToString().ToLowerInvariant();
                         LoopResults.SaveImage(Path.Combine("renderings", name + ".png"), rendering);
                         Assert.Fail(browser + "'s image of the " + variant + " variant has " + pixelsOutside + " pixels outside the tolerance (" +
