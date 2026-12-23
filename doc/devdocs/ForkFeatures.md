@@ -9,12 +9,13 @@ The fork draws the map and the courses from one palette stack: the palette color
 The map view shows an end product, which is a named way to present the map (`MapPresentation`). The submenu End Product of the View menu has the end products of the application, and then those of the user. The map view shows the one that the user selects, also at the next start, and the first start shows Display. An end product has all that shows in the map:
 
 - **Medium.** Paper or a display. The medium selects the conversion of the CMYK values ([The colors of the paper and of the display](#the-colors-of-the-paper-and-of-the-display)).
-- **Colorants.** RGB, CMYK, or the spot colors of the map. A display has only RGB.
+- **Map colors.** The own numbers of the map, or IOF colors in the shades of a shade table ([The shades of the IOF colors](#the-shades-of-the-iof-colors)).
+- **Colorants.** RGB, CMYK, or the spot colors of the map. A display has only RGB, and IOF colors have no spot colors.
 - **Rasterizing.** Who makes the dots of the print: the device, or NotPurplePen for the device ([The screened view](#the-screened-view)), with the depth reduction methods of the end product ([The depth reduction methods](#the-depth-reduction-methods)). NotPurplePen makes the dots of CMYK only.
 - **Content.** The base map, the control descriptions that the courses have on the map, and whether the parts of a course with map exchanges are on one map. The map view shows the part that the user selects, and the prints and the files follow the choice.
 - **Page.** Whether a large print area is cropped to one page or divided into pages, and whether a wide page is turned to portrait. The prints and the files follow these choices too.
 
-These are the end products of the application. They have the base map and the control descriptions, and each part of a course with map exchanges on a map of its own, and they crop a large print area:
+These are the end products of the application. They have the own numbers of the map, the base map and the control descriptions, and each part of a course with map exchanges on a map of its own, and they crop a large print area:
 
 | End product | Medium | Colorants | Rasterizing | Wide page |
 | --- | --- | --- | --- | --- |
@@ -26,7 +27,7 @@ These are the end products of the application. They have the base map and the co
 
 ![The submenu End Product of the View menu.](EndProducts/menu.png)
 
-The medium and the colorants tell how the palette colors show:
+The medium and the colorants tell how the palette colors show with the own numbers of the map:
 
 - **Display, RGB.** The map shows as OCAD and OpenOrienteering Mapper show it on a display. Each palette color composites as one color, in palette order, as upstream draws. The color is the ink of the display of the palette color, its RGB value. A Mapper map can give this value itself, and it shows as it is. Otherwise the value is derived, as the map tells, and it is the value that Mapper derives: from the CMYK value of the palette color, or from its spot colors as the product of their tints. An OCAD map gives no RGB values.
 - **Paper, RGB.** The map shows as a device that takes only RGB prints it. Each palette color composites as one color, that of its CMYK value on paper.
@@ -47,6 +48,8 @@ Edit End Product in the submenu opens a dialog with the choices of the selected 
 
 ![The dialog End Product with Plate Printing, beside the map view.](EndProducts/dialog.png)
 
+Below the choice of the map colors, the dialog tells how many of the palette colors that the symbols of the map use are identified as IOF colors, are own colors, and are not identified, and a button opens the identification.
+
 - **Save** keeps the changes. The user gives a name to an end product of the user, and no two of them have the same name. The user settings file keeps the end products that the user made or changed (`UserSettings.MapPresentations`), and the application reads each by itself. One that it cannot read stays in the file as it is. The presets that use the end product follow its new name ([The presets](#the-presets)).
 - **Delete** deletes an end product of the user. One that a preset uses cannot be deleted, and the dialog names the presets that use it. For one of the application, the button is Restore, and makes the end product again as the application has it.
 - **Close** asks first whether to save the changes. While the dialog is open, the submenu asks the same when the user selects another end product or New End Product, and the dialog goes on with that end product. Changes that are not saved go from the map view too.
@@ -54,6 +57,27 @@ Edit End Product in the submenu opens a dialog with the choices of the selected 
 While the print and export dialog is open, the dialog End Product takes no changes and does not close, so the end product that goes out stays the same.
 
 An end product without the base map or without the control descriptions shows without them in the map view. While the control descriptions do not show, the user cannot add them to a course. All the other tools work with each end product.
+
+### The shades of the IOF colors
+
+An end product whose map colors are IOF colors shows each palette color that is an IOF color in the shade that the IOF gives the color, whatever the numbers of the map are. The answers of [the identification of the map colors](#the-map-color-identification) tell which IOF color a palette color is. So two maps that give the same IOF color other CMYK values have the same colors in the map view, the prints and the files. The end product selects one of two shade tables:
+
+- **PMS** has the old published colors of the IOF, which are PMS colors: brown 471, yellow 136, blue 299, green 361, grey 428, Purple, and 354 for the green for Ski-O. A percentage is a screen on the paper with the dot gain of offset printing, and a mixture is an overprint.
+- **IOF 2024** has the CMYK values of the present guide of the IOF, in the colors of the paper.
+
+[PaletteStack/Specification.md](PaletteStack/Specification.md) has the values, their sources and the formulas (The color representation). The colorants give the shade its values:
+
+- **RGB** has the shade in sRGB. The shades on a display are those on paper.
+- **CMYK** has the CMYK value of the guide with IOF 2024, and with PMS the CMYK value whose color on the paper is the nearest one. Black and grey have black alone, and the other colors only the black that they need. The dialog End Product names the colors whose nearest CMYK value differs by more than 5 ΔE2000 from the shade. With PMS, purple is one of them.
+
+The other colors:
+
+- **The courses.** Their purple, black and white are IOF colors without an answer of the user. The purple has the shade also when the course appearance or the map gives it another CMYK value.
+- **An own color** has the shade that the user gave it as an RGB value, and in CMYK the nearest CMYK value. An own color without a shade has its own numbers.
+- **A palette color that is not identified,** or that has only a suggestion, has its own numbers. The status bar of the main window tells how many there are, and opens the identification.
+- **The own numbers** have the colors of the paper in this end product, on a display too, so that they fit the shades. The RGB value that a Mapper map gives shows on a display as it is.
+
+An export to an OCAD or a Mapper file has the own numbers of the map, also when the map view shows IOF colors.
 
 ### The depth reduction methods
 
@@ -87,8 +111,8 @@ The event file has no depth reduction methods. An event file of an earlier versi
 
 A CMYK value has one color on paper and another on a display. The fork has a conversion for each, and a view, a print or a file has one of the two:
 
-- **The paper** (`PaperColorConverter`). The value has the color that offset printing on coated paper gives it, as the characterization data FOGRA51 of Fogra has it, relative to the white of the paper. So the paper is 255, 255, 255. A value with 100 % of black is 0, 0, 0, although the black of FOGRA51 is 43, 43, 41. These have the colors of the paper: the end products on paper, in the map view and in the prints and the files, the printing of the control descriptions and of the punch cards, and the image for RouteGadget. They use the CMYK values also when a Mapper map gives RGB values.
-- **The display** (`DisplayColorConverter`). The value has the RGB value that OCAD and OpenOrienteering Mapper show for it: R = (1 − C)(1 − K), G = (1 − M)(1 − K) and B = (1 − Y)(1 − K). These have the colors of the display: the end products on a display, in the map view and in the prints and the files, and the PDF files of the control descriptions and of the punch cards. The colors of the user interface, for example those of a selection, are RGB values, and show as they are in each view.
+- **The paper** (`PaperColorConverter`). The value has the color that offset printing on coated paper gives it, as the characterization data FOGRA51 of Fogra has it, relative to the white of the paper. So the paper is 255, 255, 255. A value with 100 % of black is 0, 0, 0, although the black of FOGRA51 is 43, 43, 41. These have the colors of the paper: the end products on paper and those in IOF colors, in the map view and in the prints and the files, the printing of the control descriptions and of the punch cards, and the image for RouteGadget. They use the CMYK values also when a Mapper map gives RGB values.
+- **The display** (`DisplayColorConverter`). The value has the RGB value that OCAD and OpenOrienteering Mapper show for it: R = (1 − C)(1 − K), G = (1 − M)(1 − K) and B = (1 − Y)(1 − K). These have the colors of the display: the end products on a display with the own numbers of the map, in the map view and in the prints and the files, and the PDF files of the control descriptions and of the punch cards. The colors of the user interface, for example those of a selection, are RGB values, and show as they are in each view.
 
 For example, the green C 76 %, Y 91 % is 42, 169, 75 on the paper and 61, 255, 23 on the display. The brown M 56 %, Y 100 %, K 18 % is 208, 118, 26 on the paper and 209, 92, 0 on the display.
 
@@ -216,7 +240,7 @@ The target folder is a path from the folder of the event file: `../Print/System`
 
 ## The map color identification
 
-The command Map Color Identification in the Event menu asks which color of the IOF each palette color of the map is. An answer tells which color it is, and not how it is printed. So it does not change the views, the printing or the exports, and only the content of the maps in an SVG file or a PDF file has it. The command is not available when the background map is an image or a PDF file, because they have no palette colors.
+The command Map Color Identification in the Event menu asks which color of the IOF each palette color of the map is. An answer tells which color it is, and not how it is printed. An end product whose map colors are IOF colors shows it in the shade of its shade table ([The shades of the IOF colors](#the-shades-of-the-iof-colors)), and the others do not change with it. The content of the maps in an SVG file or a PDF file has the answers too. The command is not available when the background map is an image or a PDF file, because they have no palette colors.
 
 The dialog has a row for each palette color that a symbol definition of the map draws, from the top of the palette to the bottom. The palette colors of the templates that are maps have rows too, and palette colors with the same name and OCAD id have one row. A row shows the palette color, its name, the numbers of the symbols that it draws, the answer, and whether the answer is confirmed or only suggested.
 

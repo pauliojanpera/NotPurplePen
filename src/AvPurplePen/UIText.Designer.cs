@@ -6473,7 +6473,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to CMYK does not reach these colors, and has the nearest ones: {0}.
+        ///   Looks up a localized string similar to CMYK has only the nearest color: {0}.
         /// </summary>
         public static string MapPresentationDialog_colorsOutsideCmyk {
             get {

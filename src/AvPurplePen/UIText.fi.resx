@@ -4297,7 +4297,7 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
     <value>Spottivärit</value>
   </data>
   <data name="MapPresentationDialog_colorsOutsideCmyk" xml:space="preserve">
-    <value>CMYK ei yllä näihin väreihin, joten niillä on lähin väri: {0}</value>
+    <value>CMYK:lla vain lähin väri: {0}</value>
   </data>
   <data name="MapPresentationDialog_rasterizerLabel_Text" xml:space="preserve">
     <value>Rasterointi:</value>

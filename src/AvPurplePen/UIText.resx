@@ -4536,7 +4536,7 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
     <value>Spot colors</value>
   </data>
   <data name="MapPresentationDialog_colorsOutsideCmyk" xml:space="preserve">
-    <value>CMYK does not reach these colors, and has the nearest ones: {0}</value>
+    <value>CMYK has only the nearest color: {0}</value>
   </data>
   <data name="MapPresentationDialog_rasterizerLabel_Text" xml:space="preserve">
     <value>Rasterizing:</value>
