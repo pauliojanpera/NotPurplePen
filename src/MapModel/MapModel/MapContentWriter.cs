@@ -53,8 +53,8 @@ namespace PurplePen.MapModel
         // colorants, or null.
         private readonly IDepthReductionMethodSource depthReductionMethods;
 
-        // The colorants of the map, and then the colorants of the display and of PMS printing that the inks of its palette
-        // colors have, each once.
+        // The colorants of the map, and then the colorants of the display and the base colors of the IOF that the inks of its
+        // palette colors have, each once.
         private readonly List<Colorant> colorants;
 
         // The positions of the colorants, the positions of the palette colors and the numbers of the symbol definitions
