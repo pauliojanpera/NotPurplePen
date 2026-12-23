@@ -400,7 +400,7 @@ namespace PurplePen.MapModel.Tests
         // An empty map.
         static Map CreateMap()
         {
-            return new Map(new GDIPlus_TextMetrics(), null);
+            return new Map(new Skia_TextMetrics(), null);
         }
 
         // Add a color and a solid line symbol definition of it to a map.

@@ -45,7 +45,7 @@ namespace PurplePen.MapModel.Tests
         // transparent and multiplied.
         static Map MakeMap()
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), null);
+            Map map = new Map(new Skia_TextMetrics(), null);
             using (map.Write()) {
                 map.AddColor(MakeColor("Multiplied", 4, false, 0.25F, ColorBlendMode.Multiply));
                 map.AddColor(MakeColor("Darkened", 3, true, 1, ColorBlendMode.Darken));
@@ -92,7 +92,7 @@ namespace PurplePen.MapModel.Tests
         {
             Assert.AreEqual("Brown: 1 Normal", DescribeCompositing(new SymColor("Brown", 3, 0F, 0.56F, 1F, 0.18F, true)));
 
-            Map map = new Map(new GDIPlus_TextMetrics(), null);
+            Map map = new Map(new Skia_TextMetrics(), null);
             using (map.Write()) {
                 Assert.AreEqual("Purple: 1 Normal", DescribeCompositing(map.AddColor("Purple", 11, 0.15F, 0.9F, 0, 0.25F, false)));
                 Assert.AreEqual(1F, map.LayoutColor.Opacity);
@@ -134,7 +134,7 @@ namespace PurplePen.MapModel.Tests
             SymColor color = MakeColor("Purple", 11, true, 0.8F, ColorBlendMode.Darken);
             Assert.AreEqual("Purple: 0.8 Darken", DescribeCompositing(new SymColor(color.Layer).CopyFrom(color)));
 
-            Map map = new Map(new GDIPlus_TextMetrics(), null);
+            Map map = new Map(new Skia_TextMetrics(), null);
             map.UndoMgr = new UndoMgr(10);
             using (map.UndoableWrite("Add color"))
                 map.AddColor(color);
