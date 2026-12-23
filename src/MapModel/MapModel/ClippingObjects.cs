@@ -19,9 +19,10 @@ namespace PurplePen.MapModel
     {
         private readonly Shape shape;
         private readonly Placement placement;
+        private readonly InkUse use;
         private readonly bool isSharedShape;
 
-        private protected ClippingObject(Shape shape, Placement placement, bool isSharedShape)
+        private protected ClippingObject(Shape shape, Placement placement, InkUse use, bool isSharedShape)
         {
             if (shape == null)
                 throw new ArgumentNullException(nameof(shape));
@@ -30,7 +31,16 @@ namespace PurplePen.MapModel
 
             this.shape = shape;
             this.placement = placement;
+            this.use = use;
             this.isSharedShape = isSharedShape;
+        }
+
+        // What the ink of the palette color is used for where it fills the clipping object: Points in a glyph, Lines in a
+        // line or a text, and Areas in the fill of an area. The clipping object of a hatching or of a clipped area pattern
+        // is the area that it fills, and the coverage prototype tells its use (CoveragePrototype.Use).
+        public InkUse Use
+        {
+            get { return use; }
         }
 
         // Whether the clipping object places a shared shape of a glyph: the shape of a part of the glyph, which each
@@ -121,14 +131,15 @@ namespace PurplePen.MapModel
         // shape: the shape. An arc is open, and only a stroke covers it.
         // fillRule: the rule that finds the points that a path encloses.
         // placement: the placement of the shape in the coordinates of the map.
-        public FilledShape(Shape shape, AreaFillMode fillRule, Placement placement)
-            : this(shape, fillRule, placement, false)
+        // use: what the ink is used for.
+        public FilledShape(Shape shape, AreaFillMode fillRule, Placement placement, InkUse use = InkUse.Areas)
+            : this(shape, fillRule, placement, use, false)
         {
         }
 
         // Make a filled shape that is a shared shape of a glyph, or not.
-        private FilledShape(Shape shape, AreaFillMode fillRule, Placement placement, bool isSharedShape)
-            : base(shape, placement, isSharedShape)
+        private FilledShape(Shape shape, AreaFillMode fillRule, Placement placement, InkUse use, bool isSharedShape)
+            : base(shape, placement, use, isSharedShape)
         {
             if (shape is ArcShape)
                 throw new ArgumentException("An arc is open, and only a stroke covers it.", nameof(shape));
@@ -150,12 +161,12 @@ namespace PurplePen.MapModel
 
         internal override ClippingObject WithPlacement(Placement placement)
         {
-            return new FilledShape(Shape, fillRule, placement, IsSharedShape);
+            return new FilledShape(Shape, fillRule, placement, Use, IsSharedShape);
         }
 
         internal override ClippingObject AsSharedShape()
         {
-            return new FilledShape(Shape, fillRule, Placement, true);
+            return new FilledShape(Shape, fillRule, Placement, Use, true);
         }
 
         // The outline of a filled shape: its path with its fill rule, an ellipse as conics, and a text run as the outlines
@@ -183,14 +194,15 @@ namespace PurplePen.MapModel
         // shape: the shape.
         // stroke: the pen that draws along the shape.
         // placement: the placement of the shape in the coordinates of the map.
-        public StrokedShape(Shape shape, Stroke stroke, Placement placement)
-            : this(shape, stroke, placement, false)
+        // use: what the ink is used for.
+        public StrokedShape(Shape shape, Stroke stroke, Placement placement, InkUse use = InkUse.Lines)
+            : this(shape, stroke, placement, use, false)
         {
         }
 
         // Make a stroked shape that is a shared shape of a glyph, or not.
-        private StrokedShape(Shape shape, Stroke stroke, Placement placement, bool isSharedShape)
-            : base(shape, placement, isSharedShape)
+        private StrokedShape(Shape shape, Stroke stroke, Placement placement, InkUse use, bool isSharedShape)
+            : base(shape, placement, use, isSharedShape)
         {
             if (stroke == null)
                 throw new ArgumentNullException(nameof(stroke));
@@ -216,12 +228,12 @@ namespace PurplePen.MapModel
 
         internal override ClippingObject WithPlacement(Placement placement)
         {
-            return new StrokedShape(Shape, stroke, placement, IsSharedShape);
+            return new StrokedShape(Shape, stroke, placement, Use, IsSharedShape);
         }
 
         internal override ClippingObject AsSharedShape()
         {
-            return new StrokedShape(Shape, stroke, Placement, true);
+            return new StrokedShape(Shape, stroke, Placement, Use, true);
         }
 
         // The stroke shapes of the stroked shape: each the outline of the band that the pen covers along a path, a filled
@@ -249,7 +261,7 @@ namespace PurplePen.MapModel
                 Stroke pen = piece.Stroke;
                 IReadOnlyList<GraphicsPathPart> outline = pathGeometry.GetStrokeShape(path, pen.Width, pen.Caps, pen.Join, pen.MiterLimit, tolerance);
                 if (outline.Count > 0)
-                    strokeShapes.Add(new FilledShape(new PathShape(outline), AreaFillMode.Winding, Placement));
+                    strokeShapes.Add(new FilledShape(new PathShape(outline), AreaFillMode.Winding, Placement, Use));
             }
             return strokeShapes.AsReadOnly();
         }
@@ -333,7 +345,7 @@ namespace PurplePen.MapModel
             List<StrokedShape> expanded = new List<StrokedShape>(dashes.Count);
             foreach (PointF[] dashPoints in dashes) {
                 PointF[] drawn = (offsetPath != null) ? offsetPath.MoveAside(dashPoints) : dashPoints;
-                expanded.Add(new StrokedShape(PathShape.FromPoints(drawn, false), solid, Placement));
+                expanded.Add(new StrokedShape(PathShape.FromPoints(drawn, false), solid, Placement, Use));
             }
             return expanded;
         }

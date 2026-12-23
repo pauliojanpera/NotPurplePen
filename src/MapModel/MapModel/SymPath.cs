@@ -346,9 +346,10 @@ namespace PurplePen.MapModel
         // stroke: the pen.
         // placement: the placement of the path.
         // transform: the transformation of the points of the path, as DrawTransformed applies it, or null.
-        internal StrokedShape MakeStrokedShape(Stroke stroke, Placement placement, Matrix transform = null)
+        // use: what the ink is used for.
+        internal StrokedShape MakeStrokedShape(Stroke stroke, Placement placement, Matrix transform = null, InkUse use = InkUse.Lines)
         {
-            return new StrokedShape(MakePathShape(transform), stroke, placement);
+            return new StrokedShape(MakePathShape(transform), stroke, placement, use);
         }
 
         // The shape of the path as the drawing of the path with a pen draws it (Draw, or DrawTransformed with a
@@ -370,7 +371,8 @@ namespace PurplePen.MapModel
         // placement: the placement of the path.
         // transform: the transformation of the points of the path and the holes, as FillTransformedWithHoles applies it,
         //   or null.
-        internal FilledShape MakeFilledShape(SymPath[] holes, Placement placement, Matrix transform = null)
+        // use: what the ink is used for.
+        internal FilledShape MakeFilledShape(SymPath[] holes, Placement placement, Matrix transform = null, InkUse use = InkUse.Areas)
         {
             PointF[] shapePoints = (transform == null) ? points : Geometry.TransformPoints(points, transform);
             PathShape shape;
@@ -378,7 +380,7 @@ namespace PurplePen.MapModel
                 shape = PathShape.FromPoints(shapePoints, true);
             else
                 shape = new PathShape(GetPathPartListCore(null, shapePoints, holes, (holes == null) ? null : Array.ConvertAll(holes, hole => (transform == null) ? hole.points : Geometry.TransformPoints(hole.points, transform))));
-            return new FilledShape(shape, AreaFillMode.Alternate, placement);
+            return new FilledShape(shape, AreaFillMode.Alternate, placement, use);
         }
 
         public object GetPathKey(IGraphicsTarget g)
@@ -2540,9 +2542,10 @@ namespace PurplePen.MapModel
         // The clipping object that the fill of the path and its holes makes (Fill).
         // placement: the placement of the path.
         // transform: the transformation of the points, as FillTransformed applies it, or null.
-        internal FilledShape MakeFilledShape(Placement placement, Matrix transform = null)
+        // use: what the ink is used for.
+        internal FilledShape MakeFilledShape(Placement placement, Matrix transform = null, InkUse use = InkUse.Areas)
         {
-            return MainPath.MakeFilledShape(Holes, placement, transform);
+            return MainPath.MakeFilledShape(Holes, placement, transform, use);
         }
 
         public void FillTransformed(IGraphicsTarget g, object brushKey, Matrix matrix) {

@@ -51,6 +51,13 @@ namespace PurplePen.MapModel
         // transformation: the transformation M.
         internal abstract Matrix GetNormalForm(Matrix transformation);
 
+        // What the ink of the palette color is used for in a pattern fill: Lines in a hatching, and Points in an area pattern.
+        // With the full coverage, None, as each clipping object tells its use (ClippingObject.Use).
+        public virtual InkUse Use
+        {
+            get { return InkUse.None; }
+        }
+
         // Whether the coverage prototype repeats a cell, which a pattern fill of vectors can repeat: a hatching whose lines
         // have a spacing, and a regular area pattern whose element has a size.
         public virtual bool HasPatternCell
@@ -247,6 +254,11 @@ namespace PurplePen.MapModel
             get { return definition.GetHatching(index); }
         }
 
+        public override InkUse Use
+        {
+            get { return InkUse.Lines; }
+        }
+
         public override bool HasPatternCell
         {
             get { return Hatching.hatchSpacing > 0; }
@@ -349,6 +361,11 @@ namespace PurplePen.MapModel
         public AreaSymDef.PatternInfo Pattern
         {
             get { return definition.GetPattern(index); }
+        }
+
+        public override InkUse Use
+        {
+            get { return InkUse.Points; }
         }
 
         public override bool HasPatternCell
