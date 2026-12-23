@@ -2,7 +2,7 @@
     PrintContentTabView.axaml
 
     The tab What of the print and export dialog: the contents at the top, the courses at the left, and at the right the
-    choices of the selected content.
+    choices of the control descriptions and of the punch cards, or the end product of the courses.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -57,37 +57,24 @@
                 </Panel>
             </HeaderedContentControl>
 
-            <!-- === Right: the drawing of the courses === -->
+            <!-- === Right: the end product that the courses go out as === -->
             <HeaderedContentControl Grid.Column="1"
                                     Width="290"
                                     Margin="12,0,0,0"
-                                    Header="{resx:Localize PrintCourses_groupBoxAppearance_Text}"
+                                    Header="{resx:Localize PrintAndExport_presentationGroup}"
                                     Padding="8,10,8,8"
                                     VerticalAlignment="Top"
-                                    IsVisible="{Binding HasDrawingChoices}">
+                                    IsVisible="{Binding HasPresentation}">
                 <StackPanel Spacing="6">
-                    <!-- "Include:" the course and the map, or the course only -->
-                    <Grid ColumnDefinitions="Auto,8,*"
-                          IsVisible="{Binding HasBaseMapChoice}">
-                        <TextBlock Grid.Column="0"
-                                   Text="{resx:Localize CreatePdfCourses_labelPrintBaseMap_Text}"
-                                   VerticalAlignment="Center"/>
-                        <ComboBox x:Name="baseMapComboBox"
-                                  Grid.Column="2"
-                                  HorizontalAlignment="Stretch"
-                                  SelectedIndex="{Binding BaseMapIndex, Mode=TwoWay}">
-                            <ComboBoxItem Content="{resx:Localize CreatePdfCourses_comboBoxPrintBaseMap_Items}"/>
-                            <ComboBoxItem Content="{resx:Localize CreatePdfCourses_comboBoxPrintBaseMap_Items1}"/>
-                        </ComboBox>
-                    </Grid>
-                    <CheckBox x:Name="controlDescriptionsCheckBox"
-                              Content="{resx:Localize PrintAndExport_controlDescriptionsCheckBox}"
-                              IsChecked="{Binding ControlDescriptions, Mode=TwoWay}"
-                              IsVisible="{Binding HasControlDescriptionChoice}"/>
-                    <CheckBox x:Name="mapExchangesCheckBox"
-                              Content="{resx:Localize PrintCourses_checkBoxMergeParts_Text}"
-                              IsChecked="{Binding MapExchangesOnOneMap, Mode=TwoWay}"
-                              IsVisible="{Binding HasMapExchangeChoice}"/>
+                    <TextBlock Text="{Binding PresentationName, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                               FontWeight="Bold"
+                               TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding PresentationPages, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                               TextWrapping="Wrap"
+                               IsVisible="{Binding PresentationPages.Arguments.Count}"/>
+                    <TextBlock Text="{resx:Localize PrintAndExport_presentationInfo}"
+                               TextWrapping="Wrap"
+                               Opacity="0.7"/>
                 </StackPanel>
             </HeaderedContentControl>
 

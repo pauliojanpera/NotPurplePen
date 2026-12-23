@@ -9,6 +9,10 @@ namespace PurplePen
         // The choices of the content, or null for the last use of a route, as the routes share the last choices of a content.
         public ContentSettings ContentSettings { get; set; }
 
+        // The key of the end product (MapPresentation.Key), or null for the last use of a route, which makes the end product that the map
+        // view shows, and on a route that does not draw one.
+        public string Presentation { get; set; }
+
         public string Destination { get; set; }
         public string Route { get; set; }
         public RouteSettings Settings { get; set; }
@@ -18,7 +22,7 @@ namespace PurplePen
         public static RouteUse Of(PrintAndExportRequest request)
         {
             RouteUse use = new RouteUse {
-                Content = request.Content, ContentSettings = request.ContentSettings.Clone(),
+                Content = request.Content, ContentSettings = request.ContentSettings.Clone(), Presentation = request.Presentation?.Key,
                 Destination = request.Destination, Route = request.Route, Settings = request.RouteSettings.Clone(),
             };
             use.Settings.FileName = null;
@@ -34,10 +38,11 @@ namespace PurplePen
 
         // Creates a request that uses the route in the same way.
         // courses: the courses of the request.
-        public PrintAndExportRequest CreateRequest(CourseSelection courses)
+        // presentations: the end products.
+        public PrintAndExportRequest CreateRequest(CourseSelection courses, MapPresentations presentations)
         {
             return new PrintAndExportRequest {
-                Content = Content, ContentSettings = ContentSettings?.Clone() ?? new ContentSettings(), Courses = courses,
+                Content = Content, ContentSettings = ContentSettings?.Clone() ?? new ContentSettings(), Courses = courses, Presentation = presentations.Find(Presentation),
                 Destination = Destination, Route = Route, RouteSettings = Settings.Clone(),
             };
         }

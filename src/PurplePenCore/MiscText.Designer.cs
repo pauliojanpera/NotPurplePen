@@ -367,15 +367,6 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Cannot create SVG files for the following reason:.
-        /// </summary>
-        public static string CannotCreateSvgs {
-            get {
-                return ResourceManager.GetString("CannotCreateSvgs", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Cannot export for the following reason:.
         /// </summary>
         public static string CannotExport {
@@ -790,6 +781,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to This version has no destination &quot;{0}&quot;..
+        /// </summary>
+        public static string DestinationIsMissing {
+            get {
+                return ResourceManager.GetString("DestinationIsMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The code &quot;{0}&quot; is used more than once..
         /// </summary>
         public static string DuplicateCode {
@@ -804,6 +804,24 @@ namespace PurplePen {
         public static string DuplicateCourseTitle {
             get {
                 return ResourceManager.GetString("DuplicateCourseTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The end product &quot;{0}&quot; cannot be deleted, because these presets of Print and Export use it: {1}..
+        /// </summary>
+        public static string EndProductIsInPresets {
+            get {
+                return ResourceManager.GetString("EndProductIsInPresets", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There is no end product &quot;{0}&quot;..
+        /// </summary>
+        public static string EndProductIsMissing {
+            get {
+                return ResourceManager.GetString("EndProductIsMissing", resourceCulture);
             }
         }
         
@@ -1469,6 +1487,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Publishing.
+        /// </summary>
+        public static string PublishingPresetName {
+            get {
+                return ResourceManager.GetString("PublishingPresetName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0} - Punch cards.
         /// </summary>
         public static string PunchCardsFileName {
@@ -1555,6 +1582,33 @@ namespace PurplePen {
         public static string RobotoFontsInstallFailed {
             get {
                 return ResourceManager.GetString("RobotoFontsInstallFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Does not take an end product that NotPurplePen rasterizes..
+        /// </summary>
+        public static string RouteTakesNoReducedEndProduct {
+            get {
+                return ResourceManager.GetString("RouteTakesNoReducedEndProduct", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Does not take spot colors yet..
+        /// </summary>
+        public static string RouteTakesNoSpotColors {
+            get {
+                return ResourceManager.GetString("RouteTakesNoSpotColors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Takes only an end product that NotPurplePen rasterizes..
+        /// </summary>
+        public static string RouteTakesOnlyReducedEndProduct {
+            get {
+                return ResourceManager.GetString("RouteTakesOnlyReducedEndProduct", resourceCulture);
             }
         }
         
@@ -1690,6 +1744,15 @@ namespace PurplePen {
         public static string ThresholdArrayImageTooLarge {
             get {
                 return ResourceManager.GetString("ThresholdArrayImageTooLarge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The print queue takes a TIFF of {3} × {4} samples to an inch, and the target device {0} has {1} × {2}..
+        /// </summary>
+        public static string TiffHasOtherResolution {
+            get {
+                return ResourceManager.GetString("TiffHasOtherResolution", resourceCulture);
             }
         }
         

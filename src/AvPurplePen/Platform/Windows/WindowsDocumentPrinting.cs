@@ -12,6 +12,7 @@
 using Avalonia.Controls;
 using Avalonia.Platform;
 using PurplePen;
+using PurplePen.Graphics2D;
 using System;
 using System.Drawing.Printing;
 using System.Threading.Tasks;
@@ -73,10 +74,11 @@ namespace AvPurplePen.Platform.Windows
         /// <summary>
         /// Gets a printing target that prints to the current printer.
         /// </summary>
-        public IPrintingTarget GetPrintingTarget()
+        /// <param name="colorConverter">Gives the RGB values of the colors in the rasters of the pages.</param>
+        public IPrintingTarget GetPrintingTarget(IColorConverter colorConverter)
         {
             // Give the printer its own copy, so changing printers later doesn't affect it.
-            return new WindowsPrinter((PrinterSettings)printerSettings.Clone());
+            return new WindowsPrinter((PrinterSettings)printerSettings.Clone(), colorConverter);
         }
 
         /// <summary>

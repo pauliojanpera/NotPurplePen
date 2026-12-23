@@ -62,7 +62,7 @@ namespace PurplePenViewModels.Tests
         [TestCase(2400F, 600F)]
         public void ResolutionComesFromThePrinter(float printerDpi, float rasterDpi)
         {
-            Assert.That(new PageRasterizer(printerDpi).Dpi, Is.EqualTo(rasterDpi));
+            Assert.That(new PageRasterizer(PaperColorConverter.Instance, printerDpi).Dpi, Is.EqualTo(rasterDpi));
         }
 
         /// <summary>
@@ -72,7 +72,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task RasterIsThePageOfThePreview()
         {
-            using PdfDocument pdf = await PrintAsync(CreateRequest(new RouteSettings()));
+            using PdfDocument pdf = await PrintAsync(new RouteSettings());
             Assert.That(pdf.PageCount, Is.EqualTo(1));
             using SKBitmap raster = ReadRaster(pdf.Pages[0]);
             using SKBitmap previewPage = await DrawPreviewAsync(raster.Info);
@@ -90,7 +90,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task CopiesShareTheRaster()
         {
-            using PdfDocument pdf = await PrintAsync(CreateRequest(new RouteSettings { Copies = 2 }));
+            using PdfDocument pdf = await PrintAsync(new RouteSettings { Copies = 2 });
 
             Assert.That(pdf.PageCount, Is.EqualTo(2));
             Assert.That(pdf.Pages.Cast<PdfPage>().Select(page => FindImage(page).Reference!.ObjectID).Distinct().Count(), Is.EqualTo(1));
@@ -100,31 +100,17 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void ErrorEndsThePrint()
         {
-            RasterPdfPrintTarget printingTarget = new RasterPdfPrintTarget(Path.Combine(openEvent.Folder, "error.pdf"));
+            RasterPdfPrintTarget printingTarget = new RasterPdfPrintTarget(Path.Combine(openEvent.Folder, "error.pdf"), PaperColorConverter.Instance);
             printingTarget.PageStarting += (pageNumber, pageCount) => throw new IOException(pageNumber + " of " + pageCount);
 
             Assert.That(() => PrintCourse(printingTarget, MapPresentation.PlatePrinting), Throws.InstanceOf<IOException>().With.Message.EqualTo("1 of 1"));
         }
 
-        // Creates a request to print a course.
+        // Prints a course as plate printing prints it, and reads the PDF that the printing got.
         // settings: the settings of the route.
-        private PrintAndExportRequest CreateRequest(RouteSettings settings)
+        private async Task<PdfDocument> PrintAsync(RouteSettings settings)
         {
-            PrintRoute route = openEvent.CreateRunner().FindRoutes(PrintContent.Courses).Single(candidate => candidate.Destination == PrintDestination.Printer);
-            return new PrintAndExportRequest {
-                Content = PrintContent.Courses,
-                Courses = CourseSelection.Of(openEvent.Controller.GetEventDB(), new[] { openEvent.FindCourse("Course 1") }),
-                Destination = route.Destination.Id,
-                Route = route.Id,
-                RouteSettings = settings,
-            };
-        }
-
-        // Runs a request, and reads the PDF that the printing got.
-        // request: the request.
-        private async Task<PdfDocument> PrintAsync(PrintAndExportRequest request)
-        {
-            Assert.That((await openEvent.CreateRunner().RunAsync(request)).Error, Is.Null);
+            await openEvent.RunAsync(openEvent.CreateRequest("system-raster", MapPresentation.PlatePrinting, settings));
             return PdfReader.Open(new MemoryStream(openEvent.Printing!.Pdf!), PdfDocumentOpenMode.Import);
         }
 
@@ -152,8 +138,8 @@ namespace PurplePenViewModels.Tests
                 image = DrawPage(preview.Pages.Single(), info, preview.ColorConverter);
                 return Task.FromResult(true);
             };
-            PrintAndExportDialogViewModel dialog = new PrintAndExportDialogViewModel(openEvent.Controller, symbolDB, openEvent.Printing, new PrintAndExportMemory(), PrintAndExportPresets.ReadFrom(new UserSettings()),
-                                                                                     new PrintAndExportEventChoices(openEvent.Controller.GetEventDB()), PrintAndExportStart.PrintCourses);
+            openEvent.Show(MapPresentation.PlatePrinting);
+            PrintAndExportDialogViewModel dialog = openEvent.OpenDialog(PrintAndExportStart.PrintCourses);
             dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
             await dialog.PreviewCommand.ExecuteAsync(null);
             Assert.That(openEvent.Messages, Is.Empty);

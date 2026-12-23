@@ -41,13 +41,15 @@ def differing_pixels(first, second):
 
 
 def outcomes(results):
-    """Gives the outcome of each test of the trx files of a run, by the name of the test."""
+    """Gives the outcome of each test of the trx files of a run, by the class and the name of the test."""
     found = {}
     for name in sorted(os.listdir(results)):
         if name.endswith(".trx"):
             root = ElementTree.parse(os.path.join(results, name)).getroot()
+            classes = {test.get("id"): test.find(NAMESPACE + "TestMethod").get("className").split(",")[0]
+                       for test in root.iter(NAMESPACE + "UnitTest")}
             for result in root.iter(NAMESPACE + "UnitTestResult"):
-                found[result.get("testName")] = result.get("outcome")
+                found[classes[result.get("testId")] + "." + result.get("testName")] = result.get("outcome")
     return found
 
 

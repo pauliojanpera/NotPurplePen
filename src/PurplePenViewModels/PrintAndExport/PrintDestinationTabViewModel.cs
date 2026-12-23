@@ -65,7 +65,7 @@ namespace PurplePen.ViewModels
         /// <summary>
         /// Asks for a name, and saves the choices of the dialog as a preset or adds them to another preset.
         /// </summary>
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(HasSavedPresentation))]
         private async Task SaveAsPreset()
         {
             PresetOption[] otherPresets = Presets.Where(option => option.IsAvailable && !option.IsSelected).ToArray();
@@ -77,6 +77,12 @@ namespace PurplePen.ViewModels
             else
                 Dialog.AddToPreset(otherPresets[choice.PresetIndex].Preset);
         }
+
+        /// <summary>
+        /// Whether the output that the tabs show has an end product as it is saved, or none, so that a preset can name it. The map view can
+        /// show an end product with changes that the user has not saved.
+        /// </summary>
+        public bool HasSavedPresentation => Dialog.HasSavedPresentation;
 
         /// <summary>
         /// Takes the output that the tabs show out of the selected preset.
@@ -113,14 +119,9 @@ namespace PurplePen.ViewModels
         internal void ShowPresets()
         {
             Presets = Dialog.FindPresets().Select(preset =>
-                new PresetOption(preset, NamePreset(preset), () => Dialog.NameOutputs(preset), Dialog.IsAvailable(preset), () => Dialog.IsChanged(preset),
+                new PresetOption(preset, TextReference.Literal(preset.DisplayName), () => Dialog.NameOutputs(preset), Dialog.DescribeObstacle(preset), () => Dialog.IsChanged(preset),
                                  () => Dialog.SelectedPreset?.Original.Key == preset.Key, () => Dialog.SelectPreset(preset))).ToArray();
             OnPropertyChanged(nameof(Presets));
-        }
-
-        private static TextReference NamePreset(PrintAndExportPreset preset)
-        {
-            return (preset.Id != null) ? ReferToText("preset_" + preset.Id) : TextReference.Literal(preset.Name);
         }
 
         // Shows whether the presets are changed, and the outputs of the selected preset when it has several. The options of the outputs
@@ -142,12 +143,16 @@ namespace PurplePen.ViewModels
             }
         }
 
-        // Names an output with the folder of its files.
+        // Names an output with its end product and with the folder of its files.
         // output: the output.
         private TextReference NameOutput(PrintAndExportOutput output)
         {
-            IEnumerable<TextReference> folder = (output.Settings.Folder != null) ? ExportFilesTabViewModel.DescribeFolder(output.Settings, Dialog.EventSubfolderName) : Array.Empty<TextReference>();
-            return TextReference.Line(folder.Prepend(output.Name));
+            List<TextReference> names = new List<TextReference> { output.Name };
+            if (output.Presentation != null)
+                names.Add(MapPresentationDialogViewModel.NameOf(output.Presentation));
+            if (output.Settings.Folder != null)
+                names.AddRange(ExportFilesTabViewModel.DescribeFolder(output.Settings, Dialog.EventSubfolderName));
+            return TextReference.Line(names);
         }
 
         /// <inheritdoc/>
@@ -155,6 +160,7 @@ namespace PurplePen.ViewModels
         {
             base.ShowSummary(isOpening);
             RefreshPresets();
+            SaveAsPresetCommand.NotifyCanExecuteChanged();
             SavePresetChangesCommand.NotifyCanExecuteChanged();
             RemoveOutputCommand.NotifyCanExecuteChanged();
             DeletePresetCommand.NotifyCanExecuteChanged();
@@ -171,11 +177,14 @@ namespace PurplePen.ViewModels
         /// <summary>The files with course data.</summary>
         public IReadOnlyList<PrintAndExportOption> DataFiles { get; private set; } = Array.Empty<PrintAndExportOption>();
 
-        /// <summary>Whether NotPurplePen selects the printer. If not, the operating system asks for it.</summary>
-        public bool CanChangePrinter => Dialog.DocumentPrinting?.CanChangePrinter == true;
+        // Can the user select the printer of the operating system as the destination?
+        private bool IsPrinterAvailable => Printers.Any(printer => printer.IsAvailable);
+
+        /// <summary>Whether the user selects the printer in the dialog.</summary>
+        public bool CanChangePrinter => IsPrinterAvailable && Dialog.DocumentPrinting?.CanChangePrinter == true;
 
         /// <summary>Whether the operating system asks for the printer when the request runs.</summary>
-        public bool AsksPrinterLater => Dialog.DocumentPrinting?.CanChangePrinter == false;
+        public bool AsksPrinterLater => IsPrinterAvailable && Dialog.DocumentPrinting?.CanChangePrinter == false;
 
         /// <summary>The name of the printer that NotPurplePen has selected.</summary>
         public string PrinterName => CanChangePrinter ? Dialog.DocumentPrinting!.CurrentPrinterName ?? "" : "";
@@ -205,23 +214,25 @@ namespace PurplePen.ViewModels
             }
             foreach (PrintAndExportOption option in Printers.Concat(PageFiles).Concat(DataFiles))
                 option.Refresh();
+            ChangePrinterCommand.NotifyCanExecuteChanged();
             base.ShowRoute();
         }
 
-        // The destinations of some routes as options.
+        // The destinations of some routes as options. The user cannot select a destination when none of its routes can draw the end product.
         // routes: the routes.
         private PrintAndExportOption[] CreateOptions(IEnumerable<PrintRoute> routes)
         {
-            return routes.Select(route => route.Destination).Distinct().Select(destination =>
-                new PrintAndExportOption(PrintAndExportOutput.DescribeName(destination, null), null, () => !HasPreset && Dialog.Route.Destination == destination,
-                                         () => Dialog.SelectDestination(destination))).ToArray();
+            return routes.GroupBy(route => route.Destination).Select(ofDestination =>
+                new PrintAndExportOption(PrintAndExportOutput.DescribeName(ofDestination.Key, null), null, () => !HasPreset && Dialog.Route.Destination == ofDestination.Key,
+                                         () => Dialog.SelectDestination(ofDestination.Key),
+                                         ofDestination.Select(Dialog.DescribeObstacle).Aggregate((first, second) => (first == null || second == null) ? null : first))).ToArray();
         }
 
         /// <inheritdoc/>
         protected override IEnumerable<TextReference> DescribeChoices()
         {
             if (HasPreset) {
-                yield return NamePreset(Dialog.SelectedPreset!.Original);
+                yield return TextReference.Literal(Dialog.SelectedPreset!.Original.DisplayName);
                 if (IsPresetChanged)
                     yield return ReferToText("presetIsChanged");
                 yield break;

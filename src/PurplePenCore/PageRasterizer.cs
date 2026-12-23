@@ -6,8 +6,7 @@ using System.Drawing;
 namespace PurplePen
 {
     // Draws the pages of a print into rasters, the same for the printing of each platform: the resolution comes from the printer,
-    // and the rendering mode from the drawing of the page. The colors of the raster are RGB, with the conversion of the paper
-    // (PaperColorConverter).
+    // and the rendering mode from the drawing of the page. The colors of the raster are RGB.
     public sealed class PageRasterizer
     {
         // The highest resolution of a raster, and the one for a printer whose resolution is not known, in pixels to an inch.
@@ -17,12 +16,15 @@ namespace PurplePen
         // The maximum size of a band, in bytes, for the pages of a printer.
         private const long DefaultMaxBandBytes = 48L * 1024 * 1024;
 
+        private readonly IColorConverter colorConverter;
         private readonly long maxBandBytes;
 
+        // colorConverter: gives the RGB values of the colors.
         // printerDpi: the resolution of the printer in dots per inch, or 0 when it is not known.
         // maxBandBytes: the maximum size of a band, in bytes.
-        public PageRasterizer(float printerDpi = 0, long maxBandBytes = DefaultMaxBandBytes)
+        public PageRasterizer(IColorConverter colorConverter, float printerDpi = 0, long maxBandBytes = DefaultMaxBandBytes)
         {
+            this.colorConverter = colorConverter;
             this.maxBandBytes = maxBandBytes;
 
             // The resolution of the printer divided by the smallest whole number that brings it to at most the highest
@@ -58,7 +60,7 @@ namespace PurplePen
             for (int top = 0; top < size.Height; top += bandHeight) {
                 int rows = Math.Min(bandHeight, size.Height - top);
                 using (IGraphicsBitmap band = Services.BitmapLoader.CreateEmptyBitmap(size.Width, rows, Color.White)) {
-                    using (IBitmapGraphicsTarget target = band.GetGraphicsTarget(false, PaperColorConverter.Instance)) {
+                    using (IBitmapGraphicsTarget target = band.GetGraphicsTarget(false, colorConverter)) {
                         target.PushTransform(new Matrix(PixelsPerHundredth, 0, 0, PixelsPerHundredth, 0, -top));
                         target.PushAntiAliasing(true);
                         drawPage(target);

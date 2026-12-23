@@ -58,6 +58,11 @@ namespace Map_Svg.Tests
             "F-5: Firefox smooths a bitmap scaled down to a fraction of its size otherwise than Chromium, which shows along the thin lines " +
             "of a drawing";
 
+        // Why Firefox's turned text differs: it draws the text a pixel aside.
+        internal const string FirefoxTurnedText =
+            "F-5: Firefox draws a text that is turned a quarter turn one pixel aside, across its baseline, while Chromium puts the baseline " +
+            "on the nearest pixel";
+
         // The documents set apart, each for a browser, with why the browser draws it otherwise than Chromium, and how
         // many pixels of the browser's image lay outside the tolerance when it was set apart.
         internal static readonly Dictionary<(Browser, string), SetApartDocument> SetApart = new Dictionary<(Browser, string), SetApartDocument> {
@@ -65,6 +70,7 @@ namespace Map_Svg.Tests
             { (Browser.Firefox, "teanwest11"), new SetApartDocument(FirefoxFineTiles, 32367) },
             { (Browser.Firefox, "teanwest2018"), new SetApartDocument(FirefoxFineTiles, 32361) },
             { (Browser.Firefox, "layoutbitmap_embed11"), new SetApartDocument(FirefoxScalesDown, 113) },
+            { (Browser.Firefox, "page-printarea2-Course1-turned"), new SetApartDocument(FirefoxTurnedText, 23) },
             { (Browser.WebKit, "teanwest"), new SetApartDocument(WebKitFineTiles + "; and " + WebKitHints.Substring("F-5: ".Length), 137) },
             { (Browser.WebKit, "teanwest11"), new SetApartDocument(WebKitFineTiles + "; and " + WebKitHints.Substring("F-5: ".Length), 137) },
             { (Browser.WebKit, "teanwest2018"), new SetApartDocument(WebKitFineTiles + "; and " + WebKitHints.Substring("F-5: ".Length), 137) },
@@ -198,15 +204,15 @@ namespace Map_Svg.Tests
         private static IEnumerable<TestCaseData> ViewsInWebKit() { return Views(Browser.WebKit); }
 
         [TestCaseSource(nameof(PagesInFirefox))]
-        public async Task PageInFirefox(string name, string eventFile, MapType mapType, int[] courses, bool lowerPurpleLayer, string file)
+        public async Task PageInFirefox(string name, string eventFile, MapType mapType, int[] courses, bool lowerPurpleLayer, string file, bool turnsWidePage)
         {
-            await (await PageAsync(name, eventFile, mapType, courses, lowerPurpleLayer, file)).CompareAsync(Browser.Firefox);
+            await (await PageAsync(name, eventFile, mapType, courses, lowerPurpleLayer, file, turnsWidePage)).CompareAsync(Browser.Firefox);
         }
 
         [TestCaseSource(nameof(PagesInWebKit))]
-        public async Task PageInWebKit(string name, string eventFile, MapType mapType, int[] courses, bool lowerPurpleLayer, string file)
+        public async Task PageInWebKit(string name, string eventFile, MapType mapType, int[] courses, bool lowerPurpleLayer, string file, bool turnsWidePage)
         {
-            await (await PageAsync(name, eventFile, mapType, courses, lowerPurpleLayer, file)).CompareAsync(Browser.WebKit);
+            await (await PageAsync(name, eventFile, mapType, courses, lowerPurpleLayer, file, turnsWidePage)).CompareAsync(Browser.WebKit);
         }
 
         [TestCaseSource(nameof(ViewsInFirefox))]
@@ -235,11 +241,12 @@ namespace Map_Svg.Tests
         // courses: the ids of the courses to export, 0 for the page of all controls.
         // lowerPurpleLayer: whether to draw the course in upper and lower purple.
         // file: the name of the file the page is written in.
-        private static Task<BrowserCheckDocument> PageAsync(string name, string eventFile, MapType mapType, int[] courses, bool lowerPurpleLayer, string file)
+        // turnsWidePage: whether the end product turns a page that is wider than it is tall to portrait.
+        private static Task<BrowserCheckDocument> PageAsync(string name, string eventFile, MapType mapType, int[] courses, bool lowerPurpleLayer, string file, bool turnsWidePage)
         {
             return documents.GetOrAdd("page-" + name, documentName => new Lazy<Task<BrowserCheckDocument>>(async () => {
                 CourseExport.LoadedEvent loadedEvent = await CourseExport.LoadAsync(eventFile, mapType, lowerPurpleLayer);
-                CourseSvgSettings settings = CourseExport.Export(loadedEvent, "browsers/pages/" + name, courses.Select(id => new Id<Course>(id)).ToArray());
+                CourseSvgSettings settings = CourseExport.Export(loadedEvent, "browsers/pages/" + name, courses.Select(id => new Id<Course>(id)).ToArray(), turnsWidePage: turnsWidePage);
                 ExportedPage page = ExportedPage.LayOut(loadedEvent, settings).Single(candidate => Path.GetFileName(candidate.FileName) == file);
                 string text = File.ReadAllText(page.FileName);
                 return await BrowserCheckDocument.RenderAsync(documentName, BrowserCheckDocument.Save(documentName, text), page.PixelSizeAt(CourseSvgPageTests.PixelsPerInch),

@@ -35,7 +35,8 @@ namespace PurplePen.ViewModels
         internal override void ShowRoute()
         {
             Routes = Dialog.FindRoutes().Where(route => route.Destination == Dialog.Route.Destination).Select(route =>
-                new PrintAndExportOption(ReferToRoute(route, "Name"), ReferToRoute(route, "Description"), () => Dialog.Route == route, () => Dialog.SelectRoute(route))).ToArray();
+                new PrintAndExportOption(ReferToRoute(route, "Name"), ReferToRoute(route, "Description"), () => Dialog.Route == route, () => Dialog.SelectRoute(route),
+                                         Dialog.DescribeObstacle(route))).ToArray();
             base.ShowRoute();
         }
 

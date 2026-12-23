@@ -579,9 +579,6 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
   <data name="CannotCreatePdfs" xml:space="preserve">
     <value>Cannot create PDFs for the following reason:</value>
   </data>
-  <data name="CannotCreateSvgs" xml:space="preserve">
-    <value>Cannot create SVG files for the following reason:</value>
-  </data>
   <data name="CannotPrint" xml:space="preserve">
     <value>Cannot print '{0}' for the following reason:</value>
   </data>
@@ -741,5 +738,29 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
   </data>
   <data name="SaveEndProductQuestion" xml:space="preserve">
     <value>Save the changes of the end product?</value>
+  </data>
+  <data name="TiffHasOtherResolution" xml:space="preserve">
+    <value>The print queue takes a TIFF of {3} × {4} samples to an inch, and the target device {0} has {1} × {2}.</value>
+  </data>
+  <data name="RouteTakesNoReducedEndProduct" xml:space="preserve">
+    <value>Does not take an end product that NotPurplePen rasterizes.</value>
+  </data>
+  <data name="RouteTakesOnlyReducedEndProduct" xml:space="preserve">
+    <value>Takes only an end product that NotPurplePen rasterizes.</value>
+  </data>
+  <data name="RouteTakesNoSpotColors" xml:space="preserve">
+    <value>Does not take spot colors yet.</value>
+  </data>
+  <data name="DestinationIsMissing" xml:space="preserve">
+    <value>This version has no destination "{0}".</value>
+  </data>
+  <data name="EndProductIsMissing" xml:space="preserve">
+    <value>There is no end product "{0}".</value>
+  </data>
+  <data name="EndProductIsInPresets" xml:space="preserve">
+    <value>The end product "{0}" cannot be deleted, because these presets of Print and Export use it: {1}.</value>
+  </data>
+  <data name="PublishingPresetName" xml:space="preserve">
+    <value>Publishing</value>
   </data>
 </root>

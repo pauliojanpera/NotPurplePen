@@ -35,7 +35,9 @@ namespace PurplePen
             set { selectedKey = Find(value.Key)?.Key ?? selectedKey; }
         }
 
-        private MapPresentation Find(string key)
+        // The end product that has a key (MapPresentation.Key), or null.
+        // key: the key.
+        public MapPresentation Find(string key)
         {
             return All.FirstOrDefault(presentation => presentation.Key == key);
         }

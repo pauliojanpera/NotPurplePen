@@ -16,17 +16,22 @@ namespace PurplePen.ViewModels
         /// Creates an output.
         /// </summary>
         /// <param name="route">The route.</param>
+        /// <param name="presentation">The end product, which a route that does not draw one leaves out.</param>
         /// <param name="contentSettings">The choices of the content.</param>
         /// <param name="settings">The settings of the route.</param>
-        public PrintAndExportOutput(PrintRoute route, ContentSettings contentSettings, RouteSettings settings)
+        public PrintAndExportOutput(PrintRoute route, MapPresentation? presentation, ContentSettings contentSettings, RouteSettings settings)
         {
             Route = route;
+            Presentation = route.Template.DrawsPresentation ? presentation : null;
             ContentSettings = contentSettings;
             Settings = settings;
         }
 
         /// <summary>The route.</summary>
         public PrintRoute Route { get; }
+
+        /// <summary>The end product, or null on a route that does not draw one.</summary>
+        public MapPresentation? Presentation { get; }
 
         /// <summary>The choices of the content. The outputs that no preset has share them.</summary>
         public ContentSettings ContentSettings { get; }
@@ -58,6 +63,7 @@ namespace PurplePen.ViewModels
                 Content = Route.Template.Content,
                 ContentSettings = ContentSettings.Clone(),
                 Courses = courses,
+                Presentation = Presentation,
                 Destination = Route.Destination.Id,
                 Route = Route.Id,
                 RouteSettings = Settings.Clone(),

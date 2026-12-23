@@ -1,17 +1,14 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace PurplePen
 {
-    using PurplePen.MapModel;
-
     // A preset of the print and export dialog: one or more outputs of a content, which the user repeats in one event after another.
-    // The outputs of a run have the same courses. The courses belong to an event, so a preset only tells whether all the controls
-    // are among them.
+    // An output names its end product, and several can name the same one. The outputs of a run have the same courses. The courses
+    // belong to an event, so a preset only tells whether all the controls are among them.
     public sealed class PrintAndExportPreset : ISavedItem
     {
         // The identifier of the preset that publishes the courses.
@@ -28,6 +25,12 @@ namespace PurplePen
         [JsonIgnore]
         public PrintContent Content {
             get { return Outputs[0].Content; }
+        }
+
+        // The name that the user sees. The application has one preset, that of publishing.
+        [JsonIgnore]
+        public string DisplayName {
+            get { return Name ?? MiscText.PublishingPresetName; }
         }
 
         [JsonIgnore]
@@ -55,29 +58,30 @@ namespace PurplePen
 
         // The preset that publishes the courses: a JPEG file of each course in the target folder, and a PDF file of each course in a
         // subfolder that has the name of the event.
-        // targetFolder: the target folder, or the path to it from the folder of the event file.
+        // targetFolder: the path to the target folder from the folder of the event file.
         public static PrintAndExportPreset CreatePublish(string targetFolder)
         {
-            bool isWholePath = Path.IsPathRooted(targetFolder);
             return new PrintAndExportPreset {
                 Id = PublishId,
                 HasAllControls = true,
                 Outputs = new[] {
-                    CreateOutput(PrintFormat.Image, "image-file", new RouteSettings {
-                        AutoRotate = true, ImageFormat = BitmapCreationSettings.BitmapKind.Jpeg, ImageResolution = 600, ImageQuality = 95,
+                    CreateOutput(MapPresentation.PublishedImage, PrintFormat.Image, "image-file", new RouteSettings {
+                        ImageFormat = BitmapCreationSettings.BitmapKind.Jpeg, ImageResolution = 600, ImageQuality = 95,
                     }),
-                    CreateOutput(PrintFormat.Pdf, "pdf-file", new RouteSettings {
-                        ColorModel = ColorModel.CMYK, CropLargePrintArea = true, FileDivision = CoursePdfSettings.PdfFileCreation.FilePerCourse, HasEventSubfolder = true,
+                    CreateOutput(MapPresentation.PublishedPdf, PrintFormat.Pdf, "pdf-file", new RouteSettings {
+                        FileDivision = CoursePdfSettings.PdfFileCreation.FilePerCourse, HasEventSubfolder = true,
                     }),
                 },
             };
 
-            RouteUse CreateOutput(PrintFormat format, string route, RouteSettings settings)
+            RouteUse CreateOutput(MapPresentation presentation, PrintFormat format, string route, RouteSettings settings)
             {
-                settings.Folder = isWholePath ? OutputFolder.Other : OutputFolder.EventFile;
-                settings.OtherFolder = isWholePath ? targetFolder : "";
-                settings.Subfolder = isWholePath ? "" : targetFolder;
-                return new RouteUse { Content = PrintContent.Courses, ContentSettings = new ContentSettings(), Destination = PrintDestination.OfFiles(format).Id, Route = route, Settings = settings };
+                settings.Folder = OutputFolder.EventFile;
+                settings.Subfolder = targetFolder;
+                return new RouteUse {
+                    Content = PrintContent.Courses, ContentSettings = new ContentSettings(), Presentation = presentation.Key,
+                    Destination = PrintDestination.OfFiles(format).Id, Route = route, Settings = settings,
+                };
             }
         }
     }
