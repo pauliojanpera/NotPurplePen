@@ -1,0 +1,1 @@
+F-5: Firefox draws a text that is turned a quarter turn one pixel aside, across its baseline, while Chromium puts the baseline on the nearest pixel
