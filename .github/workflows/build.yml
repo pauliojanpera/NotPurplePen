@@ -353,6 +353,8 @@ jobs:
         PACKAGE_VENDOR: NotPurplePen
         PACKAGE_MAINTAINER: NotPurplePen <pauliojanpera@users.noreply.github.com>
         PACKAGE_URL: https://pauliojanpera.github.io/NotPurplePen/
+        # The words of SPDX and AppStream for a program that no license gives.
+        PACKAGE_LICENSE: LicenseRef-proprietary
         PACKAGE_DESCRIPTION: >-
           NotPurplePen is a course setting program for orienteering races. It
           allows you to design courses on top of an orienteering map, manage
