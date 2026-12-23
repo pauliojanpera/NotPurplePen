@@ -509,12 +509,6 @@ namespace PurplePen
         }
 
 
-/*
-           using (GDIPlus_GraphicsTarget grTarget = new GDIPlus_GraphicsTarget(g)) {
-                    Draw(grTarget, CmykColor.FromColor(color), rect);
-*/
-
-
 /// <summary>
 /// Draw the given symbol to fill the rectange in that graphics.
 /// </summary>
