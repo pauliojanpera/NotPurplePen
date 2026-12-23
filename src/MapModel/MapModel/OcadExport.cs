@@ -68,6 +68,41 @@ namespace PurplePen.MapModel {
             return angle;
         }
 
+        // Format a number of a parameter string, which the import reads as a float and converts to a value of the map. The
+        // number has the fewest decimals with which the import gets the same value, so a number read from an OCAD file is
+        // written as it was. When no number gives the same value, it is the nearest float.
+        //   value: the value in the map.
+        //   ocadValue: the value in the unit of the parameter string, calculated in double precision.
+        //   convertFromOcad: the calculation with which the import converts the number to the value.
+        static string FormatNumber(float value, double ocadValue, Func<float, float> convertFromOcad)
+        {
+            for (int decimals = 0; decimals <= 9; ++decimals) {
+                string number = ocadValue.ToString("F" + decimals, CultureInfo.InvariantCulture);
+                if (convertFromOcad(float.Parse(number, CultureInfo.InvariantCulture)) == value)
+                    return number;
+            }
+
+            return ((float)ocadValue).ToString(CultureInfo.InvariantCulture);
+        }
+
+        // Format a fraction as a percentage.
+        static string FormatPercentage(float fraction)
+        {
+            return FormatNumber(fraction, fraction * 100.0, percentage => percentage / 100.0F);
+        }
+
+        // Format a frequency in lines per inch as tenths of lines per inch.
+        static string FormatTenths(float frequency)
+        {
+            return FormatNumber(frequency, frequency * 10.0, tenths => tenths / 10.0F);
+        }
+
+        // Format a font size in mm as points.
+        static string FormatFontSize(float fontSize)
+        {
+            return FormatNumber(fontSize, fontSize / 25.4 * 72.0, Geometry.MmFromPoints);
+        }
+
         static OcadCoord OcadCoordFromPoint(PointF pt) {
             OcadCoord coord;
             coord.x = ToOcadDimensions(pt.X) << 8;
@@ -1607,7 +1642,7 @@ namespace PurplePen.MapModel {
                     paramString.codes[0] = 'o';
                     paramString.values[0] = "100";
                     paramString.codes[1] = 's';
-                    paramString.values[1] = (itsym.FontSize / 25.4F * 72F).ToString(CultureInfo.InvariantCulture);
+                    paramString.values[1] = FormatFontSize(itsym.FontSize);
                     paramString.codes[2] = 'b';
                     paramString.values[2] = "0"; // UNDONE: bold.
                     paramString.codes[3] = 'i';
@@ -1816,11 +1851,11 @@ namespace PurplePen.MapModel {
                 paramString.values = new string[] {
                     "1",
                     i.ToString(CultureInfo.InvariantCulture),
-                    (colorant.Appearance.Cyan * 100F).ToString(CultureInfo.InvariantCulture),
-                    (colorant.Appearance.Magenta * 100F).ToString(CultureInfo.InvariantCulture),
-                    (colorant.Appearance.Yellow * 100F).ToString(CultureInfo.InvariantCulture),
-                    (colorant.Appearance.Black * 100F).ToString(CultureInfo.InvariantCulture),
-                    (screen.Frequency * 10F).ToString(CultureInfo.InvariantCulture),
+                    FormatPercentage(colorant.Appearance.Cyan),
+                    FormatPercentage(colorant.Appearance.Magenta),
+                    FormatPercentage(colorant.Appearance.Yellow),
+                    FormatPercentage(colorant.Appearance.Black),
+                    FormatTenths(screen.Frequency),
                     screen.Angle.ToString(CultureInfo.InvariantCulture)
                 };
 
@@ -1851,10 +1886,10 @@ namespace PurplePen.MapModel {
                 List<char> codes = new List<char> { 'n', 'c', 'm', 'y', 'k', 'o', 't' };
                 List<string> values = new List<string> {
                     color.OcadId.ToString(),
-                    (cyan * 100F).ToString(CultureInfo.InvariantCulture),
-                    (magenta * 100F).ToString(CultureInfo.InvariantCulture),
-                    (yellow * 100F).ToString(CultureInfo.InvariantCulture),
-                    (black * 100F).ToString(CultureInfo.InvariantCulture),
+                    FormatPercentage(cyan),
+                    FormatPercentage(magenta),
+                    FormatPercentage(yellow),
+                    FormatPercentage(black),
                     color.OverPrint ? "1" : "0",
                     Math.Round(color.Opacity * 100, MidpointRounding.AwayFromZero).ToString(CultureInfo.InvariantCulture)
                 };
@@ -1867,7 +1902,7 @@ namespace PurplePen.MapModel {
                         codes.Add('s');
                         values.Add(component.Colorant.Name);
                         codes.Add('p');
-                        values.Add((component.Factor * 100F).ToString(CultureInfo.InvariantCulture));
+                        values.Add(FormatPercentage(component.Factor));
                     }
                 }
 
@@ -2184,7 +2219,7 @@ namespace PurplePen.MapModel {
                     paramString.codes = new char[1];
                     paramString.values = new string[1];
                     paramString.codes[0] = 's';
-                    paramString.values[0] = (font.FontSize / 25.4F * 72F).ToString(CultureInfo.InvariantCulture);
+                    paramString.values[0] = FormatFontSize(font.FontSize);
 
                     paramStrings.Add(paramString);
                 }
