@@ -43,6 +43,7 @@
     <EmbeddedResource Include="Resources\OcadToolbox\*.png" />
     <EmbeddedResource Include="Resources\logobkgd.png" />
     <EmbeddedResource Include="Resources\swopsamples.dat" />
+    <EmbeddedResource Include="Resources\FOGRA51.icc" />
     <EmbeddedResource Include="Resources\SymbolColors.txt" />
   </ItemGroup>
 
