@@ -6140,6 +6140,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Map colors that are not identified: {0}.
+        /// </summary>
+        public static string MainFrame_unidentifiedMapColors {
+            get {
+                return ResourceManager.GetString("MainFrame_unidentifiedMapColors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to _Very Low.
         /// </summary>
         public static string MainFrame_veryLowIntensityMenu_Text {
@@ -6311,6 +6320,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Own color with an RGB value.
+        /// </summary>
+        public static string MapColorIdentificationDialog_ownColorWithRgb_Text {
+            get {
+                return ResourceManager.GetString("MapColorIdentificationDialog_ownColorWithRgb_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Other percentages or mixture.
         /// </summary>
         public static string MapColorIdentificationDialog_percentages_Text {
@@ -6455,6 +6473,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to CMYK has only the nearest color: {0}.
+        /// </summary>
+        public static string MapPresentationDialog_colorsOutsideCmyk {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_colorsOutsideCmyk", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Content:.
         /// </summary>
         public static string MapPresentationDialog_contentLabel_Text {
@@ -6518,6 +6545,42 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Map Color Identification....
+        /// </summary>
+        public static string MapPresentationDialog_identifyMapColorsButton_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_identifyMapColorsButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to IOF colors.
+        /// </summary>
+        public static string MapPresentationDialog_iofColorsRadioButton_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_iofColorsRadioButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} identified, {1} own, {2} not identified.
+        /// </summary>
+        public static string MapPresentationDialog_mapColorCounts {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_mapColorCounts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Map colors:.
+        /// </summary>
+        public static string MapPresentationDialog_mapColorsLabel_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_mapColorsLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Map exchanges on one map.
         /// </summary>
         public static string MapPresentationDialog_mapExchangesCheckBox_Text {
@@ -6554,11 +6617,29 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The map has no colors to identify..
+        /// </summary>
+        public static string MapPresentationDialog_noMapColors {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_noMapColors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to NotPurplePen.
         /// </summary>
         public static string MapPresentationDialog_notPurplePenRadioButton_Text {
             get {
                 return ResourceManager.GetString("MapPresentationDialog_notPurplePenRadioButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Own numbers of the map.
+        /// </summary>
+        public static string MapPresentationDialog_numbersOfMapRadioButton_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_numbersOfMapRadioButton_Text", resourceCulture);
             }
         }
         
@@ -6613,6 +6694,15 @@ namespace AvPurplePen {
         public static string MapPresentationDialog_saveButton_Text {
             get {
                 return ResourceManager.GetString("MapPresentationDialog_saveButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shades:.
+        /// </summary>
+        public static string MapPresentationDialog_shadesLabel_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_shadesLabel_Text", resourceCulture);
             }
         }
         
@@ -12431,6 +12521,24 @@ namespace AvPurplePen {
         public static string SetUILanguage_Text {
             get {
                 return ResourceManager.GetString("SetUILanguage_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to IOF 2024.
+        /// </summary>
+        public static string ShadeTable_iof_2024 {
+            get {
+                return ResourceManager.GetString("ShadeTable_iof-2024", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to PMS.
+        /// </summary>
+        public static string ShadeTable_pms {
+            get {
+                return ResourceManager.GetString("ShadeTable_pms", resourceCulture);
             }
         }
         

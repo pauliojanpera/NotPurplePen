@@ -2,6 +2,10 @@
 using NUnit.Framework;
 using PurplePen.Graphics2D;
 using PurplePen.MapModel;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats.Png;
+using SixLabors.ImageSharp.Metadata.Profiles.Icc;
+using SixLabors.ImageSharp.PixelFormats;
 using SkiaSharp;
 using System;
 using System.Collections.Generic;
@@ -634,6 +638,85 @@ namespace Map_Skia.Tests
             Assert.AreEqual(SKAlphaType.Premul, result.Bitmap.AlphaType);
 
             result.Bitmap.Dispose();
+        }
+
+        // The colors of an image with a color profile are read into sRGB, and those of an image without one as they are. JPEG data is kept
+        // as the original data of the bitmap when its colors are sRGB.
+        // format: the format of the image.
+        // profile: the color profile of the image: that of Adobe RGB or of sRGB, or null for none.
+        // red, green, blue: the color read of the color 150, 110, 90 of the image.
+        // keepsData: whether the bitmap keeps the data.
+        [TestCase(GraphicsBitmapFormat.PNG, "Adobe RGB", 164, 110, 89, false)]
+        [TestCase(GraphicsBitmapFormat.JPEG, "Adobe RGB", 164, 110, 89, false)]
+        [TestCase(GraphicsBitmapFormat.TIFF, "Adobe RGB", 164, 110, 89, false)]
+        [TestCase(GraphicsBitmapFormat.PNG, "sRGB", 150, 110, 90, false)]
+        [TestCase(GraphicsBitmapFormat.JPEG, "sRGB", 150, 110, 90, true)]
+        [TestCase(GraphicsBitmapFormat.TIFF, "sRGB", 150, 110, 90, false)]
+        [TestCase(GraphicsBitmapFormat.PNG, null, 150, 110, 90, false)]
+        [TestCase(GraphicsBitmapFormat.JPEG, null, 150, 110, 90, true)]
+        [TestCase(GraphicsBitmapFormat.TIFF, null, 150, 110, 90, false)]
+        public void ReadBitmapWithColorProfile(GraphicsBitmapFormat format, string profile, int red, int green, int blue, bool keepsData)
+        {
+            byte[] data;
+            using (SKColorSpace colorSpace = (profile == null) ? null : (profile == "sRGB") ? SKColorSpace.CreateSrgb() : SKColorSpace.CreateRgb(new SKColorSpaceTransferFn(2.19921875F, 1, 0, 0, 0, 0, 0), SKColorSpaceXyz.AdobeRgb))
+                data = EncodeImage(format, new SKColor(150, 110, 90), colorSpace);
+
+            BitmapWithResolution result = BitmapIO.ReadBitmapFromStream(new MemoryStream(data));
+            using (result.Bitmap) {
+                Assert.AreEqual(format, result.Format);
+                SKColor color = result.Bitmap.GetPixel(8, 8);
+                Assert.That(new int[] { color.Red, color.Green, color.Blue }, Is.EqualTo(new int[] { red, green, blue }).Within(2));
+                Assert.AreEqual(keepsData ? data : null, result.OriginalData);
+            }
+        }
+
+        // A PNG that tells its gamma and has no color profile is in sRGB, whose gamma it tells with one number.
+        [Test]
+        public void ReadPngWithGamma()
+        {
+            using (Image<Rgb24> image = new Image<Rgb24>(16, 16, new Rgb24(10, 20, 40)))
+            using (MemoryStream stream = new MemoryStream()) {
+                image.SaveAsPng(stream, new PngEncoder { Gamma = 1 / 2.2F });
+                Assert.That(stream.GetBuffer().AsSpan().IndexOf("gAMA"u8), Is.GreaterThan(0));
+                stream.Position = 0;
+                using (SKBitmap bitmap = BitmapIO.ReadBitmapFromStream(stream).Bitmap)
+                    Assert.AreEqual(new SKColor(10, 20, 40), bitmap.GetPixel(8, 8));
+            }
+        }
+
+        // The data of an image of one color, with the color profile of a color space. SkiaSharp writes PNG and JPEG, and ImageSharp
+        // TIFF, with the profile that SkiaSharp writes into JPEG data.
+        // format: the format, PNG, JPEG or TIFF.
+        // color: the values of the pixels.
+        // colorSpace: the color space, or null for an image without a color profile.
+        private static byte[] EncodeImage(GraphicsBitmapFormat format, SKColor color, SKColorSpace colorSpace)
+        {
+            const int side = 16;
+            if (format == GraphicsBitmapFormat.TIFF) {
+                using (Image<Rgb24> image = new Image<Rgb24>(side, side, new Rgb24(color.Red, color.Green, color.Blue)))
+                using (MemoryStream stream = new MemoryStream()) {
+                    if (colorSpace != null)
+                        image.Metadata.IccProfile = new IccProfile(ReadProfileOfJpeg(EncodeImage(GraphicsBitmapFormat.JPEG, color, colorSpace)));
+                    image.SaveAsTiff(stream);
+                    return stream.ToArray();
+                }
+            }
+
+            using (SKBitmap bitmap = new SKBitmap(new SKImageInfo(side, side, SKImageInfo.PlatformColorType, SKAlphaType.Opaque))) {
+                bitmap.Erase(color);
+                using (SKPixmap pixels = new SKPixmap(bitmap.Info.WithColorSpace(colorSpace), bitmap.GetPixels(), bitmap.RowBytes))
+                using (SKData data = (format == GraphicsBitmapFormat.PNG) ? pixels.Encode(SKPngEncoderOptions.Default) : pixels.Encode(new SKJpegEncoderOptions(100)))
+                    return data.ToArray();
+            }
+        }
+
+        // The color profile of JPEG data that has it in one segment: the marker APP2, the length, the identifier "ICC_PROFILE\0", the
+        // number of the part and the count of the parts.
+        private static byte[] ReadProfileOfJpeg(byte[] jpeg)
+        {
+            int identifier = jpeg.AsSpan().IndexOf("ICC_PROFILE\0"u8);
+            int length = jpeg[identifier - 2] * 256 + jpeg[identifier - 1];
+            return jpeg.AsSpan(identifier + 14, length - 16).ToArray();
         }
 
         [Test]

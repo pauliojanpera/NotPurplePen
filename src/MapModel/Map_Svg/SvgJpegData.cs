@@ -4,8 +4,8 @@ namespace PurplePen.MapModel
 {
     // Reads the headers of JPEG data, up to its first scan, to tell whether the browsers draw the data as the application
     // draws the bitmap it decoded from it, so that the SVG target can write the data itself rather than encode the bitmap
-    // anew (B-3). The application draws the pixels the data codes and nothing else: it applies neither a colour profile
-    // that the data carries nor a turn or mirroring that its Exif data declares, and Chromium and WebKit apply both.
+    // anew (B-3). The application converts the colours of a colour profile that the data carries, which Firefox does not
+    // for every profile, and leaves out a turn or mirroring that its Exif data declares, which the browsers apply.
     // Chromium, Firefox and WebKit draw the other JPEG data the application decodes, baseline and progressive, grey,
     // colour and CMYK, as it draws it, CMYK within a level. Codings that not every browser decodes, arithmetic, lossless,
     // hierarchical or of more than 8 bits, are left to the encoder too.

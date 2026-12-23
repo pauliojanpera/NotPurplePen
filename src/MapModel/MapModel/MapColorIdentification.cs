@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
+using System.Globalization;
 using System.Linq;
 
 namespace PurplePen.MapModel
@@ -44,7 +46,7 @@ namespace PurplePen.MapModel
     }
 
     // The answer to the question which IOF color a palette color is: an IOF color, or an own color, which is no IOF color,
-    // for example a color of a logo.
+    // for example a color of a logo. An own color can have a shade, which the user knows for example from the guide of the logo.
     public sealed class MapColorAnswer : IEquatable<MapColorAnswer>
     {
         public static readonly MapColorAnswer OwnColor = new MapColorAnswer();
@@ -60,8 +62,37 @@ namespace PurplePen.MapModel
             IofColor = iofColor ?? throw new ArgumentNullException(nameof(iofColor));
         }
 
+        // Make the answer that a palette color is an own color with a shade.
+        // ownShade: the RGB value of the shade, in sRGB.
+        public MapColorAnswer(Color ownShade)
+        {
+            OwnShade = Color.FromArgb(ownShade.R, ownShade.G, ownShade.B);
+        }
+
         // The IOF color, or null for an own color.
         public IofColor IofColor { get; }
+
+        // The RGB value of the shade of an own color, in sRGB, or null for an own color whose shade comes from the numbers of the map,
+        // and for an IOF color.
+        public Color? OwnShade { get; }
+
+        // The shade of an own color as the files have it: the RGB value as six hexadecimal digits, or null when there is no shade.
+        public string OwnShadeText
+        {
+            get { return (OwnShade is Color shade) ? string.Format(CultureInfo.InvariantCulture, "{0:X2}{1:X2}{2:X2}", shade.R, shade.G, shade.B) : null; }
+        }
+
+        // Make the answer that a palette color is an own color, with the shade that a file has. Returns false when the shade is no RGB
+        // value of six hexadecimal digits.
+        // ownShadeText: the shade as OwnShadeText gives it, or null for an own color without a shade.
+        // ownColor: receives the answer, or null.
+        public static bool TryReadOwnColor(string ownShadeText, out MapColorAnswer ownColor)
+        {
+            int rgb = 0;
+            bool isRead = ownShadeText == null || (ownShadeText.Length == 6 && int.TryParse(ownShadeText, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out rgb));
+            ownColor = !isRead ? null : (ownShadeText == null) ? OwnColor : new MapColorAnswer(Color.FromArgb(rgb));
+            return isRead;
+        }
 
         // Is the palette color an own color?
         public bool IsOwnColor
@@ -71,7 +102,7 @@ namespace PurplePen.MapModel
 
         public bool Equals(MapColorAnswer other)
         {
-            return other is not null && object.Equals(IofColor, other.IofColor);
+            return other is not null && object.Equals(IofColor, other.IofColor) && OwnShade == other.OwnShade;
         }
 
         public override bool Equals(object obj)
@@ -81,12 +112,12 @@ namespace PurplePen.MapModel
 
         public override int GetHashCode()
         {
-            return IsOwnColor ? 0 : IofColor.GetHashCode();
+            return HashCode.Combine(IofColor, OwnShade);
         }
 
         public override string ToString()
         {
-            return IsOwnColor ? "own color" : IofColor.Name;
+            return !IsOwnColor ? IofColor.Name : (OwnShade == null) ? "own color" : "own color " + OwnShadeText;
         }
     }
 
@@ -139,12 +170,11 @@ namespace PurplePen.MapModel
             return answersByKey.TryGetValue(key, out answer) ? answer : null;
         }
 
-        // The IOF inks of the palette colors of maps, by their answers. The palette colors of other maps, for example those of
-        // the courses, get none here.
+        // The answers for the palette colors of maps.
         // maps: the map of the event and its templates that are maps.
-        public IIofInkSource ForMaps(IEnumerable<Map> maps)
+        public MapColorAnswers ForMaps(IEnumerable<Map> maps)
         {
-            return new InksOfMaps(this, new HashSet<Map>(maps));
+            return new MapColorAnswers(this, maps);
         }
 
         public bool Equals(MapColorIdentification other)
@@ -161,23 +191,31 @@ namespace PurplePen.MapModel
         {
             return answers.Aggregate(0, (hash, answer) => hash ^ HashCode.Combine(answer.Key, answer.Value));
         }
+    }
 
-        // The IOF inks that an identification gives to the palette colors of maps.
-        private sealed class InksOfMaps : IIofInkSource
+    // The answers that an identification has for the palette colors of maps. The palette colors of other maps, for example those
+    // of the courses, have none here: a palette color of a course that is an IOF color has its IOF ink itself.
+    public sealed class MapColorAnswers : IIofInkSource
+    {
+        private readonly MapColorIdentification identification;
+        private readonly HashSet<Map> maps;
+
+        internal MapColorAnswers(MapColorIdentification identification, IEnumerable<Map> maps)
         {
-            private readonly MapColorIdentification identification;
-            private readonly HashSet<Map> maps;
+            this.identification = identification;
+            this.maps = new HashSet<Map>(maps);
+        }
 
-            public InksOfMaps(MapColorIdentification identification, HashSet<Map> maps)
-            {
-                this.identification = identification;
-                this.maps = maps;
-            }
+        // The answer of a palette color, or null for one that is not identified, and for one of another map.
+        // color: the palette color.
+        public MapColorAnswer GetAnswer(SymColor color)
+        {
+            return maps.Contains(color.ContainingMap) ? identification.GetAnswer(PaletteColorKey.Of(color)) : null;
+        }
 
-            public Ink GetIofInk(SymColor color)
-            {
-                return maps.Contains(color.ContainingMap) ? identification.GetAnswer(PaletteColorKey.Of(color))?.IofColor?.Ink : null;
-            }
+        public Ink GetIofInk(SymColor color)
+        {
+            return GetAnswer(color)?.IofColor?.Ink;
         }
     }
 }

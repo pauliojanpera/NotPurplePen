@@ -35,6 +35,9 @@ namespace Map_Svg.Tests
         // each of the 20 pages of the seven reference events draws within it.
         internal const float PixelsPerInch = 150;
 
+        // The page with an image whose colours the application converts from a color profile.
+        private const string PageWithConvertedColors = "JpegData-Photos";
+
         // The pages compared, each with its name, its event's file, the kind of map the event is drawn on, the courses
         // exported, whether the course is drawn in upper and lower purple, the file the page is written in, and whether
         // the end product turns a wide page; and what it covers.
@@ -46,8 +49,8 @@ namespace Map_Svg.Tests
             // A bitmap map.
             Page("LincolnPark-Short", "controller/Lincoln Park.ppen", MapType.Bitmap, new int[] { 1 }, false, "Short.svg"),
             // A JPEG map and JPEG images, each written as its data where the browsers draw that as the application draws
-            // the image, and encoded anew where they would draw it turned or in the colours of its profile (B-3).
-            Page("JpegData-Photos", "svg_jpeg/JPEG data.ppen", MapType.Bitmap, new int[] { 1 }, false, "Photos.svg"),
+            // the image, and encoded anew where they would draw it turned, or where the application converts its colours (B-3).
+            Page(PageWithConvertedColors, "svg_jpeg/JPEG data.ppen", MapType.Bitmap, new int[] { 1 }, false, "Photos.svg"),
             // The map in two parts, with the course's lower layer between them.
             Page("OverprintTestLowerPurple-Course12", "courseprinting/Overprint test.ppen", MapType.OCAD, new int[] { 1 }, true, "Course 12.svg"),
             // A part of a course with map exchanges, with no map.
@@ -96,7 +99,8 @@ namespace Map_Svg.Tests
             using (SKBitmap reference = page.RenderReference(loadedEvent, settings, pixelSize))
             using (SKBitmap rendering = await BrowserRenderer.RenderAsync(svgPath, pixelSize)) {
                 // Beyond the tolerance, the comparison has saved Chromium's image and the difference image.
-                string difference = ImageComparison.DescribeDifference(caseName, reference, rendering, DrawsText(document) ? PixelTolerance.Text : PixelTolerance.Default);
+                PixelTolerance tolerance = DrawsText(document) ? PixelTolerance.Text : PixelTolerance.Default;
+                string difference = ImageComparison.DescribeDifference(caseName, reference, rendering, (name == PageWithConvertedColors) ? tolerance.WithLossOfJpegEncoding() : tolerance);
                 LoopResults.KeepRendering(Path.Combine("course-pages", caseName + ".png"), reference);
                 if (difference != null) {
                     LoopResults.SaveImage(Path.Combine("course-pages", caseName + ".png"), reference);

@@ -62,7 +62,7 @@ namespace PurplePen
 
             IDepthReductionMethodSource methods = presentation.DepthReductionMethods;
             Func<Colorant, DepthReductionMethod> defaultOfColorant = colorant => methods.GetMethodOfProcessColorant(colorant) ?? DepthReductionMethod.OfProcessColorant(colorant);
-            IInkSource inkSource = this.mapDisplay.Drawing.InkSource;
+            IInkSource inkSource = this.mapDisplay.InkSource;
             Func<Ink, DepthReductionMethod[]> selectMethods = ink =>
                 DepthReductionMethod.SelectMethods(ink, Colorant.ProcessColorants, defaultOfColorant)
                     .Select(method => method.OnGrid(device.SamplesPerInchAcross, device.SamplesPerInchDown)).ToArray();

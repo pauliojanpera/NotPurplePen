@@ -34,12 +34,16 @@ namespace PurplePenViewModels.Tests
 
         private OpenEvent openEvent = null!;
 
-        /// <summary>Opens the event. The page of Course 1 is tall and has the control descriptions, and that of Course 2 is wide.</summary>
+        /// <summary>
+        /// Opens the event, and identifies the palette colors of its map. The page of Course 1 is tall and has the control descriptions, and
+        /// that of Course 2 is wide.
+        /// </summary>
         [SetUp]
         public async Task OpenTheEvent()
         {
             openEvent = await OpenEvent.OpenAsync(new StandInPrinting(printUsingPdf: true));
             openEvent.PdfWriter = new PdfWriter();
+            openEvent.IdentifyMapColors();
         }
 
         /// <summary>Closes the event.</summary>
@@ -49,20 +53,21 @@ namespace PurplePenViewModels.Tests
             openEvent.Dispose();
         }
 
-        // End products of the application, and some of the user that leave out a part of the content.
+        // End products of the application, and some of the user: one in IOF colors, and those that leave out a part of the content.
         private static IEnumerable<MapPresentation> EndProducts => new[] {
             MapPresentation.Display, MapPresentation.PlatePrinting, MapPresentation.PublishedImage, MapPresentation.PublishedPdf,
+            MapPresentation.PublishedPdf with { Id = null, Name = "In IOF colors", MapColors = PresentationMapColors.IofColors },
             MapPresentation.PublishedImage with { Id = null, Name = "Without the base map", HasBaseMap = false },
             MapPresentation.PublishedImage with { Id = null, Name = "Without the control descriptions", HasControlDescriptions = false },
         };
 
-        // The routes that draw pages in colors, each with each end product of the application that it can draw.
+        // The routes that draw pages in colors, each with each end product with the whole content that it can draw.
         private static IEnumerable<TestCaseData> EndProductsOfRoutes =>
             from template in RouteTemplate.All
             where template.DrawsPresentation && template.Handoff != PrintHandoff.ReducedRaster
             from presentation in EndProducts
-            where presentation.Id != null && template.DescribeObstacle(presentation) == null
-            select new TestCaseData(template.Id, presentation).SetArgDisplayNames(template.Id, presentation.Id);
+            where presentation.HasBaseMap && presentation.HasControlDescriptions && template.DescribeObstacle(presentation) == null
+            select new TestCaseData(template.Id, presentation).SetArgDisplayNames(template.Id, presentation.Id ?? presentation.Name);
 
         /// <summary>
         /// An image has the pixels that the map view draws of the same area at the same resolution, also when the end product turns the
@@ -305,11 +310,14 @@ namespace PurplePenViewModels.Tests
             return Shown;
         }
 
-        // Changes the map to the one with the stripes, and gives Course 1 a page of 2 × 2 in, which has a stripe of each ink.
+        // Changes the map to the one with the stripes, one of which is an IOF color and the others own colors, and gives Course 1 a page of
+        // 2 × 2 in, which has a stripe of each ink.
         private void UseMapWithInks()
         {
             StripedMap.WriteWithInks(Path.Combine(openEvent.Folder, MapWithInks));
             openEvent.Controller.ChangeMapFile(MapType.OCAD, Path.Combine(openEvent.Folder, MapWithInks), 10000, 0);
+            openEvent.Controller.SetMapColorIdentification(new MapColorIdentification(openEvent.Controller.GetMapColorsToIdentify().Select(color =>
+                KeyValuePair.Create(color.Key, (color.Key.Name == StripedMap.InkNames[1]) ? new MapColorAnswer(IofColor.FromName("Brown 50%")) : MapColorAnswer.OwnColor))));
             SetPage("Course 1", 2, 2);
         }
 

@@ -1824,6 +1824,9 @@
   <data name="MainFrame_newEndProductMenu_Text" xml:space="preserve">
     <value>New End Product...</value>
   </data>
+  <data name="MainFrame_unidentifiedMapColors" xml:space="preserve">
+    <value>Map colors that are not identified: {0}</value>
+  </data>
   <data name="EndProduct_display" xml:space="preserve">
     <value>Display</value>
   </data>
@@ -4427,6 +4430,9 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="MapColorIdentificationDialog_ownColor_Text" xml:space="preserve">
     <value>Own color</value>
   </data>
+  <data name="MapColorIdentificationDialog_ownColorWithRgb_Text" xml:space="preserve">
+    <value>Own color with an RGB value</value>
+  </data>
   <data name="MapColorIdentificationDialog_percentages_Text" xml:space="preserve">
     <value>Other percentages or mixture</value>
   </data>
@@ -4490,6 +4496,33 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="MapPresentationDialog_displayRadioButton_Text" xml:space="preserve">
     <value>Display</value>
   </data>
+  <data name="MapPresentationDialog_mapColorsLabel_Text" xml:space="preserve">
+    <value>Map colors:</value>
+  </data>
+  <data name="MapPresentationDialog_numbersOfMapRadioButton_Text" xml:space="preserve">
+    <value>Own numbers of the map</value>
+  </data>
+  <data name="MapPresentationDialog_iofColorsRadioButton_Text" xml:space="preserve">
+    <value>IOF colors</value>
+  </data>
+  <data name="MapPresentationDialog_mapColorCounts" xml:space="preserve">
+    <value>{0} identified, {1} own, {2} not identified</value>
+  </data>
+  <data name="MapPresentationDialog_noMapColors" xml:space="preserve">
+    <value>The map has no colors to identify.</value>
+  </data>
+  <data name="MapPresentationDialog_identifyMapColorsButton_Text" xml:space="preserve">
+    <value>Map Color Identification...</value>
+  </data>
+  <data name="MapPresentationDialog_shadesLabel_Text" xml:space="preserve">
+    <value>Shades:</value>
+  </data>
+  <data name="ShadeTable_pms" xml:space="preserve">
+    <value>PMS</value>
+  </data>
+  <data name="ShadeTable_iof-2024" xml:space="preserve">
+    <value>IOF 2024</value>
+  </data>
   <data name="MapPresentationDialog_colorantsLabel_Text" xml:space="preserve">
     <value>Colorants:</value>
   </data>
@@ -4501,6 +4534,9 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   </data>
   <data name="MapPresentationDialog_spotColorsRadioButton_Text" xml:space="preserve">
     <value>Spot colors</value>
+  </data>
+  <data name="MapPresentationDialog_colorsOutsideCmyk" xml:space="preserve">
+    <value>CMYK has only the nearest color: {0}</value>
   </data>
   <data name="MapPresentationDialog_rasterizerLabel_Text" xml:space="preserve">
     <value>Rasterizing:</value>

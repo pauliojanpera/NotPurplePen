@@ -33,6 +33,7 @@
  */
 
 using System;
+using System.Buffers.Binary;
 using System.IO;
 using System.Runtime.InteropServices;
 using PurplePen.Graphics2D;
@@ -46,6 +47,7 @@ using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.Formats.Tiff;
 using SixLabors.ImageSharp.Formats.Webp;
 using SixLabors.ImageSharp.Metadata;
+using SixLabors.ImageSharp.Metadata.Profiles.Icc;
 using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp.Processing.Processors.Quantization;
 
@@ -69,8 +71,8 @@ namespace PurplePen.MapModel
         public double VerticalResolution { get; set; }
 
         /// <summary>
-        /// The data the bitmap was decoded from, when that is JPEG data, which no encoder makes again from the pixels;
-        /// null for a bitmap of another format, or one not decoded from data.
+        /// The data the bitmap was decoded from, when that is JPEG data in sRGB, which no encoder makes again from the
+        /// pixels; null for a bitmap of another format, or one not decoded from data.
         /// </summary>
         public byte[] OriginalData { get; set; }
 
@@ -133,7 +135,8 @@ namespace PurplePen.MapModel
         /// <summary>
         /// Reads a bitmap from a stream. Uses ImageSharp to extract format and DPI metadata,
         /// and SkiaSharp to decode pixel data into SKImageInfo.PlatformColorType with premultiplied alpha.
-        /// JPEG data that SkiaSharp decodes whole is kept with the bitmap as its original data.
+        /// The pixels are in sRGB: the colors of an image with a color profile are converted, and an image without one
+        /// is in sRGB. JPEG data in sRGB that SkiaSharp decodes whole is kept with the bitmap as its original data.
         /// </summary>
         /// <param name="stream">The stream to read from (need not be seekable).</param>
         /// <returns>A BitmapWithResolution containing the decoded bitmap and its metadata.</returns>
@@ -150,6 +153,7 @@ namespace PurplePen.MapModel
             GraphicsBitmapFormat format;
             double horizontalDpi;
             double verticalDpi;
+            bool hasProfile, isSrgb;
 
             using (MemoryStream ms = new MemoryStream(data)) {
                 IImageFormat imageFormat = Image.DetectFormat(ms);
@@ -168,11 +172,18 @@ namespace PurplePen.MapModel
                     horizontalDpi = 96;
                     verticalDpi = 96;
                 }
+
+                // ImageSharp does not read the color profile of a PNG.
+                IccProfile profile = imageInfo?.Metadata.IccProfile;
+                hasProfile = profile != null || (format == GraphicsBitmapFormat.PNG && HasColorProfile(data));
+                using (SKColorSpace colorSpace = CreateColorSpace(profile))
+                    isSrgb = colorSpace != null && colorSpace.IsSrgb;
             }
 
             // Try SkiaSharp first to decode pixels into PlatformColorType with premultiplied alpha.
             // Fall back to ImageSharp for formats Skia doesn't support (e.g. TIFF).
             using (MemoryStream ms = new MemoryStream(data))
+            using (SKColorSpace srgb = SKColorSpace.CreateSrgb())
             using (SKData skData = SKData.Create(ms)) {
                 SKCodec codec = SKCodec.Create(skData);
                 if (codec != null) {
@@ -181,16 +192,16 @@ namespace PurplePen.MapModel
                             codec.Info.Width, codec.Info.Height,
                             SKImageInfo.PlatformColorType, SKAlphaType.Premul);
                         SKBitmap bitmap = new SKBitmap(desiredInfo);
-                        SKCodecResult result = codec.GetPixels(desiredInfo, bitmap.GetPixels());
+                        SKCodecResult result = codec.GetPixels(hasProfile ? desiredInfo.WithColorSpace(srgb) : desiredInfo, bitmap.GetPixels());
                         if (result != SKCodecResult.Success && result != SKCodecResult.IncompleteInput) {
                             bitmap.Dispose();
                             throw new InvalidOperationException($"Failed to decode bitmap: {result}");
                         }
 
-                        // JPEG data is kept, as encoding the pixels anew would change them, unless it was cut short:
-                        // the bitmap then holds pixels its data does not.
+                        // JPEG data is kept, as encoding the pixels anew would change them, unless it was cut short, or
+                        // its colors were converted: the bitmap then holds pixels its data does not.
                         return new BitmapWithResolution(bitmap, format, horizontalDpi, verticalDpi) {
-                            OriginalData = (format == GraphicsBitmapFormat.JPEG && result == SKCodecResult.Success) ? data : null
+                            OriginalData = (format == GraphicsBitmapFormat.JPEG && result == SKCodecResult.Success && isSrgb) ? data : null
                         };
                     }
                 }
@@ -203,7 +214,7 @@ namespace PurplePen.MapModel
         /// <summary>
         /// Fallback decoder using ImageSharp for formats SkiaSharp doesn't support (e.g. TIFF).
         /// Loads the image as Bgra32 pixels and copies them into an SKBitmap with
-        /// PlatformColorType and premultiplied alpha.
+        /// PlatformColorType and premultiplied alpha, in sRGB.
         /// </summary>
         /// <param name="data">The raw image file bytes.</param>
         /// <param name="format">The detected bitmap format.</param>
@@ -240,13 +251,46 @@ namespace PurplePen.MapModel
                 }
 
                 SKBitmap finalBitmap = new SKBitmap(desiredInfo);
-                using (SKCanvas canvas = new SKCanvas(finalBitmap)) {
-                    canvas.DrawBitmap(unpremulBitmap, 0, 0);
+                using (SKColorSpace srgb = SKColorSpace.CreateSrgb())
+                using (SKColorSpace colorSpace = CreateColorSpace(image.Metadata.IccProfile ?? image.Frames.RootFrame.Metadata.IccProfile))
+                using (SKPixmap straightPixels = new SKPixmap(unpremulInfo.WithColorSpace(colorSpace ?? srgb), destPixels, unpremulInfo.RowBytes)) {
+                    if (!straightPixels.ReadPixels(desiredInfo.WithColorSpace(srgb), finalBitmap.GetPixels(), finalBitmap.RowBytes))
+                        throw new InvalidOperationException("Failed to convert the pixels of a bitmap.");
                 }
                 unpremulBitmap.Dispose();
 
                 return new BitmapWithResolution(finalBitmap, format, horizontalDpi, verticalDpi);
             }
+        }
+
+        /// <summary>
+        /// Tells whether PNG data has a color profile, in the chunk iCCP, which comes before the pixels (PNG, section 5.6).
+        /// </summary>
+        /// <param name="png">The PNG data.</param>
+        private static bool HasColorProfile(byte[] png)
+        {
+            // A chunk has its length, its type and its checksum, of four bytes each, around its data.
+            const int SignatureLength = 8, TypeOffset = 4, FrameLength = 12;
+            long offset = SignatureLength;
+            while (offset + FrameLength <= png.Length) {
+                ReadOnlySpan<byte> type = png.AsSpan((int)offset + TypeOffset, 4);
+                if (type.SequenceEqual("iCCP"u8))
+                    return true;
+                if (type.SequenceEqual("IDAT"u8))
+                    return false;
+                offset += FrameLength + BinaryPrimitives.ReadUInt32BigEndian(png.AsSpan((int)offset));
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Creates the color space of an image: that of its color profile, or sRGB when it has none.
+        /// </summary>
+        /// <param name="profile">The color profile of the image, or null.</param>
+        /// <returns>The color space, or null for a profile that SkiaSharp has no color space for, such as one of CMYK.</returns>
+        private static SKColorSpace CreateColorSpace(IccProfile profile)
+        {
+            return (profile == null) ? SKColorSpace.CreateSrgb() : SKColorSpace.CreateIcc(profile.ToByteArray());
         }
 
         /// <summary>
