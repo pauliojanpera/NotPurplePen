@@ -1,11 +1,15 @@
 using System;
 using System.Buffers.Binary;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Numerics;
 using System.Text;
 
 namespace PurplePen
 {
+    using PurplePen.Graphics2D;
+
     // An ICC profile of a printing condition, as src/Tools/PrintingConditionProfile makes it from the characterization data of
     // the printing condition: a table of the colors of CMYK values on paper, at equal steps of each process colorant. It does
     // not change after it is made.
@@ -80,6 +84,68 @@ namespace PurplePen
                     colors[corner] = Vector3.Lerp(colors[2 * corner], colors[2 * corner + 1], fractions[i]);
             }
             return new CielabColor(colors[0].X, colors[0].Y, colors[0].Z);
+        }
+
+        // The CMYK value, in whole percents, whose color on the paper is the nearest one to a color. Grey has black alone. Another color
+        // has as little black as it can have: the least with which the difference is not noticeable, or, where the paper does not have
+        // the color, the least with which the difference is as small as it can be.
+        // color: the color, relative to the white of the paper.
+        // isGrey: whether the color is grey or black.
+        public CmykColor FindNearest(CielabColor color, bool isGrey)
+        {
+            const double noticeableDifference = 2, negligibleDifference = 0.1;      // in ΔE2000
+
+            int[] blacks = Enumerable.Range(0, 101).ToArray();
+            if (isGrey)
+                return blacks.Select(black => Measure(color, 0, 0, 0, black)).MinBy(candidate => candidate.Difference).ToCmyk();
+
+            // The best points of a coarse grid start the search without black, and the value found with less black starts the next one.
+            const int coarseStep = 20, startCount = 3;
+            int[] coarse = Enumerable.Range(0, 100 / coarseStep + 1).Select(index => index * coarseStep).ToArray();
+            Candidate[] starts = (from cyan in coarse from magenta in coarse from yellow in coarse select Measure(color, cyan, magenta, yellow, 0)).OrderBy(candidate => candidate.Difference).Take(startCount).ToArray();
+
+            List<Candidate> candidates = new List<Candidate>();
+            foreach (int black in blacks) {
+                Candidate nearest = starts.Select(start => Descend(color, start with { Black = black }, coarseStep / 2)).MinBy(candidate => candidate.Difference);
+                if (nearest.Difference <= noticeableDifference)
+                    return nearest.ToCmyk();
+                candidates.Add(nearest);
+                starts = new[] { nearest };
+            }
+            double smallestDifference = candidates.Min(candidate => candidate.Difference);
+            return candidates.First(candidate => candidate.Difference <= smallestDifference + negligibleDifference).ToCmyk();
+        }
+
+        // The nearest CMYK value with the black of a value, by moves to the best neighbor in smaller and smaller steps.
+        // color: the color, relative to the white of the paper.
+        // start: the value from which the search starts.
+        // step: the first step, in percents.
+        private Candidate Descend(CielabColor color, Candidate start, int step)
+        {
+            Candidate nearest = Measure(color, start.Cyan, start.Magenta, start.Yellow, start.Black);
+            while (step > 0) {
+                int[] moves = { -step, 0, step };
+                Candidate neighbor = (from cyan in moves from magenta in moves from yellow in moves
+                                      select Measure(color, Move(nearest.Cyan, cyan), Move(nearest.Magenta, magenta), Move(nearest.Yellow, yellow), start.Black)).MinBy(candidate => candidate.Difference);
+                if (neighbor.Difference < nearest.Difference)
+                    nearest = neighbor;
+                else
+                    step /= 2;
+            }
+            return nearest;
+
+            static int Move(int percentage, int move) => Math.Clamp(percentage + move, 0, 100);
+        }
+
+        private Candidate Measure(CielabColor color, int cyan, int magenta, int yellow, int black)
+        {
+            return new Candidate(cyan, magenta, yellow, black, color.GetDifference(GetColor(cyan / 100F, magenta / 100F, yellow / 100F, black / 100F)));
+        }
+
+        // A CMYK value in whole percents, and the difference of its color on the paper from the searched color, in ΔE2000.
+        private readonly record struct Candidate(int Cyan, int Magenta, int Yellow, int Black, double Difference)
+        {
+            public CmykColor ToCmyk() => CmykColor.FromCmyk(Cyan / 100F, Magenta / 100F, Yellow / 100F, Black / 100F);
         }
 
         // The data of a tag.
