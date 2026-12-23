@@ -43,6 +43,7 @@ using TestingUtils;
 
 using PurplePen.Graphics2D;
 using PurplePen.MapModel;
+using SkiaSharp;
 
 namespace PurplePen.Tests
 {
@@ -70,7 +71,7 @@ namespace PurplePen.Tests
             g.PopAntiAliasing();
         }
 
-        static Bitmap RenderToBitmap(Symbol sym)
+        static SKBitmap RenderToBitmap(Symbol sym)
         {
             
             int width = 256, height = 256;
@@ -83,7 +84,7 @@ namespace PurplePen.Tests
 
             // The "-0.5F" in the coordinates is for compatibility with the old GDI+ based tests, which offset the drawing by 0.5 pixels,
             // compared to Skia.
-            Bitmap bm = TestRenderingUtils.RenderToBitmap(width, height, new RectangleF(-0.5F, -0.5F, width, height), false, grTarget => {
+            SKBitmap bm = TestRenderingUtils.RenderToBitmap(width, height, new RectangleF(-0.5F, -0.5F, width, height), false, grTarget => {
                 sym.Draw(grTarget, CmykColor.FromColor(Color.Black), rect);
             });
 
@@ -97,7 +98,7 @@ namespace PurplePen.Tests
             SymbolDB symbolDB = new SymbolDB(TestUtil.GetTestFile("symbols\\testread.xml"));
 
             foreach (Symbol symbol in symbolDB.AllSymbols) {
-                Bitmap bmNew = RenderToBitmap(symbol);
+                SKBitmap bmNew = RenderToBitmap(symbol);
                 BitmapTestUtil.CheckBitmapsBase(bmNew, "symbols\\" + symbol.Id);
             }
         }
@@ -383,7 +384,7 @@ namespace PurplePen.Tests
 
 
         // Render a course to a bitmap for testing purposes. 
-        internal Bitmap RenderSymbolMapToBitmap(Symbol sym)
+        internal SKBitmap RenderSymbolMapToBitmap(Symbol sym)
         {
             int width = 250, height = 250;
 
@@ -393,7 +394,7 @@ namespace PurplePen.Tests
 
             Map map = RenderSymbolToMap(sym, 8.0F);
 
-            Bitmap bm = TestRenderingUtils.RenderToBitmap(width, height, new RectangleF(-0.5F, -0.5F, width, height), false, grTarget => {
+            SKBitmap bm = TestRenderingUtils.RenderToBitmap(width, height, new RectangleF(-0.5F, -0.5F, width, height), false, grTarget => {
                 RenderOptions options = new RenderOptions();
 
                 options.usePatternBitmaps = true;
@@ -423,7 +424,7 @@ namespace PurplePen.Tests
             SymbolDB symbolDB = new SymbolDB(TestUtil.GetTestFile("symbols\\testread.xml"));
 
             foreach (Symbol symbol in symbolDB.AllSymbols) {
-                Bitmap bmNew = RenderSymbolMapToBitmap(symbol);
+                SKBitmap bmNew = RenderSymbolMapToBitmap(symbol);
                 BitmapTestUtil.CheckBitmapsBase(bmNew, "symbols\\" + symbol.Id + "_ocad");
             }
         }

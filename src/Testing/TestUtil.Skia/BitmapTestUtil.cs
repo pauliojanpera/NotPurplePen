@@ -27,28 +27,28 @@ namespace TestingUtils
             else if (colorDifferent != Color.Transparent)
                 diff.Erase(skColorDifferent);
 
+            // The pixels of a bitmap are read all at once, which is much faster than one by one.
+            SKColor[] pixels1 = bm1.Pixels, pixels2 = bm2.Pixels;
             bool different = false;
-            for (int x = 0; x < width; ++x)
-                for (int y = 0; y < height; ++y) {
-                    SKColor color1 = bm1.GetPixel(x, y);
-                    SKColor color2 = bm2.GetPixel(x, y);
-                    bool similar = Math.Abs(color1.Red - color2.Red) <= maxPixelDifference &&
-                                   Math.Abs(color1.Green - color2.Green) <= maxPixelDifference &&
-                                   Math.Abs(color1.Blue - color2.Blue) <= maxPixelDifference &&
-                                   Math.Abs(color1.Alpha - color2.Alpha) <= maxPixelDifference;
+            for (int i = 0; i < pixels1.Length; ++i) {
+                SKColor color1 = pixels1[i], color2 = pixels2[i];
+                bool similar = Math.Abs(color1.Red - color2.Red) <= maxPixelDifference &&
+                               Math.Abs(color1.Green - color2.Green) <= maxPixelDifference &&
+                               Math.Abs(color1.Blue - color2.Blue) <= maxPixelDifference &&
+                               Math.Abs(color1.Alpha - color2.Alpha) <= maxPixelDifference;
 
-                    if (color1 != color2 && (maxPixelDifference == 0 || !similar)) {
-                        if (colorDifferent == Color.Transparent)
-                            diff.SetPixel(x, y, color2);
-                        else if (colorSame != Color.Transparent)
-                            diff.SetPixel(x, y, skColorDifferent);
-                        different = true;
-                    }
-                    else {
-                        if (colorSame == Color.Transparent)
-                            diff.SetPixel(x, y, color2);
-                    }
+                if (!similar) {
+                    if (colorDifferent == Color.Transparent)
+                        diff.SetPixel(i % width, i / width, color2);
+                    else if (colorSame != Color.Transparent)
+                        diff.SetPixel(i % width, i / width, skColorDifferent);
+                    different = true;
                 }
+                else {
+                    if (colorSame == Color.Transparent)
+                        diff.SetPixel(i % width, i / width, color2);
+                }
+            }
 
             if (different)
                 return diff;
@@ -66,18 +66,7 @@ namespace TestingUtils
             if (bm1.Width != bm2.Width || bm1.Height != bm2.Height)
                 return bm2.Copy();
 
-            int width = bm1.Width, height = bm1.Height;
-            bool different = false;
-
-            for (int x = 0; x < width && !different; ++x)
-                for (int y = 0; y < height; ++y) {
-                    if (bm1.GetPixel(x, y) != bm2.GetPixel(x, y)) {
-                        different = true;
-                        break;
-                    }
-                }
-
-            if (!different)
+            if (bm1.Pixels.AsSpan().SequenceEqual(bm2.Pixels))
                 return null;
             else
                 return DifferenceBitmaps(bm1, bm2, colorSame, colorDifferent, maxPixelDifference);

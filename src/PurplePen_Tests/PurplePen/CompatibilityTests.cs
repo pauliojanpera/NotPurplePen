@@ -40,64 +40,32 @@ using System.IO;
 using System.Diagnostics;
 using System.Globalization;
 using System.Drawing;
-using System.Windows.Forms;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using TestingUtils;
 using System.Threading.Tasks;
 
 namespace PurplePen.Tests
 {
-    [TestClass, DoNotParallelize]
-    public sealed class CompatibilityTests: TestFixtureBase, IDisposable
+    [TestClass]
+    public class CompatibilityTests: TestFixtureBase
     {
-        MainFrame mainFrame;
+        TestUI ui;
         Controller controller;
 
-        async Task LoadInitialFile(string filename)
+        [TestInitialize]
+        public void Setup()
         {
-            mainFrame = new MainFrame();
-            controller = new Controller(mainFrame);
-
-            bool success = await controller.LoadInitialFile(TestUtil.GetTestFile(filename), true);
-            Assert.IsTrue(success);
-
-            controller.GetEventDB().Validate();
-
-            // Start the UI
-            mainFrame.Show();
-        }
-
-        private void Dispose(bool disposing)
-        {
-                if (disposing) {
-                    mainFrame?.Dispose();
-                    mainFrame = null;
-                    controller?.Dispose();
-                    controller = null;
-                }
-        }
-
-        public void Dispose()
-        {
-            // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
-            Dispose(disposing: true);
-        }
-
-        void CloseMainFrame()
-        {
-            mainFrame.Dispose();
-            mainFrame = null;
+            ui = TestUI.Create();
+            controller = ui.controller;
         }
 
         // Test loading a file.
         async Task TestLoadFile(string filename)
         {
-            await LoadInitialFile(filename);
-            Application.DoEvents();
-            Application.RaiseIdle(EventArgs.Empty);
-            controller.GetEventDB().Validate();
+            bool success = await controller.LoadInitialFile(TestUtil.GetTestFile(filename), true);
+            Assert.IsTrue(success, ui.output.ToString());
 
-            CloseMainFrame();
+            controller.GetEventDB().Validate();
         }
 
         [TestMethod]
