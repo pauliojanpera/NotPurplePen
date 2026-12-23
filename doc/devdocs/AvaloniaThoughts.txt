@@ -1,5 +1,7 @@
 Thoughts on porting to Avalonia and how to do it, and pain points.
 
+In dev of NotPurplePen, AvPurplePen has taken the place of the WinForms application, which these notes call the old project. The WinForms application is only in the branches base and basewithfixes.
+
 Change rendering to use skiasharp for maps.
 Change rendering to use skiasharp for the control description sheet and the symbols within.
 Create a new PurplePen Core project to hold code that is not windows specific.
@@ -78,14 +80,9 @@ Pain points:
    CrashReporter - need to redo this to be cross platform and use web request to a web server
    instead of email.
 
-   Be sure to visit all #if PORTING.
-
    Things not yet ported:
        - Pause after each page when printing.
 	   - Installing Roboto fonts into the OS fonts.
-	   - JPEG quality setting; should be 80 like it was before, or maybe settable.
-	   - Check GIF quantization settings. Should maybe disable dithering?
-	   - Handling count in printing courses.
 
 
 There are some string resources with extra & or _ prefixes that shouldn't be there. See the event wizard,
@@ -99,11 +96,6 @@ Fira Sans
 Source Sans 3  <-- this is what I currently chose.
 Lato
 
-Dialogs remaining to port:
-DownloadProgressDialog (Should be able to use OperationInProgressDialog instead).
-PrintCourses
-
-
 Hand cursor isn't show when dragging map.
 
 Consider turning on Aliasing for printing, when we do explicit printing on Windows.
@@ -116,17 +108,12 @@ List of stuff:
   After Beta 1:
   - Arial/Times New Roman fonts for linux. Use CrossCore fonts for these. Not really that important because most Linux
     includes them already, but be good for at least Arial and Times New Roman, I think.
-  - Update localization from our old localizations. Figure out how to remove duplicates.
   - New localization platform.
   - Hand cursor isn't show when dragging map.
   - Checking for and installing Roboto fonts.
   - Dialogs for localizing descriptions text.
   - Move to a new localization platform.
-  - Move PurplePen tests to a PurplePenCore test project. Leave maybe a few behind that are Windows specific.
   - Make SampleEvent not saveable at all.
   - Pause after each page when printing. -- or maybe just remove this option?
-  - JPEG quality setting; should be 80 like it was before, or maybe settable. 
-  - Check GIF quantization settings. Should maybe disable dithering?
-  - Handling count in printing courses.
 
 

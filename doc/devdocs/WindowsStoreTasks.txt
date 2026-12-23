@@ -1,5 +1,7 @@
 Things to deal with for Windows Store packaging:
 
+This list is about the store package of Purple Pen's WinForms application. Its projects, MsixInstaller and MsftStoreInstaller, are only in the branches base and basewithfixes. NotPurplePen has no store package.
+
 DONE Help file - build needs to put help file in the correct place. 
 
 DONFonts - need to install fonts; requires manifest and contacting support. https://learn.microsoft.com/en-us/windows/apps/desktop/modernize/desktop-to-uwp-extensions#fonts
