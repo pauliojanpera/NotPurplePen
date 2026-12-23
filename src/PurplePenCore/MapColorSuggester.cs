@@ -83,7 +83,8 @@ namespace PurplePen
             if (table == null)
                 return null;
 
-            List<IReadOnlyCollection<IofColor>> colorsOfSymbols = symdefs.Where(symdef => symdef.GetInkUses(color) != InkUse.None).Select(symdef => table.GetIofColors(symdef, color)).ToList();
+            IofColor named = MapColorName.Read(color.Name);
+            List<IReadOnlyCollection<IofColor>> colorsOfSymbols = symdefs.Where(symdef => symdef.GetInkUses(color) != InkUse.None).Select(symdef => table.GetIofColors(symdef, color, named)).ToList();
             List<IGrouping<IofColor, IofColor>> votes = colorsOfSymbols.SelectMany(colors => colors).GroupBy(iofColor => iofColor).ToList();
             int most = (votes.Count > 0) ? votes.Max(vote => vote.Count()) : 0;
             if (2 * most <= colorsOfSymbols.Count)

@@ -66,7 +66,7 @@ namespace PurplePenViewModels.Tests
         [TestCase("ISSkiOM 2019", "808 lines A", "Green for Ski-O 100%, Green 100%")]
         [TestCase("ISSkiOM 2019", "813.1 fill A lines B", "Green for Ski-O 100%")]
         [TestCase("ISSkiOM 2019", "813.1 fill B lines A", "White")]
-        [TestCase("ISMTBOM 2022", "214 areas A", "Black 30%, Black 35%")]
+        [TestCase("ISMTBOM 2022", "214 areas A", "Black 35%")]
         [TestCase("ISMTBOM 2022", "301 areas A lines A", "Blue 100%", Description = "the color that the area and the line can have")]
         [TestCase("ISSprOM 2019-2", "501 fill A lines B", "Brown 30%, Brown 50%")]
         [TestCase("ISSprOM 2019-2", "714 areas A lines B", "Purple 50%")]
@@ -75,7 +75,7 @@ namespace PurplePenViewModels.Tests
             using Map map = MakeMap(symbol);
             using (map.Read()) {
                 SymbolColorTable table = SymbolColorTable.All.Single(candidate => candidate.Name == specification);
-                Assert.That(string.Join(", ", table.GetIofColors(map.AllSymdefs.Single(), Find(map, "A"))), Is.EqualTo(iofColors));
+                Assert.That(string.Join(", ", table.GetIofColors(map.AllSymdefs.Single(), Find(map, "A"), null)), Is.EqualTo(iofColors));
             }
         }
 
@@ -194,6 +194,30 @@ namespace PurplePenViewModels.Tests
             using Map map = MakeMap(symbols);
             using (map.Read())
                 Assert.That(new MapColorSuggester(map, "2017", MapColorMemory.Read()).Suggest(Find(map, name))?.ToString() ?? "", Is.EqualTo(suggestion));
+        }
+
+        /// <summary>
+        /// A color that an earlier edition of the specification gave to the symbols is the suggestion when the name of the palette
+        /// color tells it. Otherwise, the present edition gives the suggestion.
+        /// </summary>
+        /// <param name="symbols">The description of the symbol definitions of the map.</param>
+        /// <param name="mapStandard">The map standard of the event.</param>
+        /// <param name="name">The name of the palette color.</param>
+        /// <param name="suggestion">The suggested color.</param>
+        [TestCase("214 areas Black 35%", "2017", "Black 35%", "Black 35%")]
+        [TestCase("214 areas Black 30% for bare rock", "2017", "Black 30% for bare rock", "Black 30%")]
+        [TestCase("214 areas Harmaa. (musta 25%) Aluekohde", "2017", "Harmaa. (musta 25%) Aluekohde", "Grey 100%")]
+        [TestCase("214 areas Black 40%", "2017", "Black 40%", "Black 35%")]
+        [TestCase("214 areas Rock", "2017", "Rock", "Black 35%")]
+        [TestCase("406 areas Slow; 408 areas Green 50%; 402 areas Open points Green 50%", "2017", "Green 50%", "Green 50%")]
+        [TestCase("406 areas Slow; 408 areas Walk; 402 areas Open points Walk", "2017", "Walk", "Green 60%")]
+        [TestCase("509.2 lines Black 50%; 522.1 points Black", "Spr2019", "Black 50%", "Black 50%")]
+        [TestCase("509.2 lines Rail; 522.1 points Black", "Spr2019", "Rail", "Black 100%")]
+        public void NameTellsAColorOfAnEarlierEdition(string symbols, string mapStandard, string name, string suggestion)
+        {
+            using Map map = MakeMap(symbols);
+            using (map.Read())
+                Assert.That(new MapColorSuggester(map, mapStandard, MapColorMemory.Read()).Suggest(Find(map, name))?.ToString(), Is.EqualTo(suggestion + " (Symbols)"));
         }
 
         // ===== The maps =====

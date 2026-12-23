@@ -6,7 +6,8 @@
 # from which the specification lets the mapper select, or which it gives to the parts of the symbol. The uses are points (a
 # point symbol, or an element of a pattern or of a line), lines (also the border of an area, a hatching and a text), fill
 # (what fills a line between its edges), stripes (lines that an area has where it is better runnable in one direction) and
-# areas.
+# areas. A line that starts with "earlier" gives what symbols draw in the earlier editions of the specification, where the
+# colors are not the present ones. These colors are for a palette color whose name tells them.
 #
 # A coarse screen, for example black 12.5 % (22 lines/cm), is a pattern of points or lines at full tone, and the table
 # gives the color of its elements. A symbol without a color of its own is not in the table: the registration marks have
@@ -110,16 +111,19 @@ specification: ISSOM 2007 = 2000
 
 
 # International Specification for Orienteering Maps, ISOM 2017-2, revision 6, January 2024
-# (doc/devdocs/IOF ISOM 2017-2 Revision 6 January 2024.pdf), chapter 3.
+# (doc/devdocs/IOF ISOM 2017-2 Revision 6 January 2024.pdf), chapter 3. The earlier editions are ISOM 2017, May 2017
+# (doc/devdocs/IOFprinting/isom-2017.pdf), and the revisions whose changes the errata of the present edition tell. The numbers
+# 105, 203, 411 and 513 are only in the earlier editions.
 specification: ISOM 2017-2 = 2017
-101, 102, 103, 104, 105.1, 105.2, 106, 107, 108: lines Brown 100%
+101, 102, 103, 104, 105, 105.1, 105.2, 106, 107, 108: lines Brown 100%
 109, 110, 111, 112, 113, 114, 115: points Brown 100%
 201, 202, 215: lines Black 100%
-203.1, 204, 205, 207, 208, 209, 210, 211, 212: points Black 100%
+203, 203.1, 204, 205, 207, 208, 209, 210, 211, 212: points Black 100%
 203.2: points Black 100% or White
 206: areas Black 100%
 213: points Black 100%; areas Yellow 50%
 214: areas Black 35%
+earlier 214: areas Black 30% or Black 25% or Grey 100%
 301: lines Black 100%; areas Blue 100% or Blue 70%
 302: lines Blue 100%; areas Blue 50%
 303, 311, 312, 313: points Blue 100%
@@ -127,13 +131,19 @@ specification: ISOM 2017-2 = 2017
 307: lines Black 100% or Blue 100%
 401: areas Yellow 100% or Yellow 75%
 402: points White or Green 60%; areas Yellow 100% or Yellow 75%
+earlier 402: points White or Green 50%; areas Yellow 100% or Yellow 75%
 403: areas Yellow 50%
 404: points White or Green 60%; areas Yellow 50%
+earlier 404: points White or Green 50%; areas Yellow 50%
 405: areas White
 406: stripes White; areas Green 30%
+earlier 406: stripes White; areas Green 20%
 407, 409: lines Green 100%
 408: stripes White or Green 30%; areas Green 60%
+earlier 408: stripes White or Green 20%; areas Green 50%
 410: stripes White or Green 30% or Green 60%; areas Green 100%
+earlier 410: stripes White or Green 20% or Green 50%; areas Green 100%
+411: areas Dark green
 412: points Black 100%; areas Yellow 100%
 413: points Green 100%; areas Yellow 100% or Yellow 50%
 414: lines Green 100%; areas Yellow 100% or Yellow 50%
@@ -142,12 +152,14 @@ specification: ISOM 2017-2 = 2017
 417, 418, 419: points Green 100% or White
 501: lines Black 100%; areas Brown 50%
 502: lines Black 100%; fill Brown 50%
-503, 504, 505, 506, 507, 510, 511, 512, 513.1, 513.2, 514, 515, 516, 517, 518, 523, 528, 529, 532: lines Black 100%
+503, 504, 505, 506, 507, 510, 511, 512, 513, 513.1, 513.2, 514, 515, 516, 517, 518, 523, 528, 529, 532: lines Black 100%
 508: lines Black 100% or White or Yellow 100% or Green 30% or Green 60%
+earlier 508: lines Black 100% or White or Yellow 100% or Green 20% or Green 50%
 509: lines Black 100%; fill White
 519, 524, 525, 526, 527, 530, 531: points Black 100%
 520: lines Black 100%; areas Olive green
 521: lines Black 100%; areas Black 100% or Black 50%
+earlier 521: lines Black 100%; areas Black 60% or Black 65%
 522: lines Black 100%; areas Black 20%
 601: lines Black 100% or Blue 100%
 603: points Black 100%; lines Black 100%
@@ -157,7 +169,8 @@ specification: ISOM 2017-2 = 2017
 
 # International Specification for Ski Orienteering Maps, ISSkiOM 2019, revision 3, valid from December 2024, chapter 3
 # (https://www.fiso.it/_files/f_media/2026/01/40152.pdf). Section 3.1 takes the symbols of ISOM 2017-2 with yellow 75 % in place
-# of yellow 100 %, and with the black line of 416. Section 3.3.1 puts a white mask under each green and orange track.
+# of the yellow 100 % of the earlier revisions, and with the black line of 416. Section 3.3.1 puts a white mask under each green
+# and orange track.
 specification: ISSkiOM 2019 = 2017
 include: ISOM 2017-2
 301.1: lines Blue 100%; areas Blue 50%
@@ -168,6 +181,10 @@ include: ISOM 2017-2
 413: points Green 100%; areas Yellow 75% or Yellow 50%
 414: lines Green 100%; areas Yellow 75% or Yellow 50%
 416: lines Black 100%
+earlier 401: areas Yellow 100%
+earlier 402: points White; areas Yellow 100%
+earlier 413: points Green 100%; areas Yellow 100%
+earlier 414: lines Green 100%; areas Yellow 100%
 801.1, 802.1, 803.1, 804.1, 813.1: lines White; fill Green for Ski-O 100%
 801.2, 802.2, 803.2, 804.2, 813.2: lines White; fill Orange 100%
 805, 807: lines Black 100%
@@ -180,7 +197,7 @@ include: ISOM 2017-2
 
 # International Specification for Mountain Bike Orienteering Maps, ISMTBOM 2022, revision 4, mandatory from January 2025,
 # chapter 4 (https://www.orienteeringaustria.at/wp-content/uploads/2025/04/ISMTBOM-2022-Revision-4-January-2025.pdf). The text of
-# 214 gives black 30 %, and its drawing 35 %.
+# 214 still has the black 30 % that the errata change into 35 %.
 specification: ISMTBOM 2022 = 2017
 101, 102, 104, 105, 107, 108: lines Brown 100%
 109: points Brown 100%
@@ -188,7 +205,8 @@ specification: ISMTBOM 2022 = 2017
 204, 210: points Black 60%
 206: areas Black 60%
 213: points Black 60%; areas Yellow 50%
-214: areas Black 30% or Black 35%
+214: areas Black 35%
+earlier 214: areas Black 30%
 301: lines Blue 100%; areas Blue 100% or Blue 50%
 304, 305, 306, 307, 308: lines Blue 100%
 313: points Blue 100%
@@ -226,15 +244,17 @@ specification: ISMTBOM 2022 = 2017
 
 
 # International Specification for Sprint Orienteering Maps, ISSprOM 2019-2, revision 6, January 2024, chapter 4
-# (https://www.orienteeringaustria.at/wp-content/uploads/2025/01/IOF-ISSprOM-2019-2-Revision-6-January-2024.pdf).
+# (https://www.orienteeringaustria.at/wp-content/uploads/2025/01/IOF-ISSprOM-2019-2-Revision-6-January-2024.pdf). Its errata
+# tell the colors of the earlier revisions, in which 105.1 is 105.
 specification: ISSprOM 2019-2 = Spr2019
-101, 102, 103, 104, 105.1, 107, 108: lines Brown 100%
+101, 102, 103, 104, 105, 105.1, 107, 108: lines Brown 100%
 109, 110, 111, 112, 113, 115: points Brown 100%
 201, 202: lines Black 100%
 203, 204, 205, 207, 208, 210: points Black 100%
 206: areas Black 100%
 213: points Black 100%; areas Yellow 50%
 214: areas Black 35%
+earlier 214: areas Black 30%
 301: lines Black 100%; areas Blue 100% or Blue 70%
 302: lines Blue 100%; areas Blue 30%
 303, 311, 312, 313: points Blue 100%
@@ -260,10 +280,12 @@ specification: ISSprOM 2019-2 = Spr2019
 501.3: points White; areas Brown 30% or Brown 50%
 505: lines Black 100%; fill Brown 30%
 509.1: lines Black 100%; fill White
+earlier 509.2: lines Black 50%
 512.3: lines White
 519, 522.1, 524, 525, 526, 527, 530, 531: points Black 100%
 520: lines Black 100%; areas Olive green
 521: lines Black 100%; areas Black 50%
+earlier 521: lines Black 100%; areas Black 60%
 522: lines Black 100%; areas Black 20%
 533: points Black 50%
 601: lines Black 100% or Blue 100%

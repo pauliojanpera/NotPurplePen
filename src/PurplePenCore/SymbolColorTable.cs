@@ -13,10 +13,12 @@ namespace PurplePen
     public sealed class SymbolColorTable
     {
         private const string ResourceName = "PurplePen.Resources.SymbolColors.txt";
+        private const string EarlierPrefix = "earlier ";
 
         private static readonly Lazy<IReadOnlyList<SymbolColorTable>> tables = new Lazy<IReadOnlyList<SymbolColorTable>>(ReadTables);
 
         private readonly Dictionary<string, SymbolColors> symbols = new Dictionary<string, SymbolColors>();
+        private readonly Dictionary<string, SymbolColors> earlierSymbols = new Dictionary<string, SymbolColors>();     // Those that earlier editions gave other colors.
         private readonly HashSet<string> addedNumbers = new HashSet<string>();      // The numbers that the table adds to the one that it includes.
 
         private SymbolColorTable(string name, string mapStandard)
@@ -37,12 +39,6 @@ namespace PurplePen
         // The map standard of the events whose maps can have the specification (CourseAppearance.mapStandard).
         public string MapStandard { get; }
 
-        // The IOF colors that the table names, each once.
-        public IEnumerable<IofColor> IofColors
-        {
-            get { return symbols.Values.SelectMany(symbol => symbol.All).Distinct(); }
-        }
-
         // The table that fits the symbol definitions of a map best, or null when the symbols follow no specification. The map
         // standard of the event decides between tables that fit equally. A table that includes another one is for the maps of
         // a discipline, which have most of the symbols that it adds.
@@ -58,13 +54,20 @@ namespace PurplePen
 
         // The IOF colors that the specification gives to what a palette color draws in the symbols of a definition: one, or
         // several of which it is one. None when the specification does not tell, and when it does not have the number of the
-        // symbol.
+        // symbol. A color of an earlier edition is one of them when the name of the palette color tells it.
         // symdef: the symbol definition.
         // color: the palette color.
-        public IReadOnlyCollection<IofColor> GetIofColors(SymDef symdef, SymColor color)
+        // named: the IOF color that the name of the palette color tells, or null.
+        public IReadOnlyCollection<IofColor> GetIofColors(SymDef symdef, SymColor color, IofColor named)
         {
-            SymbolColors symbol = FindSymbol(symdef, out bool _);
-            return (symbol != null) ? symbol.GetIofColors(symdef, color) : Array.Empty<IofColor>();
+            string number = FindNumber(symdef);
+            if (number == null)
+                return Array.Empty<IofColor>();
+
+            IReadOnlyCollection<IofColor> colors = symbols[number].GetIofColors(symdef, color);
+            SymbolColors earlier;
+            bool isOfEarlierEdition = earlierSymbols.TryGetValue(number, out earlier) && earlier.GetIofColors(symdef, color).Contains(named);
+            return isOfEarlierEdition ? colors.Append(named).Distinct().ToArray() : colors;
         }
 
         // How a symbol definition fits the table: more than 0 when its number is in the table and it draws areas, or points and
@@ -72,8 +75,8 @@ namespace PurplePen
         // table. A number of the specification with two parts tells more than its first part alone.
         private int GetFit(SymDef symdef)
         {
-            SymbolColors symbol = FindSymbol(symdef, out bool isExact);
-            return (symbol == null) ? 0 : !symbol.Fits(symdef) ? -1 : isExact ? 2 : 1;
+            string number = FindNumber(symdef);
+            return (number == null) ? 0 : !symbols[number].Fits(symdef) ? -1 : number.Contains('.') ? 2 : 1;
         }
 
         // The number of the symbols that the table adds to the one that it includes and that a map has.
@@ -82,15 +85,12 @@ namespace PurplePen
             return symdefs.SelectMany(symdef => GetNumbers(symdef.SymbolId)).Where(addedNumbers.Contains).Distinct().Count();
         }
 
-        // The symbol of the table whose number a symbol definition has, or null.
+        // The number of the table that a symbol definition has, or null.
         // symdef: the symbol definition.
-        // isExact: gets whether both parts of the number are those of the specification.
-        private SymbolColors FindSymbol(SymDef symdef, out bool isExact)
+        private string FindNumber(SymDef symdef)
         {
             string[] numbers = GetNumbers(symdef.SymbolId).Where(symbols.ContainsKey).ToArray();
-            string number = numbers.FirstOrDefault(candidate => symbols[candidate].Fits(symdef)) ?? numbers.LastOrDefault();
-            isExact = number != null && number.Contains('.');
-            return (number != null) ? symbols[number] : null;
+            return numbers.FirstOrDefault(number => symbols[number].Fits(symdef)) ?? numbers.LastOrDefault();
         }
 
         // The numbers of a specification that the number of a symbol definition can mean, the most exact first. The makers of
@@ -124,8 +124,15 @@ namespace PurplePen
                     }
                     else if (key == "include") {
                         isIncluding = true;
-                        foreach (KeyValuePair<string, SymbolColors> pair in read.First(table => table.Name == content).symbols)
+                        SymbolColorTable included = read.First(table => table.Name == content);
+                        foreach (KeyValuePair<string, SymbolColors> pair in included.symbols)
                             read[read.Count - 1].symbols.Add(pair.Key, pair.Value);
+                        foreach (KeyValuePair<string, SymbolColors> pair in included.earlierSymbols)
+                            read[read.Count - 1].earlierSymbols.Add(pair.Key, pair.Value);
+                    }
+                    else if (key.StartsWith(EarlierPrefix, StringComparison.Ordinal)) {
+                        foreach (string number in key.Substring(EarlierPrefix.Length).Split(", "))
+                            read[read.Count - 1].earlierSymbols[number] = SymbolColors.Read(content);
                     }
                     else {
                         SymbolColorTable table = read[read.Count - 1];
@@ -154,12 +161,6 @@ namespace PurplePen
             private IReadOnlyList<IofColor> fillOfLine = Array.Empty<IofColor>();
             private IReadOnlyList<IofColor> stripes = Array.Empty<IofColor>();
             private IReadOnlyList<IofColor> areas = Array.Empty<IofColor>();
-
-            // All the colors of the symbol.
-            public IEnumerable<IofColor> All
-            {
-                get { return points.Concat(lines).Concat(fillOfLine).Concat(stripes).Concat(areas); }
-            }
 
             // Read the colors of a symbol from their text: "lines Black 100%; fill Brown 30% or Brown 50%".
             public static SymbolColors Read(string text)
