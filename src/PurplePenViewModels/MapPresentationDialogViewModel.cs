@@ -184,15 +184,6 @@ namespace PurplePen.ViewModels
         /// <summary>Whether the presentation has the control descriptions that the courses place on the map.</summary>
         public bool HasControlDescriptions { get => Presentation.HasControlDescriptions; set => Change(Presentation with { HasControlDescriptions = value }); }
 
-        /// <summary>Whether the parts of a course with map exchanges are on one map in an export.</summary>
-        public bool HasMapExchangesOnOneMap { get => Presentation.HasMapExchangesOnOneMap; set => Change(Presentation with { HasMapExchangesOnOneMap = value }); }
-
-        /// <summary>Whether a print area larger than the page is cropped to it, and not divided into pages.</summary>
-        public bool CropsLargePrintArea { get => Presentation.CropsLargePrintArea; set => Change(Presentation with { CropsLargePrintArea = value }); }
-
-        /// <summary>Whether a page that is wider than it is tall is turned to portrait.</summary>
-        public bool TurnsWidePage { get => Presentation.TurnsWidePage; set => Change(Presentation with { TurnsWidePage = value }); }
-
         // Select the choice of a radio button. One that another radio button unchecks selects nothing.
         // isChecked: whether the radio button is checked.
         // changed: the presentation with the choice.

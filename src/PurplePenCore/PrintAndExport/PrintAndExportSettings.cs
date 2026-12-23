@@ -12,6 +12,9 @@ namespace PurplePen
     // the content of a presentation (MapPresentation).
     public sealed class ContentSettings
     {
+        // The courses.
+        public bool HasMapExchangesOnOneMap { get; set; }           // Are the parts of a course with map exchanges on one map?
+
         // The control descriptions.
         public CorePrintingCountKind DescriptionLayout { get; set; } = CorePrintingCountKind.OneDescription;
         public int DescriptionCount { get; set; } = 1;              // The least number for each course, in the layout DescriptionCount.
@@ -38,6 +41,8 @@ namespace PurplePen
 
         // The pages.
         public PrintingPaperSizeWithMargins Paper { get; set; }
+        public bool? CropsLargePrintArea { get; set; }              // Is a print area that is larger than the page cropped to it, or divided into pages?
+        public bool? TurnsWidePage { get; set; }                    // Is a page that is wider than it is tall turned to portrait?
 
         // The print job.
         public int? Copies { get; set; }

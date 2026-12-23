@@ -1,4 +1,3 @@
-using System.Drawing;
 using System.Text.Json.Serialization;
 
 namespace PurplePen
@@ -31,14 +30,11 @@ namespace PurplePen
         public static readonly MapPresentation PlatePrinting = new MapPresentation {
             Id = "plate-printing", Colorants = PresentationColorants.SpotColors
         };
+        public static readonly MapPresentation ProcessTones = new MapPresentation {
+            Id = "process-tones", Colorants = PresentationColorants.Cmyk
+        };
         public static readonly MapPresentation ScreenedLaserPrinting = new MapPresentation {
             Id = "screened-laser-printing", Colorants = PresentationColorants.Cmyk, Rasterizer = PresentationRasterizer.NotPurplePen
-        };
-        public static readonly MapPresentation PublishedImage = new MapPresentation {
-            Id = "published-image", Colorants = PresentationColorants.SpotColors, TurnsWidePage = true
-        };
-        public static readonly MapPresentation PublishedPdf = new MapPresentation {
-            Id = "published-pdf", Colorants = PresentationColorants.Cmyk
         };
 
         // The identifier of a presentation of the application, or null for one of the user.
@@ -78,21 +74,6 @@ namespace PurplePen
         // The content: the base map, and the control descriptions that the courses place on the map.
         public bool HasBaseMap { get; init; } = true;
         public bool HasControlDescriptions { get; init; } = true;
-
-        // Are the parts of a course with map exchanges on one map in an export? The map view shows the part that the user selects.
-        public bool HasMapExchangesOnOneMap { get; init; }
-
-        // The page: whether a print area larger than the page is cropped to it, or divided into pages, and whether a page that is
-        // wider than it is tall is turned to portrait.
-        public bool CropsLargePrintArea { get; init; } = true;
-        public bool TurnsWidePage { get; init; }
-
-        // Is a page turned a quarter turn clockwise to portrait?
-        // page: the page.
-        public bool IsTurned(RectangleF page)
-        {
-            return TurnsWidePage && page.Width > page.Height;
-        }
 
         [JsonIgnore]
         public string Key {

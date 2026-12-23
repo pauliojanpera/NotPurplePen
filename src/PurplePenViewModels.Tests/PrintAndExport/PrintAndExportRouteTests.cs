@@ -59,7 +59,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void RouteGetsTheChoicesOfTheUser([ValueSource(typeof(RouteCase), nameof(RouteCase.All))] RouteCase route, [Values] bool isChosen)
         {
-            DialogChoices? choices = isChosen ? new DialogChoices(openEvent, "files", Id<Course>.None, openEvent.FindCourse("Course 1"), openEvent.FindCourse("Relay")) : null;
+            DialogChoices? choices = isChosen ? new DialogChoices(openEvent, "files", Id<Course>.None, openEvent.FindCourse("Course 1"), openEvent.FindCourse("Relay")) { HasMapExchangesOnOneMap = true } : null;
             PrintAndExportRequest request = route.OpenDialog(openEvent, choices).CreateRequest();
 
             Assert.That((request.Route, request.Presentation), Is.EqualTo((route.Route, RouteTemplate.All.First(template => template.Id == route.Route && template.Content == request.Content).DrawsPresentation ? route.Presentation : null)));

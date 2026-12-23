@@ -21,6 +21,7 @@ namespace PurplePen
                 AllCourses = Courses.IsAllCourses,
                 VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
                 Presentation = Presentation,
+                PageChoices = PageChoices,
                 FileCreation = Settings.FileDivision.Value,
                 ShowProgressDialog = Request.ShowsProgress,
                 outputDirectory = OutputDirectory,
@@ -69,6 +70,7 @@ namespace PurplePen
                 AllCourses = Courses.IsAllCourses,
                 VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
                 Presentation = Presentation,
+                PageChoices = PageChoices,
                 FileCreation = Settings.FileDivision.Value,
                 ShowProgressDialog = Request.ShowsProgress,
                 outputDirectory = OutputDirectory,
@@ -126,6 +128,7 @@ namespace PurplePen
                 AllCourses = Courses.IsAllCourses,
                 VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
                 Presentation = Presentation,
+                PageChoices = PageChoices,
                 ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Tiff,
                 TargetDevice = TargetDevice,
                 WorldFile = Settings.WorldFile.Value,
@@ -158,12 +161,12 @@ namespace PurplePen
             if (!IsSeparatedTiff)
                 return base.Check();
 
-            MapPresentation presentation = Presentation;
+            CoursePageChoices pageChoices = PageChoices;
             DeviceProfile targetDevice = TargetDevice;
             IEnumerable<string> tooLarge = from designator in EnumeratePrintAreas()
                                            let courseView = CourseView.CreatePrintingCourseView(EventDB, designator)
                                            let page = Controller.GetCurrentPrintAreaRectangle(designator)
-                                           let ofCourse = ExportBitmap.DescribeTooLargeTiff(page, targetDevice, courseView.ScaleRatio, presentation.IsTurned(page))
+                                           let ofCourse = ExportBitmap.DescribeTooLargeTiff(page, targetDevice, courseView.ScaleRatio, pageChoices.IsTurned(page))
                                            where ofCourse != null
                                            select courseView.CourseNameAndPart + ": " + ofCourse;
             string note = ExportBitmap.DescribeOtherResolution(targetDevice) ?? tooLarge.FirstOrDefault();

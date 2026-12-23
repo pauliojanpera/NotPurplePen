@@ -134,6 +134,7 @@ namespace PurplePen
                 AllCourses = Courses.IsAllCourses,
                 VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
                 Presentation = Presentation,
+                PageChoices = PageChoices,
                 Count = Settings.Copies.Value,
                 PauseAfterCourseOrPart = Settings.PauseAfterCourse.Value,
             };

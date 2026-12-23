@@ -91,11 +91,6 @@ namespace PurplePen
             return (Format == PrintFormat.Svg && presentation.Colorants == PresentationColorants.SpotColors) ? MiscText.RouteTakesNoSpotColors : null;
         }
 
-        // Do the pages of the route have the paper of the print area? The page of an image is the print area itself.
-        public bool HasPaper {
-            get { return DestinationKind == PrintDestinationKind.Printer || Handoff == PrintHandoff.Vector; }
-        }
-
         // Can the pages of the route be drawn for the print preview?
         public bool HasPreview { get; private init; }
 
@@ -129,7 +124,7 @@ namespace PurplePen
         private static IEnumerable<RouteTemplate> CreatePrinterRoutes(string id, PrintFormat format, PrintHandoff handoff)
         {
             yield return new RouteTemplate(id, PrintContent.Courses, PrintDestinationKind.Printer, format, handoff,
-                controller => new RouteSettings { Copies = 1, PauseAfterCourse = false },
+                controller => new RouteSettings { CropsLargePrintArea = true, TurnsWidePage = false, Copies = 1, PauseAfterCourse = false },
                 context => new CoursePrintingExecutor(context)) {
                 HasPreview = true,
             };
@@ -149,7 +144,10 @@ namespace PurplePen
         private static IEnumerable<RouteTemplate> CreatePageFileRoutes()
         {
             yield return new RouteTemplate("pdf-file", PrintContent.Courses, PrintDestinationKind.File, PrintFormat.Pdf, PrintHandoff.Vector,
-                controller => new RouteSettings { FileDivision = CoursePdfSettings.PdfFileCreation.FilePerCourse, FileNamePrefix = "", MapContent = true },
+                controller => new RouteSettings {
+                    CropsLargePrintArea = true, TurnsWidePage = false,
+                    FileDivision = CoursePdfSettings.PdfFileCreation.FilePerCourse, FileNamePrefix = "", MapContent = true,
+                },
                 context => new CoursePdfExecutor(context)) {
                 HasPreview = true,
             };
@@ -165,17 +163,18 @@ namespace PurplePen
             };
             yield return new RouteTemplate("svg-file", PrintContent.Courses, PrintDestinationKind.File, PrintFormat.Svg, PrintHandoff.Vector,
                 controller => new RouteSettings {
+                    CropsLargePrintArea = true, TurnsWidePage = false,
                     FileDivision = CoursePdfSettings.PdfFileCreation.FilePerCourse, FileNamePrefix = "",
                     SvgBitmaps = SvgBitmapHandling.Embedded, SvgJpegQuality = 90, SvgIsCompressed = false,
                     SvgPatternsAsShapes = false, SvgUnionForm = false, MapContent = true,
                 },
                 context => new CourseSvgExecutor(context));
             yield return new RouteTemplate("separated-tiff-file", PrintContent.Courses, PrintDestinationKind.File, PrintFormat.SeparatedTiff, PrintHandoff.ReducedRaster,
-                controller => new RouteSettings { FileNamePrefix = "", PrefixIsEventFileName = false, WorldFile = false },
+                controller => new RouteSettings { TurnsWidePage = false, FileNamePrefix = "", PrefixIsEventFileName = false, WorldFile = false },
                 context => new CourseImageExecutor(context));
             yield return new RouteTemplate("image-file", PrintContent.Courses, PrintDestinationKind.File, PrintFormat.Image, PrintHandoff.Raster,
                 controller => new RouteSettings {
-                    FileNamePrefix = "", PrefixIsEventFileName = false,
+                    TurnsWidePage = false, FileNamePrefix = "", PrefixIsEventFileName = false,
                     ImageFormat = BitmapCreationSettings.BitmapKind.Png, ImageResolution = 200, ImageQuality = 80, WorldFile = false,
                 },
                 context => new CourseImageExecutor(context));

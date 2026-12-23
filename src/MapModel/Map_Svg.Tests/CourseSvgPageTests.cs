@@ -68,7 +68,7 @@ namespace Map_Svg.Tests
         // courses: the ids of the courses to export, 0 for the page of all controls.
         // lowerPurpleLayer: whether to draw the course in upper and lower purple.
         // file: the name of the file the page is written in.
-        // turnsWidePage: whether the presentation turns a page that is wider than it is tall to portrait.
+        // turnsWidePage: whether a page that is wider than it is tall is turned to portrait.
         private static TestCaseData Page(string name, string eventFile, MapType mapType, int[] courses, bool lowerPurpleLayer, string file, bool turnsWidePage = false)
         {
             return new TestCaseData(name, eventFile, mapType, courses, lowerPurpleLayer, file, turnsWidePage).SetName(name);
@@ -83,7 +83,7 @@ namespace Map_Svg.Tests
         // courses: the ids of the courses to export, 0 for the page of all controls.
         // lowerPurpleLayer: whether to draw the course in upper and lower purple.
         // file: the name of the file the page is written in.
-        // turnsWidePage: whether the presentation turns a page that is wider than it is tall to portrait.
+        // turnsWidePage: whether a page that is wider than it is tall is turned to portrait.
         [TestCaseSource(nameof(Pages))]
         public async Task AnExportedPageDrawsAsTheApplicationDrawsIt(string name, string eventFile, MapType mapType, int[] courses, bool lowerPurpleLayer, string file, bool turnsWidePage)
         {

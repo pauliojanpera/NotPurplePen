@@ -3138,7 +3138,7 @@ namespace PurplePen
             ScreenedView screenedView = null;
             if (presentation.Rasterizer == PresentationRasterizer.NotPurplePen) {
                 RectangleF page = GetCurrentPrintAreaRectangle(PrintAreaKind.OnePart);
-                screenedView = new ScreenedView(targetDevice, page, selectionMgr.ActiveCourseView.ScaleRatio, presentation.IsTurned(page));
+                screenedView = new ScreenedView(targetDevice, page, selectionMgr.ActiveCourseView.ScaleRatio);
             }
 
             bool changesDescriptions = presentation.HasControlDescriptions != Presentation.HasControlDescriptions;

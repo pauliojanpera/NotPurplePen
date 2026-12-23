@@ -23,7 +23,7 @@ namespace PurplePenViewModels.Tests
     public class PrintAndExportDialogPresetTests
     {
         // A presentation of the user, which the PDF, the SVG and the printer take.
-        private static readonly MapPresentation eveningMap = MapPresentation.PublishedPdf with { Id = null, Name = "Evening map", HasMapExchangesOnOneMap = true };
+        private static readonly MapPresentation eveningMap = MapPresentation.ProcessTones with { Id = null, Name = "Evening map" };
 
         private OpenEvent openEvent = null!;
         private PrintAndExportEventChoices eventChoices = null!;
@@ -51,7 +51,7 @@ namespace PurplePenViewModels.Tests
             openEvent.Messages.Clear();
             openEvent.Answer = null;
             openEvent.Printing = new StandInPrinting(printUsingPdf: true);
-            openEvent.Show(MapPresentation.PublishedPdf);
+            openEvent.Show(MapPresentation.ProcessTones);
             openEvent.Controller.SetMapColorIdentification(MapColorIdentification.None);
             eventChoices = new PrintAndExportEventChoices(openEvent.Controller.GetEventDB());
         }
@@ -66,14 +66,14 @@ namespace PurplePenViewModels.Tests
         [TestCaseSource(typeof(RouteCase), nameof(RouteCase.All))]
         public async Task PresetGivesTheSettingsOfItsChoices(RouteCase route)
         {
-            DialogChoices choices = new DialogChoices(openEvent, "files", Id<Course>.None, openEvent.FindCourse("Course 1"), openEvent.FindCourse("Relay"));
+            DialogChoices choices = new DialogChoices(openEvent, "files", Id<Course>.None, openEvent.FindCourse("Course 1"), openEvent.FindCourse("Relay")) { HasMapExchangesOnOneMap = true };
             PrintAndExportDialogViewModel dialog = route.OpenDialog(openEvent, choices);
             await SaveAsPresetAsync(dialog, "Saved");
             string settings = route.DescribeSettings(openEvent, choices);
             Assert.That(DescribeClassSettings(dialog), Is.EqualTo(settings), "the dialog has the preset with the same choices");
 
             Restart();
-            openEvent.Show(MapPresentation.PublishedPdf with { Colorants = PresentationColorants.Rgb });
+            openEvent.Show(MapPresentation.ProcessTones with { Colorants = PresentationColorants.Rgb });
             dialog = OpenDialog(null);
             dialog.SelectContent(route.Start.Content);
             FindPreset(dialog, "Saved").IsSelected = true;
@@ -227,11 +227,11 @@ namespace PurplePenViewModels.Tests
 
             IReadOnlyList<PrintAndExportOption> outputs = FindPreset(dialog, "Maps").Outputs;
             Assert.That(outputs.Select(output => output.Name.ToString()), Is.EqualTo(new[] {
-                "PrintAndExport_destination_Pdf · Presentation_published-pdf · PrintAndExport_eventFileFolder", "PrintAndExport_destination_Svg · Presentation_display · PrintAndExport_eventFileFolder",
+                "PrintAndExport_destination_Pdf · Presentation_process-tones · PrintAndExport_eventFileFolder", "PrintAndExport_destination_Svg · Presentation_display · PrintAndExport_eventFileFolder",
             }));
             Assert.That(outputs.Select(output => output.IsSelected), Is.EqualTo(new[] { false, true }));
             outputs[0].IsSelected = true;
-            Assert.That((dialog.Route.Id, dialog.ContentTab.PresentationName.Key), Is.EqualTo(("pdf-file", "Presentation_published-pdf")));
+            Assert.That((dialog.Route.Id, dialog.ContentTab.PresentationName.Key), Is.EqualTo(("pdf-file", "Presentation_process-tones")));
             Assert.That(FindPreset(dialog, "Maps").Outputs, Is.SameAs(outputs), "the buttons stay while the user clicks them");
             Assert.That(dialog.PreviewCommand.CanExecute(null), Is.True);
             dialog.FilesTab.Subfolder = "maps";
@@ -311,10 +311,10 @@ namespace PurplePenViewModels.Tests
             string targetFolder = Path.Combine(Path.GetDirectoryName(openEvent.Folder)!, "Print", "System");
             BitmapCreationSettings images = new BitmapCreationSettings {
                 CourseIds = courses.CourseIds, VariationChoicesPerCourse = courses.VariationChoicesPerCourse, ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Jpeg, Dpi = 600,
-                Presentation = MapPresentation.PublishedImage, Quality = 95, outputDirectory = targetFolder, filePrefix = "",
+                Presentation = MapPresentation.PlatePrinting, PageChoices = new CoursePageChoices { TurnsWidePage = true }, Quality = 95, outputDirectory = targetFolder, filePrefix = "",
             };
             CoursePdfSettings pdf = new CoursePdfSettings {
-                CourseIds = courses.CourseIds, VariationChoicesPerCourse = courses.VariationChoicesPerCourse, Presentation = MapPresentation.PublishedPdf,
+                CourseIds = courses.CourseIds, VariationChoicesPerCourse = courses.VariationChoicesPerCourse, Presentation = MapPresentation.ProcessTones,
                 outputDirectory = Path.Combine(targetFolder, "GRC"), filePrefix = "",
             };
             Assert.That(settings, Is.EqualTo(new[] { SettingsDescription.Of(images), SettingsDescription.Of(pdf) }));
@@ -370,7 +370,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void PresetNeedsASavedPresentation()
         {
-            openEvent.Show(MapPresentation.PublishedPdf with { HasControlDescriptions = false });
+            openEvent.Show(MapPresentation.ProcessTones with { HasControlDescriptions = false });
             PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CoursePdf);
             Assert.That((dialog.DestinationTab.HasSavedPresentation, dialog.DestinationTab.SaveAsPresetCommand.CanExecute(null)), Is.EqualTo((false, false)));
             Assert.That(dialog.RunCommand.CanExecute(null), Is.True, "the export takes the changes");
@@ -387,7 +387,7 @@ namespace PurplePenViewModels.Tests
         public void PresetTellsWhyItsPresentationCannotBeMade()
         {
             WritePreset("Lost", "pdf-file", new RouteSettings(), eveningMap);
-            OpenEvent.Save(MapPresentation.PublishedPdf with { Rasterizer = PresentationRasterizer.NotPurplePen });
+            OpenEvent.Save(MapPresentation.ProcessTones with { Rasterizer = PresentationRasterizer.NotPurplePen });
 
             PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.Publish);
             Assert.That(FindPreset(dialog, "Lost").Obstacle, Is.EqualTo(new TextReference("PrintAndExport_nameOf", new TextReference("PrintAndExport_destination_Pdf"), string.Format(MiscText.PresentationIsMissing, "Evening map"))));
@@ -408,7 +408,7 @@ namespace PurplePenViewModels.Tests
             openEvent.Show(inIofColors);
             PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CoursePdf);
             await SaveAsPresetAsync(dialog, "Race day");
-            openEvent.Show(MapPresentation.PublishedPdf);
+            openEvent.Show(MapPresentation.ProcessTones);
             dialog = OpenDialog(PrintAndExportStart.CourseSvg);
             await AddToPresetAsync(dialog, "Race day");
             dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
@@ -687,7 +687,7 @@ namespace PurplePenViewModels.Tests
         }
 
         // Writes a preset with one output of the courses into the user settings.
-        // presentation: the presentation of the output, or null for PublishedPdf, which a route that draws none leaves out.
+        // presentation: the presentation of the output, or null for ProcessTones, which a route that draws none leaves out.
         private void WritePreset(string name, string route, RouteSettings settings, MapPresentation? presentation = null)
         {
             PrintRoute printRoute = openEvent.CreateRunner().FindRoutes(PrintContent.Courses).Single(candidate => candidate.Id == route);
@@ -696,7 +696,7 @@ namespace PurplePenViewModels.Tests
                 Name = name,
                 Outputs = new[] {
                     new RouteUse {
-                        Content = PrintContent.Courses, ContentSettings = new ContentSettings(), Presentation = (presentation ?? MapPresentation.PublishedPdf).Key,
+                        Content = PrintContent.Courses, ContentSettings = new ContentSettings(), Presentation = (presentation ?? MapPresentation.ProcessTones).Key,
                         Destination = printRoute.Destination.Id, Route = route, Settings = settings,
                     },
                 },

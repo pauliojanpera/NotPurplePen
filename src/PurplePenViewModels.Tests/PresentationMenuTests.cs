@@ -22,7 +22,7 @@ namespace PurplePenViewModels.Tests
     [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
     public class PresentationMenuTests
     {
-        private static readonly MapPresentation eveningMap = MapPresentation.PublishedPdf with { Id = null, Name = "Evening map", HasBaseMap = false };
+        private static readonly MapPresentation eveningMap = MapPresentation.ProcessTones with { Id = null, Name = "Evening map", HasBaseMap = false };
 
         private UserSettingsOfTest settings = null!;
         private StandInDialogService dialogs = null!;
@@ -36,7 +36,7 @@ namespace PurplePenViewModels.Tests
             settings = new UserSettingsOfTest();
             dialogs = new StandInDialogService();
             Services.RegisterServiceProvider(new StandInServices(dialogs));
-            await StartAsync(isLandscape: false);
+            await StartAsync();
         }
 
         /// <summary>Puts the user settings of the other tests back.</summary>
@@ -55,7 +55,7 @@ namespace PurplePenViewModels.Tests
         public async Task MapViewShowsTheSelectedPresentationAlsoAtTheNextStart()
         {
             MapPresentation[] ofTheApplication = {
-                MapPresentation.Display, MapPresentation.PlatePrinting, MapPresentation.ScreenedLaserPrinting, MapPresentation.PublishedImage, MapPresentation.PublishedPdf
+                MapPresentation.Display, MapPresentation.PlatePrinting, MapPresentation.ProcessTones, MapPresentation.ScreenedLaserPrinting
             };
             Assert.That(viewModel.PresentationItems.Select(item => item.Presentation), Is.EqualTo(ofTheApplication));
             Assert.That(viewModel.PresentationItems.Select(item => item.Name.Key), Is.EqualTo(ofTheApplication.Select(presentation => "Presentation_" + presentation.Id)));
@@ -87,9 +87,9 @@ namespace PurplePenViewModels.Tests
                 Assert.That(viewModel.AddDescriptionsCommand.CanExecute(null), Is.True, item.Presentation.Id);
             }
 
-            Select(MapPresentation.PublishedPdf with { HasControlDescriptions = false });
+            Select(MapPresentation.ProcessTones with { HasControlDescriptions = false });
             Assert.That(viewModel.AddDescriptionsCommand.CanExecute(null), Is.False);
-            Select(MapPresentation.PublishedPdf);
+            Select(MapPresentation.ProcessTones);
             Assert.That(viewModel.AddDescriptionsCommand.CanExecute(null), Is.True);
         }
 
@@ -105,30 +105,16 @@ namespace PurplePenViewModels.Tests
             Select(MapPresentation.ScreenedLaserPrinting);
             RectangleF page = controller.GetCurrentPrintAreaRectangle(PrintAreaKind.OnePart);
             Assert.That(page.Width, Is.EqualTo(827 * 0.254F * 10000 / 15000).Within(0.01));
-            Assert.That(ShownBits, Is.EqualTo(new ScreenedView(device, page, 10000F / 15000F, false)));
+            Assert.That(ShownBits, Is.EqualTo(new ScreenedView(device, page, 10000F / 15000F)));
 
             controller.ChangeAllControlsProperties(5000, DescriptionKind.Symbols);
             viewModel.UpdateStateOnIdle();
             RectangleF changedPage = controller.GetCurrentPrintAreaRectangle(PrintAreaKind.OnePart);
             Assert.That(changedPage.Width, Is.EqualTo(page.Width / 2).Within(0.01));
-            Assert.That(ShownBits, Is.EqualTo(new ScreenedView(device, changedPage, 5000F / 15000F, false)));
+            Assert.That(ShownBits, Is.EqualTo(new ScreenedView(device, changedPage, 5000F / 15000F)));
 
             Select(MapPresentation.PlatePrinting);
             Assert.That(ShownBits, Is.Null);
-        }
-
-        /// <summary>The bits are those of a page that is turned to portrait when the presentation turns a wide page and the page is wide.</summary>
-        /// <param name="isLandscape">Whether the page is wide.</param>
-        [Test]
-        public async Task ScreenedViewHasTheBitsOfATurnedPage([Values] bool isLandscape)
-        {
-            controller.Dispose();
-            await StartAsync(isLandscape);
-            foreach (bool turnsWidePage in new[] { false, true }) {
-                Select(MapPresentation.ScreenedLaserPrinting with { TurnsWidePage = turnsWidePage });
-                Assert.That(ShownBits!.Page.Width > ShownBits.Page.Height, Is.EqualTo(isLandscape));
-                Assert.That(ShownBits.IsTurned, Is.EqualTo(turnsWidePage && isLandscape));
-            }
         }
 
         /// <summary>
@@ -161,8 +147,7 @@ namespace PurplePenViewModels.Tests
         private ScreenedView? ShownBits => viewModel.MapDisplay!.Drawing.ScreenedView;
 
         // Start the application on a new event without a map.
-        // isLandscape: whether the page of the event is wide.
-        private async Task StartAsync(bool isLandscape)
+        private async Task StartAsync()
         {
             viewModel = new MainWindowViewModel();
             controller = new Controller(viewModel);
@@ -176,7 +161,7 @@ namespace PurplePenViewModels.Tests
                 descriptionStandard = "2018",
                 mapStandard = "2017",
                 blend = PurpleColorBlend.Blend,
-                printArea = new PrintArea { autoPrintArea = true, restrictToPageSize = true, pageWidth = 827, pageHeight = 1169, pageLandscape = isLandscape },
+                printArea = new PrintArea { autoPrintArea = true, restrictToPageSize = true, pageWidth = 827, pageHeight = 1169 },
             }), Is.True);
             viewModel.UpdateStateOnIdle();
         }
@@ -187,7 +172,7 @@ namespace PurplePenViewModels.Tests
             UserSettings.Current.Save();
             controller.Dispose();
             settings.Read();
-            await StartAsync(isLandscape: false);
+            await StartAsync();
         }
 
         // Select a presentation in the submenu.

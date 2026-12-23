@@ -65,10 +65,10 @@ namespace PurplePen
                 Id = PublishId,
                 HasAllControls = true,
                 Outputs = new[] {
-                    CreateOutput(MapPresentation.PublishedImage, PrintFormat.Image, "image-file", new RouteSettings {
-                        ImageFormat = BitmapCreationSettings.BitmapKind.Jpeg, ImageResolution = 600, ImageQuality = 95,
+                    CreateOutput(MapPresentation.PlatePrinting, PrintFormat.Image, "image-file", new RouteSettings {
+                        TurnsWidePage = true, ImageFormat = BitmapCreationSettings.BitmapKind.Jpeg, ImageResolution = 600, ImageQuality = 95,
                     }),
-                    CreateOutput(MapPresentation.PublishedPdf, PrintFormat.Pdf, "pdf-file", new RouteSettings {
+                    CreateOutput(MapPresentation.ProcessTones, PrintFormat.Pdf, "pdf-file", new RouteSettings {
                         FileDivision = CoursePdfSettings.PdfFileCreation.FilePerCourse, HasEventSubfolder = true,
                     }),
                 },

@@ -55,10 +55,10 @@ namespace PurplePenViewModels.Tests
 
         // Presentations of the application, and some of the user: one in IOF colors, and those that leave out a part of the content.
         private static IEnumerable<MapPresentation> Presentations => new[] {
-            MapPresentation.Display, MapPresentation.PlatePrinting, MapPresentation.PublishedImage, MapPresentation.PublishedPdf,
-            MapPresentation.PublishedPdf with { Id = null, Name = "In IOF colors", MapColors = PresentationMapColors.IofColors },
-            MapPresentation.PublishedImage with { Id = null, Name = "Without the base map", HasBaseMap = false },
-            MapPresentation.PublishedImage with { Id = null, Name = "Without the control descriptions", HasControlDescriptions = false },
+            MapPresentation.Display, MapPresentation.PlatePrinting, MapPresentation.ProcessTones,
+            MapPresentation.ProcessTones with { Id = null, Name = "In IOF colors", MapColors = PresentationMapColors.IofColors },
+            MapPresentation.PlatePrinting with { Id = null, Name = "Without the base map", HasBaseMap = false },
+            MapPresentation.PlatePrinting with { Id = null, Name = "Without the control descriptions", HasControlDescriptions = false },
         };
 
         // The routes that draw pages in colors, each with each presentation with the whole content that it can draw.
@@ -70,23 +70,24 @@ namespace PurplePenViewModels.Tests
             select new TestCaseData(template.Id, presentation).SetArgDisplayNames(template.Id, presentation.Id ?? presentation.Name);
 
         /// <summary>
-        /// An image has the pixels that the map view draws of the same area at the same resolution, also when the presentation turns the
-        /// page to portrait, and when it has no base map or no control descriptions.
+        /// An image has the pixels that the map view draws of the same area at the same resolution, also when the export turns the wide page to
+        /// portrait, and when the presentation has no base map or no control descriptions.
         /// </summary>
         /// <param name="presentation">The presentation.</param>
         /// <param name="course">The name of the course.</param>
+        /// <param name="turnsWidePage">Whether the export turns a wide page.</param>
         [Test]
-        public async Task ImageHasThePixelsOfTheView([ValueSource(nameof(Presentations))] MapPresentation presentation, [Values("Course 1", "Course 2")] string course)
+        public async Task ImageHasThePixelsOfTheView([ValueSource(nameof(Presentations))] MapPresentation presentation, [Values("Course 1", "Course 2")] string course, [Values] bool turnsWidePage)
         {
             Show(presentation, course);
-            using SKBitmap image = SKBitmap.Decode((await RunAsync("image-file", course, new RouteSettings { ImageResolution = Dpi })).Single());
+            using SKBitmap image = SKBitmap.Decode((await RunAsync("image-file", course, new RouteSettings { ImageResolution = Dpi, TurnsWidePage = turnsWidePage })).Single());
 
             RectangleF page = GetPage(course);
             bool isWide = course == "Course 2";
             Assert.That(page.Width > page.Height, Is.EqualTo(isWide));
-            Assert.That(image.Width > image.Height, Is.EqualTo(isWide && !presentation.TurnsWidePage));
+            Assert.That(image.Width > image.Height, Is.EqualTo(isWide && !turnsWidePage));
 
-            Matrix mapToPixels = CreateMapToPixels(course, Dpi, presentation.IsTurned(page));
+            Matrix mapToPixels = CreateMapToPixels(course, Dpi, isWide && turnsWidePage);
             SKColor[] view = Draw(Shown, mapToPixels, image.Info.Size);
             Assert.That(view.Distinct().Count(), Is.GreaterThan(100), "the map view shows a map or a course");
             Assert.That(image.Pixels.Zip(view).Count(pair => pair.First != pair.Second), Is.Zero);
@@ -158,7 +159,7 @@ namespace PurplePenViewModels.Tests
         public async Task CourseWithoutTheBaseMapHasThePurpleOfTheMap()
         {
             const int dpiOfView = 300;      // The lines of the course are some pixels wide.
-            MapPresentation presentation = MapPresentation.PublishedPdf with { HasBaseMap = false, HasControlDescriptions = false };
+            MapPresentation presentation = MapPresentation.ProcessTones with { HasBaseMap = false, HasControlDescriptions = false };
             FindPurple.GetMapPurpleColor(Show(presentation, "Course 1"), openEvent.Controller.GetCourseAppearance()).GetCMYK(out float cyan, out float magenta, out float yellow, out float black);
             CmykColor purple = CmykColor.FromCmyk(cyan, magenta, yellow, black);
             Color color = PaperColorConverter.Instance.ToColor(purple);
@@ -175,7 +176,7 @@ namespace PurplePenViewModels.Tests
         public async Task PublishingHasTheColorsOfItsPresentations()
         {
             UseMapWithInks();
-            SKColor[] inksOfImage = StripedMap.DrawInks(Show(MapPresentation.PublishedImage, "Course 1"));
+            SKColor[] inksOfImage = StripedMap.DrawInks(Show(MapPresentation.PlatePrinting, "Course 1"));
             Show(MapPresentation.Display, "Course 1");
             PrintAndExportDialogViewModel dialog = openEvent.OpenDialog(PrintAndExportStart.Publish);
             dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
@@ -190,16 +191,15 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The parts of a course with a map exchange go out on one page when the presentation has them on one map, and otherwise each on its own.
+        /// The parts of a course with a map exchange go out on one page when the user selects one map for them, and otherwise each on its own.
         /// </summary>
         /// <param name="route">The route.</param>
         /// <param name="isOnOneMap">Whether the parts are on one map.</param>
         [Test]
-        public async Task PresentationTellsWhetherMapExchangesAreOnOneMap([Values("system-raster", "pdf-file", "svg-file", "image-file", "separated-tiff-file")] string route, [Values] bool isOnOneMap)
+        public async Task MapExchangesAreOnOneMapWhenTheUserSelectsIt([Values("system-raster", "pdf-file", "svg-file", "image-file", "separated-tiff-file")] string route, [Values] bool isOnOneMap)
         {
-            MapPresentation presentation = ((route == "separated-tiff-file") ? MapPresentation.ScreenedLaserPrinting : MapPresentation.PublishedPdf) with { HasMapExchangesOnOneMap = isOnOneMap };
-            Show(presentation, "Exchg");
-            IReadOnlyList<string> files = await RunAsync(route, "Exchg", new RouteSettings { ImageResolution = 40 });
+            Show((route == "separated-tiff-file") ? MapPresentation.ScreenedLaserPrinting : MapPresentation.ProcessTones, "Exchg");
+            IReadOnlyList<string> files = await RunAsync(route, "Exchg", new RouteSettings { ImageResolution = 40 }, new ContentSettings { HasMapExchangesOnOneMap = isOnOneMap });
             int pages = route switch {
                 "system-raster" => CountPages(openEvent.Printing!.Pdf!),
                 "pdf-file" => CountPages(File.ReadAllBytes(files.Single())),
@@ -216,22 +216,21 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// A presentation that turns a wide page gives a print, a PDF and an SVG a portrait page, whose drawing is that of the wide page after a
-        /// quarter turn clockwise. A tall page stays as it is.
+        /// A print, a PDF and an SVG that turn a wide page have a portrait page, whose drawing is that of the wide page after a quarter turn
+        /// clockwise. A tall page stays as it is.
         /// </summary>
         [Test]
         public async Task WidePageIsTurnedClockwise()
         {
             const int width = 3, height = 2;
             SetPage("Course 1", width, height);
-            MapPresentation presentation = MapPresentation.PublishedPdf, turned = presentation with { TurnsWidePage = true };
+            RouteSettings turning = new RouteSettings { TurnsWidePage = true };
+            Show(MapPresentation.ProcessTones, "Course 1");
 
             // The raster of the print. The edges of the shapes can move by a part of a pixel.
-            Show(presentation, "Course 1");
             await RunAsync("system-raster", "Course 1");
             SKColor[] wide = ReadPrintedRaster();
-            Show(turned, "Course 1");
-            await RunAsync("system-raster", "Course 1");
+            await RunAsync("system-raster", "Course 1", turning);
             Size size = new Size(width * 600, height * 600);
             Assert.That(ReadPageSize(openEvent.Printing!.Pdf!), Is.EqualTo((height, width)));
             SKColor[] turnedBack = new SKColor[wide.Length], portrait = ReadPrintedRaster();
@@ -242,28 +241,25 @@ namespace PurplePenViewModels.Tests
             Assert.That(GetDifferentShare(GetMeanColors(turnedBack, size, 12), GetMeanColors(wide, size, 12)), Is.LessThan(0.001));
 
             // The points of the paths of the PDF, in points of the page from its bottom left corner.
-            PointF[] ofWide = await ExportPointsOfPdfAsync(presentation), ofTurned = await ExportPointsOfPdfAsync(turned);
+            PointF[] ofWide = await ExportPointsOfPdfAsync(null), ofTurned = await ExportPointsOfPdfAsync(turning);
             Assert.That(ofWide, Has.Length.GreaterThan(1000));
             Assert.That(ofTurned, Has.Length.EqualTo(ofWide.Length));
             Assert.That(ofTurned.Zip(ofWide.Select(point => new PointF(point.Y, 72 * width - point.X))).Max(pair => Math.Max(Math.Abs(pair.First.X - pair.Second.X), Math.Abs(pair.First.Y - pair.Second.Y))), Is.LessThan(0.05));
 
             // The size of the SVG. CourseSvgPageTests draws a turned page.
-            foreach ((MapPresentation exported, string sizeOfSvg) in new[] { (presentation, "76.2mm 50.8mm"), (turned, "50.8mm 76.2mm") }) {
-                Show(exported, "Course 1");
-                XElement svg = XElement.Load((await RunAsync("svg-file", "Course 1")).Single());
+            foreach ((RouteSettings? settings, string sizeOfSvg) in new[] { (null, "76.2mm 50.8mm"), (turning, "50.8mm 76.2mm") }) {
+                XElement svg = XElement.Load((await RunAsync("svg-file", "Course 1", settings)).Single());
                 Assert.That((string?)svg.Attribute("width") + " " + (string?)svg.Attribute("height"), Is.EqualTo(sizeOfSvg));
             }
 
             SetPage("Course 1", height, width);
-            Show(turned, "Course 1");
-            await RunAsync("system-raster", "Course 1");
+            await RunAsync("system-raster", "Course 1", turning);
             Assert.That(ReadPageSize(openEvent.Printing.Pdf!), Is.EqualTo((height, width)), "a tall page");
 
-            async Task<PointF[]> ExportPointsOfPdfAsync(MapPresentation presentation)
+            async Task<PointF[]> ExportPointsOfPdfAsync(RouteSettings? settings)
             {
-                Show(presentation, "Course 1");
-                string file = (await RunAsync("pdf-file", "Course 1")).Single();
-                Assert.That(ReadPageSize(File.ReadAllBytes(file)), Is.EqualTo((presentation == turned) ? (height, width) : (width, height)));
+                string file = (await RunAsync("pdf-file", "Course 1", settings)).Single();
+                Assert.That(ReadPageSize(File.ReadAllBytes(file)), Is.EqualTo((settings == turning) ? (height, width) : (width, height)));
                 const int cornersOfTheClip = 4;     // The first path is the clip of the page, which begins at the top left corner of each page.
                 return PdfFileContent.ReadPathPoints(file).Skip(cornersOfTheClip).ToArray();
             }
@@ -361,9 +357,10 @@ namespace PurplePenViewModels.Tests
         // Prints or exports the presentation that the map view shows of a course, and returns the files.
         // route: the identifier of the route.
         // settings: the settings of the route that are not its defaults, or null.
-        private Task<IReadOnlyList<string>> RunAsync(string route, string course, RouteSettings? settings = null)
+        // contentSettings: the choices of the content, or null for those that it has at first.
+        private Task<IReadOnlyList<string>> RunAsync(string route, string course, RouteSettings? settings = null, ContentSettings? contentSettings = null)
         {
-            return openEvent.RunAsync(openEvent.CreateRequest(route, openEvent.Controller.Presentation, settings, course));
+            return openEvent.RunAsync(openEvent.CreateRequest(route, openEvent.Controller.Presentation, settings, course, contentSettings: contentSettings));
         }
 
         // Draws a map display into an image, and returns the pixels.

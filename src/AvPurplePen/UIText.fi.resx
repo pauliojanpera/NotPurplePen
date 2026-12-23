@@ -1733,14 +1733,11 @@
   <data name="Presentation_plate-printing" xml:space="preserve">
     <value>Levypaino</value>
   </data>
+  <data name="Presentation_process-tones" xml:space="preserve">
+    <value>Prosessisävyt</value>
+  </data>
   <data name="Presentation_screened-laser-printing" xml:space="preserve">
     <value>Typistetty lasertulostus</value>
-  </data>
-  <data name="Presentation_published-image" xml:space="preserve">
-    <value>Julkaisu: JPEG</value>
-  </data>
-  <data name="Presentation_published-pdf" xml:space="preserve">
-    <value>Julkaisu: PDF</value>
   </data>
   <data name="MainFrame_colorantsMenu_Text" xml:space="preserve">
     <value>Väriaineet</value>
@@ -4002,6 +3999,12 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_turnedPage" xml:space="preserve">
     <value>Leveät sivut pystyyn</value>
   </data>
+  <data name="PrintAndExport_turnWidePageCheckBox" xml:space="preserve">
+    <value>Käännä leveä sivu pystyyn</value>
+  </data>
+  <data name="PrintAndExport_pageOfPrintArea" xml:space="preserve">
+    <value>Tulostusalueen mukaan</value>
+  </data>
   <data name="PrintAndExport_oneCopy" xml:space="preserve">
     <value>1 kappale</value>
   </data>
@@ -4112,12 +4115,6 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="PrintAndExport_presentationInfo" xml:space="preserve">
     <value>Esitystapa näkyy kartassa. Se valitaan ja sitä muokataan Näytä-valikon kohdassa Esitystapa.</value>
-  </data>
-  <data name="PrintAndExport_croppedPrintArea" xml:space="preserve">
-    <value>Suuri tulostusalue rajattu yhdelle sivulle</value>
-  </data>
-  <data name="PrintAndExport_dividedPrintArea" xml:space="preserve">
-    <value>Suuri tulostusalue jaettu sivuille</value>
   </data>
   <data name="PrintAndExport_unsavedPresentation" xml:space="preserve">
     <value>Kartassa näkyy esitystavan muutoksia, joita ei ole tallennettu. Tallenna ne ennen esiasetusta.</value>
@@ -4340,18 +4337,6 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="MapPresentationDialog_controlDescriptionsCheckBox_Text" xml:space="preserve">
     <value>Rastinmääritteet</value>
-  </data>
-  <data name="MapPresentationDialog_mapExchangesCheckBox_Text" xml:space="preserve">
-    <value>Kartanvaihdot yhdellä kartalla</value>
-  </data>
-  <data name="MapPresentationDialog_pageLabel_Text" xml:space="preserve">
-    <value>Sivu:</value>
-  </data>
-  <data name="MapPresentationDialog_cropLargePrintAreaCheckBox_Text" xml:space="preserve">
-    <value>Rajaa suuri tulostusalue yhdelle sivulle</value>
-  </data>
-  <data name="MapPresentationDialog_turnWidePageCheckBox_Text" xml:space="preserve">
-    <value>Käännä leveä sivu pystyyn</value>
   </data>
   <data name="MapPresentationDialog_saveButton_Text" xml:space="preserve">
     <value>Tallenna</value>

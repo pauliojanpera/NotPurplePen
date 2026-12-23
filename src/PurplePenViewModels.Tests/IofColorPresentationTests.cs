@@ -61,7 +61,7 @@ namespace PurplePenViewModels.Tests
         // The presentations in IOF colors that a file can have, with each shade table.
         private static IEnumerable<MapPresentation> Presentations =>
             from shadeTable in ShadeTable.All
-            from presentation in new[] { MapPresentation.Display, MapPresentation.PublishedPdf with { Colorants = PresentationColorants.Rgb }, MapPresentation.PublishedPdf }
+            from presentation in new[] { MapPresentation.Display, MapPresentation.ProcessTones with { Colorants = PresentationColorants.Rgb }, MapPresentation.ProcessTones }
             select presentation with { MapColors = PresentationMapColors.IofColors, ShadeTableId = shadeTable.Id };
 
         /// <summary>

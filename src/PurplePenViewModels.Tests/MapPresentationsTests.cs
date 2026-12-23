@@ -19,10 +19,10 @@ namespace PurplePenViewModels.Tests
     public class MapPresentationsTests
     {
         private static readonly string[] keysOfTheApplication = {
-            "application:display", "application:plate-printing", "application:screened-laser-printing", "application:published-image", "application:published-pdf"
+            "application:display", "application:plate-printing", "application:process-tones", "application:screened-laser-printing"
         };
 
-        private static readonly MapPresentation eveningMap = MapPresentation.PublishedPdf with { Id = null, Name = "Evening map", HasBaseMap = false, TurnsWidePage = true };
+        private static readonly MapPresentation eveningMap = MapPresentation.ProcessTones with { Id = null, Name = "Evening map", HasBaseMap = false };
 
         // A presentation with an AM screen for the lines, an array of thresholds for the areas, and screens of their own for two IOF colors.
         private static readonly MapPresentation mapWithMethods = MapPresentation.ScreenedLaserPrinting with {
@@ -86,7 +86,7 @@ namespace PurplePenViewModels.Tests
         {
             UserSettings settings = new UserSettings();
             MapPresentations presentations = MapPresentations.ReadFrom(settings);
-            presentations.Save(MapPresentation.ScreenedLaserPrinting with { TurnsWidePage = true });
+            presentations.Save(MapPresentation.ScreenedLaserPrinting with { HasBaseMap = false });
             presentations.WriteTo(settings);
 
             JsonNode node = settings.MapPresentations[0]!;
@@ -121,6 +121,26 @@ namespace PurplePenViewModels.Tests
 
             Assert.That(presentations.All.Select(presentation => presentation.Key), Is.EqualTo(keysOfTheApplication.Append("user:Evening map")));
             Assert.That(JsonNode.DeepEquals(settings.MapPresentations[0], JsonNode.Parse(unreadable)), Is.True);
+        }
+
+        /// <summary>
+        /// A presentation that has choices of the pages, which an earlier version saved in it, is read without them. One of the application that
+        /// there is no longer does not show, and the display takes its place in the map view.
+        /// </summary>
+        [Test]
+        public void PresentationOfAnEarlierVersionIsReadWithoutTheChoicesOfThePages()
+        {
+            const string pages = "\"HasMapExchangesOnOneMap\": true, \"CropsLargePrintArea\": false, \"TurnsWidePage\": true";
+            UserSettings settings = new UserSettings {
+                MapPresentations = new JsonArray(JsonNode.Parse("{ \"Name\": \"Evening map\", \"Colorants\": \"cmyk\", \"HasBaseMap\": false, " + pages + " }"),
+                                                 JsonNode.Parse("{ \"Id\": \"published-pdf\", \"Colorants\": \"cmyk\", " + pages + " }")),
+                SelectedMapPresentation = "application:published-pdf",
+            };
+            MapPresentations presentations = MapPresentations.ReadFrom(settings);
+
+            Assert.That(presentations.All.Select(presentation => presentation.Key), Is.EqualTo(keysOfTheApplication.Append("user:Evening map")));
+            Assert.That(presentations.All.Last(), Is.EqualTo(eveningMap));
+            Assert.That(presentations.Selected, Is.EqualTo(MapPresentation.Display));
         }
 
         // The presentations after a restart, which reads the user settings from their file.

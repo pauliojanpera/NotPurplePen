@@ -198,11 +198,12 @@ namespace PurplePenViewModels.Tests
         /// <param name="settings">The settings of the route that are not its defaults, or null.</param>
         /// <param name="course">The name of the course.</param>
         /// <param name="content">The content.</param>
-        public PrintAndExportRequest CreateRequest(string route, MapPresentation presentation, RouteSettings? settings = null, string course = "Course 1", PrintContent content = PrintContent.Courses)
+        public PrintAndExportRequest CreateRequest(string route, MapPresentation presentation, RouteSettings? settings = null, string course = "Course 1", PrintContent content = PrintContent.Courses, ContentSettings? contentSettings = null)
         {
             PrintRoute printRoute = CreateRunner().FindRoutes(content).Single(candidate => candidate.Id == route);
             return new PrintAndExportRequest {
                 Content = content,
+                ContentSettings = contentSettings ?? new ContentSettings(),
                 Courses = CourseSelection.Of(Controller.GetEventDB(), new[] { FindCourse(course) }),
                 Presentation = printRoute.Template.DrawsPresentation ? presentation : null,
                 Destination = printRoute.Destination.Id,

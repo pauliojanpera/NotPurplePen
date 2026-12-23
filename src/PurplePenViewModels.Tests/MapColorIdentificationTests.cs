@@ -309,10 +309,10 @@ namespace PurplePenViewModels.Tests
 
         // Exports the course Course 1 into a folder of the route, and returns the path of the file.
         // route: the identifier of the route.
-        // presentation: the presentation, or null for PublishedPdf.
+        // presentation: the presentation, or null for ProcessTones.
         private async Task<string> ExportAsync(string route, MapPresentation? presentation = null)
         {
-            return (await openEvent.RunAsync(openEvent.CreateRequest(route, presentation ?? MapPresentation.PublishedPdf, new RouteSettings { Subfolder = route }))).Single();
+            return (await openEvent.RunAsync(openEvent.CreateRequest(route, presentation ?? MapPresentation.ProcessTones, new RouteSettings { Subfolder = route }))).Single();
         }
 
         private static string RemoveMetadata(string svg)

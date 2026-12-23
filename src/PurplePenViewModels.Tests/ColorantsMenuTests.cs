@@ -71,8 +71,7 @@ namespace PurplePenViewModels.Tests
             string[] ofPrint = viewModel.Colorants.SkipLast(3).Select(item => item.Name).ToArray();
             AssertInSubmenu(MapPresentation.Display, displayColorants);
             AssertInSubmenu(MapPresentation.PlatePrinting, ofPrint);
-            AssertInSubmenu(MapPresentation.PublishedImage, ofPrint);
-            AssertInSubmenu(MapPresentation.PublishedPdf, processColorants);
+            AssertInSubmenu(MapPresentation.ProcessTones, processColorants);
             AssertInSubmenu(MapPresentation.ScreenedLaserPrinting, processColorants);
 
             UserSettings.Current.TargetDeviceProfile = DeviceProfiles.Write(new DeviceProfile("Mustavalko", 600, 600, new[] { Colorant.Black }));

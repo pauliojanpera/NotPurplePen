@@ -165,7 +165,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task DialogTellsTheIdentificationOfTheMapColors()
         {
-            MapPresentationDialogViewModel dialog = Edit(MapPresentation.PublishedPdf);
+            MapPresentationDialogViewModel dialog = Edit(MapPresentation.ProcessTones);
             int count = openEvent.Controller.GetMapColorsToIdentify().Count;
             Assert.That(dialog.MapColorCounts, Is.EqualTo(new TextReference("MapPresentationDialog_mapColorCounts", 0, 0, count)));
 
@@ -203,11 +203,8 @@ namespace PurplePenViewModels.Tests
         {
             MapPresentationDialogViewModel dialog = Edit(MapPresentation.PlatePrinting);
             dialog.HasBaseMap = dialog.HasControlDescriptions = false;
-            dialog.HasMapExchangesOnOneMap = true;
-            dialog.CropsLargePrintArea = false;
-            dialog.TurnsWidePage = true;
 
-            MapPresentation presentation = MapPresentation.PlatePrinting with { HasBaseMap = false, HasControlDescriptions = false, HasMapExchangesOnOneMap = true, CropsLargePrintArea = false, TurnsWidePage = true };
+            MapPresentation presentation = MapPresentation.PlatePrinting with { HasBaseMap = false, HasControlDescriptions = false };
             Assert.That(Shown.Drawing.Presentation, Is.EqualTo(presentation));
             Assert.That(dialog.Presentation, Is.EqualTo(presentation));
         }
@@ -250,9 +247,9 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task PresentationOfTheUserIsMadeRenamedAndDeleted()
         {
-            openEvent.ViewModel.SelectPresentationCommand.Execute(MapPresentation.PublishedImage);
+            openEvent.ViewModel.SelectPresentationCommand.Execute(MapPresentation.PlatePrinting);
             MapPresentationDialogViewModel dialog = Open(openEvent.ViewModel.NewPresentationCommand.ExecuteAsync(null));
-            Assert.That(dialog.Presentation, Is.EqualTo(MapPresentation.PublishedImage with { Id = null, Name = MiscText.NewPresentationName }));
+            Assert.That(dialog.Presentation, Is.EqualTo(MapPresentation.PlatePrinting with { Id = null, Name = MiscText.NewPresentationName }));
             Assert.That((dialog.IsOfTheUser, dialog.SaveCommand.CanExecute(null), dialog.DeleteCommand.CanExecute(null)), Is.EqualTo((true, true, false)));
 
             dialog.Name = " ";
@@ -260,7 +257,7 @@ namespace PurplePenViewModels.Tests
             dialog.Name = " Evening map ";
             dialog.IsCmyk = true;
             dialog.SaveCommand.Execute(null);
-            MapPresentation eveningMap = MapPresentation.PublishedImage with { Id = null, Name = "Evening map", Colorants = PresentationColorants.Cmyk };
+            MapPresentation eveningMap = MapPresentation.PlatePrinting with { Id = null, Name = "Evening map", Colorants = PresentationColorants.Cmyk };
             Assert.That(dialog.Presentation, Is.EqualTo(eveningMap));
             Assert.That(SavedPresentations.Selected, Is.EqualTo(eveningMap));
             Assert.That(MenuItems.Last(), Is.EqualTo(eveningMap));
@@ -276,15 +273,15 @@ namespace PurplePenViewModels.Tests
 
             dialog.Name = "Dark map";
             dialog.SaveCommand.Execute(null);
-            Assert.That(MenuItems.Skip(5).Select(presentation => presentation.Name), Is.EqualTo(new[] { "Evening map", "Dark map" }));
+            Assert.That(MenuItemsOfTheUser.Select(presentation => presentation.Name), Is.EqualTo(new[] { "Evening map", "Dark map" }));
 
             answers.Enqueue(MessageBoxButton.No);
             await dialog.DeleteCommand.ExecuteAsync(null);
-            Assert.That(MenuItems, Has.Count.EqualTo(7));
+            Assert.That(MenuItemsOfTheUser.Count(), Is.EqualTo(2));
             answers.Enqueue(MessageBoxButton.Yes);
             await dialog.DeleteCommand.ExecuteAsync(null);
             Assert.That(openEvent.Messages, Is.EqualTo(Enumerable.Repeat(string.Format(MiscText.DeletePresentationQuestion, "Dark map"), 2)));
-            Assert.That(MenuItems.Skip(5), Is.EqualTo(new[] { eveningMap }));
+            Assert.That(MenuItemsOfTheUser, Is.EqualTo(new[] { eveningMap }));
             Assert.That(Shown.Drawing.Presentation, Is.EqualTo(MapPresentation.Display));
             Assert.That(closed.IsCompleted, Is.True);
         }
@@ -341,20 +338,20 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task DialogAsksAboutTheChanges([Values(MessageBoxButton.Yes, MessageBoxButton.No, MessageBoxButton.Cancel)] MessageBoxButton answer, [Values] bool closes)
         {
-            MapPresentation changed = MapPresentation.PlatePrinting with { TurnsWidePage = true };
+            MapPresentation changed = MapPresentation.PlatePrinting with { HasBaseMap = false };
             MapPresentationDialogViewModel dialog = Edit(MapPresentation.PlatePrinting);
             Assert.That(await dialog.DecideOnChangesAsync(), Is.True, "there are no changes");
-            dialog.TurnsWidePage = true;
+            dialog.HasBaseMap = false;
 
             answers.Enqueue(answer);
             if (closes)
                 Assert.That(await dialog.DecideOnChangesAsync(), Is.EqualTo(answer != MessageBoxButton.Cancel));
             else
-                await openEvent.ViewModel.SelectPresentationCommand.ExecuteAsync(MapPresentation.PublishedPdf);
+                await openEvent.ViewModel.SelectPresentationCommand.ExecuteAsync(MapPresentation.ProcessTones);
 
             Assert.That(openEvent.Messages, Is.EqualTo(new[] { MiscText.SavePresentationQuestion }));
             Assert.That(SavedPresentations.All[1], Is.EqualTo((answer == MessageBoxButton.Yes) ? changed : MapPresentation.PlatePrinting));
-            MapPresentation goesOnWith = (answer == MessageBoxButton.Cancel) ? changed : closes ? SavedPresentations.All[1] : MapPresentation.PublishedPdf;
+            MapPresentation goesOnWith = (answer == MessageBoxButton.Cancel) ? changed : closes ? SavedPresentations.All[1] : MapPresentation.ProcessTones;
             Assert.That(dialog.Presentation, Is.EqualTo(goesOnWith));
             Assert.That(Shown.Drawing.Presentation, Is.EqualTo(goesOnWith));
         }
@@ -419,6 +416,8 @@ namespace PurplePenViewModels.Tests
                 return openEvent.ViewModel.PresentationItems.Select(item => item.Presentation).ToList();
             }
         }
+
+        private IEnumerable<MapPresentation> MenuItemsOfTheUser => MenuItems.Where(presentation => presentation.Id == null);
 
         // Selects a presentation, and opens the dialog that changes it.
         private MapPresentationDialogViewModel Edit(MapPresentation presentation)

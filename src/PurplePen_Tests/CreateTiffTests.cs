@@ -266,7 +266,7 @@ namespace PurplePen.Tests
             RectangleF page = Geometry.RectangleFromCenterSize(new PointF(printArea.X + printArea.Width * 2 / 3, printArea.Y + printArea.Height * 2 / 3), new SizeF(25, 20));
             string fileName = Path.Combine(Path.GetTempPath(), "tiff-without-methods-" + Environment.ProcessId + ".tif");
             try {
-                CreateExporter(false).CreateSeparatedTiff(fileName, page, DeviceProfile.Default, null);
+                CreateExporter().CreateSeparatedTiff(fileName, page, DeviceProfile.Default, null);
                 ReadTiff tiff = ReadTiff.Read(fileName);
                 SKBitmap bits = new SKBitmap(new SKImageInfo(tiff.Width, tiff.Height, SKColorType.Rgba8888, SKAlphaType.Opaque));
                 bits.Pixels = Enumerable.Range(0, tiff.Width * tiff.Height).Select(i => {
@@ -547,11 +547,9 @@ namespace PurplePen.Tests
         }
 
         // An exporter of the map into a TIFF.
-        // turnsWidePage: whether a page that is wider than it is tall is turned to portrait.
-        private ExportBitmap CreateExporter(bool turnsWidePage)
+        private ExportBitmap CreateExporter()
         {
-            MapPresentation presentation = MapPresentation.ScreenedLaserPrinting with { TurnsWidePage = turnsWidePage };
-            return new ExportBitmap(controller.MapDisplay.CloneForOutput(presentation, DrawingTarget.Separations));
+            return new ExportBitmap(controller.MapDisplay.CloneForOutput(MapPresentation.ScreenedLaserPrinting, DrawingTarget.Separations));
         }
 
         // Settings that export a course as a TIFF into an empty folder of its own, which the test deletes.
@@ -622,7 +620,7 @@ namespace PurplePen.Tests
             // 10200 × 6600.
             await LoadEvent();
             BitmapCreationSettings settings = TiffSettings("tiff_toolarge", 2);
-            settings.Presentation = settings.Presentation with { TurnsWidePage = true };
+            settings.PageChoices = new CoursePageChoices { TurnsWidePage = true };
             string fileName = Path.Combine(settings.outputDirectory, "Course 2.tif");
             File.Delete(fileName);
 
@@ -650,25 +648,48 @@ namespace PurplePen.Tests
             Assert.IsNull(ExportBitmap.DescribeTooLargeTiff(page, DeviceProfile.Default, 1, true));
         }
 
+        // A turned page is the wide page after a quarter turn clockwise. The dots do not turn with the page, so the test compares the
+        // shares of the inked samples of each colorant in squares of 1/10 in.
         [TestMethod]
-        public async Task TiffOfALandscapePageTurnsToPortraitWhenThePresentationTurnsIt()
+        public async Task TiffOfATurnedPageIsTurnedClockwise()
         {
+            const int squaresAcross = 40, squaresDown = 20, squares = squaresAcross * squaresDown;
             await LoadEvent();
-            RectangleF landscape = new RectangleF(0, 200, 60, 25);
-            string fileName = Path.Combine(Path.GetTempPath(), "landscape-tiff-" + Environment.ProcessId + ".tif");
-            try {
-                CreateExporter(false).CreateSeparatedTiff(fileName, landscape, DeviceProfile.Default, null);
-                ReadTiff unturned = ReadTiff.Read(fileName);
-                Assert.AreEqual((int)Math.Ceiling(60 / 25.4F * 1200), unturned.Width);
-                Assert.AreEqual((int)Math.Ceiling(25 / 25.4F * 600), unturned.Height);
+            controller.MapDisplay.SetCourse(controller.GetCourseLayout());
+            RectangleF printArea = controller.GetCurrentPrintAreaRectangle(Designator(1));
+            RectangleF page = Geometry.RectangleFromCenterSize(Geometry.RectCenter(printArea), new SizeF(squaresAcross * 2.54F, squaresDown * 2.54F));
+            ReadTiff wide = Export(isTurned: false), turned = Export(isTurned: true);
+            Assert.AreEqual((squaresAcross * 120, squaresDown * 60), (wide.Width, wide.Height));
+            Assert.AreEqual((squaresDown * 120, squaresAcross * 60), (turned.Width, turned.Height));
 
-                CreateExporter(true).CreateSeparatedTiff(fileName, landscape, DeviceProfile.Default, null);
-                ReadTiff turned = ReadTiff.Read(fileName);
-                Assert.AreEqual((int)Math.Ceiling(25 / 25.4F * 1200), turned.Width);
-                Assert.AreEqual((int)Math.Ceiling(60 / 25.4F * 600), turned.Height);
+            for (int plane = 0; plane < 4; ++plane) {
+                double clockwise = 0, counterclockwise = 0;
+                for (int x = 0; x < squaresAcross; ++x) {
+                    for (int y = 0; y < squaresDown; ++y) {
+                        double share = GetInkedShare(wide, plane, x, y);
+                        clockwise += Math.Abs(share - GetInkedShare(turned, plane, squaresDown - 1 - y, x));
+                        counterclockwise += Math.Abs(share - GetInkedShare(turned, plane, y, squaresAcross - 1 - x));
+                    }
+                }
+                Assert.AreEqual(0, clockwise / squares, 0.01, "plane " + plane);
+                Assert.IsTrue(counterclockwise / squares > 0.05, "plane " + plane + " has a drawing whose direction shows");
             }
-            finally {
-                File.Delete(fileName);
+
+            ReadTiff Export(bool isTurned)
+            {
+                string fileName = Path.Combine(Path.GetTempPath(), "turned-tiff-" + Environment.ProcessId + ".tif");
+                try {
+                    CreateExporter().CreateSeparatedTiff(fileName, page, DeviceProfile.Default, null, isTurned: isTurned);
+                    return ReadTiff.Read(fileName);
+                }
+                finally {
+                    File.Delete(fileName);
+                }
+            }
+
+            double GetInkedShare(ReadTiff tiff, int plane, int x, int y)
+            {
+                return Enumerable.Range(60 * y, 60).Sum(row => Enumerable.Range(120 * x, 120).Count(column => tiff.IsInked(plane, column, row))) / (60.0 * 120);
             }
         }
     }

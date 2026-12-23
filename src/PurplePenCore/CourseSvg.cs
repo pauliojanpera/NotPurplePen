@@ -115,9 +115,9 @@ namespace PurplePen
         {
             List<Pair<string, IEnumerable<CourseDesignator>>> files = CourseOutputPages.GetFilesToCreate(
                 eventDB, settings.FileCreation, settings.CourseIds, settings.VariationChoicesPerCourse,
-                settings.Presentation.HasMapExchangesOnOneMap, settings.filePrefix, settings.outputDirectory, Extension);
+                settings.PageChoices.HasMapExchangesOnOneMap, settings.filePrefix, settings.outputDirectory, Extension);
 
-            CoursePageLayout pageLayout = new CoursePageLayout(eventDB, symbolDB, controller, appearance, settings.Presentation);
+            CoursePageLayout pageLayout = new CoursePageLayout(eventDB, symbolDB, controller, appearance, settings.PageChoices);
             return (from file in files
                     select new Pair<string, List<CoursePage>>(file.First, pageLayout.LayoutPages(file.Second))).ToList();
         }

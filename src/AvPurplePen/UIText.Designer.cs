@@ -6518,15 +6518,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Crop a large print area to one page.
-        /// </summary>
-        public static string MapPresentationDialog_cropLargePrintAreaCheckBox_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_cropLargePrintAreaCheckBox_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Delete....
         /// </summary>
         public static string MapPresentationDialog_deleteButton_Text {
@@ -6599,15 +6590,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Map exchanges on one map.
-        /// </summary>
-        public static string MapPresentationDialog_mapExchangesCheckBox_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_mapExchangesCheckBox_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Medium:.
         /// </summary>
         public static string MapPresentationDialog_mediumLabel_Text {
@@ -6658,15 +6640,6 @@ namespace AvPurplePen {
         public static string MapPresentationDialog_numbersOfMapRadioButton_Text {
             get {
                 return ResourceManager.GetString("MapPresentationDialog_numbersOfMapRadioButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Page:.
-        /// </summary>
-        public static string MapPresentationDialog_pageLabel_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_pageLabel_Text", resourceCulture);
             }
         }
         
@@ -6739,15 +6712,6 @@ namespace AvPurplePen {
         public static string MapPresentationDialog_Text {
             get {
                 return ResourceManager.GetString("MapPresentationDialog_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Turn a wide page to portrait.
-        /// </summary>
-        public static string MapPresentationDialog_turnWidePageCheckBox_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_turnWidePageCheckBox_Text", resourceCulture);
             }
         }
         
@@ -9195,20 +9159,11 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Publishing: JPEG.
+        ///   Looks up a localized string similar to Process Tones.
         /// </summary>
-        public static string Presentation_published_image {
+        public static string Presentation_process_tones {
             get {
-                return ResourceManager.GetString("Presentation_published-image", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Publishing: PDF.
-        /// </summary>
-        public static string Presentation_published_pdf {
-            get {
-                return ResourceManager.GetString("Presentation_published-pdf", resourceCulture);
+                return ResourceManager.GetString("Presentation_process-tones", resourceCulture);
             }
         }
         
@@ -9281,15 +9236,6 @@ namespace AvPurplePen {
         public static string PrintAndExport_courseCount {
             get {
                 return ResourceManager.GetString("PrintAndExport_courseCount", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Large print area cropped to one page.
-        /// </summary>
-        public static string PrintAndExport_croppedPrintArea {
-            get {
-                return ResourceManager.GetString("PrintAndExport_croppedPrintArea", resourceCulture);
             }
         }
         
@@ -9407,15 +9353,6 @@ namespace AvPurplePen {
         public static string PrintAndExport_destinationTab {
             get {
                 return ResourceManager.GetString("PrintAndExport_destinationTab", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Large print area divided into pages.
-        /// </summary>
-        public static string PrintAndExport_dividedPrintArea {
-            get {
-                return ResourceManager.GetString("PrintAndExport_dividedPrintArea", resourceCulture);
             }
         }
         
@@ -9704,6 +9641,15 @@ namespace AvPurplePen {
         public static string PrintAndExport_pageFileGroup {
             get {
                 return ResourceManager.GetString("PrintAndExport_pageFileGroup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to As the print area.
+        /// </summary>
+        public static string PrintAndExport_pageOfPrintArea {
+            get {
+                return ResourceManager.GetString("PrintAndExport_pageOfPrintArea", resourceCulture);
             }
         }
         
@@ -10046,6 +9992,15 @@ namespace AvPurplePen {
         public static string PrintAndExport_turnedPage {
             get {
                 return ResourceManager.GetString("PrintAndExport_turnedPage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn a wide page to portrait.
+        /// </summary>
+        public static string PrintAndExport_turnWidePageCheckBox {
+            get {
+                return ResourceManager.GetString("PrintAndExport_turnWidePageCheckBox", resourceCulture);
             }
         }
         

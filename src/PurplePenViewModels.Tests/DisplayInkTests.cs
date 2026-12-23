@@ -60,7 +60,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task PaletteColorHasTheRgbValueOfItsInkInTheViewAndTheExports([Values] bool isPaper)
         {
-            MapPresentation presentation = isPaper ? MapPresentation.PublishedPdf : MapPresentation.Display;
+            MapPresentation presentation = isPaper ? MapPresentation.ProcessTones : MapPresentation.Display;
             Assert.That(StripedMap.DrawInks(CreateView(MapPresentation.Display)), Is.EqualTo(inksOfDisplay));
 
             Color onPaper = PaperColorConverter.Instance.ToColor(StripedMap.CmykValueOfInks);

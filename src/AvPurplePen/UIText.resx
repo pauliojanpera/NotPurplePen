@@ -1833,14 +1833,11 @@
   <data name="Presentation_plate-printing" xml:space="preserve">
     <value>Plate Printing</value>
   </data>
+  <data name="Presentation_process-tones" xml:space="preserve">
+    <value>Process Tones</value>
+  </data>
   <data name="Presentation_screened-laser-printing" xml:space="preserve">
     <value>Screened Laser Printing</value>
-  </data>
-  <data name="Presentation_published-image" xml:space="preserve">
-    <value>Publishing: JPEG</value>
-  </data>
-  <data name="Presentation_published-pdf" xml:space="preserve">
-    <value>Publishing: PDF</value>
   </data>
   <data name="MainFrame_colorantsMenu_Text" xml:space="preserve">
     <value>Colorants</value>
@@ -4265,6 +4262,12 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="PrintAndExport_turnedPage" xml:space="preserve">
     <value>Wide pages turned</value>
   </data>
+  <data name="PrintAndExport_turnWidePageCheckBox" xml:space="preserve">
+    <value>Turn a wide page to portrait</value>
+  </data>
+  <data name="PrintAndExport_pageOfPrintArea" xml:space="preserve">
+    <value>As the print area</value>
+  </data>
   <data name="PrintAndExport_oneCopy" xml:space="preserve">
     <value>1 copy</value>
   </data>
@@ -4360,12 +4363,6 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   </data>
   <data name="PrintAndExport_presentationInfo" xml:space="preserve">
     <value>The map view shows the presentation. Select and change it with Presentation in the View menu.</value>
-  </data>
-  <data name="PrintAndExport_croppedPrintArea" xml:space="preserve">
-    <value>Large print area cropped to one page</value>
-  </data>
-  <data name="PrintAndExport_dividedPrintArea" xml:space="preserve">
-    <value>Large print area divided into pages</value>
   </data>
   <data name="PrintAndExport_unsavedPresentation" xml:space="preserve">
     <value>The map view shows changes of the presentation that are not saved. Save them before you save a preset.</value>
@@ -4579,18 +4576,6 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   </data>
   <data name="MapPresentationDialog_controlDescriptionsCheckBox_Text" xml:space="preserve">
     <value>Control descriptions</value>
-  </data>
-  <data name="MapPresentationDialog_mapExchangesCheckBox_Text" xml:space="preserve">
-    <value>Map exchanges on one map</value>
-  </data>
-  <data name="MapPresentationDialog_pageLabel_Text" xml:space="preserve">
-    <value>Page:</value>
-  </data>
-  <data name="MapPresentationDialog_cropLargePrintAreaCheckBox_Text" xml:space="preserve">
-    <value>Crop a large print area to one page</value>
-  </data>
-  <data name="MapPresentationDialog_turnWidePageCheckBox_Text" xml:space="preserve">
-    <value>Turn a wide page to portrait</value>
   </data>
   <data name="MapPresentationDialog_saveButton_Text" xml:space="preserve">
     <value>Save</value>

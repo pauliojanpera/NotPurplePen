@@ -118,9 +118,10 @@ namespace PurplePenViewModels.Tests
         {
             PrintAndExportPreset publishing = OpenEvent.Presets.FindPresets(PrintContent.Courses).Single();
             Assert.That((publishing.Key, publishing.DisplayName, publishing.HasAllControls), Is.EqualTo(("application:publish", MiscText.PublishingPresetName, true)));
-            Assert.That(publishing.Outputs.Select(output => (output.Route, output.Presentation)), Is.EqualTo(new[] { ("image-file", "application:published-image"), ("pdf-file", "application:published-pdf") }));
+            Assert.That(publishing.Outputs.Select(output => (output.Route, output.Presentation)), Is.EqualTo(new[] { ("image-file", "application:plate-printing"), ("pdf-file", "application:process-tones") }));
+            Assert.That(publishing.Outputs.Select(output => output.Settings.TurnsWidePage), Is.EqualTo(new bool?[] { true, null }), "the images are turned to portrait");
             Assert.That(publishing.Outputs.Select(output => (output.Settings.Folder, output.Settings.Subfolder)), Is.All.EqualTo(((OutputFolder?)OutputFolder.EventFile, Path.Combine("..", "Print", "System"))));
-            Assert.That(runner.CreateRequests(publishing, SelectCourse("Course 1"), OpenEvent.Presentations).Select(request => request.Presentation), Is.EqualTo(new[] { MapPresentation.PublishedImage, MapPresentation.PublishedPdf }));
+            Assert.That(runner.CreateRequests(publishing, SelectCourse("Course 1"), OpenEvent.Presentations).Select(request => request.Presentation), Is.EqualTo(new[] { MapPresentation.PlatePrinting, MapPresentation.ProcessTones }));
         }
 
         /// <summary>
@@ -167,12 +168,12 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task PresetRunsWithTheCoursesOfTheEvent()
         {
-            RouteUse image = CreateUse("image-file", new RouteSettings { ImageResolution = 40, Subfolder = "web" }, presentation: MapPresentation.PublishedImage);
+            RouteUse image = CreateUse("image-file", new RouteSettings { ImageResolution = 40, Subfolder = "web" }, presentation: MapPresentation.PlatePrinting);
             PrintAndExportPreset preset = SaveAndRestart(CreatePreset("Race day", CreateUse("pdf-file", new RouteSettings { HasEventSubfolder = true }), image, CreateUse("iof-xml-file"))).FindPresets(PrintContent.Courses)[1];
-            MapPresentation withoutTheMap = MapPresentation.PublishedImage with { HasBaseMap = false };
+            MapPresentation withoutTheMap = MapPresentation.PlatePrinting with { HasBaseMap = false };
             OpenEvent.Save(withoutTheMap);
             IReadOnlyList<PrintAndExportRequest> requests = runner.CreateRequests(preset, SelectCourse("Course 1"), OpenEvent.Presentations);
-            Assert.That(requests.Select(request => request.Presentation), Is.EqualTo(new[] { MapPresentation.PublishedPdf, withoutTheMap, null }));
+            Assert.That(requests.Select(request => request.Presentation), Is.EqualTo(new[] { MapPresentation.ProcessTones, withoutTheMap, null }));
 
             IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(requests);
             Assert.That(results.Select(result => result.Error), Has.All.Null);
@@ -184,12 +185,12 @@ namespace PurplePenViewModels.Tests
         // Creates a use of a route.
         // route: the identifier of the route.
         // settings: the settings that are not the defaults of the route.
-        // presentation: the presentation, or null for PublishedPdf, which a route that draws none leaves out.
+        // presentation: the presentation, or null for ProcessTones, which a route that draws none leaves out.
         private RouteUse CreateUse(string route, RouteSettings? settings = null, PrintContent content = PrintContent.Courses, MapPresentation? presentation = null)
         {
             PrintRoute printRoute = runner.FindRoutes(content).Single(candidate => candidate.Id == route);
             return RouteUse.Of(new PrintAndExportRequest {
-                Content = content, Presentation = printRoute.Template.DrawsPresentation ? presentation ?? MapPresentation.PublishedPdf : null,
+                Content = content, Presentation = printRoute.Template.DrawsPresentation ? presentation ?? MapPresentation.ProcessTones : null,
                 Destination = printRoute.Destination.Id, Route = route, RouteSettings = runner.CompleteSettings(printRoute, settings ?? new RouteSettings()),
             });
         }

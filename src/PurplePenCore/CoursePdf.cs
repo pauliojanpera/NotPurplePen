@@ -168,7 +168,7 @@ namespace PurplePen
         List<Pair<string, IEnumerable<CourseDesignator>>> GetFilesToCreate()
         {
             return CourseOutputPages.GetFilesToCreate(eventDB, coursePdfSettings.FileCreation, coursePdfSettings.CourseIds, coursePdfSettings.VariationChoicesPerCourse,
-                                                      coursePdfSettings.Presentation.HasMapExchangesOnOneMap, coursePdfSettings.filePrefix, coursePdfSettings.outputDirectory, ".pdf");
+                                                      coursePdfSettings.PageChoices.HasMapExchangesOnOneMap, coursePdfSettings.filePrefix, coursePdfSettings.outputDirectory, ".pdf");
         }
 
         // Create a single PDF file
@@ -238,7 +238,7 @@ namespace PurplePen
         // Layout the pages for a set of course designators.
         List<CoursePage> LayoutPages(IEnumerable<CourseDesignator> courseDesignators)
         {
-            CoursePageLayout pageLayout = new CoursePageLayout(eventDB, symbolDB, controller, appearance, coursePdfSettings.Presentation);
+            CoursePageLayout pageLayout = new CoursePageLayout(eventDB, symbolDB, controller, appearance, coursePdfSettings.PageChoices);
 
             return pageLayout.LayoutPages(courseDesignators);
         }

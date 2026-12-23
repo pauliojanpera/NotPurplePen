@@ -195,7 +195,7 @@ namespace PurplePenViewModels.Tests
         [TestCase(PrintContent.PunchCards)]
         public async Task PdfOfDescriptionsAndOfPunchCardsIsInRgb(PrintContent content)
         {
-            string path = (await openEvent.RunAsync(openEvent.CreateRequest("pdf-file", MapPresentation.PublishedPdf, content: content))).Single();
+            string path = (await openEvent.RunAsync(openEvent.CreateRequest("pdf-file", MapPresentation.ProcessTones, content: content))).Single();
             Assert.That(OutputColors.ReadCmykOfPdf(path), Is.Empty);
             Assert.That(OutputColors.ReadRgbOfPdf(path), Does.Contain(SKColors.Black));
 
@@ -234,7 +234,7 @@ namespace PurplePenViewModels.Tests
         // settings: the settings of the route that are not its defaults, or null.
         private PrintAndExportRequest CreateRequest(string route, bool isPaper, RouteSettings? settings = null)
         {
-            return openEvent.CreateRequest(route, isPaper ? MapPresentation.PublishedPdf : MapPresentation.Display, settings);
+            return openEvent.CreateRequest(route, isPaper ? MapPresentation.ProcessTones : MapPresentation.Display, settings);
         }
 
         // Exports the course, and returns the path of its first file.

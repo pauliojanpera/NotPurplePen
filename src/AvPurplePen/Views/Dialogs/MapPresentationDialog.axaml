@@ -1,9 +1,9 @@
 <!--
     MapPresentationDialog.axaml
 
-    The dialog Presentation: what a presentation is presented on, where the colors of its map come from, its colorants, who makes
-    its dots and by which methods, its content and its page. The map view of the main window, which the dialog does not block,
-    shows each change at once. A choice that does not go with that of a row above it cannot be selected. The DataContext is a
+    The dialog Presentation: what a presentation is seen on, where the colors of its map come from, its colorants, who makes its
+    dots and by which methods, and its content. The map view of the main window, which the dialog does not block, shows each
+    change at once. A choice that does not go with that of a row above it cannot be selected. The DataContext is a
     MapPresentationDialogViewModel.
 -->
 <Window xmlns="https://github.com/avaloniaui"
@@ -13,7 +13,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        d:DesignWidth="480" d:DesignHeight="330"
+        d:DesignWidth="480" d:DesignHeight="300"
         x:Class="AvPurplePen.Views.MapPresentationDialog"
         Classes="dialog"
         x:DataType="vm:MapPresentationDialogViewModel"
@@ -85,7 +85,7 @@
                            Text="{resx:Localize MapPresentationDialog_nameIsUsed}"/>
             </Grid>
 
-            <Grid ColumnDefinitions="110,185,110,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+            <Grid ColumnDefinitions="110,185,110,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
 
                 <!-- The medium -->
                 <TextBlock Grid.Row="0" Grid.Column="0"
@@ -210,25 +210,6 @@
                           Grid.Row="8" Grid.Column="2" Grid.ColumnSpan="2"
                           Content="{resx:Localize MapPresentationDialog_controlDescriptionsCheckBox_Text}"
                           IsChecked="{Binding HasControlDescriptions, Mode=TwoWay}"/>
-                <CheckBox x:Name="mapExchangesCheckBox"
-                          Grid.Row="9" Grid.Column="1" Grid.ColumnSpan="3"
-                          Content="{resx:Localize MapPresentationDialog_mapExchangesCheckBox_Text}"
-                          IsChecked="{Binding HasMapExchangesOnOneMap, Mode=TwoWay}"/>
-            </Grid>
-
-            <!-- The page -->
-            <Grid ColumnDefinitions="110,*">
-                <TextBlock Grid.Column="0"
-                           Margin="0,1,0,0"
-                           Text="{resx:Localize MapPresentationDialog_pageLabel_Text}"/>
-                <StackPanel Grid.Column="1" Spacing="4">
-                    <CheckBox x:Name="cropLargePrintAreaCheckBox"
-                              Content="{resx:Localize MapPresentationDialog_cropLargePrintAreaCheckBox_Text}"
-                              IsChecked="{Binding CropsLargePrintArea, Mode=TwoWay}"/>
-                    <CheckBox x:Name="turnWidePageCheckBox"
-                              Content="{resx:Localize MapPresentationDialog_turnWidePageCheckBox_Text}"
-                              IsChecked="{Binding TurnsWidePage, Mode=TwoWay}"/>
-                </StackPanel>
             </Grid>
         </StackPanel>
     </DockPanel>

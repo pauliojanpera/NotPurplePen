@@ -18,6 +18,7 @@ namespace PurplePen
         public Dictionary<Id<Course>, VariationChoices> VariationChoicesPerCourse = new Dictionary<Id<Course>, VariationChoices>();
 
         public MapPresentation Presentation = MapPresentation.PlatePrinting;     // The presentation that the pages show.
+        public CoursePageChoices PageChoices = new CoursePageChoices();     // How the courses go onto the pages.
         public int Count = 1;                         // count of copies to print
         public bool PauseAfterCourseOrPart = false;  // If true, printing pauses after each course or part of course printed.
     }
@@ -28,7 +29,8 @@ namespace PurplePen
         public Id<Course>[] CourseIds;          // Courses to print, None is all controls.
         public bool AllCourses = true;          // If true, overrides CourseIds except for all controls.
 
-        public MapPresentation Presentation = MapPresentation.PublishedPdf;     // The presentation that the pages show.
+        public MapPresentation Presentation = MapPresentation.ProcessTones;     // The presentation that the pages show.
+        public CoursePageChoices PageChoices = new CoursePageChoices();     // How the courses go onto the pages.
         public PdfFileCreation FileCreation = PdfFileCreation.FilePerCourse;
         public bool ShowProgressDialog = true;
         public bool WriteMapContent = true;          // Whether the files carry the content of each map that they draw, so that they are self-supporting vector files (MapContentWriter).
@@ -49,7 +51,8 @@ namespace PurplePen
         public Id<Course>[] CourseIds;          // Courses to write, None is all controls.
         public bool AllCourses = true;          // If true, overrides CourseIds except for all controls.
 
-        public MapPresentation Presentation = MapPresentation.PublishedPdf;     // The presentation that the pages show.
+        public MapPresentation Presentation = MapPresentation.ProcessTones;     // The presentation that the pages show.
+        public CoursePageChoices PageChoices = new CoursePageChoices();     // How the courses go onto the pages.
         public CoursePdfSettings.PdfFileCreation FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;  // which pages go in each file, as for PDF export
         public bool ShowProgressDialog = true;
 
@@ -90,6 +93,7 @@ namespace PurplePen
         public bool AllCourses = true;          // If true, overrides CourseIds except for all controls.
 
         public MapPresentation Presentation = MapPresentation.PlatePrinting;     // The presentation that the images show.
+        public CoursePageChoices PageChoices = new CoursePageChoices();     // How the courses go onto the images.
         public BitmapKind ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Png;
         public float Dpi;
         public DeviceProfile TargetDevice = DeviceProfile.Default;       // The device of a TIFF, which gives its samples to an inch and its colorants.

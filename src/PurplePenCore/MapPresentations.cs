@@ -45,7 +45,7 @@ namespace PurplePen
         protected override IEnumerable<MapPresentation> CreateApplicationItems()
         {
             return new[] {
-                MapPresentation.Display, MapPresentation.PlatePrinting, MapPresentation.ScreenedLaserPrinting, MapPresentation.PublishedImage, MapPresentation.PublishedPdf
+                MapPresentation.Display, MapPresentation.PlatePrinting, MapPresentation.ProcessTones, MapPresentation.ScreenedLaserPrinting
             };
         }
     }
