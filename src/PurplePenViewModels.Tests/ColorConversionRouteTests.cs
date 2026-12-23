@@ -55,8 +55,11 @@ namespace PurplePenViewModels.Tests
             string path = Path.Combine(openEvent.Folder, (source == "OCAD map") ? "stripes.ocd" : "stripes.omap");
             StripedMap.Write(path, format, colorsOfMap.Select((color, index) => new SymColor("Color " + index, (short)(index + 1), color.Cyan, color.Magenta, color.Yellow, color.Black, false)).ToList());
             openEvent.Controller.ChangeMapFile(MapType.OCAD, path, 10000, 0);
+            openEvent.Controller.GetUndoMgr().BeginCommand(1, "Set the page and the lines");
+            SetSmallPage();
             if (source == "Course")
                 AddLinesToTheCourse();
+            openEvent.Controller.GetUndoMgr().EndCommand(1);
             openEvent.ViewModel.UpdateStateOnIdle();
         }
 
@@ -204,16 +207,24 @@ namespace PurplePenViewModels.Tests
             Assert.That(ReadOutputIntent(pdf)!.Elements.GetString("/OutputConditionIdentifier"), Is.EqualTo("sRGB"));
         }
 
-        // Adds a line of each color to the event, across the middle of the print area of the course, which each page shows.
+        // Gives the course a page of two inches by two, in the middle of its print area, which has a stripe of each color of the map.
+        private void SetSmallPage()
+        {
+            const int sideInHundredths = 200;
+            float side = sideInHundredths * 0.254F;
+            RectangleF area = GetPrintArea();
+            ChangeEvent.ChangePrintArea(openEvent.Controller.GetEventDB(), new CourseDesignator(openEvent.FindCourse("Course 1")), false,
+                new PrintArea(false, true, new RectangleF(area.Left + (area.Width - side) / 2, area.Top + (area.Height - side) / 2, side, side)) { pageWidth = sideInHundredths, pageHeight = sideInHundredths, pageMargins = 0, pageLandscape = false });
+        }
+
+        // Adds a line of each color to the event, across the page of the course.
         private void AddLinesToTheCourse()
         {
             RectangleF area = GetPrintArea();
-            openEvent.Controller.GetUndoMgr().BeginCommand(1, "Add lines");
             for (int index = 0; index < cmykValues.Length; ++index) {
-                float y = area.Top + area.Height / 2 + 20 * index;
+                float y = area.Top + area.Height * (index + 1) / (cmykValues.Length + 1);
                 ChangeEvent.AddLineSpecial(openEvent.Controller.GetEventDB(), new[] { new PointF(area.Left, y), new PointF(area.Right, y) }, new SpecialColor(cmykValues[index]), LineKind.Single, 10, 0, 0);
             }
-            openEvent.Controller.GetUndoMgr().EndCommand(1);
         }
 
         private RectangleF GetPrintArea()
