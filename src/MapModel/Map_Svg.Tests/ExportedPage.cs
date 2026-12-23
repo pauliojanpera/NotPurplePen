@@ -6,7 +6,6 @@ using PurplePen;
 using PurplePen.MapModel;
 using SkiaSharp;
 
-using Geometry = PurplePen.Graphics2D.Geometry;
 using Matrix = PurplePen.Graphics2D.Matrix;
 using MatrixOrder = PurplePen.Graphics2D.MatrixOrder;
 
@@ -72,14 +71,13 @@ namespace Map_Svg.Tests
             return pages;
         }
 
-        // The size of the page's paper in millimetres, turned for a landscape page.
+        // The size of the page's paper in millimetres, as the page is printed.
         public SizeF PaperSize
         {
             get
             {
-                double width = Math.Round(Page.paperSize.SizeInInches.Width * 100.0) * 254 / 1000;
-                double height = Math.Round(Page.paperSize.SizeInInches.Height * 100.0) * 254 / 1000;
-                return Page.landscape ? new SizeF((float)height, (float)width) : new SizeF((float)width, (float)height);
+                SizeF inches = Page.PrintedSize.SizeInInches;
+                return new SizeF((float)(Math.Round(inches.Width * 100.0) * 254 / 1000), (float)(Math.Round(inches.Height * 100.0) * 254 / 1000));
             }
         }
 
@@ -144,7 +142,7 @@ namespace Map_Svg.Tests
         // PDF export's transform from map coordinates to hundredths of an inch, scaled to millimetres.
         private Matrix CreateMapToPaperTransform()
         {
-            Matrix transform = Geometry.CreateInvertedRectangleTransform(Page.mapRectangle, Page.printRectangle);
+            Matrix transform = Page.CreateMapToPageTransform();
             transform.Scale(MillimetresPerHundredthOfInch, MillimetresPerHundredthOfInch, MatrixOrder.Append);
             return transform;
         }
