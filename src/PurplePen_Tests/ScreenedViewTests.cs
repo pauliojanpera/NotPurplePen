@@ -89,7 +89,8 @@ namespace PurplePen.Tests
 
         // The image export makes the TIFF of an end product for the target device that it gets, with the bits that the map view shows of
         // the end product for the same device: also with another resolution than that of the print queue, with a colorant alone, without
-        // the base map and without the control descriptions.
+        // the base map and without the control descriptions. The magnified view has square pixels, as in the map viewer, at least three to a
+        // sample across and down.
         [TestMethod]
         [DataRow(1200, 600, false, true, true)]
         [DataRow(600, 600, false, true, true)]
@@ -98,7 +99,8 @@ namespace PurplePen.Tests
         [DataRow(600, 300, false, true, false)]
         public void ExportHasTheBitsOfTheViewOfTheTargetDevice(int samplesPerInchAcross, int samplesPerInchDown, bool isBlackOnly, bool hasBaseMap, bool hasControlDescriptions)
         {
-            const int width = 200, height = 150, magnification = 3;
+            const int width = 200, height = 150;
+            int pixelsAcross = 3 * Math.Max(1, samplesPerInchDown / samplesPerInchAcross), pixelsDown = 3 * Math.Max(1, samplesPerInchAcross / samplesPerInchDown);
             DeviceProfile device = new DeviceProfile("Device", samplesPerInchAcross, samplesPerInchDown, isBlackOnly ? new[] { Colorant.Black } : Colorant.ProcessColorants);
             MapPresentation presentation = MakePresentation(false) with { HasBaseMap = hasBaseMap, HasControlDescriptions = hasControlDescriptions };
             controller.ShowPresentation(presentation, device);
@@ -127,14 +129,14 @@ namespace PurplePen.Tests
             Point corner = new Point((int)((descriptions.X - view.Page.Left) / across), (int)((view.Page.Bottom - descriptions.Y) / down));
             Dictionary<string, int> inked = new Dictionary<string, int>();
             foreach (Rectangle samples in new[] { new Rectangle(tiff.Width / 2, tiff.Height / 2, width, height), new Rectangle(corner.X, corner.Y, width, height) }) {
-                byte[] pixels = DrawView(new RectangleF(view.Page.Left + samples.Left * across, view.Page.Bottom - samples.Bottom * down, samples.Width * across, samples.Height * down), width * magnification, height * magnification);
+                byte[] pixels = DrawView(new RectangleF(view.Page.Left + samples.Left * across, view.Page.Bottom - samples.Bottom * down, samples.Width * across, samples.Height * down), width * pixelsAcross, height * pixelsDown);
                 string name = (samples.Location == corner) ? "descriptions" : "map";
                 inked[name] = 0;
                 for (int row = 0; row < height; ++row) {
                     for (int column = 0; column < width; ++column) {
                         float[] shares = Enumerable.Range(0, 4).Select(plane => tiff.IsInked(plane, samples.Left + column, samples.Top + row) ? 1F : 0F).ToArray();
                         Color color = PaperColorConverter.Instance.ToColor(CmykColor.FromCmyk(shares[0], shares[1], shares[2], shares[3]));
-                        int at = 3 * ((row * magnification + 1) * width * magnification + column * magnification + 1);
+                        int at = 3 * ((row * pixelsDown + pixelsDown / 2) * width * pixelsAcross + column * pixelsAcross + pixelsAcross / 2);
                         if (color.R != pixels[at] || color.G != pixels[at + 1] || color.B != pixels[at + 2])
                             Assert.Fail($"sample ({column}, {row}) of the {name}: ({pixels[at]}, {pixels[at + 1]}, {pixels[at + 2]}), not {color}");
                         inked[name] += shares.Count(share => share > 0);

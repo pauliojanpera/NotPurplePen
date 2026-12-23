@@ -10,6 +10,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using SkiaSharp;
 using TestingUtils;
 
 
@@ -56,7 +57,8 @@ namespace PurplePen.Tests
             }
         }
 
-        private void CheckPdfDump(string pdfFile, string expectedPng)
+        // Draw each page of a PDF file at 200 DPI into an image beside the file, and return the path of the images, with %d for the number of the page.
+        private static string DrawPages(string pdfFile)
         {
             PdfMapFile mapFile = new PdfMapFile(pdfFile);
             string pngFile = Path.Combine(Path.GetDirectoryName(pdfFile), Path.GetFileNameWithoutExtension(pdfFile) + "_page%d_temp.png");
@@ -64,6 +66,12 @@ namespace PurplePen.Tests
             while (mapFile.Status == PdfMapFile.ConversionStatus.Working)
                 System.Threading.Thread.Sleep(10);
             Assert.AreEqual(PdfMapFile.ConversionStatus.Success, mapFile.Status);
+            return pngFile;
+        }
+
+        private void CheckPdfDump(string pdfFile, string expectedPng)
+        {
+            string pngFile = DrawPages(pdfFile);
 
             int pageNum = 1;
             for (; ; ) {
@@ -697,6 +705,44 @@ namespace PurplePen.Tests
                                TestUtil.GetTestFile("pdfcourse\\pdf_create7\\LargeScale_expected.png"),
                                TestUtil.GetTestFile("pdfcourse\\pdf_create7\\MediumScale_expected.png")});
 
+        }
+
+        // An end product that turns a wide page gives the base map of a PDF map, and the course on it, a quarter turn clockwise: the whole page
+        // of the map at its scale, and a part of the page at another scale. The test compares the mean colors of squares, as an image in the
+        // map can move by a part of a pixel.
+        [TestMethod]
+        [DataRow("Tengle.ppen", 1)]
+        [DataRow("UWLetter.ppen", 5)]
+        public async Task WidePageOfPdfBaseMapIsTurnedClockwise(string file, int course)
+        {
+            Assert.IsTrue(await controller.LoadInitialFile(TestUtil.GetTestFile("pdfcourse\\" + file), true), ui.output.ToString());
+            using SKBitmap wide = ExportPage(false), turned = ExportPage(true), expected = new SKBitmap(turned.Info);
+            Assert.IsTrue(wide.Width > wide.Height && wide.Pixels.Distinct().Count() > 100, "the page is wide, and it shows a map");
+            Assert.AreEqual((wide.Height, wide.Width), (turned.Width, turned.Height));
+            for (int y = 0; y < wide.Height; ++y) {
+                for (int x = 0; x < wide.Width; ++x)
+                    expected.SetPixel(wide.Height - 1 - y, x, wide.GetPixel(x, y));
+            }
+            Assert.IsNull(BitmapTestUtil.CompareBitmaps(turned, expected, Color.White, Color.Black, MAX_PIXEL_DIFF));
+
+            // Export the page of the course, and return an image of it with a pixel for each square.
+            SKBitmap ExportPage(bool turnsWidePage)
+            {
+                const int side = 16;
+                string folder = Path.Combine(Path.GetTempPath(), "pdf-course-" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(folder);
+                try {
+                    Assert.IsTrue(controller.CreateCoursePdfs(new CoursePdfSettings {
+                        mapDirectory = false, fileDirectory = false, outputDirectory = folder, CourseIds = new[] { CourseId(course) }, AllCourses = false,
+                        FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse, Presentation = MapPresentation.PublishedPdf with { TurnsWidePage = turnsWidePage },
+                    }), ui.output.ToString());
+                    using SKBitmap page = SKBitmap.Decode(DrawPages(Directory.GetFiles(folder).Single()).Replace("%d", "1"));
+                    return page.Resize(new SKSizeI(page.Width / side, page.Height / side), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
+                }
+                finally {
+                    Directory.Delete(folder, true);
+                }
+            }
         }
 
         [TestMethod]
