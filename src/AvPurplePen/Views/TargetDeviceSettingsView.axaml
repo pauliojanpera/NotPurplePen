@@ -1,0 +1,73 @@
+<!--
+    TargetDeviceSettingsView.axaml
+
+    The section Target Device of the settings window: the target device of the screened view, with buttons that add and
+    remove a device, and the name and the resolution of the selected device. The DataContext is a
+    TargetDeviceSettingsViewModel.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PurplePen.ViewModels"
+             xmlns:resx="using:AvPurplePen"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="440" d:DesignHeight="160"
+             x:Class="AvPurplePen.Views.TargetDeviceSettingsView"
+             x:DataType="vm:TargetDeviceSettingsViewModel">
+
+    <Design.DataContext>
+        <vm:TargetDeviceSettingsViewModel/>
+    </Design.DataContext>
+
+    <StackPanel Spacing="10">
+
+        <!-- The target device among the devices -->
+        <StackPanel Spacing="4">
+            <TextBlock TextWrapping="Wrap"
+                       Text="{resx:Localize TargetDeviceSettings_deviceLabel_Text}"/>
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <ComboBox ItemsSource="{Binding Devices}"
+                          SelectedItem="{Binding SelectedDevice, Mode=TwoWay}"
+                          HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TargetDeviceItem">
+                            <TextBlock Text="{Binding Name}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button Grid.Column="1"
+                        Content="{resx:Localize TargetDeviceSettings_addButton_Text}"
+                        MinWidth="75"
+                        HorizontalContentAlignment="Center"
+                        Click="AddButton_Click"/>
+                <Button Grid.Column="2"
+                        Content="{resx:Localize TargetDeviceSettings_removeButton_Text}"
+                        MinWidth="75"
+                        HorizontalContentAlignment="Center"
+                        Command="{Binding RemoveDeviceCommand}"/>
+            </Grid>
+        </StackPanel>
+
+        <!-- The device profile of the selected device -->
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6"
+              IsEnabled="{Binding SelectedDevice.IsEditable}">
+            <TextBlock Grid.Row="0" Grid.Column="0"
+                       VerticalAlignment="Center"
+                       Text="{resx:Localize TargetDeviceSettings_nameLabel_Text}"/>
+            <TextBox x:Name="nameTextBox"
+                     Grid.Row="0" Grid.Column="1"
+                     Text="{Binding SelectedDevice.Name, Mode=TwoWay}"/>
+            <TextBlock Grid.Row="1" Grid.Column="0"
+                       VerticalAlignment="Center"
+                       Text="{resx:Localize TargetDeviceSettings_resolutionLabel_Text}"/>
+            <ComboBox Grid.Row="1" Grid.Column="1"
+                      ItemsSource="{Binding Resolutions}"
+                      SelectedItem="{Binding SelectedDevice.Resolution, Mode=TwoWay}"
+                      MinWidth="140"
+                      HorizontalAlignment="Left"/>
+        </Grid>
+
+    </StackPanel>
+
+</UserControl>

@@ -43,16 +43,50 @@ using System.Xml;
 
 namespace PurplePen.MapModel
 {
+    // A spot color component of a Mapper color: the factor of the spot color, from 0 to 1, and the priority of the
+    // color that is the spot color.
+    struct OpenMapperSpotColorComponent
+    {
+        public float factor;
+        public int spotColor;
+
+        public OpenMapperSpotColorComponent(float factor, int spotColor)
+        {
+            this.factor = factor;
+            this.spotColor = spotColor;
+        }
+    }
+
     class OpenMapperColor
     {
         public int priority;      // ordering, also used as the color id.
         public float c, m, y, k;
+        public string cmykMethod = Custom;   // Where the CMYK value comes from: Custom, FromSpotColors or FromRgb.
+        public float r, g, b;                // The RGB value, when rgbMethod is Custom.
+        public string rgbMethod = FromCmyk;  // Where the RGB value comes from: Custom, FromSpotColors or FromCmyk.
         public float opacity;
         public string name;
-        public bool knockout;
+        public bool knockout;     // Mapper's knockout flag, which only a color with a spot definition has.
+        public string spotColorName;     // The name of the spot color that this color is as such (namedcolor), or null.
+        public float screenFrequency;    // The halftone screen of that spot color: lines per inch, 0 or less if none,
+        public float screenAngle;        // and degrees.
+        public List<OpenMapperSpotColorComponent> components = new List<OpenMapperSpotColorComponent>();  // The spot colors that this color is made of.
 
         // Number that is used for registration black (all colors).
         public const int RegistrationBlackId = -900;
+
+        // The methods of the elements cmyk and rgb: the value is given, or it is derived from the spot colors of the
+        // composition of the color, from its CMYK value or from its RGB value.
+        public const string Custom = "custom";
+        public const string FromSpotColors = "spotcolor";
+        public const string FromCmyk = "cmyk";
+        public const string FromRgb = "rgb";
+
+        // Is this color a spot color as such? A color made of spot colors is not, as in Mapper.
+        public bool IsSpotColor
+        {
+            get { return spotColorName != null && components.Count == 0; }
+        }
 
         public static OpenMapperColor ReadFromXml(XmlInput xmlInput)
         {
@@ -71,14 +105,21 @@ namespace PurplePen.MapModel
             while (xmlInput.FindSubElement(first, "cmyk", "rgb", "spotcolors")) {
                 switch (xmlInput.Name) {
                     case "cmyk":
+                        color.cmykMethod = xmlInput.GetAttributeString("method", Custom);
                         xmlInput.Skip();
                         break;
                     case "rgb":
+                        color.rgbMethod = xmlInput.GetAttributeString("method", FromCmyk);
+                        if (color.rgbMethod == Custom) {
+                            color.r = xmlInput.GetAttributeFloat("r", 0.0F);
+                            color.g = xmlInput.GetAttributeFloat("g", 0.0F);
+                            color.b = xmlInput.GetAttributeFloat("b", 0.0F);
+                        }
                         xmlInput.Skip();
                         break;
                     case "spotcolors":
                         color.knockout = xmlInput.GetAttributeBool("knockout", false);
-                        xmlInput.Skip();
+                        color.ReadSpotColors(xmlInput);
                         break;
                 }
 
@@ -86,6 +127,26 @@ namespace PurplePen.MapModel
             }
 
             return color;
+        }
+
+        // Read the content of a spotcolors element: the name and the screen of a spot color, or the spot color
+        // components of a composition.
+        void ReadSpotColors(XmlInput xmlInput)
+        {
+            bool first = true;
+            while (xmlInput.FindSubElement(first, "namedcolor", "component")) {
+                if (xmlInput.Name == "namedcolor") {
+                    screenFrequency = xmlInput.GetAttributeFloat("screen_frequency", 0.0F);
+                    screenAngle = xmlInput.GetAttributeFloat("screen_angle", 0.0F);
+                    spotColorName = xmlInput.GetContentString();
+                }
+                else {
+                    components.Add(new OpenMapperSpotColorComponent(xmlInput.GetAttributeFloat("factor", 0.0F), xmlInput.GetAttributeInt("spotcolor", -1)));
+                    xmlInput.Skip();
+                }
+
+                first = false;
+            }
         }
 
         public void WriteToXml(XmlWriter xmlWriter)
@@ -99,18 +160,43 @@ namespace PurplePen.MapModel
             xmlWriter.WriteAttributeString("k", XmlConvert.ToString(k));
             xmlWriter.WriteAttributeString("opacity", XmlConvert.ToString(opacity));
 
-            if (knockout) {
+            if (spotColorName != null || components.Count > 0) {
                 xmlWriter.WriteStartElement("spotcolors");
-                xmlWriter.WriteAttributeString("knockout", XmlConvert.ToString(knockout));
+                if (knockout)
+                    xmlWriter.WriteAttributeString("knockout", XmlConvert.ToString(knockout));
+
+                if (components.Count > 0) {
+                    foreach (OpenMapperSpotColorComponent component in components) {
+                        xmlWriter.WriteStartElement("component");
+                        xmlWriter.WriteAttributeString("factor", XmlConvert.ToString(component.factor));
+                        xmlWriter.WriteAttributeString("spotcolor", XmlConvert.ToString(component.spotColor));
+                        xmlWriter.WriteEndElement();
+                    }
+                }
+                else {
+                    xmlWriter.WriteStartElement("namedcolor");
+                    if (screenFrequency > 0) {
+                        xmlWriter.WriteAttributeString("screen_angle", XmlConvert.ToString(screenAngle));
+                        xmlWriter.WriteAttributeString("screen_frequency", XmlConvert.ToString(screenFrequency));
+                    }
+                    xmlWriter.WriteString(spotColorName);
+                    xmlWriter.WriteEndElement();
+                }
+
                 xmlWriter.WriteFullEndElement();
             }
 
             xmlWriter.WriteStartElement("cmyk");
-            xmlWriter.WriteAttributeString("method", "custom");
+            xmlWriter.WriteAttributeString("method", cmykMethod);
             xmlWriter.WriteEndElement();
 
             xmlWriter.WriteStartElement("rgb");
-            xmlWriter.WriteAttributeString("method", "cmyk");
+            xmlWriter.WriteAttributeString("method", rgbMethod);
+            if (rgbMethod == Custom) {
+                xmlWriter.WriteAttributeString("r", XmlConvert.ToString(r));
+                xmlWriter.WriteAttributeString("g", XmlConvert.ToString(g));
+                xmlWriter.WriteAttributeString("b", XmlConvert.ToString(b));
+            }
             xmlWriter.WriteEndElement();
 
             xmlWriter.WriteFullEndElement();

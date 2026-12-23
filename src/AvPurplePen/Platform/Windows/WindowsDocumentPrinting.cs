@@ -73,11 +73,10 @@ namespace AvPurplePen.Platform.Windows
         /// <summary>
         /// Gets a printing target that prints to the current printer.
         /// </summary>
-        /// <param name="colorModel">The color model used to render the pages.</param>
-        public IPrintingTarget GetPrintingTarget(ColorModel colorModel)
+        public IPrintingTarget GetPrintingTarget()
         {
             // Give the printer its own copy, so changing printers later doesn't affect it.
-            return new WindowsPrinter((PrinterSettings)printerSettings.Clone(), colorModel);
+            return new WindowsPrinter((PrinterSettings)printerSettings.Clone());
         }
 
         /// <summary>

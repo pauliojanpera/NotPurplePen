@@ -261,6 +261,9 @@ Käytä | -merkkiä erottamaan rivit</value>
 
 Haluatko ladata ja asentaa viimeisimmän version?</value>
   </data>
+  <data name="NewDevice" xml:space="preserve">
+    <value>Uusi laite</value>
+  </data>
   <data name="HelpFileNotFound" xml:space="preserve">
     <value>Ohjetiedostoa '{0}' ei voida avata.</value>
   </data>
@@ -642,5 +645,68 @@ Paina OK ja yritä etsiä karttatiedoston kopio tietokoneeltasi.</value>
   </data>
   <data name="GhostscriptNotInstalled" xml:space="preserve">
     <value>GPL Ghostscriptiä ei ole asennettu</value>
+  </data>
+  <data name="CannotCreateSvgs" xml:space="preserve">
+    <value>SVG-tiedostoja ei voi luoda seuraavasta syystä:</value>
+  </data>
+  <data name="DefaultPublishPath" xml:space="preserve">
+    <value>../Tulostus/Järjestelmä</value>
+  </data>
+  <data name="TiffTooLarge" xml:space="preserve">
+    <value>Tulostusjonon TIFFissä on enintään {2} × {3} näytettä, ja tämä sivu tarvitsee {0} × {1}. Pienennä tulostusaluetta.</value>
+  </data>
+  <data name="TiffTooLargeUnlessTurned" xml:space="preserve">
+    <value>Tulostusjonon TIFFissä on enintään {2} × {3} näytettä, ja tämä sivu tarvitsee {0} × {1}. Käännä sivu pystyyn tai pienennä tulostusaluetta.</value>
+  </data>
+  <data name="ThresholdArrayImageCannotBeRead" xml:space="preserve">
+    <value>Kuvaa '{0}' ei voi lukea. {1}</value>
+  </data>
+  <data name="ThresholdArrayImageFileFilter" xml:space="preserve">
+    <value>Kuvat|*.png;*.bmp;*.gif;*.tif;*.tiff;*.jpg;*.jpeg|Kaikki tiedostot|*.*</value>
+  </data>
+  <data name="ThresholdArrayImageTooLarge" xml:space="preserve">
+    <value>Kuvassa on {0} × {1} pikseliä. Kynnystaulukossa on enintään {2} × {2} pikseliä.</value>
+  </data>
+  <data name="PrintAreaIsCropped" xml:space="preserve">
+    <value>Tulostusalue on sivua suurempi, ja sivu näyttää osan siitä: {0}.</value>
+  </data>
+  <data name="NoFolderSelected" xml:space="preserve">
+    <value>Valitse tiedostoille kansio.</value>
+  </data>
+  <data name="FolderDoesNotExist" xml:space="preserve">
+    <value>Kansiota "{0}" ei ole.</value>
+  </data>
+  <data name="DescriptionsFileName" xml:space="preserve">
+    <value>{0} - Rastinmääritteet</value>
+  </data>
+  <data name="PunchCardsFileName" xml:space="preserve">
+    <value>{0} - Leimauskuviot</value>
+  </data>
+  <data name="CannotExport" xml:space="preserve">
+    <value>Vienti ei onnistu seuraavasta syystä:</value>
+  </data>
+  <data name="SubfolderIsNotRelative" xml:space="preserve">
+    <value>Alikansio "{0}" ei ole polku valitusta kansiosta.</value>
+  </data>
+  <data name="AnotherOutputHasTheFile" xml:space="preserve">
+    <value>Esiasetuksen toinen tuloste on kirjoittanut tiedoston "{0}".</value>
+  </data>
+  <data name="DeletePresetQuestion" xml:space="preserve">
+    <value>Poistetaanko esiasetus "{0}"?</value>
+  </data>
+  <data name="RestorePresetQuestion" xml:space="preserve">
+    <value>Palautetaanko esiasetus sellaiseksi, jollaisena se on ohjelmassa?</value>
+  </data>
+  <data name="NewEndProductName" xml:space="preserve">
+    <value>Uusi lopputuote</value>
+  </data>
+  <data name="DeleteEndProductQuestion" xml:space="preserve">
+    <value>Poistetaanko lopputuote "{0}"?</value>
+  </data>
+  <data name="RestoreEndProductQuestion" xml:space="preserve">
+    <value>Palautetaanko lopputuote sellaiseksi, jollaisena se on ohjelmassa?</value>
+  </data>
+  <data name="SaveEndProductQuestion" xml:space="preserve">
+    <value>Tallennetaanko lopputuotteen muutokset?</value>
   </data>
 </root>

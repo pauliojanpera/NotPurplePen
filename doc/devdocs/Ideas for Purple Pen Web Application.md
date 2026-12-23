@@ -5,8 +5,8 @@ This is some sketched out ideas for Purple Pen web application.
 ## Framework
 
 Use an SPA Framework, probably Quasar, along with a ASP.NET Core back-end. The
-ASP.Net core back-end calls into a core version of Purple Pen that is independent
-of Windows Forms.
+ASP.Net core back-end calls into the core version of Purple Pen, src/PurplePenCore,
+which is independent of the user interface.
 
 Authentication through standard ASP.NET Core cookie authentication.
 
@@ -18,20 +18,14 @@ Also look at: https://xel-toolkit.org/ for UI components.
 
 ## Core version of Purple Pen
 
-Separate out a core version of Purple Pen, by slowly moving files into 
-a new assembly. That assembly cannot reference the UI assembly, or 
-Windows Forms or System.Drawing (except for core stuff like Rect or PointF
-or Color).
+The core version of Purple Pen is the assembly src/PurplePenCore. It cannot
+reference the UI assembly, src/AvPurplePen, or System.Drawing (except for core
+stuff like Rect or PointF or Color). src/MapModel/Graphics2D has a Matrix class
+that takes the place of System.Drawing.Drawing2D.Matrix.
 
-We may need to port System.Drawing.Drawing2D.Matrix from old sources.
-Maybe look at https://source.winehq.org/source/dlls/gdiplus/matrix.c
-Or use SkMatrix from Skia. Or port code from Skia. PdfSharp/PdfSharpCore also
-has a version we may be able to use. We also have an embedded matrix
-class we can use. Also look at System.Numerics.Matrix3x2.
-
-Idea is to keep the Windows Forms version continuing to work and be enhanced,
-while also building the web version. Probably means changing the Windows
-Forms version to use SkiaSharp.
+Idea is to keep the desktop version, AvPurplePen, continuing to work and be
+enhanced, while also building the web version. Both use the core version and
+SkiaSharp.
 
 ### SkiaSharp
 
@@ -126,7 +120,7 @@ the print dialog.
 
 ## Color conversion CMYK->RGB
 
-I did some work on emulating the color conversion stuff. It is in 
+I did some work on emulating the color conversion stuff. It is in the history of the repository, in 
 PurplePen/src/Tools/LinearColorConverter
 
 ### OCAD Compatible mode

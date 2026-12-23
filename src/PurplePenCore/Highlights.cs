@@ -77,11 +77,11 @@ namespace PurplePen
         public void DrawHighlight(IGraphicsTarget g, Matrix xformWorldToPixel, double layoutScale)
         {
             if (! g.HasPen(redPenKey)) {
-                g.CreatePen(redPenKey, CmykColor.FromColor(Color.Red), penWidth, LineCapMode.Flat, LineJoinMode.Miter, 0);
+                g.CreatePen(redPenKey, RgbColor.FromColor(Color.Red), penWidth, LineCapMode.Flat, LineJoinMode.Miter, 0);
             }
 
             if (! g.HasBrush(blueBrushKey)) {
-                g.CreateSolidBrush(blueBrushKey, CmykColor.FromColor(Color.FromArgb(64, Color.DarkBlue)));
+                g.CreateSolidBrush(blueBrushKey, RgbColor.FromColor(Color.FromArgb(64, Color.DarkBlue)));
             }
 
             PointF[] pts = { new PointF(rect.Left, rect.Bottom), new PointF(rect.Right, rect.Top) };

@@ -7,9 +7,11 @@ using PurplePen.Graphics2D;
 using PurplePen.MapModel;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 
@@ -40,9 +42,11 @@ namespace PurplePen.ViewModels
             CanRemoveGap = (controller.CanRemoveGap() == CommandStatus.Enabled);
             CanRotate = (controller.CanRotate() == CommandStatus.Enabled);
             CanStretch = (controller.CanStretch() == CommandStatus.Enabled);
+            CanIdentifyMapColors = controller.CanIdentifyMapColors;
             CanChangeText = (controller.CanChangeText() == CommandStatus.Enabled);
             CanChangeLineAppearance = (controller.CanChangeLineAppearance() == CommandStatus.Enabled);
             CanAddTextLine = (controller.CanAddTextLine() == CommandStatus.Enabled);
+            CanAddCuttingLine = (controller.CanAddCuttingLine() == CommandStatus.Enabled);
             CanAddMapFlip = (controller.CanAddMapFlipControl() == CommandStatus.Enabled);
             CanAddMapExchangeSeparate = (controller.CanAddMapExchangeSeparate() == CommandStatus.Enabled);
             CanAddMapExchangeControl = (controller.CanAddMapExchangeControl() == CommandStatus.Enabled);
@@ -128,6 +132,10 @@ namespace PurplePen.ViewModels
 
             // Update checked status of Quality.
             HighQualityMapDisplay = MapDisplay?.AntiAlias ?? true;
+
+            // Update the end products, and the colorants of the palette stack.
+            UpdateEndProducts();
+            UpdateColorants();
 
             // Update checked status of Show All Controls.
             ViewAllControlsChecked = controller.ShowAllControls;
@@ -625,6 +633,37 @@ namespace PurplePen.ViewModels
         [ObservableProperty]
         bool highQualityMapDisplay;
 
+        // The colorants that the drawings of the map display can have, each with whether the map display shows it: the
+        // check boxes of the submenu Colorants of the View menu, which the view makes from this list.
+        public ObservableCollection<ColorantVisibility> Colorants { get; } = new();
+
+        // Make the colorants of the View menu those of the map display (MapDisplay.Colorants), each checked unless the map
+        // display hides it, and in the submenu while the drawing of the map display has it. The list changes only when the
+        // colorants change, so it keeps the choices of the colorants that the present drawing does not have.
+        private void UpdateColorants()
+        {
+            IReadOnlyList<Colorant> colorants = (MapDisplay != null) ? MapDisplay.Colorants : Colorant.ProcessColorants;
+            if (!Colorants.Select(item => item.Colorant).SequenceEqual(colorants)) {
+                Colorants.Clear();
+                foreach (Colorant colorant in colorants)
+                    Colorants.Add(new ColorantVisibility(colorant, ColorantShownChanged));
+            }
+
+            HashSet<Colorant> hiddenColorants = new HashSet<Colorant>(MapDisplay?.HiddenColorants ?? (IEnumerable<Colorant>)Array.Empty<Colorant>());
+            foreach (ColorantVisibility item in Colorants) {
+                item.SetShownAsTheMapDisplay(!hiddenColorants.Contains(item.Colorant));
+                item.IsInDrawing = MapDisplay?.IsInDrawing(item.Colorant) ?? true;
+            }
+        }
+
+        // The user showed or hid a colorant: the map display hides the colorants that are not checked.
+        private void ColorantShownChanged(ColorantVisibility changed)
+        {
+            if (MapDisplay == null) { return; }
+
+            MapDisplay.HiddenColorants = Colorants.Where(item => !item.IsShown).Select(item => item.Colorant).ToList();
+        }
+
         /// <summary>
         /// Toggles the "show all controls" view mode.
         /// </summary>
@@ -771,7 +810,7 @@ namespace PurplePen.ViewModels
         /// <summary>
         /// Executes the Add/Descriptions command. Begins adding a description block.
         /// </summary>
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(CanAddDescriptions))]
         private void AddDescriptions()
         {
             if (controller == null) { return; }
@@ -830,6 +869,21 @@ namespace PurplePen.ViewModels
 
         [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AddTextLineCommand))]
         private bool canAddTextLine;
+
+        /// <summary>
+        /// Executes the Cut Description command. Cuts the description of the active course above
+        /// the selected control, so that the lines from there on are placed on their own.
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanAddCuttingLine))]
+        private void AddCuttingLine()
+        {
+            if (controller == null) { return; }
+
+            controller.AddCuttingLine();
+        }
+
+        [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AddCuttingLineCommand))]
+        private bool canAddCuttingLine;
 
 
         #endregion // Add control commands
@@ -992,6 +1046,7 @@ namespace PurplePen.ViewModels
             controller.GetAddTextDefaultProperties(out fontName, out fontBold, out fontItalic, out fontColor, out fontHeight, out fontAutoSize);
 
             TextPropertiesDialogViewModel vm = new TextPropertiesDialogViewModel {
+                ColorConverter = controller.MapDisplay.ColorConverter,
                 DialogTitle = MiscText.AddTextSpecialTitle,
                 HelpTopic = "EditAddText.htm",
                 UsageText = MiscText.AddTextSpecialExplanation,
@@ -1051,6 +1106,7 @@ namespace PurplePen.ViewModels
             controller.GetLineSpecialProperties(SpecialKind.Line, false, out color, out lineKind, out lineWidth, out gapSize, out dashSize, out cornerRadius);
 
             LinePropertiesDialogViewModel vm = new LinePropertiesDialogViewModel {
+                ColorConverter = controller.MapDisplay.ColorConverter,
                 DialogTitle = MiscText.AddLineTitle,
                 HelpTopic = "EditAddLine.htm",
                 UsageText = MiscText.AddLineExplanation,
@@ -1091,6 +1147,7 @@ namespace PurplePen.ViewModels
             controller.GetLineSpecialProperties(SpecialKind.Rectangle, false, out color, out lineKind, out lineWidth, out gapSize, out dashSize, out cornerRadius);
 
             LinePropertiesDialogViewModel vm = new LinePropertiesDialogViewModel {
+                ColorConverter = controller.MapDisplay.ColorConverter,
                 DialogTitle = MiscText.AddRectangleTitle,
                 HelpTopic = "EditAddRectangle.htm",
                 UsageText = MiscText.AddRectangleExplanation,
@@ -1132,6 +1189,7 @@ namespace PurplePen.ViewModels
             controller.GetLineSpecialProperties(SpecialKind.Ellipse, false, out color, out lineKind, out lineWidth, out gapSize, out dashSize, out cornerRadius);
 
             LinePropertiesDialogViewModel vm = new LinePropertiesDialogViewModel {
+                ColorConverter = controller.MapDisplay.ColorConverter,
                 DialogTitle = MiscText.AddEllipseTitle,
                 HelpTopic = "EditAddEllipse.htm",
                 UsageText = MiscText.AddEllipseExplanation,
@@ -1263,6 +1321,7 @@ namespace PurplePen.ViewModels
             controller.GetChangableTextProperties(out fontName, out fontBold, out fontItalic, out fontColor, out fontHeight);
 
             TextPropertiesDialogViewModel vm = new TextPropertiesDialogViewModel {
+                ColorConverter = controller.MapDisplay.ColorConverter,
                 DialogTitle = MiscText.ChangeTextTitle,
                 HelpTopic = "ItemChangeText.htm",
                 UsageText = MiscText.ChangeTextSpecialExplanation,
@@ -1308,6 +1367,7 @@ namespace PurplePen.ViewModels
             controller.GetChangableLineProperties(out showRadius, out color, out lineKind, out lineWidth, out gapSize, out dashSize, out cornerRadius);
 
             LinePropertiesDialogViewModel vm = new LinePropertiesDialogViewModel {
+                ColorConverter = controller.MapDisplay.ColorConverter,
                 DialogTitle = MiscText.ChangeLineAppearanceTitle,
                 HelpTopic = "ItemChangeLineAppearance.htm",
                 UsageText = MiscText.ChangeLineAppearanceExplanation,
@@ -1868,6 +1928,7 @@ namespace PurplePen.ViewModels
             }
 
             CourseAppearanceDialogViewModel vm = new CourseAppearanceDialogViewModel {
+                ColorConverter = controller.MapDisplay.ColorConverter,
                 DefaultPurpleC = c,
                 DefaultPurpleM = m,
                 DefaultPurpleY = y,
@@ -1881,6 +1942,25 @@ namespace PurplePen.ViewModels
                 controller.SetCourseAppearance(vm.Settings);
             }
         }
+
+        /// <summary>
+        /// Shows the dialog in which the user identifies the palette colors of the map, as IOF colors or as own colors. OK takes the
+        /// confirmed answers as one change that can be undone.
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanIdentifyMapColors))]
+        private async Task IdentifyMapColors()
+        {
+            if (controller == null) { return; }
+
+            MapColorIdentificationDialogViewModel vm = new MapColorIdentificationDialogViewModel();
+            vm.SetColors(controller.GetMapColorsToIdentify(), controller.GetMapColorIdentification());
+
+            if (await Services.DialogService.ShowDialogAsync(vm))
+                controller.SetMapColorIdentification(vm.Identification);
+        }
+
+        [ObservableProperty, NotifyCanExecuteChangedFor(nameof(IdentifyMapColorsCommand))]
+        private bool canIdentifyMapColors;
 
         #endregion // Event/tools commands
 
@@ -2090,7 +2170,7 @@ namespace PurplePen.ViewModels
 
             DescriptionPrintSettings printSettings = descPrintSettings;
             PrintingPaperSizeWithMargins printPaperSize = descPaperSizeWithMargins;
-            await controller.PrintToPrinterAsync(documentPrinting, ColorModel.RGB,
+            await controller.PrintToPrinterAsync(documentPrinting,
                 target => controller.PrintDescriptions(target, printSettings, printPaperSize));
         }
 
@@ -2217,7 +2297,7 @@ namespace PurplePen.ViewModels
 
             CorePunchPrintSettings printSettings = punchPrintSettings;
             PrintingPaperSizeWithMargins printPaperSize = punchPaperSizeWithMargins;
-            await controller.PrintToPrinterAsync(documentPrinting, ColorModel.RGB,
+            await controller.PrintToPrinterAsync(documentPrinting,
                 target => controller.PrintPunches(target, printSettings, printPaperSize));
         }
 
@@ -2315,7 +2395,7 @@ namespace PurplePen.ViewModels
             coursePrintSettings = vm.Settings;
 
             CoursePrintSettings printSettings = coursePrintSettings;
-            await controller.PrintToPrinterAsync(documentPrinting, printSettings.PrintingColorModel,
+            await controller.PrintToPrinterAsync(documentPrinting,
                 target => controller.PrintCourses(target, printSettings));
         }
 
@@ -2348,7 +2428,7 @@ namespace PurplePen.ViewModels
             if (isPdfMap) {
                 // PDF-backed maps must use that paper size with zero margins and
                 // crop courses to it; the dialog disables the multi-page combo.
-                settings.CropLargePrintArea = true;
+                settings.Presentation = settings.Presentation with { CropsLargePrintArea = true };
             }
 
             CreatePdfCoursesDialogViewModel vm = new CreatePdfCoursesDialogViewModel {
@@ -2382,14 +2462,73 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
+        /// Executes the File/Create SVG Files command: one SVG file for each page of
+        /// the chosen courses, laid out as PDF export lays its pages out (A-1, A-6).
+        /// </summary>
+        [RelayCommand]
+        private async Task CreateCourseSvg()
+        {
+            if (controller == null) { return; }
+
+            if (! await CheckForNonRenderableObjects(false, true))
+                return;
+
+            bool isPdfMap = controller.MapType == MapType.PDF;
+
+            // Seed from previous settings or build defaults.
+            CourseSvgSettings settings;
+            if (courseSvgSettings != null) {
+                settings = courseSvgSettings.Clone();
+            }
+            else {
+                settings = new CourseSvgSettings {
+                    fileDirectory = true,
+                    mapDirectory = false,
+                    outputDirectory = System.IO.Path.GetDirectoryName(controller.FileName) ?? "",
+                };
+            }
+
+            if (isPdfMap) {
+                // As for PDF export: a PDF-backed map crops courses to its page.
+                settings.Presentation = settings.Presentation with { CropsLargePrintArea = true };
+            }
+
+            CreateSvgCoursesDialogViewModel vm = new CreateSvgCoursesDialogViewModel {
+                EventDB = controller.GetEventDB(),
+                ShowMergeParts = controller.AnyMultipart(),
+                EnableChangeCropping = !isPdfMap,
+                Settings = settings,
+            };
+
+            // Show the dialog; on OK, create the files. The loop lets the user bail
+            // out of the "overwrite?" prompt and change the dialog again.
+            while (await Services.DialogService.ShowDialogAsync(vm)) {
+                CourseSvgSettings chosen = vm.Settings;
+
+                List<string> overwritingFiles = controller.OverwritingSvgFiles(chosen);
+                if (overwritingFiles.Count > 0) {
+                    OverwritingFilesDialogViewModel overwriteVm = new OverwritingFilesDialogViewModel {
+                        Filenames = overwritingFiles,
+                    };
+                    if (!await Services.DialogService.ShowDialogAsync(overwriteVm))
+                        continue;
+                }
+
+                // Save the settings for the next invocation of the dialog.
+                courseSvgSettings = chosen;
+                controller.CreateCourseSvgs(chosen);
+
+                break;
+            }
+        }
+
+        /// <summary>
         /// Executes the File/Create OCAD Files command.
         /// </summary>
         [RelayCommand]
         private async Task CreateOcadFiles()
         {
             if (controller == null || MapDisplay == null) { return; }
-
-            bool success = false;
 
             // Restrict the format dropdown to matching kinds if the current map already
             // has a kind (so an OCAD map only lists OCAD output formats, etc.).
@@ -2459,23 +2598,9 @@ namespace PurplePen.ViewModels
 
                 // Save settings persisted between invocations of this dialog.
                 ocadCreationSettingsPrevious = chosen;
-                success = controller.CreateOcadFiles(chosen);
+                controller.CreateOcadFiles(chosen);
 
                 break;
-            }
-
-            // The Windows Store version doesn't install Roboto fonts into the system.
-            // So we may need to tell the user to install them.
-            if (success) {
-#if !PORTING  // ShouldInstallRobotoFonts NYI.
-                if (controller.ShouldInstallRobotoFonts()) {
-                    if (await YesNoQuestion(MiscText.AskInstallRobotoFonts, true)) {
-                        bool installSucceeded = controller.InstallRobotoFonts();
-                        if (!installSucceeded)
-                            await ErrorMessage(MiscText.RobotoFontsInstallFailed);
-                    }
-                }
-#endif
             }
         }
 
@@ -2498,7 +2623,6 @@ namespace PurplePen.ViewModels
                     mapDirectory = false,
                     outputDirectory = System.IO.Path.GetDirectoryName(controller.FileName) ?? "",
                     Dpi = 200,
-                    ColorModel = ColorModel.CMYK,
                     ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Png,
                 };
             }
@@ -2714,44 +2838,6 @@ namespace PurplePen.ViewModels
             }
         }
 
-        /// <summary>
-        /// Executes the File/Publish to Livelox command.
-        /// </summary>
-        [RelayCommand]
-        private void PublishToLivelox()
-        {
-#if !PORTING
-            LiveloxPublishSettings settings;
-            if (liveloxPublishSettingsPrevious != null)
-            {
-                settings = liveloxPublishSettingsPrevious.Clone();
-            }
-            else
-            {
-                settings = new LiveloxPublishSettings();
-            }
-
-            var publishToLiveloxDialog = new PublishToLiveloxDialog(controller, symbolDB, settings);
-            publishToLiveloxDialog.InitializeImportableEvent(this, call =>
-            {
-                // must invoke on UI thread
-                this.InvokeOnUiThread(() => {
-                    controller.EndProgressDialog();
-                    if (call.Success)
-                    {
-                        publishToLiveloxDialog.ShowDialog(this);
-                        liveloxPublishSettingsPrevious = publishToLiveloxDialog.PublishSettings;
-                    }
-                    else
-                    {
-                        MessageBox.Show(this, call.Exception?.Message, MiscText.AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
-                    publishToLiveloxDialog.Dispose();
-                });
-            });
-#endif
-        }
-
         #endregion // Print and export commands
 
         #region Report commands
@@ -2929,6 +3015,17 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
+        /// Shows the settings window (SettingsDialogViewModel.ShowAndSaveAsync), from File > Settings. The map view changes to the
+        /// target device that the user selected.
+        /// </summary>
+        [RelayCommand]
+        private async Task ShowSettingsDialog()
+        {
+            if (await SettingsDialogViewModel.ShowAndSaveAsync() && controller != null)
+                ShowPresentation(controller.Presentation);
+        }
+
+        /// <summary>
         /// Shows the Switch Language dialog and applies the selected language. If the current description
         /// language differs from the new program language, and the event has a description language matching
         /// it, offers to switch the description language too.
@@ -2968,48 +3065,11 @@ namespace PurplePen.ViewModels
         #region Localization commands
 
         /// <summary>
-        /// Executes the Translate/Add Description Language command.
-        /// </summary>
-        [RelayCommand]
-        private void AddDescriptionLanguage()
-        {
-#if !PORTING
-            DebugUI.NewLanguage newLanguageDialog = new NewLanguage(symbolDB);
-
-            if (newLanguageDialog.ShowDialog(this) == DialogResult.OK) {
-                SymbolLanguage symLanguage = new SymbolLanguage(newLanguageDialog.LanguageName, newLanguageDialog.LangId, newLanguageDialog.PluralNouns,
-                    newLanguageDialog.PluralModifiers, newLanguageDialog.GenderModifiers,
-                    newLanguageDialog.GenderModifiers ? newLanguageDialog.Genders.Split(new string[] {",", " "}, StringSplitOptions.RemoveEmptyEntries) : new string[0],
-                    newLanguageDialog.CaseModifiers,
-                    newLanguageDialog.CaseModifiers ? newLanguageDialog.Cases.Split(new string[] { ",", " " }, StringSplitOptions.RemoveEmptyEntries) : new string[0]);
-                controller.AddDescriptionLanguage(symLanguage, newLanguageDialog.CopyFromLangId);
-                controller.SetDescriptionLanguage(symLanguage.LangId);
-            }
-#endif
-        }
-
-        /// <summary>
         /// Executes the Translate/Add Translated Texts command.
         /// </summary>
         [RelayCommand]
         private async Task AddTranslatedTexts()
         {
-#if !PORTING
-            // Initialize the dialog
-            CustomSymbolText dialog = new CustomSymbolText(symbolDB, true);
-            dialog.LangId = controller.GetDescriptionLanguage();
-
-            // Show the dialog.
-            DialogResult result = dialog.ShowDialog(this);
-
-            // Apply the changes
-            if (result == DialogResult.OK) {
-                controller.AddDescriptionTexts(dialog.CustomSymbolTexts, dialog.SymbolNames);
-                controller.SetDescriptionLanguage(dialog.LangId);
-            }
-
-            dialog.Dispose();
-#else
             if (controller == null) { return; }
 
             CustomSymbolTextDialogViewModel vm = new CustomSymbolTextDialogViewModel {
@@ -3022,26 +3082,6 @@ namespace PurplePen.ViewModels
                 controller.AddDescriptionTexts(vm.CustomSymbolTexts, vm.SymbolNames);
                 controller.SetDescriptionLanguage(vm.LangId);
             }
-#endif
-        }
-
-        /// <summary>
-        /// Executes the Translate/Merge Symbols command.
-        /// </summary>
-        [RelayCommand]
-        private void MergeSymbols()
-        {
-#if !PORTING
-            OpenFileDialog openFile = new OpenFileDialog();
-            openFile.DefaultExt = ".xml";
-            if (openFile.ShowDialog() == DialogResult.OK) {
-                string filename = openFile.FileName;
-                string langId = Microsoft.VisualBasic.Interaction.InputBox("Language code to import", "Merge Symbols.xml", null, 0, 0);
-                controller.MergeSymbolsXml(filename, langId);
-            }
-
-            openFile.Dispose();
-#endif
         }
 
         #endregion // Localization commands
@@ -3053,22 +3093,6 @@ namespace PurplePen.ViewModels
         // any application state.
         [ObservableProperty]
         private bool showHiddenHelpMenus;
-
-        /// <summary>
-        /// Shows the Missing Translations debug dialog.
-        /// </summary>
-        [RelayCommand]
-        private void ShowMissingTranslations()
-        {
-#if !PORTING
-            UntranslatedSymbolTexts untranslatedSymbolTexts = new UntranslatedSymbolTexts();
-            string report = untranslatedSymbolTexts.ReportOnUntranslatedSymbolTexts(symbolDB);
-
-            DebugTextForm debugTextForm = new DebugTextForm("Missing Translations", report);
-            debugTextForm.ShowDialog(this);
-            debugTextForm.Dispose();
-#endif
-        }
 
         /// <summary>
         /// Intentional crash for testing error handling.

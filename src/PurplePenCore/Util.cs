@@ -208,14 +208,21 @@ namespace PurplePen
         // Determine if the user's region uses metric (and hence A4 rather than Letter paper by default).
         // This uses RegionInfo.CurrentRegion. On Windows that is the "Country or region" (home location)
         // setting, which is a better guide to the paper actually in use than the regional format (e.g., someone
-        // in Europe who chose "English (United States)" format just to get English). On Linux and macOS it is
-        // derived from CultureInfo.CurrentCulture. Unlike constructing a RegionInfo from the culture name, it
-        // does not throw for the invariant culture (e.g., LANG=C on Linux) or neutral cultures.
+        // in Europe who chose "English (United States)" format just to get English). On Linux the region is the region
+        // of the locale of the POSIX category LC_MEASUREMENT (IsLocaleMetric). When that category names no culture,
+        // and on macOS, CurrentRegion is derived from CultureInfo.CurrentCulture. Unlike constructing a RegionInfo from
+        // the culture name, it does not throw for the invariant culture (e.g., LANG=C on Linux) or neutral cultures.
         // Note that CurrentRegion is cached; call CultureInfo.CurrentCulture.ClearCachedData() to refresh it.
         public static bool IsCurrentCultureMetric()
         {
             if (MetricOverrideForTesting.HasValue)
                 return MetricOverrideForTesting.Value;
+
+            if (OperatingSystem.IsLinux()) {
+                bool? isLocaleMetric = IsLocaleMetric(Environment.GetEnvironmentVariable);
+                if (isLocaleMetric.HasValue)
+                    return isLocaleMetric.Value;
+            }
 
             return RegionInfo.CurrentRegion.IsMetric;
         }
@@ -225,6 +232,65 @@ namespace PurplePen
         // Null (the default) means use the real region. Thread-static so tests running in parallel don't interfere.
         [ThreadStatic]
         internal static bool? MetricOverrideForTesting;
+
+        // Get whether the region of the locale of the POSIX category LC_MEASUREMENT is metric. The locale C is metric,
+        // as in glibc. Return null if the category names no culture, or if the culture has no region.
+        public static bool? IsLocaleMetric(Func<string, string> getEnvironmentVariable)
+        {
+            CultureInfo culture = GetCultureOfLocaleCategory("LC_MEASUREMENT", getEnvironmentVariable);
+            if (culture == null)
+                return null;
+            if (culture.Equals(CultureInfo.InvariantCulture))
+                return true;
+
+            try {
+                return new RegionInfo(CultureInfo.CreateSpecificCulture(culture.Name).Name).IsMetric;
+            }
+            catch (ArgumentException) {
+                return null;
+            }
+        }
+
+        // Get the culture with the number formats of the POSIX locale category LC_NUMERIC. If the category names no
+        // culture, return the culture as it is.
+        public static CultureInfo GetCultureWithNumberFormatOfLocale(CultureInfo culture, Func<string, string> getEnvironmentVariable)
+        {
+            CultureInfo numberCulture = GetCultureOfLocaleCategory("LC_NUMERIC", getEnvironmentVariable);
+            if (numberCulture == null || numberCulture.Name == culture.Name)
+                return culture;
+
+            CultureInfo result = (CultureInfo) culture.Clone();
+            result.NumberFormat = numberCulture.NumberFormat;
+            return result;
+        }
+
+        // Get the culture of the locale of a POSIX locale category, such as LC_NUMERIC. LC_ALL overrides the category,
+        // and LANG gives it when neither is set. Return null if they name no culture.
+        public static CultureInfo GetCultureOfLocaleCategory(string category, Func<string, string> getEnvironmentVariable)
+        {
+            string localeName = new[] { "LC_ALL", category, "LANG" }
+                .Select(getEnvironmentVariable)
+                .FirstOrDefault(value => !string.IsNullOrEmpty(value));
+            return GetCultureOfLocaleName(localeName);
+        }
+
+        // Get the culture of a POSIX locale name, such as fi_FI.UTF-8 or de_DE@euro, or null if there is no such culture.
+        private static CultureInfo GetCultureOfLocaleName(string localeName)
+        {
+            if (string.IsNullOrEmpty(localeName))
+                return null;
+
+            string name = localeName.Split('.', '@')[0];
+            if (name == "C" || name == "POSIX")
+                return CultureInfo.InvariantCulture;
+
+            try {
+                return CultureInfo.GetCultureInfo(name.Replace('_', '-'));
+            }
+            catch (CultureNotFoundException) {
+                return null;
+            }
+        }
 
         // Get text describing a distance. The input is in hundreths of an inch.
         public static string GetDistanceText(int distance, bool addUnits = true)

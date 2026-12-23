@@ -1,0 +1,25 @@
+#!/bin/sh
+# Ticket check: reject a commit whose message names a ticket that is not in the state open,
+# in-progress or waiting. The tool check-commit.mjs of the tracking project-coordination next to
+# the repository does the check with the states of that tracking. The folder of projects holds the
+# repository, or holds the folder that has the name of its owner. The tracking is first in the
+# folder of the owner and then in the folder of projects. Without the tracking or its tool, the
+# commit continues.
+root=$(git rev-parse --show-toplevel)
+owner=$(git config --get remote.origin.url | sed -E 's#\.git$##; s#^.*[/:]([^/:]+)/[^/:]+$#\1#')
+parent=$(dirname "$root")
+lower() { printf %s "$1" | tr '[:upper:]' '[:lower:]'; }
+projects=$parent
+if [ -n "$owner" ] && [ "$(lower "$(basename "$parent")")" = "$(lower "$owner")" ]; then
+  projects=$(dirname "$parent")
+fi
+for tracking in "$projects/$owner/project-coordination" "$projects/project-coordination"; do
+  [ -f "$tracking/tracking-instance.json" ] || continue
+  for tool in "$tracking/tools/check-commit.mjs" "$tracking/vendor/tracking-engine/tools/check-commit.mjs"; do
+    [ -f "$tool" ] && exec node "$tool" "$1"
+  done
+  echo "commit-msg: the tracking $tracking has no tool check-commit.mjs. The ticket of the commit is not checked." >&2
+  exit 0
+done
+echo "commit-msg: no tracking project-coordination is next to the repository. The ticket of the commit is not checked." >&2
+exit 0

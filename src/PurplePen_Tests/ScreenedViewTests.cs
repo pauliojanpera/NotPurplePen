@@ -1,0 +1,355 @@
+#if TEST
+
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using PurplePen.Graphics2D;
+using PurplePen.MapModel;
+using TestingUtils;
+
+namespace PurplePen.Tests
+{
+    // The screened view of the map display (PresentationDrawing.ScreenedView), which shows the bits that a target device gets when it
+    // prints a page. The page is a part of the print area of course 1 of the event of the image export's tests, and the end
+    // product gives its lines and its areas AM screens of their own.
+    [TestClass]
+    public class ScreenedViewTests: TestFixtureBase
+    {
+        private Controller controller;
+        private MapDisplay display;
+        private RectangleF page;
+        private float scaleRatio;
+        private DepthReductionMethods methods;
+
+        [TestInitialize]
+        public async Task Setup()
+        {
+            TestUI ui = TestUI.Create();
+            controller = ui.controller;
+            Assert.IsTrue(await controller.LoadInitialFile(TestUtil.GetTestFile("bitmapcreate\\GRC.ppen"), true), ui.output.ToString());
+            controller.SelectTab(1);
+            display = controller.MapDisplay;
+            display.SetCourse(controller.GetCourseLayout());
+
+            scaleRatio = 0.8F;
+            RectangleF printArea = controller.GetCurrentPrintAreaRectangle(PrintAreaKind.OnePart);
+            page = new RectangleF(printArea.X + printArea.Width / 3, printArea.Y + printArea.Height / 3, 60, 40);
+            methods = new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> {
+                { InkUse.Lines, ThresholdMethod.AmScreen("Lines", 150, 45, SpotFunction.Euclidean) }, { InkUse.Areas, ThresholdMethod.AmScreen("Areas", 75, 30, SpotFunction.Euclidean) },
+            }, null);
+        }
+
+        // On the grid of the TIFF of the image export, the view shows the bits of the TIFF of the same page: in a magnified
+        // view, the pixel in the middle of each sample has the color of its bits. A device with one colorant shows its bits
+        // also below black. The areas are in the middle of the page and over its top left corner.
+        [TestMethod]
+        public void ViewShowsTheBitsOfTheTiff()
+        {
+            CreateTiffTests.ReadTiff tiff = ExportTiffOfPage();
+            foreach (Colorant colorant in Colorant.ProcessColorants)
+                AssertViewShowsTheBits(tiff, new DeviceProfile("Device", 1200, 600, new[] { colorant }), colorant);
+            AssertViewShowsTheBits(tiff, DeviceProfile.Default, Colorant.ProcessColorants.ToArray());
+        }
+
+        // The view of a page that the end product turns to portrait does not turn, but it has the bits of the turned page: in a
+        // magnified view, the pixel in the middle of each sample has the color of the bits of the TIFF, turned back.
+        [TestMethod]
+        public void ViewOfATurnedPageShowsTheBitsOfItsTiff()
+        {
+            const int magnification = 5;
+            CreateTiffTests.ReadTiff tiff = ExportTiffOfPage(true);
+            float across = 25.4F / 600 * scaleRatio, up = 25.4F / 1200 * scaleRatio;    // The samples of a column of the TIFF go along the page, and those of a row up the page.
+            Rectangle samples = new Rectangle(333, 500, 200, 300);                       // Along and up the page, from its bottom left corner.
+            RectangleF area = new RectangleF(page.Left + samples.Left * across, page.Top + samples.Top * up, samples.Width * across, samples.Height * up);
+            display.Drawing = MakeDrawing(DeviceProfile.Default, true);
+            byte[] view = DrawView(area, samples.Width * magnification, samples.Height * magnification);
+
+            int[] inked = new int[4];
+            for (int row = samples.Top; row < samples.Bottom; ++row) {
+                for (int column = samples.Left; column < samples.Right; ++column) {
+                    float[] shares = Enumerable.Range(0, 4).Select(plane => tiff.IsInked(plane, row, column) ? 1F : 0F).ToArray();
+                    Color color = PaperColorConverter.Instance.ToColor(CmykColor.FromCmyk(shares[0], shares[1], shares[2], shares[3]));
+                    int y = (samples.Bottom - 1 - row) * magnification + magnification / 2, x = (column - samples.Left) * magnification + magnification / 2;
+                    int at = 3 * (y * samples.Width * magnification + x);
+                    if (color.R != view[at] || color.G != view[at + 1] || color.B != view[at + 2])
+                        Assert.Fail($"sample ({row}, {column}) of the TIFF: ({view[at]}, {view[at + 1]}, {view[at + 2]}), not {color}");
+                    for (int plane = 0; plane < 4; ++plane)
+                        inked[plane] += (int)shares[plane];
+                }
+            }
+            Assert.IsTrue(inked.All(count => count > 0), "the area has bits of each colorant");
+        }
+
+        // The view leaves out the colorants that the display hides, and the others have the bits of the TIFF. The TIFF has the
+        // bits of all the colorants, whatever the display hides. A hidden spot colorant changes nothing, as laser printing has
+        // no spot colorants.
+        [TestMethod]
+        public void ViewLeavesOutTheHiddenColorants()
+        {
+            Colorant spotColorant = new Colorant("Spot", CmykColor.FromCmyk(0, 1, 1, 0), null);
+            DeviceProfile deviceWithoutCyan = new DeviceProfile("Device", 1200, 600, new[] { Colorant.Magenta, Colorant.Yellow, Colorant.Black });
+
+            display.HiddenColorants = Colorant.ProcessColorants;
+            CreateTiffTests.ReadTiff tiff = ExportTiffOfPage();
+            AssertViewShowsTheBits(tiff, DeviceProfile.Default);
+
+            display.HiddenColorants = new[] { Colorant.Cyan, Colorant.Magenta, Colorant.Yellow, spotColorant };
+            AssertViewShowsTheBits(tiff, DeviceProfile.Default, Colorant.Black);
+            display.HiddenColorants = new[] { Colorant.Black };
+            AssertViewShowsTheBits(tiff, DeviceProfile.Default, Colorant.Cyan, Colorant.Magenta, Colorant.Yellow);
+            AssertViewShowsTheBits(tiff, deviceWithoutCyan, Colorant.Magenta, Colorant.Yellow);
+        }
+
+        // A view whose pixels cover many samples shows the tone of the bits: each pixel has the mean light of the pixels of the
+        // magnified view that it covers. The edges of the view are as coarse as its input, so they can differ.
+        [TestMethod]
+        public void ViewOfManySamplesInAPixelShowsTheTone()
+        {
+            const int across = 40, down = 32, magnifiedPixels = 25;
+            Rectangle samples = new Rectangle(1200, 340, across * magnifiedPixels / 2, down * magnifiedPixels / 4);
+            byte[] magnified = DrawView(DeviceProfile.Default, samples, across * magnifiedPixels, down * magnifiedPixels);
+            byte[] view = DrawView(DeviceProfile.Default, samples, across, down);
+
+            double difference = 0, sum = 0, sumOfMagnified = 0;
+            for (int y = 0; y < down; ++y) {
+                for (int x = 0; x < across; ++x) {
+                    for (int component = 0; component < 3; ++component) {
+                        double light = 0;
+                        for (int j = 0; j < magnifiedPixels; ++j)
+                            for (int i = 0; i < magnifiedPixels; ++i)
+                                light += ToLight(magnified[3 * ((y * magnifiedPixels + j) * across * magnifiedPixels + x * magnifiedPixels + i) + component]);
+                        light /= magnifiedPixels * magnifiedPixels;
+                        double lightOfView = ToLight(view[3 * (y * across + x) + component]);
+                        difference += Math.Abs(light - lightOfView);
+                        sum += lightOfView;
+                        sumOfMagnified += light;
+                    }
+                }
+            }
+            int count = 3 * across * down;
+            Console.WriteLine($"mean light {sum / count:0.0000}, of the magnified view {sumOfMagnified / count:0.0000}, mean difference of a pixel {difference / count:0.0000}");
+            Assert.AreEqual(sumOfMagnified / count, sum / count, 0.005, "the mean light");
+            Assert.IsTrue(difference / count < 0.03, "the mean difference of a pixel");
+        }
+
+        // The view has the resolution of the target device: with 600 × 600 samples to an inch, a magnified view has squares of
+        // one color, a combination of the process colorants. The pixels at the edges of a square can show a trace of the next.
+        [TestMethod]
+        public void ViewHasTheResolutionOfTheTargetDevice()
+        {
+            const int magnification = 8;
+            Rectangle samples = new Rectangle(600, 340, 150, 100);
+            byte[] view = DrawView(new DeviceProfile("Device", 600, 600, Colorant.ProcessColorants), samples, samples.Width * magnification, samples.Height * magnification);
+            HashSet<int> colors = new HashSet<int>();
+            for (int row = 0; row < samples.Height; ++row) {
+                for (int column = 0; column < samples.Width; ++column) {
+                    List<int> colorsOfSample = new List<int>();
+                    for (int y = row * magnification + 1; y < (row + 1) * magnification - 1; ++y) {
+                        for (int x = column * magnification + 1; x < (column + 1) * magnification - 1; ++x) {
+                            int at = 3 * (y * samples.Width * magnification + x);
+                            colorsOfSample.Add(view[at] << 16 | view[at + 1] << 8 | view[at + 2]);
+                        }
+                    }
+                    Assert.AreEqual(1, colorsOfSample.Distinct().Count(), $"the colors of the sample ({column}, {row})");
+                    colors.Add(colorsOfSample[0]);
+                }
+            }
+            Assert.IsTrue(colors.Count > 2 && colors.Count <= 16, colors.Count + " colors of the combinations of the process colorants");
+        }
+
+        // A viewer draws the visible area, its surroundings and the whole map at the same time. The visible area is ready before
+        // the surroundings, whose drawing gives way to it, and the whole map is the last, also when it is smaller than the
+        // visible area.
+        [TestMethod]
+        public void VisibleAreaIsDrawnBeforeItsSurroundingsAndTheWholeMap()
+        {
+            RectangleF bounds = display.Bounds;
+            display.Drawing = MakeDrawing(DeviceProfile.Default, false);
+            foreach (RectangleF visible in new[] { new RectangleF(page.Location, new SizeF(20, 10)), RectangleF.Inflate(bounds, 20, 30) }) {
+                RectangleF surroundings = RectangleF.Inflate(visible, visible.Width, visible.Height);
+                ConcurrentQueue<string> drawn = new ConcurrentQueue<string>();
+                using (CountdownEvent othersWait = new CountdownEvent(2))
+                using (ManualResetEventSlim surroundingsDraw = new ManualResetEventSlim()) {
+                    Task first = StartDrawing(surroundings, () => {
+                        surroundingsDraw.Set();
+                        Assert.IsTrue(othersWait.Wait(30000), "the other drawings wait");
+                    }, () => drawn.Enqueue("surroundings"));
+                    Assert.IsTrue(surroundingsDraw.Wait(30000), "the surroundings draw");
+                    Task.WaitAll(first, StartDrawing(bounds, () => othersWait.Signal(), () => drawn.Enqueue("whole map")),
+                                 StartDrawing(visible, () => othersWait.Signal(), () => drawn.Enqueue("visible area")));
+                }
+                Assert.AreEqual("visible area, surroundings, whole map", string.Join(", ", drawn));
+            }
+        }
+
+        // Start to draw an area of the screened map as a view of 60 pixels across, on a thread of its own.
+        // area: the area, in map coordinates.
+        // onThirdCheck: called when the drawing asks for the third time whether it is to stop. It asks first in the map display
+        //   and then each time that it waits for its turn, and after its turn has come, as it draws.
+        // onDrawn: called when the area is drawn and the drawing still has its turn, so the calls come in the order of the turns.
+        private Task StartDrawing(RectangleF area, Action onThirdCheck, Action onDrawn)
+        {
+            return Task.Factory.StartNew(() => {
+                int checks = 0;
+                display.Draw(BitmapReceiver.Create(onDrawn), area, area.Width / 60, () => {
+                    if (++checks == 3)
+                        onThirdCheck();
+                });
+            }, TaskCreationOptions.LongRunning);
+        }
+
+        // A graphics target that draws nothing, and tells when it gets a bitmap. A screened view is one bitmap.
+        public class BitmapReceiver : DispatchProxy
+        {
+            private Action onBitmap;
+
+            // Make a target.
+            // onBitmap: called when the target gets a bitmap.
+            internal static IGraphicsTarget Create(Action onBitmap)
+            {
+                IGraphicsTarget target = DispatchProxy.Create<IGraphicsTarget, BitmapReceiver>();
+                ((BitmapReceiver)(object)target).onBitmap = onBitmap;
+                return target;
+            }
+
+            // method: the method that is called.
+            // arguments: the arguments of the call.
+            protected override object Invoke(MethodInfo method, object[] arguments)
+            {
+                if (method.Name == nameof(IGraphicsTarget.DrawBitmap))
+                    onBitmap();
+                return null;
+            }
+        }
+
+        // The map display tells a change of its screened view, and a drawing of it for an export is not a screened view and tells
+        // its changes to nobody.
+        [TestMethod]
+        public void MapDisplayTellsAChangeOfItsScreenedView()
+        {
+            int changes = 0;
+            display.Drawing = MakeDrawing(DeviceProfile.Default, false);
+            display.Changed += () => ++changes;
+            display.Drawing = MakeDrawing(DeviceProfile.Default, false);
+            Assert.AreEqual(0, changes, "the same view");
+            scaleRatio = 1;
+            display.Drawing = MakeDrawing(DeviceProfile.Default, false);
+            Assert.AreEqual(1, changes, "another scale ratio");
+            display.Drawing = MakeDrawing(DeviceProfile.Default, true);
+            Assert.AreEqual(2, changes, "a turned page");
+            methods = DepthReductionMethods.None;
+            display.Drawing = MakeDrawing(DeviceProfile.Default, true);
+            Assert.AreEqual(3, changes, "other methods");
+
+            MapDisplay clone = display.CloneForOutput(display.Drawing.Presentation, DrawingTarget.Separations);
+            Assert.IsNull(clone.Drawing.ScreenedView);
+            clone.MapIntensity = 0.5F;
+            clone.AntiAlias = !clone.AntiAlias;
+            display.Clone().AntiAlias = !display.AntiAlias;
+            Assert.AreEqual(3, changes, "changes of the clones");
+        }
+
+        // The end product of the view and of the TIFF.
+        // turnsWidePage: whether a page that is wider than it is tall is turned to portrait.
+        private MapPresentation MakePresentation(bool turnsWidePage)
+        {
+            return MapPresentation.ScreenedLaserPrinting with { TurnsWidePage = turnsWidePage, DepthReductionMethods = methods };
+        }
+
+        // The drawing of the view for a target device.
+        // device: the target device.
+        // turnsWidePage: whether the device gets a page that is wider than it is tall turned to portrait.
+        private PresentationDrawing MakeDrawing(DeviceProfile device, bool turnsWidePage)
+        {
+            MapPresentation presentation = MakePresentation(turnsWidePage);
+            return new PresentationDrawing(presentation, DrawingTarget.Raster, new ScreenedView(device, page, scaleRatio, presentation.IsTurned(page)));
+        }
+
+        // Export the TIFF of the page, and read it.
+        // turnsWidePage: whether a page that is wider than it is tall is turned to portrait.
+        private CreateTiffTests.ReadTiff ExportTiffOfPage(bool turnsWidePage = false)
+        {
+            string fileName = Path.Combine(Path.GetTempPath(), "screened-view-" + Guid.NewGuid().ToString("N") + ".tif");
+            try {
+                new ExportBitmap(display.CloneForOutput(MakePresentation(turnsWidePage), DrawingTarget.Separations)).CreateSeparatedTiff(fileName, page, null, scaleRatio);
+                return CreateTiffTests.ReadTiff.Read(fileName);
+            }
+            finally {
+                File.Delete(fileName);
+            }
+        }
+
+        // Check that a magnified view has the bits of some of the colorants of a TIFF of the page, and no others. Each area has
+        // bits of each colorant.
+        // tiff: the TIFF.
+        // device: the target device, on the grid of the TIFF.
+        // colorants: the process colorants whose bits the view has.
+        private void AssertViewShowsTheBits(CreateTiffTests.ReadTiff tiff, DeviceProfile device, params Colorant[] colorants)
+        {
+            string names = "[" + string.Join(" ", colorants.Select(colorant => colorant.Name)) + "]";
+            foreach (Rectangle samples in new[] { new Rectangle(1201, 333, 500, 200), new Rectangle(-150, -60, 400, 160) }) {
+                byte[] view = DrawView(device, samples, samples.Width * 3, samples.Height * 6);
+                int[] inked = new int[4];
+                for (int row = Math.Max(0, samples.Top); row < samples.Bottom; ++row) {
+                    for (int column = Math.Max(0, samples.Left); column < samples.Right; ++column) {
+                        float[] shares = Colorant.ProcessColorants.Select((colorant, plane) => (colorants.Contains(colorant) && tiff.IsInked(plane, column, row)) ? 1F : 0F).ToArray();
+                        Color color = PaperColorConverter.Instance.ToColor(CmykColor.FromCmyk(shares[0], shares[1], shares[2], shares[3]));
+                        int at = 3 * (((row - samples.Top) * 6 + 3) * samples.Width * 3 + (column - samples.Left) * 3 + 1);
+                        if (color.R != view[at] || color.G != view[at + 1] || color.B != view[at + 2])
+                            Assert.Fail($"sample ({column}, {row}), {names}: ({view[at]}, {view[at + 1]}, {view[at + 2]}), not {color}");
+                        for (int plane = 0; plane < 4; ++plane)
+                            inked[plane] += (int)shares[plane];
+                    }
+                }
+                for (int plane = 0; plane < 4; ++plane)
+                    Assert.AreEqual(colorants.Contains(Colorant.ProcessColorants[plane]), inked[plane] > 0, names + ": the area has bits of " + Colorant.ProcessColorants[plane]);
+            }
+        }
+
+        // Draw a view of samples of the page into pixels, as the map viewer draws it. Returns the red, green and blue of each
+        // pixel, from the top left.
+        // device: the target device.
+        // samples: the samples, from the top left corner of the page.
+        // width, height: the pixels of the view.
+        private byte[] DrawView(DeviceProfile device, Rectangle samples, int width, int height)
+        {
+            float across = 25.4F / device.SamplesPerInchAcross * scaleRatio, down = 25.4F / device.SamplesPerInchDown * scaleRatio;
+            RectangleF area = new RectangleF(page.Left + samples.Left * across, page.Bottom - samples.Bottom * down, samples.Width * across, samples.Height * down);
+            display.Drawing = MakeDrawing(device, false);
+            return DrawView(area, width, height);
+        }
+
+        // Draw a view of an area into pixels, as the map viewer draws it. Returns the red, green and blue of each pixel, from the top
+        // left.
+        // area: the area, in map coordinates.
+        // width, height: the pixels of the view.
+        private byte[] DrawView(RectangleF area, int width, int height)
+        {
+            byte[] rgb = new byte[3 * width * height], row = new byte[3 * width];
+            using (IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(width, height)) {
+                display.Draw(bitmap, Geometry.CreateInvertedRectangleTransform(area, new RectangleF(0, 0, width, height)));
+                for (int y = 0; y < height; ++y) {
+                    bitmap.CopyRowRgb(y, row);
+                    Array.Copy(row, 0, rgb, y * row.Length, row.Length);
+                }
+            }
+            return rgb;
+        }
+
+        // The light of a component of sRGB, from 0 to 1.
+        private static double ToLight(byte code)
+        {
+            double component = code / 255.0;
+            return (component <= 0.04045) ? component / 12.92 : Math.Pow((component + 0.055) / 1.055, 2.4);
+        }
+    }
+}
+
+#endif

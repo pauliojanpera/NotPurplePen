@@ -273,7 +273,7 @@ public partial class MapViewer : UserControl
 
         if (newMapDisplay != null) {
             // The PanAndZoom control should display the merging of the map and the highlights.
-            cacheableMapDisplay = new CacheableMapDisplay(newMapDisplay, SwopColorConverter.Instance);
+            cacheableMapDisplay = new CacheableMapDisplay(newMapDisplay);
             mapDrawing = new CachedDrawing(cacheableMapDisplay);
             mergedDrawing = new AvaloniaDrawingMerge(mapDrawing, highlightDrawing);
 

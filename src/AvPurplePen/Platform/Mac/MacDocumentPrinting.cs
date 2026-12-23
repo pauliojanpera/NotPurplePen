@@ -45,8 +45,7 @@ namespace AvPurplePen.Platform.Mac
         /// <summary>
         /// Not supported, because PrintUsingPdf is true.
         /// </summary>
-        /// <param name="colorModel">The color model used to render the pages.</param>
-        public IPrintingTarget GetPrintingTarget(ColorModel colorModel)
+        public IPrintingTarget GetPrintingTarget()
         {
             throw new NotSupportedException("macOS only supports printing using a PDF.");
         }

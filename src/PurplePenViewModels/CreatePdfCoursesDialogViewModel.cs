@@ -162,15 +162,12 @@ namespace PurplePen.ViewModels
                 return new CoursePdfSettings {
                     CourseIds = courseIds,
                     AllCourses = allCourses,
-                    DontPrintBaseMap = PrintBaseMapIndex == 1,
-                    // WinForms uses index 0 = "Crop to a single page" -> CropLargePrintArea = true.
-                    CropLargePrintArea = MultiPageIndex == 0,
+                    // The combo lists RGB then CMYK, as the enum orders them. The index 0 of the page is "Crop to a single page".
+                    Presentation = MapPresentation.OfColorModel((ColorModel)ColorModelIndex) with {
+                        HasBaseMap = PrintBaseMapIndex == 0, HasControlDescriptions = RenderControlDescriptions, CropsLargePrintArea = MultiPageIndex == 0,
+                    },
                     PrintMapExchangesOnOneMap = MergeParts,
-                    // The combo lists RGB then CMYK; the underlying enum is
-                    // RGB=0, CMYK=1. So index is correct.
-                    ColorModel = (ColorModel)(ColorModelIndex),
                     FileCreation = (CoursePdfSettings.PdfFileCreation)FileFormatIndex,
-                    RenderControlDescriptions = RenderControlDescriptions,
                     ShowProgressDialog = ShowProgressDialog,
                     mapDirectory = UseMapDirectory,
                     fileDirectory = UseFileDirectory,
@@ -198,19 +195,15 @@ namespace PurplePen.ViewModels
                 VariationChoicesPerCourse = value.VariationChoicesPerCourse
                                             ?? new Dictionary<Id<Course>, VariationChoices>();
 
-                PrintBaseMapIndex = value.DontPrintBaseMap ? 1 : 0;
-                MultiPageIndex = value.CropLargePrintArea ? 0 : 1;
+                PrintBaseMapIndex = value.Presentation.HasBaseMap ? 0 : 1;
+                MultiPageIndex = value.Presentation.CropsLargePrintArea ? 0 : 1;
                 MergeParts = value.PrintMapExchangesOnOneMap;
-                // Reverse of the +1 in the getter; clamp to [0, 1] for safety
-                // since OCADCompatible (enum value 0) isn't selectable in the combo.
-                int colorIndex = (int)value.ColorModel - 1;
-                if (colorIndex < 0) colorIndex = 0;
-                if (colorIndex > 1) colorIndex = 1;
-                ColorModelIndex = colorIndex;
+                // The combo lists RGB then CMYK, as the enum orders them.
+                ColorModelIndex = (int)((value.Presentation.Colorants == PresentationColorants.Rgb) ? ColorModel.RGB : ColorModel.CMYK);
 
                 FileFormatIndex = (int)value.FileCreation;
 
-                RenderControlDescriptions = value.RenderControlDescriptions;
+                RenderControlDescriptions = value.Presentation.HasControlDescriptions;
                 ShowProgressDialog = value.ShowProgressDialog;
 
                 OutputDirectory = value.outputDirectory ?? "";
@@ -236,12 +229,12 @@ namespace PurplePen.ViewModels
                 return;
 
             using (RecordingPrintTarget printTarget = new RecordingPrintTarget(PdfPrintTarget.PdfDpi)) {
-                // The preview is shown on screen, so don't draw the map as for printing.
-                if (!Controller.PrintCoursePdfPages(printTarget, Settings, printing: false))
+                if (!Controller.PreviewCoursePdfPages(printTarget, Settings))
                     return;
 
                 PrintPreviewDialogViewModel previewVm = new PrintPreviewDialogViewModel {
                     PrintTarget = printTarget,
+                    ColorConverter = ((ColorModel)ColorModelIndex).GetColorConverter(),
                 };
                 await Services.DialogService.ShowDialogAsync(previewVm);
             }

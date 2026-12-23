@@ -1,0 +1,144 @@
+<!--
+    DepthReductionMethodsDialog.axaml
+
+    The dialog of the depth reduction methods. The list shows the points, the lines and the areas and the process
+    colorants C, M, Y and K with their methods. The panel beside it gives the method of the selected row: none, an AM
+    screen, or an array of thresholds read from a gray image. The DataContext is a DepthReductionMethodsDialogViewModel.
+
+    OK and Cancel close the window, returning true or false to the caller via Window.Close(result).
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PurplePen.ViewModels"
+        xmlns:resx="using:AvPurplePen"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        d:DesignWidth="760" d:DesignHeight="480"
+        x:Class="AvPurplePen.Views.DepthReductionMethodsDialog"
+        Classes="dialog"
+        x:DataType="vm:DepthReductionMethodsDialogViewModel"
+        Title="{resx:Localize DepthReductionMethodsDialog_Text}"
+        Icon="/Assets/transparent.ico"
+        Width="760" Height="480"
+        MinWidth="560" MinHeight="360"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+
+    <Design.DataContext>
+        <vm:DepthReductionMethodsDialogViewModel/>
+    </Design.DataContext>
+
+    <DockPanel Margin="12">
+
+        <!-- OK and Cancel at the lower right -->
+        <UniformGrid DockPanel.Dock="Bottom"
+                     HorizontalAlignment="Right"
+                     Rows="1"
+                     ColumnSpacing="8"
+                     Margin="0,12,0,0">
+            <Button x:Name="okButton"
+                    Content="{resx:Localize OKButton}"
+                    MinWidth="85"
+                    HorizontalContentAlignment="Center"
+                    IsDefault="True"
+                    Click="OkButton_Click"/>
+            <Button x:Name="cancelButton"
+                    Content="{resx:Localize CancelButton}"
+                    MinWidth="85"
+                    HorizontalContentAlignment="Center"
+                    IsCancel="True"
+                    Click="CancelButton_Click"/>
+        </UniformGrid>
+
+        <!-- Why the last image could not be read -->
+        <TextBlock DockPanel.Dock="Bottom"
+                   Text="{Binding ErrorText}"
+                   IsVisible="{Binding ErrorText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                   Foreground="Red"
+                   TextWrapping="Wrap"
+                   Margin="0,8,0,0"/>
+
+        <Grid ColumnDefinitions="3*,16,2*">
+
+            <!-- The uses of the inks and the process colorants -->
+            <ListBox x:Name="rowsListBox"
+                     Grid.Column="0"
+                     ItemsSource="{Binding Rows}"
+                     SelectedItem="{Binding SelectedRow, Mode=TwoWay}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DepthReductionMethodRow">
+                        <Grid ColumnDefinitions="*,*">
+                            <TextBlock Grid.Column="0" Text="{Binding Title, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding MethodSummary}" TextTrimming="CharacterEllipsis" Margin="12,0,0,0"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- The method of the selected row -->
+            <StackPanel Grid.Column="2" Spacing="8" IsEnabled="{Binding HasSelectedRow}">
+                <StackPanel>
+                    <TextBlock Text="{Binding SelectedRow.Title, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                               FontWeight="Bold"/>
+                    <TextBlock Text="{Binding SelectedRow.Description, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                               TextWrapping="Wrap"
+                               Opacity="0.7"/>
+                </StackPanel>
+
+                <RadioButton x:Name="noMethodRadioButton"
+                             GroupName="Method"
+                             Content="{resx:Localize DepthReductionMethodsDialog_noMethodRadio_Text}"
+                             IsChecked="{Binding SelectedRow.HasNoMethod, Mode=TwoWay}"/>
+                <TextBlock Text="{Binding SelectedRow.NoMethodHint, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                           TextWrapping="Wrap"
+                           Opacity="0.7"
+                           Margin="24,0,0,0"/>
+
+                <RadioButton x:Name="amScreenRadioButton"
+                             GroupName="Method"
+                             Content="{resx:Localize DepthReductionMethodsDialog_amScreenRadio_Text}"
+                             IsChecked="{Binding SelectedRow.IsAmScreen, Mode=TwoWay}"/>
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto"
+                      Margin="24,0,0,0"
+                      IsEnabled="{Binding SelectedRow.IsAmScreen}">
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{resx:Localize DepthReductionMethodsDialog_frequencyLabel_Text}" VerticalAlignment="Center" Margin="0,0,8,4"/>
+                    <NumericUpDown x:Name="frequencyNumericUpDown"
+                                   Grid.Row="0" Grid.Column="1"
+                                   Minimum="1" Maximum="600" Increment="1" FormatString="0.##"
+                                   Margin="0,0,0,4"
+                                   Value="{Binding SelectedRow.Frequency, Mode=TwoWay}"/>
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="{resx:Localize DepthReductionMethodsDialog_angleLabel_Text}" VerticalAlignment="Center" Margin="0,0,8,4"/>
+                    <NumericUpDown x:Name="angleNumericUpDown"
+                                   Grid.Row="1" Grid.Column="1"
+                                   Minimum="0" Maximum="360" Increment="1" FormatString="0.##"
+                                   Margin="0,0,0,4"
+                                   Value="{Binding SelectedRow.Angle, Mode=TwoWay}"/>
+                    <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                               Text="{resx:Localize DepthReductionMethodsDialog_spotFunctionLabel_Text}"/>
+                </Grid>
+
+                <RadioButton x:Name="thresholdArrayRadioButton"
+                             GroupName="Method"
+                             Content="{resx:Localize DepthReductionMethodsDialog_thresholdArrayRadio_Text}"
+                             IsChecked="{Binding SelectedRow.IsThresholdArray, Mode=TwoWay}"/>
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="24,0,0,0">
+                    <Button x:Name="loadArrayButton"
+                            Content="{resx:Localize DepthReductionMethodsDialog_loadArrayButton_Text}"
+                            Command="{Binding LoadThresholdArrayCommand}"/>
+                    <TextBlock Text="{resx:Localize DepthReductionMethodsDialog_arraySizeLabel_Text}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding SelectedRow.ThresholdArraySizeText}" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel Spacing="4" Margin="0,8,0,0">
+                    <TextBlock Text="{resx:Localize DepthReductionMethodsDialog_nameLabel_Text}"/>
+                    <TextBox x:Name="methodNameTextBox"
+                             Text="{Binding SelectedRow.MethodName, Mode=TwoWay}"
+                             Watermark="{Binding SelectedRow.MethodSummary}"/>
+                </StackPanel>
+            </StackPanel>
+
+        </Grid>
+
+    </DockPanel>
+</Window>

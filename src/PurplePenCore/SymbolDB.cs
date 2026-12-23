@@ -509,19 +509,13 @@ namespace PurplePen
         }
 
 
-/*
-           using (GDIPlus_GraphicsTarget grTarget = new GDIPlus_GraphicsTarget(g)) {
-                    Draw(grTarget, CmykColor.FromColor(color), rect);
-*/
-
-
 /// <summary>
 /// Draw the given symbol to fill the rectange in that graphics.
 /// </summary>
 /// <param name="g">Graphics to draw in.</param>
 /// <param name="color">Color to use for drawing.</param>
 /// <param name="rect">The rectange to fill.</param>
-public void Draw(IGraphicsTarget g, CmykColor color, RectangleF rect)
+public void Draw(IGraphicsTarget g, PaintColor color, RectangleF rect)
         {
             Matrix matNew = new Matrix();
 
@@ -563,15 +557,15 @@ public void Draw(IGraphicsTarget g, CmykColor color, RectangleF rect)
             const int iconSize = 24;
             RectangleF iconRect = new RectangleF(0, 0, iconSize, iconSize);
 
-            using (IBitmapGraphicsTarget grTarget = Services.BitmapGraphicsTargetProvider.CreateBitmapGraphicsTarget(iconSize, iconSize, CmykColor.FromCmyk(0, 0, 0, 0), DefaultColorConverter.Instance)) {
-                CmykColor white = CmykColor.FromColor(Color.White);
+            using (IBitmapGraphicsTarget grTarget = Services.BitmapGraphicsTargetProvider.CreateBitmapGraphicsTarget(iconSize, iconSize, CmykColor.FromCmyk(0, 0, 0, 0), DisplayColorConverter.Instance)) {
+                PaintColor white = RgbColor.FromColor(Color.White);
                 object whiteBrush = new object();
                 grTarget.CreateSolidBrush(whiteBrush, white);
                 grTarget.FillRectangle(whiteBrush, iconRect);
 
                 grTarget.PushAntiAliasing(true);
 
-                CmykColor black = CmykColor.FromColor(Color.Black);
+                PaintColor black = RgbColor.FromColor(Color.Black);
                 if (kind >= 'T') {
                     grTarget.PushClip(new RectangleF(0, 0, iconSize / 2, iconSize));
                     Draw(grTarget, black, new RectangleF(0, iconSize / 3F, iconSize * 8F / 3F, iconSize / 3F));
@@ -776,7 +770,7 @@ public void Draw(IGraphicsTarget g, CmykColor color, RectangleF rect)
             public LineJoinMode corners;
             public PointF[] points;
 
-            public void Draw(IGraphicsTarget g, CmykColor color)
+            public void Draw(IGraphicsTarget g, PaintColor color)
             {
                 object brush = new object();
                 object pen = new object();
