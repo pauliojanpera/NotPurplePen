@@ -35,10 +35,10 @@ namespace Map_Skia.Tests
             SymColor lower, upper;
             using (Map map = CreateMap(out lower, out upper)) {
                 CapturedSeparations capture = Draw(map);
-                Assert.AreSame(lower, capture.TopmostAt(5, 5), "the lower palette color alone");
-                Assert.AreSame(upper, capture.TopmostAt(15, 5), "the overlap");
-                Assert.AreSame(upper, capture.TopmostAt(25, 5), "the upper palette color alone");
-                Assert.IsNull(capture.TopmostAt(35, 5), "no palette color");
+                Assert.AreEqual(new PaletteColorUse(lower, InkUse.Areas), capture.TopmostAt(5, 5), "the lower palette color alone");
+                Assert.AreEqual(new PaletteColorUse(upper, InkUse.Areas), capture.TopmostAt(15, 5), "the overlap");
+                Assert.AreEqual(new PaletteColorUse(upper, InkUse.Areas), capture.TopmostAt(25, 5), "the upper palette color alone");
+                Assert.AreEqual(default(PaletteColorUse), capture.TopmostAt(35, 5), "no palette color");
                 foreach (float x in new[] { 5F, 15F, 25F }) {
                     Assert.AreEqual(153, capture.ShareAt(Colorant.Cyan, x, 5), 1, "the cyan at " + x);
                     Assert.AreEqual(153, capture.ShareAt(Colorant.Yellow, x, 5), 1, "the yellow at " + x);
@@ -103,7 +103,7 @@ namespace Map_Skia.Tests
             string baseline = TestUtil.GetTestFile("skia_render\\fourcolor_" + Path.GetFileNameWithoutExtension(fileName).Replace(' ', '_') + (isWholeMap ? "_whole" : "_middle"));
             byte[][] planes = Colorant.ProcessColorants.Select(colorant => capture.Separations.GetPlane(colorant)).ToArray();
             BitmapTestUtil.CompareBitmapBaseline(capture.ToImage(i => new SKColor((byte)(255 - planes[0][i]), (byte)(255 - planes[1][i]), (byte)(255 - planes[2][i]))), baseline + "_cmy.png");
-            BitmapTestUtil.CompareBitmapBaseline(capture.ToImage(i => new SKColor((byte)(255 - planes[3][i]), (byte)(1 + palette.IndexOf(capture.GetTopmost(i))), 0)), baseline + "_k_topmost.png");
+            BitmapTestUtil.CompareBitmapBaseline(capture.ToImage(i => new SKColor((byte)(255 - planes[3][i]), (byte)(1 + palette.IndexOf(capture.GetTopmost(i).Color)), 0)), baseline + "_k_topmost.png");
         }
 
         // Reduce the result rows of a capture with the composite depth reduction function, the ink of each palette color
@@ -123,7 +123,7 @@ namespace Map_Skia.Tests
         static CompositeDepthReduction MakeReduction(Point firstPixel, int width, SubsampleGrid grid, Func<SymColor, DepthReductionMethod> methodOf)
         {
             return new CompositeDepthReduction(firstPixel, width, grid,
-                color => DepthReductionMethod.SelectMethods(color.GetInk(ColoringTechnique.LaserPrinting).WithDepthReductionMethod(methodOf(color)),
+                use => DepthReductionMethod.SelectMethods(use.Color.GetInk(ColoringTechnique.LaserPrinting).WithDepthReductionMethod(methodOf(use.Color)),
                                                             Colorant.ProcessColorants, DepthReductionMethod.OfProcessColorant),
                 DepthReductionMethod.SelectMethods(null, Colorant.ProcessColorants, DepthReductionMethod.OfProcessColorant));
         }
@@ -174,7 +174,7 @@ namespace Map_Skia.Tests
                         int column = (int)Math.Floor((pixels.X + x) / (double)across) + 71, subsampleRow = (int)Math.Floor((pixels.Y + row) / (double)down) + 4;
                         int index = subsampleRow * capture.Width + column;
                         ushort number = capture.Separations.Context[index];
-                        ThresholdMethod method = (number == 0) ? null : (capture.Separations.PaletteColors[number - 1] == lower) ? Areas : Lines;
+                        ThresholdMethod method = (number == 0) ? null : (capture.Separations.Uses[number - 1].Color == lower) ? Areas : Lines;
                         for (int plane = 0; plane < 4; ++plane) {
                             int share = capture.Separations.GetPlane(Colorant.ProcessColorants[plane])[index];
                             Assert.AreEqual(method != null && share >= method.ThresholdAt(pixels.X + x, pixels.Y + row), Bit(bits[row][plane], x), "plane {0}, row {1}, pixel {2}", plane, row, x);

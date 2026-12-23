@@ -143,6 +143,7 @@ namespace PurplePen
         public int Quality = 80;                    // Compression quality, for the formats that have one.
         public bool WorldFile;                      // Create a world file?
         public ColorModel ColorModel = ColorModel.CMYK;
+        public DepthReductionMethods DepthReductionMethods = DepthReductionMethods.None;    // The depth reduction methods of a TIFF.
 
         public bool mapDirectory, fileDirectory;     // directory to place output files in
         public string outputDirectory;               // the output directory if mapDirectory and fileDirectoy are false.

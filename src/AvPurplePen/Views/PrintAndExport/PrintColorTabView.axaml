@@ -51,8 +51,6 @@
                             HorizontalAlignment="Left"
                             Content="{resx:Localize PrintAndExport_customizeAppearanceButton}"
                             Command="{Binding Dialog.CustomizeAppearanceCommand}"/>
-                    <TextBlock Text="{Binding MethodEffect, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                               TextWrapping="Wrap"/>
                 </StackPanel>
             </HeaderedContentControl>
         </StackPanel>

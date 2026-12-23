@@ -29,7 +29,7 @@ namespace PurplePen
         // targetDevice: the device.
         // page: the page on the map, whose top left corner is the place of the first result pixel.
         // scaleRatio: the ratio of the print scale to the map scale (CourseView.ScaleRatio).
-        // methods: the depth reduction methods of the event.
+        // methods: the depth reduction methods.
         public ScreenedView(DeviceProfile targetDevice, RectangleF page, float scaleRatio, DepthReductionMethods methods)
         {
             TargetDevice = targetDevice;
@@ -76,7 +76,7 @@ namespace PurplePen
         private IGraphicsBitmap DrawBitmap(MapDisplay mapDisplay, RectangleF area, float pixelSize, IColorConverter colorConverter, DrawingTurn turn, Action throwOnCancel)
         {
             Size size = new Size(Math.Max(1, (int)Math.Round(area.Width / pixelSize)), Math.Max(1, (int)Math.Round(area.Height / pixelSize)));
-            FourColorRoute route = new FourColorRoute(mapDisplay, TargetDevice, Page, ScaleRatio, false, mapDisplay.GetDepthReductionMethodSource(Methods));
+            FourColorRoute route = new FourColorRoute(mapDisplay, TargetDevice, Page, ScaleRatio, false, Methods);
             RectangleF areaInPixels = Geometry.TransformRectangle(route.MapToPixels, area);
             LightOfPixels light = new LightOfPixels(size, areaInPixels, colorConverter);
             Action<Rectangle, byte[][][]> receiveBand = (band, bits) => {

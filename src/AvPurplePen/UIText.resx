@@ -4019,49 +4019,64 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="SettingsDialog_Title" xml:space="preserve">
     <value>Settings</value>
   </data>
-  <data name="MainFrame_colorDefinitionsMenu_Text" xml:space="preserve">
-    <value>Color _Definitions...</value>
+  <data name="DepthReductionMethodsDialog_Text" xml:space="preserve">
+    <value>Depth Reduction Methods</value>
   </data>
-  <data name="ColorDefinitionsDialog_Text" xml:space="preserve">
-    <value>Color Definitions</value>
+  <data name="DepthReductionMethodsDialog_Points" xml:space="preserve">
+    <value>Points</value>
   </data>
-  <data name="ColorDefinitionsDialog_colorsLabel_Text" xml:space="preserve">
-    <value>Process colorants and palette colors of the map:</value>
+  <data name="DepthReductionMethodsDialog_PointsDescription" xml:space="preserve">
+    <value>Point symbols, and the elements of area patterns and of lines.</value>
   </data>
-  <data name="ColorDefinitionsDialog_processColorantTag_Text" xml:space="preserve">
-    <value>process colorant</value>
+  <data name="DepthReductionMethodsDialog_Lines" xml:space="preserve">
+    <value>Lines</value>
   </data>
-  <data name="ColorDefinitionsDialog_methodLabel_Text" xml:space="preserve">
-    <value>Depth reduction method of the TIFF export for</value>
+  <data name="DepthReductionMethodsDialog_LinesDescription" xml:space="preserve">
+    <value>Line symbols of any width, the borders of areas, hatchings and texts.</value>
   </data>
-  <data name="ColorDefinitionsDialog_noMethodRadio_Text" xml:space="preserve">
+  <data name="DepthReductionMethodsDialog_Areas" xml:space="preserve">
+    <value>Areas</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_AreasDescription" xml:space="preserve">
+    <value>The fills of area symbols.</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_useWithoutMethod" xml:space="preserve">
+    <value>The process colorants use their methods.</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_processColorant" xml:space="preserve">
+    <value>Process colorant {0}</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_processColorantDescription" xml:space="preserve">
+    <value>The points, the lines and the areas that have no method of their own, and the images.</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_processColorantWithoutMethod" xml:space="preserve">
+    <value>The process colorant uses the default screen of NotPurplePen.</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_noMethodRadio_Text" xml:space="preserve">
     <value>No method of its own</value>
   </data>
-  <data name="ColorDefinitionsDialog_noMethodHint_Text" xml:space="preserve">
-    <value>A palette color without a method uses the methods of its colorants, and a process colorant without a method the default of the export.</value>
-  </data>
-  <data name="ColorDefinitionsDialog_amScreenRadio_Text" xml:space="preserve">
+  <data name="DepthReductionMethodsDialog_amScreenRadio_Text" xml:space="preserve">
     <value>AM screen</value>
   </data>
-  <data name="ColorDefinitionsDialog_frequencyLabel_Text" xml:space="preserve">
+  <data name="DepthReductionMethodsDialog_frequencyLabel_Text" xml:space="preserve">
     <value>Frequency (lines/inch):</value>
   </data>
-  <data name="ColorDefinitionsDialog_angleLabel_Text" xml:space="preserve">
+  <data name="DepthReductionMethodsDialog_angleLabel_Text" xml:space="preserve">
     <value>Angle (degrees):</value>
   </data>
-  <data name="ColorDefinitionsDialog_spotFunctionLabel_Text" xml:space="preserve">
+  <data name="DepthReductionMethodsDialog_spotFunctionLabel_Text" xml:space="preserve">
     <value>Spot function: Euclidean</value>
   </data>
-  <data name="ColorDefinitionsDialog_thresholdArrayRadio_Text" xml:space="preserve">
+  <data name="DepthReductionMethodsDialog_thresholdArrayRadio_Text" xml:space="preserve">
     <value>Array of thresholds</value>
   </data>
-  <data name="ColorDefinitionsDialog_loadArrayButton_Text" xml:space="preserve">
+  <data name="DepthReductionMethodsDialog_loadArrayButton_Text" xml:space="preserve">
     <value>Read from Image...</value>
   </data>
-  <data name="ColorDefinitionsDialog_arraySizeLabel_Text" xml:space="preserve">
+  <data name="DepthReductionMethodsDialog_arraySizeLabel_Text" xml:space="preserve">
     <value>Size (pixels):</value>
   </data>
-  <data name="ColorDefinitionsDialog_nameLabel_Text" xml:space="preserve">
+  <data name="DepthReductionMethodsDialog_nameLabel_Text" xml:space="preserve">
     <value>Name of the method:</value>
   </data>
   <data name="MainFrame_printAndExportMenu_Text" xml:space="preserve">
@@ -4235,29 +4250,14 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="PrintAndExport_overprintEffectLabel" xml:space="preserve">
     <value>Overprint effect of the map:</value>
   </data>
-  <data name="PrintAndExport_methodsApply" xml:space="preserve">
-    <value>The depth reduction methods of the event apply on this route.</value>
-  </data>
-  <data name="PrintAndExport_methodsDoNotApply" xml:space="preserve">
-    <value>The depth reduction methods of the event do not apply on this route.</value>
-  </data>
   <data name="PrintAndExport_customizeAppearanceButton" xml:space="preserve">
     <value>Customize Appearance...</value>
-  </data>
-  <data name="PrintAndExport_defineColorsButton" xml:space="preserve">
-    <value>Color Definitions...</value>
   </data>
   <data name="PrintAndExport_samples" xml:space="preserve">
     <value>{0} × {1} samples to an inch</value>
   </data>
   <data name="PrintAndExport_bitDepthInfo" xml:space="preserve">
     <value>Each process colorant has one bit to a sample.</value>
-  </data>
-  <data name="PrintAndExport_colorsWithMethod" xml:space="preserve">
-    <value>The event gives a method to these colors: {0}. The other colors have the default method of the export.</value>
-  </data>
-  <data name="PrintAndExport_noColorsWithMethod" xml:space="preserve">
-    <value>The event gives no methods, so the colors have the default method of the export.</value>
   </data>
   <data name="PrintAndExport_coursePaperInfo" xml:space="preserve">
     <value>Each page has the paper and the margins of the print area of its course.</value>

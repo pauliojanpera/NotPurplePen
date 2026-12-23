@@ -30,7 +30,6 @@ namespace PurplePen.ViewModels
                 PrintAndExportPresets.ReadFrom(UserSettings.Current), printAndExportEventChoices, start) {
                 ConfirmMapAsync = () => CheckForNonRenderableObjects(false, true),
                 CustomizeAppearanceAsync = CustomizeCourseAppearance,
-                DefineColorsAsync = ColorDefinitions,
             });
         }
     }

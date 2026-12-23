@@ -671,7 +671,7 @@ namespace PurplePen.ViewModels
         {
             if (controller == null || MapDisplay == null) { return; }
 
-            MapDisplay.ScreenedView = controller.GetScreenedView(DeviceProfiles.ReadTargetDevice());
+            MapDisplay.ScreenedView = controller.GetScreenedView(DeviceProfiles.ReadTargetDevice(), DepthReductionMethods.None);
         }
 
         // The check marks of Palette Color Order, Screened Laser Printing and Plate Printing in the View menu, of which one is
@@ -2007,25 +2007,6 @@ namespace PurplePen.ViewModels
 
         [ObservableProperty, NotifyCanExecuteChangedFor(nameof(IdentifyMapColorsCommand))]
         private bool canIdentifyMapColors;
-
-        /// <summary>
-        /// Shows the color definition dialog: the depth reduction method that the event gives to each process colorant
-        /// and to each palette color of the map. OK changes the methods of the event as one change that can be undone.
-        /// </summary>
-        [RelayCommand]
-        private async Task ColorDefinitions()
-        {
-            if (controller == null) { return; }
-
-            ColorDefinitionsDialogViewModel vm = new ColorDefinitionsDialogViewModel();
-            vm.SetColors(controller.GetMapPaletteColors(), controller.GetDepthReductionMethods());
-
-            if (await Services.DialogService.ShowDialogAsync(vm)) {
-                DepthReductionMethods methods = vm.DepthReductionMethods;
-                if (!methods.Equals(controller.GetDepthReductionMethods()))
-                    controller.SetDepthReductionMethods(methods);
-            }
-        }
 
         #endregion // Event/tools commands
 

@@ -59,16 +59,15 @@ namespace Map_Skia.Tests
         // pathGeometry: the geometric conversions of the map, or null.
         public static Map Read(string mapRecord, ITextMetrics textMetrics, IFileLoader fileLoader, IPathGeometry pathGeometry)
         {
-            Dictionary<Colorant, DepthReductionMethod> methodsOfProcessColorants;
-            return Read(mapRecord, textMetrics, fileLoader, pathGeometry, out methodsOfProcessColorants);
+            RecordedDepthReductionMethods methods;
+            return Read(mapRecord, textMetrics, fileLoader, pathGeometry, out methods);
         }
 
-        // Read the content of a map from the record of the map, and the depth reduction methods that the records of the
-        // process colorants keep. The inks of the palette colors of the map carry their methods.
+        // Read the content of a map from the record of the map, and the depth reduction methods that the records of the inks
+        // and of the process colorants keep.
         // mapRecord, textMetrics, fileLoader, pathGeometry: as Read takes them.
-        // methodsOfProcessColorants: gets the methods of the process colorants.
-        public static Map Read(string mapRecord, ITextMetrics textMetrics, IFileLoader fileLoader, IPathGeometry pathGeometry,
-                               out Dictionary<Colorant, DepthReductionMethod> methodsOfProcessColorants)
+        // methods: gets the methods.
+        public static Map Read(string mapRecord, ITextMetrics textMetrics, IFileLoader fileLoader, IPathGeometry pathGeometry, out RecordedDepthReductionMethods methods)
         {
             Map map = new Map(textMetrics, fileLoader, pathGeometry);
             using (XmlInput input = new XmlInput(new StringReader(mapRecord), "map content"))
@@ -76,9 +75,26 @@ namespace Map_Skia.Tests
                 input.CheckElement(MapElement);
                 Reading reading = new Reading(input, map, fileLoader);
                 reading.ReadMap();
-                methodsOfProcessColorants = reading.MethodsOfProcessColorants;
+                methods = reading.Methods;
             }
             return map;
+        }
+
+        // The depth reduction methods that the records of a map keep.
+        public sealed class RecordedDepthReductionMethods : IDepthReductionMethodSource
+        {
+            public readonly Dictionary<PaletteColorUse, DepthReductionMethod> OfUses = new Dictionary<PaletteColorUse, DepthReductionMethod>();
+            public readonly Dictionary<Colorant, DepthReductionMethod> OfProcessColorants = new Dictionary<Colorant, DepthReductionMethod>();
+
+            public DepthReductionMethod GetMethodOfUse(PaletteColorUse use)
+            {
+                return OfUses.GetValueOrDefault(use);
+            }
+
+            public DepthReductionMethod GetMethodOfProcessColorant(Colorant colorant)
+            {
+                return OfProcessColorants.GetValueOrDefault(colorant);
+            }
         }
 
         // The state of the reading of one record of a map: the parts read so far, by the numbers and the positions with
@@ -93,8 +109,8 @@ namespace Map_Skia.Tests
             private readonly Dictionary<int, SymDef> symdefsByNumber = new Dictionary<int, SymDef>();
             private readonly List<TemplateInfo> templates = new List<TemplateInfo>();
 
-            // The depth reduction methods of the process colorants, which their records keep.
-            public readonly Dictionary<Colorant, DepthReductionMethod> MethodsOfProcessColorants = new Dictionary<Colorant, DepthReductionMethod>();
+            // The depth reduction methods that the records keep.
+            public readonly RecordedDepthReductionMethods Methods = new RecordedDepthReductionMethods();
 
             // Make the state of the reading of a record of a map.
             // input: the input, on the start of the record of the map.
@@ -192,7 +208,7 @@ namespace Map_Skia.Tests
                         .Single(colorant => colorant.ColoringTechnique == coloringTechnique && colorant.Name == name);
                     colorants.Add(colorantOfAllMaps);
                     foreach (string child in Children(DepthReductionMethodElement))
-                        MethodsOfProcessColorants.Add(colorantOfAllMaps, ReadDepthReductionMethod());
+                        Methods.OfProcessColorants.Add(colorantOfAllMaps, ReadDepthReductionMethod());
                     return;
                 }
                 else {
@@ -224,7 +240,7 @@ namespace Map_Skia.Tests
                 string spotColorant = Text("spot-colorant");
 
                 Dictionary<ColoringTechnique, List<InkComponent>> componentsOfInks = new Dictionary<ColoringTechnique, List<InkComponent>>();
-                Dictionary<ColoringTechnique, DepthReductionMethod> methodsOfInks = new Dictionary<ColoringTechnique, DepthReductionMethod>();
+                Dictionary<InkUse, DepthReductionMethod> methodsOfUses = new Dictionary<InkUse, DepthReductionMethod>();
                 Dictionary<ColoringTechnique, ColoringTechnique> sourcesOfInks = new Dictionary<ColoringTechnique, ColoringTechnique>();
                 Dictionary<ColoringTechnique, string> namesOfInks = new Dictionary<ColoringTechnique, string>();
                 foreach (string child in Children(InkElement)) {
@@ -236,7 +252,8 @@ namespace Map_Skia.Tests
                     componentsOfInks.Add(coloringTechnique, components);
                     foreach (string inner in Children(InkComponentElement, DepthReductionMethodElement)) {
                         if (inner == DepthReductionMethodElement) {
-                            methodsOfInks.Add(coloringTechnique, ReadDepthReductionMethod());
+                            InkUse use = Enumeration("use", InkUse.None);
+                            methodsOfUses.Add(use, ReadDepthReductionMethod());
                             continue;
                         }
                         components.Add(new InkComponent(colorants[Int("colorant", 0)], Float("factor", 0)));
@@ -261,8 +278,8 @@ namespace Map_Skia.Tests
                     if (componentsOfInks.TryGetValue(coloringTechnique, out components) && !sourcesOfInks.ContainsKey(coloringTechnique))
                         color.SetInk(new Ink(namesOfInks[coloringTechnique], coloringTechnique, components));
                 }
-                foreach (KeyValuePair<ColoringTechnique, DepthReductionMethod> pair in methodsOfInks)
-                    color.SetDepthReductionMethod(pair.Key, pair.Value);
+                foreach (KeyValuePair<InkUse, DepthReductionMethod> pair in methodsOfUses)
+                    Methods.OfUses.Add(new PaletteColorUse(color, pair.Key), pair.Value);
 
                 // The ink of the display first, as that of laser printing can be derived from it.
                 foreach (ColoringTechnique derived in sourcesOfInks.Keys.OrderByDescending(coloringTechnique => coloringTechnique == ColoringTechnique.Display))

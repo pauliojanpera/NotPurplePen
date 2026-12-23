@@ -367,14 +367,6 @@ namespace PurplePen
             return identification.ForMaps(GetPaletteColorsOfMaps().Select(color => color.ContainingMap));
         }
 
-        // The depth reduction methods that an event gives, for a drawing of the map of this map display: a palette color of
-        // the map gets the method of its name and OCAD id (DepthReductionMethods.ForMap).
-        // methods: the methods of the event.
-        public IDepthReductionMethodSource GetDepthReductionMethodSource(DepthReductionMethods methods)
-        {
-            return methods.ForMap((mapType == MapType.OCAD) ? map : null);
-        }
-
         // Templates in the map, or empty list in no map or bitmap map.
         public IList<TemplateInfo> GetMapTemplates()
         {

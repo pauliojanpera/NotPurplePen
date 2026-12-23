@@ -3629,50 +3629,13 @@ namespace PurplePen
             undoMgr.EndCommand(318);
         }
 
-        // A palette color of the map that the color definition dialog shows: its name, its OCAD id and the shares of its
-        // ink of the CMYK process colorants of laser printing.
-        public struct PaletteColorInfo
-        {
-            public string name;
-            public short ocadId;
-            public CmykColor cmyk;
-        }
-
-        // Get the palette colors of the map, from top to bottom, for the color definition dialog. A map that is not an
-        // OCAD or Mapper map has none.
-        public PaletteColorInfo[] GetMapPaletteColors()
-        {
-            if (mapDisplay == null)
-                return new PaletteColorInfo[0];
-
-            List<SymColor> symColors = mapDisplay.GetMapColors();
-            List<PaletteColorInfo> result = new List<PaletteColorInfo>();
-            for (int i = symColors.Count - 1; i >= 0; --i)
-                result.Add(new PaletteColorInfo { name = symColors[i].Name ?? "", ocadId = symColors[i].OcadId, cmyk = symColors[i].CmykColor });
-            return result.ToArray();
-        }
-
-        // The depth reduction methods of the event, which the color definition dialog gives.
-        public DepthReductionMethods GetDepthReductionMethods()
-        {
-            return eventDB.GetEvent().depthReductionMethods;
-        }
-
         // Get the screened view of the active course, or of its active part, for a target device. Its page is the print area,
         // as in the TIFF export.
         // targetDevice: the target device.
-        public ScreenedView GetScreenedView(DeviceProfile targetDevice)
+        // methods: the depth reduction methods.
+        public ScreenedView GetScreenedView(DeviceProfile targetDevice, DepthReductionMethods methods)
         {
-            return new ScreenedView(targetDevice, GetCurrentPrintAreaRectangle(PrintAreaKind.OnePart), selectionMgr.ActiveCourseView.ScaleRatio, GetDepthReductionMethods());
-        }
-
-        // Change the depth reduction methods of the event, as one change that can be undone.
-        // methods: the methods.
-        public void SetDepthReductionMethods(DepthReductionMethods methods)
-        {
-            undoMgr.BeginCommand(319, CommandNameText.ChangeDepthReductionMethods);
-            ChangeEvent.ChangeDepthReductionMethods(eventDB, methods);
-            undoMgr.EndCommand(319);
+            return new ScreenedView(targetDevice, GetCurrentPrintAreaRectangle(PrintAreaKind.OnePart), selectionMgr.ActiveCourseView.ScaleRatio, methods);
         }
 
         // The maps whose palette colors can be identified: the background map, when it is an OCAD or Mapper map, and its

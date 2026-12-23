@@ -13,9 +13,9 @@ namespace PurplePen
     // process colorants that the device gets. The map display draws in the rendering mode Colorants with laser printing,
     // which has only the process colorants (MapDisplay.ColoringTechnique), supersampled and without antialiasing. The
     // drawing gives the colorant separations of the subsamples and its context layer to the composite depth reduction
-    // function (CompositeDepthReduction), which reduces each result pixel once with the methods of the ink of its topmost
-    // palette color. A palette color has the method that the source of the methods gives to it, and otherwise its
-    // colorants have the default: the methods that the source gives to the process colorants, or the default screens
+    // function (CompositeDepthReduction), which reduces each result pixel once with the methods of the topmost use of an ink
+    // in it. A use has the method that the source of the methods gives to it, and otherwise its colorants have the default:
+    // the methods that the source gives to the process colorants, or the default screens
     // (DepthReductionMethod.OfProcessColorant).
     public sealed class FourColorRoute
     {
@@ -34,7 +34,7 @@ namespace PurplePen
         private readonly MapDisplay mapDisplay;
         private readonly DeviceProfile device;
         private readonly Matrix mapToPixels;
-        private readonly Func<SymColor, DepthReductionMethod[]> methodsOfPaletteColor;
+        private readonly Func<PaletteColorUse, DepthReductionMethod[]> getMethodsOfUse;
         private readonly DepthReductionMethod[] methodsWithoutPaletteColor;
 
         // Make the route of a page.
@@ -68,7 +68,7 @@ namespace PurplePen
                 DepthReductionMethod.SelectMethods(ink, Colorant.ProcessColorants, defaultOfColorant)
                     .Select(method => method.OnGrid(device.SamplesPerInchAcross, device.SamplesPerInchDown)).ToArray();
             methodsWithoutPaletteColor = selectMethods(null);
-            methodsOfPaletteColor = color => selectMethods(InkOfLaserPrinting(color, methods));
+            getMethodsOfUse = use => selectMethods(InkOfLaserPrinting(use, methods));
         }
 
         // The transformation from the map to the result pixels, from the top left corner of the page.
@@ -128,7 +128,7 @@ namespace PurplePen
         private void Reduce(Rectangle pixels, SubsampleGrid grid, int bandHeight, Func<Rectangle, List<Rectangle>> getPieces, Action<Rectangle, byte[][][]> receiveBand,
                             Action throwOnCancel)
         {
-            CompositeDepthReduction reduction = new CompositeDepthReduction(pixels.Location, pixels.Width, grid, methodsOfPaletteColor, methodsWithoutPaletteColor);
+            CompositeDepthReduction reduction = new CompositeDepthReduction(pixels.Location, pixels.Width, grid, getMethodsOfUse, methodsWithoutPaletteColor);
             while (reduction.NextRow < pixels.Bottom) {
                 int top = reduction.NextRow;
                 Rectangle band = Rectangle.FromLTRB(pixels.Left, top, pixels.Right, Math.Min(pixels.Bottom, FloorToMultiple(top, bandHeight) + bandHeight));
@@ -172,14 +172,14 @@ namespace PurplePen
             }
         }
 
-        // The ink of the CMYK process colorants of laser printing of a palette color, with the method that a source of methods
-        // gives to the palette color, or the ink as it is.
-        // color: the palette color.
+        // The ink of the CMYK process colorants of laser printing of a palette color as one of its uses has it: with the method
+        // that a source of methods gives to the use, or as it is.
+        // use: the palette color and the use.
         // methods: the source of the depth reduction methods, or null.
-        private static Ink InkOfLaserPrinting(SymColor color, IDepthReductionMethodSource methods)
+        private static Ink InkOfLaserPrinting(PaletteColorUse use, IDepthReductionMethodSource methods)
         {
-            Ink ink = color.GetInk(ColoringTechnique.LaserPrinting);
-            DepthReductionMethod method = (ink != null && methods != null) ? methods.GetMethodOfPaletteColor(color) : null;
+            Ink ink = use.Color.GetInk(ColoringTechnique.LaserPrinting);
+            DepthReductionMethod method = (ink != null && methods != null) ? methods.GetMethodOfUse(use) : null;
             return (method != null) ? ink.WithDepthReductionMethod(method) : ink;
         }
 
@@ -201,7 +201,7 @@ namespace PurplePen
         {
             private readonly Dictionary<Colorant, byte[]> planes = new Dictionary<Colorant, byte[]>();
             private readonly ushort[] context;
-            private IReadOnlyList<SymColor> paletteColors = new SymColor[0];
+            private IReadOnlyList<PaletteColorUse> uses = Array.Empty<PaletteColorUse>();
 
             // Make a piece without colorants, which its drawing writes.
             // subsamples: the subsamples of the piece, from the top left corner of the page.
@@ -226,13 +226,13 @@ namespace PurplePen
                     }
                 }
                 Array.Copy(separations.Context, context, size);
-                paletteColors = separations.PaletteColors.ToArray();
+                uses = separations.Uses.ToArray();
             }
 
             // The piece as the composite depth reduction function takes it, until the piece is disposed.
             public DepthReductionInput ToInput()
             {
-                return new DepthReductionInput(Subsamples.Location, new ColorantSeparations(Subsamples.Width, Subsamples.Height, planes, context, paletteColors));
+                return new DepthReductionInput(Subsamples.Location, new ColorantSeparations(Subsamples.Width, Subsamples.Height, planes, context, uses));
             }
 
             public void Dispose()

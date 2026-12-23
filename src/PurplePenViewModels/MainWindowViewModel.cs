@@ -524,12 +524,11 @@ namespace PurplePen.ViewModels
                 MapDisplay.SetPrintArea(controller.GetCurrentPrintAreaRectangle(PrintAreaKind.OnePart));
         }
 
-        // Update the page of a screened map to the print area of the active course, and its depth reduction methods to those
-        // of the event.
+        // Update the page of a screened map to the print area of the active course.
         void UpdateScreenedView()
         {
             if (controller != null && MapDisplay?.ScreenedView != null)
-                MapDisplay.ScreenedView = controller.GetScreenedView(MapDisplay.ScreenedView.TargetDevice);
+                MapDisplay.ScreenedView = controller.GetScreenedView(MapDisplay.ScreenedView.TargetDevice, MapDisplay.ScreenedView.Methods);
         }
 
         // Update the topology pane display.

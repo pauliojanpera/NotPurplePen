@@ -17,8 +17,8 @@ using TestingUtils;
 namespace PurplePen.Tests
 {
     // The screened view of the map display (MapDisplay.ScreenedView), which shows the bits that a target device gets when it
-    // prints a page. The page is a part of the print area of course 1 of the event of the image export's tests, whose
-    // palette colors have an AM screen of their own.
+    // prints a page. The page is a part of the print area of course 1 of the event of the image export's tests, and its lines
+    // and its areas have AM screens of their own.
     [TestClass]
     public class ScreenedViewTests: TestFixtureBase
     {
@@ -41,9 +41,9 @@ namespace PurplePen.Tests
             scaleRatio = 0.8F;
             RectangleF printArea = controller.GetCurrentPrintAreaRectangle(PrintAreaKind.OnePart);
             page = new RectangleF(printArea.X + printArea.Width / 3, printArea.Y + printArea.Height / 3, 60, 40);
-            ThresholdMethod screen = ThresholdMethod.AmScreen("Lines", 150, 45, SpotFunction.Euclidean);
-            methods = new DepthReductionMethods(controller.GetMapPaletteColors().Where((color, index) => index % 2 == 0)
-                .GroupBy(color => (color.name, color.ocadId)).Select(group => new PaletteColorMethod(group.Key.name, group.Key.ocadId, screen)), null);
+            methods = new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> {
+                { InkUse.Lines, ThresholdMethod.AmScreen("Lines", 150, 45, SpotFunction.Euclidean) }, { InkUse.Areas, ThresholdMethod.AmScreen("Areas", 75, 30, SpotFunction.Euclidean) },
+            }, null);
         }
 
         // On the grid of the TIFF of the image export, the view shows the bits of the TIFF of the same page: in a magnified
@@ -225,9 +225,9 @@ namespace PurplePen.Tests
         // Export the TIFF of the page, and read it.
         private CreateTiffTests.ReadTiff ExportTiffOfPage()
         {
-            string fileName = Path.Combine(Path.GetTempPath(), "screened-view-" + Environment.ProcessId + ".tif");
+            string fileName = Path.Combine(Path.GetTempPath(), "screened-view-" + Guid.NewGuid().ToString("N") + ".tif");
             try {
-                new ExportBitmap(display.CloneToFullIntensity()).CreateSeparatedTiff(fileName, page, null, scaleRatio, false, display.GetDepthReductionMethodSource(methods));
+                new ExportBitmap(display.CloneToFullIntensity()).CreateSeparatedTiff(fileName, page, null, scaleRatio, false, methods);
                 return CreateTiffTests.ReadTiff.Read(fileName);
             }
             finally {

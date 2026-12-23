@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
+using System.Linq;
+using System.Text;
 
 using SkiaSharp;
 
@@ -38,50 +40,53 @@ namespace Map_Skia.Tests
             }
         }
 
-        // The records keep the depth reduction methods that a drawing gives to the inks of the palette colors and to the
-        // process colorants, an AM screen and an array of thresholds, and the reader gives them back: the inks of the
-        // palette colors that it reads carry theirs (ticket 031).
+        // The records keep the depth reduction methods that a drawing gives to the uses of the inks and to the process
+        // colorants, an AM screen and an array of thresholds, and the reader gives them back. The ink of a palette color has
+        // the methods of the uses that the palette color has in the map (NPP-080).
         [Test]
-        public void DepthReductionMethodsOfTheInksAndOfTheProcessColorantsComeBack()
+        public void DepthReductionMethodsOfTheUsesAndOfTheProcessColorantsComeBack()
         {
             ThresholdMethod lines = ThresholdMethod.AmScreen("Lines", 150, 45, SpotFunction.Euclidean);
             ThresholdMethod array = new ThresholdMethod("Array", 3, 2, new byte[] { 1, 64, 128, 192, 255, 32 });
             ThresholdMethod black = ThresholdMethod.AmScreen("Screen of the process black", 106.07F, 45, SpotFunction.Euclidean);
             DepthReductionMethods methods = new DepthReductionMethods(
-                new[] { new PaletteColorMethod("Brown", 2, lines), new PaletteColorMethod("Blue", 3, array) },
-                new[] { new KeyValuePair<Colorant, DepthReductionMethod>(Colorant.Black, black) });
+                new Dictionary<InkUse, DepthReductionMethod> { { InkUse.Lines, lines }, { InkUse.Areas, array } },
+                new Dictionary<Colorant, DepthReductionMethod> { { Colorant.Black, black } });
 
             using (Map map = CreateMap()) {
-                System.Text.StringBuilder text = new System.Text.StringBuilder();
-                text.Append('<').Append(MapContentWriter.Prefix).Append("map xmlns:npp=\"").Append(MapContentWriter.Namespace).Append('"');
-                MapContentWriter.WriteAttributes(text, map);
-                text.Append(">\n");
-                MapContentWriter.WriteRecords(text, map, null, methods.ForMap(map));
-                text.Append("</").Append(MapContentWriter.Prefix).Append("map>\n");
+                // Two areas and a point symbol, as the map has only lines: yellow fills the areas, and blue is in the point.
+                using (map.Write()) {
+                    SymColor blue = map.AllColors.Single(color => color.Name == "Blue"), yellow = map.AllColors.Single(color => color.Name == "Yellow");
+                    map.AddSymdef(new AreaSymDef("Open land", "401.0", yellow, null));
+                    Glyph spring = new Glyph();
+                    spring.AddFilledCircle(blue, new PointF(0, 0), 0.6F);
+                    spring.ConstructionComplete();
+                    map.AddSymdef(new PointSymDef("Spring", "312.0", spring, false));
+                }
 
-                Dictionary<Colorant, DepthReductionMethod> methodsOfProcessColorants;
-                using (Map read = MapContentReader.Read(text.ToString(), new Skia_TextMetrics(), new Skia_FileLoader(TestContext.CurrentContext.TestDirectory), null,
-                                                        out methodsOfProcessColorants))
-                using (read.Read()) {
-                    int withMethods = 0;
-                    foreach (SymColor color in read.AllColors) {
-                        DepthReductionMethod expected = methods.GetMethodOfPaletteColor(color.Name, color.OcadId);
-                        Assert.AreEqual(expected, color.GetInk(ColoringTechnique.LaserPrinting).DepthReductionMethod, color.Name);
-                        if (expected != null)
-                            ++withMethods;
-                    }
-                    Assert.AreEqual(2, withMethods);
-                    Assert.AreEqual(1, methodsOfProcessColorants.Count);
-                    Assert.AreEqual(black, methodsOfProcessColorants[Colorant.Black]);
-
-                    // The map that was read gives the same records without the methods of the drawing, as its inks carry them,
-                    // apart from the method of the process colorant, which is no part of the map.
-                    string again = MapContentComparison.ContentRecord(read);
-                    StringAssert.Contains("name=\"Lines\"", again);
-                    StringAssert.Contains("name=\"Array\"", again);
-                    StringAssert.DoesNotContain("name=\"Screen of the process black\"", again);
+                string record = WriteRecord(map, methods);
+                MapContentReader.RecordedDepthReductionMethods recorded;
+                using (Map read = MapContentReader.Read(record, new Skia_TextMetrics(), new Skia_FileLoader(TestContext.CurrentContext.TestDirectory), null, out recorded)) {
+                    CollectionAssert.AreEquivalent(new[] { ("Black", InkUse.Lines, lines), ("Brown", InkUse.Lines, lines), ("Blue", InkUse.Lines, lines), ("Yellow", InkUse.Lines, lines), ("Yellow", InkUse.Areas, array) },
+                                                   recorded.OfUses.Select(pair => (pair.Key.Color.Name, pair.Key.Use, (ThresholdMethod)pair.Value)));
+                    CollectionAssert.AreEquivalent(new[] { new KeyValuePair<Colorant, DepthReductionMethod>(Colorant.Black, black) }, recorded.OfProcessColorants);
+                    MapContentComparison.AssertSameText(record, WriteRecord(read, recorded));
                 }
             }
+        }
+
+        // The record of a map, as an XML element, with the depth reduction methods of a drawing.
+        // map: the map.
+        // methods: the methods.
+        private static string WriteRecord(Map map, IDepthReductionMethodSource methods)
+        {
+            StringBuilder text = new StringBuilder();
+            text.Append('<').Append(MapContentWriter.Prefix).Append("map xmlns:npp=\"").Append(MapContentWriter.Namespace).Append('"');
+            MapContentWriter.WriteAttributes(text, map);
+            text.Append(">\n");
+            MapContentWriter.WriteRecords(text, map, null, methods);
+            text.Append("</").Append(MapContentWriter.Prefix).Append("map>\n");
+            return text.ToString();
         }
 
         // The records keep the inks of the display and of the base colors of the IOF, with their colorants, and which ink of a

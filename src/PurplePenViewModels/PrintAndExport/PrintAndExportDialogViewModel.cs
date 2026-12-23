@@ -97,9 +97,6 @@ namespace PurplePen.ViewModels
         /// <summary>Shows the dialog of the course appearance, which changes the event.</summary>
         public Func<Task>? CustomizeAppearanceAsync { get; init; }
 
-        /// <summary>Shows the dialog of the color definitions, which changes the event.</summary>
-        public Func<Task>? DefineColorsAsync { get; init; }
-
         // ===== The choices =====
 
         /// <summary>The output that the tabs show and change.</summary>
@@ -771,15 +768,6 @@ namespace PurplePen.ViewModels
         private async Task CustomizeAppearance()
         {
             await ChangeEventAsync(CustomizeAppearanceAsync);
-        }
-
-        /// <summary>
-        /// Shows the dialog of the color definitions, and then the methods that the event has.
-        /// </summary>
-        [RelayCommand]
-        private async Task DefineColors()
-        {
-            await ChangeEventAsync(DefineColorsAsync);
         }
 
         // Shows a dialog that changes the event, and then the event as it is.

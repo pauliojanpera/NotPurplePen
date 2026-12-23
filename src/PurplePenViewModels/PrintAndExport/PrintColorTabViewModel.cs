@@ -46,9 +46,6 @@ namespace PurplePen.ViewModels
         /// <summary>The overprint effect of the event.</summary>
         public TextReference OverprintEffect => ReferToItem("CourseAppearanceDialog_comboBoxOverprintMode", (int)(Dialog.Controller?.GetCourseAppearance().overprintMode ?? default));
 
-        /// <summary>Whether the depth reduction methods of the event have an effect on the route.</summary>
-        public TextReference MethodEffect => ReferToText((Template.Handoff == PrintHandoff.ReducedRaster) ? "methodsApply" : "methodsDoNotApply");
-
         /// <inheritdoc/>
         protected override IEnumerable<TextReference> DescribeChoices()
         {

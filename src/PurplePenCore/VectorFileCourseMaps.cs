@@ -67,8 +67,7 @@ namespace PurplePen
                 target.SetGeoreference(backgroundMapKey, georeference);
         }
 
-        // Draw a layer of the map display within the map that it is of, and record the depth reduction methods and the IOF inks
-        // of the event.
+        // Draw a layer of the map display within the map that it is of, and record the IOF inks of the event.
         // target: the graphics target.
         // layer: the layer.
         // mapKey: the key of the map: the same in each of its layers.
@@ -78,7 +77,6 @@ namespace PurplePen
         public void DrawLayer(IVectorFileTarget target, MapDisplayLayer layer, object mapKey, string label, RectangleF mapArea, float minResolution)
         {
             target.BeginMap(mapKey, label);
-            target.SetDepthReductionMethods(mapKey, mapDisplay.GetDepthReductionMethodSource(eventDB.GetEvent().depthReductionMethods));
             iofInks ??= mapDisplay.GetIofInkSource(eventDB.GetEvent().mapColorIdentification);
             target.IofInks = iofInks;
             mapDisplay.Draw(target, layer, mapArea, minResolution, null);
