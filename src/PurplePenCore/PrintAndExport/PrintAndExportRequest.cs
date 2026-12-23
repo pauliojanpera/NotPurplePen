@@ -73,5 +73,8 @@ namespace PurplePen
 
         public string Message { get; }
         public bool IsObstacle { get; }
+
+        // Does the user take the obstacle away by the identification of the map colors?
+        public bool IsOfMapColorIdentification { get; init; }
     }
 }

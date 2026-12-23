@@ -898,7 +898,7 @@
         <!-- ==================== STATUS BAR ==================== -->
         <!-- Status bar at the bottom with status text, zoom controls, and coordinate display. -->
         <Grid x:Name="statusBar" DockPanel.Dock="Bottom" Height="26"
-              ColumnDefinitions="*,Auto,Auto,Auto,Auto"
+              ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto"
               Background="#F0F2F4">
 
             <!-- Status message (Spring = fills available space) -->
@@ -907,21 +907,28 @@
                        TextTrimming="WordEllipsis"
                        Text="{Binding StatusBarText}"/>
 
-            <Separator Grid.Column="1" Height="20" Width="1" Margin="2,2"/>
+            <!-- The palette colors of the map that an end product in IOF colors shows with their own numbers -->
+            <HyperlinkButton x:Name="unidentifiedMapColors" Grid.Column="1"
+                             VerticalAlignment="Center" Margin="4,0"
+                             Content="{Binding UnidentifiedMapColors, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                             IsVisible="{Binding UnidentifiedMapColors, Converter={x:Static ObjectConverters.IsNotNull}}"
+                             Command="{Binding IdentifyMapColorsCommand}"/>
+
+            <Separator Grid.Column="2" Height="20" Width="1" Margin="2,2"/>
 
             <!-- Zoom percentage label -->
-            <TextBlock x:Name="zoomAmountLabel" Grid.Column="2"
+            <TextBlock x:Name="zoomAmountLabel" Grid.Column="3"
                        Text="{Binding MapZoomFactor, StringFormat='Zoom: {0:P0}'}"
                        VerticalAlignment="Center" Margin="4,0"/>
 
             <!-- Zoom slider (replaces WinForms ToolStripTrackBar) -->
-            <Slider x:Name="zoomTracker" Grid.Column="3" Classes="statusBarSlider"
+            <Slider x:Name="zoomTracker" Grid.Column="4" Classes="statusBarSlider"
                     Width="140" Height="20" VerticalAlignment="Center"
                     Minimum="0" Maximum="100"
                     Value="{Binding ZoomSliderValue, Mode=TwoWay}"/>
 
             <!-- Coordinate display -->
-            <Border Grid.Column="4" BorderBrush="Gray" BorderThickness="1" Margin="2,2,6,2"
+            <Border Grid.Column="5" BorderBrush="Gray" BorderThickness="1" Margin="2,2,6,2"
                     CornerRadius="2" Padding="4,0">
                 <TextBlock x:Name="locationDisplay"
                            Text="{Binding StatusBarLocationDisplay}"

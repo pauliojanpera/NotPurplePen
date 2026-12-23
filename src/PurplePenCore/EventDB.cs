@@ -3565,9 +3565,9 @@ namespace PurplePen
         }
 
         // Write the identification of the map colors of the event: the element map-color-identification, with an element color
-        // for each palette color that the user has identified, by its name and its OCAD id. It holds the element own-color, or
-        // the element iof-color with an element base-color for each base color of the IOF color and its percentage. White has
-        // no base colors. Upstream skips the element when it reads the file.
+        // for each palette color that the user has identified, by its name and its OCAD id. It holds the element own-color, with
+        // the attribute rgb when the own color has a shade, or the element iof-color with an element base-color for each base
+        // color of the IOF color and its percentage. White has no base colors. Upstream skips the element when it reads the file.
         // xmloutput: the output.
         // identification: the identification.
         private static void WriteMapColorIdentification(XmlTextWriter xmloutput, MapColorIdentification identification)
@@ -3578,6 +3578,8 @@ namespace PurplePen
                 xmloutput.WriteAttributeString("name", pair.Key.Name);
                 xmloutput.WriteAttributeString("ocad-id", XmlConvert.ToString(pair.Key.OcadId));
                 xmloutput.WriteStartElement(pair.Value.IsOwnColor ? "own-color" : "iof-color");
+                if (pair.Value.OwnShade != null)
+                    xmloutput.WriteAttributeString("rgb", pair.Value.OwnShadeText);
                 if (!pair.Value.IsOwnColor) {
                     foreach (IofColorPart part in pair.Value.IofColor.Parts) {
                         xmloutput.WriteStartElement("base-color");
@@ -3608,7 +3610,10 @@ namespace PurplePen
                         answers[key] = new MapColorAnswer(ReadIofColor(xmlinput));
                     }
                     else {
-                        answers[key] = MapColorAnswer.OwnColor;
+                        string shade = xmlinput.GetAttributeString("rgb", null);
+                        if (!MapColorAnswer.TryReadOwnColor(shade, out MapColorAnswer ownColor))
+                            xmlinput.BadXml("Bad RGB value '{0}' of an own color", shade);
+                        answers[key] = ownColor;
                         xmlinput.Skip();
                     }
                 }

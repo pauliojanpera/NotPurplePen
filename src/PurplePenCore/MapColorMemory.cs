@@ -155,7 +155,7 @@ namespace PurplePen
         }
 
         // A palette color in the file of the memory: its name, its OCAD id, its color value, and its answer, the name of an IOF
-        // color (IofColor.Name) or whether it is an own color.
+        // color (IofColor.Name), or whether it is an own color, with the shade of the own color (MapColorAnswer.OwnShadeText).
         private sealed class ColorContent
         {
             public ColorContent()
@@ -169,6 +169,7 @@ namespace PurplePen
                 ColorValue = colorValue;
                 IofColor = answer?.IofColor?.Name;
                 OwnColor = (answer != null && answer.IsOwnColor) ? true : null;
+                OwnShade = answer?.OwnShadeText;
             }
 
             public string Name { get; set; }
@@ -176,6 +177,7 @@ namespace PurplePen
             public string ColorValue { get; set; }
             public string IofColor { get; set; }
             public bool? OwnColor { get; set; }
+            public string OwnShade { get; set; }
 
             [JsonIgnore]
             public PaletteColorKey Key
@@ -192,7 +194,7 @@ namespace PurplePen
             public MapColorAnswer ReadAnswer()
             {
                 if (OwnColor == true)
-                    return MapColorAnswer.OwnColor;
+                    return MapColorAnswer.TryReadOwnColor(OwnShade, out MapColorAnswer ownColor) ? ownColor : throw new InvalidDataException(string.Format("'{0}' is no RGB value.", OwnShade));
                 return new MapColorAnswer(MapModel.IofColor.FromName(IofColor) ?? throw new InvalidDataException(string.Format("'{0}' is no IOF color.", IofColor)));
             }
         }

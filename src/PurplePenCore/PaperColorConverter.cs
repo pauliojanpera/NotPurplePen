@@ -1,7 +1,6 @@
 using System;
 using System.Drawing;
 using System.IO;
-using System.Numerics;
 using System.Reflection;
 
 namespace PurplePen
@@ -14,11 +13,6 @@ namespace PurplePen
     // Resources/FOGRA51.icc, and Resources/FOGRA51.txt names its source.
     public sealed class PaperColorConverter : IColorConverter
     {
-        // The rows of the matrix from the tristimulus values under D50, each divided by that of the white, to the linear red, green
-        // and blue of sRGB. The matrix has the chromatic adaptation of Bradford from D50 to the white of sRGB, D65.
-        private static readonly Vector3 red = new Vector3(3.0216640F, -1.6168667F, -0.4047080F), green = new Vector3(-0.9437285F, 1.9161415F, 0.0275962F),
-                                        blue = new Vector3(0.0693697F, -0.2289914F, 1.1591847F);
-
         // The share of black from which the display shows full black, which the paper does not have.
         private const float FullBlack = 0.999F;
 
@@ -50,17 +44,15 @@ namespace PurplePen
         public Color ToColor(CmykColor cmykColor)
         {
             int alpha = InkComponent.ToByte(cmykColor.Alpha);
-            return (cmykColor.Black > FullBlack) ? Color.FromArgb(alpha, Color.Black) : Color.FromArgb(alpha, ToDisplayColor(ToCielab(cmykColor)));
+            return (cmykColor.Black > FullBlack) ? Color.FromArgb(alpha, Color.Black) : Color.FromArgb(alpha, ToCielab(cmykColor).ToRgb());
         }
 
-        // A color in sRGB, or the nearest one in each of red, green and blue where sRGB does not have it.
+        // The CMYK value that prints a color on the paper, or the nearest one that the paper has (CmykProfile.FindNearest).
         // color: the color, relative to the white of the paper.
-        private static Color ToDisplayColor(CielabColor color)
+        // isGrey: whether the color is grey or black, which prints with black alone.
+        public CmykColor FindCmyk(CielabColor color, bool isGrey)
         {
-            Vector3 xyz = color.ToXyz();
-            return Color.FromArgb(Encode(Vector3.Dot(red, xyz)), Encode(Vector3.Dot(green, xyz)), Encode(Vector3.Dot(blue, xyz)));
-
-            static byte Encode(float light) => InkComponent.ToByte((light <= 0.0031308F) ? 12.92F * light : 1.055F * MathF.Pow(light, 1 / 2.4F) - 0.055F);
+            return Profile.FindNearest(color, isGrey);
         }
     }
 }

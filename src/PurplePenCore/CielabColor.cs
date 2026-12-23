@@ -1,13 +1,21 @@
 using System;
+using System.Drawing;
 using System.Numerics;
 
 namespace PurplePen
 {
+    using PurplePen.MapModel;
+
     // A color in CIELAB, relative to a white, which is L* 100, a* 0 and b* 0.
     public readonly record struct CielabColor(float L, float A, float B)
     {
         // The value of the function f of CIELAB where its line ends and its cube root begins, and the slope of the line.
         private const float EndOfLine = 6F / 29, SlopeOfLine = 3 * EndOfLine * EndOfLine;
+
+        // The rows of the matrix from the tristimulus values under D50, each divided by that of the white, to the linear red, green
+        // and blue of sRGB. The matrix has the chromatic adaptation of Bradford from D50 to the white of sRGB, D65.
+        private static readonly Vector3 red = new Vector3(3.0216640F, -1.6168667F, -0.4047080F), green = new Vector3(-0.9437285F, 1.9161415F, 0.0275962F),
+                                        blue = new Vector3(0.0693697F, -0.2289914F, 1.1591847F);
 
         // The color of tristimulus values.
         // xyz: X, Y and Z, each divided by that of the white.
@@ -26,6 +34,27 @@ namespace PurplePen
             return new Vector3(Expand(y + A / 500), Expand(y), Expand(y - B / 200));
 
             static float Expand(float value) => (value > EndOfLine) ? value * value * value : SlopeOfLine * (value - 4F / 29);
+        }
+
+        // The color of an RGB value in sRGB, relative to the white of sRGB. The columns of the inverse of a matrix are the cross products
+        // of its rows, divided by the triple product.
+        // rgb: the RGB value.
+        public static CielabColor FromRgb(Color rgb)
+        {
+            Vector3 xyz = Decode(rgb.R) * Vector3.Cross(green, blue) + Decode(rgb.G) * Vector3.Cross(blue, red) + Decode(rgb.B) * Vector3.Cross(red, green);
+            return FromXyz(xyz / Vector3.Dot(red, Vector3.Cross(green, blue)));
+
+            static float Decode(byte level) => (level <= 0.04045F * 255) ? level / 255F / 12.92F : MathF.Pow((level / 255F + 0.055F) / 1.055F, 2.4F);
+        }
+
+        // The RGB value of the color in sRGB, whose white is the white of the color, or the nearest one in each of red, green and blue
+        // where sRGB does not have the color.
+        public Color ToRgb()
+        {
+            Vector3 xyz = ToXyz();
+            return Color.FromArgb(Encode(Vector3.Dot(red, xyz)), Encode(Vector3.Dot(green, xyz)), Encode(Vector3.Dot(blue, xyz)));
+
+            static byte Encode(float light) => InkComponent.ToByte((light <= 0.0031308F) ? 12.92F * light : 1.055F * MathF.Pow(light, 1 / 2.4F) - 0.055F);
         }
 
         // The color difference ΔE2000 to another color relative to the same white (CIEDE2000, ISO/CIE 11664-6).

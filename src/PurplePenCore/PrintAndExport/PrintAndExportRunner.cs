@@ -109,6 +109,8 @@ namespace PurplePen
                 findings.Add(new PrintAndExportFinding(obstacle, isObstacle: true));
                 return findings;
             }
+            if (DescribeMissingMapColorAnswers(request) is string missingAnswers)
+                findings.Add(new PrintAndExportFinding(missingAnswers, isObstacle: true) { IsOfMapColorIdentification = true });
             if (route.Template.CourseChoices.HasFlag(CourseChoices.Selection) && request.Courses.CourseIds.Length == 0) {
                 findings.Add(new PrintAndExportFinding(MiscText.NoCoursesSelected, isObstacle: true));
                 return findings;
@@ -123,6 +125,17 @@ namespace PurplePen
                 findings.Add(new PrintAndExportFinding(string.Format(MiscText.SubfolderIsNotRelative, settings.Subfolder), isObstacle: true));
             findings.AddRange(executor.Check());
             return findings;
+        }
+
+        // Tell how many palette colors of the map the user has not identified, when the end product of a request needs the answers, or null
+        // when none is missing.
+        // request: the request.
+        private string DescribeMissingMapColorAnswers(PrintAndExportRequest request)
+        {
+            if (request.Presentation?.NeedsMapColorAnswers != true)
+                return null;
+            int missingCount = controller.GetAnswersOfMapColors().Count(color => color.Value == null);
+            return (missingCount > 0) ? string.Format(MiscText.MapColorsAreNotIdentified, missingCount) : null;
         }
 
         // The name of the subfolder of the open event (RouteSettings.HasEventSubfolder).
@@ -199,7 +212,7 @@ namespace PurplePen
         {
             try {
                 RequestExecutor executor = CreateExecutor(request, out PrintRoute route, out _);
-                if (route.Template.DescribeObstacle(request.Presentation) is string obstacle)
+                if ((route.Template.DescribeObstacle(request.Presentation) ?? DescribeMissingMapColorAnswers(request)) is string obstacle)
                     throw new InvalidOperationException(obstacle);
                 if (executor.FindExistingFiles().Find(writtenFiles.Contains) is string writtenFile)
                     throw new InvalidOperationException(string.Format(MiscText.AnotherOutputHasTheFile, writtenFile));

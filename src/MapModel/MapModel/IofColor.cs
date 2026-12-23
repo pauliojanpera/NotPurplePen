@@ -137,6 +137,13 @@ namespace PurplePen.MapModel
             }
         }
 
+        // The IOF color whose IOF ink an ink is.
+        // ink: the ink, whose colorants are base colors of the IOF.
+        public static IofColor FromInk(Ink ink)
+        {
+            return new IofColor(ink.Components.Where(component => component.Factor > 0).Select(component => new IofColorPart(component.Colorant, (int)Math.Round(100 * component.Factor))));
+        }
+
         // The IOF color of a name as Name writes it, or null when the text is no such name.
         // name: the text.
         public static IofColor FromName(string name)

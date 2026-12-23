@@ -31,6 +31,19 @@ namespace PurplePen
         // The suggestion, or null.
         public MapColorSuggestion Suggestion { get; }
 
+        // Find the names and the OCAD ids of the palette colors that FindAll finds, in the same order.
+        // mapDisplay: the map display.
+        public static IReadOnlyList<PaletteColorKey> FindKeys(MapDisplay mapDisplay)
+        {
+            bool IsUsed(SymColor color)
+            {
+                using (color.ContainingMap.Read())
+                    return FindSymdefs(color).Any();
+            }
+
+            return mapDisplay.GetPaletteColorsOfMaps().Where(IsUsed).Select(PaletteColorKey.Of).Distinct().ToList();
+        }
+
         // Find the palette colors that the symbols of the maps of a map display use, in the order of its palette stack from top to
         // bottom (MapDisplay.GetPaletteColorsOfMaps).
         // mapDisplay: the map display.
@@ -44,7 +57,7 @@ namespace PurplePen
                 using (colorsOfMap.Key.Read()) {
                     MapColorSuggester suggester = new MapColorSuggester(colorsOfMap.Key, mapStandard, memory);
                     foreach (SymColor color in colorsOfMap) {
-                        List<SymDef> symdefs = colorsOfMap.Key.AllSymdefs.Where(symdef => symdef.GetInkUses(color) != InkUse.None).ToList();
+                        List<SymDef> symdefs = FindSymdefs(color).ToList();
                         if (symdefs.Count > 0)
                             found.Add(color, new MapColorToIdentify(PaletteColorKey.Of(color), mapDisplay.GetShownColor(color), symdefs.Select(FormatSymbolNumber).ToList(), suggester.Suggest(color)));
                     }
@@ -52,6 +65,12 @@ namespace PurplePen
             }
 
             return paletteColors.Where(found.ContainsKey).Select(color => found[color]).GroupBy(color => color.Key).Select(Unite).ToList();
+        }
+
+        // The symbols of its map that a palette color draws. The map lets read.
+        private static IEnumerable<SymDef> FindSymdefs(SymColor color)
+        {
+            return color.ContainingMap.AllSymdefs.Where(symdef => symdef.GetInkUses(color) != InkUse.None);
         }
 
         // Make one of the palette colors with the same name and OCAD id: the first one, with the symbols of all, and the

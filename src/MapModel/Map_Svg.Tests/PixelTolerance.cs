@@ -78,6 +78,15 @@ namespace Map_Svg.Tests
             EdgeShare = edgeShare;
         }
 
+        // This tolerance with two levels more slack, for a document that holds a bitmap whose colors the application has converted
+        // from a color profile, and which the export encodes anew as JPEG (B-3). The pixels are not those of JPEG data any more, so
+        // the encoding at the export's quality of 90 moves them: of the test card of JpegDataTests, three by 5 levels. In colors that
+        // are not converted, thousands of its pixels are tens of levels away.
+        public PixelTolerance WithLossOfJpegEncoding()
+        {
+            return new PixelTolerance(Reach, Slack + 2, EdgeBlur, EdgeLevels, EdgeShare);
+        }
+
         // Describe the tolerance in the words of a test failure.
         public override string ToString()
         {

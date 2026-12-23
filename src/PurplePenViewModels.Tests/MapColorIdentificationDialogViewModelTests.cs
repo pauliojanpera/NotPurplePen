@@ -62,20 +62,46 @@ namespace PurplePenViewModels.Tests
                 "Yellow 50%/Green 20% | – | IofColor_Mixture(IofColor_Part(IofColor_Yellow, 50), IofColor_Part(IofColor_Green, 20)) | MapColorIdentificationDialog_suggested_Text",
                 "Seuran sininen | – |  | ",
             }));
-            Assert.That(dialog.Rows.Select(row => row.Options.Count), Is.EqualTo(new[] { 27, 27, 28, 27 }));
+            Assert.That(dialog.Rows.Select(row => row.Options.Count), Is.EqualTo(new[] { 28, 28, 29, 28 }));
             Assert.That(dialog.Rows.All(row => row.SelectedOption == null || row.Options.Contains(row.SelectedOption)));
             Assert.That(dialog.Rows[0].DisplayColor, Is.EqualTo(Color.Orange));
             Assert.That(dialog.Identification, Is.EqualTo(new MapColorIdentification(new Dictionary<PaletteColorKey, MapColorAnswer> { { road, Answer("Brown 50%") }, { other, MapColorAnswer.OwnColor } })));
         }
 
-        /// <summary>The options are an own color, the 25 IOF colors in the order of the IOF, and percentages.</summary>
+        /// <summary>The options are an own color without and with an RGB value, the 25 IOF colors in the order of the IOF, and percentages.</summary>
         [Test]
         public void OptionsAreInTheOrderOfTheIof()
         {
             IReadOnlyList<MapColorAnswerOption> options = OpenDialog().Rows[0].Options;
             Assert.That(options[0].Answer, Is.EqualTo(MapColorAnswer.OwnColor));
-            Assert.That(options.Skip(1).Take(25).Select(option => option.Answer!.IofColor), Is.EqualTo(IofColor.StandardColors));
-            Assert.That(options[26].Answer, Is.Null);
+            Assert.That(options[1].Input, Is.EqualTo(MapColorAnswerInput.OwnShade));
+            Assert.That(options.Skip(2).Take(25).Select(option => option.Answer!.IofColor), Is.EqualTo(IofColor.StandardColors));
+            Assert.That(options[27].Input, Is.EqualTo(MapColorAnswerInput.Percentages));
+        }
+
+        /// <summary>
+        /// The user can give an own color its shade as an RGB value, which begins from the palette color as the map view shows it. A row
+        /// whose answer has a shade shows it.
+        /// </summary>
+        [Test]
+        public void OwnColorCanHaveAShade()
+        {
+            MapColorRow row = OpenDialog().Rows[0];
+            Assert.That(row.HasOwnShade, Is.False);
+            row.SelectedOption = row.Options.Single(option => option.Input == MapColorAnswerInput.OwnShade);
+            Assert.That(row.HasOwnShade, Is.True);
+            Assert.That(row.Answer, Is.EqualTo(new MapColorAnswer(Color.Orange)));
+            Assert.That(row.IsConfirmed, Is.True);
+
+            (row.Red, row.Green, row.Blue) = (26, 153, 51);
+            Assert.That(row.OwnShade, Is.EqualTo(Color.FromArgb(26, 153, 51)));
+            Assert.That(row.Answer!.ToString(), Is.EqualTo("own color 1A9933"));
+
+            MapColorIdentificationDialogViewModel again = new MapColorIdentificationDialogViewModel();
+            again.SetColors(new[] { new MapColorToIdentify(contour, Color.Orange, new[] { "101" }, null) }, new MapColorIdentification(new[] { KeyValuePair.Create(contour, row.Answer!) }));
+            MapColorRow confirmed = again.Rows.Single();
+            Assert.That((confirmed.HasOwnShade, confirmed.IsConfirmed, confirmed.OwnShade), Is.EqualTo((true, true, Color.FromArgb(26, 153, 51))));
+            Assert.That(again.Identification.GetAnswer(contour), Is.EqualTo(row.Answer));
         }
 
         /// <summary>The button confirms the suggestions of all the rows, and is not available without a suggestion.</summary>
@@ -151,7 +177,7 @@ namespace PurplePenViewModels.Tests
             MapColorIdentificationDialogViewModel dialog = OpenDialog();
             IEnumerable<TextReference> texts = dialog.Rows.SelectMany(row => row.Options.Select(option => option.Name).Concat(row.Percentages.Select(percentage => percentage.Name)).Append(row.State ?? row.Options[0].Name));
             string[] keys = texts.SelectMany(ListKeys).Distinct().ToArray();
-            Assert.That(keys, Has.Length.EqualTo(9 + 3 + 2 + 2 + 2), "the base colors, the mixtures with a name, a part and a mixture, the two other options, and the two states");
+            Assert.That(keys, Has.Length.EqualTo(9 + 3 + 2 + 3 + 2), "the base colors, the mixtures with a name, a part and a mixture, the three other options, and the two states");
             foreach (string file in new[] { "UIText.resx", "UIText.fi.resx" }) {
                 HashSet<string> names = XDocument.Load(Path.Combine(OpenEvent.FindSources(), "AvPurplePen", file)).Root!.Elements("data").Select(data => data.Attribute("name")!.Value).ToHashSet();
                 Assert.That(keys.Where(key => !names.Contains(key)), Is.Empty, file);
