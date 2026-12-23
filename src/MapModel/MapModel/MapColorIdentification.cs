@@ -170,12 +170,11 @@ namespace PurplePen.MapModel
             return answersByKey.TryGetValue(key, out answer) ? answer : null;
         }
 
-        // The IOF inks of the palette colors of maps, by their answers. The palette colors of other maps, for example those of
-        // the courses, get none here.
+        // The answers for the palette colors of maps.
         // maps: the map of the event and its templates that are maps.
-        public IIofInkSource ForMaps(IEnumerable<Map> maps)
+        public MapColorAnswers ForMaps(IEnumerable<Map> maps)
         {
-            return new InksOfMaps(this, new HashSet<Map>(maps));
+            return new MapColorAnswers(this, maps);
         }
 
         public bool Equals(MapColorIdentification other)
@@ -192,23 +191,31 @@ namespace PurplePen.MapModel
         {
             return answers.Aggregate(0, (hash, answer) => hash ^ HashCode.Combine(answer.Key, answer.Value));
         }
+    }
 
-        // The IOF inks that an identification gives to the palette colors of maps.
-        private sealed class InksOfMaps : IIofInkSource
+    // The answers that an identification has for the palette colors of maps. The palette colors of other maps, for example those
+    // of the courses, have none here: a palette color of a course that is an IOF color has its IOF ink itself.
+    public sealed class MapColorAnswers : IIofInkSource
+    {
+        private readonly MapColorIdentification identification;
+        private readonly HashSet<Map> maps;
+
+        internal MapColorAnswers(MapColorIdentification identification, IEnumerable<Map> maps)
         {
-            private readonly MapColorIdentification identification;
-            private readonly HashSet<Map> maps;
+            this.identification = identification;
+            this.maps = new HashSet<Map>(maps);
+        }
 
-            public InksOfMaps(MapColorIdentification identification, HashSet<Map> maps)
-            {
-                this.identification = identification;
-                this.maps = maps;
-            }
+        // The answer of a palette color, or null for one that is not identified, and for one of another map.
+        // color: the palette color.
+        public MapColorAnswer GetAnswer(SymColor color)
+        {
+            return maps.Contains(color.ContainingMap) ? identification.GetAnswer(PaletteColorKey.Of(color)) : null;
+        }
 
-            public Ink GetIofInk(SymColor color)
-            {
-                return maps.Contains(color.ContainingMap) ? identification.GetAnswer(PaletteColorKey.Of(color))?.IofColor?.Ink : null;
-            }
+        public Ink GetIofInk(SymColor color)
+        {
+            return GetAnswer(color)?.IofColor?.Ink;
         }
     }
 }

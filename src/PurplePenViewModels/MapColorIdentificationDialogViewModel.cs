@@ -83,7 +83,7 @@ namespace PurplePen.ViewModels
         /// The name of an IOF color: a mixture that has a name of its own, or the base colors with their percentages.
         /// </summary>
         /// <param name="iofColor">The IOF color.</param>
-        private static TextReference NameOf(IofColor iofColor)
+        public static TextReference NameOf(IofColor iofColor)
         {
             if (iofColor.Equals(IofColor.White))
                 return new TextReference("IofColor_White");

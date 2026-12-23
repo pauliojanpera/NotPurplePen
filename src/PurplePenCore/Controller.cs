@@ -293,6 +293,7 @@ namespace PurplePen
             mapDisplay.OverprintMode = (eventDB != null) ? eventDB.GetEvent().courseAppearance.overprintMode : OverprintMode.None;
 
             TakeRememberedMapColors();
+            mapDisplay.MapColorIdentification = GetMapColorIdentification();
 
             checkForMissingFonts = true;          // Warn about missing fonts once for this map.
             checkForUnrenderableObjects = true;   // warn about non-renderable objects.
@@ -3149,9 +3150,11 @@ namespace PurplePen
             }
         }
 
-        // Update the page of an end product whose bits the map view shows, after a change of the event or of the active course.
+        // Update what the end product of the map view takes from the event, after a change of the event or of the active course: the
+        // IOF colors that the palette colors of the map are, and the page of an end product whose bits the map view shows.
         public void UpdatePresentation()
         {
+            mapDisplay.MapColorIdentification = GetMapColorIdentification();
             PresentationDrawing drawing = mapDisplay.Drawing;
             if (drawing.ScreenedView != null)
                 ShowPresentation(drawing.Presentation, drawing.ScreenedView.TargetDevice);
@@ -3177,6 +3180,14 @@ namespace PurplePen
             return MapColorToIdentify.FindAll(mapDisplay, eventDB.GetEvent().courseAppearance.mapStandard, MapColorMemory.Read());
         }
 
+        // The palette colors that the symbols of the map use, from top to bottom, each with the answer that the user has confirmed, or
+        // null for one that is not identified.
+        public IReadOnlyList<KeyValuePair<PaletteColorKey, MapColorAnswer>> GetAnswersOfMapColors()
+        {
+            MapColorIdentification identification = GetMapColorIdentification();
+            return MapColorToIdentify.FindKeys(mapDisplay).Select(key => KeyValuePair.Create(key, identification.GetAnswer(key))).ToList();
+        }
+
         // Which IOF colors the palette colors of the map are, by the answers that the user has confirmed.
         public MapColorIdentification GetMapColorIdentification()
         {
@@ -3192,6 +3203,7 @@ namespace PurplePen
                 undoMgr.BeginCommand(320, CommandNameText.IdentifyMapColors);
                 ChangeEvent.ChangeMapColorIdentification(eventDB, identification);
                 undoMgr.EndCommand(320);
+                mapDisplay.MapColorIdentification = identification;
             }
 
             MapColorMemory memory = MapColorMemory.Read();

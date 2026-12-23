@@ -1724,6 +1724,9 @@
   <data name="MainFrame_newEndProductMenu_Text" xml:space="preserve">
     <value>Uusi lopputuote...</value>
   </data>
+  <data name="MainFrame_unidentifiedMapColors" xml:space="preserve">
+    <value>Tunnistamattomia karttavärejä: {0}</value>
+  </data>
   <data name="EndProduct_display" xml:space="preserve">
     <value>Näyttö</value>
   </data>
@@ -4254,6 +4257,33 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="MapPresentationDialog_displayRadioButton_Text" xml:space="preserve">
     <value>Näyttö</value>
   </data>
+  <data name="MapPresentationDialog_mapColorsLabel_Text" xml:space="preserve">
+    <value>Karttavärit:</value>
+  </data>
+  <data name="MapPresentationDialog_numbersOfMapRadioButton_Text" xml:space="preserve">
+    <value>Kartan omat luvut</value>
+  </data>
+  <data name="MapPresentationDialog_iofColorsRadioButton_Text" xml:space="preserve">
+    <value>IOF-värit</value>
+  </data>
+  <data name="MapPresentationDialog_mapColorCounts" xml:space="preserve">
+    <value>{0} tunnistettu, {1} omaa, {2} tunnistamatta</value>
+  </data>
+  <data name="MapPresentationDialog_noMapColors" xml:space="preserve">
+    <value>Kartassa ei ole tunnistettavia värejä.</value>
+  </data>
+  <data name="MapPresentationDialog_identifyMapColorsButton_Text" xml:space="preserve">
+    <value>Karttavärien tunnistus...</value>
+  </data>
+  <data name="MapPresentationDialog_shadesLabel_Text" xml:space="preserve">
+    <value>Sävyt:</value>
+  </data>
+  <data name="ShadeTable_pms" xml:space="preserve">
+    <value>PMS</value>
+  </data>
+  <data name="ShadeTable_iof-2024" xml:space="preserve">
+    <value>IOF 2024</value>
+  </data>
   <data name="MapPresentationDialog_colorantsLabel_Text" xml:space="preserve">
     <value>Väriaineet:</value>
   </data>
@@ -4265,6 +4295,9 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="MapPresentationDialog_spotColorsRadioButton_Text" xml:space="preserve">
     <value>Spottivärit</value>
+  </data>
+  <data name="MapPresentationDialog_colorsOutsideCmyk" xml:space="preserve">
+    <value>CMYK ei yllä näihin väreihin, joten niillä on lähin väri: {0}</value>
   </data>
   <data name="MapPresentationDialog_rasterizerLabel_Text" xml:space="preserve">
     <value>Rasterointi:</value>

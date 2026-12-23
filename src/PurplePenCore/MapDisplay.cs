@@ -96,6 +96,7 @@ namespace PurplePen
         bool antialiased = false;        // anti-alias (high quality) the map display?
         OverprintMode overprintMode = OverprintMode.None; // the blend mode of the colors in the OCAD map (not the purple of the course on top).
         PresentationDrawing drawing = new PresentationDrawing(MapPresentation.PlatePrinting, DrawingTarget.Raster);  // the drawing of the end product.
+        MapColorIdentification mapColorIdentification = MapColorIdentification.None;  // which IOF colors the palette colors of the maps are.
         IReadOnlyCollection<Colorant> hiddenColorants = new Colorant[0];  // the colorants that the display does not show.
         bool showBounds = false;       // show symbols bounds (for testing)
 
@@ -344,14 +345,34 @@ namespace PurplePen
         // top to bottom. None when the background map is no OCAD or Mapper map.
         public IReadOnlyList<SymColor> GetPaletteColorsOfMaps()
         {
-            KeptPaletteStack paletteStack = TakeDrawSnapshot(drawing).paletteStack;
-            return paletteStack.Stack.Entries.Where(entry => entry.Kind == PaletteStackEntryKind.PaletteColor && entry.Map.Map != paletteStack.CourseMap)
-                .Select(entry => entry.Color).Reverse().ToList();
+            return GetPaletteColorsOfMaps(TakeDrawSnapshot(drawing)).Reverse().ToList();
         }
 
-        // The IOF inks that an event gives to the palette colors of the background map and of its templates that are maps.
-        // identification: the identification of the event.
-        public IIofInkSource GetIofInkSource(MapColorIdentification identification)
+        // The palette colors of the background map of a drawing and of its templates that are maps, from the bottom up.
+        private static IEnumerable<SymColor> GetPaletteColorsOfMaps(DrawSnapshot snapshot)
+        {
+            return snapshot.paletteStack.Stack.Entries
+                .Where(entry => entry.Kind == PaletteStackEntryKind.PaletteColor && entry.Map.Map != snapshot.paletteStack.CourseMap).Select(entry => entry.Color);
+        }
+
+        // The answers that the user has given for the palette colors of the background map and of its templates that are maps. An
+        // end product whose map colors are IOF colors shows them in their shades.
+        public MapColorIdentification MapColorIdentification
+        {
+            get { return mapColorIdentification; }
+            set
+            {
+                if (!mapColorIdentification.Equals(value)) {
+                    mapColorIdentification = value;
+                    if (drawing.Presentation.MapColors == PresentationMapColors.IofColors)
+                        RaiseChanged();
+                }
+            }
+        }
+
+        // The answers of an identification for the palette colors of the background map and of its templates that are maps.
+        // identification: the identification.
+        public MapColorAnswers GetMapColorAnswers(MapColorIdentification identification)
         {
             return identification.ForMaps(GetPaletteColorsOfMaps().Select(color => color.ContainingMap));
         }
@@ -495,21 +516,23 @@ namespace PurplePen
             get { return drawing.ColorConverter; }
         }
 
-        // The color in which the drawing shows a palette color of its maps on the paper, without its opacity. An ink of spot colorants
-        // shows as their tints, multiplied.
+        // The source of the inks with which the drawing draws the palette colors.
+        public IInkSource InkSource
+        {
+            get { return GetInkSource(TakeDrawSnapshot(drawing)); }
+        }
+
+        private static IInkSource GetInkSource(DrawSnapshot snapshot)
+        {
+            return snapshot.drawing.GetInkSource(snapshot.mapColorIdentification.ForMaps(GetPaletteColorsOfMaps(snapshot).Select(color => color.ContainingMap)));
+        }
+
+        // The color in which the drawing shows a palette color of its maps on the paper, without its opacity.
         // color: the palette color.
         public Color GetShownColor(SymColor color)
         {
-            Ink ink;
             using (color.ContainingMap.Read())
-                ink = drawing.InkSource.GetInk(color);
-            PaintColor paintColor = ink.ToPaintColor();
-            if (paintColor != null)
-                return paintColor.ToDisplayColor(ColorConverter);
-
-            return ink.Components
-                .Select(component => component.Colorant.GetTint(InkComponent.ToByte(component.Factor), ColorConverter))
-                .Aggregate(Color.White, (shown, tint) => Color.FromArgb(Colorant.MultiplyLight(shown.R, tint.R), Colorant.MultiplyLight(shown.G, tint.G), Colorant.MultiplyLight(shown.B, tint.B)));
+                return InkSource.GetInk(color).ToDisplayColor(ColorConverter);
         }
 
         // The receiver of the colorant separations of a drawing in the rendering mode Colorants, which gets them with the
@@ -938,6 +961,7 @@ namespace PurplePen
             public bool courseAntiAlias;
             public bool scalesImagesSmoothly;
             public OverprintMode overprintMode;
+            public MapColorIdentification mapColorIdentification;
             public KeptPaletteStack paletteStack;
         }
 
@@ -960,6 +984,7 @@ namespace PurplePen
             snapshot.courseAntiAlias = drawing.IsAntiAliased;    // the course has smooth edges in each quality
             snapshot.scalesImagesSmoothly = drawing.ScalesImagesSmoothly && snapshot.isHighQuality;
             snapshot.overprintMode = this.overprintMode;
+            snapshot.mapColorIdentification = this.mapColorIdentification;
             snapshot.paletteStack = GetPaletteStack(snapshot);
             return snapshot;
         }
@@ -1033,7 +1058,7 @@ namespace PurplePen
             renderOptions.renderTemplates = RenderTemplateOption.MapAndTemplates;
             renderOptions.overprintMode = overprintMode;
             renderOptions.renderingMode = snapshot.drawing.RenderingMode;
-            renderOptions.inkSource = snapshot.drawing.InkSource;
+            renderOptions.inkSource = GetInkSource(snapshot);
             renderOptions.colorantSeparationReceiver = ColorantSeparationReceiver;
             if (renderOptions.renderingMode == RenderingMode.Colorants && hiddenColorants.Count > 0) {
                 HashSet<Colorant> hidden = new HashSet<Colorant>(hiddenColorants);
