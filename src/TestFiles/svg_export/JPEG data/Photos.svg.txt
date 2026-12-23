@@ -149,7 +149,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <inkscape:page x="0" y="0" width="215.9" height="279.4" inkscape:label="Photos"/>
 </sodipodi:namedview>
 <defs>
-<color-profile id="cmyk" name="cmyk" xlink:href="data:application/vnd.iccprofile;base64,sha256:a4cb0af0777cef9b31261a9c8ab71ece6b5eac928efbc59a749e1aa667b43baa"/>
+<color-profile id="cmyk" name="cmyk" xlink:href="data:application/vnd.iccprofile;base64,sha256:c4a01e2e32193ca41dd91fca819288d4da10b0061ea74e965378e49c0cc202db"/>
 <clipPath id="i">
 <path d="M84667 140377h215900v279400H84667z"/>
 </clipPath>
@@ -165,7 +165,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 </g>
 <g id="c">
 <g data-m="2">
-<g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)" data-c="2">
+<g style="fill:#ae4691;fill:#ae4691 icc-color(cmyk,.35,.85,0,0);stroke:#ae4691;stroke:#ae4691 icc-color(cmyk,.35,.85,0,0)" data-c="2">
 <g data-s="3">
 <use data-k="control.1.1.0/0" xlink:href="#d" transform="translate(213360 394377)rotate(-132.955)"/>
 </g>
@@ -213,7 +213,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 </g>
 <image id="b" width="2375" height="3179" xlink:href="data:image/jpeg;base64,sha256:8811ee06fa2f55441c8b8123e85edfcd1a8695d076fef9ec6d240262ab2b5890"/>
 <image id="f" width="298" height="460" xlink:href="data:image/jpeg;base64,sha256:ecbd3fc15c0621a532394134e7eaf8964664d67aaa624529fa6ef695d16ce806"/>
-<image id="g" width="160" height="120" xlink:href="data:image/jpeg;base64,sha256:8a9b3222b8ec076df54303c668728878081df533342c669f699f516df8729420"/>
+<image id="g" width="160" height="120" xlink:href="data:image/jpeg;base64,sha256:b3ea01c1022cbd3b367887d65002c8132030f6ad7187bf4a9cdecb4a93930d8f"/>
 <image id="h" width="160" height="120" xlink:href="data:image/jpeg;base64,sha256:3d857264415a978a6ebe31f9216fc97ff1ff5d93b6c639ded9072277944f5f8d"/>
 </defs>
 <view id="Photos" viewBox="0 0 215.9 279.4"/>

@@ -306,7 +306,7 @@ namespace PurplePenViewModels.Tests
             string targetFolder = Path.Combine(Path.GetDirectoryName(openEvent.Folder)!, "Print", "System");
             BitmapCreationSettings images = new BitmapCreationSettings {
                 CourseIds = courses.CourseIds, VariationChoicesPerCourse = courses.VariationChoicesPerCourse, ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Jpeg, Dpi = 600,
-                AutoRotate = true, Quality = 95, ColorModel = ColorModel.RGB, fileDirectory = true, outputDirectory = targetFolder,
+                AutoRotate = true, Quality = 95, fileDirectory = true, outputDirectory = targetFolder,
             };
             CoursePdfSettings pdf = new CoursePdfSettings {
                 CourseIds = courses.CourseIds, VariationChoicesPerCourse = courses.VariationChoicesPerCourse, ColorModel = ColorModel.CMYK, fileDirectory = true, outputDirectory = Path.Combine(targetFolder, "GRC"),

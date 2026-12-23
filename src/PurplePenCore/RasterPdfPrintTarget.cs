@@ -11,16 +11,14 @@ namespace PurplePen
     public sealed class RasterPdfPrintTarget : IPrintingTarget
     {
         private readonly string pathName;
-        private readonly PageRasterizer rasterizer;
+        private readonly PageRasterizer rasterizer = new PageRasterizer();
         private IPdfDocumentWriter pdfWriter;
         private int pageCount;
 
         // pathName: the file.
-        // colorModel: the color model of the print.
-        public RasterPdfPrintTarget(string pathName, ColorModel colorModel)
+        public RasterPdfPrintTarget(string pathName)
         {
             this.pathName = pathName;
-            rasterizer = new PageRasterizer(colorModel);
         }
 
         // Raised before each page is drawn, with the number of the page and the number of the pages. An exception ends the print.
@@ -30,6 +28,7 @@ namespace PurplePen
         {
             this.pageCount = pageCount;
             pdfWriter = Services.PdfWriter.CreateDocument(pathName, documentTitle, cmykMode: false);
+            pdfWriter.HasOutputIntent = false;
         }
 
         public float GetPrinterDpi()

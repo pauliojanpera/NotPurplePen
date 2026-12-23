@@ -8,6 +8,8 @@
 //   Color       (SpecialColor) — the currently selected color.
 //   PurpleColor (CmykColor)    — the CMYK color used for the Purple and
 //                                 Lower Purple swatches.
+//   ColorConverter (IColorConverter) — the conversion of the colors of the
+//                                 swatches.
 //
 // Ported from the WinForms SpecialColorChooser helper class in
 // PurplePen/ColorChooserDialog.cs.
@@ -84,6 +86,20 @@ namespace AvPurplePen.Views
             set => SetValue(PurpleColorProperty, value);
         }
 
+        /// <summary>Styled property for the conversion of the colors of the swatches.</summary>
+        public static readonly StyledProperty<IColorConverter> ColorConverterProperty =
+            AvaloniaProperty.Register<SpecialColorChooser, IColorConverter>(nameof(ColorConverter), defaultValue: PaperColorConverter.Instance);
+
+        /// <summary>
+        /// Gets or sets the conversion of the colors of the swatches, and of the
+        /// sample of the ColorChooserDialog.
+        /// </summary>
+        public IColorConverter ColorConverter
+        {
+            get => GetValue(ColorConverterProperty);
+            set => SetValue(ColorConverterProperty, value);
+        }
+
         public SpecialColorChooser()
         {
             InitializeComponent();
@@ -94,13 +110,16 @@ namespace AvPurplePen.Views
             suppressSync = false;
         }
 
-        /// <summary>Responds to changes in Color or PurpleColor properties.</summary>
+        /// <summary>Responds to changes in Color, PurpleColor or ColorConverter properties.</summary>
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);
 
-            if (change.Property == PurpleColorProperty) {
-                UpdatePurpleSwatches();
+            if (change.Property == PurpleColorProperty || change.Property == ColorConverterProperty) {
+                suppressSync = true;
+                BuildColorItems();
+                suppressSync = false;
+                SyncSelectionFromColor();
             }
             else if (change.Property == ColorProperty) {
                 SyncSelectionFromColor();
@@ -125,7 +144,7 @@ namespace AvPurplePen.Views
         }
 
         /// <summary>Creates a preset color item with a swatch brush.</summary>
-        private static SpecialColorItem MakeItem(string name, SpecialColor specialColor, CmykColor cmykColor)
+        private SpecialColorItem MakeItem(string name, SpecialColor specialColor, CmykColor cmykColor)
         {
             return new SpecialColorItem {
                 Name = name,
@@ -134,31 +153,11 @@ namespace AvPurplePen.Views
             };
         }
 
-        /// <summary>Converts a CmykColor to an Avalonia SolidColorBrush via SwopColorConverter.</summary>
-        private static SolidColorBrush CmykToBrush(CmykColor cmyk)
+        /// <summary>Converts a CmykColor to an Avalonia SolidColorBrush via the ColorConverter.</summary>
+        private SolidColorBrush CmykToBrush(CmykColor cmyk)
         {
-            System.Drawing.Color sdColor = SwopColorConverter.Instance.ToColor(cmyk);
+            System.Drawing.Color sdColor = ColorConverter.ToColor(cmyk);
             return new SolidColorBrush(Avalonia.Media.Color.FromRgb(sdColor.R, sdColor.G, sdColor.B));
-        }
-
-        /// <summary>Updates the Purple and Lower Purple swatch brushes when PurpleColor changes.</summary>
-        private void UpdatePurpleSwatches()
-        {
-            CmykColor purple = PurpleColor ?? CmykColor.FromCmyk(0.55F, 0.85F, 0, 0.07F);
-
-            if (colorItems.Count >= 3) {
-                colorItems[1] = MakeItem(UIText.MiscText_Purple, SpecialColor.UpperPurple, purple);
-                colorItems[2] = MakeItem(UIText.MiscText_LowerPurple, SpecialColor.LowerPurple, purple);
-
-                // Re-select if the current selection was one of the replaced items.
-                if (comboBoxColor.SelectedIndex == 1 || comboBoxColor.SelectedIndex == 2) {
-                    suppressSync = true;
-                    int idx = comboBoxColor.SelectedIndex;
-                    comboBoxColor.SelectedIndex = -1;
-                    comboBoxColor.SelectedIndex = idx;
-                    suppressSync = false;
-                }
-            }
         }
 
         /// <summary>
@@ -224,7 +223,7 @@ namespace AvPurplePen.Views
         /// <summary>Shows the ColorChooserDialog and applies the result.</summary>
         private async Task ShowCustomColorDialog(CmykColor startColor)
         {
-            ColorChooserDialogViewModel vm = new ColorChooserDialogViewModel();
+            ColorChooserDialogViewModel vm = new ColorChooserDialogViewModel { ColorConverter = ColorConverter };
             vm.Color = startColor;
             vm.Overprint = Color.Overprint;
 

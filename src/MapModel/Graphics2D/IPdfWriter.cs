@@ -12,7 +12,7 @@ namespace PurplePen.Graphics2D
     {
         // Create a PDF document writer to write a PDF.
         // cmykMode: whether the document has the CMYK values of the colors, or RGB values.
-        // colorConverter: gives the RGB values of a document in RGB, or null for the plain conversion.
+        // colorConverter: gives the RGB values of a document in RGB, or null for the conversion of the display (DisplayColorConverter).
         IPdfDocumentWriter CreateDocument(string fileName, string title, bool cmykMode, IColorConverter colorConverter = null);
 
         // Test whether we can read a page of a PDF. Returns true if we can, false if not.
@@ -51,6 +51,10 @@ namespace PurplePen.Graphics2D
         // Whether the document carries the content of the maps that its pages draw as an embedded file, and not only the
         // tables of the palette colors and the symbol definitions drawn. It does unless it is set otherwise before Save.
         bool WriteMapContent { get; set; }
+
+        // Whether the document names the output condition of its colors as its output intent: the offset printing FOGRA51 of
+        // CMYK values, or sRGB of RGB values. It does unless it is set otherwise before Save.
+        bool HasOutputIntent { get; set; }
 
         // Save the PDF document to the file specified in CreateDocument.
         void Save();

@@ -1316,12 +1316,11 @@ namespace PurplePen
         //     target => controller.PrintDescriptions(target, settings, paperSizeWithMargins)
         // If documentPrinting.PrintUsingPdf is true, the rasters of the pages go into a temporary PDF file, which is then
         // printed with documentPrinting.PrintPdfAsync and deleted. Otherwise, it is drawn onto documentPrinting.GetPrintingTarget.
-        // colorModel: the color model used to render the pages.
         // Returns success or failure; any errors are already reported to the user. Cancelling the print isn't a failure.
-        public async Task<bool> PrintToPrinterAsync(IDocumentPrinting documentPrinting, ColorModel colorModel, Func<IPrintingTarget, bool> print)
+        public async Task<bool> PrintToPrinterAsync(IDocumentPrinting documentPrinting, Func<IPrintingTarget, bool> print)
         {
             if (!documentPrinting.PrintUsingPdf) {
-                return print(documentPrinting.GetPrintingTarget(colorModel));
+                return print(documentPrinting.GetPrintingTarget());
             }
 
             string documentTitle = QueryEvent.GetEventTitle(eventDB, " ");
@@ -1338,7 +1337,7 @@ namespace PurplePen
                 if (!HandleExceptions(() => Directory.CreateDirectory(tempDirectory), MiscText.CannotPrint, documentTitle))
                     return false;
 
-                if (!print(new RasterPdfPrintTarget(pdfPath, colorModel)))
+                if (!print(new RasterPdfPrintTarget(pdfPath)))
                     return false;
 
                 try {
@@ -3692,7 +3691,7 @@ namespace PurplePen
         // suggestion for each.
         public IReadOnlyList<MapColorToIdentify> GetMapColorsToIdentify()
         {
-            return MapColorToIdentify.FindAll(mapDisplay.GetPaletteColorsOfMaps(), eventDB.GetEvent().courseAppearance.mapStandard, MapColorMemory.Read());
+            return MapColorToIdentify.FindAll(mapDisplay, eventDB.GetEvent().courseAppearance.mapStandard, MapColorMemory.Read());
         }
 
         // Which IOF colors the palette colors of the map are, by the answers that the user has confirmed.

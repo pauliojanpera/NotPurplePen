@@ -1388,7 +1388,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <inkscape:page x="0" y="0" width="279.4" height="215.9" inkscape:label="All controls"/>
 </sodipodi:namedview>
 <defs>
-<color-profile id="cmyk" name="cmyk" xlink:href="data:application/vnd.iccprofile;base64,sha256:a4cb0af0777cef9b31261a9c8ab71ece6b5eac928efbc59a749e1aa667b43baa"/>
+<color-profile id="cmyk" name="cmyk" xlink:href="data:application/vnd.iccprofile;base64,sha256:c4a01e2e32193ca41dd91fca819288d4da10b0061ea74e965378e49c0cc202db"/>
 <clipPath id="d">
 <path d="M-124999-101818h266700v203200h-266700z"/>
 </clipPath>
@@ -1412,7 +1412,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 </g>
 <g id="c">
 <g data-m="2">
-<g style="fill:#b41d8e;fill:#b41d8e icc-color(cmyk,.3,1,0,0);stroke:#b41d8e;stroke:#b41d8e icc-color(cmyk,.3,1,0,0)" data-c="2">
+<g style="fill:#b52482;fill:#b52482 icc-color(cmyk,.3,1,0,0);stroke:#b52482;stroke:#b52482 icc-color(cmyk,.3,1,0,0)" data-c="2">
 <g style="fill:none;stroke-width:350;stroke-miterlimit:5" data-s="3">
 <circle data-k="control.1.0.0/0" cx="-34752" cy="6089" r="2825"/>
 <circle data-k="control.2.0.0/0" cx="-2914" cy="26873" r="2825"/>

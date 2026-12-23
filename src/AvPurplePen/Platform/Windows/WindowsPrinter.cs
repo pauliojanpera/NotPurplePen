@@ -32,7 +32,6 @@ namespace AvPurplePen.Platform.Windows
     internal class WindowsPrinter : IPrintingTarget
     {
         private readonly PrinterSettings printerSettings;
-        private readonly ColorModel colorModel;
         private string documentTitle = "";
         private int currentPage;
         private readonly List<DocumentPage> documentPages = new List<DocumentPage>();
@@ -54,11 +53,9 @@ namespace AvPurplePen.Platform.Windows
         /// Create a printing target for a printer.
         /// </summary>
         /// <param name="printerSettings">The printer and its settings. Not copied, so the caller must not change it later.</param>
-        /// <param name="colorModel">The color model used to render the pages.</param>
-        public WindowsPrinter(PrinterSettings printerSettings, ColorModel colorModel)
+        public WindowsPrinter(PrinterSettings printerSettings)
         {
             this.printerSettings = printerSettings;
-            this.colorModel = colorModel;
         }
 
         // The WinForms printing model uses a PrintDocument that raises events to perform the printing.
@@ -91,7 +88,7 @@ namespace AvPurplePen.Platform.Windows
                 }
             }
             else {
-                return new PageRasterizer(colorModel).Dpi;
+                return new PageRasterizer().Dpi;
             }
         }
 
@@ -182,7 +179,7 @@ namespace AvPurplePen.Platform.Windows
         // g: the printer graphics.
         private PageRasterizer CreateRasterizer(Graphics g)
         {
-            return new PageRasterizer(colorModel, Math.Max(g.DpiX, g.DpiY));
+            return new PageRasterizer(Math.Max(g.DpiX, g.DpiY));
         }
 
         // Get the WinForms PaperSize object corresponding to the given PrintingPaperSize.

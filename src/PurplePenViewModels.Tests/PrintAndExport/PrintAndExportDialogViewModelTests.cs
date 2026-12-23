@@ -272,14 +272,14 @@ namespace PurplePenViewModels.Tests
             PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CoursePdf);
             dialog.NextCommand.Execute(null);
             dialog.DestinationTab.PageFiles.Single(option => option.Name.Key!.EndsWith("Image")).IsSelected = true;
-            Assert.That(DescribeTabs(dialog, tab => tab.HasUnseenChange), Is.EqualTo("route page files format"));
+            Assert.That(DescribeTabs(dialog, tab => tab.HasUnseenChange), Is.EqualTo("route color page files format"));
 
             dialog.NextCommand.Execute(null);
-            Assert.That(DescribeTabs(dialog, tab => tab.HasUnseenChange), Is.EqualTo("page files format"));
+            Assert.That(DescribeTabs(dialog, tab => tab.HasUnseenChange), Is.EqualTo("color page files format"));
 
             dialog.SelectedTabIndex = dialog.Tabs.ToList().IndexOf(dialog.PageTab);
             dialog.PageTab.AutoRotate = true;
-            Assert.That(DescribeTabs(dialog, tab => tab.HasUnseenChange), Is.EqualTo("files format"));
+            Assert.That(DescribeTabs(dialog, tab => tab.HasUnseenChange), Is.EqualTo("color files format"));
         }
 
         /// <summary>A route keeps its settings while the user tries another one.</summary>
@@ -309,6 +309,30 @@ namespace PurplePenViewModels.Tests
 
             Assert.That(dialog.ColorTab.OverprintEffect.Key, Is.EqualTo("CourseAppearanceDialog_comboBoxOverprintMode_Items3").And.Not.EqualTo(effect));
             openEvent.Controller.Undo();
+        }
+
+        /// <summary>
+        /// The tab of the colors has a choice of the color model for a PDF and an SVG, and tells the colors of the other routes. The color
+        /// model that the settings of an earlier version have for a print or an image has no effect.
+        /// </summary>
+        /// <param name="destination">The destination.</param>
+        /// <param name="info">The text that tells the colors, or null for a route with a choice.</param>
+        /// <param name="summary">The text of the tab in the list of the tabs.</param>
+        [TestCase("printer", "PrintAndExport_paperColorInfo", "PrintAndExport_paperColors")]
+        [TestCase("file:image", "PrintAndExport_paperColorInfo", "PrintAndExport_paperColors")]
+        [TestCase("file:separated-tiff", "PrintAndExport_cmykInfo", "CreatePdfCourses_comboBoxColorModel_Items1")]
+        [TestCase("file:pdf", null, "CreatePdfCourses_comboBoxColorModel_Items")]
+        [TestCase("file:svg", null, "CreatePdfCourses_comboBoxColorModel_Items")]
+        public void ColorTabTellsTheColorsOfTheRoute(string destination, string? info, string summary)
+        {
+            Remember(PrintContent.Courses, destination, ColorModel.RGB);
+            PrintAndExportDialogViewModel dialog = OpenDialog(null);
+            Assert.That(dialog.Route.Destination.Id, Is.EqualTo(destination));
+            Assert.That(dialog.ColorTab.HasColorModelChoice, Is.EqualTo(info == null));
+            if (info != null)
+                Assert.That(dialog.ColorTab.PageColorInfo.Key, Is.EqualTo(info));
+            Assert.That(dialog.ColorTab.Summary.Single().Key, Is.EqualTo(summary));
+            Assert.That(dialog.CreateRequest().RouteSettings.ColorModel, Is.EqualTo((info == null) ? ColorModel.RGB : (ColorModel?)null));
         }
 
         /// <summary>A resolution that is no number gives the default resolution.</summary>
@@ -483,8 +507,8 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The preview converts the colors as the output does. A PDF of the courses in RGB has the RGB values of the map view, and a
-        /// content without the choice of a color model is in RGB.
+        /// The preview converts the colors as the output does: a print as the paper, and a PDF as its color model, which is RGB for a
+        /// content without the choice of one.
         /// </summary>
         [Test]
         public async Task PreviewConvertsTheColorsAsTheOutput()
@@ -494,20 +518,22 @@ namespace PurplePenViewModels.Tests
                 colorConverter = ((PrintPreviewDialogViewModel)preview).ColorConverter;
                 return Task.FromResult(true);
             };
-            foreach (PrintAndExportStart start in new[] { PrintAndExportStart.PrintCourses, PrintAndExportStart.CoursePdf }) {
-                PrintAndExportDialogViewModel dialog = OpenDialog(start);
-                dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
-                dialog.ColorTab.ColorModelIndex = (int)ColorModel.CMYK;
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CoursePdf);
+            dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
+            foreach (ColorModel colorModel in Enum.GetValues<ColorModel>()) {
+                dialog.ColorTab.ColorModelIndex = (int)colorModel;
                 await dialog.PreviewCommand.ExecuteAsync(null);
-                Assert.That(colorConverter, Is.SameAs(SwopColorConverter.Instance));
-                dialog.ColorTab.ColorModelIndex = (int)ColorModel.RGB;
-                await dialog.PreviewCommand.ExecuteAsync(null);
-                Assert.That(colorConverter, Is.SameAs((start == PrintAndExportStart.CoursePdf) ? SwopColorConverter.Instance : DefaultColorConverter.Instance));
+                Assert.That(colorConverter, Is.SameAs(colorModel.GetColorConverter()));
             }
-            foreach (PrintAndExportStart start in new[] { PrintAndExportStart.PrintDescriptions, PrintAndExportStart.PrintPunchCards }) {
+            foreach (PrintAndExportStart start in new[] { PrintAndExportStart.PrintCourses, PrintAndExportStart.PrintDescriptions, PrintAndExportStart.PrintPunchCards }) {
                 colorConverter = null;
                 await OpenDialog(start).PreviewCommand.ExecuteAsync(null);
-                Assert.That(colorConverter, Is.SameAs(DefaultColorConverter.Instance));
+                Assert.That(colorConverter, Is.SameAs(PaperColorConverter.Instance));
+            }
+            foreach (PrintAndExportStart start in new[] { PrintAndExportStart.DescriptionPdf, PrintAndExportStart.PunchCardPdf }) {
+                colorConverter = null;
+                await OpenDialog(start).PreviewCommand.ExecuteAsync(null);
+                Assert.That(colorConverter, Is.SameAs(DisplayColorConverter.Instance));
             }
         }
 
@@ -570,7 +596,7 @@ namespace PurplePenViewModels.Tests
             }
             texts.UnionWith(dialog.DestinationTab.Presets.Select(preset => preset.OutputNames).Append(dialog.DestinationTab.DeletePresetName));
             texts.UnionWith(dialog.DestinationTab.Presets.SelectMany(preset => preset.Outputs).Select(output => output.Name));
-            texts.UnionWith(new[] { dialog.ColorTab.OverprintEffect, dialog.ColorTab.MethodEffect, dialog.DepthReductionTab.Samples, dialog.DepthReductionTab.ColorsWithMethod });
+            texts.UnionWith(new[] { dialog.ColorTab.PageColorInfo, dialog.ColorTab.OverprintEffect, dialog.ColorTab.MethodEffect, dialog.DepthReductionTab.Samples, dialog.DepthReductionTab.ColorsWithMethod });
             texts.UnionWith(new[] { dialog.FilesTab.EventSubfolderChoice, dialog.FilesTab.FolderPath });
         }
 
@@ -595,12 +621,15 @@ namespace PurplePenViewModels.Tests
         // Writes a use of a route into the user settings.
         // content: the content.
         // destination: the destination.
-        private void Remember(PrintContent content, string destination)
+        // colorModel: the color model of the use, or null for that of the dialog.
+        private void Remember(PrintContent content, string destination, ColorModel? colorModel = null)
         {
             PrintAndExportDialogViewModel dialog = OpenDialog(null);
             Select(dialog, content, destination);
+            PrintAndExportRequest request = dialog.CreateRequest();
+            request.RouteSettings.ColorModel = colorModel ?? request.RouteSettings.ColorModel;
             PrintAndExportMemory memory = PrintAndExportMemory.ReadFrom(UserSettings.Current);
-            memory.Remember(dialog.CreateRequest());
+            memory.Remember(request);
             memory.WriteTo(UserSettings.Current);
         }
 

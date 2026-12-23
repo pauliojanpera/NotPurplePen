@@ -9375,6 +9375,24 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The pages have the colors of offset printing on coated paper (FOGRA51), in RGB..
+        /// </summary>
+        public static string PrintAndExport_paperColorInfo {
+            get {
+                return ResourceManager.GetString("PrintAndExport_paperColorInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to As in print.
+        /// </summary>
+        public static string PrintAndExport_paperColors {
+            get {
+                return ResourceManager.GetString("PrintAndExport_paperColors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Publishing.
         /// </summary>
         public static string PrintAndExport_preset_publish {

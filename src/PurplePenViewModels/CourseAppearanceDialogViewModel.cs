@@ -27,7 +27,7 @@ namespace PurplePen.ViewModels
     /// ViewModel for the Customize Appearance dialog. Holds every appearance
     /// setting as a bindable property and can draw the live preview sample.
     /// </summary>
-    public partial class CourseAppearanceDialogViewModel : ViewModelBase
+    public partial class CourseAppearanceDialogViewModel : ColorSampleViewModelBase
     {
         // === Inputs set by the caller before showing (pass-through / config) ===
 

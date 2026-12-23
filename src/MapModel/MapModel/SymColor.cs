@@ -36,6 +36,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.Linq;
 
 namespace PurplePen.MapModel
 {
@@ -120,20 +121,42 @@ namespace PurplePen.MapModel
         }
 
         // The color value with which a drawing with the inks of a coloring technique draws the palette color as one color,
-        // possibly transformed by the containing map. It is the CMYK value, whose conversion a display shows when the ink of
-        // the display is derived from it. A display shows another ink of the display in place of the conversion
-        // (DisplayInkColor), unless the technique is laser printing, or the map has a color matrix, which transforms the
-        // CMYK value.
+        // possibly transformed by the containing map. It is the CMYK value, beside which a display shows the ink of the
+        // display in place of a conversion (DisplayInkColor), unless the technique is laser printing, or the map has a color
+        // matrix, which transforms the CMYK value.
         // coloringTechnique: the coloring technique of the drawing.
         public CmykColor GetColorValue(ColoringTechnique coloringTechnique)
         {
             if (map != null && map.ColorMatrix != null)
                 return map.TransformColor(RawColorValue);
 
-            ColoringTechnique shown = GetInkSource(ColoringTechnique.Display) ?? ColoringTechnique.Display;
-            if (coloringTechnique == ColoringTechnique.LaserPrinting || shown == ColoringTechnique.LaserPrinting)
-                return RawColorValue;
-            return new DisplayInkColor(RawColorValue, GetInk(shown));
+            return (coloringTechnique == ColoringTechnique.LaserPrinting) ? RawColorValue : new DisplayInkColor(RawColorValue, GetDisplayInk());
+        }
+
+        // The ink of the display of this palette color, given or derived. A derived one has the RGB value that OpenOrienteering
+        // Mapper derives. From the ink of laser printing, it is that of the CMYK value (ColorConverter.CmykToRgb). From the
+        // ink of plate printing, it is the product of the tints of the spot colorants.
+        public Ink GetDisplayInk()
+        {
+            ColoringTechnique? source = GetInkSource(ColoringTechnique.Display);
+            if (source == null)
+                return GetInk(ColoringTechnique.Display);
+            if (source == ColoringTechnique.LaserPrinting)
+                return Ink.FromRgb(name ?? "", cmykColor.Red, cmykColor.Green, cmykColor.Blue);
+
+            float MultiplyTints(Colorant colorantOfDisplay) => GetInk(ColoringTechnique.PlatePrinting).Components
+                .Aggregate(1F, (light, component) => light * (1 - component.Factor * (1 - GetDisplayInkOf(component.Colorant).ShareOf(colorantOfDisplay))));
+            return Ink.FromRgb(name ?? "", MultiplyTints(Colorant.Red), MultiplyTints(Colorant.Green), MultiplyTints(Colorant.Blue));
+        }
+
+        // The ink of the display that shows a spot colorant at full tone: that of the palette color of the map that is the
+        // colorant as such, unless it is derived from the colorant itself, and else the RGB value of the appearance of the
+        // colorant.
+        // spotColorant: the spot colorant.
+        private Ink GetDisplayInkOf(Colorant spotColorant)
+        {
+            SymColor asSuch = map?.AllColors.FirstOrDefault(color => color.SpotColorant == spotColorant && color.GetInkSource(ColoringTechnique.Display) != ColoringTechnique.PlatePrinting);
+            return asSuch?.GetDisplayInk() ?? Ink.FromRgb(spotColorant.Name, spotColorant.Appearance.Red, spotColorant.Appearance.Green, spotColorant.Appearance.Blue);
         }
 
         public object GetBrushKey(IGraphicsTarget g)
@@ -338,8 +361,8 @@ namespace PurplePen.MapModel
         // color of the normal layer has an ink of the CMYK process colorants of laser printing, whose shares are its
         // CMYK value (CmykColor), and a palette color with a spot definition has an ink of the spot colorants of plate
         // printing. A user of the colorants of the palette color takes the ink of the coloring technique of its target.
-        // An ink of the display that is derived has no shares before a drawing converts its source, so it is null here
-        // (GetInkSource, ColorValue). A special layer has no inks.
+        // An ink of the display that is derived is null here, as the palette color keeps only its source (GetInkSource,
+        // GetDisplayInk). A special layer has no inks.
         // coloringTechnique: the coloring technique of the ink.
         public Ink GetInk(ColoringTechnique coloringTechnique)
         {
@@ -372,7 +395,7 @@ namespace PurplePen.MapModel
         }
 
         // Derive the ink of a coloring technique from another ink of this palette color. An ink of the display loses its
-        // shares, as a drawing converts its source (ColorValue). Another ink keeps the shares that it has.
+        // shares, which its source gives (GetDisplayInk). Another ink keeps the shares that it has.
         // coloringTechnique: the coloring technique of the derived ink.
         // source: the coloring technique of the ink from which it is derived. An ink of the base colors of the IOF is no
         //   source, as it does not tell with which values the color is printed.
@@ -396,7 +419,7 @@ namespace PurplePen.MapModel
         }
 
         // The inks of this palette color, one of each coloring technique that it has, in the order of the coloring
-        // techniques (Ink.ColoringTechniques), without a derived ink of the display, which has no shares.
+        // techniques (Ink.ColoringTechniques), without a derived ink of the display (GetDisplayInk).
         public IEnumerable<Ink> Inks
         {
             get

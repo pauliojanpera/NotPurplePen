@@ -89,7 +89,6 @@ src/.vs/
 !src/DotSpatialProjectionsLite/DotSpatial.Projections.Tests/x64
 
 /src/InternalTrace.*.log
-/src/Tools/LinearColorConverter/.vs/
 *.vsidx
 /src/TestFiles/controller/ocad_create11/LincolnNov12.bmp
 /src/TestFiles/gpx/lickcreek2_actual.gpx

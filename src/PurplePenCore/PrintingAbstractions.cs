@@ -194,8 +194,7 @@ namespace PurplePen
         bool PrintUsingPdf { get; }
 
         // Get a printing target that prints to the current printer. Only used if PrintUsingPdf is false.
-        // colorModel: the color model used to render the pages.
-        IPrintingTarget GetPrintingTarget(ColorModel colorModel);
+        IPrintingTarget GetPrintingTarget();
 
         // Print a PDF file, letting the user choose the printer and printing options. Only used if
         // PrintUsingPdf is true. Completes once the user has cancelled, or the job has been handed to

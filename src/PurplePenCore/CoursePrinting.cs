@@ -76,7 +76,6 @@ namespace PurplePen
             mapDisplay.MapIntensity = 1.0F;
             mapDisplay.AntiAlias = false;
             mapDisplay.Printing = true;
-            mapDisplay.ColorModel = coursePrintSettings.PrintingColorModel;
             pageDrawing = new CoursePageDrawing(eventDB, symbolDB, mapDisplay, appearance, renderDescriptions: true);
         }
 
