@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Drawing;
+using System.Linq;
 using System.Threading;
 
 namespace PurplePen.MapModel
@@ -57,6 +58,14 @@ namespace PurplePen.MapModel
         public RectangleF Bounds
         {
             get { return placement.TransformBounds(CoveredBounds); }
+        }
+
+        // The bounds of the area that clipping objects cover, in the coordinates of the map. They are what an encoding draws, and
+        // the text of a text symbol can go beyond the bounding box of its symbol.
+        // clippingObjects: the clipping objects, of which there is at least one.
+        public static RectangleF GetBoundsOf(IEnumerable<ClippingObject> clippingObjects)
+        {
+            return clippingObjects.Select(clippingObject => clippingObject.Bounds).Aggregate(RectangleF.Union);
         }
 
         // The bounds of the area that the clipping object covers, in the coordinates of the shape.
@@ -356,6 +365,91 @@ namespace PurplePen.MapModel
         }
     }
 
+    // Consecutive clipping objects at one placement, all of them shared shapes of a glyph or none of them. An encoding
+    // writes the shared shapes once, and refers to them at each placement. Two of them are equal when they have the same
+    // shapes with the same fill rules or pens at any placement: the placements of a glyph share the shape and the pen
+    // objects, so they are compared by identity, and the fill rules by value.
+    public sealed class PlacedShapes : IEquatable<PlacedShapes>
+    {
+        private readonly ClippingObject[] clippingObjects;
+
+        private PlacedShapes(ClippingObject[] clippingObjects)
+        {
+            this.clippingObjects = clippingObjects;
+        }
+
+        // The clipping objects, in their order.
+        public IReadOnlyList<ClippingObject> ClippingObjects
+        {
+            get { return clippingObjects; }
+        }
+
+        // The placement of the clipping objects.
+        public Placement Placement
+        {
+            get { return clippingObjects[0].Placement; }
+        }
+
+        // Whether the clipping objects are the shared shapes of a glyph.
+        public bool AreShared
+        {
+            get { return clippingObjects[0].IsSharedShape; }
+        }
+
+        // The bounds of the area that the clipping objects cover, in the coordinates of their shapes.
+        public RectangleF BoundsOfShapes
+        {
+            get { return ClippingObject.GetBoundsOf(clippingObjects.Select(clippingObject => clippingObject.WithPlacement(Placement.Identity))); }
+        }
+
+        // Split clipping objects into the consecutive ones at one placement, in their order.
+        // clippingObjects: the clipping objects.
+        public static IEnumerable<PlacedShapes> Split(IReadOnlyList<ClippingObject> clippingObjects)
+        {
+            int first = 0;
+            for (int index = 1; index <= clippingObjects.Count; ++index) {
+                if (index < clippingObjects.Count && clippingObjects[index].Placement == clippingObjects[first].Placement &&
+                    clippingObjects[index].IsSharedShape == clippingObjects[first].IsSharedShape)
+                    continue;
+
+                ClippingObject[] placed = new ClippingObject[index - first];
+                for (int k = 0; k < placed.Length; ++k)
+                    placed[k] = clippingObjects[first + k];
+                yield return new PlacedShapes(placed);
+                first = index;
+            }
+        }
+
+        public bool Equals(PlacedShapes other)
+        {
+            if (other == null || other.clippingObjects.Length != clippingObjects.Length)
+                return false;
+            for (int index = 0; index < clippingObjects.Length; ++index) {
+                ClippingObject first = clippingObjects[index], second = other.clippingObjects[index];
+                if (first.Shape != second.Shape || first.GetType() != second.GetType())
+                    return false;
+                if (first is StrokedShape && ((StrokedShape)first).Stroke != ((StrokedShape)second).Stroke)
+                    return false;
+                if (first is FilledShape && ((FilledShape)first).FillRule != ((FilledShape)second).FillRule)
+                    return false;
+            }
+            return true;
+        }
+
+        public override bool Equals(object obj)
+        {
+            return Equals(obj as PlacedShapes);
+        }
+
+        public override int GetHashCode()
+        {
+            int hash = clippingObjects.Length;
+            foreach (ClippingObject clippingObject in clippingObjects)
+                hash = hash * 31 + System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(clippingObject.Shape);
+            return hash;
+        }
+    }
+
     // The pen of a stroked shape: its width, caps, join and miter limit, in the coordinates of the shape, and for a run
     // of dashes, its dash pattern and its phase. It has no color, as the palette color gives the color. The dash pattern
     // is the lengths of the dashes and the gaps in turn, a dash first, repeated along the shape, and the phase is the
@@ -410,6 +504,22 @@ namespace PurplePen.MapModel
         public float DashPhase
         {
             get { return dashPhase; }
+        }
+
+        // Whether a dash of the dash pattern has the length 0. A channel can start no dash at the end of a path, where a run
+        // can end with a dash of length 0 (StrokedShape.ExpandDashes).
+        public bool HasDashOfNoLength
+        {
+            get
+            {
+                if (dashPattern == null)
+                    return false;
+                for (int index = 0; index < dashPattern.Length; index += 2) {
+                    if (dashPattern[index] <= 0)
+                        return true;
+                }
+                return false;
+            }
         }
 
         // The pen of the same width, caps, join and miter limit without dashes.

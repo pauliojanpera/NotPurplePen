@@ -100,7 +100,7 @@ namespace PurplePen.MapModel
         // color: the color of the content.
         // blendMode: the blend mode with which the content is drawn.
         // addBounds: when not null, gets before each palette color coverage that is written the bounds, in the coordinates
-        //   of the canvas, of what it writes: the bounding box of its symbol, or the bounds of its area cluster.
+        //   of the canvas, of what it writes: those of its clipping objects, of its area, or of its area cluster.
         internal void WriteContent(SKCanvas canvas, TransparencyGroup group, SKColor color, SKBlendMode blendMode, Action<RectangleF> addBounds)
         {
             List<IDisposable> brushes = new List<IDisposable>();
@@ -110,9 +110,10 @@ namespace PurplePen.MapModel
                 using (ShapeWriter writer = new ShapeWriter(canvas, color, target.AntiAlias, blendMode, this)) {
                     foreach (SymbolCoverage coverage in group.SymbolCoverages) {
                         if (coverage.Prototype == CoveragePrototype.FullCoverage) {
-                            if (addBounds != null)
-                                addBounds(coverage.Symbol.BoundingBox);
-                            writer.Write(coverage.GetClippingObjects(group.Resolution));
+                            IReadOnlyList<ClippingObject> clippingObjects = coverage.GetClippingObjects(group.Resolution);
+                            if (addBounds != null && clippingObjects.Count > 0)
+                                addBounds(ClippingObject.GetBoundsOf(clippingObjects));
+                            writer.Write(clippingObjects);
                             continue;
                         }
 
@@ -662,7 +663,7 @@ namespace PurplePen.MapModel
                 StrokedShape stroked = clippingObject as StrokedShape;
                 if (stroked != null) {
                     OffsetPathShape offsetPath = stroked.Shape as OffsetPathShape;
-                    if (stroked.Stroke.DashPattern != null && (offsetPath != null || HasDashOfNoLength(stroked.Stroke))) {
+                    if (stroked.Stroke.DashPattern != null && (offsetPath != null || stroked.Stroke.HasDashOfNoLength)) {
                         foreach (StrokedShape dash in stroked.ExpandDashes())
                             WriteShape(dash, placement);
                         return;
@@ -675,18 +676,6 @@ namespace PurplePen.MapModel
                 }
 
                 WriteShape(clippingObject, placement);
-            }
-
-            // Whether a dash of the pattern of a pen with dashes has the length 0.
-            // stroke: the pen.
-            private static bool HasDashOfNoLength(Stroke stroke)
-            {
-                IReadOnlyList<float> pattern = stroke.DashPattern;
-                for (int i = 0; i < pattern.Count; i += 2) {
-                    if (pattern[i] <= 0)
-                        return true;
-                }
-                return false;
             }
 
             // Write the shape of a clipping object, filled or stroked, at a single placement: within the steps of the

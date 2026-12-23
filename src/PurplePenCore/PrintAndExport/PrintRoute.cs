@@ -133,7 +133,7 @@ namespace PurplePen
             yield return new RouteTemplate("pdf-file", PrintContent.Courses, PrintDestinationKind.File, PrintFormat.Pdf, PrintHandoff.Vector,
                 controller => new RouteSettings {
                     ColorModel = ColorModel.CMYK, CropLargePrintArea = true,
-                    FileDivision = CoursePdfSettings.PdfFileCreation.FilePerCourse, FileNamePrefix = "",
+                    FileDivision = CoursePdfSettings.PdfFileCreation.FilePerCourse, FileNamePrefix = "", MapContent = true,
                 },
                 context => new CoursePdfExecutor(context)) {
                 CourseChoices = drawingChoices | CourseChoices.WithoutControlDescriptions,

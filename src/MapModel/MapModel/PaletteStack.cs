@@ -282,6 +282,7 @@ namespace PurplePen.MapModel
         private readonly IReadOnlyList<InkComponent> inkComponents;
         private readonly float opacity;
         private readonly ColorBlendMode blendMode;
+        private readonly bool keepsColorantsWithoutShare;
         private readonly float resolution;
         private readonly bool usePatternBrushes;
         private readonly bool patternsWithEachArea;
@@ -296,6 +297,7 @@ namespace PurplePen.MapModel
         // inkComponents: the components of the ink of the group, which the rendering mode Colorants writes.
         // opacity: the opacity α of the palette color.
         // blendMode: the blend mode B that the overprint mode gives to the palette color.
+        // keepsColorantsWithoutShare: whether a process colorant of which the palette color has no share stays as it is.
         // resolution: the resolution of the drawing: the size of a pixel, in paper coordinates.
         // usePatternBrushes: whether the encoding fills a regular clipped area pattern with a pattern brush where the
         //   brush is not too coarse (RenderOptions.usePatternBitmaps).
@@ -308,7 +310,7 @@ namespace PurplePen.MapModel
         // separation: the palette separation of the palette color, whose palette cutters give the area clusters of the
         //   palette color coverages.
         internal TransparencyGroup(SymColor color, CmykColor colorValue, RenderingMode renderingMode, IReadOnlyList<InkComponent> inkComponents, float opacity, ColorBlendMode blendMode,
-                                   float resolution, bool usePatternBrushes, bool patternsWithEachArea, bool useUnionForm, IEnumerable<SymbolCoverage> symbolCoverages,
+                                   bool keepsColorantsWithoutShare, float resolution, bool usePatternBrushes, bool patternsWithEachArea, bool useUnionForm, IEnumerable<SymbolCoverage> symbolCoverages,
                                    PaletteSeparation separation)
         {
             if (color == null)
@@ -326,6 +328,7 @@ namespace PurplePen.MapModel
             this.inkComponents = inkComponents;
             this.opacity = opacity;
             this.blendMode = blendMode;
+            this.keepsColorantsWithoutShare = keepsColorantsWithoutShare;
             this.resolution = resolution;
             this.usePatternBrushes = usePatternBrushes;
             this.patternsWithEachArea = patternsWithEachArea;
@@ -375,6 +378,15 @@ namespace PurplePen.MapModel
         public ColorBlendMode BlendMode
         {
             get { return blendMode; }
+        }
+
+        // Whether a process colorant of which the palette color has the share 0 stays as it is below the group in a channel
+        // that composites by the process colorants, as the PDF export of OCAD keeps it below a palette color with the
+        // overprint flag (SymColor.OverPrint). The overprint mode ByPaletteColor takes this from the palette color, as it
+        // takes B, and with the other overprint modes the share 0 erases the colorant.
+        public bool KeepsColorantsWithoutShare
+        {
+            get { return keepsColorantsWithoutShare; }
         }
 
         // The resolution of the drawing: the size of a pixel, in paper coordinates (RenderOptions.minResolution).

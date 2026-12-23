@@ -9,13 +9,10 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using NUnit.Framework;
-using PdfSharp.Pdf;
-using PdfSharp.Pdf.IO;
 using PurplePen;
 using PurplePen.Graphics2D;
 using PurplePen.MapModel;
@@ -260,9 +257,9 @@ namespace PurplePenViewModels.Tests
         // ===== The drawing and the content of the maps =====
 
         /// <summary>
-        /// The answers change nothing in what the view and the exports draw. Only the content of the maps in an SVG has the IOF inks:
-        /// those of the palette colors of the background map and of its template that the user has identified, and those of the
-        /// program's own colors, which nobody asks.
+        /// The answers change nothing in what the view and the exports draw. Only the content of the maps in an SVG and in a PDF has
+        /// the IOF inks: those of the palette colors of the background map and of its template that the user has identified, and
+        /// those of the program's own colors, which nobody asks.
         /// </summary>
         [Test]
         public async Task AnswersChangeOnlyTheContentOfTheMaps()
@@ -274,7 +271,7 @@ namespace PurplePenViewModels.Tests
 
             SKColor[] view = DrawView();
             byte[] image = File.ReadAllBytes(await ExportAsync("image-file")), tiff = File.ReadAllBytes(await ExportAsync("separated-tiff-file"));
-            string pdf = ReadPdfContent(await ExportAsync("pdf-file")), svg = File.ReadAllText(await ExportAsync("svg-file"));
+            string pdf = PdfFileContent.ReadDrawing(await ExportAsync("pdf-file")), svg = File.ReadAllText(await ExportAsync("svg-file"));
             string[] ownColors = { "Black: Black 1", "Lower purple: Purple 1", "Purple: Purple 1", "White: " + string.Join(" + ", Colorant.IofBaseColors.Select(baseColor => baseColor.Name + " 0")) };
             Assert.That(ReadIofInks(svg), Is.EquivalentTo(ownColors));
 
@@ -285,10 +282,12 @@ namespace PurplePenViewModels.Tests
             Assert.That(DrawView(), Is.EqualTo(view));
             Assert.That(File.ReadAllBytes(await ExportAsync("image-file")), Is.EqualTo(image));
             Assert.That(File.ReadAllBytes(await ExportAsync("separated-tiff-file")), Is.EqualTo(tiff));
-            Assert.That(ReadPdfContent(await ExportAsync("pdf-file")), Is.EqualTo(pdf));
+            string identifiedPdf = await ExportAsync("pdf-file");
+            Assert.That(PdfFileContent.ReadDrawing(identifiedPdf), Is.EqualTo(pdf));
             string identified = File.ReadAllText(await ExportAsync("svg-file"));
             Assert.That(RemoveMetadata(identified), Is.EqualTo(RemoveMetadata(svg)));
             Assert.That(ReadIofInks(identified), Is.EquivalentTo(ownColors.Concat(new[] { "Water: Blue 1", "Shallow water: Yellow 0.5 + Blue 0.3" })));
+            Assert.That(ReadIofInks(PdfFileContent.ReadMapDocument(identifiedPdf)), Is.EquivalentTo(ReadIofInks(identified)));
         }
 
         // Draws the view around the start of the course.
@@ -323,22 +322,16 @@ namespace PurplePenViewModels.Tests
             return Directory.GetFiles(Path.Combine(openEvent.Folder, route)).Single();
         }
 
-        // Reads what the pages of a PDF draw.
-        private static string ReadPdfContent(string path)
-        {
-            using PdfDocument pdf = PdfReader.Open(path, PdfDocumentOpenMode.Import);
-            return string.Concat(pdf.Pages.Cast<PdfPage>().Select(page => Encoding.ASCII.GetString(page.Contents.CreateSingleContent().Stream!.UnfilteredValue)));
-        }
-
         private static string RemoveMetadata(string svg)
         {
             return Regex.Replace(svg, "<metadata>.*</metadata>", "", RegexOptions.Singleline);
         }
 
         // Reads the IOF inks of the palette colors in the content of the maps: "Water: Blue 1".
-        private static IEnumerable<string> ReadIofInks(string svg)
+        // document: an SVG, or the document of the maps of a PDF.
+        private static IEnumerable<string> ReadIofInks(string document)
         {
-            foreach (XElement map in XElement.Parse(svg).Descendants().Where(element => element.Name.LocalName == "map")) {
+            foreach (XElement map in XElement.Parse(document).Descendants().Where(element => element.Name.LocalName == "map")) {
                 string[] colorants = map.Elements().Where(element => element.Name.LocalName == "colorant").Select(colorant => colorant.Attribute("name")!.Value).ToArray();
                 foreach (XElement ink in map.Descendants().Where(element => element.Name.LocalName == "ink" && (string?)element.Attribute("coloring-technique") == "iof-base-colors"))
                     yield return ink.Parent!.Attribute("name")!.Value + ": " + string.Join(" + ", ink.Elements().Select(component => colorants[(int)component.Attribute("colorant")!] + " " + (float)component.Attribute("factor")!));

@@ -30,6 +30,7 @@ namespace PurplePen
                 fileDirectory = Settings.Folder == OutputFolder.EventFile,
                 mapDirectory = Settings.Folder == OutputFolder.MapFile,
                 outputDirectory = OutputDirectory,
+                WriteMapContent = Settings.MapContent.Value,
                 filePrefix = Settings.FileNamePrefix,
             };
         }

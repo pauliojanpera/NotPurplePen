@@ -23,7 +23,8 @@ namespace Map_Svg.Tests
         private static bool servicesRegistered;
 
         // Register the services the application's core draws and measures with, once in a run.
-        public static void RegisterServices()
+        // addServices: adds the services that the tests of a project need besides, or null.
+        public static void RegisterServices(Action<IServiceCollection> addServices = null)
         {
             lock (servicesLock) {
                 if (servicesRegistered)
@@ -35,6 +36,8 @@ namespace Map_Svg.Tests
                 services.AddSingleton<ITextMetrics, Skia_TextMetrics>();
                 services.AddSingleton<IFileLoaderProvider, SkiaFileLoaderProvider>();
                 services.AddSingleton<IFontSubsetProvider, SkiaFontSubsetProvider>();
+                if (addServices != null)
+                    addServices(services);
                 Services.RegisterServiceProvider(services.BuildServiceProvider());
                 servicesRegistered = true;
             }

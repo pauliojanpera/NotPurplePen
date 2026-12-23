@@ -31,7 +31,7 @@ namespace Map_Svg.Tests
     public class CourseSvgLayoutTests
     {
         private static readonly XNamespace Svg = "http://www.w3.org/2000/svg";
-        private static readonly XNamespace Npp = SvgDocument.MetadataNamespace;
+        private static readonly XNamespace Npp = VectorFileDocument.Namespace;
         private static readonly XNamespace XLink = "http://www.w3.org/1999/xlink";
         private static readonly XNamespace Inkscape = SvgDocument.InkscapeNamespace;
         private static readonly XNamespace Sodipodi = SvgDocument.SodipodiNamespace;

@@ -2220,6 +2220,19 @@ namespace PdfSharp.Drawing.Pdf
         }
 
         /// <summary>
+        /// Ends the text mode, realizes the current transformation matrix, and gets the matrix of WorldToView.
+        /// </summary>
+        internal XMatrix RealizeWorldToView()
+        {
+            RealizeTransform();
+            BeginGraphicMode();
+            XMatrix matrix = _gfxState.WorldTransform;
+            matrix.Append(new XMatrix(1, 0, 0, -1, 0, PageHeightPt / DefaultViewMatrix.M22));
+            matrix.Append(_gfxState.InverseEffectiveCtm);
+            return matrix;
+        }
+
+        /// <summary>
         /// Converts a point from Windows world space to PDF world space.
         /// </summary>
         internal XPoint WorldToView(XPoint point)
