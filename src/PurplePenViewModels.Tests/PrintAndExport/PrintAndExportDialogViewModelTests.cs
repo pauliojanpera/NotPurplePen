@@ -219,7 +219,7 @@ namespace PurplePenViewModels.Tests
         /// <param name="destination">The destination.</param>
         /// <param name="tabs">The names of the tabs.</param>
         [TestCase(PrintContent.Courses, "printer", "content destination route color page job")]
-        [TestCase(PrintContent.Courses, "file:pdf", "content destination route color page files")]
+        [TestCase(PrintContent.Courses, "file:pdf", "content destination route color page files format")]
         [TestCase(PrintContent.Courses, "file:svg", "content destination route color page files format")]
         [TestCase(PrintContent.Courses, "file:separated-tiff", "content destination route color depthReduction page files format")]
         [TestCase(PrintContent.Courses, "file:image", "content destination route color page files format")]

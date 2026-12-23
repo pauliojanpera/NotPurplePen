@@ -81,6 +81,21 @@ namespace PurplePenViewModels.Tests
             Assert.That(userInterface.Calls, Is.Empty);
         }
 
+        /// <summary>A PDF of courses carries the content of the maps that it draws when the request chooses so.</summary>
+        /// <param name="mapContent">The choice.</param>
+        /// <param name="expected">What the stand-in of the PDF tells of the content of the maps.</param>
+        [TestCase(true, "with map content")]
+        [TestCase(false, "without map content")]
+        public async Task PdfCarriesTheMapContentThatTheRequestChooses(bool mapContent, string expected)
+        {
+            PrintAndExportRequest request = CreateRequest(PrintContent.Courses, PrintFormat.Pdf);
+            request.RouteSettings.MapContent = mapContent;
+            PrintAndExportResult result = await runner.RunAsync(request);
+
+            Assert.That(result.Error, Is.Null);
+            Assert.That(File.ReadLines(result.Files.Single()).First(), Does.EndWith(", " + expected));
+        }
+
         /// <summary>A request prints without a user interface other than that of the printing.</summary>
         [Test]
         public async Task RequestPrintsWithoutAUserInterface()

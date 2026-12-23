@@ -169,6 +169,8 @@ namespace PurplePenViewModels.Tests
                 throw new NotSupportedException();
             }
 
+            public bool WriteMapContent { get; set; } = true;
+
             public void EndPage(IGraphicsTarget graphicsTarget)
             {
                 graphicsTarget.Dispose();
@@ -176,7 +178,7 @@ namespace PurplePenViewModels.Tests
 
             public void Save()
             {
-                StringBuilder text = new StringBuilder(heading);
+                StringBuilder text = new StringBuilder(heading).Append(WriteMapContent ? ", with map content" : ", without map content");
                 foreach (Func<string> describePage in describePages)
                     text.Append('\n').Append(describePage());
                 File.WriteAllText(fileName, text.ToString());

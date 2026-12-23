@@ -4310,6 +4310,12 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="PrintAndExport_noWorldFile" xml:space="preserve">
     <value>No world file</value>
   </data>
+  <data name="PrintAndExport_mapContent" xml:space="preserve">
+    <value>With map content</value>
+  </data>
+  <data name="PrintAndExport_noMapContent" xml:space="preserve">
+    <value>Without map content</value>
+  </data>
   <data name="PrintAndExport_mapFileInfo" xml:space="preserve">
     <value>The courses get the purple that the appearance of the event gives.</value>
   </data>

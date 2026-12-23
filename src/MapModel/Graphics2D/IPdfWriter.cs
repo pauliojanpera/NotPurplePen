@@ -48,6 +48,10 @@ namespace PurplePen.Graphics2D
         // Finish writing to the current page. After calling EndPage, the caller should dispose the IGraphicsTarget returned by BeginPage or BeginCopiedPage.
         void EndPage(IGraphicsTarget graphicsTarget);
 
+        // Whether the document carries the content of the maps that its pages draw as an embedded file, and not only the
+        // tables of the palette colors and the symbol definitions drawn. It does unless it is set otherwise before Save.
+        bool WriteMapContent { get; set; }
+
         // Save the PDF document to the file specified in CreateDocument.
         void Save();
     }

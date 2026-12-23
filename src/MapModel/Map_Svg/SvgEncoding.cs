@@ -65,9 +65,9 @@ namespace PurplePen.MapModel
             if (group == null)
                 throw new ArgumentNullException(nameof(group));
 
-            SvgMapRecord map = target.BeginEncodedDrawing(nameof(WriteTransparencyGroup));
+            MapRecord map = target.BeginEncodedDrawing(nameof(WriteTransparencyGroup));
             SymColor color = group.Color;
-            int position = PositionOf(color);
+            int position = color.PositionInColorTable;
             SvgGroup transparencyGroup = new SvgGroup {
                 Identity = "data-c=\"" + SvgNumbers.FormatInteger(position) + "\"",
                 Style = GroupDeclarations(group),
@@ -89,10 +89,8 @@ namespace PurplePen.MapModel
         // coverages: its palette color coverages.
         // map: the record of the map.
         // nodes: the nodes that get the groups of the symbol definitions.
-        private void WriteCoverages(TransparencyGroup group, IEnumerable<SymbolCoverage> coverages, SvgMapRecord map, List<SvgNode> nodes)
+        private void WriteCoverages(TransparencyGroup group, IEnumerable<SymbolCoverage> coverages, MapRecord map, List<SvgNode> nodes)
         {
-            SymColor color = group.Color;
-            int position = PositionOf(color);
             SymDef definitionOfSymbolGroup = null;
             SvgGroup symbolGroup = null;
             HashSet<AreaCluster> writtenClusters = new HashSet<AreaCluster>();
@@ -101,14 +99,10 @@ namespace PurplePen.MapModel
                 SvgGroup node = WriteCoverage(group, coverage, writtenClusters, out keys);
                 if (node == null || node.Children.Count == 0)
                     continue;
-                foreach (string key in keys)
-                    map.RecordSymbolKey(key);
-                map.RecordColor(color, position, color.Name, color.CmykColor, color.OverPrint);
 
                 SymDef definition = coverage.Symbol.Definition;
+                SymdefRecord symbol = map.RecordCoverage(group.Color, definition, keys);
                 if (symbolGroup == null || definition != definitionOfSymbolGroup) {
-                    SvgSymbolRecord symbol = map.RecordSymbol(definition, definition.SymbolId, definition.Name);
-                    symbol.AddColor(position);
                     symbolGroup = new SvgGroup { Identity = "data-s=\"" + SvgNumbers.FormatInteger(symbol.Number) + "\"" };
                     nodes.Add(symbolGroup);
                     definitionOfSymbolGroup = definition;
@@ -126,7 +120,7 @@ namespace PurplePen.MapModel
         // group: the transparency group.
         // map: the record of the map.
         // transparencyGroup: the node of the transparency group, which gets the fills and the hit layer.
-        private void WriteUnionForm(TransparencyGroup group, SvgMapRecord map, SvgGroup transparencyGroup)
+        private void WriteUnionForm(TransparencyGroup group, MapRecord map, SvgGroup transparencyGroup)
         {
             List<SymbolCoverage> coverages = new List<SymbolCoverage>(group.SymbolCoverages);
             HashSet<PaletteCutter> writtenCutters = new HashSet<PaletteCutter>();
@@ -155,7 +149,7 @@ namespace PurplePen.MapModel
         // group: the transparency group.
         // map: the record of the map.
         // cutter: the palette cutter.
-        private SvgGroup WriteUnionOfCutter(TransparencyGroup group, SvgMapRecord map, PaletteCutter cutter)
+        private SvgGroup WriteUnionOfCutter(TransparencyGroup group, MapRecord map, PaletteCutter cutter)
         {
             ClippingObject union = cutter.Union;
             SvgPathData unionData = Svg_GraphicsTarget.PathOfParts(((PathShape)union.Shape).Parts);
@@ -163,8 +157,8 @@ namespace PurplePen.MapModel
                 return null;
 
             SymColor color = group.Color;
-            int position = PositionOf(color);
-            map.RecordColor(color, position, color.Name, color.CmykColor, color.OverPrint);
+            int position = color.PositionInColorTable;
+            map.RecordColor(color);
             SvgClip clip = target.Document.ClipOf(unionData.ToString(), false);
             RectangleF bounds = union.Bounds;
             string identity = "data-u=\"" + SvgNumbers.FormatInteger(IndexOf(group.Separation.Cutters, cutter)) + "\"";
@@ -177,10 +171,10 @@ namespace PurplePen.MapModel
 
             SymbolCoverage first = cutter.SymbolCoverages[0];
             SymDef definition = first.Symbol.Definition;
-            SvgSymbolRecord symbol = map.RecordSymbol(definition, definition.SymbolId, definition.Name);
+            SymdefRecord symbol = map.RecordSymbol(definition, definition.SymbolId, definition.Name);
             symbol.AddColor(position);
-            identity += " data-s=\"" + SvgNumbers.FormatInteger(symbol.Number) + "\" data-g=\"" + PlaceOfPrototype(definition, cutter.Prototype) + "\"";
-            SvgPattern pattern = UsesPatternFill(group, cutter.Prototype) ? ConfigurationOf(group.ColorValue, cutter, first) : null;
+            identity += " data-s=\"" + SvgNumbers.FormatInteger(symbol.Number) + "\" data-g=\"" + cutter.Prototype.GetPlaceIn(definition) + "\"";
+            SvgPattern pattern = (group.UsePatternBrushes && cutter.Prototype.HasPatternCell) ? ConfigurationOf(group.ColorValue, cutter, first) : null;
             SvgGroup patternFill = PatternInClip(group, first, pattern, clip, bounds);
             patternFill.Identity = identity;
             return patternFill;
@@ -196,19 +190,6 @@ namespace PurplePen.MapModel
                     return index;
             }
             throw new InvalidOperationException("The palette cutter is not in its palette separation.");
-        }
-
-        // The position of a palette color in the color table of its map, counting from 0 at the bottom.
-        // color: the palette color.
-        private static int PositionOf(SymColor color)
-        {
-            int position = 0;
-            foreach (SymColor other in color.ContainingMap.AllColors) {
-                if (other == color)
-                    return position;
-                ++position;
-            }
-            throw new InvalidOperationException("WriteTransparencyGroup: the palette color is not in the color table of its map.");
         }
 
         // The declarations of the style of a transparency group: the color C of the palette color as the paint of the fills
@@ -291,10 +272,10 @@ namespace PurplePen.MapModel
             for (int index = 0; index < keys.Length; ++index)
                 keys[index] = coverages[index].Symbol.Key.Text;
             SvgGroup coverageGroup = new SvgGroup {
-                Identity = Svg_GraphicsTarget.KeyIdentity(keys) + " data-g=\"" + PlaceOfPrototype(coverage.Symbol.Definition, coverage.Prototype) + "\"",
+                Identity = Svg_GraphicsTarget.KeyIdentity(keys) + " data-g=\"" + coverage.Prototype.GetPlaceIn(coverage.Symbol.Definition) + "\"",
                 IsCoverage = true,
             };
-            SvgPattern pattern = UsesPatternFill(group, coverage.Prototype) ? ConfigurationOf(group.ColorValue, cutter, coverage) : null;
+            SvgPattern pattern = (group.UsePatternBrushes && coverage.Prototype.HasPatternCell) ? ConfigurationOf(group.ColorValue, cutter, coverage) : null;
 
             if (clusterBounds.HasValue) {
                 List<string> clipData = new List<string>();
@@ -364,71 +345,6 @@ namespace PurplePen.MapModel
                 throw new InvalidOperationException("The clipping object of a pattern fill is the area, a filled path at the identity placement.");
             evenOdd = area.FillRule == AreaFillMode.Alternate;
             return Svg_GraphicsTarget.PathOfParts(areaPath.Parts);
-        }
-
-        // Whether the coverage prototype of a palette color coverage is written as a pattern fill: when the group uses
-        // pattern brushes, a hatching whose lines have a spacing, and a regular area pattern whose element has a size. A
-        // pattern of vectors is never too coarse, so the resolution of the drawing does not count
-        // (PatternTile.IsTooPixelatedAt).
-        // group: the transparency group.
-        // prototype: the coverage prototype.
-        private static bool UsesPatternFill(TransparencyGroup group, CoveragePrototype prototype)
-        {
-            if (!group.UsePatternBrushes)
-                return false;
-            HatchingPrototype hatching = prototype as HatchingPrototype;
-            if (hatching != null)
-                return hatching.Hatching.hatchSpacing > 0;
-            AreaPatternPrototype areaPattern = prototype as AreaPatternPrototype;
-            if (areaPattern != null) {
-                AreaSymDef.PatternInfo pattern = areaPattern.Pattern;
-                return !pattern.irregular && pattern.patternWidth > 0 && pattern.patternHeight > 0;
-            }
-            return false;
-        }
-
-        // The place of a coverage prototype in the symbol definition of its palette color coverage (data-g): the index of
-        // the hatching or of the area pattern in its area symbol definition, as hatching.<index> or pattern.<index>, after
-        // the index of the component definition at each level of a combination that holds that definition, each followed
-        // by a period.
-        // definition: the symbol definition of the palette color coverage.
-        // prototype: the coverage prototype of a hatching or an area pattern.
-        private static string PlaceOfPrototype(SymDef definition, CoveragePrototype prototype)
-        {
-            HatchingPrototype hatching = prototype as HatchingPrototype;
-            AreaPatternPrototype areaPattern = prototype as AreaPatternPrototype;
-            AreaSymDef owner = (hatching != null) ? hatching.Definition : areaPattern.Definition;
-            string place = (hatching != null) ? "hatching." + SvgNumbers.FormatInteger(hatching.Index) : "pattern." + SvgNumbers.FormatInteger(areaPattern.Index);
-            List<int> components = new List<int>();
-            if (!FindComponent(definition, owner, components))
-                throw new InvalidOperationException("The area symbol definition of the coverage prototype is not in the symbol definition of its palette color coverage.");
-            StringBuilder text = new StringBuilder();
-            foreach (int component in components)
-                text.Append(SvgNumbers.FormatInteger(component)).Append('.');
-            return text.Append(place).ToString();
-        }
-
-        // Find the indices of the component definitions, at each level of the combinations, through which a symbol
-        // definition holds another, and return whether it holds it, or is it.
-        // definition: the symbol definition.
-        // owner: the symbol definition to find.
-        // components: receives the indices, the outermost first.
-        private static bool FindComponent(SymDef definition, SymDef owner, List<int> components)
-        {
-            if (definition == owner)
-                return true;
-            AreaComboSymDef combination = definition as AreaComboSymDef;
-            if (combination == null)
-                return false;
-            int index = 0;
-            foreach (SymDef component in combination.Components) {
-                components.Add(index);
-                if (FindComponent(component, owner, components))
-                    return true;
-                components.RemoveAt(components.Count - 1);
-                ++index;
-            }
-            return false;
         }
 
         // The configuration of a palette cutter as a pattern: the definition of its coverage prototype, referred to with
@@ -505,17 +421,10 @@ namespace PurplePen.MapModel
         // dashesApart: whether the runs of dashes are written dash by dash.
         private void WriteClippingObjects(List<SvgNode> nodes, IReadOnlyList<ClippingObject> clippingObjects, bool dashesApart)
         {
-            int index = 0;
-            while (index < clippingObjects.Count) {
-                ClippingObject clippingObject = clippingObjects[index];
-                int last = index;
-                while (last + 1 < clippingObjects.Count && clippingObjects[last + 1].Placement == clippingObject.Placement &&
-                       clippingObjects[last + 1].IsSharedShape == clippingObject.IsSharedShape)
-                    ++last;
-
-                RepeatedPlacement repeated = clippingObject.Placement as RepeatedPlacement;
-                if (repeated != null && clippingObject.IsSharedShape) {
-                    SvgSharedShapes shapes = SharedShapesOf(clippingObjects, index, last);
+            foreach (PlacedShapes placed in PlacedShapes.Split(clippingObjects)) {
+                RepeatedPlacement repeated = placed.Placement as RepeatedPlacement;
+                if (repeated != null && placed.AreShared) {
+                    SvgSharedShapes shapes = SharedShapesOf(placed);
                     SvgGroup placementGroup = new SvgGroup { IsStructure = true };
                     IReadOnlyList<SvgTransform> outerSteps = StepsOf(repeated.Steps);
                     if (outerSteps.Count > 0) {
@@ -528,33 +437,28 @@ namespace PurplePen.MapModel
                 }
                 else if (repeated != null) {
                     foreach (SinglePlacement placement in repeated.Expand()) {
-                        for (int k = index; k <= last; ++k)
-                            WriteAt(nodes, clippingObjects[k], placement, dashesApart);
+                        foreach (ClippingObject clippingObject in placed.ClippingObjects)
+                            WriteAt(nodes, clippingObject, placement, dashesApart);
                     }
                 }
-                else if (clippingObject.IsSharedShape) {
-                    nodes.Add(new SvgSharedShapesUse(SharedShapesOf(clippingObjects, index, last), StepsOf(clippingObject.Placement.Steps)));
+                else if (placed.AreShared) {
+                    nodes.Add(new SvgSharedShapesUse(SharedShapesOf(placed), StepsOf(placed.Placement.Steps)));
                 }
                 else {
-                    for (int k = index; k <= last; ++k)
-                        WriteAt(nodes, clippingObjects[k], (SinglePlacement)clippingObjects[k].Placement, dashesApart);
+                    foreach (ClippingObject clippingObject in placed.ClippingObjects)
+                        WriteAt(nodes, clippingObject, (SinglePlacement)placed.Placement, dashesApart);
                 }
-                index = last + 1;
             }
         }
 
-        // The shared shapes of consecutive clipping objects, which the document defines once for each sequence of shapes
-        // with their fill rules or pens.
-        // clippingObjects: the clipping objects.
-        // first, last: the first and the last of the consecutive clipping objects.
-        private SvgSharedShapes SharedShapesOf(IReadOnlyList<ClippingObject> clippingObjects, int first, int last)
+        // The shared shapes of a glyph, which the document defines once for each sequence of shapes with their fill rules
+        // or pens.
+        // placed: the shared shapes at a placement.
+        private SvgSharedShapes SharedShapesOf(PlacedShapes placed)
         {
-            ClippingObject[] shared = new ClippingObject[last - first + 1];
-            for (int index = first; index <= last; ++index)
-                shared[index - first] = clippingObjects[index];
-            return target.Document.SharedShapesOf(new SharedShapesKey(shared), () => {
+            return target.Document.SharedShapesOf(placed, () => {
                 List<SvgShape> shapes = new List<SvgShape>();
-                foreach (ClippingObject clippingObject in shared) {
+                foreach (ClippingObject clippingObject in placed.ClippingObjects) {
                     List<SvgNode> elements = new List<SvgNode>();
                     WriteShape(elements, clippingObject, false);
                     foreach (SvgNode element in elements) {
@@ -758,47 +662,6 @@ namespace PurplePen.MapModel
             path.LineTo(left, bottom);
             path.Close();
             return path;
-        }
-
-        // The key of shared shapes: the shapes of the clipping objects, each with its fill rule or its pen. The placements
-        // of a glyph share the shape and the pen objects, so they are compared by identity, and the fill rules by value.
-        private sealed class SharedShapesKey : IEquatable<SharedShapesKey>
-        {
-            private readonly ClippingObject[] clippingObjects;
-
-            public SharedShapesKey(ClippingObject[] clippingObjects)
-            {
-                this.clippingObjects = clippingObjects;
-            }
-
-            public bool Equals(SharedShapesKey other)
-            {
-                if (other == null || other.clippingObjects.Length != clippingObjects.Length)
-                    return false;
-                for (int index = 0; index < clippingObjects.Length; ++index) {
-                    ClippingObject first = clippingObjects[index], second = other.clippingObjects[index];
-                    if (first.Shape != second.Shape || first.GetType() != second.GetType())
-                        return false;
-                    if (first is StrokedShape && ((StrokedShape)first).Stroke != ((StrokedShape)second).Stroke)
-                        return false;
-                    if (first is FilledShape && ((FilledShape)first).FillRule != ((FilledShape)second).FillRule)
-                        return false;
-                }
-                return true;
-            }
-
-            public override bool Equals(object obj)
-            {
-                return Equals(obj as SharedShapesKey);
-            }
-
-            public override int GetHashCode()
-            {
-                int hash = clippingObjects.Length;
-                foreach (ClippingObject clippingObject in clippingObjects)
-                    hash = hash * 31 + System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(clippingObject.Shape);
-                return hash;
-            }
         }
 
         // The key of the definition of a coverage prototype: the prototype, and the paint of its color.

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Text;
 using System.Threading;
 
 namespace PurplePen.MapModel
@@ -49,6 +50,61 @@ namespace PurplePen.MapModel
         // rounds the elements of the linear part of M to LinearPrecision and the translation to TranslationPrecision.
         // transformation: the transformation M.
         internal abstract Matrix GetNormalForm(Matrix transformation);
+
+        // Whether the coverage prototype repeats a cell, which a pattern fill of vectors can repeat: a hatching whose lines
+        // have a spacing, and a regular area pattern whose element has a size.
+        public virtual bool HasPatternCell
+        {
+            get { return false; }
+        }
+
+        // The place of the coverage prototype of a hatching or an area pattern in the symbol definition of its palette color
+        // coverage, as the drawn objects of the vector files refer to it: the index of the hatching or of the area pattern
+        // in its area symbol definition, as hatching.<index> or pattern.<index>, after the index of the component
+        // definition at each level of a combination that holds that definition, each followed by a period.
+        // symdef: the symbol definition of the palette color coverage.
+        public string GetPlaceIn(SymDef symdef)
+        {
+            AreaSymDef owner;
+            string place = GetPlaceInOwner(out owner);
+            List<int> components = new List<int>();
+            if (!FindComponent(symdef, owner, components))
+                throw new InvalidOperationException("The area symbol definition of the coverage prototype is not in the symbol definition of its palette color coverage.");
+            StringBuilder text = new StringBuilder();
+            foreach (int component in components)
+                text.Append(SvgNumbers.FormatInteger(component)).Append('.');
+            return text.Append(place).ToString();
+        }
+
+        // The place of the coverage prototype in its area symbol definition: hatching.<index> or pattern.<index>.
+        // owner: receives the area symbol definition.
+        private protected virtual string GetPlaceInOwner(out AreaSymDef owner)
+        {
+            throw new InvalidOperationException("The full coverage has no place in a symbol definition.");
+        }
+
+        // Find the indices of the component definitions, at each level of the combinations, through which a symbol
+        // definition holds another, and return whether it holds it, or is it.
+        // symdef: the symbol definition.
+        // owner: the symbol definition to find.
+        // components: receives the indices, the outermost first.
+        private static bool FindComponent(SymDef symdef, SymDef owner, List<int> components)
+        {
+            if (symdef == owner)
+                return true;
+            AreaComboSymDef combination = symdef as AreaComboSymDef;
+            if (combination == null)
+                return false;
+            int index = 0;
+            foreach (SymDef component in combination.Components) {
+                components.Add(index);
+                if (FindComponent(component, owner, components))
+                    return true;
+                components.RemoveAt(components.Count - 1);
+                ++index;
+            }
+            return false;
+        }
 
         // The expansion of the coverage prototype over a rectangle (SymbolCoverage.ExpandPrototype): the lines of a
         // hatching or the elements of an area pattern that reach the rectangle, as single clipping objects at the places
@@ -191,6 +247,17 @@ namespace PurplePen.MapModel
             get { return definition.GetHatching(index); }
         }
 
+        public override bool HasPatternCell
+        {
+            get { return Hatching.hatchSpacing > 0; }
+        }
+
+        private protected override string GetPlaceInOwner(out AreaSymDef owner)
+        {
+            owner = definition;
+            return "hatching." + SvgNumbers.FormatInteger(index);
+        }
+
         // A point is in the coverage when it is at most half the width of the hatch lines from the nearest line
         // y = k · hatchSpacing.
         public override bool Covers(PointF point)
@@ -284,6 +351,21 @@ namespace PurplePen.MapModel
             get { return definition.GetPattern(index); }
         }
 
+        public override bool HasPatternCell
+        {
+            get
+            {
+                AreaSymDef.PatternInfo pattern = Pattern;
+                return !pattern.irregular && pattern.patternWidth > 0 && pattern.patternHeight > 0;
+            }
+        }
+
+        private protected override string GetPlaceInOwner(out AreaSymDef owner)
+        {
+            owner = definition;
+            return "pattern." + SvgNumbers.FormatInteger(index);
+        }
+
         // A point is in the coverage when a glyph part of an element in the palette color covers it.
         public override bool Covers(PointF point)
         {
@@ -369,7 +451,7 @@ namespace PurplePen.MapModel
         private readonly SymColor color;
         private readonly SizeF size;
         private readonly float angle;
-        private readonly IReadOnlyList<ClippingObject> clippingObjects;
+        private readonly IReadOnlyList<ClippingObject> clippingObjects, clippingObjectsOfCell;
 
         // Make a pattern tile.
         // definition: the area symbol definition.
@@ -378,7 +460,8 @@ namespace PurplePen.MapModel
         // size: the size of the cell.
         // angle: the angle by which the pattern brush turns the tile, the angle of the area pattern.
         // clippingObjects: the glyph parts of the elements in the palette color, in the coordinates of the tile.
-        internal PatternTile(AreaSymDef definition, int index, SymColor color, SizeF size, float angle, IEnumerable<ClippingObject> clippingObjects)
+        // clippingObjectsOfCell: those of the elements of the cell itself.
+        internal PatternTile(AreaSymDef definition, int index, SymColor color, SizeF size, float angle, IEnumerable<ClippingObject> clippingObjects, IEnumerable<ClippingObject> clippingObjectsOfCell)
         {
             this.definition = definition;
             this.index = index;
@@ -386,6 +469,7 @@ namespace PurplePen.MapModel
             this.size = size;
             this.angle = angle;
             this.clippingObjects = new List<ClippingObject>(clippingObjects).AsReadOnly();
+            this.clippingObjectsOfCell = new List<ClippingObject>(clippingObjectsOfCell).AsReadOnly();
         }
 
         // The palette color of the glyph parts.
@@ -413,6 +497,14 @@ namespace PurplePen.MapModel
         public IReadOnlyList<ClippingObject> ClippingObjects
         {
             get { return clippingObjects; }
+        }
+
+        // The glyph parts of the elements of the cell itself, which the repetition of the cell gives once each: those of the
+        // element at its center and, when the area pattern offsets its rows, of the element of the row beside it. They can go
+        // beyond the cell. An encoding whose cells can overlap repeats them, and needs no elements of the cells around the cell.
+        public IReadOnlyList<ClippingObject> ClippingObjectsOfCell
+        {
+            get { return clippingObjectsOfCell; }
         }
 
         // Is a pattern brush of the tile too coarse at the resolution of a drawing: is the resolution smaller than 1/80 of

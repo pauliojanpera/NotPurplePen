@@ -32,7 +32,7 @@ namespace Map_Svg.Tests
     // a hatching whose stripes reach into the square tile as wide as their spacing, each from a spacing before the middle
     // of the tile to a spacing after it, so that the tiles join without a seam. A stroke of no width is left out, as the
     // document leaves it out (D-5).
-    public sealed class CallGeometryRecorder : IBrushTarget, IStructuredGraphicsTarget, IPaletteStackEncodingProvider, IPaletteStackEncoding
+    public sealed class CallGeometryRecorder : IBrushTarget, ISharedPartsGraphicsTarget, IPaletteStackEncodingProvider, IPaletteStackEncoding
     {
         // The steps in a millimetre, which a pattern's tile is described in.
         private const double StepsPerMillimetre = 1000;

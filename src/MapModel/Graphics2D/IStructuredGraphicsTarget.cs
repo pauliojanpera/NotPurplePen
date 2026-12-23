@@ -4,23 +4,15 @@ using SizeF = System.Drawing.SizeF;
 
 namespace PurplePen.Graphics2D
 {
-    // A graphics target that keeps the structure of what it draws: the parts of drawings that a document defines once,
-    // the labeled maps within them, the objects that each map draws beside its palette colors and its place in the real
-    // world, and the pages that show the parts. The map code makes these calls only to a target that implements this
-    // interface, so every other target is unaffected. The palette colors of a map are not drawn through this interface:
-    // an encoding writes them (IPaletteStackEncoding of MapModel), and a target that keeps structure gives one.
+    // A graphics target that keeps the structure of what it draws: the labeled maps, the objects that each map draws
+    // beside its palette colors, its place in the real world and the course that it draws. The map code makes these calls
+    // only to a target that implements this interface, so every other target is unaffected. The palette colors of a map
+    // are not drawn through this interface: an encoding writes them (IPaletteStackEncoding of MapModel), and a target
+    // that keeps structure gives one.
     public interface IStructuredGraphicsTarget : IGraphicsTarget
     {
-        // Begin a part of a drawing, which the document defines once for every page that shows it. Drawing happens
-        // only within a part, and parts do not nest.
-        // partKey: the key by which pages name the part.
-        void BeginPart(object partKey);
-
-        // End the part begun last, closing every group still open within it.
-        void EndPart();
-
-        // Begin a labeled map: a base map or a course drawing within a part, or a template within a map. A map begun in
-        // several parts, such as the parts below and above a course, is one map in each.
+        // Begin a labeled map: a base map, a course drawing, or a template within a map. A map can begin several times,
+        // such as below and above a course, and is one map each time.
         // mapKey: the key that identifies the map.
         // label: what the map is called, such as its file name.
         void BeginMap(object mapKey, string label);
@@ -39,15 +31,6 @@ namespace PurplePen.Graphics2D
 
         // End the object begun last, whose drawing has closed every group it opened.
         void EndObject();
-
-        // Add a page that shows parts within an area of the map, transformed onto its paper. Pages are added after the
-        // parts they show, outside any part.
-        // paperSize: the size of the paper in millimetres.
-        // mapArea: the area of map coordinates that the page shows; the parts are clipped to it.
-        // mapToPage: the transform from map coordinates to millimetres on the paper, whose y axis points down.
-        // partKeys: the parts the page shows, from the bottom up.
-        // name: what the page is called, such as the name of the course part it shows, or null for no name.
-        void AddPage(SizeF paperSize, RectangleF mapArea, Matrix mapToPage, object[] partKeys, string name);
 
         // Record where a map lies in the real world, with the map; a later call for the same map replaces it.
         // mapKey: the key of a map that has begun.
@@ -73,5 +56,26 @@ namespace PurplePen.Graphics2D
         // asks for pattern brushes for such a target even when printing, and the encoding of the target writes the
         // hatchings and the regular clipped area patterns as pattern fills of vectors however fine the resolution.
         bool PatternBrushesAreVectors { get; }
+    }
+
+    // A structured graphics target whose document defines the parts of its drawings once, for all the pages that show them.
+    public interface ISharedPartsGraphicsTarget : IStructuredGraphicsTarget
+    {
+        // Begin a part of a drawing, which the document defines once for every page that shows it. Drawing happens
+        // only within a part, and parts do not nest.
+        // partKey: the key by which pages name the part.
+        void BeginPart(object partKey);
+
+        // End the part begun last, closing every group still open within it.
+        void EndPart();
+
+        // Add a page that shows parts within an area of the map, transformed onto its paper. Pages are added after the
+        // parts they show, outside any part.
+        // paperSize: the size of the paper in millimetres.
+        // mapArea: the area of map coordinates that the page shows; the parts are clipped to it.
+        // mapToPage: the transform from map coordinates to millimetres on the paper, whose y axis points down.
+        // partKeys: the parts the page shows, from the bottom up.
+        // name: what the page is called, such as the name of the course part it shows, or null for no name.
+        void AddPage(SizeF paperSize, RectangleF mapArea, Matrix mapToPage, object[] partKeys, string name);
     }
 }
