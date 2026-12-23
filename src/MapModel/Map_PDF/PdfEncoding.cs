@@ -54,9 +54,6 @@ namespace PurplePen.MapModel
         // so that it joins without a gap.
         private const float CellOverlap = 0.05F;
 
-        // The length of the cell of a hatching along its lines, in millimetres. The lines of a long cell have few joins.
-        private const float HatchingCellLength = 50;
-
         private readonly Pdf_GraphicsTarget target;
         private readonly PdfSharedObjects sharedObjects;
         private readonly Dictionary<(string, float, TextEffects), SkiaFont> fonts = new Dictionary<(string, float, TextEffects), SkiaFont>();
@@ -189,9 +186,10 @@ namespace PurplePen.MapModel
 
         // The tiling pattern of a palette cutter, whose matrix is the transformation M of the first palette color coverage of
         // the palette cutter that refers to it, as those of the others differ from it by symmetries of the coverage
-        // prototype. The cell of a hatching is a length of its line y = 0. The cell of an area pattern is its pattern tile,
-        // which includes the offset of the area pattern. The cell sets its overprint itself, as it does not inherit the one
-        // that the content stream around it sets (ISO 32000-1, 8.7.3.1).
+        // prototype. The cell of a hatching is its line y = 0 across all the areas of the palette cutter, so that no cells join
+        // within an area. The cell of an area pattern is its pattern tile, which includes the offset of the area pattern. The
+        // cell sets its overprint itself, as it does not inherit the one that the content stream around it sets
+        // (ISO 32000-1, 8.7.3.1).
         // cutter: the palette cutter.
         // coverage: the palette color coverage.
         // overprints: whether the pattern overprints.
@@ -203,54 +201,59 @@ namespace PurplePen.MapModel
                     cell.SetGraphicsState(ShareOverprintState());
 
                 Matrix matrix = coverage.Transformation;
-                SizeF size;
-                RectangleF content;
+                RectangleF bounds, content;
                 HatchingPrototype hatching = coverage.Prototype as HatchingPrototype;
                 if (hatching != null) {
-                    size = new SizeF(HatchingCellLength, hatching.Hatching.hatchSpacing);
-                    content = WriteHatchLines(cell, hatching.Hatching);
+                    using (Matrix toPrototype = matrix.Clone()) {
+                        toPrototype.Invert();
+                        RectangleF areas = cutter.SymbolCoverages.Select(covered => Geometry.TransformRectangle(toPrototype, covered.Symbol.BoundingBox)).Aggregate(RectangleF.Union);
+                        bounds = new RectangleF(areas.Left - BoundsMargin, -hatching.Hatching.hatchSpacing / 2, areas.Width + 2 * BoundsMargin, hatching.Hatching.hatchSpacing);
+                    }
+                    content = WriteHatchLines(cell, hatching.Hatching, bounds.Left, bounds.Right);
                 }
                 else {
                     AreaPatternPrototype areaPattern = (AreaPatternPrototype)coverage.Prototype;
-                    size = areaPattern.Tile.Size;
+                    SizeF size = areaPattern.Tile.Size;
+                    bounds = new RectangleF(-size.Width / 2, -size.Height / 2, size.Width, size.Height);
                     content = areaPattern.Tile.ClippingObjects.Select(clippingObject => clippingObject.Bounds).Aggregate(RectangleF.Union);
                     matrix.Translate(-areaPattern.Pattern.patternOffsetX, -areaPattern.Pattern.patternOffsetY);
                     WriteClippingObjects(cell, areaPattern.Tile.ClippingObjects);
                 }
 
-                RectangleF bounds = new RectangleF(-size.Width / 2, -size.Height / 2, size.Width, size.Height);
-                bounds.Inflate((content.Left < bounds.Left || content.Right > bounds.Right) ? CellOverlap : 0, (content.Top < bounds.Top || content.Bottom > bounds.Bottom) ? CellOverlap : 0);
-                PdfDictionary pattern = sharedObjects.MakeStream(cell, bounds);
+                float overlapX = (content.Left < bounds.Left || content.Right > bounds.Right) ? CellOverlap : 0;
+                float overlapY = (content.Top < bounds.Top || content.Bottom > bounds.Bottom) ? CellOverlap : 0;
+                PdfDictionary pattern = sharedObjects.MakeStream(cell, RectangleF.Inflate(bounds, overlapX, overlapY));
                 pattern.Elements.SetName("/Type", "/Pattern");
                 pattern.Elements.SetInteger("/PatternType", 1);
                 pattern.Elements.SetInteger("/PaintType", 2);
                 pattern.Elements.SetInteger("/TilingType", 2);
-                pattern.Elements.SetReal("/XStep", size.Width);
-                pattern.Elements.SetReal("/YStep", size.Height);
+                pattern.Elements.SetReal("/XStep", bounds.Width);
+                pattern.Elements.SetReal("/YStep", bounds.Height);
                 float[] elements = matrix.Elements;
                 pattern.Elements["/Matrix"] = sharedObjects.MakeNumbers(elements[0], elements[1], elements[2], elements[3], elements[4], elements[5]);
                 return pattern;
             });
         }
 
-        // Write the lines of a hatching on its cell, each running past both ends of the cell: the line y = 0, and those beside it
-        // whose width reaches the cell. Returns the bounds of the lines.
+        // Write the lines of a hatching on its cell: the line y = 0, and those beside it whose width reaches the cell. Returns the
+        // bounds of the lines.
         // cell: the content stream of the cell.
         // hatching: the hatching.
-        private static RectangleF WriteHatchLines(PdfContentStream cell, AreaSymDef.HatchInfo hatching)
+        // left, right: the ends of the lines, which are those of the cell.
+        private static RectangleF WriteHatchLines(PdfContentStream cell, AreaSymDef.HatchInfo hatching, float left, float right)
         {
             float spacing = hatching.hatchSpacing;
             int linesBeside = (int)Math.Ceiling((hatching.hatchWidth + spacing) / 2 / spacing) - 1;
             cell.SetPen(new Stroke(hatching.hatchWidth, LineCapMode.Flat, LineJoinMode.Miter, GraphicsUtil.MITER_LIMIT));
             for (int line = -linesBeside; line <= linesBeside; ++line) {
                 cell.AppendPath(new GraphicsPathPart[] {
-                    new GraphicsPathPart(GraphicsPathPartKind.Start, new PointF[] { new PointF(-HatchingCellLength, line * spacing) }),
-                    new GraphicsPathPart(GraphicsPathPartKind.Lines, new PointF[] { new PointF(HatchingCellLength, line * spacing) })
+                    new GraphicsPathPart(GraphicsPathPartKind.Start, new PointF[] { new PointF(left, line * spacing) }),
+                    new GraphicsPathPart(GraphicsPathPartKind.Lines, new PointF[] { new PointF(right, line * spacing) })
                 });
             }
             cell.Stroke();
             float reach = linesBeside * spacing + hatching.hatchWidth / 2;
-            return new RectangleF(-HatchingCellLength, -reach, 2 * HatchingCellLength, 2 * reach);
+            return RectangleF.FromLTRB(left, -reach, right, reach);
         }
 
         // Write clipping objects in their order: the shared shapes of a glyph as their form XObject at each pose of their
