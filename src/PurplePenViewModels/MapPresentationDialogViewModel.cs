@@ -1,0 +1,247 @@
+// MapPresentationDialogViewModel.cs
+//
+// The dialog End Product: the choices of an end product, which the map view shows as the user changes them.
+
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace PurplePen.ViewModels
+{
+    /// <summary>
+    /// The view model of the dialog End Product, which changes the selected end product or makes a new one. The map view shows each
+    /// change at once, and Save keeps the changes in the end products of the user settings.
+    /// </summary>
+    public partial class MapPresentationDialogViewModel : ViewModelBase
+    {
+        private readonly MapPresentations presentations;
+        private readonly Action<MapPresentation> show;
+        private MapPresentation? saved;     // The end product without the changes, or null for a new one.
+
+        /// <summary>
+        /// Creates the view model of a dialog that shows nothing in a map, for the designer.
+        /// </summary>
+        public MapPresentationDialogViewModel() : this(MapPresentations.ReadFrom(new UserSettings()), presentation => { })
+        {
+        }
+
+        /// <summary>
+        /// Creates the view model, with the selected end product.
+        /// </summary>
+        /// <param name="presentations">The end products.</param>
+        /// <param name="show">Shows an end product in the map view.</param>
+        public MapPresentationDialogViewModel(MapPresentations presentations, Action<MapPresentation> show)
+        {
+            this.presentations = presentations;
+            this.show = show;
+            presentation = saved = presentations.Selected;
+        }
+
+        /// <summary>Closes the dialog. The main window sets it when it has shown the dialog.</summary>
+        public Action? RequestClose { get; set; }
+
+        /// <summary>The end product with the changes of the user.</summary>
+        [ObservableProperty]
+        private MapPresentation presentation;
+
+        /// <summary>Whether the end product has changes that the user has not saved. A new one is not saved.</summary>
+        public bool IsChanged => Presentation != saved;
+
+        /// <summary>
+        /// Names an end product: with a text of the view for one of the application, and with its own name for one of the user.
+        /// </summary>
+        /// <param name="presentation">The end product.</param>
+        public static TextReference NameOf(MapPresentation presentation)
+        {
+            return (presentation.Id != null) ? new TextReference("EndProduct_" + presentation.Id) : TextReference.Literal(presentation.Name);
+        }
+
+        /// <summary>The title of the dialog, with the name of the end product.</summary>
+        public TextReference Title => new TextReference("MapPresentationDialog_Text", NameOf(Presentation));
+
+        // ===== The name, which only an end product of the user has =====
+
+        /// <summary>Whether the end product is one of the user, whose name the user gives.</summary>
+        public bool IsOfTheUser => Presentation.Id == null;
+
+        /// <summary>The name of an end product of the user.</summary>
+        public string Name
+        {
+            get => Presentation.Name ?? "";
+            set {
+                if (IsOfTheUser)
+                    Change(Presentation with { Name = value });
+            }
+        }
+
+        /// <summary>The opacity of the text that tells that another end product has the name. The text keeps its place in the dialog.</summary>
+        public double UsedNameOpacity => (IsOfTheUser && IsNameUsed(Name)) ? 1.0 : 0.0;
+
+        // ===== The choices. A choice can take choices away from the rows below it. =====
+
+        /// <summary>Whether the end product is on paper.</summary>
+        public bool IsPaper { get => Presentation.Medium == PresentationMedium.Paper; set => Select(value, Presentation with { Medium = PresentationMedium.Paper }); }
+
+        /// <summary>Whether the end product is on a display.</summary>
+        public bool IsDisplay { get => Presentation.Medium == PresentationMedium.Display; set => Select(value, Presentation with { Medium = PresentationMedium.Display }); }
+
+        /// <summary>Whether the colorants are red, green and blue.</summary>
+        public bool IsRgb { get => Presentation.Colorants == PresentationColorants.Rgb; set => Select(value, Presentation with { Colorants = PresentationColorants.Rgb }); }
+
+        /// <summary>Whether the colorants are the process colorants.</summary>
+        public bool IsCmyk { get => Presentation.Colorants == PresentationColorants.Cmyk; set => Select(value, Presentation with { Colorants = PresentationColorants.Cmyk }); }
+
+        /// <summary>Whether the colorants are the spot colorants of the map, beside the process colorants.</summary>
+        public bool IsSpotColors { get => Presentation.Colorants == PresentationColorants.SpotColors; set => Select(value, Presentation with { Colorants = PresentationColorants.SpotColors }); }
+
+        /// <summary>Whether the device makes the dots.</summary>
+        public bool IsRasterizedByDevice { get => Presentation.Rasterizer == PresentationRasterizer.Device; set => Select(value, Presentation with { Rasterizer = PresentationRasterizer.Device }); }
+
+        /// <summary>Whether NotPurplePen makes the dots.</summary>
+        public bool IsRasterizedByNotPurplePen { get => Presentation.Rasterizer == PresentationRasterizer.NotPurplePen; set => Select(value, Presentation with { Rasterizer = PresentationRasterizer.NotPurplePen }); }
+
+        /// <summary>Whether the end product has the base map.</summary>
+        public bool HasBaseMap { get => Presentation.HasBaseMap; set => Change(Presentation with { HasBaseMap = value }); }
+
+        /// <summary>Whether the end product has the control descriptions that the courses place on the map.</summary>
+        public bool HasControlDescriptions { get => Presentation.HasControlDescriptions; set => Change(Presentation with { HasControlDescriptions = value }); }
+
+        /// <summary>Whether a print area larger than the page is cropped to it, and not divided into pages.</summary>
+        public bool CropsLargePrintArea { get => Presentation.CropsLargePrintArea; set => Change(Presentation with { CropsLargePrintArea = value }); }
+
+        /// <summary>Whether a page that is wider than it is tall is turned to portrait.</summary>
+        public bool TurnsWidePage { get => Presentation.TurnsWidePage; set => Change(Presentation with { TurnsWidePage = value }); }
+
+        // Select the choice of a radio button. One that another radio button unchecks selects nothing.
+        // isChecked: whether the radio button is checked.
+        // changed: the end product with the choice.
+        private void Select(bool isChecked, MapPresentation changed)
+        {
+            if (isChecked)
+                Change(changed);
+        }
+
+        // Change the end product, and show it in the map. A choice that does not go with that of a row above it becomes the first one of its row.
+        // changed: the end product with the change.
+        private void Change(MapPresentation changed)
+        {
+            if (changed.Medium == PresentationMedium.Display)
+                changed = changed with { Colorants = PresentationColorants.Rgb };
+            if (changed.Colorants != PresentationColorants.Cmyk)
+                changed = changed with { Rasterizer = PresentationRasterizer.Device };
+            if (changed != Presentation)
+                Show(changed);
+        }
+
+        // Show an end product in the dialog and in the map.
+        private void Show(MapPresentation presentation)
+        {
+            Presentation = presentation;
+            show(presentation);
+            OnPropertyChanged(string.Empty);
+            SaveCommand.NotifyCanExecuteChanged();
+            DeleteCommand.NotifyCanExecuteChanged();
+        }
+
+        // ===== The end products =====
+
+        /// <summary>
+        /// Goes on with the selected end product. Its former changes are gone.
+        /// </summary>
+        public void OpenSelected()
+        {
+            saved = presentations.Selected;
+            Show(saved);
+        }
+
+        /// <summary>
+        /// Goes on with a new end product of the user, a copy of the selected one, which the user can change and save.
+        /// </summary>
+        public void OpenCopy()
+        {
+            saved = null;
+            string name = MiscText.NewEndProductName;
+            for (int number = 2; IsNameUsed(name); ++number)
+                name = MiscText.NewEndProductName + " " + number;
+            Show(presentations.Selected with { Id = null, Name = name });
+        }
+
+        /// <summary>
+        /// Saves the end product, and selects it.
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanSave))]
+        private void Save()
+        {
+            MapPresentation named = IsOfTheUser ? Presentation with { Name = Name.Trim() } : Presentation;
+            presentations.Save(named, saved);
+            presentations.Selected = named;
+            KeepPresentations();
+            OpenSelected();
+        }
+
+        private bool CanSave => IsChanged && (!IsOfTheUser || (Name.Trim().Length > 0 && !IsNameUsed(Name)));
+
+        /// <summary>
+        /// Deletes an end product of the user and closes the dialog, or makes an end product of the application again as the application
+        /// has it, after a question.
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanDelete))]
+        private async Task Delete()
+        {
+            bool isOfTheUser = IsOfTheUser;
+            string message = isOfTheUser ? string.Format(MiscText.DeleteEndProductQuestion, saved!.Name) : MiscText.RestoreEndProductQuestion;
+            if (await AskAsync(message, MessageBoxButtons.YesNo, MessageBoxButton.No) != MessageBoxButton.Yes)
+                return;
+
+            presentations.Delete(saved!);
+            KeepPresentations();
+            OpenSelected();
+            if (isOfTheUser)
+                RequestClose?.Invoke();
+        }
+
+        // A new end product is not there to delete, and one of the application can be made again when the user has changed it.
+        private bool CanDelete => saved != null && (IsOfTheUser || IsChanged || presentations.IsSaved(saved));
+
+        /// <summary>
+        /// Asks what to do with the changes that the user has not saved, before the dialog closes or goes on with another end product.
+        /// Changes that the user does not save go from the map view too.
+        /// </summary>
+        /// <returns>False if the user goes on with the changes.</returns>
+        public async Task<bool> DecideOnChangesAsync()
+        {
+            if (!IsChanged)
+                return true;
+
+            MessageBoxButton answer = await AskAsync(MiscText.SaveEndProductQuestion, MessageBoxButtons.YesNoCancel, MessageBoxButton.Yes);
+            if (answer == MessageBoxButton.Yes && CanSave)
+                Save();
+            else if (answer == MessageBoxButton.No)
+                OpenSelected();
+            else
+                return false;
+            return true;
+        }
+
+        private static async Task<MessageBoxButton> AskAsync(string message, MessageBoxButtons buttons, MessageBoxButton defaultButton)
+        {
+            MessageBoxDialogViewModel question = new MessageBoxDialogViewModel { Message = message, Buttons = buttons, DefaultButton = defaultButton, Icon = MessageBoxIcon.Question };
+            await Services.DialogService.ShowDialogAsync(question);
+            return question.ChosenButton;
+        }
+
+        private void KeepPresentations()
+        {
+            presentations.WriteTo(UserSettings.Current);
+            UserSettings.Current.Save();
+        }
+
+        // Does another end product of the user have a name?
+        private bool IsNameUsed(string name)
+        {
+            return presentations.All.Any(other => other.Id == null && other.Key != saved?.Key && string.Equals(other.Name, name.Trim(), StringComparison.CurrentCultureIgnoreCase));
+        }
+    }
+}

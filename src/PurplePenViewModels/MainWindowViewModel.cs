@@ -287,7 +287,7 @@ namespace PurplePen.ViewModels
                 UpdateHighlight();
                 CoursePartBannerViewModel.UpdatePartBanner();
                 UpdatePrintArea();
-                UpdateScreenedView();
+                controller.UpdatePresentation();
                 UpdateTopology();
                 UpdateTopologyHighlight();
                 UpdateCustomSymbolText();
@@ -348,6 +348,7 @@ namespace PurplePen.ViewModels
                 controller.MapDisplay.MapIntensity = UserSettings.Current.MapIntensity;
                 controller.MapDisplay.AntiAlias = UserSettings.Current.MapHighQuality;
                 controller.ShowAllControls = UserSettings.Current.ViewAllControls;
+                ShowPresentation(endProductDialog?.Presentation ?? presentations.Selected);
                 ShowMapRectangle(MapDisplay.MapBounds);
             }
 
@@ -524,14 +525,6 @@ namespace PurplePen.ViewModels
                 MapDisplay.SetPrintArea(controller.GetCurrentPrintAreaRectangle(PrintAreaKind.OnePart));
         }
 
-        // Update the page of a screened map to the print area of the active course, and its depth reduction methods to those
-        // of the event.
-        void UpdateScreenedView()
-        {
-            if (controller != null && MapDisplay?.ScreenedView != null)
-                MapDisplay.ScreenedView = controller.GetScreenedView(MapDisplay.ScreenedView.TargetDevice);
-        }
-
         // Update the topology pane display.
         void UpdateTopology()
         {
@@ -541,7 +534,6 @@ namespace PurplePen.ViewModels
                 TopologyMapDisplay = new MapDisplay();
                 TopologyMapDisplay.SetMapFile(MapType.None, null);
                 TopologyMapDisplay.AntiAlias = true;
-                TopologyMapDisplay.Printing = false;
             }
 
             CourseLayout topologyCourseLayout = controller.GetTopologyLayout();

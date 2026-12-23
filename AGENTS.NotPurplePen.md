@@ -67,6 +67,7 @@ The installer carries `AvPurplePen`, the Avalonia application, and `PdfConverter
 - **The graphics targets.** `dev` has `Map_SkiaStd`, `Map_PDF` and the fork's `Map_Svg`. It does not have `Map_GDIPlus`, `Map_WPF`, `Map_D2D` and the iOS projects.
 - **The WinForms application.** The classes that `AGENTS.md` places in `PurplePen/`, for example `Controller` and `EventDB`, are in `src/PurplePenCore/`. A dialog that is ported to Avalonia is read from upstream: `git show upstream/master:src/PurplePen/<file>`.
 - **The constant `PORTING`.** No project of `dev` defines it, and no code of `dev` tests it. A command method has only the code of AvPurplePen.
+- **The owner of a dialog.** `DialogService` gives a new dialog the active window as its owner, and not the topmost dialog (`DialogService.GetActiveOwner`), because the dialog End Product stays open beside the main window and does not block it.
 - **The tests.** `PurplePen_Tests`, `Test_MapModel` and `PdfConverter.Tests` target `net10.0`, and `TestUtil.Skia` compares the images of all the tests.
 
 ## Commit messages

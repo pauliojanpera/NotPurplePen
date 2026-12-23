@@ -302,7 +302,7 @@ public partial class DescriptionViewer : UserControl
             RectangleF selectedRect = (renderer.LineBounds(Selection.FirstLine, Selection.LastLine));
             if (selectedRect.IntersectsWith(clipRectangle)) {
                 object selectionBrush = new object();
-                grTarget.CreateSolidBrush(selectionBrush, CmykColor.FromColor(System.Drawing.Color.Yellow));
+                grTarget.CreateSolidBrush(selectionBrush, RgbColor.FromColor(System.Drawing.Color.Yellow));
                 grTarget.FillRectangle(selectionBrush, selectedRect);
             }
         }

@@ -112,7 +112,7 @@ namespace PurplePen.Tests
             settings.CourseIds = new Id<Course>[1] { CourseId(1) };
             settings.Dpi = 200;
             settings.ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Jpeg;
-            settings.DontPrintBaseMap = true;
+            settings.Presentation = settings.Presentation with { HasBaseMap = false };
 
             Directory.CreateDirectory(settings.outputDirectory);
 
@@ -162,7 +162,7 @@ namespace PurplePen.Tests
             settings.ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Png;
             settings.WorldFile = true;
             settings.filePrefix = "BM";
-            settings.DontPrintBaseMap = true;
+            settings.Presentation = settings.Presentation with { HasBaseMap = false };
 
             Directory.CreateDirectory(settings.outputDirectory);
 

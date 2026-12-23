@@ -166,7 +166,7 @@ namespace Map_Skia.Tests
                 usePatternBitmaps = false,
                 renderTemplates = RenderTemplateOption.MapAndTemplates,
                 renderingMode = RenderingMode.Colorants,
-                coloringTechnique = ColoringTechnique.LaserPrinting,
+                inkSource = InksOfMaps.LaserPrinting,
                 colorantSeparationReceiver = capture,
             };
             int width = (int)Math.Round(Area.Width / SubsampleSize), height = (int)Math.Round(Area.Height / SubsampleSize);

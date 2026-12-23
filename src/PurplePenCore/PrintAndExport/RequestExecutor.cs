@@ -76,10 +76,17 @@ namespace PurplePen
             throw new NotSupportedException("The route " + Route.Id + " writes no files.");
         }
 
-        // A copy of the map display of the event, at full intensity, which the class of the route sets up for itself.
-        protected MapDisplay CloneMapDisplay()
+        // The end product of the request, from the present settings of the route and from the content.
+        // colors: an end product with the medium, the colorants and the rasterizer of the route.
+        protected MapPresentation CreatePresentation(MapPresentation colors)
         {
-            return Controller.MapDisplay.CloneToFullIntensity();
+            return colors with {
+                Id = null,
+                HasBaseMap = ContentSettings.BaseMap || !Route.Template.CourseChoices.HasFlag(CourseChoices.WithoutBaseMap),
+                HasControlDescriptions = ContentSettings.ControlDescriptions || !Route.Template.CourseChoices.HasFlag(CourseChoices.WithoutControlDescriptions),
+                CropsLargePrintArea = Settings.CropLargePrintArea ?? true,
+                TurnsWidePage = Settings.AutoRotate ?? false,
+            };
         }
 
         // The folder that the user selects. An event without a map file has the folder of the event file in place of that of the map file.

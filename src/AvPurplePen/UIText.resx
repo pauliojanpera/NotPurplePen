@@ -1818,14 +1818,29 @@
   <data name="MainFrame_mapQualityMenu_Text" xml:space="preserve">
     <value>Map _Quality</value>
   </data>
-  <data name="MainFrame_paletteColorOrderMenu_Text" xml:space="preserve">
-    <value>Palette Color Order</value>
+  <data name="MainFrame_endProductMenu_Text" xml:space="preserve">
+    <value>End Product</value>
   </data>
-  <data name="MainFrame_screenedLaserPrintingMenu_Text" xml:space="preserve">
+  <data name="MainFrame_editEndProductMenu_Text" xml:space="preserve">
+    <value>Edit End Product...</value>
+  </data>
+  <data name="MainFrame_newEndProductMenu_Text" xml:space="preserve">
+    <value>New End Product...</value>
+  </data>
+  <data name="EndProduct_display" xml:space="preserve">
+    <value>Display</value>
+  </data>
+  <data name="EndProduct_plate-printing" xml:space="preserve">
+    <value>Plate Printing</value>
+  </data>
+  <data name="EndProduct_screened-laser-printing" xml:space="preserve">
     <value>Screened Laser Printing</value>
   </data>
-  <data name="MainFrame_platePrintingMenu_Text" xml:space="preserve">
-    <value>Plate Printing</value>
+  <data name="EndProduct_published-image" xml:space="preserve">
+    <value>Publishing: JPEG</value>
+  </data>
+  <data name="EndProduct_published-pdf" xml:space="preserve">
+    <value>Publishing: PDF</value>
   </data>
   <data name="MainFrame_colorantsMenu_Text" xml:space="preserve">
     <value>Colorants</value>
@@ -4492,5 +4507,71 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   </data>
   <data name="IofColor_Mixture" xml:space="preserve">
     <value>{0} + {1}</value>
+  </data>
+  <data name="MapPresentationDialog_Text" xml:space="preserve">
+    <value>End Product: {0}</value>
+  </data>
+  <data name="MapPresentationDialog_nameLabel_Text" xml:space="preserve">
+    <value>Name:</value>
+  </data>
+  <data name="MapPresentationDialog_nameIsUsed" xml:space="preserve">
+    <value>Another end product has this name.</value>
+  </data>
+  <data name="MapPresentationDialog_mediumLabel_Text" xml:space="preserve">
+    <value>Medium:</value>
+  </data>
+  <data name="MapPresentationDialog_paperRadioButton_Text" xml:space="preserve">
+    <value>Paper</value>
+  </data>
+  <data name="MapPresentationDialog_displayRadioButton_Text" xml:space="preserve">
+    <value>Display</value>
+  </data>
+  <data name="MapPresentationDialog_colorantsLabel_Text" xml:space="preserve">
+    <value>Colorants:</value>
+  </data>
+  <data name="MapPresentationDialog_rgbRadioButton_Text" xml:space="preserve">
+    <value>RGB</value>
+  </data>
+  <data name="MapPresentationDialog_cmykRadioButton_Text" xml:space="preserve">
+    <value>CMYK</value>
+  </data>
+  <data name="MapPresentationDialog_spotColorsRadioButton_Text" xml:space="preserve">
+    <value>Spot colors</value>
+  </data>
+  <data name="MapPresentationDialog_rasterizerLabel_Text" xml:space="preserve">
+    <value>Rasterizing:</value>
+  </data>
+  <data name="MapPresentationDialog_deviceRadioButton_Text" xml:space="preserve">
+    <value>Device</value>
+  </data>
+  <data name="MapPresentationDialog_notPurplePenRadioButton_Text" xml:space="preserve">
+    <value>NotPurplePen</value>
+  </data>
+  <data name="MapPresentationDialog_contentLabel_Text" xml:space="preserve">
+    <value>Content:</value>
+  </data>
+  <data name="MapPresentationDialog_baseMapCheckBox_Text" xml:space="preserve">
+    <value>Base map</value>
+  </data>
+  <data name="MapPresentationDialog_controlDescriptionsCheckBox_Text" xml:space="preserve">
+    <value>Control descriptions</value>
+  </data>
+  <data name="MapPresentationDialog_pageLabel_Text" xml:space="preserve">
+    <value>Page:</value>
+  </data>
+  <data name="MapPresentationDialog_cropLargePrintAreaCheckBox_Text" xml:space="preserve">
+    <value>Crop a large print area to one page</value>
+  </data>
+  <data name="MapPresentationDialog_turnWidePageCheckBox_Text" xml:space="preserve">
+    <value>Turn a wide page to portrait</value>
+  </data>
+  <data name="MapPresentationDialog_saveButton_Text" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="MapPresentationDialog_deleteButton_Text" xml:space="preserve">
+    <value>Delete...</value>
+  </data>
+  <data name="MapPresentationDialog_restoreButton_Text" xml:space="preserve">
+    <value>Restore...</value>
   </data>
 </root>

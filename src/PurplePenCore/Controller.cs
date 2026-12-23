@@ -1465,7 +1465,7 @@ namespace PurplePen
 
             bool success = HandleExceptions(
                 delegate {
-                    CoursePrinting coursePrinter = new CoursePrinting(eventDB, symbolDB, this, mapDisplay.CloneToFullIntensity(), coursePrintSettings, GetCourseAppearance());
+                    CoursePrinting coursePrinter = new CoursePrinting(eventDB, symbolDB, this, mapDisplay, coursePrintSettings, GetCourseAppearance());
 
                     PrintManager printManager = new PrintManager(documentTitle, printingTarget, coursePrinter);
                     // Each course page supplies its own paper size, so the default paper size is never used. The
@@ -1486,10 +1486,8 @@ namespace PurplePen
 
             bool success = HandleExceptions(
                 delegate {
-                    MapDisplay clonedMapDisplay = mapDisplay.CloneToFullIntensity();
-
                     CourseAppearance courseAppearance = GetCourseAppearance();
-                    CoursePdf coursePdf = new CoursePdf(eventDB, symbolDB, this, clonedMapDisplay, coursePdfSettings, courseAppearance);
+                    CoursePdf coursePdf = new CoursePdf(eventDB, symbolDB, this, mapDisplay, coursePdfSettings, courseAppearance);
                     coursePdf.CreatePdfs();
                 },
                 MiscText.CannotCreatePdfs);
@@ -1498,19 +1496,16 @@ namespace PurplePen
         }
 
         // Draw the pages that CreateCoursePdfs would put into the PDF files onto a printing target instead, to preview them.
-        // printing: whether to draw the map as for printing; false for a print preview shown on screen.
         // Returns success or failure; any errors are already reported to the user.
-        public bool PrintCoursePdfPages(IPrintingTarget printingTarget, CoursePdfSettings coursePdfSettings, bool printing)
+        public bool PreviewCoursePdfPages(IPrintingTarget printingTarget, CoursePdfSettings coursePdfSettings)
         {
             SetOutputDirectory(coursePdfSettings);
 
             bool success = HandleExceptions(
                 delegate {
-                    MapDisplay clonedMapDisplay = mapDisplay.CloneToFullIntensity();
-
                     CourseAppearance courseAppearance = GetCourseAppearance();
-                    CoursePdf coursePdf = new CoursePdf(eventDB, symbolDB, this, clonedMapDisplay, coursePdfSettings, courseAppearance);
-                    coursePdf.PrintPdfPages(printingTarget, printing);
+                    CoursePdf coursePdf = new CoursePdf(eventDB, symbolDB, this, mapDisplay, coursePdfSettings, courseAppearance);
+                    coursePdf.DrawPreview(printingTarget);
                 },
                 MiscText.CannotCreatePdfs);
 
@@ -1522,7 +1517,7 @@ namespace PurplePen
         {
             SetOutputDirectory(coursePdfSettings);
 
-            CoursePdf coursePdf = new CoursePdf(eventDB, symbolDB, this, mapDisplay.CloneToFullIntensity(), coursePdfSettings, GetCourseAppearance());
+            CoursePdf coursePdf = new CoursePdf(eventDB, symbolDB, this, mapDisplay, coursePdfSettings, GetCourseAppearance());
             return coursePdf.OverwrittenFiles();
         }
 
@@ -1533,10 +1528,8 @@ namespace PurplePen
 
             bool success = HandleExceptions(
                 delegate {
-                    MapDisplay clonedMapDisplay = mapDisplay.CloneToFullIntensity();
-
                     CourseAppearance courseAppearance = GetCourseAppearance();
-                    CourseSvg courseSvg = new CourseSvg(eventDB, symbolDB, this, clonedMapDisplay, courseSvgSettings, courseAppearance);
+                    CourseSvg courseSvg = new CourseSvg(eventDB, symbolDB, this, mapDisplay, courseSvgSettings, courseAppearance);
                     courseSvg.CreateSvgs();
                 },
                 MiscText.CannotCreateSvgs);
@@ -1549,7 +1542,7 @@ namespace PurplePen
         {
             SetOutputDirectory(courseSvgSettings);
 
-            CourseSvg courseSvg = new CourseSvg(eventDB, symbolDB, this, mapDisplay.CloneToFullIntensity(), courseSvgSettings, GetCourseAppearance());
+            CourseSvg courseSvg = new CourseSvg(eventDB, symbolDB, this, mapDisplay, courseSvgSettings, GetCourseAppearance());
             return courseSvg.OverwrittenFiles();
         }
 
@@ -1712,7 +1705,7 @@ namespace PurplePen
 
             bool success = HandleExceptions(
                 delegate {
-                    BitmapCreation creation = new BitmapCreation(eventDB, symbolDB, this, mapDisplay.CloneToFullIntensity(), creationSettings, GetCourseAppearance());
+                    BitmapCreation creation = new BitmapCreation(eventDB, symbolDB, this, mapDisplay, creationSettings, GetCourseAppearance());
                     creation.CreateBitmaps();
                 },
                 MiscText.CannotCreateImageFiles);
@@ -1725,7 +1718,7 @@ namespace PurplePen
         {
             SetOutputDirectory(creationSettings);
 
-            BitmapCreation creation = new BitmapCreation(eventDB, symbolDB, this, mapDisplay.CloneToFullIntensity(), creationSettings, GetCourseAppearance());
+            BitmapCreation creation = new BitmapCreation(eventDB, symbolDB, this, mapDisplay, creationSettings, GetCourseAppearance());
             return creation.OverwrittenFiles();
         }
 
@@ -3657,12 +3650,40 @@ namespace PurplePen
             return eventDB.GetEvent().depthReductionMethods;
         }
 
-        // Get the screened view of the active course, or of its active part, for a target device. Its page is the print area,
-        // as in the TIFF export.
-        // targetDevice: the target device.
-        public ScreenedView GetScreenedView(DeviceProfile targetDevice)
+        // The end product that the map view shows.
+        public MapPresentation Presentation
         {
-            return new ScreenedView(targetDevice, GetCurrentPrintAreaRectangle(PrintAreaKind.OnePart), selectionMgr.ActiveCourseView.ScaleRatio, GetDepthReductionMethods());
+            get { return mapDisplay.Drawing.Presentation; }
+        }
+
+        // Show an end product in the map view. When NotPurplePen makes its dots, the map view shows the bits that a device gets of
+        // the print area of the active course, or of its active part, as in the TIFF export.
+        // presentation: the end product.
+        // targetDevice: the device.
+        public void ShowPresentation(MapPresentation presentation, DeviceProfile targetDevice)
+        {
+            ScreenedView screenedView = null;
+            if (presentation.Rasterizer == PresentationRasterizer.NotPurplePen) {
+                RectangleF page = GetCurrentPrintAreaRectangle(PrintAreaKind.OnePart);
+                screenedView = new ScreenedView(targetDevice, page, selectionMgr.ActiveCourseView.ScaleRatio, presentation.IsTurned(page), GetDepthReductionMethods());
+            }
+
+            bool changesDescriptions = presentation.HasControlDescriptions != Presentation.HasControlDescriptions;
+            mapDisplay.Drawing = new PresentationDrawing(presentation, DrawingTarget.Raster, screenedView);
+            if (changesDescriptions) {
+                if (currentMode is AddDescriptionMode)
+                    CancelMode();
+                ForceChangeUpdate(true);
+            }
+        }
+
+        // Update the page and the depth reduction methods of an end product whose bits the map view shows, after a change of the
+        // event or of the active course.
+        public void UpdatePresentation()
+        {
+            PresentationDrawing drawing = mapDisplay.Drawing;
+            if (drawing.ScreenedView != null)
+                ShowPresentation(drawing.Presentation, drawing.ScreenedView.TargetDevice);
         }
 
         // Change the depth reduction methods of the event, as one change that can be undone.

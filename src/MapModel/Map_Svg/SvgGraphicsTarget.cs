@@ -689,7 +689,7 @@ namespace PurplePen.MapModel
         }
 
         // Create a solid brush under a key, its color at the current intensity (D-10, D-11).
-        public void CreateSolidBrush(object key, CmykColor color)
+        public void CreateSolidBrush(object key, PaintColor color)
         {
             AddBrush(key, new SvgBrush(AtIntensity(color)), nameof(CreateSolidBrush));
         }
@@ -727,7 +727,7 @@ namespace PurplePen.MapModel
         }
 
         // Create a pen of a color at the current intensity, under a key (D-5, D-11).
-        public void CreatePen(object key, CmykColor color, float width, LineCapMode caps, LineJoinMode join, float miterLimit)
+        public void CreatePen(object key, PaintColor color, float width, LineCapMode caps, LineJoinMode join, float miterLimit)
         {
             AddPen(key, new SvgStyle(document.Paints.Paint("stroke", AtIntensity(color))), false, width, caps, join, miterLimit);
         }
@@ -1383,10 +1383,9 @@ namespace PurplePen.MapModel
             return path;
         }
 
-        // A color at the current intensity: below 1, its CMYK components scaled before conversion, as the Skia target
-        // does (D-11).
+        // A color at the current intensity, which moves it toward white before conversion, as the Skia target does (D-11).
         // color: the color at full intensity.
-        internal CmykColor AtIntensity(CmykColor color)
+        internal PaintColor AtIntensity(PaintColor color)
         {
             return color.AtIntensity(intensity);
         }

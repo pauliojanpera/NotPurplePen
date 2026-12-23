@@ -55,6 +55,17 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
+        /// Tells whether two colors differ by at most one level in each component, as the rounding of the shares of the colorants moves
+        /// them.
+        /// </summary>
+        /// <param name="color">A color.</param>
+        /// <param name="otherColor">The other color.</param>
+        public static bool IsWithinALevel(SKColor color, SKColor otherColor)
+        {
+            return Math.Abs(color.Red - otherColor.Red) <= 1 && Math.Abs(color.Green - otherColor.Green) <= 1 && Math.Abs(color.Blue - otherColor.Blue) <= 1;
+        }
+
+        /// <summary>
         /// Reads the colors of the fills and the strokes of a PDF whose colors are RGB, each once, in the order in which the pages draw them.
         /// </summary>
         /// <param name="path">The path of the PDF.</param>

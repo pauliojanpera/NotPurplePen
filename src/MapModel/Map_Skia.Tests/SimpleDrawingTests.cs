@@ -33,7 +33,7 @@ namespace Map_Skia.Tests
                     object fontKey = new object(), brushKey = new object();
 
                     grTarget.CreateFont(fontKey, "Cambria", 200, TextEffects.Italic);
-                    grTarget.CreateSolidBrush(brushKey, CmykColor.FromColor(Color.BlueViolet));
+                    grTarget.CreateSolidBrush(brushKey, RgbColor.FromColor(Color.BlueViolet));
                     grTarget.DrawText("Hellö", fontKey, brushKey, new PointF(100, 100));
 
                     SKCanvas canvas = ((Skia_GraphicsTarget)grTarget).Canvas;

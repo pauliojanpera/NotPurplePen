@@ -136,8 +136,8 @@ namespace PurplePen.ViewModels
                     VariationChoicesPerCourse = VariationChoicesPerCourse,
                     Count = Math.Max(1, Copies),
                     PauseAfterCourseOrPart = PausePrinting,
-                    // Index 0 = "Crop to a single page" -> CropLargePrintArea = true.
-                    CropLargePrintArea = MultiPageIndex == 0,
+                    // Index 0 = "Crop to a single page".
+                    Presentation = MapPresentation.PlatePrinting with { Id = null, CropsLargePrintArea = MultiPageIndex == 0 },
                     PrintMapExchangesOnOneMap = MergeParts,
                 };
             }
@@ -162,7 +162,7 @@ namespace PurplePen.ViewModels
 
                 Copies = Math.Max(1, value.Count);
                 PausePrinting = value.PauseAfterCourseOrPart;
-                MultiPageIndex = value.CropLargePrintArea ? 0 : 1;
+                MultiPageIndex = value.Presentation.CropsLargePrintArea ? 0 : 1;
                 MergeParts = value.PrintMapExchangesOnOneMap;
             }
         }

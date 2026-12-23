@@ -1804,22 +1804,17 @@ namespace PurplePen.MapModel
             }
         }
 
-        // Transform a given color value by the ColorMatrix, if any. 
-        public CmykColor TransformColor(CmykColor colorIn)
+        // Transform a color by the ColorMatrix, if any. The transformed color is the RGB value in which a display shows the color,
+        // transformed.
+        // color: the color.
+        internal PaintColor TransformColor(PaintColor color)
         {
             if (colorMatrix == null)
-                return colorIn;
-            else {
-                float redIn = colorIn.Red;
-                float greenIn = colorIn.Green;
-                float blueIn = colorIn.Blue;
+                return color;
 
-                float redOut = redIn * colorMatrix[0, 0] + greenIn * colorMatrix[1, 0] + blueIn * colorMatrix[2,0] + colorMatrix[4,0];
-                float greenOut = redIn * colorMatrix[0, 1] + greenIn * colorMatrix[1, 1] + blueIn * colorMatrix[2, 1] + colorMatrix[4, 1];
-                float blueOut = redIn * colorMatrix[0, 2] + greenIn * colorMatrix[1, 2] + blueIn * colorMatrix[2, 2] + colorMatrix[4, 2];
-
-                return CmykColor.FromRgb(redOut, greenOut, blueOut);
-            }
+            RgbColor rgb = color as RgbColor ?? DisplayColorConverter.ToRgb((CmykColor)color);
+            float Transform(int column) => rgb.Red * colorMatrix[0, column] + rgb.Green * colorMatrix[1, column] + rgb.Blue * colorMatrix[2, column] + colorMatrix[4, column];
+            return RgbColor.FromRgba(Transform(0), Transform(1), Transform(2), rgb.Alpha);
         }
 
         public SymColor AddColorAtIndex(int index, string name, short ocadId, float cyan, float magenta, float yellow, float black, bool overprint)
@@ -2433,10 +2428,10 @@ namespace PurplePen.MapModel
             }
         }
 
-        internal CmykColor HighlightColor = CmykColor.FromRgba(1, 0, 0, 1F);
-        internal CmykColor HighlightDimColor = CmykColor.FromRgba(1, 0, 0, 0.25F);
-        internal CmykColor HoleHighlightColor = CmykColor.FromRgba(1, 0.3333F, 0, 1F);
-        internal CmykColor HoleHighlightDimColor = CmykColor.FromRgba(1, 0.3333F, 0, 0.33F);
+        internal PaintColor HighlightColor = RgbColor.FromRgb(1, 0, 0);
+        internal PaintColor HighlightDimColor = RgbColor.FromRgba(1, 0, 0, 0.25F);
+        internal PaintColor HoleHighlightColor = RgbColor.FromRgb(1, 0.3333F, 0);
+        internal PaintColor HoleHighlightDimColor = RgbColor.FromRgba(1, 0.3333F, 0, 0.33F);
 
         // Get a cached reference to a pen for highlighting of the given width.
         internal object GetHighlightPen(IGraphicsTarget g, float width, LineJoinMode lineJoin, LineCapMode lineCap)
@@ -2635,7 +2630,7 @@ namespace PurplePen.MapModel
         internal void PrepareBoundsPen(IGraphicsTarget g, RenderOptions renderOpts)
         {
             if (renderOpts.showSymbolBounds && !g.HasPen(boundsPenKey))
-                GraphicsUtil.CreateSolidPen(g, boundsPenKey, CmykColor.FromRgba(1.0F, 0, 0, 0.392157F), renderOpts.minResolution, LineStyle.Mitered);
+                GraphicsUtil.CreateSolidPen(g, boundsPenKey, RgbColor.FromRgba(1, 0, 0, 0.392157F), renderOpts.minResolution, LineStyle.Mitered);
         }
 
         // Draw palette colors of the map that are consecutive in a palette stack, as the stack draws them (PaletteStack.Draw).
@@ -2697,14 +2692,15 @@ namespace PurplePen.MapModel
                                        Action throwOnCancel)
         {
             KeptPaletteSeparations kept = KeptSeparations();
+            IInkSource inkSource = renderOpts.inkSource ?? ((renderOpts.renderingMode == RenderingMode.Colorants) ? InksOfMaps.PlatePrinting : InksOfMaps.Display);
             foreach (SymColor color in drawnColors) {
                 PaletteSeparation separation = kept.Find(color);
                 if (separation == null)
                     continue;
 
                 List<Symbol> shownSymbols = renderOpts.showSymbolBounds ? new List<Symbol>() : null;
-                IReadOnlyList<InkComponent> inkComponents = (renderOpts.renderingMode == RenderingMode.Colorants) ? GetInkComponentsOfGroup(color, renderOpts) : noInkComponents;
-                TransparencyGroup group = new TransparencyGroup(color, color.GetColorValue(renderOpts.coloringTechnique), renderOpts.renderingMode, inkComponents, color.Opacity,
+                Ink ink = inkSource.GetInk(color);
+                TransparencyGroup group = new TransparencyGroup(color, ink, color.GetColorValue(ink), renderOpts.renderingMode, color.Opacity,
                                                                 TransparencyGroup.GetBlendMode(color, renderOpts.overprintMode),
                                                                 renderOpts.overprintMode == OverprintMode.ByPaletteColor && color.OverPrint, renderOpts.minResolution,
                                                                 renderOpts.usePatternBitmaps, renderOpts.patternsWithEachArea, renderOpts.useUnionForm,
@@ -2720,29 +2716,6 @@ namespace PurplePen.MapModel
                 if (throwOnCancel != null)
                     throwOnCancel();
             }
-        }
-
-        // The ink components of the transparency group of a palette color in the rendering mode PaletteColorOrder, which
-        // writes none.
-        private static readonly IReadOnlyList<InkComponent> noInkComponents = Array.AsReadOnly(new InkComponent[0]);
-
-        // The ink components that the transparency group of a palette color writes in the rendering mode Colorants
-        // (TransparencyGroup.InkComponents): those of its ink of the coloring technique of the drawing
-        // (RenderOptions.coloringTechnique), and when the technique is laser printing or the palette color has no ink
-        // of the technique, those of its ink of the CMYK process colorants of laser printing with the color matrix of
-        // the map, which is its CMYK value (SymColor.GetColorValue).
-        // color: the palette color.
-        // renderOpts: the render options of the drawing.
-        private static IReadOnlyList<InkComponent> GetInkComponentsOfGroup(SymColor color, RenderOptions renderOpts)
-        {
-            if (renderOpts.coloringTechnique != ColoringTechnique.LaserPrinting) {
-                Ink ink = color.GetInk(renderOpts.coloringTechnique);
-                if (ink != null)
-                    return ink.Components;
-            }
-
-            CmykColor cmyk = color.GetColorValue(ColoringTechnique.LaserPrinting);
-            return Ink.ComponentsOfCmyk(cmyk.Cyan, cmyk.Magenta, cmyk.Yellow, cmyk.Black);
         }
 
         // The palette color coverages of the symbols of a palette separation that the rectangle of a drawing can show, in
@@ -3457,19 +3430,17 @@ namespace PurplePen.MapModel
                                             // target without an encoding, draw each mode as PaletteColorOrder.
         public ICollection<Colorant> visibleColorants;  // the colorants whose colorant separations the rendering mode Colorants
                                                         // multiplies into the image, or null for all colorants.
-        // the coloring technique of the drawing, whose inks the drawing draws (SymColor.GetInk). In the rendering mode
-        // Colorants, each palette color is its ink of the technique, or its ink of the CMYK process colorants of laser
-        // printing with the color matrix of the map when the technique is laser printing or the palette color has no ink
-        // of the technique. With laser printing, the drawing has only the process colorants, and what is drawn beside
-        // the palette stack gives the shares of cyan, magenta and yellow as the complements of its red, green and blue,
-        // and no black (the process separations of the TIFF export). In the rendering mode PaletteColorOrder, each
-        // palette color is its ink of the display, or with laser printing the conversion of its CMYK value, as the
-        // reader of a PDF in CMYK shows it (SymColor.GetColorValue).
-        public ColoringTechnique coloringTechnique = ColoringTechnique.PlatePrinting;
+        // the source of the inks with which the drawing draws the palette colors, or null for the inks that the maps give: those of
+        // plate printing in the rendering mode Colorants, and those of the display in the rendering mode PaletteColorOrder
+        // (InksOfMaps). In the rendering mode PaletteColorOrder, an ink of laser printing is its CMYK value, which the graphics
+        // target converts, or writes as it is (Ink.ToPaintColor).
+        public IInkSource inkSource;
 
         // the receiver of the colorant separations of the rendering mode Colorants, which gets them with the context
         // layer, the topmost palette color of each pixel, in place of their composition into the surface, as the
-        // four-color route of the TIFF export takes them (IColorantSeparationReceiver), or null.
+        // four-color route of the TIFF export takes them (IColorantSeparationReceiver), or null. What is drawn beside the
+        // palette stack then gives the shares of cyan, magenta and yellow as the complements of its red, green and blue, and
+        // no black.
         public IColorantSeparationReceiver colorantSeparationReceiver;
 
         // These options allow drawing just some colors (layers) of the maps.

@@ -35,10 +35,8 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Drawing.Imaging;
 using System.Diagnostics;
 using PurplePen.MapModel;
-using ColorMatrix = PurplePen.MapModel.ColorMatrix;
 using PurplePen.Graphics2D;
 using System.IO;
 using System.Linq;
@@ -108,10 +106,8 @@ namespace PurplePen
         float mapIntensity = 1.0F;   // Intensity to display the map at.
         bool antialiased = false;        // anti-alias (high quality) the map display?
         OverprintMode overprintMode = OverprintMode.None; // the blend mode of the colors in the OCAD map (not the purple of the course on top).
-        RenderingMode renderingMode = RenderingMode.Colorants;  // the color configuration of the drawing (RenderingMode).
+        PresentationDrawing drawing = new PresentationDrawing(MapPresentation.PlatePrinting, DrawingTarget.Raster);  // the drawing of the end product.
         IReadOnlyCollection<Colorant> hiddenColorants = new Colorant[0];  // the colorants that the display does not show.
-        ColoringTechnique coloringTechnique = ColoringTechnique.PlatePrinting;  // the coloring technique of the drawing (RenderOptions.coloringTechnique).
-        ScreenedView screenedView;     // the screened view of the display for a target device, or null.
         bool showBounds = false;       // show symbols bounds (for testing)
 
         int? lowerPurpleMapLayer;      // If non-null, place the lower purple of the map just above this OCAD ID color.
@@ -179,19 +175,20 @@ namespace PurplePen
             disposed = true;
         }
 
-        // Clones this map display for the printing and the exports, and set the clone to full intensity, in the rendering
-        // mode Colorants with all the colorants, not screened. An output whose target does not compose by colorants sets the
-        // palette color order (CoursePdf, CourseSvg).
-        public MapDisplay CloneToFullIntensity()
+        // Clone this map display for an output of an end product, without the aids of the map view: at full intensity, in high
+        // quality and with all the colorants.
+        // presentation: the end product.
+        // target: what the clone draws into.
+        public MapDisplay CloneForOutput(MapPresentation presentation, DrawingTarget target)
         {
             MapDisplay newMapDisplay = (MapDisplay)MemberwiseClone();
 
             newMapDisplay.Changed = null;              // the subscribers show the original.
             newMapDisplay.dimmedBitmap = null;         // clones should not share dimmed bitmaps.
             newMapDisplay.mapIntensity = 1;
-            newMapDisplay.renderingMode = RenderingMode.Colorants;
+            newMapDisplay.antialiased = true;
             newMapDisplay.hiddenColorants = new Colorant[0];
-            newMapDisplay.screenedView = null;
+            newMapDisplay.drawing = new PresentationDrawing(presentation, target);
 
             return newMapDisplay;
         }
@@ -358,7 +355,7 @@ namespace PurplePen
         // top to bottom. None when the background map is no OCAD or Mapper map.
         public IReadOnlyList<SymColor> GetPaletteColorsOfMaps()
         {
-            KeptPaletteStack paletteStack = TakeDrawSnapshot().paletteStack;
+            KeptPaletteStack paletteStack = TakeDrawSnapshot(drawing).paletteStack;
             return paletteStack.Stack.Entries.Where(entry => entry.Kind == PaletteStackEntryKind.PaletteColor && entry.Map.Map != paletteStack.CourseMap)
                 .Select(entry => entry.Color).Reverse().ToList();
         }
@@ -449,7 +446,7 @@ namespace PurplePen
                 return null;
         }
 
-        // Anti-alias the map display?
+        // Is the map drawn in high quality, with smooth edges? A target without smooth edges does not take it (PresentationDrawing).
         public bool AntiAlias
         {
             get
@@ -482,18 +479,17 @@ namespace PurplePen
             }
         }
 
-        // The rendering mode of the drawing: Colorants, by default, or the palette color order, which draws each palette
-        // color as one color, its ink of the display. A target whose encoding does not compose by colorants draws the
-        // palette color order in either mode (RenderOptions.renderingMode).
-        public RenderingMode RenderingMode
+        // The drawing of the end product. By default, it is that of plate printing. One that draws alike, whose end product has another
+        // name, does not change what the map display shows.
+        public PresentationDrawing Drawing
         {
-            get { return renderingMode; }
+            get { return drawing; }
             set
             {
-                if (renderingMode != value) {
-                    renderingMode = value;
+                bool isAlike = (drawing == value);
+                drawing = value;
+                if (!isAlike)
                     RaiseChanged();
-                }
             }
         }
 
@@ -512,52 +508,25 @@ namespace PurplePen
             }
         }
 
-        // The coloring technique of the drawing, whose inks the drawing draws (RenderOptions.coloringTechnique). By
-        // default, it is plate printing. The process separations of the TIFF export are drawn with laser printing
-        // (ExportBitmap): each palette color is the process colorants of its CMYK value, and the images beside the
-        // palette stack give the shares of cyan, magenta and yellow as the complements of their red, green and blue, and
-        // no black. In the palette color order, laser printing draws the CMYK values in place of the inks of the display
-        // (CoursePdf).
-        public ColoringTechnique ColoringTechnique
-        {
-            get { return coloringTechnique; }
-            set
-            {
-                if (coloringTechnique != value) {
-                    coloringTechnique = value;
-                    RaiseChanged();
-                }
-            }
-        }
-
-        // Does the drawing show the inks of the display, and not those of a print?
-        private bool ShowsInksOfDisplay
-        {
-            get { return screenedView == null && renderingMode == RenderingMode.PaletteColorOrder && coloringTechnique != ColoringTechnique.LaserPrinting; }
-        }
-
-        // The conversion of the CMYK values of the drawing: that of the display when it shows the inks of the display, and
-        // otherwise that of the paper.
+        // The conversion of the CMYK values of the drawing.
         public IColorConverter ColorConverter
         {
-            get { return ShowsInksOfDisplay ? DisplayColorConverter.Instance : PaperColorConverter.Instance; }
+            get { return drawing.ColorConverter; }
         }
 
-        // The color in which the drawing shows a palette color of its maps on the paper, without its opacity. The rendering mode
-        // Colorants shows a palette color with a spot definition as the tints of its spot colorants, multiplied.
+        // The color in which the drawing shows a palette color of its maps on the paper, without its opacity. An ink of spot colorants
+        // shows as their tints, multiplied.
         // color: the palette color.
         public Color GetShownColor(SymColor color)
         {
-            if (ShowsInksOfDisplay) {
-                using (color.ContainingMap.Read())
-                    return color.ColorValue.ToDisplayColor(ColorConverter);
-            }
+            Ink ink;
+            using (color.ContainingMap.Read())
+                ink = drawing.InkSource.GetInk(color);
+            PaintColor paintColor = ink.ToPaintColor();
+            if (paintColor != null)
+                return paintColor.ToDisplayColor(ColorConverter);
 
-            bool showsSpotColorants = screenedView == null && renderingMode == RenderingMode.Colorants && coloringTechnique == ColoringTechnique.PlatePrinting;
-            if (!showsSpotColorants || !color.HasSpotDefinition)
-                return ColorConverter.ToColor(color.CmykColor);
-
-            return color.GetInk(ColoringTechnique.PlatePrinting).Components
+            return ink.Components
                 .Select(component => component.Colorant.GetTint(InkComponent.ToByte(component.Factor), ColorConverter))
                 .Aggregate(Color.White, (shown, tint) => Color.FromArgb(Colorant.MultiplyLight(shown.R, tint.R), Colorant.MultiplyLight(shown.G, tint.G), Colorant.MultiplyLight(shown.B, tint.B)));
         }
@@ -567,20 +536,6 @@ namespace PurplePen
         // The four-color route sets it (FourColorRoute).
         public IColorantSeparationReceiver ColorantSeparationReceiver { get; set; }
 
-        // The screened view of the display, which shows the bits that a target device gets, or null for a display that is
-        // not screened. The intensity, the antialiasing and the rendering mode of the display do not apply to it.
-        public ScreenedView ScreenedView
-        {
-            get { return screenedView; }
-            set
-            {
-                if (!object.Equals(screenedView, value)) {
-                    screenedView = value;
-                    RaiseChanged();
-                }
-            }
-        }
-
         // The colorants that the drawings of the map display can have: those of its palette stack in print (GetColorants),
         // and then the colorants of the display.
         public IReadOnlyList<Colorant> Colorants
@@ -588,15 +543,11 @@ namespace PurplePen
             get { return GetColorants(PaletteStack).Concat(Colorant.DisplayColorants).ToList().AsReadOnly(); }
         }
 
-        // Is a colorant in the drawing of the display, so that the drawing changes when the colorant is hidden
-        // (HiddenColorants)? The rendering mode Colorants has the colorants of print, the palette color order those of the
-        // display, and the screened view the process colorants of its target device.
+        // Is a colorant in the drawing, so that the drawing changes when the colorant is hidden (HiddenColorants)?
         // colorant: the colorant.
         public bool IsInDrawing(Colorant colorant)
         {
-            if (screenedView != null)
-                return screenedView.TargetDevice.Colorants.Contains(colorant);
-            return (renderingMode == RenderingMode.PaletteColorOrder) == (colorant.ColoringTechnique == ColoringTechnique.Display);
+            return drawing.HasColorant(colorant);
         }
 
         // The colorants of a palette stack in print: the process colorants, and then the spot colorants of its palette
@@ -631,14 +582,6 @@ namespace PurplePen
         }
 
 
-        // Are we printing?
-        public bool Printing { get; set; }
-
-        // Whether drawing for printing keeps the anti-aliasing of drawing for the screen: the map anti-aliased as
-        // AntiAlias says, and the course always. Off by default, so that printing turns anti-aliasing off. Printing
-        // still draws without pattern bitmaps, unless the target's pattern brushes are vectors.
-        public bool AntiAliasWhenPrinting { get; set; }
-
         // Whether area patterns and dashed lines are drawn as separate shapes on every target: each pattern glyph by glyph
         // and each hatching line by line, as printing draws them on a target whose pattern brushes are bitmaps, each area
         // with its own patterns, and each dashed line dash by dash. Off by default, so that a target whose pattern brushes
@@ -648,13 +591,6 @@ namespace PurplePen
         // Whether an encoding that has a union form writes each palette cutter as one fill under its union, for the
         // transparency flattening (RenderOptions.useUnionForm): the union form of the SVG export.
         public bool UseUnionForm { get; set; }
-
-        // Whether drawing turns anti-aliasing off because it is for printing: Printing is on and AntiAliasWhenPrinting
-        // is off.
-        private bool PrintingWithoutAntiAliasing
-        {
-            get { return Printing && !AntiAliasWhenPrinting; }
-        }
 
         // Anti-alias the map display?
         public bool ShowSymbolBounds
@@ -670,23 +606,6 @@ namespace PurplePen
                     RaiseChanged();
                 }
             }
-        }
-
-        // Get a color matrix from the current map intensity value. Can return null if intensity is 1.0.
-        ColorMatrix ComputeColorMatrix()
-        {
-            if (mapIntensity < 0.99F) {
-                float[][] colorMatrixElements = { 
-                           new float[] {(float)mapIntensity,  0,  0,  0, 0},
-                           new float[] {0,  (float)mapIntensity,  0,  0, 0},
-                           new float[] {0,  0,  (float)mapIntensity,  0, 0},
-                           new float[] {0,  0,  0,  1, 0},
-                           new float[] {(float) (1-mapIntensity), (float) (1-mapIntensity), (float) (1-mapIntensity), 0, 1}};
-                ColorMatrix colorMatrix = new ColorMatrix(colorMatrixElements);
-                return colorMatrix;
-            }
-            else
-                return null;            // full intensity.
         }
 
         // Computer the transform from coordinates of the bitmap to world coordinates
@@ -844,30 +763,31 @@ namespace PurplePen
 
 
         // Draw the bitmap map part.
-        // bitmap, dimmedBitmap: the bitmap map and its dimmed version (may be null), snapshotted by the caller.
-        void DrawBitmapMap(IGraphicsBitmap bitmap, IGraphicsBitmap dimmedBitmap, IGraphicsTarget grTarget, RectangleF visRect, float minResolution)
+        // snapshot: the fields the drawing draws from, with the bitmap map and its dimmed version (may be null).
+        void DrawBitmapMap(IGraphicsTarget grTarget, DrawSnapshot snapshot)
         {
             // Setup transform.
+            IGraphicsBitmap bitmap = snapshot.bitmap;
             grTarget.PushTransform(BitmapTransform(bitmap));
 
             // Setup drawing map and intensity.
-            BitmapScaling scalingMode = antialiased ? BitmapScaling.MediumQuality : BitmapScaling.NearestNeighbor;
+            BitmapScaling scalingMode = snapshot.scalesImagesSmoothly ? BitmapScaling.MediumQuality : BitmapScaling.NearestNeighbor;
             if (bitmap.PixelHeight * bitmap.PixelWidth > 50000000)
                 scalingMode = BitmapScaling.NearestNeighbor;            // Turn off high quality scaling for very large bitmaps.
 
             // Get source bitmap. Use the dimmed bitmap if there is one.
             IGraphicsBitmap sourceBitmap;
-            if (dimmedBitmap != null)
-                sourceBitmap = dimmedBitmap;
+            if (snapshot.dimmedBitmap != null)
+                sourceBitmap = snapshot.dimmedBitmap;
             else
                 sourceBitmap = bitmap;
 
             // Draw it.
             grTarget.DrawBitmap(sourceBitmap, new RectangleF(0, 0, bitmap.PixelWidth, bitmap.PixelHeight), scalingMode);
 
-            if (mapIntensity < 0.99 && sourceBitmap == bitmap) {
+            if (snapshot.mapIntensity < 0.99 && sourceBitmap == bitmap) {
                 // Dimming desired, but we don't have a dimmed bitmap. Use an alpha mask instead.
-                CmykColor dimmedWhite = CmykColor.FromCmyka(0, 0, 0, 0, 1-mapIntensity);
+                CmykColor dimmedWhite = CmykColor.FromCmyka(0, 0, 0, 0, 1 - snapshot.mapIntensity);
                 object brush = new object();
                 grTarget.CreateSolidBrush(brush, dimmedWhite);
                 grTarget.FillRectangle(brush, new RectangleF(0, 0, bitmap.PixelWidth, bitmap.PixelHeight));
@@ -942,8 +862,8 @@ namespace PurplePen
         // throwOnCancel: called now and then to throw if drawing is to stop, or null.
         public void Draw(IGraphicsTarget grTarget, MapDisplayLayer layer, RectangleF visRect, float minResolution, Action throwOnCancel)
         {
-            DrawSnapshot snapshot = TakeDrawSnapshot();
-            DrawLayer(grTarget, layer, snapshot, visRect, CreateRenderOptions(grTarget, minResolution, snapshot.paletteStack.Stack), throwOnCancel);
+            DrawSnapshot snapshot = TakeDrawSnapshot(drawing);
+            DrawLayer(grTarget, layer, snapshot, visRect, CreateRenderOptions(grTarget, minResolution, snapshot), throwOnCancel);
         }
 
         // Draw the map and course onto a graphics. A helper for the other two draw methods.
@@ -952,16 +872,16 @@ namespace PurplePen
         {
             if (throwOnCancel != null) { throwOnCancel(); }
 
-            ScreenedView screenedView = this.screenedView;  // Snapshot in case it changes on another thread while we are drawing.
-            if (screenedView != null)
-                screenedView.Draw(this, grTarget, visRect, minResolution, PaperColorConverter.Instance, throwOnCancel);
+            PresentationDrawing drawing = this.drawing;  // Snapshot in case it changes on another thread while we are drawing.
+            if (drawing.ScreenedView != null)
+                drawing.ScreenedView.Draw(this, grTarget, visRect, minResolution, drawing.ColorConverter, throwOnCancel);
             else
-                DrawPaletteStack(grTarget, visRect, minResolution, throwOnCancel);
+                DrawPaletteStack(grTarget, drawing, visRect, minResolution, throwOnCancel);
 
             if (throwOnCancel != null) { throwOnCancel(); }
             DrawPrintAreaOutline(grTarget, visRect);
 
-            if (screenedView == null && renderingMode == RenderingMode.PaletteColorOrder)
+            if (drawing.ScreenedView == null && drawing.RenderingMode == RenderingMode.PaletteColorOrder)
                 TakeOutHiddenDisplayColorants(grTarget, visRect);
         }
 
@@ -975,7 +895,7 @@ namespace PurplePen
                 return;
 
             object brush = new object();
-            grTarget.CreateSolidBrush(brush, new DisplayInkColor(CmykColor.FromRgb(light[0], light[1], light[2]), Ink.FromRgb("", light[0], light[1], light[2])));
+            grTarget.CreateSolidBrush(brush, RgbColor.FromRgb(light[0], light[1], light[2]));
             grTarget.PushAntiAliasing(false);
             grTarget.PushBlending(BlendMode.Darken);
             grTarget.FillRectangle(brush, visRect);
@@ -984,12 +904,12 @@ namespace PurplePen
         }
 
         // Draw the palette stack of the map and the course, with what they draw beside it, onto a graphics.
-        private void DrawPaletteStack(IGraphicsTarget grTarget, RectangleF visRect, float minResolution, Action throwOnCancel)
+        private void DrawPaletteStack(IGraphicsTarget grTarget, PresentationDrawing drawing, RectangleF visRect, float minResolution, Action throwOnCancel)
         {
             // Read the fields that the UI thread can change while we draw on a background thread once, so that every
             // layer draws the same maps from the same palette stack (see DrawSnapshot).
-            DrawSnapshot snapshot = TakeDrawSnapshot();
-            RenderOptions renderOptions = CreateRenderOptions(grTarget, minResolution, snapshot.paletteStack.Stack);
+            DrawSnapshot snapshot = TakeDrawSnapshot(drawing);
+            RenderOptions renderOptions = CreateRenderOptions(grTarget, minResolution, snapshot);
 
             // The layers are the slices of the palette stack, from the bottom up: first the background map up to the place
             // of the course, then the course's lower palette colors, and when the course has a place in the background map,
@@ -1031,14 +951,18 @@ namespace PurplePen
             public IGraphicsBitmap dimmedBitmap;
             public int? lowerPurpleMapLayer;
             public float mapIntensity;
+            public PresentationDrawing drawing;
+            public bool isHighQuality;
             public bool mapAntiAlias;
             public bool courseAntiAlias;
+            public bool scalesImagesSmoothly;
             public OverprintMode overprintMode;
             public KeptPaletteStack paletteStack;
         }
 
         // Read the fields a drawing draws from, for all of its layers, and get the palette stack made from them.
-        private DrawSnapshot TakeDrawSnapshot()
+        // drawing: the drawing of the end product, which the caller has read.
+        private DrawSnapshot TakeDrawSnapshot(PresentationDrawing drawing)
         {
             DrawSnapshot snapshot = new DrawSnapshot();
             snapshot.mapType = this.mapType;
@@ -1049,8 +973,11 @@ namespace PurplePen
             snapshot.dimmedBitmap = this.dimmedBitmap;
             snapshot.lowerPurpleMapLayer = this.lowerPurpleMapLayer;
             snapshot.mapIntensity = this.mapIntensity;
-            snapshot.mapAntiAlias = PrintingWithoutAntiAliasing ? false : antialiased;      // don't anti-alias on printer
-            snapshot.courseAntiAlias = !PrintingWithoutAntiAliasing;    // always anti-alias the course unless printing without anti-aliasing
+            snapshot.drawing = drawing;
+            snapshot.isHighQuality = this.antialiased;
+            snapshot.mapAntiAlias = drawing.IsAntiAliased && snapshot.isHighQuality;
+            snapshot.courseAntiAlias = drawing.IsAntiAliased;    // the course has smooth edges in each quality
+            snapshot.scalesImagesSmoothly = drawing.ScalesImagesSmoothly && snapshot.isHighQuality;
             snapshot.overprintMode = this.overprintMode;
             snapshot.paletteStack = GetPaletteStack(snapshot);
             return snapshot;
@@ -1061,7 +988,7 @@ namespace PurplePen
         // draw nothing.
         public bool HasLayersAboveCourse
         {
-            get { return TakeDrawSnapshot().paletteStack.PlaceOfCourse != null; }
+            get { return TakeDrawSnapshot(drawing).paletteStack.PlaceOfCourse != null; }
         }
 
         // The palette stack that the map display draws: one order of the palette colors of the background map, with the
@@ -1069,7 +996,7 @@ namespace PurplePen
         // places. The map display makes it once from the maps and from the settings, and makes it again when they change.
         public PaletteStack PaletteStack
         {
-            get { return TakeDrawSnapshot().paletteStack.Stack; }
+            get { return TakeDrawSnapshot(drawing).paletteStack.Stack; }
         }
 
         // The place of the course: the palette color of the background map that the course's lower palette colors are
@@ -1078,28 +1005,28 @@ namespace PurplePen
         // blending, when the background map is no OCAD or Mapper map, or when it has no palette color of that OCAD id.
         public SymColor PlaceOfCourse
         {
-            get { return TakeDrawSnapshot().paletteStack.PlaceOfCourse; }
+            get { return TakeDrawSnapshot(drawing).paletteStack.PlaceOfCourse; }
         }
 
         // The slice of the palette stack that a layer of the map display draws.
         // layer: the layer.
         public PaletteStackSlice GetSlice(MapDisplayLayer layer)
         {
-            return TakeDrawSnapshot().paletteStack.Slices[(int)layer];
+            return TakeDrawSnapshot(drawing).paletteStack.Slices[(int)layer];
         }
 
         // Create the options that every layer of the map and course is drawn with. Area patterns are drawn element by
         // element, each area drawing its own, and dashed lines dash by dash, when AreaPatternsAndDashesAsSeparateShapes
         // says so; otherwise area patterns are drawn with pattern brushes
         // for a target whose brushes are vectors, which draw them, hatchings among them, as well as drawing each element
-        // does, and in less; and for any other target with pattern bitmaps, unless printing or zoomed in far with
+        // does, and in less; and for the map view and the images with pattern bitmaps, unless zoomed in far with
         // anti-aliasing.
         // grTarget: the target drawn onto.
         // minResolution: the smallest distance worth drawing, in map coordinates.
-        // stack: the palette stack of the drawing, whose colorants the rendering mode Colorants shows unless they are
-        // hidden. The palette color order takes the hidden ones out of the finished drawing
+        // snapshot: the fields the drawing draws from. The rendering mode Colorants shows the colorants of its palette stack
+        // unless they are hidden. The palette color order takes the hidden ones out of the finished drawing
         // (TakeOutHiddenDisplayColorants).
-        private RenderOptions CreateRenderOptions(IGraphicsTarget grTarget, float minResolution, PaletteStack stack)
+        private RenderOptions CreateRenderOptions(IGraphicsTarget grTarget, float minResolution, DrawSnapshot snapshot)
         {
             RenderOptions renderOptions = new RenderOptions();
             renderOptions.minResolution = minResolution;
@@ -1108,9 +1035,9 @@ namespace PurplePen
                 renderOptions.usePatternBitmaps = false;
             else if (GraphicsUtil.PatternBrushesAreVectors(grTarget))
                 renderOptions.usePatternBitmaps = true;
-            else if (Printing)
-                renderOptions.usePatternBitmaps = false;   // don't use pattern bitmaps when printing, they cause some problems in some printer drivers and we want best quality.
-            else if (antialiased && minResolution < 0.007F)  // use pattern bitmaps unless high quality and zoomed in very far
+            else if (snapshot.drawing.Target != DrawingTarget.Raster)
+                renderOptions.usePatternBitmaps = false;   // the bitmaps of the patterns are too coarse for a printer.
+            else if (snapshot.isHighQuality && minResolution < 0.007F)  // use pattern bitmaps unless high quality and zoomed in very far
                 renderOptions.usePatternBitmaps = false;
             else
                 renderOptions.usePatternBitmaps = true;
@@ -1124,19 +1051,20 @@ namespace PurplePen
             renderOptions.showSymbolBounds = showBounds;
             renderOptions.renderTemplates = RenderTemplateOption.MapAndTemplates;
             renderOptions.overprintMode = overprintMode;
-            renderOptions.renderingMode = renderingMode;
-            renderOptions.coloringTechnique = coloringTechnique;
+            renderOptions.renderingMode = snapshot.drawing.RenderingMode;
+            renderOptions.inkSource = snapshot.drawing.InkSource;
             renderOptions.colorantSeparationReceiver = ColorantSeparationReceiver;
-            if (renderingMode == RenderingMode.Colorants && hiddenColorants.Count > 0) {
+            if (renderOptions.renderingMode == RenderingMode.Colorants && hiddenColorants.Count > 0) {
                 HashSet<Colorant> hidden = new HashSet<Colorant>(hiddenColorants);
-                renderOptions.visibleColorants = GetColorants(stack).Where(colorant => !hidden.Contains(colorant)).ToList();
+                renderOptions.visibleColorants = GetColorants(snapshot.paletteStack.Stack).Where(colorant => !hidden.Contains(colorant)).ToList();
             }
             return renderOptions;
         }
 
         // Draw one layer of the map and course, with the options of the drawing it belongs to: the slice of the palette
         // stack that the layer is. Each map of the stack is drawn with its settings (MakePaletteStack). A bitmap or a PDF as
-        // the background map is drawn beside the palette stack, at the bottom of the first layer.
+        // the background map is drawn beside the palette stack, at the bottom of the first layer. An end product without the
+        // base map has only the layers of the course.
         // grTarget: the target to draw onto.
         // layer: the layer to draw.
         // snapshot: the fields the drawing draws from, read once for all of its layers, with the palette stack.
@@ -1147,6 +1075,8 @@ namespace PurplePen
         {
             KeptPaletteStack paletteStack = snapshot.paletteStack;
             PaletteStackSlice slice = paletteStack.Slices[(int)layer];
+            if (!snapshot.drawing.Presentation.HasBaseMap && (layer == MapDisplayLayer.MapBelowCourse || layer == MapDisplayLayer.MapAboveCourse))
+                return;
 
             switch (layer) {
             case MapDisplayLayer.MapBelowCourse:
@@ -1154,7 +1084,7 @@ namespace PurplePen
                 if ((snapshot.mapType == MapType.Bitmap || snapshot.mapType == MapType.PDF) && snapshot.bitmap != null) {
                     grTarget.PushAntiAliasing(snapshot.mapAntiAlias);       // don't anti-alias on printer
                     ColorantComposition.DrawBeside(grTarget, renderOptions, null, null,
-                                              (target, cancel) => DrawBitmapMap(snapshot.bitmap, snapshot.dimmedBitmap, target, visRect, renderOptions.minResolution));
+                                              (target, cancel) => DrawBitmapMap(target, snapshot));
                     grTarget.PopAntiAliasing();
                 }
 
@@ -1222,7 +1152,7 @@ namespace PurplePen
         // colors; and the rest of the course, with the layout layer of the course map. Without a place of the course, the
         // first is the whole background map and the second the whole course map, and the other two are empty.
         // The background map is drawn with the intensity of the map display, its antialiasing and its overprint mode, and so
-        // are its templates; the course map is drawn antialiased unless printing without anti-aliasing, and blends its
+        // are its templates; the course map is drawn antialiased unless the target has sharp edges, and blends its
         // overprint colors with Darken in each overprint mode.
         // snapshot: the fields the drawing draws from.
         private static KeptPaletteStack MakePaletteStack(DrawSnapshot snapshot)
@@ -1370,7 +1300,7 @@ namespace PurplePen
             if (printArea.HasValue && !printArea.Value.Contains(visRect)) {
                 object printAreaOutline = new object();
 
-                grTargetCourses.CreateSolidBrush(printAreaOutline, CmykColor.FromCmyka(0, 0, 0, 1, 0.12F));
+                grTargetCourses.CreateSolidBrush(printAreaOutline, RgbColor.FromRgba(0, 0, 0, 0.12F));
                 if (printArea.Value.Top > visRect.Top) {
                     RectangleF draw = RectangleF.FromLTRB(visRect.Left, visRect.Top, visRect.Right, printArea.Value.Top);
                     grTargetCourses.FillRectangle(printAreaOutline, draw);

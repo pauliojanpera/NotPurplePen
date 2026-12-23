@@ -102,6 +102,9 @@ namespace PurplePenViewModels.Tests
         /// <summary>The messages of the dialogs that only tell something.</summary>
         public List<string> Messages { get; } = new List<string>();
 
+        /// <summary>The view models of the dialogs that do not wait for the user, in the order in which they were shown.</summary>
+        public List<object> OwnedDialogs { get; } = new List<object>();
+
         /// <summary>Finds a course by its name.</summary>
         /// <param name="name">The name.</param>
         public Id<Course> FindCourse(string name)
@@ -175,6 +178,7 @@ namespace PurplePenViewModels.Tests
 
         INonModalDialog<TViewModel> IDialogService.ShowOwnedDialog<TViewModel>(TViewModel viewModel, bool disableOwner)
         {
+            OwnedDialogs.Add(viewModel);
             return new OwnedDialog<TViewModel>(viewModel);
         }
 

@@ -851,7 +851,7 @@ namespace PurplePen.MapModel
         void CreatePens(IGraphicsTarget g, LineSymDefPens pens, bool highlight)
         {
             if (thickness > 0.0F && lineColor != null) {
-                CmykColor mainColorValue = highlight ? map.HighlightColor : lineColor.ColorValue;
+                PaintColor mainColorValue = highlight ? map.HighlightColor : lineColor.ColorValue;
 
                 if (!g.HasPen(pens.mainPen)) {
                     if (shortenInfo.shortenBeginning > 0 && shortenInfo.pointyEnds) {
@@ -871,7 +871,7 @@ namespace PurplePen.MapModel
             }
 
             if (secondLineColor != null && secondThickness > 0) {
-                CmykColor secondLineColorValue = highlight ? map.HighlightColor : secondLineColor.ColorValue;
+                PaintColor secondLineColorValue = highlight ? map.HighlightColor : secondLineColor.ColorValue;
 
                 if (!g.HasPen(pens.secondPen)) {
                     g.CreatePen(pens.secondPen, secondLineColorValue, secondThickness, secondLineCap, secondLineJoin, GraphicsUtil.MITER_LIMIT);
@@ -880,21 +880,21 @@ namespace PurplePen.MapModel
 
             if (isDoubleLine) {
                 if (doubleLines.doubleFillColor != null) {
-                    CmykColor doubleFillColorValue = highlight ? map.HighlightColor : doubleLines.doubleFillColor.ColorValue;
+                    PaintColor doubleFillColorValue = highlight ? map.HighlightColor : doubleLines.doubleFillColor.ColorValue;
 
                     if (!g.HasPen(pens.doubleFillPen)) {
                         GraphicsUtil.CreateSolidPen(g, pens.doubleFillPen, doubleFillColorValue, doubleLines.doubleThick, LineStyle.Mitered);
                     }
                 }
                 if (doubleLines.doubleLeftColor != null && doubleLines.doubleLeftWidth > 0.0F) {
-                    CmykColor doubleLeftColorValue = highlight ? map.HighlightColor : doubleLines.doubleLeftColor.ColorValue;
+                    PaintColor doubleLeftColorValue = highlight ? map.HighlightColor : doubleLines.doubleLeftColor.ColorValue;
 
                     if (!g.HasPen(pens.doubleLeftPen)) {
                         GraphicsUtil.CreateSolidPen(g, pens.doubleLeftPen, doubleLeftColorValue, doubleLines.doubleLeftWidth, LineStyle.FlatRounded);
                     }
                 }
                 if (doubleLines.doubleRightColor != null && doubleLines.doubleRightWidth > 0.0F) {
-                    CmykColor doubleRightColorValue = highlight ? map.HighlightColor : doubleLines.doubleRightColor.ColorValue;
+                    PaintColor doubleRightColorValue = highlight ? map.HighlightColor : doubleLines.doubleRightColor.ColorValue;
                     if (!g.HasPen(pens.doubleRightPen)) {
                         GraphicsUtil.CreateSolidPen(g, pens.doubleRightPen, doubleRightColorValue, doubleLines.doubleRightWidth, LineStyle.FlatRounded);
                     }

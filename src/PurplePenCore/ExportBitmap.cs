@@ -54,21 +54,15 @@ namespace PurplePen
     {
         private MapDisplay mapDisplay;
 
-        // Create an instance for displaying the given mapDisplay. This should be a clone, since it will be changed.
-        // The images are drawn in the rendering mode Colorants, with all the colorants.
+        // Create an instance that draws a map display, which is a clone for the output (MapDisplay.CloneForOutput).
         public ExportBitmap(MapDisplay mapDisplay)
         {
             this.mapDisplay = mapDisplay;
-            this.mapDisplay.AntiAlias = true;
-            this.mapDisplay.MapIntensity = 1.0F;
-            this.mapDisplay.Printing = false;
-            this.mapDisplay.RenderingMode = RenderingMode.Colorants;
-            this.mapDisplay.HiddenColorants = null;
         }
 
         // Create a bitmap file of the mapDisplay supplied at construction.
         // If mapperForWorldFile is not null and real world coords are defined, also create a world file.
-        public void CreateBitmap(string fileName, RectangleF rect, GraphicsBitmapFormat imageFormat, float dpi, CoordinateMapper mapperForWorldFile, float scaleRatio = 1.0F, bool autoRotate = false, int quality = 80)
+        public void CreateBitmap(string fileName, RectangleF rect, GraphicsBitmapFormat imageFormat, float dpi, CoordinateMapper mapperForWorldFile, float scaleRatio = 1.0F, int quality = 80)
         {
             float bitmapWidth, bitmapHeight; // size of the bitmap in pixels.
             int pixelWidth, pixelHeight; // bitmapWidth/Height, rounded up to integer.
@@ -80,7 +74,7 @@ namespace PurplePen
 
             // Landscape output is turned to portrait by drawing through a rotated transform into a
             // bitmap with swapped dimensions, rather than rotating the pixels after the fact.
-            bool rotate = autoRotate && bitmapWidth > bitmapHeight;
+            bool rotate = mapDisplay.Drawing.Presentation.IsTurned(rect);
 
             IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(rotate ? pixelHeight : pixelWidth, rotate ? pixelWidth : pixelHeight);
             bitmap.HorizontalResolution = dpi;
@@ -135,15 +129,14 @@ namespace PurplePen
         // which draws with laser printing. If mapperForWorldFile is not null and real world coords are defined, also create
         // a world file.
         // depthReductionMethods: the depth reduction methods of the export, or null for none.
-        public void CreateSeparatedTiff(string fileName, RectangleF rect, CoordinateMapper mapperForWorldFile, float scaleRatio = 1.0F, bool autoRotate = false,
+        public void CreateSeparatedTiff(string fileName, RectangleF rect, CoordinateMapper mapperForWorldFile, float scaleRatio = 1.0F,
                                         IDepthReductionMethodSource depthReductionMethods = null)
         {
-            string tooLarge = DescribeTooLargeTiff(rect, scaleRatio, autoRotate);
+            bool rotate = mapDisplay.Drawing.Presentation.IsTurned(rect);
+            string tooLarge = DescribeTooLargeTiff(rect, scaleRatio, rotate);
             if (tooLarge != null)
                 throw new ApplicationException(tooLarge);
 
-            // The map is turned a quarter turn clockwise to portrait on request.
-            bool rotate = autoRotate && rect.Width > rect.Height;
             Size size = FourColorRoute.GetPageSize(DeviceProfile.Default, rect, scaleRatio, rotate);
             FourColorRoute route = new FourColorRoute(mapDisplay, DeviceProfile.Default, rect, scaleRatio, rotate, depthReductionMethods);
             SeparatedTiffWriter tiff = new SeparatedTiffWriter(size.Width, size.Height);
@@ -170,10 +163,9 @@ namespace PurplePen
         // TIFF.
         // rect: the rectangle.
         // scaleRatio: the ratio of the print scale to the map scale.
-        // autoRotate: whether a page that is wider than it is tall is turned to portrait.
-        public static string DescribeTooLargeTiff(RectangleF rect, float scaleRatio, bool autoRotate)
+        // isTurned: whether the page is turned a quarter turn.
+        public static string DescribeTooLargeTiff(RectangleF rect, float scaleRatio, bool isTurned)
         {
-            bool isTurned = autoRotate && rect.Width > rect.Height;
             Size size = FourColorRoute.GetPageSize(DeviceProfile.Default, rect, scaleRatio, isTurned);
             if (IsTiffSizeTaken(size))
                 return null;

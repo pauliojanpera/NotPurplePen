@@ -356,14 +356,14 @@ namespace PurplePen.Graphics2D
 
         // Record creating a solid brush.
         // key: the caller's key for the brush.
-        // color: the brush color. Copied.
-        public void CreateSolidBrush(object key, CmykColor color)
+        // color: the brush color.
+        public void CreateSolidBrush(object key, PaintColor color)
         {
             CheckRecording();
             if (brushMap.ContainsKey(key))
                 throw new InvalidOperationException("Key already has a brush created for it");
 
-            RecordedSolidBrush brush = new RecordedSolidBrush(color.Clone());
+            RecordedSolidBrush brush = new RecordedSolidBrush(color);
             brushMap.Add(key, brush);
             Record(s => brush.CreateOn(s.Target));
         }
@@ -404,15 +404,15 @@ namespace PurplePen.Graphics2D
 
         // Record creating a pen with a solid color.
         // key: the caller's key for the pen.
-        // color: the pen color. Copied.
+        // color: the pen color.
         // width, caps, join, miterLimit: pen characteristics.
-        public void CreatePen(object key, CmykColor color, float width, LineCapMode caps, LineJoinMode join, float miterLimit)
+        public void CreatePen(object key, PaintColor color, float width, LineCapMode caps, LineJoinMode join, float miterLimit)
         {
             CheckRecording();
             if (penMap.ContainsKey(key))
                 throw new InvalidOperationException("Key already has a pen created for it");
 
-            RecordedPen pen = new RecordedPen(color.Clone(), null, width, caps, join, miterLimit);
+            RecordedPen pen = new RecordedPen(color, null, width, caps, join, miterLimit);
             penMap.Add(key, pen);
             Record(s => pen.CreateOn(s.Target));
         }
@@ -747,10 +747,10 @@ namespace PurplePen.Graphics2D
         // A recorded solid brush.
         private sealed class RecordedSolidBrush : RecordedBrush
         {
-            private readonly CmykColor color;
+            private readonly PaintColor color;
 
-            // Create a recorded solid brush. color must already be a private copy.
-            public RecordedSolidBrush(CmykColor color)
+            // Create a recorded solid brush.
+            public RecordedSolidBrush(PaintColor color)
             {
                 this.color = color;
             }
@@ -800,15 +800,15 @@ namespace PurplePen.Graphics2D
         // A recorded pen. The object itself is the pen key on the playback target.
         private sealed class RecordedPen
         {
-            private readonly CmykColor color;      // null if the pen is based on a brush.
+            private readonly PaintColor color;     // null if the pen is based on a brush.
             private readonly RecordedBrush brush;  // null if the pen is based on a color.
             private readonly float width;
             private readonly LineCapMode caps;
             private readonly LineJoinMode join;
             private readonly float miterLimit;
 
-            // Create a recorded pen. Exactly one of color and brush is non-null. color must already be a private copy.
-            public RecordedPen(CmykColor color, RecordedBrush brush, float width, LineCapMode caps, LineJoinMode join, float miterLimit)
+            // Create a recorded pen. Exactly one of color and brush is non-null.
+            public RecordedPen(PaintColor color, RecordedBrush brush, float width, LineCapMode caps, LineJoinMode join, float miterLimit)
             {
                 this.color = color;
                 this.brush = brush;

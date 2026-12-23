@@ -58,31 +58,24 @@ namespace PurplePen
         private CoursePrintSettings coursePrintSettings;
         private EventDB eventDB;
         private SymbolDB symbolDB;
-        private MapDisplay mapDisplay;
         private CourseAppearance appearance;
         private readonly CoursePageDrawing pageDrawing;
 
-        // mapDisplay is a MapDisplay that contains the correct map. All other features of the map display need to be customized.
+        // mapDisplay is a MapDisplay that contains the correct map.
         public CoursePrinting(EventDB eventDB, SymbolDB symbolDB, Controller controller, MapDisplay mapDisplay, CoursePrintSettings coursePrintSettings, CourseAppearance appearance)
         {
             this.eventDB = eventDB;
             this.symbolDB = symbolDB;
             this.controller = controller;
-            this.mapDisplay = mapDisplay;
             this.coursePrintSettings = coursePrintSettings;
             this.appearance = appearance;
-
-            // Set default features for printing.
-            mapDisplay.MapIntensity = 1.0F;
-            mapDisplay.AntiAlias = false;
-            mapDisplay.Printing = true;
-            pageDrawing = new CoursePageDrawing(eventDB, symbolDB, mapDisplay, appearance, renderDescriptions: true);
+            pageDrawing = new CoursePageDrawing(eventDB, symbolDB, mapDisplay.CloneForOutput(coursePrintSettings.Presentation, DrawingTarget.PrinterRaster), appearance);
         }
 
         // Layout all the pages, return the total number of pages.
         public int LayoutPages(PrintingPaperSizeWithMargins defaultPaperSizeWithMargins)
         {
-            CoursePageLayout pageLayout = new CoursePageLayout(eventDB, symbolDB, controller, appearance, coursePrintSettings.CropLargePrintArea);
+            CoursePageLayout pageLayout = new CoursePageLayout(eventDB, symbolDB, controller, appearance, coursePrintSettings.Presentation.CropsLargePrintArea);
             IEnumerable<CourseDesignator> courseDesignators = QueryEvent.EnumerateCourseDesignators(eventDB, coursePrintSettings.CourseIds, coursePrintSettings.VariationChoicesPerCourse, !coursePrintSettings.PrintMapExchangesOnOneMap);
             List<CoursePage> layoutPages = pageLayout.LayoutPages(courseDesignators);
 

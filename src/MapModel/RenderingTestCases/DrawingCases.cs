@@ -34,15 +34,15 @@ namespace RenderingTestCases
             grTarget.PushAntiAliasing(true);
 
             object penKey1 = new object();
-            grTarget.CreatePen(penKey1, CmykColor.FromColor(Color.DarkBlue), 20, LineCapMode.Flat, LineJoinMode.Bevel, 1);
+            grTarget.CreatePen(penKey1, RgbColor.FromColor(Color.DarkBlue), 20, LineCapMode.Flat, LineJoinMode.Bevel, 1);
             grTarget.DrawLine(penKey1, new PointF(100, 100), new PointF(600, 150));
 
             object penKey2 = new object();
-            grTarget.CreatePen(penKey2, CmykColor.FromColor(Color.LightBlue), 40, LineCapMode.Round, LineJoinMode.Round, 1);
+            grTarget.CreatePen(penKey2, RgbColor.FromColor(Color.LightBlue), 40, LineCapMode.Round, LineJoinMode.Round, 1);
             grTarget.DrawLine(penKey2, new PointF(100, 200), new PointF(600, 250));
 
             object penKey3 = new object();
-            grTarget.CreatePen(penKey3, CmykColor.FromColor(Color.IndianRed), 80, LineCapMode.Square, LineJoinMode.Miter, 2);
+            grTarget.CreatePen(penKey3, RgbColor.FromColor(Color.IndianRed), 80, LineCapMode.Square, LineJoinMode.Miter, 2);
             grTarget.DrawLine(penKey3, new PointF(100, 300), new PointF(600, 350));
 
             grTarget.DrawPolyline(penKey1, new PointF[]
@@ -70,14 +70,14 @@ namespace RenderingTestCases
         private static void DrawComplexLines(IGraphicsTarget grTarget)
         {
             object penKey1 = new object();
-            grTarget.CreatePen(penKey1, CmykColor.FromColor(Color.DarkBlue), 20, LineCapMode.Round, LineJoinMode.Round, 1);
+            grTarget.CreatePen(penKey1, RgbColor.FromColor(Color.DarkBlue), 20, LineCapMode.Round, LineJoinMode.Round, 1);
 
             grTarget.DrawRectangle(penKey1, RectangleF.FromLTRB(100, 200, 600, 400));
             grTarget.DrawEllipse(penKey1, new PointF(350, 550), 250, 70);
             grTarget.DrawArc(penKey1, new PointF(500, 850), 150, 30, 200);
 
             object penKey2 = new object();
-            grTarget.CreatePen(penKey2, CmykColor.FromColor(Color.IndianRed), 3, LineCapMode.Round, LineJoinMode.Round, 1);
+            grTarget.CreatePen(penKey2, RgbColor.FromColor(Color.IndianRed), 3, LineCapMode.Round, LineJoinMode.Round, 1);
             grTarget.DrawRectangle(penKey2, RectangleF.FromLTRB(100, 800, 600, 1000));
         }
 
@@ -85,13 +85,13 @@ namespace RenderingTestCases
         private static void DrawFillAreas(IGraphicsTarget grTarget)
         {
             object brushKey1 = new object();
-            grTarget.CreateSolidBrush(brushKey1, CmykColor.FromRgb(0, 0, 1));
+            grTarget.CreateSolidBrush(brushKey1, RgbColor.FromRgb(0, 0, 1));
 
             grTarget.FillRectangle(brushKey1, RectangleF.FromLTRB(100, 200, 600, 400));
             grTarget.FillEllipse(brushKey1, new PointF(350, 550), 250, 70);
 
             object brushKey2 = new object();
-            grTarget.CreateSolidBrush(brushKey2, CmykColor.FromRgb(0.5F, 0, 0));
+            grTarget.CreateSolidBrush(brushKey2, RgbColor.FromRgb(0.5F, 0, 0));
             grTarget.FillPolygon(brushKey2, new PointF[]
                 { new PointF(100,1000), new PointF(200, 800), new PointF(300, 1000), new PointF(100, 850), new PointF(300,850) },
                 AreaFillMode.Alternate);
@@ -109,7 +109,7 @@ namespace RenderingTestCases
             grTarget.PushTransform(mat);
 
             object penKey1 = new object(), pathKey1 = new object();
-            grTarget.CreatePen(penKey1, CmykColor.FromColor(Color.Red), 7.0F, LineCapMode.Flat, LineJoinMode.Miter, 5F);
+            grTarget.CreatePen(penKey1, RgbColor.FromColor(Color.Red), 7.0F, LineCapMode.Flat, LineJoinMode.Miter, 5F);
             grTarget.CreatePath(pathKey1, new List<GraphicsPathPart> {
                      new GraphicsPathPart(GraphicsPathPartKind.Start, new PointF[1] {new PointF(-70, -70)}),
                      new GraphicsPathPart(GraphicsPathPartKind.Lines,  new PointF[] { new PointF(-10, 50), new PointF(20, 50), new PointF(70, -90) }),
@@ -120,7 +120,7 @@ namespace RenderingTestCases
             grTarget.DrawPath(penKey1, pathKey1);
 
             object penKey2 = new object(), pathKey2 = new object();
-            grTarget.CreatePen(penKey2, CmykColor.FromColor(Color.Green), 3.0F, LineCapMode.Round, LineJoinMode.Round, 5F);
+            grTarget.CreatePen(penKey2, RgbColor.FromColor(Color.Green), 3.0F, LineCapMode.Round, LineJoinMode.Round, 5F);
             grTarget.CreatePath(pathKey2, new List<GraphicsPathPart> {
                      new GraphicsPathPart(GraphicsPathPartKind.Start, new PointF[1] {new PointF(-70, -70)}),
                      new GraphicsPathPart(GraphicsPathPartKind.Beziers,  new PointF[] { new PointF(-10, 50), new PointF(20, 50), new PointF(70, -90) }),
@@ -135,7 +135,7 @@ namespace RenderingTestCases
             grTarget.PushTransform(mat);
 
             object brushKey3 = new object(), pathKey3 = new object();
-            grTarget.CreateSolidBrush(brushKey3, CmykColor.FromColor(Color.IndianRed));
+            grTarget.CreateSolidBrush(brushKey3, RgbColor.FromColor(Color.IndianRed));
             grTarget.CreatePath(pathKey3, new List<GraphicsPathPart> {
                      new GraphicsPathPart(GraphicsPathPartKind.Start, new PointF[1] {new PointF(-70, -70)}),
                      new GraphicsPathPart(GraphicsPathPartKind.Beziers,  new PointF[] { new PointF(-10, 50), new PointF(20, 50), new PointF(70, -90) }),
@@ -161,10 +161,10 @@ namespace RenderingTestCases
 
             grTarget.PushClip(pathKey);
 
-            grTarget.CreateSolidBrush(brushKey, CmykColor.FromColor(Color.Red));
+            grTarget.CreateSolidBrush(brushKey, RgbColor.FromColor(Color.Red));
             grTarget.FillRectangle(brushKey, new RectangleF(-100, -100, 200, 200));
 
-            grTarget.CreatePen(penKey, CmykColor.FromColor(Color.Green), 15.0F, LineCapMode.Flat, LineJoinMode.Bevel, 5F);
+            grTarget.CreatePen(penKey, RgbColor.FromColor(Color.Green), 15.0F, LineCapMode.Flat, LineJoinMode.Bevel, 5F);
             grTarget.DrawEllipse(penKey, new PointF(0, 0), 40, 50);
 
             grTarget.PopClip();
@@ -178,7 +178,7 @@ namespace RenderingTestCases
             object fontKey = new object(), brushKey = new object();
 
             grTarget.CreateFont(fontKey, "Cambria", 90, TextEffects.Italic);
-            grTarget.CreateSolidBrush(brushKey, CmykColor.FromColor(Color.BlueViolet));
+            grTarget.CreateSolidBrush(brushKey, RgbColor.FromColor(Color.BlueViolet));
             grTarget.DrawText("Hello", fontKey, brushKey, new PointF(100, 100));
 
             Matrix mat = new Matrix();
@@ -189,7 +189,7 @@ namespace RenderingTestCases
 
             object fontKey2 = new object(), penKey2 = new object();
             grTarget.CreateFont(fontKey2, "Times New Roman", 170, TextEffects.Bold | TextEffects.Italic);
-            grTarget.CreatePen(penKey2, CmykColor.FromColor(Color.Crimson), 1, LineCapMode.Round, LineJoinMode.Round, 2);
+            grTarget.CreatePen(penKey2, RgbColor.FromColor(Color.Crimson), 1, LineCapMode.Round, LineJoinMode.Round, 2);
             grTarget.DrawTextOutline("Hi There", fontKey2, penKey2, new PointF(100, 500));
         }
 
@@ -231,14 +231,14 @@ namespace RenderingTestCases
             IBrushTarget brushTarget = grTarget.CreatePatternBrush(new SizeF(30, 20), angle, 60, 60);
 
             object pen = new object();
-            brushTarget.CreatePen(pen, CmykColor.FromRgb(1, 0, 0), 1.5F, LineCapMode.Round, LineJoinMode.Round, 5F);
+            brushTarget.CreatePen(pen, RgbColor.FromRgb(1, 0, 0), 1.5F, LineCapMode.Round, LineJoinMode.Round, 5F);
             brushTarget.DrawLine(pen, new PointF(-15, -10), new PointF(3, 10));
             pen = new object();
-            brushTarget.CreatePen(pen, CmykColor.FromRgb(0, 1, 0), 3.0F, LineCapMode.Round, LineJoinMode.Round, 5F);
+            brushTarget.CreatePen(pen, RgbColor.FromRgb(0, 1, 0), 3.0F, LineCapMode.Round, LineJoinMode.Round, 5F);
             brushTarget.DrawLine(pen, new PointF(3, 10), new PointF(15, -10));
 
             pen = new object();
-            brushTarget.CreatePen(pen, CmykColor.FromRgb(0, 0, 1), 3F, LineCapMode.Round, LineJoinMode.Round, 5F);
+            brushTarget.CreatePen(pen, RgbColor.FromRgb(0, 0, 1), 3F, LineCapMode.Round, LineJoinMode.Round, 5F);
             brushTarget.DrawEllipse(pen, new PointF(1, -2), 5, 4);
 
             object brush = new object();
@@ -247,7 +247,7 @@ namespace RenderingTestCases
             grTarget.FillPolygon(brush, new PointF[] { new PointF(-50, -60), new PointF(0, 30), new PointF(50, -60), new PointF(-50, 20), new PointF(50, 20) }, AreaFillMode.Winding);
 
             object pen2 = new object();
-            grTarget.CreatePen(pen2, CmykColor.FromRgb(0, 0, 0), 0.5F, LineCapMode.Flat, LineJoinMode.Round, 5F);
+            grTarget.CreatePen(pen2, RgbColor.FromRgb(0, 0, 0), 0.5F, LineCapMode.Flat, LineJoinMode.Round, 5F);
             grTarget.DrawLine(pen2, new PointF(-30, -30), new PointF(30, 30));
             grTarget.DrawLine(pen2, new PointF(30, -30), new PointF(-30, 30));
         }
@@ -273,10 +273,10 @@ namespace RenderingTestCases
             const float LinePenWidth = 20;
 
             object penBlue = new object(), penGreen = new object(), penYellow = new object(), penBlack = new object(), penPurple = new object();
-            grTarget.CreatePen(penBlue, CmykColor.FromColor(Color.Blue), LinePenWidth, LineCapMode.Round, LineJoinMode.Miter, 5);
-            grTarget.CreatePen(penGreen, CmykColor.FromColor(Color.Green), LinePenWidth, LineCapMode.Round, LineJoinMode.Miter, 5);
-            grTarget.CreatePen(penYellow, CmykColor.FromColor(Color.Yellow), LinePenWidth, LineCapMode.Round, LineJoinMode.Miter, 5);
-            grTarget.CreatePen(penBlack, CmykColor.FromColor(Color.Black), LinePenWidth, LineCapMode.Round, LineJoinMode.Miter, 5);
+            grTarget.CreatePen(penBlue, RgbColor.FromColor(Color.Blue), LinePenWidth, LineCapMode.Round, LineJoinMode.Miter, 5);
+            grTarget.CreatePen(penGreen, RgbColor.FromColor(Color.Green), LinePenWidth, LineCapMode.Round, LineJoinMode.Miter, 5);
+            grTarget.CreatePen(penYellow, RgbColor.FromColor(Color.Yellow), LinePenWidth, LineCapMode.Round, LineJoinMode.Miter, 5);
+            grTarget.CreatePen(penBlack, RgbColor.FromColor(Color.Black), LinePenWidth, LineCapMode.Round, LineJoinMode.Miter, 5);
             grTarget.CreatePen(penPurple, CmykColor.FromCmyk(0.1F, 0.9F, 0, 0.1F), circlePenWidth, LineCapMode.Round, LineJoinMode.Miter, 5);
 
             grTarget.DrawLine(penBlue, new PointF(-lineHalfLength, 60), new PointF(lineHalfLength, 60));

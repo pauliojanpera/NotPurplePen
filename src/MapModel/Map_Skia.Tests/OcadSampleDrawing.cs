@@ -76,7 +76,7 @@ namespace Map_Skia.Tests
                 FillEllipse(brushKey, center, radiusX, radiusY);
             }
 
-            void IGraphicsTarget.CreatePen(object key, CmykColor color, float width, LineCapMode caps, LineJoinMode join, float miterLimit)
+            void IGraphicsTarget.CreatePen(object key, PaintColor color, float width, LineCapMode caps, LineJoinMode join, float miterLimit)
             {
                 penWidths[key] = width;
                 CreatePen(key, color, width, caps, join, miterLimit);

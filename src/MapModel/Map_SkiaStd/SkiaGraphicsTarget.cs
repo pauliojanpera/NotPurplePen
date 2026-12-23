@@ -149,17 +149,17 @@ namespace PurplePen.MapModel
 
         // Convert a color as the target converts the colors of its brushes and pens: with the intensity and the color
         // converter of the target.
-        // cmykColor: the color.
-        internal SKColor ConvertColor(CmykColor cmykColor)
+        // color: the color.
+        internal SKColor ConvertColor(PaintColor color)
         {
-            return ConvertColorAtFullIntensity(cmykColor.AtIntensity(intensity));
+            return ConvertColorAtFullIntensity(color.AtIntensity(intensity));
         }
 
         // Convert a color with the color converter of the target, without its intensity.
-        // cmykColor: the color.
-        internal SKColor ConvertColorAtFullIntensity(CmykColor cmykColor)
+        // color: the color.
+        internal SKColor ConvertColorAtFullIntensity(PaintColor color)
         {
-            return ToSkColor(cmykColor.ToDisplayColor(colorConverter));
+            return ToSkColor(color.ToDisplayColor(colorConverter));
         }
 
         // The tint of a colorant with the color converter of the target, without its intensity (Colorant.GetTint).
@@ -193,7 +193,7 @@ namespace PurplePen.MapModel
 
 
 
-        public void CreateSolidBrush(object brushKey, CmykColor color)
+        public void CreateSolidBrush(object brushKey, PaintColor color)
         {
             if (brushMap.ContainsKey(brushKey))
                 throw new InvalidOperationException("Key already has a brush created for it");
@@ -263,7 +263,7 @@ namespace PurplePen.MapModel
             }
         }
 
-        public void CreatePen(object penKey, CmykColor color, float width, LineCapMode caps, LineJoinMode join, float miterLimit)
+        public void CreatePen(object penKey, PaintColor color, float width, LineCapMode caps, LineJoinMode join, float miterLimit)
         {
             SKPaint paint = new SKPaint();
             paint.Color = ConvertColor(color);
@@ -1069,22 +1069,22 @@ namespace PurplePen.MapModel
         Stack<SKCanvas> canvasStack = new Stack<SKCanvas>();
         Stack<BlendMode> blendStack = new Stack<BlendMode>();
 
-        public Skia_BitmapGraphicsTarget(int pixelWidth, int pixelHeight, bool alpha, CmykColor initialColor, RectangleF rectangle, bool inverted, IColorConverter colorConverter = null, float intensity = 1.0F)
+        public Skia_BitmapGraphicsTarget(int pixelWidth, int pixelHeight, bool alpha, PaintColor initialColor, RectangleF rectangle, bool inverted, IColorConverter colorConverter = null, float intensity = 1.0F)
             : this(GetBitmap(pixelWidth, pixelHeight, alpha), initialColor, rectangle, inverted, colorConverter, intensity)
         {
         }
 
-        public Skia_BitmapGraphicsTarget(SKBitmap bitmap, CmykColor initialColor, RectangleF rectangle, bool inverted, IColorConverter colorConverter = null, float intensity = 1.0F)
+        public Skia_BitmapGraphicsTarget(SKBitmap bitmap, PaintColor initialColor, RectangleF rectangle, bool inverted, IColorConverter colorConverter = null, float intensity = 1.0F)
             : this(bitmap, initialColor, GetTransform(bitmap, rectangle, inverted), colorConverter, intensity)
         {
         }
 
-        public Skia_BitmapGraphicsTarget(SKBitmap bitmap, CmykColor initialColor, Matrix transform, IColorConverter colorConverter = null, float intensity = 1.0F, SKPath clipPath = null)
+        public Skia_BitmapGraphicsTarget(SKBitmap bitmap, PaintColor initialColor, Matrix transform, IColorConverter colorConverter = null, float intensity = 1.0F, SKPath clipPath = null)
             : this(GetSurface(bitmap), bitmap, initialColor, transform, colorConverter, intensity, clipPath)
         {
         }
 
-        private Skia_BitmapGraphicsTarget(SKSurface surface, SKBitmap bitmap, CmykColor initialColor, Matrix transform, IColorConverter colorConverter = null, float intensity = 1.0F, SKPath clipPath = null)
+        private Skia_BitmapGraphicsTarget(SKSurface surface, SKBitmap bitmap, PaintColor initialColor, Matrix transform, IColorConverter colorConverter = null, float intensity = 1.0F, SKPath clipPath = null)
             : base(GetCanvas(surface, initialColor, transform, colorConverter, clipPath), true, colorConverter, intensity)
         {
             this.surface = surface;
@@ -1095,7 +1095,7 @@ namespace PurplePen.MapModel
         public int PixelWidth { get { return width; } }
         public int PixelHeight { get { return height; } }
 
-        static SKCanvas GetCanvas(SKSurface surface, CmykColor initialColor, Matrix transform, IColorConverter colorConverter, SKPath clipPath)
+        static SKCanvas GetCanvas(SKSurface surface, PaintColor initialColor, Matrix transform, IColorConverter colorConverter, SKPath clipPath)
         {
             SKCanvas canvas = surface.Canvas;
 
@@ -1107,8 +1107,7 @@ namespace PurplePen.MapModel
             canvas.Concat(matrix);
 
             if (initialColor != null) {
-                colorConverter = colorConverter ?? DisplayColorConverter.Instance;
-                Color sysColor = colorConverter.ToColor(initialColor);
+                Color sysColor = initialColor.ToDisplayColor(colorConverter ?? DisplayColorConverter.Instance);
                 canvas.Clear(new SKColor(sysColor.R, sysColor.G, sysColor.B, sysColor.A));
             }
 
@@ -1686,7 +1685,7 @@ namespace PurplePen.MapModel
 
     public class SkiaBitmapGraphicsTargetProvider : IBitmapGraphicsTargetProvider
     {
-        public IBitmapGraphicsTarget CreateBitmapGraphicsTarget(int width, int height, CmykColor initialColor, IColorConverter colorConverter)
+        public IBitmapGraphicsTarget CreateBitmapGraphicsTarget(int width, int height, PaintColor initialColor, IColorConverter colorConverter)
         {
             return new Skia_BitmapGraphicsTarget(width, height, true, initialColor, RectangleF.FromLTRB(0, 0, width, height), false, colorConverter);
         }

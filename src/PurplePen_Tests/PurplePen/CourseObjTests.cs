@@ -84,8 +84,7 @@ namespace PurplePen.Tests
         {
             g.PushAntiAliasing(false);
             object pen = new object();
-            CmykColor color = CmykColor.FromColor(Color.MidnightBlue);
-            color = CmykColor.FromCmyka(color.Cyan, color.Magenta, color.Yellow, color.Black, 0.4F);
+            PaintColor color = RgbColor.FromColor(Color.FromArgb(102, Color.MidnightBlue));
             g.CreatePen(pen, color, 0.032F, LineCapMode.Flat, LineJoinMode.Miter, 10);
 
             // Draw the grid.
@@ -174,7 +173,7 @@ namespace PurplePen.Tests
                 options.renderTemplates = RenderTemplateOption.MapAndTemplates;
 
                 object backColorBrush = new object();
-                g.CreateSolidBrush(backColorBrush, CmykColor.FromColor(backColor));
+                g.CreateSolidBrush(backColorBrush, RgbColor.FromColor(backColor));
                 g.FillRectangle(backColorBrush, new RectangleF(-1, -1, 252, 252));
 
                 g.PushTransform(GetTransform(new Size(250, 250)));

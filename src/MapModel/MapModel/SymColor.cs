@@ -114,27 +114,22 @@ namespace PurplePen.MapModel
             } 
         }
 
-        // The color value with which the palette color draws as one color, in the palette color order: its CMYK value, with
-        // its ink of the display, which a display shows (GetColorValue).
-        public CmykColor ColorValue { 
-            get { return GetColorValue(ColoringTechnique.Display); }
+        // The color with which a display shows the palette color: its ink of the display.
+        public PaintColor ColorValue { 
+            get { return GetColorValue(GetDisplayInk()); }
         }
 
-        // The color value with which a drawing with the inks of a coloring technique draws the palette color as one color,
-        // possibly transformed by the containing map. It is the CMYK value, beside which a display shows the ink of the
-        // display in place of a conversion (DisplayInkColor), unless the technique is laser printing, or the map has a color
-        // matrix, which transforms the CMYK value.
-        // coloringTechnique: the coloring technique of the drawing.
-        public CmykColor GetColorValue(ColoringTechnique coloringTechnique)
+        // The color with which a drawing draws this palette color as one color in an ink, transformed by the color matrix of the
+        // containing map, when it has one. The ink of the display stands for an ink that is not one color.
+        // ink: the ink.
+        internal PaintColor GetColorValue(Ink ink)
         {
-            if (map != null && map.ColorMatrix != null)
-                return map.TransformColor(RawColorValue);
-
-            return (coloringTechnique == ColoringTechnique.LaserPrinting) ? RawColorValue : new DisplayInkColor(RawColorValue, GetDisplayInk());
+            PaintColor color = ink.ToPaintColor() ?? GetDisplayInk().ToPaintColor();
+            return (map != null) ? map.TransformColor(color) : color;
         }
 
         // The ink of the display of this palette color, given or derived. A derived one has the RGB value that OpenOrienteering
-        // Mapper derives. From the ink of laser printing, it is that of the CMYK value (ColorConverter.CmykToRgb). From the
+        // Mapper derives. From the ink of laser printing, it is that of the CMYK value (DisplayColorConverter.ToRgb). From the
         // ink of plate printing, it is the product of the tints of the spot colorants.
         public Ink GetDisplayInk()
         {
@@ -142,7 +137,7 @@ namespace PurplePen.MapModel
             if (source == null)
                 return GetInk(ColoringTechnique.Display);
             if (source == ColoringTechnique.LaserPrinting)
-                return Ink.FromRgb(name ?? "", cmykColor.Red, cmykColor.Green, cmykColor.Blue);
+                return Ink.FromRgb(name ?? "", DisplayColorConverter.ToRgb(cmykColor));
 
             float MultiplyTints(Colorant colorantOfDisplay) => GetInk(ColoringTechnique.PlatePrinting).Components
                 .Aggregate(1F, (light, component) => light * (1 - component.Factor * (1 - GetDisplayInkOf(component.Colorant).ShareOf(colorantOfDisplay))));
@@ -156,7 +151,7 @@ namespace PurplePen.MapModel
         private Ink GetDisplayInkOf(Colorant spotColorant)
         {
             SymColor asSuch = map?.AllColors.FirstOrDefault(color => color.SpotColorant == spotColorant && color.GetInkSource(ColoringTechnique.Display) != ColoringTechnique.PlatePrinting);
-            return asSuch?.GetDisplayInk() ?? Ink.FromRgb(spotColorant.Name, spotColorant.Appearance.Red, spotColorant.Appearance.Green, spotColorant.Appearance.Blue);
+            return asSuch?.GetDisplayInk() ?? Ink.FromRgb(spotColorant.Name, DisplayColorConverter.ToRgb(spotColorant.Appearance));
         }
 
         public object GetBrushKey(IGraphicsTarget g)
@@ -246,23 +241,6 @@ namespace PurplePen.MapModel
 			magenta = cmykColor.Magenta;
 			yellow = cmykColor.Yellow;
             black = cmykColor.Black;
-		}
-
-		public void SetRGB(float red, float green, float blue) {
-			Debug.Assert(map == null, "Cannot change color after being attached to a map");
-
-            Debug.Assert(!IsSpecialLayer);
-            float cyan, magenta, yellow, black;
-            ColorConverter.RgbToCmyk(red, green, blue, out cyan, out magenta, out yellow, out black);
-
-			SetCMYK(cyan, magenta, yellow, black);
-
-#if DEBUG
-            Color color = ColorConverter.ToColor(RawColorValue);
-			Debug.Assert(color.R == (int)Math.Round(red * 255.0));
-			Debug.Assert(color.G == (int)Math.Round(green * 255.0));
-			Debug.Assert(color.B == (int)Math.Round(blue * 255.0));
-#endif
 		}
 
         public CmykColor CmykColor

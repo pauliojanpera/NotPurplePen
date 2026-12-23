@@ -7,14 +7,14 @@ namespace PurplePen.MapModel
     public sealed class SvgBrush
     {
         // The color the brush paints with, or null for a pattern brush.
-        private readonly CmykColor color;
+        private readonly PaintColor color;
 
         // The pattern the brush paints with, or null for a color brush.
         private readonly SvgPattern pattern;
 
         // Create a brush of a color.
         // color: the color, at the intensity it is drawn at.
-        public SvgBrush(CmykColor color)
+        public SvgBrush(PaintColor color)
         {
             this.color = color;
         }

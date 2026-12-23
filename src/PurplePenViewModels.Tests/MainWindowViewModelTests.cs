@@ -60,19 +60,6 @@ namespace PurplePenViewModels.Tests
         }
 
         [Test]
-        public void PaletteColorOrderAndColorantsSetTheRenderingModeOfTheMapDisplay()
-        {
-            viewModel.MapDisplay = new MapDisplay();
-            Assert.That(viewModel.MapDisplay.RenderingMode, Is.EqualTo(RenderingMode.Colorants), "the default");
-
-            viewModel.SetPaletteColorOrderCommand.Execute(null);
-            Assert.That(viewModel.MapDisplay.RenderingMode, Is.EqualTo(RenderingMode.PaletteColorOrder));
-
-            viewModel.SetColorantsCommand.Execute(null);
-            Assert.That(viewModel.MapDisplay.RenderingMode, Is.EqualTo(RenderingMode.Colorants));
-        }
-
-        [Test]
         public void ColorantVisibilityTellsAChangeOfTheUserAndNotOneOfTheMapDisplay()
         {
             List<ColorantVisibility> changes = new List<ColorantVisibility>();

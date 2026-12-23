@@ -275,8 +275,8 @@ namespace PurplePen.Tests
             Matrix transform = Geometry.CreateInvertedRectangleTransform(rect, new RectangleF(0, 0, rect.Width / 25.4F, rect.Height / 25.4F));
             transform.Multiply(new Matrix(SeparatedTiffWriter.SamplesPerInchAcross, 0, 0, SeparatedTiffWriter.SamplesPerInchDown, 0, 0), MatrixOrder.Append);
 
-            byte[][] antialiased = AntialiasedShares(controller.MapDisplay.CloneToFullIntensity(), transform, width, height);
-            byte[][] supersampled = MeanSharesOfSubsamples(controller.MapDisplay.CloneToFullIntensity(), transform, width, height);
+            byte[][] antialiased = AntialiasedShares(controller.MapDisplay.CloneForOutput(MapPresentation.ScreenedLaserPrinting, DrawingTarget.Raster), transform, width, height);
+            byte[][] supersampled = MeanSharesOfSubsamples(controller.MapDisplay.CloneForOutput(MapPresentation.ScreenedLaserPrinting, DrawingTarget.Separations), transform, width, height);
             for (int plane = 0; plane < 4; ++plane) {
                 long sum = 0;
                 int far = 0;
@@ -298,8 +298,6 @@ namespace PurplePen.Tests
         // complement of red of a drawing of black alone.
         private static byte[][] AntialiasedShares(MapDisplay display, Matrix transform, int width, int height)
         {
-            display.ColoringTechnique = ColoringTechnique.LaserPrinting;
-            display.AntiAlias = true;
             byte[][] shares = Enumerable.Range(0, 4).Select(plane => new byte[width * height]).ToArray();
             byte[] rgb = new byte[3 * width];
             using (IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(width, height)) {
@@ -344,10 +342,6 @@ namespace PurplePen.Tests
         // TIFF export draws them: supersampled and without antialiasing.
         private static byte[][] MeanSharesOfSubsamples(MapDisplay display, Matrix transform, int width, int height)
         {
-            display.ColoringTechnique = ColoringTechnique.LaserPrinting;
-            display.HiddenColorants = null;
-            display.Printing = true;
-            display.AntiAliasWhenPrinting = false;
             Matrix subsampleTransform = transform.Clone();
             subsampleTransform.Multiply(new Matrix(SubsamplesAcross, 0, 0, SubsamplesDown, 0, 0), MatrixOrder.Append);
             MeanShares means = new MeanShares(width, height);
@@ -468,6 +462,14 @@ namespace PurplePen.Tests
             Assert.IsTrue(success, ui.output.ToString());
         }
 
+        // An exporter of the map into a TIFF.
+        // turnsWidePage: whether a page that is wider than it is tall is turned to portrait.
+        private ExportBitmap CreateExporter(bool turnsWidePage)
+        {
+            MapPresentation presentation = MapPresentation.ScreenedLaserPrinting with { TurnsWidePage = turnsWidePage };
+            return new ExportBitmap(controller.MapDisplay.CloneForOutput(presentation, DrawingTarget.Separations));
+        }
+
         // Settings that export a course as a TIFF into an empty folder of its own, which the test deletes.
         private BitmapCreationSettings TiffSettings(string folder, int courseId)
         {
@@ -537,7 +539,7 @@ namespace PurplePen.Tests
             // 10200 × 6600.
             await LoadEvent();
             BitmapCreationSettings settings = TiffSettings("tiff_toolarge", 2);
-            settings.AutoRotate = true;
+            settings.Presentation = settings.Presentation with { TurnsWidePage = true };
             string fileName = Path.Combine(settings.outputDirectory, "Course 2.tif");
             File.Delete(fileName);
 
@@ -556,24 +558,24 @@ namespace PurplePen.Tests
             await LoadEvent();
             string fileName = Path.Combine(Path.GetTempPath(), "a4-across-" + Environment.ProcessId + ".tif");
             ApplicationException refusal = Assert.ThrowsExactly<ApplicationException>(
-                () => new ExportBitmap(controller.MapDisplay.CloneToFullIntensity()).CreateSeparatedTiff(fileName, new RectangleF(0, 100, 297, 210), null, 1.0F, false));
+                () => CreateExporter(false).CreateSeparatedTiff(fileName, new RectangleF(0, 100, 297, 210), null));
             StringAssert.Contains(refusal.Message, "this page needs 14032 × 4961. Turn it to portrait, or make the print area smaller.");
             Assert.IsFalse(File.Exists(fileName));
         }
 
         [TestMethod]
-        public async Task TiffOfALandscapePageTurnsToPortraitWithAutoRotate()
+        public async Task TiffOfALandscapePageTurnsToPortraitWhenTheEndProductTurnsIt()
         {
             await LoadEvent();
             RectangleF landscape = new RectangleF(0, 200, 60, 25);
             string fileName = Path.Combine(Path.GetTempPath(), "landscape-tiff-" + Environment.ProcessId + ".tif");
             try {
-                new ExportBitmap(controller.MapDisplay.CloneToFullIntensity()).CreateSeparatedTiff(fileName, landscape, null, 1.0F, false);
+                CreateExporter(false).CreateSeparatedTiff(fileName, landscape, null);
                 ReadTiff unturned = ReadTiff.Read(fileName);
                 Assert.AreEqual((int)Math.Ceiling(60 / 25.4F * 1200), unturned.Width);
                 Assert.AreEqual((int)Math.Ceiling(25 / 25.4F * 600), unturned.Height);
 
-                new ExportBitmap(controller.MapDisplay.CloneToFullIntensity()).CreateSeparatedTiff(fileName, landscape, null, 1.0F, true);
+                CreateExporter(true).CreateSeparatedTiff(fileName, landscape, null);
                 ReadTiff turned = ReadTiff.Read(fileName);
                 Assert.AreEqual((int)Math.Ceiling(25 / 25.4F * 1200), turned.Width);
                 Assert.AreEqual((int)Math.Ceiling(60 / 25.4F * 600), turned.Height);

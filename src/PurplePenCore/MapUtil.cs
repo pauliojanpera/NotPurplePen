@@ -90,7 +90,7 @@ namespace PurplePen
     public static class FindPurple
     {
         // The hue, the saturation and the value by which a color of a map is recognized. The share of black adds to the share of each
-        // other process colorant, so they are not those of the RGB value of the color (ColorConverter.CmykToRgb).
+        // other process colorant, so they are not those of the RGB value of the color (DisplayColorConverter.ToRgb).
         private static void GetHsvOfShares(float cyan, float magenta, float yellow, float black, out float h, out float s, out float v)
         {
             ColorConverter.RgbToHsv(Math.Max(0, 1 - (cyan + black)), Math.Max(0, 1 - (magenta + black)), Math.Max(0, 1 - (yellow + black)), out h, out s, out v);

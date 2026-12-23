@@ -224,7 +224,7 @@ namespace PurplePen
         public void DrawHighlight(IGraphicsTarget g, Matrix xformWorldToPixel, double layoutScale)
         {
             if (! g.HasBrush(highlightBrushKey)) {
-                g.CreateSolidBrush(highlightBrushKey, CmykColor.FromColor(NormalCourseAppearance.highlightColor));
+                g.CreateSolidBrush(highlightBrushKey, RgbColor.FromColor(NormalCourseAppearance.highlightColor));
             }
 
             Highlight(g, xformWorldToPixel, highlightBrushKey, false);
@@ -258,7 +258,7 @@ namespace PurplePen
             int handleSize = HandleSize(layoutScale);
             Rectangle rect = new Rectangle(pixelLocation.X - (handleSize - 1) / 2, pixelLocation.Y - (handleSize - 1) / 2, handleSize, handleSize);
             if (! g.HasBrush(blueBrushKey))
-                g.CreateSolidBrush(blueBrushKey, CmykColor.FromRgb(0, 0, 1));  
+                g.CreateSolidBrush(blueBrushKey, RgbColor.FromRgb(0, 0, 1));  
             g.FillRectangle(blueBrushKey, rect);
         }
 
@@ -740,7 +740,7 @@ namespace PurplePen
             else {
                 // 25% transparent brush.
                 fillBrushKey = new object();
-                grTarget.CreateSolidBrush(fillBrushKey, CmykColor.FromRgba(NormalCourseAppearance.highlightColor.R / 255F, NormalCourseAppearance.highlightColor.G / 255F, NormalCourseAppearance.highlightColor.B / 255F, 0.25F));
+                grTarget.CreateSolidBrush(fillBrushKey, RgbColor.FromRgba(NormalCourseAppearance.highlightColor.R / 255F, NormalCourseAppearance.highlightColor.G / 255F, NormalCourseAppearance.highlightColor.B / 255F, 0.25F));
             }
 
             // Draw the interior
@@ -873,7 +873,7 @@ namespace PurplePen
             else {
                 // 25% transparent brush.
                 object fillBrushKey = new object();
-                g.CreateSolidBrush(fillBrushKey, CmykColor.FromRgba(NormalCourseAppearance.highlightColor.R / 255F, NormalCourseAppearance.highlightColor.G / 255F, NormalCourseAppearance.highlightColor.B / 255F, 0.25F));
+                g.CreateSolidBrush(fillBrushKey, RgbColor.FromRgba(NormalCourseAppearance.highlightColor.R / 255F, NormalCourseAppearance.highlightColor.G / 255F, NormalCourseAppearance.highlightColor.B / 255F, 0.25F));
                 fillBrush = fillBrushKey;
             }
 

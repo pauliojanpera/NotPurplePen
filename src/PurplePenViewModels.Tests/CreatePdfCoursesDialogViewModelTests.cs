@@ -24,11 +24,11 @@ namespace PurplePenViewModels.Tests
         public void Settings_SelectsAndKeepsColorModel([Values] ColorModel colorModel)
         {
             CreatePdfCoursesDialogViewModel vm = new CreatePdfCoursesDialogViewModel {
-                Settings = new CoursePdfSettings { ColorModel = colorModel },
+                Settings = new CoursePdfSettings { Presentation = MapPresentation.OfColorModel(colorModel) },
             };
 
             Assert.That(vm.ColorModelIndex, Is.EqualTo(Array.IndexOf(colorModelComboItems, colorModel)));
-            Assert.That(vm.Settings.ColorModel, Is.EqualTo(colorModel));
+            Assert.That(vm.Settings.Presentation, Is.EqualTo(MapPresentation.OfColorModel(colorModel)));
         }
     }
 }

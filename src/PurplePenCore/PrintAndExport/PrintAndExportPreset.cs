@@ -12,15 +12,12 @@ namespace PurplePen
     // A preset of the print and export dialog: one or more outputs of a content, which the user repeats in one event after another.
     // The outputs of a run have the same courses. The courses belong to an event, so a preset only tells whether all the controls
     // are among them.
-    public sealed class PrintAndExportPreset
+    public sealed class PrintAndExportPreset : ISavedItem
     {
         // The identifier of the preset that publishes the courses.
         public const string PublishId = "publish";
 
-        // The identifier of a preset of the application, whose name is a text of the user interface, or null for a preset of the user.
         public string Id { get; init; }
-
-        // The name of a preset of the user, or null for a preset of the application.
         public string Name { get; init; }
 
         public bool HasAllControls { get; init; }
@@ -33,14 +30,12 @@ namespace PurplePen
             get { return Outputs[0].Content; }
         }
 
-        // What tells the preset from all the other presets.
         [JsonIgnore]
         public string Key {
             get { return (Id != null) ? "application:" + Id : "user:" + Name; }
         }
 
-        // Does the preset have what each preset has? One that another version or a person wrote may lack something.
-        internal bool IsComplete()
+        public bool IsComplete()
         {
             return (Id == null) != (Name == null) && Outputs?.Count > 0
                    && Outputs.All(output => output?.Settings != null && output.Destination != null && output.Route != null && output.Content == Outputs[0].Content);

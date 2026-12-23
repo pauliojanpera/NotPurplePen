@@ -82,7 +82,7 @@ namespace Map_Skia.Tests
         {
             using (RecordingGraphicsTarget recorder = new RecordingGraphicsTarget(new SkiaBitmapGraphicsLoader())) {
                 object brushKey = new object();
-                recorder.CreateSolidBrush(brushKey, CmykColor.FromColor(Color.Red));
+                recorder.CreateSolidBrush(brushKey, RgbColor.FromColor(Color.Red));
                 recorder.FillRectangle(brushKey, new RectangleF(0, 0, 5, 5));
                 recorder.EndRecording();
 

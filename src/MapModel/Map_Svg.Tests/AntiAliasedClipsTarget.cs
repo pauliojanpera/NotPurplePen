@@ -85,11 +85,11 @@ namespace Map_Svg.Tests
 
         // The brushes, pens and fonts and every drawing call, which go to the Skia target unchanged, but where the target
         // supports no pattern brush.
-        public void CreateSolidBrush(object key, CmykColor color) { target.CreateSolidBrush(key, color); }
+        public void CreateSolidBrush(object key, PaintColor color) { target.CreateSolidBrush(key, color); }
         public bool SupportsPatternBrushes { get { return target.SupportsPatternBrushes; } }
         public IBrushTarget CreatePatternBrush(SizeF size, float angle, int bitmapWidth, int bitmapHeight) { return target.CreatePatternBrush(size, angle, bitmapWidth, bitmapHeight); }
         public void CreatePen(object key, object brushKey, float width, LineCapMode caps, LineJoinMode join, float miterLimit) { target.CreatePen(key, brushKey, width, caps, join, miterLimit); }
-        public void CreatePen(object key, CmykColor color, float width, LineCapMode caps, LineJoinMode join, float miterLimit) { target.CreatePen(key, color, width, caps, join, miterLimit); }
+        public void CreatePen(object key, PaintColor color, float width, LineCapMode caps, LineJoinMode join, float miterLimit) { target.CreatePen(key, color, width, caps, join, miterLimit); }
         public void CreateFont(object key, string familyName, float emHeight, TextEffects effects) { target.CreateFont(key, familyName, emHeight, effects); }
         public bool HasPath(object pathKey) { return target.HasPath(pathKey); }
         public bool HasBrush(object brushKey) { return target.HasBrush(brushKey); }

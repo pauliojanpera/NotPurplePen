@@ -62,27 +62,22 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The submenu has the colorants that the drawing has: each colorant of print in Plate Printing, the process colorants of
-        /// the target device in Screened Laser Printing, and red, green and blue in Palette Color Order.
+        /// The submenu has the colorants of the end product: red, green and blue in RGB, the process colorants in CMYK, each
+        /// colorant of print in spot colors, and the process colorants of the target device when NotPurplePen makes the dots.
         /// </summary>
         [Test]
         public void SubmenuHasTheColorantsInTheDrawing()
         {
             string[] ofPrint = viewModel.Colorants.SkipLast(3).Select(item => item.Name).ToArray();
-            AssertInSubmenu("Plate Printing", ofPrint);
-
-            viewModel.ShowScreenedViewCommand.Execute(null);
-            AssertInSubmenu("Screened Laser Printing", processColorants);
+            AssertInSubmenu(MapPresentation.Display, displayColorants);
+            AssertInSubmenu(MapPresentation.PlatePrinting, ofPrint);
+            AssertInSubmenu(MapPresentation.PublishedImage, ofPrint);
+            AssertInSubmenu(MapPresentation.PublishedPdf, processColorants);
+            AssertInSubmenu(MapPresentation.ScreenedLaserPrinting, processColorants);
 
             UserSettings.Current.TargetDeviceProfile = DeviceProfiles.Write(new DeviceProfile("Mustavalko", 600, 600, new[] { Colorant.Black }));
-            viewModel.ShowScreenedViewCommand.Execute(null);
-            AssertInSubmenu("Screened Laser Printing on a device with black", "Black");
-
-            viewModel.SetPaletteColorOrderCommand.Execute(null);
-            AssertInSubmenu("Palette Color Order", displayColorants);
-
-            viewModel.SetColorantsCommand.Execute(null);
-            AssertInSubmenu("Plate Printing again", ofPrint);
+            AssertInSubmenu(MapPresentation.ScreenedLaserPrinting, "Black");
+            AssertInSubmenu(MapPresentation.PlatePrinting, ofPrint);
         }
 
         /// <summary>
@@ -96,26 +91,30 @@ namespace PurplePenViewModels.Tests
             cyan.IsShown = spotColorant.IsShown = red.IsShown = false;
             Assert.That(viewModel.MapDisplay!.HiddenColorants, Is.EquivalentTo(new[] { cyan.Colorant, spotColorant.Colorant, Colorant.Red }));
 
-            viewModel.ShowScreenedViewCommand.Execute(null);
-            viewModel.UpdateStateOnIdle();
+            Select(MapPresentation.ScreenedLaserPrinting);
             Assert.That(viewModel.MapDisplay.HiddenColorants, Is.EquivalentTo(new[] { cyan.Colorant, spotColorant.Colorant, Colorant.Red }));
             Assert.That(viewModel.Colorants.Where(item => !item.IsShown), Is.EqualTo(new[] { cyan, spotColorant, red }));
 
             cyan.IsShown = true;
-            viewModel.SetPaletteColorOrderCommand.Execute(null);
-            viewModel.UpdateStateOnIdle();
+            Select(MapPresentation.Display);
             red.IsShown = true;
-            viewModel.SetColorantsCommand.Execute(null);
-            viewModel.UpdateStateOnIdle();
+            Select(MapPresentation.PlatePrinting);
             Assert.That(viewModel.MapDisplay.HiddenColorants, Is.EqualTo(new[] { spotColorant.Colorant }));
             Assert.That(viewModel.Colorants.Where(item => !item.IsShown), Is.EqualTo(new[] { spotColorant }));
         }
 
-        // Check which colorants the submenu has, after an update.
-        private void AssertInSubmenu(string view, params string[] names)
+        // Check which colorants the submenu has when the map view shows an end product.
+        private void AssertInSubmenu(MapPresentation presentation, params string[] names)
         {
+            Select(presentation);
+            Assert.That(viewModel.Colorants.Where(item => item.IsInDrawing).Select(item => item.Name), Is.EqualTo(names), presentation.Id);
+        }
+
+        // Select an end product in the submenu End Product.
+        private void Select(MapPresentation presentation)
+        {
+            viewModel.SelectEndProductCommand.Execute(presentation);
             viewModel.UpdateStateOnIdle();
-            Assert.That(viewModel.Colorants.Where(item => item.IsInDrawing).Select(item => item.Name), Is.EqualTo(names), view);
         }
     }
 }

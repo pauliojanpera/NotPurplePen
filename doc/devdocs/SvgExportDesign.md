@@ -1329,9 +1329,10 @@ MuPDF finds 56 of its streams cut short, as pdf.js finds them empty. A reader of
   `MapDisplay` or in a project of its own that references `Graphics2D` and the reading library, as the map code lives
   beside the targets. `MapDisplay` would call it for a PDF map in place of `DrawBitmapMap`, for a target that asks for
   vectors, as `PatternBrushesAreVectors` asks for pattern fills (S-7); every other target could draw a PDF map so too.
-  What C-3 does not carry today: a colour that is not CMYK (a `CmykColor` holds CMYK alone, and `FromRgb` invents
-  CMYK values that COL-1 would then write), a font program of the PDF's own (`IFontSubsetProvider` gives the faces of
-  a family the application can open), and an image's original JPEG data (`WriteToStream` encodes it anew).
+  A pen and a brush take an RGB value as well as a CMYK value (`PaintColor`), and the target writes an RGB value without
+  a CMYK value beside it (COL-1). What C-3 does not carry today: a font program of the PDF's own (`IFontSubsetProvider`
+  gives the faces of a family the application can open), and an image's original JPEG data (`WriteToStream` encodes it
+  anew).
 
 ### The candidates
 
@@ -1376,7 +1377,7 @@ operator list (`pdfjs-ops.mjs`).
 | What | The bitmap, today | A converter | A reader on PDFium's page objects | A reader on PdfPig, as probed | A reader on pdf.js, for the port |
 | --- | --- | --- | --- | --- | --- |
 | CMYK values in `icc-color()` (COL-1) | No: pixels | No: sRGB alone | No: 8-bit RGB | Yes, for DeviceCMYK, which OCAD's, PrimoPDF's and Purple Pen's own PDFs use | No: sRGB alone |
-| RGB colours, as OpenOrienteering Mapper and Purple Pen's RGB export write them | As pixels | Yes, as sRGB | Yes, in 8 bits | Only as CMYK that `CmykColor.FromRgb` invents, which COL-1 writes and the CMYK model converts back otherwise; kept only by a paint for RGB colours in `Graphics2D` | Yes, as sRGB |
+| RGB colours, as OpenOrienteering Mapper and Purple Pen's RGB export write them | As pixels | Yes, as sRGB | Yes, in 8 bits | Yes, as sRGB (`RgbColor`) | Yes, as sRGB |
 | Spot colours | No | No | No | The name and alternate are read; the target has nowhere to write the name (none of the test maps has one) | No |
 | Overprinting (COL-7) | No: PDFium's bitmap does not show it | No | No | Yes: read, and drawn with darken blending (D-8) if chosen | No: dropped |
 | Opacity and blend modes | As pixels | Not measured: none of the test maps has them | Opacity alone | A constant opacity as the colour's alpha (COL-5); darken alone among the blend modes (D-8); soft masks and a group's own opacity not drawn (none in the test maps) | Yes |
@@ -1467,7 +1468,7 @@ Percent of the pixels, in Chromium / Firefox / WebKit; Cairo's 1.86 GB document 
   hatching that two rasterizers draw, and Lincoln-CMYK matches entirely in all three browsers: the drawing is the
   same. The rest is the conversion: COL-2 converted CMYK through a SWOP table then, as for an OCAD map and the
   course, where PDFium converts it its own way, black (0, 0, 0, 100 %) as `#000` against (35, 31, 32), the green of
-  (70 %, 0, 100 %, 10 %) as (72, 168, 66) against (67, 168, 66). An RGB map drawn through `CmykColor.FromRgb` and the
+  (70 %, 0, 100 %, 10 %) as (72, 168, 66) against (67, 168, 66). An RGB map drawn through invented CMYK values and the
   CMYK model fails across a fifth to two fifths of the page; in the RGB model, which gives its colours back as they
   were, as a paint for RGB colours would, UWLetter and Lincoln-RGB match but for 1 and 5 pixels.
 - **Overprinting drawn darker** changes Chromium's and Firefox's images by at most a few hundred pixels, as darkening a
@@ -1495,9 +1496,9 @@ The choice is @Pauli's; nothing is built before it.
   and which every target could draw. It keeps a CMYK map's values, its overprinting, clips and patterns, writes far
   smaller files, and draws the page as the application does but for the conversion of its colours. It takes, beside
   the reader: a requirement of its own in
-  place of the line that leaves it out of scope; a paint for RGB colours in `Graphics2D`; a JPEG passed through as its
-  data; loop cases of PDF maps; and the bitmap as the fallback for a page the reader cannot draw or read, as PDF export
-  falls back to it for a page PdfSharp cannot import.
+  place of the line that leaves it out of scope; a JPEG passed through as its data; loop cases of PDF maps; and the
+  bitmap as the fallback for a page the reader cannot draw or read, as PDF export falls back to it for a page PdfSharp
+  cannot import.
 
 Within (e), @Pauli would also settle:
 
@@ -1520,7 +1521,7 @@ for now, and vectors as the default. The reasons:
 - It draws the page as the application does: with PDFium's colours, within F-1 but for at most 0.16 % of the pixels.
   Its own colours are COL-2's, the conversion of every OCAD map's colours and of the course drawn over it.
 - Its library fits: PdfPig is Apache-2.0 and managed code alone, which runs wherever the application runs; the target
-  needs no new call, only a paint for RGB colours; and the bitmap remains for what the reader cannot draw.
+  needs no new call; and the bitmap remains for what the reader cannot draw.
 - Colour runs from OCAD's layers would serve structure but rest on OCAD's private marked content, and can come later
   without changing anything else.
 - Its main cost falls on phase 8: the port has no PdfPig, so P-6 for a PDF map needs the reader's calls replayed or
