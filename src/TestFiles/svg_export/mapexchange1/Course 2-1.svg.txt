@@ -134,14 +134,14 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <inkscape:page x="0" y="0" width="215.9" height="279.4" inkscape:label="Course 2-1"/>
 </sodipodi:namedview>
 <defs>
-<color-profile id="cmyk" name="cmyk" xlink:href="data:application/vnd.iccprofile;base64,sha256:a4cb0af0777cef9b31261a9c8ab71ece6b5eac928efbc59a749e1aa667b43baa"/>
+<color-profile id="cmyk" name="cmyk" xlink:href="data:application/vnd.iccprofile;base64,sha256:c4a01e2e32193ca41dd91fca819288d4da10b0061ea74e965378e49c0cc202db"/>
 <clipPath id="c">
 <path d="M10000-10000h45000v60000H10000z"/>
 </clipPath>
 <path id="b" style="fill:none;stroke-width:350;stroke-miterlimit:5" d="M0 4041l3500-6062h-7000L0 4041z"/>
 <g id="a">
 <g data-m="1">
-<g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)" data-c="2">
+<g style="fill:#ae4691;fill:#ae4691 icc-color(cmyk,.35,.85,0,0);stroke:#ae4691;stroke:#ae4691 icc-color(cmyk,.35,.85,0,0)" data-c="2">
 <g data-s="4">
 <use data-k="control.1.3F.0/0" xlink:href="#b" transform="translate(56800-8700)rotate(-156.46)"/>
 </g>
