@@ -16,31 +16,58 @@ using PurplePen.MapModel;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// An answer that a row of the dialog offers: an IOF color, an own color, or the percentages that the user gives.
+    /// What the user gives below an answer of the list.
+    /// </summary>
+    public enum MapColorAnswerInput {
+        /// <summary>Nothing: the answer is whole.</summary>
+        None,
+        /// <summary>The RGB value of the shade of an own color.</summary>
+        OwnShade,
+        /// <summary>The percentages of the base colors of an IOF color.</summary>
+        Percentages
+    }
+
+    /// <summary>
+    /// An answer that a row of the dialog offers: an IOF color, an own color, an own color with the RGB value that the user gives, or
+    /// the percentages that the user gives.
     /// </summary>
     public sealed class MapColorAnswerOption
     {
-        /// <summary>The answers that each row offers: an own color, the IOF colors in the order of the IOF, and percentages.</summary>
-        public static readonly IReadOnlyList<MapColorAnswerOption> Standard = new MapColorAnswerOption[] { new MapColorAnswerOption(MapColorAnswer.OwnColor) }
-            .Concat(IofColor.StandardColors.Select(iofColor => new MapColorAnswerOption(new MapColorAnswer(iofColor)))).Append(new MapColorAnswerOption(null)).ToArray();
+        /// <summary>
+        /// The answers that each row offers: an own color, an own color with an RGB value, the IOF colors in the order of the IOF, and
+        /// percentages.
+        /// </summary>
+        public static readonly IReadOnlyList<MapColorAnswerOption> Standard =
+            new MapColorAnswerOption[] { new MapColorAnswerOption(MapColorAnswer.OwnColor), new MapColorAnswerOption(MapColorAnswerInput.OwnShade) }
+                .Concat(IofColor.StandardColors.Select(iofColor => new MapColorAnswerOption(new MapColorAnswer(iofColor)))).Append(new MapColorAnswerOption(MapColorAnswerInput.Percentages)).ToArray();
 
         /// <summary>
-        /// Makes an option.
+        /// Makes the option of a whole answer.
         /// </summary>
-        /// <param name="answer">The answer, or null for the percentages that the user gives.</param>
-        public MapColorAnswerOption(MapColorAnswer? answer)
+        /// <param name="answer">The answer.</param>
+        public MapColorAnswerOption(MapColorAnswer answer)
         {
             Answer = answer;
         }
 
-        /// <summary>The answer, or null for the percentages that the user gives.</summary>
+        // Makes the option of an answer that the user completes.
+        // input: what the user gives.
+        private MapColorAnswerOption(MapColorAnswerInput input)
+        {
+            Input = input;
+        }
+
+        /// <summary>What the user gives below the answer.</summary>
+        public MapColorAnswerInput Input { get; }
+
+        /// <summary>The answer, or null when the user completes it.</summary>
         public MapColorAnswer? Answer { get; }
 
         /// <summary>The name of the option.</summary>
-        public TextReference Name => Answer switch {
-            null => new TextReference("MapColorIdentificationDialog_percentages_Text"),
-            { IsOwnColor: true } => new TextReference("MapColorIdentificationDialog_ownColor_Text"),
-            _ => NameOf(Answer.IofColor),
+        public TextReference Name => Input switch {
+            MapColorAnswerInput.OwnShade => new TextReference("MapColorIdentificationDialog_ownColorWithRgb_Text"),
+            MapColorAnswerInput.Percentages => new TextReference("MapColorIdentificationDialog_percentages_Text"),
+            _ => Answer!.IsOwnColor ? new TextReference("MapColorIdentificationDialog_ownColor_Text") : NameOf(Answer.IofColor),
         };
 
         /// <summary>
@@ -114,7 +141,9 @@ namespace PurplePen.ViewModels
             SymbolNumbers = (color.SymbolNumbers.Count > 0) ? string.Join(", ", color.SymbolNumbers) : "–";
 
             MapColorAnswer? answer = confirmedAnswer ?? color.Suggestion?.Answer;
-            MapColorAnswerOption? option = MapColorAnswerOption.Standard.FirstOrDefault(standard => answer != null && answer.Equals(standard.Answer));
+            Color ownShade = answer?.OwnShade ?? DisplayColor;
+            (Red, Green, Blue) = (ownShade.R, ownShade.G, ownShade.B);
+            MapColorAnswerOption? option = MapColorAnswerOption.Standard.FirstOrDefault(standard => answer != null && ((answer.OwnShade != null) ? standard.Input == MapColorAnswerInput.OwnShade : answer.Equals(standard.Answer)));
             if (answer != null && option == null) {
                 option = new MapColorAnswerOption(answer);
                 Options = MapColorAnswerOption.Standard.Prepend(option).ToArray();
@@ -155,12 +184,40 @@ namespace PurplePen.ViewModels
                 }
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(HasPercentages));
+                OnPropertyChanged(nameof(HasOwnShade));
                 TakeAnswer();
             }
         }
 
+        /// <summary>Whether the user gives the RGB value of the shade of an own color.</summary>
+        public bool HasOwnShade => selectedOption?.Input == MapColorAnswerInput.OwnShade;
+
+        /// <summary>The red of the shade of an own color, from 0 to 255. At first, the shade is the palette color as the map view shows it.</summary>
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(OwnShade))]
+        private int red;
+
+        /// <summary>The green of the shade of an own color.</summary>
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(OwnShade))]
+        private int green;
+
+        /// <summary>The blue of the shade of an own color.</summary>
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(OwnShade))]
+        private int blue;
+
+        /// <summary>The shade of an own color.</summary>
+        public Color OwnShade => Color.FromArgb(Red, Green, Blue);
+
+        partial void OnRedChanged(int value) => TakeAnswer();
+
+        partial void OnGreenChanged(int value) => TakeAnswer();
+
+        partial void OnBlueChanged(int value) => TakeAnswer();
+
         /// <summary>Whether the user gives the percentages of the base colors.</summary>
-        public bool HasPercentages => selectedOption != null && selectedOption.Answer == null;
+        public bool HasPercentages => selectedOption?.Input == MapColorAnswerInput.Percentages;
 
         /// <summary>The percentages of the base colors, for an answer that is not one of the options.</summary>
         public IReadOnlyList<BaseColorPercentage> Percentages { get; } = Colorant.IofBaseColors.Select(baseColor => new BaseColorPercentage(baseColor)).ToArray();
@@ -169,6 +226,8 @@ namespace PurplePen.ViewModels
         public MapColorAnswer? Answer
         {
             get {
+                if (HasOwnShade)
+                    return new MapColorAnswer(OwnShade);
                 if (!HasPercentages)
                     return selectedOption?.Answer;
                 IofColorPart[] parts = Percentages.Where(percentage => percentage.Percentage > 0).Select(percentage => new IofColorPart(percentage.BaseColor, percentage.Percentage)).ToArray();
