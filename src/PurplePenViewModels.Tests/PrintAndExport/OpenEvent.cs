@@ -149,6 +149,7 @@ namespace PurplePenViewModels.Tests
             return new PrintAndExportDialogViewModel(Controller, new SymbolDB(Util.GetFileInAppDirectory("symbols.xml")), Printing, Presentations,
                                                      PrintAndExportMemory.ReadFrom(UserSettings.Current), Presets, eventChoices, start) {
                 ConfirmMapAsync = confirmMapAsync,
+                IdentifyMapColorsAsync = () => ViewModel.IdentifyMapColorsCommand.ExecuteAsync(null),
             };
         }
 

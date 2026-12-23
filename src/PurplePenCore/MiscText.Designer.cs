@@ -1157,6 +1157,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Map colors that are not identified: {0}. An end product in IOF colors needs an answer for each one..
+        /// </summary>
+        public static string MapColorsAreNotIdentified {
+            get {
+                return ResourceManager.GetString("MapColorsAreNotIdentified", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Map exchange.
         /// </summary>
         public static string MapExchange_Long {

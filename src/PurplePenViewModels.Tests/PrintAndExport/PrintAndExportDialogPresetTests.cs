@@ -52,6 +52,7 @@ namespace PurplePenViewModels.Tests
             openEvent.Answer = null;
             openEvent.Printing = new StandInPrinting(printUsingPdf: true);
             openEvent.Show(MapPresentation.PublishedPdf);
+            openEvent.Controller.SetMapColorIdentification(MapColorIdentification.None);
             eventChoices = new PrintAndExportEventChoices(openEvent.Controller.GetEventDB());
         }
 
@@ -393,6 +394,44 @@ namespace PurplePenViewModels.Tests
             Assert.That(FindPreset(dialog, null).Obstacle, Is.EqualTo(new TextReference("PrintAndExport_nameOf", new TextReference("PrintAndExport_destination_Pdf"), MiscText.RouteTakesNoReducedEndProduct)));
             Assert.That(dialog.DestinationTab.Presets.Select(preset => preset.IsAvailable), Is.All.False);
             Assert.That((dialog.DestinationTab.HasPreset, dialog.SelectedTab), Is.EqualTo((false, dialog.DestinationTab)));
+        }
+
+        /// <summary>
+        /// An output of a preset whose end product is in IOF colors does not start without the answers for the map colors. The dialog names
+        /// it, and the user can select the preset, whose other output has no obstacle.
+        /// </summary>
+        [Test]
+        public async Task OutputInIofColorsNeedsTheAnswersOfTheMapColors()
+        {
+            MapPresentation inIofColors = eveningMap with { MapColors = PresentationMapColors.IofColors };
+            OpenEvent.Save(inIofColors);
+            openEvent.Show(inIofColors);
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CoursePdf);
+            await SaveAsPresetAsync(dialog, "Race day");
+            openEvent.Show(MapPresentation.PublishedPdf);
+            dialog = OpenDialog(PrintAndExportStart.CourseSvg);
+            await AddToPresetAsync(dialog, "Race day");
+            dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
+            dialog.Update();
+
+            string message = string.Format(MiscText.MapColorsAreNotIdentified, openEvent.Controller.GetMapColorsToIdentify().Count);
+            Assert.That(FindPreset(dialog, "Race day").IsAvailable, Is.True);
+            Assert.That(dialog.Findings, Is.EqualTo(new[] {
+                new OutputFinding(new TextReference("PrintAndExport_nameOf", new TextReference("PrintAndExport_destination_Pdf"), message), IsObstacle: true, IsOfMapColorIdentification: true),
+            }));
+            Assert.That(dialog.RunCommand.CanExecute(null), Is.False);
+
+            // The core runs the other output.
+            IReadOnlyList<PrintAndExportResult> results = await openEvent.CreateRunner().RunAsync(dialog.Outputs.Select(output => output.CreateRequest(dialog.Courses)).ToArray());
+            Assert.That(results.Select(result => (result.Status, result.Error?.Message)), Is.EqualTo(new[] { (PrintAndExportStatus.Failed, message), (PrintAndExportStatus.Completed, null) }));
+            Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "Course 1.svg" }));
+
+            openEvent.DeleteWrittenFiles();
+            openEvent.IdentifyMapColors();
+            dialog.Update();
+            Assert.That(dialog.Findings, Is.Empty);
+            Assert.That(await RunAsync(dialog), Is.True);
+            Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "Course 1.pdf", "Course 1.svg" }));
         }
 
         /// <summary>The presets and the last choices of an earlier version, which had the settings of the end products, are not read.</summary>

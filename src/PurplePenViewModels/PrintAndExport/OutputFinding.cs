@@ -9,5 +9,6 @@ namespace PurplePen.ViewModels
     /// </summary>
     /// <param name="Text">What the check found. When only some of the outputs have it, the text names the output.</param>
     /// <param name="IsObstacle">Whether it is an obstacle.</param>
-    public sealed record OutputFinding(TextReference Text, bool IsObstacle);
+    /// <param name="IsOfMapColorIdentification">Whether the user takes it away by the identification of the map colors.</param>
+    public sealed record OutputFinding(TextReference Text, bool IsObstacle, bool IsOfMapColorIdentification);
 }

@@ -718,6 +718,9 @@ Paina OK ja yritä etsiä karttatiedoston kopio tietokoneeltasi.</value>
   <data name="RouteTakesNoSpotColors" xml:space="preserve">
     <value>Ei ota vielä spottivärejä.</value>
   </data>
+  <data name="MapColorsAreNotIdentified" xml:space="preserve">
+    <value>Tunnistamattomia karttavärejä: {0}. IOF-väreillä tehty lopputuote tarvitsee vastauksen jokaisesta.</value>
+  </data>
   <data name="DestinationIsMissing" xml:space="preserve">
     <value>Tässä versiossa ei ole kohdetta "{0}".</value>
   </data>
