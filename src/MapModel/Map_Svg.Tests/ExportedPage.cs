@@ -60,9 +60,9 @@ namespace Map_Svg.Tests
             EventDB eventDB = loadedEvent.Controller.GetEventDB();
             List<Pair<string, IEnumerable<CourseDesignator>>> files = CourseOutputPages.GetFilesToCreate(
                 eventDB, settings.FileCreation, settings.CourseIds, settings.VariationChoicesPerCourse,
-                settings.PrintMapExchangesOnOneMap, settings.filePrefix, settings.outputDirectory, settings.Compress ? ".svgz" : ".svg");
+                settings.Presentation.HasMapExchangesOnOneMap, settings.filePrefix, settings.outputDirectory, settings.Compress ? ".svgz" : ".svg");
             CoursePageLayout pageLayout = new CoursePageLayout(eventDB, loadedEvent.SymbolDB, loadedEvent.Controller,
-                                                               loadedEvent.Controller.GetCourseAppearance(), settings.Presentation.CropsLargePrintArea);
+                                                               loadedEvent.Controller.GetCourseAppearance(), settings.Presentation);
             List<ExportedPage> pages = new List<ExportedPage>();
             foreach (Pair<string, IEnumerable<CourseDesignator>> file in files) {
                 List<CoursePage> filePages = pageLayout.LayoutPages(file.Second);

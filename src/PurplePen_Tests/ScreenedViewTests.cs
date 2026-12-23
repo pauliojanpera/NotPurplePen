@@ -278,7 +278,7 @@ namespace PurplePen.Tests
         {
             string fileName = Path.Combine(Path.GetTempPath(), "screened-view-" + Guid.NewGuid().ToString("N") + ".tif");
             try {
-                new ExportBitmap(display.CloneForOutput(MakePresentation(turnsWidePage), DrawingTarget.Separations)).CreateSeparatedTiff(fileName, page, null, scaleRatio);
+                new ExportBitmap(display.CloneForOutput(MakePresentation(turnsWidePage), DrawingTarget.Separations)).CreateSeparatedTiff(fileName, page, DeviceProfile.Default, null, scaleRatio);
                 return CreateTiffTests.ReadTiff.Read(fileName);
             }
             finally {
