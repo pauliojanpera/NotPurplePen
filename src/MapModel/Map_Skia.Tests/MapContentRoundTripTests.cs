@@ -42,21 +42,27 @@ namespace Map_Skia.Tests
 
         // The records keep the depth reduction methods that a drawing gives to the uses of the inks and to the process
         // colorants, an AM screen and an array of thresholds, and the reader gives them back. The ink of a palette color has
-        // the methods of the uses that the palette color has in the map (NPP-080).
+        // the methods of the uses that the palette color has in the map, and that of its IOF color where the use of the IOF
+        // color has a method of its own (NPP-080 and NPP-081).
         [Test]
         public void DepthReductionMethodsOfTheUsesAndOfTheProcessColorantsComeBack()
         {
             ThresholdMethod lines = ThresholdMethod.AmScreen("Lines", 150, 45, SpotFunction.Euclidean);
             ThresholdMethod array = new ThresholdMethod("Array", 3, 2, new byte[] { 1, 64, 128, 192, 255, 32 });
             ThresholdMethod black = ThresholdMethod.AmScreen("Screen of the process black", 106.07F, 45, SpotFunction.Euclidean);
+            ThresholdMethod brownLines = ThresholdMethod.AmScreen("Brown lines", 200, 15, SpotFunction.Euclidean);
+            IofColor iofBrown = IofColor.FromName("Brown 100%");
             DepthReductionMethods methods = new DepthReductionMethods(
                 new Dictionary<InkUse, DepthReductionMethod> { { InkUse.Lines, lines }, { InkUse.Areas, array } },
-                new Dictionary<Colorant, DepthReductionMethod> { { Colorant.Black, black } });
+                new Dictionary<Colorant, DepthReductionMethod> { { Colorant.Black, black } },
+                new Dictionary<IofColorUse, DepthReductionMethod> { { new IofColorUse(iofBrown, InkUse.Lines), brownLines } });
+            Dictionary<PaletteColorKey, MapColorAnswer> answers = new Dictionary<PaletteColorKey, MapColorAnswer>();
 
             using (Map map = CreateMap()) {
                 // Two areas and a point symbol, as the map has only lines: yellow fills the areas, and blue is in the point.
                 using (map.Write()) {
                     SymColor blue = map.AllColors.Single(color => color.Name == "Blue"), yellow = map.AllColors.Single(color => color.Name == "Yellow");
+                    answers.Add(PaletteColorKey.Of(map.AllColors.Single(color => color.Name == "Brown")), new MapColorAnswer(iofBrown));
                     map.AddSymdef(new AreaSymDef("Open land", "401.0", yellow, null));
                     Glyph spring = new Glyph();
                     spring.AddFilledCircle(blue, new PointF(0, 0), 0.6F);
@@ -64,10 +70,10 @@ namespace Map_Skia.Tests
                     map.AddSymdef(new PointSymDef("Spring", "312.0", spring, false));
                 }
 
-                string record = WriteRecord(map, methods);
+                string record = WriteRecord(map, methods.ForInks(new MapColorIdentification(answers).ForMaps(new[] { map })));
                 MapContentReader.RecordedDepthReductionMethods recorded;
                 using (Map read = MapContentReader.Read(record, new Skia_TextMetrics(), new Skia_FileLoader(TestContext.CurrentContext.TestDirectory), null, out recorded)) {
-                    CollectionAssert.AreEquivalent(new[] { ("Black", InkUse.Lines, lines), ("Brown", InkUse.Lines, lines), ("Blue", InkUse.Lines, lines), ("Yellow", InkUse.Lines, lines), ("Yellow", InkUse.Areas, array) },
+                    CollectionAssert.AreEquivalent(new[] { ("Black", InkUse.Lines, lines), ("Brown", InkUse.Lines, brownLines), ("Blue", InkUse.Lines, lines), ("Yellow", InkUse.Lines, lines), ("Yellow", InkUse.Areas, array) },
                                                    recorded.OfUses.Select(pair => (pair.Key.Color.Name, pair.Key.Use, (ThresholdMethod)pair.Value)));
                     CollectionAssert.AreEquivalent(new[] { new KeyValuePair<Colorant, DepthReductionMethod>(Colorant.Black, black) }, recorded.OfProcessColorants);
                     MapContentComparison.AssertSameText(record, WriteRecord(read, recorded));
