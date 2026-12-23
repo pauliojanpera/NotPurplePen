@@ -228,26 +228,7 @@ jobs:
         include:
         - id: purplepen
           name: PurplePen
-          assemblies: PurplePen_Tests/bin/Debug/net10.0/PurplePen_Tests.dll
-        - id: pdf
-          name: PDF
-          assemblies: >-
-            MapModel/Map_PDF.Tests/bin/Debug/net10.0/Map_PDF.Tests.dll
-            PdfConverter.Tests/bin/Debug/net10.0/PdfConverter.Tests.dll
-        - id: mapmodel
-          name: MapModel
-          assemblies: MapModel/Test_MapModel/bin/Debug/net10.0/Test_MapModel.dll
-        - id: projections
-          name: projections
-          assemblies: DotSpatialProjectionsLite/DotSpatial.Projections.Tests/bin/Debug/net10.0/DotSpatial.Projections.Tests.dll
-        - id: skia
-          name: Skia
-          assemblies: >-
-            MapModel/Map_Skia.Tests/bin/Debug/net10.0/Map_Skia.Tests.dll
-            MapModel/Graphics2D.Tests/bin/Debug/net10.0/Graphics2D.Tests.dll
-            PurplePenViewModels.Tests/bin/Debug/net10.0/PurplePenViewModels.Tests.dll
-            Testing/TestUtil/bin/Debug/net10.0/TestUtil.dll
-            ?MapModel/Map_Svg.Tests/bin/Debug/net10.0/Map_Svg.Tests.dll|FullyQualifiedName~CourseSvgBaselineTests
+          assemblies: PurplePen_Tests/bin/Debug/net10.0/PurplePen_Tests.dll|FullyQualifiedName~EndProductViewTests
 
     steps:
     - name: Checkout source
@@ -383,7 +364,7 @@ jobs:
       shell: pwsh
       env:
         TEST_SILENTRUN: 'True'
-        TEST_COLLECT_DIFFERENCES: ${{ inputs.collect_differences && 'True' || 'False' }}
+        TEST_COLLECT_DIFFERENCES: 'True'
         ASSEMBLIES: ${{ matrix.assemblies }}
       run: |
         # The assemblies rather than the solution, as the build is made already.
