@@ -100,6 +100,8 @@ The command Map Color Identification in the Event menu asks which color of the I
 
 The dialog has a row for each palette color that a symbol definition of the map draws, from the top of the palette to the bottom. The palette colors of the templates that are maps have rows too, and palette colors with the same name and OCAD id have one row. A row shows the palette color, its name, the numbers of the symbols that it draws, the answer, and whether the answer is confirmed or only suggested.
 
+![The dialog on a sprint map. The user has confirmed some of the suggestions, made a blue an own color, and given the percentages of a black. An orange has no suggestion.](MapColorIdentification/dialog.png)
+
 - **The answer** is an IOF color, or an own color, which is no IOF color, for example a color of a logo. The list has the 25 IOF colors that the symbols of the present map specifications of the IOF use. For another percentage or mixture, the user gives the percentages of the nine base colors of the IOF. Several palette colors can be the same IOF color.
 - **The suggestion** comes from the first of these that gives one:
   - the last answer that the user confirmed for a palette color with the same name and OCAD id in another palette;
