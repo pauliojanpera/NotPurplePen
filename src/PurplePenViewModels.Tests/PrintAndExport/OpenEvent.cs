@@ -26,7 +26,7 @@ namespace PurplePenViewModels.Tests
     internal sealed class OpenEvent : IDisposable, IServiceProvider, IDialogService, IApplicationIdleService, IEventDispatcherService
     {
         private const string SettingsFile = "settings.json";
-        private static readonly string[] eventFiles = { "GRC.ppen", "GRC-Jan2017.ocd" };
+        private static readonly string[] eventFiles = { "GRC.ppen", "GRC-Jan2017.ocd" }, userFiles = { SettingsFile, "MapColorIdentifications.json" };
 
         private readonly string rootFolder = Path.Combine(Path.GetTempPath(), "PurplePenViewModels.Tests-" + Guid.NewGuid().ToString("N"));
         private readonly UserSettings? otherSettings = UserSettings.Current;
@@ -130,6 +130,14 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
+        /// Identifies each palette color of the map, as the user who confirms the suggestions. One without a suggestion is an own color.
+        /// </summary>
+        public void IdentifyMapColors()
+        {
+            Controller.SetMapColorIdentification(new MapColorIdentification(Controller.GetMapColorsToIdentify().Select(color => KeyValuePair.Create(color.Key, color.Suggestion?.Answer ?? MapColorAnswer.OwnColor))));
+        }
+
+        /// <summary>
         /// Opens the print and export dialog with the end products, the last choices and the presets of the user settings. It takes the end
         /// product that the map view shows.
         /// </summary>
@@ -168,12 +176,13 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// Lists the files that the tests have written beside the event and beside its folder, by their paths from the folder of the event.
+        /// Lists the files that the tests have written beside the event and beside its folder, by their paths from the folder of the event. The
+        /// user settings and the memory of the map colors are not among them.
         /// </summary>
         public string[] ListWrittenFiles()
         {
             return Directory.GetFiles(rootFolder, "*", SearchOption.AllDirectories).Select(file => Path.GetRelativePath(Folder, file).Replace('\\', '/'))
-                .Where(file => !eventFiles.Contains(file) && file != SettingsFile).Order(StringComparer.Ordinal).ToArray();
+                .Where(file => !eventFiles.Contains(file) && !userFiles.Contains(file)).Order(StringComparer.Ordinal).ToArray();
         }
 
         /// <summary>Creates the core of the prints and the exports for the event.</summary>

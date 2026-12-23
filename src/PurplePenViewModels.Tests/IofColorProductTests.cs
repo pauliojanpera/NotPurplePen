@@ -39,7 +39,7 @@ namespace PurplePenViewModels.Tests
         };
 
         private static readonly MapColorIdentification identification = new MapColorIdentification(
-            paletteColors.Select((color, index) => (Key: new PaletteColorKey(color.Name, (short)(index + 1)), color.Answer)).Where(color => color.Answer != null).Select(color => KeyValuePair.Create(color.Key, color.Answer!)));
+            paletteColors.Where(color => color.Answer != null).Select(color => KeyValuePair.Create(KeyOf(color.Name), color.Answer!)));
 
         private OpenEvent openEvent = null!;
 
@@ -66,15 +66,14 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>
         /// The same IOF color has the shade of the shade table on two maps that have other CMYK values, in the map view, in an image, in a
-        /// PDF and in an SVG, as does the purple of the course. An own color without a shade and a palette color that is not identified
-        /// have their own CMYK values, in the colors of the paper on a display too. The colors are within two levels, as the rounding of the
-        /// shares of the colorants moves them.
+        /// PDF and in an SVG, as does the purple of the course. An own color without a shade has its own CMYK value, in the colors of the
+        /// paper on a display too, and so has a palette color that is not identified, which only the map view can have. The colors are within
+        /// two levels, as the rounding of the shares of the colorants moves them.
         /// </summary>
         /// <param name="presentation">The end product.</param>
         [TestCaseSource(nameof(EndProducts))]
-        public void IofColorHasItsShadeWhateverTheNumbersOfTheMapAre(MapPresentation presentation)
+        public async Task IofColorHasItsShadeWhateverTheNumbersOfTheMapAre(MapPresentation presentation)
         {
-            Id<Course>[] courseIds = { openEvent.FindCourse("Course 1") };
             for (int map = 0; map < 2; ++map) {
                 OpenMap(map);
                 Show(presentation);
@@ -85,27 +84,26 @@ namespace PurplePenViewModels.Tests
                 }).ToArray();
                 Assert.That(DrawStripes().Zip(shown).Where(pair => !OutputColors.IsWithin(2, pair.First, pair.Second)), Is.Empty, "the map view");
 
+                openEvent.Controller.SetMapColorIdentification(new MapColorIdentification(identification.Answers.Append(KeyValuePair.Create(KeyOf(ColorWithoutAnswer), MapColorAnswer.OwnColor))));
                 Shade purple = ShadeTable.Find(presentation.ShadeTableId).GetShade(IofColor.Purple);
-                string folder = Directory.CreateDirectory(Path.Combine(openEvent.Folder, "map" + map)).FullName;
-                Assert.That(openEvent.Controller.CreateCoursePdfs(new CoursePdfSettings { CourseIds = courseIds, AllCourses = false, Presentation = presentation, outputDirectory = folder }), Is.True);
-                string pdf = Directory.GetFiles(folder, "*.pdf").Single();
+                string pdf = await ExportAsync("pdf-file");
                 if (presentation.Colorants == PresentationColorants.Cmyk)
                     Assert.That(OutputColors.ReadCmykOfPdf(pdf), Is.SupersetOf(values.Append(purple.Cmyk).Select(OutputColors.FormatCmyk)), "the PDF");
                 else
                     Assert.That(OutputColors.ReadRgbOfPdf(pdf), Is.SupersetOf(shown.Append(ToSkia(purple.Rgb))), "the PDF");
 
-                Assert.That(openEvent.Controller.CreateCourseSvgs(new CourseSvgSettings { CourseIds = courseIds, AllCourses = false, Presentation = presentation, outputDirectory = folder }), Is.True);
-                List<(SKColor Rgb, string? Cmyk)> paints = OutputColors.ReadSvg(File.ReadAllText(Directory.GetFiles(folder, "*.svg").Single()));
+                List<(SKColor Rgb, string? Cmyk)> paints = OutputColors.ReadSvg(File.ReadAllText(await ExportAsync("svg-file")));
                 if (presentation.Colorants == PresentationColorants.Cmyk)
                     Assert.That(paints, Is.SupersetOf(values.Append(purple.Cmyk).Select(value => (ToSkia(PaperColorConverter.Instance.ToColor(value)), (string?)OutputColors.FormatCmyk(value)))), "the SVG");
                 else
                     Assert.That(paints, Is.SupersetOf(shown.Append(ToSkia(purple.Rgb)).Select(color => (color, (string?)null))), "the SVG");
 
-                Assert.That(openEvent.Controller.CreateBitmapFiles(new BitmapCreationSettings { CourseIds = courseIds, AllCourses = false, Presentation = presentation, Dpi = 50, outputDirectory = folder }), Is.True);
-                using SKBitmap image = SKBitmap.Decode(Directory.GetFiles(folder, "*.png").Single());
+                using SKBitmap image = SKBitmap.Decode(await ExportAsync("image-file", new RouteSettings { ImageResolution = 50 }));
                 HashSet<SKColor> colorsOfImage = image.Pixels.ToHashSet();
                 Assert.That(shown.Where(color => !colorsOfImage.Any(other => OutputColors.IsWithin(2, color, other))), Is.Empty, "the image");
             }
+
+            async Task<string> ExportAsync(string route, RouteSettings? settings = null) => (await openEvent.RunAsync(openEvent.CreateRequest(route, presentation, settings))).Single();
         }
 
         /// <summary>
@@ -180,6 +178,13 @@ namespace PurplePenViewModels.Tests
         }
 
         private MapDisplay Shown => openEvent.ViewModel.MapDisplay!;
+
+        // The key of a palette color of the maps, whose OCAD ids are the places of the palette colors from 1.
+        // name: the name of the palette color.
+        private static PaletteColorKey KeyOf(string name)
+        {
+            return new PaletteColorKey(name, (short)(Array.FindIndex(paletteColors, color => color.Name == name) + 1));
+        }
 
         // Opens a map with the stripes, on which the course has a page of six inches by six, and gives the answers.
         // map: the index of the map, whose CMYK values the palette colors have.
