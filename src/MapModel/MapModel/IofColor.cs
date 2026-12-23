@@ -63,14 +63,15 @@ namespace PurplePen.MapModel
         public static readonly IofColor OliveGreen = new IofColor((Colorant.IofYellow, 100), (Colorant.IofGreen, 50));
         public static readonly IofColor DarkGreen = new IofColor((Colorant.IofGreen, 100), (Colorant.IofBlack, 50));
 
-        // The base colors at full tone that the courses have.
+        // The colors of the courses.
         public static readonly IofColor Black = new IofColor((Colorant.IofBlack, 100));
         public static readonly IofColor Purple = new IofColor((Colorant.IofPurple, 100));
+        public static readonly IofColor Purple50 = new IofColor((Colorant.IofPurple, 50));
 
         // The IOF colors that the symbols of the present specifications of the IOF use, in the color order of the IOF (IOF
         // Printing and Colour Definitions, revision 4, chapter 6), each at its topmost place.
         public static readonly ReadOnlyCollection<IofColor> StandardColors = Array.AsReadOnly(new IofColor[] {
-            Purple, White, new IofColor((Colorant.IofPurple, 50)), new IofColor((Colorant.IofGreenForSkiO, 100)), new IofColor((Colorant.IofOrange, 100)),
+            Purple, White, Purple50, new IofColor((Colorant.IofGreenForSkiO, 100)), new IofColor((Colorant.IofOrange, 100)),
             Black, new IofColor((Colorant.IofBlue, 100)), new IofColor((Colorant.IofBrown, 100)), new IofColor((Colorant.IofGreen, 100)), DarkGreen,
             new IofColor((Colorant.IofBrown, 50)), new IofColor((Colorant.IofBrown, 30)),
             new IofColor((Colorant.IofBlack, 60)), new IofColor((Colorant.IofBlack, 50)), new IofColor((Colorant.IofBlack, 20)),
