@@ -238,7 +238,7 @@ namespace Map_Svg.Tests
             Assert.AreEqual(OnePageDocument(
                 NoStyleBlock,
                 new string[] {
-                    "<g style=\"fill:#71b2e6;fill:#71b2e6 icc-color(cmyk,.455,.2,0,.1);fill-opacity:.25;fill-rule:evenodd\" data-m=\"1\">",
+                    "<g style=\"fill:#7db8e6;fill:#7db8e6 icc-color(cmyk,.455,.2,0,.1);fill-opacity:.25;fill-rule:evenodd\" data-m=\"1\">",
                     "<path d=\"M0 0h10000L0 10000h10000z\"/>",
                     "</g>",
                 }), document);
@@ -270,7 +270,7 @@ namespace Map_Svg.Tests
             Assert.AreEqual(OnePageDocument(
                 NoStyleBlock,
                 new string[] {
-                    "<g style=\"fill:#b2e680;fill:#b2e680 icc-color(cmyk,.2,0,.4,.1)\" data-m=\"1\">",
+                    "<g style=\"fill:#b8e68a;fill:#b8e68a icc-color(cmyk,.2,0,.4,.1)\" data-m=\"1\">",
                     "<path d=\"M1000 2000h3000v4000H1000z\"/>",
                     "</g>",
                 }), document);

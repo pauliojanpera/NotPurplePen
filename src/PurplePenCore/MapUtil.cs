@@ -89,11 +89,18 @@ namespace PurplePen
 
     public static class FindPurple
     {
+        // The hue, the saturation and the value by which a color of a map is recognized. The share of black adds to the share of each
+        // other process colorant, so they are not those of the RGB value of the color (ColorConverter.CmykToRgb).
+        private static void GetHsvOfShares(float cyan, float magenta, float yellow, float black, out float h, out float s, out float v)
+        {
+            ColorConverter.RgbToHsv(Math.Max(0, 1 - (cyan + black)), Math.Max(0, 1 - (magenta + black)), Math.Max(0, 1 - (yellow + black)), out h, out s, out v);
+        }
+
         // Determine if a color is actually some shade of purple.
         public static bool IsPurple(float cyan, float magenta, float yellow, float black)
         {
             float h, s, v;
-            ColorConverter.CmykToHsv(cyan, magenta, yellow, black, out h, out s, out v);
+            GetHsvOfShares(cyan, magenta, yellow, black, out h, out s, out v);
             return (h >= 0.70 && h <= 0.95 && s >= 0.5 && v >= 0.50);
         }
 
@@ -101,7 +108,7 @@ namespace PurplePen
         public static bool IsSolidGreen(float cyan, float magenta, float yellow, float black)
         {
             float h, s, v;
-            ColorConverter.CmykToHsv(cyan, magenta, yellow, black, out h, out s, out v);
+            GetHsvOfShares(cyan, magenta, yellow, black, out h, out s, out v);
             return (h >= 0.20 && h <= 0.45 && s >= 0.7 && v >= 0.50);
         }
 

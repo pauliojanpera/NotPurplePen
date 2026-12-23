@@ -203,13 +203,6 @@ namespace PurplePen.Graphics2D
             black = 1 - light;
         }
 
-        public static void CmykToHsv(float cyan, float magenta, float yellow, float black, out float h, out float s, out float v)
-        {
-            float red, green, blue;
-            CmykToRgb(cyan, magenta, yellow, black, out red, out green, out blue);
-            RgbToHsv(red, green, blue, out h, out s, out v);
-        }
-
         public static void HsvToCmyk(float h, float s, float b, out float cyan, out float magenta, out float yellow, out float black)
         {
             float red, green, blue;
