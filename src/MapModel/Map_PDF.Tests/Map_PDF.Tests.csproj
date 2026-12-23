@@ -16,6 +16,7 @@
     <Reference Update="System.Core">
       <RequiredTargetFramework>3.5</RequiredTargetFramework>
     </Reference>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="NUnit" />
     <PackageReference Include="NUnit3TestAdapter" />
   </ItemGroup>
@@ -33,6 +34,13 @@
     <ProjectReference Include="..\Map_PDF\Map_PDF.csproj" />
     <ProjectReference Include="..\Map_SkiaStd\Map_SkiaStd.csproj" />
     <ProjectReference Include="..\PDFsharp\src\foundation\src\PDFsharp\src\PdfSharp\PdfSharp.csproj" />
+    <ProjectReference Include="..\RenderingTestCases\RenderingTestCases.csproj" />
+    <ProjectReference Include="..\..\PurplePenCore\PurplePenCore.csproj" />
+  </ItemGroup>
+
+  <!-- The events that the tests of the SVG export load, too. -->
+  <ItemGroup>
+    <Compile Include="..\Map_Svg.Tests\CourseExport.cs" Link="CourseExport.cs" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' != 'net48'">
