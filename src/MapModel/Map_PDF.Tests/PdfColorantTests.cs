@@ -137,6 +137,25 @@ namespace Map_PDF.Tests
             AssertShare(separations, Colorant.Cyan, 2, 1.5F, 0.6F, "cyan between the lines");
         }
 
+        // A page that is copied from a PDF of the encoding has names of the same form for its resources.
+        [Test]
+        public void DrawingOverACopiedPageLeavesWhatThePageDraws()
+        {
+            string copiedFile = Path.Combine(folder, "copied.pdf"), fileName = Path.Combine(folder, "over-copied.pdf");
+            Map[] maps = { CreateMap(), CreateMap() };
+            for (int index = 0; index < maps.Length; ++index) {
+                using (maps[index].Write())
+                    AddArea(maps[index], AddProcessColor(maps[index], "Square", 1 - index, index, 0, 0), 10 * index, 0);
+            }
+            PdfEncodingTests.DrawMap(maps[0], copiedFile, area, new RenderOptions());
+            PdfEncodingTests.DrawMap(maps[1], fileName, area, new RenderOptions(), beginPage: writer => writer.BeginCopiedPage(copiedFile, 0));
+
+            PdfSeparations separations = new PdfSeparations(fileName, folder, area);
+            AssertShare(separations, Colorant.Cyan, 2, 2, 1, "the square of the copied page");
+            AssertShare(separations, Colorant.Magenta, 12, 2, 1, "the square drawn over it");
+            AssertShare(separations, Colorant.Magenta, 2, 2, 0, "the copied page is not replaced");
+        }
+
         // The color space of an ink names its colorants, with the shares as its components, also a share of 0. A palette color
         // without an ink of the technique has the process colorants.
         [Test]

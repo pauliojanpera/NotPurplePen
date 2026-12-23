@@ -229,12 +229,13 @@ namespace Map_PDF.Tests
         // area: the area, which the page shows.
         // options: the render options.
         // writeMapContent: whether the file carries the content of the map.
-        internal static void DrawMap(Map map, string fileName, RectangleF area, RenderOptions options, bool writeMapContent = true)
+        // beginPage: begins the page, or null for an empty page of the size of the area.
+        internal static void DrawMap(Map map, string fileName, RectangleF area, RenderOptions options, bool writeMapContent = true, Func<IPdfDocumentWriter, IGraphicsTarget> beginPage = null)
         {
             const float unitsPerMillimetre = 100 / 25.4F;
             IPdfDocumentWriter writer = new PdfWriter().CreateDocument(fileName, Path.GetFileNameWithoutExtension(fileName), true);
             writer.WriteMapContent = writeMapContent;
-            IVectorFileTarget target = (IVectorFileTarget)writer.BeginPage(new SizeF(area.Width / 25.4F, area.Height / 25.4F));
+            IVectorFileTarget target = (IVectorFileTarget)(beginPage != null ? beginPage(writer) : writer.BeginPage(new SizeF(area.Width / 25.4F, area.Height / 25.4F)));
             using (Matrix transform = new Matrix()) {
                 transform.Scale(unitsPerMillimetre, -unitsPerMillimetre);
                 transform.Translate(-area.Left, -area.Bottom);

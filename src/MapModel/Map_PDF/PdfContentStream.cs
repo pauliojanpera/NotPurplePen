@@ -11,8 +11,8 @@ using RectangleF = System.Drawing.RectangleF;
 
 namespace PurplePen.MapModel
 {
-    // An object of a PDF document that content streams name as a resource. Its name is the same in all the content streams
-    // of the document, so that content streams with the same operators draw the same.
+    // An object of a PDF document that content streams name as a resource. Its name is the same in all the form XObjects and
+    // patterns of the document, so that content streams with the same operators draw the same.
     internal sealed class PdfNamedObject
     {
         // Make a named object.

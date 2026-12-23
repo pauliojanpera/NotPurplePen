@@ -49,13 +49,12 @@ namespace PurplePen.MapModel
         // what a reader draws at the bounds.
         private const float BoundsMargin = 0.5F;
 
-        // How far the cells of a tiling pattern reach over each other, in millimetres, so that they join without a gap.
+        // How far the cells of a tiling pattern reach over each other, in millimetres, where their content crosses their edges,
+        // so that it joins without a gap.
         private const float CellOverlap = 0.05F;
 
-        // The size of the cell of a hatching along its lines and the least size across them, in millimetres. A reader can draw
-        // the cell as an image of whole pixels, so a large cell keeps the spacing, and it has few joins.
+        // The length of the cell of a hatching along its lines, in millimetres. The lines of a long cell have few joins.
         private const float HatchingCellLength = 50;
-        private const float LeastHatchingCellHeight = 10;
 
         private readonly Pdf_GraphicsTarget target;
         private readonly PdfSharedObjects sharedObjects;
@@ -93,8 +92,8 @@ namespace PurplePen.MapModel
                 page.BeginReferences(('c', group.Color.PositionInColorTable));
             page.Save();
             target.TransformToWorld(page);
-            page.SetGraphicsState(ShareGroupState(group));
-            page.Paint(form);
+            page.SetGraphicsState(target.NameOnPage(ShareGroupState(group)));
+            page.Paint(target.NameOnPage(form));
             page.Restore();
             if (target.OpenMap != null)
                 page.EndReferences();
@@ -189,9 +188,9 @@ namespace PurplePen.MapModel
 
         // The tiling pattern of a palette cutter, whose matrix is the transformation M of the first palette color coverage of
         // the palette cutter that refers to it, as those of the others differ from it by symmetries of the coverage
-        // prototype. The cell of a hatching is a length of several of its lines, from the line y = 0. The cell of an area
-        // pattern is its pattern tile, which includes the offset of the area pattern. The cell sets its overprint itself, as
-        // it does not inherit the one that the content stream around it sets (ISO 32000-1, 8.7.3.1).
+        // prototype. The cell of a hatching is a length of its line y = 0. The cell of an area pattern is its pattern tile,
+        // which includes the offset of the area pattern. The cell sets its overprint itself, as it does not inherit the one
+        // that the content stream around it sets (ISO 32000-1, 8.7.3.1).
         // cutter: the palette cutter.
         // coverage: the palette color coverage.
         // overprints: whether the pattern overprints.
@@ -203,51 +202,54 @@ namespace PurplePen.MapModel
                     cell.SetGraphicsState(ShareOverprintState());
 
                 Matrix matrix = coverage.Transformation;
-                RectangleF bounds;
+                SizeF size;
+                RectangleF content;
                 HatchingPrototype hatching = coverage.Prototype as HatchingPrototype;
                 if (hatching != null) {
-                    int lines = (int)Math.Ceiling(LeastHatchingCellHeight / hatching.Hatching.hatchSpacing);
-                    bounds = new RectangleF(-HatchingCellLength / 2, -hatching.Hatching.hatchSpacing / 2, HatchingCellLength, lines * hatching.Hatching.hatchSpacing);
-                    WriteHatchLines(cell, hatching.Hatching, lines);
+                    size = new SizeF(HatchingCellLength, hatching.Hatching.hatchSpacing);
+                    content = WriteHatchLines(cell, hatching.Hatching);
                 }
                 else {
                     AreaPatternPrototype areaPattern = (AreaPatternPrototype)coverage.Prototype;
-                    SizeF size = areaPattern.Tile.Size;
-                    bounds = new RectangleF(-size.Width / 2, -size.Height / 2, size.Width, size.Height);
+                    size = areaPattern.Tile.Size;
+                    content = areaPattern.Tile.ClippingObjects.Select(clippingObject => clippingObject.Bounds).Aggregate(RectangleF.Union);
                     matrix.Translate(-areaPattern.Pattern.patternOffsetX, -areaPattern.Pattern.patternOffsetY);
                     WriteClippingObjects(cell, areaPattern.Tile.ClippingObjects);
                 }
 
-                PdfDictionary pattern = sharedObjects.MakeStream(cell, RectangleF.Inflate(bounds, CellOverlap, CellOverlap));
+                RectangleF bounds = new RectangleF(-size.Width / 2, -size.Height / 2, size.Width, size.Height);
+                bounds.Inflate((content.Left < bounds.Left || content.Right > bounds.Right) ? CellOverlap : 0, (content.Top < bounds.Top || content.Bottom > bounds.Bottom) ? CellOverlap : 0);
+                PdfDictionary pattern = sharedObjects.MakeStream(cell, bounds);
                 pattern.Elements.SetName("/Type", "/Pattern");
                 pattern.Elements.SetInteger("/PatternType", 1);
                 pattern.Elements.SetInteger("/PaintType", 2);
                 pattern.Elements.SetInteger("/TilingType", 2);
-                pattern.Elements.SetReal("/XStep", bounds.Width);
-                pattern.Elements.SetReal("/YStep", bounds.Height);
+                pattern.Elements.SetReal("/XStep", size.Width);
+                pattern.Elements.SetReal("/YStep", size.Height);
                 float[] elements = matrix.Elements;
                 pattern.Elements["/Matrix"] = sharedObjects.MakeNumbers(elements[0], elements[1], elements[2], elements[3], elements[4], elements[5]);
                 return pattern;
             });
         }
 
-        // Write the lines of a hatching on its cell, each running past both sides of the cell: the lines whose middles are in
-        // the cell, and those below and above it whose width reaches it.
+        // Write the lines of a hatching on its cell, each running past both ends of the cell: the line y = 0, and those beside it
+        // whose width reaches the cell. Returns the bounds of the lines.
         // cell: the content stream of the cell.
         // hatching: the hatching.
-        // lines: the number of the lines whose middles are in the cell, from the line y = 0 up.
-        private static void WriteHatchLines(PdfContentStream cell, AreaSymDef.HatchInfo hatching, int lines)
+        private static RectangleF WriteHatchLines(PdfContentStream cell, AreaSymDef.HatchInfo hatching)
         {
             float spacing = hatching.hatchSpacing;
-            int linesBeside = (int)Math.Ceiling((hatching.hatchWidth / 2 + spacing / 2 + CellOverlap) / spacing) - 1;
+            int linesBeside = (int)Math.Ceiling((hatching.hatchWidth + spacing) / 2 / spacing) - 1;
             cell.SetPen(new Stroke(hatching.hatchWidth, LineCapMode.Flat, LineJoinMode.Miter, GraphicsUtil.MITER_LIMIT));
-            for (int line = -linesBeside; line < lines + linesBeside; ++line) {
+            for (int line = -linesBeside; line <= linesBeside; ++line) {
                 cell.AppendPath(new GraphicsPathPart[] {
                     new GraphicsPathPart(GraphicsPathPartKind.Start, new PointF[] { new PointF(-HatchingCellLength, line * spacing) }),
                     new GraphicsPathPart(GraphicsPathPartKind.Lines, new PointF[] { new PointF(HatchingCellLength, line * spacing) })
                 });
             }
             cell.Stroke();
+            float reach = linesBeside * spacing + hatching.hatchWidth / 2;
+            return new RectangleF(-HatchingCellLength, -reach, 2 * HatchingCellLength, 2 * reach);
         }
 
         // Write clipping objects in their order: the shared shapes of a glyph as their form XObject at each pose of their

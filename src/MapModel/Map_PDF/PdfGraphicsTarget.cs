@@ -158,6 +158,18 @@ namespace PurplePen.MapModel
             content.Transform(matrix.M11, matrix.M12, matrix.M21, matrix.M22, matrix.OffsetX, matrix.OffsetY);
         }
 
+        // An object under a name that the page has for no other object: its own name, unless the page has it, as a page that is
+        // copied from a PDF file has the names of its own resources.
+        // namedObject - the object, which a content stream of the page names.
+        internal PdfNamedObject NameOnPage(PdfNamedObject namedObject)
+        {
+            PdfDictionary category = (PdfDictionary)gfx.PdfPage.Resources.Elements.GetValue(namedObject.Category, VCF.Create);
+            string name = namedObject.Name;
+            while (category.Elements.ContainsKey(name) && category.Elements[name] != namedObject.Object.Reference)
+                name += "n";
+            return new PdfNamedObject(namedObject.Category, name, namedObject.Object);
+        }
+
         // The record of the map that has begun last and not ended, to which the drawn objects refer, or null when the drawing
         // began no map.
         internal MapRecord OpenMap
