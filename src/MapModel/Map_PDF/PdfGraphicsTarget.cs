@@ -56,7 +56,7 @@ namespace PurplePen.MapModel
 {
 
     // A GraphicsTarget encapsulates either a Graphics (for WinForms) or a DrawingContext (for WPF)
-    public class Pdf_GraphicsTarget: IGraphicsTarget, IPaletteStackEncodingProvider
+    public class Pdf_GraphicsTarget: IVectorFileTarget, IPaletteStackEncodingProvider
     {
         // Bitmaps larger than this many pixels are drawn as a set of smaller tiles rather than
         // in one piece. A single very large image forces everything downstream -- our own PNG
@@ -70,6 +70,9 @@ namespace PurplePen.MapModel
         private XGraphics gfx;
         private PdfGlyphSubstituter glyphSubstituter;   // supplies shaped glyphs to PDFsharp
         private PdfEncoding encoding;   // writes the palette colors of the maps on the page
+        private PdfSharedObjects sharedObjects;   // the objects and the records of the maps, which the pages of the document share
+        private Stack<MapRecord> openMaps = new Stack<MapRecord>();   // the maps that have begun and not ended
+        private bool isObjectOpen;   // an object that refers to its map has begun and not ended
         private Stack<XGraphicsState> stateStack;
         private XStringFormat stringFormat;
         private Dictionary<object, XPen> penMap = new Dictionary<object, XPen>(new IdentityComparer<object>());
@@ -120,6 +123,7 @@ namespace PurplePen.MapModel
             // vertical positioning decisions in FontVerticalMetrics.
             stringFormat.LineAlignment = XLineAlignment.BaseLine;
 
+            this.sharedObjects = sharedObjects;
             encoding = new PdfEncoding(this, sharedObjects);
         }
 
@@ -152,6 +156,91 @@ namespace PurplePen.MapModel
         {
             XMatrix matrix = gfx.Internals.RealizeWorldToContentTransform();
             content.Transform(matrix.M11, matrix.M12, matrix.M21, matrix.M22, matrix.OffsetX, matrix.OffsetY);
+        }
+
+        // The record of the map that has begun last and not ended, to which the drawn objects refer, or null when the drawing
+        // began no map.
+        internal MapRecord OpenMap
+        {
+            get { return (openMaps.Count > 0) ? openMaps.Peek() : null; }
+        }
+
+        // Begin a labeled map: what the target draws until the map ends refers to its record.
+        public void BeginMap(object mapKey, string label)
+        {
+            MapRecord map = sharedObjects.MapDocument.BeginMap(mapKey, label);
+            openMaps.Push(map);
+            WriteOnPage(content => content.BeginReferences(('m', map.Number)));
+        }
+
+        // End the map begun last.
+        public void EndMap()
+        {
+            openMaps.Pop();
+            WriteOnPage(content => content.EndReferences());
+        }
+
+        // Begin an object of the map that is open, which the map draws beside its palette colors: what the target draws until
+        // the object ends refers to its symbol definition and its symbol. The object of a map that has not begun on the target
+        // is drawn without references.
+        public void BeginObject(string objectKey, object symbolKey, string symbolId, string symbolName)
+        {
+            if (isObjectOpen)
+                throw new InvalidOperationException("BeginObject: an object is open already; objects do not nest.");
+            if (OpenMap == null)
+                return;
+            isObjectOpen = true;
+            OpenMap.RecordSymbolKey(objectKey);
+            int numberOfSymdef = OpenMap.RecordSymbol(symbolKey, symbolId, symbolName).Number;
+            WriteOnPage(content => content.BeginReferences(('s', numberOfSymdef), ('k', objectKey)));
+        }
+
+        // End the object begun last.
+        public void EndObject()
+        {
+            if (isObjectOpen)
+                WriteOnPage(content => content.EndReferences());
+            isObjectOpen = false;
+        }
+
+        // Record where a map that has begun lies in the real world.
+        public void SetGeoreference(object mapKey, MapGeoreference georeference)
+        {
+            sharedObjects.MapDocument.GetMap(mapKey, nameof(SetGeoreference)).Georeference = georeference;
+        }
+
+        // Record the depth reduction methods that the export gives to the inks of a map that has begun.
+        public void SetDepthReductionMethods(object mapKey, IDepthReductionMethodSource methods)
+        {
+            sharedObjects.MapDocument.GetMap(mapKey, nameof(SetDepthReductionMethods)).DepthReductionMethods = methods;
+        }
+
+        // Record the course that a map draws.
+        public void DescribeCourse(object mapKey, CourseRecord course)
+        {
+            sharedObjects.MapDocument.GetMap(mapKey, nameof(DescribeCourse)).Course = course;
+        }
+
+        // Record what each course object that a course added to a map draws.
+        public void DescribeObjects(object mapKey, IReadOnlyDictionary<string, CourseObjectRecord> objects)
+        {
+            sharedObjects.MapDocument.GetMap(mapKey, nameof(DescribeObjects)).ObjectDescriptions = objects;
+        }
+
+        // The encoding fills the hatchings and the regular area patterns with tiling patterns, whose cells are vectors.
+        public bool PatternBrushesAreVectors
+        {
+            get { return true; }
+        }
+
+        // Write operators on the page, after what the target has drawn.
+        // write - writes the operators on a content stream.
+        private void WriteOnPage(Action<PdfContentStream> write)
+        {
+            gfx.Internals.RealizeWorldToContentTransform();
+            PdfContentStream content = new PdfContentStream();
+            write(content);
+            WriteOnPage(content);
         }
 
         // Write a content stream on the page, after what the target has drawn. It leaves the graphics state as it is.

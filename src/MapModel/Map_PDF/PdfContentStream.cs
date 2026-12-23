@@ -43,6 +43,9 @@ namespace PurplePen.MapModel
         private const int LinearDecimals = 7;       // In the linear part of a matrix.
         private const int ColorDecimals = 5;        // In a component of a color.
 
+        // The tag of the marked content that refers to the records of the maps.
+        private const string ReferenceTag = "/NPP";
+
         // The distance of the control points of a quarter of a circle of radius 1 from its ends.
         private const double QuarterCircleControl = 0.5522847498307936;
 
@@ -296,18 +299,42 @@ namespace PurplePen.MapModel
             End("ET");
         }
 
-        // Begin a marked-content sequence with a property list (BDC).
-        // tag: the tag, with its slash.
-        // properties: the entries of the property list, as PDF writes them.
-        public void BeginMarkedContent(string tag, string properties)
+        // Begin a marked-content sequence whose property list refers to the records of the maps (BDC). The references have
+        // the letters of the attributes of an SVG file: m for the number of the map, c for the position of the palette color,
+        // s for the number of the symbol definition, k for the symbol keys, separated by spaces, and g for the place of the
+        // coverage prototype (ISO 32000-1, 14.6).
+        // references: each reference, its letter and its value: an integer or a text.
+        public void BeginReferences(params (char Letter, object Value)[] references)
         {
-            Append(tag).Append("<<" + properties + ">>").End("BDC");
+            StringBuilder properties = new StringBuilder("<<");
+            foreach ((char letter, object value) in references) {
+                properties.Append('/').Append(letter).Append(' ');
+                string text = value as string;
+                properties.Append(text != null ? FormatText(text) : SvgNumbers.FormatInteger((int)value));
+            }
+            Append(ReferenceTag).Append(properties.Append(">>").ToString()).End("BDC");
         }
 
         // End the marked-content sequence that began last (EMC).
-        public void EndMarkedContent()
+        public void EndReferences()
         {
             End("EMC");
+        }
+
+        // A text as a text string of PDF: a literal string for ASCII, and otherwise UTF-16 with a byte order mark in
+        // hexadecimal digits.
+        // text: the text.
+        private static string FormatText(string text)
+        {
+            StringBuilder literal = new StringBuilder("(");
+            foreach (char character in text) {
+                if (character < ' ' || character > '~')
+                    return "<FEFF" + Convert.ToHexString(Encoding.BigEndianUnicode.GetBytes(text)) + ">";
+                if (character == '(' || character == ')' || character == '\\')
+                    literal.Append('\\');
+                literal.Append(character);
+            }
+            return literal.Append(')').ToString();
         }
 
         // Append the coordinates of a point.

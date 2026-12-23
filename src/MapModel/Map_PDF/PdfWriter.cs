@@ -263,9 +263,18 @@ namespace PurplePen.MapModel
             target.Dispose();
         }
 
+        // Whether the document embeds the content of the maps that began on its pages, and not only the tables of the palette
+        // colors and the symbol definitions that they draw.
+        public bool WriteMapContent
+        {
+            get { return sharedObjects.MapDocument.WritesMapContent; }
+            set { sharedObjects.MapDocument.WritesMapContent = value; }
+        }
+
         // Save the PDF 
         public void Save()
         {
+            sharedObjects.EmbedMapDocument();
             document.Save(fileName);
         }
     }

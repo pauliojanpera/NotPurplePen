@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -19,6 +20,9 @@ namespace PurplePen.MapModel
         // meaning of their own in PDF (ISO 32000-1, 8.6.6.4).
         private static readonly string[] reservedColorantNames = { "Cyan", "Magenta", "Yellow", "Black", "All", "None" };
 
+        // The name of the embedded file of the records of the maps.
+        public const string MapDocumentFileName = "npp-document.xml";
+
         private readonly PdfDocument document;
         private readonly Dictionary<(string Category, object Key), PdfNamedObject> namedObjects = new Dictionary<(string Category, object Key), PdfNamedObject>();
         private readonly Dictionary<Colorant, string> namesOfColorants = new Dictionary<Colorant, string>();
@@ -35,6 +39,21 @@ namespace PurplePen.MapModel
         public PdfDocument Document
         {
             get { return document; }
+        }
+
+        // The records of the maps that the document draws, which the document embeds (npp:document).
+        public VectorFileDocument MapDocument { get; } = new VectorFileDocument { WritesMapContent = true };
+
+        // Embed the records of the maps in the document as a file, when a map has begun: the element npp:document as an XML
+        // document of its own (ISO 32000-1, 7.11.4).
+        public void EmbedMapDocument()
+        {
+            if (MapDocument.Maps.Count == 0)
+                return;
+
+            StringBuilder text = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+            MapDocument.Write(text, true, null);
+            document.AddEmbeddedFile(MapDocumentFileName, new MemoryStream(new UTF8Encoding(false).GetBytes(text.ToString())));
         }
 
         // The object of a key, which the first call for the key makes.

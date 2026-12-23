@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 using Map_SkiaStd;
@@ -28,6 +29,9 @@ namespace PurplePen.MapModel
     // - A hatching or a regular area pattern is an uncolored tiling pattern when the group uses pattern brushes, and the
     //   union of an area cluster is filled with it once. Otherwise the expansion of the coverage prototype is written
     //   within the clip of the union.
+    // The drawn objects of a map that has begun on the target refer to its record in the embedded document of the file
+    // (VectorFileDocument) by marked content (PdfContentStream.BeginReferences).
+    //
     // In the rendering mode PaletteColorOrder, the color of a group is a color of the color model of the document. In the
     // rendering mode Colorants, it is a color of the color space of the colorants of its ink: Separation for one colorant,
     // and DeviceN for several. A device without a colorant shows its CMYK appearance.
@@ -85,16 +89,22 @@ namespace PurplePen.MapModel
             RectangleF boundingBox = RectangleF.Inflate(bounds.Value, BoundsMargin, BoundsMargin);
             PdfNamedObject form = sharedObjects.ShareForm("G", content, boundingBox, (target.DeviceColorSpace, !color.Overprints));
             PdfContentStream page = new PdfContentStream();
+            if (target.OpenMap != null)
+                page.BeginReferences(('c', group.Color.PositionInColorTable));
             page.Save();
             target.TransformToWorld(page);
             page.SetGraphicsState(ShareGroupState(group));
             page.Paint(form);
             page.Restore();
+            if (target.OpenMap != null)
+                page.EndReferences();
             target.WriteOnPage(page);
         }
 
         // Write the palette color coverages of a transparency group in their order, the pattern of an area cluster once, at
-        // its first coverage that the group gives. Returns the bounds of what is written, or null when it is nothing.
+        // its first coverage that the group gives. When the drawing began the map, the coverages refer to its record: the
+        // consecutive coverages of one symbol definition to the symbol definition, and each coverage to its symbols, and a
+        // pattern to its coverage prototype. Returns the bounds of what is written, or null when it is nothing.
         // content: the content stream of the group.
         // group: the transparency group.
         // color: the color of the group.
@@ -102,22 +112,55 @@ namespace PurplePen.MapModel
         {
             RectangleF? bounds = null;
             HashSet<AreaCluster> writtenClusters = new HashSet<AreaCluster>();
+            SymDef referredSymdef = null;
             foreach (SymbolCoverage coverage in group.SymbolCoverages) {
-                RectangleF written;
-                if (coverage.Prototype == CoveragePrototype.FullCoverage) {
-                    WriteClippingObjects(content, coverage.GetClippingObjects(group.Resolution));
-                    written = coverage.Symbol.BoundingBox;
-                }
-                else {
-                    AreaCluster cluster = group.GetAreaCluster(coverage);
-                    if (!writtenClusters.Add(cluster))
-                        continue;
+                AreaCluster cluster = group.GetAreaCluster(coverage);
+                IReadOnlyList<ClippingObject> clippingObjects = (cluster == null) ? coverage.GetClippingObjects(group.Resolution) : null;
+                if ((cluster != null) ? !writtenClusters.Add(cluster) : clippingObjects.Count == 0)
+                    continue;
+
+                if (target.OpenMap != null)
+                    BeginReferences(content, group, coverage, cluster, ref referredSymdef);
+                if (cluster != null)
                     WritePatternFill(content, group, color, cluster);
-                    written = cluster.Bounds;
-                }
+                else
+                    WriteClippingObjects(content, clippingObjects);
+                if (target.OpenMap != null)
+                    content.EndReferences();
+
+                RectangleF written = (cluster != null) ? cluster.Bounds : coverage.Symbol.BoundingBox;
                 bounds = bounds.HasValue ? RectangleF.Union(bounds.Value, written) : written;
             }
+            if (referredSymdef != null)
+                content.EndReferences();
             return bounds;
+        }
+
+        // Begin the references of a palette color coverage, or of the pattern of an area cluster, to the record of the map,
+        // after those of its symbol definition when it is not that of the coverage before it.
+        // content: the content stream of the group.
+        // group: the transparency group.
+        // coverage: the palette color coverage.
+        // cluster: the area cluster, or null.
+        // referredSymdef: the symbol definition to which the content stream refers now, or null.
+        private void BeginReferences(PdfContentStream content, TransparencyGroup group, SymbolCoverage coverage, AreaCluster cluster, ref SymDef referredSymdef)
+        {
+            SymDef symdef = coverage.Symbol.Definition;
+            IReadOnlyList<SymbolCoverage> coverages = (cluster != null) ? cluster.SymbolCoverages : new SymbolCoverage[] { coverage };
+            string[] symbolKeys = coverages.Select(written => written.Symbol.Key.Text).ToArray();
+            int numberOfSymdef = target.OpenMap.RecordCoverage(group.Color, symdef, symbolKeys).Number;
+            if (symdef != referredSymdef) {
+                if (referredSymdef != null)
+                    content.EndReferences();
+                content.BeginReferences(('s', numberOfSymdef));
+                referredSymdef = symdef;
+            }
+
+            string joinedKeys = string.Join(" ", symbolKeys);
+            if (cluster != null)
+                content.BeginReferences(('k', joinedKeys), ('g', coverage.Prototype.GetPlaceIn(symdef)));
+            else
+                content.BeginReferences(('k', joinedKeys));
         }
 
         // Write the pattern of an area cluster in the union of its areas: as a fill with a tiling pattern when the group uses
