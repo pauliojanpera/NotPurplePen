@@ -3768,49 +3768,64 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="SettingsDialog_Title" xml:space="preserve">
     <value>Asetukset</value>
   </data>
-  <data name="MainFrame_colorDefinitionsMenu_Text" xml:space="preserve">
-    <value>_Värimäärittelyt...</value>
+  <data name="DepthReductionMethodsDialog_Text" xml:space="preserve">
+    <value>Typistysmenetelmät</value>
   </data>
-  <data name="ColorDefinitionsDialog_Text" xml:space="preserve">
-    <value>Värimäärittelyt</value>
+  <data name="DepthReductionMethodsDialog_Points" xml:space="preserve">
+    <value>Pisteet</value>
   </data>
-  <data name="ColorDefinitionsDialog_colorsLabel_Text" xml:space="preserve">
-    <value>Prosessivärit ja kartan palettivärit:</value>
+  <data name="DepthReductionMethodsDialog_PointsDescription" xml:space="preserve">
+    <value>Pistesymbolit sekä aluekuvioiden ja viivojen merkit.</value>
   </data>
-  <data name="ColorDefinitionsDialog_processColorantTag_Text" xml:space="preserve">
-    <value>prosessiväri</value>
+  <data name="DepthReductionMethodsDialog_Lines" xml:space="preserve">
+    <value>Viivat</value>
   </data>
-  <data name="ColorDefinitionsDialog_methodLabel_Text" xml:space="preserve">
-    <value>TIFF-viennin typistysmenetelmä:</value>
+  <data name="DepthReductionMethodsDialog_LinesDescription" xml:space="preserve">
+    <value>Viivasymbolit leveydestä riippumatta, alueiden reunaviivat, viivoitukset ja tekstit.</value>
   </data>
-  <data name="ColorDefinitionsDialog_noMethodRadio_Text" xml:space="preserve">
+  <data name="DepthReductionMethodsDialog_Areas" xml:space="preserve">
+    <value>Alueet</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_AreasDescription" xml:space="preserve">
+    <value>Aluesymbolien täytöt.</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_useWithoutMethod" xml:space="preserve">
+    <value>Prosessivärit käyttävät omia menetelmiään.</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_processColorant" xml:space="preserve">
+    <value>Prosessiväri {0}</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_processColorantDescription" xml:space="preserve">
+    <value>Pisteet, viivat ja alueet, joilla ei ole omaa menetelmää, sekä kuvat.</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_processColorantWithoutMethod" xml:space="preserve">
+    <value>Prosessiväri käyttää NotPurplePenin oletusrasteria.</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_noMethodRadio_Text" xml:space="preserve">
     <value>Ei omaa menetelmää</value>
   </data>
-  <data name="ColorDefinitionsDialog_noMethodHint_Text" xml:space="preserve">
-    <value>Palettiväri ilman menetelmää käyttää väriaineidensa menetelmiä, ja prosessiväri ilman menetelmää viennin oletusta.</value>
-  </data>
-  <data name="ColorDefinitionsDialog_amScreenRadio_Text" xml:space="preserve">
+  <data name="DepthReductionMethodsDialog_amScreenRadio_Text" xml:space="preserve">
     <value>AM-rasteri</value>
   </data>
-  <data name="ColorDefinitionsDialog_frequencyLabel_Text" xml:space="preserve">
+  <data name="DepthReductionMethodsDialog_frequencyLabel_Text" xml:space="preserve">
     <value>Taajuus (linjaa/tuuma):</value>
   </data>
-  <data name="ColorDefinitionsDialog_angleLabel_Text" xml:space="preserve">
+  <data name="DepthReductionMethodsDialog_angleLabel_Text" xml:space="preserve">
     <value>Kulma (astetta):</value>
   </data>
-  <data name="ColorDefinitionsDialog_spotFunctionLabel_Text" xml:space="preserve">
+  <data name="DepthReductionMethodsDialog_spotFunctionLabel_Text" xml:space="preserve">
     <value>Pistefunktio: euklidinen</value>
   </data>
-  <data name="ColorDefinitionsDialog_thresholdArrayRadio_Text" xml:space="preserve">
+  <data name="DepthReductionMethodsDialog_thresholdArrayRadio_Text" xml:space="preserve">
     <value>Kynnystaulukko</value>
   </data>
-  <data name="ColorDefinitionsDialog_loadArrayButton_Text" xml:space="preserve">
+  <data name="DepthReductionMethodsDialog_loadArrayButton_Text" xml:space="preserve">
     <value>Lue kuvasta...</value>
   </data>
-  <data name="ColorDefinitionsDialog_arraySizeLabel_Text" xml:space="preserve">
+  <data name="DepthReductionMethodsDialog_arraySizeLabel_Text" xml:space="preserve">
     <value>Koko (pikseliä):</value>
   </data>
-  <data name="ColorDefinitionsDialog_nameLabel_Text" xml:space="preserve">
+  <data name="DepthReductionMethodsDialog_nameLabel_Text" xml:space="preserve">
     <value>Menetelmän nimi:</value>
   </data>
   <data name="MainFrame_printAndExportMenu_Text" xml:space="preserve">
@@ -3990,29 +4005,14 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_overprintEffectLabel" xml:space="preserve">
     <value>Kartan päällepainatus:</value>
   </data>
-  <data name="PrintAndExport_methodsApply" xml:space="preserve">
-    <value>Tapahtuman typistysmenetelmät vaikuttavat tällä reitillä.</value>
-  </data>
-  <data name="PrintAndExport_methodsDoNotApply" xml:space="preserve">
-    <value>Tapahtuman typistysmenetelmät eivät vaikuta tällä reitillä.</value>
-  </data>
   <data name="PrintAndExport_customizeAppearanceButton" xml:space="preserve">
     <value>Muokkaa ulkoasua...</value>
-  </data>
-  <data name="PrintAndExport_defineColorsButton" xml:space="preserve">
-    <value>Värimäärittelyt...</value>
   </data>
   <data name="PrintAndExport_samples" xml:space="preserve">
     <value>{0} × {1} näytettä tuumalle</value>
   </data>
   <data name="PrintAndExport_bitDepthInfo" xml:space="preserve">
     <value>Jokaisella prosessivärillä on yksi bitti näytettä kohti.</value>
-  </data>
-  <data name="PrintAndExport_colorsWithMethod" xml:space="preserve">
-    <value>Tapahtuma antaa menetelmän näille väreille: {0}. Muilla väreillä on viennin oletusmenetelmä.</value>
-  </data>
-  <data name="PrintAndExport_noColorsWithMethod" xml:space="preserve">
-    <value>Tapahtuma ei anna menetelmiä, joten väreillä on viennin oletusmenetelmä.</value>
   </data>
   <data name="PrintAndExport_coursePaperInfo" xml:space="preserve">
     <value>Sivulla on radan tulostusalueen paperi ja marginaalit.</value>
@@ -4304,6 +4304,9 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="MapPresentationDialog_notPurplePenRadioButton_Text" xml:space="preserve">
     <value>NotPurplePen</value>
+  </data>
+  <data name="MapPresentationDialog_depthReductionMethodsButton_Text" xml:space="preserve">
+    <value>Typistysmenetelmät...</value>
   </data>
   <data name="MapPresentationDialog_contentLabel_Text" xml:space="preserve">
     <value>Sisältö:</value>

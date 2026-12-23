@@ -13,7 +13,7 @@ namespace PurplePen
     {
         public static JsonSerializerOptions Options { get; } = new JsonSerializerOptions {
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-            Converters = { new JsonStringEnumConverter(JsonNamingPolicy.KebabCaseLower), new PaperConverter(), new MapFileFormatConverter() },
+            Converters = { new JsonStringEnumConverter(JsonNamingPolicy.KebabCaseLower), new PaperConverter(), new MapFileFormatConverter(), new DepthReductionMethodsConverter() },
         };
 
         // Paper and margins as an object with the name of the paper and the lengths in hundredths of an inch.

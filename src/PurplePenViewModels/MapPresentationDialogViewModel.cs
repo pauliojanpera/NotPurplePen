@@ -4,6 +4,7 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using PurplePen.MapModel;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -102,6 +103,18 @@ namespace PurplePen.ViewModels
         /// <summary>Whether NotPurplePen makes the dots.</summary>
         public bool IsRasterizedByNotPurplePen { get => Presentation.Rasterizer == PresentationRasterizer.NotPurplePen; set => Select(value, Presentation with { Rasterizer = PresentationRasterizer.NotPurplePen }); }
 
+        /// <summary>
+        /// Changes the depth reduction methods, by which NotPurplePen makes the dots, in a dialog of their own.
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(IsRasterizedByNotPurplePen))]
+        private async Task EditDepthReductionMethods()
+        {
+            MapPresentation edited = Presentation;
+            DepthReductionMethodsDialogViewModel dialog = new DepthReductionMethodsDialogViewModel(edited.DepthReductionMethods);
+            if (await Services.DialogService.ShowDialogAsync(dialog) && Presentation == edited)
+                Change(edited with { DepthReductionMethods = dialog.Methods });
+        }
+
         /// <summary>Whether the end product has the base map.</summary>
         public bool HasBaseMap { get => Presentation.HasBaseMap; set => Change(Presentation with { HasBaseMap = value }); }
 
@@ -131,6 +144,8 @@ namespace PurplePen.ViewModels
                 changed = changed with { Colorants = PresentationColorants.Rgb };
             if (changed.Colorants != PresentationColorants.Cmyk)
                 changed = changed with { Rasterizer = PresentationRasterizer.Device };
+            if (changed.Rasterizer != PresentationRasterizer.NotPurplePen)
+                changed = changed with { DepthReductionMethods = DepthReductionMethods.None };
             if (changed != Presentation)
                 Show(changed);
         }
@@ -141,6 +156,7 @@ namespace PurplePen.ViewModels
             Presentation = presentation;
             show(presentation);
             OnPropertyChanged(string.Empty);
+            EditDepthReductionMethodsCommand.NotifyCanExecuteChanged();
             SaveCommand.NotifyCanExecuteChanged();
             DeleteCommand.NotifyCanExecuteChanged();
         }

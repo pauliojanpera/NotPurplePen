@@ -225,11 +225,11 @@ namespace PurplePen.Tests
             }
         }
 
-        // The TIFF export gives each palette color of the map the depth reduction method that the event gives to it (ticket
-        // 031). With an array of thresholds of 1 for each palette color of the map, each sample with a share of one of them
-        // inks, so no plane has fewer inked samples than with the default screens, and one has more.
+        // The TIFF export reduces the depth with the methods of its end product. With an array of thresholds of 1 for the areas,
+        // each sample of an area with a share inks, so no plane has fewer inked samples than with the default screens, and one
+        // has more.
         [TestMethod]
-        public async Task TiffGivesThePaletteColorsOfTheMapTheMethodsOfTheEvent()
+        public async Task TiffHasTheDepthReductionMethodsOfItsEndProduct()
         {
             await LoadEvent();
             BitmapCreationSettings settings = TiffSettings("tiff_methods", 1);
@@ -239,10 +239,9 @@ namespace PurplePen.Tests
                 ReadTiff withDefaults = ReadTiff.Read(fileName);
 
                 ThresholdMethod everyShare = new ThresholdMethod("Every share", 1, 1, new byte[] { 1 });
-                List<PaletteColorMethod> methods = controller.GetMapPaletteColors()
-                    .GroupBy(color => (color.name, color.ocadId)).Select(group => new PaletteColorMethod(group.Key.name, group.Key.ocadId, everyShare)).ToList();
-                Assert.IsTrue(methods.Count > 0, "the palette colors of the map");
-                controller.SetDepthReductionMethods(new DepthReductionMethods(methods, null));
+                settings.Presentation = MapPresentation.ScreenedLaserPrinting with {
+                    DepthReductionMethods = new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> { { InkUse.Areas, everyShare } }, null)
+                };
                 File.Delete(fileName);
                 Assert.IsTrue(controller.CreateBitmapFiles(settings), ui.output.ToString());
                 ReadTiff withMethods = ReadTiff.Read(fileName);

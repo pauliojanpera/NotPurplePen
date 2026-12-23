@@ -76,7 +76,7 @@ namespace Map_Skia.Tests
                 if (plane != null)
                     planes.Add(colorant, plane.AsSpan(0, size).ToArray());
             }
-            Separations = new ColorantSeparations(separations.Width, separations.Height, planes, separations.Context.AsSpan(0, size).ToArray(), separations.PaletteColors.ToList());
+            Separations = new ColorantSeparations(separations.Width, separations.Height, planes, separations.Context.AsSpan(0, size).ToArray(), separations.Uses.ToList());
         }
 
         // A piece of the input of a depth reduction: the subsamples between two columns.
@@ -84,7 +84,7 @@ namespace Map_Skia.Tests
         public DepthReductionInput Cut(int left, int width)
         {
             Dictionary<Colorant, byte[]> planes = Colorant.ProcessColorants.ToDictionary(colorant => colorant, colorant => CutPlane(Separations.GetPlane(colorant), left, width));
-            return new DepthReductionInput(new Point(left, 0), new ColorantSeparations(width, Height, planes, CutPlane(Separations.Context, left, width), Separations.PaletteColors));
+            return new DepthReductionInput(new Point(left, 0), new ColorantSeparations(width, Height, planes, CutPlane(Separations.Context, left, width), Separations.Uses));
         }
 
         private T[] CutPlane<T>(T[] plane, int left, int width)
@@ -92,16 +92,16 @@ namespace Map_Skia.Tests
             return Enumerable.Range(0, Height).SelectMany(row => plane.Skip(row * Width + left).Take(width)).ToArray();
         }
 
-        // The topmost palette color of a subsample, or null.
+        // The topmost palette color of a subsample and its use, or no palette color.
         // index: the index of the subsample in the planes.
-        public SymColor GetTopmost(int index)
+        public PaletteColorUse GetTopmost(int index)
         {
             ushort number = Separations.Context[index];
-            return (number == 0) ? null : Separations.PaletteColors[number - 1];
+            return (number == 0) ? default : Separations.Uses[number - 1];
         }
 
-        // The topmost palette color of the subsample at a point of the map, or null.
-        public SymColor TopmostAt(float x, float y)
+        // The topmost palette color of the subsample at a point of the map and its use, or no palette color.
+        public PaletteColorUse TopmostAt(float x, float y)
         {
             return GetTopmost(IndexAt(x, y));
         }

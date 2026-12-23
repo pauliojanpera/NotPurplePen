@@ -19,9 +19,10 @@ namespace PurplePen.MapModel
         // ink and of a process colorant (npp:depth-reduction-method). Version 5 writes the coloring technique of each
         // colorant in place of whether it is a process colorant, the inks of the display and of PMS printing, and the
         // source of a derived ink. Version 6 writes the IOF ink of a palette color, whose colorants are the base colors of
-        // the IOF, in place of the ink of PMS printing.
+        // the IOF, in place of the ink of PMS printing. Version 7 writes a depth reduction method for each use of the ink of
+        // laser printing, with the use.
         public const string Namespace = MapContentWriter.Namespace;
-        public const string FormatVersion = "6";
+        public const string FormatVersion = "7";
 
         // How far from its origin a map's coordinates reach, in steps: the 8 m within which the map model's 32-bit
         // floats still resolve a step (S-1), and over which a map's georeference keeps its digits (S-2).

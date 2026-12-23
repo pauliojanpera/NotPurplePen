@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Numerics;
 using System.Runtime.Intrinsics;
 using System.Threading.Tasks;
 
@@ -75,8 +76,8 @@ namespace PurplePen.MapModel
 
     // The composite depth reduction function of the four-color route: it reduces each result pixel once, with the methods
     // of the pixel, from the matrix of its subsamples: the shares of the process colorants and the depth reduction
-    // context. The methods of a pixel are those of the ink of the topmost palette color of its subsamples, the palette
-    // color with the highest number in the context layer, or for a pixel without a palette color those of its colorants
+    // context. The methods of a pixel are those of the topmost use of an ink in its subsamples, the palette color and use
+    // with the highest number in the context layer, or for a pixel without a palette color those of its colorants
     // (DepthReductionMethod.SelectMethods). A threshold method compares the mean share of each colorant in the subsamples
     // of the pixel with its threshold at the place of the pixel in the page. The traversal state is the row of the page
     // that the function reduces next, so the bands of a page come to it in order.
@@ -84,31 +85,31 @@ namespace PurplePen.MapModel
     {
         private readonly int firstColumn, width;
         private readonly SubsampleGrid grid;
-        private readonly Func<SymColor, DepthReductionMethod[]> methodsOfPaletteColor;
+        private readonly Func<PaletteColorUse, DepthReductionMethod[]> getMethodsOfUse;
         private readonly ThresholdMethod[] methodsWithoutPaletteColor;
-        private readonly Dictionary<SymColor, ThresholdMethod[]> methodsByPaletteColor = new Dictionary<SymColor, ThresholdMethod[]>();
+        private readonly Dictionary<PaletteColorUse, ThresholdMethod[]> methodsOfUses = new Dictionary<PaletteColorUse, ThresholdMethod[]>();
         private int nextRow;
 
         // Make the function for a page, or for a part of it.
         // firstPixel: the place of the first result pixel that the function reduces, from the top left corner of the page.
         // width: the result pixels across.
         // grid: how the subsamples of the input lie on the result pixels.
-        // methodsOfPaletteColor: the methods of the process colorants for a pixel whose topmost palette color is a palette
-        //   color, in the order of the process colorants (Colorant.ProcessColorants).
+        // getMethodsOfUse: gives the methods of the process colorants for a pixel by its topmost palette color and use, in the
+        //   order of the process colorants (Colorant.ProcessColorants).
         // methodsWithoutPaletteColor: the methods of the process colorants for a pixel without a palette color.
-        public CompositeDepthReduction(Point firstPixel, int width, SubsampleGrid grid, Func<SymColor, DepthReductionMethod[]> methodsOfPaletteColor,
+        public CompositeDepthReduction(Point firstPixel, int width, SubsampleGrid grid, Func<PaletteColorUse, DepthReductionMethod[]> getMethodsOfUse,
                                        DepthReductionMethod[] methodsWithoutPaletteColor)
         {
             if (width <= 0)
                 throw new ArgumentException("A page has result pixels.", nameof(width));
-            if (methodsOfPaletteColor == null)
-                throw new ArgumentNullException(nameof(methodsOfPaletteColor));
+            if (getMethodsOfUse == null)
+                throw new ArgumentNullException(nameof(getMethodsOfUse));
 
             firstColumn = firstPixel.X;
             nextRow = firstPixel.Y;
             this.width = width;
             this.grid = grid;
-            this.methodsOfPaletteColor = methodsOfPaletteColor;
+            this.getMethodsOfUse = getMethodsOfUse;
             this.methodsWithoutPaletteColor = ThresholdMethods(methodsWithoutPaletteColor);
         }
 
@@ -129,35 +130,30 @@ namespace PurplePen.MapModel
         {
             int firstRow = nextRow;
             Rectangle subsamples = grid.GetSubsamples(new Rectangle(firstColumn, firstRow, width, rows));
-            List<ThresholdMethod> methods = new List<ThresholdMethod>();
-            PieceOfBand[] pieces = MakePieces(band, subsamples, methods);
-            ThresholdsOfBand thresholds = new ThresholdsOfBand(methods, new Rectangle(firstColumn, firstRow, width, rows));
+            MethodSets methodSets = new MethodSets();
+            PieceOfBand[] pieces = MakePieces(band, subsamples, methodSets);
+            ThresholdsOfBand thresholds = new ThresholdsOfBand(methodSets, new Rectangle(firstColumn, firstRow, width, rows));
 
-            // The method of each process colorant, or -1 when it depends on the palette color of the pixel.
-            int[] methodsOfColorants = Enumerable.Range(0, Colorant.ProcessColorants.Count).Select(k => {
-                int[] methodsOfPaletteColors = pieces.SelectMany(piece => piece.GetMethods(k)).Distinct().ToArray();
-                return (methodsOfPaletteColors.Length == 1) ? methodsOfPaletteColors[0] : -1;
-            }).ToArray();
-
-            // The rows of result pixels of the same subsamples have the same shares, so they are reduced together.
+            // The rows of result pixels of the same subsamples have the same shares and the same methods, so they are reduced
+            // together, and all the colorants share the runs of the pixels with the same methods.
             byte[][][] bits = new byte[rows][][];
-            Parallel.For(subsamples.Top / grid.SubsamplesDown, subsamples.Bottom / grid.SubsamplesDown, () => (new byte[width], new byte[width]), (rowOfCells, state, buffers) => {
-                (byte[] shares, byte[] thresholdsOfPixels) = buffers;
+            Parallel.For(subsamples.Top / grid.SubsamplesDown, subsamples.Bottom / grid.SubsamplesDown, () => (new byte[width], new byte[width], new List<RunOfPixels>()), (rowOfCells, state, buffers) => {
+                (byte[] shares, byte[] thresholdsOfPixels, List<RunOfPixels> runs) = buffers;
                 int start = Math.Max(firstRow, rowOfCells * grid.PixelsDown), end = Math.Min(firstRow + rows, (rowOfCells + 1) * grid.PixelsDown);
                 for (int row = start; row < end; ++row)
-                    bits[row - firstRow] = methodsOfColorants.Select(method => new byte[(width + 7) / 8]).ToArray();
+                    bits[row - firstRow] = Colorant.ProcessColorants.Select(colorant => new byte[(width + 7) / 8]).ToArray();
 
-                for (int k = 0; k < methodsOfColorants.Length; ++k) {
+                runs.Clear();
+                for (int k = 0; k < Colorant.ProcessColorants.Count; ++k) {
                     Array.Clear(shares);
                     if (pieces.Count(piece => piece.CopyShares(k, start, shares)) == 0)
                         continue;
-                    for (int row = start; row < end; ++row) {
-                        if (methodsOfColorants[k] < 0) {
-                            foreach (PieceOfBand piece in pieces)
-                                piece.CopyThresholds(k, row, thresholds, thresholdsOfPixels);
-                        }
-                        InkSamples(shares, (methodsOfColorants[k] >= 0) ? thresholds.GetRow(methodsOfColorants[k], row) : thresholdsOfPixels, bits[row - firstRow][k]);
+                    if (runs.Count == 0 && !thresholds.HasOneMethod(k)) {
+                        foreach (PieceOfBand piece in pieces)
+                            piece.AddRuns(start, runs);
                     }
+                    for (int row = start; row < end; ++row)
+                        InkSamples(shares, thresholds.GetRow(k, row, runs, thresholdsOfPixels), bits[row - firstRow][k]);
                 }
                 return buffers;
             }, buffers => { });
@@ -169,8 +165,8 @@ namespace PurplePen.MapModel
         // Make the pieces of a band from its input.
         // band: the pieces of the input.
         // subsamples: the subsamples of the band, which the pieces hold.
-        // methods: gets the methods of the band, to whose indexes the pieces refer.
-        private PieceOfBand[] MakePieces(IReadOnlyList<DepthReductionInput> band, Rectangle subsamples, List<ThresholdMethod> methods)
+        // methodSets: gets the sets of methods of the band, to whose indexes the pieces refer.
+        private PieceOfBand[] MakePieces(IReadOnlyList<DepthReductionInput> band, Rectangle subsamples, MethodSets methodSets)
         {
             PieceOfBand[] pieces = new PieceOfBand[band.Count];
             int right = subsamples.Left, firstPixel = 0;
@@ -179,7 +175,7 @@ namespace PurplePen.MapModel
                 if (piece.Left > right || piece.Top > subsamples.Top || piece.Bottom < subsamples.Bottom)
                     throw new ArgumentException("The pieces of the input of a band hold the subsamples of its result pixels.", nameof(band));
                 right = piece.Right;
-                pieces[i] = new PieceOfBand(this, band[i], firstPixel, methods);
+                pieces[i] = new PieceOfBand(this, band[i], firstPixel, methodSets);
                 firstPixel = pieces[i].EndPixel;
             }
             if (right < subsamples.Right)
@@ -207,14 +203,14 @@ namespace PurplePen.MapModel
             }
         }
 
-        // The threshold methods of the process colorants for a palette color, which the function asks once.
-        // color: the palette color.
-        private ThresholdMethod[] MethodsOf(SymColor color)
+        // The threshold methods of the process colorants for a use of a palette color, which the function asks once.
+        // use: the palette color and the use.
+        private ThresholdMethod[] MethodsOf(PaletteColorUse use)
         {
             ThresholdMethod[] methods;
-            if (!methodsByPaletteColor.TryGetValue(color, out methods)) {
-                methods = ThresholdMethods(methodsOfPaletteColor(color));
-                methodsByPaletteColor.Add(color, methods);
+            if (!methodsOfUses.TryGetValue(use, out methods)) {
+                methods = ThresholdMethods(getMethodsOfUse(use));
+                methodsOfUses.Add(use, methods);
             }
             return methods;
         }
@@ -234,28 +230,109 @@ namespace PurplePen.MapModel
             return thresholdMethods;
         }
 
+        // Result pixels of a row, one after another, that have the same methods.
+        // End: the result pixel after the last, from the first of the band. A run starts where the one before it ends.
+        // MethodSet: the index of the methods in the sets of methods of the band.
+        private readonly record struct RunOfPixels(int End, int MethodSet);
+
+        // The different methods of a band, and the sets of them that its result pixels have, each with a method for each
+        // process colorant.
+        private sealed class MethodSets
+        {
+            private readonly List<ThresholdMethod> methods = new List<ThresholdMethod>();
+            private readonly List<int[]> sets = new List<int[]>();      // For each set and process colorant, the index of the method.
+
+            public IReadOnlyList<ThresholdMethod> Methods
+            {
+                get { return methods; }
+            }
+
+            // Add a set, unless the band has the same set already. Returns the index of the set.
+            // methodsOfColorants: the method of each process colorant.
+            public int Add(ThresholdMethod[] methodsOfColorants)
+            {
+                int[] set = Array.ConvertAll(methodsOfColorants, method => {
+                    int index = methods.IndexOf(method);
+                    if (index < 0) {
+                        index = methods.Count;
+                        methods.Add(method);
+                    }
+                    return index;
+                });
+                int same = sets.FindIndex(existing => existing.AsSpan().SequenceEqual(set));
+                if (same >= 0)
+                    return same;
+                sets.Add(set);
+                return sets.Count - 1;
+            }
+
+            // The index of the method of a process colorant in a set.
+            // set: the index of the set.
+            // k: the index of the process colorant.
+            public int GetMethod(int set, int k)
+            {
+                return sets[set][k];
+            }
+
+            // Whether a process colorant has the same method in all the sets.
+            // k: the index of the process colorant.
+            public bool HasOneMethod(int k)
+            {
+                return sets.TrueForAll(set => set[k] == sets[0][k]);
+            }
+        }
+
         // The thresholds of the methods of a band. The array of a method tiles the page, so its rows come again in the band.
         private sealed class ThresholdsOfBand
         {
+            private readonly MethodSets methodSets;
             private readonly int firstRow;
             private readonly byte[][][] rowsOfMethods;      // For each method, the thresholds in each row of the band until they come again.
+            private readonly bool[] hasOneMethod;           // For each process colorant.
 
-            // methods: the methods.
+            // methodSets: the sets of methods of the band.
             // band: the result pixels of the band, from the top left corner of the page.
-            public ThresholdsOfBand(List<ThresholdMethod> methods, Rectangle band)
+            public ThresholdsOfBand(MethodSets methodSets, Rectangle band)
             {
+                this.methodSets = methodSets;
                 firstRow = band.Top;
-                rowsOfMethods = methods.Select(method => Enumerable.Range(band.Top, Math.Min(band.Height, method.TileHeight)).Select(row => {
+                rowsOfMethods = methodSets.Methods.Select(method => Enumerable.Range(band.Top, Math.Min(band.Height, method.TileHeight)).Select(row => {
                     byte[] thresholds = new byte[band.Width];
                     method.CopyThresholds(band.Left, row, thresholds);
                     return thresholds;
                 }).ToArray()).ToArray();
+                hasOneMethod = Enumerable.Range(0, Colorant.ProcessColorants.Count).Select(methodSets.HasOneMethod).ToArray();
+            }
+
+            // Whether a process colorant has the same method in all the result pixels of the band.
+            // k: the index of the process colorant.
+            public bool HasOneMethod(int k)
+            {
+                return hasOneMethod[k];
+            }
+
+            // The thresholds of a process colorant in the result pixels of a row.
+            // k: the index of the process colorant.
+            // row: the row of the page.
+            // runs: the runs of the result pixels, which a colorant with one method does not need.
+            // buffer: an array for the thresholds of several methods.
+            public byte[] GetRow(int k, int row, List<RunOfPixels> runs, byte[] buffer)
+            {
+                if (hasOneMethod[k])
+                    return GetRow(methodSets.GetMethod(0, k), row);
+
+                int start = 0;
+                foreach (RunOfPixels run in runs) {
+                    GetRow(methodSets.GetMethod(run.MethodSet, k), row).AsSpan(start, run.End - start).CopyTo(buffer.AsSpan(start));
+                    start = run.End;
+                }
+                return buffer;
             }
 
             // The thresholds of a method in the result pixels of a row.
             // method: the index of the method.
             // row: the row of the page.
-            public byte[] GetRow(int method, int row)
+            private byte[] GetRow(int method, int row)
             {
                 return rowsOfMethods[method][(row - firstRow) % rowsOfMethods[method].Length];
             }
@@ -269,7 +346,7 @@ namespace PurplePen.MapModel
             private readonly Rectangle subsamples;
             private readonly byte[][] planes;
             private readonly ushort[] context;
-            private readonly int[] methodsOfNumbers;    // For each number of the context layer and process colorant, the index of the method.
+            private readonly int[] methodSetsOfNumbers; // For each number of the context layer, the index of the set of methods.
             private readonly int firstPixel;
             private readonly int[] columnsOfCells;      // For each cell, its first subsample across, from the left of the piece.
             private readonly int[] endsOfCells;         // For each cell, the result pixel after its last.
@@ -278,8 +355,8 @@ namespace PurplePen.MapModel
             // reduction: the function that reduces the band.
             // input: the piece of the input.
             // firstPixel: the first result pixel across of the piece, from the first of the band.
-            // methods: the methods of the band, which gets those of the piece that it does not have.
-            public PieceOfBand(CompositeDepthReduction reduction, DepthReductionInput input, int firstPixel, List<ThresholdMethod> methods)
+            // methodSets: the sets of methods of the band, which gets those of the piece.
+            public PieceOfBand(CompositeDepthReduction reduction, DepthReductionInput input, int firstPixel, MethodSets methodSets)
             {
                 grid = reduction.grid;
                 subsamples = input.Subsamples;
@@ -288,16 +365,7 @@ namespace PurplePen.MapModel
                 for (int k = 0; k < planes.Length; ++k)
                     planes[k] = input.Separations.GetPlane(Colorant.ProcessColorants[k]);
 
-                methodsOfNumbers = new int[(1 + input.Separations.PaletteColors.Count) * planes.Length];
-                for (int i = 0; i < methodsOfNumbers.Length; ++i) {
-                    int number = i / planes.Length;
-                    ThresholdMethod method = ((number == 0) ? reduction.methodsWithoutPaletteColor : reduction.MethodsOf(input.Separations.PaletteColors[number - 1]))[i % planes.Length];
-                    methodsOfNumbers[i] = methods.IndexOf(method);
-                    if (methodsOfNumbers[i] < 0) {
-                        methodsOfNumbers[i] = methods.Count;
-                        methods.Add(method);
-                    }
-                }
+                methodSetsOfNumbers = input.Separations.Uses.Select(reduction.MethodsOf).Prepend(reduction.methodsWithoutPaletteColor).Select(methodSets.Add).ToArray();
 
                 this.firstPixel = firstPixel;
                 List<int> columns = new List<int>(), ends = new List<int>();
@@ -321,13 +389,6 @@ namespace PurplePen.MapModel
             public int EndPixel
             {
                 get { return (endsOfCells.Length > 0) ? endsOfCells[endsOfCells.Length - 1] : firstPixel; }
-            }
-
-            // The indexes of the methods of a process colorant for the numbers of the context layer.
-            // k: the index of the process colorant.
-            public IEnumerable<int> GetMethods(int k)
-            {
-                return methodsOfNumbers.Where((method, i) => i % planes.Length == k);
             }
 
             // Copy the shares of a process colorant in the result pixels of the piece in a row: the mean share of the subsamples
@@ -359,26 +420,49 @@ namespace PurplePen.MapModel
                 return true;
             }
 
-            // Copy the thresholds of a process colorant in the result pixels of the piece in a row, each from the method of its
-            // topmost palette color.
-            // k: the index of the process colorant.
+            // Add the runs of the result pixels of the piece in a row, each pixel with the methods of its topmost use.
             // row: the row of the page.
-            // thresholds: the thresholds of the methods of the band.
-            // thresholdsOfPixels: gets the thresholds, for the result pixels from the first of the band.
-            public void CopyThresholds(int k, int row, ThresholdsOfBand thresholds, byte[] thresholdsOfPixels)
+            // runs: gets the runs after those of the pieces to the left, of which the last can go on in this piece.
+            public void AddRuns(int row, List<RunOfPixels> runs)
             {
-                ReadOnlySpan<ushort> contextOfRow = context.AsSpan(FirstSubsample(row), grid.SubsamplesDown * subsamples.Width);
-                int start = firstPixel;
-                for (int cell = 0; cell < columnsOfCells.Length; ++cell) {
-                    int topmost = 0;
-                    for (int at = columnsOfCells[cell]; at < contextOfRow.Length; at += subsamples.Width) {
-                        for (int i = 0; i < grid.SubsamplesAcross; ++i)
-                            topmost = Math.Max(topmost, contextOfRow[at + i]);
-                    }
-                    int end = endsOfCells[cell];
-                    Array.Copy(thresholds.GetRow(methodsOfNumbers[topmost * planes.Length + k], row), start, thresholdsOfPixels, start, end - start);
-                    start = end;
+                ReadOnlySpan<ushort> topmostOfColumns = FindTopmostOfColumns(context.AsSpan(FirstSubsample(row), grid.SubsamplesDown * subsamples.Width));
+                int cell = 0;
+                while (cell < columnsOfCells.Length) {
+                    ReadOnlySpan<ushort> fromCell = topmostOfColumns.Slice(columnsOfCells[cell]);
+                    ushort topmost = fromCell[0];
+                    for (int i = 1; i < grid.SubsamplesAcross; ++i)
+                        topmost = Math.Max(topmost, fromCell[i]);
+
+                    // The cell, and the next cells whose subsamples all have the same topmost number.
+                    int sameColumns = fromCell.IndexOfAnyExcept(topmost);
+                    int cells = (sameColumns < 0) ? columnsOfCells.Length - cell : Math.Clamp(sameColumns / grid.SubsamplesAcross, 1, columnsOfCells.Length - cell);
+                    cell += cells;
+
+                    RunOfPixels run = new RunOfPixels(endsOfCells[cell - 1], methodSetsOfNumbers[topmost]);
+                    if (runs.Count > 0 && runs[runs.Count - 1].MethodSet == run.MethodSet)
+                        runs[runs.Count - 1] = run;
+                    else
+                        runs.Add(run);
                 }
+            }
+
+            // The topmost number of the context layer in each column of the subsamples of a row of result pixels.
+            // numbers: the context layer of the subsamples, row by row.
+            private ReadOnlySpan<ushort> FindTopmostOfColumns(ReadOnlySpan<ushort> numbers)
+            {
+                if (grid.SubsamplesDown == 1)
+                    return numbers;
+
+                Span<ushort> topmost = numbers.Slice(0, subsamples.Width).ToArray();
+                for (int at = subsamples.Width; at < numbers.Length; at += subsamples.Width) {
+                    ReadOnlySpan<ushort> numbersOfRow = numbers.Slice(at, subsamples.Width);
+                    int x = 0;
+                    for (; x <= topmost.Length - Vector<ushort>.Count; x += Vector<ushort>.Count)
+                        Vector.Max(new Vector<ushort>(topmost.Slice(x)), new Vector<ushort>(numbersOfRow.Slice(x))).CopyTo(topmost.Slice(x));
+                    for (; x < topmost.Length; ++x)
+                        topmost[x] = Math.Max(topmost[x], numbersOfRow[x]);
+                }
+                return topmost;
             }
 
             // The place in a plane of the first subsample of a row of result pixels.

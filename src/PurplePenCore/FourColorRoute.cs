@@ -13,9 +13,9 @@ namespace PurplePen
     // process colorants that the device gets. The map display draws the separations of its end product in the process
     // colorants (DrawingTarget.Separations), supersampled and without antialiasing. The drawing gives the colorant
     // separations of the subsamples and its context layer to the composite depth reduction function
-    // (CompositeDepthReduction), which reduces each result pixel once with the methods of the ink of its topmost
-    // palette color. A palette color has the method that the source of the methods gives to it, and otherwise its
-    // colorants have the default: the methods that the source gives to the process colorants, or the default screens
+    // (CompositeDepthReduction), which reduces each result pixel once with the methods of the topmost use of an ink in it.
+    // A use has the method that the end product gives to it (MapPresentation.DepthReductionMethods), and otherwise its
+    // colorants have the default: the methods that the end product gives to the process colorants, or the default screens
     // (DepthReductionMethod.OfProcessColorant).
     public sealed class FourColorRoute
     {
@@ -34,18 +34,18 @@ namespace PurplePen
         private readonly MapDisplay mapDisplay;
         private readonly DeviceProfile device;
         private readonly Matrix mapToPixels;
-        private readonly Func<SymColor, DepthReductionMethod[]> methodsOfPaletteColor;
+        private readonly Func<PaletteColorUse, DepthReductionMethod[]> getMethodsOfUse;
         private readonly DepthReductionMethod[] methodsWithoutPaletteColor;
 
         // Make the route of a page.
-        // mapDisplay: the map display, which the route draws as it is now, at full intensity. A process colorant that it hides
-        //   has no bits, and the others have the same bits as without hidden colorants.
+        // mapDisplay: the map display, which the route draws as it is now, at full intensity, with the depth reduction methods
+        //   of its end product. A process colorant that it hides has no bits, and the others have the same bits as without
+        //   hidden colorants.
         // device: the device. A process colorant that it does not print has no bits.
         // page: the page on the map.
         // scaleRatio: the ratio of the print scale to the map scale (CourseView.ScaleRatio).
         // turned: whether the page is turned a quarter turn clockwise.
-        // methods: the depth reduction methods of the drawing, or null for none.
-        public FourColorRoute(MapDisplay mapDisplay, DeviceProfile device, RectangleF page, float scaleRatio, bool turned, IDepthReductionMethodSource methods)
+        public FourColorRoute(MapDisplay mapDisplay, DeviceProfile device, RectangleF page, float scaleRatio, bool turned)
         {
             this.device = device;
             MapPresentation presentation = mapDisplay.Drawing.Presentation with { Medium = PresentationMedium.Paper, Colorants = PresentationColorants.Cmyk };
@@ -60,14 +60,14 @@ namespace PurplePen
                 mapToPixels.Multiply(new Matrix(0, 1, -1, 0, page.Height * inchesOfUnit, 0), MatrixOrder.Append);
             mapToPixels.Multiply(new Matrix(device.SamplesPerInchAcross, 0, 0, device.SamplesPerInchDown, 0, 0), MatrixOrder.Append);
 
-            Func<Colorant, DepthReductionMethod> defaultOfColorant = colorant =>
-                ((methods != null) ? methods.GetMethodOfProcessColorant(colorant) : null) ?? DepthReductionMethod.OfProcessColorant(colorant);
+            IDepthReductionMethodSource methods = presentation.DepthReductionMethods;
+            Func<Colorant, DepthReductionMethod> defaultOfColorant = colorant => methods.GetMethodOfProcessColorant(colorant) ?? DepthReductionMethod.OfProcessColorant(colorant);
             IInkSource inkSource = this.mapDisplay.Drawing.InkSource;
             Func<Ink, DepthReductionMethod[]> selectMethods = ink =>
                 DepthReductionMethod.SelectMethods(ink, Colorant.ProcessColorants, defaultOfColorant)
                     .Select(method => method.OnGrid(device.SamplesPerInchAcross, device.SamplesPerInchDown)).ToArray();
             methodsWithoutPaletteColor = selectMethods(null);
-            methodsOfPaletteColor = color => selectMethods(WithMethodOfPaletteColor(inkSource.GetInk(color), color, methods));
+            getMethodsOfUse = use => selectMethods(WithMethodOfUse(inkSource.GetInk(use.Color), use, methods));
         }
 
         // The transformation from the map to the result pixels, from the top left corner of the page.
@@ -127,7 +127,7 @@ namespace PurplePen
         private void Reduce(Rectangle pixels, SubsampleGrid grid, int bandHeight, Func<Rectangle, List<Rectangle>> getPieces, Action<Rectangle, byte[][][]> receiveBand,
                             Action throwOnCancel)
         {
-            CompositeDepthReduction reduction = new CompositeDepthReduction(pixels.Location, pixels.Width, grid, methodsOfPaletteColor, methodsWithoutPaletteColor);
+            CompositeDepthReduction reduction = new CompositeDepthReduction(pixels.Location, pixels.Width, grid, getMethodsOfUse, methodsWithoutPaletteColor);
             while (reduction.NextRow < pixels.Bottom) {
                 int top = reduction.NextRow;
                 Rectangle band = Rectangle.FromLTRB(pixels.Left, top, pixels.Right, Math.Min(pixels.Bottom, FloorToMultiple(top, bandHeight) + bandHeight));
@@ -171,13 +171,13 @@ namespace PurplePen
             }
         }
 
-        // An ink of a palette color with the method that a source of methods gives to the palette color, or the ink as it is.
+        // An ink of a palette color with the method that a source of methods gives to one of its uses, or the ink as it is.
         // ink: the ink.
-        // color: the palette color.
-        // methods: the source of the depth reduction methods, or null.
-        private static Ink WithMethodOfPaletteColor(Ink ink, SymColor color, IDepthReductionMethodSource methods)
+        // use: the palette color and the use.
+        // methods: the source of the depth reduction methods.
+        private static Ink WithMethodOfUse(Ink ink, PaletteColorUse use, IDepthReductionMethodSource methods)
         {
-            DepthReductionMethod method = (methods != null) ? methods.GetMethodOfPaletteColor(color) : null;
+            DepthReductionMethod method = methods.GetMethodOfUse(use);
             return (method != null) ? ink.WithDepthReductionMethod(method) : ink;
         }
 
@@ -199,7 +199,7 @@ namespace PurplePen
         {
             private readonly Dictionary<Colorant, byte[]> planes = new Dictionary<Colorant, byte[]>();
             private readonly ushort[] context;
-            private IReadOnlyList<SymColor> paletteColors = new SymColor[0];
+            private IReadOnlyList<PaletteColorUse> uses = Array.Empty<PaletteColorUse>();
 
             // Make a piece without colorants, which its drawing writes.
             // subsamples: the subsamples of the piece, from the top left corner of the page.
@@ -224,13 +224,13 @@ namespace PurplePen
                     }
                 }
                 Array.Copy(separations.Context, context, size);
-                paletteColors = separations.PaletteColors.ToArray();
+                uses = separations.Uses.ToArray();
             }
 
             // The piece as the composite depth reduction function takes it, until the piece is disposed.
             public DepthReductionInput ToInput()
             {
-                return new DepthReductionInput(Subsamples.Location, new ColorantSeparations(Subsamples.Width, Subsamples.Height, planes, context, paletteColors));
+                return new DepthReductionInput(Subsamples.Location, new ColorantSeparations(Subsamples.Width, Subsamples.Height, planes, context, uses));
             }
 
             public void Dispose()

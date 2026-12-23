@@ -3039,7 +3039,6 @@ namespace PurplePen
         public Dictionary<string, List<SymbolText>> customSymbolText = new Dictionary<string, List<SymbolText>>();   // maps symbol IDs to list of custom symbol text.
         public Dictionary<string, bool> customSymbolKey = new Dictionary<string, bool>();   // maps symbol IDs to whether to display key for this custom symbol
         public string liveloxImportableEventId; // the Livelox identifier for this event if it has ben posted to Livelox
-        public DepthReductionMethods depthReductionMethods = DepthReductionMethods.None;   // the depth reduction methods of the color definition dialog, which do not change after they are made.
         public MapColorIdentification mapColorIdentification = MapColorIdentification.None;   // which IOF colors the palette colors of the map are; does not change after it is made.
 
         public Event()
@@ -3141,8 +3140,6 @@ namespace PurplePen
             if (other.descriptionStandard != descriptionStandard)
                 return false;
             if (other.liveloxImportableEventId != liveloxImportableEventId)
-                return false;
-            if (!object.Equals(depthReductionMethods, other.depthReductionMethods))
                 return false;
             if (!object.Equals(mapColorIdentification, other.mapColorIdentification))
                 return false;
@@ -3288,9 +3285,6 @@ namespace PurplePen
                 xmloutput.WriteAttributeString("overprint-mode", overprintModeText);
             xmloutput.WriteEndElement();
 
-            if (!depthReductionMethods.IsEmpty)
-                WriteDepthReductionMethods(xmloutput, depthReductionMethods);
-
             if (!mapColorIdentification.IsEmpty)
                 WriteMapColorIdentification(xmloutput, mapColorIdentification);
 
@@ -3319,7 +3313,7 @@ namespace PurplePen
             printArea = null;  // Will be set at end if not loaded.
 
             bool first = true;
-            while (xmlinput.FindSubElement(first, "standards", "title", "notes", "map", "all-controls", "numbering", "punch-card", "course-appearance", "print-area", "descriptions", "ocad", "depth-reduction-methods", "map-color-identification", "custom-symbol-text", "livelox")) {
+            while (xmlinput.FindSubElement(first, "standards", "title", "notes", "map", "all-controls", "numbering", "punch-card", "course-appearance", "print-area", "descriptions", "ocad", "map-color-identification", "custom-symbol-text", "livelox")) {
                 switch (xmlinput.Name) {
                     case "standards":
                         courseAppearance.mapStandard = xmlinput.GetAttributeString("map", "2000");
@@ -3464,10 +3458,6 @@ namespace PurplePen
                         xmlinput.Skip();
                         break;
 
-                    case "depth-reduction-methods":
-                        depthReductionMethods = ReadDepthReductionMethods(xmlinput);
-                        break;
-
                     case "map-color-identification":
                         mapColorIdentification = ReadMapColorIdentification(xmlinput);
                         break;
@@ -3574,122 +3564,6 @@ namespace PurplePen
             }
         }
 
-        // Write the depth reduction methods of the event: the element depth-reduction-methods, with an element
-        // process-colorant for the method of each process colorant, by its name, and an element color for the method of
-        // each palette color, by its name and its OCAD id, each with the element of its method. Upstream skips the element
-        // when it reads the file.
-        // xmloutput: the output.
-        // methods: the methods.
-        private static void WriteDepthReductionMethods(XmlTextWriter xmloutput, DepthReductionMethods methods)
-        {
-            xmloutput.WriteStartElement("depth-reduction-methods");
-            foreach (KeyValuePair<Colorant, DepthReductionMethod> pair in methods.MethodsOfProcessColorants) {
-                xmloutput.WriteStartElement("process-colorant");
-                xmloutput.WriteAttributeString("name", pair.Key.Name);
-                WriteDepthReductionMethod(xmloutput, pair.Value);
-                xmloutput.WriteEndElement();
-            }
-            foreach (PaletteColorMethod method in methods.MethodsOfPaletteColors) {
-                xmloutput.WriteStartElement("color");
-                xmloutput.WriteAttributeString("name", method.Name);
-                xmloutput.WriteAttributeString("ocad-id", XmlConvert.ToString(method.OcadId));
-                WriteDepthReductionMethod(xmloutput, method.Method);
-                xmloutput.WriteEndElement();
-            }
-            xmloutput.WriteEndElement();
-        }
-
-        // Write a depth reduction method: the element threshold-method with its name, and the frequency, the angle and the
-        // spot function of an AM screen, or the size of an array of thresholds with its thresholds, row by row, as base64
-        // text, so that the method goes with the event to another computer.
-        // xmloutput: the output.
-        // method: the method, a threshold method.
-        private static void WriteDepthReductionMethod(XmlTextWriter xmloutput, DepthReductionMethod method)
-        {
-            ThresholdMethod thresholdMethod = method as ThresholdMethod;
-            if (thresholdMethod == null)
-                throw new NotSupportedException("The course file keeps threshold methods only, not " + method.GetType().Name + ".");
-
-            xmloutput.WriteStartElement("threshold-method");
-            xmloutput.WriteAttributeString("name", method.Name);
-            if (thresholdMethod.IsAmScreen) {
-                xmloutput.WriteAttributeString("frequency", XmlConvert.ToString(thresholdMethod.Frequency));
-                xmloutput.WriteAttributeString("angle", XmlConvert.ToString(thresholdMethod.Angle));
-                xmloutput.WriteAttributeString("spot-function", SpotFunctionToText(thresholdMethod.SpotFunction));
-            }
-            else {
-                byte[] thresholds = thresholdMethod.GetThresholds();
-                xmloutput.WriteAttributeString("tile-width", XmlConvert.ToString(thresholdMethod.TileWidth));
-                xmloutput.WriteAttributeString("tile-height", XmlConvert.ToString(thresholdMethod.TileHeight));
-                xmloutput.WriteBase64(thresholds, 0, thresholds.Length);
-            }
-            xmloutput.WriteEndElement();
-        }
-
-        // Read the element depth-reduction-methods that the input is on (WriteDepthReductionMethods), and move past it.
-        // xmlinput: the input.
-        private static DepthReductionMethods ReadDepthReductionMethods(XmlInput xmlinput)
-        {
-            List<PaletteColorMethod> methodsOfPaletteColors = new List<PaletteColorMethod>();
-            List<KeyValuePair<Colorant, DepthReductionMethod>> methodsOfProcessColorants = new List<KeyValuePair<Colorant, DepthReductionMethod>>();
-            bool first = true;
-            while (xmlinput.FindSubElement(first, "process-colorant", "color")) {
-                first = false;
-                if (xmlinput.Name == "process-colorant") {
-                    string name = xmlinput.GetAttributeString("name");
-                    Colorant colorant = null;
-                    foreach (Colorant processColorant in Colorant.ProcessColorants) {
-                        if (processColorant.Name == name)
-                            colorant = processColorant;
-                    }
-                    if (colorant == null)
-                        xmlinput.BadXml("Unknown process colorant '{0}'", name);
-                    DepthReductionMethod method = ReadDepthReductionMethodWithin(xmlinput);
-                    if (method != null && !methodsOfProcessColorants.Exists(pair => pair.Key == colorant))
-                        methodsOfProcessColorants.Add(new KeyValuePair<Colorant, DepthReductionMethod>(colorant, method));
-                }
-                else {
-                    string name = xmlinput.GetAttributeString("name", "");
-                    short ocadId = (short)xmlinput.GetAttributeInt("ocad-id");
-                    DepthReductionMethod method = ReadDepthReductionMethodWithin(xmlinput);
-                    if (method != null && !methodsOfPaletteColors.Exists(existing => existing.IsOf(name, ocadId)))
-                        methodsOfPaletteColors.Add(new PaletteColorMethod(name, ocadId, method));
-                }
-            }
-            return new DepthReductionMethods(methodsOfPaletteColors, methodsOfProcessColorants);
-        }
-
-        // Read the method within the element that the input is on (WriteDepthReductionMethod), and move past the element.
-        // Return null when the element has no method.
-        // xmlinput: the input.
-        private static DepthReductionMethod ReadDepthReductionMethodWithin(XmlInput xmlinput)
-        {
-            DepthReductionMethod method = null;
-            bool first = true;
-            while (xmlinput.FindSubElement(first, "threshold-method")) {
-                first = false;
-                string name = xmlinput.GetAttributeString("name", "");
-                try {
-                    if (xmlinput.GetAttributeString("frequency", null) != null) {
-                        SpotFunction? spotFunction = SpotFunctionFromText(xmlinput.GetAttributeString("spot-function", "euclidean"));
-                        if (!spotFunction.HasValue)
-                            xmlinput.BadXml("Unknown spot function '{0}'", xmlinput.GetAttributeString("spot-function"));
-                        method = ThresholdMethod.AmScreen(name, xmlinput.GetAttributeFloat("frequency"), xmlinput.GetAttributeFloat("angle", 0), spotFunction.Value);
-                        xmlinput.Skip();
-                    }
-                    else {
-                        int tileWidth = xmlinput.GetAttributeInt("tile-width");
-                        int tileHeight = xmlinput.GetAttributeInt("tile-height");
-                        method = new ThresholdMethod(name, tileWidth, tileHeight, xmlinput.GetContentBase64().ToArray());
-                    }
-                }
-                catch (ArgumentException e) {
-                    xmlinput.BadXml("Bad depth reduction method '{0}': {1}", name, e.Message);
-                }
-            }
-            return method;
-        }
-
         // Write the identification of the map colors of the event: the element map-color-identification, with an element color
         // for each palette color that the user has identified, by its name and its OCAD id. It holds the element own-color, or
         // the element iof-color with an element base-color for each base color of the IOF color and its percentage. White has
@@ -3759,30 +3633,6 @@ namespace PurplePen
                 xmlinput.Skip();
             }
             return new IofColor(parts);
-        }
-
-        // The text of a spot function in the course file.
-        // spotFunction: the spot function.
-        private static string SpotFunctionToText(SpotFunction spotFunction)
-        {
-            switch (spotFunction) {
-                case SpotFunction.Euclidean:
-                    return "euclidean";
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(spotFunction), spotFunction, "The spot function is a value of SpotFunction.");
-            }
-        }
-
-        // The spot function of a text of the course file, or null when the text names none.
-        // text: the text.
-        private static SpotFunction? SpotFunctionFromText(string text)
-        {
-            switch (text) {
-                case "euclidean":
-                    return SpotFunction.Euclidean;
-                default:
-                    return null;
-            }
         }
 
         public override string ElementName

@@ -75,6 +75,50 @@ namespace PurplePenViewModels.Tests
             AssertShown(dialog, PresentationMedium.Paper, PresentationColorants.Rgb, PresentationRasterizer.Device);
         }
 
+        /// <summary>
+        /// The dialog of the depth reduction methods opens with the methods of the end product when NotPurplePen makes the dots. OK gives
+        /// the methods to the end product, which the map view shows at once, and Cancel changes nothing. An end product whose dots the
+        /// device makes has no methods.
+        /// </summary>
+        [Test]
+        public async Task EndProductHasTheMethodsOfTheDotsThatNotPurplePenMakes()
+        {
+            MapPresentation screened = MapPresentation.ScreenedLaserPrinting;
+            MapPresentation withFineLines = screened with {
+                DepthReductionMethods = new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> { { InkUse.Lines, ThresholdMethod.AmScreen("Fine", 150, 45, SpotFunction.Euclidean) } }, null)
+            };
+            MapPresentationDialogViewModel dialog = Edit(screened);
+
+            await EditMethodsAsync(isAccepted: false);
+            Assert.That(dialog.IsChanged, Is.False);
+            await EditMethodsAsync(isAccepted: true);
+            Assert.That(dialog.Presentation, Is.EqualTo(withFineLines));
+            Assert.That(Shown.Drawing.Presentation, Is.EqualTo(withFineLines));
+            dialog.SaveCommand.Execute(null);
+            Assert.That(SavedPresentations.Selected, Is.EqualTo(withFineLines));
+
+            dialog.IsRasterizedByDevice = true;
+            Assert.That(dialog.EditDepthReductionMethodsCommand.CanExecute(null), Is.False);
+            dialog.IsRasterizedByNotPurplePen = true;
+            Assert.That(dialog.EditDepthReductionMethodsCommand.CanExecute(null), Is.True);
+            Assert.That(dialog.Presentation, Is.EqualTo(screened));
+
+            // Gives the lines a method in the dialog of the methods.
+            // isAccepted: whether the user accepts the dialog.
+            async Task EditMethodsAsync(bool isAccepted)
+            {
+                openEvent.Answer = methodsDialog => {
+                    DepthReductionMethodsDialogViewModel methods = (DepthReductionMethodsDialogViewModel)methodsDialog;
+                    Assert.That(methods.Methods, Is.EqualTo(dialog.Presentation.DepthReductionMethods));
+                    DepthReductionMethodRow lines = methods.Rows[1];
+                    lines.IsAmScreen = true;
+                    (lines.Frequency, lines.Angle, lines.MethodName) = (150, 45, "Fine");
+                    return Task.FromResult(isAccepted);
+                };
+                await dialog.EditDepthReductionMethodsCommand.ExecuteAsync(null);
+            }
+        }
+
         /// <summary>The map view shows the content that the end product has, as the user selects it.</summary>
         [Test]
         public void MapViewShowsTheContentOfTheEndProduct()

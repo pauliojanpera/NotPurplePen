@@ -3,6 +3,8 @@ using System.Text.Json.Serialization;
 
 namespace PurplePen
 {
+    using PurplePen.MapModel;
+
     // The surface on which an end product is seen. It selects the conversion of the CMYK values of the map.
     public enum PresentationMedium { Paper, Display }
 
@@ -45,6 +47,10 @@ namespace PurplePen
         public PresentationColorants Colorants { get; init; }
         public PresentationRasterizer Rasterizer { get; init; }
 
+        // The methods by which NotPurplePen makes the dots, the same for all the maps. An end product whose dots the device makes has
+        // none.
+        public DepthReductionMethods DepthReductionMethods { get; init; } = DepthReductionMethods.None;
+
         // The content: the base map, and the control descriptions that the courses place on the map.
         public bool HasBaseMap { get; init; } = true;
         public bool HasControlDescriptions { get; init; } = true;
@@ -73,18 +79,19 @@ namespace PurplePen
             get { return (Id != null) ? "application:" + Id : "user:" + Name; }
         }
 
-        // Is there such a combination? A display shows RGB, and NotPurplePen makes the dots of the process colorants only.
+        // Is there such a combination? A display shows RGB, NotPurplePen makes the dots of the process colorants only, and the methods
+        // are for the dots that it makes.
         [JsonIgnore]
         public bool IsPossible {
             get {
                 return (Medium == PresentationMedium.Paper || Colorants == PresentationColorants.Rgb)
-                       && (Rasterizer == PresentationRasterizer.Device || Colorants == PresentationColorants.Cmyk);
+                       && ((Rasterizer == PresentationRasterizer.Device) ? DepthReductionMethods.IsEmpty : Colorants == PresentationColorants.Cmyk);
             }
         }
 
         public bool IsComplete()
         {
-            return (Id == null) != (Name == null) && IsPossible;
+            return (Id == null) != (Name == null) && DepthReductionMethods != null && IsPossible;
         }
     }
 }

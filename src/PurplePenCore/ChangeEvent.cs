@@ -2074,19 +2074,6 @@ namespace PurplePen
             eventDB.ChangeEvent(e);
         }
 
-        // Set the depth reduction methods of the event, which the color definition dialog gives.
-        // eventDB: the event database.
-        // methods: the methods.
-        public static void ChangeDepthReductionMethods(EventDB eventDB, DepthReductionMethods methods)
-        {
-            Event e = eventDB.GetEvent();
-
-            e = (Event) e.Clone();
-            e.depthReductionMethods = methods;
-
-            eventDB.ChangeEvent(e);
-        }
-
         // Set which IOF colors the palette colors of the map of the event are.
         // eventDB: the event database.
         // identification: the answers that the user has confirmed.

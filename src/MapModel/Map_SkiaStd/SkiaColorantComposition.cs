@@ -1,6 +1,7 @@
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 
@@ -28,9 +29,11 @@ namespace PurplePen.MapModel
     // canvas. Only the visible colorants have colorant separations: the separation of one colorant does not depend on
     // the others. The planes are written in bands of rows, in parallel, and a group writes only the pixels that its
     // mask covers. When the settings name a receiver of the colorant separations (ColorantComposition.Receiver), the
-    // composition keeps the context layer too: in each pixel that a group covers, the number of its palette color, and
-    // in each pixel that what is drawn beside the palette stack covers, none. When the composition ends, the receiver gets
-    // the colorant separations and the context layer in place of their composition into the canvas.
+    // composition keeps the context layer too: in each pixel that a group covers, the number of its palette color and of
+    // the topmost use of its ink, and in each pixel that what is drawn beside the palette stack covers, none. The groups
+    // are then written without antialiasing, and the mask has the use of each pixel that the group covers
+    // (SkiaEncoding.WriteUses). When the composition ends, the receiver gets the colorant separations and the context layer
+    // in place of their composition into the canvas.
     internal sealed class SkiaColorantComposition : IDisposable
     {
         // The number of rows in a band of the planes, which one worker writes.
@@ -46,14 +49,13 @@ namespace PurplePen.MapModel
         private readonly SkiaEncoding encoding;
         private readonly ColorantComposition settings;
         private readonly SKRectI bounds;              // The bounds of the planes on the device of the canvas.
-        private readonly SKBitmap mask;               // The coverage mask of a group, alpha only, or null when the clip is empty.
+        private readonly SKBitmap mask;               // The coverage mask of a group, or with a receiver the uses of its ink, alpha only, or null when the clip is empty.
         private readonly SKCanvas maskCanvas;
         private SKRectI maskWritten = SKRectI.Empty;  // The part of the mask that the last group wrote.
         private readonly List<ColorantSeparation> separations = new List<ColorantSeparation>();
         private readonly Dictionary<Colorant, ColorantSeparation> separationsByColorant = new Dictionary<Colorant, ColorantSeparation>();
         private readonly ushort[] context;            // The context layer, which the shared pool lends, or null without a receiver.
-        private readonly List<SymColor> contextColors = new List<SymColor>();   // The palette colors of the context layer, by their numbers less 1.
-        private readonly Dictionary<SymColor, ushort> numbersOfContextColors = new Dictionary<SymColor, ushort>();
+        private readonly List<PaletteColorUse> usesOfContext = new List<PaletteColorUse>();   // The palette colors and their uses in the context layer, by their numbers less 1.
 
         // Open the colorant composition of a drawing on the canvas of a graphics target, over the clip of the canvas.
         // For a receiver, the visible process colorants get their colorant separations at once, so that what is drawn beside
@@ -117,25 +119,29 @@ namespace PurplePen.MapModel
             if (steps.Count == 0)
                 return;
 
-            SKRectI written = WriteMask(group);
+            InkUse uses;
+            SKRectI written = WriteMask(group, out uses);
             if (!written.IsEmpty)
-                CompositeMask(written, steps, (context != null) ? NumberOfContextColor(group.Color) : (ushort)0);
+                CompositeMask(written, steps, (context != null) ? NumberUses(group.Color, uses) : null);
         }
 
-        // The number of a palette color in the context layer, which it gets the first time that it is written: the
-        // groups are written in the order of the palette stack, so a later number is above an earlier one.
-        // color: the palette color.
-        private ushort NumberOfContextColor(SymColor color)
+        // Give the uses of the ink of a group their numbers in the context layer. The groups are written in the order of the
+        // palette stack, and in a group a later use is above an earlier one, so a later number is above an earlier one.
+        // Returns the numbers by the uses, the values of the mask.
+        // color: the palette color of the group.
+        // uses: the uses.
+        private ushort[] NumberUses(SymColor color, InkUse uses)
         {
-            ushort number;
-            if (!numbersOfContextColors.TryGetValue(color, out number)) {
-                if (contextColors.Count == ushort.MaxValue)
-                    throw new InvalidOperationException("The context layer has a number for at most " + ushort.MaxValue + " palette colors.");
-                contextColors.Add(color);
-                number = (ushort)contextColors.Count;
-                numbersOfContextColors.Add(color, number);
+            ushort[] numbers = new ushort[(int)uses + 1];
+            foreach (InkUse use in InkUses.All) {
+                if ((uses & use) == 0)
+                    continue;
+                if (usesOfContext.Count == ushort.MaxValue)
+                    throw new InvalidOperationException("The context layer has a number for at most " + ushort.MaxValue + " uses of palette colors.");
+                usesOfContext.Add(new PaletteColorUse(color, use));
+                numbers[(int)use] = (ushort)usesOfContext.Count;
             }
-            return number;
+            return numbers;
         }
 
         // Draw what the drawing draws beside the palette stack, offscreen, and give it to the colorant separations in
@@ -180,7 +186,7 @@ namespace PurplePen.MapModel
                 Dictionary<Colorant, byte[]> planes = new Dictionary<Colorant, byte[]>();
                 foreach (ColorantSeparation separation in separations)
                     planes.Add(separation.Colorant, separation.Plane);
-                settings.Receiver.Receive(new ColorantSeparations(bounds.Width, bounds.Height, planes, context, contextColors.AsReadOnly()));
+                settings.Receiver.Receive(new ColorantSeparations(bounds.Width, bounds.Height, planes, context, usesOfContext.AsReadOnly()));
             }
             else {
                 ComposeIntoCanvas();
@@ -304,12 +310,14 @@ namespace PurplePen.MapModel
             return false;
         }
 
-        // Write the coverage mask of a transparency group: its palette color coverages in one opaque color, at the
-        // transformation of the canvas, after clearing what the last group wrote. Return the part of the planes that it
-        // wrote: the bounds of what its coverages write, with a margin.
+        // Write the coverage mask of a transparency group: its palette color coverages in one opaque color, or the uses of
+        // its ink when there is a context layer, at the transformation of the canvas, after clearing what the last group
+        // wrote. Return the part of the planes that it wrote: the bounds of what its coverages write, with a margin.
         // group: the transparency group.
-        private SKRectI WriteMask(TransparencyGroup group)
+        // uses: receives the uses of the ink, or None without a context layer.
+        private SKRectI WriteMask(TransparencyGroup group, out InkUse uses)
         {
+            uses = InkUse.None;
             if (!maskWritten.IsEmpty) {
                 maskCanvas.Save();
                 maskCanvas.ClipRect(SKRect.Create(maskWritten.Left, maskWritten.Top, maskWritten.Width, maskWritten.Height));
@@ -320,11 +328,15 @@ namespace PurplePen.MapModel
 
             SKMatrix toPlanes = GetMatrixToPlanes();
             SKRect written = SKRect.Empty;
-            maskCanvas.SetMatrix(toPlanes);
-            encoding.WriteContent(maskCanvas, group, SKColors.White, SKBlendMode.SrcOver, rectangle => {
+            Action<RectangleF> addBounds = rectangle => {
                 SKRect mapped = toPlanes.MapRect(Skia_GraphicsTarget.GetSKRect(rectangle));
                 written = written.IsEmpty ? mapped : SKRect.Union(written, mapped);
-            });
+            };
+            maskCanvas.SetMatrix(toPlanes);
+            if (context != null)
+                uses = encoding.WriteUses(maskCanvas, group, addBounds);
+            else
+                encoding.WriteContent(maskCanvas, group, SKColors.White, SKBlendMode.SrcOver, addBounds);
             maskCanvas.ResetMatrix();
 
             if (written.IsEmpty)
@@ -337,11 +349,12 @@ namespace PurplePen.MapModel
 
         // Composite the coverage mask of a group into the colorant separations, within a part of the planes: in each
         // run of pixels of a row that the mask covers, each step of the group moves the shares of its colorant, and the
-        // context layer, when there is one, gets the number of the palette color of the group.
+        // context layer, when there is one, gets the numbers of the uses of the ink.
         // part: the part of the planes that the group wrote.
         // steps: the steps of the group, one for each colorant that it changes.
-        // number: the number of the palette color of the group in the context layer.
-        private void CompositeMask(SKRectI part, List<ColorantStep> steps, ushort number)
+        // numbersOfUses: the numbers of the uses in the context layer, by the values of the mask, or null when there is no
+        //   context layer.
+        private void CompositeMask(SKRectI part, List<ColorantStep> steps, ushort[] numbersOfUses)
         {
             int width = bounds.Width, maskRowBytes = mask.RowBytes;
             ForEachBand(part, (top, bottom) => {
@@ -356,14 +369,37 @@ namespace PurplePen.MapModel
                         start += x;
                         int length = coverages.Slice(start, part.Right - start).IndexOf((byte)0);
                         int end = (length < 0) ? part.Right : start + length;
-                        foreach (ColorantStep step in steps)
-                            step.Write(coverages, step.Plane.AsSpan(y * width, width), start, end);
-                        if (context != null)
-                            context.AsSpan(y * width + start, end - start).Fill(number);
+                        ReadOnlySpan<byte> run = coverages.Slice(start, end - start);
+                        foreach (ColorantStep step in steps) {
+                            Span<byte> shares = step.Plane.AsSpan(y * width + start, run.Length);
+                            if (numbersOfUses == null)
+                                step.Write(run, shares);
+                            else
+                                step.WriteUnderFullCoverage(shares);
+                        }
+                        if (numbersOfUses != null)
+                            WriteNumbers(run, numbersOfUses, context.AsSpan(y * width + start, run.Length));
                         x = end;
                     }
                 }
             });
+        }
+
+        // Write the numbers of the uses of a run of pixels into the context layer.
+        // uses: the uses of the pixels, the values of the mask.
+        // numbersOfUses: the number of each use.
+        // numbers: the context layer of the pixels.
+        private static void WriteNumbers(ReadOnlySpan<byte> uses, ushort[] numbersOfUses, Span<ushort> numbers)
+        {
+            while (!uses.IsEmpty) {
+                byte use = uses[0];
+                int length = uses.IndexOfAnyExcept(use);
+                if (length < 0)
+                    length = uses.Length;
+                numbers.Slice(0, length).Fill(numbersOfUses[use]);
+                uses = uses.Slice(length);
+                numbers = numbers.Slice(length);
+            }
         }
 
         // Give the colorant separations what is drawn beside the palette stack, within a part of the planes: by the
@@ -544,16 +580,23 @@ namespace PurplePen.MapModel
                     sharesUnderFullCoverage[s] = Blend(s, opacity);
             }
 
-            // Write the step into a row of the colorant separation, from start up to end.
-            // coverages: the row of the coverage mask.
-            // shares: the row of the colorant separation.
-            // start, end: the pixels of the row that the step writes.
-            public void Write(ReadOnlySpan<byte> coverages, Span<byte> shares, int start, int end)
+            // Write the step into pixels of the colorant separation.
+            // coverages: the coverage mask in the pixels.
+            // shares: the colorant separation in the pixels.
+            public void Write(ReadOnlySpan<byte> coverages, Span<byte> shares)
             {
-                for (int x = start; x < end; ++x) {
+                for (int x = 0; x < shares.Length; ++x) {
                     byte coverage = coverages[x];
                     shares[x] = (coverage == 255) ? sharesUnderFullCoverage[shares[x]] : Blend(shares[x], coverage / 255F * opacity);
                 }
+            }
+
+            // Write the step into pixels of the colorant separation that the group covers whole.
+            // shares: the colorant separation in the pixels.
+            public void WriteUnderFullCoverage(Span<byte> shares)
+            {
+                for (int x = 0; x < shares.Length; ++x)
+                    shares[x] = sharesUnderFullCoverage[shares[x]];
             }
 
             // A share s, moved by an alpha toward the share that the blend mode gives.

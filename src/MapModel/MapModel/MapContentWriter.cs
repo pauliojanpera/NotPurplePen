@@ -314,10 +314,11 @@ namespace PurplePen.MapModel
 
         // Write the record of an ink (npp:ink), when the palette color has it: its coloring technique, the coloring
         // technique of the ink from which it is derived (source), unless it is given, and its name, the record of each of
-        // its components (npp:ink-component): the position of its colorant and its share, and the record of its depth
-        // reduction method: for the ink of the CMYK process colorants of laser printing the method that the drawing gives
-        // to the palette color, and otherwise the method that the ink carries. A derived ink of the display has no
-        // components, as a drawing converts its source.
+        // its components (npp:ink-component): the position of its colorant and its share, and the records of its depth
+        // reduction methods: for the ink of the CMYK process colorants of laser printing the method that the drawing gives
+        // to each use that the palette color has in the map, and then the method that the ink carries, which the uses
+        // without a method of their own have. A derived ink of the display has no components, as a drawing converts its
+        // source.
         // color: the palette color.
         // coloringTechnique: the coloring technique of the ink.
         private void WriteInk(SymColor color, ColoringTechnique coloringTechnique)
@@ -336,9 +337,6 @@ namespace PurplePen.MapModel
                 return;
             }
 
-            DepthReductionMethod method = (coloringTechnique == ColoringTechnique.LaserPrinting && depthReductionMethods != null) ? depthReductionMethods.GetMethodOfPaletteColor(color) : null;
-            if (method == null)
-                method = ink.DepthReductionMethod;
             if (!string.IsNullOrEmpty(ink.Name))
                 Attribute("name", ink.Name);
             EndStart();
@@ -348,23 +346,34 @@ namespace PurplePen.MapModel
                 Attribute("factor", Number(component.Factor));
                 EndEmpty();
             }
-            if (method != null)
-                WriteDepthReductionMethod(method);
+            if (coloringTechnique == ColoringTechnique.LaserPrinting && depthReductionMethods != null) {
+                InkUse uses = map.AllSymdefs.Aggregate(InkUse.None, (all, symdef) => all | symdef.GetInkUses(color));
+                foreach (InkUse use in InkUses.All.Where(use => (uses & use) != 0)) {
+                    DepthReductionMethod methodOfUse = depthReductionMethods.GetMethodOfUse(new PaletteColorUse(color, use));
+                    if (methodOfUse != null)
+                        WriteDepthReductionMethod(methodOfUse, use);
+                }
+            }
+            if (ink.DepthReductionMethod != null)
+                WriteDepthReductionMethod(ink.DepthReductionMethod);
             End("ink");
         }
 
-        // Write the record of a depth reduction method (npp:depth-reduction-method): its name and its kind, which is the
-        // name of its class without Method, and the fields of its kind. A threshold method is an AM screen with its
-        // frequency, angle and spot function, or an array of thresholds with its size, whose thresholds, row by row, are
-        // base64 text in npp:embedded-data.
+        // Write the record of a depth reduction method (npp:depth-reduction-method): the use of the ink whose method it is,
+        // its name and its kind, which is the name of its class without Method, and the fields of its kind. A threshold
+        // method is an AM screen with its frequency, angle and spot function, or an array of thresholds with its size, whose
+        // thresholds, row by row, are base64 text in npp:embedded-data.
         // method: the method.
-        private void WriteDepthReductionMethod(DepthReductionMethod method)
+        // use: the use, or None for the method of a colorant and the method that an ink carries.
+        private void WriteDepthReductionMethod(DepthReductionMethod method, InkUse use = InkUse.None)
         {
             ThresholdMethod thresholdMethod = method as ThresholdMethod;
             if (thresholdMethod == null)
                 throw new NotSupportedException("The records keep threshold methods only, not " + method.GetType().Name + ".");
 
             Begin("depth-reduction-method");
+            if (use != InkUse.None)
+                Attribute("use", Name(use));
             Attribute("name", method.Name);
             Attribute("kind", "threshold");
             if (thresholdMethod.IsAmScreen) {

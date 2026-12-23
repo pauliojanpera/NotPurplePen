@@ -120,13 +120,23 @@ namespace PurplePen
             get { return Route.Template.Format == PrintFormat.SeparatedTiff; }
         }
 
+        // The end product of the files. For a TIFF, NotPurplePen makes the dots: as the map view shows them, or without such a view, as
+        // the first such end product of the user settings has them.
+        private MapPresentation Presentation {
+            get {
+                return CreatePresentation(!IsSeparatedTiff ? MapPresentation.PlatePrinting
+                    : MapPresentations.ReadFrom(UserSettings.Current).All.Prepend(Controller.Presentation).Append(MapPresentation.ScreenedLaserPrinting)
+                        .First(presentation => presentation.Rasterizer == PresentationRasterizer.NotPurplePen));
+            }
+        }
+
         protected override BitmapCreationSettings CreateClassSettings()
         {
             BitmapCreationSettings settings = new BitmapCreationSettings {
                 CourseIds = Courses.CourseIds,
                 AllCourses = Courses.IsAllCourses,
                 VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
-                Presentation = CreatePresentation(IsSeparatedTiff ? MapPresentation.ScreenedLaserPrinting : MapPresentation.PlatePrinting),
+                Presentation = Presentation,
                 PrintMapExchangesOnOneMap = ContentSettings.MapExchangesOnOneMap,
                 ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Tiff,
                 WorldFile = Settings.WorldFile.Value,
@@ -160,7 +170,7 @@ namespace PurplePen
             if (!IsSeparatedTiff)
                 return base.Check();
 
-            MapPresentation presentation = CreatePresentation(MapPresentation.ScreenedLaserPrinting);
+            MapPresentation presentation = Presentation;
             return (from designator in EnumeratePrintAreas()
                     let courseView = CourseView.CreatePrintingCourseView(EventDB, designator)
                     let page = Controller.GetCurrentPrintAreaRectangle(designator)
