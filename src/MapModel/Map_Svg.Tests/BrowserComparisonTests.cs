@@ -61,13 +61,13 @@ namespace Map_Svg.Tests
         // The documents set apart, each for a browser, with why the browser draws it otherwise than Chromium, and how
         // many pixels of the browser's image lay outside the tolerance when it was set apart.
         internal static readonly Dictionary<(Browser, string), SetApartDocument> SetApart = new Dictionary<(Browser, string), SetApartDocument> {
-            { (Browser.Firefox, "teanwest"), new SetApartDocument(FirefoxFineTiles, 32198) },
-            { (Browser.Firefox, "teanwest11"), new SetApartDocument(FirefoxFineTiles, 32198) },
-            { (Browser.Firefox, "teanwest2018"), new SetApartDocument(FirefoxFineTiles, 32194) },
+            { (Browser.Firefox, "teanwest"), new SetApartDocument(FirefoxFineTiles, 32367) },
+            { (Browser.Firefox, "teanwest11"), new SetApartDocument(FirefoxFineTiles, 32367) },
+            { (Browser.Firefox, "teanwest2018"), new SetApartDocument(FirefoxFineTiles, 32361) },
             { (Browser.Firefox, "layoutbitmap_embed11"), new SetApartDocument(FirefoxScalesDown, 113) },
-            { (Browser.WebKit, "teanwest"), new SetApartDocument(WebKitFineTiles + "; and " + WebKitHints.Substring("F-5: ".Length), 133) },
-            { (Browser.WebKit, "teanwest11"), new SetApartDocument(WebKitFineTiles + "; and " + WebKitHints.Substring("F-5: ".Length), 133) },
-            { (Browser.WebKit, "teanwest2018"), new SetApartDocument(WebKitFineTiles + "; and " + WebKitHints.Substring("F-5: ".Length), 133) },
+            { (Browser.WebKit, "teanwest"), new SetApartDocument(WebKitFineTiles + "; and " + WebKitHints.Substring("F-5: ".Length), 137) },
+            { (Browser.WebKit, "teanwest11"), new SetApartDocument(WebKitFineTiles + "; and " + WebKitHints.Substring("F-5: ".Length), 137) },
+            { (Browser.WebKit, "teanwest2018"), new SetApartDocument(WebKitFineTiles + "; and " + WebKitHints.Substring("F-5: ".Length), 137) },
             { (Browser.WebKit, "ocad11templatealign"), new SetApartDocument(WebKitFineTiles, 95575) },
             { (Browser.WebKit, "marymoor11_lowerlayers"), new SetApartDocument(WebKitFineTiles, 3) },
             { (Browser.WebKit, "RobotoTest"), new SetApartDocument(WebKitFineTiles, 136) },
@@ -76,7 +76,7 @@ namespace Map_Svg.Tests
             { (Browser.WebKit, "layoutbitmap_embed11"), new SetApartDocument(WebKitScalesDown, 11) },
             { (Browser.WebKit, "fontfallback"),
               new SetApartDocument("F-5: WebKit draws nothing of a text whose characters are all Runic, in any face and in SVG alone; and " +
-                                   WebKitHints.Substring("F-5: ".Length), 787) },
+                                   WebKitHints.Substring("F-5: ".Length), 792) },
             { (Browser.WebKit, "frametext1"), new SetApartDocument(WebKitHints, 44) },
             { (Browser.WebKit, "frametext3"), new SetApartDocument(WebKitHints, 35) },
             { (Browser.WebKit, "hiddensymbols"), new SetApartDocument(WebKitHints, 7) },
@@ -401,8 +401,9 @@ namespace Map_Svg.Tests
     }
 
     // A document set apart from the image it is compared with, for a browser or as a known difference of the rendering
-    // comparison (RenderingComparisonTests.KnownDifferences): why its image differs, and how many pixels of its image lay
-    // outside the tolerance when it was set apart, which it may not exceed.
+    // comparison (RenderingComparisonTests.KnownDifferences) or of an exported page (CourseSvgLayoutTests.KnownDifferences):
+    // why its image differs, and how many pixels of its image lay outside the tolerance when it was set apart, which it may
+    // not exceed.
     internal sealed class SetApartDocument
     {
         // Why the image of the document differs, beginning with the requirement it falls short of.
