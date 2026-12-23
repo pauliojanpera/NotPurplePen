@@ -37,7 +37,6 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
@@ -58,7 +57,7 @@ namespace PurplePen.MapModel.Tests
         {
             string filename = TestUtil.GetTestFile(name);
             // Create and open the map file.
-            map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(Path.GetDirectoryName(filename)));
+            map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(Path.GetDirectoryName(filename)));
             InputOutput.ReadFile(filename, map);
             undoMgr = new UndoMgr(100);
             map.UndoMgr = undoMgr;

@@ -4,21 +4,20 @@
 # Makes or updates the integration worktree of a feature: the local branch local/<name>-int, which is the base branch
 # from origin with the feature branch merged in (the branch of origin, or the local branch of the clone when that holds
 # all of it), with the fixes of the tests that a run on Linux needs and the base branch does not have (local_fixes
-# below), and with this folder's LinuxMapModelTestRun in src/MapModel/, committed on the local branch alone. The branch
-# is never pushed, so the fixes and the project change no other branch and no run of the workflow. As ../README.md says,
-# the branches of the palette-stack work run on base, the default base branch; --base names another.
+# below). The branch is never pushed, so the fixes change no other branch and no run of the workflow. As ../README.md
+# says, the branches of the palette-stack work run on base, the default base branch; --base names another. A branch
+# rooted at dev has the tests and their fixes, so its own worktree runs them.
 #
-# The first call makes the worktree from the base branch. A later call merges the feature branch in again, and
-# commits the project again if this folder holds a newer one. Set UPDATE_BASE=1 to merge the newest base branch in
-# too. Each merge stops on a conflict, for the conflict to be resolved by hand. Set REBUILD=1 to make the branch
-# again from the base branch, after the feature branch's history changed (an amended or rebased commit) or to move
-# the worktree to another base branch: the branch holds nothing that the script does not make again.
+# The first call makes the worktree from the base branch. A later call merges the feature branch in again. Set
+# UPDATE_BASE=1 to merge the newest base branch in too. Each merge stops on a conflict, for the conflict to be resolved
+# by hand. Set REBUILD=1 to make the branch again from the base branch, after the feature branch's history changed (an
+# amended or rebased commit) or to move the worktree to another base branch: the branch holds nothing that the script
+# does not make again.
 set -euo pipefail
 base=base
 if [ "${1:-}" = --base ]; then base=$2; shift 2; fi
 [ $# -eq 3 ] || { echo "usage: int-worktree.sh [--base <branch>] <clone> <feature branch> <integration worktree>" >&2; exit 2; }
 clone=$1 feature=$2 worktree=$3
-tools=$(cd "$(dirname "$0")" && pwd)
 name=${feature##*/}
 branch=local/$name-int
 
@@ -91,12 +90,4 @@ for fix in "${local_fixes[@]}"; do
     fi
 done
 
-mkdir -p "$worktree/src/MapModel/LinuxMapModelTestRun"
-cp "$tools/LinuxMapModelTestRun/LinuxMapModelTestRun.csproj" "$tools/LinuxMapModelTestRun/Shims.cs" \
-   "$worktree/src/MapModel/LinuxMapModelTestRun/"
-git -C "$worktree" add src/MapModel/LinuxMapModelTestRun
-if ! git -C "$worktree" diff --cached --quiet; then
-    git -C "$worktree" commit -q -m "Add LinuxMapModelTestRun, on this local branch only" \
-        -m "It runs test files of Test_MapModel on Linux. doc/devdocs/PaletteStack/tools/ on dev keeps it."
-fi
 git -C "$worktree" log --oneline -3

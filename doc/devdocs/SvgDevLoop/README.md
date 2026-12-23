@@ -45,10 +45,9 @@ in. When the fix moves baselines, each Tests run leaves the renderings of the co
 2. `record-baselines.py <folder> <fix worktree> <wip worktree>`; commit on the fix branch, merge it into the wip branch,
    and push the wip branch.
 
-A test stops at its first image that differs, so each run finds one more image a test. To find them all at once, push
-the wip branch's tip to an `experiment/` branch with one commit more, in which `TestUtil.GdiPlus`'s
-`BitmapTestUtil.CompareBitmapBaseline` writes a line instead of failing; that run passes and leaves every rendering.
-`experiment/subpixel-record-all` did so for the subpixel fix.
+A test stops at its first image that differs, so each run finds one more image a test. A collecting run finds them all
+at once: `../PaletteStack/tools/push-wip.sh --collect` pushes it, and its tests write every image that differs and do not
+fail.
 
 ## Elsewhere
 

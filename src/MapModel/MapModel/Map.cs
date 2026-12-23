@@ -2629,13 +2629,13 @@ namespace PurplePen.MapModel
         }
 
         // Make the pen of the bounds of the symbols on a graphics target, when the render options show the bounds and the
-        // target has no such pen.
+        // target has no such pen. The pen is a pixel wide.
         // g: the graphics target.
         // renderOpts: the render options.
         internal void PrepareBoundsPen(IGraphicsTarget g, RenderOptions renderOpts)
         {
             if (renderOpts.showSymbolBounds && !g.HasPen(boundsPenKey))
-                GraphicsUtil.CreateSolidPen(g, boundsPenKey, CmykColor.FromRgba(1.0F, 0, 0, 0.392157F), 0.01F, LineStyle.Mitered);
+                GraphicsUtil.CreateSolidPen(g, boundsPenKey, CmykColor.FromRgba(1.0F, 0, 0, 0.392157F), renderOpts.minResolution, LineStyle.Mitered);
         }
 
         // Draw palette colors of the map that are consecutive in a palette stack, as the stack draws them (PaletteStack.Draw).

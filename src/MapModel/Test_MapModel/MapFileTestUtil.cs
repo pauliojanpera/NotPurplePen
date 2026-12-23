@@ -12,7 +12,7 @@ namespace PurplePen.MapModel.Tests
         // Read the map file at a path.
         public static Map ReadMap(string path)
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(Path.GetDirectoryName(path)));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(Path.GetDirectoryName(path)));
             InputOutput.ReadFile(path, map);
             return map;
         }

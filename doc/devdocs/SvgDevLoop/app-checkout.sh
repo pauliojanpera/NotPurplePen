@@ -2,13 +2,14 @@
 # app-checkout.sh <clone> <commit> <folder>
 #
 # Makes a checkout in which AvPurplePen builds: a clone of its own of <clone>, which shares its objects and fetches
-# what it lacks from the same remote, at <commit>, without the test files, the documents and the WinForms project.
+# what it lacks from the same remote, at <commit>, without the test files, the documents and the WinForms project, which
+# base has and dev does not.
 # The PdfSharp subtree builds with GitVersion 5.12, whose libgit2 refuses to open a repository whose config sets
 # extensions.worktreeConfig ("unsupported extension name extensions.worktreeconfig"). `git sparse-checkout` sets it in
 # the config that a clone shares with its worktrees, so once any worktree of a clone is sparse, none of them builds the
 # application. This checkout keeps its sparse patterns in .git/info/sparse-checkout and switches them on in its own
-# .git/config, without the extension. PurplePenCore takes its images from src/PurplePen/Images, and AvPurplePen copies
-# the sample event from doc/userdocs/Sample, so those stay in. Build with
+# .git/config, without the extension. PurplePenCore of base takes its images from src/PurplePen/Images, and AvPurplePen
+# copies the sample event from doc/userdocs/Sample, so those stay in. Build with
 #   dotnet build <folder>/src/AvPurplePen/AvPurplePen.csproj
 # and remove the folder when done; it holds no work of its own.
 set -euo pipefail

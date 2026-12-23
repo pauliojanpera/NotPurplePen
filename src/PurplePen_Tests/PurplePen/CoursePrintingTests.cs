@@ -35,15 +35,14 @@
 #if TEST
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PurplePen_Tests.PurplePen;
+using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
-using System.Drawing.Printing;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
-using System.Windows.Media.Imaging;
 using TestingUtils;
 
 namespace PurplePen.Tests
@@ -126,17 +125,7 @@ namespace PurplePen.Tests
             Assert.AreEqual(1000F, result[1].lengthPage, 0.01F);
         }
 
-        // Write a bitmap to a PNG.
-        static void WritePng(BitmapSource bmp, string filename)
-        {
-            using (FileStream stream = new FileStream(filename, FileMode.Create)) {
-                PngBitmapEncoder encoder = new PngBitmapEncoder();
-                encoder.Frames.Add(BitmapFrame.Create(bmp));
-                encoder.Save(stream);
-            }
-        }
-
-        private void CoursePrintingTest(string basename, CoursePrintSettings coursePrintSettings, CourseAppearance appearance, float dpi = 200)
+        private void CoursePrintingTest(string basename, CoursePrintSettings coursePrintSettings, CourseAppearance appearance)
         {
             GC.Collect();
 
@@ -154,45 +143,20 @@ namespace PurplePen.Tests
 
 
             // Get the pages of the printing.
-            PageSettings pageSettings = new PageSettings() { Margins = new Margins(0, 0, 0, 0) };
             CoursePrinting coursePrinter = new CoursePrinting(controller.GetEventDB(), ui.symbolDB, controller, mapDisplay.CloneToFullIntensity(), coursePrintSettings, appearance);
 
-            BitmapPrintingTarget bitmapPrintTarget = new BitmapPrintingTarget(coursePrintSettings.PrintingColorModel, true);
+            BitmapPrintingTarget bitmapPrintTarget = new BitmapPrintingTarget(coursePrintSettings.PrintingColorModel);
 
             PrintManager printManager = new PrintManager("", bitmapPrintTarget, coursePrinter);
-            printManager.SetDefaultPaperSize(WindowsUtil.PrintingPaperSizeWithMarginsFromPageSettings(pageSettings));
+            printManager.SetDefaultPaperSize(PurplePenTestUtils.LetterPage(false, new PrintingMarginSize(0)));
             printManager.DoPrinting();
 
             // Check all the pages against the baseline.
-            Bitmap[] bitmaps = bitmapPrintTarget.Bitmaps;
-
-            // Check all the pages against the baseline.
+            SKBitmap[] bitmaps = bitmapPrintTarget.Bitmaps;
             for (int page = 0; page < bitmaps.Length; ++page) {
-                Bitmap bm = bitmaps[page];
                 string baseFileName = basename + "_page" + (page + 1).ToString();
-                BitmapTestUtil.CheckBitmapsBase(bm, baseFileName, 15);
-                bm.Dispose();
+                BitmapTestUtil.CheckBitmapsBase(bitmaps[page], baseFileName, 15);
             }
-
-#if XPS_PRINTING
-            // Only OCAD maps can be printed in XPS mode.
-            if (controller.MapType == MapType.OCAD) {
-                // Get the pages of the printing in XPS/WPF mode
-                System.Windows.Media.Imaging.BitmapSource[] xpsBitmaps = coursePrinter.PrintXpsBitmaps(dpi);
-
-                // Check all the pages against the baseline.
-                for (int page = 0; page < xpsBitmaps.Length; ++page) {
-                    var bm = xpsBitmaps[page];
-                    string baseFileName = basename + "_xps_page" + (page + 1).ToString();
-                    string newFileName = TestUtil.GetTestFile(basename + "_xps_page" + (page + 1).ToString() + "_new");
-                    WritePng(bm, newFileName);
-                    Bitmap newBitmap = (Bitmap)Image.FromFile(newFileName);
-
-                    // For some reason, the XPS anti-aliasing varies slightly. Allow pixel difference to account.
-                    BitmapTestUtil.CheckBitmapsBase(newBitmap, baseFileName, 25);
-                }
-            }
-#endif // XPS_PRINTING
         }
 
         [TestMethod]
@@ -375,7 +339,7 @@ namespace PurplePen.Tests
             coursePrintSettings.PrintingColorModel = ColorModel.CMYK;
 
             coursePrintSettings.CourseIds = new Id<Course>[] { CourseId(1) };
-            CoursePrintingTest("courseprinting\\pdfbase", coursePrintSettings, new CourseAppearance(), 200);
+            CoursePrintingTest("courseprinting\\pdfbase", coursePrintSettings, new CourseAppearance());
         }
 
         [TestMethod]
@@ -392,7 +356,7 @@ namespace PurplePen.Tests
             appearance.purpleColorBlend = PurpleColorBlend.Blend;
             appearance.overprintMode = PurplePen.MapModel.OverprintMode.Darken;
 
-            CoursePrintingTest("courseprinting\\overprint", coursePrintSettings, appearance, 200);
+            CoursePrintingTest("courseprinting\\overprint", coursePrintSettings, appearance);
         }
 
         [TestMethod]
@@ -404,7 +368,7 @@ namespace PurplePen.Tests
             coursePrintSettings.PrintingColorModel = ColorModel.CMYK;
 
             coursePrintSettings.CourseIds = new Id<Course>[] { CourseId(1) };
-            CoursePrintingTest("courseprinting\\templatebase", coursePrintSettings, new CourseAppearance(), 200);
+            CoursePrintingTest("courseprinting\\templatebase", coursePrintSettings, new CourseAppearance());
         }
 
         [TestMethod]
@@ -414,10 +378,8 @@ namespace PurplePen.Tests
             CoursePrintSettings coursePrintSettings = new CoursePrintSettings();
 
             coursePrintSettings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(3) };
-            PageSettings pageSettings = new PageSettings() { Margins = new Margins(0, 0, 0, 0) };
-            pageSettings.PrinterSettings.PrinterName = "foobar";
 
-            bool success = controller.PrintCourses(WindowsUtil.GetWinFormsPrintTarget(pageSettings, null, false, coursePrintSettings.PrintingColorModel, true), coursePrintSettings);
+            bool success = controller.PrintCourses(new FailingPrintingTarget("Settings to access printer 'foobar' are not valid."), coursePrintSettings);
 
             Assert.IsFalse(success);
             string expected =
@@ -439,32 +401,6 @@ Settings to access printer 'foobar' are not valid.'
 
             coursePrintSettings.CourseIds = new Id<Course>[] { CourseId(0), CourseId(1), CourseId(2), CourseId(3), CourseId(4) };
             CoursePrintingTest("courseprinting\\areas", coursePrintSettings, new CourseAppearance());
-        }
-
-
-
-        [TestMethod]
-        public void AdjustDpi()
-        {
-            float result;
-
-            result = WinFormsPrinter.AdjustDpi(300);
-            Assert.AreEqual(600, result);
-
-            result = WinFormsPrinter.AdjustDpi(600);
-            Assert.AreEqual(600, result);
-
-            result = WinFormsPrinter.AdjustDpi(720);
-            Assert.AreEqual(720, result);
-
-            result = WinFormsPrinter.AdjustDpi(1800);
-            Assert.AreEqual(900, result);
-
-            result = WinFormsPrinter.AdjustDpi(100);
-            Assert.AreEqual(400, result);
-
-            result = WinFormsPrinter.AdjustDpi(300);
-            Assert.AreEqual(600, result);
         }
 
         [TestMethod]

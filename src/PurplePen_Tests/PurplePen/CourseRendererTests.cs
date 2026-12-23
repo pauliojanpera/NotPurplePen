@@ -41,6 +41,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using PurplePen.Graphics2D;
 using PurplePen.MapModel;
+using SkiaSharp;
 using System.Linq;
 
 namespace PurplePen.Tests
@@ -90,7 +91,7 @@ namespace PurplePen.Tests
             options.minResolution = rect.Width / width;
             options.renderTemplates = RenderTemplateOption.MapAndTemplates;
 
-            Bitmap bm = TestRenderingUtils.RenderToBitmap(width, height, rect, true, (IGraphicsTarget graphicsTarget) => {
+            SKBitmap bm = TestRenderingUtils.RenderToBitmap(width, height, rect, true, (IGraphicsTarget graphicsTarget) => {
                 graphicsTarget.PushAntiAliasing(true);
                 using (map.Read())
                     map.Draw(graphicsTarget, rect, options, null);

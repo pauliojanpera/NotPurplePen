@@ -37,7 +37,6 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.IO;
 using NUnit.Framework;
 using TestingUtils;
@@ -52,7 +51,7 @@ namespace PurplePen.MapModel.Tests
         private void CheckReadTemplateInfo(string filename, TemplateInfo expected)
         {
             // Create and open the map file.
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(Path.GetDirectoryName(filename)));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(Path.GetDirectoryName(filename)));
             InputOutput.ReadFile(filename, map);
 
             TemplateInfo actual;
@@ -73,7 +72,7 @@ namespace PurplePen.MapModel.Tests
         private void CheckReadTemplateInfos(string filename, TemplateInfo[] expected)
         {
             // Create and open the map file.
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(Path.GetDirectoryName(filename)));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(Path.GetDirectoryName(filename)));
             InputOutput.ReadFile(filename, map);
 
             IList<TemplateInfo> actual;
@@ -159,7 +158,7 @@ namespace PurplePen.MapModel.Tests
         // Make sure that we can write the template information to a file.
         public void WriteTemplateInfo()
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("io")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("io")));
             using (map.Write()) {
                 map.MapScale = 15000;
                 map.Templates = new TemplateInfo[] { new TemplateInfo(TestUtil.GetTestFile(@"io\subdir\k.ocd"), new PointF(4.0F, 5.0F), 330F, 7.4F, true) };
@@ -172,7 +171,7 @@ namespace PurplePen.MapModel.Tests
         // Make sure that we can write the template information to a file.
         public void WriteTemplateInfo8()
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("io")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("io")));
             using (map.Write()) {
                 map.MapScale = 15000;
                 map.Templates = new TemplateInfo[] { new TemplateInfo(TestUtil.GetTestFile(@"io\subdir\k.ocd"), new PointF(4.0F, 5.0F), 330F, 7.4F, true) };
@@ -185,7 +184,7 @@ namespace PurplePen.MapModel.Tests
         // Make sure that we can write the template information to a file.
         public void WriteTemplateInfo9()
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("io")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("io")));
             using (map.Write()) {
                 map.MapScale = 15000;
                 map.Templates = new TemplateInfo[] { new TemplateInfo(TestUtil.GetTestFile(@"io\subdir\k.ocd"), new PointF(4.0F, 5.0F), 330F, 7.4F, true) };
@@ -198,7 +197,7 @@ namespace PurplePen.MapModel.Tests
         // Make sure that we can write the template information to a file.
         public void WriteMultiTemplateInfo9()
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("io")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("io")));
             using (map.Write()) {
                 map.MapScale = 15000;
                 map.Templates = new TemplateInfo[] { 
@@ -219,7 +218,7 @@ namespace PurplePen.MapModel.Tests
             TemplateInfo template = new TemplateInfo(TestUtil.GetTestFile(@"io\subdir\k.ocd"), new PointF(4.0F, 5.0F), 330F, 7.4F, true);
             string filename = TestUtil.GetTestFile(@"io\outputtemplate_temp.ocd");
 
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("io")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("io")));
             using (map.Write())
                 map.Templates = new TemplateInfo[] { template };
 
@@ -235,7 +234,7 @@ namespace PurplePen.MapModel.Tests
             TemplateInfo template = new TemplateInfo(TestUtil.GetTestFile(@"io\subdir\k.ocd"), new PointF(4.0F, 5.0F), 330F, 7.4F, true);
             string filename = TestUtil.GetTestFile(@"io\outputtemplate_temp.ocd");
 
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("io")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("io")));
             using (map.Write())
                 map.Templates = new TemplateInfo[] { template };
 
@@ -251,7 +250,7 @@ namespace PurplePen.MapModel.Tests
             TemplateInfo template = new TemplateInfo(TestUtil.GetTestFile(@"io\subdir\k.ocd"), new PointF(4.0F, 5.0F), 330F, 7.4F, true);
             string filename = TestUtil.GetTestFile(@"io\outputtemplate_temp.ocd");
 
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("io")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("io")));
             using (map.Write())
                 map.Templates = new TemplateInfo[] { template };
 
@@ -273,7 +272,7 @@ namespace PurplePen.MapModel.Tests
 
             string filename = TestUtil.GetTestFile(@"io\outputmultitemplate_temp.ocd");
 
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("io")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("io")));
             using (map.Write())
                 map.Templates = templates;
             
@@ -286,7 +285,7 @@ namespace PurplePen.MapModel.Tests
         private void CheckReadRealWorldCoords(string filename, RealWorldCoords expected, MapProjectionType projectionTypeExpected, string proj4StringExpected)
         {
             // Create and open the map file.
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(Path.GetDirectoryName(filename)));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(Path.GetDirectoryName(filename)));
             InputOutput.ReadFile(filename, map);
 
             RealWorldCoords actual;
@@ -346,7 +345,7 @@ namespace PurplePen.MapModel.Tests
         [Test]
         public void RoundTripRealWorldCoords()
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFileDirectory()));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFileDirectory()));
 
             var expected = new RealWorldCoords() {
                 RealWorldOn = true,
@@ -373,7 +372,7 @@ namespace PurplePen.MapModel.Tests
         [Test]
         public void Bounds()
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("io")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("io")));
             SymColor black;
             RectangleF result;
             LineSymDef lineSymDef;
@@ -475,7 +474,7 @@ namespace PurplePen.MapModel.Tests
 
         void TestPrintArea(string filename, RectangleF expectedPrintArea)
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("io")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("io")));
             InputOutput.ReadFile(filename, map);
 
             RectangleF printArea;
@@ -501,7 +500,7 @@ namespace PurplePen.MapModel.Tests
 
         void TestScales(string filename, float expectedMapScale, float expectedPrintScale)
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("io")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("io")));
             InputOutput.ReadFile(filename, map);
 
             float mapScale, printScale;
@@ -529,7 +528,7 @@ namespace PurplePen.MapModel.Tests
 
         void TestWriteScales(int version, string expectedDumpFileName)
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("io")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("io")));
 
             using (map.Write()) {
                 map.MapScale = 7200;
@@ -553,7 +552,7 @@ namespace PurplePen.MapModel.Tests
 
         void TestWritePrintArea(int version, string expectedDumpFileName)
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("io")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("io")));
 
             using (map.Write()) {
                 map.MapScale = 15000;
@@ -579,7 +578,7 @@ namespace PurplePen.MapModel.Tests
         [Test]
         public void GetFreeOcadId()
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("io")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("io")));
             InputOutput.ReadFile(TestUtil.GetTestFile(@"io\isompoints.ocd"), map);
 
             List<SymColor> colors;
@@ -675,25 +674,25 @@ namespace PurplePen.MapModel.Tests
         {
             string filename = TestUtil.GetTestFile(@"io\metric_temp.ocd");
 
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("io")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("io")));
             using (map.Write())
                 map.UseEuclideanMetric = true;
 
             InputOutput.WriteFile(filename, map, new MapFileFormat(MapFileFormatKind.OCAD, 11));
 
-            map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("io")));
+            map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("io")));
             InputOutput.ReadFile(filename, map);
             using (map.Read()) {
                 Assert.IsTrue(map.UseEuclideanMetric);
             }
 
-            map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("io")));
+            map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("io")));
             using (map.Write())
                 map.UseEuclideanMetric = false;
 
             InputOutput.WriteFile(filename, map, new MapFileFormat(MapFileFormatKind.OCAD, 11));
 
-            map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("io")));
+            map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("io")));
             InputOutput.ReadFile(filename, map);
             using (map.Read()) {
                 Assert.IsFalse(map.UseEuclideanMetric);
