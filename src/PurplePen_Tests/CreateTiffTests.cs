@@ -299,13 +299,12 @@ namespace PurplePen.Tests
         private static byte[][] AntialiasedShares(MapDisplay display, Matrix transform, int width, int height)
         {
             display.ColoringTechnique = ColoringTechnique.LaserPrinting;
-            display.ColorModel = ColorModel.RGB;
             display.AntiAlias = true;
             byte[][] shares = Enumerable.Range(0, 4).Select(plane => new byte[width * height]).ToArray();
             byte[] rgb = new byte[3 * width];
             using (IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(width, height)) {
                 display.HiddenColorants = new[] { Colorant.Black };
-                display.Draw(bitmap, transform);
+                DrawComplements(display, bitmap, transform);
                 for (int row = 0; row < height; ++row) {
                     bitmap.CopyRowRgb(row, rgb);
                     for (int x = 0; x < width; ++x)
@@ -313,7 +312,7 @@ namespace PurplePen.Tests
                             shares[plane][row * width + x] = (byte)(255 - rgb[3 * x + plane]);
                 }
                 display.HiddenColorants = new[] { Colorant.Cyan, Colorant.Magenta, Colorant.Yellow };
-                display.Draw(bitmap, transform);
+                DrawComplements(display, bitmap, transform);
                 for (int row = 0; row < height; ++row) {
                     bitmap.CopyRowRgb(row, rgb);
                     for (int x = 0; x < width; ++x)
@@ -323,12 +322,29 @@ namespace PurplePen.Tests
             return shares;
         }
 
+        // Draw a map display into a bitmap with the conversion of the display, in which red, green and blue are the complements
+        // of cyan, magenta and yellow where there is no black.
+        private static void DrawComplements(MapDisplay display, IGraphicsBitmap bitmap, Matrix transform)
+        {
+            Matrix toMap = transform.Clone();
+            toMap.Invert();
+            RectangleF pixels = new RectangleF(0, 0, bitmap.PixelWidth, bitmap.PixelHeight);
+            using (IBitmapGraphicsTarget target = bitmap.GetGraphicsTarget(false, DisplayColorConverter.Instance)) {
+                object white = new object();
+                target.CreateSolidBrush(white, CmykColor.FromCmyk(0, 0, 0, 0));
+                target.FillRectangle(white, pixels);
+                target.PushTransform(transform);
+                display.Draw(target, Geometry.TransformRectangle(toMap, pixels), Geometry.TransformDistance(1, toMap), null);
+                target.PopTransform();
+                target.FinishBitmap();
+            }
+        }
+
         // The mean shares of the process colorants in the subsamples of each result pixel, as the four-color route of the
         // TIFF export draws them: supersampled and without antialiasing.
         private static byte[][] MeanSharesOfSubsamples(MapDisplay display, Matrix transform, int width, int height)
         {
             display.ColoringTechnique = ColoringTechnique.LaserPrinting;
-            display.ColorModel = ColorModel.RGB;
             display.HiddenColorants = null;
             display.Printing = true;
             display.AntiAliasWhenPrinting = false;
@@ -337,7 +353,7 @@ namespace PurplePen.Tests
             MeanShares means = new MeanShares(width, height);
             display.ColorantSeparationReceiver = means;
             using (IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(width * SubsamplesAcross, height * SubsamplesDown))
-                display.Draw(bitmap, subsampleTransform);
+                DrawComplements(display, bitmap, subsampleTransform);
             Assert.IsNotNull(means.Shares, "the drawing gives its colorant separations");
             return means.Shares;
         }
@@ -426,7 +442,7 @@ namespace PurplePen.Tests
         public void CopyRowRgbGivesTheColorsOfGetPixel()
         {
             using (IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(7, 3, Color.White)) {
-                using (IBitmapGraphicsTarget target = bitmap.GetGraphicsTarget(false, DefaultColorConverter.Instance)) {
+                using (IBitmapGraphicsTarget target = bitmap.GetGraphicsTarget(false, DisplayColorConverter.Instance)) {
                     object brush = new object();
                     target.CreateSolidBrush(brush, CmykColor.FromCmyk(0.1F, 0.5F, 0.9F, 0));
                     target.FillRectangle(brush, new RectangleF(2, 0, 3, 2));
@@ -440,7 +456,7 @@ namespace PurplePen.Tests
                         CollectionAssert.AreEqual(new byte[] { pixel.R, pixel.G, pixel.B }, rgb.Skip(3 * x).Take(3).ToArray(), $"({x}, {y})");
                     }
                 }
-                Color expected = DefaultColorConverter.Instance.ToColor(CmykColor.FromCmyk(0.1F, 0.5F, 0.9F, 0));
+                Color expected = DisplayColorConverter.Instance.ToColor(CmykColor.FromCmyk(0.1F, 0.5F, 0.9F, 0));
                 Assert.AreEqual(expected.ToArgb(), bitmap.GetPixel(3, 1).ToArgb());
             }
         }

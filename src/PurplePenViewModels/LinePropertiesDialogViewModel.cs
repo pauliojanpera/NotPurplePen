@@ -27,7 +27,7 @@ namespace PurplePen.ViewModels
     /// ViewModel for the Line Properties dialog. Holds every line appearance
     /// setting as a bindable property and can draw the live preview sample.
     /// </summary>
-    public partial class LinePropertiesDialogViewModel : ViewModelBase
+    public partial class LinePropertiesDialogViewModel : ColorSampleViewModelBase
     {
         /// <summary>The purple color used for rendering (from map or default).</summary>
         [ObservableProperty]

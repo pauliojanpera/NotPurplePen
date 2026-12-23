@@ -37,9 +37,6 @@ namespace Map_Svg.Tests
         // The view of the only page of a document, of 100 by 50 millimetres and with no name (L-6), before its group.
         private const string ViewOf100By50 = "<view id=\"page\" viewBox=\"0 0 100 50\"/>";
 
-        // The declaration of the CMYK profile that icc-color() names, with the device CMYK profile behind it (COL-3).
-        private const string CmykProfileLine = "<color-profile id=\"cmyk\" name=\"cmyk\" xlink:href=\"" + SvgPaints.CmykProfileHref + "\"/>";
-
         // The style block of a document that draws no text, which has none (S-4).
         private static readonly string[] NoStyleBlock = new string[0];
 
@@ -56,7 +53,7 @@ namespace Map_Svg.Tests
         private static string WriteOnePage(Action<Svg_GraphicsTarget> draw, bool declaresCmykColors = true, SvgBitmapOptions bitmapOptions = null,
                                            ITextMetrics textMetrics = null, IFontSubsetProvider fontSubsets = null)
         {
-            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, declaresCmykColors, bitmapOptions ?? SvgBitmapOptions.Default,
+            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, declaresCmykColors ? TestCmykProfile.Data : null, bitmapOptions ?? SvgBitmapOptions.Default,
                                                                       textMetrics, fontSubsets))
             using (Matrix mapToPage = new Matrix()) {
                 object part = new object();
@@ -92,7 +89,7 @@ namespace Map_Svg.Tests
                 "<defs>"
             });
             if (refersToCmykProfile)
-                lines.Add(CmykProfileLine);
+                lines.Add(TestCmykProfile.Declaration);
             lines.AddRange(new string[] { "<clipPath id=\"b\">", "<path d=\"M0 0h100000v50000H0z\"/>", "</clipPath>", "<g id=\"a\">" });
             lines.AddRange(partLines);
             lines.AddRange(new string[] {
@@ -282,7 +279,7 @@ namespace Map_Svg.Tests
         [Test]
         public void SettingTheIntensityDiscardsTheBrushes()
         {
-            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true)) {
+            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, TestCmykProfile.Data)) {
                 object brush = new object();
                 target.CreateSolidBrush(brush, CmykColor.FromCmyk(0, 0, 0, 1));
                 Assert.IsTrue(target.HasBrush(brush));
@@ -444,7 +441,7 @@ namespace Map_Svg.Tests
         [Test]
         public void PagesAfterTheFirstLieToItsRightAndEqualClipsShareADefinition()
         {
-            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true))
+            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, TestCmykProfile.Data))
             using (Matrix mapToPage = new Matrix()) {
                 object part = new object();
                 target.BeginPart(part);
@@ -466,7 +463,7 @@ namespace Map_Svg.Tests
         [Test]
         public void EachPageCarriesAViewOfItsPaperAndAnInkscapePageNamedAfterIt()
         {
-            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true))
+            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, TestCmykProfile.Data))
             using (Matrix mapToPage = new Matrix()) {
                 object part = new object();
                 target.BeginPart(part);
@@ -492,7 +489,7 @@ namespace Map_Svg.Tests
         [Test]
         public void EachMapRecordNamesTheViewsOfThePagesThatShowIt()
         {
-            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true))
+            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, TestCmykProfile.Data))
             using (Matrix mapToPage = new Matrix()) {
                 // A base map in a part of its own, two courses' maps in parts of their own, and a map in no page's part.
                 object[] parts = { new object(), new object(), new object(), new object() };
@@ -531,7 +528,7 @@ namespace Map_Svg.Tests
         [Test]
         public void TheIdsADocumentNamesSkipItsViews()
         {
-            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true))
+            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, TestCmykProfile.Data))
             using (Matrix mapToPage = new Matrix()) {
                 object part = new object();
                 target.BeginPart(part);
@@ -549,7 +546,7 @@ namespace Map_Svg.Tests
         public void AViewTakesAnotherIdThanTheColorProfilesUnderTheCmykColorModel()
         {
             foreach (bool declaresCmykColors in new bool[] { true, false }) {
-                using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, declaresCmykColors))
+                using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, declaresCmykColors ? TestCmykProfile.Data : null))
                 using (Matrix mapToPage = new Matrix()) {
                     object part = new object();
                     target.BeginPart(part);
@@ -562,52 +559,14 @@ namespace Map_Svg.Tests
         }
 
         [Test]
-        public void TheColorProfileIsADeviceCmykOutputProfileDeclaredWithAnIdAndItsName()
+        public void TheColorProfileIsTheGivenOneDeclaredWithAnIdAndItsName()
         {
             string document = WriteOnePage(target => {
                 object black = new object();
                 target.CreateSolidBrush(black, CmykColor.FromCmyk(0, 0, 0, 1));
                 target.FillRectangle(black, new RectangleF(0, 0, 10, 10));
             });
-            StringAssert.Contains("<defs>\n<color-profile id=\"cmyk\" name=\"cmyk\" xlink:href=\"data:application/vnd.iccprofile;base64,", document);
-
-            const string prefix = "data:application/vnd.iccprofile;base64,";
-            StringAssert.StartsWith(prefix, SvgPaints.CmykProfileHref);
-            byte[] profile = Convert.FromBase64String(SvgPaints.CmykProfileHref.Substring(prefix.Length));
-            Assert.AreEqual(516, profile.Length);
-            Assert.AreEqual(516, BigEndian(profile, 0, 4), "the size in the header");
-            Assert.AreEqual(0x02100000, BigEndian(profile, 8, 4), "version 2.1");
-            Assert.AreEqual("prtrCMYKLab ", System.Text.Encoding.ASCII.GetString(profile, 12, 12), "an output profile from CMYK to CIELAB");
-            Assert.AreEqual("acsp", System.Text.Encoding.ASCII.GetString(profile, 36, 4));
-
-            List<string> tags = new List<string>();
-            int table = 0;
-            for (int index = 0; index < BigEndian(profile, 128, 4); ++index) {
-                string signature = System.Text.Encoding.ASCII.GetString(profile, 132 + 12 * index, 4);
-                tags.Add(signature);
-                if (signature == "A2B0")
-                    table = BigEndian(profile, 136 + 12 * index, 4);
-            }
-            CollectionAssert.AreEqual(new string[] { "desc", "cprt", "wtpt", "A2B0" }, tags);
-            Assert.AreEqual("mft2", System.Text.Encoding.ASCII.GetString(profile, table, 4));
-            Assert.AreEqual(2, profile[table + 10], "two grid points a channel");
-            // The grid follows the table's header, its matrix, its counts and its input curves; its first point is no
-            // ink and its second black alone, whose lightness is the paper's white and none.
-            int grid = table + 68;
-            Assert.AreEqual(0xFF00, BigEndian(profile, grid, 2), "no ink");
-            Assert.AreEqual(0, BigEndian(profile, grid + 6, 2), "black alone");
-        }
-
-        // A number written big-endian, as ICC profiles write them.
-        // data: the bytes.
-        // offset: where the number begins.
-        // length: its length in bytes.
-        private static int BigEndian(byte[] data, int offset, int length)
-        {
-            int number = 0;
-            for (int index = 0; index < length; ++index)
-                number = (number << 8) | data[offset + index];
-            return number;
+            StringAssert.Contains("<defs>\n" + TestCmykProfile.Declaration + "\n", document);
         }
 
         // The declarations of a black stroke, which every style of a black pen begins with.
@@ -763,7 +722,7 @@ namespace Map_Svg.Tests
         [Test]
         public void AStrokeOfNoWidthOutOfTurnRaisesAnError()
         {
-            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true)) {
+            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, TestCmykProfile.Data)) {
                 object hairline = new object();
                 target.CreatePen(hairline, CmykColor.FromCmyk(0, 0, 0, 1), 0, LineCapMode.Flat, LineJoinMode.Miter, 4);
                 Assert.Throws<InvalidOperationException>(() => target.DrawLine(hairline, Point(0, 0), Point(5, 5)));
@@ -826,7 +785,7 @@ namespace Map_Svg.Tests
                 target.PopClip();
             });
             StringAssert.Contains(string.Join("\n", new string[] {
-                "<defs>", CmykProfileLine,
+                "<defs>", TestCmykProfile.Declaration,
                 "<clipPath id=\"b\">", "<path d=\"M0 0h10000v10000H0z\"/>", "</clipPath>",
                 "<clipPath id=\"c\">", "<path d=\"M20000 0h5000v5000h-5000zM30000 0h5000v5000h-5000z\"/>", "</clipPath>",
                 "<clipPath id=\"d\">", "<path style=\"clip-rule:evenodd\" d=\"M0 0h10000L0 10000h10000z\"/>", "</clipPath>",
@@ -916,7 +875,7 @@ namespace Map_Svg.Tests
                 "<metadata>", "<npp:document version=\"6\">", "<npp:map n=\"1\" label=\"map\" views=\"page\"/>", "</npp:document>", "</metadata>",
                 InkscapePageOf100By50[0], InkscapePageOf100By50[1], InkscapePageOf100By50[2],
                 "<defs>",
-                CmykProfileLine,
+                TestCmykProfile.Declaration,
                 "<clipPath id=\"c\">", "<path d=\"M0 0h100000v50000H0z\"/>", "</clipPath>",
                 "<pattern id=\"b\" patternUnits=\"userSpaceOnUse\" x=\"-2000\" y=\"-1000\" width=\"4000\" height=\"2000\" viewBox=\"-2000 -1000 4000 2000\" patternTransform=\"rotate(30)\">",
                 "<path style=\"" + BlackStroke + ";stroke-width:500\" d=\"M-2000 0h4000\"/>",
@@ -984,7 +943,7 @@ namespace Map_Svg.Tests
         [Test]
         public void ATileHoldsDrawingAloneAndTakesNoneOnceItsBrushIsFinished()
         {
-            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true))
+            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, TestCmykProfile.Data))
             using (Matrix matrix = new Matrix()) {
                 IBrushTarget tile = target.CreatePatternBrush(new SizeF(2, 2), 0, 8, 8);
                 ISharedPartsGraphicsTarget structuredTile = (ISharedPartsGraphicsTarget)tile;
@@ -1116,7 +1075,7 @@ namespace Map_Svg.Tests
         [Test]
         public void StructureCallsOutOfTurnRaiseErrorsNamingThem()
         {
-            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true))
+            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, TestCmykProfile.Data))
             using (Matrix matrix = new Matrix()) {
                 object part = new object(), map = new object(), symbol = new object();
                 target.BeginPart(part);
@@ -1214,7 +1173,7 @@ namespace Map_Svg.Tests
         // georeferences: where the map lies in the real world, in the order they are given.
         private static string WriteGeoreferencedPage(Action<IStructuredGraphicsTarget> draw, params MapGeoreference[] georeferences)
         {
-            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true)) {
+            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, TestCmykProfile.Data)) {
                 StructureGeoreferencedPage(target, draw, georeferences);
                 return target.FinishDocument();
             }
@@ -1272,7 +1231,7 @@ namespace Map_Svg.Tests
             StringAssert.Contains("<npp:map n=\"1\" label=\"map\" views=\"page\">\n" + Tm35finRecord + "</npp:map>\n",
                                   WriteGeoreferencedPage(target => { }, new MapGeoreference(10, 0, 0, 10, 0, 0, 3067, null, 0), tm35finGeoreference));
 
-            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true))
+            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, TestCmykProfile.Data))
             using (Matrix mapToPage = new Matrix()) {
                 object part = new object(), baseMap = new object(), courseMap = new object();
                 target.BeginPart(part);
@@ -1295,7 +1254,7 @@ namespace Map_Svg.Tests
             using (StructuredRecordingGraphicsTarget recording = new StructuredRecordingGraphicsTarget(new SkiaBitmapGraphicsLoader())) {
                 StructureGeoreferencedPage(recording, target => DrawTwoObjects(target), tm35finGeoreference);
                 recording.EndRecording();
-                using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true)) {
+                using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, TestCmykProfile.Data)) {
                     recording.Playback(target);
                     Assert.AreEqual(drawnDirectly, target.FinishDocument());
                 }
@@ -1305,7 +1264,7 @@ namespace Map_Svg.Tests
         [Test]
         public void AGeoreferenceForAKeyThatNamesNoMapOrOnATileRaisesAnErrorNamingIt()
         {
-            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true)) {
+            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, TestCmykProfile.Data)) {
                 object part = new object(), map = new object();
                 target.BeginPart(part);
                 AssertError("SetGeoreference: no map has begun with this key", () => target.SetGeoreference(map, tm35finGeoreference));
@@ -1650,7 +1609,7 @@ namespace Map_Svg.Tests
         [Test]
         public void TextPaintedWithAPatternIsNotHonoredYet()
         {
-            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true, SvgBitmapOptions.Default, new TestTextMetrics(), null)) {
+            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, TestCmykProfile.Data, SvgBitmapOptions.Default, new TestTextMetrics(), null)) {
                 object font = new object(), pattern = new object(), pen = new object();
                 target.CreateFont(font, "Arial", 2.5F, TextEffects.Regular);
                 using (IBrushTarget tile = target.CreatePatternBrush(new SizeF(2, 2), 0, 8, 8)) {
@@ -1996,7 +1955,7 @@ namespace Map_Svg.Tests
         [Test]
         public void DrawingOutsideAPartRaisesAnErrorNamingTheCall()
         {
-            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true)) {
+            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, TestCmykProfile.Data)) {
                 object brush = new object();
                 target.CreateSolidBrush(brush, CmykColor.FromCmyk(0, 0, 0, 1));
                 InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => target.FillEllipse(brush, Point(0, 0), 1, 1));
@@ -2007,7 +1966,7 @@ namespace Map_Svg.Tests
         [Test]
         public void PagesAreAddedOutsideParts()
         {
-            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true))
+            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, TestCmykProfile.Data))
             using (Matrix identity = new Matrix()) {
                 object part = new object();
                 target.BeginPart(part);

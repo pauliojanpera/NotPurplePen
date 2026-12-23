@@ -100,7 +100,7 @@ namespace Map_Svg.Tests
             string mapPath = TestUtil.GetTestFile("rendering\\template.ocd");
             string document;
             using (Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(Path.GetDirectoryName(mapPath))))
-            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true, SvgBitmapOptions.Default,
+            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, TestCmykProfile.Data, SvgBitmapOptions.Default,
                                                                       new Skia_TextMetrics(), new SkiaFontSubsetProvider()))
             using (Matrix mapToPage = new Matrix()) {
                 InputOutput.ReadFile(mapPath, map);
@@ -139,7 +139,7 @@ namespace Map_Svg.Tests
         // bitmap: the bitmap.
         private static string WriteDocument(IGraphicsBitmap bitmap)
         {
-            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true, SvgBitmapOptions.Default))
+            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, TestCmykProfile.Data, SvgBitmapOptions.Default))
             using (Matrix mapToPage = new Matrix()) {
                 RectangleF area = new RectangleF(0, 0, bitmap.PixelWidth, bitmap.PixelHeight);
                 object part = new object();

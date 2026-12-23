@@ -147,7 +147,6 @@ namespace PurplePen
                 settings.ExportedBitmapKind = Settings.ImageFormat.Value;
                 settings.Dpi = Settings.ImageResolution.Value;
                 settings.Quality = Settings.ImageQuality.Value;
-                settings.ColorModel = Settings.ColorModel.Value;
             }
             return settings;
         }

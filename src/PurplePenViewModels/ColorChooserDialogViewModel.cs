@@ -13,7 +13,7 @@ namespace PurplePen.ViewModels
     /// ViewModel for the CMYK Color Chooser dialog. Set <see cref="Color"/>
     /// before showing; read it back after the dialog returns true.
     /// </summary>
-    public partial class ColorChooserDialogViewModel : ViewModelBase
+    public partial class ColorChooserDialogViewModel : ColorSampleViewModelBase
     {
         /// <summary>Cyan percentage (0–100).</summary>
         [ObservableProperty]

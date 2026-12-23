@@ -107,11 +107,10 @@ namespace PurplePen.ViewModels
         /// </summary>
         /// <param name="color">The palette color, with a suggestion or without one.</param>
         /// <param name="confirmedAnswer">The answer that the user has confirmed, or null.</param>
-        /// <param name="colorConverter">The conversion in which the map view shows the palette color.</param>
-        public MapColorRow(MapColorToIdentify color, MapColorAnswer? confirmedAnswer, IColorConverter colorConverter)
+        public MapColorRow(MapColorToIdentify color, MapColorAnswer? confirmedAnswer)
         {
             Key = color.Key;
-            DisplayColor = color.ColorValue.ToDisplayColor(colorConverter);
+            DisplayColor = color.ShownColor;
             SymbolNumbers = (color.SymbolNumbers.Count > 0) ? string.Join(", ", color.SymbolNumbers) : "–";
 
             MapColorAnswer? answer = confirmedAnswer ?? color.Suggestion?.Answer;
@@ -219,12 +218,11 @@ namespace PurplePen.ViewModels
         /// </summary>
         /// <param name="colors">The palette colors, from top to bottom.</param>
         /// <param name="identification">The answers of the event.</param>
-        /// <param name="colorConverter">The conversion in which the map view shows the palette colors.</param>
-        public void SetColors(IEnumerable<MapColorToIdentify> colors, MapColorIdentification identification, IColorConverter colorConverter)
+        public void SetColors(IEnumerable<MapColorToIdentify> colors, MapColorIdentification identification)
         {
             Rows.Clear();
             foreach (MapColorToIdentify color in colors) {
-                MapColorRow row = new MapColorRow(color, identification.GetAnswer(color.Key), colorConverter);
+                MapColorRow row = new MapColorRow(color, identification.GetAnswer(color.Key));
                 row.PropertyChanged += (sender, e) => {
                     if (e.PropertyName == nameof(MapColorRow.IsSuggested))
                         ConfirmSuggestionsCommand.NotifyCanExecuteChanged();

@@ -252,7 +252,7 @@ namespace Map_Svg.Tests
         internal static string WriteDocument(ComparisonCase comparisonCase, RecordingGraphicsTarget recording, ITextMetrics metrics,
                                              IFontSubsetProvider subsets, out IReadOnlyList<string> callsLeftOut)
         {
-            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true, SvgBitmapOptions.Default, metrics, subsets))
+            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, TestCmykProfile.Data, SvgBitmapOptions.Default, metrics, subsets))
             using (Matrix areaToImage = comparisonCase.CreateAreaToImageTransform()) {
                 object part = new object();
                 target.BeginPart(part);

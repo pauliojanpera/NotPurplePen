@@ -62,29 +62,27 @@ namespace PurplePenViewModels.Tests
         [TestCase(2400F, 600F)]
         public void ResolutionComesFromThePrinter(float printerDpi, float rasterDpi)
         {
-            Assert.That(new PageRasterizer(ColorModel.CMYK, printerDpi).Dpi, Is.EqualTo(rasterDpi));
+            Assert.That(new PageRasterizer(printerDpi).Dpi, Is.EqualTo(rasterDpi));
         }
 
         /// <summary>
         /// The only content of a page of the PDF is its raster, and the raster is the page that the print preview of the dialog draws
         /// at the same resolution, in the same colors.
         /// </summary>
-        /// <param name="colorModel">The color model of the print.</param>
-        [TestCase(ColorModel.CMYK)]
-        [TestCase(ColorModel.RGB)]
-        public async Task RasterIsThePageOfThePreview(ColorModel colorModel)
+        [Test]
+        public async Task RasterIsThePageOfThePreview()
         {
-            using PdfDocument pdf = await PrintAsync(CreateRequest(new RouteSettings { ColorModel = colorModel }));
+            using PdfDocument pdf = await PrintAsync(CreateRequest(new RouteSettings()));
             Assert.That(pdf.PageCount, Is.EqualTo(1));
             using SKBitmap raster = ReadRaster(pdf.Pages[0]);
-            using SKBitmap previewPage = await DrawPreviewAsync(colorModel, raster.Info);
+            using SKBitmap previewPage = await DrawPreviewAsync(raster.Info);
 
             // A band of the raster cuts the paths that cross its edges, which moves a few of the pixels on the edges of these paths.
             Assert.That(CompareImages(raster, previewPage), Is.LessThan(0.0001));
 
             using RecordingPrintTarget paletteColorOrder = new RecordingPrintTarget();
-            PrintCourse(paletteColorOrder, colorModel, RenderingMode.PaletteColorOrder);
-            using SKBitmap pageInPaletteColorOrder = DrawPage(paletteColorOrder.Pages.Single(), raster.Info, colorModel.GetColorConverter());
+            PrintCourse(paletteColorOrder, RenderingMode.PaletteColorOrder);
+            using SKBitmap pageInPaletteColorOrder = DrawPage(paletteColorOrder.Pages.Single(), raster.Info, PaperColorConverter.Instance);
             Assert.That(CompareImages(raster, pageInPaletteColorOrder), Is.GreaterThan(0.01), "the spot colorants of the map overprint");
         }
 
@@ -102,10 +100,10 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void ErrorEndsThePrint()
         {
-            RasterPdfPrintTarget printingTarget = new RasterPdfPrintTarget(Path.Combine(openEvent.Folder, "error.pdf"), ColorModel.CMYK);
+            RasterPdfPrintTarget printingTarget = new RasterPdfPrintTarget(Path.Combine(openEvent.Folder, "error.pdf"));
             printingTarget.PageStarting += (pageNumber, pageCount) => throw new IOException(pageNumber + " of " + pageCount);
 
-            Assert.That(() => PrintCourse(printingTarget, ColorModel.CMYK, RenderingMode.Colorants), Throws.InstanceOf<IOException>().With.Message.EqualTo("1 of 1"));
+            Assert.That(() => PrintCourse(printingTarget, RenderingMode.Colorants), Throws.InstanceOf<IOException>().With.Message.EqualTo("1 of 1"));
         }
 
         // Creates a request to print a course.
@@ -132,14 +130,13 @@ namespace PurplePenViewModels.Tests
 
         // Prints the course of the requests without a request.
         // printingTarget: the target that gets the page.
-        // colorModel: the color model.
         // renderingMode: the rendering mode of the map and the course.
-        private void PrintCourse(IPrintingTarget printingTarget, ColorModel colorModel, RenderingMode renderingMode)
+        private void PrintCourse(IPrintingTarget printingTarget, RenderingMode renderingMode)
         {
             MapDisplay mapDisplay = openEvent.Controller.MapDisplay.CloneToFullIntensity();
             mapDisplay.RenderingMode = renderingMode;
             CoursePrintSettings settings = new CoursePrintSettings {
-                CourseIds = new[] { openEvent.FindCourse("Course 1") }, Count = 1, CropLargePrintArea = true, PrintingColorModel = colorModel,
+                CourseIds = new[] { openEvent.FindCourse("Course 1") }, Count = 1, CropLargePrintArea = true,
             };
             PrintManager printManager = new PrintManager("", printingTarget, new CoursePrinting(openEvent.Controller.GetEventDB(), symbolDB, openEvent.Controller, mapDisplay, settings,
                                                                                                openEvent.Controller.GetCourseAppearance()));
@@ -148,9 +145,8 @@ namespace PurplePenViewModels.Tests
         }
 
         // Opens the print preview of the course of the requests from the dialog, and draws its only page into an image.
-        // colorModel: the color model that the user selects.
         // info: the size and the format of the image.
-        private async Task<SKBitmap> DrawPreviewAsync(ColorModel colorModel, SKImageInfo info)
+        private async Task<SKBitmap> DrawPreviewAsync(SKImageInfo info)
         {
             SKBitmap? image = null;
             openEvent.Answer = viewModel => {
@@ -161,7 +157,6 @@ namespace PurplePenViewModels.Tests
             PrintAndExportDialogViewModel dialog = new PrintAndExportDialogViewModel(openEvent.Controller, symbolDB, openEvent.Printing, new PrintAndExportMemory(), PrintAndExportPresets.ReadFrom(new UserSettings()),
                                                                                      new PrintAndExportEventChoices(openEvent.Controller.GetEventDB()), PrintAndExportStart.PrintCourses);
             dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
-            dialog.ColorTab.ColorModelIndex = (int)colorModel;
             await dialog.PreviewCommand.ExecuteAsync(null);
             Assert.That(openEvent.Messages, Is.Empty);
             return image!;

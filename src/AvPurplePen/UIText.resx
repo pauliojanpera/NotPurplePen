@@ -4229,6 +4229,12 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="PrintAndExport_cmykInfo" xml:space="preserve">
     <value>The route gives the process colorants as they are.</value>
   </data>
+  <data name="PrintAndExport_paperColors" xml:space="preserve">
+    <value>As in print</value>
+  </data>
+  <data name="PrintAndExport_paperColorInfo" xml:space="preserve">
+    <value>The pages have the colors of offset printing on coated paper (FOGRA51), in RGB.</value>
+  </data>
   <data name="PrintAndExport_eventColorsGroup" xml:space="preserve">
     <value>Colors of the event</value>
   </data>

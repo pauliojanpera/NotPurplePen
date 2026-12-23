@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 
-using PurplePen.Graphics2D;
 using PurplePen.MapModel;
 
 namespace PurplePen
@@ -11,10 +11,10 @@ namespace PurplePen
     // with the same name and OCAD id in several maps are one, as they get one answer.
     public sealed class MapColorToIdentify
     {
-        public MapColorToIdentify(PaletteColorKey key, CmykColor colorValue, IReadOnlyList<string> symbolNumbers, MapColorSuggestion suggestion)
+        public MapColorToIdentify(PaletteColorKey key, Color shownColor, IReadOnlyList<string> symbolNumbers, MapColorSuggestion suggestion)
         {
             Key = key;
-            ColorValue = colorValue;
+            ShownColor = shownColor;
             SymbolNumbers = symbolNumbers;
             Suggestion = suggestion;
         }
@@ -22,8 +22,8 @@ namespace PurplePen
         // The name and the OCAD id, by which the event keeps the answer.
         public PaletteColorKey Key { get; }
 
-        // The color that shows the palette color to the user.
-        public CmykColor ColorValue { get; }
+        // The color in which the map display shows the palette color (MapDisplay.GetShownColor).
+        public Color ShownColor { get; }
 
         // The numbers of the symbols that the palette color draws, each once, from the lowest to the highest.
         public IReadOnlyList<string> SymbolNumbers { get; }
@@ -31,12 +31,14 @@ namespace PurplePen
         // The suggestion, or null.
         public MapColorSuggestion Suggestion { get; }
 
-        // Find the palette colors that the symbols of their maps use, in the order given.
-        // paletteColors: the palette colors of the maps.
+        // Find the palette colors that the symbols of the maps of a map display use, in the order of its palette stack from top to
+        // bottom (MapDisplay.GetPaletteColorsOfMaps).
+        // mapDisplay: the map display.
         // mapStandard: the map standard of the event (CourseAppearance.mapStandard).
         // memory: the answers that the user has confirmed before.
-        public static IReadOnlyList<MapColorToIdentify> FindAll(IReadOnlyCollection<SymColor> paletteColors, string mapStandard, MapColorMemory memory)
+        public static IReadOnlyList<MapColorToIdentify> FindAll(MapDisplay mapDisplay, string mapStandard, MapColorMemory memory)
         {
+            IReadOnlyList<SymColor> paletteColors = mapDisplay.GetPaletteColorsOfMaps();
             Dictionary<SymColor, MapColorToIdentify> found = new Dictionary<SymColor, MapColorToIdentify>();
             foreach (IGrouping<Map, SymColor> colorsOfMap in paletteColors.GroupBy(color => color.ContainingMap)) {
                 using (colorsOfMap.Key.Read()) {
@@ -44,7 +46,7 @@ namespace PurplePen
                     foreach (SymColor color in colorsOfMap) {
                         List<SymDef> symdefs = colorsOfMap.Key.AllSymdefs.Where(symdef => symdef.GetInkUses(color) != InkUse.None).ToList();
                         if (symdefs.Count > 0)
-                            found.Add(color, new MapColorToIdentify(PaletteColorKey.Of(color), color.ColorValue, symdefs.Select(FormatSymbolNumber).ToList(), suggester.Suggest(color)));
+                            found.Add(color, new MapColorToIdentify(PaletteColorKey.Of(color), mapDisplay.GetShownColor(color), symdefs.Select(FormatSymbolNumber).ToList(), suggester.Suggest(color)));
                     }
                 }
             }
@@ -56,7 +58,7 @@ namespace PurplePen
         // suggestion from the best source.
         private static MapColorToIdentify Unite(IGrouping<PaletteColorKey, MapColorToIdentify> colors)
         {
-            return new MapColorToIdentify(colors.Key, colors.First().ColorValue,
+            return new MapColorToIdentify(colors.Key, colors.First().ShownColor,
                 colors.SelectMany(color => color.SymbolNumbers).Where(number => number.Length > 0).Distinct().OrderBy(number => number, new SymbolNumberComparer()).ToList(),
                 colors.Select(color => color.Suggestion).Where(suggestion => suggestion != null).OrderBy(suggestion => suggestion.Source).FirstOrDefault());
         }

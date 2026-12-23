@@ -1099,6 +1099,7 @@ namespace PurplePen.ViewModels
             controller.GetAddTextDefaultProperties(out fontName, out fontBold, out fontItalic, out fontColor, out fontHeight, out fontAutoSize);
 
             TextPropertiesDialogViewModel vm = new TextPropertiesDialogViewModel {
+                ColorConverter = controller.MapDisplay.ColorConverter,
                 DialogTitle = MiscText.AddTextSpecialTitle,
                 HelpTopic = "EditAddText.htm",
                 UsageText = MiscText.AddTextSpecialExplanation,
@@ -1158,6 +1159,7 @@ namespace PurplePen.ViewModels
             controller.GetLineSpecialProperties(SpecialKind.Line, false, out color, out lineKind, out lineWidth, out gapSize, out dashSize, out cornerRadius);
 
             LinePropertiesDialogViewModel vm = new LinePropertiesDialogViewModel {
+                ColorConverter = controller.MapDisplay.ColorConverter,
                 DialogTitle = MiscText.AddLineTitle,
                 HelpTopic = "EditAddLine.htm",
                 UsageText = MiscText.AddLineExplanation,
@@ -1198,6 +1200,7 @@ namespace PurplePen.ViewModels
             controller.GetLineSpecialProperties(SpecialKind.Rectangle, false, out color, out lineKind, out lineWidth, out gapSize, out dashSize, out cornerRadius);
 
             LinePropertiesDialogViewModel vm = new LinePropertiesDialogViewModel {
+                ColorConverter = controller.MapDisplay.ColorConverter,
                 DialogTitle = MiscText.AddRectangleTitle,
                 HelpTopic = "EditAddRectangle.htm",
                 UsageText = MiscText.AddRectangleExplanation,
@@ -1239,6 +1242,7 @@ namespace PurplePen.ViewModels
             controller.GetLineSpecialProperties(SpecialKind.Ellipse, false, out color, out lineKind, out lineWidth, out gapSize, out dashSize, out cornerRadius);
 
             LinePropertiesDialogViewModel vm = new LinePropertiesDialogViewModel {
+                ColorConverter = controller.MapDisplay.ColorConverter,
                 DialogTitle = MiscText.AddEllipseTitle,
                 HelpTopic = "EditAddEllipse.htm",
                 UsageText = MiscText.AddEllipseExplanation,
@@ -1370,6 +1374,7 @@ namespace PurplePen.ViewModels
             controller.GetChangableTextProperties(out fontName, out fontBold, out fontItalic, out fontColor, out fontHeight);
 
             TextPropertiesDialogViewModel vm = new TextPropertiesDialogViewModel {
+                ColorConverter = controller.MapDisplay.ColorConverter,
                 DialogTitle = MiscText.ChangeTextTitle,
                 HelpTopic = "ItemChangeText.htm",
                 UsageText = MiscText.ChangeTextSpecialExplanation,
@@ -1415,6 +1420,7 @@ namespace PurplePen.ViewModels
             controller.GetChangableLineProperties(out showRadius, out color, out lineKind, out lineWidth, out gapSize, out dashSize, out cornerRadius);
 
             LinePropertiesDialogViewModel vm = new LinePropertiesDialogViewModel {
+                ColorConverter = controller.MapDisplay.ColorConverter,
                 DialogTitle = MiscText.ChangeLineAppearanceTitle,
                 HelpTopic = "ItemChangeLineAppearance.htm",
                 UsageText = MiscText.ChangeLineAppearanceExplanation,
@@ -1975,6 +1981,7 @@ namespace PurplePen.ViewModels
             }
 
             CourseAppearanceDialogViewModel vm = new CourseAppearanceDialogViewModel {
+                ColorConverter = controller.MapDisplay.ColorConverter,
                 DefaultPurpleC = c,
                 DefaultPurpleM = m,
                 DefaultPurpleY = y,
@@ -1999,7 +2006,7 @@ namespace PurplePen.ViewModels
             if (controller == null) { return; }
 
             MapColorIdentificationDialogViewModel vm = new MapColorIdentificationDialogViewModel();
-            vm.SetColors(controller.GetMapColorsToIdentify(), controller.GetMapColorIdentification(), controller.MapDisplay.ColorModel.GetColorConverter());
+            vm.SetColors(controller.GetMapColorsToIdentify(), controller.GetMapColorIdentification());
 
             if (await Services.DialogService.ShowDialogAsync(vm))
                 controller.SetMapColorIdentification(vm.Identification);
@@ -2235,7 +2242,7 @@ namespace PurplePen.ViewModels
 
             DescriptionPrintSettings printSettings = descPrintSettings;
             PrintingPaperSizeWithMargins printPaperSize = descPaperSizeWithMargins;
-            await controller.PrintToPrinterAsync(documentPrinting, ColorModel.RGB,
+            await controller.PrintToPrinterAsync(documentPrinting,
                 target => controller.PrintDescriptions(target, printSettings, printPaperSize));
         }
 
@@ -2362,7 +2369,7 @@ namespace PurplePen.ViewModels
 
             CorePunchPrintSettings printSettings = punchPrintSettings;
             PrintingPaperSizeWithMargins printPaperSize = punchPaperSizeWithMargins;
-            await controller.PrintToPrinterAsync(documentPrinting, ColorModel.RGB,
+            await controller.PrintToPrinterAsync(documentPrinting,
                 target => controller.PrintPunches(target, printSettings, printPaperSize));
         }
 
@@ -2460,7 +2467,7 @@ namespace PurplePen.ViewModels
             coursePrintSettings = vm.Settings;
 
             CoursePrintSettings printSettings = coursePrintSettings;
-            await controller.PrintToPrinterAsync(documentPrinting, printSettings.PrintingColorModel,
+            await controller.PrintToPrinterAsync(documentPrinting,
                 target => controller.PrintCourses(target, printSettings));
         }
 
@@ -2688,7 +2695,6 @@ namespace PurplePen.ViewModels
                     mapDirectory = false,
                     outputDirectory = System.IO.Path.GetDirectoryName(controller.FileName) ?? "",
                     Dpi = 200,
-                    ColorModel = ColorModel.CMYK,
                     ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Png,
                 };
             }

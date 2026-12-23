@@ -545,7 +545,7 @@ namespace PurplePen.MapModel
                 text.Append("<defs>\n");
                 if (Paints.RefersToCmykProfile) {
                     text.Append("<color-profile id=\"").Append(SvgPaints.CmykProfileName).Append("\" name=\"").Append(SvgPaints.CmykProfileName)
-                        .Append("\" xlink:href=\"").Append(SvgPaints.CmykProfileHref).Append("\"/>\n");
+                        .Append("\" xlink:href=\"").Append(Paints.CmykProfileHref).Append("\"/>\n");
                 }
                 text.Append(clipsText).Append(filtersText).Append(patternsText).Append(sharedShapesText).Append(partsText).Append(imagesText).Append("</defs>\n");
             }
