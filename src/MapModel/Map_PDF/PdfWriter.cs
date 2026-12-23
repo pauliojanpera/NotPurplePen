@@ -216,7 +216,9 @@ namespace PurplePen.MapModel
         // sizeInInches is the size of the new page, in inches.
         // partialSourcePageInInches is the rectangle on the source page to copy, in inches. This maps to destinationCropInInches.
         // destinationCropInInches in the rectangle on the destination page to draw into, in inches. If you want the whole page, use new RectangleF(0,0,sizeInInches.Width,sizeInInches.Height)
-        public IGraphicsTarget BeginCopiedPartialPage(string importedPdfPath, int pageNumber, SizeF sizeInInches, RectangleF partialSourcePageInInches, RectangleF destinationCropInInches)
+        // isTurned tells whether the new page is the destination page after a quarter turn clockwise.
+        public IGraphicsTarget BeginCopiedPartialPage(string importedPdfPath, int pageNumber, SizeF sizeInInches, RectangleF partialSourcePageInInches, RectangleF destinationCropInInches,
+                                                      bool isTurned = false)
         {
             using (PdfImporter pdfImporter = new PdfImporter(importedPdfPath))
             using (XForm xformToCopy = pdfImporter.GetXForm(pageNumber)) {
@@ -225,15 +227,17 @@ namespace PurplePen.MapModel
                 PointF cropBoxOriginInPoints = CropboxOriginInPoints(pageToCopy);
 
                 IGraphicsTarget target = BeginPage(sizeInInches);
+                Matrix turn = isTurned ? new Matrix(0, 1, -1, 0, sizeInInches.Width * 100, 0) : new Matrix();
 
                 // Initial target is entire page. Push a clip to restrict to destinationCropInInches.
                 RectangleF destRect = new RectangleF(destinationCropInInches.Left * 100, destinationCropInInches.Top * 100, destinationCropInInches.Width * 100, destinationCropInInches.Height * 100);
-                target.PushClip(destRect);
+                target.PushClip(Geometry.TransformRectangle(turn, destRect));
 
                 // Create transform that maps the source page to the destination crop rect. Destination is in hundreths of inches so must match that.
                 RectangleF srcRect = new RectangleF(partialSourcePageInInches.Left * 100, partialSourcePageInInches.Top * 100, partialSourcePageInInches.Width * 100, partialSourcePageInInches.Height * 100);
                 srcRect.Offset(cropBoxOriginInPoints.X / 72 * 100, cropBoxOriginInPoints.Y / 72 * 100);
                 Matrix transform = Geometry.CreateRectangleTransform(srcRect, destRect);
+                transform.Multiply(turn, MatrixOrder.Append);
 
                 target.PushTransform(transform);
                 XGraphics xGraphics = ((Pdf_GraphicsTarget)target).XGraphics;

@@ -1383,12 +1383,6 @@
   <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
     <value>Ustvari S_VG datoteke...</value>
   </data>
-  <data name="CreateSvgCourses_Text" xml:space="preserve">
-    <value>Ustvari SVG datoteke</value>
-  </data>
-  <data name="CreateSvgCourses_specialOptionsGroupBox_Text" xml:space="preserve">
-    <value>Posebne nastavitve</value>
-  </data>
   <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
     <value>Bitne slike v karti:</value>
   </data>
@@ -1415,8 +1409,5 @@
   </data>
   <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
     <value>Zapiši vsebino kart v datoteke</value>
-  </data>
-  <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
-    <value>Izberi mapo za SVG datoteke</value>
   </data>
 </root>

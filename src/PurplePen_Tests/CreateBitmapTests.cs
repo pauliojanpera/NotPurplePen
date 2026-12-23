@@ -62,8 +62,7 @@ namespace PurplePen.Tests
                 }
             }
 
-            success = controller.CreateBitmapFiles(settings);
-            Assert.IsTrue(success);
+            ui.MakeBitmapCreation(settings).CreateBitmaps();
 
             for (int i = 0; i < expectedBitmapNames.Length; ++i) {
                 BitmapTestUtil.CompareBitmapBaseline(expectedBitmapNames[i], expectedBitmapBaselines[i], MAX_PIXEL_DIFF);
@@ -90,7 +89,6 @@ namespace PurplePen.Tests
         public async Task BitmapCreation1()
         {
             BitmapCreationSettings settings = new BitmapCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("bitmapcreate\\create1");
             settings.CourseIds = new Id<Course>[1] { CourseId(1) };
             settings.Dpi = 200;
@@ -107,7 +105,6 @@ namespace PurplePen.Tests
         public async Task BitmapCreation1_NoBaseMap()
         {
             BitmapCreationSettings settings = new BitmapCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("bitmapcreate\\create1_nobasemap");
             settings.CourseIds = new Id<Course>[1] { CourseId(1) };
             settings.Dpi = 200;
@@ -125,7 +122,6 @@ namespace PurplePen.Tests
         public async Task BitmapCreation2()
         {
             BitmapCreationSettings settings = new BitmapCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("bitmapcreate\\create2");
             settings.CourseIds = new Id<Course>[] { CourseId(0), CourseId(1), CourseId(2) };
             settings.Dpi = 200;
@@ -155,7 +151,6 @@ namespace PurplePen.Tests
         public async Task BitmapCreation2_NoBaseMap()
         {
             BitmapCreationSettings settings = new BitmapCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("bitmapcreate\\create2_nobasemap");
             settings.CourseIds = new Id<Course>[] { CourseId(0), CourseId(1), CourseId(2) };
             settings.Dpi = 200;
@@ -186,7 +181,6 @@ namespace PurplePen.Tests
         public async Task BitmapCreation3()
         {
             BitmapCreationSettings settings = new BitmapCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("bitmapcreate\\create3");
             settings.CourseIds = new Id<Course>[] { CourseId(3), CourseId(4) };
             settings.Dpi = 120;
@@ -216,7 +210,6 @@ namespace PurplePen.Tests
         public async Task BitmapCreation4()
         {
             BitmapCreationSettings settings = new BitmapCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("bitmapcreate\\create4");
             settings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2) };
             settings.Dpi = 300;
@@ -235,7 +228,6 @@ namespace PurplePen.Tests
         public async Task BitmapCreation5()
         {
             BitmapCreationSettings settings = new BitmapCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("bitmapcreate\\create5");
             settings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2) };
             settings.Dpi = 300;
@@ -257,7 +249,6 @@ namespace PurplePen.Tests
         public async Task BitmapCreationBlendNone()
         {
             BitmapCreationSettings settings = new BitmapCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("bitmapcreate\\blend\\none");
             settings.CourseIds = new Id<Course>[] { CourseId(8) };
             settings.Dpi = 300;
@@ -279,7 +270,6 @@ namespace PurplePen.Tests
         public async Task BitmapCreationBlend()
         {
             BitmapCreationSettings settings = new BitmapCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("bitmapcreate\\blend\\blend");
             settings.CourseIds = new Id<Course>[] { CourseId(8) };
             settings.Dpi = 300;
@@ -301,7 +291,6 @@ namespace PurplePen.Tests
         public async Task BitmapCreationBlendLayer()
         {
             BitmapCreationSettings settings = new BitmapCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("bitmapcreate\\blend\\layer");
             settings.CourseIds = new Id<Course>[] { CourseId(8) };
             settings.Dpi = 300;
@@ -324,7 +313,6 @@ namespace PurplePen.Tests
         public async Task BitmapCreationBlendLayerSprint()
         {
             BitmapCreationSettings settings = new BitmapCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("bitmapcreate\\blend\\layersprint");
             settings.CourseIds = new Id<Course>[] { CourseId(8) };
             settings.Dpi = 300;

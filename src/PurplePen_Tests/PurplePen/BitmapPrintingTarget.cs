@@ -33,7 +33,7 @@ namespace PurplePen_Tests.PurplePen
         public BitmapPrintingTarget(bool usesRasters = false)
         {
             if (usesRasters)
-                pageRasterizer = new PageRasterizer(RasterDpi, MaxBandBytes);
+                pageRasterizer = new PageRasterizer(PaperColorConverter.Instance, RasterDpi, MaxBandBytes);
         }
 
         public void StartPrinting(string documentTitle, int pageCount)

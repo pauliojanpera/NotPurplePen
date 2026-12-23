@@ -3693,12 +3693,6 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
     <value>Lu_o SVG-tiedostoja...</value>
   </data>
-  <data name="CreateSvgCourses_Text" xml:space="preserve">
-    <value>Luo SVG-tiedostoja</value>
-  </data>
-  <data name="CreateSvgCourses_specialOptionsGroupBox_Text" xml:space="preserve">
-    <value>Erityisasetukset</value>
-  </data>
   <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
     <value>Kartan kuvat:</value>
   </data>
@@ -3725,9 +3719,6 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
     <value>Kirjoita karttojen sisältö tiedostoihin</value>
-  </data>
-  <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
-    <value>Valitse kansio SVG-tiedostoille</value>
   </data>
   <data name="MainFrame_publishCoursesMenu_Text" xml:space="preserve">
     <value>Julkaise ratoja...</value>
@@ -3843,12 +3834,6 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_routeTab" xml:space="preserve">
     <value>Reitti</value>
   </data>
-  <data name="PrintAndExport_colorTab" xml:space="preserve">
-    <value>Väri</value>
-  </data>
-  <data name="PrintAndExport_depthReductionTab" xml:space="preserve">
-    <value>Typistys</value>
-  </data>
   <data name="PrintAndExport_pageTab" xml:space="preserve">
     <value>Sivu</value>
   </data>
@@ -3884,9 +3869,6 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="PrintAndExport_wholeEventInfo" xml:space="preserve">
     <value>Tiedostoissa ovat kaikki tapahtuman radat.</value>
-  </data>
-  <data name="PrintAndExport_controlDescriptionsCheckBox" xml:space="preserve">
-    <value>Rastinmääritteet kartalla</value>
   </data>
   <data name="PrintAndExport_printerGroup" xml:space="preserve">
     <value>Tulostin</value>
@@ -3990,44 +3972,11 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_route_RouteGadgetFiles_Description" xml:space="preserve">
     <value>Kartan kuva (.gif) ja radat IOF XML:nä (.xml) samalla nimellä.</value>
   </data>
-  <data name="PrintAndExport_cmykInfo" xml:space="preserve">
-    <value>Reitti antaa prosessivärit sellaisinaan.</value>
-  </data>
-  <data name="PrintAndExport_paperColors" xml:space="preserve">
-    <value>Painetun näköinen</value>
-  </data>
-  <data name="PrintAndExport_paperColorInfo" xml:space="preserve">
-    <value>Sivuilla on päällystetyn paperin offsetpainon värit (FOGRA51) RGB:nä.</value>
-  </data>
-  <data name="PrintAndExport_eventColorsGroup" xml:space="preserve">
-    <value>Tapahtuman värit</value>
-  </data>
-  <data name="PrintAndExport_overprintEffectLabel" xml:space="preserve">
-    <value>Kartan päällepainatus:</value>
-  </data>
-  <data name="PrintAndExport_customizeAppearanceButton" xml:space="preserve">
-    <value>Muokkaa ulkoasua...</value>
-  </data>
   <data name="PrintAndExport_samples" xml:space="preserve">
     <value>{0} × {1} näytettä tuumalle</value>
   </data>
-  <data name="PrintAndExport_bitDepthInfo" xml:space="preserve">
-    <value>Jokaisella prosessivärillä on yksi bitti näytettä kohti.</value>
-  </data>
-  <data name="PrintAndExport_coursePaperInfo" xml:space="preserve">
-    <value>Sivulla on radan tulostusalueen paperi ja marginaalit.</value>
-  </data>
-  <data name="PrintAndExport_imagePageInfo" xml:space="preserve">
-    <value>Kuva on radan tulostusalueen kokoinen.</value>
-  </data>
-  <data name="PrintAndExport_autoRotateCheckBox" xml:space="preserve">
-    <value>Käännä leveä sivu pystyyn</value>
-  </data>
   <data name="PrintAndExport_turnedPage" xml:space="preserve">
     <value>Leveät sivut pystyyn</value>
-  </data>
-  <data name="PrintAndExport_pageOfPrintArea" xml:space="preserve">
-    <value>Tulostusalueen mukaan</value>
   </data>
   <data name="PrintAndExport_oneCopy" xml:space="preserve">
     <value>1 kappale</value>
@@ -4049,9 +3998,6 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="PrintAndExport_existingFilesLabel" xml:space="preserve">
     <value>Vienti korvaa nämä tiedostot:</value>
-  </data>
-  <data name="PrintAndExport_imageGroup" xml:space="preserve">
-    <value>Kuvat</value>
   </data>
   <data name="PrintAndExport_resolution" xml:space="preserve">
     <value>{0} dpi</value>
@@ -4134,11 +4080,35 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_newFolderPath" xml:space="preserve">
     <value>Tiedostot menevät uuteen kansioon {0}</value>
   </data>
+  <data name="PrintAndExport_nameOf" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="PrintAndExport_presentationGroup" xml:space="preserve">
+    <value>Lopputuote</value>
+  </data>
+  <data name="PrintAndExport_presentationInfo" xml:space="preserve">
+    <value>Lopputuote näkyy kartassa. Se valitaan ja sitä muokataan Näytä-valikon kohdassa Lopputuote.</value>
+  </data>
+  <data name="PrintAndExport_croppedPrintArea" xml:space="preserve">
+    <value>Suuri tulostusalue rajattu yhdelle sivulle</value>
+  </data>
+  <data name="PrintAndExport_dividedPrintArea" xml:space="preserve">
+    <value>Suuri tulostusalue jaettu sivuille</value>
+  </data>
+  <data name="PrintAndExport_unsavedPresentation" xml:space="preserve">
+    <value>Kartassa näkyy lopputuotteen muutoksia, joita ei ole tallennettu. Tallenna ne ennen esiasetusta.</value>
+  </data>
+  <data name="PrintAndExport_effect_PrintInRgb" xml:space="preserve">
+    <value>painetun näköiset värit RGB:nä</value>
+  </data>
+  <data name="PrintAndExport_effect_CmykAndRgb" xml:space="preserve">
+    <value>CMYK sellaisenaan ja RGB sen rinnalla</value>
+  </data>
+  <data name="PrintAndExport_effect_SpotColors" xml:space="preserve">
+    <value>spottivärit sellaisinaan</value>
+  </data>
   <data name="PrintAndExport_presetGroup" xml:space="preserve">
     <value>Esiasetukset</value>
-  </data>
-  <data name="PrintAndExport_preset_publish" xml:space="preserve">
-    <value>Julkaisu</value>
   </data>
   <data name="PrintAndExport_presetIsChanged" xml:space="preserve">
     <value>muutettu</value>
@@ -4160,9 +4130,6 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="PrintAndExport_restorePresetButton" xml:space="preserve">
     <value>Palauta esiasetus...</value>
-  </data>
-  <data name="PrintAndExport_ofOutput" xml:space="preserve">
-    <value>{0}: {1}</value>
   </data>
   <data name="SavePresetDialog_Text" xml:space="preserve">
     <value>Tallenna esiasetukseksi</value>
@@ -4316,6 +4283,9 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="MapPresentationDialog_controlDescriptionsCheckBox_Text" xml:space="preserve">
     <value>Rastinmääritteet</value>
+  </data>
+  <data name="MapPresentationDialog_mapExchangesCheckBox_Text" xml:space="preserve">
+    <value>Kartanvaihdot yhdellä kartalla</value>
   </data>
   <data name="MapPresentationDialog_pageLabel_Text" xml:space="preserve">
     <value>Sivu:</value>

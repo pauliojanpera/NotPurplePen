@@ -1879,8 +1879,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
                 File.Delete(expectedFiles[i]);
             }
 
-            success = controller.CreateOcadFiles(settings);
-            Assert.IsTrue(success, ui.output.ToString());
+            ui.MakeOcadCreation(settings).CreateOcadFiles();
 
             for (int i = 0; i < expectedFiles.Length; ++i) {
                 CheckDump(expectedFiles[i], expectedDumps[i]);
@@ -1901,7 +1900,6 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
         public async Task OcadCreation1()
         {
             OcadCreationSettings settings = new OcadCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\ocad_create1");
             settings.CourseIds = new Id<Course>[1] { CourseId(2) };
             settings.fileFormat = new MapFileFormat(MapFileFormatKind.OCAD, 8);
@@ -1922,7 +1920,6 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
         public async Task OcadCreation2()
         {
             OcadCreationSettings settings = new OcadCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\ocad_create2");
             settings.CourseIds = new Id<Course>[3] { CourseId(3), CourseId(5), Id<Course>.None };
             settings.fileFormat = new MapFileFormat(MapFileFormatKind.OCAD, 9);
@@ -1946,9 +1943,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
         public async Task OcadCreation3()
         {
             OcadCreationSettings settings = new OcadCreationSettings();
-            settings.mapDirectory = false;
-            settings.fileDirectory = true;
-            settings.outputDirectory = TestUtil.GetTestFile("controller\\ocad_create1");  // intentionally wrong!
+            settings.outputDirectory = TestUtil.GetTestFile("controller\\ocad_create3");
             settings.CourseIds = new Id<Course>[1] { CourseId(3) };
             settings.fileFormat = new MapFileFormat(MapFileFormatKind.OCAD, 6);
             settings.cyan = 0.15F;
@@ -1970,9 +1965,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
         public async Task OcadCreation4()
         {
             OcadCreationSettings settings = new OcadCreationSettings();
-            settings.mapDirectory = true;
-            settings.fileDirectory = false;
-            settings.outputDirectory = TestUtil.GetTestFile("controller\\ocad_create1");  // intentionally wrong!
+            settings.outputDirectory = TestUtil.GetTestFile("controller");
             settings.CourseIds = new Id<Course>[1] { CourseId(3) };
             settings.fileFormat = new MapFileFormat(MapFileFormatKind.OCAD, 7);
             settings.cyan = 0.15F;
@@ -1997,7 +1990,6 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
         public async Task OcadCreation5()
         {
             OcadCreationSettings settings = new OcadCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\ocad_create5");
             settings.filePrefix = "MyEvent/Coolthing";
             settings.CourseIds = new Id<Course>[1] { CourseId(2) };
@@ -2018,7 +2010,6 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
         public async Task OcadCreation6()
         {
             OcadCreationSettings settings = new OcadCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\ocad_create6");
             settings.CourseIds = new Id<Course>[1] { CourseId(2) };
             settings.fileFormat = new MapFileFormat(MapFileFormatKind.OCAD, 8);
@@ -2044,7 +2035,6 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
         [TestMethod]
         public async Task OcadCreation7() {
             OcadCreationSettings settings = new OcadCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\ocad_create7");
             settings.CourseIds = new Id<Course>[1] { CourseId(2) };
             settings.fileFormat = new MapFileFormat(MapFileFormatKind.OCAD, 8);
@@ -2072,7 +2062,6 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
         public async Task OcadCreation8()
         {
             OcadCreationSettings settings = new OcadCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\ocad_create8");
             settings.CourseIds = new Id<Course>[1] { Id<Course>.None };
             settings.fileFormat = new MapFileFormat(MapFileFormatKind.OCAD, 11);
@@ -2093,7 +2082,6 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
         public async Task OcadCreation9()
         {
             OcadCreationSettings settings = new OcadCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\ocad_create9");
             settings.CourseIds = new Id<Course>[2] { CourseId(5), CourseId(6) };
             settings.fileFormat = new MapFileFormat(MapFileFormatKind.OCAD, 9);
@@ -2114,7 +2102,6 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
         public async Task OcadCreation10()
         {
             OcadCreationSettings settings = new OcadCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\ocad_create10");
             settings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(3), CourseId(4) };
             settings.fileFormat = new MapFileFormat(MapFileFormatKind.OCAD, 9);
@@ -2143,7 +2130,6 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
         public async Task OcadCreation11()
         {
             OcadCreationSettings settings = new OcadCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\ocad_create11");
             settings.CourseIds = new Id<Course>[] { CourseId(1) };
             settings.fileFormat = new MapFileFormat(MapFileFormatKind.OCAD, 7);
@@ -2166,7 +2152,6 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
         public async Task OcadCreation12()
         {
             OcadCreationSettings settings = new OcadCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\ocad_create12");
             settings.CourseIds = new Id<Course>[1] { CourseId(2) };
             settings.fileFormat = new MapFileFormat(MapFileFormatKind.OCAD, 8);
@@ -2188,7 +2173,6 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
         public async Task OcadCreation13()
         {
             OcadCreationSettings settings = new OcadCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\ocad_create13");
             settings.CourseIds = new Id<Course>[1] { CourseId(2) };
             settings.fileFormat = new MapFileFormat(MapFileFormatKind.OCAD, 8);
@@ -2229,7 +2213,6 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
         public async Task OcadCreation14()
         {
             OcadCreationSettings settings = new OcadCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\ocad_create14");
             settings.CourseIds = new Id<Course>[1] { CourseId(2) };
             settings.fileFormat = new MapFileFormat(MapFileFormatKind.OCAD, 8);
@@ -2253,7 +2236,6 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
         public async Task OverwritingOcadFiles()
         {
             OcadCreationSettings settings = new OcadCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = TestUtil.GetTestFile("controller\\ocad_create5");
             settings.filePrefix = "MyEvent/Coolthing";
             settings.CourseIds = new Id<Course>[] { CourseId(4), CourseId(2), CourseId(6) };
@@ -2269,13 +2251,12 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             bool success = await controller.LoadInitialFile(TestUtil.GetTestFile("controller\\create_ocad5.ppen"), true);
             Assert.IsTrue(success);
 
-            success = controller.CreateOcadFiles(settings);
-            Assert.IsTrue(success);
+            ui.MakeOcadCreation(settings).CreateOcadFiles();
 
             // Next, see if overwritting files are correct.
             settings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(3), CourseId(6) };
 
-            List<string> result = controller.OverwritingOcadFiles(settings);
+            List<string> result = ui.MakeOcadCreation(settings).OverwrittenFiles();
             CollectionAssert.AreEquivalent(new string[] {
                         TestUtil.GetTestFile("controller\\ocad_create5\\MyEvent_Coolthing-A&B_C&D_E_F.ocd"),
                         TestUtil.GetTestFile("controller\\ocad_create5\\MyEvent_Coolthing-Course 5.ocd")

@@ -62,7 +62,18 @@ namespace PurplePenViewModels.Tests
         /// <param name="otherColor">The other color.</param>
         public static bool IsWithinALevel(SKColor color, SKColor otherColor)
         {
-            return Math.Abs(color.Red - otherColor.Red) <= 1 && Math.Abs(color.Green - otherColor.Green) <= 1 && Math.Abs(color.Blue - otherColor.Blue) <= 1;
+            return IsWithin(1, color, otherColor);
+        }
+
+        /// <summary>
+        /// Tells whether two colors differ by at most some levels in each component.
+        /// </summary>
+        /// <param name="levels">The levels.</param>
+        /// <param name="color">A color.</param>
+        /// <param name="otherColor">The other color.</param>
+        public static bool IsWithin(int levels, SKColor color, SKColor otherColor)
+        {
+            return Math.Abs(color.Red - otherColor.Red) <= levels && Math.Abs(color.Green - otherColor.Green) <= levels && Math.Abs(color.Blue - otherColor.Blue) <= levels;
         }
 
         /// <summary>

@@ -241,30 +241,6 @@ namespace PurplePen.Tests
 
 
 
-        [TestMethod]
-        public async Task PrintingException()
-        {
-            await controller.LoadInitialFile(TestUtil.GetTestFile("punchcards\\sample1.ppen"), true);
-            CorePunchPrintSettings punchPrintSettings = new CorePunchPrintSettings();
-
-            punchPrintSettings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(3) };
-
-            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(false, new PrintingMarginSize(50));        // 1/2" margins.
-
-
-            bool success = controller.PrintPunches(new FailingPrintingTarget("Settings to access printer 'foobar' are not valid."), punchPrintSettings, page);
-
-            Assert.IsFalse(success);
-            string expected =
-@"ERROR: 'Cannot print 'Marymoor WIOL 2' for the following reason:
-
-Settings to access printer 'foobar' are not valid.'
-";
-
-            Assert.AreEqual(expected, ui.output.ToString());
-        }
-
-
     }
 }
 

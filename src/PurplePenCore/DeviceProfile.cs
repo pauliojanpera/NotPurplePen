@@ -14,10 +14,10 @@ namespace PurplePen
     // tell the same.
     public sealed class DeviceProfile : IEquatable<DeviceProfile>
     {
-        // The device of the TIFF of the image export (SeparatedTiffWriter), which is the target device until the user
-        // defines one.
+        // The device whose TIFFs the print queue of orienteering-tools takes (ExportBitmap), which is the target device until the
+        // user defines one.
         public static readonly DeviceProfile Default =
-            new DeviceProfile("CMYK 1200 × 600", SeparatedTiffWriter.SamplesPerInchAcross, SeparatedTiffWriter.SamplesPerInchDown, Colorant.ProcessColorants);
+            new DeviceProfile("CMYK 1200 × 600", ExportBitmap.QueueSamplesPerInchAcross, ExportBitmap.QueueSamplesPerInchDown, Colorant.ProcessColorants);
 
         private static readonly JsonSerializerOptions jsonOptions = new JsonSerializerOptions {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase,

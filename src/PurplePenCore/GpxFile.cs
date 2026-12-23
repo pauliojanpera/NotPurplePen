@@ -287,13 +287,6 @@ namespace PurplePen
         public Id<Course>[] CourseIds;          // Courses to export. Course.None means all controls.
         public bool AllCourses = true;          // If true, overrides CourseIds except for all controls.
         public string CodePrefix;               // Add this to control codes
-
-        public GpxCreationSettings Clone()
-        {
-            var clone = (GpxCreationSettings) base.MemberwiseClone();
-            clone.CourseIds = (Id<Course>[]) clone.CourseIds.Clone();
-            return clone;
-        }
     }
 
     // This class maps between paper coordinates, real world coordinates, and WGS84 lat/long.
