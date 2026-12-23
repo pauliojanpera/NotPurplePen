@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Xml.Linq;
@@ -117,6 +118,38 @@ namespace Map_PDF.Tests
             Assert.AreEqual(2, drawnObject['k'].Split(' ').Length, "the pattern refers to both areas");
             Assert.AreEqual(usePatternBrushes ? 1 : 0, group.Operators.Count(pdfOperator => pdfOperator.Name == "scn"), "a fill with a tiling pattern");
             Assert.AreEqual(usePatternBrushes ? 0 : 1, group.Operators.Count(pdfOperator => pdfOperator.Name == "W"), "the lines within the clip of the union");
+        }
+
+        // The cell of an area pattern draws each of its elements once and whole, also those that go beyond the cell. The rows are
+        // offset, so the elements of each other row are at the edge of the cell. Squares that overlap each other are one in each
+        // cell of the pattern tile, which has two rows.
+        [TestCase(0.5F, 5, 6)]
+        [TestCase(1.2F, 1, 2)]
+        public void CellOfAnAreaPatternDrawsEachElementOnce(float squareSize, int columns, int rows)
+        {
+            Map map = CreateMap();
+            using (map.Write()) {
+                Glyph square = new Glyph();
+                square.AddArea(AddProcessColor(map, "Cyan", 1, 0, 0, 0), new SymPathWithHoles(CreateSquarePath(0, 0, squareSize), null));
+                square.ConstructionComplete();
+                AreaSymDef symdef = new AreaSymDef("Squares", "302", null, null);
+                symdef.AddPattern(new AreaSymDef.PatternInfo { patternGlyph = square, patternWidth = 1, patternHeight = 1, offsetRows = true });
+                map.AddSymdef(symdef);
+                map.AddSymbol(new AreaSymbol(symdef, new SymPathWithHoles(CreateSquarePath(0, 0, 4), null), 0, new PointF()));
+            }
+
+            PaintedGroup group = DrawMap(map, "squares-" + columns, new RenderOptions { usePatternBitmaps = true }).Pages.Single().Single();
+            string name = group.Operators.Single(pdfOperator => pdfOperator.Name == "scn").Operands.Last();
+            PdfDictionary pattern = (PdfDictionary)PdfPageStructure.FindResource(group.Form.Elements.GetDictionary("/Resources"), "/Pattern", name);
+            Assert.AreEqual((columns, rows), (pattern.Elements.GetReal("/XStep"), pattern.Elements.GetReal("/YStep")));
+
+            List<PointF> corners = PdfPageStructure.ReadOperators(pattern).Where(pdfOperator => pdfOperator.Name == "m")
+                .Select(pdfOperator => new PointF(float.Parse(pdfOperator.Operands[0], CultureInfo.InvariantCulture), float.Parse(pdfOperator.Operands[1], CultureInfo.InvariantCulture))).ToList();
+            IEnumerable<(int, int)> expected = Enumerable.Range(0, columns).SelectMany(column => Enumerable.Range(0, rows).Select(row => (2 * column + row % 2, row)));
+            CollectionAssert.AreEquivalent(expected, corners.Select(corner => ((int)Math.Round(2 * corner.X + 2 * columns) % (2 * columns), (int)Math.Round(corner.Y + rows) % rows)));
+
+            PdfRectangle boundingBox = pattern.Elements.GetRectangle("/BBox");
+            Assert.IsTrue(corners.All(corner => corner.X >= boundingBox.X1 && corner.X + squareSize <= boundingBox.X2 && corner.Y >= boundingBox.Y1 && corner.Y + squareSize <= boundingBox.Y2));
         }
 
         // The bounding box of a group holds a letter that goes beyond the bounding box of its symbol.

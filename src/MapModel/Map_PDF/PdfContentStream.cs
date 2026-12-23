@@ -181,6 +181,10 @@ namespace PurplePen.MapModel
             return dashes.Append("] ").Append(SvgNumbers.FormatDecimal(phase, DashDecimals)).ToString();
         }
 
+        // The transformation of the points of the figures that are appended to the current path, or null. The operators have no
+        // transformation within a path (ISO 32000-1, 8.2), so it is how one path has a shape at several poses.
+        public Matrix PathTransformation { get; set; }
+
         // Append figures of lines and Bezier curves to the current path (m, l, c and h).
         // parts: the parts of the figures.
         public void AppendPath(IReadOnlyList<GraphicsPathPart> parts)
@@ -206,7 +210,7 @@ namespace PurplePen.MapModel
             }
         }
 
-        // Append a rectangle to the current path (re).
+        // Append a rectangle to the current path (re). The path transformation does not apply to it.
         // rectangle: the rectangle.
         public void AppendRectangle(RectangleF rectangle)
         {
@@ -343,9 +347,13 @@ namespace PurplePen.MapModel
             return AppendPoint(point.X, point.Y);
         }
 
-        // Append the coordinates of a point.
+        // Append the coordinates of a point, which the path transformation has moved.
         private PdfContentStream AppendPoint(double x, double y)
         {
+            if (PathTransformation != null) {
+                float[] elements = PathTransformation.Elements;
+                (x, y) = (x * elements[0] + y * elements[2] + elements[4], x * elements[1] + y * elements[3] + elements[5]);
+            }
             return Append(x, PointDecimals).Append(y, PointDecimals);
         }
 

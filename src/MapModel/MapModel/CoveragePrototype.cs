@@ -451,7 +451,7 @@ namespace PurplePen.MapModel
         private readonly SymColor color;
         private readonly SizeF size;
         private readonly float angle;
-        private readonly IReadOnlyList<ClippingObject> clippingObjects;
+        private readonly IReadOnlyList<ClippingObject> clippingObjects, clippingObjectsOfCell;
 
         // Make a pattern tile.
         // definition: the area symbol definition.
@@ -460,7 +460,8 @@ namespace PurplePen.MapModel
         // size: the size of the cell.
         // angle: the angle by which the pattern brush turns the tile, the angle of the area pattern.
         // clippingObjects: the glyph parts of the elements in the palette color, in the coordinates of the tile.
-        internal PatternTile(AreaSymDef definition, int index, SymColor color, SizeF size, float angle, IEnumerable<ClippingObject> clippingObjects)
+        // clippingObjectsOfCell: those of the elements of the cell itself.
+        internal PatternTile(AreaSymDef definition, int index, SymColor color, SizeF size, float angle, IEnumerable<ClippingObject> clippingObjects, IEnumerable<ClippingObject> clippingObjectsOfCell)
         {
             this.definition = definition;
             this.index = index;
@@ -468,6 +469,7 @@ namespace PurplePen.MapModel
             this.size = size;
             this.angle = angle;
             this.clippingObjects = new List<ClippingObject>(clippingObjects).AsReadOnly();
+            this.clippingObjectsOfCell = new List<ClippingObject>(clippingObjectsOfCell).AsReadOnly();
         }
 
         // The palette color of the glyph parts.
@@ -495,6 +497,14 @@ namespace PurplePen.MapModel
         public IReadOnlyList<ClippingObject> ClippingObjects
         {
             get { return clippingObjects; }
+        }
+
+        // The glyph parts of the elements of the cell itself, which the repetition of the cell gives once each: those of the
+        // element at its center and, when the area pattern offsets its rows, of the element of the row beside it. They can go
+        // beyond the cell. An encoding whose cells can overlap repeats them, and needs no elements of the cells around the cell.
+        public IReadOnlyList<ClippingObject> ClippingObjectsOfCell
+        {
+            get { return clippingObjectsOfCell; }
         }
 
         // Is a pattern brush of the tile too coarse at the resolution of a drawing: is the resolution smaller than 1/80 of
