@@ -23,37 +23,24 @@ namespace Map_Skia.Tests
 		{
             Skia_TextMetrics skiaMetrics = new Skia_TextMetrics();
 
-            // This used to test that the GDIPlus and Skia font metrics were the same.
-            // However, I don't really want to reference GDIPlus in this project, so I'm just going to test that the Skia font metrics are reasonable.
-#if false
-            GDIPlus_TextMetrics gdiMetrics = new GDIPlus_TextMetrics();
+            ITextFaceMetrics timesNewRomanMetrics = skiaMetrics.GetTextFaceMetrics("Times New Roman", 25, TextEffects.Regular);
+            Assert.AreEqual(25.0F, timesNewRomanMetrics.EmHeight, 0.1F);
+            Assert.AreEqual(22.28F, timesNewRomanMetrics.Ascent, 0.1F);
+            Assert.AreEqual(5.41F, timesNewRomanMetrics.Descent, 0.1F);
+            Assert.AreEqual(16.93F, timesNewRomanMetrics.CapHeight, 0.5F);
+            Assert.AreEqual(6.25F, timesNewRomanMetrics.SpaceWidth, 0.1F);
+            Assert.AreEqual(138.87F, timesNewRomanMetrics.GetTextWidth("Hello, world  "), 0.1F);
+            Assert.AreEqual(27.69F, timesNewRomanMetrics.GetTextSize("Hello, world").Height, 0.1F);
 
-            ITextFaceMetrics gdiFontMetrics = gdiMetrics.GetTextFaceMetrics("Times New Roman", 24, TextEffects.Regular);
-            ITextFaceMetrics skiaFontMetrics = skiaMetrics.GetTextFaceMetrics("Times New Roman", 24, TextEffects.Regular);
-
-            Assert.AreEqual(gdiFontMetrics.Ascent, skiaFontMetrics.Ascent);
-            Assert.AreEqual(gdiFontMetrics.Descent, skiaFontMetrics.Descent);
-            Assert.AreEqual(gdiFontMetrics.CapHeight, skiaFontMetrics.CapHeight, 0.02F);
-            Assert.AreEqual(gdiFontMetrics.EmHeight, skiaFontMetrics.EmHeight);
-            Assert.AreEqual(gdiFontMetrics.SpaceWidth, skiaFontMetrics.SpaceWidth);
-            Assert.AreEqual(gdiFontMetrics.RecommendedLineSpacing, skiaFontMetrics.RecommendedLineSpacing);
-            Assert.AreEqual(gdiFontMetrics.GetTextWidth("BananaPhone is great"), skiaFontMetrics.GetTextWidth("BananaPhone is great"), 0.05);
-
-            SizeF gdiSize = gdiFontMetrics.GetTextSize("BananaPhone is great");
-            SizeF skiaSize = skiaFontMetrics.GetTextSize("BananaPhone is great");
-            Assert.AreEqual(gdiSize.Width, skiaSize.Width, 0.5F);
-            Assert.AreEqual(gdiSize.Height, skiaSize.Height, 0.05F);
-#endif
-            ITextFaceMetrics tnrMetrics = skiaMetrics.GetTextFaceMetrics("Trebuchet MS", 50, TextEffects.Regular);
-            Assert.AreEqual(50.0F, tnrMetrics.EmHeight, 0.1F);
-            Assert.AreEqual(46.95F, tnrMetrics.Ascent, 0.1F);
-            Assert.AreEqual(11.11F, tnrMetrics.Descent, 0.1F);
-            Assert.AreEqual(36.25F, tnrMetrics.CapHeight, 0.5F);
-            Assert.AreEqual(15.06F, tnrMetrics.SpaceWidth, 0.1F);
-            Assert.AreEqual(58.05, tnrMetrics.RecommendedLineSpacing, 0.1F);
-            Assert.AreEqual(305.93F, tnrMetrics.GetTextWidth("Hello, world  "), 0.1F);
-            Assert.AreEqual(58.06F, tnrMetrics.GetTextSize("Hello, world").Height, 0.1F);
-
+            ITextFaceMetrics trebuchetMetrics = skiaMetrics.GetTextFaceMetrics("Trebuchet MS", 50, TextEffects.Regular);
+            Assert.AreEqual(50.0F, trebuchetMetrics.EmHeight, 0.1F);
+            Assert.AreEqual(46.95F, trebuchetMetrics.Ascent, 0.1F);
+            Assert.AreEqual(11.11F, trebuchetMetrics.Descent, 0.1F);
+            Assert.AreEqual(36.25F, trebuchetMetrics.CapHeight, 0.5F);
+            Assert.AreEqual(15.06F, trebuchetMetrics.SpaceWidth, 0.1F);
+            Assert.AreEqual(58.05, trebuchetMetrics.RecommendedLineSpacing, 0.1F);
+            Assert.AreEqual(305.93F, trebuchetMetrics.GetTextWidth("Hello, world  "), 0.1F);
+            Assert.AreEqual(58.06F, trebuchetMetrics.GetTextSize("Hello, world").Height, 0.1F);
         }
 
         [Test]
@@ -63,6 +50,7 @@ namespace Map_Skia.Tests
 
             Assert.IsTrue(skiaMetrics.TextFaceIsInstalled("Arial"));
             Assert.IsTrue(skiaMetrics.TextFaceIsInstalled("Times New Roman"));
+            Assert.IsTrue(skiaMetrics.TextFaceIsInstalled("Trebuchet MS"));
             Assert.IsTrue(skiaMetrics.TextFaceIsInstalled("Arial Narrow"));
             Assert.IsTrue(skiaMetrics.TextFaceIsInstalled("Leelawadee UI"));
             Assert.IsTrue(skiaMetrics.TextFaceIsInstalled("Leelawadee UI Semilight"));

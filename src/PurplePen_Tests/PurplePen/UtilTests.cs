@@ -41,7 +41,6 @@ using System.Xml;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Resources;
 using System.Reflection;
 using System.Globalization;
@@ -365,13 +364,6 @@ namespace PurplePen.Tests
             environmentVariables.Clear();
             environmentVariables["LC_MEASUREMENT"] = "C.UTF-8";
             Assert.AreEqual(true, Util.IsLocaleMetric(getEnvironmentVariable));
-        }
-
-        [TestMethod]
-        public void RemoveHotkeyPrefix()
-        {
-            Assert.AreEqual("My Report", WindowsUtil.RemoveHotkeyPrefix("My &Report"));
-            Assert.AreEqual("Hello", WindowsUtil.RemoveHotkeyPrefix("Hello"));
         }
 
         /*

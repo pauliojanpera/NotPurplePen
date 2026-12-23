@@ -14,16 +14,19 @@ namespace PurplePen
         private const float MaxDpi = 720F;
         private const float DefaultDpi = 600F;
 
-        // The maximum size of a band, in bytes.
-        private const long MaxBandBytes = 48L * 1024 * 1024;
+        // The maximum size of a band, in bytes, for the pages of a printer.
+        private const long DefaultMaxBandBytes = 48L * 1024 * 1024;
 
         private readonly IColorConverter colorConverter;
+        private readonly long maxBandBytes;
 
         // colorModel: the color model of the print. With CMYK, the CMYK values of the colors convert with the SWOP profile.
         // printerDpi: the resolution of the printer in dots per inch, or 0 when it is not known.
-        public PageRasterizer(ColorModel colorModel, float printerDpi = 0)
+        // maxBandBytes: the maximum size of a band, in bytes.
+        public PageRasterizer(ColorModel colorModel, float printerDpi = 0, long maxBandBytes = DefaultMaxBandBytes)
         {
             colorConverter = colorModel.GetColorConverter();
+            this.maxBandBytes = maxBandBytes;
 
             // The resolution of the printer divided by the smallest whole number that brings it to at most the highest
             // resolution, so that each pixel covers a whole number of printer dots.
@@ -53,7 +56,7 @@ namespace PurplePen
         public void Rasterize(PrintingPaperSize paperSize, Action<IGraphicsTarget> drawPage, Action<IGraphicsBitmap, RectangleF> drawBand)
         {
             Size size = GetSize(paperSize);
-            int bandHeight = (int)Math.Clamp(MaxBandBytes / (size.Width * 4L), 1, size.Height);
+            int bandHeight = (int)Math.Clamp(maxBandBytes / (size.Width * 4L), 1, size.Height);
 
             for (int top = 0; top < size.Height; top += bandHeight) {
                 int rows = Math.Min(bandHeight, size.Height - top);

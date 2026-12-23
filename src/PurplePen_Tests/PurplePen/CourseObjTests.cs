@@ -37,12 +37,11 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PurplePen.Graphics2D;
 using PurplePen.MapModel;
 using PurplePen_Tests.PurplePen;
+using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Drawing.Imaging;
 using System.IO;
-using System.Windows.Forms;
 using TestingUtils;
 
 namespace PurplePen.Tests
@@ -164,11 +163,11 @@ namespace PurplePen.Tests
 
 
         // Render a course to a bitmap for testing purposes. 
-        internal Bitmap RenderToBitmap(CourseObj courseobj, Color backColor)
+        internal SKBitmap RenderToBitmap(CourseObj courseobj, Color backColor)
         {
             Map map = RenderCourseObjToMap(courseobj);
 
-            Bitmap bm = TestRenderingUtils.RenderToBitmap(250, 250, new RectangleF(0, 0, 250F, 250F), false, g => {
+            SKBitmap bm = TestRenderingUtils.RenderToBitmap(250, 250, new RectangleF(0, 0, 250F, 250F), false, g => {
                 RenderOptions options = new RenderOptions();
                 options.usePatternBitmaps = true;
                 options.minResolution = (float)(8.0 / 250);
@@ -191,7 +190,7 @@ namespace PurplePen.Tests
         // Render to a bitmap and check against the saved version.
         internal void CheckRenderBitmap(CourseObj courseobj, string basename, Color backColor)
         {
-            Bitmap bmNew = RenderToBitmap(courseobj, backColor);
+            SKBitmap bmNew = RenderToBitmap(courseobj, backColor);
             BitmapTestUtil.CheckBitmapsBase(bmNew, "coursesymbols\\" + basename, MAX_PIXEL_DIFF);
         }
 
@@ -1437,9 +1436,9 @@ namespace PurplePen.Tests
         // Render to a bitmap and check against the saved version.
         internal void CheckHighlightBitmap(CourseObj courseobj, string basename)
         {
-            Bitmap bmNew = RenderToBitmap(courseobj, Color.White);
-            Bitmap bmHighlighted = (Bitmap) bmNew.Clone();
-            Matrix matrix = GetTransform(bmNew.Size);
+            SKBitmap bmNew = RenderToBitmap(courseobj, Color.White);
+            SKBitmap bmHighlighted = bmNew.Copy();
+            Matrix matrix = GetTransform(new Size(bmNew.Width, bmNew.Height));
 
             TestRenderingUtils.RenderToExistingBitmap(bmHighlighted, grTarget => {
                 courseobj.DrawHighlight(grTarget, matrix, 1.0);
@@ -2098,8 +2097,8 @@ namespace PurplePen.Tests
             CourseObj offset = (CourseObj) (courseobj.Clone());
             offset.Offset(-1F, -0.5F);
 
-            Bitmap bmNew = RenderToBitmap(courseobj, backColor);
-            Matrix matrix = GetTransform(bmNew.Size);
+            SKBitmap bmNew = RenderToBitmap(courseobj, backColor);
+            Matrix matrix = GetTransform(new Size(bmNew.Width, bmNew.Height));
 
             TestRenderingUtils.RenderToExistingBitmap(bmNew, grTarget => {
                 offset.DrawHighlight(grTarget, matrix, 1.0);

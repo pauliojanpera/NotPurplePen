@@ -379,8 +379,6 @@ namespace PurplePen.ViewModels
                 courseSvgSettings = null;
             }
 
-#if PORTING
-            // Why is this logic in MainFrame/MainWindow instead of in the Controller?
             if (controller.MapDisplay.OverprintMode != controller.OverprintMode) {
                 controller.MapDisplay.OverprintMode = controller.OverprintMode;
             }
@@ -388,7 +386,6 @@ namespace PurplePen.ViewModels
             if (controller.MapDisplay.LowerPurpleMapLayer != controller.LowerPurpleMapLayer) {
                 controller.MapDisplay.LowerPurpleMapLayer = controller.LowerPurpleMapLayer;
             }
-#endif
         }
 
         // Update the tab strip to match the current set of courses.
