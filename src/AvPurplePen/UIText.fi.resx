@@ -4164,4 +4164,79 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="NoButton" xml:space="preserve">
     <value>Ei</value>
   </data>
+  <data name="MainFrame_mapColorIdentificationMenu_Text" xml:space="preserve">
+    <value>Karttavärien _tunnistus...</value>
+  </data>
+  <data name="MapColorIdentificationDialog_Text" xml:space="preserve">
+    <value>Karttavärien tunnistus</value>
+  </data>
+  <data name="MapColorIdentificationDialog_mapColorLabel_Text" xml:space="preserve">
+    <value>Kartan väri</value>
+  </data>
+  <data name="MapColorIdentificationDialog_symbolsLabel_Text" xml:space="preserve">
+    <value>Merkit</value>
+  </data>
+  <data name="MapColorIdentificationDialog_questionLabel_Text" xml:space="preserve">
+    <value>Mikä IOF-väri tämä on?</value>
+  </data>
+  <data name="MapColorIdentificationDialog_confirmSuggestionsButton_Text" xml:space="preserve">
+    <value>_Vahvista ehdotukset</value>
+  </data>
+  <data name="MapColorIdentificationDialog_confirmed_Text" xml:space="preserve">
+    <value>vahvistettu</value>
+  </data>
+  <data name="MapColorIdentificationDialog_suggested_Text" xml:space="preserve">
+    <value>ehdotettu</value>
+  </data>
+  <data name="MapColorIdentificationDialog_noAnswer_Text" xml:space="preserve">
+    <value>Ei ehdotusta</value>
+  </data>
+  <data name="MapColorIdentificationDialog_ownColor_Text" xml:space="preserve">
+    <value>Oma väri</value>
+  </data>
+  <data name="MapColorIdentificationDialog_percentages_Text" xml:space="preserve">
+    <value>Muu prosentti tai sekoitus</value>
+  </data>
+  <data name="IofColor_Black" xml:space="preserve">
+    <value>Musta</value>
+  </data>
+  <data name="IofColor_Brown" xml:space="preserve">
+    <value>Ruskea</value>
+  </data>
+  <data name="IofColor_Yellow" xml:space="preserve">
+    <value>Keltainen</value>
+  </data>
+  <data name="IofColor_Blue" xml:space="preserve">
+    <value>Sininen</value>
+  </data>
+  <data name="IofColor_Green" xml:space="preserve">
+    <value>Vihreä</value>
+  </data>
+  <data name="IofColor_Grey" xml:space="preserve">
+    <value>Harmaa</value>
+  </data>
+  <data name="IofColor_GreenForSkiO" xml:space="preserve">
+    <value>Hiihtosuunnistuksen vihreä</value>
+  </data>
+  <data name="IofColor_Purple" xml:space="preserve">
+    <value>Violetti</value>
+  </data>
+  <data name="IofColor_Orange" xml:space="preserve">
+    <value>Oranssi</value>
+  </data>
+  <data name="IofColor_White" xml:space="preserve">
+    <value>Valkoinen</value>
+  </data>
+  <data name="IofColor_OliveGreen" xml:space="preserve">
+    <value>Oliivinvihreä</value>
+  </data>
+  <data name="IofColor_DarkGreen" xml:space="preserve">
+    <value>Tummanvihreä</value>
+  </data>
+  <data name="IofColor_Part" xml:space="preserve">
+    <value>{0} {1} %</value>
+  </data>
+  <data name="IofColor_Mixture" xml:space="preserve">
+    <value>{0} + {1}</value>
+  </data>
 </root>
