@@ -406,10 +406,10 @@ document. The sections after it tell about later work.
 ## Where the export lives
 
 - `CourseSvg`, in `PurplePenCore` beside `CoursePdf`, writes the files. `CourseSvgSettings` (A-2) holds PDF export's
-  course, variation, presentation, directory and prefix fields, with Publishing: PDF, whose colorants are CMYK, as the
-  default presentation, plus the bitmap handling, JPEG quality, compression and whether area patterns are drawn as
-  separate shapes. The presentation (`MapPresentation`) has the color model, the base map, the descriptions, the map
-  exchanges, the crop and the turn of a wide page.
+  course, variation, presentation, page, directory and prefix fields, with Process Tones, whose colorants are CMYK, as
+  the default presentation, plus the bitmap handling, JPEG quality, compression and whether area patterns are drawn as
+  separate shapes. The presentation (`MapPresentation`) has the color model, the base map and the descriptions, and the
+  choices of the pages (`CoursePageChoices`) the map exchanges, the crop and the turn of a wide page.
 - `PurplePenCore` references `Map_Svg`, which depends on `Graphics2D` alone, so no platform code comes with it.
 - Skia reaches the export only through `Services` (A-5): `Services.TextMetricsProvider`, registered in AvPurplePen's
   `Program.cs` as `Skia_TextMetrics`, lays the text out, and a new `Services.FontSubsetProvider`, registered there as
@@ -1162,7 +1162,7 @@ Firefox matches Chromium in 202 of the 205 documents and WebKit in 193, SVG loop
 page shown through its view matches in both. The check takes the loop's test step from about 5 minutes to about 14, and
 the browsers' install from 16 seconds to about 2 minutes.
 
-The page page-printarea2-Course1-turned came later. Its presentation turns it a quarter turn to portrait, and with it its
+The page page-printarea2-Course1-turned came later. The export turns it a quarter turn to portrait, and with it its
 texts. Both browsers put the baseline of a turned text on a whole pixel, Chromium on the nearest one and Firefox one
 pixel aside. So 23 pixels at the edges of the large letters are outside the tolerance in Firefox, and the page is set
 apart for it. WebKit draws the page within the tolerance.

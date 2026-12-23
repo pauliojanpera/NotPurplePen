@@ -12,18 +12,18 @@ The map view shows a presentation, which is a named way to present the map (`Map
 - **Map colors.** The own numbers of the map, or IOF colors in the shades of a shade table ([The shades of the IOF colors](#the-shades-of-the-iof-colors)).
 - **Colorants.** RGB, CMYK, or the spot colors of the map. A display has only RGB, and IOF colors have no spot colors.
 - **Rasterizing.** Who makes the dots of the print: the device, or NotPurplePen for the device ([The screened view](#the-screened-view)), with the depth reduction methods of the presentation ([The depth reduction methods](#the-depth-reduction-methods)). NotPurplePen makes the dots of CMYK only.
-- **Content.** The base map, the control descriptions that the courses have on the map, and whether the parts of a course with map exchanges are on one map. The map view shows the part that the user selects, and the prints and the files follow the choice.
-- **Page.** Whether a large print area is cropped to one page or divided into pages, and whether a wide page is turned to portrait. The prints and the files follow these choices too.
+- **Content.** The base map, and the control descriptions that the courses have on the map.
 
-These are the presentations of the application. They have the own numbers of the map, the base map and the control descriptions, and each part of a course with map exchanges on a map of its own, and they crop a large print area:
+These are the presentations of the application. They have the own numbers of the map, the base map and the control descriptions:
 
-| Presentation | Medium | Colorants | Rasterizing | Wide page |
-| --- | --- | --- | --- | --- |
-| Display | display | RGB | device | not turned |
-| Plate Printing | paper | spot colors | device | not turned |
-| Screened Laser Printing | paper | CMYK | NotPurplePen | not turned |
-| Publishing: JPEG | paper | spot colors | device | turned |
-| Publishing: PDF | paper | CMYK | device | not turned |
+| Presentation | Medium | Colorants | Rasterizing |
+| --- | --- | --- | --- |
+| Display | display | RGB | device |
+| Plate Printing | paper | spot colors | device |
+| Process Tones | paper | CMYK | device |
+| Screened Laser Printing | paper | CMYK | NotPurplePen |
+
+Process Tones and Screened Laser Printing have the same process colorants. The first shows their tones, and the second the dots that NotPurplePen makes of them.
 
 ![The submenu Presentation of the View menu.](Presentations/menu.png)
 
@@ -46,7 +46,7 @@ A background map that is an image, the templates that are images, and the image 
 
 Edit Presentation in the submenu opens a dialog with the choices of the selected presentation, and New Presentation opens it with a copy of that presentation. The dialog does not block the main window, and the map view shows each choice at once. A choice that does not go with those of the rows above it cannot be selected.
 
-![The dialog Presentation with Publishing: PDF in IOF colors, beside the map view. The status bar tells how many map colors are not identified.](Presentations/dialog.png)
+![The dialog Presentation with Process Tones in IOF colors, beside the map view. The status bar tells how many map colors are not identified.](Presentations/dialog.png)
 
 Below the choice of the map colors, the dialog tells how many of the palette colors that the symbols of the map use are identified as IOF colors, are own colors, and are not identified, and a button opens the identification.
 
@@ -143,22 +143,24 @@ The map view of a presentation whose dots NotPurplePen makes, for example Screen
 
 The target device is a printer that takes samples of 1 bit. Its device profile is a file of its own, with the name, the resolution and the process colorants of the device, and belongs to the device and not to the map or the event. The settings give the target device ([The settings](#the-settings)). Without one, it is CMYK 1200 × 600, whose TIFFs the print queue of orienteering-tools takes.
 
-The view shows the samples and not the colorants on paper: the dots do not grow as they do on paper, so a tint is lighter than in print. When the presentation turns a wide page to portrait, the view shows the page as it is on the map, but with the samples of the turned page, whose screens do not turn with the map. So the samples are those of the TIFF also then. The submenu Colorants can hide process colorants, for example to show the dots of black alone, and the samples of the other colorants stay the same. The map intensity and the map quality do not apply to the screened view.
+The view shows the samples and not the colorants on paper: the dots do not grow as they do on paper, so a tint is lighter than in print. The view always shows the page as it is on the map. When the export turns a wide page to portrait, the screens do not turn with the map, so the dots of the TIFF are then at other places of the map than those of the view. The submenu Colorants can hide process colorants, for example to show the dots of black alone, and the samples of the other colorants stay the same. The map intensity and the map quality do not apply to the screened view.
 
 ## The print and export dialog
 
 One dialog prints and exports the courses, the control descriptions and the punch cards. The command Print and Export in the File menu opens it with the last choices of the user. The commands of the File menu that print and the ones that create files open it too, each with its content and its destination. The command Publish courses opens it with a preset ([Publish courses](#publish-courses)).
 
-The courses go out as the presentation that the map view shows, also with changes that the user has not saved ([The drawing of the map](#the-drawing-of-the-map)). The presentation has all that shows in the map, so the dialog does not ask for the colors, the content of the map or the page. The user selects and changes the presentation in the map view, and not in the dialog. The control descriptions, the punch cards and the files with course data have no presentation.
+The courses go out as the presentation that the map view shows, also with changes that the user has not saved ([The drawing of the map](#the-drawing-of-the-map)). The presentation has all that shows in the map, so the dialog does not ask for the colors or the content of the map. It asks for what the map view does not show: the map exchanges, the page and the settings of the route. The user selects and changes the presentation in the map view, and not in the dialog. The control descriptions, the punch cards and the files with course data have no presentation.
 
 ![The tab What. The map view shows a presentation of the user, and the button that starts names it.](Presentations/print-and-export.png)
 
 The tabs at the left of the dialog are the choices in their order, and below the name of each tab is its current choice. The button Next opens the next tab, and the user can open each tab directly. When a choice changes the choice of another tab, a dot marks that tab until the user opens it.
 
-- **What.** The content: the courses with their variations, the control descriptions or the punch cards. For the courses, the tab shows the name of the presentation, and which of its choices the map view does not show: the map exchanges on one map, a large print area cropped to one page or divided into pages, and wide pages turned. The control descriptions and the punch cards have choices of their own.
+- **What.** The content: the courses with their variations, the control descriptions or the punch cards. For the courses, the tab shows the name of the presentation, and it asks whether the parts of a course with map exchanges are on one map when the event has such a course. The control descriptions and the punch cards have choices of their own.
 - **Destination.** The printer, the files with pages (PDF, SVG, the depth-reduced TIFF and the images) or the files with course data (OCAD or OpenOrienteering Mapper, IOF XML, GPX, KML and RouteGadget). The control descriptions and the punch cards go only to the printer and into a PDF file. The presets are destinations too ([The presets](#the-presets)). On Windows, NotPurplePen selects the printer. On Linux and macOS, the operating system asks for the printer when the user prints. A destination that cannot have the presentation is in the list with the reason, and the user cannot select it.
 - **Route.** The way of the content to the destination: who draws the pages, and in which form they go. Each destination has one route now. The printer gets the pages as rasters ([The raster of the printing](#the-raster-of-the-printing)).
-- **The settings of the route.** Page, Job, Files and Format. The dialog shows only the tabs that the route has settings for. Page has the paper of the control descriptions and of the punch cards. The courses do not have it, because the print area of each course has its paper. On Files, the user selects the folder of the event file, that of the map file or another one. The files can go to a subfolder, which is a path from that folder and can begin with `..`, and to a folder in it that has the name of the event file, without its extension and without a suffix " (...)". The export makes a subfolder that does not exist. The tab shows the whole path.
+- **The settings of the route.** Page, Job, Files and Format. The dialog shows only the tabs that the route has settings for. For the courses, Page asks whether a large print area is cropped to one page or divided into pages, and whether a wide page is turned to portrait. The print area of each course has its paper. For the control descriptions and the punch cards, Page has the paper. On Files, the user selects the folder of the event file, that of the map file or another one. The files can go to a subfolder, which is a path from that folder and can begin with `..`, and to a folder in it that has the name of the event file, without its extension and without a suffix " (...)". The export makes a subfolder that does not exist. The tab shows the whole path.
+
+![The tab Page of the courses.](Presentations/page.png)
 
 These destinations can have a presentation (`RouteTemplate.DescribeObstacle`):
 
@@ -177,7 +179,7 @@ A presentation in IOF colors needs an answer of the user for each palette color 
 
 ![The bottom row when the presentation is in IOF colors and the user has not identified some palette colors of the map.](Presentations/missing-answers.png)
 
-Each route follows the content and the page of the presentation. The page of an image and that of the TIFF are the print area itself, so only the printer, the PDF files and the SVG files crop or divide a large print area. A wide page turns a quarter turn clockwise to portrait, and the drawing turns, not the pixels. The pages of a background map that is a PDF file have the size of the map, so they are not divided.
+Each route follows the content of the presentation, the choice of the map exchanges and the choices of the page (`CoursePageChoices`). The page of an image and that of the TIFF are the print area itself, so only the printer, the PDF files and the SVG files crop or divide a large print area. A wide page turns a quarter turn clockwise to portrait, and the drawing turns, not the pixels. The pages of a background map that is a PDF file have the size of the map, so they are not divided.
 
 The bottom row is the same on all the tabs. It tells what the route does: who draws the pages and who reduces the depth of the colors, in which colors, and with how many samples to an inch. It also tells what the check of the choices finds, for example a page that is too large for the print queue, or a print area that its page crops. The button that starts tells what it does and names the presentation, for example Print: Plate Printing. The dialog asks before it overwrites files, and the tab Files shows them. When the printing or the export fails, the dialog shows the reason and stays open. Preview shows the pages of the printing and of the PDF files.
 
@@ -197,7 +199,7 @@ A preset is a combination of outputs that the user saves by a name and uses agai
 
 The dialog that the command Print and Export opens has the preset selected when the last run was that of a preset. A run of a preset does not change the last choices of its routes.
 
-The user settings file keeps the presets (`UserSettings.PresentationPresets`), and the application reads each by itself. One that it cannot read stays in the file as it is. The application does not read the presets of the versions before the presentations. A preset (`PrintAndExportPreset`) names its presentations, its destinations, its routes and their values by identifiers, and `PrintAndExportRunner` makes its requests and runs them, so a preset also runs without the dialog. When there is no such route as an output names, the output takes the first route to its destination. When there is no such destination or no such presentation, the dialog shows the preset with the reason, and the user cannot select it.
+The user settings file keeps the presets (`UserSettings.PresentationPresets`), and the application reads each by itself. One that it cannot read stays in the file as it is. The application does not read the presets of the earlier versions, whose presentations had the choices of the page. A preset (`PrintAndExportPreset`) names its presentations, its destinations, its routes and their values by identifiers, and `PrintAndExportRunner` makes its requests and runs them, so a preset also runs without the dialog. When there is no such route as an output names, the output takes the first route to its destination. When there is no such destination or no such presentation, the dialog shows the preset with the reason, and the user cannot select it.
 
 ### The raster of the printing
 
@@ -234,16 +236,16 @@ The image export draws the presentation that the map view shows into an image in
 - **Image quality.** The compression quality of a JPEG file, from 1 to 100. The default is 80. PNG, GIF and TIFF have no quality, so the setting is disabled for them.
 - **The name of the NotPurplePen file.** A check box below the file name prefix, on the tab Files. When it is on, the prefix is the name of the event file without its extension, and " - " comes between it and the name of the course, as in `2026-12-05 Iltarasti - A-rata.tif`. The print queue groups its files by the words of their names, split at spaces, and " - " keeps the name of the course apart from the last word of the prefix.
 
-When the presentation turns a wide page to portrait, the world file follows the turn.
+When the export turns a wide page to portrait, the world file follows the turn.
 
 ## Publish courses
 
 The command Publish courses, in the File menu and on the toolbar, opens [the print and export dialog](#the-print-and-export-dialog) with a preset of the application, Publishing ([The presets](#the-presets)). At first, it has all the courses and all the controls selected. The preset has two outputs:
 
-- a JPEG file of each course in the target folder, with the presentation Publishing: JPEG, at 600 dpi and with the image quality 95;
-- a PDF file of each course, with the presentation Publishing: PDF, in a subfolder of the target folder. The name of the subfolder is the name of the event file, without its extension and without a suffix " (...)".
+- a JPEG file of each course in the target folder, as Plate Printing, at 600 dpi and with the image quality 95. A wide page is turned to portrait;
+- a PDF file of each course, as Process Tones, in a subfolder of the target folder. The name of the subfolder is the name of the event file, without its extension and without a suffix " (...)".
 
-The target folder is a path from the folder of the event file: `../Print/System`, and `../Tulostus/Järjestelmä` in Finnish. The user changes the target folder and the other settings as in the other presets, and the colors, the content and the page with the two presentations.
+The target folder is a path from the folder of the event file: `../Print/System`, and `../Tulostus/Järjestelmä` in Finnish. The user changes the target folder, the page and the other settings as in the other presets, and the colors and the content of the map with the two presentations.
 
 ## The control descriptions
 
