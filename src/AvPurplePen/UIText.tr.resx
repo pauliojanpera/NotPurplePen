@@ -3675,12 +3675,6 @@ Yarışma haritalarını yazdırmak için kursların OCAD dosyalarına aktarılm
   <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
     <value>S_VG Dosyaları Oluştur...</value>
   </data>
-  <data name="CreateSvgCourses_Text" xml:space="preserve">
-    <value>SVG Dosyaları Oluştur</value>
-  </data>
-  <data name="CreateSvgCourses_specialOptionsGroupBox_Text" xml:space="preserve">
-    <value>Özel ayarlar</value>
-  </data>
   <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
     <value>Haritadaki bitmapler:</value>
   </data>
@@ -3707,8 +3701,5 @@ Yarışma haritalarını yazdırmak için kursların OCAD dosyalarına aktarılm
   </data>
   <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
     <value>Haritaların içeriğini dosyalara yaz</value>
-  </data>
-  <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
-    <value>SVG dosyaları için bir klasör seçin</value>
   </data>
 </root>

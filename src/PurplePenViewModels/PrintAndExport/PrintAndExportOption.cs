@@ -22,10 +22,12 @@ namespace PurplePen.ViewModels
         /// <param name="description">What it does, or null for an option that needs no description.</param>
         /// <param name="isSelected">Tells whether the dialog has selected the option.</param>
         /// <param name="select">Selects the option.</param>
-        public PrintAndExportOption(TextReference name, TextReference? description, Func<bool> isSelected, Action select)
+        /// <param name="obstacle">Why the user cannot select the option, or null when the user can.</param>
+        public PrintAndExportOption(TextReference name, TextReference? description, Func<bool> isSelected, Action select, TextReference? obstacle = null)
         {
             Name = name;
             Description = description;
+            Obstacle = obstacle;
             this.isSelected = isSelected;
             this.select = select;
         }
@@ -35,6 +37,12 @@ namespace PurplePen.ViewModels
 
         /// <summary>What the option does, or null.</summary>
         public TextReference? Description { get; }
+
+        /// <summary>Why the user cannot select the option, or null when the user can.</summary>
+        public TextReference? Obstacle { get; }
+
+        /// <summary>Whether the user can select the option.</summary>
+        public bool IsAvailable => Obstacle == null;
 
         /// <summary>Whether the option is selected. Setting true selects it, and another option takes the selection away.</summary>
         public bool IsSelected

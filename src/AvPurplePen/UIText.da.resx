@@ -2642,12 +2642,6 @@ Skalaen af kortet indikerer forholdet mellem papirkortet og virkeligheden.
   <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
     <value>Opret S_VG-filer...</value>
   </data>
-  <data name="CreateSvgCourses_Text" xml:space="preserve">
-    <value>Opret SVG-filer</value>
-  </data>
-  <data name="CreateSvgCourses_specialOptionsGroupBox_Text" xml:space="preserve">
-    <value>Særlige indstillinger</value>
-  </data>
   <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
     <value>Bitmaps i kortet:</value>
   </data>
@@ -2674,8 +2668,5 @@ Skalaen af kortet indikerer forholdet mellem papirkortet og virkeligheden.
   </data>
   <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
     <value>Skriv kortenes indhold i filerne</value>
-  </data>
-  <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
-    <value>Vælg mappe til SVG-filerne</value>
   </data>
 </root>

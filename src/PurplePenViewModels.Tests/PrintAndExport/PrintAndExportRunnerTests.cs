@@ -42,9 +42,9 @@ namespace PurplePenViewModels.Tests
         [SetUp]
         public void Initialize()
         {
-            printing = new StandInPrinting(printUsingPdf: true);
-            runner = new PrintAndExportRunner(controller, new SymbolDB(Util.GetFileInAppDirectory("symbols.xml")), printing);
+            UsePrinting(printUsingPdf: true);
             openEvent.DeleteWrittenFiles();
+            openEvent.RestartUserSettings();
             userInterface.Calls.Clear();
             userInterface.Answers.Clear();
         }
@@ -160,9 +160,11 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>An error of the printing comes back in the result, and the temporary PDF does not stay.</summary>
+        /// <param name="printUsingPdf">Whether the platform takes the pages as a PDF.</param>
         [Test]
-        public async Task ErrorOfThePrintingComesBackInTheResult()
+        public async Task ErrorOfThePrintingComesBackInTheResult([Values] bool printUsingPdf)
         {
+            UsePrinting(printUsingPdf);
             printing.Error = new IOException("no paper");
             string[] temporaryFolders = Directory.GetDirectories(Path.GetTempPath(), "NotPurplePen-*");
             PrintAndExportResult result = await runner.RunAsync(CreateRequest(PrintContent.Courses));
@@ -209,7 +211,7 @@ namespace PurplePenViewModels.Tests
             PrintAndExportRequest[] choices = { CreateRequest(PrintContent.Courses), CreateRequest(PrintContent.Courses, PrintFormat.Pdf), CreateRequest(PrintContent.Courses, PrintFormat.IofXml) };
             PrintAndExportPreset preset = new PrintAndExportPreset { Name = "Race day", Outputs = choices.Select(RouteUse.Of).ToArray() };
             printing.Error = new IOException("no paper");
-            IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(runner.CreateRequests(preset, choices[0].Courses));
+            IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(runner.CreateRequests(preset, choices[0].Courses, OpenEvent.Presentations));
 
             Assert.That(results.Select(result => result.Status), Is.EqualTo(new[] { PrintAndExportStatus.Failed, PrintAndExportStatus.Completed, PrintAndExportStatus.Completed }));
             Assert.That(results[0].Error.Message, Is.EqualTo("no paper"));
@@ -243,7 +245,7 @@ namespace PurplePenViewModels.Tests
         public async Task RequestDoesNotOverwriteTheFilesOfAnother()
         {
             PrintAndExportRequest first = CreateRequest(PrintContent.Courses, PrintFormat.Pdf), second = CreateRequest(PrintContent.Courses, PrintFormat.Pdf), third = CreateRequest(PrintContent.Courses, PrintFormat.Pdf);
-            second.RouteSettings.ColorModel = ColorModel.RGB;
+            second.Presentation = MapPresentation.Display;
             second.CanOverwriteFiles = true;
             third.RouteSettings.Subfolder = "maps";
             IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(new[] { first, second, third });
@@ -362,17 +364,55 @@ namespace PurplePenViewModels.Tests
             Assert.That(request.RouteSettings.OtherFolder, Does.Not.Exist);
         }
 
-        /// <summary>A TIFF that is larger than the print queue takes is an obstacle, and the check tells it as the export does, with the course.</summary>
+        /// <summary>
+        /// A request of a route that cannot draw its end product has only that obstacle, whatever the request lacks beside it, and fails with it.
+        /// The TIFF has the dots that NotPurplePen makes, and the others do not. An SVG has no spot colorants yet.
+        /// </summary>
+        /// <param name="route">The route.</param>
+        /// <param name="endProduct">The identifier of the end product.</param>
         [Test]
-        public async Task TooLargeTiffIsAnObstacle()
+        public async Task RouteTellsWhyItCannotDrawAnEndProduct([Values("system-raster", "pdf-file", "svg-file", "image-file", "separated-tiff-file")] string route,
+                                                                [Values("display", "plate-printing", "screened-laser-printing", "published-image", "published-pdf")] string endProduct)
+        {
+            string? obstacle = (route == "separated-tiff-file") ? (endProduct == "screened-laser-printing") ? null : MiscText.RouteTakesOnlyReducedEndProduct
+                                                                : (endProduct == "screened-laser-printing") ? MiscText.RouteTakesNoReducedEndProduct
+                                                                : (route == "svg-file" && endProduct is "plate-printing" or "published-image") ? MiscText.RouteTakesNoSpotColors : null;
+            PrintRoute printRoute = runner.FindRoutes(PrintContent.Courses).Single(candidate => candidate.Id == route);
+            PrintAndExportRequest request = CreateRequest(printRoute, OpenEvent.Presentations.All.Single(presentation => presentation.Id == endProduct));
+            Assert.That(printRoute.Template.DescribeObstacle(request.Presentation), Is.EqualTo(obstacle));
+
+            request.Courses = CourseSelection.Of(controller.GetEventDB(), Array.Empty<Id<Course>>());
+            Assert.That(DescribeFindings(request), Is.EqualTo(new[] { "obstacle: " + (obstacle ?? MiscText.NoCoursesSelected) }));
+            PrintAndExportResult result = await runner.RunAsync(request);
+            Assert.That(result.Error?.Message, Is.EqualTo(obstacle));
+        }
+
+        /// <summary>A request of a route that draws an end product fails without one.</summary>
+        [Test]
+        public async Task RequestWithoutItsEndProductFails()
+        {
+            PrintAndExportRequest request = CreateRequest(PrintContent.Courses, PrintFormat.Pdf);
+            request.Presentation = null;
+            Assert.That((await runner.RunAsync(request)).Error, Is.InstanceOf<ArgumentException>());
+        }
+
+        /// <summary>
+        /// A TIFF that the print queue does not take is a note, with the course of the first one that is too large. A target device whose samples
+        /// the queue does not take is a note about all of them. The export writes the TIFF.
+        /// </summary>
+        [Test]
+        public async Task TiffThatThePrintQueueDoesNotTakeIsANote()
         {
             PrintAndExportRequest request = CreateRequest(PrintContent.Courses, PrintFormat.SeparatedTiff);
-            request.Courses = CourseSelection.Of(controller.GetEventDB(), new[] { openEvent.FindCourse("Course 2") });
-            string[] findings = DescribeFindings(request);
+            Assert.That(DescribeFindings(request), Is.Empty);
 
-            Assert.That(findings, Has.Length.EqualTo(1));
-            Assert.That(findings[0], Does.Contain("9984"));
-            Assert.That(findings[0], Is.EqualTo("obstacle: Course 2: " + (await runner.RunAsync(request)).Error.Message));
+            request.Courses = CourseSelection.Of(controller.GetEventDB(), new[] { openEvent.FindCourse("Course 1"), openEvent.FindCourse("Course 2") });
+            Assert.That(DescribeFindings(request).Single(), Does.StartWith("note: Course 2: ").And.Contain("9984"));
+
+            UserSettings.Current.TargetDeviceProfile = DeviceProfiles.Write(new DeviceProfile("Kirjuri", 600, 300, Colorant.ProcessColorants));
+            request.Courses = CourseSelection.Of(controller.GetEventDB(), new[] { openEvent.FindCourse("Course 1") });
+            Assert.That(DescribeFindings(request), Is.EqualTo(new[] { "note: " + string.Format(MiscText.TiffHasOtherResolution, "Kirjuri", 600, 300, 1200, 600) }));
+            Assert.That((await runner.RunAsync(request)).Files.Single(), Does.Exist);
         }
 
         /// <summary>A print area that a page crops is a note, and a print area that is divided into pages is not.</summary>
@@ -383,7 +423,7 @@ namespace PurplePenViewModels.Tests
             PrintAndExportRequest request = CreateRequest(PrintContent.Courses);
             Assert.That(DescribeFindings(request), Is.EqualTo(new[] { "note: " + string.Format(MiscText.PrintAreaIsCropped, "Course 1") }));
 
-            request.RouteSettings.CropLargePrintArea = false;
+            request.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = false };
             Assert.That(DescribeFindings(request), Is.Empty);
             controller.Undo();
         }
@@ -414,16 +454,33 @@ namespace PurplePenViewModels.Tests
 
         // ===== Helpers =====
 
-        // Creates a request of the course Course 1 with the default settings of its route.
+        // Changes the printing of the platform to another stand-in.
+        // printUsingPdf: whether the platform takes the pages as a PDF.
+        private void UsePrinting(bool printUsingPdf)
+        {
+            printing = new StandInPrinting(printUsingPdf);
+            runner = new PrintAndExportRunner(controller, new SymbolDB(Util.GetFileInAppDirectory("symbols.xml")), printing);
+        }
+
+        // Creates a request of the course Course 1 with the default settings of its route, and with an end product that the route can draw.
         // content: the content.
         // format: the format of the files, or null for the printer.
         private PrintAndExportRequest CreateRequest(PrintContent content, PrintFormat? format = null)
         {
             PrintRoute route = runner.FindRoutes(content).First(candidate =>
                 format == null ? candidate.Destination.Kind == PrintDestinationKind.Printer : candidate.Destination == PrintDestination.OfFiles(format.Value));
+            return CreateRequest(route, (format == PrintFormat.SeparatedTiff) ? MapPresentation.ScreenedLaserPrinting : MapPresentation.PublishedPdf);
+        }
+
+        // Creates a request of the course Course 1 with the default settings of a route.
+        // route: the route.
+        // presentation: the end product, which a route that draws none leaves out.
+        private PrintAndExportRequest CreateRequest(PrintRoute route, MapPresentation presentation)
+        {
             return new PrintAndExportRequest {
-                Content = content,
+                Content = route.Template.Content,
                 Courses = CourseSelection.Of(controller.GetEventDB(), new[] { openEvent.FindCourse("Course 1") }),
+                Presentation = route.Template.DrawsPresentation ? presentation : null,
                 Destination = route.Destination.Id,
                 Route = route.Id,
             };
@@ -439,7 +496,7 @@ namespace PurplePenViewModels.Tests
             return runner.FindRoutes(content).Select(route => route.Destination.Id).Distinct();
         }
 
-        // Gives a course a print area whose size the user has set, on Letter paper.
+        // Gives a course a print area whose size the user has set, on Letter paper. The undo of the controller takes it back.
         // courseName: the name of the course.
         // width, height: the size of the print area on the map, in millimeters.
         private void ChangePrintArea(string courseName, float width, float height)

@@ -123,12 +123,6 @@
   <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
     <value>Crea i file S_VG...</value>
   </data>
-  <data name="CreateSvgCourses_Text" xml:space="preserve">
-    <value>Crea i file SVG</value>
-  </data>
-  <data name="CreateSvgCourses_specialOptionsGroupBox_Text" xml:space="preserve">
-    <value>Opsion speciali</value>
-  </data>
   <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
     <value>Bitmap de la mapa:</value>
   </data>
@@ -149,8 +143,5 @@
   </data>
   <data name="CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text" xml:space="preserve">
     <value>Dessegna i motivi de le aree e le linee tratejae come forme separae</value>
-  </data>
-  <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
-    <value>Selesiona na cartela par i file SVG</value>
   </data>
 </root>

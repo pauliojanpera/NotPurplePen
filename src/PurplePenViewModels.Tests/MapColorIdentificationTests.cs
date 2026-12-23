@@ -270,7 +270,7 @@ namespace PurplePenViewModels.Tests
             Assert.That(Controller.GetMapColorsToIdentify().Select(color => color.Key.Name), Is.EqualTo(new[] { "Line", "Water", "Shallow water" }));
 
             SKColor[] view = DrawView();
-            byte[] image = File.ReadAllBytes(await ExportAsync("image-file")), tiff = File.ReadAllBytes(await ExportAsync("separated-tiff-file"));
+            byte[] image = File.ReadAllBytes(await ExportAsync("image-file")), tiff = File.ReadAllBytes(await ExportAsync("separated-tiff-file", MapPresentation.ScreenedLaserPrinting));
             string pdf = PdfFileContent.ReadDrawing(await ExportAsync("pdf-file")), svg = File.ReadAllText(await ExportAsync("svg-file"));
             string[] ownColors = { "Black: Black 1", "Lower purple: Purple 1", "Purple: Purple 1", "White: " + string.Join(" + ", Colorant.IofBaseColors.Select(baseColor => baseColor.Name + " 0")) };
             Assert.That(ReadIofInks(svg), Is.EquivalentTo(ownColors));
@@ -281,7 +281,7 @@ namespace PurplePenViewModels.Tests
             }));
             Assert.That(DrawView(), Is.EqualTo(view));
             Assert.That(File.ReadAllBytes(await ExportAsync("image-file")), Is.EqualTo(image));
-            Assert.That(File.ReadAllBytes(await ExportAsync("separated-tiff-file")), Is.EqualTo(tiff));
+            Assert.That(File.ReadAllBytes(await ExportAsync("separated-tiff-file", MapPresentation.ScreenedLaserPrinting)), Is.EqualTo(tiff));
             string identifiedPdf = await ExportAsync("pdf-file");
             Assert.That(PdfFileContent.ReadDrawing(identifiedPdf), Is.EqualTo(pdf));
             string identified = File.ReadAllText(await ExportAsync("svg-file"));
@@ -307,19 +307,10 @@ namespace PurplePenViewModels.Tests
 
         // Exports the course Course 1 into a folder of the route, and returns the path of the file.
         // route: the identifier of the route.
-        private async Task<string> ExportAsync(string route)
+        // presentation: the end product, or null for PublishedPdf.
+        private async Task<string> ExportAsync(string route, MapPresentation? presentation = null)
         {
-            PrintAndExportRunner runner = openEvent.CreateRunner();
-            PrintAndExportResult result = await runner.RunAsync(new PrintAndExportRequest {
-                Content = PrintContent.Courses,
-                Courses = CourseSelection.Of(Controller.GetEventDB(), new[] { openEvent.FindCourse("Course 1") }),
-                Destination = runner.FindRoutes(PrintContent.Courses).Single(candidate => candidate.Id == route).Destination.Id,
-                Route = route,
-                RouteSettings = new RouteSettings { Subfolder = route },
-                CanOverwriteFiles = true,
-            });
-            Assert.That(result.Error, Is.Null);
-            return Directory.GetFiles(Path.Combine(openEvent.Folder, route)).Single();
+            return (await openEvent.RunAsync(openEvent.CreateRequest(route, presentation ?? MapPresentation.PublishedPdf, new RouteSettings { Subfolder = route }))).Single();
         }
 
         private static string RemoveMetadata(string svg)

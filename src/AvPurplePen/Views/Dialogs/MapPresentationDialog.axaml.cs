@@ -38,13 +38,18 @@ namespace AvPurplePen.Views
             Close();
         }
 
-        /// <summary>Asks about the changes that are not saved before the user closes the window. The main window closes it without a question.</summary>
+        /// <summary>
+        /// Asks about the changes that are not saved before the user closes the window, which stays open while it is blocked. The main
+        /// window closes it without a question.
+        /// </summary>
         private async void MapPresentationDialog_Closing(object? sender, WindowClosingEventArgs e)
         {
-            if (isDecided || e.CloseReason != WindowCloseReason.WindowClosing || DataContext is not MapPresentationDialogViewModel viewModel || !viewModel.IsChanged)
+            if (isDecided || e.CloseReason != WindowCloseReason.WindowClosing || DataContext is not MapPresentationDialogViewModel viewModel || (!viewModel.IsChanged && !viewModel.IsBlocked))
                 return;
 
             e.Cancel = true;
+            if (viewModel.IsBlocked)
+                return;
             isDecided = await viewModel.DecideOnChangesAsync();
             if (isDecided)
                 Close();

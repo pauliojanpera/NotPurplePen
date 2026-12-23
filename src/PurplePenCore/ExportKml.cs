@@ -220,21 +220,13 @@ namespace PurplePen
 
         public KmlFileCreation FileCreation = KmlFileCreation.FilePerCourse;
 
-        public bool mapDirectory, fileDirectory;     // directory to place output files in
-        public string outputDirectory;               // the output directory if mapDirectory and fileDirectoy are false.
+        public string outputDirectory;               // the folder of the files
         public string filePrefix;                    // if non-null, non-empty, prefix this and "-" onto the front of files.
 
         // variation choices for courses with variations.
         public Dictionary<Id<Course>, VariationChoices> VariationChoicesPerCourse = new Dictionary<Id<Course>, VariationChoices>();
 
         public enum KmlFileCreation { SingleFile, FilePerCourse };
-
-        public ExportKmlSettings Clone()
-        {
-            ExportKmlSettings n = (ExportKmlSettings)base.MemberwiseClone();
-            n.CourseIds = (Id<Course>[])n.CourseIds.Clone();
-            return n;
-        }
     }
 
 }

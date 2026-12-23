@@ -7,7 +7,7 @@
 // Typical usage:
 //
 //     using (RecordingPrintTarget printTarget = new RecordingPrintTarget()) {
-//         if (controller.PrintDescriptions(printTarget, settings, paperSizeWithMargins)) {
+//         if (runner.DrawPreview(request, printTarget).Status == PrintAndExportStatus.Completed) {
 //             PrintPreviewDialogViewModel vm = new PrintPreviewDialogViewModel { PrintTarget = printTarget };
 //             await Services.DialogService.ShowDialogAsync(vm);
 //         }

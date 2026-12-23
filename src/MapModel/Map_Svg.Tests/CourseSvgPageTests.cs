@@ -36,8 +36,8 @@ namespace Map_Svg.Tests
         internal const float PixelsPerInch = 150;
 
         // The pages compared, each with its name, its event's file, the kind of map the event is drawn on, the courses
-        // exported, whether the course is drawn in upper and lower purple, and the file the page is written in; and
-        // what it covers.
+        // exported, whether the course is drawn in upper and lower purple, the file the page is written in, and whether
+        // the end product turns a wide page; and what it covers.
         internal static readonly TestCaseData[] Pages = {
             // An OpenMapper map.
             Page("printarea2-Course1", "modes/printarea2.ppen", MapType.OCAD, new int[] { 1 }, false, "Course 1.svg"),
@@ -54,6 +54,8 @@ namespace Map_Svg.Tests
             Page("mapexchange1-Course5-2", "controller/mapexchange1.ppen", MapType.None, new int[] { 6 }, false, "Course 5-2.svg"),
             // A georeferenced map, its page of all controls.
             Page("testproj2-AllControls", "gpx/testproj2.ppen", MapType.OCAD, new int[] { 0 }, false, "All controls.svg"),
+            // The first page, which is wide, turned a quarter turn clockwise to portrait by the end product.
+            Page("printarea2-Course1-turned", "modes/printarea2.ppen", MapType.OCAD, new int[] { 1 }, false, "Course 1.svg", true),
         };
 
         // A page to compare, as a test case named by its name.
@@ -63,9 +65,10 @@ namespace Map_Svg.Tests
         // courses: the ids of the courses to export, 0 for the page of all controls.
         // lowerPurpleLayer: whether to draw the course in upper and lower purple.
         // file: the name of the file the page is written in.
-        private static TestCaseData Page(string name, string eventFile, MapType mapType, int[] courses, bool lowerPurpleLayer, string file)
+        // turnsWidePage: whether the end product turns a page that is wider than it is tall to portrait.
+        private static TestCaseData Page(string name, string eventFile, MapType mapType, int[] courses, bool lowerPurpleLayer, string file, bool turnsWidePage = false)
         {
-            return new TestCaseData(name, eventFile, mapType, courses, lowerPurpleLayer, file).SetName(name);
+            return new TestCaseData(name, eventFile, mapType, courses, lowerPurpleLayer, file, turnsWidePage).SetName(name);
         }
 
         // Export a page of an event, render its file in Chromium, and compare the image with the page as the
@@ -77,12 +80,14 @@ namespace Map_Svg.Tests
         // courses: the ids of the courses to export, 0 for the page of all controls.
         // lowerPurpleLayer: whether to draw the course in upper and lower purple.
         // file: the name of the file the page is written in.
+        // turnsWidePage: whether the end product turns a page that is wider than it is tall to portrait.
         [TestCaseSource(nameof(Pages))]
-        public async Task AnExportedPageDrawsAsTheApplicationDrawsIt(string name, string eventFile, MapType mapType, int[] courses, bool lowerPurpleLayer, string file)
+        public async Task AnExportedPageDrawsAsTheApplicationDrawsIt(string name, string eventFile, MapType mapType, int[] courses, bool lowerPurpleLayer, string file, bool turnsWidePage)
         {
             CourseExport.LoadedEvent loadedEvent = await CourseExport.LoadAsync(eventFile, mapType, lowerPurpleLayer);
-            CourseSvgSettings settings = CourseExport.Export(loadedEvent, "pages/" + name, courses.Select(id => new Id<Course>(id)).ToArray());
+            CourseSvgSettings settings = CourseExport.Export(loadedEvent, "pages/" + name, courses.Select(id => new Id<Course>(id)).ToArray(), turnsWidePage: turnsWidePage);
             ExportedPage page = ExportedPage.LayOut(loadedEvent, settings).Single(candidate => Path.GetFileName(candidate.FileName) == file);
+            Assert.AreEqual(turnsWidePage, page.Page.isTurned, "the page is turned");
 
             string caseName = "page-" + name;
             string document = File.ReadAllText(page.FileName);

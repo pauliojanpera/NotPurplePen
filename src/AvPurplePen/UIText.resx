@@ -1284,9 +1284,6 @@
   <data name="CreateImageFiles_labelColorModel_Text" xml:space="preserve">
     <value>Color model:</value>
   </data>
-  <data name="CreateImageFiles_labelAutoRotate_Text" xml:space="preserve">
-    <value>Auto rotate:</value>
-  </data>
   <data name="CreateImageFiles_labelImageQuality_Text" xml:space="preserve">
     <value>Image quality:</value>
   </data>
@@ -3916,12 +3913,6 @@ NotPurplePen cannot install this kind of file for you. Open it yourself to insta
   <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
     <value>Create S_VG Files...</value>
   </data>
-  <data name="CreateSvgCourses_Text" xml:space="preserve">
-    <value>Create SVG Files</value>
-  </data>
-  <data name="CreateSvgCourses_specialOptionsGroupBox_Text" xml:space="preserve">
-    <value>Special options</value>
-  </data>
   <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
     <value>Bitmaps in the map:</value>
   </data>
@@ -3948,9 +3939,6 @@ NotPurplePen cannot install this kind of file for you. Open it yourself to insta
   </data>
   <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
     <value>Write the content of the maps into the files</value>
-  </data>
-  <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
-    <value>Select a folder for the SVG files</value>
   </data>
   <data name="PrintPreviewDialog_Text" xml:space="preserve">
     <value>Print Preview</value>
@@ -4109,12 +4097,6 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="PrintAndExport_routeTab" xml:space="preserve">
     <value>Route</value>
   </data>
-  <data name="PrintAndExport_colorTab" xml:space="preserve">
-    <value>Color</value>
-  </data>
-  <data name="PrintAndExport_depthReductionTab" xml:space="preserve">
-    <value>Depth Reduction</value>
-  </data>
   <data name="PrintAndExport_pageTab" xml:space="preserve">
     <value>Page</value>
   </data>
@@ -4150,9 +4132,6 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   </data>
   <data name="PrintAndExport_wholeEventInfo" xml:space="preserve">
     <value>The files have all the courses of the event.</value>
-  </data>
-  <data name="PrintAndExport_controlDescriptionsCheckBox" xml:space="preserve">
-    <value>Control descriptions on the map</value>
   </data>
   <data name="PrintAndExport_printerGroup" xml:space="preserve">
     <value>Printer</value>
@@ -4256,44 +4235,11 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="PrintAndExport_route_RouteGadgetFiles_Description" xml:space="preserve">
     <value>An image of the map (.gif) and the courses as IOF XML (.xml), with the same name.</value>
   </data>
-  <data name="PrintAndExport_cmykInfo" xml:space="preserve">
-    <value>The route gives the process colorants as they are.</value>
-  </data>
-  <data name="PrintAndExport_paperColors" xml:space="preserve">
-    <value>As in print</value>
-  </data>
-  <data name="PrintAndExport_paperColorInfo" xml:space="preserve">
-    <value>The pages have the colors of offset printing on coated paper (FOGRA51), in RGB.</value>
-  </data>
-  <data name="PrintAndExport_eventColorsGroup" xml:space="preserve">
-    <value>Colors of the event</value>
-  </data>
-  <data name="PrintAndExport_overprintEffectLabel" xml:space="preserve">
-    <value>Overprint effect of the map:</value>
-  </data>
-  <data name="PrintAndExport_customizeAppearanceButton" xml:space="preserve">
-    <value>Customize Appearance...</value>
-  </data>
   <data name="PrintAndExport_samples" xml:space="preserve">
     <value>{0} × {1} samples to an inch</value>
   </data>
-  <data name="PrintAndExport_bitDepthInfo" xml:space="preserve">
-    <value>Each process colorant has one bit to a sample.</value>
-  </data>
-  <data name="PrintAndExport_coursePaperInfo" xml:space="preserve">
-    <value>Each page has the paper and the margins of the print area of its course.</value>
-  </data>
-  <data name="PrintAndExport_imagePageInfo" xml:space="preserve">
-    <value>Each image has the size of the print area of its course.</value>
-  </data>
-  <data name="PrintAndExport_autoRotateCheckBox" xml:space="preserve">
-    <value>Turn a wide page to portrait</value>
-  </data>
   <data name="PrintAndExport_turnedPage" xml:space="preserve">
     <value>Wide pages turned</value>
-  </data>
-  <data name="PrintAndExport_pageOfPrintArea" xml:space="preserve">
-    <value>As the print area</value>
   </data>
   <data name="PrintAndExport_oneCopy" xml:space="preserve">
     <value>1 copy</value>
@@ -4315,9 +4261,6 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   </data>
   <data name="PrintAndExport_existingFilesLabel" xml:space="preserve">
     <value>The export overwrites these files:</value>
-  </data>
-  <data name="PrintAndExport_imageGroup" xml:space="preserve">
-    <value>Images</value>
   </data>
   <data name="PrintAndExport_resolution" xml:space="preserve">
     <value>{0} dpi</value>
@@ -4385,11 +4328,35 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="PrintAndExport_newFolderPath" xml:space="preserve">
     <value>The files go to a new folder {0}</value>
   </data>
+  <data name="PrintAndExport_nameOf" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="PrintAndExport_presentationGroup" xml:space="preserve">
+    <value>End product</value>
+  </data>
+  <data name="PrintAndExport_presentationInfo" xml:space="preserve">
+    <value>The map view shows the end product. Select and change it with End Product in the View menu.</value>
+  </data>
+  <data name="PrintAndExport_croppedPrintArea" xml:space="preserve">
+    <value>Large print area cropped to one page</value>
+  </data>
+  <data name="PrintAndExport_dividedPrintArea" xml:space="preserve">
+    <value>Large print area divided into pages</value>
+  </data>
+  <data name="PrintAndExport_unsavedPresentation" xml:space="preserve">
+    <value>The map view shows changes of the end product that are not saved. Save them before you save a preset.</value>
+  </data>
+  <data name="PrintAndExport_effect_PrintInRgb" xml:space="preserve">
+    <value>colors as in print, in RGB</value>
+  </data>
+  <data name="PrintAndExport_effect_CmykAndRgb" xml:space="preserve">
+    <value>CMYK as it is, and RGB beside it</value>
+  </data>
+  <data name="PrintAndExport_effect_SpotColors" xml:space="preserve">
+    <value>spot colors as they are</value>
+  </data>
   <data name="PrintAndExport_presetGroup" xml:space="preserve">
     <value>Presets</value>
-  </data>
-  <data name="PrintAndExport_preset_publish" xml:space="preserve">
-    <value>Publishing</value>
   </data>
   <data name="PrintAndExport_presetIsChanged" xml:space="preserve">
     <value>changed</value>
@@ -4411,9 +4378,6 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   </data>
   <data name="PrintAndExport_restorePresetButton" xml:space="preserve">
     <value>Restore Preset...</value>
-  </data>
-  <data name="PrintAndExport_ofOutput" xml:space="preserve">
-    <value>{0}: {1}</value>
   </data>
   <data name="SavePresetDialog_Text" xml:space="preserve">
     <value>Save as Preset</value>
@@ -4558,6 +4522,9 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   </data>
   <data name="MapPresentationDialog_controlDescriptionsCheckBox_Text" xml:space="preserve">
     <value>Control descriptions</value>
+  </data>
+  <data name="MapPresentationDialog_mapExchangesCheckBox_Text" xml:space="preserve">
+    <value>Map exchanges on one map</value>
   </data>
   <data name="MapPresentationDialog_pageLabel_Text" xml:space="preserve">
     <value>Page:</value>

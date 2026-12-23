@@ -125,10 +125,11 @@ namespace PurplePenViewModels.Tests
         {
             MapPresentationDialogViewModel dialog = Edit(MapPresentation.PlatePrinting);
             dialog.HasBaseMap = dialog.HasControlDescriptions = false;
+            dialog.HasMapExchangesOnOneMap = true;
             dialog.CropsLargePrintArea = false;
             dialog.TurnsWidePage = true;
 
-            MapPresentation presentation = MapPresentation.PlatePrinting with { HasBaseMap = false, HasControlDescriptions = false, CropsLargePrintArea = false, TurnsWidePage = true };
+            MapPresentation presentation = MapPresentation.PlatePrinting with { HasBaseMap = false, HasControlDescriptions = false, HasMapExchangesOnOneMap = true, CropsLargePrintArea = false, TurnsWidePage = true };
             Assert.That(Shown.Drawing.Presentation, Is.EqualTo(presentation));
             Assert.That(dialog.Presentation, Is.EqualTo(presentation));
         }
@@ -208,6 +209,49 @@ namespace PurplePenViewModels.Tests
             Assert.That(MenuItems.Skip(5), Is.EqualTo(new[] { eveningMap }));
             Assert.That(Shown.Drawing.Presentation, Is.EqualTo(MapPresentation.Display));
             Assert.That(closed.IsCompleted, Is.True);
+        }
+
+        /// <summary>
+        /// An end product that presets of the print and export dialog use is not deleted, and the dialog names the presets. The presets follow a
+        /// new name of the end product.
+        /// </summary>
+        [Test]
+        public async Task EndProductOfAPresetStaysAndCanBeRenamed()
+        {
+            MapPresentationDialogViewModel dialog = Open(openEvent.ViewModel.NewEndProductCommand.ExecuteAsync(null));
+            dialog.Name = "Evening map";
+            dialog.SaveCommand.Execute(null);
+            PrintAndExportPresets presets = OpenEvent.Presets;
+            foreach (string name in new[] { "Race day", "Web" })
+                presets.Save(new PrintAndExportPreset { Name = name, Outputs = new[] { RouteUse.Of(openEvent.CreateRequest("svg-file", dialog.Presentation)), RouteUse.Of(openEvent.CreateRequest("svg-file", MapPresentation.Display)) } });
+            presets.WriteTo(UserSettings.Current);
+
+            answers.Enqueue(MessageBoxButton.Ok);
+            await dialog.DeleteCommand.ExecuteAsync(null);
+            Assert.That(openEvent.Messages, Is.EqualTo(new[] { string.Format(MiscText.EndProductIsInPresets, "Evening map", "Race day, Web") }));
+            Assert.That(MenuItems.Last(), Is.EqualTo(dialog.Presentation));
+            Assert.That(closed.IsCompleted, Is.False);
+
+            dialog.Name = "Night map";
+            dialog.SaveCommand.Execute(null);
+            Assert.That(OpenEvent.Presets.All.Where(preset => preset.Id == null).Select(preset => string.Join(", ", preset.Outputs.Select(output => output.Presentation))), Is.EqualTo(Enumerable.Repeat("user:Night map, application:display", 2)));
+            openEvent.RestartUserSettings();
+            Assert.That(OpenEvent.Presets.All.Last().Outputs[0].CreateRequest(null, OpenEvent.Presentations).Presentation, Is.EqualTo(dialog.Presentation));
+        }
+
+        /// <summary>The dialog takes no changes while the print and export dialog is open, which makes the end product that the map view shows.</summary>
+        [Test]
+        public async Task DialogWaitsForThePrintAndExportDialog()
+        {
+            MapPresentationDialogViewModel dialog = Edit(MapPresentation.PlatePrinting);
+            dialog.HasBaseMap = false;
+            openEvent.Answer = printAndExport => {
+                Assert.That(dialog.IsBlocked, Is.True);
+                Assert.That(((PrintAndExportDialogViewModel)printAndExport).Output.Presentation, Is.EqualTo(MapPresentation.PlatePrinting with { HasBaseMap = false }));
+                return Task.FromResult(false);
+            };
+            await openEvent.ViewModel.PrintAndExportCommand.ExecuteAsync(PrintAndExportStart.CourseImages);
+            Assert.That(dialog.IsBlocked, Is.False);
         }
 
         /// <summary>

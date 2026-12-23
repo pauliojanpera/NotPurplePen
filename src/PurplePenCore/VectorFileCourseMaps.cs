@@ -50,14 +50,14 @@ namespace PurplePen
         }
 
         // Draw a layer of the background map, named after its file, and record where the map lies in the real world (G-1, G-2).
-        // Without a background map, nothing is drawn.
+        // Without a background map, or in an end product without the base map, nothing is drawn.
         // target: the graphics target.
         // layer: the layer: MapBelowCourse or MapAboveCourse.
         // mapArea: the area of the map to draw.
         // minResolution: the smallest distance worth drawing, in map coordinates.
         public void DrawBackgroundLayer(IVectorFileTarget target, MapDisplayLayer layer, RectangleF mapArea, float minResolution)
         {
-            if (mapDisplay.MapType == MapType.None)
+            if (mapDisplay.MapType == MapType.None || !mapDisplay.Drawing.Presentation.HasBaseMap)
                 return;
 
             DrawLayer(target, layer, backgroundMapKey, Path.GetFileName(mapDisplay.FileName), mapArea, minResolution);

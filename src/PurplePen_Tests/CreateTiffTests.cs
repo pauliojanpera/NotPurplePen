@@ -116,7 +116,7 @@ namespace PurplePen.Tests
                 Assert.AreEqual(2u, Fields[296][0], "ResolutionUnit: inch");
                 Assert.AreEqual(1u, Fields[332][0], "InkSet: CMYK");
                 Assert.AreEqual(4u, Fields[334][0], "NumberOfInks");
-                Assert.IsTrue(Width <= ExportBitmap.MaxTiffWidth && Height <= ExportBitmap.MaxTiffHeight, "the size that the queue takes");
+                Assert.IsTrue(Width <= ExportBitmap.MaxQueueTiffWidth && Height <= ExportBitmap.MaxQueueTiffHeight, "the size that the queue takes");
             }
         }
 
@@ -235,7 +235,7 @@ namespace PurplePen.Tests
             BitmapCreationSettings settings = TiffSettings("tiff_methods", 1);
             string fileName = Path.Combine(settings.outputDirectory, "Course 1.tif");
             try {
-                Assert.IsTrue(controller.CreateBitmapFiles(settings), ui.output.ToString());
+                ui.MakeBitmapCreation(settings).CreateBitmaps();
                 ReadTiff withDefaults = ReadTiff.Read(fileName);
 
                 ThresholdMethod everyShare = new ThresholdMethod("Every share", 1, 1, new byte[] { 1 });
@@ -243,7 +243,7 @@ namespace PurplePen.Tests
                     DepthReductionMethods = new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> { { InkUse.Areas, everyShare } }, null)
                 };
                 File.Delete(fileName);
-                Assert.IsTrue(controller.CreateBitmapFiles(settings), ui.output.ToString());
+                ui.MakeBitmapCreation(settings).CreateBitmaps();
                 ReadTiff withMethods = ReadTiff.Read(fileName);
 
                 for (int plane = 0; plane < 4; ++plane)
@@ -266,7 +266,7 @@ namespace PurplePen.Tests
             RectangleF page = Geometry.RectangleFromCenterSize(new PointF(printArea.X + printArea.Width * 2 / 3, printArea.Y + printArea.Height * 2 / 3), new SizeF(25, 20));
             string fileName = Path.Combine(Path.GetTempPath(), "tiff-without-methods-" + Environment.ProcessId + ".tif");
             try {
-                CreateExporter(false).CreateSeparatedTiff(fileName, page, null);
+                CreateExporter(false).CreateSeparatedTiff(fileName, page, DeviceProfile.Default, null);
                 ReadTiff tiff = ReadTiff.Read(fileName);
                 SKBitmap bits = new SKBitmap(new SKImageInfo(tiff.Width, tiff.Height, SKColorType.Rgba8888, SKAlphaType.Opaque));
                 bits.Pixels = Enumerable.Range(0, tiff.Width * tiff.Height).Select(i => {
@@ -295,10 +295,10 @@ namespace PurplePen.Tests
             await LoadEvent();
             RectangleF printArea = controller.GetCurrentPrintAreaRectangle(Designator(1));
             RectangleF rect = new RectangleF(printArea.X + printArea.Width / 3, printArea.Y + printArea.Height / 3, 25, 20);
-            int width = (int)Math.Ceiling(rect.Width / 25.4F * SeparatedTiffWriter.SamplesPerInchAcross);
-            int height = (int)Math.Ceiling(rect.Height / 25.4F * SeparatedTiffWriter.SamplesPerInchDown);
+            int width = (int)Math.Ceiling(rect.Width / 25.4F * DeviceProfile.Default.SamplesPerInchAcross);
+            int height = (int)Math.Ceiling(rect.Height / 25.4F * DeviceProfile.Default.SamplesPerInchDown);
             Matrix transform = Geometry.CreateInvertedRectangleTransform(rect, new RectangleF(0, 0, rect.Width / 25.4F, rect.Height / 25.4F));
-            transform.Multiply(new Matrix(SeparatedTiffWriter.SamplesPerInchAcross, 0, 0, SeparatedTiffWriter.SamplesPerInchDown, 0, 0), MatrixOrder.Append);
+            transform.Multiply(new Matrix(DeviceProfile.Default.SamplesPerInchAcross, 0, 0, DeviceProfile.Default.SamplesPerInchDown, 0, 0), MatrixOrder.Append);
 
             byte[][] antialiased = AntialiasedShares(controller.MapDisplay.CloneForOutput(MapPresentation.ScreenedLaserPrinting, DrawingTarget.Raster), transform, width, height);
             byte[][] supersampled = MeanSharesOfSubsamples(controller.MapDisplay.CloneForOutput(MapPresentation.ScreenedLaserPrinting, DrawingTarget.Separations), transform, width, height);
@@ -426,7 +426,7 @@ namespace PurplePen.Tests
         public void SeparatedTiffWriterWritesWhatThePrintQueueTakes()
         {
             const int width = 70, height = 130;
-            SeparatedTiffWriter writer = new SeparatedTiffWriter(width, height);
+            SeparatedTiffWriter writer = new SeparatedTiffWriter(width, height, 1200, 600);
             for (int y = 0; y < height; ++y) {
                 for (int plane = 0; plane < 4; ++plane) {
                     byte[] bits = new byte[(width + 7) / 8];
@@ -499,7 +499,6 @@ namespace PurplePen.Tests
         private BitmapCreationSettings TiffSettings(string folder, int courseId)
         {
             BitmapCreationSettings settings = new BitmapCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = Path.Combine(Path.GetTempPath(), "tiff-tests-" + Environment.ProcessId, folder);
             settings.CourseIds = new Id<Course>[1] { CourseId(courseId) };
             settings.ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Tiff;
@@ -517,7 +516,7 @@ namespace PurplePen.Tests
             string fileName = Path.Combine(settings.outputDirectory, "Course 1.tif");
             File.Delete(fileName);
 
-            Assert.IsTrue(controller.CreateBitmapFiles(settings), ui.output.ToString());
+            ui.MakeBitmapCreation(settings).CreateBitmaps();
             try {
                 ReadTiff tiff = ReadTiff.Read(fileName);
                 tiff.CheckFieldsOfThePrintQueue();
@@ -547,7 +546,7 @@ namespace PurplePen.Tests
             string fileName = Path.Combine(settings.outputDirectory, "GRC - Course 1.tif");
             File.Delete(fileName);
 
-            Assert.IsTrue(controller.CreateBitmapFiles(settings), ui.output.ToString());
+            ui.MakeBitmapCreation(settings).CreateBitmaps();
             try {
                 Assert.IsTrue(File.Exists(fileName));
                 CollectionAssert.AreEqual(new[] { "GRC - Course 1.tif" }, Directory.GetFiles(settings.outputDirectory).Select(Path.GetFileName).ToArray());
@@ -558,7 +557,7 @@ namespace PurplePen.Tests
         }
 
         [TestMethod]
-        public async Task TiffLargerThanThePrintQueueTakesIsRefused()
+        public async Task TiffLargerThanThePrintQueueTakesIsWritten()
         {
             // The print area of course 2 is a Letter page across, 11 × 8.5 in: 13200 × 5100 samples, and turned to portrait
             // 10200 × 6600.
@@ -568,24 +567,28 @@ namespace PurplePen.Tests
             string fileName = Path.Combine(settings.outputDirectory, "Course 2.tif");
             File.Delete(fileName);
 
-            Assert.IsFalse(controller.CreateBitmapFiles(settings));
-            StringAssert.Contains(ui.output.ToString(), "at most 9984 × 9472 samples, and this page needs 1020");
-            StringAssert.Contains(ui.output.ToString(), "Make the print area smaller.");
-            Assert.IsFalse(ui.output.ToString().Contains("Turn it to portrait"));
-            Assert.IsFalse(File.Exists(fileName));
-            Directory.Delete(settings.outputDirectory, true);
+            float scaleRatio = CourseView.CreatePrintingCourseView(controller.GetEventDB(), Designator(2)).ScaleRatio;
+            string note = ExportBitmap.DescribeTooLargeTiff(controller.GetCurrentPrintAreaRectangle(Designator(2)), DeviceProfile.Default, scaleRatio, true);
+            StringAssert.Contains(note, "at most 9984 × 9472 samples, and this page needs 1020");
+            StringAssert.Contains(note, "Make the print area smaller.");
+            Assert.IsFalse(note.Contains("Turn it to portrait"));
+
+            ui.MakeBitmapCreation(settings).CreateBitmaps();
+            try {
+                Assert.IsTrue(ReadTiff.Read(fileName).Width > ExportBitmap.MaxQueueTiffWidth);
+            }
+            finally {
+                Directory.Delete(settings.outputDirectory, true);
+            }
         }
 
         [TestMethod]
-        public async Task TiffThatFitsTurnedTellsToTurnIt()
+        public void TiffThatFitsTurnedTellsToTurnIt()
         {
             // An A4 page across is 14032 × 4961 samples, and turned to portrait 9922 × 7016.
-            await LoadEvent();
-            string fileName = Path.Combine(Path.GetTempPath(), "a4-across-" + Environment.ProcessId + ".tif");
-            ApplicationException refusal = Assert.ThrowsExactly<ApplicationException>(
-                () => CreateExporter(false).CreateSeparatedTiff(fileName, new RectangleF(0, 100, 297, 210), null));
-            StringAssert.Contains(refusal.Message, "this page needs 14032 × 4961. Turn it to portrait, or make the print area smaller.");
-            Assert.IsFalse(File.Exists(fileName));
+            RectangleF page = new RectangleF(0, 100, 297, 210);
+            StringAssert.Contains(ExportBitmap.DescribeTooLargeTiff(page, DeviceProfile.Default, 1, false), "this page needs 14032 × 4961. Turn it to portrait, or make the print area smaller.");
+            Assert.IsNull(ExportBitmap.DescribeTooLargeTiff(page, DeviceProfile.Default, 1, true));
         }
 
         [TestMethod]
@@ -595,12 +598,12 @@ namespace PurplePen.Tests
             RectangleF landscape = new RectangleF(0, 200, 60, 25);
             string fileName = Path.Combine(Path.GetTempPath(), "landscape-tiff-" + Environment.ProcessId + ".tif");
             try {
-                CreateExporter(false).CreateSeparatedTiff(fileName, landscape, null);
+                CreateExporter(false).CreateSeparatedTiff(fileName, landscape, DeviceProfile.Default, null);
                 ReadTiff unturned = ReadTiff.Read(fileName);
                 Assert.AreEqual((int)Math.Ceiling(60 / 25.4F * 1200), unturned.Width);
                 Assert.AreEqual((int)Math.Ceiling(25 / 25.4F * 600), unturned.Height);
 
-                CreateExporter(true).CreateSeparatedTiff(fileName, landscape, null);
+                CreateExporter(true).CreateSeparatedTiff(fileName, landscape, DeviceProfile.Default, null);
                 ReadTiff turned = ReadTiff.Read(fileName);
                 Assert.AreEqual((int)Math.Ceiling(25 / 25.4F * 1200), turned.Width);
                 Assert.AreEqual((int)Math.Ceiling(60 / 25.4F * 600), turned.Height);

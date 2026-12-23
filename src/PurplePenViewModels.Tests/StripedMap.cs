@@ -35,6 +35,9 @@ namespace PurplePenViewModels.Tests
         /// </summary>
         public static readonly IReadOnlyList<string> InkNames = new[] { "Given", "From CMYK", "From the plates" };
 
+        /// <summary>The names of the spot colorants of the map with inks.</summary>
+        public static readonly IReadOnlyList<string> SpotColorantNames = new[] { "BROWN", "GREEN" };
+
         /// <summary>The CMYK value of each palette color of the map with inks.</summary>
         public static readonly CmykColor CmykValueOfInks = CmykColor.FromCmyk(0.76F, 0, 0.91F, 0);
 
@@ -74,7 +77,7 @@ namespace PurplePenViewModels.Tests
             CmykColor value = CmykValueOfInks;
             SymColor[] colors = InkNames.Select((name, index) => new SymColor(name, (short)index, value.Cyan, value.Magenta, value.Yellow, value.Black, false)).ToArray();
             colors[0].SetInk(Ink.FromRgb(InkNames[0], 0.1F, 0.6F, 0.2F));
-            Colorant brown = new Colorant("BROWN", CmykColor.FromCmyk(0, 0.56F, 1, 0.18F), null), green = new Colorant("GREEN", value, null);
+            Colorant brown = new Colorant(SpotColorantNames[0], CmykColor.FromCmyk(0, 0.56F, 1, 0.18F), null), green = new Colorant(SpotColorantNames[1], value, null);
             colors[2].SetSpotComposition(new[] { new InkComponent(brown, 0.5F), new InkComponent(green, 0.3F) });
             colors[2].DeriveInk(ColoringTechnique.Display, ColoringTechnique.PlatePrinting);
             Write(path, new MapFileFormat(MapFileFormatKind.OpenMapper, OpenMapperSubKind.OMap, 9), colors, brown, green);

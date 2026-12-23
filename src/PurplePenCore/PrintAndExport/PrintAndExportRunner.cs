@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 
 namespace PurplePen
 {
+    using PurplePen.Graphics2D;
     using PurplePen.MapModel;
 
     // Prints and exports the open event of a controller: finds the routes of a content, and checks, previews and runs a request
@@ -49,13 +50,30 @@ namespace PurplePen
             return routes.FirstOrDefault(use.IsOf) ?? routes.FirstOrDefault();
         }
 
+        // Tell why an output of a preset cannot be made here, or null when it can. A preset can name a destination of another version, or an
+        // end product that there is no longer or whose changes the route cannot follow.
+        // output: the output.
+        // presentations: the end products.
+        public string DescribeObstacle(RouteUse output, MapPresentations presentations)
+        {
+            PrintRoute route = FindRoute(output);
+            if (route == null)
+                return string.Format(MiscText.DestinationIsMissing, output.Destination);
+            if (!route.Template.DrawsPresentation)
+                return null;
+
+            MapPresentation presentation = presentations.Find(output.Presentation);
+            return (presentation != null) ? route.Template.DescribeObstacle(presentation) : string.Format(MiscText.EndProductIsMissing, MapPresentation.NameOfKey(output.Presentation));
+        }
+
         // The requests of the outputs of a preset.
         // preset: the preset.
         // courses: the courses.
-        public IReadOnlyList<PrintAndExportRequest> CreateRequests(PrintAndExportPreset preset, CourseSelection courses)
+        // presentations: the end products.
+        public IReadOnlyList<PrintAndExportRequest> CreateRequests(PrintAndExportPreset preset, CourseSelection courses, MapPresentations presentations)
         {
             return preset.Outputs.Select(output => {
-                PrintAndExportRequest request = output.CreateRequest(courses);
+                PrintAndExportRequest request = output.CreateRequest(courses, presentations);
                 request.Route = FindRoute(output)?.Id ?? output.Route;
                 return request;
             }).ToArray();
@@ -68,10 +86,6 @@ namespace PurplePen
         public RouteSettings CompleteSettings(PrintRoute route, RouteSettings settings)
         {
             RouteSettings completed = settings.CompleteFrom(route.Template.CreateDefaultSettings(controller));
-
-            // The pages of a PDF map always have the size of the map.
-            if (completed.CropLargePrintArea == false && controller.MapType == MapType.PDF)
-                completed.CropLargePrintArea = true;
 
             // A world file tells where a map with real world coordinates is.
             if (completed.WorldFile == true && !controller.BitmapFilesCanCreateWorldFile())
@@ -91,6 +105,10 @@ namespace PurplePen
         {
             List<PrintAndExportFinding> findings = new List<PrintAndExportFinding>();
             RequestExecutor executor = CreateExecutor(request, out PrintRoute route, out RouteSettings settings);
+            if (route.Template.DescribeObstacle(request.Presentation) is string obstacle) {
+                findings.Add(new PrintAndExportFinding(obstacle, isObstacle: true));
+                return findings;
+            }
             if (route.Template.CourseChoices.HasFlag(CourseChoices.Selection) && request.Courses.CourseIds.Length == 0) {
                 findings.Add(new PrintAndExportFinding(MiscText.NoCoursesSelected, isObstacle: true));
                 return findings;
@@ -124,6 +142,13 @@ namespace PurplePen
         public IReadOnlyList<string> FindExistingFiles(PrintAndExportRequest request)
         {
             return CreateExecutor(request).FindExistingFiles();
+        }
+
+        // The object that gives the RGB values of the colors in the output of a request, and in its print preview.
+        // request: the request.
+        public IColorConverter FindColorConverter(PrintAndExportRequest request)
+        {
+            return CreateExecutor(request).ColorConverter;
         }
 
         // Draw the pages of a request for the print preview.
@@ -173,7 +198,9 @@ namespace PurplePen
         private async Task<PrintAndExportResult> RunAsync(PrintAndExportRequest request, IReadOnlySet<string> writtenFiles)
         {
             try {
-                RequestExecutor executor = CreateExecutor(request);
+                RequestExecutor executor = CreateExecutor(request, out PrintRoute route, out _);
+                if (route.Template.DescribeObstacle(request.Presentation) is string obstacle)
+                    throw new InvalidOperationException(obstacle);
                 if (executor.FindExistingFiles().Find(writtenFiles.Contains) is string writtenFile)
                     throw new InvalidOperationException(string.Format(MiscText.AnotherOutputHasTheFile, writtenFile));
 
@@ -219,6 +246,8 @@ namespace PurplePen
         {
             route = FindRoutes(request.Content).FirstOrDefault(candidate => candidate.IsNamed(request.Content, request.Destination, request.Route))
                     ?? throw new ArgumentException(string.Format("No route {0} takes {1} to {2}.", request.Route, request.Content, request.Destination), nameof(request));
+            if (route.Template.DrawsPresentation && request.Presentation == null)
+                throw new ArgumentException(string.Format("The route {0} draws an end product.", request.Route), nameof(request));
             settings = CompleteSettings(route, request.RouteSettings);
             return route.Template.CreateExecutor(new RequestContext {
                 Request = request, Route = route, Settings = settings,

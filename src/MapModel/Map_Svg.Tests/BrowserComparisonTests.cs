@@ -198,15 +198,15 @@ namespace Map_Svg.Tests
         private static IEnumerable<TestCaseData> ViewsInWebKit() { return Views(Browser.WebKit); }
 
         [TestCaseSource(nameof(PagesInFirefox))]
-        public async Task PageInFirefox(string name, string eventFile, MapType mapType, int[] courses, bool lowerPurpleLayer, string file)
+        public async Task PageInFirefox(string name, string eventFile, MapType mapType, int[] courses, bool lowerPurpleLayer, string file, bool turnsWidePage)
         {
-            await (await PageAsync(name, eventFile, mapType, courses, lowerPurpleLayer, file)).CompareAsync(Browser.Firefox);
+            await (await PageAsync(name, eventFile, mapType, courses, lowerPurpleLayer, file, turnsWidePage)).CompareAsync(Browser.Firefox);
         }
 
         [TestCaseSource(nameof(PagesInWebKit))]
-        public async Task PageInWebKit(string name, string eventFile, MapType mapType, int[] courses, bool lowerPurpleLayer, string file)
+        public async Task PageInWebKit(string name, string eventFile, MapType mapType, int[] courses, bool lowerPurpleLayer, string file, bool turnsWidePage)
         {
-            await (await PageAsync(name, eventFile, mapType, courses, lowerPurpleLayer, file)).CompareAsync(Browser.WebKit);
+            await (await PageAsync(name, eventFile, mapType, courses, lowerPurpleLayer, file, turnsWidePage)).CompareAsync(Browser.WebKit);
         }
 
         [TestCaseSource(nameof(ViewsInFirefox))]
@@ -235,11 +235,12 @@ namespace Map_Svg.Tests
         // courses: the ids of the courses to export, 0 for the page of all controls.
         // lowerPurpleLayer: whether to draw the course in upper and lower purple.
         // file: the name of the file the page is written in.
-        private static Task<BrowserCheckDocument> PageAsync(string name, string eventFile, MapType mapType, int[] courses, bool lowerPurpleLayer, string file)
+        // turnsWidePage: whether the end product turns a page that is wider than it is tall to portrait.
+        private static Task<BrowserCheckDocument> PageAsync(string name, string eventFile, MapType mapType, int[] courses, bool lowerPurpleLayer, string file, bool turnsWidePage)
         {
             return documents.GetOrAdd("page-" + name, documentName => new Lazy<Task<BrowserCheckDocument>>(async () => {
                 CourseExport.LoadedEvent loadedEvent = await CourseExport.LoadAsync(eventFile, mapType, lowerPurpleLayer);
-                CourseSvgSettings settings = CourseExport.Export(loadedEvent, "browsers/pages/" + name, courses.Select(id => new Id<Course>(id)).ToArray());
+                CourseSvgSettings settings = CourseExport.Export(loadedEvent, "browsers/pages/" + name, courses.Select(id => new Id<Course>(id)).ToArray(), turnsWidePage: turnsWidePage);
                 ExportedPage page = ExportedPage.LayOut(loadedEvent, settings).Single(candidate => Path.GetFileName(candidate.FileName) == file);
                 string text = File.ReadAllText(page.FileName);
                 return await BrowserCheckDocument.RenderAsync(documentName, BrowserCheckDocument.Save(documentName, text), page.PixelSizeAt(CourseSvgPageTests.PixelsPerInch),

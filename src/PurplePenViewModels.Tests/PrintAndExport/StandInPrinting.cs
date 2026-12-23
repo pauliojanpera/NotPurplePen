@@ -58,9 +58,9 @@ namespace PurplePenViewModels.Tests
         public bool PrintUsingPdf { get; }
 
         /// <inheritdoc/>
-        public IPrintingTarget GetPrintingTarget()
+        public IPrintingTarget GetPrintingTarget(IColorConverter colorConverter)
         {
-            return Error == null ? new JobTarget(this) : throw Error;
+            return Error == null ? new JobTarget(this, colorConverter) : throw Error;
         }
 
         /// <inheritdoc/>
@@ -77,11 +77,13 @@ namespace PurplePenViewModels.Tests
         private sealed class JobTarget : IPrintingTarget
         {
             private readonly StandInPrinting printing;
+            private readonly IColorConverter colorConverter;
             private readonly StringBuilder job = new StringBuilder();
 
-            public JobTarget(StandInPrinting printing)
+            public JobTarget(StandInPrinting printing, IColorConverter colorConverter)
             {
                 this.printing = printing;
+                this.colorConverter = colorConverter;
             }
 
             public void StartPrinting(string documentTitle, int pageCount)
@@ -96,7 +98,7 @@ namespace PurplePenViewModels.Tests
 
             public void PrintPage(int pageNumber, PrintingPaperSize paperSize, Action<IGraphicsTarget> drawPage)
             {
-                using DescribedPage page = new DescribedPage(paperSize.SizeInInches);
+                using DescribedPage page = new DescribedPage(paperSize.SizeInInches, colorConverter);
                 drawPage(page.Target);
                 job.Append(page.Describe()).Append('\n');
             }
@@ -116,7 +118,7 @@ namespace PurplePenViewModels.Tests
         /// <inheritdoc/>
         public IPdfDocumentWriter CreateDocument(string fileName, string title, bool cmykMode, IColorConverter? colorConverter = null)
         {
-            return new Document(fileName, title + (cmykMode ? ", CMYK" : ", RGB"));
+            return new Document(fileName, title + (cmykMode ? ", CMYK" : ", RGB"), colorConverter);
         }
 
         /// <inheritdoc/>
@@ -130,17 +132,19 @@ namespace PurplePenViewModels.Tests
         {
             private readonly string fileName;
             private readonly string heading;
+            private readonly IColorConverter? colorConverter;
             private readonly List<Func<string>> describePages = new List<Func<string>>();
 
-            public Document(string fileName, string heading)
+            public Document(string fileName, string heading, IColorConverter? colorConverter)
             {
                 this.fileName = fileName;
                 this.heading = heading;
+                this.colorConverter = colorConverter;
             }
 
             public IGraphicsTarget BeginPage(SizeF pageSizeInInches)
             {
-                DescribedPage page = new DescribedPage(pageSizeInInches);
+                DescribedPage page = new DescribedPage(pageSizeInInches, colorConverter);
                 describePages.Add(() => {
                     using (page)
                         return page.Describe();
@@ -163,7 +167,7 @@ namespace PurplePenViewModels.Tests
                 throw new NotSupportedException();
             }
 
-            public IGraphicsTarget BeginCopiedPartialPage(string pdfImport, int pageImport, SizeF pageSizeInInches, RectangleF partialSourcePageInInches, RectangleF destinationInInches)
+            public IGraphicsTarget BeginCopiedPartialPage(string pdfImport, int pageImport, SizeF pageSizeInInches, RectangleF partialSourcePageInInches, RectangleF destinationInInches, bool isTurned = false)
             {
                 throw new NotSupportedException();
             }
@@ -202,14 +206,15 @@ namespace PurplePenViewModels.Tests
         /// Begins a white page.
         /// </summary>
         /// <param name="sizeInInches">The size of the page.</param>
-        public DescribedPage(SizeF sizeInInches)
+        /// <param name="colorConverter">Gives the RGB values of the colors, or null for the default conversion.</param>
+        public DescribedPage(SizeF sizeInInches, IColorConverter? colorConverter = null)
         {
             this.sizeInInches = sizeInInches;
             image = new SKBitmap((int)(sizeInInches.Width * 100 * PixelsPerUnit), (int)(sizeInInches.Height * 100 * PixelsPerUnit));
             canvas = new SKCanvas(image);
             canvas.Clear(SKColors.White);
             canvas.Scale(PixelsPerUnit);
-            Target = new Skia_GraphicsTarget(canvas, ownCanvas: false);
+            Target = new Skia_GraphicsTarget(canvas, ownCanvas: false, colorConverter);
         }
 
         /// <summary>The target on which the page is drawn.</summary>

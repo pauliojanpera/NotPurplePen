@@ -171,12 +171,6 @@
   <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
     <value>Pelên S_VG Çêke...</value>
   </data>
-  <data name="CreateSvgCourses_Text" xml:space="preserve">
-    <value>Pelên SVG Çêke</value>
-  </data>
-  <data name="CreateSvgCourses_specialOptionsGroupBox_Text" xml:space="preserve">
-    <value>Vebijêrkên taybet</value>
-  </data>
   <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
     <value>Wêneyên bitmap di nexşeyê de:</value>
   </data>
@@ -197,8 +191,5 @@
   </data>
   <data name="CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text" xml:space="preserve">
     <value>Nimûneyên deveran û xetên qutqutî wek şeklên cuda xêz bike</value>
-  </data>
-  <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
-    <value>Peldankekê ji bo pelên SVG hilbijêre</value>
   </data>
 </root>

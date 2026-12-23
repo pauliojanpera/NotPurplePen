@@ -67,6 +67,14 @@ namespace PurplePen.Tests
             Assert.IsTrue(success);
         }
 
+        // Write the open event into an IOF XML file.
+        // version: the version of the format, 2 or 3.
+        private void ExportXml(string outputFile, RectangleF mapBounds, int version)
+        {
+            ExportXmlBase export = (version == 2) ? new ExportXmlVersion2() : new ExportXmlVersion3();
+            export.WriteXml(outputFile, controller.GetEventDB(), mapBounds, controller.MapDisplay.CoordinateMapper);
+        }
+
 
         [TestMethod]
         public async Task ExportXmlTestV2()
@@ -78,7 +86,7 @@ namespace PurplePen.Tests
 
             await Setup("exportxml\\marymoor.ppen");
 
-            controller.ExportXml(outputFile, RectangleF.FromLTRB(-29.5F, -113.1F, 232.9F, 86.7F), 2);
+            ExportXml(outputFile, RectangleF.FromLTRB(-29.5F, -113.1F, 232.9F, 86.7F), 2);
 
             TextFileTestUtil.CompareTextFileBaseline(outputFile, expectedFile, exceptions);
             File.Delete(outputFile);
@@ -94,7 +102,7 @@ namespace PurplePen.Tests
 
             await Setup("exportxml\\marymoor.ppen");
 
-            controller.ExportXml(outputFile, RectangleF.FromLTRB(-29.5F, -113.1F, 232.9F, 86.7F), 3);
+            ExportXml(outputFile, RectangleF.FromLTRB(-29.5F, -113.1F, 232.9F, 86.7F), 3);
 
             TextFileTestUtil.CompareTextFileBaseline(outputFile, expectedFile, exceptions);
             File.Delete(outputFile);
@@ -116,7 +124,7 @@ namespace PurplePen.Tests
 
                 await Setup("exportxml\\marymoor.ppen");
 
-                controller.ExportXml(outputFile, RectangleF.FromLTRB(-29.5F, -113.1F, 232.9F, 86.7F), 2);
+                ExportXml(outputFile, RectangleF.FromLTRB(-29.5F, -113.1F, 232.9F, 86.7F), 2);
 
                 TextFileTestUtil.CompareTextFileBaseline(outputFile, expectedFile, exceptions);
                 File.Delete(outputFile);
@@ -143,7 +151,7 @@ namespace PurplePen.Tests
 
                 await Setup("exportxml\\marymoor.ppen");
 
-                controller.ExportXml(outputFile, RectangleF.FromLTRB(-29.5F, -113.1F, 232.9F, 86.7F), 3);
+                ExportXml(outputFile, RectangleF.FromLTRB(-29.5F, -113.1F, 232.9F, 86.7F), 3);
 
                 TextFileTestUtil.CompareTextFileBaseline(outputFile, expectedFile, exceptions);
                 File.Delete(outputFile);
@@ -164,7 +172,7 @@ namespace PurplePen.Tests
 
             await Setup("exportxml\\mapexchange1.ppen");
 
-            controller.ExportXml(outputFile, RectangleF.FromLTRB(-29.5F, -113.1F, 232.9F, 86.7F), 2);
+            ExportXml(outputFile, RectangleF.FromLTRB(-29.5F, -113.1F, 232.9F, 86.7F), 2);
 
             TextFileTestUtil.CompareTextFileBaseline(outputFile, expectedFile, exceptions);
             File.Delete(outputFile);
@@ -180,7 +188,7 @@ namespace PurplePen.Tests
 
             await Setup("exportxml\\mapexchange1.ppen");
 
-            controller.ExportXml(outputFile, RectangleF.FromLTRB(-29.5F, -113.1F, 232.9F, 86.7F), 3);
+            ExportXml(outputFile, RectangleF.FromLTRB(-29.5F, -113.1F, 232.9F, 86.7F), 3);
 
             TextFileTestUtil.CompareTextFileBaseline(outputFile, expectedFile, exceptions);
             File.Delete(outputFile);
@@ -196,7 +204,7 @@ namespace PurplePen.Tests
 
             await Setup("exportxml\\teanawayxml.ppen");
 
-            controller.ExportXml(outputFile, RectangleF.FromLTRB(-22F, -270F, 257F, -54F), 2);
+            ExportXml(outputFile, RectangleF.FromLTRB(-22F, -270F, 257F, -54F), 2);
 
             TextFileTestUtil.CompareTextFileBaseline(outputFile, expectedFile, exceptions);
             File.Delete(outputFile);
@@ -212,7 +220,7 @@ namespace PurplePen.Tests
 
             await Setup("exportxml\\teanawayxml.ppen");
 
-            controller.ExportXml(outputFile, RectangleF.FromLTRB(-22F, -270F, 257F, -54F), 3);
+            ExportXml(outputFile, RectangleF.FromLTRB(-22F, -270F, 257F, -54F), 3);
 
             TextFileTestUtil.CompareTextFileBaseline(outputFile, expectedFile, exceptions);
             File.Delete(outputFile);
@@ -228,7 +236,7 @@ namespace PurplePen.Tests
 
             await Setup("exportxml\\relay.ppen");
 
-            controller.ExportXml(outputFile, RectangleF.FromLTRB(-22F, -270F, 257F, -54F), 2);
+            ExportXml(outputFile, RectangleF.FromLTRB(-22F, -270F, 257F, -54F), 2);
 
             TextFileTestUtil.CompareTextFileBaseline(outputFile, expectedFile, exceptions);
             File.Delete(outputFile);
@@ -244,7 +252,7 @@ namespace PurplePen.Tests
 
             await Setup("exportxml\\relay.ppen");
 
-            controller.ExportXml(outputFile, RectangleF.FromLTRB(-22F, -270F, 257F, -54F), 3);
+            ExportXml(outputFile, RectangleF.FromLTRB(-22F, -270F, 257F, -54F), 3);
 
             TextFileTestUtil.CompareTextFileBaseline(outputFile, expectedFile, exceptions);
             File.Delete(outputFile);

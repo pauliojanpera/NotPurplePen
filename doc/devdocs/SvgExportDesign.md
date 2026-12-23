@@ -406,9 +406,10 @@ document. The sections after it tell about later work.
 ## Where the export lives
 
 - `CourseSvg`, in `PurplePenCore` beside `CoursePdf`, writes the files. `CourseSvgSettings` (A-2) holds PDF export's
-  course, variation, map exchange, base map, description, crop, color model, directory and prefix fields, with CMYK as
-  the default color model, plus the bitmap handling, JPEG quality, compression and whether area patterns are drawn as
-  separate shapes.
+  course, variation, end product, directory and prefix fields, with Publishing: PDF, whose colorants are CMYK, as the
+  default end product, plus the bitmap handling, JPEG quality, compression and whether area patterns are drawn as
+  separate shapes. The end product (`MapPresentation`) has the color model, the base map, the descriptions, the map
+  exchanges, the crop and the turn of a wide page.
 - `PurplePenCore` references `Map_Svg`, which depends on `Graphics2D` alone, so no platform code comes with it.
 - Skia reaches the export only through `Services` (A-5): `Services.TextMetricsProvider`, registered in AvPurplePen's
   `Program.cs` as `Skia_TextMetrics`, lays the text out, and a new `Services.FontSubsetProvider`, registered there as
@@ -454,11 +455,11 @@ the map one part (L-2).
 - for each page, the parts `CourseLower` and `CourseUpper` of its course part, over its map rectangle;
 - `AddPage(paper size, map rectangle, transform, [MapBelowCourse, CourseLower, MapAboveCourse, CourseUpper])` (L-3).
 
-`MapDisplay` is set up as `CoursePdf` sets it: map intensity 1, `Printing`, the chosen color model, and no print area,
-so no outline. For the SVG target, whose pattern brushes are vectors, it still draws regular area patterns and hatchings
-with pattern brushes, unless the settings ask for area patterns as separate shapes (S-7; see "Area patterns as pattern
-fills" below). A PDF map, which PDF export copies as vectors, is drawn as the bitmap `MapDisplay` makes of it (B-1 to
-B-6).
+`MapDisplay` is set up as `CoursePdf` sets it (`MapDisplay.CloneForOutput`): map intensity 1, the drawing of the end
+product (`PresentationDrawing`), and no print area, so no outline. For the SVG target, whose pattern brushes are
+vectors, it still draws regular area patterns and hatchings with pattern brushes, unless the settings ask for area
+patterns as separate shapes (S-7; see "Area patterns as pattern fills" below). A PDF map, which PDF export copies as
+vectors, is drawn as the bitmap `MapDisplay` makes of it (B-1 to B-6).
 
 ## Course data (stage 2, CD-1 to CD-3)
 
@@ -650,7 +651,7 @@ are.
   knows none of the rule's four properties.
 - **The profile.** The document embeds the CMYK profile that `SvgPaints` gets as
   `data:application/vnd.iccprofile;base64,` in its `<color-profile id="cmyk" name="cmyk">` whenever a color refers to
-  it. Under the CMYK color model the id `cmyk` is kept from every other id and from the pages' views (L-5). The first
+  it. In a document in CMYK, the id `cmyk` is kept from every other id and from the pages' views (L-5). The first
   profile was a device CMYK profile of 516 bytes (`SvgColourReaders/device-cmyk.icc`, which `make_profile.py naive 2`
   writes), and the sizes below are with it. Now it is that of FOGRA51 ("Colours" above).
 - **Tests.** `SvgDocumentTests` expect the styles where the pass puts them; the renderings of the comparison and of

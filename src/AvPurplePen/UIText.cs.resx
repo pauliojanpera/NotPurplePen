@@ -3537,12 +3537,6 @@ Pro tisk závodních map se doporučuje exportovat tratě do souborů OCAD (vybe
   <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
     <value>Vytvořit soubory S_VG...</value>
   </data>
-  <data name="CreateSvgCourses_Text" xml:space="preserve">
-    <value>Vytvořit soubory SVG</value>
-  </data>
-  <data name="CreateSvgCourses_specialOptionsGroupBox_Text" xml:space="preserve">
-    <value>Speciální nastavení</value>
-  </data>
   <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
     <value>Bitmapy v mapě:</value>
   </data>
@@ -3569,8 +3563,5 @@ Pro tisk závodních map se doporučuje exportovat tratě do souborů OCAD (vybe
   </data>
   <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
     <value>Zapsat obsah map do souborů</value>
-  </data>
-  <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
-    <value>Vyberte adresář pro SVG soubory</value>
   </data>
 </root>

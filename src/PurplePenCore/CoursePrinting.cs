@@ -75,8 +75,8 @@ namespace PurplePen
         // Layout all the pages, return the total number of pages.
         public int LayoutPages(PrintingPaperSizeWithMargins defaultPaperSizeWithMargins)
         {
-            CoursePageLayout pageLayout = new CoursePageLayout(eventDB, symbolDB, controller, appearance, coursePrintSettings.Presentation.CropsLargePrintArea);
-            IEnumerable<CourseDesignator> courseDesignators = QueryEvent.EnumerateCourseDesignators(eventDB, coursePrintSettings.CourseIds, coursePrintSettings.VariationChoicesPerCourse, !coursePrintSettings.PrintMapExchangesOnOneMap);
+            CoursePageLayout pageLayout = new CoursePageLayout(eventDB, symbolDB, controller, appearance, coursePrintSettings.Presentation);
+            IEnumerable<CourseDesignator> courseDesignators = QueryEvent.EnumerateCourseDesignators(eventDB, coursePrintSettings.CourseIds, coursePrintSettings.VariationChoicesPerCourse, !coursePrintSettings.Presentation.HasMapExchangesOnOneMap);
             List<CoursePage> layoutPages = pageLayout.LayoutPages(courseDesignators);
 
             // Copies are made here, rather than by the printer, uncollated: all the copies of
@@ -94,9 +94,7 @@ namespace PurplePen
         // Set page size and landscape/portrait for a particular page.
         public PrintingPaperSize GetPagePaperSize(int pageNumber)
         {
-            PrintingPaperSize paperSize = pages[pageNumber - 1].paperSize;
-            bool landscape = pages[pageNumber - 1].landscape;
-            return new PrintingPaperSize(landscape, paperSize);
+            return pages[pageNumber - 1].PrintedSize;
         }
 
         // The core printing routine. The origin of the graphics is the upper-left of the margins,
