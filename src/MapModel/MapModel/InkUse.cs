@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace PurplePen.MapModel
 {
@@ -12,4 +13,17 @@ namespace PurplePen.MapModel
         Lines = 2,      // A line symbol of any width, the border line of an area, a hatching or a text.
         Areas = 4,      // The fill of an area symbol.
     }
+
+    // The uses one by one.
+    public static class InkUses
+    {
+        // Each use, in the order in which a drawing puts them one above another in a palette color, from the lowest.
+        public static readonly IReadOnlyList<InkUse> All = Array.AsReadOnly(new[] { InkUse.Points, InkUse.Lines, InkUse.Areas });
+    }
+
+    // One use of the ink of a palette color. The context layer of a drawing gives the topmost of them in each pixel
+    // (ColorantSeparations.Context), and the depth reduction takes the method of the pixel from it.
+    // Color: the palette color.
+    // Use: Points, Lines or Areas.
+    public readonly record struct PaletteColorUse(SymColor Color, InkUse Use);
 }

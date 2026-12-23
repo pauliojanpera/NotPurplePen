@@ -276,9 +276,6 @@
   <data name="ChangeCourseAppearance" xml:space="preserve">
     <value>Customize Course Appearance</value>
   </data>
-  <data name="ChangeDepthReductionMethods" xml:space="preserve">
-    <value>Change Color Definitions</value>
-  </data>
   <data name="IdentifyMapColors" xml:space="preserve">
     <value>Identify Map Colors</value>
   </data>

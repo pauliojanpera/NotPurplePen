@@ -109,6 +109,43 @@ namespace PurplePenViewModels.Tests
             }
         }
 
+        /// <summary>
+        /// A TIFF has the depth reduction methods of the end product that the map view shows, when NotPurplePen makes its dots, and
+        /// otherwise those that the user has given to Screened Laser Printing.
+        /// </summary>
+        [Test]
+        public void TiffHasTheMethodsOfTheEndProduct()
+        {
+            MapPresentation screened = MapPresentation.ScreenedLaserPrinting with { DepthReductionMethods = MakeMethods(InkUse.Areas) };
+            MapPresentation shown = MapPresentation.ScreenedLaserPrinting with { Id = null, Name = "Evening map", DepthReductionMethods = MakeMethods(InkUse.Lines) };
+            Show(MapPresentation.Display, "Course 1");
+            Assert.That(PresentationOfTiff().DepthReductionMethods, Is.EqualTo(DepthReductionMethods.None));
+
+            MapPresentations presentations = MapPresentations.ReadFrom(UserSettings.Current);
+            presentations.Save(screened);
+            presentations.WriteTo(UserSettings.Current);
+            Assert.That(PresentationOfTiff(), Is.EqualTo(screened with { Id = null }));
+
+            Show(shown, "Course 1");
+            Assert.That(PresentationOfTiff(), Is.EqualTo(shown));
+
+            static DepthReductionMethods MakeMethods(InkUse use)
+            {
+                return new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> { { use, ThresholdMethod.AmScreen("Fine", 150, 45, SpotFunction.Euclidean) } }, null);
+            }
+
+            MapPresentation PresentationOfTiff()
+            {
+                PrintAndExportRequest request = new PrintAndExportRequest {
+                    Content = PrintContent.Courses,
+                    Courses = CourseSelection.Of(openEvent.Controller.GetEventDB(), new[] { openEvent.FindCourse("Course 1") }),
+                    Destination = PrintDestination.OfFiles(PrintFormat.SeparatedTiff).Id,
+                    Route = "separated-tiff-file",
+                };
+                return ((BitmapCreationSettings)openEvent.CreateRunner().CreateExecutor(request).ClassSettings).Presentation;
+            }
+        }
+
         private MapDisplay Shown => openEvent.ViewModel.MapDisplay!;
 
         // Shows an end product of a course in the map view, at full intensity, in high quality and without the outline of the print

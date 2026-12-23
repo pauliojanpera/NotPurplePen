@@ -3621,35 +3621,6 @@ namespace PurplePen
             undoMgr.EndCommand(318);
         }
 
-        // A palette color of the map that the color definition dialog shows: its name, its OCAD id and the shares of its
-        // ink of the CMYK process colorants of laser printing.
-        public struct PaletteColorInfo
-        {
-            public string name;
-            public short ocadId;
-            public CmykColor cmyk;
-        }
-
-        // Get the palette colors of the map, from top to bottom, for the color definition dialog. A map that is not an
-        // OCAD or Mapper map has none.
-        public PaletteColorInfo[] GetMapPaletteColors()
-        {
-            if (mapDisplay == null)
-                return new PaletteColorInfo[0];
-
-            List<SymColor> symColors = mapDisplay.GetMapColors();
-            List<PaletteColorInfo> result = new List<PaletteColorInfo>();
-            for (int i = symColors.Count - 1; i >= 0; --i)
-                result.Add(new PaletteColorInfo { name = symColors[i].Name ?? "", ocadId = symColors[i].OcadId, cmyk = symColors[i].CmykColor });
-            return result.ToArray();
-        }
-
-        // The depth reduction methods of the event, which the color definition dialog gives.
-        public DepthReductionMethods GetDepthReductionMethods()
-        {
-            return eventDB.GetEvent().depthReductionMethods;
-        }
-
         // The end product that the map view shows.
         public MapPresentation Presentation
         {
@@ -3665,7 +3636,7 @@ namespace PurplePen
             ScreenedView screenedView = null;
             if (presentation.Rasterizer == PresentationRasterizer.NotPurplePen) {
                 RectangleF page = GetCurrentPrintAreaRectangle(PrintAreaKind.OnePart);
-                screenedView = new ScreenedView(targetDevice, page, selectionMgr.ActiveCourseView.ScaleRatio, presentation.IsTurned(page), GetDepthReductionMethods());
+                screenedView = new ScreenedView(targetDevice, page, selectionMgr.ActiveCourseView.ScaleRatio, presentation.IsTurned(page));
             }
 
             bool changesDescriptions = presentation.HasControlDescriptions != Presentation.HasControlDescriptions;
@@ -3677,22 +3648,12 @@ namespace PurplePen
             }
         }
 
-        // Update the page and the depth reduction methods of an end product whose bits the map view shows, after a change of the
-        // event or of the active course.
+        // Update the page of an end product whose bits the map view shows, after a change of the event or of the active course.
         public void UpdatePresentation()
         {
             PresentationDrawing drawing = mapDisplay.Drawing;
             if (drawing.ScreenedView != null)
                 ShowPresentation(drawing.Presentation, drawing.ScreenedView.TargetDevice);
-        }
-
-        // Change the depth reduction methods of the event, as one change that can be undone.
-        // methods: the methods.
-        public void SetDepthReductionMethods(DepthReductionMethods methods)
-        {
-            undoMgr.BeginCommand(319, CommandNameText.ChangeDepthReductionMethods);
-            ChangeEvent.ChangeDepthReductionMethods(eventDB, methods);
-            undoMgr.EndCommand(319);
         }
 
         // The maps whose palette colors can be identified: the background map, when it is an OCAD or Mapper map, and its

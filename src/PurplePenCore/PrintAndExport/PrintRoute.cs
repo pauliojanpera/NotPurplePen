@@ -14,7 +14,7 @@ namespace PurplePen
     {
         Vector,         // The receiver draws the pages and reduces the depth.
         Raster,         // NotPurplePen draws the pages in 8-bit RGB, and a printer reduces the depth.
-        ReducedRaster,  // NotPurplePen draws the pages, and reduces the depth with the methods of the event.
+        ReducedRaster,  // NotPurplePen draws the pages, and reduces the depth with the methods of the end product.
         Data            // The content is data, without pages.
     }
 

@@ -1,9 +1,9 @@
 <!--
     MapPresentationDialog.axaml
 
-    The dialog End Product: what an end product is presented on, its colorants, who makes its dots, its content and its page. The
-    map view of the main window, which the dialog does not block, shows each change at once. A choice that does not go with that
-    of a row above it cannot be selected. The DataContext is a MapPresentationDialogViewModel.
+    The dialog End Product: what an end product is presented on, its colorants, who makes its dots and by which methods, its
+    content and its page. The map view of the main window, which the dialog does not block, shows each change at once. A choice
+    that does not go with that of a row above it cannot be selected. The DataContext is a MapPresentationDialogViewModel.
 -->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -84,7 +84,7 @@
                            Text="{resx:Localize MapPresentationDialog_nameIsUsed}"/>
             </Grid>
 
-            <Grid ColumnDefinitions="110,120,120,Auto" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+            <Grid ColumnDefinitions="110,120,120,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
 
                 <!-- The medium -->
                 <TextBlock Grid.Row="0" Grid.Column="0"
@@ -138,17 +138,22 @@
                              Content="{resx:Localize MapPresentationDialog_notPurplePenRadioButton_Text}"
                              IsEnabled="{Binding IsCmyk}"
                              IsChecked="{Binding IsRasterizedByNotPurplePen, Mode=TwoWay}"/>
+                <Button x:Name="depthReductionMethodsButton"
+                        Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="2"
+                        HorizontalAlignment="Left"
+                        Content="{resx:Localize MapPresentationDialog_depthReductionMethodsButton_Text}"
+                        Command="{Binding EditDepthReductionMethodsCommand}"/>
 
                 <!-- The content -->
-                <TextBlock Grid.Row="3" Grid.Column="0"
+                <TextBlock Grid.Row="4" Grid.Column="0"
                            VerticalAlignment="Center"
                            Text="{resx:Localize MapPresentationDialog_contentLabel_Text}"/>
                 <CheckBox x:Name="baseMapCheckBox"
-                          Grid.Row="3" Grid.Column="1"
+                          Grid.Row="4" Grid.Column="1"
                           Content="{resx:Localize MapPresentationDialog_baseMapCheckBox_Text}"
                           IsChecked="{Binding HasBaseMap, Mode=TwoWay}"/>
                 <CheckBox x:Name="controlDescriptionsCheckBox"
-                          Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="2"
+                          Grid.Row="4" Grid.Column="2" Grid.ColumnSpan="2"
                           Content="{resx:Localize MapPresentationDialog_controlDescriptionsCheckBox_Text}"
                           IsChecked="{Binding HasControlDescriptions, Mode=TwoWay}"/>
             </Grid>

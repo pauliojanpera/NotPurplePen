@@ -1,8 +1,7 @@
 <!--
     PrintDepthReductionTabView.axaml
 
-    The tab Depth Reduction of the print and export dialog: the raster of the route, and the methods that the event
-    gives, which the dialog of the color definitions changes.
+    The tab Depth Reduction of the print and export dialog: the raster of the route.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -20,20 +19,11 @@
     </Design.DataContext>
 
     <ScrollViewer>
-        <StackPanel Spacing="12">
-            <StackPanel>
-                <TextBlock Text="{Binding Samples, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                           TextWrapping="Wrap"/>
-                <TextBlock Text="{resx:Localize PrintAndExport_bitDepthInfo}"
-                           TextWrapping="Wrap"/>
-            </StackPanel>
-            <TextBlock Text="{Binding ColorsWithMethod, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+        <StackPanel>
+            <TextBlock Text="{Binding Samples, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
                        TextWrapping="Wrap"/>
-            <Button x:Name="defineColorsButton"
-                    Classes="Small"
-                    HorizontalAlignment="Left"
-                    Content="{resx:Localize PrintAndExport_defineColorsButton}"
-                    Command="{Binding Dialog.DefineColorsCommand}"/>
+            <TextBlock Text="{resx:Localize PrintAndExport_bitDepthInfo}"
+                       TextWrapping="Wrap"/>
         </StackPanel>
     </ScrollViewer>
 

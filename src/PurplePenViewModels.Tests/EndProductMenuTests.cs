@@ -2,7 +2,6 @@
 //
 // Tests the submenu End Product of the View menu.
 
-using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -95,8 +94,8 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The screened view has the target device of the user settings, the print area and the scale of the active course, and
-        /// the methods of the event, and it follows the changes of the event.
+        /// The screened view has the target device of the user settings, and the print area and the scale of the active course, and it
+        /// follows the changes of the event.
         /// </summary>
         [Test]
         public void ScreenedViewFollowsTheEvent()
@@ -106,17 +105,13 @@ namespace PurplePenViewModels.Tests
             Select(MapPresentation.ScreenedLaserPrinting);
             RectangleF page = controller.GetCurrentPrintAreaRectangle(PrintAreaKind.OnePart);
             Assert.That(page.Width, Is.EqualTo(827 * 0.254F * 10000 / 15000).Within(0.01));
-            Assert.That(ShownBits, Is.EqualTo(new ScreenedView(device, page, 10000F / 15000F, false, DepthReductionMethods.None)));
+            Assert.That(ShownBits, Is.EqualTo(new ScreenedView(device, page, 10000F / 15000F, false)));
 
-            DepthReductionMethods methods = new DepthReductionMethods(new PaletteColorMethod[0], new Dictionary<Colorant, DepthReductionMethod> {
-                { Colorant.Black, ThresholdMethod.AmScreen("Lines", 85, 45, SpotFunction.Euclidean) }
-            });
-            controller.SetDepthReductionMethods(methods);
             controller.ChangeAllControlsProperties(5000, DescriptionKind.Symbols);
             viewModel.UpdateStateOnIdle();
             RectangleF changedPage = controller.GetCurrentPrintAreaRectangle(PrintAreaKind.OnePart);
             Assert.That(changedPage.Width, Is.EqualTo(page.Width / 2).Within(0.01));
-            Assert.That(ShownBits, Is.EqualTo(new ScreenedView(device, changedPage, 5000F / 15000F, false, methods)));
+            Assert.That(ShownBits, Is.EqualTo(new ScreenedView(device, changedPage, 5000F / 15000F, false)));
 
             Select(MapPresentation.PlatePrinting);
             Assert.That(ShownBits, Is.Null);

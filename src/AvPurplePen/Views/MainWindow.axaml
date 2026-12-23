@@ -429,7 +429,6 @@
                     <NativeMenuItem Header="{resx:Localize MainFrame_customizeDescriptionsMenu_Text}" Command="{Binding CustomizeDescriptionsCommand}"/>
                     <NativeMenuItem Header="{resx:Localize MainFrame_customizeCourseAppearanceMenu_Text}" Command="{Binding CustomizeCourseAppearanceCommand}"/>
                     <NativeMenuItem Header="{resx:Localize MainFrame_mapColorIdentificationMenu_Text}" Command="{Binding IdentifyMapColorsCommand}"/>
-                    <NativeMenuItem Header="{resx:Localize MainFrame_colorDefinitionsMenu_Text}" Command="{Binding ColorDefinitionsCommand}"/>
                 </NativeMenu>
             </NativeMenuItem>
 

@@ -259,15 +259,6 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Change Color Definitions.
-        /// </summary>
-        public static string ChangeDepthReductionMethods {
-            get {
-                return ResourceManager.GetString("ChangeDepthReductionMethods", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Change Course Name.
         /// </summary>
         public static string ChangeCourseName {

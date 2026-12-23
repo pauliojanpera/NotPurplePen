@@ -17,8 +17,8 @@ using TestingUtils;
 namespace PurplePen.Tests
 {
     // The screened view of the map display (PresentationDrawing.ScreenedView), which shows the bits that a target device gets when it
-    // prints a page. The page is a part of the print area of course 1 of the event of the image export's tests, whose
-    // palette colors have an AM screen of their own.
+    // prints a page. The page is a part of the print area of course 1 of the event of the image export's tests, and the end
+    // product gives its lines and its areas AM screens of their own.
     [TestClass]
     public class ScreenedViewTests: TestFixtureBase
     {
@@ -41,9 +41,9 @@ namespace PurplePen.Tests
             scaleRatio = 0.8F;
             RectangleF printArea = controller.GetCurrentPrintAreaRectangle(PrintAreaKind.OnePart);
             page = new RectangleF(printArea.X + printArea.Width / 3, printArea.Y + printArea.Height / 3, 60, 40);
-            ThresholdMethod screen = ThresholdMethod.AmScreen("Lines", 150, 45, SpotFunction.Euclidean);
-            methods = new DepthReductionMethods(controller.GetMapPaletteColors().Where((color, index) => index % 2 == 0)
-                .GroupBy(color => (color.name, color.ocadId)).Select(group => new PaletteColorMethod(group.Key.name, group.Key.ocadId, screen)), null);
+            methods = new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> {
+                { InkUse.Lines, ThresholdMethod.AmScreen("Lines", 150, 45, SpotFunction.Euclidean) }, { InkUse.Areas, ThresholdMethod.AmScreen("Areas", 75, 30, SpotFunction.Euclidean) },
+            }, null);
         }
 
         // On the grid of the TIFF of the image export, the view shows the bits of the TIFF of the same page: in a magnified
@@ -244,13 +244,23 @@ namespace PurplePen.Tests
             Assert.AreEqual(1, changes, "another scale ratio");
             display.Drawing = MakeDrawing(DeviceProfile.Default, true);
             Assert.AreEqual(2, changes, "a turned page");
+            methods = DepthReductionMethods.None;
+            display.Drawing = MakeDrawing(DeviceProfile.Default, true);
+            Assert.AreEqual(3, changes, "other methods");
 
             MapDisplay clone = display.CloneForOutput(display.Drawing.Presentation, DrawingTarget.Separations);
             Assert.IsNull(clone.Drawing.ScreenedView);
             clone.MapIntensity = 0.5F;
             clone.AntiAlias = !clone.AntiAlias;
             display.Clone().AntiAlias = !display.AntiAlias;
-            Assert.AreEqual(2, changes, "changes of the clones");
+            Assert.AreEqual(3, changes, "changes of the clones");
+        }
+
+        // The end product of the view and of the TIFF.
+        // turnsWidePage: whether a page that is wider than it is tall is turned to portrait.
+        private MapPresentation MakePresentation(bool turnsWidePage)
+        {
+            return MapPresentation.ScreenedLaserPrinting with { TurnsWidePage = turnsWidePage, DepthReductionMethods = methods };
         }
 
         // The drawing of the view for a target device.
@@ -258,18 +268,17 @@ namespace PurplePen.Tests
         // turnsWidePage: whether the device gets a page that is wider than it is tall turned to portrait.
         private PresentationDrawing MakeDrawing(DeviceProfile device, bool turnsWidePage)
         {
-            MapPresentation presentation = MapPresentation.ScreenedLaserPrinting with { TurnsWidePage = turnsWidePage };
-            return new PresentationDrawing(presentation, DrawingTarget.Raster, new ScreenedView(device, page, scaleRatio, presentation.IsTurned(page), methods));
+            MapPresentation presentation = MakePresentation(turnsWidePage);
+            return new PresentationDrawing(presentation, DrawingTarget.Raster, new ScreenedView(device, page, scaleRatio, presentation.IsTurned(page)));
         }
 
         // Export the TIFF of the page, and read it.
         // turnsWidePage: whether a page that is wider than it is tall is turned to portrait.
         private CreateTiffTests.ReadTiff ExportTiffOfPage(bool turnsWidePage = false)
         {
-            MapPresentation presentation = MapPresentation.ScreenedLaserPrinting with { TurnsWidePage = turnsWidePage };
-            string fileName = Path.Combine(Path.GetTempPath(), "screened-view-" + Environment.ProcessId + ".tif");
+            string fileName = Path.Combine(Path.GetTempPath(), "screened-view-" + Guid.NewGuid().ToString("N") + ".tif");
             try {
-                new ExportBitmap(display.CloneForOutput(presentation, DrawingTarget.Separations)).CreateSeparatedTiff(fileName, page, null, scaleRatio, display.GetDepthReductionMethodSource(methods));
+                new ExportBitmap(display.CloneForOutput(MakePresentation(turnsWidePage), DrawingTarget.Separations)).CreateSeparatedTiff(fileName, page, null, scaleRatio);
                 return CreateTiffTests.ReadTiff.Read(fileName);
             }
             finally {

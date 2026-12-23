@@ -2,11 +2,13 @@
 //
 // Tests of the end products in the user settings.
 
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using NUnit.Framework;
 using PurplePen;
+using PurplePen.MapModel;
 
 namespace PurplePenViewModels.Tests
 {
@@ -21,6 +23,13 @@ namespace PurplePenViewModels.Tests
         };
 
         private static readonly MapPresentation eveningMap = MapPresentation.PublishedPdf with { Id = null, Name = "Evening map", HasBaseMap = false, TurnsWidePage = true };
+
+        // An end product with an AM screen for the lines and an array of thresholds for the areas.
+        private static readonly MapPresentation mapWithMethods = MapPresentation.ScreenedLaserPrinting with {
+            Id = null, Name = "Map with methods", DepthReductionMethods = new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> {
+                { InkUse.Lines, ThresholdMethod.AmScreen("Fine", 150, 45, SpotFunction.Euclidean) }, { InkUse.Areas, new ThresholdMethod("Noise", 3, 2, new byte[] { 1, 100, 50, 200, 255, 150 }) },
+            }, null)
+        };
 
         /// <summary>The first start shows the display, and the next start the end product that the user selected last.</summary>
         [Test]
@@ -57,12 +66,12 @@ namespace PurplePenViewModels.Tests
             MapPresentations presentations = MapPresentations.ReadFrom(new UserSettings());
             presentations.Save(eveningMap);
             presentations.Save(changed);
+            presentations.Save(mapWithMethods);
             presentations = Restart(presentations);
 
-            Assert.That(presentations.All.Select(presentation => presentation.Key), Is.EqualTo(keysOfTheApplication.Append("user:Evening map")));
+            Assert.That(presentations.All.Select(presentation => presentation.Key), Is.EqualTo(keysOfTheApplication.Append("user:Evening map").Append("user:Map with methods")));
             Assert.That(presentations.All[1], Is.EqualTo(changed));
-            Assert.That(presentations.All.Last(), Is.EqualTo(eveningMap));
-            Assert.That(presentations.All.Where(presentations.IsSaved), Is.EqualTo(new[] { changed, eveningMap }));
+            Assert.That(presentations.All.Where(presentations.IsSaved), Is.EqualTo(new[] { changed, eveningMap, mapWithMethods }));
 
             presentations.Delete(changed);
             Assert.That(Restart(presentations).All[1], Is.EqualTo(MapPresentation.PlatePrinting));
@@ -93,6 +102,9 @@ namespace PurplePenViewModels.Tests
         [TestCase("{ \"Name\": \"Tablet\", \"Medium\": \"e-ink\" }")]
         [TestCase("{ \"Name\": \"Display in CMYK\", \"Medium\": \"display\", \"Colorants\": \"cmyk\" }")]
         [TestCase("{ \"Name\": \"Screened spot colors\", \"Colorants\": \"spot-colors\", \"Rasterizer\": \"not-purple-pen\" }")]
+        [TestCase("{ \"Name\": \"Without an object of methods\", \"Colorants\": \"cmyk\", \"Rasterizer\": \"not-purple-pen\", \"DepthReductionMethods\": null }")]
+        [TestCase("{ \"Name\": \"Without a frequency\", \"Colorants\": \"cmyk\", \"Rasterizer\": \"not-purple-pen\", \"DepthReductionMethods\": { \"Uses\": { \"lines\": { \"Name\": \"Fine\" } } } }")]
+        [TestCase("{ \"Name\": \"Methods of the device\", \"Colorants\": \"cmyk\", \"DepthReductionMethods\": { \"Uses\": { \"lines\": { \"Name\": \"Fine\", \"Frequency\": 150 } } } }")]
         public void UnreadableEndProductStaysInTheSettings(string unreadable)
         {
             UserSettings settings = new UserSettings { MapPresentations = new JsonArray(JsonNode.Parse(unreadable)) };

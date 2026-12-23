@@ -424,8 +424,7 @@ namespace PurplePen
 
         // Add the palette color of a layer to a course map: a color of a CMYK value, with the spot definition of a
         // palette color of another map, its ink of the spot colorants of plate printing, when the layer takes it
-        // (SetLayerInks). The course map gets the spot colorants of the ink that it does not have. The color records the
-        // palette color whose inks it takes (SymColor.InksOf).
+        // (SetLayerInks). The course map gets the spot colorants of the ink that it does not have.
         // map: the course map.
         // name, ocadId, cyan, magenta, yellow, black, overprint: the color of the layer.
         // inksOf: the palette color whose spot definition the color takes, or null.
@@ -433,7 +432,6 @@ namespace PurplePen
         static SymColor AddLayerColor(Map map, string name, short ocadId, float cyan, float magenta, float yellow, float black, bool overprint, SymColor inksOf, IofColor iofColor)
         {
             SymColor color = CreateCourseColor(name, ocadId, cyan, magenta, yellow, black, overprint, iofColor);
-            color.SetInksOf(inksOf);
             Ink inkOfSpotColorants = (inksOf != null) ? inksOf.GetInk(ColoringTechnique.PlatePrinting) : null;
             if (inkOfSpotColorants != null) {
                 foreach (InkComponent component in inkOfSpotColorants.Components) {

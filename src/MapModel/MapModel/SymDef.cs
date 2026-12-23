@@ -1153,7 +1153,7 @@ namespace PurplePen.MapModel
 
                 if (shortenInfo.pointyEnds && (shortenInfo.shortenBeginning > 0.0F || shortenInfo.shortenEnd > 0.0F)) {
                     foreach (PointF[] tip in GetPointyEnds(path, shortenInfo.shortenBeginning, shortenInfo.shortenEnd, thickness))
-                        clippingObjects.Add(new FilledShape(PathShape.FromPoints(tip, true), AreaFillMode.Winding, Placement.Identity));
+                        clippingObjects.Add(new FilledShape(PathShape.FromPoints(tip, true), AreaFillMode.Winding, Placement.Identity, InkUse.Lines));
                 }
             }
 
@@ -4942,7 +4942,7 @@ namespace PurplePen.MapModel
         private void AddTextRun(List<ClippingObject> clippingObjects, string text, PointF upperLeft, SinglePlacement placement)
         {
             if (!string.IsNullOrEmpty(text))
-                clippingObjects.Add(new FilledShape(MakeTextRun(text, upperLeft), AreaFillMode.Winding, placement));
+                clippingObjects.Add(new FilledShape(MakeTextRun(text, upperLeft), AreaFillMode.Winding, placement, InkUse.Lines));
         }
 
         // A text run in the font that CreateObjects creates, which has no underline effect: the drawing draws the
@@ -5043,7 +5043,7 @@ namespace PurplePen.MapModel
                 float r = textRect.Right + framing.rectBorderRight;
 
                 PointF[] corners = Array.ConvertAll(PathShape.GetCorners(new RectangleF(l, t, r - l, b - t)), ToPoseCoordinates);
-                clippingObjects.Add(new FilledShape(PathShape.FromRectangle(corners, RectangleF.FromLTRB(l, -b, r, -t)), AreaFillMode.Winding, placement));
+                clippingObjects.Add(new FilledShape(PathShape.FromRectangle(corners, RectangleF.FromLTRB(l, -b, r, -t)), AreaFillMode.Winding, placement, InkUse.Lines));
             }
         }
 
@@ -6453,7 +6453,7 @@ namespace PurplePen.MapModel
                         Matrix pose = new Matrix();
                         pose.Translate(pt.X, pt.Y);
                         TextShape run = new TextShape(cellText, fontName, textSize, TextEffects.Bold, new PointF(0, 0), map.TextMetricsProvider);
-                        clippingObjects.Add(new FilledShape(run, AreaFillMode.Winding, placement.Within(pose)));
+                        clippingObjects.Add(new FilledShape(run, AreaFillMode.Winding, placement.Within(pose), InkUse.Lines));
                     }
                 }
         }
