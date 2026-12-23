@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Xml;
 
 using PurplePen.MapModel;
 
@@ -16,7 +18,7 @@ namespace PurplePen
 
         private static readonly JsonSerializerOptions jsonOptions = new JsonSerializerOptions {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-            DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
             WriteIndented = true
         };
 
@@ -38,23 +40,26 @@ namespace PurplePen
         public static MapColorMemory Read()
         {
             try {
-                if (FilePath != null && File.Exists(FilePath)) {
-                    List<PaletteContent> contents = JsonSerializer.Deserialize<List<PaletteContent>>(File.ReadAllText(FilePath), jsonOptions);
-                    return new MapColorMemory(contents.Select(content => new Palette(content)));
-                }
+                if (File.Exists(FilePath))
+                    return new MapColorMemory((JsonSerializer.Deserialize<List<PaletteContent>>(File.ReadAllText(FilePath), jsonOptions) ?? new List<PaletteContent>()).Select(content => new Palette(content)));
             }
-            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is JsonException || e is InvalidDataException || e is ArgumentException || e is NullReferenceException) {
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is JsonException || e is InvalidDataException) {
             }
             return new MapColorMemory(Enumerable.Empty<Palette>());
         }
 
-        // Write the memory into its file.
+        // Write the memory into its file. A memory that cannot be written is lost, and the event keeps its answers.
         public void Write()
         {
             if (FilePath == null)
                 return;
-            Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(palettes.Select(palette => palette.ToContent()), jsonOptions));
+
+            try {
+                Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
+                File.WriteAllText(FilePath, JsonSerializer.Serialize(palettes.Select(palette => palette.ToContent()), jsonOptions));
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) {
+            }
         }
 
         // The answer of a palette color with a name and an OCAD id in the palette that was identified last and has it, or null.
@@ -64,43 +69,55 @@ namespace PurplePen
             return palettes.Select(palette => palette.Answers.GetAnswer(key)).FirstOrDefault(answer => answer != null);
         }
 
-        // The answers of a palette whose names, OCAD ids and color values are the same as those of a map, or none.
-        // colors: the palette colors of the map.
-        public MapColorIdentification GetAnswersOfPalette(IEnumerable<SymColor> colors)
+        // Add to an identification the answers of the palettes of maps, where it has no answer. The answers of a palette are
+        // those of a palette in the memory with the same names, OCAD ids and color values.
+        // identification: the identification.
+        // maps: the maps.
+        public MapColorIdentification Complete(MapColorIdentification identification, IEnumerable<Map> maps)
         {
-            Palette map = new Palette(colors, MapColorIdentification.None);
-            return palettes.Find(palette => palette.HasSameColorsAs(map))?.Answers ?? MapColorIdentification.None;
+            return new MapColorIdentification(identification.Answers.Concat(maps.Select(map => new Palette(map, MapColorIdentification.None))
+                .SelectMany(paletteOfMap => palettes.Find(paletteOfMap.HasSameColorsAs)?.Answers.Answers ?? MapColorIdentification.None.Answers)
+                .Where(answer => identification.GetAnswer(answer.Key) == null).DistinctBy(answer => answer.Key)));
         }
 
-        // Keep the answers of the palette of a map in place of the answers that the same palette had.
-        // colors: the palette colors of the map.
-        // identification: the answers, of which the palette gets those of its colors.
-        public void Remember(IEnumerable<SymColor> colors, MapColorIdentification identification)
+        // Keep the answers of the palettes of maps in place of the answers that the same palettes had.
+        // maps: the maps.
+        // identification: the answers, of which each palette gets those of its colors.
+        public void Remember(IEnumerable<Map> maps, MapColorIdentification identification)
         {
-            Palette map = new Palette(colors, identification);
-            palettes.RemoveAll(palette => palette.HasSameColorsAs(map));
-            if (!map.Answers.IsEmpty)
-                palettes.Insert(0, map);
+            foreach (Palette palette in maps.Select(map => new Palette(map, identification))) {
+                palettes.RemoveAll(palette.HasSameColorsAs);
+                if (!palette.Answers.IsEmpty)
+                    palettes.Insert(0, palette);
+            }
         }
 
-        // The palette of a map: its colors by their names, OCAD ids and CMYK values, and their answers.
+        // The palette of a map: its colors by their names, OCAD ids and color values, and their answers.
         private sealed class Palette
         {
-            private readonly List<(PaletteColorKey Key, string Cmyk)> colors;
+            private readonly List<(PaletteColorKey Key, string ColorValue)> colors;
 
-            public Palette(IEnumerable<SymColor> colors, MapColorIdentification identification)
+            // Make the palette of a map.
+            // map: the map.
+            // identification: the answers, of which the palette gets those of its colors.
+            public Palette(Map map, MapColorIdentification identification)
             {
-                this.colors = colors.Select(color => (PaletteColorKey.Of(color), string.Join(' ', new float[] { color.CmykColor.Cyan, color.CmykColor.Magenta, color.CmykColor.Yellow, color.CmykColor.Black }.Select(System.Xml.XmlConvert.ToString))))
-                    .OrderBy(color => color.Item1.OcadId).ThenBy(color => color.Item1.Name, StringComparer.Ordinal).ThenBy(color => color.Item2, StringComparer.Ordinal).ToList();
-                Answers = new MapColorIdentification(this.colors.Select(color => color.Key).Distinct().Select(key => KeyValuePair.Create(key, identification.GetAnswer(key))).Where(answer => answer.Value != null));
+                using (map.Read())
+                    colors = map.AllColors.Select(color => (PaletteColorKey.Of(color), FormatColorValue(color))).OrderBy(color => color.Item1.OcadId)
+                        .ThenBy(color => color.Item1.Name, StringComparer.Ordinal).ThenBy(color => color.Item2, StringComparer.Ordinal).ToList();
+                Answers = new MapColorIdentification(colors.Select(color => color.Key).Distinct().Where(key => identification.GetAnswer(key) != null)
+                    .Select(key => KeyValuePair.Create(key, identification.GetAnswer(key))));
             }
 
+            // Make a palette from its content in the file of the memory.
             public Palette(PaletteContent content)
             {
-                colors = content.Colors.Select(color => (new PaletteColorKey(color.Name, color.OcadId), color.Cmyk)).ToList();
-                Answers = new MapColorIdentification(content.Colors.Where(color => color.IofColor != null || color.OwnColor == true).DistinctBy(color => new PaletteColorKey(color.Name, color.OcadId))
-                    .Select(color => KeyValuePair.Create(new PaletteColorKey(color.Name, color.OcadId), (color.OwnColor == true) ? MapColorAnswer.OwnColor
-                        : new MapColorAnswer(IofColor.FromName(color.IofColor) ?? throw new InvalidDataException(string.Format("'{0}' is no IOF color.", color.IofColor))))));
+                if (content?.Colors == null || content.Colors.Contains(null))
+                    throw new InvalidDataException("A palette has its colors.");
+
+                colors = content.Colors.Select(color => (color.Key, color.ColorValue)).ToList();
+                Answers = new MapColorIdentification(content.Colors.Where(color => color.HasAnswer).DistinctBy(color => color.Key)
+                    .Select(color => KeyValuePair.Create(color.Key, color.ReadAnswer())));
             }
 
             public MapColorIdentification Answers { get; }
@@ -112,12 +129,20 @@ namespace PurplePen
 
             public PaletteContent ToContent()
             {
-                return new PaletteContent {
-                    Colors = colors.Select(color => {
-                        MapColorAnswer answer = Answers.GetAnswer(color.Key);
-                        return new ColorContent { Name = color.Key.Name, OcadId = color.Key.OcadId, Cmyk = color.Cmyk, IofColor = answer?.IofColor?.Name, OwnColor = (answer != null && answer.IsOwnColor) ? true : null };
-                    }).ToList()
-                };
+                return new PaletteContent { Colors = colors.Select(color => new ColorContent(color.Key, color.ColorValue, Answers.GetAnswer(color.Key))).ToList() };
+            }
+
+            // The values that the map gives a palette color: its CMYK value, and its RGB value when the map gives one.
+            private static string FormatColorValue(SymColor color)
+            {
+                string cmyk = FormatNumbers(color.CmykColor.Cyan, color.CmykColor.Magenta, color.CmykColor.Yellow, color.CmykColor.Black);
+                Ink inkOfDisplay = color.GetInk(ColoringTechnique.Display);
+                return (inkOfDisplay != null) ? cmyk + " rgb " + FormatNumbers(Colorant.DisplayColorants.Select(inkOfDisplay.ShareOf).ToArray()) : cmyk;
+            }
+
+            private static string FormatNumbers(params float[] numbers)
+            {
+                return string.Join(" ", numbers.Select(XmlConvert.ToString));
             }
         }
 
@@ -127,15 +152,47 @@ namespace PurplePen
             public List<ColorContent> Colors { get; set; }
         }
 
-        // A palette color in the file of the memory: its name, its OCAD id, its CMYK value, and its answer, the name of an IOF
+        // A palette color in the file of the memory: its name, its OCAD id, its color value, and its answer, the name of an IOF
         // color (IofColor.Name) or whether it is an own color.
         private sealed class ColorContent
         {
+            public ColorContent()
+            {
+            }
+
+            public ColorContent(PaletteColorKey key, string colorValue, MapColorAnswer answer)
+            {
+                Name = key.Name;
+                OcadId = key.OcadId;
+                ColorValue = colorValue;
+                IofColor = answer?.IofColor?.Name;
+                OwnColor = (answer != null && answer.IsOwnColor) ? true : null;
+            }
+
             public string Name { get; set; }
             public short OcadId { get; set; }
-            public string Cmyk { get; set; }
+            public string ColorValue { get; set; }
             public string IofColor { get; set; }
             public bool? OwnColor { get; set; }
+
+            [JsonIgnore]
+            public PaletteColorKey Key
+            {
+                get { return new PaletteColorKey(Name, OcadId); }
+            }
+
+            [JsonIgnore]
+            public bool HasAnswer
+            {
+                get { return IofColor != null || OwnColor == true; }
+            }
+
+            public MapColorAnswer ReadAnswer()
+            {
+                if (OwnColor == true)
+                    return MapColorAnswer.OwnColor;
+                return new MapColorAnswer(MapModel.IofColor.FromName(IofColor) ?? throw new InvalidDataException(string.Format("'{0}' is no IOF color.", IofColor)));
+            }
         }
     }
 }

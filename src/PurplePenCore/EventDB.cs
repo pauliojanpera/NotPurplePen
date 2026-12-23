@@ -3040,6 +3040,7 @@ namespace PurplePen
         public Dictionary<string, bool> customSymbolKey = new Dictionary<string, bool>();   // maps symbol IDs to whether to display key for this custom symbol
         public string liveloxImportableEventId; // the Livelox identifier for this event if it has ben posted to Livelox
         public DepthReductionMethods depthReductionMethods = DepthReductionMethods.None;   // the depth reduction methods of the color definition dialog, which do not change after they are made.
+        public MapColorIdentification mapColorIdentification = MapColorIdentification.None;   // which IOF colors the palette colors of the map are; does not change after it is made.
 
         public Event()
         {
@@ -3142,6 +3143,8 @@ namespace PurplePen
             if (other.liveloxImportableEventId != liveloxImportableEventId)
                 return false;
             if (!object.Equals(depthReductionMethods, other.depthReductionMethods))
+                return false;
+            if (!object.Equals(mapColorIdentification, other.mapColorIdentification))
                 return false;
 
             if (customSymbolText.Count != other.customSymbolText.Count)
@@ -3288,6 +3291,9 @@ namespace PurplePen
             if (!depthReductionMethods.IsEmpty)
                 WriteDepthReductionMethods(xmloutput, depthReductionMethods);
 
+            if (!mapColorIdentification.IsEmpty)
+                WriteMapColorIdentification(xmloutput, mapColorIdentification);
+
             foreach (string iofId in customSymbolText.Keys) {
                 xmloutput.WriteStartElement("custom-symbol-text");
                 xmloutput.WriteAttributeString("iof-2004-ref", iofId);
@@ -3313,7 +3319,7 @@ namespace PurplePen
             printArea = null;  // Will be set at end if not loaded.
 
             bool first = true;
-            while (xmlinput.FindSubElement(first, "standards", "title", "notes", "map", "all-controls", "numbering", "punch-card", "course-appearance", "print-area", "descriptions", "ocad", "depth-reduction-methods", "custom-symbol-text", "livelox")) {
+            while (xmlinput.FindSubElement(first, "standards", "title", "notes", "map", "all-controls", "numbering", "punch-card", "course-appearance", "print-area", "descriptions", "ocad", "depth-reduction-methods", "map-color-identification", "custom-symbol-text", "livelox")) {
                 switch (xmlinput.Name) {
                     case "standards":
                         courseAppearance.mapStandard = xmlinput.GetAttributeString("map", "2000");
@@ -3460,6 +3466,10 @@ namespace PurplePen
 
                     case "depth-reduction-methods":
                         depthReductionMethods = ReadDepthReductionMethods(xmlinput);
+                        break;
+
+                    case "map-color-identification":
+                        mapColorIdentification = ReadMapColorIdentification(xmlinput);
                         break;
 
                     case "custom-symbol-text":
@@ -3678,6 +3688,77 @@ namespace PurplePen
                 }
             }
             return method;
+        }
+
+        // Write the identification of the map colors of the event: the element map-color-identification, with an element color
+        // for each palette color that the user has identified, by its name and its OCAD id. It holds the element own-color, or
+        // the element iof-color with an element base-color for each base color of the IOF color and its percentage. White has
+        // no base colors. Upstream skips the element when it reads the file.
+        // xmloutput: the output.
+        // identification: the identification.
+        private static void WriteMapColorIdentification(XmlTextWriter xmloutput, MapColorIdentification identification)
+        {
+            xmloutput.WriteStartElement("map-color-identification");
+            foreach (KeyValuePair<PaletteColorKey, MapColorAnswer> pair in identification.Answers) {
+                xmloutput.WriteStartElement("color");
+                xmloutput.WriteAttributeString("name", pair.Key.Name);
+                xmloutput.WriteAttributeString("ocad-id", XmlConvert.ToString(pair.Key.OcadId));
+                xmloutput.WriteStartElement(pair.Value.IsOwnColor ? "own-color" : "iof-color");
+                if (!pair.Value.IsOwnColor) {
+                    foreach (IofColorPart part in pair.Value.IofColor.Parts) {
+                        xmloutput.WriteStartElement("base-color");
+                        xmloutput.WriteAttributeString("name", part.BaseColor.Name);
+                        xmloutput.WriteAttributeString("percentage", XmlConvert.ToString(part.Percentage));
+                        xmloutput.WriteEndElement();
+                    }
+                }
+                xmloutput.WriteEndElement();
+                xmloutput.WriteEndElement();
+            }
+            xmloutput.WriteEndElement();
+        }
+
+        // Read the element map-color-identification that the input is on (WriteMapColorIdentification), and move past it.
+        // xmlinput: the input.
+        private static MapColorIdentification ReadMapColorIdentification(XmlInput xmlinput)
+        {
+            Dictionary<PaletteColorKey, MapColorAnswer> answers = new Dictionary<PaletteColorKey, MapColorAnswer>();
+            bool first = true;
+            while (xmlinput.FindSubElement(first, "color")) {
+                first = false;
+                PaletteColorKey key = new PaletteColorKey(xmlinput.GetAttributeString("name", ""), (short)xmlinput.GetAttributeInt("ocad-id"));
+                bool firstAnswer = true;
+                while (xmlinput.FindSubElement(firstAnswer, "iof-color", "own-color")) {
+                    firstAnswer = false;
+                    if (xmlinput.Name == "iof-color") {
+                        answers[key] = new MapColorAnswer(ReadIofColor(xmlinput));
+                    }
+                    else {
+                        answers[key] = MapColorAnswer.OwnColor;
+                        xmlinput.Skip();
+                    }
+                }
+            }
+            return new MapColorIdentification(answers);
+        }
+
+        // Read the element iof-color that the input is on (WriteMapColorIdentification), and move past it.
+        // xmlinput: the input.
+        private static IofColor ReadIofColor(XmlInput xmlinput)
+        {
+            List<IofColorPart> parts = new List<IofColorPart>();
+            bool first = true;
+            while (xmlinput.FindSubElement(first, "base-color")) {
+                first = false;
+                string name = xmlinput.GetAttributeString("name");
+                int percentage = xmlinput.GetAttributeInt("percentage");
+                Colorant baseColor = Colorant.IofBaseColors.FirstOrDefault(candidate => candidate.Name == name);
+                if (baseColor == null || percentage < 1 || percentage > 100 || parts.Exists(part => part.BaseColor == baseColor))
+                    xmlinput.BadXml("Bad base color '{0}' {1} % of an IOF color", name, percentage);
+                parts.Add(new IofColorPart(baseColor, percentage));
+                xmlinput.Skip();
+            }
+            return new IofColor(parts);
         }
 
         // The text of a spot function in the course file.

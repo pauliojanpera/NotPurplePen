@@ -511,6 +511,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Identify Map Colors.
+        /// </summary>
+        public static string IdentifyMapColors {
+            get {
+                return ResourceManager.GetString("IdentifyMapColors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Ignore Missing Fonts.
         /// </summary>
         public static string IgnoreMissingFonts {
