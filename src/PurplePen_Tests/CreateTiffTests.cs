@@ -568,7 +568,8 @@ namespace PurplePen.Tests
             string fileName = Path.Combine(settings.outputDirectory, "Course 2.tif");
             File.Delete(fileName);
 
-            string note = ExportBitmap.DescribeTooLargeTiff(controller.GetCurrentPrintAreaRectangle(Designator(2)), DeviceProfile.Default, 1, true);
+            float scaleRatio = CourseView.CreatePrintingCourseView(controller.GetEventDB(), Designator(2)).ScaleRatio;
+            string note = ExportBitmap.DescribeTooLargeTiff(controller.GetCurrentPrintAreaRectangle(Designator(2)), DeviceProfile.Default, scaleRatio, true);
             StringAssert.Contains(note, "at most 9984 × 9472 samples, and this page needs 1020");
             StringAssert.Contains(note, "Make the print area smaller.");
             Assert.IsFalse(note.Contains("Turn it to portrait"));

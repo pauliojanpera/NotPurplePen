@@ -25,6 +25,9 @@ namespace PurplePenViewModels.Tests
     [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
     public class PrintAndExportDialogViewModelTests
     {
+        // An end product of the user, whose pages are not those that an end product has at first.
+        private static readonly MapPresentation eveningMap = MapPresentation.PublishedPdf with { Id = null, Name = "Evening map", HasMapExchangesOnOneMap = true, CropsLargePrintArea = false };
+
         private OpenEvent openEvent = null!;
         private PrintAndExportEventChoices eventChoices = null!;
 
@@ -42,7 +45,7 @@ namespace PurplePenViewModels.Tests
             openEvent.Dispose();
         }
 
-        /// <summary>Forgets what the other tests chose, wrote and asked.</summary>
+        /// <summary>Forgets what the other tests chose, wrote and asked, and shows an end product that each route but that of the TIFF can draw.</summary>
         [SetUp]
         public void Initialize()
         {
@@ -51,6 +54,7 @@ namespace PurplePenViewModels.Tests
             openEvent.Messages.Clear();
             openEvent.Answer = null;
             openEvent.Printing = new StandInPrinting(printUsingPdf: true);
+            openEvent.Show(MapPresentation.PublishedPdf);
             eventChoices = new PrintAndExportEventChoices(openEvent.Controller.GetEventDB());
         }
 
@@ -108,13 +112,34 @@ namespace PurplePenViewModels.Tests
             Assert.That((dialog.Content, dialog.Route.Destination.Id), Is.EqualTo((PrintContent.Descriptions, "file:pdf")));
         }
 
-        /// <summary>The command of the images opens the dialog with the kind of image that the user exported last.</summary>
+        /// <summary>The command of the images opens the dialog with the kind of image that can have the end product.</summary>
         [Test]
-        public void ImagesOpenWithTheLastKindOfImage()
+        public void ImagesOpenWithTheKindOfImageOfTheEndProduct()
         {
-            Remember(PrintContent.Courses, "file:separated-tiff");
-            Remember(PrintContent.Courses, "file:pdf");
-            Assert.That(OpenDialog(PrintAndExportStart.CourseImages).Route.Id, Is.EqualTo("separated-tiff-file"));
+            foreach ((MapPresentation presentation, string route) in new[] { (MapPresentation.ScreenedLaserPrinting, "separated-tiff-file"), (MapPresentation.PublishedImage, "image-file") }) {
+                openEvent.Show(presentation);
+                PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CourseImages);
+                Assert.That((dialog.Route.Id, dialog.SelectedTab), Is.EqualTo((route, dialog.ContentTab)));
+            }
+        }
+
+        /// <summary>
+        /// When no destination of a command can have the end product that the map view shows, the dialog opens on the destinations, which tell
+        /// why, with one that can have it. The user can select neither that destination nor its preset.
+        /// </summary>
+        [Test]
+        public void CommandWhoseDestinationCannotHaveTheEndProductOpensTheDestinations()
+        {
+            openEvent.Show(MapPresentation.ScreenedLaserPrinting);
+            foreach (PrintAndExportStart start in new[] { PrintAndExportStart.CoursePdf, PrintAndExportStart.PrintCourses }) {
+                PrintAndExportDialogViewModel dialog = OpenDialog(start);
+                Assert.That((dialog.Route.Id, dialog.SelectedTab), Is.EqualTo(("separated-tiff-file", dialog.DestinationTab)));
+                PrintAndExportOption[] options = dialog.DestinationTab.Printers.Concat(dialog.DestinationTab.PageFiles).ToArray();
+                Assert.That(options.Where(option => option.IsAvailable).Select(option => option.Name.Key), Is.EqualTo(new[] { "PrintAndExport_destination_SeparatedTiff" }));
+                Assert.That(options.Where(option => !option.IsAvailable).Select(option => option.Obstacle), Is.All.EqualTo(TextReference.Literal(MiscText.RouteTakesNoReducedEndProduct)));
+                Assert.That(dialog.DestinationTab.DataFiles.Select(option => option.IsAvailable), Is.All.True, "the course data has no end product");
+            }
+            Assert.That(OpenDialog(PrintAndExportStart.PrintDescriptions).Route.Destination.Id, Is.EqualTo("printer"), "the descriptions have no end product");
         }
 
         /// <summary>On a platform that has no printing, the commands that print open the dialog with a PDF.</summary>
@@ -131,7 +156,6 @@ namespace PurplePenViewModels.Tests
         {
             PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CourseSvg);
             dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
-            dialog.ContentTab.BaseMapIndex = 1;
             dialog.FilesTab.FileNamePrefix = "p";
             dialog.FormatTab.SvgIsCompressed = true;
             await dialog.RunCommand.ExecuteAsync(null);
@@ -143,7 +167,6 @@ namespace PurplePenViewModels.Tests
             eventChoices = new PrintAndExportEventChoices(openEvent.Controller.GetEventDB());
             dialog = OpenDialog(null);
             Assert.That(dialog.Route.Id, Is.EqualTo("svg-file"));
-            Assert.That(dialog.ContentTab.BaseMapIndex, Is.EqualTo(1));
             Assert.That(dialog.FilesTab.FileNamePrefix, Is.EqualTo("p"));
             Assert.That(dialog.FormatTab.SvgIsCompressed, Is.True);
             Assert.That(dialog.Courses.CourseIds, Has.Length.EqualTo(4));
@@ -218,11 +241,11 @@ namespace PurplePenViewModels.Tests
         /// <param name="content">The content.</param>
         /// <param name="destination">The destination.</param>
         /// <param name="tabs">The names of the tabs.</param>
-        [TestCase(PrintContent.Courses, "printer", "content destination route color page job")]
-        [TestCase(PrintContent.Courses, "file:pdf", "content destination route color page files format")]
-        [TestCase(PrintContent.Courses, "file:svg", "content destination route color page files format")]
-        [TestCase(PrintContent.Courses, "file:separated-tiff", "content destination route color depthReduction page files format")]
-        [TestCase(PrintContent.Courses, "file:image", "content destination route color page files format")]
+        [TestCase(PrintContent.Courses, "printer", "content destination route job")]
+        [TestCase(PrintContent.Courses, "file:pdf", "content destination route files format")]
+        [TestCase(PrintContent.Courses, "file:svg", "content destination route files format")]
+        [TestCase(PrintContent.Courses, "file:separated-tiff", "content destination route files format")]
+        [TestCase(PrintContent.Courses, "file:image", "content destination route files format")]
         [TestCase(PrintContent.Courses, "file:map-file", "content destination route files format")]
         [TestCase(PrintContent.Courses, "file:iof-xml", "content destination route files format")]
         [TestCase(PrintContent.Courses, "file:gpx", "content destination route files format")]
@@ -234,6 +257,8 @@ namespace PurplePenViewModels.Tests
         [TestCase(PrintContent.PunchCards, "file:pdf", "content destination route page files")]
         public void RouteShowsTheTabsOfItsSettings(PrintContent content, string destination, string tabs)
         {
+            if (destination == "file:separated-tiff")
+                openEvent.Show(MapPresentation.ScreenedLaserPrinting);
             PrintAndExportDialogViewModel dialog = OpenDialog(null);
             Select(dialog, content, destination);
             Assert.That(DescribeTabs(dialog, tab => tab.HasChoices), Is.EqualTo(tabs));
@@ -272,14 +297,14 @@ namespace PurplePenViewModels.Tests
             PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CoursePdf);
             dialog.NextCommand.Execute(null);
             dialog.DestinationTab.PageFiles.Single(option => option.Name.Key!.EndsWith("Image")).IsSelected = true;
-            Assert.That(DescribeTabs(dialog, tab => tab.HasUnseenChange), Is.EqualTo("route color page files format"));
+            Assert.That(DescribeTabs(dialog, tab => tab.HasUnseenChange), Is.EqualTo("route files format"));
 
             dialog.NextCommand.Execute(null);
-            Assert.That(DescribeTabs(dialog, tab => tab.HasUnseenChange), Is.EqualTo("color page files format"));
+            Assert.That(DescribeTabs(dialog, tab => tab.HasUnseenChange), Is.EqualTo("files format"));
 
-            dialog.SelectedTabIndex = dialog.Tabs.ToList().IndexOf(dialog.PageTab);
-            dialog.PageTab.AutoRotate = true;
-            Assert.That(DescribeTabs(dialog, tab => tab.HasUnseenChange), Is.EqualTo("color files format"));
+            dialog.SelectedTabIndex = dialog.Tabs.ToList().IndexOf(dialog.FilesTab);
+            dialog.FilesTab.Subfolder = "maps";
+            Assert.That(DescribeTabs(dialog, tab => tab.HasUnseenChange), Is.EqualTo("format"));
         }
 
         /// <summary>A route keeps its settings while the user tries another one.</summary>
@@ -294,45 +319,74 @@ namespace PurplePenViewModels.Tests
             Assert.That(dialog.JobTab.Copies, Is.EqualTo(3));
         }
 
-        /// <summary>The dialog of the appearance changes the event, and the tab of the colors shows the change.</summary>
+        /// <summary>
+        /// The tab of the content names the end product and tells what it makes of the pages, which the map view does not show: the parts of a
+        /// course on one map, a print area that is larger than the paper, and a wide page. A route that draws no end product names none.
+        /// </summary>
         [Test]
-        public async Task ColorTabShowsTheColorsOfTheEvent()
+        public void ContentTabTellsTheEndProduct()
         {
-            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CoursePdf, () => {
-                CourseAppearance appearance = openEvent.Controller.GetCourseAppearance();
-                appearance.overprintMode = OverprintMode.Multiply;
-                openEvent.Controller.SetCourseAppearance(appearance);
-                return Task.CompletedTask;
-            });
-            string? effect = dialog.ColorTab.OverprintEffect.Key;
-            await dialog.CustomizeAppearanceCommand.ExecuteAsync(null);
+            openEvent.Show(MapPresentation.PublishedImage);
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CourseImages);
+            Assert.That(dialog.ContentTab.PresentationName, Is.EqualTo(new TextReference("EndProduct_published-image")));
+            Assert.That(dialog.ContentTab.Summary.Last(), Is.EqualTo(new TextReference("EndProduct_published-image")));
+            Assert.That(dialog.ContentTab.PresentationPages.ToString(), Is.EqualTo("PrintAndExport_turnedPage"), "the page of an image is the print area");
+            dialog.SelectDestination(PrintDestination.Printer);
+            Assert.That(dialog.ContentTab.PresentationPages.ToString(), Is.EqualTo("PrintAndExport_croppedPrintArea · PrintAndExport_turnedPage"));
 
-            Assert.That(dialog.ColorTab.OverprintEffect.Key, Is.EqualTo("CourseAppearanceDialog_comboBoxOverprintMode_Items3").And.Not.EqualTo(effect));
-            openEvent.Controller.Undo();
+            openEvent.Show(eveningMap);
+            dialog = OpenDialog(PrintAndExportStart.CoursePdf);
+            Assert.That(dialog.ContentTab.PresentationName, Is.EqualTo(TextReference.Literal("Evening map")));
+            Assert.That(dialog.ContentTab.PresentationPages.ToString(), Is.EqualTo("MapPresentationDialog_mapExchangesCheckBox_Text · PrintAndExport_dividedPrintArea"));
+
+            foreach (PrintAndExportStart start in new[] { PrintAndExportStart.IofXml, PrintAndExportStart.DescriptionPdf }) {
+                dialog = OpenDialog(start);
+                Assert.That((dialog.ContentTab.HasPresentation, dialog.CreateRequest().Presentation), Is.EqualTo((false, (MapPresentation?)null)));
+                Assert.That(dialog.ContentTab.PresentationPages, Is.EqualTo(TextReference.Line(Array.Empty<TextReference>())));
+            }
         }
 
-        /// <summary>
-        /// The tab of the colors has a choice of the color model for a PDF and an SVG, and tells the colors of the other routes. The color
-        /// model that the settings of an earlier version have for a print or an image has no effect.
-        /// </summary>
-        /// <param name="destination">The destination.</param>
-        /// <param name="info">The text that tells the colors, or null for a route with a choice.</param>
-        /// <param name="summary">The text of the tab in the list of the tabs.</param>
-        [TestCase("printer", "PrintAndExport_paperColorInfo", "PrintAndExport_paperColors")]
-        [TestCase("file:image", "PrintAndExport_paperColorInfo", "PrintAndExport_paperColors")]
-        [TestCase("file:separated-tiff", "PrintAndExport_cmykInfo", "CreatePdfCourses_comboBoxColorModel_Items1")]
-        [TestCase("file:pdf", null, "CreatePdfCourses_comboBoxColorModel_Items")]
-        [TestCase("file:svg", null, "CreatePdfCourses_comboBoxColorModel_Items")]
-        public void ColorTabTellsTheColorsOfTheRoute(string destination, string? info, string summary)
+        /// <summary>The button names the end product that goes out, with the changes that the map view shows, and only its action when there is none.</summary>
+        [Test]
+        public void ButtonNamesTheEndProduct()
         {
-            Remember(PrintContent.Courses, destination, ColorModel.RGB);
+            TextReference print = new TextReference("PrintCourses_okButton_Text"), export = new TextReference("PrintAndExport_exportButton");
+            openEvent.Show(MapPresentation.PlatePrinting);
+            Assert.That(OpenDialog(PrintAndExportStart.PrintCourses).RunName, Is.EqualTo(new TextReference("PrintAndExport_nameOf", print, new TextReference("EndProduct_plate-printing"))));
+
+            openEvent.Show(eveningMap with { HasBaseMap = false });
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CourseSvg);
+            Assert.That(dialog.RunName, Is.EqualTo(new TextReference("PrintAndExport_nameOf", export, TextReference.Literal("Evening map"))));
+            Assert.That(dialog.CreateRequest().Presentation, Is.EqualTo(eveningMap with { HasBaseMap = false }));
+            dialog.SelectDestination(PrintDestination.OfFiles(PrintFormat.Kml));
+            Assert.That(dialog.RunName, Is.EqualTo(export));
+            dialog.SelectContent(PrintContent.PunchCards);
+            Assert.That(dialog.RunName, Is.EqualTo(print));
+        }
+
+        /// <summary>The bottom row tells who draws the pages and makes the dots, and the colors and the samples that the destination gets.</summary>
+        /// <param name="route">The route.</param>
+        /// <param name="content">The content.</param>
+        /// <param name="endProduct">The identifier of the end product that the map view shows.</param>
+        /// <param name="effects">The texts of the bottom row.</param>
+        [TestCase("system-raster", PrintContent.Courses, "display", "ApplicationDraws DriverReducesDepth Rgb")]
+        [TestCase("system-raster", PrintContent.Courses, "plate-printing", "ApplicationDraws DriverReducesDepth PrintInRgb")]
+        [TestCase("image-file", PrintContent.Courses, "display", "ApplicationDraws Rgb 200×200")]
+        [TestCase("image-file", PrintContent.Courses, "published-image", "ApplicationDraws PrintInRgb 200×200")]
+        [TestCase("pdf-file", PrintContent.Courses, "display", "ReaderDraws Rgb")]
+        [TestCase("pdf-file", PrintContent.Courses, "published-pdf", "ReaderDraws Cmyk")]
+        [TestCase("svg-file", PrintContent.Courses, "display", "ReaderDraws Rgb")]
+        [TestCase("svg-file", PrintContent.Courses, "published-pdf", "ReaderDraws CmykAndRgb")]
+        [TestCase("separated-tiff-file", PrintContent.Courses, "screened-laser-printing", "ApplicationDraws MethodsApply Cmyk 1200×600")]
+        [TestCase("kml-file", PrintContent.Courses, "display", "Data")]
+        [TestCase("system-raster", PrintContent.Descriptions, "display", "ApplicationDraws DriverReducesDepth PrintInRgb")]
+        [TestCase("pdf-file", PrintContent.Descriptions, "published-pdf", "ReaderDraws Rgb")]
+        public void BottomRowTellsWhatTheRouteDoes(string route, PrintContent content, string endProduct, string effects)
+        {
+            openEvent.Show(OpenEvent.Presentations.All.Single(presentation => presentation.Id == endProduct));
             PrintAndExportDialogViewModel dialog = OpenDialog(null);
-            Assert.That(dialog.Route.Destination.Id, Is.EqualTo(destination));
-            Assert.That(dialog.ColorTab.HasColorModelChoice, Is.EqualTo(info == null));
-            if (info != null)
-                Assert.That(dialog.ColorTab.PageColorInfo.Key, Is.EqualTo(info));
-            Assert.That(dialog.ColorTab.Summary.Single().Key, Is.EqualTo(summary));
-            Assert.That(dialog.CreateRequest().RouteSettings.ColorModel, Is.EqualTo((info == null) ? ColorModel.RGB : (ColorModel?)null));
+            Select(dialog, content, openEvent.CreateRunner().FindRoutes(content).Single(candidate => candidate.Id == route).Destination.Id);
+            Assert.That(string.Join(" ", dialog.Effects.Select(effect => (effect.Key == "PrintAndExport_samples") ? string.Join("×", effect.Arguments) : effect.Key!.Replace("PrintAndExport_effect_", ""))), Is.EqualTo(effects));
         }
 
         /// <summary>A resolution that is no number gives the default resolution.</summary>
@@ -466,25 +520,30 @@ namespace PurplePenViewModels.Tests
             Assert.That(File.ReadAllText(file), Does.Contain("CourseData"));
         }
 
-        /// <summary>The dialog asks about objects that are not drawn before it draws the map, and not for a file without the map.</summary>
+        /// <summary>
+        /// The dialog asks about objects that are not drawn before it draws the map, and neither for a file without the map nor for an end product
+        /// without the base map.
+        /// </summary>
         [Test]
         public async Task MapIsConfirmedWhenItIsDrawn()
         {
             int questions = 0;
-            PrintAndExportDialogViewModel dialog = new PrintAndExportDialogViewModel(openEvent.Controller, null, openEvent.Printing, new PrintAndExportMemory(), PrintAndExportPresets.ReadFrom(new UserSettings()), eventChoices, PrintAndExportStart.PrintCourses) {
-                ConfirmMapAsync = () => {
-                    ++questions;
-                    return Task.FromResult(false);
-                },
+            Func<Task<bool>> declineMapAsync = () => {
+                ++questions;
+                return Task.FromResult(false);
             };
+            PrintAndExportDialogViewModel dialog = openEvent.OpenDialog(PrintAndExportStart.PrintCourses, eventChoices, declineMapAsync);
             await dialog.RunCommand.ExecuteAsync(null);
             Assert.That(questions, Is.EqualTo(1));
             Assert.That(openEvent.Printing!.Jobs, Is.Empty);
 
             dialog.SelectDestination(PrintDestination.OfFiles(PrintFormat.IofXml));
             await dialog.RunCommand.ExecuteAsync(null);
-            Assert.That(questions, Is.EqualTo(1));
             Assert.That(Path.Combine(openEvent.Folder, "GRC.xml"), Does.Exist);
+            openEvent.Show(MapPresentation.PublishedPdf with { HasBaseMap = false });
+            await openEvent.OpenDialog(PrintAndExportStart.PrintCourses, eventChoices, declineMapAsync).RunCommand.ExecuteAsync(null);
+            Assert.That(openEvent.Printing.Jobs, Has.Count.EqualTo(1));
+            Assert.That(questions, Is.EqualTo(1));
         }
 
         /// <summary>The preview shows the pages of the request.</summary>
@@ -507,8 +566,8 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The preview converts the colors as the output does: a print as the paper, and a PDF as its color model, which is RGB for a
-        /// content without the choice of one.
+        /// The preview converts the colors as the output does: as the medium of the end product, and without an end product a print as the paper
+        /// and a PDF as the display.
         /// </summary>
         [Test]
         public async Task PreviewConvertsTheColorsAsTheOutput()
@@ -518,22 +577,23 @@ namespace PurplePenViewModels.Tests
                 colorConverter = ((PrintPreviewDialogViewModel)preview).ColorConverter;
                 return Task.FromResult(true);
             };
-            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CoursePdf);
-            dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
-            foreach (ColorModel colorModel in Enum.GetValues<ColorModel>()) {
-                dialog.ColorTab.ColorModelIndex = (int)colorModel;
+            foreach ((MapPresentation presentation, IColorConverter expected) in new (MapPresentation, IColorConverter)[] { (MapPresentation.Display, DisplayColorConverter.Instance), (MapPresentation.PublishedPdf, PaperColorConverter.Instance) }) {
+                openEvent.Show(presentation);
+                await AssertPreviewHasColorsAsync(PrintAndExportStart.PrintCourses, expected);
+                await AssertPreviewHasColorsAsync(PrintAndExportStart.CoursePdf, expected);
+                await AssertPreviewHasColorsAsync(PrintAndExportStart.PrintDescriptions, PaperColorConverter.Instance);
+                await AssertPreviewHasColorsAsync(PrintAndExportStart.PrintPunchCards, PaperColorConverter.Instance);
+                await AssertPreviewHasColorsAsync(PrintAndExportStart.DescriptionPdf, DisplayColorConverter.Instance);
+                await AssertPreviewHasColorsAsync(PrintAndExportStart.PunchCardPdf, DisplayColorConverter.Instance);
+            }
+
+            async Task AssertPreviewHasColorsAsync(PrintAndExportStart start, IColorConverter expected)
+            {
+                PrintAndExportDialogViewModel dialog = OpenDialog(start);
+                dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
+                colorConverter = null;
                 await dialog.PreviewCommand.ExecuteAsync(null);
-                Assert.That(colorConverter, Is.SameAs(colorModel.GetColorConverter()));
-            }
-            foreach (PrintAndExportStart start in new[] { PrintAndExportStart.PrintCourses, PrintAndExportStart.PrintDescriptions, PrintAndExportStart.PrintPunchCards }) {
-                colorConverter = null;
-                await OpenDialog(start).PreviewCommand.ExecuteAsync(null);
-                Assert.That(colorConverter, Is.SameAs(PaperColorConverter.Instance));
-            }
-            foreach (PrintAndExportStart start in new[] { PrintAndExportStart.DescriptionPdf, PrintAndExportStart.PunchCardPdf }) {
-                colorConverter = null;
-                await OpenDialog(start).PreviewCommand.ExecuteAsync(null);
-                Assert.That(colorConverter, Is.SameAs(DisplayColorConverter.Instance));
+                Assert.That(colorConverter, Is.SameAs(expected));
             }
         }
 
@@ -548,13 +608,11 @@ namespace PurplePenViewModels.Tests
         {
             Dictionary<string, string> english = ReadTexts("UIText.resx"), finnish = ReadTexts("UIText.fi.resx");
             HashSet<TextReference> texts = new HashSet<TextReference>();
-            foreach (StandInPrinting printing in new[] { new StandInPrinting(true), new StandInPrinting(false) }) {
-                openEvent.Printing = printing;
-                PrintAndExportDialogViewModel dialog = OpenDialog(null);
-                foreach ((PrintContent content, string destination) in RouteTemplate.All.Where(template => template.DestinationKind == PrintDestinationKind.File).Select(template => (template.Content, PrintDestination.OfFiles(template.Format).Id)).Append((PrintContent.Courses, "printer"))) {
-                    Select(dialog, content, destination);
+            foreach (bool printUsingPdf in new[] { true, false }) {
+                PrintAndExportDialogViewModel dialog;
+                foreach (RouteCase route in RouteCase.All.Where(route => route.PrintUsingPdf == printUsingPdf || route.Files.Count > 0)) {
+                    dialog = route.OpenDialog(openEvent, null);
                     AddTexts(dialog, texts);
-                    dialog.PageTab.AutoRotate = true;
                     dialog.JobTab.Copies = 2;
                     dialog.FilesTab.IsMapFileFolder = true;
                     dialog.FilesTab.Subfolder = "new";
@@ -564,6 +622,8 @@ namespace PurplePenViewModels.Tests
                     AddTexts(dialog, texts);
                 }
 
+                openEvent.Show(eveningMap);
+                AddTexts(OpenDialog(PrintAndExportStart.CoursePdf), texts);
                 dialog = OpenDialog(PrintAndExportStart.Publish);
                 AddTexts(dialog, texts);
                 dialog.FilesTab.OtherFolder = "missing";
@@ -573,7 +633,7 @@ namespace PurplePenViewModels.Tests
             }
 
             texts.UnionWith(texts.SelectMany(text => text.Arguments).OfType<TextReference>().ToArray());
-            Assert.That(texts, Has.Count.GreaterThan(60));
+            Assert.That(texts, Has.Count.GreaterThan(70));
             foreach (TextReference text in texts.Where(text => text.Key != null)) {
                 foreach (Dictionary<string, string> language in new[] { english, finnish }) {
                     Assert.That(language, Does.ContainKey(text.Key!));
@@ -596,8 +656,7 @@ namespace PurplePenViewModels.Tests
             }
             texts.UnionWith(dialog.DestinationTab.Presets.Select(preset => preset.OutputNames).Append(dialog.DestinationTab.DeletePresetName));
             texts.UnionWith(dialog.DestinationTab.Presets.SelectMany(preset => preset.Outputs).Select(output => output.Name));
-            texts.UnionWith(new[] { dialog.ColorTab.PageColorInfo, dialog.ColorTab.OverprintEffect, dialog.DepthReductionTab.Samples });
-            texts.UnionWith(new[] { dialog.FilesTab.EventSubfolderChoice, dialog.FilesTab.FolderPath });
+            texts.UnionWith(new[] { dialog.ContentTab.PresentationName, dialog.ContentTab.PresentationPages, dialog.FilesTab.EventSubfolderChoice, dialog.FilesTab.FolderPath });
         }
 
         private static Dictionary<string, string> ReadTexts(string file)
@@ -609,27 +668,20 @@ namespace PurplePenViewModels.Tests
 
         // Opens the dialog with the last choices in the user settings.
         // start: the start, or null for the last use.
-        // customizeAppearanceAsync: shows the dialog of the appearance.
-        private PrintAndExportDialogViewModel OpenDialog(PrintAndExportStart? start, Func<Task>? customizeAppearanceAsync = null)
+        private PrintAndExportDialogViewModel OpenDialog(PrintAndExportStart? start)
         {
-            return new PrintAndExportDialogViewModel(openEvent.Controller, new SymbolDB(Util.GetFileInAppDirectory("symbols.xml")), openEvent.Printing,
-                                                     PrintAndExportMemory.ReadFrom(UserSettings.Current), PrintAndExportPresets.ReadFrom(UserSettings.Current), eventChoices, start) {
-                CustomizeAppearanceAsync = customizeAppearanceAsync,
-            };
+            return openEvent.OpenDialog(start, eventChoices);
         }
 
         // Writes a use of a route into the user settings.
         // content: the content.
         // destination: the destination.
-        // colorModel: the color model of the use, or null for that of the dialog.
-        private void Remember(PrintContent content, string destination, ColorModel? colorModel = null)
+        private void Remember(PrintContent content, string destination)
         {
             PrintAndExportDialogViewModel dialog = OpenDialog(null);
             Select(dialog, content, destination);
-            PrintAndExportRequest request = dialog.CreateRequest();
-            request.RouteSettings.ColorModel = colorModel ?? request.RouteSettings.ColorModel;
             PrintAndExportMemory memory = PrintAndExportMemory.ReadFrom(UserSettings.Current);
-            memory.Remember(request);
+            memory.Remember(dialog.CreateRequest());
             memory.WriteTo(UserSettings.Current);
         }
 

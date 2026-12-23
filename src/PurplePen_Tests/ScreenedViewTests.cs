@@ -87,6 +87,64 @@ namespace PurplePen.Tests
             Assert.IsTrue(inked.All(count => count > 0), "the area has bits of each colorant");
         }
 
+        // The image export makes the TIFF of an end product for the target device that it gets, with the bits that the map view shows of
+        // the end product for the same device: also with another resolution than that of the print queue, with a colorant alone, without
+        // the base map and without the control descriptions.
+        [TestMethod]
+        [DataRow(1200, 600, false, true, true)]
+        [DataRow(600, 600, false, true, true)]
+        [DataRow(600, 1200, true, true, true)]
+        [DataRow(600, 300, false, false, true)]
+        [DataRow(600, 300, false, true, false)]
+        public void ExportHasTheBitsOfTheViewOfTheTargetDevice(int samplesPerInchAcross, int samplesPerInchDown, bool isBlackOnly, bool hasBaseMap, bool hasControlDescriptions)
+        {
+            const int width = 200, height = 150, magnification = 3;
+            DeviceProfile device = new DeviceProfile("Device", samplesPerInchAcross, samplesPerInchDown, isBlackOnly ? new[] { Colorant.Black } : Colorant.ProcessColorants);
+            MapPresentation presentation = MakePresentation(false) with { HasBaseMap = hasBaseMap, HasControlDescriptions = hasControlDescriptions };
+            controller.ShowPresentation(presentation, device);
+            display.SetCourse(controller.GetCourseLayout());
+
+            BitmapCreationSettings settings = new BitmapCreationSettings {
+                CourseIds = new[] { CourseId(1) }, AllCourses = false, Presentation = presentation, ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Tiff, TargetDevice = device,
+                outputDirectory = Path.Combine(Path.GetTempPath(), "screened-view-" + Guid.NewGuid().ToString("N")),
+            };
+            Directory.CreateDirectory(settings.outputDirectory);
+            CreateTiffTests.ReadTiff tiff;
+            try {
+                Assert.IsTrue(controller.CreateBitmapFiles(settings));
+                tiff = CreateTiffTests.ReadTiff.Read(Directory.GetFiles(settings.outputDirectory).Single());
+            }
+            finally {
+                Directory.Delete(settings.outputDirectory, true);
+            }
+            CollectionAssert.AreEqual(new uint[] { (uint)samplesPerInchAcross, 1, (uint)samplesPerInchDown, 1 }, tiff.Fields[282].Concat(tiff.Fields[283]).ToArray());
+
+            // A magnified view of the samples in the middle of the page, which have the map and the course, and one of those beside the corner of
+            // the control descriptions. The pixel in the middle of each sample has the color of its bits.
+            ScreenedView view = display.Drawing.ScreenedView;
+            float across = 25.4F / samplesPerInchAcross * view.ScaleRatio, down = 25.4F / samplesPerInchDown * view.ScaleRatio;
+            PointF descriptions = controller.GetEventDB().AllSpecials.Single(special => special.kind == SpecialKind.Descriptions).locations[0];
+            Point corner = new Point((int)((descriptions.X - view.Page.Left) / across), (int)((view.Page.Bottom - descriptions.Y) / down));
+            Dictionary<string, int> inked = new Dictionary<string, int>();
+            foreach (Rectangle samples in new[] { new Rectangle(tiff.Width / 2, tiff.Height / 2, width, height), new Rectangle(corner.X, corner.Y, width, height) }) {
+                byte[] pixels = DrawView(new RectangleF(view.Page.Left + samples.Left * across, view.Page.Bottom - samples.Bottom * down, samples.Width * across, samples.Height * down), width * magnification, height * magnification);
+                string name = (samples.Location == corner) ? "descriptions" : "map";
+                inked[name] = 0;
+                for (int row = 0; row < height; ++row) {
+                    for (int column = 0; column < width; ++column) {
+                        float[] shares = Enumerable.Range(0, 4).Select(plane => tiff.IsInked(plane, samples.Left + column, samples.Top + row) ? 1F : 0F).ToArray();
+                        Color color = PaperColorConverter.Instance.ToColor(CmykColor.FromCmyk(shares[0], shares[1], shares[2], shares[3]));
+                        int at = 3 * ((row * magnification + 1) * width * magnification + column * magnification + 1);
+                        if (color.R != pixels[at] || color.G != pixels[at + 1] || color.B != pixels[at + 2])
+                            Assert.Fail($"sample ({column}, {row}) of the {name}: ({pixels[at]}, {pixels[at + 1]}, {pixels[at + 2]}), not {color}");
+                        inked[name] += shares.Count(share => share > 0);
+                    }
+                }
+            }
+            Assert.AreEqual(hasBaseMap, inked["map"] > 0, "the samples of the map");
+            Assert.IsTrue(inked["descriptions"] > 0 || !hasControlDescriptions, "the samples of the control descriptions");
+        }
+
         // The view leaves out the colorants that the display hides, and the others have the bits of the TIFF. The TIFF has the
         // bits of all the colorants, whatever the display hides. A hidden spot colorant changes nothing, as laser printing has
         // no spot colorants.

@@ -46,7 +46,6 @@ namespace PurplePenViewModels.Tests
         {
             PrintRoute[] routes = Enum.GetValues<PrintContent>().SelectMany(runner.FindRoutes).ToArray();
             ContentSettings contentSettings = new ContentSettings {
-                MapExchangesOnOneMap = true, BaseMap = false, ControlDescriptions = false,
                 DescriptionLayout = CorePrintingCountKind.DescriptionCount, DescriptionCount = 7, DescriptionLineSize = 5.5F, DescriptionKind = DescriptionKind.SymbolsAndText,
                 PunchBoxSize = 17.5F,
             };
@@ -74,7 +73,7 @@ namespace PurplePenViewModels.Tests
             memory.Remember(CreateRequest(route, new RouteSettings { MapFileFormat = new MapFileFormat(MapFileFormatKind.OpenMapper, OpenMapperSubKind.XMap, 9), Folder = OutputFolder.MapFile }));
             Assert.That(SaveAndRestart(memory).FindSettings(route).MapFileFormat, Is.EqualTo(new MapFileFormat(MapFileFormatKind.OpenMapper, OpenMapperSubKind.XMap, 9)));
 
-            JsonNode use = UserSettings.Current.PrintAndExport["Uses"]![0]!;
+            JsonNode use = UserSettings.Current.PrintAndExportMemory["Uses"]![0]!;
             Assert.That(use["Content"]!.GetValue<string>(), Is.EqualTo("courses"));
             Assert.That(use["Destination"]!.GetValue<string>(), Is.EqualTo("file:map-file"));
             Assert.That(use["Route"]!.GetValue<string>(), Is.EqualTo("map-file"));
@@ -126,13 +125,13 @@ namespace PurplePenViewModels.Tests
         [TestCase("null")]
         public void UnreadableMemoryIsEmpty(string memory)
         {
-            UserSettings.Current.PublishTargetFolder = "publish";
-            UserSettings.Current.PrintAndExport = JsonNode.Parse(memory);
+            UserSettings.Current.LiveloxSettings = "livelox";
+            UserSettings.Current.PrintAndExportMemory = JsonNode.Parse(memory);
             UserSettings.Current.Save();
             openEvent.RestartUserSettings();
 
             Assert.That(PrintAndExportMemory.ReadFrom(UserSettings.Current).Uses, Is.Empty);
-            Assert.That(UserSettings.Current.PublishTargetFolder, Is.EqualTo("publish"));
+            Assert.That(UserSettings.Current.LiveloxSettings, Is.EqualTo("livelox"));
         }
 
         private PrintRoute FindRoute(PrintContent content, string id)

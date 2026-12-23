@@ -52,31 +52,32 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// A palette color has the RGB value of its ink of the display in the map view of an end product on a display, and in the SVG and the
-        /// PDF in RGB with its preview. In the color model CMYK, the files have its CMYK value, which shows as the paper, also when the
-        /// map gives an ink of the display.
+        /// A palette color has the RGB value of its ink of the display in the map view of an end product on a display, and in its SVG and its
+        /// PDF with the preview. The files of a print in CMYK have its CMYK value, which shows as the paper, also when the map gives an ink of
+        /// the display.
         /// </summary>
-        /// <param name="colorModel">The color model of the exports.</param>
-        [TestCase(ColorModel.RGB)]
-        [TestCase(ColorModel.CMYK)]
-        public async Task PaletteColorHasTheRgbValueOfItsInkInTheViewAndTheExports(ColorModel colorModel)
+        /// <param name="isPaper">Whether the end product of the exports is a print in CMYK.</param>
+        [Test]
+        public async Task PaletteColorHasTheRgbValueOfItsInkInTheViewAndTheExports([Values] bool isPaper)
         {
+            MapPresentation presentation = isPaper ? MapPresentation.PublishedPdf : MapPresentation.Display;
             Assert.That(StripedMap.DrawInks(CreateView(MapPresentation.Display)), Is.EqualTo(inksOfDisplay));
 
             Color onPaper = PaperColorConverter.Instance.ToColor(StripedMap.CmykValueOfInks);
-            string? cmyk = (colorModel == ColorModel.CMYK) ? OutputColors.FormatCmyk(StripedMap.CmykValueOfInks) : null;
-            SKColor[] shown = (colorModel == ColorModel.CMYK) ? Enumerable.Repeat(new SKColor(onPaper.R, onPaper.G, onPaper.B), inksOfDisplay.Length).ToArray() : inksOfDisplay;
-            Assert.That(StripedMap.ReadInksOfSvg(XElement.Load(await ExportAsync("svg-file", colorModel)), MapFile), Is.EqualTo(shown.Select(color => (color, cmyk))), "the SVG");
+            string? cmyk = isPaper ? OutputColors.FormatCmyk(StripedMap.CmykValueOfInks) : null;
+            SKColor[] shown = isPaper ? Enumerable.Repeat(new SKColor(onPaper.R, onPaper.G, onPaper.B), inksOfDisplay.Length).ToArray() : inksOfDisplay;
+            Assert.That(StripedMap.ReadInksOfSvg(XElement.Load((await openEvent.RunAsync(openEvent.CreateRequest("svg-file", presentation))).Single()), MapFile), Is.EqualTo(shown.Select(color => (color, cmyk))), "the SVG");
 
-            string pdf = await ExportAsync("pdf-file", colorModel);
-            if (colorModel == ColorModel.CMYK)
+            PrintAndExportRequest pdfRequest = openEvent.CreateRequest("pdf-file", presentation);
+            string pdf = (await openEvent.RunAsync(pdfRequest)).Single();
+            if (isPaper)
                 Assert.That(OutputColors.ReadCmykOfPdf(pdf).First(), Is.EqualTo(cmyk), "the PDF, whose first paints are those of the map");
             else
                 Assert.That(OutputColors.ReadRgbOfPdf(pdf).Take(shown.Length), Is.EqualTo(shown), "the PDF, whose first paints are those of the map");
 
-            HashSet<SKColor> preview = DrawPreview(colorModel);
+            HashSet<SKColor> preview = openEvent.DrawPreview(pdfRequest).ToHashSet();
             Assert.That(shown.Where(color => !preview.Any(pixel => OutputColors.IsWithinALevel(pixel, color))), Is.Empty, "the preview of the PDF, which rounds the shares of the colorants");
-            Assert.That(preview.Contains(inksOfDisplay[0]), Is.EqualTo(colorModel == ColorModel.RGB), "the ink that the map gives in the preview of the PDF");
+            Assert.That(preview.Contains(inksOfDisplay[0]), Is.EqualTo(!isPaper), "the ink that the map gives in the preview of the PDF");
         }
 
         /// <summary>
@@ -157,46 +158,6 @@ namespace PurplePenViewModels.Tests
         private static Color[] GetShownColors(MapDisplay view)
         {
             return StripedMap.InkNames.Select(name => view.GetShownColor(view.GetMapColors().Single(color => color.Name == name))).ToArray();
-        }
-
-        // Creates a request to export a course.
-        // route: the identifier of the route.
-        // colorModel: the color model.
-        private PrintAndExportRequest CreateRequest(string route, ColorModel colorModel)
-        {
-            return new PrintAndExportRequest {
-                Content = PrintContent.Courses,
-                Courses = CourseSelection.Of(openEvent.Controller.GetEventDB(), new[] { openEvent.FindCourse("Course 1") }),
-                Destination = FindRoute(route).Destination.Id,
-                Route = route,
-                RouteSettings = new RouteSettings { ColorModel = colorModel },
-                CanOverwriteFiles = true,
-            };
-        }
-
-        private PrintRoute FindRoute(string id)
-        {
-            return openEvent.CreateRunner().FindRoutes(PrintContent.Courses).Single(route => route.Id == id);
-        }
-
-        // Exports a course, and returns the path of the file.
-        // route: the identifier of the route.
-        // colorModel: the color model.
-        private async Task<string> ExportAsync(string route, ColorModel colorModel)
-        {
-            PrintAndExportResult result = await openEvent.CreateRunner().RunAsync(CreateRequest(route, colorModel));
-            Assert.That(result.Error, Is.Null);
-            return result.Files.Single();
-        }
-
-        // Draws the preview of the PDF of a course as the preview dialog shows it, and returns its colors.
-        // colorModel: the color model of the PDF.
-        private HashSet<SKColor> DrawPreview(ColorModel colorModel)
-        {
-            using RecordingPrintTarget recording = new RecordingPrintTarget();
-            PrintAndExportRequest request = CreateRequest("pdf-file", colorModel);
-            Assert.That(openEvent.CreateRunner().DrawPreview(request, recording).Error, Is.Null);
-            return OutputColors.DrawPreview(recording, FindRoute("pdf-file").GetPreviewColorConverter(request.RouteSettings)).ToHashSet();
         }
     }
 }
