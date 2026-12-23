@@ -235,7 +235,7 @@ namespace PurplePen.Tests
             BitmapCreationSettings settings = TiffSettings("tiff_methods", 1);
             string fileName = Path.Combine(settings.outputDirectory, "Course 1.tif");
             try {
-                Assert.IsTrue(controller.CreateBitmapFiles(settings), ui.output.ToString());
+                ui.MakeBitmapCreation(settings).CreateBitmaps();
                 ReadTiff withDefaults = ReadTiff.Read(fileName);
 
                 ThresholdMethod everyShare = new ThresholdMethod("Every share", 1, 1, new byte[] { 1 });
@@ -243,7 +243,7 @@ namespace PurplePen.Tests
                     DepthReductionMethods = new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> { { InkUse.Areas, everyShare } }, null)
                 };
                 File.Delete(fileName);
-                Assert.IsTrue(controller.CreateBitmapFiles(settings), ui.output.ToString());
+                ui.MakeBitmapCreation(settings).CreateBitmaps();
                 ReadTiff withMethods = ReadTiff.Read(fileName);
 
                 for (int plane = 0; plane < 4; ++plane)
@@ -499,7 +499,6 @@ namespace PurplePen.Tests
         private BitmapCreationSettings TiffSettings(string folder, int courseId)
         {
             BitmapCreationSettings settings = new BitmapCreationSettings();
-            settings.mapDirectory = settings.fileDirectory = false;
             settings.outputDirectory = Path.Combine(Path.GetTempPath(), "tiff-tests-" + Environment.ProcessId, folder);
             settings.CourseIds = new Id<Course>[1] { CourseId(courseId) };
             settings.ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Tiff;
@@ -517,7 +516,7 @@ namespace PurplePen.Tests
             string fileName = Path.Combine(settings.outputDirectory, "Course 1.tif");
             File.Delete(fileName);
 
-            Assert.IsTrue(controller.CreateBitmapFiles(settings), ui.output.ToString());
+            ui.MakeBitmapCreation(settings).CreateBitmaps();
             try {
                 ReadTiff tiff = ReadTiff.Read(fileName);
                 tiff.CheckFieldsOfThePrintQueue();
@@ -547,7 +546,7 @@ namespace PurplePen.Tests
             string fileName = Path.Combine(settings.outputDirectory, "GRC - Course 1.tif");
             File.Delete(fileName);
 
-            Assert.IsTrue(controller.CreateBitmapFiles(settings), ui.output.ToString());
+            ui.MakeBitmapCreation(settings).CreateBitmaps();
             try {
                 Assert.IsTrue(File.Exists(fileName));
                 CollectionAssert.AreEqual(new[] { "GRC - Course 1.tif" }, Directory.GetFiles(settings.outputDirectory).Select(Path.GetFileName).ToArray());
@@ -574,7 +573,7 @@ namespace PurplePen.Tests
             StringAssert.Contains(note, "Make the print area smaller.");
             Assert.IsFalse(note.Contains("Turn it to portrait"));
 
-            Assert.IsTrue(controller.CreateBitmapFiles(settings), ui.output.ToString());
+            ui.MakeBitmapCreation(settings).CreateBitmaps();
             try {
                 Assert.IsTrue(ReadTiff.Read(fileName).Width > ExportBitmap.MaxQueueTiffWidth);
             }

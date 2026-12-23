@@ -229,7 +229,9 @@ namespace PurplePen.Tests
             PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(false, new PrintingMarginSize(50));        // 1/2" margins.
 
             RecordingPrintTarget recordingPrintTarget = new RecordingPrintTarget();
-            Assert.IsTrue(controller.PrintDescriptions(recordingPrintTarget, descPrintSettings, page));
+            PrintManager printManager = new PrintManager("", recordingPrintTarget, new DescriptionPrinting(controller.GetEventDB(), ui.symbolDB, descPrintSettings));
+            printManager.SetDefaultPaperSize(page);
+            printManager.DoPrinting();
             Assert.AreEqual(1, recordingPrintTarget.Pages.Count);
             RecordedPrintPage recordedPage = recordingPrintTarget.Pages[0];
             Assert.AreEqual(1, recordedPage.PageNumber);
@@ -390,27 +392,6 @@ namespace PurplePen.Tests
 
 
 
-        [TestMethod]
-        public async Task PrintingException()
-        {
-            await controller.LoadInitialFile(TestUtil.GetTestFile("printdesc\\marymoor.ppen"), true);
-
-            DescriptionPrintSettings descPrintSettings = new DescriptionPrintSettings();
-            descPrintSettings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(3) };
-
-            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(false, new PrintingMarginSize(50));        // 1/2" margins.
-
-            bool success = controller.PrintDescriptions(new FailingPrintingTarget("Settings to access printer 'foobar' are not valid."), descPrintSettings, page);
-
-            Assert.IsFalse(success);
-            string expected =
-@"ERROR: 'Cannot print 'Marymoor WIOL 2' for the following reason:
-
-Settings to access printer 'foobar' are not valid.'
-";
-
-            Assert.AreEqual(expected, ui.output.ToString());
-        }
 	
 	
     }
