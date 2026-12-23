@@ -152,27 +152,15 @@ namespace PurplePen.MapModel
         // color: the color.
         internal SKColor ConvertColor(PaintColor color)
         {
-            return ConvertColorAtFullIntensity(color.AtIntensity(intensity));
+            Color displayColor = color.AtIntensity(intensity).ToDisplayColor(colorConverter);
+            return new SKColor(displayColor.R, displayColor.G, displayColor.B, displayColor.A);
         }
 
-        // Convert a color with the color converter of the target, without its intensity.
-        // color: the color.
-        internal SKColor ConvertColorAtFullIntensity(PaintColor color)
+        // The colors of colorants on each other with the color converter of the target, without its intensity.
+        // colorants: the colorants, in the order in which the colors take their shares.
+        internal OverprintColors MakeOverprintColors(IReadOnlyList<Colorant> colorants)
         {
-            return ToSkColor(color.ToDisplayColor(colorConverter));
-        }
-
-        // The tint of a colorant with the color converter of the target, without its intensity (Colorant.GetTint).
-        // colorant: the colorant.
-        // share: the share of the colorant, from 0 to 255.
-        internal SKColor GetTint(Colorant colorant, byte share)
-        {
-            return ToSkColor(colorant.GetTint(share, colorConverter));
-        }
-
-        private static SKColor ToSkColor(Color color)
-        {
-            return new SKColor(color.R, color.G, color.B, color.A);
+            return OverprintColors.Create(colorants, colorConverter);
         }
 
         // Make a drawing of the target on another canvas, which the target draws on until the drawing ends: the encoding

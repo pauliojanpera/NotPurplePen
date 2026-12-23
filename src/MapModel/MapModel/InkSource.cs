@@ -10,6 +10,11 @@ namespace PurplePen.MapModel
         // The ink with which the drawing draws a palette color.
         // color: the palette color.
         Ink GetInk(SymColor color);
+
+        // Does a palette color erase the colorants below it that its ink has no component for? Without the knockout, they stay as
+        // they are.
+        // color: the palette color.
+        bool HasKnockout(SymColor color);
     }
 
     // The inks that the maps themselves give to their palette colors, of a coloring technique.
@@ -34,6 +39,12 @@ namespace PurplePen.MapModel
         public Ink GetInk(SymColor color)
         {
             return getInk(color);
+        }
+
+        // The knockout is that of the palette color.
+        public bool HasKnockout(SymColor color)
+        {
+            return color.Knockout;
         }
     }
 }

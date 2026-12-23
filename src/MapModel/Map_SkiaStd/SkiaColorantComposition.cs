@@ -2,6 +2,7 @@ using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 
@@ -18,22 +19,21 @@ namespace PurplePen.MapModel
     // opacity α and the blend mode B of the group, so the overlaps of the palette color do not get α twice: by the
     // alpha of the mask times α, the share s moves toward the share that B gives with the share S of the group in the
     // blending color space of the colorant. Normal gives S, Darken the larger of s and S, and Multiply the complement
-    // of the product of the complements, 1 − (1 − s)(1 − S). A palette color with the knockout erases the colorants
-    // that it has no component for: it moves their shares toward 0. What is drawn beside the palette stack is drawn
+    // of the product of the complements, 1 − (1 − s)(1 − S). A group with the knockout erases the colorants that its
+    // ink has no component for: it moves their shares toward 0. What is drawn beside the palette stack is drawn
     // offscreen, erases the colorants below it with its alpha and is drawn on the canvas; for a receiver of the colorant
     // separations, it gives the shares of cyan, magenta and yellow as the complements of its red, green and blue
-    // instead, and is not drawn on the canvas. When the composition ends, the shares of the process colorants in each
-    // pixel are converted together, as one CMYK color, with the color converter of the target, so that a palette color
-    // of the process colorants looks as in the rendering mode PaletteColorOrder, and each spot colorant gives the tint
-    // of its share, its CMYK appearance times the share; the product of the colors of each pixel is multiplied into the
-    // canvas. Only the visible colorants have colorant separations: the separation of one colorant does not depend on
-    // the others. The planes are written in bands of rows, in parallel, and a group writes only the pixels that its
-    // mask covers. When the settings name a receiver of the colorant separations (ColorantComposition.Receiver), the
-    // composition keeps the context layer too: in each pixel that a group covers, the number of its palette color and of
-    // the topmost use of its ink, and in each pixel that what is drawn beside the palette stack covers, none. The groups
-    // are then written without antialiasing, and the mask has the use of each pixel that the group covers
-    // (SkiaEncoding.WriteUses). When the composition ends, the receiver gets the colorant separations and the context layer
-    // in place of their composition into the canvas.
+    // instead, and is not drawn on the canvas. When the composition ends, the shares of the colorants in each pixel are
+    // converted together, with the color converter of the target (OverprintColors): the process colorants as one CMYK
+    // color, so that a palette color of the process colorants looks as in the rendering mode PaletteColorOrder, and the
+    // spot colorants over it. The color of each pixel is multiplied into the canvas. Only the visible colorants have
+    // colorant separations: the separation of one colorant does not depend on the others. The planes are written in bands
+    // of rows, in parallel, and a group writes only the pixels that its mask covers. When the settings name a receiver of
+    // the colorant separations (ColorantComposition.Receiver), the composition keeps the context layer too: in each pixel
+    // that a group covers, the number of its palette color and of the topmost use of its ink, and in each pixel that what
+    // is drawn beside the palette stack covers, none. The groups are then written without antialiasing, and the mask has
+    // the use of each pixel that the group covers (SkiaEncoding.WriteUses). When the composition ends, the receiver gets
+    // the colorant separations and the context layer in place of their composition into the canvas.
     internal sealed class SkiaColorantComposition : IDisposable
     {
         // The number of rows in a band of the planes, which one worker writes.
@@ -41,9 +41,6 @@ namespace PurplePen.MapModel
 
         // The margin around the bounds of what a group writes, in pixels, for the antialiasing.
         private const int MarginOfBounds = 2;
-
-        // A pixel of Rgba8888 that is opaque white: the color of a pixel without colorant.
-        private const uint White = 0xFFFFFFFFu;
 
         private readonly Skia_GraphicsTarget target;
         private readonly SkiaEncoding encoding;
@@ -95,7 +92,7 @@ namespace PurplePen.MapModel
 
         // Write the transparency group of a palette color into the colorant separations: its share of each visible
         // colorant that is its component, with its α and B, and the erasure of the other visible colorants with its α,
-        // when the palette color has the knockout. A group that changes no visible colorant is not written.
+        // when the group has the knockout. A group that changes no visible colorant is not written.
         // group: the transparency group, in the rendering mode Colorants.
         public void WriteGroup(TransparencyGroup group)
         {
@@ -109,7 +106,7 @@ namespace PurplePen.MapModel
                     steps.Add(new ColorantStep(GetSeparation(component.Colorant).Plane, group.BlendMode, component.Factor * intensity, group.Opacity));
             }
 
-            if (group.Color.Knockout) {
+            if (group.Knockout) {
                 foreach (ColorantSeparation separation in separations) {
                     if (!HasComponent(group, separation.Colorant))
                         steps.Add(new ColorantStep(separation.Plane, ColorBlendMode.Normal, 0, group.Opacity));
@@ -193,64 +190,38 @@ namespace PurplePen.MapModel
             }
         }
 
-        // Compose the colorants into the canvas: in each pixel, the shares of the visible process colorants converted
-        // together, as one CMYK color, with the color converter of the target and without its intensity, which the
-        // shares already have, times the tint of the share of each visible spot colorant, multiplied into the canvas. A
-        // pixel without colorants is white, and leaves the canvas as it is. Each worker keeps the colors that it
-        // converted, by the shares of the four process colorants, as the pixels of a map repeat few colors.
+        // Compose the colorants into the canvas: in each pixel, the color of the shares of the visible colorants on each
+        // other, with the color converter of the target and without its intensity, which the shares already have,
+        // multiplied into the canvas. A pixel without colorants is white, and leaves the canvas as it is.
         private void ComposeIntoCanvas()
         {
-
-            byte[][] processPlanes = new byte[Colorant.ProcessColorants.Count][];
-            bool hasProcessInk = false;
-            for (int i = 0; i < processPlanes.Length; ++i) {
-                ColorantSeparation separation;
-                if (separationsByColorant.TryGetValue(Colorant.ProcessColorants[i], out separation)) {
-                    processPlanes[i] = separation.Plane;
-                    hasProcessInk = true;
-                }
-            }
-
-            List<ColorantSeparation> spotSeparations = separations.FindAll(separation => !separation.Colorant.IsProcessColorant);
-            byte[][] spotPlanes = spotSeparations.ConvertAll(separation => separation.Plane).ToArray();
-            uint[][] spotTints = spotSeparations.ConvertAll(separation => GetTints(separation.Colorant)).ToArray();
-            if (!hasProcessInk && spotPlanes.Length == 0)
+            if (separations.Count == 0)
                 return;
+
+            byte[][] planes = separations.ConvertAll(separation => separation.Plane).ToArray();
+            OverprintColors colorsOfShares = target.MakeOverprintColors(separations.ConvertAll(separation => separation.Colorant));
 
             int width = bounds.Width, height = bounds.Height;
             using (SKBitmap colors = new SKBitmap(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Premul))) {
                 int colorRowBytes = colors.RowBytes;
                 int bands = (height + RowsOfBand - 1) / RowsOfBand;
-                Parallel.For(0, bands, () => new Dictionary<uint, uint>(), (band, state, converted) => {
+                Parallel.For(0, bands, band => {
                     Span<byte> colorPixels = colors.GetPixelSpan();
                     int top = band * RowsOfBand, bottom = Math.Min(height, top + RowsOfBand);
-                    uint lastShares = 0, lastColor = White;
+                    byte[] shares = new byte[planes.Length], changes = new byte[width];
                     for (int y = top; y < bottom; ++y) {
                         Span<uint> row = MemoryMarshal.Cast<byte, uint>(colorPixels.Slice(y * colorRowBytes, width * 4));
-                        int start = y * width;
-                        for (int x = 0; x < width; ++x) {
-                            uint processShares = 0;
-                            for (int i = 0; i < processPlanes.Length; ++i) {
-                                if (processPlanes[i] != null)
-                                    processShares |= (uint)processPlanes[i][start + x] << (8 * i);
-                            }
-
-                            if (processShares != lastShares) {
-                                lastColor = (processShares == 0) ? White : ConvertProcessShares(processShares, converted);
-                                lastShares = processShares;
-                            }
-
-                            uint color = lastColor;
-                            for (int i = 0; i < spotPlanes.Length; ++i) {
-                                byte share = spotPlanes[i][start + x];
-                                if (share != 0)
-                                    color = MultiplyColors(color, spotTints[i][share]);
-                            }
-                            row[x] = color;
+                        int start = y * width, end;
+                        FindChanges(planes, start, changes);
+                        for (int x = 0; x < width; x = end) {
+                            for (int i = 0; i < planes.Length; ++i)
+                                shares[i] = planes[i][start + x];
+                            int length = changes.AsSpan(x + 1).IndexOfAnyExcept((byte)0);
+                            end = (length < 0) ? width : x + 1 + length;
+                            row.Slice(x, end - x).Fill(ToPixel(colorsOfShares.GetColor(shares)));
                         }
                     }
-                    return converted;
-                }, converted => { });
+                });
 
                 using (SKPixmap pixels = colors.PeekPixels())
                 using (SKImage image = SKImage.FromPixels(pixels))
@@ -258,31 +229,22 @@ namespace PurplePen.MapModel
             }
         }
 
-        // The color of the shares of the four process colorants in a pixel, converted together as one CMYK color, as a
-        // pixel of Rgba8888, from the colors that the worker converted, or converted and kept.
-        // processShares: the shares of cyan, magenta, yellow and black, one byte each, from the lowest.
-        // converted: the colors that the worker converted, by the shares.
-        private uint ConvertProcessShares(uint processShares, Dictionary<uint, uint> converted)
+        // Find the pixels of a row whose shares differ from those of the pixel before them.
+        // planes: the planes.
+        // start: the place of the first pixel of the row in the planes.
+        // changes: receives for each pixel but the first one 0 where the shares are those of the pixel before it.
+        private static void FindChanges(byte[][] planes, int start, Span<byte> changes)
         {
-            uint color;
-            if (!converted.TryGetValue(processShares, out color)) {
-                SKColor rgb = target.ConvertColorAtFullIntensity(CmykColor.FromCmyk((processShares & 0xFF) / 255F, ((processShares >> 8) & 0xFF) / 255F,
-                                                                                    ((processShares >> 16) & 0xFF) / 255F, (processShares >> 24) / 255F));
-                color = ToPixel(rgb);
-                converted.Add(processShares, color);
+            changes = changes.Slice(1);
+            changes.Clear();
+            foreach (byte[] plane in planes) {
+                ReadOnlySpan<byte> before = plane.AsSpan(start, changes.Length), shares = plane.AsSpan(start + 1, changes.Length);
+                int x = 0;
+                for (; x <= changes.Length - Vector<byte>.Count; x += Vector<byte>.Count)
+                    (new Vector<byte>(changes.Slice(x)) | (new Vector<byte>(before.Slice(x)) ^ new Vector<byte>(shares.Slice(x)))).CopyTo(changes.Slice(x));
+                for (; x < changes.Length; ++x)
+                    changes[x] |= (byte)(before[x] ^ shares[x]);
             }
-            return color;
-        }
-
-        // The tints of a colorant, as pixels of Rgba8888, by its share from 0 to 255, with the color converter of the
-        // target and without its intensity, which the shares already have.
-        // colorant: the colorant.
-        private uint[] GetTints(Colorant colorant)
-        {
-            uint[] tints = new uint[256];
-            for (int share = 0; share < tints.Length; ++share)
-                tints[share] = ToPixel(target.GetTint(colorant, (byte)share));
-            return tints;
         }
 
         // The colorant separation of a colorant, which the colorant gets the first time that it is written.
@@ -502,19 +464,10 @@ namespace PurplePen.MapModel
             return (top < 0) ? SKRectI.Empty : new SKRectI(left, top, right + 1, bottom + 1);
         }
 
-        // The product of two pixels of Rgba8888 in red, green and blue, opaque.
-        private static uint MultiplyColors(uint first, uint second)
-        {
-            uint product = 0xFF000000u;
-            for (int shift = 0; shift < 24; shift += 8)
-                product |= (uint)Colorant.MultiplyLight((int)((first >> shift) & 0xFF), (int)((second >> shift) & 0xFF)) << shift;
-            return product;
-        }
-
         // A color as an opaque pixel of Rgba8888.
-        private static uint ToPixel(SKColor color)
+        private static uint ToPixel(Color color)
         {
-            return (uint)color.Red | ((uint)color.Green << 8) | ((uint)color.Blue << 16) | 0xFF000000u;
+            return (uint)color.R | ((uint)color.G << 8) | ((uint)color.B << 16) | 0xFF000000u;
         }
 
         public void Dispose()

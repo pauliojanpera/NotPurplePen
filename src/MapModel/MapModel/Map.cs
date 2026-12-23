@@ -2700,7 +2700,7 @@ namespace PurplePen.MapModel
 
                 List<Symbol> shownSymbols = renderOpts.showSymbolBounds ? new List<Symbol>() : null;
                 Ink ink = inkSource.GetInk(color);
-                TransparencyGroup group = new TransparencyGroup(color, ink, color.GetColorValue(ink), renderOpts.renderingMode, color.Opacity,
+                TransparencyGroup group = new TransparencyGroup(color, ink, inkSource.HasKnockout(color), color.GetColorValue(ink), renderOpts.renderingMode, color.Opacity,
                                                                 TransparencyGroup.GetBlendMode(color, renderOpts.overprintMode),
                                                                 renderOpts.overprintMode == OverprintMode.ByPaletteColor && color.OverPrint, renderOpts.minResolution,
                                                                 renderOpts.usePatternBitmaps, renderOpts.patternsWithEachArea, renderOpts.useUnionForm,
@@ -2740,10 +2740,8 @@ namespace PurplePen.MapModel
                             throwOnCancel();
                     }
 
-                    // Check the bounding box first, as it is a faster exclusion than MayIntersectRect.
                     symbol = coverage.Symbol;
-                    RectangleF bounds = symbol.BoundingBox;
-                    isShown = bounds.IntersectsWith(rect) && symbol.MayIntersectRect(rect);
+                    isShown = MayShow(rect, symbol);
                     if (isShown && shownSymbols != null)
                         shownSymbols.Add(symbol);
                 }
@@ -2757,6 +2755,15 @@ namespace PurplePen.MapModel
                 if (throwOnCancel != null && symbolsDrawn % 4 == 0)
                     throwOnCancel();
             }
+        }
+
+        // Can the rectangle of a drawing show a symbol? The bounding box is checked first, as it is a faster exclusion than
+        // MayIntersectRect.
+        // rect: the rectangle, in the coordinates of the map.
+        // symbol: the symbol.
+        private static bool MayShow(RectangleF rect, Symbol symbol)
+        {
+            return symbol.BoundingBox.IntersectsWith(rect) && symbol.MayIntersectRect(rect);
         }
 
         private int SymbolComparison(Symbol s1, Symbol s2)
@@ -2788,12 +2795,9 @@ namespace PurplePen.MapModel
 
                     foreach (Symbol curSym in symbolsForThisDef) {
                         if (curSym.IsVisible) {
-                            // Only draw the symbol if it may intersect. Check
-                            // the bounding box first as it's faster exclusion than MayIntersectRect.
+                            // Only draw the symbol if it may intersect.
                             RectangleF bounds = curSym.BoundingBox;
-                            if (bounds.IntersectsWith(rect) &&
-                                curSym.MayIntersectRect(rect)) 
-                            {
+                            if (MayShow(rect, curSym)) {
                                 if (renderOpts.overprintMode == OverprintMode.Darken && curColor.OverPrint && !anySymbolsDrawn) {
                                     // We need to blend this color. The old drawing applies no other overprint mode, and not
                                     // the opacity of the color.
@@ -2886,6 +2890,24 @@ namespace PurplePen.MapModel
             }
 
             return separations.AsReadOnly();
+        }
+
+        // What a palette color draws in the visible symbols of the map: points, lines or areas, one or more of them, or none.
+        // color: the palette color.
+        // rect: the rectangle of a drawing that can show the symbols, or null for all the symbols.
+        internal InkUse GetInkUses(SymColor color, RectangleF? rect)
+        {
+            CheckReadable();
+            return symdefs.Where(symdef => IsSymdefVisible(symdef) && symdef.HasColor(color) && symdef.symbols.Exists(symbol => symbol.IsVisible && (rect == null || MayShow(rect.Value, symbol))))
+                .Aggregate(InkUse.None, (uses, symdef) => uses | symdef.GetInkUses(color));
+        }
+
+        // Do visible symbols of the map draw images beside its palette colors, in its image layer or its layout layer?
+        // rect: the rectangle of a drawing that can show the symbols, or null for all the symbols.
+        internal bool HasImageSymbols(RectangleF? rect)
+        {
+            CheckReadable();
+            return new[] { ImageColor, LayoutColor }.Where(layer => layer == ImageColor || !layoutHidden).SelectMany(SelectVisibleSymbolsOfColor).Any(symbol => rect == null || MayShow(rect.Value, symbol));
         }
 
         // Select the visible symbols of the visible symbol definitions that have a color, wherever the symbols lie, in

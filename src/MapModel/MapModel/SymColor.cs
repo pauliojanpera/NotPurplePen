@@ -364,6 +364,8 @@ namespace PurplePen.MapModel
             Debug.Assert(!IsSpecialLayer);
             if (ink == null)
                 throw new ArgumentNullException(nameof(ink));
+            if (ink.ColoringTechnique == ColoringTechnique.PlatePrinting && ink.Components.Any(component => !component.Colorant.IsSpotColorant))
+                throw new ArgumentException("A spot definition is made of spot colorants.", nameof(ink));
 
             KeepInk(ink);
             if (ink.ColoringTechnique == ColoringTechnique.PlatePrinting)

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 
 namespace PurplePen.MapModel
 {
@@ -268,6 +269,7 @@ namespace PurplePen.MapModel
     {
         private readonly SymColor color;
         private readonly Ink ink;
+        private readonly bool knockout;
         private readonly PaintColor colorValue;
         private readonly RenderingMode renderingMode;
         private readonly float opacity;
@@ -283,6 +285,7 @@ namespace PurplePen.MapModel
         // Make the transparency group of a palette color.
         // color: the palette color.
         // ink: the ink with which the drawing draws the palette color (RenderOptions.inkSource).
+        // knockout: whether the palette color erases the colorants below it that the ink has no component for.
         // colorValue: the color C of the palette color in the drawing: the ink as one color (SymColor.GetColorValue).
         // renderingMode: the rendering mode of the drawing.
         // opacity: the opacity α of the palette color.
@@ -299,7 +302,7 @@ namespace PurplePen.MapModel
         //   Pass 2 gives them as the encoding reads them, and calls the cancellation of the drawing between them.
         // separation: the palette separation of the palette color, whose palette cutters give the area clusters of the
         //   palette color coverages.
-        internal TransparencyGroup(SymColor color, Ink ink, PaintColor colorValue, RenderingMode renderingMode, float opacity, ColorBlendMode blendMode,
+        internal TransparencyGroup(SymColor color, Ink ink, bool knockout, PaintColor colorValue, RenderingMode renderingMode, float opacity, ColorBlendMode blendMode,
                                    bool keepsColorantsWithoutShare, float resolution, bool usePatternBrushes, bool patternsWithEachArea, bool useUnionForm, IEnumerable<SymbolCoverage> symbolCoverages,
                                    PaletteSeparation separation)
         {
@@ -314,6 +317,7 @@ namespace PurplePen.MapModel
 
             this.color = color;
             this.ink = ink;
+            this.knockout = knockout;
             this.colorValue = colorValue;
             this.renderingMode = renderingMode;
             this.opacity = opacity;
@@ -346,12 +350,23 @@ namespace PurplePen.MapModel
             get { return renderingMode; }
         }
 
-        // The components of the ink with which the drawing draws the palette color. In the rendering mode Colorants, the group
-        // sets the colorant separation of each colorant by its share with α and B. A colorant that is not a component is left as
-        // it is, or erased when the palette color has the knockout (SymColor.Knockout).
+        // The ink with which the drawing draws the palette color (IInkSource.GetInk).
+        public Ink Ink
+        {
+            get { return ink; }
+        }
+
+        // The components of the ink. In the rendering mode Colorants, the group sets the colorant separation of each colorant by
+        // its share with α and B. A colorant that is not a component is left as it is, or erased when the group has the knockout.
         public IReadOnlyList<InkComponent> InkComponents
         {
             get { return ink.Components; }
+        }
+
+        // Whether the group erases the colorants below it that its ink has no component for (IInkSource.HasKnockout).
+        public bool Knockout
+        {
+            get { return knockout; }
         }
 
         // The opacity α of the palette color (SymColor.Opacity), from 0 to 1.
@@ -597,6 +612,18 @@ namespace PurplePen.MapModel
             get { return template; }
         }
 
+        // The rectangle of a drawing in the coordinates of the map: for a template, the bounds of the rectangle in the inverse of
+        // the transformation of the template.
+        // rect: the rectangle, in the coordinates of the maps of the stack that are no templates.
+        internal RectangleF ToMapCoordinates(RectangleF rect)
+        {
+            if (templateOf == null)
+                return rect;
+            Matrix inverse = template.Transform.Clone();
+            inverse.Invert();
+            return Geometry.BoundsOfTransformedRectangle(templateOf.ToMapCoordinates(rect), inverse);
+        }
+
         public override string ToString()
         {
             return (label != null) ? string.Format("template {0}", label) : string.Format("map, {0}", Settings);
@@ -784,6 +811,41 @@ namespace PurplePen.MapModel
             get { return new PaletteStackSlice(0, entries.Length); }
         }
 
+        // What each palette color of the stack draws in the visible symbols of its map: points, lines or areas, one or more of
+        // them, or none. The stack reads the maps (Map.Read).
+        // rect: the rectangle of a drawing that can show the symbols, in the coordinates of the maps that are no templates, or
+        //   null for all the symbols.
+        public IReadOnlyDictionary<SymColor, InkUse> FindInkUses(RectangleF? rect)
+        {
+            Dictionary<SymColor, InkUse> uses = new Dictionary<SymColor, InkUse>();
+            foreach (IGrouping<PaletteStackMap, PaletteStackEntry> entriesOfMap in entries.Where(entry => entry.Kind == PaletteStackEntryKind.PaletteColor).GroupBy(entry => entry.Map)) {
+                Map map = entriesOfMap.Key.Map;
+                RectangleF? rectInMap = (rect != null) ? entriesOfMap.Key.ToMapCoordinates(rect.Value) : null;
+                using (map.Read()) {
+                    foreach (PaletteStackEntry entry in entriesOfMap)
+                        uses[entry.Color] = uses.GetValueOrDefault(entry.Color) | map.GetInkUses(entry.Color, rectInMap);
+                }
+            }
+            return uses;
+        }
+
+        // Does the stack have images beside its palette colors: templates that are images, or symbols of the image layers and the
+        // layout layers of its maps? The stack reads the maps (Map.Read).
+        // rect: the rectangle of a drawing that can show the images, in the coordinates of the maps that are no templates, or null
+        //   for all the images.
+        // isDrawn: whether a map is drawn, whose layers and templates are entries of the stack.
+        public bool HasImages(RectangleF? rect, Func<Map, bool> isDrawn)
+        {
+            foreach (PaletteStackMap mapOfStack in entries.Select(entry => entry.Map).Distinct().Where(mapOfStack => isDrawn(mapOfStack.Map))) {
+                RectangleF? rectInMap = (rect != null) ? mapOfStack.ToMapCoordinates(rect.Value) : null;
+                using (mapOfStack.Map.Read()) {
+                    if (mapOfStack.Map.HasImageSymbols(rectInMap) || entries.Any(entry => entry.Map == mapOfStack && entry.Template is BitmapTemplate && (rectInMap == null || entry.Template.GetBounds(entry.TemplateRecursionCount).IntersectsWith(rectInMap.Value))))
+                        return true;
+                }
+            }
+            return false;
+        }
+
         // The entries of a slice of the stack, from the bottom up.
         // slice: the slice.
         public IReadOnlyList<PaletteStackEntry> EntriesOf(PaletteStackSlice slice)
@@ -936,7 +998,7 @@ namespace PurplePen.MapModel
                 if (i == 0)
                     openMaps.Add(OpenMap.Open(g, chain[i], rect, renderOpts));
                 else
-                    openMaps.Add(OpenMap.OpenTemplate(g, structuredTarget, chain[i], openMaps[i - 1]));
+                    openMaps.Add(OpenMap.OpenTemplate(g, structuredTarget, chain[i], rect, openMaps[i - 1]));
             }
 
             return openMaps[openMaps.Count - 1];
@@ -1008,20 +1070,16 @@ namespace PurplePen.MapModel
             // g: the graphics target.
             // structuredTarget: the graphics target, when it keeps the structure of what it draws, or null.
             // map: the map of the stack of the template.
+            // rect: the rectangle of the drawing.
             // outer: the drawing of the map whose template it is.
-            public static OpenMap OpenTemplate(IGraphicsTarget g, IStructuredGraphicsTarget structuredTarget, PaletteStackMap map, OpenMap outer)
+            public static OpenMap OpenTemplate(IGraphicsTarget g, IStructuredGraphicsTarget structuredTarget, PaletteStackMap map, RectangleF rect, OpenMap outer)
             {
                 if (structuredTarget != null)
                     structuredTarget.BeginMap(map.Template, map.Label);
 
-                Matrix transform = map.Template.Transform;
-                Matrix inverse = transform.Clone();
-                inverse.Invert();
-                RectangleF boundingRect = Geometry.BoundsOfTransformedRectangle(outer.Rect, inverse);
-
                 IDisposable mapRead = map.Map.Read();
-                g.PushTransform(transform);
-                return new OpenMap(map, boundingRect, outer.Options, 0, mapRead);
+                g.PushTransform(map.Template.Transform);
+                return new OpenMap(map, map.ToMapCoordinates(rect), outer.Options, 0, mapRead);
             }
 
             // Make the pen of the bounds of the symbols of the map on the graphics target, before the first layer or palette

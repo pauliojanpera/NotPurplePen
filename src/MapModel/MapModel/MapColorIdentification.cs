@@ -219,5 +219,12 @@ namespace PurplePen.MapModel
         {
             return color.GetInk(ColoringTechnique.IofBaseColors) ?? GetAnswer(color)?.IofColor?.Ink;
         }
+
+        // The IOF color that a palette color is (GetIofInk), or null for an own color and for one that is not identified.
+        // color: the palette color.
+        public IofColor GetIofColor(SymColor color)
+        {
+            return (GetIofInk(color) is Ink iofInk) ? IofColor.FromInk(iofInk) : null;
+        }
     }
 }

@@ -34,14 +34,14 @@ namespace PurplePen.MapModel
     //
     // In the rendering mode PaletteColorOrder, the color of a group is a color of the color model of the document. In the
     // rendering mode Colorants, it is a color of the color space of the colorants of its ink: Separation for one colorant,
-    // and DeviceN for several. A device without a colorant shows its CMYK appearance. The colorants composite in CMYK, so a
-    // document in RGB has each mode in the palette color order.
+    // and DeviceN for several. A device without a colorant shows its CMYK appearance, or that of the ink when the ink has one
+    // of its own. The colorants composite in CMYK, so a document in RGB has each mode in the palette color order.
     //
     // A colorant that the color of a group does not name stays as it is below the group. With B = Normal, the group
     // overprints, and it is not isolated, as the colorants that an isolated group does not paint have the share 0 in it,
     // which Normal sets. With Darken and Multiply, the share 0 leaves the colorant as it is, so the group is isolated and
-    // does not overprint: the group would blend a colorant of its backdrop with itself. A palette color with the knockout
-    // erases the colorants that its color does not name: its group is isolated and does not overprint (ISO 32000-1, 11.7.4).
+    // does not overprint: the group would blend a colorant of its backdrop with itself. A group with the knockout erases
+    // the colorants that its color does not name: it is isolated and does not overprint (ISO 32000-1, 11.7.4).
     //
     // The objects that the groups refer to are shared in the document (PdfSharedObjects).
     public sealed class PdfEncoding : IPaletteStackEncoding
@@ -55,6 +55,9 @@ namespace PurplePen.MapModel
         // elements of one cell as one path.
         private const float LeastPatternCellSize = 5;
         private const int MostTilesAcrossPatternCell = 16;
+
+        // The most entries of the table of a tint transformation, which are few unless an ink has several uneven shares.
+        private const int MostEntriesOfTintTable = 20000;
 
         private readonly Pdf_GraphicsTarget target;
         private readonly PdfSharedObjects sharedObjects;
@@ -482,17 +485,10 @@ namespace PurplePen.MapModel
             {
                 this.encoding = encoding;
                 if (group.RenderingMode == RenderingMode.Colorants && encoding.target.IsCmyk) {
-                    List<Colorant> colorants = new List<Colorant>();
-                    List<float> shares = new List<float>();
-                    foreach (InkComponent component in group.InkComponents) {
-                        if (group.KeepsColorantsWithoutShare && component.Colorant.IsProcessColorant && component.Factor == 0)
-                            continue;
-                        colorants.Add(component.Colorant);
-                        shares.Add(component.Factor);
-                    }
-                    colorSpace = encoding.ShareColorSpace(colorants);
-                    components = shares;
-                    Overprints = !group.Color.Knockout && group.BlendMode == ColorBlendMode.Normal;
+                    InkComponent[] inkComponents = group.InkComponents.Where(component => !group.KeepsColorantsWithoutShare || !component.Colorant.IsProcessColorant || component.Factor != 0).ToArray();
+                    colorSpace = encoding.ShareColorSpace(inkComponents, group.Ink);
+                    components = inkComponents.Select(component => component.Factor).ToArray();
+                    Overprints = !group.Knockout && group.BlendMode == ColorBlendMode.Normal;
                 }
                 else {
                     components = encoding.target.GetDeviceComponents(group.ColorValue);
@@ -535,18 +531,18 @@ namespace PurplePen.MapModel
         }
 
         // The color space of the colorants of an ink: Separation for one colorant, and DeviceN for several. Its alternate
-        // color space shows the CMYK appearances of the colorants. An ink without a colorant has the colorant None, which
-        // paints nothing.
-        // colorants: the colorants, in the order of the components of a color.
-        private PdfNamedObject ShareColorSpace(IReadOnlyList<Colorant> colorants)
+        // color space shows the CMYK appearances of the colorants. An ink of several colorants that has a CMYK appearance of its
+        // own has a color space of its own, which shows that appearance at the shares of the ink and names the color spaces of the
+        // single spot colorants (ISO 32000-1, 8.6.6.5). An ink without a colorant has the colorant None, which paints nothing.
+        // components: the components of the ink that the color has, in the order of the components of the color.
+        // ink: the ink, or null for a color space of its colorants alone.
+        private PdfNamedObject ShareColorSpace(IReadOnlyList<InkComponent> components, Ink ink)
         {
-            List<string> names = new List<string>();
-            foreach (Colorant colorant in colorants)
-                names.Add(sharedObjects.NameOf(colorant));
-            if (names.Count == 0)
-                names.Add("/None");
+            List<string> names = components.Select(component => sharedObjects.NameOf(component.Colorant)).DefaultIfEmpty("/None").ToList();
+            CmykColor ownAppearance = (components.Count > 1) ? ink?.OwnAppearance : null;
+            string sharesOfOwnAppearance = (ownAppearance != null) ? string.Join(" ", components.Select(component => component.Factor)) : "";
 
-            return sharedObjects.Share("/ColorSpace", "C", string.Join("\n", names), () => {
+            return sharedObjects.Share("/ColorSpace", "C", (string.Join("\n", names), sharesOfOwnAppearance), () => {
                 PdfDocument document = sharedObjects.Document;
                 PdfArray colorSpace = new PdfArray(document);
                 if (names.Count == 1) {
@@ -561,9 +557,17 @@ namespace PurplePen.MapModel
                     colorSpace.Elements.Add(nameArray);
                 }
                 colorSpace.Elements.Add(new PdfName("/DeviceCMYK"));
-                PdfDictionary tintTransform = MakeTintTransform(colorants, names.Count);
+                bool isEven = ownAppearance == null && components.All(component => component.Colorant.Appearances.Count == 2);
+                PdfDictionary tintTransform = isEven ? MakeTintTransform(components.Select(component => component.Colorant).ToArray(), names.Count) : MakeTintTable(components, ownAppearance);
                 document.Internals.AddObject(tintTransform);
                 colorSpace.Elements.Add(tintTransform.Reference);
+                if (ownAppearance != null) {
+                    PdfDictionary spotColorSpaces = new PdfDictionary(document), attributes = new PdfDictionary(document);
+                    foreach (InkComponent component in components.Where(component => component.Colorant.IsSpotColorant))
+                        spotColorSpaces.Elements[sharedObjects.NameOf(component.Colorant)] = ShareColorSpace(new[] { component }, null).Object.Reference;
+                    attributes.Elements["/Colorants"] = spotColorSpaces;
+                    colorSpace.Elements.Add(attributes);
+                }
                 return colorSpace;
             });
         }
@@ -599,6 +603,63 @@ namespace PurplePen.MapModel
             function.Elements["/Domain"] = sharedObjects.MakeNumbers(domain);
             function.Elements["/Range"] = sharedObjects.MakeNumbers(0, 1, 0, 1, 0, 1, 0, 1);
             return function;
+        }
+
+        // Make the tint transformation of a color space of colorants as a table of CMYK values at equal steps of each share (ISO
+        // 32000-1, 7.10.2), for colorants whose appearances do not grow evenly with their shares and for an ink that has a CMYK
+        // appearance of its own. The table has that appearance at the shares of the ink, and elsewhere the colorants multiply, as in
+        // the tint transformation of colorants that grow evenly.
+        // components: the components of the ink. The table has a step at the share of each, in whole percents.
+        // ownAppearance: the CMYK appearance of the ink, or null.
+        private PdfDictionary MakeTintTable(IReadOnlyList<InkComponent> components, CmykColor ownAppearance)
+        {
+            int[] steps = (components.Count == 1) ? new[] { components[0].Colorant.Appearances.Count - 1 } : components.Select(component => CountStepsToShare(component.Factor)).ToArray();
+            while (steps.Aggregate(1L, (entries, count) => entries * (count + 1)) > MostEntriesOfTintTable) {
+                int longest = Array.IndexOf(steps, steps.Max());
+                steps[longest] = (steps[longest] + 1) / 2;
+            }
+
+            int[] placeOfInk = components.Zip(steps, (component, count) => (int)Math.Round(component.Factor * count)).ToArray();
+            float[][][] complements = components.Zip(steps, (component, count) => Enumerable.Range(0, count + 1)
+                .Select(step => GetProcessComponents(component.Colorant.GetAppearance((float)step / count)).Select(share => 1 - share).ToArray()).ToArray()).ToArray();
+
+            // The first share changes fastest, and each value has 16 bits.
+            int[] place = new int[steps.Length];
+            List<byte> samples = new List<byte>();
+            bool hasNext = true;
+            while (hasNext) {
+                float[] values = (ownAppearance != null && place.SequenceEqual(placeOfInk)) ? GetProcessComponents(ownAppearance)
+                    : Enumerable.Range(0, 4).Select(process => 1 - place.Select((step, input) => complements[input][step][process]).Aggregate((first, second) => first * second)).ToArray();
+                foreach (float value in values) {
+                    ushort sample = (ushort)Math.Round(ushort.MaxValue * Math.Clamp(value, 0, 1));
+                    samples.Add((byte)(sample >> 8));
+                    samples.Add((byte)sample);
+                }
+
+                int input = 0;
+                while (input < place.Length && place[input] == steps[input])
+                    place[input++] = 0;
+                hasNext = input < place.Length;
+                if (hasNext)
+                    ++place[input];
+            }
+
+            PdfDictionary function = new PdfDictionary(sharedObjects.Document);
+            function.CreateStream(samples.ToArray());
+            function.Stream.Zip();
+            function.Elements.SetInteger("/FunctionType", 0);
+            function.Elements["/Domain"] = sharedObjects.MakeNumbers(steps.SelectMany(count => new double[] { 0, 1 }).ToArray());
+            function.Elements["/Range"] = sharedObjects.MakeNumbers(0, 1, 0, 1, 0, 1, 0, 1);
+            function.Elements["/Size"] = new PdfArray(sharedObjects.Document, steps.Select(count => new PdfInteger(count + 1)).ToArray());
+            function.Elements.SetInteger("/BitsPerSample", 16);
+            return function;
+
+            // The fewest equal steps from 0 to the full tone of which one is at a share in whole percents.
+            static int CountStepsToShare(float share)
+            {
+                int percentage = (int)Math.Round(100 * share);
+                return Enumerable.Range(1, 100).First(count => percentage * count % 100 == 0);
+            }
         }
 
         // The shares of the process colorants in a CMYK color, in the order cyan, magenta, yellow, black.

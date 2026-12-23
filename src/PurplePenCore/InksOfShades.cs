@@ -5,9 +5,9 @@ namespace PurplePen
     using PurplePen.Graphics2D;
     using PurplePen.MapModel;
 
-    // The inks of an end product whose map colors are IOF colors. An IOF color, of a map or of a course, has its shade from the shade
-    // table of the end product, whatever the numbers of the map are, and an own color has the shade that the user has given it. The
-    // other palette colors have their own numbers.
+    // The inks of an end product in RGB or in CMYK whose map colors are IOF colors. An IOF color, of a map or of a course, has its shade
+    // from the shade table of the end product, whatever the numbers of the map are, and an own color has the shade that the user has
+    // given it. The other palette colors have their own numbers.
     public sealed class InksOfShades : IInkSource
     {
         private readonly MapPresentation presentation;
@@ -37,10 +37,14 @@ namespace PurplePen
         // given no shade.
         private Shade GetShade(SymColor color)
         {
-            Ink iofInk = answers.GetIofInk(color);
-            if (iofInk != null)
-                return shadeTable.GetShade(IofColor.FromInk(iofInk));
+            if (answers.GetIofColor(color) is IofColor iofColor)
+                return shadeTable.GetShade(iofColor);
             return (answers.GetAnswer(color)?.OwnShade is Color ownShade) ? Shade.FromRgb(ownShade) : null;
+        }
+
+        public bool HasKnockout(SymColor color)
+        {
+            return color.Knockout;
         }
 
         // The ink of the own numbers of a palette color: its CMYK value, or on a display the RGB value that a Mapper map gives it. An RGB
