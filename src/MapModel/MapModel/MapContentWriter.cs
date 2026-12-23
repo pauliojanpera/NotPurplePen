@@ -53,7 +53,7 @@ namespace PurplePen.MapModel
         // colorants, or null.
         private readonly IDepthReductionMethodSource depthReductionMethods;
 
-        // The IOF inks that the drawing gives to the palette colors, or null.
+        // The IOF inks of the palette colors.
         private readonly IIofInkSource iofInks;
 
         // The colorants of the map, and then the colorants of the display and the base colors of the IOF that the inks of its
@@ -78,7 +78,7 @@ namespace PurplePen.MapModel
             this.map = map;
             this.recordNumberOfMapKey = recordNumberOfMapKey;
             this.depthReductionMethods = depthReductionMethods;
-            this.iofInks = iofInks;
+            this.iofInks = iofInks ?? MapColorIdentification.None.ForMaps(Enumerable.Empty<Map>());
 
             colorants = map.AllColorants.Union(map.AllColors.SelectMany(color => Ink.ColoringTechniques.Select(coloringTechnique => GetInk(color, coloringTechnique)))
                 .Where(ink => ink != null).SelectMany(ink => ink.Components).Select(component => component.Colorant)).ToList();
@@ -302,14 +302,12 @@ namespace PurplePen.MapModel
             End("color");
         }
 
-        // The ink of a palette color of a coloring technique, or null: the ink that it has, and otherwise the IOF ink that the
-        // drawing gives to it.
+        // The ink of a palette color of a coloring technique, or null. The IOF ink can come from the drawing.
         // color: the palette color.
         // coloringTechnique: the coloring technique.
         private Ink GetInk(SymColor color, ColoringTechnique coloringTechnique)
         {
-            Ink ink = color.GetInk(coloringTechnique);
-            return (ink == null && coloringTechnique == ColoringTechnique.IofBaseColors && iofInks != null) ? iofInks.GetIofInk(color) : ink;
+            return (coloringTechnique == ColoringTechnique.IofBaseColors) ? iofInks.GetIofInk(color) : color.GetInk(coloringTechnique);
         }
 
         // Write the record of an ink (npp:ink), when the palette color has it: its coloring technique, the coloring

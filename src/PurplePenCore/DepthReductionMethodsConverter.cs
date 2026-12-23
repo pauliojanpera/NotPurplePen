@@ -9,20 +9,24 @@ namespace PurplePen
     using PurplePen.MapModel;
 
     // How the user settings keep depth reduction methods: an object with the methods of the uses and those of the process colorants,
-    // each by the name of the use or the colorant. An AM screen is its frequency, its angle and its spot function, and an array of
-    // thresholds its size and its thresholds, row by row. A method that cannot be read makes the whole object unreadable.
+    // each by the name of the use or the colorant, and a list of those of the uses of IOF colors. An IOF color is the percentages of
+    // its base colors by their names, and white has none. An AM screen is its frequency, its angle and its spot function, and an
+    // array of thresholds its size and its thresholds, row by row. A method that cannot be read makes the whole object unreadable.
     internal sealed class DepthReductionMethodsConverter : JsonConverter<DepthReductionMethods>
     {
         private sealed record Method(string Name, float? Frequency, float? Angle, SpotFunction? SpotFunction, int? TileWidth, int? TileHeight, byte[] Thresholds);
 
-        private sealed record Methods(Dictionary<InkUse, Method> Uses, Dictionary<string, Method> ProcessColorants);
+        private readonly record struct MethodOfIofColor(Dictionary<string, int> IofColor, InkUse Use, Method Method);
+
+        private sealed record Methods(Dictionary<InkUse, Method> Uses, List<MethodOfIofColor> IofColors, Dictionary<string, Method> ProcessColorants);
 
         public override DepthReductionMethods Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             Methods methods = JsonSerializer.Deserialize<Methods>(ref reader, options);
             try {
                 return new DepthReductionMethods(methods.Uses?.ToDictionary(pair => pair.Key, pair => MakeMethod(pair.Value)),
-                                                 methods.ProcessColorants?.ToDictionary(pair => Colorant.ProcessColorants.First(colorant => colorant.Name == pair.Key), pair => MakeMethod(pair.Value)));
+                                                 methods.ProcessColorants?.ToDictionary(pair => Colorant.ProcessColorants.First(colorant => colorant.Name == pair.Key), pair => MakeMethod(pair.Value)),
+                                                 methods.IofColors?.ToDictionary(entry => new IofColorUse(MakeIofColor(entry.IofColor), entry.Use), entry => MakeMethod(entry.Method)));
             }
             catch (Exception e) when (e is ArgumentException || e is InvalidOperationException) {
                 throw new JsonException("The depth reduction methods cannot be read.", e);
@@ -33,6 +37,8 @@ namespace PurplePen
         {
             Methods methods = new Methods(
                 DescribeMethods(InkUses.All, use => use, value.GetMethodOfUse),
+                (value.MethodsOfIofColors.Count > 0) ? value.MethodsOfIofColors.Select(pair => new MethodOfIofColor(
+                    pair.Key.IofColor.Parts.ToDictionary(part => part.BaseColor.Name, part => part.Percentage), pair.Key.Use, Describe(pair.Value))).ToList() : null,
                 DescribeMethods(Colorant.ProcessColorants, colorant => colorant.Name, value.GetMethodOfProcessColorant));
             JsonSerializer.Serialize(writer, methods, options);
         }
@@ -45,6 +51,11 @@ namespace PurplePen
         {
             Dictionary<TKey, Method> methods = all.Where(one => getMethod(one) != null).ToDictionary(getKey, one => Describe(getMethod(one)));
             return (methods.Count > 0) ? methods : null;
+        }
+
+        private static IofColor MakeIofColor(Dictionary<string, int> percentages)
+        {
+            return new IofColor(percentages.Select(pair => new IofColorPart(Colorant.IofBaseColors.First(baseColor => baseColor.Name == pair.Key), pair.Value)));
         }
 
         private static DepthReductionMethod MakeMethod(Method method)

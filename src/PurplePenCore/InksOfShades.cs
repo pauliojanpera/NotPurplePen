@@ -37,14 +37,10 @@ namespace PurplePen
         // given no shade.
         private Shade GetShade(SymColor color)
         {
-            Ink iofInkOfCourse = color.GetInk(ColoringTechnique.IofBaseColors);
-            if (iofInkOfCourse != null)
-                return shadeTable.GetShade(IofColor.FromInk(iofInkOfCourse));
-
-            MapColorAnswer answer = answers.GetAnswer(color);
-            if (answer?.IofColor != null)
-                return shadeTable.GetShade(answer.IofColor);
-            return (answer?.OwnShade is Color ownShade) ? Shade.FromRgb(ownShade) : null;
+            Ink iofInk = answers.GetIofInk(color);
+            if (iofInk != null)
+                return shadeTable.GetShade(IofColor.FromInk(iofInk));
+            return (answers.GetAnswer(color)?.OwnShade is Color ownShade) ? Shade.FromRgb(ownShade) : null;
         }
 
         // The ink of the own numbers of a palette color: its CMYK value, or on a display the RGB value that a Mapper map gives it. An RGB

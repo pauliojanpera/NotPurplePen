@@ -4058,6 +4058,27 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="DepthReductionMethodsDialog_processColorantWithoutMethod" xml:space="preserve">
     <value>The process colorant uses the default screen of NotPurplePen.</value>
   </data>
+  <data name="DepthReductionMethodsDialog_PointsOfIofColorDescription" xml:space="preserve">
+    <value>The points of this IOF color, in the maps in which it is identified.</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_LinesOfIofColorDescription" xml:space="preserve">
+    <value>The lines of this IOF color, in the maps in which it is identified.</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_AreasOfIofColorDescription" xml:space="preserve">
+    <value>The areas of this IOF color, in the maps in which it is identified.</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_noIofColor" xml:space="preserve">
+    <value>Select an IOF color</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_addIofColorButton_Text" xml:space="preserve">
+    <value>Add IOF Color</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_removeIofColorButton_Text" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_incompleteIofColors" xml:space="preserve">
+    <value>Each added row needs an IOF color and a method, and a use has the same IOF color only once.</value>
+  </data>
   <data name="DepthReductionMethodsDialog_noMethodRadio_Text" xml:space="preserve">
     <value>No method of its own</value>
   </data>

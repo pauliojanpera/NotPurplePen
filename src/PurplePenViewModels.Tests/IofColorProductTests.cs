@@ -1,6 +1,6 @@
 // IofColorProductTests.cs
 //
-// Tests of the end products whose map colors are IOF colors: the shades of the shade table in the map view and in the exports, and
+// Tests of the end products that use the IOF colors of a map: the shades of the shade table in the map view and in the exports, and
 // what the main window tells of the palette colors that are not identified.
 
 using System;
@@ -177,6 +177,51 @@ namespace PurplePenViewModels.Tests
             Assert.That(openEvent.ViewModel.UnidentifiedMapColors, Is.Null);
         }
 
+        /// <summary>
+        /// An end product with the depth reduction method of an IOF color uses the answers of the user, also with the own numbers of the map. The
+        /// main window and the dialog End Product tell how many palette colors are not identified. Such a color has the method of its use, and
+        /// the map view shows the dots of the IOF color when the user has identified it. Without the base map, there is nothing to tell.
+        /// </summary>
+        [Test]
+        public void MethodOfAnIofColorUsesTheAnswers()
+        {
+            OpenMap(0);
+            ThresholdMethod coarse = ThresholdMethod.AmScreen("Coarse", 75, 45, SpotFunction.Euclidean), fine = ThresholdMethod.AmScreen("Fine", 200, 45, SpotFunction.Euclidean);
+            Show(MakePresentation(coarse, null));
+            SKColor[] coarseDots = DrawColorWithoutAnswer();
+            Show(MakePresentation(fine, null));
+            SKColor[] fineDots = DrawColorWithoutAnswer();
+            Assert.That(fineDots, Is.Not.EqualTo(coarseDots));
+
+            Show(MakePresentation(coarse, fine));
+            openEvent.ViewModel.EditEndProductCommand.Execute(null);
+            MapPresentationDialogViewModel dialog = openEvent.OwnedDialogs.OfType<MapPresentationDialogViewModel>().Single();
+            Assert.That(openEvent.ViewModel.UnidentifiedMapColors, Is.EqualTo(new TextReference("MainFrame_unidentifiedMapColors", 1)));
+            Assert.That(dialog.MapColorCounts, Is.EqualTo(new TextReference("MapPresentationDialog_mapColorCounts", 4, 2, 1)));
+            Assert.That(DrawColorWithoutAnswer(), Is.EqualTo(coarseDots));
+
+            int drawings = 0;
+            Shown.Changed += () => ++drawings;
+            openEvent.Controller.SetMapColorIdentification(new MapColorIdentification(identification.Answers.Append(KeyValuePair.Create(KeyOf(ColorWithoutAnswer), Iof("Brown 100%")))));
+            Assert.That(drawings, Is.EqualTo(1));
+            openEvent.ViewModel.UpdateStateOnIdle();
+            Assert.That(openEvent.ViewModel.UnidentifiedMapColors, Is.Null);
+            Assert.That(dialog.MapColorCounts, Is.EqualTo(new TextReference("MapPresentationDialog_mapColorCounts", 5, 2, 0)));
+            Assert.That(DrawColorWithoutAnswer(), Is.EqualTo(fineDots));
+
+            openEvent.Controller.SetMapColorIdentification(identification);
+            openEvent.ViewModel.UpdateStateOnIdle();
+            Assert.That(openEvent.ViewModel.UnidentifiedMapColors, Is.Not.Null);
+            dialog.HasBaseMap = false;
+            Assert.That(openEvent.ViewModel.UnidentifiedMapColors, Is.Null);
+
+            // An end product with a method for the areas, and one of their own for those in brown 100 %, or null for none.
+            static MapPresentation MakePresentation(DepthReductionMethod areas, DepthReductionMethod? brownAreas) => MapPresentation.ScreenedLaserPrinting with {
+                DepthReductionMethods = new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> { { InkUse.Areas, areas } }, null,
+                    (brownAreas != null) ? new Dictionary<IofColorUse, DepthReductionMethod> { { new IofColorUse(IofColor.FromName("Brown 100%"), InkUse.Areas), brownAreas } } : null)
+            };
+        }
+
         private MapDisplay Shown => openEvent.ViewModel.MapDisplay!;
 
         // The key of a palette color of the maps, whose OCAD ids are the places of the palette colors from 1.
@@ -227,6 +272,14 @@ namespace PurplePenViewModels.Tests
             SKColor[] pixels = OutputColors.DrawView(Shown, new RectangleF(StripedMap.Left, 400, period, period));
             int width = (int)Math.Sqrt(pixels.Length), widthOfStripe = width / (paletteColors.Length + 1);
             return paletteColors.Select((color, index) => pixels[width / 2 * width + widthOfStripe / 2 + widthOfStripe * index]).ToArray();
+        }
+
+        // Draws a part of a stripe of the palette color that is not identified, far outside the course and so large that its dots show.
+        private SKColor[] DrawColorWithoutAnswer()
+        {
+            Shown.SetPrintArea(null);
+            int index = Array.FindIndex(paletteColors, color => color.Name == ColorWithoutAnswer);
+            return OutputColors.DrawView(Shown, new RectangleF(StripedMap.Left + StripedMap.StripeWidth * index + 1, 400, 4, 4));
         }
 
         // The shade of an answer in an end product, or null for a palette color that has its own CMYK value.

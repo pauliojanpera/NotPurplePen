@@ -1,10 +1,11 @@
 // DepthReductionMethodsDialogViewModel.cs
 //
 // The view model of the dialog of the depth reduction methods: the methods of the points, the lines and the areas of all the
-// maps, and of each process colorant.
+// maps, those of single IOF colors as exceptions to them, and those of each process colorant.
 
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -36,20 +37,28 @@ namespace PurplePen.ViewModels
         /// <summary>
         /// Makes a row.
         /// </summary>
+        /// <param name="use">The use of the inks, or None for a process colorant.</param>
         /// <param name="title">What the row is.</param>
         /// <param name="description">What the method of the row applies to.</param>
         /// <param name="noMethodHint">What applies when the row has no method.</param>
         /// <param name="method">The method, or null for none.</param>
-        public DepthReductionMethodRow(TextReference title, TextReference description, TextReference noMethodHint, DepthReductionMethod? method)
+        public DepthReductionMethodRow(InkUse use, TextReference title, TextReference description, TextReference noMethodHint, DepthReductionMethod? method)
         {
+            Use = use;
             Title = title;
             Description = description;
             NoMethodHint = noMethodHint;
             Show(method);
         }
 
+        /// <summary>The use of the inks, or None for a process colorant.</summary>
+        public InkUse Use { get; }
+
         /// <summary>What the row is.</summary>
-        public TextReference Title { get; }
+        public virtual TextReference Title { get; }
+
+        /// <summary>Whether the row is a single IOF color, an exception to the method of its use.</summary>
+        public virtual bool IsIofColor => false;
 
         /// <summary>What the method of the row applies to.</summary>
         public TextReference Description { get; }
@@ -113,6 +122,9 @@ namespace PurplePen.ViewModels
         /// <summary>The name of the method of the row, which the list shows, or empty without one.</summary>
         public string MethodSummary => NameOfMethod() ?? "";
 
+        /// <summary>Whether the row has a method. An array of thresholds that is not read is none.</summary>
+        public bool HasMethod => NameOfMethod() != null;
+
         /// <summary>
         /// The method of the row, or null for none, and for an array of thresholds that is not read. An AM screen
         /// without a name of its own gets the name of its frequency and angle, and an array the name of its image.
@@ -173,6 +185,43 @@ namespace PurplePen.ViewModels
     }
 
     /// <summary>
+    /// A row of the dialog that is a single IOF color, whose ink has a method of its own for a use.
+    /// </summary>
+    public sealed class IofColorMethodRow : DepthReductionMethodRow
+    {
+        /// <summary>
+        /// Makes a row.
+        /// </summary>
+        /// <param name="use">The use.</param>
+        /// <param name="iofColor">The IOF color, or null for one that the user is to select.</param>
+        /// <param name="method">The method.</param>
+        public IofColorMethodRow(InkUse use, IofColor? iofColor, DepthReductionMethod? method)
+            : base(use, new TextReference("DepthReductionMethodsDialog_noIofColor"), new TextReference("DepthReductionMethodsDialog_" + use + "OfIofColorDescription"),
+                   TextReference.Literal(""), method)
+        {
+            Color = new MapColorAnswerChoice(MapColorAnswerChoice.IofColors, (iofColor is not null) ? new MapColorAnswer(iofColor) : null);
+            Color.PropertyChanged += (sender, e) => {
+                if (e.PropertyName == nameof(MapColorAnswerChoice.Answer)) {
+                    OnPropertyChanged(nameof(IofColor));
+                    OnPropertyChanged(nameof(Title));
+                }
+            };
+        }
+
+        /// <summary>The choice of the IOF color.</summary>
+        public MapColorAnswerChoice Color { get; }
+
+        /// <summary>The IOF color, or null when the user has not selected one.</summary>
+        public IofColor? IofColor => Color.Answer?.IofColor;
+
+        /// <inheritdoc/>
+        public override TextReference Title => (IofColor is null) ? base.Title : MapColorAnswerOption.NameOf(IofColor);
+
+        /// <inheritdoc/>
+        public override bool IsIofColor => true;
+    }
+
+    /// <summary>
     /// The dialog of the depth reduction methods. The caller reads Methods after OK.
     /// </summary>
     public partial class DepthReductionMethodsDialogViewModel : ViewModelBase
@@ -194,22 +243,30 @@ namespace PurplePen.ViewModels
         public DepthReductionMethodsDialogViewModel(DepthReductionMethods methods)
         {
             rowsOfUses = InkUses.All.ToDictionary(use => use, use => new DepthReductionMethodRow(
-                ReferToText(use.ToString()), ReferToText(use + "Description"), ReferToText("useWithoutMethod"), methods.GetMethodOfUse(use)));
+                use, ReferToText(use.ToString()), ReferToText(use + "Description"), ReferToText("useWithoutMethod"), methods.GetMethodOfUse(use)));
             rowsOfProcessColorants = Colorant.ProcessColorants.ToDictionary(colorant => colorant, colorant => new DepthReductionMethodRow(
-                ReferToText("processColorant", "CMYK".Substring(Colorant.ProcessColorants.IndexOf(colorant), 1)), ReferToText("processColorantDescription"),
+                InkUse.None, ReferToText("processColorant", "CMYK".Substring(Colorant.ProcessColorants.IndexOf(colorant), 1)), ReferToText("processColorantDescription"),
                 ReferToText("processColorantWithoutMethod"), methods.GetMethodOfProcessColorant(colorant)));
-            Rows = InkUses.All.Select(use => rowsOfUses[use]).Concat(Colorant.ProcessColorants.Select(colorant => rowsOfProcessColorants[colorant])).ToList();
+            Rows = new ObservableCollection<DepthReductionMethodRow>(InkUses.All.Select(use => rowsOfUses[use]).Concat(Colorant.ProcessColorants.Select(colorant => rowsOfProcessColorants[colorant])));
+            foreach (KeyValuePair<IofColorUse, DepthReductionMethod> pair in methods.MethodsOfIofColors)
+                Add(new IofColorMethodRow(pair.Key.Use, pair.Key.IofColor, pair.Value));
             selectedRow = Rows[0];
         }
 
-        /// <summary>The rows: the points, the lines, the areas, and the process colorants C, M, Y and K.</summary>
-        public IReadOnlyList<DepthReductionMethodRow> Rows { get; }
+        /// <summary>
+        /// The rows: the points, the lines and the areas, each with its IOF colors that have a method of their own below it, and the process
+        /// colorants C, M, Y and K.
+        /// </summary>
+        public ObservableCollection<DepthReductionMethodRow> Rows { get; }
 
         /// <summary>The row whose method the dialog shows.</summary>
         [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(HasSelectedRow))]
-        [NotifyCanExecuteChangedFor(nameof(LoadThresholdArrayCommand))]
+        [NotifyPropertyChangedFor(nameof(HasSelectedRow), nameof(SelectedIofColor))]
+        [NotifyCanExecuteChangedFor(nameof(LoadThresholdArrayCommand), nameof(AddIofColorCommand), nameof(RemoveIofColorCommand))]
         private DepthReductionMethodRow? selectedRow;
+
+        /// <summary>The selected row when it is a single IOF color, or null.</summary>
+        public IofColorMethodRow? SelectedIofColor => SelectedRow as IofColorMethodRow;
 
         /// <summary>Why the last image could not be read as an array of thresholds, or empty.</summary>
         [ObservableProperty]
@@ -218,8 +275,65 @@ namespace PurplePen.ViewModels
         /// <summary>Whether a row is selected.</summary>
         public bool HasSelectedRow => SelectedRow != null;
 
-        /// <summary>The methods of the rows.</summary>
-        public DepthReductionMethods Methods => new DepthReductionMethods(GetMethods(rowsOfUses), GetMethods(rowsOfProcessColorants));
+        /// <summary>The methods of the rows, when the rows of the IOF colors are complete (AreIofColorsComplete).</summary>
+        public DepthReductionMethods Methods => new DepthReductionMethods(GetMethods(rowsOfUses), GetMethods(rowsOfProcessColorants),
+            RowsOfIofColors.ToDictionary(row => new IofColorUse(row.IofColor!, row.Use), row => row.ToMethod()!));
+
+        // ===== The IOF colors that have a method of their own =====
+
+        private IEnumerable<IofColorMethodRow> RowsOfIofColors => Rows.OfType<IofColorMethodRow>();
+
+        /// <summary>Whether each row of an IOF color has its color and its method, and no use has an IOF color twice, so that the user can accept the dialog.</summary>
+        public bool AreIofColorsComplete => RowsOfIofColors.All(row => row.IofColor is not null && row.HasMethod)
+            && RowsOfIofColors.DistinctBy(row => (row.Use, row.IofColor)).Count() == RowsOfIofColors.Count();
+
+        /// <summary>The opacity of the text that tells what the rows of the IOF colors lack. The text keeps its place in the dialog.</summary>
+        public double IncompleteIofColorsOpacity => AreIofColorsComplete ? 0.0 : 1.0;
+
+        /// <summary>
+        /// Adds an IOF color to the use of the selected row, at first with the method of the use, or with an AM screen when the use has no
+        /// method. The user selects the color.
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanAddIofColor))]
+        private void AddIofColor()
+        {
+            InkUse use = SelectedRow!.Use;
+            IofColorMethodRow row = new IofColorMethodRow(use, null, rowsOfUses[use].ToMethod());
+            if (!row.HasMethod)
+                row.IsAmScreen = true;
+            Add(row);
+            SelectedRow = row;
+        }
+
+        private bool CanAddIofColor => SelectedRow != null && SelectedRow.Use != InkUse.None;
+
+        /// <summary>
+        /// Removes the selected IOF color, so that its ink has the method of the use, and selects the row above it.
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanRemoveIofColor))]
+        private void RemoveIofColor()
+        {
+            IofColorMethodRow removed = SelectedIofColor!;
+            SelectedRow = Rows[Rows.IndexOf(removed) - 1];
+            Rows.Remove(removed);
+            UpdateIofColors();
+        }
+
+        private bool CanRemoveIofColor => SelectedIofColor != null;
+
+        // Add the row of an IOF color below those of its use.
+        private void Add(IofColorMethodRow row)
+        {
+            Rows.Insert(Rows.IndexOf(Rows.Last(other => other.Use == row.Use)) + 1, row);
+            row.PropertyChanged += (sender, e) => UpdateIofColors();
+            UpdateIofColors();
+        }
+
+        private void UpdateIofColors()
+        {
+            OnPropertyChanged(nameof(AreIofColorsComplete));
+            OnPropertyChanged(nameof(IncompleteIofColorsOpacity));
+        }
 
         // The methods of rows, without the rows that have none.
         // rows: the rows by what they are.
