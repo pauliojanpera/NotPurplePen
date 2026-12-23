@@ -65,6 +65,8 @@ An end product whose map colors are IOF colors shows each palette color that is 
 - **PMS** has the old published colors of the IOF, which are PMS colors: brown 471, yellow 136, blue 299, green 361, grey 428, Purple, and 354 for the green for Ski-O. A percentage is a screen on the paper with the dot gain of offset printing, and a mixture is an overprint.
 - **IOF 2024** has the CMYK values of the present guide of the IOF, in the colors of the paper.
 
+![The same part of the map of Lord Hill with a course: with the own numbers of the map on a display and on paper, and in IOF colors with each shade table.](EndProducts/iof-colors.png)
+
 [PaletteStack/Specification.md](PaletteStack/Specification.md) has the values, their sources and the formulas (The color representation). The colorants give the shade its values:
 
 - **RGB** has the shade in sRGB. The shades on a display are those on paper.
