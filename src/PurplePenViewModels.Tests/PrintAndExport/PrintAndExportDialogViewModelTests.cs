@@ -311,6 +311,30 @@ namespace PurplePenViewModels.Tests
             openEvent.Controller.Undo();
         }
 
+        /// <summary>
+        /// The tab of the colors has a choice of the color model for a PDF and an SVG, and tells the colors of the other routes. The color
+        /// model that the settings of an earlier version have for a print or an image has no effect.
+        /// </summary>
+        /// <param name="destination">The destination.</param>
+        /// <param name="info">The text that tells the colors, or null for a route with a choice.</param>
+        /// <param name="summary">The text of the tab in the list of the tabs.</param>
+        [TestCase("printer", "PrintAndExport_paperColorInfo", "PrintAndExport_paperColors")]
+        [TestCase("file:image", "PrintAndExport_paperColorInfo", "PrintAndExport_paperColors")]
+        [TestCase("file:separated-tiff", "PrintAndExport_cmykInfo", "CreatePdfCourses_comboBoxColorModel_Items1")]
+        [TestCase("file:pdf", null, "CreatePdfCourses_comboBoxColorModel_Items")]
+        [TestCase("file:svg", null, "CreatePdfCourses_comboBoxColorModel_Items")]
+        public void ColorTabTellsTheColorsOfTheRoute(string destination, string? info, string summary)
+        {
+            Remember(PrintContent.Courses, destination, ColorModel.RGB);
+            PrintAndExportDialogViewModel dialog = OpenDialog(null);
+            Assert.That(dialog.Route.Destination.Id, Is.EqualTo(destination));
+            Assert.That(dialog.ColorTab.HasColorModelChoice, Is.EqualTo(info == null));
+            if (info != null)
+                Assert.That(dialog.ColorTab.PageColorInfo.Key, Is.EqualTo(info));
+            Assert.That(dialog.ColorTab.Summary.Single().Key, Is.EqualTo(summary));
+            Assert.That(dialog.CreateRequest().RouteSettings.ColorModel, Is.EqualTo((info == null) ? ColorModel.RGB : (ColorModel?)null));
+        }
+
         /// <summary>A resolution that is no number gives the default resolution.</summary>
         [Test]
         public void ResolutionThatIsNoNumberIsTheDefault()
@@ -572,7 +596,7 @@ namespace PurplePenViewModels.Tests
             }
             texts.UnionWith(dialog.DestinationTab.Presets.Select(preset => preset.OutputNames).Append(dialog.DestinationTab.DeletePresetName));
             texts.UnionWith(dialog.DestinationTab.Presets.SelectMany(preset => preset.Outputs).Select(output => output.Name));
-            texts.UnionWith(new[] { dialog.ColorTab.OverprintEffect, dialog.ColorTab.MethodEffect, dialog.DepthReductionTab.Samples, dialog.DepthReductionTab.ColorsWithMethod });
+            texts.UnionWith(new[] { dialog.ColorTab.PageColorInfo, dialog.ColorTab.OverprintEffect, dialog.ColorTab.MethodEffect, dialog.DepthReductionTab.Samples, dialog.DepthReductionTab.ColorsWithMethod });
             texts.UnionWith(new[] { dialog.FilesTab.EventSubfolderChoice, dialog.FilesTab.FolderPath });
         }
 
@@ -597,12 +621,15 @@ namespace PurplePenViewModels.Tests
         // Writes a use of a route into the user settings.
         // content: the content.
         // destination: the destination.
-        private void Remember(PrintContent content, string destination)
+        // colorModel: the color model of the use, or null for that of the dialog.
+        private void Remember(PrintContent content, string destination, ColorModel? colorModel = null)
         {
             PrintAndExportDialogViewModel dialog = OpenDialog(null);
             Select(dialog, content, destination);
+            PrintAndExportRequest request = dialog.CreateRequest();
+            request.RouteSettings.ColorModel = colorModel ?? request.RouteSettings.ColorModel;
             PrintAndExportMemory memory = PrintAndExportMemory.ReadFrom(UserSettings.Current);
-            memory.Remember(dialog.CreateRequest());
+            memory.Remember(request);
             memory.WriteTo(UserSettings.Current);
         }
 

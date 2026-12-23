@@ -1,15 +1,13 @@
 // DisplayInkTests.cs
 //
-// Tests of the palette color order, which draws each palette color with its ink of the display: the map view, the SVG export
-// and the PDF export have the same RGB value for a palette color, and the map view can hide red, green and blue.
+// Tests of the inks of the display, with which the palette color order draws the palette colors: the map view, the SVG export and
+// the PDF export in RGB have the same RGB value for a palette color, and the map view can hide red, green and blue.
 
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using NUnit.Framework;
@@ -23,16 +21,18 @@ namespace PurplePenViewModels.Tests
     /// <summary>
     /// Draws and exports an event whose map the test writes as a Mapper file. The map has stripes in three palette colors with the
     /// same CMYK value: an ink of the display that is given, one that is derived from the CMYK value, and one that is derived from
-    /// two spot colorants. The stripes go on far outside the course, so each page and each part of the view shows them.
+    /// two spot colorants.
     /// </summary>
     [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
     public class DisplayInkTests
     {
         private const string MapFile = "stripes.omap";
-        private const float StripeWidth = 10, Period = 4 * StripeWidth;      // The fourth stripe is paper.
 
         private static readonly CmykColor cmykValue = CmykColor.FromCmyk(0.76F, 0, 0.91F, 0);
         private static readonly string[] colorNames = { "Given", "From CMYK", "From the plates" };
+
+        // The RGB values of the inks: the given one, the formula of OCAD and Mapper, and the product of the tints of the spot colorants.
+        private static readonly SKColor[] inksOfDisplay = { new SKColor(26, 153, 51), new SKColor(61, 255, 23), new SKColor(179, 174, 93) };
 
         private OpenEvent openEvent = null!;
 
@@ -56,30 +56,52 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// A palette color has the same RGB value in the map view, in the SVG, in the PDF in RGB and in its preview. An SVG in the
-        /// color model CMYK has the CMYK value of the palette color beside it, and a PDF in CMYK has only the CMYK value.
+        /// A palette color has the RGB value of its ink of the display in the palette color order of the map view, and in the SVG and the
+        /// PDF in RGB with its preview. In the color model CMYK, the files have its CMYK value, which shows as the paper, also when the
+        /// map gives an ink of the display.
         /// </summary>
         /// <param name="colorModel">The color model of the exports.</param>
         [TestCase(ColorModel.RGB)]
         [TestCase(ColorModel.CMYK)]
-        public async Task PaletteColorHasOneRgbValueInTheViewAndTheExports(ColorModel colorModel)
+        public async Task PaletteColorHasTheRgbValueOfItsInkInTheViewAndTheExports(ColorModel colorModel)
         {
-            string[] view = ReadStripes(DrawView(RenderingMode.PaletteColorOrder));
-            Assert.That(view.Take(2), Is.EqualTo(new[] { "#3dff17", "#20b457" }), "the ink that is given, and the conversion of the CMYK value");
-            Assert.That(view[2], Is.EqualTo(ReadStripes(DrawView(RenderingMode.Colorants))[2]), "the color that plate printing shows");
-            Assert.That(view.Distinct().Count(), Is.EqualTo(3));
+            Assert.That(ReadStripes(DrawStripes(CreateView(RenderingMode.PaletteColorOrder))), Is.EqualTo(inksOfDisplay));
 
-            const string cmyk = ".76,0,.91,0";
-            XElement svg = XElement.Load(await ExportAsync("svg-file", colorModel));
-            Assert.That(ReadSvgPaints(svg).Select(paint => paint.Rgb), Is.EqualTo(view), "the SVG");
-            Assert.That(ReadSvgPaints(svg).Select(paint => paint.Cmyk), Is.All.EqualTo((colorModel == ColorModel.CMYK) ? cmyk : null), "the CMYK values of the SVG");
+            Color onPaper = PaperColorConverter.Instance.ToColor(cmykValue);
+            string? cmyk = (colorModel == ColorModel.CMYK) ? OutputColors.FormatCmyk(cmykValue) : null;
+            SKColor[] shown = (colorModel == ColorModel.CMYK) ? Enumerable.Repeat(new SKColor(onPaper.R, onPaper.G, onPaper.B), colorNames.Length).ToArray() : inksOfDisplay;
+            Assert.That(ReadPaintsOfStripes(XElement.Load(await ExportAsync("svg-file", colorModel))), Is.EqualTo(shown.Select(color => (color, cmyk))), "the SVG");
 
-            string[] fills = (colorModel == ColorModel.CMYK) ? new[] { cmyk } : view;
-            Assert.That(ReadPdfFills(await ExportAsync("pdf-file", colorModel)).Take(fills.Length), Is.EqualTo(fills), "the PDF, whose first fills are those of the map");
+            string pdf = await ExportAsync("pdf-file", colorModel);
+            if (colorModel == ColorModel.CMYK)
+                Assert.That(OutputColors.ReadCmykOfPdf(pdf).First(), Is.EqualTo(cmyk), "the PDF, whose first paints are those of the map");
+            else
+                Assert.That(OutputColors.ReadRgbOfPdf(pdf).Take(shown.Length), Is.EqualTo(shown), "the PDF, whose first paints are those of the map");
 
-            HashSet<string> preview = DrawPreview(colorModel);
-            Assert.That(preview, Is.SupersetOf((colorModel == ColorModel.CMYK) ? new[] { "#20b457" } : view), "the preview of the PDF");
-            Assert.That(preview.Contains(view[0]), Is.EqualTo(colorModel == ColorModel.RGB), "the preview of a PDF in CMYK shows the CMYK values");
+            HashSet<SKColor> preview = DrawPreview(colorModel);
+            Assert.That(preview, Is.SupersetOf(shown.Distinct()), "the preview of the PDF");
+            Assert.That(preview.Contains(inksOfDisplay[0]), Is.EqualTo(colorModel == ColorModel.RGB), "the ink that the map gives in the preview of the PDF");
+        }
+
+        /// <summary>
+        /// The map display tells the color in which it shows a palette color, for example to a dialog, within the level that the rounding
+        /// of the shares in a view of colorants moves. The plate printing shows the tints of the spot colorants, and the depth-reduced laser
+        /// printing the CMYK value.
+        /// </summary>
+        /// <param name="renderingMode">The rendering mode of the view.</param>
+        [TestCase(RenderingMode.Colorants)]
+        [TestCase(RenderingMode.PaletteColorOrder)]
+        public void MapDisplayTellsTheColorThatItShows(RenderingMode renderingMode)
+        {
+            MapDisplay view = CreateView(renderingMode);
+            Color[] stripes = ReadStripes(DrawStripes(view)).Select(color => Color.FromArgb(color.Red, color.Green, color.Blue)).ToArray();
+            Assert.That(GetLevels(GetShownColors(view)), Is.EqualTo(GetLevels(stripes)).Within(1));
+            Assert.That(stripes[2], Is.Not.EqualTo(stripes[1]));
+
+            view.ScreenedView = new ScreenedView(DeviceProfile.Default, new RectangleF(0, 0, 100, 100), 1, DepthReductionMethods.None);
+            Assert.That(GetShownColors(view), Is.All.EqualTo(PaperColorConverter.Instance.ToColor(cmykValue)));
+
+            static int[] GetLevels(Color[] colors) => colors.SelectMany(color => new int[] { color.R, color.G, color.B }).ToArray();
         }
 
         /// <summary>
@@ -103,12 +125,12 @@ namespace PurplePenViewModels.Tests
             view.SetPrintArea(RectangleF.Inflate(area, -area.Width / 4, -area.Height / 4));
             area = RectangleF.Inflate(area, area.Width / 8, area.Height / 8);
 
-            SKColor[] pixels = DrawView(view, area);
+            SKColor[] pixels = OutputColors.DrawView(view, area);
             Assert.That(pixels, Has.Some.EqualTo(SKColors.White).And.Some.Not.EqualTo(SKColors.White), "the paper and the map");
 
             view.HiddenColorants = Colorant.DisplayColorants.Where(colorant => hiddenNames.Contains(colorant.Name)).ToList();
             byte Keep(string name, byte light) => hiddenNames.Contains(name) ? (byte)0 : light;
-            Assert.That(DrawView(view, area), Is.EqualTo(pixels.Select(pixel => new SKColor(Keep("Red", pixel.Red), Keep("Green", pixel.Green), Keep("Blue", pixel.Blue))).ToArray()));
+            Assert.That(OutputColors.DrawView(view, area), Is.EqualTo(pixels.Select(pixel => new SKColor(Keep("Red", pixel.Red), Keep("Green", pixel.Green), Keep("Blue", pixel.Blue))).ToArray()));
         }
 
         /// <summary>The colorants of the display do not change the plate printing, which has none of them.</summary>
@@ -116,78 +138,54 @@ namespace PurplePenViewModels.Tests
         public void PlatePrintingHasNoColorantOfTheDisplay()
         {
             MapDisplay view = openEvent.Controller.MapDisplay.CloneToFullIntensity();
-            SKColor[] pixels = DrawView(view, new RectangleF(0, 0, 100, 100));
+            SKColor[] pixels = OutputColors.DrawView(view, new RectangleF(0, 0, 100, 100));
 
             view.HiddenColorants = Colorant.DisplayColorants;
-            Assert.That(DrawView(view, new RectangleF(0, 0, 100, 100)), Is.EqualTo(pixels));
+            Assert.That(OutputColors.DrawView(view, new RectangleF(0, 0, 100, 100)), Is.EqualTo(pixels));
         }
 
         // Writes the map with the stripes as a Mapper file.
         // path: the path of the file.
         private static void WriteMap(string path)
         {
-            using Map map = new Map(new Skia_TextMetrics(), null);
-            using (map.Write()) {
-                map.MapScale = 10000;
-                Colorant brown = new Colorant("BROWN", CmykColor.FromCmyk(0, 0.56F, 1, 0.18F), null), green = new Colorant("GREEN", CmykColor.FromCmyk(0.76F, 0, 0.91F, 0), null);
-                map.AddSpotColorant(brown);
-                map.AddSpotColorant(green);
-
-                foreach (string name in colorNames) {
-                    int index = Array.IndexOf(colorNames, name);
-                    SymColor color = new SymColor(name, (short)index, cmykValue.Cyan, cmykValue.Magenta, cmykValue.Yellow, cmykValue.Black, false);
-                    if (name == "Given")
-                        color.SetInk(Ink.FromRgb(name, 0.24F, 1, 0.09F));
-                    if (name == "From the plates") {
-                        color.SetSpotComposition(new[] { new InkComponent(brown, 0.5F), new InkComponent(green, 0.3F) });
-                        color.DeriveInk(ColoringTechnique.Display, ColoringTechnique.PlatePrinting);
-                    }
-
-                    AreaSymDef stripes = new AreaSymDef(name, (index + 1).ToString(CultureInfo.InvariantCulture) + ".0", map.AddColor(color), null);
-                    map.AddSymdef(stripes);
-                    for (float left = -500 + index * StripeWidth; left < 500; left += Period) {
-                        PointF[] outline = { new PointF(left, -500), new PointF(left + StripeWidth, -500), new PointF(left + StripeWidth, 500), new PointF(left, 500), new PointF(left, -500) };
-                        map.AddSymbol(new AreaSymbol(stripes, new SymPathWithHoles(new SymPath(outline), null), 0, new PointF()));
-                    }
-                }
-            }
-            InputOutput.WriteFile(path, map, new MapFileFormat(MapFileFormatKind.OpenMapper, OpenMapperSubKind.OMap, 9));
+            SymColor[] colors = colorNames.Select((name, index) => new SymColor(name, (short)index, cmykValue.Cyan, cmykValue.Magenta, cmykValue.Yellow, cmykValue.Black, false)).ToArray();
+            colors[0].SetInk(Ink.FromRgb(colorNames[0], 0.1F, 0.6F, 0.2F));
+            Colorant brown = new Colorant("BROWN", CmykColor.FromCmyk(0, 0.56F, 1, 0.18F), null), green = new Colorant("GREEN", cmykValue, null);
+            colors[2].SetSpotComposition(new[] { new InkComponent(brown, 0.5F), new InkComponent(green, 0.3F) });
+            colors[2].DeriveInk(ColoringTechnique.Display, ColoringTechnique.PlatePrinting);
+            StripedMap.Write(path, new MapFileFormat(MapFileFormatKind.OpenMapper, OpenMapperSubKind.OMap, 9), colors, brown, green);
         }
 
-        // Draws a period of the stripes far outside the course, as the map view draws them.
+        // Creates a map display that shows the map and the course as the map view.
         // renderingMode: the rendering mode of the view.
-        private SKColor[] DrawView(RenderingMode renderingMode)
+        private MapDisplay CreateView(RenderingMode renderingMode)
         {
             MapDisplay view = openEvent.Controller.MapDisplay.CloneToFullIntensity();
             view.RenderingMode = renderingMode;
             view.SetPrintArea(null);
-            return DrawView(view, new RectangleF(-500, 400, Period, Period));
+            return view;
         }
 
-        // Draws an area of a map display into an image of 200 × 200 pixels, as the map view draws it.
+        // Draws a period of the stripes far outside the course.
         // view: the map display.
-        // area: the area, in the coordinates of the map.
-        private static SKColor[] DrawView(MapDisplay view, RectangleF area)
+        private static SKColor[] DrawStripes(MapDisplay view)
         {
-            using SKBitmap image = new SKBitmap(200, 200);
-            using SKCanvas canvas = new SKCanvas(image);
-            canvas.Clear(SKColors.White);
-            canvas.Scale(image.Width / area.Width, image.Height / area.Height);
-            canvas.Translate(-area.Left, -area.Top);
-            using Skia_GraphicsTarget target = new Skia_GraphicsTarget(canvas, ownCanvas: false, view.ColorConverter);
-            view.Draw(target, area, area.Width / image.Width, null);
-            return image.Pixels;
+            float period = (colorNames.Length + 1) * StripedMap.StripeWidth;
+            return OutputColors.DrawView(view, new RectangleF(StripedMap.Left, 400, period, period));
         }
 
-        // The colors of the three stripes in an image of a period of them.
-        private static string[] ReadStripes(SKColor[] pixels)
+        // The colors of the stripes in an image of a period of them, which ends with a stripe of paper.
+        private static SKColor[] ReadStripes(SKColor[] pixels)
         {
-            return Enumerable.Range(0, 3).Select(index => FormatRgb(pixels[100 * 200 + 25 + 50 * index])).ToArray();
+            int width = (int)Math.Sqrt(pixels.Length), stripeWidth = width / (colorNames.Length + 1);
+            return colorNames.Select((name, index) => pixels[width / 2 * width + stripeWidth / 2 + stripeWidth * index]).ToArray();
         }
 
-        private static string FormatRgb(SKColor color)
+        // The colors in which a map display says that it shows the palette colors of the stripes.
+        // view: the map display.
+        private static Color[] GetShownColors(MapDisplay view)
         {
-            return FormattableString.Invariant($"#{color.Red:x2}{color.Green:x2}{color.Blue:x2}");
+            return colorNames.Select(name => view.GetShownColor(view.GetMapColors().Single(color => color.Name == name))).ToArray();
         }
 
         // Creates a request to export a course.
@@ -217,50 +215,30 @@ namespace PurplePenViewModels.Tests
         {
             PrintAndExportResult result = await openEvent.CreateRunner().RunAsync(CreateRequest(route, colorModel));
             Assert.That(result.Error, Is.Null);
-            return Path.Combine(openEvent.Folder, "Course 1" + ((route == "svg-file") ? ".svg" : ".pdf"));
+            return result.Files.Single();
         }
 
-        // Reads the colors in which the transparency groups of the palette colors of the stripes paint: the RGB value, and the
-        // CMYK value that the group has beside it, or null.
+        // Reads the paint of the transparency group of each palette color of the stripes: the RGB value, and the CMYK value that the
+        // group has beside it, or null.
         // svg: the document.
-        private static IEnumerable<(string Rgb, string? Cmyk)> ReadSvgPaints(XElement svg)
+        private static IEnumerable<(SKColor Rgb, string? Cmyk)> ReadPaintsOfStripes(XElement svg)
         {
             XElement record = svg.Descendants().Single(element => element.Name.LocalName == "map" && (string?)element.Attribute("label") == MapFile);
             List<XElement> groups = svg.Descendants().Where(element => (string?)element.Attribute("data-m") == (string?)record.Attribute("n")).SelectMany(map => map.Descendants()).ToList();
             foreach (string name in colorNames) {
                 string position = record.Elements().Single(element => element.Name.LocalName == "color" && (string?)element.Attribute("name") == name).Attribute("position")!.Value;
-                string style = groups.Single(group => (string?)group.Attribute("data-c") == position).Attribute("style")!.Value;
-                Match cmyk = Regex.Match(style, @"fill:#[0-9a-f]+ icc-color\(cmyk,([^)]*)\)");
-                yield return (Regex.Match(style, "^fill:(#[0-9a-f]{6})").Groups[1].Value, cmyk.Success ? cmyk.Groups[1].Value : null);
+                yield return OutputColors.ReadSvg(groups.Single(group => (string?)group.Attribute("data-c") == position).Attribute("style")!.Value).Single();
             }
-        }
-
-        // Reads the colors of the fills of the only page of a PDF, each once, in the order in which the page draws them.
-        // path: the path of the PDF.
-        private static IEnumerable<string> ReadPdfFills(string path)
-        {
-            return Regex.Matches(PdfFileContent.ReadDrawing(path), @"((?:[\d.]+\s+){3,4})(?:rg|k)\b").Select(match => {
-                float[] values = match.Groups[1].Value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(value => float.Parse(value, CultureInfo.InvariantCulture)).ToArray();
-                return (values.Length == 3) ? FormatRgb(new SKColor((byte)Math.Round(values[0] * 255), (byte)Math.Round(values[1] * 255), (byte)Math.Round(values[2] * 255)))
-                                            : string.Join(",", values.Select(value => value.ToString("#.##", CultureInfo.InvariantCulture).PadLeft(1, '0')));
-            }).Distinct().ToList();
         }
 
         // Draws the preview of the PDF of a course as the preview dialog shows it, and returns its colors.
         // colorModel: the color model of the PDF.
-        private HashSet<string> DrawPreview(ColorModel colorModel)
+        private HashSet<SKColor> DrawPreview(ColorModel colorModel)
         {
             using RecordingPrintTarget recording = new RecordingPrintTarget();
             PrintAndExportRequest request = CreateRequest("pdf-file", colorModel);
             Assert.That(openEvent.CreateRunner().DrawPreview(request, recording).Error, Is.Null);
-
-            RecordedPrintPage page = recording.Pages.Single();
-            using SKBitmap image = new SKBitmap((int)page.PaperSize.SizeInHundreths.Width, (int)page.PaperSize.SizeInHundreths.Height);
-            using SKCanvas canvas = new SKCanvas(image);
-            canvas.Clear(SKColors.White);
-            using Skia_GraphicsTarget target = new Skia_GraphicsTarget(canvas, ownCanvas: false, FindRoute("pdf-file").GetPreviewColorConverter(request.RouteSettings));
-            Assert.That(page.Draw(target), Is.True);
-            return image.Pixels.Distinct().Select(FormatRgb).ToHashSet();
+            return OutputColors.DrawPreview(recording, FindRoute("pdf-file").GetPreviewColorConverter(request.RouteSettings)).ToHashSet();
         }
     }
 }

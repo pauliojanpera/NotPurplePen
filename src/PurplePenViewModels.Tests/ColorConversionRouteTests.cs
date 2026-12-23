@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -158,8 +159,8 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// An SVG in RGB has the colors of the display. One in CMYK has the CMYK values, and beside each of them the color of the paper,
-        /// which its CMYK profile gives too.
+        /// An SVG in RGB has the colors of the display. One in CMYK has the CMYK values, and beside each of them the color of the paper. Its
+        /// CMYK profile gives the color of the paper too, within 1 ΔE2000, to these values and to the palette colors of the test maps.
         /// </summary>
         /// <param name="colorModel">The color model of the SVG.</param>
         [TestCase(ColorModel.RGB)]
@@ -172,10 +173,16 @@ namespace PurplePenViewModels.Tests
             AssertHasColors(paints.Select(paint => paint.Rgb), isPaper);
             Assert.That(paints.Select(paint => paint.Cmyk), isPaper ? Is.SupersetOf(cmykValues.Select(OutputColors.FormatCmyk)) : Is.All.Null);
 
-            Match profile = Regex.Match(svg, "<color-profile id=\"cmyk\" name=\"cmyk\" xlink:href=\"data:application/vnd.iccprofile;base64,([^\"]*)\"/>");
-            Assert.That(profile.Success, Is.EqualTo(isPaper));
-            if (isPaper)
-                AssertIsTheConversionOfThePaper(paints, new CmykProfile(Convert.FromBase64String(profile.Groups[1].Value)));
+            Match profileMatch = Regex.Match(svg, "<color-profile id=\"cmyk\" name=\"cmyk\" xlink:href=\"data:application/vnd.iccprofile;base64,([^\"]*)\"/>");
+            Assert.That(profileMatch.Success, Is.EqualTo(isPaper));
+            if (!isPaper)
+                return;
+
+            List<CmykColor> paintedValues = paints.Select(paint => ParseCmyk(paint.Cmyk!)).ToList();
+            Assert.That(paints.Select(paint => paint.Rgb), Is.EqualTo(paintedValues.Select(PaperColorConverter.Instance.ToColor).Select(color => new SKColor(color.R, color.G, color.B))));
+            CmykProfile profile = new CmykProfile(Convert.FromBase64String(profileMatch.Groups[1].Value));
+            foreach (CmykColor value in paintedValues.Concat(ReadPaletteColorsOfTestMaps()).Distinct())
+                Assert.That(profile.GetColor(value.Cyan, value.Magenta, value.Yellow, value.Black).GetDifference(PaperColorConverter.Instance.ToCielab(value)), Is.LessThanOrEqualTo(1), OutputColors.FormatCmyk(value));
         }
 
         /// <summary>
@@ -265,18 +272,24 @@ namespace PurplePenViewModels.Tests
             Assert.That(colorsOfDisplay.Select(HasColor), Is.All.EqualTo(!isPaper), "the colors of the display");
         }
 
-        // Checks that the RGB value of each paint of an SVG is the conversion of its CMYK value for the paper, and that the CMYK profile
-        // of the SVG gives the color of the paper to the CMYK value within 1 ΔE2000.
-        // paints: the paints of the SVG.
-        // profile: the CMYK profile of the SVG.
-        private static void AssertIsTheConversionOfThePaper(IEnumerable<(SKColor Rgb, string? Cmyk)> paints, CmykProfile profile)
+        // The CMYK value that an SVG has as text.
+        // text: the text, for example ".76,0,.91,0".
+        private static CmykColor ParseCmyk(string text)
         {
-            foreach ((SKColor rgb, string? cmyk) in paints) {
-                float[] shares = cmyk!.Split(',').Select(share => float.Parse(share, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
-                CmykColor value = CmykColor.FromCmyk(shares[0], shares[1], shares[2], shares[3]);
-                Color converted = PaperColorConverter.Instance.ToColor(value);
-                Assert.That(rgb, Is.EqualTo(new SKColor(converted.R, converted.G, converted.B)), cmyk);
-                Assert.That(profile.GetColor(shares[0], shares[1], shares[2], shares[3]).GetDifference(PaperColorConverter.Instance.ToCielab(value)), Is.LessThanOrEqualTo(1), cmyk);
+            float[] shares = text.Split(',').Select(share => float.Parse(share, CultureInfo.InvariantCulture)).ToArray();
+            return CmykColor.FromCmyk(shares[0], shares[1], shares[2], shares[3]);
+        }
+
+        // The CMYK values of the palette colors of an OCAD map and of a Mapper map of the test files.
+        private static IEnumerable<CmykColor> ReadPaletteColorsOfTestMaps()
+        {
+            foreach (string path in new[] { Path.Combine("TestFiles", "bitmapcreate", "GRC-Jan2017.ocd"), Path.Combine("MapModel", "TestFiles", "openmapper", "Hakola malli.omap") }) {
+                using Map map = new Map(new Skia_TextMetrics(), null);
+                InputOutput.ReadFile(Path.Combine(OpenEvent.FindSources(), path), map);
+                using (map.Read()) {
+                    foreach (SymColor color in map.AllColors)
+                        yield return color.CmykColor;
+                }
             }
         }
 

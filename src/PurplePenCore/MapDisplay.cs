@@ -543,13 +543,15 @@ namespace PurplePen
             get { return ShowsInksOfDisplay ? DisplayColorConverter.Instance : PaperColorConverter.Instance; }
         }
 
-        // The color in which the drawing shows a palette color on the paper, without its opacity. The rendering mode Colorants
-        // shows a palette color with a spot definition as the tints of its spot colorants, multiplied.
+        // The color in which the drawing shows a palette color of its maps on the paper, without its opacity. The rendering mode
+        // Colorants shows a palette color with a spot definition as the tints of its spot colorants, multiplied.
         // color: the palette color.
         public Color GetShownColor(SymColor color)
         {
-            if (ShowsInksOfDisplay)
-                return color.ColorValue.ToDisplayColor(ColorConverter);
+            if (ShowsInksOfDisplay) {
+                using (color.ContainingMap.Read())
+                    return color.ColorValue.ToDisplayColor(ColorConverter);
+            }
 
             bool showsSpotColorants = screenedView == null && renderingMode == RenderingMode.Colorants && coloringTechnique == ColoringTechnique.PlatePrinting;
             if (!showsSpotColorants || !color.HasSpotDefinition)
