@@ -4,6 +4,7 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using PurplePen.MapModel;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -29,6 +30,30 @@ namespace PurplePen.ViewModels
         [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AddDescriptionsCommand))]
         private bool canAddDescriptions = true;
 
+        /// <summary>
+        /// Tells how many palette colors of the map are not identified, when the end product shows the IOF colors of the map in their shades,
+        /// or null when there is nothing to tell. The map view shows these colors with their own numbers.
+        /// </summary>
+        [ObservableProperty]
+        private TextReference? unidentifiedMapColors;
+
+        // Update what the main window and the dialog End Product tell of the identification of the palette colors of the map. The main
+        // window calls it after a change of the event, and when the map view shows another end product.
+        private void UpdateMapColors()
+        {
+            bool hasIofColors = controller?.Presentation.MapColors == PresentationMapColors.IofColors;
+            if (controller == null || (!hasIofColors && endProductDialog == null)) {
+                UnidentifiedMapColors = null;
+                return;
+            }
+
+            IReadOnlyList<KeyValuePair<PaletteColorKey, MapColorAnswer?>> mapColors = controller.GetAnswersOfMapColors();
+            int unidentified = mapColors.Count(color => color.Value == null);
+            UnidentifiedMapColors = (hasIofColors && unidentified > 0) ? new TextReference("MainFrame_unidentifiedMapColors", unidentified) : null;
+            if (endProductDialog != null)
+                endProductDialog.MapColors = mapColors;
+        }
+
         // Make the items of the submenu those of the end products, with the selected one checked. The list changes only when the end
         // products or their names change.
         private void UpdateEndProducts()
@@ -52,6 +77,7 @@ namespace PurplePen.ViewModels
         private void ShowPresentation(MapPresentation presentation)
         {
             controller?.ShowPresentation(presentation, DeviceProfiles.ReadTargetDevice());
+            UpdateMapColors();
         }
 
         /// <summary>
@@ -106,6 +132,8 @@ namespace PurplePen.ViewModels
         private async Task ShowEndProductDialogAsync(MapPresentationDialogViewModel dialogViewModel)
         {
             endProductDialog = dialogViewModel;
+            dialogViewModel.IdentifyMapColorsCommand = IdentifyMapColorsCommand;
+            UpdateMapColors();
             EditEndProductCommand.NotifyCanExecuteChanged();
             INonModalDialog<MapPresentationDialogViewModel> dialog = Services.DialogService.ShowOwnedDialog(dialogViewModel, disableOwner: false);
             dialogViewModel.RequestClose = dialog.Close;

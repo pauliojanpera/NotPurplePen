@@ -9,9 +9,54 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows.Input;
 
 namespace PurplePen.ViewModels
 {
+    /// <summary>
+    /// A shade table that an end product can have.
+    /// </summary>
+    public sealed class ShadeTableOption : ObservableObject
+    {
+        private readonly Func<string> getSelectedId;
+        private readonly Action<string> select;
+
+        /// <summary>
+        /// Creates the option of a shade table.
+        /// </summary>
+        /// <param name="shadeTable">The shade table.</param>
+        /// <param name="getSelectedId">Gives the identifier of the shade table that is selected.</param>
+        /// <param name="select">Selects the shade table of an identifier.</param>
+        public ShadeTableOption(ShadeTable shadeTable, Func<string> getSelectedId, Action<string> select)
+        {
+            Id = shadeTable.Id;
+            this.getSelectedId = getSelectedId;
+            this.select = select;
+        }
+
+        /// <summary>The identifier of the shade table.</summary>
+        public string Id { get; }
+
+        /// <summary>The name of the shade table.</summary>
+        public TextReference Name => new TextReference("ShadeTable_" + Id);
+
+        /// <summary>Whether the shade table is selected. An option that another one unchecks selects nothing.</summary>
+        public bool IsSelected
+        {
+            get => getSelectedId() == Id;
+            set {
+                if (value)
+                    select(Id);
+            }
+        }
+
+        /// <summary>Tells the view that another shade table can be selected.</summary>
+        public void Update()
+        {
+            OnPropertyChanged(nameof(IsSelected));
+        }
+    }
+
     /// <summary>
     /// The view model of the dialog End Product, which changes the selected end product or makes a new one. The map view shows each
     /// change at once, and Save keeps the changes in the end products of the user settings.
@@ -39,6 +84,7 @@ namespace PurplePen.ViewModels
             this.presentations = presentations;
             this.show = show;
             presentation = saved = presentations.Selected;
+            ShadeTables = ShadeTable.All.Select(shadeTable => new ShadeTableOption(shadeTable, () => Presentation.ShadeTableId, id => Change(Presentation with { ShadeTableId = id }))).ToArray();
         }
 
         /// <summary>Closes the dialog. The main window sets it when it has shown the dialog.</summary>
@@ -93,11 +139,23 @@ namespace PurplePen.ViewModels
         /// <summary>Whether the end product is on a display.</summary>
         public bool IsDisplay { get => Presentation.Medium == PresentationMedium.Display; set => Select(value, Presentation with { Medium = PresentationMedium.Display }); }
 
+        /// <summary>Whether the map has its own numbers.</summary>
+        public bool HasNumbersOfMap { get => Presentation.MapColors == PresentationMapColors.NumbersOfMap; set => Select(value, Presentation with { MapColors = PresentationMapColors.NumbersOfMap }); }
+
+        /// <summary>Whether the map has the shades of the IOF colors that the user has identified in it.</summary>
+        public bool HasIofColors { get => Presentation.MapColors == PresentationMapColors.IofColors; set => Select(value, Presentation with { MapColors = PresentationMapColors.IofColors }); }
+
+        /// <summary>The shade tables, of which one gives the shades of the IOF colors.</summary>
+        public IReadOnlyList<ShadeTableOption> ShadeTables { get; }
+
         /// <summary>Whether the colorants are red, green and blue.</summary>
         public bool IsRgb { get => Presentation.Colorants == PresentationColorants.Rgb; set => Select(value, Presentation with { Colorants = PresentationColorants.Rgb }); }
 
         /// <summary>Whether the colorants are the process colorants.</summary>
         public bool IsCmyk { get => Presentation.Colorants == PresentationColorants.Cmyk; set => Select(value, Presentation with { Colorants = PresentationColorants.Cmyk }); }
+
+        /// <summary>Whether the spot colorants can be selected: those of the map print its own numbers.</summary>
+        public bool CanHaveSpotColors => IsPaper && HasNumbersOfMap;
 
         /// <summary>Whether the colorants are the spot colorants of the map, beside the process colorants.</summary>
         public bool IsSpotColors { get => Presentation.Colorants == PresentationColorants.SpotColors; set => Select(value, Presentation with { Colorants = PresentationColorants.SpotColors }); }
@@ -148,7 +206,7 @@ namespace PurplePen.ViewModels
         // changed: the end product with the change.
         private void Change(MapPresentation changed)
         {
-            if (changed.Medium == PresentationMedium.Display)
+            if (changed.Medium == PresentationMedium.Display || (changed.MapColors == PresentationMapColors.IofColors && changed.Colorants == PresentationColorants.SpotColors))
                 changed = changed with { Colorants = PresentationColorants.Rgb };
             if (changed.Colorants != PresentationColorants.Cmyk)
                 changed = changed with { Rasterizer = PresentationRasterizer.Device };
@@ -164,9 +222,48 @@ namespace PurplePen.ViewModels
             Presentation = presentation;
             show(presentation);
             OnPropertyChanged(string.Empty);
+            foreach (ShadeTableOption option in ShadeTables)
+                option.Update();
             EditDepthReductionMethodsCommand.NotifyCanExecuteChanged();
             SaveCommand.NotifyCanExecuteChanged();
             DeleteCommand.NotifyCanExecuteChanged();
+        }
+
+        // ===== The identification of the map colors, which the main window tells =====
+
+        /// <summary>
+        /// The palette colors that the symbols of the map use, each with the answer that the user has confirmed, or null for one that is not
+        /// identified.
+        /// </summary>
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(MapColorCounts), nameof(ColorsOutsideCmyk), nameof(ColorsOutsideCmykOpacity))]
+        private IReadOnlyList<KeyValuePair<PaletteColorKey, MapColorAnswer?>> mapColors = Array.Empty<KeyValuePair<PaletteColorKey, MapColorAnswer?>>();
+
+        /// <summary>The command of the main window that shows the dialog Map Color Identification.</summary>
+        public ICommand? IdentifyMapColorsCommand { get; set; }
+
+        /// <summary>How many of the palette colors are IOF colors, own colors, and not identified.</summary>
+        public TextReference MapColorCounts => (MapColors.Count == 0) ? new TextReference("MapPresentationDialog_noMapColors")
+            : new TextReference("MapPresentationDialog_mapColorCounts", MapColors.Count(color => color.Value?.IofColor != null), MapColors.Count(color => color.Value?.IsOwnColor == true), MapColors.Count(color => color.Value == null));
+
+        /// <summary>
+        /// The IOF colors of the map and of the courses, and the own colors, whose shades the end product does not have, as its CMYK values
+        /// do not reach them.
+        /// </summary>
+        public TextReference ColorsOutsideCmyk => new TextReference("MapPresentationDialog_colorsOutsideCmyk", TextReference.Line(GetColorsOutsideCmyk()));
+
+        /// <summary>The opacity of the text that tells the colors whose shades the end product does not have. The text keeps its place in the dialog.</summary>
+        public double ColorsOutsideCmykOpacity => GetColorsOutsideCmyk().Any() ? 1.0 : 0.0;
+
+        private IEnumerable<TextReference> GetColorsOutsideCmyk()
+        {
+            if (!HasIofColors || !IsCmyk)
+                return Enumerable.Empty<TextReference>();
+
+            ShadeTable shadeTable = ShadeTable.Find(Presentation.ShadeTableId);
+            IEnumerable<IofColor> iofColors = MapColors.Select(color => color.Value?.IofColor!).Where(iofColor => iofColor is not null).Prepend(IofColor.Purple).Distinct();
+            return iofColors.Where(iofColor => !shadeTable.GetShade(iofColor).IsReachedByCmyk).Select(MapColorAnswerOption.NameOf)
+                .Concat(MapColors.Where(color => color.Value?.OwnShade is System.Drawing.Color ownShade && !Shade.FromRgb(ownShade).IsReachedByCmyk).Select(color => TextReference.Literal(color.Key.Name)));
         }
 
         // ===== The end products =====

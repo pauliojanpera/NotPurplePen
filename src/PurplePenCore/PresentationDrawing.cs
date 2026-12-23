@@ -46,19 +46,24 @@ namespace PurplePen
         }
 
         // The source of the inks of the palette colors.
-        public IInkSource InkSource
+        // answers: the answers of the event for the palette colors of its maps, which tell the IOF colors.
+        public IInkSource GetInkSource(MapColorAnswers answers)
         {
-            get {
-                if (Presentation.Medium == PresentationMedium.Display)
-                    return InksOfMaps.Display;
-                return (Presentation.Colorants == PresentationColorants.SpotColors) ? InksOfMaps.PlatePrinting : InksOfMaps.LaserPrinting;
-            }
+            if (Presentation.MapColors == PresentationMapColors.IofColors)
+                return new InksOfShades(Presentation, answers);
+            if (Presentation.Medium == PresentationMedium.Display)
+                return InksOfMaps.Display;
+            return (Presentation.Colorants == PresentationColorants.SpotColors) ? InksOfMaps.PlatePrinting : InksOfMaps.LaserPrinting;
         }
 
-        // The conversion of a CMYK value to the color in which a display shows the end product.
+        // The conversion of a CMYK value to the color in which a display shows the end product. Beside the shades of the IOF colors, a
+        // CMYK value has its color on the paper on a display too.
         public IColorConverter ColorConverter
         {
-            get { return (Presentation.Medium == PresentationMedium.Display) ? DisplayColorConverter.Instance : PaperColorConverter.Instance; }
+            get {
+                bool isAsOnDisplay = Presentation.Medium == PresentationMedium.Display && Presentation.MapColors == PresentationMapColors.NumbersOfMap;
+                return isAsOnDisplay ? DisplayColorConverter.Instance : PaperColorConverter.Instance;
+            }
         }
 
         // Are the edges of the shapes smooth?

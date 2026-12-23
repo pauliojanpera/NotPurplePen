@@ -1,4 +1,4 @@
-using System;
+using System.Collections.Concurrent;
 using System.Drawing;
 
 namespace PurplePen
@@ -9,6 +9,12 @@ namespace PurplePen
     // prints it. The color does not depend on the values that make it. A shade does not change after it is made.
     public sealed class Shade
     {
+        // The color difference ΔE2000 up to which the paper reaches a shade.
+        private const double ReachedDifference = 5;
+
+        // The shades of RGB values that have been asked for.
+        private static readonly ConcurrentDictionary<int, Shade> shadesOfRgb = new ConcurrentDictionary<int, Shade>();
+
         private Shade(CielabColor color, Color rgb, CmykColor cmyk)
         {
             Color = color;
@@ -38,8 +44,10 @@ namespace PurplePen
         // rgb: the RGB value.
         public static Shade FromRgb(Color rgb)
         {
-            CielabColor color = CielabColor.FromRgb(rgb);
-            return new Shade(color, rgb, PaperColorConverter.Instance.FindCmyk(color, isGrey: rgb.R == rgb.G && rgb.G == rgb.B));
+            return shadesOfRgb.GetOrAdd(rgb.ToArgb(), _ => {
+                CielabColor color = CielabColor.FromRgb(rgb);
+                return new Shade(color, rgb, PaperColorConverter.Instance.FindCmyk(color, isGrey: rgb.R == rgb.G && rgb.G == rgb.B));
+            });
         }
 
         // The color, relative to the white of the paper.
@@ -53,5 +61,11 @@ namespace PurplePen
 
         // The color difference ΔE2000 between the color and that of its CMYK value on the paper.
         public double DifferenceOfCmyk { get; }
+
+        // Does the CMYK value print the color, near enough? The purple of the PMS colors, for example, is outside the colors of the paper.
+        public bool IsReachedByCmyk
+        {
+            get { return DifferenceOfCmyk <= ReachedDifference; }
+        }
     }
 }

@@ -119,6 +119,78 @@ namespace PurplePenViewModels.Tests
             }
         }
 
+        /// <summary>
+        /// IOF colors have a shade table, and RGB and CMYK values but no spot colorants. The map view shows each choice at once, and Save keeps
+        /// it. The shade tables tell the view which one is selected.
+        /// </summary>
+        [Test]
+        public void IofColorsHaveAShadeTableAndNoSpotColorants()
+        {
+            MapPresentationDialogViewModel dialog = Edit(MapPresentation.PlatePrinting);
+            Assert.That((dialog.HasNumbersOfMap, dialog.HasIofColors, dialog.CanHaveSpotColors), Is.EqualTo((true, false, true)));
+            Assert.That(dialog.ShadeTables.Select(shadeTable => (shadeTable.Name.Key, shadeTable.IsSelected)), Is.EqualTo(new[] { ("ShadeTable_pms", true), ("ShadeTable_iof-2024", false) }));
+
+            dialog.HasIofColors = true;
+            AssertShown(dialog, PresentationMedium.Paper, PresentationColorants.Rgb, PresentationRasterizer.Device);
+            Assert.That((dialog.HasNumbersOfMap, dialog.HasIofColors, dialog.CanHaveSpotColors), Is.EqualTo((false, true, false)));
+            dialog.IsSpotColors = true;
+            AssertShown(dialog, PresentationMedium.Paper, PresentationColorants.Rgb, PresentationRasterizer.Device);
+
+            List<string> changed = new List<string>();
+            foreach (ShadeTableOption shadeTable in dialog.ShadeTables)
+                shadeTable.PropertyChanged += (sender, e) => changed.Add(shadeTable.Id + " " + e.PropertyName);
+            dialog.IsCmyk = true;
+            changed.Clear();
+            dialog.ShadeTables[1].IsSelected = true;
+            dialog.ShadeTables[0].IsSelected = false;       // The radio button that the other one unchecks.
+            Assert.That(changed, Is.EquivalentTo(new[] { "pms IsSelected", "iof-2024 IsSelected" }));
+            Assert.That(dialog.ShadeTables.Select(shadeTable => shadeTable.IsSelected), Is.EqualTo(new[] { false, true }));
+
+            MapPresentation presentation = MapPresentation.PlatePrinting with { MapColors = PresentationMapColors.IofColors, ShadeTableId = "iof-2024", Colorants = PresentationColorants.Cmyk };
+            Assert.That(Shown.Drawing.Presentation, Is.EqualTo(presentation));
+            dialog.SaveCommand.Execute(null);
+            Assert.That(SavedPresentations.All[1], Is.EqualTo(presentation));
+        }
+
+        /// <summary>
+        /// The dialog tells how the palette colors of the map are identified, also after the user has identified them from the dialog, and which
+        /// shades the CMYK values do not reach: with PMS the purple of the course and of the map, and an own shade.
+        /// </summary>
+        [Test]
+        public async Task DialogTellsTheIdentificationOfTheMapColors()
+        {
+            MapPresentationDialogViewModel dialog = Edit(MapPresentation.PublishedPdf);
+            int count = openEvent.Controller.GetMapColorsToIdentify().Count;
+            Assert.That(dialog.MapColorCounts, Is.EqualTo(new TextReference("MapPresentationDialog_mapColorCounts", 0, 0, count)));
+
+            string ownColor = "";
+            openEvent.Answer = view => {
+                MapColorIdentificationDialogViewModel identification = (MapColorIdentificationDialogViewModel)view;
+                identification.ConfirmSuggestionsCommand.Execute(null);
+                MapColorRow own = identification.Rows.First(), notIdentified = identification.Rows.Last();
+                own.SelectedOption = own.Options.Single(option => option.Input == MapColorAnswerInput.OwnShade);
+                (own.Red, own.Green, own.Blue) = (0, 255, 0);
+                ownColor = own.Name;
+                notIdentified.IsConfirmed = false;
+                return Task.FromResult(true);
+            };
+            Assert.That(dialog.IdentifyMapColorsCommand!.CanExecute(null), Is.True);
+            await ((CommunityToolkit.Mvvm.Input.IAsyncRelayCommand)dialog.IdentifyMapColorsCommand).ExecuteAsync(null);
+            openEvent.ViewModel.UpdateStateOnIdle();
+            int confirmed = openEvent.Controller.GetMapColorIdentification().Answers.Count;
+            Assert.That(dialog.MapColorCounts, Is.EqualTo(new TextReference("MapPresentationDialog_mapColorCounts", confirmed - 1, 1, count - confirmed)));
+            Assert.That(dialog.ColorsOutsideCmykOpacity, Is.Zero, "the own numbers of the map have no shades");
+
+            dialog.HasIofColors = true;
+            TextReference purple = MapColorAnswerOption.NameOf(IofColor.Purple);
+            Assert.That(dialog.ColorsOutsideCmykOpacity, Is.EqualTo(1));
+            Assert.That(((TextReference)dialog.ColorsOutsideCmyk.Arguments[0]).Arguments, Is.EqualTo(new object[] { purple, TextReference.Literal(ownColor) }));
+            dialog.ShadeTables[1].IsSelected = true;
+            Assert.That(((TextReference)dialog.ColorsOutsideCmyk.Arguments[0]).Arguments, Is.EqualTo(new object[] { TextReference.Literal(ownColor) }));
+            dialog.IsRgb = true;
+            Assert.That(dialog.ColorsOutsideCmykOpacity, Is.Zero, "RGB shows the shades");
+        }
+
         /// <summary>The map view shows the content that the end product has, as the user selects it.</summary>
         [Test]
         public void MapViewShowsTheContentOfTheEndProduct()
