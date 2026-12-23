@@ -35,6 +35,9 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
+using System.IO.Compression;
+using System.Text;
 
 using SysDraw = System.Drawing;
 using PointF = System.Drawing.PointF;
@@ -56,6 +59,9 @@ namespace PurplePen.MapModel
         private string fileName;
         private PdfDocument document;
         private PdfGlyphSubstituter glyphSubstituter;
+        private PdfSharedObjects sharedObjects;    // The objects that the palette colors of the maps share.
+        private IColorConverter colorConverter;    // Gives the RGB values of a document in RGB, or null for the conversion of the display.
+        private PdfDictionary lastPageImage;    // The image of the last page that AddImagePage added.
 
         static PdfDocumentWriter()
         {
@@ -65,10 +71,12 @@ namespace PurplePen.MapModel
         }
 
         // Create a PdfDocumentWriter with the given title.
-        public PdfDocumentWriter(string fileName, string title, bool cmykMode)
+        public PdfDocumentWriter(string fileName, string title, bool cmykMode, IColorConverter colorConverter)
         {
             this.fileName = fileName;
+            this.colorConverter = colorConverter;
             document = new PdfDocument();
+            sharedObjects = new PdfSharedObjects(document);
 
             // Declare PDF 1.4 rather than PdfSharp's default of 1.7. Everything we emit is within
             // 1.4 -- transparency groups, blend modes and soft masks were all introduced there, and
@@ -91,21 +99,27 @@ namespace PurplePen.MapModel
             document.RenderEvents.RenderTextEvent += glyphSubstituter.OnRenderText;
         }
 
-        // Get a page.
-        public IGraphicsTarget BeginPage(SizeF sizeInInches)
+        // Create an empty page of the given size.
+        private PdfPage AddPage(SizeF sizeInInches)
         {
-            // Create an empty page
             PdfPage page = document.AddPage();
 
             // Set the sizes
             var pageSize = new PdfRectangle(new XRect(0, 0, sizeInInches.Width * 72.0F, sizeInInches.Height * 72.0F));
             page.MediaBox = page.ArtBox = page.BleedBox = page.TrimBox = page.CropBox = pageSize;
+            return page;
+        }
+
+        // Get a page.
+        public IGraphicsTarget BeginPage(SizeF sizeInInches)
+        {
+            PdfPage page = AddPage(sizeInInches);
 
             // Get an XGraphics object for drawing
             XGraphics gfx = XGraphics.FromPdfPage(page);
 
             // Get a graphics target
-            IGraphicsTarget target = new Pdf_GraphicsTarget(gfx, document.Options.ColorMode == PdfColorMode.Cmyk, glyphSubstituter);
+            IGraphicsTarget target = new Pdf_GraphicsTarget(gfx, document.Options.ColorMode == PdfColorMode.Cmyk, glyphSubstituter, colorConverter, sharedObjects);
 
             // Change units to hundreths of inch from points.
             Matrix matrix = new Matrix();
@@ -113,6 +127,49 @@ namespace PurplePen.MapModel
             target.PushTransform(matrix);
 
             return target;
+        }
+
+        // Add a page whose only content is an image. The pixels are compressed as they come, so the image is never whole in
+        // memory, and it is one image, so a reader that smooths the edges of images shows no seams in it.
+        public void AddImagePage(SizeF sizeInInches, SysDraw.Size imageSize, float dpi, Action<Stream> writePixels)
+        {
+            PdfPage page = AddPage(sizeInInches);
+            byte[] data;
+            using (MemoryStream compressed = new MemoryStream()) {
+                using (ZLibStream pixels = new ZLibStream(compressed, CompressionLevel.Optimal))
+                    writePixels(pixels);
+                data = compressed.ToArray();
+            }
+
+            if (lastPageImage == null || lastPageImage.Elements.GetInteger("/Width") != imageSize.Width || !lastPageImage.Stream.Value.AsSpan().SequenceEqual(data))
+                lastPageImage = CreateImage(imageSize, data);
+
+            const string imageName = "/Image";
+            PdfDictionary images = new PdfDictionary(document);
+            images.Elements[imageName] = lastPageImage.Reference;
+            page.Resources.Elements["/XObject"] = images;
+
+            double width = imageSize.Width * 72.0 / dpi, height = imageSize.Height * 72.0 / dpi;
+            string content = FormattableString.Invariant($"q {width:0.####} 0 0 {height:0.####} 0 {page.Height.Point - height:0.####} cm {imageName} Do Q");
+            page.Contents.AppendContent().CreateStream(Encoding.ASCII.GetBytes(content));
+        }
+
+        // Create an image of the document.
+        // size: the size of the image, in pixels.
+        // data: the pixels as red, green and blue, compressed with Flate.
+        private PdfDictionary CreateImage(SysDraw.Size size, byte[] data)
+        {
+            PdfDictionary image = new PdfDictionary(document);
+            image.Elements.SetName("/Type", "/XObject");
+            image.Elements.SetName("/Subtype", "/Image");
+            image.Elements.SetInteger("/Width", size.Width);
+            image.Elements.SetInteger("/Height", size.Height);
+            image.Elements.SetName("/ColorSpace", "/DeviceRGB");
+            image.Elements.SetInteger("/BitsPerComponent", 8);
+            image.Elements.SetName("/Filter", "/FlateDecode");
+            image.CreateStream(data);
+            document.Internals.AddObject(image);
+            return image;
         }
 
         // Test whether a page is readable. Throws an exception if not.
@@ -138,7 +195,7 @@ namespace PurplePen.MapModel
                 XGraphics gfx = XGraphics.FromPdfPage(page);
 
                 // Get a graphics target
-                IGraphicsTarget target = new Pdf_GraphicsTarget(gfx, document.Options.ColorMode == PdfColorMode.Cmyk, glyphSubstituter);
+                IGraphicsTarget target = new Pdf_GraphicsTarget(gfx, document.Options.ColorMode == PdfColorMode.Cmyk, glyphSubstituter, colorConverter, sharedObjects);
 
                 PointF cropBoxOriginInPoints = CropboxOriginInPoints(pageToCopy);
 
@@ -159,7 +216,9 @@ namespace PurplePen.MapModel
         // sizeInInches is the size of the new page, in inches.
         // partialSourcePageInInches is the rectangle on the source page to copy, in inches. This maps to destinationCropInInches.
         // destinationCropInInches in the rectangle on the destination page to draw into, in inches. If you want the whole page, use new RectangleF(0,0,sizeInInches.Width,sizeInInches.Height)
-        public IGraphicsTarget BeginCopiedPartialPage(string importedPdfPath, int pageNumber, SizeF sizeInInches, RectangleF partialSourcePageInInches, RectangleF destinationCropInInches)
+        // isTurned tells whether the new page is the destination page after a quarter turn clockwise.
+        public IGraphicsTarget BeginCopiedPartialPage(string importedPdfPath, int pageNumber, SizeF sizeInInches, RectangleF partialSourcePageInInches, RectangleF destinationCropInInches,
+                                                      bool isTurned = false)
         {
             using (PdfImporter pdfImporter = new PdfImporter(importedPdfPath))
             using (XForm xformToCopy = pdfImporter.GetXForm(pageNumber)) {
@@ -168,15 +227,17 @@ namespace PurplePen.MapModel
                 PointF cropBoxOriginInPoints = CropboxOriginInPoints(pageToCopy);
 
                 IGraphicsTarget target = BeginPage(sizeInInches);
+                Matrix turn = isTurned ? new Matrix(0, 1, -1, 0, sizeInInches.Width * 100, 0) : new Matrix();
 
                 // Initial target is entire page. Push a clip to restrict to destinationCropInInches.
                 RectangleF destRect = new RectangleF(destinationCropInInches.Left * 100, destinationCropInInches.Top * 100, destinationCropInInches.Width * 100, destinationCropInInches.Height * 100);
-                target.PushClip(destRect);
+                target.PushClip(Geometry.TransformRectangle(turn, destRect));
 
                 // Create transform that maps the source page to the destination crop rect. Destination is in hundreths of inches so must match that.
                 RectangleF srcRect = new RectangleF(partialSourcePageInInches.Left * 100, partialSourcePageInInches.Top * 100, partialSourcePageInInches.Width * 100, partialSourcePageInInches.Height * 100);
                 srcRect.Offset(cropBoxOriginInPoints.X / 72 * 100, cropBoxOriginInPoints.Y / 72 * 100);
                 Matrix transform = Geometry.CreateRectangleTransform(srcRect, destRect);
+                transform.Multiply(turn, MatrixOrder.Append);
 
                 target.PushTransform(transform);
                 XGraphics xGraphics = ((Pdf_GraphicsTarget)target).XGraphics;
@@ -206,9 +267,57 @@ namespace PurplePen.MapModel
             target.Dispose();
         }
 
+        // Whether the document embeds the content of the maps that began on its pages, and not only the tables of the palette
+        // colors and the symbol definitions that they draw.
+        public bool WriteMapContent
+        {
+            get { return sharedObjects.MapDocument.WritesMapContent; }
+            set { sharedObjects.MapDocument.WritesMapContent = value; }
+        }
+
+        public bool HasOutputIntent { get; set; } = true;
+
+        // Name the output condition of the colors of the document (ISO 32000-1, 14.11.5): that of CMYK values by its name in the
+        // registry of the ICC, which needs no profile, and sRGB with the profile that PDFsharp has for it.
+        private void AddOutputIntent()
+        {
+            PdfDictionary outputIntent = new PdfDictionary(document);
+            outputIntent.Elements.SetName("/Type", "/OutputIntent");
+            outputIntent.Elements.SetString("/RegistryName", "http://www.color.org");
+            if (document.Options.ColorMode == PdfColorMode.Cmyk) {
+                outputIntent.Elements.SetName("/S", "/GTS_PDFX");
+                outputIntent.Elements.SetString("/OutputConditionIdentifier", "FOGRA51");
+            }
+            else {
+                outputIntent.Elements.SetName("/S", "/GTS_PDFA1");
+                outputIntent.Elements.SetString("/OutputConditionIdentifier", "sRGB");
+                outputIntent.Elements.SetString("/Info", "sRGB IEC61966-2.1");
+                outputIntent.Elements.SetReference("/DestOutputProfile", AddProfileOfSrgb());
+            }
+            document.Internals.Catalog.Elements["/OutputIntents"] = new PdfArray(document, outputIntent);
+        }
+
+        // Add the ICC profile of sRGB to the document.
+        private PdfDictionary AddProfileOfSrgb()
+        {
+            PdfDictionary profile = new PdfDictionary(document);
+            profile.Elements.SetInteger("/N", 3);
+            using (Stream resource = typeof(PdfDocument).Assembly.GetManifestResourceStream("PdfSharp.Resources.sRGB2014.icc")) {
+                byte[] data = new byte[resource.Length];
+                resource.ReadExactly(data);
+                profile.CreateStream(data);
+            }
+            profile.Stream.Zip();
+            document.Internals.AddObject(profile);
+            return profile;
+        }
+
         // Save the PDF 
         public void Save()
         {
+            sharedObjects.EmbedMapDocument();
+            if (HasOutputIntent)
+                AddOutputIntent();
             document.Save(fileName);
         }
     }
@@ -228,9 +337,9 @@ namespace PurplePen.MapModel
             return true;
         }
 
-        public IPdfDocumentWriter CreateDocument(string fileName, string title, bool cmykMode)
+        public IPdfDocumentWriter CreateDocument(string fileName, string title, bool cmykMode, IColorConverter colorConverter = null)
         {
-            return new PdfDocumentWriter(fileName, title, cmykMode);
+            return new PdfDocumentWriter(fileName, title, cmykMode, colorConverter);
         }
     }
 }

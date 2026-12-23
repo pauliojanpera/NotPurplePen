@@ -65,6 +65,12 @@ namespace PurplePen.Tests
             Assert.IsTrue(success);
         }
 
+        // Write courses of the open event into a GPX file.
+        private void WriteGpx(string outputFile, GpxCreationSettings settings)
+        {
+            new GpxFile(controller.GetEventDB(), controller.MapDisplay.CoordinateMapper, settings).WriteGpx(outputFile);
+        }
+
 
         [TestMethod]
         public async Task ExportGpx()
@@ -74,7 +80,7 @@ namespace PurplePen.Tests
 
             await Setup("gpx\\Lick Creek 2014.ppen");
 
-            controller.ExportGpx(outputFile, new GpxCreationSettings() {
+            WriteGpx(outputFile, new GpxCreationSettings() {
                 CourseIds = new Id<Course>[] { Id<Course>.None, new Id<Course>(3), new Id<Course>(4), new Id<Course>(2) },
                 CodePrefix = "PR"
             });
@@ -91,7 +97,7 @@ namespace PurplePen.Tests
 
             await Setup("gpx\\Lick Creek 2014.ppen");
 
-            controller.ExportGpx(outputFile, new GpxCreationSettings() {
+            WriteGpx(outputFile, new GpxCreationSettings() {
                 CourseIds = new Id<Course>[] { new Id<Course>(5) },
                 CodePrefix = "S"
             });
@@ -108,7 +114,7 @@ namespace PurplePen.Tests
 
             await Setup("gpx\\testproj1.ppen");
 
-            controller.ExportGpx(outputFile, new GpxCreationSettings() {
+            WriteGpx(outputFile, new GpxCreationSettings() {
                 CourseIds = new Id<Course>[] { Id<Course>.None },
                 CodePrefix = ""
             });
@@ -126,7 +132,7 @@ namespace PurplePen.Tests
 
             await Setup("gpx\\testproj2.ppen");
 
-            controller.ExportGpx(outputFile, new GpxCreationSettings() {
+            WriteGpx(outputFile, new GpxCreationSettings() {
                 CourseIds = new Id<Course>[] { Id<Course>.None },
                 CodePrefix = ""
             });
@@ -143,7 +149,7 @@ namespace PurplePen.Tests
 
             await Setup("gpx\\testproj3.ppen");
 
-            controller.ExportGpx(outputFile, new GpxCreationSettings() {
+            WriteGpx(outputFile, new GpxCreationSettings() {
                 CourseIds = new Id<Course>[] { Id<Course>.None },
                 CodePrefix = ""
             });
@@ -160,7 +166,7 @@ namespace PurplePen.Tests
 
             await Setup("gpx\\testproj4.ppen");
 
-            controller.ExportGpx(outputFile, new GpxCreationSettings() {
+            WriteGpx(outputFile, new GpxCreationSettings() {
                 CourseIds = new Id<Course>[] { Id<Course>.None },
                 CodePrefix = ""
             });
@@ -170,78 +176,19 @@ namespace PurplePen.Tests
         }
 
 
+        // A map whose coordinates have no known place in the world gives no GPX file, and a message tells why.
         [TestMethod]
-        public async Task ExportGpxNotOcad()
+        [DataRow("Lincoln Park PDF.ppen", "The map file must be an OCAD file to use GPX files.")]
+        [DataRow("Lick Creek 2014 NoRealWorld.ppen", "The OCAD file must have real world coordinates defined to use GPX files.")]
+        [DataRow("Lick Creek 2014 NoCoordSystem.ppen", "The OCAD file must have a coordinate system defined to use GPX files.")]
+        [DataRow("Lick Creek 2014 UnsupCoordSystem.ppen", "The OCAD file uses a coordinate system that is not supported by NotPurplePen.")]
+        public async Task GpxNeedsAPlaceInTheWorld(string eventFile, string expectedMessage)
         {
-            string outputFile = TestUtil.GetTestFile("gpx\\lincoln_actual.gpx");
-            string expectedFile = TestUtil.GetTestFile("gpx\\lincoln_expected.gpx");
+            await Setup("gpx\\" + eventFile);
 
-            await Setup("gpx\\Lincoln Park PDF.ppen");
-
-            controller.ExportGpx(outputFile, new GpxCreationSettings() {
-                CourseIds = new Id<Course>[] { Id<Course>.None, },
-                CodePrefix = ""
-            });
-
-            Assert.AreEqual("ERROR: 'Cannot create '" + outputFile + "' for the following reason:\r\n\r\nThe map file must be an OCAD file to use GPX files.'\r\n", ui.output.ToString());
-            Assert.IsFalse(File.Exists(outputFile));
+            Assert.IsFalse(controller.CanExportGpxOrKml(out string message));
+            Assert.AreEqual(expectedMessage, message);
         }
-
-        [TestMethod]
-        public async Task ExportGpxNoRealWorld()
-        {
-            string outputFile = TestUtil.GetTestFile("gpx\\lickcreeknorealworld_actual.gpx");
-            string expectedFile = TestUtil.GetTestFile("gpx\\lickcreeknorealworld_expected.gpx");
-
-            await Setup("gpx\\Lick Creek 2014 NoRealWorld.ppen");
-
-            controller.ExportGpx(outputFile, new GpxCreationSettings() {
-                CourseIds = new Id<Course>[] { Id<Course>.None, new Id<Course>(3), new Id<Course>(4), new Id<Course>(2) },
-                CodePrefix = ""
-            });
-
-            Assert.AreEqual("ERROR: 'Cannot create '" + outputFile +"' for the following reason:\r\n\r\nThe OCAD file must have real world coordinates defined to use GPX files.'\r\n", 
-                            ui.output.ToString());
-            Assert.IsFalse(File.Exists(outputFile));
-        }
-
-        [TestMethod]
-        public async Task ExportGpxNoCoordSystem()
-        {
-            string outputFile = TestUtil.GetTestFile("gpx\\lickcreeknocoord_actual.gpx");
-            string expectedFile = TestUtil.GetTestFile("gpx\\lickcreeknocoord_expected.gpx");
-
-            await Setup("gpx\\Lick Creek 2014 NoCoordSystem.ppen");
-
-            controller.ExportGpx(outputFile, new GpxCreationSettings() {
-                CourseIds = new Id<Course>[] { Id<Course>.None, new Id<Course>(3), new Id<Course>(4), new Id<Course>(2) },
-                CodePrefix = ""
-            });
-
-            Assert.AreEqual("ERROR: 'Cannot create '" + outputFile + "' for the following reason:\r\n\r\nThe OCAD file must have a coordinate system defined to use GPX files.'\r\n", ui.output.ToString());
-            Assert.IsFalse(File.Exists(outputFile));
-        }
-
-        [TestMethod]
-        public async Task ExportGpxUnsupCoordSystem()
-        {
-            string outputFile = TestUtil.GetTestFile("gpx\\lickcreekunsupcoord_actual.gpx");
-            string expectedFile = TestUtil.GetTestFile("gpx\\lickcreekunsupcoord_expected.gpx");
-
-            await Setup("gpx\\Lick Creek 2014 UnsupCoordSystem.ppen");
-
-            controller.ExportGpx(outputFile, new GpxCreationSettings() {
-                CourseIds = new Id<Course>[] { Id<Course>.None, new Id<Course>(3), new Id<Course>(4), new Id<Course>(2) },
-                CodePrefix = ""
-            });
-
-            Assert.AreEqual("ERROR: 'Cannot create '" + outputFile + "' for the following reason:\r\n\r\nThe OCAD file uses a coordinate system that is not supported by NotPurplePen.'\r\n", ui.output.ToString());
-            Assert.IsFalse(File.Exists(outputFile));
-        }
-
-
-
-
     }
 }
 

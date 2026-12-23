@@ -104,6 +104,25 @@ namespace AvPurplePen
         }
 
         /// <summary>
+        /// Shows the settings window, for the macOS application menu declared in App.axaml. When a main window is up, this
+        /// defers to its ViewModel's ShowSettingsDialog command, which shows a screened map for the target device that the
+        /// user selected. The window needs no event, so the welcome screen shows it too
+        /// (SettingsDialogViewModel.ShowAndSaveAsync).
+        /// </summary>
+        /// <param name="sender">The menu item that was picked.</param>
+        /// <param name="e">Event arguments (unused).</param>
+        private async void SettingsMenuItem_Click(object? sender, EventArgs e)
+        {
+            if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop &&
+                desktop.MainWindow is MainWindow { DataContext: MainWindowViewModel mainViewModel }) {
+                await mainViewModel.ShowSettingsDialogCommand.ExecuteAsync(null);
+                return;
+            }
+
+            await SettingsDialogViewModel.ShowAndSaveAsync();
+        }
+
+        /// <summary>
         /// Shows the Switch Language dialog and applies the choice, for the macOS application menu
         /// declared in App.axaml. When a main window is up, this defers to its ViewModel's
         /// ShowSwitchLanguageDialog command, which also offers to switch the event's description

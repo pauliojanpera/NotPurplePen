@@ -124,9 +124,6 @@
   <data name="AboutForm_copyrightLabel_Text" xml:space="preserve">
     <value>Copyright © by Peter Golde</value>
   </data>
-  <data name="AboutForm_freeLabel_Text" xml:space="preserve">
-    <value>NotPurplePen ist eine freie Software und darf kopiert und verteilt werden.</value>
-  </data>
   <data name="AboutForm_disclaimerLabel_Text" xml:space="preserve">
     <value>Diese Software wurde vom Inhaber des Urheberrechts in der vorliegenden Form übergeben, ohne jegliche ausdrückliche oder stillschweigende Garantien, einschließlich, aber nicht beschränkt auf stillschweigende Garantien bezüglich hinreichender Art und Güte und bezüglich der Eignung für einen bestimmten Zweck.</value>
   </data>
@@ -134,9 +131,6 @@
     <value>OK</value>
   </data>
   <data name="InitialScreen_okButton_Text" xml:space="preserve">
-    <value>OK</value>
-  </data>
-  <data name="LicenseForm_okButton_Text" xml:space="preserve">
     <value>OK</value>
   </data>
   <data name="MissingFonts_okButton_Text" xml:space="preserve">
@@ -147,9 +141,6 @@
   </data>
   <data name="AboutForm_creditsButton_Text" xml:space="preserve">
     <value>Autoren</value>
-  </data>
-  <data name="AboutForm_licenseButton_Text" xml:space="preserve">
-    <value>Lizenzbestimmungen</value>
   </data>
   <data name="AboutForm_Text" xml:space="preserve">
     <value>Über NotPurplePen</value>
@@ -1213,6 +1204,30 @@
   <data name="PrintCourses_comboBoxColorModel_Items2" xml:space="preserve">
     <value>CMYK</value>
   </data>
+  <data name="CreateImageFiles_comboBoxPrintBaseMap_Items" xml:space="preserve">
+    <value>Bahn und Karte</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_comboBoxPrintBaseMap_Items" xml:space="preserve">
+    <value>Bahn und Karte</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreateImageFiles_comboBoxPrintBaseMap_Items1" xml:space="preserve">
+    <value>Nur Bahn</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_comboBoxPrintBaseMap_Items1" xml:space="preserve">
+    <value>Nur Bahn</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreateImageFiles_labelPrintBaseMap_Text" xml:space="preserve">
+    <value>Inhalt:</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_labelPrintBaseMap_Text" xml:space="preserve">
+    <value>Inhalt:</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
   <data name="CreateImageFiles_outputGroupBox_Text" xml:space="preserve">
     <value>Ausgabe</value>
   </data>
@@ -1373,7 +1388,8 @@
     <value>Wählen Sie einen Ordner für die PDF-Dateien aus</value>
   </data>
   <data name="CreatePdfCourses_Text" xml:space="preserve">
-    <value>Bahnen drucken</value>
+    <value>PDF-Dateien erstellen</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
   </data>
   <data name="CreateRouteGadget_label1_Text" xml:space="preserve">
     <value>Einen Namen (ohne .xml or .gif) für die beiden RouteGadget-Dateien eintragen:</value>
@@ -1472,7 +1488,7 @@
     <value>Bestehenden Wettkampf öffnen...</value>
   </data>
   <data name="InitialScreen_label1_Text" xml:space="preserve">
-    <value>NotPurplePen ist eine kostenlose Software und darf kopiert und weitergegeben werden. Die Entwicklung von NotPurplePen wird ausschließlich durch Spenden finanziert.</value>
+    <value>Die Entwicklung von NotPurplePen wird ausschließlich durch Spenden finanziert.</value>
   </data>
   <data name="InitialScreen_donationLink_Text" xml:space="preserve">
     <value>Spenden Sie</value>
@@ -1494,12 +1510,6 @@
   </data>
   <data name="LegAssignmentsDialog_Text" xml:space="preserve">
     <value>Etappenzuweisung</value>
-  </data>
-  <data name="LicenseForm_bsdLicenseLinkLabel_Text" xml:space="preserve">
-    <value>NotPurplePen unterliegt einer BSD-ähnlichen Lizenz.</value>
-  </data>
-  <data name="LicenseForm_Text" xml:space="preserve">
-    <value>NotPurplePen Lizenz</value>
   </data>
   <data name="LinePropertiesDialog_buttonChangeColor_Text" xml:space="preserve">
     <value> Farbe ändern...</value>
@@ -3625,5 +3635,35 @@ Zum Drucken der Wettkampfdateien wird empfohlen, sie nach OCAD zu exportieren (�
   </data>
   <data name="NewEventWizard_finishButton_Text" xml:space="preserve">
     <value>_Ziel</value>
+  </data>
+  <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
+    <value>S_VG-Dateien erstellen...</value>
+  </data>
+  <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
+    <value>Bilder in der Karte:</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items" xml:space="preserve">
+    <value>In jede Datei einbetten</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items1" xml:space="preserve">
+    <value>Neben jeder Datei speichern</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items2" xml:space="preserve">
+    <value>Weglassen</value>
+  </data>
+  <data name="CreateSvgCourses_jpegQualityLabel_Text" xml:space="preserve">
+    <value>JPEG-Qualität:</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxCompress_Text" xml:space="preserve">
+    <value>Dateien komprimieren (.svgz)</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text" xml:space="preserve">
+    <value>Flächenmuster und gestrichelte Linien als Einzelformen zeichnen</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
+    <value>Vereinigungsform für die Transparenzreduzierung schreiben</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
+    <value>Inhalt der Karten in die Dateien schreiben</value>
   </data>
 </root>

@@ -1,19 +1,9 @@
-How to synchronize new translations for Purple Pen.
+How to bring new translations into NotPurplePen.
 
-1. Go to https://translations.launchpad.net/purple-pen. Log in if not logged in already.
+The texts of the application are in src/AvPurplePen/UIText.resx and in five .resx files of src/PurplePenCore. Each language has its own files beside them, for example UIText.fi.resx.
 
-2. Click "download", select PO format, and request a download.
+1. The scripts in doc/devdocs/Translations find the translations that the languages lack, and write the new translations into these files. The README.md of that folder tells how.
 
-3. Wait for email, then download the PO files (and the POT file) to the loc/po directory of Purple Pen.
+2. The translations that Purple Pen adds to these files come with the merge of upstream.
 
-4. Build and run the TranslateTool program (in tools directory).
-
-5. Select "Synchronize ResX/POs", select src\PurplePen for the ResX dir and loc/po for the PO directory.
-
-6. Close the translation tool directory.
-
-7. One built and committed, do a push back to launchpad, which will reimport the translations, or manually
-   upload them to launchpad.
-
-8. Go back to launchpad and check the import queue to make sure the translations were imported. Update ones
-   if needed.
+The translators of Purple Pen work on Launchpad (https://translations.launchpad.net/purple-pen). Purple Pen brings their translations into the .resx files of its WinForms application, in src/PurplePen, with the program TranslateTool (src/Tools/TranslateTool). dev does not have that folder. The steps are in this file in the branch base.

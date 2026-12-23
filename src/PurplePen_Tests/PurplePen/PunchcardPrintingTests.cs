@@ -35,16 +35,15 @@
 #if TEST
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PurplePen_Tests.PurplePen;
+using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
-using System.Drawing.Printing;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
 using TestingUtils;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
 namespace PurplePen.Tests
 {
@@ -61,7 +60,7 @@ namespace PurplePen.Tests
             controller = ui.controller;
         }
 
-        private void PunchPrintingTest(string basename, CorePunchPrintSettings punchPrintSettings, PageSettings punchPrintPageSettings)
+        private void PunchPrintingTest(string basename, CorePunchPrintSettings punchPrintSettings, PrintingPaperSizeWithMargins page)
         {
             // Get the pages of the printing.
             PunchPrinting punchPrinting = new PunchPrinting(controller.GetEventDB(), punchPrintSettings);
@@ -69,20 +68,19 @@ namespace PurplePen.Tests
             BitmapPrintingTarget bitmapPrintTarget = new BitmapPrintingTarget();
 
             PrintManager printManager = new PrintManager("", bitmapPrintTarget, punchPrinting);
-            printManager.SetDefaultPaperSize(WindowsUtil.PrintingPaperSizeWithMarginsFromPageSettings(punchPrintPageSettings));
+            printManager.SetDefaultPaperSize(page);
             printManager.DoPrinting();
 
             // Check all the pages against the baseline.
-            Bitmap[] bitmaps = bitmapPrintTarget.Bitmaps;
+            SKBitmap[] bitmaps = bitmapPrintTarget.Bitmaps;
 
-            for (int page = 0; page < bitmaps.Length; ++page) {
-                Bitmap bm = bitmaps[page];
-                string baseFileName = basename + "_page" + (page + 1).ToString();
-                BitmapTestUtil.CheckBitmapsBase(bm, baseFileName);
+            for (int pageIndex = 0; pageIndex < bitmaps.Length; ++pageIndex) {
+                string baseFileName = basename + "_page" + (pageIndex + 1).ToString();
+                BitmapTestUtil.CheckBitmapsBase(bitmaps[pageIndex], baseFileName);
             }
         }
 
-        private void PunchPdfTest(string basename, CorePunchPrintSettings punchPrintSettings, PageSettings punchPrintPageSettings)
+        private void PunchPdfTest(string basename, CorePunchPrintSettings punchPrintSettings, PrintingPaperSizeWithMargins page)
         {
             string pdfFileName = TestUtil.GetTestFile(basename + ".pdf");
 
@@ -92,7 +90,7 @@ namespace PurplePen.Tests
             PdfPrintTarget pdfPrintTarget = new PdfPrintTarget(pdfFileName, cmykMode: false);
 
             PrintManager printManager = new PrintManager("", pdfPrintTarget, punchPrinting);
-            printManager.SetDefaultPaperSize(WindowsUtil.PrintingPaperSizeWithMarginsFromPageSettings(punchPrintPageSettings));
+            printManager.SetDefaultPaperSize(page);
             printManager.DoPrinting();
 
             // Check the pages of the printing.
@@ -118,9 +116,7 @@ namespace PurplePen.Tests
 
                 Assert.AreEqual(expectedPageExists, actualPageExists);
                 if (expectedPageExists) {
-                    using (Bitmap bmNew = (Bitmap)Image.FromFile(pngActualPage)) {
-                        BitmapTestUtil.CompareBitmapBaseline(bmNew, pngExpectedPage);
-                    }
+                    BitmapTestUtil.CompareBitmapBaseline(pngActualPage, pngExpectedPage);
                 }
                 else {
                     break;
@@ -144,10 +140,9 @@ namespace PurplePen.Tests
             punchPrintSettings.BoxSize = 18;
             punchPrintSettings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(3), CourseId(4), CourseId(0) };
 
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Margins = new Margins(50, 50, 50, 50);        // default to 1/2" margins.
+            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(false, new PrintingMarginSize(50));        // 1/2" margins.
 
-            PunchPrintingTest("punchcards\\desc1", punchPrintSettings, pageSettings);
+            PunchPrintingTest("punchcards\\desc1", punchPrintSettings, page);
         }
 
         [TestMethod]
@@ -157,12 +152,10 @@ namespace PurplePen.Tests
             CorePunchPrintSettings punchPrintSettings = new CorePunchPrintSettings();
             punchPrintSettings.BoxSize = 9;
 
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Landscape = true;
-            pageSettings.Margins = new Margins(50, 50, 200, 200);
+            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(true, new PrintingMarginSize(50, 200, 50, 200));
 
             punchPrintSettings.CourseIds = new Id<Course>[] { CourseId(0), CourseId(1), CourseId(2), CourseId(3), CourseId(4), CourseId(5), CourseId(6), CourseId(7) };
-            PunchPrintingTest("punchcards\\desc2", punchPrintSettings, pageSettings);
+            PunchPrintingTest("punchcards\\desc2", punchPrintSettings, page);
         }
 
         [TestMethod]
@@ -173,11 +166,10 @@ namespace PurplePen.Tests
             CorePunchPrintSettings punchPrintSettings = new CorePunchPrintSettings();
             punchPrintSettings.BoxSize = 18;
 
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Margins = new Margins(50, 50, 50, 50);        // default to 1/2" margins.
+            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(false, new PrintingMarginSize(50));        // 1/2" margins.
 
             punchPrintSettings.CourseIds = new Id<Course>[] { CourseId(2), CourseId(0) };
-            PunchPrintingTest("punchcards\\relay1", punchPrintSettings, pageSettings);
+            PunchPrintingTest("punchcards\\relay1", punchPrintSettings, page);
         }
 
         [TestMethod]
@@ -194,11 +186,10 @@ namespace PurplePen.Tests
                     LastTeam = 3
                 };
 
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Margins = new Margins(50, 50, 50, 50);        // default to 1/2" margins.
+            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(false, new PrintingMarginSize(50));        // 1/2" margins.
 
             punchPrintSettings.CourseIds = new Id<Course>[] { CourseId(2) };
-            PunchPrintingTest("punchcards\\relay2", punchPrintSettings, pageSettings);
+            PunchPrintingTest("punchcards\\relay2", punchPrintSettings, page);
         }
 
         [TestMethod]
@@ -215,10 +206,9 @@ namespace PurplePen.Tests
 
             punchPrintSettings.CourseIds = new Id<Course>[] { CourseId(2) };
 
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Margins = new Margins(50, 50, 50, 50);        // default to 1/2" margins.
+            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(false, new PrintingMarginSize(50));        // 1/2" margins.
 
-            PunchPrintingTest("punchcards\\relay3", punchPrintSettings, pageSettings);
+            PunchPrintingTest("punchcards\\relay3", punchPrintSettings, page);
         }
 
         [TestMethod]
@@ -230,10 +220,9 @@ namespace PurplePen.Tests
             punchPrintSettings.BoxSize = 18;
             punchPrintSettings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(3), CourseId(4), CourseId(0) };
 
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Margins = new Margins(50, 50, 50, 50);        // default to 1/2" margins.
+            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(false, new PrintingMarginSize(50));        // 1/2" margins.
 
-            PunchPdfTest("punchcards\\descpdf1", punchPrintSettings, pageSettings);
+            PunchPdfTest("punchcards\\descpdf1", punchPrintSettings, page);
         }
 
         [TestMethod]
@@ -246,38 +235,10 @@ namespace PurplePen.Tests
 
             punchPrintSettings.CourseIds = new Id<Course>[] { CourseId(0), CourseId(1), CourseId(2), CourseId(3), CourseId(4), CourseId(5), CourseId(6), CourseId(7) };
 
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Landscape = true;
-            pageSettings.Margins = new Margins(50, 50, 200, 200);
-            PunchPdfTest("punchcards\\descpdf2", punchPrintSettings, pageSettings);
+            PrintingPaperSizeWithMargins page = PurplePenTestUtils.LetterPage(true, new PrintingMarginSize(50, 200, 50, 200));
+            PunchPdfTest("punchcards\\descpdf2", punchPrintSettings, page);
         }
 
-
-
-        [TestMethod]
-        public async Task PrintingException()
-        {
-            await controller.LoadInitialFile(TestUtil.GetTestFile("punchcards\\sample1.ppen"), true);
-            CorePunchPrintSettings punchPrintSettings = new CorePunchPrintSettings();
-
-            punchPrintSettings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(3) };
-
-            PageSettings pageSettings = new PageSettings();
-            pageSettings.Margins = new Margins(50, 50, 50, 50);        // default to 1/2" margins.
-            pageSettings.PrinterSettings.PrinterName = "foobar";
-
-
-            bool success = controller.PrintPunches(WindowsUtil.GetWinFormsPrintTarget(pageSettings, null, false), punchPrintSettings, WindowsUtil.PrintingPaperSizeWithMarginsFromPageSettings(pageSettings));
-
-            Assert.IsFalse(success);
-            string expected =
-@"ERROR: 'Cannot print 'Marymoor WIOL 2' for the following reason:
-
-Settings to access printer 'foobar' are not valid.'
-";
-
-            Assert.AreEqual(expected, ui.output.ToString());
-        }
 
 
     }

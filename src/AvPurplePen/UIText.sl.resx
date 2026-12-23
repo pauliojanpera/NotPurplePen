@@ -117,9 +117,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AboutForm_freeLabel_Text" xml:space="preserve">
-    <value>NotPurplePen je brezplačen program, ki se lahko kopira in posreduje.</value>
-  </data>
   <data name="AboutForm_disclaimerLabel_Text" xml:space="preserve">
     <value>THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED</value>
   </data>
@@ -127,9 +124,6 @@
     <value>Potrdi</value>
   </data>
   <data name="InitialScreen_okButton_Text" xml:space="preserve">
-    <value>Potrdi</value>
-  </data>
-  <data name="LicenseForm_okButton_Text" xml:space="preserve">
     <value>Potrdi</value>
   </data>
   <data name="MissingFonts_okButton_Text" xml:space="preserve">
@@ -140,9 +134,6 @@
   </data>
   <data name="AboutForm_creditsButton_Text" xml:space="preserve">
     <value>Zasluge</value>
-  </data>
-  <data name="AboutForm_licenseButton_Text" xml:space="preserve">
-    <value>Oglej si celotno licenco</value>
   </data>
   <data name="AboutForm_Text" xml:space="preserve">
     <value>Vizitka</value>
@@ -864,6 +855,30 @@
   <data name="CreateOcadFiles_fileNamePrefixLabel_Text" xml:space="preserve">
     <value>Pripona imena datoteke:</value>
   </data>
+  <data name="CreateImageFiles_comboBoxPrintBaseMap_Items" xml:space="preserve">
+    <value>Proga in karta</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_comboBoxPrintBaseMap_Items" xml:space="preserve">
+    <value>Proga in karta</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreateImageFiles_comboBoxPrintBaseMap_Items1" xml:space="preserve">
+    <value>Samo proga</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_comboBoxPrintBaseMap_Items1" xml:space="preserve">
+    <value>Samo proga</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreateImageFiles_labelPrintBaseMap_Text" xml:space="preserve">
+    <value>Vsebina:</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_labelPrintBaseMap_Text" xml:space="preserve">
+    <value>Vsebina:</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
   <data name="CreateImageFiles_outputGroupBox_Text" xml:space="preserve">
     <value>Izhod</value>
   </data>
@@ -1034,12 +1049,6 @@
   </data>
   <data name="InitialScreen_Text" xml:space="preserve">
     <value>Dobrodošli v programu NotPurplePen</value>
-  </data>
-  <data name="LicenseForm_bsdLicenseLinkLabel_Text" xml:space="preserve">
-    <value>NotPurplePen je na voljo z "BSD" uporabniško licenco.</value>
-  </data>
-  <data name="LicenseForm_Text" xml:space="preserve">
-    <value>NotPurplePen licenca</value>
   </data>
   <data name="MainFrame_tabPage1_Text" xml:space="preserve">
     <value>Vse kontrolne točke</value>
@@ -1370,5 +1379,35 @@
   </data>
   <data name="MainFrame_mapExchangeToolStripMenu_Text" xml:space="preserve">
     <value>Dodaj menjavo karte</value>
+  </data>
+  <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
+    <value>Ustvari S_VG datoteke...</value>
+  </data>
+  <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
+    <value>Bitne slike v karti:</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items" xml:space="preserve">
+    <value>Vdelaj v vsako datoteko</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items1" xml:space="preserve">
+    <value>Shrani poleg vsake datoteke</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items2" xml:space="preserve">
+    <value>Izpusti</value>
+  </data>
+  <data name="CreateSvgCourses_jpegQualityLabel_Text" xml:space="preserve">
+    <value>Kvaliteta JPEG:</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxCompress_Text" xml:space="preserve">
+    <value>Stisni datoteke (.svgz)</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text" xml:space="preserve">
+    <value>Nariši ploskovne vzorce in črtkane črte kot ločene oblike</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
+    <value>Zapiši obliko unije za sploščitev prosojnosti</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
+    <value>Zapiši vsebino kart v datoteke</value>
   </data>
 </root>

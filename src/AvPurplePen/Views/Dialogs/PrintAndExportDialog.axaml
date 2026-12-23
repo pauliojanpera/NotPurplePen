@@ -1,0 +1,181 @@
+<!--
+    PrintAndExportDialog.axaml
+
+    The dialog that prints and exports the end product that the map view shows. The DataContext is a PrintAndExportDialogViewModel.
+
+    Layout:
+      * The tabs at the left in the order of the choices: what, where, on which route, and then the settings of the route. Below
+        the name of each tab is its current choice, and a dot marks a tab that a choice on another tab changed. A tab without
+        choices on the route is hidden.
+      * The bottom row, which all the tabs share: what the route does, what the check of the outputs found, and the buttons. The
+        button that prints or exports names the end product or the preset. A finding of map colors that are not identified has a
+        button that opens their identification.
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PurplePen.ViewModels"
+        xmlns:views="using:AvPurplePen.Views"
+        xmlns:resx="using:AvPurplePen"
+        xmlns:controls="using:AvPurplePen.Controls"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        x:Class="AvPurplePen.Views.PrintAndExportDialog"
+        Classes="dialog"
+        x:DataType="vm:PrintAndExportDialogViewModel"
+        Title="{resx:Localize PrintAndExport_Text}"
+        Icon="/Assets/transparent.ico"
+        d:DesignWidth="820" d:DesignHeight="580"
+        Width="820" Height="580"
+        MinWidth="760" MinHeight="440"
+        CanResize="True"
+        CanMinimize="False"
+        CanMaximize="False"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+
+    <Design.DataContext>
+        <vm:PrintAndExportDialogViewModel/>
+    </Design.DataContext>
+
+    <Window.Styles>
+        <Style Selector="TextBlock.obstacle">
+            <Setter Property="Foreground" Value="{DynamicResource SemiColorDanger}"/>
+        </Style>
+    </Window.Styles>
+
+    <DockPanel Margin="12" IsEnabled="{Binding !IsRunning}">
+
+        <!-- The bottom row -->
+        <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
+
+            <TextBlock Text="{Binding Effects, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                       TextWrapping="Wrap"/>
+
+            <ScrollViewer MaxHeight="72"
+                          IsVisible="{Binding Findings.Count}">
+                <ItemsControl ItemsSource="{Binding Findings}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:OutputFinding">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Left" Text="⚠" Margin="0,0,6,0" Classes.obstacle="{Binding IsObstacle}"/>
+                                <Button DockPanel.Dock="Right"
+                                        Classes="Small"
+                                        Margin="8,0,0,0"
+                                        VerticalAlignment="Top"
+                                        Content="{resx:Localize MapPresentationDialog_identifyMapColorsButton_Text}"
+                                        IsVisible="{Binding IsOfMapColorIdentification}"
+                                        Command="{Binding $parent[ItemsControl].((vm:PrintAndExportDialogViewModel)DataContext).IdentifyMapColorsCommand}"/>
+                                <TextBlock Text="{Binding Text, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                           TextWrapping="Wrap"
+                                           Classes.obstacle="{Binding IsObstacle}"/>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <controls:HelpButton Grid.Column="0"
+                                     VerticalAlignment="Center"
+                                     IsVisible="{Binding HelpTopic, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                     HelpTopic="{Binding HelpTopic}"/>
+
+                <StackPanel Grid.Column="2"
+                            Orientation="Horizontal"
+                            Spacing="8">
+                    <Button x:Name="previewButton"
+                            Content="{resx:Localize PrintAndExport_previewButton}"
+                            MinWidth="85"
+                            HorizontalContentAlignment="Center"
+                            Command="{Binding PreviewCommand}"/>
+                    <Button x:Name="nextButton"
+                            Content="{resx:Localize PrintAndExport_nextButton}"
+                            MinWidth="85"
+                            HorizontalContentAlignment="Center"
+                            Command="{Binding NextCommand}"/>
+                    <!-- The name is in a text block, as a button would take an underscore in it for the mark of an access key. -->
+                    <Button x:Name="runButton"
+                            MinWidth="85" MaxWidth="360"
+                            HorizontalContentAlignment="Center"
+                            IsDefault="True"
+                            ToolTip.Tip="{Binding RunName, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                            Command="{Binding RunCommand}">
+                        <TextBlock Text="{Binding RunName, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                   TextTrimming="CharacterEllipsis"/>
+                    </Button>
+                    <Button x:Name="cancelButton"
+                            Content="{resx:Localize CancelButton}"
+                            MinWidth="85"
+                            HorizontalContentAlignment="Center"
+                            IsCancel="True"
+                            Click="CancelButton_Click"/>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+
+        <!-- The tabs. The theme scrolls them when the window is low, and marks the open one with a background. -->
+        <TabControl x:Name="tabControl"
+                    Theme="{DynamicResource ScrollButtonTabControl}"
+                    TabStripPlacement="Left"
+                    SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
+            <TabControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Spacing="2"/>
+                </ItemsPanelTemplate>
+            </TabControl.ItemsPanel>
+            <TabControl.Resources>
+                <StaticResource x:Key="TabItemLineHeaderForeground" ResourceKey="SemiColorText0"/>
+            </TabControl.Resources>
+            <TabControl.Styles>
+                <Style Selector="TabItem[TabStripPlacement=Left]">
+                    <Setter Property="Margin" Value="0,0,12,0"/>
+                    <Setter Property="Padding" Value="10,5"/>
+                    <Setter Property="HeaderTemplate">
+                        <DataTemplate x:DataType="vm:PrintAndExportTabViewModel">
+                            <StackPanel Width="170">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="{Binding Title, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                               FontWeight="Bold"/>
+                                    <Ellipse Width="8" Height="8"
+                                             VerticalAlignment="Center"
+                                             Fill="{DynamicResource SemiColorPrimary}"
+                                             IsVisible="{Binding HasUnseenChange}"
+                                             ToolTip.Tip="{resx:Localize PrintAndExport_unseenChange}"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding Summary, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                           FontSize="12"
+                                           TextWrapping="Wrap"
+                                           MaxLines="3"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </Setter>
+                </Style>
+            </TabControl.Styles>
+
+            <TabItem Header="{Binding ContentTab}">
+                <views:PrintContentTabView DataContext="{Binding ContentTab}"/>
+            </TabItem>
+            <TabItem Header="{Binding DestinationTab}">
+                <views:PrintDestinationTabView DataContext="{Binding DestinationTab}"/>
+            </TabItem>
+            <TabItem Header="{Binding RouteTab}">
+                <views:PrintRouteTabView DataContext="{Binding RouteTab}"/>
+            </TabItem>
+            <TabItem Header="{Binding PageTab}" IsVisible="{Binding PageTab.HasChoices}">
+                <views:PrintPageTabView DataContext="{Binding PageTab}"/>
+            </TabItem>
+            <TabItem Header="{Binding JobTab}" IsVisible="{Binding JobTab.HasChoices}">
+                <views:PrintJobTabView DataContext="{Binding JobTab}"/>
+            </TabItem>
+            <TabItem Header="{Binding FilesTab}" IsVisible="{Binding FilesTab.HasChoices}">
+                <views:ExportFilesTabView DataContext="{Binding FilesTab}"/>
+            </TabItem>
+            <TabItem Header="{Binding FormatTab}" IsVisible="{Binding FormatTab.HasChoices}">
+                <views:ExportFormatTabView DataContext="{Binding FormatTab}"/>
+            </TabItem>
+        </TabControl>
+
+    </DockPanel>
+</Window>

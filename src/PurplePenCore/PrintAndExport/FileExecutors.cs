@@ -1,0 +1,343 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+
+namespace PurplePen
+{
+    using PurplePen.MapModel;
+
+    // Writes the courses into PDF files.
+    internal sealed class CoursePdfExecutor : RequestExecutor<CoursePdfSettings>
+    {
+        public CoursePdfExecutor(RequestContext context) : base(context)
+        {
+        }
+
+        protected override CoursePdfSettings CreateClassSettings()
+        {
+            return new CoursePdfSettings {
+                CourseIds = Courses.CourseIds,
+                AllCourses = Courses.IsAllCourses,
+                VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
+                Presentation = Presentation,
+                FileCreation = Settings.FileDivision.Value,
+                ShowProgressDialog = Request.ShowsProgress,
+                outputDirectory = OutputDirectory,
+                WriteMapContent = Settings.MapContent.Value,
+                filePrefix = Settings.FileNamePrefix,
+            };
+        }
+
+        private CoursePdf CreateExport()
+        {
+            return new CoursePdf(EventDB, SymbolDB, Controller, Controller.MapDisplay, CreateClassSettings(), CourseAppearance);
+        }
+
+        public override List<string> FindExistingFiles()
+        {
+            return CreateExport().OverwrittenFiles();
+        }
+
+        public override IEnumerable<PrintAndExportFinding> Check()
+        {
+            return CheckCroppedPrintAreas();
+        }
+
+        public override void DrawPreview(IPrintingTarget printingTarget)
+        {
+            CreateExport().DrawPreview(printingTarget);
+        }
+
+        protected override void WriteFiles()
+        {
+            CreateExport().CreatePdfs();
+        }
+    }
+
+    // Writes the courses into SVG files.
+    internal sealed class CourseSvgExecutor : RequestExecutor<CourseSvgSettings>
+    {
+        public CourseSvgExecutor(RequestContext context) : base(context)
+        {
+        }
+
+        protected override CourseSvgSettings CreateClassSettings()
+        {
+            return new CourseSvgSettings {
+                CourseIds = Courses.CourseIds,
+                AllCourses = Courses.IsAllCourses,
+                VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
+                Presentation = Presentation,
+                FileCreation = Settings.FileDivision.Value,
+                ShowProgressDialog = Request.ShowsProgress,
+                outputDirectory = OutputDirectory,
+                filePrefix = Settings.FileNamePrefix,
+                BitmapHandling = Settings.SvgBitmaps.Value,
+                JpegQuality = Settings.SvgJpegQuality.Value,
+                Compress = Settings.SvgIsCompressed.Value,
+                DrawAreaPatternsAndDashesAsSeparateShapes = Settings.SvgPatternsAsShapes.Value,
+                UseUnionForm = Settings.SvgUnionForm.Value,
+                WriteMapContent = Settings.MapContent.Value,
+            };
+        }
+
+        private CourseSvg CreateExport()
+        {
+            return new CourseSvg(EventDB, SymbolDB, Controller, Controller.MapDisplay, CreateClassSettings(), CourseAppearance);
+        }
+
+        public override List<string> FindExistingFiles()
+        {
+            return CreateExport().OverwrittenFiles();
+        }
+
+        public override IEnumerable<PrintAndExportFinding> Check()
+        {
+            return CheckCroppedPrintAreas();
+        }
+
+        protected override void WriteFiles()
+        {
+            CreateExport().CreateSvgs();
+        }
+    }
+
+    // Writes the courses into image files, or into TIFF files of the colorant separations.
+    internal sealed class CourseImageExecutor : RequestExecutor<BitmapCreationSettings>
+    {
+        public CourseImageExecutor(RequestContext context) : base(context)
+        {
+        }
+
+        private bool IsSeparatedTiff {
+            get { return Route.Template.Format == PrintFormat.SeparatedTiff; }
+        }
+
+        // The target device of the user settings, for which the map view shows the end product too.
+        private static DeviceProfile TargetDevice {
+            get { return DeviceProfiles.ReadTargetDevice(); }
+        }
+
+        protected override BitmapCreationSettings CreateClassSettings()
+        {
+            BitmapCreationSettings settings = new BitmapCreationSettings {
+                CourseIds = Courses.CourseIds,
+                AllCourses = Courses.IsAllCourses,
+                VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
+                Presentation = Presentation,
+                ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Tiff,
+                TargetDevice = TargetDevice,
+                WorldFile = Settings.WorldFile.Value,
+                outputDirectory = OutputDirectory,
+                filePrefix = Settings.FileNamePrefix,
+                PrefixIsEventFileName = Settings.PrefixIsEventFileName.Value,
+            };
+            if (!IsSeparatedTiff) {
+                settings.ExportedBitmapKind = Settings.ImageFormat.Value;
+                settings.Dpi = Settings.ImageResolution.Value;
+                settings.Quality = Settings.ImageQuality.Value;
+            }
+            return settings;
+        }
+
+        private BitmapCreation CreateExport()
+        {
+            return new BitmapCreation(EventDB, SymbolDB, Controller, Controller.MapDisplay, CreateClassSettings(), CourseAppearance);
+        }
+
+        public override List<string> FindExistingFiles()
+        {
+            return CreateExport().OverwrittenFiles();
+        }
+
+        // The note that the reader of the print queue does not take the TIFFs of the target device, or the one of the first course whose TIFF
+        // is larger than it takes.
+        public override IEnumerable<PrintAndExportFinding> Check()
+        {
+            if (!IsSeparatedTiff)
+                return base.Check();
+
+            MapPresentation presentation = Presentation;
+            DeviceProfile targetDevice = TargetDevice;
+            IEnumerable<string> tooLarge = from designator in EnumeratePrintAreas()
+                                           let courseView = CourseView.CreatePrintingCourseView(EventDB, designator)
+                                           let page = Controller.GetCurrentPrintAreaRectangle(designator)
+                                           let ofCourse = ExportBitmap.DescribeTooLargeTiff(page, targetDevice, courseView.ScaleRatio, presentation.IsTurned(page))
+                                           where ofCourse != null
+                                           select courseView.CourseNameAndPart + ": " + ofCourse;
+            string note = ExportBitmap.DescribeOtherResolution(targetDevice) ?? tooLarge.FirstOrDefault();
+            return (note != null) ? new[] { new PrintAndExportFinding(note, isObstacle: false) } : Array.Empty<PrintAndExportFinding>();
+        }
+
+        protected override void WriteFiles()
+        {
+            CreateExport().CreateBitmaps();
+        }
+    }
+
+    // Writes the courses into OCAD files or OpenOrienteering Mapper files, as objects of a map.
+    internal sealed class CourseMapFileExecutor : RequestExecutor<OcadCreationSettings>
+    {
+        public CourseMapFileExecutor(RequestContext context) : base(context)
+        {
+        }
+
+        protected override OcadCreationSettings CreateClassSettings()
+        {
+            OcadCreationSettings settings = new OcadCreationSettings {
+                CourseIds = Courses.CourseIds,
+                AllCourses = Courses.IsAllCourses,
+                VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
+                fileFormat = Settings.MapFileFormat.Value,
+                outputDirectory = OutputDirectory,
+                filePrefix = Settings.FileNamePrefix,
+            };
+            FindPurple.GetPurpleColor(Controller.MapDisplay, CourseAppearance, out settings.colorOcadId,
+                                      out settings.cyan, out settings.magenta, out settings.yellow, out settings.black, out settings.purpleOverprint);
+            return settings;
+        }
+
+        private OcadCreation CreateExport()
+        {
+            return new OcadCreation(SymbolDB, EventDB, Controller, CourseAppearance, CreateClassSettings());
+        }
+
+        public override List<string> FindExistingFiles()
+        {
+            return CreateExport().OverwrittenFiles();
+        }
+
+        public override IEnumerable<PrintAndExportFinding> Check()
+        {
+            return CreateExport().WarningMessages().Select(warning => new PrintAndExportFinding(warning, isObstacle: false));
+        }
+
+        protected override void WriteFiles()
+        {
+            CreateExport().CreateOcadFiles();
+        }
+    }
+
+    // Writes the event into an IOF XML file.
+    internal sealed class IofXmlExecutor : RequestExecutor<int>
+    {
+        public IofXmlExecutor(RequestContext context) : base(context)
+        {
+        }
+
+        protected override int CreateClassSettings()
+        {
+            return Settings.XmlVersion.Value;
+        }
+
+        public override List<string> FindExistingFiles()
+        {
+            return SelectExisting(FilePath(".xml"));
+        }
+
+        protected override void WriteFiles()
+        {
+            ExportXmlBase export = (CreateClassSettings() == 2) ? new ExportXmlVersion2() : new ExportXmlVersion3();
+            export.WriteXml(FilePath(".xml"), EventDB, Controller.MapDisplay.MapBounds, Controller.MapDisplay.CoordinateMapper);
+        }
+    }
+
+    // Writes the controls and the courses into a GPX file.
+    internal sealed class GpxExecutor : RequestExecutor<GpxCreationSettings>
+    {
+        public GpxExecutor(RequestContext context) : base(context)
+        {
+        }
+
+        protected override GpxCreationSettings CreateClassSettings()
+        {
+            return new GpxCreationSettings {
+                CourseIds = Courses.CourseIds,
+                AllCourses = Courses.IsAllCourses,
+                CodePrefix = Settings.WaypointPrefix,
+            };
+        }
+
+        public override List<string> FindExistingFiles()
+        {
+            return SelectExisting(FilePath(".gpx"));
+        }
+
+        public override IEnumerable<PrintAndExportFinding> Check()
+        {
+            return CheckGeoreference();
+        }
+
+        protected override void WriteFiles()
+        {
+            new GpxFile(EventDB, Controller.MapDisplay.CoordinateMapper, CreateClassSettings()).WriteGpx(FilePath(".gpx"));
+        }
+    }
+
+    // Writes the courses into KML files.
+    internal sealed class KmlExecutor : RequestExecutor<ExportKmlSettings>
+    {
+        public KmlExecutor(RequestContext context) : base(context)
+        {
+        }
+
+        protected override ExportKmlSettings CreateClassSettings()
+        {
+            return new ExportKmlSettings {
+                CourseIds = Courses.CourseIds,
+                AllCourses = Courses.IsAllCourses,
+                VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
+                FileCreation = (Settings.FileDivision == CoursePdfSettings.PdfFileCreation.SingleFile) ? ExportKmlSettings.KmlFileCreation.SingleFile
+                                                                                                       : ExportKmlSettings.KmlFileCreation.FilePerCourse,
+                outputDirectory = OutputDirectory,
+                filePrefix = Settings.FileNamePrefix,
+            };
+        }
+
+        private ExportKml CreateExport()
+        {
+            return new ExportKml(EventDB, CreateClassSettings(), Controller.MapDisplay.CoordinateMapper);
+        }
+
+        public override List<string> FindExistingFiles()
+        {
+            return Check().Any() ? base.FindExistingFiles() : CreateExport().OverwrittenFiles();
+        }
+
+        public override IEnumerable<PrintAndExportFinding> Check()
+        {
+            return CheckGeoreference();
+        }
+
+        protected override void WriteFiles()
+        {
+            CreateExport().CreateKmlFiles();
+        }
+    }
+
+    // Writes the IOF XML file and the image of the map for RouteGadget.
+    internal sealed class RouteGadgetExecutor : RequestExecutor<int>
+    {
+        public RouteGadgetExecutor(RequestContext context) : base(context)
+        {
+        }
+
+        protected override int CreateClassSettings()
+        {
+            return Settings.XmlVersion.Value;
+        }
+
+        public override List<string> FindExistingFiles()
+        {
+            return SelectExisting(FilePath(".xml"), FilePath(".gif"));
+        }
+
+        protected override void WriteFiles()
+        {
+            ExportRouteGadget export = new ExportRouteGadget(SymbolDB, EventDB, Controller, Controller.MapDisplay);
+            export.ExportXml(FilePath(".xml"), CreateClassSettings());
+            export.ExportGif(FilePath(".gif"));
+        }
+    }
+}

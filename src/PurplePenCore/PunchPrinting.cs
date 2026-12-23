@@ -44,17 +44,14 @@ namespace PurplePen
     {
         private CorePunchPrintSettings punchPrintSettings;
         private EventDB eventDB;
-        private PunchcardFormat punchcardFormat;   // null to use the event's punch card format.
 
         // eventDB: the event to print punch cards for.
         // punchPrintSettings: which courses, how many copies, and the box size.
-        // punchcardFormat: the punch card layout to use, or null to use the event's (e.g., to preview a layout not yet applied).
-        public PunchPrinting(EventDB eventDB, CorePunchPrintSettings punchPrintSettings, PunchcardFormat punchcardFormat = null)
+        public PunchPrinting(EventDB eventDB, CorePunchPrintSettings punchPrintSettings)
             : base(punchPrintSettings.BoxSize, CorePrintingCountKind.CopyCount, punchPrintSettings.Count)
         {
             this.eventDB = eventDB;
             this.punchPrintSettings = punchPrintSettings;
-            this.punchcardFormat = punchcardFormat;
         }
 
         protected override IPrintableRectangle[] GetRectangleList()
@@ -77,7 +74,7 @@ namespace PurplePen
             PunchesRenderer renderer = new PunchesRenderer(eventDB);
             renderer.CellSize = punchPrintSettings.BoxSize / 0.254F;
             renderer.CourseView = courseView;
-            renderer.PunchcardFormat = punchcardFormat ?? eventDB.GetEvent().punchcardFormat;
+            renderer.PunchcardFormat = eventDB.GetEvent().punchcardFormat;
             renderer.Margin = 0;
 
             return renderer;

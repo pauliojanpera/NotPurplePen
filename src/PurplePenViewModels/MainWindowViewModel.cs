@@ -44,41 +44,6 @@ namespace PurplePen.ViewModels
         bool hidePrintArea = false; // Guard to allow disabling print area display at times.
         bool checkForUpdatedMapFile = false; // When set to true, check for new map file at next idle.
 
-        // Settings remembered across invocations of the Create OCAD Files dialog,
-        // so the user's last choices (folder, format, prefix, etc.) are preserved.
-        // Reset to null when a new map file is loaded.
-        private OcadCreationSettings? ocadCreationSettingsPrevious;
-
-        // Same idea for the Create Image Files dialog.
-        private BitmapCreationSettings? bitmapCreationSettingsPrevious;
-
-        // Same idea for the Create GPX File dialog.
-        private GpxCreationSettings? gpxCreationSettingsPrevious;
-
-        // Same idea for the Create KML Files dialog.
-        private ExportKmlSettings? exportKmlSettingsPrevious;
-
-        // Same idea for the Create RouteGadget Files dialog.
-        private RouteGadgetCreationSettings? routeGadgetCreationSettingsPrevious;
-
-        // Same idea for the Create PDF Files dialog.
-        private CoursePdfSettings? coursePdfSettings;
-
-        // Persisted settings for the Print Descriptions / Create Description PDF
-        // dialog. The paper / margins live in their own field because the new
-        // ViewModel takes them as a separate input. The printer is kept by the
-        // platform's IDocumentPrinting, shared by all printing.
-        private DescriptionPrintSettings? descPrintSettings;
-        private PrintingPaperSizeWithMargins? descPaperSizeWithMargins;
-
-        // Same idea for the Print Punch Cards / Create Punchcard PDF dialog.
-        private CorePunchPrintSettings? punchPrintSettings;
-        private PrintingPaperSizeWithMargins? punchPaperSizeWithMargins;
-
-        // Same idea for the Print Courses dialog. Course pages take their paper size
-        // from each course's print area, so there is no paper size to remember.
-        private CoursePrintSettings? coursePrintSettings;
-
         [ObservableProperty]
         private string windowTitle = MiscText.AppTitle;
 
@@ -277,6 +242,8 @@ namespace PurplePen.ViewModels
                 UpdateHighlight();
                 CoursePartBannerViewModel.UpdatePartBanner();
                 UpdatePrintArea();
+                controller.UpdatePresentation();
+                UpdateMapColors();
                 UpdateTopology();
                 UpdateTopologyHighlight();
                 UpdateCustomSymbolText();
@@ -337,6 +304,7 @@ namespace PurplePen.ViewModels
                 controller.MapDisplay.MapIntensity = UserSettings.Current.MapIntensity;
                 controller.MapDisplay.AntiAlias = UserSettings.Current.MapHighQuality;
                 controller.ShowAllControls = UserSettings.Current.ViewAllControls;
+                ShowPresentation(endProductDialog?.Presentation ?? presentations.Selected);
                 ShowMapRectangle(MapDisplay.MapBounds);
             }
 
@@ -344,25 +312,15 @@ namespace PurplePen.ViewModels
                 // A new map file has been loaded, or the DPI has changed.
                 MapZoomFactor = 1.0F;   // used if the map bounds are empty, then this zoom factor is preserved.
                 ShowMapRectangle(MapDisplay.MapBounds);
-
-                // Reset the per-dialog settings caches.
-                ocadCreationSettingsPrevious = null;
-                bitmapCreationSettingsPrevious = null;
-                gpxCreationSettingsPrevious = null;
-                exportKmlSettingsPrevious = null;
-                routeGadgetCreationSettingsPrevious = null;
             }
 
-#if PORTING
-            // Why is this logic in MainFrame/MainWindow instead of in the Controller?
-            if (controller.MapDisplay.OcadOverprintEffect != controller.OcadOverprintEffect) {
-                controller.MapDisplay.OcadOverprintEffect = controller.OcadOverprintEffect;
+            if (controller.MapDisplay.OverprintMode != controller.OverprintMode) {
+                controller.MapDisplay.OverprintMode = controller.OverprintMode;
             }
 
             if (controller.MapDisplay.LowerPurpleMapLayer != controller.LowerPurpleMapLayer) {
                 controller.MapDisplay.LowerPurpleMapLayer = controller.LowerPurpleMapLayer;
             }
-#endif
         }
 
         // Update the tab strip to match the current set of courses.
@@ -510,7 +468,6 @@ namespace PurplePen.ViewModels
                 TopologyMapDisplay = new MapDisplay();
                 TopologyMapDisplay.SetMapFile(MapType.None, null);
                 TopologyMapDisplay.AntiAlias = true;
-                TopologyMapDisplay.Printing = false;
             }
 
             CourseLayout topologyCourseLayout = controller.GetTopologyLayout();

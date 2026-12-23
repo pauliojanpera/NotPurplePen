@@ -1,0 +1,235 @@
+<!--
+    MapPresentationDialog.axaml
+
+    The dialog End Product: what an end product is presented on, where the colors of its map come from, its colorants, who makes
+    its dots and by which methods, its content and its page. The map view of the main window, which the dialog does not block,
+    shows each change at once. A choice that does not go with that of a row above it cannot be selected. The DataContext is a
+    MapPresentationDialogViewModel.
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PurplePen.ViewModels"
+        xmlns:resx="using:AvPurplePen"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        d:DesignWidth="480" d:DesignHeight="330"
+        x:Class="AvPurplePen.Views.MapPresentationDialog"
+        Classes="dialog"
+        x:DataType="vm:MapPresentationDialogViewModel"
+        Title="{Binding Title, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+        Icon="/Assets/transparent.ico"
+        SizeToContent="WidthAndHeight"
+        MinWidth="480"
+        CanResize="False"
+        CanMinimize="False"
+        CanMaximize="False"
+        WindowStartupLocation="Manual"
+        ShowInTaskbar="False">
+
+    <Design.DataContext>
+        <vm:MapPresentationDialogViewModel/>
+    </Design.DataContext>
+
+    <DockPanel Margin="12" IsEnabled="{Binding !IsBlocked}">
+
+        <!-- An end product of the user can be deleted, and one of the application can be made again as the application has it. -->
+        <UniformGrid DockPanel.Dock="Bottom"
+                     Rows="1"
+                     HorizontalAlignment="Right"
+                     ColumnSpacing="8"
+                     Margin="0,16,0,0">
+            <Button x:Name="saveButton"
+                    Content="{resx:Localize MapPresentationDialog_saveButton_Text}"
+                    MinWidth="85"
+                    HorizontalContentAlignment="Center"
+                    IsDefault="True"
+                    Command="{Binding SaveCommand}"/>
+            <Panel>
+                <Button x:Name="deleteButton"
+                        Content="{resx:Localize MapPresentationDialog_deleteButton_Text}"
+                        MinWidth="85"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        IsVisible="{Binding IsOfTheUser}"
+                        Command="{Binding DeleteCommand}"/>
+                <Button x:Name="restoreButton"
+                        Content="{resx:Localize MapPresentationDialog_restoreButton_Text}"
+                        MinWidth="85"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        IsVisible="{Binding !IsOfTheUser}"
+                        Command="{Binding DeleteCommand}"/>
+            </Panel>
+            <Button x:Name="closeButton"
+                    Content="{resx:Localize CloseButton}"
+                    MinWidth="85"
+                    HorizontalContentAlignment="Center"
+                    IsCancel="True"
+                    Click="CloseButton_Click"/>
+        </UniformGrid>
+
+        <StackPanel Spacing="8">
+
+            <!-- The name of an end product of the user -->
+            <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto" IsVisible="{Binding IsOfTheUser}">
+                <TextBlock Grid.Row="0" Grid.Column="0"
+                           VerticalAlignment="Center"
+                           Text="{resx:Localize MapPresentationDialog_nameLabel_Text}"/>
+                <TextBox x:Name="nameTextBox"
+                         Grid.Row="0" Grid.Column="1"
+                         Text="{Binding Name, Mode=TwoWay}"/>
+                <TextBlock Grid.Row="1" Grid.Column="1"
+                           Margin="0,2,0,0"
+                           Opacity="{Binding UsedNameOpacity}"
+                           Text="{resx:Localize MapPresentationDialog_nameIsUsed}"/>
+            </Grid>
+
+            <Grid ColumnDefinitions="110,185,110,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+
+                <!-- The medium -->
+                <TextBlock Grid.Row="0" Grid.Column="0"
+                           VerticalAlignment="Center"
+                           Text="{resx:Localize MapPresentationDialog_mediumLabel_Text}"/>
+                <RadioButton x:Name="paperRadioButton"
+                             Grid.Row="0" Grid.Column="1"
+                             GroupName="Medium"
+                             Content="{resx:Localize MapPresentationDialog_paperRadioButton_Text}"
+                             IsChecked="{Binding IsPaper, Mode=TwoWay}"/>
+                <RadioButton x:Name="displayRadioButton"
+                             Grid.Row="0" Grid.Column="2"
+                             GroupName="Medium"
+                             Content="{resx:Localize MapPresentationDialog_displayRadioButton_Text}"
+                             IsChecked="{Binding IsDisplay, Mode=TwoWay}"/>
+
+                <!-- Where the colors of the map come from, and how its palette colors are identified -->
+                <TextBlock Grid.Row="1" Grid.Column="0"
+                           VerticalAlignment="Center"
+                           Text="{resx:Localize MapPresentationDialog_mapColorsLabel_Text}"/>
+                <RadioButton x:Name="numbersOfMapRadioButton"
+                             Grid.Row="1" Grid.Column="1"
+                             GroupName="MapColors"
+                             Content="{resx:Localize MapPresentationDialog_numbersOfMapRadioButton_Text}"
+                             IsChecked="{Binding HasNumbersOfMap, Mode=TwoWay}"/>
+                <RadioButton x:Name="iofColorsRadioButton"
+                             Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2"
+                             GroupName="MapColors"
+                             Content="{resx:Localize MapPresentationDialog_iofColorsRadioButton_Text}"
+                             IsChecked="{Binding HasIofColors, Mode=TwoWay}"/>
+                <StackPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Spacing="4">
+                    <TextBlock x:Name="mapColorCounts"
+                               Text="{Binding MapColorCounts, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+                    <Button x:Name="identifyMapColorsButton"
+                            HorizontalAlignment="Left"
+                            Content="{resx:Localize MapPresentationDialog_identifyMapColorsButton_Text}"
+                            Command="{Binding IdentifyMapColorsCommand}"/>
+                </StackPanel>
+
+                <!-- The shades of the IOF colors -->
+                <TextBlock Grid.Row="3" Grid.Column="0"
+                           VerticalAlignment="Center"
+                           Text="{resx:Localize MapPresentationDialog_shadesLabel_Text}"/>
+                <ItemsControl x:Name="shadeTables"
+                              Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3"
+                              IsEnabled="{Binding HasIofColors}"
+                              ItemsSource="{Binding ShadeTables}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ShadeTableOption">
+                            <RadioButton GroupName="Shades"
+                                         MinWidth="185"
+                                         Content="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                         IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- The colorants. A display has only RGB, and the shades have no spot colorants. -->
+                <TextBlock Grid.Row="4" Grid.Column="0"
+                           VerticalAlignment="Center"
+                           Text="{resx:Localize MapPresentationDialog_colorantsLabel_Text}"/>
+                <RadioButton x:Name="rgbRadioButton"
+                             Grid.Row="4" Grid.Column="1"
+                             GroupName="Colorants"
+                             Content="{resx:Localize MapPresentationDialog_rgbRadioButton_Text}"
+                             IsChecked="{Binding IsRgb, Mode=TwoWay}"/>
+                <RadioButton x:Name="cmykRadioButton"
+                             Grid.Row="4" Grid.Column="2"
+                             GroupName="Colorants"
+                             Content="{resx:Localize MapPresentationDialog_cmykRadioButton_Text}"
+                             IsEnabled="{Binding IsPaper}"
+                             IsChecked="{Binding IsCmyk, Mode=TwoWay}"/>
+                <RadioButton x:Name="spotColorsRadioButton"
+                             Grid.Row="4" Grid.Column="3"
+                             GroupName="Colorants"
+                             Content="{resx:Localize MapPresentationDialog_spotColorsRadioButton_Text}"
+                             IsEnabled="{Binding CanHaveSpotColors}"
+                             IsChecked="{Binding IsSpotColors, Mode=TwoWay}"/>
+                <TextBlock x:Name="colorsOutsideCmyk"
+                           Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="3"
+                           MaxWidth="360"
+                           HorizontalAlignment="Left"
+                           TextWrapping="Wrap"
+                           Opacity="{Binding ColorsOutsideCmykOpacity}"
+                           Text="{Binding ColorsOutsideCmyk, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+
+                <!-- Who makes the dots. NotPurplePen makes those of the process colorants only. -->
+                <TextBlock Grid.Row="6" Grid.Column="0"
+                           VerticalAlignment="Center"
+                           Text="{resx:Localize MapPresentationDialog_rasterizerLabel_Text}"/>
+                <RadioButton x:Name="deviceRadioButton"
+                             Grid.Row="6" Grid.Column="1"
+                             GroupName="Rasterizer"
+                             Content="{resx:Localize MapPresentationDialog_deviceRadioButton_Text}"
+                             IsChecked="{Binding IsRasterizedByDevice, Mode=TwoWay}"/>
+                <RadioButton x:Name="notPurplePenRadioButton"
+                             Grid.Row="6" Grid.Column="2"
+                             GroupName="Rasterizer"
+                             Content="{resx:Localize MapPresentationDialog_notPurplePenRadioButton_Text}"
+                             IsEnabled="{Binding IsCmyk}"
+                             IsChecked="{Binding IsRasterizedByNotPurplePen, Mode=TwoWay}"/>
+                <Button x:Name="depthReductionMethodsButton"
+                        Grid.Row="7" Grid.Column="2" Grid.ColumnSpan="2"
+                        HorizontalAlignment="Left"
+                        Content="{resx:Localize MapPresentationDialog_depthReductionMethodsButton_Text}"
+                        Command="{Binding EditDepthReductionMethodsCommand}"/>
+
+                <!-- The content -->
+                <TextBlock Grid.Row="8" Grid.Column="0"
+                           VerticalAlignment="Center"
+                           Text="{resx:Localize MapPresentationDialog_contentLabel_Text}"/>
+                <CheckBox x:Name="baseMapCheckBox"
+                          Grid.Row="8" Grid.Column="1"
+                          Content="{resx:Localize MapPresentationDialog_baseMapCheckBox_Text}"
+                          IsChecked="{Binding HasBaseMap, Mode=TwoWay}"/>
+                <CheckBox x:Name="controlDescriptionsCheckBox"
+                          Grid.Row="8" Grid.Column="2" Grid.ColumnSpan="2"
+                          Content="{resx:Localize MapPresentationDialog_controlDescriptionsCheckBox_Text}"
+                          IsChecked="{Binding HasControlDescriptions, Mode=TwoWay}"/>
+                <CheckBox x:Name="mapExchangesCheckBox"
+                          Grid.Row="9" Grid.Column="1" Grid.ColumnSpan="3"
+                          Content="{resx:Localize MapPresentationDialog_mapExchangesCheckBox_Text}"
+                          IsChecked="{Binding HasMapExchangesOnOneMap, Mode=TwoWay}"/>
+            </Grid>
+
+            <!-- The page -->
+            <Grid ColumnDefinitions="110,*">
+                <TextBlock Grid.Column="0"
+                           Margin="0,1,0,0"
+                           Text="{resx:Localize MapPresentationDialog_pageLabel_Text}"/>
+                <StackPanel Grid.Column="1" Spacing="4">
+                    <CheckBox x:Name="cropLargePrintAreaCheckBox"
+                              Content="{resx:Localize MapPresentationDialog_cropLargePrintAreaCheckBox_Text}"
+                              IsChecked="{Binding CropsLargePrintArea, Mode=TwoWay}"/>
+                    <CheckBox x:Name="turnWidePageCheckBox"
+                              Content="{resx:Localize MapPresentationDialog_turnWidePageCheckBox_Text}"
+                              IsChecked="{Binding TurnsWidePage, Mode=TwoWay}"/>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </DockPanel>
+</Window>

@@ -35,6 +35,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Xml;
 using System.Diagnostics;
 using System.Drawing;
@@ -53,34 +54,38 @@ namespace PurplePen
     {
         private MapDisplay mapDisplay;
 
-        // Create an instance for displaying the given mapDisplay. This should be
-        // a clone, since it will be changed.
+        // Create an instance that draws a map display, which is a clone for the output (MapDisplay.CloneForOutput).
         public ExportBitmap(MapDisplay mapDisplay)
         {
             this.mapDisplay = mapDisplay;
-            this.mapDisplay.AntiAlias = true;
-            this.mapDisplay.MapIntensity = 1.0F;
-            this.mapDisplay.Printing = false;
         }
 
         // Create a bitmap file of the mapDisplay supplied at construction.
         // If mapperForWorldFile is not null and real world coords are defined, also create a world file.
-        public void CreateBitmap(string fileName, RectangleF rect, GraphicsBitmapFormat imageFormat, float dpi, CoordinateMapper mapperForWorldFile)
+        public void CreateBitmap(string fileName, RectangleF rect, GraphicsBitmapFormat imageFormat, float dpi, CoordinateMapper mapperForWorldFile, float scaleRatio = 1.0F, int quality = 80)
         {
             float bitmapWidth, bitmapHeight; // size of the bitmap in pixels.
             int pixelWidth, pixelHeight; // bitmapWidth/Height, rounded up to integer.
 
-            bitmapWidth = (rect.Width / 25.4F) * dpi;
-            bitmapHeight = (rect.Height / 25.4F) * dpi;
+            bitmapWidth = (rect.Width / 25.4F) * (dpi / scaleRatio);
+            bitmapHeight = (rect.Height / 25.4F) * (dpi / scaleRatio);
             pixelWidth = (int)Math.Ceiling(bitmapWidth);
             pixelHeight = (int)Math.Ceiling(bitmapHeight);
 
-            IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(pixelWidth, pixelHeight);
+            // Landscape output is turned to portrait by drawing through a rotated transform into a
+            // bitmap with swapped dimensions, rather than rotating the pixels after the fact.
+            bool rotate = mapDisplay.Drawing.Presentation.IsTurned(rect);
+
+            IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(rotate ? pixelHeight : pixelWidth, rotate ? pixelWidth : pixelHeight);
             bitmap.HorizontalResolution = dpi;
             bitmap.VerticalResolution = dpi;
 
             // Set the transform
             Matrix transform = Geometry.CreateInvertedRectangleTransform(rect, new RectangleF(0, 0, bitmapWidth, bitmapHeight));
+            if (rotate) {
+                // Quarter turn clockwise: (x, y) -> (bitmapHeight - y, x).
+                transform.Multiply(new Matrix(0, 1, -1, 0, bitmapHeight, 0), MatrixOrder.Append);
+            }
 
             // And draw.
             mapDisplay.Draw(bitmap, transform);
@@ -88,9 +93,7 @@ namespace PurplePen
             // JPEG and GIF have special code paths because the default Save method isn't
             // really good enough.
             using (Stream stream = new FileStream(fileName, FileMode.Create, FileAccess.Write)) {
-                // Currently we just use a quality of 80 for JPEG. This is a good compromise between quality and file size.
-                // Maybe we should allow the user to set this in the future.
-                bitmap.WriteToStream(imageFormat, stream, 80);
+                bitmap.WriteToStream(imageFormat, stream, quality);
             }
 
             bitmap.Dispose();
@@ -98,7 +101,7 @@ namespace PurplePen
             if (mapperForWorldFile != null && mapperForWorldFile.HasRealWorldCoords) {
                 string extension = Path.GetExtension(fileName);
                 string worldFileName = Path.ChangeExtension(fileName, WorldFileExtension(extension));
-                CreateWorldFile(worldFileName, rect, bitmapWidth, bitmapHeight, mapperForWorldFile);
+                CreateWorldFile(worldFileName, rect, bitmapWidth, bitmapHeight, rotate, mapperForWorldFile);
             }
         }
 
@@ -117,6 +120,73 @@ namespace PurplePen
             CreateBitmap(fileName, rect, imageFormat, dpi, mapperForWorldFile);
         }
 
+        // The TIFFs that the reader of the print queue of orienteering-tools takes: their samples to an inch, and the most samples
+        // across and down.
+        public const int QueueSamplesPerInchAcross = 1200, QueueSamplesPerInchDown = 600;
+        public const int MaxQueueTiffWidth = 9984;
+        public const int MaxQueueTiffHeight = 9472;
+
+        // Create a TIFF of the colorant separations of the process colorants of the mapDisplay supplied at construction, 1
+        // bit to a sample (SeparatedTiffWriter), on the four-color route (FourColorRoute), which draws with laser printing. Its
+        // samples are those that a target device gets. If mapperForWorldFile is not null and real world coords are defined, also
+        // create a world file.
+        public void CreateSeparatedTiff(string fileName, RectangleF rect, DeviceProfile targetDevice, CoordinateMapper mapperForWorldFile, float scaleRatio = 1.0F)
+        {
+            bool rotate = mapDisplay.Drawing.Presentation.IsTurned(rect);
+            Size size = FourColorRoute.GetPageSize(targetDevice, rect, scaleRatio, rotate);
+            FourColorRoute route = new FourColorRoute(mapDisplay, targetDevice, rect, scaleRatio, rotate);
+            SeparatedTiffWriter tiff = new SeparatedTiffWriter(size.Width, size.Height, targetDevice.SamplesPerInchAcross, targetDevice.SamplesPerInchDown);
+            route.Reduce(new Rectangle(new Point(0, 0), size), (band, bits) => {
+                foreach (byte[][] row in bits) {
+                    for (int plane = 0; plane < row.Length; ++plane)
+                        tiff.WriteRow(plane, row[plane]);
+                }
+            });
+
+            using (Stream stream = new FileStream(fileName, FileMode.Create, FileAccess.Write)) {
+                tiff.Save(stream);
+            }
+
+            if (mapperForWorldFile != null && mapperForWorldFile.HasRealWorldCoords) {
+                Matrix sampleToMap = route.MapToPixels;
+                sampleToMap.Invert();
+                string worldFileName = Path.ChangeExtension(fileName, WorldFileExtension(Path.GetExtension(fileName)));
+                CreateWorldFile(worldFileName, sampleToMap, mapperForWorldFile);
+            }
+        }
+
+        // Tell why the reader of the print queue does not take the TIFFs of a target device, or null when it takes those that are not
+        // too large.
+        // targetDevice: the target device.
+        public static string DescribeOtherResolution(DeviceProfile targetDevice)
+        {
+            bool isTaken = targetDevice.SamplesPerInchAcross == QueueSamplesPerInchAcross && targetDevice.SamplesPerInchDown == QueueSamplesPerInchDown;
+            return isTaken ? null : string.Format(MiscText.TiffHasOtherResolution, targetDevice.Name, targetDevice.SamplesPerInchAcross, targetDevice.SamplesPerInchDown,
+                                                  QueueSamplesPerInchAcross, QueueSamplesPerInchDown);
+        }
+
+        // Tell why a TIFF of a rectangle of the map is larger than the reader of the print queue takes, or null when it takes the
+        // TIFF.
+        // rect: the rectangle.
+        // targetDevice: the target device.
+        // scaleRatio: the ratio of the print scale to the map scale.
+        // isTurned: whether the page is turned a quarter turn.
+        public static string DescribeTooLargeTiff(RectangleF rect, DeviceProfile targetDevice, float scaleRatio, bool isTurned)
+        {
+            Size size = FourColorRoute.GetPageSize(targetDevice, rect, scaleRatio, isTurned);
+            if (IsTiffSizeTaken(size))
+                return null;
+            bool fitsTurned = !isTurned && IsTiffSizeTaken(FourColorRoute.GetPageSize(targetDevice, rect, scaleRatio, true));
+            return string.Format(fitsTurned ? MiscText.TiffTooLargeUnlessTurned : MiscText.TiffTooLarge, size.Width, size.Height, MaxQueueTiffWidth, MaxQueueTiffHeight);
+        }
+
+        // Does the reader of the print queue take a TIFF of a size?
+        // size: the size, in samples.
+        private static bool IsTiffSizeTaken(Size size)
+        {
+            return size.Width <= MaxQueueTiffWidth && size.Height <= MaxQueueTiffHeight;
+        }
+
         // Get the file extension for a world file.
         private string WorldFileExtension(string extension)
         {
@@ -130,10 +200,21 @@ namespace PurplePen
 
         // Create a world file using the given coordinate mapper.
         // See https://en.wikipedia.org/wiki/World_file
-        private void CreateWorldFile(string worldFileName, RectangleF rect, float bitmapWidth, float bitmapHeight, CoordinateMapper mapperForWorldFile)
+        private void CreateWorldFile(string worldFileName, RectangleF rect, float bitmapWidth, float bitmapHeight, bool rotated, CoordinateMapper mapperForWorldFile)
+        {
+            Matrix transform = Geometry.CreateInvertedRectangleTransform(new RectangleF(0, 0, bitmapWidth, bitmapHeight), rect);
+            if (rotated) {
+                // The bitmap's coordinates are a quarter turn clockwise from the drawing's, so
+                // (x, y) -> (y, bitmapHeight - x) takes a pixel back to where it was drawn.
+                transform.Multiply(new Matrix(0, -1, 1, 0, 0, bitmapHeight), MatrixOrder.Prepend);
+            }
+            CreateWorldFile(worldFileName, transform, mapperForWorldFile);
+        }
+
+        // Create a world file of an image whose pixels the given transform takes to the map.
+        private void CreateWorldFile(string worldFileName, Matrix transform, CoordinateMapper mapperForWorldFile)
         {
             double a, b, c, d, e, f;
-            Matrix transform = Geometry.CreateInvertedRectangleTransform(new RectangleF(0, 0, bitmapWidth, bitmapHeight), rect);
             PointF[] transformedPoints = Geometry.TransformPoints(new PointF[] { new PointF(0, 0), new PointF(1, 0), new PointF(0, 1) }, transform);
             double[] realX = new double[transformedPoints.Length];
             double[] realY = new double[transformedPoints.Length];

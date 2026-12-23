@@ -831,22 +831,26 @@ namespace PurplePen
             }
         }
 
+        // The name a kind of control has in a .ppen file, as the kind attribute of its control element.
+        // kind: the kind of control.
+        public static string KindText(ControlPointKind kind)
+        {
+            switch (kind) {
+                case ControlPointKind.Normal: return "normal";
+                case ControlPointKind.Start: return "start";
+                case ControlPointKind.MapIssue: return "map-issue";
+                case ControlPointKind.Finish: return "finish";
+                case ControlPointKind.CrossingPoint: return "crossing-point";
+                case ControlPointKind.MapExchange: return "map-exchange";
+                default: Debug.Fail("bad kind"); return "none";
+            }
+        }
+
         public override void WriteAttributesAndContent(System.Xml.XmlTextWriter xmloutput)
         {
             // Write attributes
 
-            string kindText;
-            switch (kind) {
-                case ControlPointKind.Normal: kindText = "normal"; break;
-                case ControlPointKind.Start: kindText = "start"; break;
-                case ControlPointKind.MapIssue: kindText = "map-issue"; break;
-                case ControlPointKind.Finish: kindText = "finish"; break;
-                case ControlPointKind.CrossingPoint: kindText = "crossing-point"; break;
-                case ControlPointKind.MapExchange: kindText = "map-exchange"; break;
-                default: Debug.Fail("bad kind"); kindText = "none"; break;
-            }
-
-            xmloutput.WriteAttributeString("kind", kindText);
+            xmloutput.WriteAttributeString("kind", KindText(kind));
 
             if (kind == ControlPointKind.CrossingPoint) {
                 xmloutput.WriteAttributeString("orientation", XmlConvert.ToString(orientation));
@@ -1923,6 +1927,36 @@ namespace PurplePen
     /// </summary>
     public class Special: StorableObject
     {
+        /// <summary>
+        /// One fragment of a descriptions object: the run of description lines that begins at
+        /// startLine, laid out in numColumns columns. A descriptions object carries one fragment
+        /// for each piece it is split into, in ascending order of start line, the first always
+        /// beginning at line 0, and one pair of locations for each fragment. Immutable, so that
+        /// cloning a Special can share them.
+        /// </summary>
+        public class DescriptionFragment
+        {
+            public readonly int startLine;      // First description line shown in this fragment.
+            public readonly int numColumns;     // Number of columns this fragment is laid out in.
+
+            public DescriptionFragment(int startLine = 0, int numColumns = 1)
+            {
+                this.startLine = startLine;
+                this.numColumns = numColumns;
+            }
+
+            public override bool Equals(object obj)
+            {
+                DescriptionFragment other = obj as DescriptionFragment;
+                return other != null && other.startLine == startLine && other.numColumns == numColumns;
+            }
+
+            public override int GetHashCode()
+            {
+                return startLine.GetHashCode() ^ numColumns.GetHashCode();
+            }
+        }
+
         public SpecialKind kind;            // The kind of special.
         public PointF[] locations;          // The location of the control; might be one or more coordinates (two for a rectangle)
         public float orientation;           // For crossing points only, the orientation in degress
@@ -1939,7 +1973,7 @@ namespace PurplePen
         public string fontName;             // for text objects, the font name
         public bool fontBold, fontItalic;   // for text objects, the font style
         public float fontHeight = -1;       // for text objects, the font height (digit height, not em height), or -1 for auto (old style).
-        public int numColumns = 1;          // for description objects, the number of columns.
+        public List<DescriptionFragment> fragments = new List<DescriptionFragment> { new DescriptionFragment() };   // for description objects, the fragments it is split into; never empty.
         public IGraphicsBitmap imageBitmap; // for image objects, the bitmap.
         public byte[] imageData;            // for image objects, the original encoded bytes the bitmap was created from (written back unchanged on save). May be null, in which case the bitmap is re-encoded on save.
 
@@ -1981,12 +2015,16 @@ namespace PurplePen
                 break;
 
             case SpecialKind.Text:
-            case SpecialKind.Descriptions:
             case SpecialKind.Image:
             case SpecialKind.Rectangle:
             case SpecialKind.Ellipse:
                 if (locations.Length != 2)
-                    throw new ApplicationException(string.Format("Text or descriptions object {0} should have 2 coordinates", id));
+                    throw new ApplicationException(string.Format("Text or graphic object {0} should have 2 coordinates", id));
+                break;
+
+            case SpecialKind.Descriptions:
+                if (locations.Length != fragments.Count * 2)
+                    throw new ApplicationException(string.Format("Descriptions object {0} should have {1} coordinates, two for each fragment", id, fragments.Count * 2));
                 break;
 
             default:
@@ -2009,8 +2047,16 @@ namespace PurplePen
             }
 
             if (kind == SpecialKind.Descriptions) {
-                if (numColumns < 1 || numColumns > 100)
-                    throw new ApplicationException(string.Format("Description object {0} should have 1-100 columns", id));
+                if (fragments.Count == 0 || fragments[0].startLine != 0)
+                    throw new ApplicationException(string.Format("Descriptions object {0} should begin with a fragment starting at line 0", id));
+                for (int i = 1; i < fragments.Count; ++i) {
+                    if (fragments[i].startLine <= fragments[i - 1].startLine)
+                        throw new ApplicationException(string.Format("The fragments of descriptions object {0} should begin on ascending lines", id));
+                }
+                foreach (DescriptionFragment fragment in fragments) {
+                    if (fragment.numColumns < 1 || fragment.numColumns > 100)
+                        throw new ApplicationException(string.Format("Every fragment of descriptions object {0} should have 1-100 columns", id));
+                }
             }
 
             if (kind == SpecialKind.Image) {
@@ -2067,6 +2113,46 @@ namespace PurplePen
             }
         }
 
+        // Find the index of the fragment of a descriptions object that begins at the given
+        // description line, or -1 if no fragment begins there.
+        public int FindDescriptionFragment(int startLine)
+        {
+            return fragments.FindIndex(fragment => fragment.startLine == startLine);
+        }
+
+        // Split a descriptions object by inserting a fragment, together with the pair of
+        // locations that positions it. The new fragment goes where its start line belongs and
+        // takes the rectangle of the fragment it is split off from, to be dragged elsewhere
+        // from there. Does nothing if a fragment already begins on that line.
+        public void InsertDescriptionFragment(int startLine)
+        {
+            int index = fragments.FindIndex(existing => existing.startLine >= startLine);
+            if (index >= 0 && fragments[index].startLine == startLine)
+                return;
+            if (index < 0)
+                index = fragments.Count;
+
+            List<PointF> newLocations = new List<PointF>(locations);
+            newLocations.InsertRange(2 * index, new PointF[2] { locations[2 * index - 2], locations[2 * index - 1] });
+            locations = newLocations.ToArray();
+            fragments.Insert(index, new DescriptionFragment(startLine, fragments[index - 1].numColumns));
+        }
+
+        // Join the fragment that begins at the given description line to the one before it,
+        // removing it and its locations. The first fragment is the descriptions object itself
+        // and cannot be removed.
+        public void RemoveDescriptionFragment(int startLine)
+        {
+            int index = FindDescriptionFragment(startLine);
+            if (index <= 0)
+                return;
+
+            List<PointF> newLocations = new List<PointF>(locations);
+            newLocations.RemoveRange(2 * index, 2);
+            locations = newLocations.ToArray();
+            fragments.RemoveAt(index);
+        }
+
         public override StorableObject Clone()
         {
             Special n = (Special) base.Clone();
@@ -2075,6 +2161,7 @@ namespace PurplePen
             }
 
             n.locations = (PointF[]) n.locations.Clone();
+            n.fragments = new List<DescriptionFragment>(fragments);
             return n;
         }
 
@@ -2115,7 +2202,7 @@ namespace PurplePen
                 return false;
             if (other.fontHeight != fontHeight)
                 return false;
-            if (other.numColumns != numColumns)
+            if (!other.fragments.SequenceEqual(fragments))
                 return false;
             if (other.imageBitmap != imageBitmap)
                 return false;
@@ -2220,10 +2307,11 @@ namespace PurplePen
                     break;
 
                 case "appearance":
-                    numColumns = xmlinput.GetAttributeInt("columns", 1);
+                    fragments[0] = new DescriptionFragment(0, xmlinput.GetAttributeInt("columns", 1));
 
                     if (kind == SpecialKind.Text || kind == SpecialKind.Line || kind == SpecialKind.Rectangle || kind == SpecialKind.Ellipse) {
-                        color = xmlinput.GetAttributeColor("color", SpecialColor.UpperPurple);
+                        bool overprint = xmlinput.GetAttributeBool("overprint", false);
+                        color = xmlinput.GetAttributeColor("color", SpecialColor.UpperPurple, overprint);
                     }
 
                     string lineKindValue = xmlinput.GetAttributeString("line-kind", "");
@@ -2239,7 +2327,14 @@ namespace PurplePen
                     if (kind == SpecialKind.Rectangle)
                         cornerRadius = xmlinput.GetAttributeFloat("corner-radius", 0);
 
-                    xmlinput.Skip();
+                    xmlinput.MoveToContent();
+
+                    bool firstFragment = true;
+                    while (xmlinput.FindSubElement(firstFragment, "fragment")) {
+                        fragments.Add(new DescriptionFragment(xmlinput.GetAttributeInt("start-line"), xmlinput.GetAttributeInt("columns", 1)));
+                        xmlinput.Skip();
+                        firstFragment = false;
+                    }
                     break;
 
                 case "courses":
@@ -2346,9 +2441,15 @@ namespace PurplePen
                 xmloutput.WriteEndElement();
             }
 
-            if (kind == SpecialKind.Descriptions && numColumns > 1) {
+            if (kind == SpecialKind.Descriptions && (fragments.Count > 1 || fragments[0].numColumns > 1)) {
                 xmloutput.WriteStartElement("appearance");
-                xmloutput.WriteAttributeString("columns", XmlConvert.ToString(numColumns));
+                xmloutput.WriteAttributeString("columns", XmlConvert.ToString(fragments[0].numColumns));
+                foreach (DescriptionFragment fragment in fragments.Skip(1)) {
+                    xmloutput.WriteStartElement("fragment");
+                    xmloutput.WriteAttributeString("start-line", XmlConvert.ToString(fragment.startLine));
+                    xmloutput.WriteAttributeString("columns", XmlConvert.ToString(fragment.numColumns));
+                    xmloutput.WriteEndElement();
+                }
                 xmloutput.WriteEndElement();
             }
 
@@ -2363,6 +2464,8 @@ namespace PurplePen
                 xmloutput.WriteEndElement();
                 xmloutput.WriteStartElement("appearance");
                 xmloutput.WriteAttributeString("color", color.ToString());
+                if (color.Overprint)
+                    xmloutput.WriteAttributeString("overprint", XmlConvert.ToString(true));
                 xmloutput.WriteEndElement();
             }
 
@@ -2374,6 +2477,8 @@ namespace PurplePen
                     case LineKind.Dashed: xmloutput.WriteAttributeString("line-kind", "dashed"); break;
                 }
                 xmloutput.WriteAttributeString("color", color.ToString());
+                if (color.Overprint)
+                    xmloutput.WriteAttributeString("overprint", XmlConvert.ToString(true));
                 xmloutput.WriteAttributeString("line-width", XmlConvert.ToString(lineWidth));
                 if (lineKind == LineKind.Double || lineKind == LineKind.Dashed)
                     xmloutput.WriteAttributeString("gap-size", XmlConvert.ToString(gapSize));
@@ -2687,7 +2792,9 @@ namespace PurplePen
 
         public bool descriptionsPurple = false;         // If true, descriptions in purple instead of black.
 
-        public bool useOcadOverprint = false;       // If true, use overprint effect when rendering OCAD map.
+        public OverprintMode overprintMode = OverprintMode.None;    // The blend mode that the drawing of the OCAD map applies to its
+                                                                    // palette colors: none, by palette color, or Darken or Multiply
+                                                                    // for the overprint colors.
 
         public string mapStandard = "2000";         // Which ISOM standard to use.
         public ItemScaling itemScaling = ItemScaling.None;      // If not None, how objects scale up with map on different print scales (ISOM 2017 style). Otherwise stay the same (ISOM 2000 style).
@@ -2777,7 +2884,7 @@ namespace PurplePen
             }
             if (descriptionsPurple != other.descriptionsPurple)
                 return false;
-            if (useOcadOverprint != other.useOcadOverprint)
+            if (overprintMode != other.overprintMode)
                 return false;
             if (mapStandard != other.mapStandard)
                 return false;
@@ -2932,6 +3039,7 @@ namespace PurplePen
         public Dictionary<string, List<SymbolText>> customSymbolText = new Dictionary<string, List<SymbolText>>();   // maps symbol IDs to list of custom symbol text.
         public Dictionary<string, bool> customSymbolKey = new Dictionary<string, bool>();   // maps symbol IDs to whether to display key for this custom symbol
         public string liveloxImportableEventId; // the Livelox identifier for this event if it has ben posted to Livelox
+        public MapColorIdentification mapColorIdentification = MapColorIdentification.None;   // which IOF colors the palette colors of the map are; does not change after it is made.
 
         public Event()
         {
@@ -3032,6 +3140,8 @@ namespace PurplePen
             if (other.descriptionStandard != descriptionStandard)
                 return false;
             if (other.liveloxImportableEventId != liveloxImportableEventId)
+                return false;
+            if (!object.Equals(mapColorIdentification, other.mapColorIdentification))
                 return false;
 
             if (customSymbolText.Count != other.customSymbolText.Count)
@@ -3165,9 +3275,18 @@ namespace PurplePen
             xmloutput.WriteAttributeString("color", courseAppearance.descriptionsPurple ? "purple" : "black");
             xmloutput.WriteEndElement();
 
+            // The overprint effect of earlier versions is the attribute overprint-colors, true in the modes that blend the
+            // overprint colors. The modes that it cannot tell apart get the attribute overprint-mode too, so a file in the
+            // modes None and Darken stays as it was.
             xmloutput.WriteStartElement("ocad");
-            xmloutput.WriteAttributeString("overprint-colors", XmlConvert.ToString(courseAppearance.useOcadOverprint));
+            xmloutput.WriteAttributeString("overprint-colors", XmlConvert.ToString(courseAppearance.overprintMode == OverprintMode.Darken || courseAppearance.overprintMode == OverprintMode.Multiply));
+            string overprintModeText = OverprintModeToText(courseAppearance.overprintMode);
+            if (courseAppearance.overprintMode == OverprintMode.ByPaletteColor || courseAppearance.overprintMode == OverprintMode.Multiply)
+                xmloutput.WriteAttributeString("overprint-mode", overprintModeText);
             xmloutput.WriteEndElement();
+
+            if (!mapColorIdentification.IsEmpty)
+                WriteMapColorIdentification(xmloutput, mapColorIdentification);
 
             foreach (string iofId in customSymbolText.Keys) {
                 xmloutput.WriteStartElement("custom-symbol-text");
@@ -3194,7 +3313,7 @@ namespace PurplePen
             printArea = null;  // Will be set at end if not loaded.
 
             bool first = true;
-            while (xmlinput.FindSubElement(first, "standards", "title", "notes", "map", "all-controls", "numbering", "punch-card", "course-appearance", "print-area", "descriptions", "ocad", "custom-symbol-text", "livelox")) {
+            while (xmlinput.FindSubElement(first, "standards", "title", "notes", "map", "all-controls", "numbering", "punch-card", "course-appearance", "print-area", "descriptions", "ocad", "map-color-identification", "custom-symbol-text", "livelox")) {
                 switch (xmlinput.Name) {
                     case "standards":
                         courseAppearance.mapStandard = xmlinput.GetAttributeString("map", "2000");
@@ -3329,8 +3448,18 @@ namespace PurplePen
                         break;
 
                     case "ocad":
-                        courseAppearance.useOcadOverprint = xmlinput.GetAttributeBool("overprint-colors", false);
+                        // The attribute overprint-mode decides, and without it the overprint effect of earlier versions,
+                        // overprint-colors, gives Darken or None.
+                        OverprintMode? overprintMode = OverprintModeFromText(xmlinput.GetAttributeString("overprint-mode", null));
+                        if (overprintMode.HasValue)
+                            courseAppearance.overprintMode = overprintMode.Value;
+                        else
+                            courseAppearance.overprintMode = xmlinput.GetAttributeBool("overprint-colors", false) ? OverprintMode.Darken : OverprintMode.None;
                         xmlinput.Skip();
+                        break;
+
+                    case "map-color-identification":
+                        mapColorIdentification = ReadMapColorIdentification(xmlinput);
                         break;
 
                     case "custom-symbol-text":
@@ -3398,6 +3527,117 @@ namespace PurplePen
                 return null;
 
             return absolutePath.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
+        }
+
+        // The text of an overprint mode in the attribute overprint-mode of the course file.
+        // overprintMode: the overprint mode.
+        private static string OverprintModeToText(OverprintMode overprintMode)
+        {
+            switch (overprintMode) {
+                case OverprintMode.ByPaletteColor:
+                    return "by-palette-color";
+                case OverprintMode.Darken:
+                    return "darken";
+                case OverprintMode.Multiply:
+                    return "multiply";
+                default:
+                    return "none";
+            }
+        }
+
+        // The overprint mode of a text of the attribute overprint-mode, or null when the text is missing or names no
+        // overprint mode, so that the attribute overprint-colors decides.
+        // text: the text, or null.
+        private static OverprintMode? OverprintModeFromText(string text)
+        {
+            switch (text) {
+                case "none":
+                    return OverprintMode.None;
+                case "by-palette-color":
+                    return OverprintMode.ByPaletteColor;
+                case "darken":
+                    return OverprintMode.Darken;
+                case "multiply":
+                    return OverprintMode.Multiply;
+                default:
+                    return null;
+            }
+        }
+
+        // Write the identification of the map colors of the event: the element map-color-identification, with an element color
+        // for each palette color that the user has identified, by its name and its OCAD id. It holds the element own-color, with
+        // the attribute rgb when the own color has a shade, or the element iof-color with an element base-color for each base
+        // color of the IOF color and its percentage. White has no base colors. Upstream skips the element when it reads the file.
+        // xmloutput: the output.
+        // identification: the identification.
+        private static void WriteMapColorIdentification(XmlTextWriter xmloutput, MapColorIdentification identification)
+        {
+            xmloutput.WriteStartElement("map-color-identification");
+            foreach (KeyValuePair<PaletteColorKey, MapColorAnswer> pair in identification.Answers) {
+                xmloutput.WriteStartElement("color");
+                xmloutput.WriteAttributeString("name", pair.Key.Name);
+                xmloutput.WriteAttributeString("ocad-id", XmlConvert.ToString(pair.Key.OcadId));
+                xmloutput.WriteStartElement(pair.Value.IsOwnColor ? "own-color" : "iof-color");
+                if (pair.Value.OwnShade != null)
+                    xmloutput.WriteAttributeString("rgb", pair.Value.OwnShadeText);
+                if (!pair.Value.IsOwnColor) {
+                    foreach (IofColorPart part in pair.Value.IofColor.Parts) {
+                        xmloutput.WriteStartElement("base-color");
+                        xmloutput.WriteAttributeString("name", part.BaseColor.Name);
+                        xmloutput.WriteAttributeString("percentage", XmlConvert.ToString(part.Percentage));
+                        xmloutput.WriteEndElement();
+                    }
+                }
+                xmloutput.WriteEndElement();
+                xmloutput.WriteEndElement();
+            }
+            xmloutput.WriteEndElement();
+        }
+
+        // Read the element map-color-identification that the input is on (WriteMapColorIdentification), and move past it.
+        // xmlinput: the input.
+        private static MapColorIdentification ReadMapColorIdentification(XmlInput xmlinput)
+        {
+            Dictionary<PaletteColorKey, MapColorAnswer> answers = new Dictionary<PaletteColorKey, MapColorAnswer>();
+            bool first = true;
+            while (xmlinput.FindSubElement(first, "color")) {
+                first = false;
+                PaletteColorKey key = new PaletteColorKey(xmlinput.GetAttributeString("name", ""), (short)xmlinput.GetAttributeInt("ocad-id"));
+                bool firstAnswer = true;
+                while (xmlinput.FindSubElement(firstAnswer, "iof-color", "own-color")) {
+                    firstAnswer = false;
+                    if (xmlinput.Name == "iof-color") {
+                        answers[key] = new MapColorAnswer(ReadIofColor(xmlinput));
+                    }
+                    else {
+                        string shade = xmlinput.GetAttributeString("rgb", null);
+                        if (!MapColorAnswer.TryReadOwnColor(shade, out MapColorAnswer ownColor))
+                            xmlinput.BadXml("Bad RGB value '{0}' of an own color", shade);
+                        answers[key] = ownColor;
+                        xmlinput.Skip();
+                    }
+                }
+            }
+            return new MapColorIdentification(answers);
+        }
+
+        // Read the element iof-color that the input is on (WriteMapColorIdentification), and move past it.
+        // xmlinput: the input.
+        private static IofColor ReadIofColor(XmlInput xmlinput)
+        {
+            List<IofColorPart> parts = new List<IofColorPart>();
+            bool first = true;
+            while (xmlinput.FindSubElement(first, "base-color")) {
+                first = false;
+                string name = xmlinput.GetAttributeString("name");
+                int percentage = xmlinput.GetAttributeInt("percentage");
+                Colorant baseColor = Colorant.IofBaseColors.FirstOrDefault(candidate => candidate.Name == name);
+                if (baseColor == null || percentage < 1 || percentage > 100 || parts.Exists(part => part.BaseColor == baseColor))
+                    xmlinput.BadXml("Bad base color '{0}' {1} % of an IOF color", name, percentage);
+                parts.Add(new IofColorPart(baseColor, percentage));
+                xmlinput.Skip();
+            }
+            return new IofColor(parts);
         }
 
         public override string ElementName

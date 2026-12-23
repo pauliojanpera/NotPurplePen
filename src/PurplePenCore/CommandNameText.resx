@@ -258,6 +258,12 @@
   <data name="AddTextLine" xml:space="preserve">
     <value>Add Text Line</value>
   </data>
+  <data name="AddDescriptionFragment" xml:space="preserve">
+    <value>Cut Description</value>
+  </data>
+  <data name="RemoveDescriptionFragment" xml:space="preserve">
+    <value>Join Description</value>
+  </data>
   <data name="RemoveUnusedControls" xml:space="preserve">
     <value>Remove Unused Controls</value>
   </data>
@@ -269,6 +275,9 @@
   </data>
   <data name="ChangeCourseAppearance" xml:space="preserve">
     <value>Customize Course Appearance</value>
+  </data>
+  <data name="IdentifyMapColors" xml:space="preserve">
+    <value>Identify Map Colors</value>
   </data>
   <data name="AddMapExchange" xml:space="preserve">
     <value>Add Map Exchange</value>

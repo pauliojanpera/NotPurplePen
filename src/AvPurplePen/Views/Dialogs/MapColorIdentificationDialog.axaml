@@ -1,0 +1,174 @@
+<!--
+    MapColorIdentificationDialog.axaml
+
+    The dialog Map Color Identification: which IOF color each palette color of the maps is. A row shows a palette color with
+    its name, the numbers of the symbols that it draws, the answer, and whether the user has confirmed the answer or it is
+    only a suggestion. An answer that is not in the list of the IOF colors is given as percentages of the base colors, and the
+    shade of an own color as an RGB value, which the row shows below the answer. The DataContext is a
+    MapColorIdentificationDialogViewModel.
+
+    OK and Cancel close the window, returning true or false to the caller via Window.Close(result).
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PurplePen.ViewModels"
+        xmlns:resx="using:AvPurplePen"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        d:DesignWidth="820" d:DesignHeight="600"
+        x:Class="AvPurplePen.Views.MapColorIdentificationDialog"
+        Classes="dialog"
+        x:DataType="vm:MapColorIdentificationDialogViewModel"
+        Title="{resx:Localize MapColorIdentificationDialog_Text}"
+        Icon="/Assets/transparent.ico"
+        Width="820" Height="600"
+        MinWidth="640" MinHeight="320"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+
+    <Design.DataContext>
+        <vm:MapColorIdentificationDialogViewModel/>
+    </Design.DataContext>
+
+    <DockPanel Margin="12">
+
+        <!-- Confirm Suggestions at the lower left, OK and Cancel at the lower right -->
+        <Grid DockPanel.Dock="Bottom"
+              ColumnDefinitions="Auto,*,Auto"
+              Margin="0,12,0,0">
+            <Button x:Name="confirmSuggestionsButton"
+                    Grid.Column="0"
+                    Content="{resx:Localize MapColorIdentificationDialog_confirmSuggestionsButton_Text}"
+                    Command="{Binding ConfirmSuggestionsCommand}"/>
+            <UniformGrid Grid.Column="2"
+                         Rows="1"
+                         ColumnSpacing="8">
+                <Button x:Name="okButton"
+                        Content="{resx:Localize OKButton}"
+                        MinWidth="85"
+                        HorizontalContentAlignment="Center"
+                        IsDefault="True"
+                        Click="OkButton_Click"/>
+                <Button x:Name="cancelButton"
+                        Content="{resx:Localize CancelButton}"
+                        MinWidth="85"
+                        HorizontalContentAlignment="Center"
+                        IsCancel="True"
+                        Click="CancelButton_Click"/>
+            </UniformGrid>
+        </Grid>
+
+        <!-- The headings of the columns, which the rows below have in the same widths. The margin is that of the rows with the
+             border. -->
+        <Grid DockPanel.Dock="Top"
+              ColumnDefinitions="26,3*,2*,250,120"
+              Margin="9,0,9,6">
+            <TextBlock Grid.Column="0" Grid.ColumnSpan="2" Text="{resx:Localize MapColorIdentificationDialog_mapColorLabel_Text}" FontWeight="Bold"/>
+            <TextBlock Grid.Column="2" Text="{resx:Localize MapColorIdentificationDialog_symbolsLabel_Text}" FontWeight="Bold"/>
+            <TextBlock Grid.Column="3" Text="{resx:Localize MapColorIdentificationDialog_questionLabel_Text}" FontWeight="Bold"/>
+        </Grid>
+
+        <Border Background="{DynamicResource InputBackground}"
+                BorderBrush="{DynamicResource DarkGreyBorder}"
+                BorderThickness="1"
+                CornerRadius="3"
+                ClipToBounds="True">
+            <ScrollViewer VerticalScrollBarVisibility="Visible" AllowAutoHide="False">
+                <ItemsControl x:Name="rowsItemsControl" ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:MapColorRow">
+                            <Grid ColumnDefinitions="26,3*,2*,250,120"
+                                  RowDefinitions="Auto,Auto"
+                                  Margin="8,3">
+                                <Border Grid.Column="0"
+                                        Width="16" Height="16"
+                                        HorizontalAlignment="Left"
+                                        Background="{Binding DisplayColor, Converter={x:Static resx:DisplayColorToBrushConverter.Instance}}"
+                                        BorderBrush="{DynamicResource DarkGreyBorder}"
+                                        BorderThickness="1"/>
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding Name}"
+                                           ToolTip.Tip="{Binding Name}"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,12,0"/>
+                                <TextBlock Grid.Column="2"
+                                           Text="{Binding SymbolNumbers}"
+                                           ToolTip.Tip="{Binding SymbolNumbers}"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,12,0"/>
+                                <ComboBox Grid.Column="3"
+                                          HorizontalAlignment="Stretch"
+                                          ItemsSource="{Binding Options}"
+                                          SelectedItem="{Binding SelectedOption, Mode=TwoWay}"
+                                          PlaceholderText="{resx:Localize MapColorIdentificationDialog_noAnswer_Text}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:MapColorAnswerOption">
+                                            <TextBlock Text="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <CheckBox Grid.Column="4"
+                                          Content="{Binding State, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                          IsChecked="{Binding IsConfirmed, Mode=TwoWay}"
+                                          IsVisible="{Binding HasAnswer}"
+                                          VerticalAlignment="Center"
+                                          Margin="12,0,0,0"/>
+
+                                <!-- The RGB value of the shade of an own color, with the shade beside it -->
+                                <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4"
+                                            Orientation="Horizontal"
+                                            Spacing="8"
+                                            HorizontalAlignment="Right"
+                                            IsVisible="{Binding HasOwnShade}"
+                                            Margin="0,6,16,6">
+                                    <TextBlock Text="R" VerticalAlignment="Center"/>
+                                    <NumericUpDown Width="80" Minimum="0" Maximum="255" Increment="1" FormatString="0" Value="{Binding Red, Mode=TwoWay}"/>
+                                    <TextBlock Text="G" VerticalAlignment="Center"/>
+                                    <NumericUpDown Width="80" Minimum="0" Maximum="255" Increment="1" FormatString="0" Value="{Binding Green, Mode=TwoWay}"/>
+                                    <TextBlock Text="B" VerticalAlignment="Center"/>
+                                    <NumericUpDown Width="80" Minimum="0" Maximum="255" Increment="1" FormatString="0" Value="{Binding Blue, Mode=TwoWay}"/>
+                                    <Border Width="32" Height="24"
+                                            Background="{Binding OwnShade, Converter={x:Static resx:DisplayColorToBrushConverter.Instance}}"
+                                            BorderBrush="{DynamicResource DarkGreyBorder}"
+                                            BorderThickness="1"/>
+                                </StackPanel>
+
+                                <!-- The percentages of the base colors, when the answer is none of the list -->
+                                <ItemsControl Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4"
+                                              ItemsSource="{Binding Percentages}"
+                                              IsVisible="{Binding HasPercentages}"
+                                              Margin="0,6,16,6">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="3" ColumnSpacing="16" RowSpacing="4"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:BaseColorPercentage">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Text="%" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                                                <NumericUpDown DockPanel.Dock="Right"
+                                                               Width="80"
+                                                               Minimum="0" Maximum="100" Increment="5" FormatString="0"
+                                                               Value="{Binding Percentage, Mode=TwoWay}"/>
+                                                <TextBlock Text="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                                           TextWrapping="Wrap"
+                                                           TextAlignment="Right"
+                                                           VerticalAlignment="Center"
+                                                           Margin="0,0,8,0"/>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+    </DockPanel>
+</Window>

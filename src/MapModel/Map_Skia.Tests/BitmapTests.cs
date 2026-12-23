@@ -2,6 +2,10 @@
 using NUnit.Framework;
 using PurplePen.Graphics2D;
 using PurplePen.MapModel;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats.Png;
+using SixLabors.ImageSharp.Metadata.Profiles.Icc;
+using SixLabors.ImageSharp.PixelFormats;
 using SkiaSharp;
 using System;
 using System.Collections.Generic;
@@ -636,6 +640,85 @@ namespace Map_Skia.Tests
             result.Bitmap.Dispose();
         }
 
+        // The colors of an image with a color profile are read into sRGB, and those of an image without one as they are. JPEG data is kept
+        // as the original data of the bitmap when its colors are sRGB.
+        // format: the format of the image.
+        // profile: the color profile of the image: that of Adobe RGB or of sRGB, or null for none.
+        // red, green, blue: the color read of the color 150, 110, 90 of the image.
+        // keepsData: whether the bitmap keeps the data.
+        [TestCase(GraphicsBitmapFormat.PNG, "Adobe RGB", 164, 110, 89, false)]
+        [TestCase(GraphicsBitmapFormat.JPEG, "Adobe RGB", 164, 110, 89, false)]
+        [TestCase(GraphicsBitmapFormat.TIFF, "Adobe RGB", 164, 110, 89, false)]
+        [TestCase(GraphicsBitmapFormat.PNG, "sRGB", 150, 110, 90, false)]
+        [TestCase(GraphicsBitmapFormat.JPEG, "sRGB", 150, 110, 90, true)]
+        [TestCase(GraphicsBitmapFormat.TIFF, "sRGB", 150, 110, 90, false)]
+        [TestCase(GraphicsBitmapFormat.PNG, null, 150, 110, 90, false)]
+        [TestCase(GraphicsBitmapFormat.JPEG, null, 150, 110, 90, true)]
+        [TestCase(GraphicsBitmapFormat.TIFF, null, 150, 110, 90, false)]
+        public void ReadBitmapWithColorProfile(GraphicsBitmapFormat format, string profile, int red, int green, int blue, bool keepsData)
+        {
+            byte[] data;
+            using (SKColorSpace colorSpace = (profile == null) ? null : (profile == "sRGB") ? SKColorSpace.CreateSrgb() : SKColorSpace.CreateRgb(new SKColorSpaceTransferFn(2.19921875F, 1, 0, 0, 0, 0, 0), SKColorSpaceXyz.AdobeRgb))
+                data = EncodeImage(format, new SKColor(150, 110, 90), colorSpace);
+
+            BitmapWithResolution result = BitmapIO.ReadBitmapFromStream(new MemoryStream(data));
+            using (result.Bitmap) {
+                Assert.AreEqual(format, result.Format);
+                SKColor color = result.Bitmap.GetPixel(8, 8);
+                Assert.That(new int[] { color.Red, color.Green, color.Blue }, Is.EqualTo(new int[] { red, green, blue }).Within(2));
+                Assert.AreEqual(keepsData ? data : null, result.OriginalData);
+            }
+        }
+
+        // A PNG that tells its gamma and has no color profile is in sRGB, whose gamma it tells with one number.
+        [Test]
+        public void ReadPngWithGamma()
+        {
+            using (Image<Rgb24> image = new Image<Rgb24>(16, 16, new Rgb24(10, 20, 40)))
+            using (MemoryStream stream = new MemoryStream()) {
+                image.SaveAsPng(stream, new PngEncoder { Gamma = 1 / 2.2F });
+                Assert.That(stream.GetBuffer().AsSpan().IndexOf("gAMA"u8), Is.GreaterThan(0));
+                stream.Position = 0;
+                using (SKBitmap bitmap = BitmapIO.ReadBitmapFromStream(stream).Bitmap)
+                    Assert.AreEqual(new SKColor(10, 20, 40), bitmap.GetPixel(8, 8));
+            }
+        }
+
+        // The data of an image of one color, with the color profile of a color space. SkiaSharp writes PNG and JPEG, and ImageSharp
+        // TIFF, with the profile that SkiaSharp writes into JPEG data.
+        // format: the format, PNG, JPEG or TIFF.
+        // color: the values of the pixels.
+        // colorSpace: the color space, or null for an image without a color profile.
+        private static byte[] EncodeImage(GraphicsBitmapFormat format, SKColor color, SKColorSpace colorSpace)
+        {
+            const int side = 16;
+            if (format == GraphicsBitmapFormat.TIFF) {
+                using (Image<Rgb24> image = new Image<Rgb24>(side, side, new Rgb24(color.Red, color.Green, color.Blue)))
+                using (MemoryStream stream = new MemoryStream()) {
+                    if (colorSpace != null)
+                        image.Metadata.IccProfile = new IccProfile(ReadProfileOfJpeg(EncodeImage(GraphicsBitmapFormat.JPEG, color, colorSpace)));
+                    image.SaveAsTiff(stream);
+                    return stream.ToArray();
+                }
+            }
+
+            using (SKBitmap bitmap = new SKBitmap(new SKImageInfo(side, side, SKImageInfo.PlatformColorType, SKAlphaType.Opaque))) {
+                bitmap.Erase(color);
+                using (SKPixmap pixels = new SKPixmap(bitmap.Info.WithColorSpace(colorSpace), bitmap.GetPixels(), bitmap.RowBytes))
+                using (SKData data = (format == GraphicsBitmapFormat.PNG) ? pixels.Encode(SKPngEncoderOptions.Default) : pixels.Encode(new SKJpegEncoderOptions(100)))
+                    return data.ToArray();
+            }
+        }
+
+        // The color profile of JPEG data that has it in one segment: the marker APP2, the length, the identifier "ICC_PROFILE\0", the
+        // number of the part and the count of the parts.
+        private static byte[] ReadProfileOfJpeg(byte[] jpeg)
+        {
+            int identifier = jpeg.AsSpan().IndexOf("ICC_PROFILE\0"u8);
+            int length = jpeg[identifier - 2] * 256 + jpeg[identifier - 1];
+            return jpeg.AsSpan(identifier + 14, length - 16).ToArray();
+        }
+
         [Test]
         public void ReadBitmapResolution()
         {
@@ -987,11 +1070,135 @@ namespace Map_Skia.Tests
             Assert.IsNull(loader.LoadBitmapFromData(null));
         }
 
+        // A map file made on Windows names a file beside the map with a Windows path. The loader finds the file in its base
+        // path by that path, and by the path that OcadImport makes when it joins that path to the folder of the map.
+        [Test]
+        public void SkiaFileLoaderFindsFileNamedWithWindowsPathInBasePath()
+        {
+            const string windowsPath = @"C:\Users\Peter\Documents\Programs\MapModel\src\TestFiles\rendering\t2.ocd";
+            string folder = TestUtil.GetTestFile("rendering");
+            Skia_FileLoader loader = new Skia_FileLoader(folder);
+
+            Assert.AreEqual(Path.Combine(folder, "t2.ocd"), loader.SearchForFile(windowsPath));
+            Assert.AreEqual(Path.Combine(folder, "t2.ocd"), loader.SearchForFile(Path.Combine(folder, windowsPath)));
+        }
+
+        // template.ocd names its template t2.ocd with a Windows path, t2.ocd names t1.ocd so, and t1.ocd names Winter.jpg so.
+        // Each file is beside the maps, and the map finds the files of its templates and of their templates.
+        [Test]
+        public void SkiaFileLoaderFindsTemplatesOfMapMadeOnWindows()
+        {
+            string folder = TestUtil.GetTestFile("rendering");
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(folder));
+            InputOutput.ReadFile(Path.Combine(folder, "template.ocd"), map);
+
+            List<string> files;
+            using (map.Read())
+                files = map.GetReferencedFiles(1);
+
+            string[] expected = { Path.Combine(folder, "t2.ocd"), Path.Combine(folder, "Water lilies.jpg"), Path.Combine(folder, "t1.ocd"),
+                                  Path.Combine(folder, "Winter.jpg") };
+            CollectionAssert.AreEquivalent(expected, files);
+        }
+
         [Test]
         public void SkiaFileLoaderReturnsNullForMissingFile()
         {
             string missing = Path.Combine(Path.GetTempPath(), "SkiaFileLoaderTest_" + Guid.NewGuid().ToString("N") + ".png");
             Assert.IsNull(new Skia_FileLoader(null).LoadBitmap(missing, false));
+        }
+
+        [Test]
+        public void ADecodedJpegKeepsTheDataItWasDecodedFromAndOtherBitmapsKeepNone()
+        {
+            // Read through the bitmap loader or the file loader alike, a JPEG keeps its data; a PNG keeps none, nor does
+            // a bitmap made empty.
+            string jpegPath = TestUtil.GetTestFile("bitmaps\\Waterfall.jpg");
+            byte[] jpegData = File.ReadAllBytes(jpegPath);
+            using (IGraphicsBitmap loaded = new SkiaBitmapGraphicsLoader().ReadBitmapFromStream(new MemoryStream(jpegData)))
+                CollectionAssert.AreEqual(jpegData, loaded.GetOriginalData());
+            using (IGraphicsBitmap loaded = new Skia_FileLoader(null).LoadBitmap(jpegPath, true))
+                CollectionAssert.AreEqual(jpegData, loaded.GetOriginalData());
+            using (IGraphicsBitmap loaded = new Skia_FileLoader(null).LoadBitmap(TestUtil.GetTestFile("bitmaps\\Waterfall.png"), true))
+                Assert.IsNull(loaded.GetOriginalData());
+            using (IGraphicsBitmap empty = new SkiaBitmapGraphicsLoader().CreateEmptyBitmap(10, 10, null))
+                Assert.IsNull(empty.GetOriginalData());
+        }
+
+        [Test]
+        public void AJpegCutShortKeepsNoData()
+        {
+            // Skia decodes what there is of it, so the bitmap holds pixels that the data does not.
+            byte[] jpegData = File.ReadAllBytes(TestUtil.GetTestFile("bitmaps\\Waterfall.jpg"));
+            byte[] cutShort = new byte[jpegData.Length / 2];
+            Array.Copy(jpegData, cutShort, cutShort.Length);
+            using (IGraphicsBitmap loaded = new SkiaBitmapGraphicsLoader().ReadBitmapFromStream(new MemoryStream(cutShort))) {
+                Assert.AreEqual(GraphicsBitmapFormat.JPEG, loaded.GetOriginalFormat());
+                Assert.IsNull(loaded.GetOriginalData());
+            }
+        }
+
+        [Test]
+        public void ABitmapKeepsNoDataOnceAGraphicsTargetMayDrawOnIt()
+        {
+            byte[] jpegData = File.ReadAllBytes(TestUtil.GetTestFile("bitmaps\\Waterfall.jpg"));
+            using (IGraphicsBitmap loaded = new SkiaBitmapGraphicsLoader().ReadBitmapFromStream(new MemoryStream(jpegData))) {
+                Assert.IsNotNull(loaded.GetOriginalData());
+                using (IBitmapGraphicsTarget target = loaded.GetGraphicsTarget(false)) {
+                }
+                Assert.IsNull(loaded.GetOriginalData());
+            }
+        }
+
+        [Test]
+        public void AJpegIsWrittenWithItsResolutionAsWholeDotsPerInchInItsJfifHeader()
+        {
+            // The units, dots per inch, and the horizontal and vertical density. 149.5 rounds up to 150; 0.4 rounds to no
+            // whole dot per inch, which leaves the header saying only that the pixels are square.
+            CollectionAssert.AreEqual(new byte[] { 1, 0, 150, 0, 200 }, JfifDensity(WriteJpeg(149.5, 200, 90)));
+            CollectionAssert.AreEqual(new byte[] { 0, 0, 1, 0, 1 }, JfifDensity(WriteJpeg(0.4, 200, 90)));
+        }
+
+        [Test]
+        public void AJpegIsWrittenWithItsColourSubsampledUpToQuality90AndAtFullResolutionAbove()
+        {
+            // The sampling factors of the first channel, luminance, horizontal and vertical, against those of the colour,
+            // one and one.
+            Assert.AreEqual(0x22, FirstChannelSamplingFactors(WriteJpeg(96, 96, 90)));
+            Assert.AreEqual(0x11, FirstChannelSamplingFactors(WriteJpeg(96, 96, 91)));
+        }
+
+        // Write a test bitmap as JPEG at a resolution and a quality.
+        // horizontalDpi, verticalDpi: the resolution.
+        // quality: the quality.
+        private byte[] WriteJpeg(double horizontalDpi, double verticalDpi, int quality)
+        {
+            using (SKBitmap bitmap = CreateTestBitmap(100, 80))
+            using (MemoryStream stream = new MemoryStream()) {
+                BitmapIO.WriteBitmapToStream(new BitmapWithResolution(bitmap, GraphicsBitmapFormat.JPEG, horizontalDpi, verticalDpi), stream, quality);
+                return stream.ToArray();
+            }
+        }
+
+        // The units and the density of the JFIF header that JPEG data begins with.
+        // jpeg: the data.
+        private static byte[] JfifDensity(byte[] jpeg)
+        {
+            CollectionAssert.AreEqual(new byte[] { 0xFF, 0xD8, 0xFF, 0xE0, 0, 16, (byte)'J', (byte)'F', (byte)'I', (byte)'F', 0 }, jpeg.AsSpan(0, 11).ToArray(),
+                                      "the data begins with a JFIF header");
+            return jpeg.AsSpan(13, 5).ToArray();
+        }
+
+        // The sampling factors of the first channel of the baseline frame of JPEG data.
+        // jpeg: the data.
+        private static int FirstChannelSamplingFactors(byte[] jpeg)
+        {
+            for (int index = 0; index + 1 < jpeg.Length; ++index) {
+                if (jpeg[index] == 0xFF && jpeg[index + 1] == 0xC0)
+                    return jpeg[index + 11];
+            }
+            Assert.Fail("the data has no baseline frame");
+            return 0;
         }
 
         /// <summary>

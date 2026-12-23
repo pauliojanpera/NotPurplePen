@@ -121,9 +121,6 @@
   <data name="IncrementButton" type="System.Resources.ResXNullRef, System.Windows.Forms">
     <value />
   </data>
-  <data name="AboutForm_freeLabel_Text" xml:space="preserve">
-    <value>NotPurplePen programvare kan kopieres og deles fritt</value>
-  </data>
   <data name="AboutForm_disclaimerLabel_Text" xml:space="preserve">
     <value>DENNE PROGRAMVAREN ER UTGITT AV RETTIGHETSINNEHAVERE OG BIDRAGSYTERE "SOM DET ER" OG FRASIER SEG ALLE SKREVNE OG USKREVNE GARANTIER, INKLUDERT, MEN IKKE BEGRENSET TIL DETTE ELLER OM PROGRAMVAREN ER BRUKBAR FOR SÆRKILTE FORMÅL</value>
   </data>
@@ -131,9 +128,6 @@
     <value>Greitt</value>
   </data>
   <data name="InitialScreen_okButton_Text" xml:space="preserve">
-    <value>Greitt</value>
-  </data>
-  <data name="LicenseForm_okButton_Text" xml:space="preserve">
     <value>Greitt</value>
   </data>
   <data name="MissingFonts_okButton_Text" xml:space="preserve">
@@ -144,9 +138,6 @@
   </data>
   <data name="AboutForm_creditsButton_Text" xml:space="preserve">
     <value>Bidragsytarar</value>
-  </data>
-  <data name="AboutForm_licenseButton_Text" xml:space="preserve">
-    <value>Sjå heile lisensen</value>
   </data>
   <data name="AboutForm_Text" xml:space="preserve">
     <value>Om NotPurplePen</value>
@@ -874,6 +865,30 @@
   <data name="ReportText_EventAudit_Yes" xml:space="preserve">
     <value>Ja</value>
   </data>
+  <data name="CreateImageFiles_comboBoxPrintBaseMap_Items" xml:space="preserve">
+    <value>Løype og kart</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_comboBoxPrintBaseMap_Items" xml:space="preserve">
+    <value>Løype og kart</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreateImageFiles_comboBoxPrintBaseMap_Items1" xml:space="preserve">
+    <value>Berre løype</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_comboBoxPrintBaseMap_Items1" xml:space="preserve">
+    <value>Berre løype</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreateImageFiles_labelPrintBaseMap_Text" xml:space="preserve">
+    <value>Innhald:</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_labelPrintBaseMap_Text" xml:space="preserve">
+    <value>Innhald:</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
   <data name="CreateImageFiles_outputGroupBox_Text" xml:space="preserve">
     <value>Utdata</value>
   </data>
@@ -989,7 +1004,8 @@
     <value>Dersom utskriftsområdet er for stort til å passe på en side:</value>
   </data>
   <data name="CreatePdfCourses_Text" xml:space="preserve">
-    <value>Skriv ut løyper</value>
+    <value>Lag PDF-filer</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
   </data>
   <data name="CreateRouteGadget_label1_Text" xml:space="preserve">
     <value>Skriv inn navnet (uten .xml og .gif) til begge RouteGadget filane:</value>
@@ -1062,12 +1078,6 @@
   </data>
   <data name="InitialScreen_Text" xml:space="preserve">
     <value>Velkommen til NotPurplePen</value>
-  </data>
-  <data name="LicenseForm_bsdLicenseLinkLabel_Text" xml:space="preserve">
-    <value>Purpel Pen er utgitt under "BSD" liknande lisens.</value>
-  </data>
-  <data name="LicenseForm_Text" xml:space="preserve">
-    <value>Lisens for NotPurplePen</value>
   </data>
   <data name="MainFrame_tabPage1_Text" xml:space="preserve">
     <value>Alle poster</value>
@@ -2391,5 +2401,35 @@ Til å skrive ut konkuranskekart anbefales at løypene eksporteres til OCAD file
   </data>
   <data name="NewEventWizard_finishButton_Text" xml:space="preserve">
     <value>_Fullfør</value>
+  </data>
+  <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
+    <value>Lag S_VG-filer...</value>
+  </data>
+  <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
+    <value>Bilde i kartet:</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items" xml:space="preserve">
+    <value>Bygg inn i kvar fil</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items1" xml:space="preserve">
+    <value>Lagra ved sida av kvar fil</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items2" xml:space="preserve">
+    <value>Utelat</value>
+  </data>
+  <data name="CreateSvgCourses_jpegQualityLabel_Text" xml:space="preserve">
+    <value>JPEG-kvalitet:</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxCompress_Text" xml:space="preserve">
+    <value>Komprimer filene (.svgz)</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text" xml:space="preserve">
+    <value>Teikn flatemønster og stipla linjer som separate figurar</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
+    <value>Skriv unionsforma for utflating av gjennomsiktigheit</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
+    <value>Skriv innhaldet i karta inn i filene</value>
   </data>
 </root>

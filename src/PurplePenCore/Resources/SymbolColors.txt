@@ -1,0 +1,295 @@
+# The colors of the symbols of the map specifications of the IOF, which SymbolColorTable reads.
+#
+# A specification starts with a line "specification", with its name and the map standards of an event that can have it
+# (CourseAppearance.mapStandard). The line "include" takes the symbols of another specification that this one does not
+# define. Each other line gives the numbers of symbols, and what they draw: the use, and the IOF color of it, or the colors
+# from which the specification lets the mapper select, or which it gives to the parts of the symbol. The uses are points (a
+# point symbol, or an element of a pattern or of a line), lines (also the border of an area, a hatching and a text), fill
+# (what fills a line between its edges), stripes (lines that an area has where it is better runnable in one direction) and
+# areas. A line that starts with "earlier" gives what symbols draw in the earlier editions of the specification, where the
+# colors are not the present ones. These colors are for a palette color whose name tells them.
+#
+# A coarse screen, for example black 12.5 % (22 lines/cm), is a pattern of points or lines at full tone, and the table
+# gives the color of its elements. A symbol without a color of its own is not in the table: the registration marks have
+# all the printing colors.
+
+
+# International Specification for Orienteering Maps, ISOM 2000 (doc/devdocs/isom2000.pdf), chapters 4 to 8.
+specification: ISOM 2000 = 2000
+101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 114: lines Brown 100%
+112, 113, 115, 116, 117, 118: points Brown 100%
+201, 203: lines Black 100%
+202: areas Black 100%
+204, 205, 206, 207, 208, 209, 210: points Black 100%
+211: points Black 100%; areas Yellow 50%
+212: areas Black 30% or Grey 100%
+301: lines Black 100%; areas Blue 50%
+302: areas Blue 100%
+303, 312, 313, 314: points Blue 100%
+304: lines Black 100%; fill Blue 50%; areas Blue 50%
+305, 306, 307, 308, 310, 311: lines Blue 100%
+309: lines Black 100% or Blue 100%
+401: areas Yellow 100% or Yellow 75%
+402: points White or Yellow 100% or Yellow 75%; areas Yellow 100% or Yellow 75%
+403: areas Yellow 50%
+404: points White; areas Yellow 70%
+405: areas White
+406: areas Green 30%
+407, 409: lines Green 100%
+408: areas Green 60%
+410: areas Green 100%
+411: stripes White; areas Green 30% or Green 60% or Green 100%
+412: points Green 100%; areas Yellow 100% or Yellow 75%
+413: lines Green 100%; areas Yellow 100% or Yellow 75%
+414, 416: lines Black 100%
+415: points Black 100%; areas Yellow 100%
+418, 419, 420: points Green 100%
+501, 502, 503: lines Black 100%; fill Brown 50%
+504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524: lines Black 100%
+525, 531, 532, 535, 536, 537, 538, 539, 540: points Black 100%
+526: areas Black 100%
+527: lines Black 100%; areas Olive green
+528: lines Black 100% or Purple 100%
+529: lines Black 100%; areas Brown 50%
+530, 533, 534: lines Black 100%
+601: lines Black 100% or Blue 100%
+603: points Black 100%; lines Black 100%
+701, 702, 706, 708, 712, 713: points Purple 100%
+703, 704, 705, 707, 709, 710, 711: lines Purple 100%
+801, 802, 803, 804, 805, 806: lines Green for Ski-O 100%
+811, 812, 813, 814, 815, 816, 831, 832: lines Black 100%
+851: areas Black 50%
+852: areas Black 30%
+853, 862: lines Black 100%
+861: lines Black 100% or Black 50%; fill Brown 30%
+
+
+# International Specification for Sprint Orienteering Maps, ISSOM 2007 (doc/devdocs/issom2007.pdf), chapter 5.
+specification: ISSOM 2007 = 2000
+101, 102, 103, 104, 105, 106, 108.1, 109, 110: lines Brown 100%
+112, 113, 115, 116, 117, 118: points Brown 100%
+201, 203: lines Black 100%
+202: areas Black 100%
+204, 205, 206, 207, 208, 210: points Black 100%
+211: points Black 100%; areas Yellow 50%
+212: areas Black 20% or Grey 100%
+303, 312, 313, 314: points Blue 100%
+304.1: lines Black 100%; areas Blue 100% or Blue 75%
+305.1: lines Blue 100%; areas Blue 30%
+306, 307, 308, 310, 311: lines Blue 100%
+309: lines Black 100% or Blue 100%
+401: areas Yellow 100%
+402: points White or Yellow 100%; areas Yellow 100%
+403: areas Yellow 50%
+404: points White; areas Yellow 70%
+405: areas White
+406: areas Green 30%
+407, 409: lines Green 100%
+408: areas Green 60%
+410: areas Green 100%
+411: stripes White; areas Green 30% or Green 60% or Green 100%
+412: points Green 100%; areas Yellow 100%
+413: lines Green 100%; areas Yellow 100%
+414, 416: lines Black 100%
+415: points Black 100%; areas Yellow 100%
+418, 419, 420: points Green 100%
+421: areas Dark green
+506.1: lines Black 100%; fill White or Brown 10% or Brown 20% or Brown 30% or Brown 40% or Brown 50%
+507, 508, 509, 512.1, 516, 517, 518.1, 519, 521.1, 522, 524, 529.1, 533, 534: lines Black 100%
+515.1: lines Black 100%; fill White
+515.2, 519.1: lines Black 50%
+525, 526.3, 535, 536, 537, 538, 539, 540: points Black 100%
+526.1: lines Black 100%; areas Black 50% or Black 55% or Black 60% or Black 65%
+526.2: lines Black 100%; areas Black 20%
+528.1: areas Olive green
+529: lines Black 100%; areas White or Brown 10% or Brown 20% or Brown 30% or Brown 40% or Brown 50%
+601: lines Black 100% or Blue 100%
+603: points Black 100%; lines Black 100%
+701, 702, 706, 708, 712, 713: points Purple 100%
+703, 704, 705, 707, 708.1, 709: lines Purple 100%
+714: areas Purple 50%
+
+
+# International Specification for Orienteering Maps, ISOM 2017-2, revision 6, January 2024
+# (doc/devdocs/IOF ISOM 2017-2 Revision 6 January 2024.pdf), chapter 3. The earlier editions are ISOM 2017, May 2017
+# (doc/devdocs/IOFprinting/isom-2017.pdf), and the revisions whose changes the errata of the present edition tell. The numbers
+# 105, 203, 411 and 513 are only in the earlier editions.
+specification: ISOM 2017-2 = 2017
+101, 102, 103, 104, 105, 105.1, 105.2, 106, 107, 108: lines Brown 100%
+109, 110, 111, 112, 113, 114, 115: points Brown 100%
+201, 202, 215: lines Black 100%
+203, 203.1, 204, 205, 207, 208, 209, 210, 211, 212: points Black 100%
+203.2: points Black 100% or White
+206: areas Black 100%
+213: points Black 100%; areas Yellow 50%
+214: areas Black 35%
+earlier 214: areas Black 30% or Black 25% or Grey 100%
+301: lines Black 100%; areas Blue 100% or Blue 70%
+302: lines Blue 100%; areas Blue 50%
+303, 311, 312, 313: points Blue 100%
+304, 305, 306, 308, 309, 310: lines Blue 100%
+307: lines Black 100% or Blue 100%
+401: areas Yellow 100% or Yellow 75%
+402: points White or Green 60%; areas Yellow 100% or Yellow 75%
+earlier 402: points White or Green 50%; areas Yellow 100% or Yellow 75%
+403: areas Yellow 50%
+404: points White or Green 60%; areas Yellow 50%
+earlier 404: points White or Green 50%; areas Yellow 50%
+405: areas White
+406: stripes White; areas Green 30%
+earlier 406: stripes White; areas Green 20%
+407, 409: lines Green 100%
+408: stripes White or Green 30%; areas Green 60%
+earlier 408: stripes White or Green 20%; areas Green 50%
+410: stripes White or Green 30% or Green 60%; areas Green 100%
+earlier 410: stripes White or Green 20% or Green 50%; areas Green 100%
+411: areas Dark green
+412: points Black 100%; areas Yellow 100%
+413: points Green 100%; areas Yellow 100% or Yellow 50%
+414: lines Green 100%; areas Yellow 100% or Yellow 50%
+415: lines Black 100%
+416: lines Black 100% or Dark green
+417, 418, 419: points Green 100% or White
+501: lines Black 100%; areas Brown 50%
+502: lines Black 100%; fill Brown 50%
+503, 504, 505, 506, 507, 510, 511, 512, 513, 513.1, 513.2, 514, 515, 516, 517, 518, 523, 528, 529, 532: lines Black 100%
+508: lines Black 100% or White or Yellow 100% or Green 30% or Green 60%
+earlier 508: lines Black 100% or White or Yellow 100% or Green 20% or Green 50%
+509: lines Black 100%; fill White
+519, 524, 525, 526, 527, 530, 531: points Black 100%
+520: lines Black 100%; areas Olive green
+521: lines Black 100%; areas Black 100% or Black 50%
+earlier 521: lines Black 100%; areas Black 60% or Black 65%
+522: lines Black 100%; areas Black 20%
+601: lines Black 100% or Blue 100%
+603: points Black 100%; lines Black 100%
+701, 702, 703, 706, 712, 713, 715: points Purple 100%
+704, 705, 707, 708, 709, 710, 711: lines Purple 100%
+
+
+# International Specification for Ski Orienteering Maps, ISSkiOM 2019, revision 3, valid from December 2024, chapter 3
+# (https://www.fiso.it/_files/f_media/2026/01/40152.pdf). Section 3.1 takes the symbols of ISOM 2017-2 with yellow 75 % in place
+# of the yellow 100 % of the earlier revisions, and with the black line of 416. Section 3.3.1 puts a white mask under each green
+# and orange track.
+specification: ISSkiOM 2019 = 2017
+include: ISOM 2017-2
+301.1: lines Blue 100%; areas Blue 50%
+301.2: lines Black 100%; areas Blue 100%
+310.1: lines Blue 50%
+401: areas Yellow 75%
+402: points White; areas Yellow 75%
+413: points Green 100%; areas Yellow 75% or Yellow 50%
+414: lines Green 100%; areas Yellow 75% or Yellow 50%
+416: lines Black 100%
+earlier 401: areas Yellow 100%
+earlier 402: points White; areas Yellow 100%
+earlier 413: points Green 100%; areas Yellow 100%
+earlier 414: lines Green 100%; areas Yellow 100%
+801.1, 802.1, 803.1, 804.1, 813.1: lines White; fill Green for Ski-O 100%
+801.2, 802.2, 803.2, 804.2, 813.2: lines White; fill Orange 100%
+805, 807: lines Black 100%
+808: lines Green for Ski-O 100% or Green 100%
+701, 702, 703, 706, 715, 717, 719, 720: points Purple 100%
+704: lines Purple 100% or White
+705, 707, 709, 716: lines Purple 100%
+841: points Purple 100% or White
+
+
+# International Specification for Mountain Bike Orienteering Maps, ISMTBOM 2022, revision 4, mandatory from January 2025,
+# chapter 4 (https://www.orienteeringaustria.at/wp-content/uploads/2025/04/ISMTBOM-2022-Revision-4-January-2025.pdf). The text of
+# 214 still has the black 30 % that the errata change into 35 %.
+specification: ISMTBOM 2022 = 2017
+101, 102, 104, 105, 107, 108: lines Brown 100%
+109: points Brown 100%
+201: lines Black 60%
+204, 210: points Black 60%
+206: areas Black 60%
+213: points Black 60%; areas Yellow 50%
+214: areas Black 35%
+earlier 214: areas Black 30%
+301: lines Blue 100%; areas Blue 100% or Blue 50%
+304, 305, 306, 307, 308: lines Blue 100%
+313: points Blue 100%
+401: areas Yellow 100% or Yellow 75%
+402: points White or Green 60%; areas Yellow 100%
+403: areas Yellow 50%
+404: points White or Green 60%; areas Yellow 50%
+405: areas White
+406: areas Green 30%
+407: lines Green 100%
+410: areas Green 100%
+413: points Green 100%; areas Yellow 100% or Yellow 50%
+414: lines Green 100%; areas Yellow 100% or Yellow 50%
+417, 418, 419: points Green 100% or White
+501, 501.4: lines Black 100%; areas Brown 50%
+501.1, 510, 532: lines Black 100%
+502, 502.1: lines Black 100%; fill Brown 50%
+509: lines Black 60%; fill White
+511, 513, 515, 516, 518, 528, 529: lines Black 60%
+512: lines Black 100% or Black 60%
+519, 522.1, 524, 525, 527, 530, 531: points Black 60%
+520: lines Black 100%; areas Olive green
+521: lines Black 100%; areas Black 100% or Black 60%
+522: lines Black 60%; areas Black 25%
+601: lines Blue 100%
+603: points Black 60%; lines Black 60%
+701, 702, 703, 703.1, 706, 712, 713, 715, 717, 718, 719, 841: points Purple 100%
+704: lines Purple 100% or White
+705, 707, 708, 709, 710, 716: lines Purple 100%
+815, 816, 817, 818, 819, 820, 821, 822: lines Black 100%
+823, 825.1, 825.2: points Black 100%
+824: areas Orange 100%
+826: points White or Orange 100%; areas Orange 100%
+827, 828, 829, 830: lines Orange 100%
+
+
+# International Specification for Sprint Orienteering Maps, ISSprOM 2019-2, revision 6, January 2024, chapter 4
+# (https://www.orienteeringaustria.at/wp-content/uploads/2025/01/IOF-ISSprOM-2019-2-Revision-6-January-2024.pdf). Its errata
+# tell the colors of the earlier revisions, in which 105.1 is 105.
+specification: ISSprOM 2019-2 = Spr2019
+101, 102, 103, 104, 105, 105.1, 107, 108: lines Brown 100%
+109, 110, 111, 112, 113, 115: points Brown 100%
+201, 202: lines Black 100%
+203, 204, 205, 207, 208, 210: points Black 100%
+206: areas Black 100%
+213: points Black 100%; areas Yellow 50%
+214: areas Black 35%
+earlier 214: areas Black 30%
+301: lines Black 100%; areas Blue 100% or Blue 70%
+302: lines Blue 100%; areas Blue 30%
+303, 311, 312, 313: points Blue 100%
+305, 306, 308, 309, 310: lines Blue 100%
+307: lines Black 100% or Blue 100%
+401: areas Yellow 100% or Yellow 75%
+402: points White or Green 60%; areas Yellow 100%
+403: areas Yellow 50%
+404: points White or Green 60%; areas Yellow 50%
+405: areas White
+406: stripes White; areas Green 30%
+407, 409: lines Green 100%
+408: stripes White or Green 30%; areas Green 60%
+410: stripes White or Green 30% or Green 60%; areas Green 100%
+411: areas Dark green
+412: points Black 100%; areas Yellow 100%
+413: points Green 100%; areas Yellow 100% or Yellow 50%
+414: lines Green 100%; areas Yellow 100% or Yellow 50%
+415, 416: lines Black 100%
+417, 418, 419: points Green 100% or White
+501: lines Black 100%; fill Brown 30% or Brown 50%; areas Brown 30% or Brown 50%
+501.1, 501.2, 506, 507, 508, 509.2, 510, 511, 512.1, 512.2, 513.1, 513.2, 515, 516, 518, 528, 529, 532: lines Black 100%
+501.3: points White; areas Brown 30% or Brown 50%
+505: lines Black 100%; fill Brown 30%
+509.1: lines Black 100%; fill White
+earlier 509.2: lines Black 50%
+512.3: lines White
+519, 522.1, 524, 525, 526, 527, 530, 531: points Black 100%
+520: lines Black 100%; areas Olive green
+521: lines Black 100%; areas Black 50%
+earlier 521: lines Black 100%; areas Black 60%
+522: lines Black 100%; areas Black 20%
+533: points Black 50%
+601: lines Black 100% or Blue 100%
+701, 702, 703, 706, 710.1, 715: points Purple 100%
+704: lines Purple 100% or White
+705, 707, 708, 709, 710.2: lines Purple 100%
+714: lines Purple 100%; areas Purple 50%

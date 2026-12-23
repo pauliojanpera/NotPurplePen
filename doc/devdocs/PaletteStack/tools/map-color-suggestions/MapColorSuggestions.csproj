@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <SourceFolder>$(MSBuildThisFileDirectory)../../../../../src</SourceFolder>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(SourceFolder)/PurplePenCore/PurplePenCore.csproj" />
+    <ProjectReference Include="$(SourceFolder)/MapModel/Map_SkiaStd/Map_SkiaStd.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="8.3.1.5" />
+  </ItemGroup>
+</Project>

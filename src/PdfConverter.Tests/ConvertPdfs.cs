@@ -23,7 +23,7 @@ namespace PdfConverter.Tests
         // Get the name of a temporary output file in the pdfconverter test directory.
         string GetTempOutputFile()
         {
-            return Path.Combine(TestUtil.GetTestFileDirectory(), $"pdfconverter\\output_{GetRandomHex8()}_tempnew.png");
+            return TestUtil.GetTestFile($"pdfconverter\\output_{GetRandomHex8()}_tempnew.png");
         }
 
         public void CheckPdfConversion(int dpi, string pdfFile, string baselineImage)
@@ -100,7 +100,7 @@ namespace PdfConverter.Tests
         [Test]
         public void MissingSourceFile()
         {
-            string missingPdf = Path.Combine(TestUtil.GetTestFileDirectory(), "pdfconverter\\doesnotexist.pdf");
+            string missingPdf = TestUtil.GetTestFile("pdfconverter\\doesnotexist.pdf");
             Assert.Throws<FileNotFoundException>(() => PdfConversion.Convert(300, missingPdf, GetTempOutputFile()));
         }
 
@@ -115,7 +115,7 @@ namespace PdfConverter.Tests
         [Test]
         public void CorruptPdf()
         {
-            string corruptPdf = Path.Combine(TestUtil.GetTestFileDirectory(), $"pdfconverter\\corrupt_{GetRandomHex8()}_temp.pdf");
+            string corruptPdf = TestUtil.GetTestFile($"pdfconverter\\corrupt_{GetRandomHex8()}_temp.pdf");
             string outputFile = GetTempOutputFile();
             File.WriteAllText(corruptPdf, "This is not a PDF file.");
 
