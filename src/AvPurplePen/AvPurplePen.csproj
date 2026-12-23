@@ -185,12 +185,6 @@
          Platform\Linux uses it directly. -->
     <PackageReference Include="Tmds.DBus.Protocol" />
   </ItemGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
-    <DefineConstants>$(DefineConstants);PORTING</DefineConstants>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
-    <DefineConstants>$(DefineConstants);PORTING</DefineConstants>
-  </PropertyGroup>
 
   <ItemGroup>
     <Folder Include="Models\" />
