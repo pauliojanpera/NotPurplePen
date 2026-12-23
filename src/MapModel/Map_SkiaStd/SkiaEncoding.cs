@@ -662,7 +662,7 @@ namespace PurplePen.MapModel
                 StrokedShape stroked = clippingObject as StrokedShape;
                 if (stroked != null) {
                     OffsetPathShape offsetPath = stroked.Shape as OffsetPathShape;
-                    if (stroked.Stroke.DashPattern != null && (offsetPath != null || HasDashOfNoLength(stroked.Stroke))) {
+                    if (stroked.Stroke.DashPattern != null && (offsetPath != null || stroked.Stroke.HasDashOfNoLength)) {
                         foreach (StrokedShape dash in stroked.ExpandDashes())
                             WriteShape(dash, placement);
                         return;
@@ -675,18 +675,6 @@ namespace PurplePen.MapModel
                 }
 
                 WriteShape(clippingObject, placement);
-            }
-
-            // Whether a dash of the pattern of a pen with dashes has the length 0.
-            // stroke: the pen.
-            private static bool HasDashOfNoLength(Stroke stroke)
-            {
-                IReadOnlyList<float> pattern = stroke.DashPattern;
-                for (int i = 0; i < pattern.Count; i += 2) {
-                    if (pattern[i] <= 0)
-                        return true;
-                }
-                return false;
             }
 
             // Write the shape of a clipping object, filled or stroked, at a single placement: within the steps of the

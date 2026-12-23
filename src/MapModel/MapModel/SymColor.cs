@@ -318,6 +318,22 @@ namespace PurplePen.MapModel
             }
         }
 
+        // The position of the palette color in the color table of its map, counting from 0 at the bottom. The records of the
+        // vector files give it, and the drawn palette colors refer to it.
+        public int PositionInColorTable
+        {
+            get
+            {
+                int position = 0;
+                foreach (SymColor other in map.AllColors) {
+                    if (other == this)
+                        return position;
+                    ++position;
+                }
+                throw new InvalidOperationException("The palette color is not in the color table of its map.");
+            }
+        }
+
         // The ink of a coloring technique of this palette color, or null when it has none of the technique. A palette
         // color of the normal layer has an ink of the CMYK process colorants of laser printing, whose shares are its
         // CMYK value (CmykColor), and a palette color with a spot definition has an ink of the spot colorants of plate
