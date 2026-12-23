@@ -10,7 +10,6 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using System.Windows.Forms;
 using TestingUtils;
 
 
@@ -76,9 +75,7 @@ namespace PurplePen.Tests
                     
                 Assert.AreEqual(expectedPageExists, actualPageExists);
                 if (expectedPageExists) {
-                    using (Bitmap bmNew = (Bitmap)Image.FromFile(pngActualPage)) {
-                        BitmapTestUtil.CompareBitmapBaseline(bmNew, pngExpectedPage, MAX_PIXEL_DIFF);
-                    }
+                    BitmapTestUtil.CompareBitmapBaseline(pngActualPage, pngExpectedPage, MAX_PIXEL_DIFF);
                 }
                 else {
                     break;

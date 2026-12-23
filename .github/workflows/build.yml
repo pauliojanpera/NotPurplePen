@@ -182,8 +182,7 @@ jobs:
     # runs dotnet in, names the SDK: the newest patch of the 10.0.1xx feature
     # band. Without it dotnet takes the newest SDK the image has, whatever
     # setup-dotnet installs beside it, and the images have come with 11.0.100.
-    # The band is 1xx because the MSBuild of Visual Studio 2022, which the
-    # Tests build uses, takes no newer one. This installs it.
+    # This installs it.
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:

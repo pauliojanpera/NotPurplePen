@@ -35,11 +35,10 @@
 #if TEST
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PurplePen.Graphics2D;
+using PurplePen.MapModel;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Drawing.Imaging;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
@@ -50,10 +49,21 @@ namespace PurplePen.Tests
     [TestClass]
     public class RouteGadgetTests : TestFixtureBase
     {
+        // Check the format and the resolution of an exported JPEG file, and delete the file.
+        static void CheckJpegFile(string filename, float expectedResolution)
+        {
+            using (Stream stream = new FileStream(filename, FileMode.Open, FileAccess.Read)) {
+                BitmapWithResolution loaded = BitmapIO.ReadBitmapFromStream(stream);
+                Assert.AreEqual(GraphicsBitmapFormat.JPEG, loaded.Format);
+                Assert.AreEqual(expectedResolution, loaded.VerticalResolution);
+                Assert.AreEqual(expectedResolution, loaded.HorizontalResolution);
+                loaded.Bitmap.Dispose();
+            }
+            File.Delete(filename);
+        }
+
         // This is just to compare file sizes/quality of GIF vs. JPG.
         // [TestMethod]
-
-        const int MAX_PIXEL_DIFF = 30;
 
         public void CompareFiles()
         {
@@ -90,12 +100,7 @@ namespace PurplePen.Tests
 
             // TestExportGif renders the same area at the same resolution into a
             // lossless file, so what is left for this one to say is about the JPEG.
-            Bitmap bmLoaded = (Bitmap) Image.FromFile(filename);
-            Assert.AreEqual(ImageFormat.Jpeg, bmLoaded.RawFormat);
-            Assert.AreEqual(200F, bmLoaded.VerticalResolution);
-            Assert.AreEqual(200F, bmLoaded.HorizontalResolution);
-            bmLoaded.Dispose();
-            File.Delete(filename);
+            CheckJpegFile(filename, 200F);
         }
 
         [TestMethod]
@@ -114,12 +119,7 @@ namespace PurplePen.Tests
             Assert.IsFalse(mapDisplay.AntiAlias);
             Assert.AreEqual(0.3F, mapDisplay.MapIntensity);
 
-            Bitmap bmLoaded = (Bitmap)Image.FromFile(filename);
-            Assert.AreEqual(ImageFormat.Jpeg, bmLoaded.RawFormat);
-            Assert.AreEqual(140F, bmLoaded.VerticalResolution);
-            Assert.AreEqual(140F, bmLoaded.HorizontalResolution);
-            bmLoaded.Dispose();
-            File.Delete(filename);
+            CheckJpegFile(filename, 140F);
 
             // The same rendering written losslessly, so that the pixels can be
             // compared as they are rather than through a lossy encoding of them.
@@ -128,9 +128,7 @@ namespace PurplePen.Tests
 
             new ExportBitmap(mapDisplay.Clone()).CreateBitmapAutoDpi(pngFilename, RectangleF.FromLTRB(0F, 70F, 300F, 200F), GraphicsBitmapFormat.PNG, 1700, 100, 200);
 
-            Bitmap bmPng = (Bitmap)Image.FromFile(pngFilename);
-            BitmapTestUtil.CompareBitmapBaseline(bmPng, pngBaseline);
-            bmPng.Dispose();
+            BitmapTestUtil.CompareBitmapBaseline(pngFilename, pngBaseline);
             File.Delete(pngFilename);
         }
 
@@ -150,12 +148,7 @@ namespace PurplePen.Tests
             Assert.IsFalse(mapDisplay.AntiAlias);
             Assert.AreEqual(0.3F, mapDisplay.MapIntensity);
 
-            Bitmap bmLoaded = (Bitmap)Image.FromFile(filename);
-            Assert.AreEqual(ImageFormat.Jpeg, bmLoaded.RawFormat);
-            Assert.AreEqual(200F, bmLoaded.VerticalResolution);
-            Assert.AreEqual(200F, bmLoaded.HorizontalResolution);
-            bmLoaded.Dispose();
-            File.Delete(filename);
+            CheckJpegFile(filename, 200F);
 
             // The same rendering written losslessly, so that the pixels can be
             // compared as they are rather than through a lossy encoding of them.
@@ -164,9 +157,7 @@ namespace PurplePen.Tests
 
             new ExportBitmap(mapDisplay.Clone()).CreateBitmapAutoDpi(pngFilename, RectangleF.FromLTRB(0F, 70F, 100F, 100F), GraphicsBitmapFormat.PNG, 1700, 100, 200);
 
-            Bitmap bmPng = (Bitmap)Image.FromFile(pngFilename);
-            BitmapTestUtil.CompareBitmapBaseline(bmPng, pngBaseline);
-            bmPng.Dispose();
+            BitmapTestUtil.CompareBitmapBaseline(pngFilename, pngBaseline);
             File.Delete(pngFilename);
         }
 
@@ -187,12 +178,7 @@ namespace PurplePen.Tests
             Assert.IsFalse(mapDisplay.AntiAlias);
             Assert.AreEqual(0.3F, mapDisplay.MapIntensity);
 
-            Bitmap bmLoaded = (Bitmap)Image.FromFile(filename);
-            Assert.AreEqual(ImageFormat.Jpeg, bmLoaded.RawFormat);
-            Assert.AreEqual(100F, bmLoaded.VerticalResolution, MAX_PIXEL_DIFF);
-            Assert.AreEqual(100F, bmLoaded.HorizontalResolution);
-            bmLoaded.Dispose();
-            File.Delete(filename);
+            CheckJpegFile(filename, 100F);
 
             // The same rendering written losslessly, so that the pixels can be
             // compared as they are rather than through a lossy encoding of them.
@@ -201,9 +187,7 @@ namespace PurplePen.Tests
 
             new ExportBitmap(mapDisplay.Clone()).CreateBitmapAutoDpi(pngFilename, RectangleF.FromLTRB(0F, 70F, 600F, 600F), GraphicsBitmapFormat.PNG, 1700, 100, 200);
 
-            Bitmap bmPng = (Bitmap)Image.FromFile(pngFilename);
-            BitmapTestUtil.CompareBitmapBaseline(bmPng, pngBaseline);
-            bmPng.Dispose();
+            BitmapTestUtil.CompareBitmapBaseline(pngFilename, pngBaseline);
             File.Delete(pngFilename);
         }
 
@@ -225,10 +209,7 @@ namespace PurplePen.Tests
             Assert.IsFalse(mapDisplay.AntiAlias);
             Assert.AreEqual(0.3F, mapDisplay.MapIntensity);
 
-            Bitmap bmLoaded = (Bitmap) Image.FromFile(filename);
-
-            BitmapTestUtil.CompareBitmapBaseline(bmLoaded, filenameBaseline);
-            bmLoaded.Dispose();
+            BitmapTestUtil.CompareBitmapBaseline(filename, filenameBaseline);
             File.Delete(filename);
         }
 
@@ -251,10 +232,7 @@ namespace PurplePen.Tests
             Assert.IsFalse(mapDisplay.AntiAlias);
             Assert.AreEqual(0.3F, mapDisplay.MapIntensity);
 
-            Bitmap bmLoaded = (Bitmap)Image.FromFile(filename);
-
-            BitmapTestUtil.CompareBitmapBaseline(bmLoaded, filenameBaseline);
-            bmLoaded.Dispose();
+            BitmapTestUtil.CompareBitmapBaseline(filename, filenameBaseline);
 
             TextFileTestUtil.CompareTextFileBaseline(worldfile, worldfileBaseline);
 
@@ -282,7 +260,7 @@ namespace PurplePen.Tests
 
             Dictionary<string, string> exceptions = ExportXmlVersion2.TestFileExceptionMap();
 
-            BitmapTestUtil.CompareBitmapBaseline((Bitmap) Image.FromFile(gifFileName), TestUtil.GetTestFile(@"routegadget\Sample Event GIF.baseline.png"));
+            BitmapTestUtil.CompareBitmapBaseline(gifFileName, TestUtil.GetTestFile(@"routegadget\Sample Event GIF.baseline.png"));
             TextFileTestUtil.CompareTextFileBaseline(xmlFileName, TestUtil.GetTestFile(@"routegadget\Sample Event XML.baseline.xml"), exceptions);
 
             File.Delete(xmlFileName);
@@ -310,7 +288,7 @@ namespace PurplePen.Tests
 
             Dictionary<string, string> exceptions = ExportXmlVersion3.TestFileExceptionMap();
 
-            BitmapTestUtil.CompareBitmapBaseline((Bitmap)Image.FromFile(gifFileName), TestUtil.GetTestFile(@"routegadget\GRC GIF.baseline.png"));
+            BitmapTestUtil.CompareBitmapBaseline(gifFileName, TestUtil.GetTestFile(@"routegadget\GRC GIF.baseline.png"));
             TextFileTestUtil.CompareTextFileBaseline(xmlFileName, TestUtil.GetTestFile(@"routegadget\GRC XML.baseline.xml"), exceptions);
             TextFileTestUtil.CompareTextFileBaseline(worldFileName, TestUtil.GetTestFile(@"routegadget\GRC World File.baseline.gfw"), exceptions);
 

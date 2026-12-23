@@ -940,8 +940,8 @@ writes every JPEG the application encodes.
     written as PNG.
   - Every other bitmap: PNG, as before, which F-2 holds to its pixels.
 - **How the data reaches the target.** `IGraphicsBitmap` gains `GetOriginalData()` beside `GetOriginalFormat()`: the
-  data the bitmap was decoded from, or null. A default interface method gives null, so GDI+, WPF and the other backends
-  are untouched. `BitmapIO.ReadBitmapFromStream`, which both Skia loaders read through, the application's
+  data the bitmap was decoded from, or null. A default interface method gives null, so the other backends are
+  untouched. `BitmapIO.ReadBitmapFromStream`, which both Skia loaders read through, the application's
   `SkiaBitmapGraphicsLoader` and the maps' `Skia_FileLoader`, keeps the data of a JPEG that Skia decoded whole, and
   `Skia_Bitmap` holds it until a graphics target is made of the bitmap, as that may draw on its pixels. So every JPEG
   the application draws carries its data, without any code of the application's knowing: an image special, decoded from

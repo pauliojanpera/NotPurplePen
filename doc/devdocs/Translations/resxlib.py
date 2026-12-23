@@ -24,7 +24,8 @@ RESOURCE_PATHS = dict(RESOURCES)
 
 # Upstream's TranslateTool writes the satellites of all resources into the WinForms project
 # (doc/devdocs/SynchronizeTranslations.txt). The satellites of PurplePenCore's resources that it
-# left there are in no build: PurplePen.csproj removes them, and PurplePenCore has no copy.
+# left there are in no build: PurplePen.csproj removes them, and PurplePenCore has no copy. dev does
+# not have the folder.
 STRANDED_DIR = 'src/PurplePen'
 
 # The languages that each language's translator reads first, nearest first. All other languages

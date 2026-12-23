@@ -1,8 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0-windows</TargetFramework>
-    <UseWindowsForms>true</UseWindowsForms>
+    <TargetFramework>net10.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
@@ -17,11 +16,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PdfConverter\PdfConverter.csproj" />
-    <ProjectReference Include="..\Testing\TestUtil.GdiPlus\TestUtil.GdiPlus.csproj" />
+    <ProjectReference Include="..\Testing\TestUtil.Skia\TestUtil.Skia.csproj" />
     <ProjectReference Include="..\Testing\TestUtil\TestUtil.csproj" />
-  </ItemGroup>
-  
-  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">
+    <ProjectReference Include="..\Testing\VisualDiff\VisualDiff.csproj" />
   </ItemGroup>
 
-  </Project>
+</Project>

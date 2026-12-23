@@ -36,101 +36,32 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Drawing.Imaging;
 using System.IO;
 using TestingUtils;
 using NUnit.Framework;
+using RenderingTestCases;
 
 namespace PurplePen.MapModel.Tests
 {
     [TestFixture]
     public class BoundsTests
     {
-        public const int MAX_PIXEL_DIFF = 33;
-
-        [SetUp]
-        public void Init()
-        {
-        }
-
-        static Bitmap RenderBitmap(Map map, Size bitmapSize, RectangleF mapArea)
-        {
-            // Calculate the transform matrix.
-            PointF midpoint = new PointF(bitmapSize.Width / 2.0F, bitmapSize.Height / 2.0F);
-            float scaleFactor = (float) bitmapSize.Width / mapArea.Width;
-            PointF centerPoint = new PointF((mapArea.Left + mapArea.Right) / 2, (mapArea.Top + mapArea.Bottom) / 2);
-            Matrix matrix = new Matrix();
-            matrix.Translate(midpoint.X, midpoint.Y);
-            matrix.Scale(scaleFactor, -scaleFactor);  // y scale is negative to get to cartesian orientation.
-            matrix.Translate(-centerPoint.X, -centerPoint.Y);
-
-            // Draw into a new bitmap.
-            Bitmap bitmapNew = new Bitmap(bitmapSize.Width, bitmapSize.Height, GDIPlus_GraphicsTarget.NonAlphaPixelFormat);
-            using (Graphics g = Graphics.FromImage(bitmapNew)) {
-                RenderOptions renderOpts = new RenderOptions();
-                renderOpts.usePatternBitmaps = true;
-                renderOpts.minResolution = mapArea.Width / (float) bitmapSize.Width;
-                renderOpts.showSymbolBounds = true;
-
-                g.Clear(Color.White);
-                g.Transform = matrix;
-
-                using (map.Read())
-                    map.Draw(new GDIPlus_GraphicsTarget(g), mapArea, renderOpts, null);
-            }
-
-            return bitmapNew;
-        }
-
-        // Verifies a test file. Returns true on success, false on failure. In the failure case, 
-        // a difference bitmap is written out.
-        static bool VerifyTestFile(string filename)
-        {
-
-            string pngFileName;
-            string mapFileName;
-            string directoryName;
-            RectangleF mapArea;
-            Size size;
-
-            // Read the test file, and get the other file names and the area.
-            using (StreamReader reader = new StreamReader(filename)) {
-                mapFileName = reader.ReadLine();
-                pngFileName = reader.ReadLine();
-                float left, right, top, bottom;
-                string area = reader.ReadLine();
-                string[] coords = area.Split(',');
-                left = float.Parse(coords[0]); bottom = float.Parse(coords[1]); right = float.Parse(coords[2]); top = float.Parse(coords[3]);
-                mapArea = new RectangleF(left, top, right - left, bottom - top);
-                string sizeLine = reader.ReadLine();
-                coords = sizeLine.Split(',');
-                size = new Size(int.Parse(coords[0]), int.Parse(coords[1]));
-            }
-
-            // Convert to absolute paths.
-            directoryName = Path.GetDirectoryName(filename);
-            mapFileName = Path.Combine(directoryName, mapFileName);
-            pngFileName = Path.Combine(directoryName, pngFileName);
-
-            // Create and open the map file.
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("bounds")));
-            InputOutput.ReadFile(mapFileName, map);
-
-            // Draw into a new bitmap.
-            Bitmap bitmapNew = RenderBitmap(map, size, mapArea);
-
-            BitmapTestUtil.CompareBitmapBaseline(bitmapNew, pngFileName, MAX_PIXEL_DIFF);
-
-            return true;
-        }
-
-
+        // Draw the map area that a descriptor file names, with the bounds of its symbols, and compare the image with its baseline.
+        // filename: the file name of the descriptor in TestFiles/bounds.
         void CheckTest(string filename)
         {
-            string fullname = TestUtil.GetTestFile("bounds\\" + filename);
-            bool ok = VerifyTestFile(fullname);
-            Assert.IsTrue(ok, string.Format("Bounds test {0} did not compare correctly.", filename), ok);
+            RenderingDescriptor descriptor = RenderingDescriptor.Read(TestUtil.GetTestFile("bounds\\" + filename));
+            Map map = descriptor.LoadMap();
+
+            RenderOptions renderOpts = new RenderOptions();
+            renderOpts.usePatternBitmaps = true;
+            renderOpts.minResolution = descriptor.MapArea.Width / (float) descriptor.PixelSize.Width;
+            renderOpts.showSymbolBounds = true;
+
+            MapImageTestUtil.CheckImage(descriptor.PixelSize, descriptor.MapArea, descriptor.BaselineFilePath, grTarget => {
+                using (map.Read())
+                    map.Draw(grTarget, descriptor.MapArea, renderOpts, null);
+            });
         }
 
         [Test]
