@@ -4412,4 +4412,79 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="FailedOutputsDialog_failedOutputsLabel_Text" xml:space="preserve">
     <value>These outputs of the preset did not succeed:</value>
   </data>
+  <data name="MainFrame_mapColorIdentificationMenu_Text" xml:space="preserve">
+    <value>Map Color _Identification...</value>
+  </data>
+  <data name="MapColorIdentificationDialog_Text" xml:space="preserve">
+    <value>Map Color Identification</value>
+  </data>
+  <data name="MapColorIdentificationDialog_mapColorLabel_Text" xml:space="preserve">
+    <value>Map color</value>
+  </data>
+  <data name="MapColorIdentificationDialog_symbolsLabel_Text" xml:space="preserve">
+    <value>Symbols</value>
+  </data>
+  <data name="MapColorIdentificationDialog_questionLabel_Text" xml:space="preserve">
+    <value>Which IOF color is this?</value>
+  </data>
+  <data name="MapColorIdentificationDialog_confirmSuggestionsButton_Text" xml:space="preserve">
+    <value>_Confirm Suggestions</value>
+  </data>
+  <data name="MapColorIdentificationDialog_confirmed_Text" xml:space="preserve">
+    <value>confirmed</value>
+  </data>
+  <data name="MapColorIdentificationDialog_suggested_Text" xml:space="preserve">
+    <value>suggested</value>
+  </data>
+  <data name="MapColorIdentificationDialog_noAnswer_Text" xml:space="preserve">
+    <value>No suggestion</value>
+  </data>
+  <data name="MapColorIdentificationDialog_ownColor_Text" xml:space="preserve">
+    <value>Own color</value>
+  </data>
+  <data name="MapColorIdentificationDialog_percentages_Text" xml:space="preserve">
+    <value>Other percentages or mixture</value>
+  </data>
+  <data name="IofColor_Black" xml:space="preserve">
+    <value>Black</value>
+  </data>
+  <data name="IofColor_Brown" xml:space="preserve">
+    <value>Brown</value>
+  </data>
+  <data name="IofColor_Yellow" xml:space="preserve">
+    <value>Yellow</value>
+  </data>
+  <data name="IofColor_Blue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="IofColor_Green" xml:space="preserve">
+    <value>Green</value>
+  </data>
+  <data name="IofColor_Grey" xml:space="preserve">
+    <value>Grey</value>
+  </data>
+  <data name="IofColor_GreenForSkiO" xml:space="preserve">
+    <value>Green for Ski-O</value>
+  </data>
+  <data name="IofColor_Purple" xml:space="preserve">
+    <value>Purple</value>
+  </data>
+  <data name="IofColor_Orange" xml:space="preserve">
+    <value>Orange</value>
+  </data>
+  <data name="IofColor_White" xml:space="preserve">
+    <value>White</value>
+  </data>
+  <data name="IofColor_OliveGreen" xml:space="preserve">
+    <value>Olive green</value>
+  </data>
+  <data name="IofColor_DarkGreen" xml:space="preserve">
+    <value>Dark green</value>
+  </data>
+  <data name="IofColor_Part" xml:space="preserve">
+    <value>{0} {1}%</value>
+  </data>
+  <data name="IofColor_Mixture" xml:space="preserve">
+    <value>{0} + {1}</value>
+  </data>
 </root>

@@ -233,6 +233,13 @@ namespace PurplePen.MapModel
             sharedObjects.MapDocument.GetMap(mapKey, nameof(SetDepthReductionMethods)).DepthReductionMethods = methods;
         }
 
+        // The IOF inks that the export gives to the palette colors of the maps, which the content of the maps keeps, or null.
+        public IIofInkSource IofInks
+        {
+            get { return sharedObjects.MapDocument.IofInks; }
+            set { sharedObjects.MapDocument.IofInks = value; }
+        }
+
         // Record the course that a map draws.
         public void DescribeCourse(object mapKey, CourseRecord course)
         {

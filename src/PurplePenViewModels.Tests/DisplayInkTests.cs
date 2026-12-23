@@ -9,13 +9,10 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using NUnit.Framework;
-using PdfSharp.Pdf;
-using PdfSharp.Pdf.IO;
 using PurplePen;
 using PurplePen.Graphics2D;
 using PurplePen.MapModel;
@@ -242,26 +239,11 @@ namespace PurplePenViewModels.Tests
         // path: the path of the PDF.
         private static IEnumerable<string> ReadPdfFills(string path)
         {
-            using PdfDocument pdf = PdfReader.Open(path, PdfDocumentOpenMode.Import);
-            PdfPage page = pdf.Pages.Cast<PdfPage>().Single();
-            string content = ReadPdfContent(page.Contents.CreateSingleContent(), page.Resources);
-            return Regex.Matches(content, @"((?:[\d.]+\s+){3,4})(?:rg|k)\b").Select(match => {
+            return Regex.Matches(PdfFileContent.ReadDrawing(path), @"((?:[\d.]+\s+){3,4})(?:rg|k)\b").Select(match => {
                 float[] values = match.Groups[1].Value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(value => float.Parse(value, CultureInfo.InvariantCulture)).ToArray();
                 return (values.Length == 3) ? FormatRgb(new SKColor((byte)Math.Round(values[0] * 255), (byte)Math.Round(values[1] * 255), (byte)Math.Round(values[2] * 255)))
                                             : string.Join(",", values.Select(value => value.ToString("#.##", CultureInfo.InvariantCulture).PadLeft(1, '0')));
             }).Distinct().ToList();
-        }
-
-        // Reads the content stream of a page or of a form XObject, with the content streams of the form XObjects that it paints in
-        // their places.
-        // content: the stream.
-        // resources: the resources that the content stream names.
-        private static string ReadPdfContent(PdfDictionary content, PdfDictionary resources)
-        {
-            return Regex.Replace(Encoding.ASCII.GetString(content.Stream!.UnfilteredValue), @"(/\S+)\s+Do\b", painting => {
-                PdfDictionary xObject = resources.Elements.GetDictionary("/XObject")!.Elements.GetDictionary(painting.Groups[1].Value)!;
-                return (xObject.Elements.GetName("/Subtype") == "/Form") ? ReadPdfContent(xObject, xObject.Elements.GetDictionary("/Resources")!) : "";
-            });
         }
 
         // Draws the preview of the PDF of a course as the preview dialog shows it, and returns its colors.

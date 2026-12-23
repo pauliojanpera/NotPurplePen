@@ -13,6 +13,7 @@ namespace PurplePen.ViewModels
     public partial class CoursePartBannerViewModel: ViewModelBase
     {
         // Should the banner be shown at all?
+        // TODO: When the banner visibility changes, we should scroll the map view so it appears in the same place.
         [ObservableProperty]
         bool bannerVisible;
 
@@ -101,14 +102,6 @@ namespace PurplePen.ViewModels
             if (CurrentVariation != null) {
                 controller.CurrentVariation = CurrentVariation;
             }
-        }
-
-        partial void OnBannerVisibleChanged(bool oldValue, bool newValue)
-        {
-#if !PORTING
-            // TODO: When the banner visibility changes, we should scroll the map view so it appears 
-            // in the same place. See MainFrame.SetBannerVisibility() for details.
-#endif
         }
 
         // Show the Course Part Properties dialog for the currently-selected part

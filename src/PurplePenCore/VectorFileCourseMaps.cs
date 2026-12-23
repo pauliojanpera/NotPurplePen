@@ -19,6 +19,7 @@ namespace PurplePen
         private readonly EventDB eventDB;
         private readonly MapDisplay mapDisplay;
         private readonly object backgroundMapKey = new object();
+        private IIofInkSource iofInks;                  // The IOF inks of the event, after the first drawing.
 
         // Create the drawing of the maps of a map display.
         // eventDB: the event.
@@ -66,8 +67,8 @@ namespace PurplePen
                 target.SetGeoreference(backgroundMapKey, georeference);
         }
 
-        // Draw a layer of the map display within the map that it is of, and record the depth reduction methods of the event
-        // with the map.
+        // Draw a layer of the map display within the map that it is of, and record the depth reduction methods and the IOF inks
+        // of the event.
         // target: the graphics target.
         // layer: the layer.
         // mapKey: the key of the map: the same in each of its layers.
@@ -78,6 +79,8 @@ namespace PurplePen
         {
             target.BeginMap(mapKey, label);
             target.SetDepthReductionMethods(mapKey, mapDisplay.GetDepthReductionMethodSource(eventDB.GetEvent().depthReductionMethods));
+            iofInks ??= mapDisplay.GetIofInkSource(eventDB.GetEvent().mapColorIdentification);
+            target.IofInks = iofInks;
             mapDisplay.Draw(target, layer, mapArea, minResolution, null);
             target.EndMap();
         }

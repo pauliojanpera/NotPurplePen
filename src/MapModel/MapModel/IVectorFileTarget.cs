@@ -11,5 +11,9 @@ namespace PurplePen.MapModel
         // mapKey: the key of a map that has begun.
         // methods: the methods, or null for none.
         void SetDepthReductionMethods(object mapKey, IDepthReductionMethodSource methods);
+
+        // The IOF inks that the export gives to the palette colors of the maps, also of the templates, which the content of the
+        // maps keeps, or null.
+        IIofInkSource IofInks { get; set; }
     }
 }

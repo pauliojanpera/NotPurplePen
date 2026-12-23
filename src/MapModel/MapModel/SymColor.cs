@@ -374,13 +374,13 @@ namespace PurplePen.MapModel
         // Derive the ink of a coloring technique from another ink of this palette color. An ink of the display loses its
         // shares, as a drawing converts its source (ColorValue). Another ink keeps the shares that it has.
         // coloringTechnique: the coloring technique of the derived ink.
-        // source: the coloring technique of the ink from which it is derived. An ink of PMS printing is no source, as how
-        //   the PMS colors look is a matter of the interpretation of the IOF colors.
+        // source: the coloring technique of the ink from which it is derived. An ink of the base colors of the IOF is no
+        //   source, as it does not tell with which values the color is printed.
         public void DeriveInk(ColoringTechnique coloringTechnique, ColoringTechnique source)
         {
             Debug.Assert(map == null, "Cannot change colorants after being attached to a map");
-            if (source == ColoringTechnique.PmsPrinting)
-                throw new ArgumentException("No ink is derived from an ink of PMS printing.", nameof(source));
+            if (source == ColoringTechnique.IofBaseColors)
+                throw new ArgumentException("No ink is derived from an ink of the base colors of the IOF.", nameof(source));
             if (GetInk(source) == null && GetInkSource(source) == null)
                 throw new InvalidOperationException(string.Format("The palette color '{0}' has no ink of the coloring technique {1}, from which another is derived.", name, source));
             for (ColoringTechnique? current = source; current != null; current = GetInkSource(current.Value)) {

@@ -59,6 +59,12 @@ namespace RenderingTestCases
             get { return Path.Combine(DirectoryName, MapFileName); }
         }
 
+        // The path of the baseline image.
+        public string BaselineFilePath
+        {
+            get { return Path.Combine(DirectoryName, BaselineFileName); }
+        }
+
         // Load the map that the descriptor names, measuring its text with Skia and finding its templates beside it.
         public Map LoadMap()
         {

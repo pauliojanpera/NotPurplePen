@@ -19,7 +19,8 @@ On Nov 16, from `dev` at 4c6ca29d.
   PurplePenCore.
 - **19,822 translations are missing.** Seven languages translate almost nothing: ca, he, id, ku, ru, vec and zh-HK.
 - **868 of them are in the repository.** Upstream's TranslateTool writes the satellites of all resources into
-  `src/PurplePen` (`doc/devdocs/SynchronizeTranslations.txt`). For ca, en-GB, he, id, it, ku, ru, sl, vec and zh-HK,
+  `src/PurplePen` (`doc/devdocs/SynchronizeTranslations.txt`), the folder of the WinForms application, which upstream
+  and `base` have and `dev` does not. In a checkout of `dev`, the tools find no translation there. For ca, en-GB, he, id, it, ku, ru, sl, vec and zh-HK,
   the satellites of PurplePenCore's resources stayed there. `PurplePen.csproj` removes all files of these ten
   languages from its build, and PurplePenCore has no copy. So the application shows PurplePenCore's texts in English
   in these languages. The satellites hold en-GB 397, it 396, sl 68, ru 5, ca 1 and ku 1 of the missing translations.

@@ -18,9 +18,10 @@ namespace PurplePen.MapModel
         // palette color as its records npp:ink, with their components. Version 4 writes the depth reduction method of an
         // ink and of a process colorant (npp:depth-reduction-method). Version 5 writes the coloring technique of each
         // colorant in place of whether it is a process colorant, the inks of the display and of PMS printing, and the
-        // source of a derived ink.
+        // source of a derived ink. Version 6 writes the IOF ink of a palette color, whose colorants are the base colors of
+        // the IOF, in place of the ink of PMS printing.
         public const string Namespace = MapContentWriter.Namespace;
-        public const string FormatVersion = "5";
+        public const string FormatVersion = "6";
 
         // How far from its origin a map's coordinates reach, in steps: the 8 m within which the map model's 32-bit
         // floats still resolve a step (S-1), and over which a map's georeference keeps its digits (S-2).
@@ -34,6 +35,9 @@ namespace PurplePen.MapModel
         // (MapContentWriter), so that the file is a self-supporting vector file, and not only the tables of the palette
         // colors and the symbol definitions that it draws.
         public bool WritesMapContent { get; set; }
+
+        // The IOF inks that the export gives to the palette colors of the maps, which the content of the maps keeps, or null.
+        public IIofInkSource IofInks { get; set; }
 
         // The records of the maps, in the order the maps first began.
         public IReadOnlyList<MapRecord> Maps
@@ -101,7 +105,7 @@ namespace PurplePen.MapModel
                 if (map.Georeference != null)
                     WriteGeoreferenceRecord(text, map.Georeference);
                 if (writesContent) {
-                    MapContentWriter.WriteRecords(text, map.Map, recordNumberOfMapKey, map.DepthReductionMethods);
+                    MapContentWriter.WriteRecords(text, map.Map, recordNumberOfMapKey, map.DepthReductionMethods, IofInks);
                 }
                 else {
                     foreach (PaletteColorRecord color in map.Colors)

@@ -9,7 +9,7 @@ using TestingUtils;
 namespace RenderingTestCases
 {
     // The drawings that the rendering tests of the graphics targets draw: lines and shapes with pens of each cap
-    // and join, fills, paths, clips, text, bitmaps and pattern brushes.
+    // and join, fills, paths, clips, text, bitmaps, pattern brushes and blending.
     public static class DrawingCases
     {
         // Every drawing case.
@@ -24,6 +24,8 @@ namespace RenderingTestCases
             new DrawingCase("BitmapPart", 1000, RectangleF.FromLTRB(0, 0, 800, 1100), "bitmappart.png", DrawPartOfPhotograph),
             new DrawingCase("PatternBrush", 800, new RectangleF(-103, -117, 200, 200), "patternbrush.png", DrawPatternBrush),
             new DrawingCase("RotatedPatternBrush", 800, new RectangleF(-103, -117, 200, 200), "rotatedpatternbrush.png", DrawRotatedPatternBrush),
+            new DrawingCase("Blending1", 800, new RectangleF(-100, -100, 200, 200), "blending1.png", DrawBlendingInsideImage),
+            new DrawingCase("Blending2", 797, new RectangleF(-100, -100, 200, 200), "blending2.png", DrawBlendingBeyondImage),
         };
 
         // Draw lines, polylines and polygons with pens of three widths, caps and joins, anti-aliased.
@@ -248,6 +250,43 @@ namespace RenderingTestCases
             grTarget.CreatePen(pen2, CmykColor.FromRgb(0, 0, 0), 0.5F, LineCapMode.Flat, LineJoinMode.Round, 5F);
             grTarget.DrawLine(pen2, new PointF(-30, -30), new PointF(30, 30));
             grTarget.DrawLine(pen2, new PointF(30, -30), new PointF(-30, 30));
+        }
+
+        // Blend a circle over lines, all of them inside the image.
+        private static void DrawBlendingInsideImage(IGraphicsTarget grTarget)
+        {
+            DrawCircleBlendedOverLines(grTarget, 80, 70, 20);
+        }
+
+        // Blend a circle over lines, all of them reaching beyond the image.
+        private static void DrawBlendingBeyondImage(IGraphicsTarget grTarget)
+        {
+            DrawCircleBlendedOverLines(grTarget, 180, 110, 40);
+        }
+
+        // Draw a blue, a green, a yellow and a black horizontal line, and blend a purple circle over them with darken.
+        // lineHalfLength: how far each line reaches from the center.
+        // circleRadius: the radius of the circle.
+        // circlePenWidth: the width of the pen of the circle.
+        private static void DrawCircleBlendedOverLines(IGraphicsTarget grTarget, float lineHalfLength, float circleRadius, float circlePenWidth)
+        {
+            const float LinePenWidth = 20;
+
+            object penBlue = new object(), penGreen = new object(), penYellow = new object(), penBlack = new object(), penPurple = new object();
+            grTarget.CreatePen(penBlue, CmykColor.FromColor(Color.Blue), LinePenWidth, LineCapMode.Round, LineJoinMode.Miter, 5);
+            grTarget.CreatePen(penGreen, CmykColor.FromColor(Color.Green), LinePenWidth, LineCapMode.Round, LineJoinMode.Miter, 5);
+            grTarget.CreatePen(penYellow, CmykColor.FromColor(Color.Yellow), LinePenWidth, LineCapMode.Round, LineJoinMode.Miter, 5);
+            grTarget.CreatePen(penBlack, CmykColor.FromColor(Color.Black), LinePenWidth, LineCapMode.Round, LineJoinMode.Miter, 5);
+            grTarget.CreatePen(penPurple, CmykColor.FromCmyk(0.1F, 0.9F, 0, 0.1F), circlePenWidth, LineCapMode.Round, LineJoinMode.Miter, 5);
+
+            grTarget.DrawLine(penBlue, new PointF(-lineHalfLength, 60), new PointF(lineHalfLength, 60));
+            grTarget.DrawLine(penGreen, new PointF(-lineHalfLength, 30), new PointF(lineHalfLength, 30));
+            grTarget.DrawLine(penYellow, new PointF(-lineHalfLength, 0), new PointF(lineHalfLength, 0));
+            grTarget.DrawLine(penBlack, new PointF(-lineHalfLength, -30), new PointF(lineHalfLength, -30));
+
+            grTarget.PushBlending(BlendMode.Darken);
+            grTarget.DrawEllipse(penPurple, new PointF(0, 0), circleRadius, circleRadius);
+            grTarget.PopBlending();
         }
 
         // Load the photograph that the bitmap cases draw.

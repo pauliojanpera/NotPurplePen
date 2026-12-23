@@ -292,6 +292,8 @@ namespace PurplePen
 
             mapDisplay.OverprintMode = (eventDB != null) ? eventDB.GetEvent().courseAppearance.overprintMode : OverprintMode.None;
 
+            TakeRememberedMapColors();
+
             checkForMissingFonts = true;          // Warn about missing fonts once for this map.
             checkForUnrenderableObjects = true;   // warn about non-renderable objects.
 
@@ -301,6 +303,24 @@ namespace PurplePen
             // at the top of this method) while the map was still loading. Make sure the UI updates again now.
             ForceChangeUpdate(true);
             QueueIdleEvent();
+        }
+
+        // Give the event the answers that the user has confirmed before for the palettes of its maps, where the event has no
+        // answer of its own. They join the last command, or the event as it was loaded, so that they are no change that can be
+        // undone, and the event does not ask to be saved because of them. The next save writes them.
+        private void TakeRememberedMapColors()
+        {
+            if (undoMgr.CommandInProgress)
+                return;
+
+            MapColorIdentification identification = GetMapColorIdentification();
+            MapColorIdentification completed = MapColorMemory.Read().Complete(identification, GetIdentifiableMaps());
+            if (completed.Equals(identification))
+                return;
+
+            undoMgr.ReopenLastCommand(320);
+            ChangeEvent.ChangeMapColorIdentification(eventDB, completed);
+            undoMgr.EndCommand(320);
         }
 
         // Try to recover from a missing map file. If the map file can be found in the same directory as the event file, then
@@ -1646,33 +1666,6 @@ namespace PurplePen
 
             OcadCreation creation = new OcadCreation(symbolDB, eventDB, this, GetCourseAppearance(), creationSettings);
             return creation.OverwrittenFiles();
-        }
-
-        // Check if the system needs to have Roboto fonts installed on it.
-        public bool ShouldInstallRobotoFonts()
-        {
-#if PORTING
-            throw new NotImplementedException("Unported Controller method");
-#else //!PORTING
-
-
-            // Install Roboto fonts if they are not installed. (Hence the not).
-            return !FontInstallation.AreRobotoFontsInstalledOnSystem();
-        
-#endif
-        }
-
-        // Install the Roboto fonts. Return true if succeeded, return false if didn't.
-        public bool InstallRobotoFonts()
-        {
-#if PORTING
-            throw new NotImplementedException("Unported Controller method");
-#else //!PORTING
-
-
-            return FontInstallation.RunRobotoFontInstaller();
-        
-#endif
         }
 
         // Create KML files.
@@ -3680,6 +3673,48 @@ namespace PurplePen
             undoMgr.BeginCommand(319, CommandNameText.ChangeDepthReductionMethods);
             ChangeEvent.ChangeDepthReductionMethods(eventDB, methods);
             undoMgr.EndCommand(319);
+        }
+
+        // The maps whose palette colors can be identified: the background map, when it is an OCAD or Mapper map, and its
+        // templates that are maps.
+        private IEnumerable<Map> GetIdentifiableMaps()
+        {
+            return mapDisplay.GetPaletteColorsOfMaps().Select(color => color.ContainingMap).Distinct();
+        }
+
+        // Can the user identify the palette colors of the background map? An image or a PDF has none.
+        public bool CanIdentifyMapColors
+        {
+            get { return mapDisplay.MapType == MapType.OCAD; }
+        }
+
+        // The palette colors that the symbols of the background map and of its templates use, from top to bottom, with a
+        // suggestion for each.
+        public IReadOnlyList<MapColorToIdentify> GetMapColorsToIdentify()
+        {
+            return MapColorToIdentify.FindAll(mapDisplay.GetPaletteColorsOfMaps(), eventDB.GetEvent().courseAppearance.mapStandard, MapColorMemory.Read());
+        }
+
+        // Which IOF colors the palette colors of the map are, by the answers that the user has confirmed.
+        public MapColorIdentification GetMapColorIdentification()
+        {
+            return eventDB.GetEvent().mapColorIdentification;
+        }
+
+        // Take the answers that the user has confirmed: the event gets them as one change that can be undone, and the memory
+        // keeps them for the palettes of the maps, also for other events.
+        // identification: the answers.
+        public void SetMapColorIdentification(MapColorIdentification identification)
+        {
+            if (!identification.Equals(GetMapColorIdentification())) {
+                undoMgr.BeginCommand(320, CommandNameText.IdentifyMapColors);
+                ChangeEvent.ChangeMapColorIdentification(eventDB, identification);
+                undoMgr.EndCommand(320);
+            }
+
+            MapColorMemory memory = MapColorMemory.Read();
+            memory.Remember(GetIdentifiableMaps(), identification);
+            memory.Write();
         }
 
         // Get the map colors for the underlying map, from top to bottom, as a pair
