@@ -133,6 +133,25 @@ namespace PurplePen.MapModel
             return made;
         }
 
+        // The clipping objects at the resolution of a drawing, by what the ink is used for: each use with its clipping
+        // objects, in their order. A hatching or an area pattern has one use, that of the coverage prototype.
+        // resolution: the resolution of the drawing.
+        public IEnumerable<(InkUse use, IReadOnlyList<ClippingObject> clippingObjects)> GetClippingObjectsOfUses(float resolution)
+        {
+            IReadOnlyList<ClippingObject> all = GetClippingObjects(resolution);
+            if (all.Count == 0)
+                yield break;
+
+            InkUse use = (prototype == CoveragePrototype.FullCoverage) ? all[0].Use : prototype.Use;
+            if (prototype != CoveragePrototype.FullCoverage || all.All(clippingObject => clippingObject.Use == use)) {
+                yield return (use, all);
+            }
+            else {
+                foreach (IGrouping<InkUse, ClippingObject> ofUse in all.GroupBy(clippingObject => clippingObject.Use))
+                    yield return (ofUse.Key, ofUse.ToList());
+            }
+        }
+
         // The distinct resolutions above which the dashed line components of the coverage are solid, from the smallest
         // (SymDef.AddDashResolutions). Only the full coverage has line components. The first read makes them.
         private float[] GetDashResolutions()

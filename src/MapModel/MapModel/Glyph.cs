@@ -189,11 +189,11 @@ namespace PurplePen.MapModel
                 switch (kind) {
                     case GlyphPartKind.Line:
                         if (lineWidth > 0 && !path.IsZeroLength)
-                            return path.MakeStrokedShape(new Stroke(lineWidth, lineCap, lineJoin, GraphicsUtil.MITER_LIMIT), Placement.Identity, extraTransform);
+                            return path.MakeStrokedShape(new Stroke(lineWidth, lineCap, lineJoin, GraphicsUtil.MITER_LIMIT), Placement.Identity, extraTransform, InkUse.Points);
                         break;
 
                     case GlyphPartKind.Area:
-                        return areaPath.MakeFilledShape(Placement.Identity, extraTransform);
+                        return areaPath.MakeFilledShape(Placement.Identity, extraTransform, InkUse.Points);
 
                     case GlyphPartKind.Circle:
                         if (lineWidth > 0 && circleDiam > 0) {
@@ -250,7 +250,7 @@ namespace PurplePen.MapModel
                     float startArc = gaps[i];
                     float endArc = (i == gaps.Length - 1) ? gaps[0] : gaps[i + 1];
                     ArcShape arc = new ArcShape(ellipse.Center, ellipse.RadiusX, startArc, (float) ((endArc - startArc + 360.0) % 360.0));
-                    clippingObjects.Add(new StrokedShape(arc, circle.Stroke, placement));
+                    clippingObjects.Add(new StrokedShape(arc, circle.Stroke, placement, circle.Use));
                 }
             }
 
@@ -259,7 +259,7 @@ namespace PurplePen.MapModel
             // radius: the radius to the middle of the line.
             private StrokedShape MakeCircle(PointF center, float radius)
             {
-                return new StrokedShape(new EllipseShape(center, radius, radius), GraphicsUtil.MakeSolidStroke(lineWidth, LineStyle.Mitered), Placement.Identity);
+                return new StrokedShape(new EllipseShape(center, radius, radius), GraphicsUtil.MakeSolidStroke(lineWidth, LineStyle.Mitered), Placement.Identity, InkUse.Points);
             }
 
             // A filled circle of this part, at the identity placement.
@@ -267,7 +267,7 @@ namespace PurplePen.MapModel
             // radius: the radius of the circle.
             private FilledShape MakeFilledCircle(PointF center, float radius)
             {
-                return new FilledShape(new EllipseShape(center, radius, radius), AreaFillMode.Winding, Placement.Identity);
+                return new FilledShape(new EllipseShape(center, radius, radius), AreaFillMode.Winding, Placement.Identity, InkUse.Points);
             }
 
             // Does the filter of a fill mode select this part, as Draw asks it: with the points and the center of the part,
