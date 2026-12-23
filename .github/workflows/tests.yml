@@ -199,8 +199,8 @@ jobs:
 
 
   # Everything this needs but the build itself -- the image, the runtime, the
-  # fonts -- takes two and a half minutes to put in place, and the build takes
-  # six. So it starts alongside and waits only where it must.
+  # fonts -- takes about two minutes to put in place, and the build takes four.
+  # So it starts alongside and waits only where it must.
   # Ten assemblies on one four-core machine spent most of their time waiting for
   # each other, so they are spread over several. The groups are sized by what
   # each assembly measured, and the work every machine does before there is
