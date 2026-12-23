@@ -133,6 +133,12 @@ namespace PurplePen.MapModel
             get { return encoding; }
         }
 
+        // Whether the colors of the document are CMYK, and not RGB.
+        internal bool IsCmyk
+        {
+            get { return cmykMode; }
+        }
+
         // The device color space of the document, with its slash.
         internal string DeviceColorSpace
         {

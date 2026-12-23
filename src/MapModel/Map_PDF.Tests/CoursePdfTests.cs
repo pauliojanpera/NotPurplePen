@@ -93,6 +93,15 @@ namespace Map_PDF.Tests
             Assert.AreEqual(Describe(exported.ReadMapDocument().Root), Describe(printed.ReadMapDocument().Root), "the printing embeds the document, too");
         }
 
+        // The colorants of printing composite in CMYK, so a printing in RGB draws in the palette color order.
+        [Test]
+        public void PrintingInRgbIsInThePaletteColorOrder()
+        {
+            string fileName = Print("print-rgb", RenderingMode.Colorants, ColoringTechnique.PlatePrinting, cmykMode: false);
+            foreach (PaintedGroup group in new PdfPageStructure(fileName).Pages.SelectMany(groups => groups))
+                Assert.AreEqual("/DeviceRGB", FindColorSpace(group));
+        }
+
         // The color space of the color of a group.
         private static string FindColorSpace(PaintedGroup group)
         {
@@ -133,7 +142,8 @@ namespace Map_PDF.Tests
         // name: the name of the file.
         // renderingMode: the rendering mode of the map display that the printing gets.
         // coloringTechnique: its coloring technique.
-        private string Print(string name, RenderingMode renderingMode, ColoringTechnique coloringTechnique)
+        // cmykMode: whether the colors of the file are CMYK.
+        private string Print(string name, RenderingMode renderingMode, ColoringTechnique coloringTechnique, bool cmykMode = true)
         {
             string fileName = Path.Combine(folder, name + ".pdf");
             MapDisplay mapDisplay = CloneMapDisplay();
@@ -141,7 +151,7 @@ namespace Map_PDF.Tests
             mapDisplay.ColoringTechnique = coloringTechnique;
             CoursePrinting printing = new CoursePrinting(loadedEvent.Controller.GetEventDB(), loadedEvent.SymbolDB, loadedEvent.Controller, mapDisplay,
                                                          new CoursePrintSettings { CourseIds = courseIds, AllCourses = false }, loadedEvent.Controller.GetCourseAppearance());
-            PrintManager printManager = new PrintManager("", new PdfPrintTarget(fileName, cmykMode: true), printing);
+            PrintManager printManager = new PrintManager("", new PdfPrintTarget(fileName, cmykMode), printing);
             printManager.SetDefaultPaperSize(new PrintingPaperSizeWithMargins(PrintingStandards.StandardPaperSizes[0], new PrintingMarginSize(0)));
             printManager.DoPrinting();
             return fileName;

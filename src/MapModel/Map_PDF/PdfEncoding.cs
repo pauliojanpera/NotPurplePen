@@ -34,7 +34,8 @@ namespace PurplePen.MapModel
     //
     // In the rendering mode PaletteColorOrder, the color of a group is a color of the color model of the document. In the
     // rendering mode Colorants, it is a color of the color space of the colorants of its ink: Separation for one colorant,
-    // and DeviceN for several. A device without a colorant shows its CMYK appearance.
+    // and DeviceN for several. A device without a colorant shows its CMYK appearance. The colorants composite in CMYK, so a
+    // document in RGB has each mode in the palette color order.
     //
     // A colorant that the color of a group does not name stays as it is below the group. With B = Normal, the group
     // overprints, and it is not isolated, as the colorants that an isolated group does not paint have the share 0 in it,
@@ -438,7 +439,7 @@ namespace PurplePen.MapModel
             public GroupColor(PdfEncoding encoding, TransparencyGroup group)
             {
                 this.encoding = encoding;
-                if (group.RenderingMode == RenderingMode.Colorants) {
+                if (group.RenderingMode == RenderingMode.Colorants && encoding.target.IsCmyk) {
                     List<Colorant> colorants = new List<Colorant>();
                     List<float> shares = new List<float>();
                     foreach (InkComponent component in group.InkComponents) {
@@ -453,7 +454,7 @@ namespace PurplePen.MapModel
                 }
                 else {
                     components = encoding.target.GetDeviceComponents(group.ColorValue);
-                    Overprints = group.KeepsColorantsWithoutShare && group.BlendMode == ColorBlendMode.Normal && components.Count == 4;
+                    Overprints = group.KeepsColorantsWithoutShare && group.BlendMode == ColorBlendMode.Normal && encoding.target.IsCmyk;
                 }
             }
 
@@ -471,9 +472,8 @@ namespace PurplePen.MapModel
                     content.SetColor("SCN", components);
                 }
                 else {
-                    bool isCmyk = components.Count == 4;
-                    content.SetColor(isCmyk ? "k" : "rg", components);
-                    content.SetColor(isCmyk ? "K" : "RG", components);
+                    content.SetColor(encoding.target.IsCmyk ? "k" : "rg", components);
+                    content.SetColor(encoding.target.IsCmyk ? "K" : "RG", components);
                 }
             }
 
