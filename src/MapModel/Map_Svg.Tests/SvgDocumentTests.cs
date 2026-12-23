@@ -987,7 +987,7 @@ namespace Map_Svg.Tests
             using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true))
             using (Matrix matrix = new Matrix()) {
                 IBrushTarget tile = target.CreatePatternBrush(new SizeF(2, 2), 0, 8, 8);
-                IStructuredGraphicsTarget structuredTile = (IStructuredGraphicsTarget)tile;
+                ISharedPartsGraphicsTarget structuredTile = (ISharedPartsGraphicsTarget)tile;
                 InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => structuredTile.BeginPart(new object()));
                 StringAssert.StartsWith("BeginPart: a pattern brush's tile holds drawing alone", error.Message);
 
@@ -1190,7 +1190,7 @@ namespace Map_Svg.Tests
         // target: the target to structure the document through.
         // draw: draws within the map.
         // georeferences: where the map lies in the real world, in the order they are given.
-        private static void StructureGeoreferencedPage(IStructuredGraphicsTarget target, Action<IStructuredGraphicsTarget> draw,
+        private static void StructureGeoreferencedPage(ISharedPartsGraphicsTarget target, Action<IStructuredGraphicsTarget> draw,
                                                        params MapGeoreference[] georeferences)
         {
             using (Matrix mapToPage = new Matrix()) {

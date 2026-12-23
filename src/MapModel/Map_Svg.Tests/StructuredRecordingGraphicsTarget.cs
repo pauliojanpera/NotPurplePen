@@ -17,7 +17,7 @@ namespace Map_Svg.Tests
     // numbers the symbol definitions of the palette colors, which the encoding writes from the map itself. The palette
     // colors of a map are a deferred drawing, which the encoding of the target that plays the recording back writes
     // (IDeferredDrawingTarget), so the recording keeps the map until it is disposed (KeepUntilDisposed).
-    public sealed class StructuredRecordingGraphicsTarget : RecordingGraphicsTarget, IStructuredGraphicsTarget
+    public sealed class StructuredRecordingGraphicsTarget : RecordingGraphicsTarget, ISharedPartsGraphicsTarget
     {
         // The objects that stand for the caller's keys, by those keys.
         private readonly Dictionary<object, object> standIns = new Dictionary<object, object>(new IdentityComparer<object>());
@@ -60,13 +60,13 @@ namespace Map_Svg.Tests
         public void BeginPart(object partKey)
         {
             object part = StandInFor(partKey);
-            RecordStructure(target => target.BeginPart(part));
+            RecordStructure(target => ((ISharedPartsGraphicsTarget)target).BeginPart(part));
         }
 
         // Record ending a part.
         public void EndPart()
         {
-            RecordStructure(target => target.EndPart());
+            RecordStructure(target => ((ISharedPartsGraphicsTarget)target).EndPart());
         }
 
         // Record beginning a labeled map.
@@ -103,7 +103,7 @@ namespace Map_Svg.Tests
             object[] parts = new object[partKeys.Length];
             for (int index = 0; index < partKeys.Length; ++index)
                 parts[index] = StandInFor(partKeys[index]);
-            RecordStructure(target => target.AddPage(paperSize, mapArea, transform, parts, name));
+            RecordStructure(target => ((ISharedPartsGraphicsTarget)target).AddPage(paperSize, mapArea, transform, parts, name));
         }
 
         // Record where a map lies in the real world; the georeference is a value that cannot change, so it is kept.

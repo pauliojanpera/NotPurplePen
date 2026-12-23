@@ -65,7 +65,7 @@ namespace PurplePen.MapModel
             if (group == null)
                 throw new ArgumentNullException(nameof(group));
 
-            SvgMapRecord map = target.BeginEncodedDrawing(nameof(WriteTransparencyGroup));
+            MapRecord map = target.BeginEncodedDrawing(nameof(WriteTransparencyGroup));
             SymColor color = group.Color;
             int position = color.PositionInColorTable;
             SvgGroup transparencyGroup = new SvgGroup {
@@ -89,10 +89,8 @@ namespace PurplePen.MapModel
         // coverages: its palette color coverages.
         // map: the record of the map.
         // nodes: the nodes that get the groups of the symbol definitions.
-        private void WriteCoverages(TransparencyGroup group, IEnumerable<SymbolCoverage> coverages, SvgMapRecord map, List<SvgNode> nodes)
+        private void WriteCoverages(TransparencyGroup group, IEnumerable<SymbolCoverage> coverages, MapRecord map, List<SvgNode> nodes)
         {
-            SymColor color = group.Color;
-            int position = color.PositionInColorTable;
             SymDef definitionOfSymbolGroup = null;
             SvgGroup symbolGroup = null;
             HashSet<AreaCluster> writtenClusters = new HashSet<AreaCluster>();
@@ -101,14 +99,10 @@ namespace PurplePen.MapModel
                 SvgGroup node = WriteCoverage(group, coverage, writtenClusters, out keys);
                 if (node == null || node.Children.Count == 0)
                     continue;
-                foreach (string key in keys)
-                    map.RecordSymbolKey(key);
-                map.RecordColor(color, position, color.Name, color.CmykColor, color.OverPrint);
 
                 SymDef definition = coverage.Symbol.Definition;
+                SymdefRecord symbol = map.RecordCoverage(group.Color, definition, keys);
                 if (symbolGroup == null || definition != definitionOfSymbolGroup) {
-                    SvgSymbolRecord symbol = map.RecordSymbol(definition, definition.SymbolId, definition.Name);
-                    symbol.AddColor(position);
                     symbolGroup = new SvgGroup { Identity = "data-s=\"" + SvgNumbers.FormatInteger(symbol.Number) + "\"" };
                     nodes.Add(symbolGroup);
                     definitionOfSymbolGroup = definition;
@@ -126,7 +120,7 @@ namespace PurplePen.MapModel
         // group: the transparency group.
         // map: the record of the map.
         // transparencyGroup: the node of the transparency group, which gets the fills and the hit layer.
-        private void WriteUnionForm(TransparencyGroup group, SvgMapRecord map, SvgGroup transparencyGroup)
+        private void WriteUnionForm(TransparencyGroup group, MapRecord map, SvgGroup transparencyGroup)
         {
             List<SymbolCoverage> coverages = new List<SymbolCoverage>(group.SymbolCoverages);
             HashSet<PaletteCutter> writtenCutters = new HashSet<PaletteCutter>();
@@ -155,7 +149,7 @@ namespace PurplePen.MapModel
         // group: the transparency group.
         // map: the record of the map.
         // cutter: the palette cutter.
-        private SvgGroup WriteUnionOfCutter(TransparencyGroup group, SvgMapRecord map, PaletteCutter cutter)
+        private SvgGroup WriteUnionOfCutter(TransparencyGroup group, MapRecord map, PaletteCutter cutter)
         {
             ClippingObject union = cutter.Union;
             SvgPathData unionData = Svg_GraphicsTarget.PathOfParts(((PathShape)union.Shape).Parts);
@@ -164,7 +158,7 @@ namespace PurplePen.MapModel
 
             SymColor color = group.Color;
             int position = color.PositionInColorTable;
-            map.RecordColor(color, position, color.Name, color.CmykColor, color.OverPrint);
+            map.RecordColor(color);
             SvgClip clip = target.Document.ClipOf(unionData.ToString(), false);
             RectangleF bounds = union.Bounds;
             string identity = "data-u=\"" + SvgNumbers.FormatInteger(IndexOf(group.Separation.Cutters, cutter)) + "\"";
@@ -177,7 +171,7 @@ namespace PurplePen.MapModel
 
             SymbolCoverage first = cutter.SymbolCoverages[0];
             SymDef definition = first.Symbol.Definition;
-            SvgSymbolRecord symbol = map.RecordSymbol(definition, definition.SymbolId, definition.Name);
+            SymdefRecord symbol = map.RecordSymbol(definition, definition.SymbolId, definition.Name);
             symbol.AddColor(position);
             identity += " data-s=\"" + SvgNumbers.FormatInteger(symbol.Number) + "\" data-g=\"" + cutter.Prototype.GetPlaceIn(definition) + "\"";
             SvgPattern pattern = (group.UsePatternBrushes && cutter.Prototype.HasPatternCell) ? ConfigurationOf(group.ColorValue, cutter, first) : null;
