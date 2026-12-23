@@ -19,10 +19,6 @@ namespace PurplePen
         // The paper and the margins of the pages that have none of their own.
         protected abstract PrintingPaperSizeWithMargins Paper { get; }
 
-        private ColorModel ColorModel {
-            get { return Settings.GetPageColorModel(); }
-        }
-
         private string DocumentTitle {
             get { return QueryEvent.GetEventTitle(EventDB, " "); }
         }
@@ -44,7 +40,7 @@ namespace PurplePen
 
         protected override void WriteFiles()
         {
-            Print(new PdfPrintTarget(FilePath(".pdf"), cmykMode: ColorModel == ColorModel.CMYK), isPreview: false);
+            Print(new PdfPrintTarget(FilePath(".pdf"), cmykMode: false), isPreview: false);
         }
 
         // Print the rasters of the pages on the printer of the operating system. A printing that takes a PDF gets them in one, from
@@ -52,7 +48,7 @@ namespace PurplePen
         private async Task PrintOnSystemPrinterAsync()
         {
             if (!DocumentPrinting.PrintUsingPdf) {
-                Print(DocumentPrinting.GetPrintingTarget(ColorModel), isPreview: false);
+                Print(DocumentPrinting.GetPrintingTarget(), isPreview: false);
                 return;
             }
 
@@ -78,7 +74,7 @@ namespace PurplePen
         // pdfFile: the file.
         private void WriteRasters(string pdfFile)
         {
-            RasterPdfPrintTarget printingTarget = new RasterPdfPrintTarget(pdfFile, ColorModel);
+            RasterPdfPrintTarget printingTarget = new RasterPdfPrintTarget(pdfFile);
             if (!Request.ShowsProgress) {
                 Print(printingTarget, isPreview: false);
                 return;
@@ -129,7 +125,6 @@ namespace PurplePen
                 CropLargePrintArea = Settings.CropLargePrintArea.Value,
                 PrintMapExchangesOnOneMap = ContentSettings.MapExchangesOnOneMap,
                 PauseAfterCourseOrPart = Settings.PauseAfterCourse.Value,
-                PrintingColorModel = Settings.ColorModel.Value,
             };
         }
 

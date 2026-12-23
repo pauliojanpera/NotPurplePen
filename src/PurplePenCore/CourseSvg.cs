@@ -53,12 +53,13 @@ namespace PurplePen
             SetUpMapDisplay(mapDisplay, settings);
         }
 
-        // Set up a map display to draw pages as PDF export draws them: the map at full intensity, as for printing; but
-        // with the inks of the display under each color model, anti-aliased, with a bitmap map scaled smoothly, and with
-        // the regular area patterns and the hatchings as pattern brushes, which the map display draws for the SVG target,
-        // whose brushes are vectors, where PDF export draws each element and each line; unless the settings ask for area
-        // patterns as separate shapes, drawn element by element as PDF export draws them (S-7). Printing alone turns
-        // anti-aliasing off, which the PDF target ignores and the SVG target writes as crisp edges (D-9).
+        // Set up a map display to draw pages as PDF export draws them: the map at full intensity, as for printing, with its
+        // CMYK values under the CMYK color model, and with the inks of the display under the RGB color model; but
+        // anti-aliased, with a bitmap map scaled smoothly, and with the regular area patterns and the hatchings as pattern
+        // brushes, which the map display draws for the SVG target, whose brushes are vectors, where PDF export draws each
+        // element and each line; unless the settings ask for area patterns as separate shapes, drawn element by element as
+        // PDF export draws them (S-7). Printing alone turns anti-aliasing off, which the PDF target ignores and the SVG
+        // target writes as crisp edges (D-9).
         // mapDisplay: a map display that holds the event's map.
         // settings: what to write.
         internal static void SetUpMapDisplay(MapDisplay mapDisplay, CourseSvgSettings settings)
@@ -69,9 +70,8 @@ namespace PurplePen
             mapDisplay.AntiAliasWhenPrinting = true;
             mapDisplay.AreaPatternsAndDashesAsSeparateShapes = settings.DrawAreaPatternsAndDashesAsSeparateShapes;
             mapDisplay.UseUnionForm = settings.UseUnionForm;
-            mapDisplay.ColorModel = settings.ColorModel;
             mapDisplay.RenderingMode = RenderingMode.PaletteColorOrder;    // The SVG encoding does not compose by colorants.
-            mapDisplay.ColoringTechnique = ColoringTechnique.Display;
+            mapDisplay.ColoringTechnique = (settings.ColorModel == ColorModel.CMYK) ? ColoringTechnique.LaserPrinting : ColoringTechnique.Display;
             if (settings.DontPrintBaseMap)
                 mapDisplay.SetMapFile(MapType.None, null);
         }
@@ -148,7 +148,8 @@ namespace PurplePen
             SvgBitmapOptions bitmapOptions = new SvgBitmapOptions(settings.BitmapHandling, settings.JpegQuality,
                                                                   settings.BitmapHandling == SvgBitmapHandling.Linked ? BitmapStoreBeside(fileName) : null);
 
-            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(SwopColorConverter.Instance, settings.ColorModel == ColorModel.CMYK, bitmapOptions,
+            byte[] cmykProfile = (settings.ColorModel == ColorModel.CMYK) ? PaperColorConverter.Instance.Profile.ToArray() : null;
+            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(mapDisplay.ColorConverter, cmykProfile, bitmapOptions,
                                                                       Services.TextMetricsProvider, Services.FontSubsetProvider)) {
                 target.WriteMapContent = settings.WriteMapContent;
                 VectorFileCourseMaps maps = new VectorFileCourseMaps(eventDB, mapDisplay);

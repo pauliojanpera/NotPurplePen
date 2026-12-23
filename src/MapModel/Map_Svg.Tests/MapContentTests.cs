@@ -36,7 +36,7 @@ namespace Map_Svg.Tests
             using (map.Read())
                 area = map.Bounds;
             area.Inflate(1, 1);
-            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true, SvgBitmapOptions.Default,
+            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, TestCmykProfile.Data, SvgBitmapOptions.Default,
                                                                       new Skia_TextMetrics(), new SkiaFontSubsetProvider()))
             using (Matrix mapToPage = new Matrix()) {
                 target.WriteMapContent = writeMapContent;

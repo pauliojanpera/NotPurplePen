@@ -49,13 +49,13 @@ namespace AvPurplePen.Views
         }
 
         /// <summary>
-        /// Converts the ViewModel's current CMYK color to an RGB brush using
-        /// <see cref="SwopColorConverter"/> and applies it to the preview border.
+        /// Converts the ViewModel's current CMYK color to an RGB brush with the
+        /// conversion of the ViewModel and applies it to the preview border.
         /// </summary>
         private void UpdatePreview(ColorChooserDialogViewModel vm)
         {
             CmykColor cmyk = vm.Color;
-            System.Drawing.Color sdColor = SwopColorConverter.Instance.ToColor(cmyk);
+            System.Drawing.Color sdColor = vm.ColorConverter.ToColor(cmyk);
             previewBorder.Background = new SolidColorBrush(
                 Color.FromRgb(sdColor.R, sdColor.G, sdColor.B));
         }

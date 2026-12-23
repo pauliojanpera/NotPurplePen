@@ -73,7 +73,6 @@ namespace PurplePen
             // Set default features for creating bitmaps.
             this.mapDisplay.MapIntensity = 1.0F;
             this.mapDisplay.AntiAlias = true;
-            this.mapDisplay.ColorModel = bitmapCreationSettings.ColorModel;
         }
 
         public List<string> OverwrittenFiles()

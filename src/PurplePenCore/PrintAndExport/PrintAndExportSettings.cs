@@ -40,9 +40,6 @@ namespace PurplePen
     {
         private static readonly PropertyInfo[] properties = typeof(RouteSettings).GetProperties();
 
-        // The colors.
-        public ColorModel? ColorModel { get; set; }
-
         // The pages.
         public PrintingPaperSizeWithMargins Paper { get; set; }
         public bool? CropLargePrintArea { get; set; }               // Is a print area larger than the page cropped to it, or divided into pages?
@@ -76,18 +73,13 @@ namespace PurplePen
         public bool? SvgUnionForm { get; set; }
 
         // The SVG and PDF files.
+        public ColorModel? ColorModel { get; set; }
         public bool? MapContent { get; set; }                       // Do the files carry the content of the maps that they draw?
 
         // The data files.
         public MapFileFormat? MapFileFormat { get; set; }
         public int? XmlVersion { get; set; }                        // Of IOF XML: 2 or 3.
         public string WaypointPrefix { get; set; }                  // Before the codes of the controls in a GPX file.
-
-        // The color model of the pages. A route that does not take one draws them in RGB.
-        public ColorModel GetPageColorModel()
-        {
-            return ColorModel ?? PurplePen.ColorModel.RGB;
-        }
 
         // The settings that a route takes, from these settings, and from its defaults where these lack one.
         // defaults: the defaults of the route, which are null for the settings that it does not take.

@@ -75,19 +75,19 @@ namespace PurplePen.MapModel
         // canvas: the canvas to draw on.
         // ownCanvas: if true, the canvas is disposed when this target is disposed. Pass false if the caller
         //   (or something else, such as a paint event) owns the canvas and it will still be used afterward.
-        // colorConverter: converts CMYK colors to display colors; null uses the default conversion.
+        // colorConverter: converts CMYK colors to display colors; null uses the conversion of the display (DisplayColorConverter).
         // intensity: color intensity level; 1.0 is full intensity (no lightening).
         public Skia_GraphicsTarget(SKCanvas canvas, bool ownCanvas, IColorConverter colorConverter, float intensity = 1.0F)
         {
             this.canvas = canvas;
             this.ownCanvas = ownCanvas;
             pushLevel = 0;
-            this.colorConverter = colorConverter ?? new SkiaColorConverter();
+            this.colorConverter = colorConverter ?? DisplayColorConverter.Instance;
             this.antiAlias = false;
             this.intensity = intensity;
         }
 
-        // Create a graphics target that draws on a canvas, using the default color conversion.
+        // Create a graphics target that draws on a canvas, using the conversion of the display.
         // canvas: the canvas to draw on.
         // ownCanvas: if true, the canvas is disposed when this target is disposed.
         public Skia_GraphicsTarget(SKCanvas canvas, bool ownCanvas) : this(canvas, ownCanvas, null)
@@ -1107,7 +1107,7 @@ namespace PurplePen.MapModel
             canvas.Concat(matrix);
 
             if (initialColor != null) {
-                colorConverter = colorConverter ?? new SkiaColorConverter();
+                colorConverter = colorConverter ?? DisplayColorConverter.Instance;
                 Color sysColor = colorConverter.ToColor(initialColor);
                 canvas.Clear(new SKColor(sysColor.R, sysColor.G, sysColor.B, sysColor.A));
             }
@@ -1657,14 +1657,6 @@ namespace PurplePen.MapModel
     }
 
 
-
-    public class SkiaColorConverter: IColorConverter
-    {
-        public virtual Color ToColor(CmykColor cmykColor)
-        {
-            return PurplePen.Graphics2D.ColorConverter.ToColor(cmykColor);
-        }    
-    }
 
     public class SkiaBitmapGraphicsLoader : IGraphicsBitmapLoader
     {

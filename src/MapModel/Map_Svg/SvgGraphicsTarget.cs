@@ -296,33 +296,36 @@ namespace PurplePen.MapModel
 
         // Create a target that writes a document.
         // colorConverter: converts the CMYK values of the colors to sRGB, under each color model (COL-2).
-        // declaresCmykColors: whether colors also carry their CMYK values, as under the CMYK color model (COL-1).
-        public Svg_GraphicsTarget(IColorConverter colorConverter, bool declaresCmykColors)
-            : this(colorConverter, declaresCmykColors, SvgBitmapOptions.Default)
+        // cmykProfile: the ICC profile of the CMYK values that colors also carry, as under the CMYK color model, or null for
+        //   colors without them (COL-1, COL-3).
+        public Svg_GraphicsTarget(IColorConverter colorConverter, byte[] cmykProfile)
+            : this(colorConverter, cmykProfile, SvgBitmapOptions.Default)
         {
         }
 
         // Create a target that writes a document, with the bitmaps drawn into it written as the options say (B-3, B-4),
         // and draws no text.
         // colorConverter: converts the CMYK values of the colors to sRGB, under each color model (COL-2).
-        // declaresCmykColors: whether colors also carry their CMYK values, as under the CMYK color model (COL-1).
+        // cmykProfile: the ICC profile of the CMYK values that colors also carry, as under the CMYK color model, or null for
+        //   colors without them (COL-1, COL-3).
         // bitmapOptions: how bitmaps reach the document.
-        public Svg_GraphicsTarget(IColorConverter colorConverter, bool declaresCmykColors, SvgBitmapOptions bitmapOptions)
-            : this(colorConverter, declaresCmykColors, bitmapOptions, null, null)
+        public Svg_GraphicsTarget(IColorConverter colorConverter, byte[] cmykProfile, SvgBitmapOptions bitmapOptions)
+            : this(colorConverter, cmykProfile, bitmapOptions, null, null)
         {
         }
 
         // Create a target that writes a document, with the bitmaps drawn into it written as the options say (B-3, B-4),
         // and its text laid out with the application's metrics, in the faces the font data embeds (T-1, T-6, T-7).
         // colorConverter: converts the CMYK values of the colors to sRGB, under each color model (COL-2).
-        // declaresCmykColors: whether colors also carry their CMYK values, as under the CMYK color model (COL-1).
+        // cmykProfile: the ICC profile of the CMYK values that colors also carry, as under the CMYK color model, or null for
+        //   colors without them (COL-1, COL-3).
         // bitmapOptions: how bitmaps reach the document.
         // textMetrics: the metrics the application lays text out with, or null to draw no text.
         // fontSubsets: what gives the font data of the faces text is drawn in, or null to embed no fonts.
-        public Svg_GraphicsTarget(IColorConverter colorConverter, bool declaresCmykColors, SvgBitmapOptions bitmapOptions,
+        public Svg_GraphicsTarget(IColorConverter colorConverter, byte[] cmykProfile, SvgBitmapOptions bitmapOptions,
                                   ITextMetrics textMetrics, IFontSubsetProvider fontSubsets)
         {
-            document = new SvgDocument(new SvgPaints(colorConverter, declaresCmykColors), fontSubsets);
+            document = new SvgDocument(new SvgPaints(colorConverter, cmykProfile), fontSubsets);
             this.bitmapOptions = bitmapOptions;
             this.textMetrics = textMetrics;
         }

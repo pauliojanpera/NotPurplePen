@@ -1,6 +1,6 @@
 // PrintColorTabViewModel.cs
 //
-// The tab Color of the print and export dialog: the color model, and the colors that the event gives.
+// The tab Color of the print and export dialog: the colors of the pages, and the colors that the event gives.
 
 using System.Collections.Generic;
 
@@ -30,7 +30,7 @@ namespace PurplePen.ViewModels
         /// <inheritdoc/>
         public override bool HasChoices => Dialog.Content == PrintContent.Courses && Template.Handoff != PrintHandoff.Data;
 
-        /// <summary>Whether the route takes a color model. If not, it gives the process colorants as they are.</summary>
+        /// <summary>Whether the route takes a color model.</summary>
         public bool HasColorModelChoice => Settings.ColorModel != null;
 
         /// <summary>The color model: 0 for RGB, and 1 for CMYK.</summary>
@@ -39,6 +39,12 @@ namespace PurplePen.ViewModels
             get => (int)(Settings.ColorModel ?? ColorModel.CMYK);
             set => ChangeIndex(ColorModelIndex, value, newIndex => Settings.ColorModel = (ColorModel)newIndex);
         }
+
+        /// <summary>Whether the route gives the process colorants as they are. If not, it takes a color model or gives the colors of the paper in RGB.</summary>
+        private bool HasProcessColorants => Dialog.Route.FindEffects(Settings).Colors == PageColors.Cmyk;
+
+        /// <summary>The colors of the pages of a route that takes no color model.</summary>
+        public TextReference PageColorInfo => ReferToText(HasProcessColorants ? "cmykInfo" : "paperColorInfo");
 
         /// <summary>Whether the event has an overprint effect. It applies to the palette colors of the map.</summary>
         public bool HasOverprintEffect => Dialog.Controller?.MapType == MapType.OCAD;
@@ -52,7 +58,7 @@ namespace PurplePen.ViewModels
         /// <inheritdoc/>
         protected override IEnumerable<TextReference> DescribeChoices()
         {
-            yield return ReferToItem("CreatePdfCourses_comboBoxColorModel", ColorModelIndex);
+            yield return (HasColorModelChoice || HasProcessColorants) ? ReferToItem("CreatePdfCourses_comboBoxColorModel", ColorModelIndex) : ReferToText("paperColors");
         }
     }
 }

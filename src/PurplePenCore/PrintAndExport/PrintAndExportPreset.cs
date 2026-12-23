@@ -69,7 +69,7 @@ namespace PurplePen
                 HasAllControls = true,
                 Outputs = new[] {
                     CreateOutput(PrintFormat.Image, "image-file", new RouteSettings {
-                        ColorModel = ColorModel.RGB, AutoRotate = true, ImageFormat = BitmapCreationSettings.BitmapKind.Jpeg, ImageResolution = 600, ImageQuality = 95,
+                        AutoRotate = true, ImageFormat = BitmapCreationSettings.BitmapKind.Jpeg, ImageResolution = 600, ImageQuality = 95,
                     }),
                     CreateOutput(PrintFormat.Pdf, "pdf-file", new RouteSettings {
                         ColorModel = ColorModel.CMYK, CropLargePrintArea = true, FileDivision = CoursePdfSettings.PdfFileCreation.FilePerCourse, HasEventSubfolder = true,
