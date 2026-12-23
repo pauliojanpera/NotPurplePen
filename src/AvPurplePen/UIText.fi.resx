@@ -4131,6 +4131,12 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_effect_SpotColors" xml:space="preserve">
     <value>spottivärit sellaisinaan</value>
   </data>
+  <data name="PrintAndExport_plates" xml:space="preserve">
+    <value>levyt ({0}): {1}</value>
+  </data>
+  <data name="PrintAndExport_plateNames" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
   <data name="PrintAndExport_presetGroup" xml:space="preserve">
     <value>Esiasetukset</value>
   </data>

@@ -9717,6 +9717,24 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0}, {1}.
+        /// </summary>
+        public static string PrintAndExport_plateNames {
+            get {
+                return ResourceManager.GetString("PrintAndExport_plateNames", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to plates ({0}): {1}.
+        /// </summary>
+        public static string PrintAndExport_plates {
+            get {
+                return ResourceManager.GetString("PrintAndExport_plates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to End product.
         /// </summary>
         public static string PrintAndExport_presentationGroup {

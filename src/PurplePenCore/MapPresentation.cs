@@ -50,7 +50,8 @@ namespace PurplePen
         public PresentationMedium Medium { get; init; }
         public PresentationMapColors MapColors { get; init; }
 
-        // The identifier of the shade table of the IOF colors (ShadeTable.Id). The own numbers of the map do not take it.
+        // The identifier of the shade table of the IOF colors (ShadeTable.Id). The own numbers of the map do not take it, and the
+        // printing inks of the IOF have the shades of the table PMS.
         public string ShadeTableId { get; init; } = ShadeTable.All[0].Id;
 
         // Does the end product change with the answers of the user for the palette colors of the map? The answers give a palette color its
@@ -69,6 +70,13 @@ namespace PurplePen
         }
 
         public PresentationColorants Colorants { get; init; }
+
+        // Is the end product printed with the printing inks of the IOF: are its IOF colors in spot colors?
+        [JsonIgnore]
+        public bool HasIofPrintingInks {
+            get { return MapColors == PresentationMapColors.IofColors && Colorants == PresentationColorants.SpotColors; }
+        }
+
         public PresentationRasterizer Rasterizer { get; init; }
 
         // The methods by which NotPurplePen makes the dots, the same for all the maps. An end product whose dots the device makes has
@@ -106,13 +114,13 @@ namespace PurplePen
             return key?.Substring(key.IndexOf(':') + 1) ?? "";
         }
 
-        // Is there such a combination? A display shows RGB, the shades have RGB and CMYK values, NotPurplePen makes the dots of the
-        // process colorants only, and the methods are for the dots that it makes.
+        // Is there such a combination? A display shows RGB, the printing inks of the IOF are PMS colors, NotPurplePen makes the dots of
+        // the process colorants only, and the methods are for the dots that it makes.
         [JsonIgnore]
         public bool IsPossible {
             get {
                 return (Medium == PresentationMedium.Paper || Colorants == PresentationColorants.Rgb)
-                       && (MapColors == PresentationMapColors.NumbersOfMap || Colorants != PresentationColorants.SpotColors)
+                       && (!HasIofPrintingInks || ShadeTableId == ShadeTable.Pms.Id)
                        && ((Rasterizer == PresentationRasterizer.Device) ? DepthReductionMethods.IsEmpty : Colorants == PresentationColorants.Cmyk)
                        && ShadeTable.Find(ShadeTableId) != null;
             }

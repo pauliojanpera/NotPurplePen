@@ -404,7 +404,6 @@ namespace PurplePen.MapModel.Tests
         {
             Colorant gray = new Colorant("Gray", CmykColor.FromCmyk(0, 0, 0, 0.3F), null);
 
-            Assert.Throws<ArgumentException>(() => new Ink("Black", ColoringTechnique.PlatePrinting, new InkComponent[] { new InkComponent(Colorant.Black, 1) }));
             Assert.Throws<ArgumentException>(() => new Ink("Gray", ColoringTechnique.LaserPrinting,
                 Colorant.ProcessColorants.Take(3).Select(colorant => new InkComponent(colorant, 0)).Concat(new InkComponent[] { new InkComponent(gray, 1) })));
             Assert.Throws<ArgumentException>(() => new Ink("Black", ColoringTechnique.LaserPrinting, new InkComponent[] { new InkComponent(Colorant.Black, 1) }));
@@ -418,6 +417,42 @@ namespace PurplePen.MapModel.Tests
             Assert.AreEqual(0.5F, ink.ShareOf(gray));
             Assert.AreEqual(0F, ink.ShareOf(Colorant.Black));
             Assert.AreEqual("Gray 50%", ink.Name);
+
+            // Plate printing prints the process colorants from plates too, but a spot definition has none of them.
+            Ink withBlack = new Ink("Gray 50% and black", ColoringTechnique.PlatePrinting, new InkComponent[] { new InkComponent(gray, 0.5F), new InkComponent(Colorant.Black, 1) });
+            Assert.AreEqual(1F, withBlack.ShareOf(Colorant.Black));
+            Assert.Throws<ArgumentException>(() => new SymColor("Gray 50% and black", 1, 0, 0, 0, 1, false).SetInk(withBlack));
+        }
+
+        // A colorant whose CMYK value does not grow evenly has it at steps of its share, and an ink can have a CMYK value of its own,
+        // which its colorants do not give. Both are asked for when they are used.
+        [Test]
+        public void AppearanceCanBeGivenByTheShareAndByTheInk()
+        {
+            List<float> askedShares = new List<float>();
+            Colorant green = new Colorant("GREEN", 4, share => {
+                askedShares.Add(share);
+                return CmykColor.FromCmyk(share * share, 0, share, 0);
+            });
+            int inksAskedFor = 0;
+            Ink olive = new Ink("Olive", new InkComponent[] { new InkComponent(green, 0.5F), new InkComponent(Colorant.Black, 0.1F) }, () => {
+                ++inksAskedFor;
+                return CmykColor.FromCmyk(0.4F, 0.3F, 1, 0);
+            }).WithDepthReductionMethod(null);
+            Assert.AreEqual(0, askedShares.Count + inksAskedFor);
+
+            Assert.AreEqual("1,0,1,0", DescribeCmyk(green.Appearance));
+            Assert.AreEqual("0.25,0,0.5,0", DescribeCmyk(green.GetAppearance(0.5F)));
+            Assert.AreEqual("0.4063,0,0.625,0", DescribeCmyk(green.GetAppearance(0.625F)), "halfway between two steps");
+            CollectionAssert.AreEqual(new float[] { 0, 0.25F, 0.5F, 0.75F, 1 }, askedShares);
+            Assert.AreEqual("0.4,0.3,1,0", DescribeCmyk(olive.OwnAppearance));
+            Assert.AreEqual("0.4,0.3,1,0", DescribeCmyk(olive.OwnAppearance));
+            Assert.AreEqual(1, inksAskedFor);
+
+            Colorant even = new Colorant("BROWN", CmykColor.FromCmyk(0, 0.56F, 1, 0.18F), null);
+            Assert.AreEqual("0,0.28,0.5,0.09", DescribeCmyk(even.GetAppearance(0.5F)));
+            Assert.AreEqual(2, even.Appearances.Count);
+            Assert.IsNull(new Ink("Brown", ColoringTechnique.PlatePrinting, new InkComponent[] { new InkComponent(even, 1) }).OwnAppearance);
         }
 
         [TestCase(MapperMap)]

@@ -125,7 +125,7 @@
                             Command="{Binding IdentifyMapColorsCommand}"/>
                 </StackPanel>
 
-                <!-- The shades of the IOF colors -->
+                <!-- The shades of the IOF colors. The printing inks of the IOF have the shades of the table PMS. -->
                 <TextBlock Grid.Row="3" Grid.Column="0"
                            VerticalAlignment="Center"
                            Text="{resx:Localize MapPresentationDialog_shadesLabel_Text}"/>
@@ -143,12 +143,13 @@
                             <RadioButton GroupName="Shades"
                                          MinWidth="185"
                                          Content="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                         IsEnabled="{Binding IsAvailable}"
                                          IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <!-- The colorants. A display has only RGB, and the shades have no spot colorants. -->
+                <!-- The colorants. A display has only RGB. -->
                 <TextBlock Grid.Row="4" Grid.Column="0"
                            VerticalAlignment="Center"
                            Text="{resx:Localize MapPresentationDialog_colorantsLabel_Text}"/>
@@ -167,7 +168,7 @@
                              Grid.Row="4" Grid.Column="3"
                              GroupName="Colorants"
                              Content="{resx:Localize MapPresentationDialog_spotColorsRadioButton_Text}"
-                             IsEnabled="{Binding CanHaveSpotColors}"
+                             IsEnabled="{Binding IsPaper}"
                              IsChecked="{Binding IsSpotColors, Mode=TwoWay}"/>
                 <TextBlock x:Name="colorsOutsideCmyk"
                            Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="3"

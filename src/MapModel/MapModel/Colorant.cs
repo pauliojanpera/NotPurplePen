@@ -1,6 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Drawing;
+using System.Linq;
 
 namespace PurplePen.MapModel
 {
@@ -81,7 +82,7 @@ namespace PurplePen.MapModel
             IofBlack, IofBrown, IofYellow, IofBlue, IofGreen, IofGrey, IofGreenForSkiO, IofPurple, IofOrange });
 
         private readonly string name;
-        private readonly CmykColor appearance;
+        private readonly Lazy<IReadOnlyList<CmykColor>> appearances;
         private readonly ColorantScreen? screen;
         private readonly ColoringTechnique coloringTechnique;
         private readonly Lazy<DepthReductionMethod> depthReductionMethod;
@@ -95,13 +96,28 @@ namespace PurplePen.MapModel
         {
         }
 
+        // Make a spot colorant whose CMYK value does not grow evenly with its share.
+        // name: the name of the colorant, which a format can use to refer to it.
+        // stepCount: the number of the equal steps of the share, from 0 to the full tone, at which the CMYK value is given.
+        // getAppearance: gives the CMYK value that shows the colorant at a share from 0 to 1. The first user of the appearances calls it
+        //   for each step.
+        public Colorant(string name, int stepCount, Func<float, CmykColor> getAppearance)
+            : this(name, new Lazy<IReadOnlyList<CmykColor>>(() => Enumerable.Range(0, stepCount + 1).Select(step => getAppearance((float)step / stepCount)).ToArray()), null, ColoringTechnique.PlatePrinting)
+        {
+        }
+
         private Colorant(string name, CmykColor appearance, ColorantScreen? screen, ColoringTechnique coloringTechnique)
+            : this(name, new Lazy<IReadOnlyList<CmykColor>>((appearance != null) ? new[] { appearance.AtIntensity(0), appearance } : null), screen, coloringTechnique)
+        {
+        }
+
+        private Colorant(string name, Lazy<IReadOnlyList<CmykColor>> appearances, ColorantScreen? screen, ColoringTechnique coloringTechnique)
         {
             if (name == null)
                 throw new ArgumentNullException("name");
 
             this.name = name;
-            this.appearance = appearance;
+            this.appearances = appearances;
             this.screen = screen;
             this.coloringTechnique = coloringTechnique;
             depthReductionMethod = new Lazy<DepthReductionMethod>(() => MethodOfScreen(screen));
@@ -111,7 +127,7 @@ namespace PurplePen.MapModel
         // name: the name that the IOF gives it.
         private static Colorant MakeIofBaseColor(string name)
         {
-            return new Colorant(name, null, null, ColoringTechnique.IofBaseColors);
+            return new Colorant(name, (CmykColor)null, null, ColoringTechnique.IofBaseColors);
         }
 
         // The depth reduction method of a screen: an AM screen of its frequency and angle with the Euclidean spot function,
@@ -132,7 +148,28 @@ namespace PurplePen.MapModel
         // The CMYK value that shows the colorant at full tone, or null for a base color of the IOF.
         public CmykColor Appearance
         {
-            get { return appearance; }
+            get { return appearances.Value?[appearances.Value.Count - 1]; }
+        }
+
+        // The CMYK values that show the colorant at equal steps of its share, from 0 to the full tone, or null for a base color of the
+        // IOF. The value of most colorants grows evenly with the share, so they have one step.
+        public IReadOnlyList<CmykColor> Appearances
+        {
+            get { return appearances.Value; }
+        }
+
+        // The CMYK value that shows the colorant at a share. It grows evenly between the steps of the appearances.
+        // share: the share, from 0 to 1.
+        public CmykColor GetAppearance(float share)
+        {
+            IReadOnlyList<CmykColor> steps = Appearances;
+            if (steps.Count == 2)
+                return Appearance.AtIntensity(share);
+
+            float place = InkComponent.BoundFactor(share) * (steps.Count - 1);
+            int lower = Math.Min((int)place, steps.Count - 2);
+            float Grow(Func<CmykColor, float> getShare) => getShare(steps[lower]) + (getShare(steps[lower + 1]) - getShare(steps[lower])) * (place - lower);
+            return CmykColor.FromCmyk(Grow(color => color.Cyan), Grow(color => color.Magenta), Grow(color => color.Yellow), Grow(color => color.Black));
         }
 
         // The halftone screen of the colorant, or null where none is defined.
@@ -157,21 +194,6 @@ namespace PurplePen.MapModel
         public bool IsSpotColorant
         {
             get { return coloringTechnique == ColoringTechnique.PlatePrinting; }
-        }
-
-        // The tint of the colorant on a display: its CMYK appearance times a share, with a color converter.
-        // share: the share of the colorant, from 0 to 255, as a colorant separation has it.
-        // colorConverter: the color converter.
-        public Color GetTint(byte share, IColorConverter colorConverter)
-        {
-            return colorConverter.ToColor(appearance.AtIntensity(share / 255F));
-        }
-
-        // The red, green or blue of a pixel where two tints overprint: their product.
-        // first, second: the red, green or blue of the tints, from 0 to 255.
-        public static int MultiplyLight(int first, int second)
-        {
-            return (first * second + 127) / 255;
         }
 
         // The depth reduction method of the colorant: the threshold method of its screen, or null when it has no screen.

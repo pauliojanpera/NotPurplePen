@@ -89,10 +89,20 @@ namespace PurplePenViewModels.Tests
         /// <param name="view">The map display.</param>
         public static SKColor[] DrawInks(MapDisplay view)
         {
-            float period = (InkNames.Count + 1) * StripeWidth;
-            SKColor[] pixels = OutputColors.DrawView(view, new RectangleF(Left, 400, period, period));
-            int width = (int)Math.Sqrt(pixels.Length), widthOfStripe = width / (InkNames.Count + 1);
-            return InkNames.Select((name, index) => pixels[width / 2 * width + widthOfStripe / 2 + widthOfStripe * index]).ToArray();
+            return DrawStripes(view, InkNames.Count);
+        }
+
+        /// <summary>
+        /// Draws a map with stripes far outside the course, and returns the color of each palette color.
+        /// </summary>
+        /// <param name="view">The map display.</param>
+        /// <param name="count">The number of the palette colors.</param>
+        public static SKColor[] DrawStripes(MapDisplay view, int count)
+        {
+            float period = (count + 1) * StripeWidth;
+            SKColor[] pixels = OutputColors.DrawView(view, new RectangleF(Left, 450 - period / 2, period, period));
+            int width = (int)Math.Sqrt(pixels.Length);
+            return Enumerable.Range(0, count).Select(index => pixels[width / 2 * width + width * (2 * index + 1) / (2 * (count + 1))]).ToArray();
         }
 
         /// <summary>

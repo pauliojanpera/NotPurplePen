@@ -14,7 +14,8 @@ namespace PurplePen.MapModel
     public enum ColoringTechnique
     {
         LaserPrinting,   // The ideal laser printer: its inks are made of the process colorants C, M, Y and K.
-        PlatePrinting,   // Plate printing: its inks are made of the spot inks of its plates.
+        PlatePrinting,   // Plate printing: its inks are made of the spot inks of its plates, and of the process colorants, which
+                         // plate printing that uses them prints from plates too.
         Display,         // The display: its inks are made of the additive colorants R, G and B.
         IofBaseColors,   // The base colors of the IOF (Colorant.IofBaseColors): its inks tell which IOF color a color is.
     }
@@ -22,9 +23,10 @@ namespace PurplePen.MapModel
     // An ink: a printing ink, or the color of a display, approximated with the colorants of its coloring technique as a
     // mixture of them, each with its share (InkComponent). An ink of the CMYK process colorants of laser printing has a
     // share of each of the four process colorants, which are its CMYK appearance, an ink of the display has a share of
-    // each of red, green and blue, and an ink of the spot colorants of plate printing has only spot colorants. An ink of the
-    // base colors of the IOF is the ink of an IOF color (IofColor.Ink). An ink does not change after it is made, so that
-    // palette colors can share it. Its identity is the object: two inks with the same name and the same shares are two inks.
+    // each of red, green and blue, and an ink of plate printing has the colorants of its plates: the spot definition of a palette
+    // color has only spot colorants, and the inks of a drawing can have process colorants beside them. An ink of the base colors of
+    // the IOF is the ink of an IOF color (IofColor.Ink). An ink does not change after it is made, so that palette colors can share
+    // it. Its identity is the object: two inks with the same name and the same shares are two inks.
     public sealed class Ink
     {
         // The coloring techniques, in the order of their values.
@@ -35,6 +37,7 @@ namespace PurplePen.MapModel
         private readonly ColoringTechnique coloringTechnique;
         private readonly ReadOnlyCollection<InkComponent> components;
         private readonly DepthReductionMethod depthReductionMethod;
+        private readonly Lazy<CmykColor> ownAppearance;     // The CMYK appearance that was given to the ink, or null.
 
         // Make an ink.
         // name: the name of the ink.
@@ -55,6 +58,21 @@ namespace PurplePen.MapModel
         //   green and blue.
         // depthReductionMethod: the depth reduction method of the ink, or null for none.
         public Ink(string name, ColoringTechnique coloringTechnique, IEnumerable<InkComponent> components, DepthReductionMethod depthReductionMethod)
+            : this(name, coloringTechnique, components, depthReductionMethod, null)
+        {
+        }
+
+        // Make an ink of plate printing with a CMYK appearance of its own.
+        // name: the name of the ink.
+        // components: the colorants of the ink, each with its share, each colorant once.
+        // getAppearance: gives the CMYK value that shows the ink on a device without its colorants. The first user of the appearance
+        //   calls it.
+        public Ink(string name, IEnumerable<InkComponent> components, Func<CmykColor> getAppearance)
+            : this(name, ColoringTechnique.PlatePrinting, components, null, new Lazy<CmykColor>(getAppearance))
+        {
+        }
+
+        private Ink(string name, ColoringTechnique coloringTechnique, IEnumerable<InkComponent> components, DepthReductionMethod depthReductionMethod, Lazy<CmykColor> ownAppearance)
         {
             if (name == null)
                 throw new ArgumentNullException(nameof(name));
@@ -65,7 +83,7 @@ namespace PurplePen.MapModel
             foreach (InkComponent component in components) {
                 if (component.Colorant == null)
                     throw new ArgumentException("An ink component has a colorant.", nameof(components));
-                if (component.Colorant.ColoringTechnique != coloringTechnique)
+                if (component.Colorant.ColoringTechnique != coloringTechnique && !(coloringTechnique == ColoringTechnique.PlatePrinting && component.Colorant.IsProcessColorant))
                     throw new ArgumentException(string.Format("Colorant '{0}' is not a colorant of the coloring technique {1}.", component.Colorant.Name, coloringTechnique), nameof(components));
                 if (list.Exists(existing => existing.Colorant == component.Colorant))
                     throw new ArgumentException(string.Format("Colorant '{0}' is in the ink more than once.", component.Colorant.Name), nameof(components));
@@ -80,6 +98,7 @@ namespace PurplePen.MapModel
             this.coloringTechnique = coloringTechnique;
             this.components = list.AsReadOnly();
             this.depthReductionMethod = depthReductionMethod;
+            this.ownAppearance = ownAppearance;
         }
 
         // Make the ink of the CMYK process colorants of laser printing whose shares are a CMYK value. A value outside
@@ -150,7 +169,14 @@ namespace PurplePen.MapModel
         // method: the depth reduction method, or null for none.
         public Ink WithDepthReductionMethod(DepthReductionMethod method)
         {
-            return new Ink(name, coloringTechnique, components, method);
+            return new Ink(name, coloringTechnique, components, method, ownAppearance);
+        }
+
+        // The CMYK value that shows an ink of plate printing on a device without its colorants, when the ink has one of its own, or null
+        // when the appearances of its colorants give it (Colorant.GetAppearance).
+        public CmykColor OwnAppearance
+        {
+            get { return ownAppearance?.Value; }
         }
 
         // The share of a colorant in the ink, or 0 when the colorant is not a component of the ink.
@@ -178,14 +204,13 @@ namespace PurplePen.MapModel
             }
         }
 
-        // The color in which a display shows the ink on the paper, without an opacity: the color of an ink that is one color, or the
-        // tints of the spot colorants, multiplied.
-        // colorConverter: the conversion of a CMYK value.
+        // The color in which a display shows the ink on the paper, without an opacity: the color of an ink that is one color, or that of
+        // the colorants of plate printing on each other (OverprintColors).
+        // colorConverter: the color conversion of the drawing.
         public Color ToDisplayColor(IColorConverter colorConverter)
         {
             return ToPaintColor()?.ToDisplayColor(colorConverter)
-                ?? components.Select(component => component.Colorant.GetTint(InkComponent.ToByte(component.Factor), colorConverter))
-                    .Aggregate(Color.White, (shown, tint) => Color.FromArgb(Colorant.MultiplyLight(shown.R, tint.R), Colorant.MultiplyLight(shown.G, tint.G), Colorant.MultiplyLight(shown.B, tint.B)));
+                ?? OverprintColors.Create(components.Select(component => component.Colorant).ToList(), colorConverter).GetColor(components.Select(component => InkComponent.ToByte(component.Factor)).ToArray());
         }
 
         public override string ToString()

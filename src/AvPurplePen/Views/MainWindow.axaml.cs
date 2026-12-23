@@ -151,7 +151,7 @@ namespace AvPurplePen.Views
         // Make a check box for each colorant of the ViewModel (MainWindowViewModel.Colorants) in the submenu Colorants of
         // the View menu, in place of those made before: NativeMenu has no items source. A check box tells whether the map
         // display shows the colorant, and is visible while the drawing has the colorant. The spot colorants have the names
-        // that their maps give them, and the others translated names.
+        // that their maps give them, a printing ink of the IOF after its base color, and the others translated names.
         private void UpdateColorantItems()
         {
             NativeMenu? colorantsMenu = FindMarkedMenu("colorants");
@@ -164,30 +164,25 @@ namespace AvPurplePen.Views
 
             foreach (ColorantVisibility colorant in subscribedViewModel.Colorants) {
                 NativeMenuItem item = new NativeMenuItem() { ToggleType = MenuItemToggleType.CheckBox };
-                if (colorant.IsSpotColorant)
+                if (colorant.NameOfBaseColor?.Key is string keyOfBaseColor)
+                    BindLocalizedHeader(item, keyOfBaseColor, "{0} (" + colorant.Name + ")");
+                else if (colorant.IsSpotColorant)
                     SetNameAsHeader(item, colorant.Name);
                 else
-                    BindLocalizedHeader(item, ColorantNameKey(colorant.Name));
+                    BindLocalizedHeader(item, ColorantVisibility.NameOf(colorant.Colorant).Key!);
                 item.Bind(NativeMenuItem.IsCheckedProperty, new Binding(nameof(ColorantVisibility.IsShown)) { Source = colorant, Mode = BindingMode.TwoWay });
                 item.Bind(NativeMenuItem.IsVisibleProperty, new Binding(nameof(ColorantVisibility.IsInDrawing)) { Source = colorant });
                 colorantsMenu.Items.Add(item);
             }
         }
 
-        // The key of the translated name of a process colorant or a colorant of the display (Colorant.ProcessColorants,
-        // Colorant.DisplayColorants), by its name.
-        // name: the name of the colorant.
-        private static string ColorantNameKey(string name)
-        {
-            return "MainFrame_" + name.ToLowerInvariant() + "ColorantMenu_Text";
-        }
-
         // Give an item a text that follows the language of the user interface.
         // item: the item.
         // key: the key of the text.
-        private static void BindLocalizedHeader(NativeMenuItem item, string key)
+        // format: the format of the header, in which {0} is the text, or null for the text alone.
+        private static void BindLocalizedHeader(NativeMenuItem item, string key, string? format = null)
         {
-            item.Bind(NativeMenuItem.HeaderProperty, new Binding(nameof(LocalizedString.Value)) { Source = LocalizedStringManager.Instance.GetLocalizedString(key) });
+            item.Bind(NativeMenuItem.HeaderProperty, new Binding(nameof(LocalizedString.Value)) { Source = LocalizedStringManager.Instance.GetLocalizedString(key), StringFormat = format });
         }
 
         // Give an item a name that is not a text of the user interface, as it is: an underscore in a header marks an access key, and

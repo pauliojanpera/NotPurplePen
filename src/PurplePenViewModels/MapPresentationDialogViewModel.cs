@@ -18,24 +18,27 @@ namespace PurplePen.ViewModels
     /// </summary>
     public sealed class ShadeTableOption : ObservableObject
     {
-        private readonly Func<string> getSelectedId;
-        private readonly Action<string> select;
+        private readonly Func<MapPresentation> getPresentation;
+        private readonly Action<MapPresentation> change;
 
         /// <summary>
         /// Creates the option of a shade table.
         /// </summary>
         /// <param name="shadeTable">The shade table.</param>
-        /// <param name="getSelectedId">Gives the identifier of the shade table that is selected.</param>
-        /// <param name="select">Selects the shade table of an identifier.</param>
-        public ShadeTableOption(ShadeTable shadeTable, Func<string> getSelectedId, Action<string> select)
+        /// <param name="getPresentation">Gives the end product.</param>
+        /// <param name="change">Changes the end product.</param>
+        public ShadeTableOption(ShadeTable shadeTable, Func<MapPresentation> getPresentation, Action<MapPresentation> change)
         {
             Id = shadeTable.Id;
-            this.getSelectedId = getSelectedId;
-            this.select = select;
+            this.getPresentation = getPresentation;
+            this.change = change;
         }
 
         /// <summary>The identifier of the shade table.</summary>
         public string Id { get; }
+
+        /// <summary>Whether the end product can have the shade table.</summary>
+        public bool IsAvailable => (getPresentation() with { ShadeTableId = Id }).IsPossible;
 
         /// <summary>The name of the shade table.</summary>
         public TextReference Name => new TextReference("ShadeTable_" + Id);
@@ -43,17 +46,17 @@ namespace PurplePen.ViewModels
         /// <summary>Whether the shade table is selected. An option that another one unchecks selects nothing.</summary>
         public bool IsSelected
         {
-            get => getSelectedId() == Id;
+            get => getPresentation().ShadeTableId == Id;
             set {
                 if (value)
-                    select(Id);
+                    change(getPresentation() with { ShadeTableId = Id });
             }
         }
 
-        /// <summary>Tells the view that another shade table can be selected.</summary>
+        /// <summary>Tells the view that the end product has changed.</summary>
         public void Update()
         {
-            OnPropertyChanged(nameof(IsSelected));
+            OnPropertyChanged(string.Empty);
         }
     }
 
@@ -84,7 +87,7 @@ namespace PurplePen.ViewModels
             this.presentations = presentations;
             this.show = show;
             presentation = saved = presentations.Selected;
-            ShadeTables = ShadeTable.All.Select(shadeTable => new ShadeTableOption(shadeTable, () => Presentation.ShadeTableId, id => Change(Presentation with { ShadeTableId = id }))).ToArray();
+            ShadeTables = ShadeTable.All.Select(shadeTable => new ShadeTableOption(shadeTable, () => Presentation, Change)).ToArray();
         }
 
         /// <summary>Closes the dialog. The main window sets it when it has shown the dialog.</summary>
@@ -154,10 +157,10 @@ namespace PurplePen.ViewModels
         /// <summary>Whether the colorants are the process colorants.</summary>
         public bool IsCmyk { get => Presentation.Colorants == PresentationColorants.Cmyk; set => Select(value, Presentation with { Colorants = PresentationColorants.Cmyk }); }
 
-        /// <summary>Whether the spot colorants can be selected: those of the map print its own numbers.</summary>
-        public bool CanHaveSpotColors => IsPaper && HasNumbersOfMap;
-
-        /// <summary>Whether the colorants are the spot colorants of the map, beside the process colorants.</summary>
+        /// <summary>
+        /// Whether the colorants are spot colorants, beside the process colorants: those of the map print its own numbers, and the
+        /// printing inks of the IOF its IOF colors.
+        /// </summary>
         public bool IsSpotColors { get => Presentation.Colorants == PresentationColorants.SpotColors; set => Select(value, Presentation with { Colorants = PresentationColorants.SpotColors }); }
 
         /// <summary>Whether the device makes the dots.</summary>
@@ -203,11 +206,14 @@ namespace PurplePen.ViewModels
         }
 
         // Change the end product, and show it in the map. A choice that does not go with that of a row above it becomes the first one of its row.
+        // The printing inks of the IOF have the shades of the table PMS.
         // changed: the end product with the change.
         private void Change(MapPresentation changed)
         {
-            if (changed.Medium == PresentationMedium.Display || (changed.MapColors == PresentationMapColors.IofColors && changed.Colorants == PresentationColorants.SpotColors))
+            if (changed.Medium == PresentationMedium.Display)
                 changed = changed with { Colorants = PresentationColorants.Rgb };
+            if (changed.HasIofPrintingInks)
+                changed = changed with { ShadeTableId = ShadeTable.Pms.Id };
             if (changed.Colorants != PresentationColorants.Cmyk)
                 changed = changed with { Rasterizer = PresentationRasterizer.Device };
             if (changed.Rasterizer != PresentationRasterizer.NotPurplePen)
@@ -248,7 +254,7 @@ namespace PurplePen.ViewModels
 
         /// <summary>
         /// The IOF colors of the map and of the courses, and the own colors, whose shades the end product does not have, as its CMYK values
-        /// do not reach them.
+        /// do not reach them. The printing inks of the IOF have the shades of the IOF colors.
         /// </summary>
         public TextReference ColorsOutsideCmyk => new TextReference("MapPresentationDialog_colorsOutsideCmyk", TextReference.Line(GetColorsOutsideCmyk()));
 
@@ -257,11 +263,11 @@ namespace PurplePen.ViewModels
 
         private IEnumerable<TextReference> GetColorsOutsideCmyk()
         {
-            if (!HasIofColors || !IsCmyk)
+            if (!HasIofColors || IsRgb)
                 return Enumerable.Empty<TextReference>();
 
             ShadeTable shadeTable = ShadeTable.Find(Presentation.ShadeTableId);
-            IEnumerable<IofColor> iofColors = MapColors.Select(color => color.Value?.IofColor!).Where(iofColor => iofColor is not null).Prepend(IofColor.Purple).Distinct();
+            IEnumerable<IofColor> iofColors = IsCmyk ? MapColors.Select(color => color.Value?.IofColor!).Where(iofColor => iofColor is not null).Prepend(IofColor.Purple).Distinct() : Enumerable.Empty<IofColor>();
             return iofColors.Where(iofColor => !shadeTable.GetShade(iofColor).IsReachedByCmyk).Select(MapColorAnswerOption.NameOf)
                 .Concat(MapColors.Where(color => color.Value?.OwnShade is System.Drawing.Color ownShade && !Shade.FromRgb(ownShade).IsReachedByCmyk).Select(color => TextReference.Literal(color.Key.Name)));
         }

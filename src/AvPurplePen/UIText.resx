@@ -4379,6 +4379,12 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="PrintAndExport_effect_SpotColors" xml:space="preserve">
     <value>spot colors as they are</value>
   </data>
+  <data name="PrintAndExport_plates" xml:space="preserve">
+    <value>plates ({0}): {1}</value>
+  </data>
+  <data name="PrintAndExport_plateNames" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
   <data name="PrintAndExport_presetGroup" xml:space="preserve">
     <value>Presets</value>
   </data>
