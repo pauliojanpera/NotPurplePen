@@ -15,7 +15,8 @@ variant is written here as <name>.jpg at quality 90 by Pillow's libjpeg-turbo:
     upright      Exif data whose orientation leaves the image as it is coded
     turned       Exif data that turns the image a quarter clockwise, orientation 6
     mirrored     Exif data that mirrors it left to right, orientation 2
-    profile      a colour profile of RGB primaries wider than sRGB's, Adobe RGB's, with a gamma of 2.2
+    profile      the card's colours coded in RGB primaries wider than sRGB's, Adobe RGB's, with a gamma of 2.2, and
+                 the colour profile that says so
 
 The profile is written here, as no profile file's licence need then be weighed: version 2.1, a display profile of
 matrix and curves, with the primaries adapted to D50 as the ICC's Adobe RGB (1998) profiles have them.
@@ -23,10 +24,11 @@ matrix and curves, with the primaries adapted to D50 as the ICC's Adobe RGB (199
 Needs Python 3 with Pillow 10 or later, for the RGB variant.
 """
 import colorsys
+import io
 import os
 import struct
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageCms, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WIDTH, HEIGHT = 160, 120
@@ -114,6 +116,11 @@ def wide_gamut_profile():
     return header + struct.pack(">I", len(tags)) + directory + body
 
 
+# The card in the colours of a profile: the RGB values that show the card's colours through it.
+def card_in_profile(card, profile):
+    return ImageCms.profileToProfile(card, ImageCms.createProfile("sRGB"), ImageCms.ImageCmsProfile(io.BytesIO(profile)))
+
+
 def main():
     card = test_card()
     variants = {
@@ -125,7 +132,7 @@ def main():
         "upright": (card, {"exif": exif_with_orientation(1)}),
         "turned": (card, {"exif": exif_with_orientation(6)}),
         "mirrored": (card, {"exif": exif_with_orientation(2)}),
-        "profile": (card, {"icc_profile": wide_gamut_profile()}),
+        "profile": (card_in_profile(card, wide_gamut_profile()), {"icc_profile": wide_gamut_profile()}),
     }
     for name, (image, options) in variants.items():
         path = os.path.join(HERE, name + ".jpg")

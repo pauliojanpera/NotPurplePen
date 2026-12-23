@@ -949,8 +949,8 @@ writes every JPEG the application encodes.
   data the bitmap was decoded from, or null. A default interface method gives null, so the other backends are
   untouched. `BitmapIO.ReadBitmapFromStream`, which both Skia loaders read through, the application's
   `SkiaBitmapGraphicsLoader` and the maps' `Skia_FileLoader`, keeps the data of a JPEG that Skia decoded whole, and
-  `Skia_Bitmap` holds it until a graphics target is made of the bitmap, as that may draw on its pixels. So every JPEG
-  the application draws carries its data, without any code of the application's knowing: an image special, decoded from
+  `Skia_Bitmap` holds it until a graphics target is made of the bitmap, as that may draw on its pixels. So every JPEG in
+  sRGB that the application draws carries its data, without any code of the application's knowing: an image special, decoded from
   its `imageData` (upstream's d48f445), a bitmap base map, a map's template and a map's image object; the target still
   references `Graphics2D` alone (C-2). The data and the pixels come from one decode, so they cannot disagree, which
   reading the special's `imageData` or the map's file anew would not promise; a template or a base map has no
@@ -982,8 +982,9 @@ writes every JPEG the application encodes.
 | An RGB profile of Adobe RGB's primaries | converted to sRGB: 13,649 pixels outside, by up to 66 levels | the same as the application's | converted: 13,605 outside |
 | CMYK with a profile, ISO Coated v2 | converted: 258,690 outside | the same as the application's | the same as the application's |
 
-  The application draws the pixels the data codes and nothing else: `SKCodec.GetPixels` into a bitmap without a colour
-  space applies neither a profile nor an orientation. So `SvgJpegData.IsDrawnAsDecoded` passes data through only when
+  In the probe, the application drew the pixels the data codes and nothing else. It still applies no orientation, but
+  `BitmapIO` now converts the colours of a profile to sRGB, and keeps the data of a JPEG only when its colours are sRGB
+  (NPP-079). So `SvgJpegData.IsDrawnAsDecoded` passes data through only when
   its headers, read up to its scan, show a Huffman-coded frame (SOF0, SOF1 or SOF2) of 8 bits, of one, three or four
   channels and of the bitmap's size, no colour profile, no Exif orientation but upright, and nothing before the scan but
   tables, comments and application segments; data cut short keeps no data in the bitmap at all. Arithmetic, lossless and

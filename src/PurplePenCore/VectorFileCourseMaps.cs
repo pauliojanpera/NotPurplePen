@@ -79,7 +79,7 @@ namespace PurplePen
         {
             target.BeginMap(mapKey, label);
             target.SetDepthReductionMethods(mapKey, mapDisplay.Drawing.Presentation.DepthReductionMethods);
-            iofInks ??= mapDisplay.GetIofInkSource(eventDB.GetEvent().mapColorIdentification);
+            iofInks ??= mapDisplay.GetMapColorAnswers(eventDB.GetEvent().mapColorIdentification);
             target.IofInks = iofInks;
             mapDisplay.Draw(target, layer, mapArea, minResolution, null);
             target.EndMap();

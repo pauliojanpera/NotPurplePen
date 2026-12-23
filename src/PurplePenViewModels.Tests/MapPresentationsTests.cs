@@ -62,7 +62,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void EndProductsOfTheUserAndChangedOnesSurviveARestart()
         {
-            MapPresentation changed = MapPresentation.PlatePrinting with { HasControlDescriptions = false };
+            MapPresentation changed = MapPresentation.PlatePrinting with { MapColors = PresentationMapColors.IofColors, ShadeTableId = "iof-2024", Colorants = PresentationColorants.Cmyk };
             MapPresentations presentations = MapPresentations.ReadFrom(new UserSettings());
             presentations.Save(eveningMap);
             presentations.Save(changed);
@@ -90,6 +90,8 @@ namespace PurplePenViewModels.Tests
             Assert.That(node["Id"]!.GetValue<string>(), Is.EqualTo("screened-laser-printing"));
             Assert.That(node["Name"], Is.Null);
             Assert.That(node["Medium"]!.GetValue<string>(), Is.EqualTo("paper"));
+            Assert.That(node["MapColors"]!.GetValue<string>(), Is.EqualTo("numbers-of-map"));
+            Assert.That(node["ShadeTableId"]!.GetValue<string>(), Is.EqualTo("pms"));
             Assert.That(node["Colorants"]!.GetValue<string>(), Is.EqualTo("cmyk"));
             Assert.That(node["Rasterizer"]!.GetValue<string>(), Is.EqualTo("not-purple-pen"));
         }
@@ -105,6 +107,8 @@ namespace PurplePenViewModels.Tests
         [TestCase("{ \"Name\": \"Without an object of methods\", \"Colorants\": \"cmyk\", \"Rasterizer\": \"not-purple-pen\", \"DepthReductionMethods\": null }")]
         [TestCase("{ \"Name\": \"Without a frequency\", \"Colorants\": \"cmyk\", \"Rasterizer\": \"not-purple-pen\", \"DepthReductionMethods\": { \"Uses\": { \"lines\": { \"Name\": \"Fine\" } } } }")]
         [TestCase("{ \"Name\": \"Methods of the device\", \"Colorants\": \"cmyk\", \"DepthReductionMethods\": { \"Uses\": { \"lines\": { \"Name\": \"Fine\", \"Frequency\": 150 } } } }")]
+        [TestCase("{ \"Name\": \"Spot colors of the IOF\", \"MapColors\": \"iof-colors\", \"Colorants\": \"spot-colors\" }")]
+        [TestCase("{ \"Name\": \"Measured\", \"MapColors\": \"iof-colors\", \"ShadeTableId\": \"iof-2030\" }")]
         public void UnreadableEndProductStaysInTheSettings(string unreadable)
         {
             UserSettings settings = new UserSettings { MapPresentations = new JsonArray(JsonNode.Parse(unreadable)) };

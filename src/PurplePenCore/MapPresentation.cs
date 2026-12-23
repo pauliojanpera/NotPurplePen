@@ -8,6 +8,10 @@ namespace PurplePen
     // The surface on which an end product is seen. It selects the conversion of the CMYK values of the map.
     public enum PresentationMedium { Paper, Display }
 
+    // Where the colors of the map in an end product come from: the own numbers of the map, or the IOF colors that the user has
+    // identified in it (MapColorIdentification), whose shades a shade table gives.
+    public enum PresentationMapColors { NumbersOfMap, IofColors }
+
     // The colorants of an end product. RGB is for a display, or for a device that takes only RGB.
     public enum PresentationColorants { Rgb, Cmyk, SpotColors }
 
@@ -44,6 +48,18 @@ namespace PurplePen
         public string Name { get; init; }
 
         public PresentationMedium Medium { get; init; }
+        public PresentationMapColors MapColors { get; init; }
+
+        // The identifier of the shade table of the IOF colors (ShadeTable.Id). The own numbers of the map do not take it.
+        public string ShadeTableId { get; init; } = ShadeTable.All[0].Id;
+
+        // Does the end product need the answer of the user for each palette color of the map? Without the base map, it shows only the
+        // colors of the courses, which are known.
+        [JsonIgnore]
+        public bool NeedsMapColorAnswers {
+            get { return MapColors == PresentationMapColors.IofColors && HasBaseMap; }
+        }
+
         public PresentationColorants Colorants { get; init; }
         public PresentationRasterizer Rasterizer { get; init; }
 
@@ -82,13 +98,15 @@ namespace PurplePen
             return key?.Substring(key.IndexOf(':') + 1) ?? "";
         }
 
-        // Is there such a combination? A display shows RGB, NotPurplePen makes the dots of the process colorants only, and the methods
-        // are for the dots that it makes.
+        // Is there such a combination? A display shows RGB, the shades have RGB and CMYK values, NotPurplePen makes the dots of the
+        // process colorants only, and the methods are for the dots that it makes.
         [JsonIgnore]
         public bool IsPossible {
             get {
                 return (Medium == PresentationMedium.Paper || Colorants == PresentationColorants.Rgb)
-                       && ((Rasterizer == PresentationRasterizer.Device) ? DepthReductionMethods.IsEmpty : Colorants == PresentationColorants.Cmyk);
+                       && (MapColors == PresentationMapColors.NumbersOfMap || Colorants != PresentationColorants.SpotColors)
+                       && ((Rasterizer == PresentationRasterizer.Device) ? DepthReductionMethods.IsEmpty : Colorants == PresentationColorants.Cmyk)
+                       && ShadeTable.Find(ShadeTableId) != null;
             }
         }
 

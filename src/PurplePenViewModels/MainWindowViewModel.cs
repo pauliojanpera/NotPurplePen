@@ -243,6 +243,7 @@ namespace PurplePen.ViewModels
                 CoursePartBannerViewModel.UpdatePartBanner();
                 UpdatePrintArea();
                 controller.UpdatePresentation();
+                UpdateMapColors();
                 UpdateTopology();
                 UpdateTopologyHighlight();
                 UpdateCustomSymbolText();

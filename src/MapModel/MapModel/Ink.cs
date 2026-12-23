@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Drawing;
+using System.Linq;
 
 namespace PurplePen.MapModel
 {
@@ -174,6 +176,16 @@ namespace PurplePen.MapModel
                 default:
                     return null;
             }
+        }
+
+        // The color in which a display shows the ink on the paper, without an opacity: the color of an ink that is one color, or the
+        // tints of the spot colorants, multiplied.
+        // colorConverter: the conversion of a CMYK value.
+        public Color ToDisplayColor(IColorConverter colorConverter)
+        {
+            return ToPaintColor()?.ToDisplayColor(colorConverter)
+                ?? components.Select(component => component.Colorant.GetTint(InkComponent.ToByte(component.Factor), colorConverter))
+                    .Aggregate(Color.White, (shown, tint) => Color.FromArgb(Colorant.MultiplyLight(shown.R, tint.R), Colorant.MultiplyLight(shown.G, tint.G), Colorant.MultiplyLight(shown.B, tint.B)));
         }
 
         public override string ToString()

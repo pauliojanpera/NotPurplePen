@@ -55,6 +55,7 @@ namespace PurplePenViewModels.Tests
             openEvent.Answer = null;
             openEvent.Printing = new StandInPrinting(printUsingPdf: true);
             openEvent.Show(MapPresentation.PublishedPdf);
+            openEvent.Controller.SetMapColorIdentification(MapColorIdentification.None);
             eventChoices = new PrintAndExportEventChoices(openEvent.Controller.GetEventDB());
         }
 
@@ -472,6 +473,50 @@ namespace PurplePenViewModels.Tests
             dialog.Update();
             Assert.That(dialog.Findings.Select(finding => finding.Text.ToString()), Is.EqualTo(new[] { MiscText.NoCoursesSelected }));
             Assert.That(dialog.RunCommand.CanExecute(null) || dialog.PreviewCommand.CanExecute(null), Is.False);
+        }
+
+        /// <summary>
+        /// The dialog tells how many palette colors of the map the end product in IOF colors needs identified, and opens the identification.
+        /// The run is available after the user has confirmed an answer for each.
+        /// </summary>
+        [Test]
+        public async Task MissingAnswersOfTheMapColorsStopTheRun()
+        {
+            openEvent.Show(MapPresentation.PublishedPdf with { MapColors = PresentationMapColors.IofColors });
+            PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CoursePdf);
+            dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
+            int count = openEvent.Controller.GetMapColorsToIdentify().Count;
+            AssertMissing(count);
+
+            await dialog.IdentifyMapColorsCommand.ExecuteAsync(null);
+            AssertMissing(count);
+
+            int missingCount = 0;
+            openEvent.Answer = view => {
+                MapColorIdentificationDialogViewModel identification = (MapColorIdentificationDialogViewModel)view;
+                identification.ConfirmSuggestionsCommand.Execute(null);
+                missingCount = identification.Rows.Count(row => !row.IsConfirmed);
+                return Task.FromResult(true);
+            };
+            await dialog.IdentifyMapColorsCommand.ExecuteAsync(null);
+            Assert.That(missingCount, Is.InRange(1, count - 1), "some palette colors have no suggestion");
+            AssertMissing(missingCount);
+
+            openEvent.Answer = view => {
+                foreach (MapColorRow row in ((MapColorIdentificationDialogViewModel)view).Rows.Where(row => !row.IsConfirmed))
+                    row.SelectedOption = row.Options.Single(option => option.Answer?.Equals(MapColorAnswer.OwnColor) == true);
+                return Task.FromResult(true);
+            };
+            await dialog.IdentifyMapColorsCommand.ExecuteAsync(null);
+            Assert.That(dialog.Findings, Is.Empty);
+            await dialog.RunCommand.ExecuteAsync(null);
+            Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "Course 1.pdf" }));
+
+            void AssertMissing(int expectedCount)
+            {
+                Assert.That(dialog.Findings, Is.EqualTo(new[] { new OutputFinding(TextReference.Literal(string.Format(MiscText.MapColorsAreNotIdentified, expectedCount)), IsObstacle: true, IsOfMapColorIdentification: true) }));
+                Assert.That(dialog.RunCommand.CanExecute(null) || dialog.PreviewCommand.CanExecute(null), Is.False);
+            }
         }
 
         /// <summary>When the printing fails, the dialog tells the reason and stays open, and the user can try again.</summary>

@@ -30,6 +30,7 @@ namespace PurplePen.ViewModels
                 controller, symbolDB, Services.DocumentPrinting, presentations, PrintAndExportMemory.ReadFrom(UserSettings.Current),
                 PrintAndExportPresets.ReadFrom(UserSettings.Current), printAndExportEventChoices, start) {
                 ConfirmMapAsync = () => CheckForNonRenderableObjects(false, true),
+                IdentifyMapColorsAsync = IdentifyMapColors,
             };
             if (endProductDialog != null)
                 endProductDialog.IsBlocked = true;

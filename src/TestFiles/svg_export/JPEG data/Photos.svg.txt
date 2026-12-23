@@ -150,7 +150,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 </sodipodi:namedview>
 <defs>
 <color-profile id="cmyk" name="cmyk" xlink:href="data:application/vnd.iccprofile;base64,sha256:c4a01e2e32193ca41dd91fca819288d4da10b0061ea74e965378e49c0cc202db"/>
-<clipPath id="i">
+<clipPath id="j">
 <path d="M84667 140377h215900v279400H84667z"/>
 </clipPath>
 <path id="d" style="fill:none;stroke-width:350;stroke-miterlimit:5" d="M0 4041l3500-6062h-7000L0 4041z"/>
@@ -203,10 +203,10 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <use data-k="special.2.0/0" xlink:href="#g" transform="matrix(169.331 0 0 169.333 91440 297857)"/>
 </g>
 <g transform="matrix(1 0 0-1 0 555075)">
-<use data-k="special.3.0/0" xlink:href="#g" transform="matrix(169.331 0 0 169.333 91440 267377)"/>
+<use data-k="special.3.0/0" xlink:href="#h" transform="matrix(169.331 0 0 169.333 91440 267377)"/>
 </g>
 <g transform="matrix(1 0 0-1 0 494115)">
-<use data-k="special.4.0/0" xlink:href="#h" transform="matrix(169.331 0 0 169.333 91440 236897)"/>
+<use data-k="special.4.0/0" xlink:href="#i" transform="matrix(169.331 0 0 169.333 91440 236897)"/>
 </g>
 </g>
 </g>
@@ -214,10 +214,11 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <image id="b" width="2375" height="3179" xlink:href="data:image/jpeg;base64,sha256:8811ee06fa2f55441c8b8123e85edfcd1a8695d076fef9ec6d240262ab2b5890"/>
 <image id="f" width="298" height="460" xlink:href="data:image/jpeg;base64,sha256:ecbd3fc15c0621a532394134e7eaf8964664d67aaa624529fa6ef695d16ce806"/>
 <image id="g" width="160" height="120" xlink:href="data:image/jpeg;base64,sha256:b3ea01c1022cbd3b367887d65002c8132030f6ad7187bf4a9cdecb4a93930d8f"/>
-<image id="h" width="160" height="120" xlink:href="data:image/jpeg;base64,sha256:3d857264415a978a6ebe31f9216fc97ff1ff5d93b6c639ded9072277944f5f8d"/>
+<image id="h" width="160" height="120" xlink:href="data:image/jpeg;base64,sha256:3b095b2b648d143d69325d187197537328b107187e0cb4958283ea4c3d8d6e69"/>
+<image id="i" width="160" height="120" xlink:href="data:image/jpeg;base64,sha256:3d857264415a978a6ebe31f9216fc97ff1ff5d93b6c639ded9072277944f5f8d"/>
 </defs>
 <view id="Photos" viewBox="0 0 215.9 279.4"/>
-<g transform="matrix(.001 0 0-.001-84.667 419.777)" clip-path="url(#i)">
+<g transform="matrix(.001 0 0-.001-84.667 419.777)" clip-path="url(#j)">
 <use xlink:href="#a"/>
 <use xlink:href="#c"/>
 </g>

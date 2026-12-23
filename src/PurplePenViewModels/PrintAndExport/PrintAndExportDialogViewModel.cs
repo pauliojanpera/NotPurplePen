@@ -100,6 +100,9 @@ namespace PurplePen.ViewModels
         /// <summary>Asks the user whether to go on when the map has objects that are not drawn.</summary>
         public Func<Task<bool>>? ConfirmMapAsync { get; init; }
 
+        /// <summary>Shows the dialog in which the user identifies the palette colors of the map.</summary>
+        public Func<Task>? IdentifyMapColorsAsync { get; init; }
+
         // ===== The choices =====
 
         /// <summary>The output that the tabs show and change.</summary>
@@ -626,7 +629,7 @@ namespace PurplePen.ViewModels
                 foreach (PrintAndExportFinding finding in outputFindings[output]) {
                     bool isCommon = Outputs.All(other => outputFindings[other].Any(otherFinding => otherFinding.Message == finding.Message));
                     if (!isCommon || output == Outputs[0])
-                        yield return new OutputFinding(isCommon ? TextReference.Literal(finding.Message) : DescribeOutput(output.Name, finding.Message), finding.IsObstacle);
+                        yield return new OutputFinding(isCommon ? TextReference.Literal(finding.Message) : DescribeOutput(output.Name, finding.Message), finding.IsObstacle, finding.IsOfMapColorIdentification);
                 }
             }
         }
@@ -705,6 +708,17 @@ namespace PurplePen.ViewModels
             while (index < Tabs.Count && !Tabs[index].HasChoices)
                 ++index;
             return index;
+        }
+
+        /// <summary>
+        /// Lets the user identify the palette colors of the map, and checks the outputs again.
+        /// </summary>
+        [RelayCommand]
+        private async Task IdentifyMapColors()
+        {
+            if (IdentifyMapColorsAsync != null)
+                await IdentifyMapColorsAsync();
+            Update();
         }
 
         /// <summary>
