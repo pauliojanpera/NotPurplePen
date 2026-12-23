@@ -2087,6 +2087,19 @@ namespace PurplePen
             eventDB.ChangeEvent(e);
         }
 
+        // Set which IOF colors the palette colors of the map of the event are.
+        // eventDB: the event database.
+        // identification: the answers that the user has confirmed.
+        public static void ChangeMapColorIdentification(EventDB eventDB, MapColorIdentification identification)
+        {
+            Event e = eventDB.GetEvent();
+
+            e = (Event) e.Clone();
+            e.mapColorIdentification = identification;
+
+            eventDB.ChangeEvent(e);
+        }
+
         // Change the custom system text for the event.
         public static void ChangeCustomSymbolText(EventDB eventDB, Dictionary<string, List<SymbolText>> customSymbolText, Dictionary<string, bool> customSymbolKey)
         {

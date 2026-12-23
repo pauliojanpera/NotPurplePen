@@ -34,6 +34,9 @@ Python 3 with Pillow, git, the GitHub CLI signed in to the repository, and the .
   the collecting run to `experiment/collect-<name>`, on a commit whose `tests.yml` makes its tests collect, so it
   needs no write of the GitHub API. Its commits list the ten branches merged into the branch last, which the site
   shows with a trial build.
+- `map-color-suggestions/` prints which IOF colors the program suggests for the palette colors of map files, and counts
+  the suggestions from the symbols and from the names and those in which the two disagree (ticket 076). The resolution of
+  the ticket has the counts of the test maps.
 - `union-probe/` is the probe of tickets 032 to 034: it unites the outlines of the clipping objects of the palette
   cutters of a map with the geometric conversions of Skia, and checks each union with samples without antialiasing,
   and whether the even-odd rule fills the same samples as the nonzero rule (`all`, `unite`). It finds and reduces the

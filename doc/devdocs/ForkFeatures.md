@@ -94,6 +94,24 @@ The target folder is a path from the folder of the event file: `../Print/System`
 - **Text macros.** A title line, a secondary title line and a text line expand the text macros, as the other texts of a course do. The secondary title expands before it splits at its vertical bars, so a macro that expands to a vertical bar starts a new line.
 - **Split descriptions.** The command Split in the Item menu cuts a description above the selected control or leg. Each piece has its own place and its own number of columns, and the user moves each piece apart from the others. When the user sizes a piece, all the pieces get the same cell size. To delete a cutting line joins the piece below it to the piece above it. The event file keeps the pieces, and it keeps a description in one piece and one column as upstream keeps it.
 
+## The map color identification
+
+The command Map Color Identification in the Event menu asks which color of the IOF each palette color of the map is. An answer tells which color it is, and not how it is printed. So it does not change the views, the printing or the exports, and only the content of the maps in an SVG file has it. The command is not available when the background map is an image or a PDF file, because they have no palette colors.
+
+The dialog has a row for each palette color that a symbol definition of the map draws, from the top of the palette to the bottom. The palette colors of the templates that are maps have rows too, and palette colors with the same name and OCAD id have one row. A row shows the palette color, its name, the numbers of the symbols that it draws, the answer, and whether the answer is confirmed or only suggested.
+
+![The dialog on a sprint map. The user has confirmed some of the suggestions, made a blue an own color, and given the percentages of a black. An orange has no suggestion.](MapColorIdentification/dialog.png)
+
+- **The answer** is an IOF color, or an own color, which is no IOF color, for example a color of a logo. The list has the 25 IOF colors that the symbols of the present map specifications of the IOF use. For another percentage or mixture, the user gives the percentages of the nine base colors of the IOF. Several palette colors can be the same IOF color.
+- **The suggestion** comes from the first of these that gives one:
+  - the last answer that the user confirmed for a palette color with the same name and OCAD id in another palette;
+  - the symbols: the IOF color that most of the symbols of the palette color have, in the map specification of the IOF, for what the palette color draws in them: points, lines or areas. The specification is the one that fits the symbols of the map best, and the map standard of the event decides between those that fit equally. When the symbols give several colors equally, the name of the palette color decides. When the name tells a color that an earlier edition of the specification gave to a symbol, for example black 30 % for bare rock, this color counts too;
+  - the name of the palette color, which can be in English or in Finnish and can have a PMS number.
+- **To confirm.** Confirm Suggestions confirms all the suggestions, and the check box of a row confirms the suggestion of that row. An answer that the user selects is confirmed. OK saves the confirmed answers as one change that can be undone. It does not save a suggestion that is not confirmed.
+- **The event file** keeps the answers in the element `map-color-identification`, by the names and OCAD ids of the palette colors. So they go with the event to another computer, and upstream skips the element.
+- **The memory.** The answers are also in the file `MapColorIdentifications.json` beside the user settings file. When a map of an event has the same palette as a map that the user identified before, which is the same names, OCAD ids and color values, the event gets its answers confirmed as the map is opened, and the next save of the event writes them into the event file. The answers that the event has already stay. When the palette is not the same, the answers of the memory are suggestions.
+- **The colors of NotPurplePen** are not in the dialog. The purple of the courses is purple 100 %, also when it comes from the map, the black of the control descriptions is black 100 %, and the white of the white-outs is white. A color that the user gives to an object as a CMYK value is an own color.
+
 ## The color definitions
 
 The command Color Definitions in the Event menu shows the process colorants C, M, Y and K and the palette colors of the map, with their OCAD ids and CMYK values, and gives each a depth reduction method for the TIFF of the image export ([The image export](#the-image-export)) and for the screened view ([The screened view](#the-screened-view)):

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Drawing;
-using System.Linq;
 
 namespace PurplePen.MapModel
 {
@@ -41,8 +40,8 @@ namespace PurplePen.MapModel
     }
 
     // A colorant: a concrete colorant with which a coloring technique produces the colors. A print has a colorant
-    // separation of each colorant. The colorants of laser printing, of the display and of PMS printing always exist, and
-    // they are the same for all the maps. A map adds to them its spot colorants, the spot inks of the plates of plate
+    // separation of each colorant. The colorants of laser printing and of the display and the base colors of the IOF always
+    // exist, and they are the same for all the maps. A map adds to them its spot colorants, the spot inks of the plates of plate
     // printing. A colorant does not change after it is made, so that maps can share it. Its identity is the object: two
     // colorants with the same name are two colorants.
     public sealed class Colorant
@@ -63,11 +62,23 @@ namespace PurplePen.MapModel
         // The colorants of the display, in the order red, green, blue.
         public static readonly ReadOnlyCollection<Colorant> DisplayColorants = Array.AsReadOnly(new Colorant[] { Red, Green, Blue });
 
-        // The colorants of PMS printing: the PMS colors of the IOF, in the order of ISOM 2017, section 2.12.1. How they
-        // look in CMYK is a matter of the interpretation of the IOF colors, so they have no appearance.
-        public static readonly ReadOnlyCollection<Colorant> PmsColorants = Array.AsReadOnly(
-            new string[] { "Process black", "471", "136", "299", "361", "428", "Purple" }
-                .Select(name => new Colorant(name, null, null, ColoringTechnique.PmsPrinting)).ToArray());
+        // The base colors of the IOF, from which the IOF makes the colors of its maps, with the names that the IOF gives
+        // them. The first six are the printing colors of the traditional orienteering map (ISOM 2000, section 3.5.1), purple
+        // is the color of the course, and orange is an auxiliary color. They have no appearance, because a base color tells
+        // which color it is, and not with which values it is printed.
+        public static readonly Colorant IofBlack = MakeIofBaseColor("Black");
+        public static readonly Colorant IofBrown = MakeIofBaseColor("Brown");
+        public static readonly Colorant IofYellow = MakeIofBaseColor("Yellow");
+        public static readonly Colorant IofBlue = MakeIofBaseColor("Blue");
+        public static readonly Colorant IofGreen = MakeIofBaseColor("Green");
+        public static readonly Colorant IofGrey = MakeIofBaseColor("Grey");
+        public static readonly Colorant IofGreenForSkiO = MakeIofBaseColor("Green for Ski-O");
+        public static readonly Colorant IofPurple = MakeIofBaseColor("Purple");
+        public static readonly Colorant IofOrange = MakeIofBaseColor("Orange");
+
+        // The nine base colors of the IOF, in the order above.
+        public static readonly ReadOnlyCollection<Colorant> IofBaseColors = Array.AsReadOnly(new Colorant[] {
+            IofBlack, IofBrown, IofYellow, IofBlue, IofGreen, IofGrey, IofGreenForSkiO, IofPurple, IofOrange });
 
         private readonly string name;
         private readonly CmykColor appearance;
@@ -96,6 +107,13 @@ namespace PurplePen.MapModel
             depthReductionMethod = new Lazy<DepthReductionMethod>(() => MethodOfScreen(screen));
         }
 
+        // Make a base color of the IOF.
+        // name: the name that the IOF gives it.
+        private static Colorant MakeIofBaseColor(string name)
+        {
+            return new Colorant(name, null, null, ColoringTechnique.IofBaseColors);
+        }
+
         // The depth reduction method of a screen: an AM screen of its frequency and angle with the Euclidean spot function,
         // or null for no screen or a screen without a frequency.
         // screen: the screen, or null.
@@ -111,7 +129,7 @@ namespace PurplePen.MapModel
             get { return name; }
         }
 
-        // The CMYK value that shows the colorant at full tone, or null for a colorant of PMS printing.
+        // The CMYK value that shows the colorant at full tone, or null for a base color of the IOF.
         public CmykColor Appearance
         {
             get { return appearance; }
