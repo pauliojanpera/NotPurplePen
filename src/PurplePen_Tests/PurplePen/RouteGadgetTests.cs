@@ -255,8 +255,9 @@ namespace PurplePen.Tests
 
             controller.MapDisplay.SetCourse(controller.GetCourseLayout());
 
-            success = controller.ExportRouteGadget(xmlFileName, gifFileName, 2);
-            Assert.IsTrue(success);
+            ExportRouteGadget export = new ExportRouteGadget(ui.symbolDB, controller.GetEventDB(), controller, controller.MapDisplay);
+            export.ExportXml(xmlFileName, 2);
+            export.ExportGif(gifFileName);
 
             Dictionary<string, string> exceptions = ExportXmlVersion2.TestFileExceptionMap();
 
@@ -283,8 +284,9 @@ namespace PurplePen.Tests
 
             controller.MapDisplay.SetCourse(controller.GetCourseLayout());
 
-            success = controller.ExportRouteGadget(xmlFileName, gifFileName, 3);
-            Assert.IsTrue(success);
+            ExportRouteGadget export = new ExportRouteGadget(ui.symbolDB, controller.GetEventDB(), controller, controller.MapDisplay);
+            export.ExportXml(xmlFileName, 3);
+            export.ExportGif(gifFileName);
 
             Dictionary<string, string> exceptions = ExportXmlVersion3.TestFileExceptionMap();
 

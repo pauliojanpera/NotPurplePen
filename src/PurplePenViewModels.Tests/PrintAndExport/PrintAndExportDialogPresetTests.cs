@@ -310,11 +310,11 @@ namespace PurplePenViewModels.Tests
             string targetFolder = Path.Combine(Path.GetDirectoryName(openEvent.Folder)!, "Print", "System");
             BitmapCreationSettings images = new BitmapCreationSettings {
                 CourseIds = courses.CourseIds, VariationChoicesPerCourse = courses.VariationChoicesPerCourse, ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Jpeg, Dpi = 600,
-                Presentation = MapPresentation.PublishedImage, Quality = 95, fileDirectory = true, outputDirectory = targetFolder, filePrefix = "",
+                Presentation = MapPresentation.PublishedImage, Quality = 95, outputDirectory = targetFolder, filePrefix = "",
             };
             CoursePdfSettings pdf = new CoursePdfSettings {
                 CourseIds = courses.CourseIds, VariationChoicesPerCourse = courses.VariationChoicesPerCourse, Presentation = MapPresentation.PublishedPdf,
-                fileDirectory = true, outputDirectory = Path.Combine(targetFolder, "GRC"), filePrefix = "",
+                outputDirectory = Path.Combine(targetFolder, "GRC"), filePrefix = "",
             };
             Assert.That(settings, Is.EqualTo(new[] { SettingsDescription.Of(images), SettingsDescription.Of(pdf) }));
         }

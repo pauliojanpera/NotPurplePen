@@ -646,9 +646,6 @@ Paina OK ja yritä etsiä karttatiedoston kopio tietokoneeltasi.</value>
   <data name="GhostscriptNotInstalled" xml:space="preserve">
     <value>GPL Ghostscriptiä ei ole asennettu</value>
   </data>
-  <data name="CannotCreateSvgs" xml:space="preserve">
-    <value>SVG-tiedostoja ei voi luoda seuraavasta syystä:</value>
-  </data>
   <data name="DefaultPublishPath" xml:space="preserve">
     <value>../Tulostus/Järjestelmä</value>
   </data>

@@ -195,7 +195,6 @@ namespace PurplePenViewModels.Tests
                 ("AllCourses", !isChosen),
                 ("VariationChoicesPerCourse", choices?.Variations ?? new Dictionary<Id<Course>, VariationChoices>()),
                 ("Presentation", Presentation),
-                ("fileDirectory", !isChosen),
                 ("outputDirectory", choices?.Folder ?? openEvent.Folder),
                 ("filePrefix", isChosen ? FileNamePrefix : ""),
             })

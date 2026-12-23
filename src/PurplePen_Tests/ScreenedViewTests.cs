@@ -22,6 +22,7 @@ namespace PurplePen.Tests
     [TestClass]
     public class ScreenedViewTests: TestFixtureBase
     {
+        private TestUI ui;
         private Controller controller;
         private MapDisplay display;
         private RectangleF page;
@@ -31,7 +32,7 @@ namespace PurplePen.Tests
         [TestInitialize]
         public async Task Setup()
         {
-            TestUI ui = TestUI.Create();
+            ui = TestUI.Create();
             controller = ui.controller;
             Assert.IsTrue(await controller.LoadInitialFile(TestUtil.GetTestFile("bitmapcreate\\GRC.ppen"), true), ui.output.ToString());
             controller.SelectTab(1);
@@ -113,7 +114,7 @@ namespace PurplePen.Tests
             Directory.CreateDirectory(settings.outputDirectory);
             CreateTiffTests.ReadTiff tiff;
             try {
-                Assert.IsTrue(controller.CreateBitmapFiles(settings));
+                ui.MakeBitmapCreation(settings).CreateBitmaps();
                 tiff = CreateTiffTests.ReadTiff.Read(Directory.GetFiles(settings.outputDirectory).Single());
             }
             finally {

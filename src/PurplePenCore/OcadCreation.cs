@@ -248,8 +248,6 @@ namespace PurplePen
         }
 
         // Create all the OCAD files according to their creation settings. Throws exception on I/O error.
-        // The "mapDirectory" and "fileDirectory" fields are not used -- the "outputDirectory" MUST be
-        // set to the directory to use.
         public void CreateOcadFiles()
         {
             foreach (CourseDesignator courseDesignator in EnumerateCourseDesignators()) {

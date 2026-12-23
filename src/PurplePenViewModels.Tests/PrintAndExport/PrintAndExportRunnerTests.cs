@@ -42,8 +42,7 @@ namespace PurplePenViewModels.Tests
         [SetUp]
         public void Initialize()
         {
-            printing = new StandInPrinting(printUsingPdf: true);
-            runner = new PrintAndExportRunner(controller, new SymbolDB(Util.GetFileInAppDirectory("symbols.xml")), printing);
+            UsePrinting(printUsingPdf: true);
             openEvent.DeleteWrittenFiles();
             openEvent.RestartUserSettings();
             userInterface.Calls.Clear();
@@ -161,9 +160,11 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>An error of the printing comes back in the result, and the temporary PDF does not stay.</summary>
+        /// <param name="printUsingPdf">Whether the platform takes the pages as a PDF.</param>
         [Test]
-        public async Task ErrorOfThePrintingComesBackInTheResult()
+        public async Task ErrorOfThePrintingComesBackInTheResult([Values] bool printUsingPdf)
         {
+            UsePrinting(printUsingPdf);
             printing.Error = new IOException("no paper");
             string[] temporaryFolders = Directory.GetDirectories(Path.GetTempPath(), "NotPurplePen-*");
             PrintAndExportResult result = await runner.RunAsync(CreateRequest(PrintContent.Courses));
@@ -452,6 +453,14 @@ namespace PurplePenViewModels.Tests
         }
 
         // ===== Helpers =====
+
+        // Changes the printing of the platform to another stand-in.
+        // printUsingPdf: whether the platform takes the pages as a PDF.
+        private void UsePrinting(bool printUsingPdf)
+        {
+            printing = new StandInPrinting(printUsingPdf);
+            runner = new PrintAndExportRunner(controller, new SymbolDB(Util.GetFileInAppDirectory("symbols.xml")), printing);
+        }
 
         // Creates a request of the course Course 1 with the default settings of its route, and with an end product that the route can draw.
         // content: the content.

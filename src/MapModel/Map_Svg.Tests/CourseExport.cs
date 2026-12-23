@@ -123,11 +123,11 @@ namespace Map_Svg.Tests
                 courseIds = new Id<Course>[] { Id<Course>.None }.Concat(QueryEvent.SortedCourseIds(loadedEvent.Controller.GetEventDB(), true)).ToArray();
 
             CourseSvgSettings settings = new CourseSvgSettings {
-                mapDirectory = false, fileDirectory = false, outputDirectory = directory,
-                CourseIds = courseIds, AllCourses = false, ShowProgressDialog = false, Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = false, TurnsWidePage = turnsWidePage },
+                outputDirectory = directory, CourseIds = courseIds, AllCourses = false, ShowProgressDialog = false, Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = false, TurnsWidePage = turnsWidePage },
                 FileCreation = fileCreation, DrawAreaPatternsAndDashesAsSeparateShapes = drawAreaPatternsAndDashesAsSeparateShapes, Compress = compress,
             };
-            Assert.IsTrue(loadedEvent.Controller.CreateCourseSvgs(settings), "exports: " + string.Join(" ", loadedEvent.Messages));
+            Controller controller = loadedEvent.Controller;
+            new CourseSvg(controller.GetEventDB(), loadedEvent.SymbolDB, controller, controller.MapDisplay, settings, controller.GetCourseAppearance()).CreateSvgs();
             return settings;
         }
 

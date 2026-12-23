@@ -144,14 +144,6 @@ namespace PurplePen
             return CreateExecutor(request).FindExistingFiles();
         }
 
-        // What a request does to the pages, for the user to see before it runs.
-        // request: the request.
-        public RouteEffects FindEffects(PrintAndExportRequest request)
-        {
-            CreateExecutor(request, out PrintRoute route, out RouteSettings settings);
-            return route.FindEffects(settings, request.Presentation, DeviceProfiles.ReadTargetDevice());
-        }
-
         // The object that gives the RGB values of the colors in the output of a request, and in its print preview.
         // request: the request.
         public IColorConverter FindColorConverter(PrintAndExportRequest request)
