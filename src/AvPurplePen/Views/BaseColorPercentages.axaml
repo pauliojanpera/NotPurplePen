@@ -1,0 +1,38 @@
+<!--
+    BaseColorPercentages.axaml
+
+    The percentages of the base colors of the IOF in an IOF color that the user makes. The DataContext is a MapColorAnswerChoice.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PurplePen.ViewModels"
+             xmlns:views="using:AvPurplePen.Views"
+             xmlns:resx="using:AvPurplePen"
+             x:Class="AvPurplePen.Views.BaseColorPercentages"
+             x:DataType="vm:MapColorAnswerChoice">
+
+    <ItemsControl ItemsSource="{Binding Percentages}">
+        <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+                <UniformGrid Columns="{Binding $parent[views:BaseColorPercentages].Columns}" ColumnSpacing="16" RowSpacing="4"/>
+            </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:BaseColorPercentage">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="%" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                    <NumericUpDown DockPanel.Dock="Right"
+                                   Width="80"
+                                   Minimum="0" Maximum="100" Increment="5" FormatString="0"
+                                   Value="{Binding Percentage, Mode=TwoWay}"/>
+                    <TextBlock Text="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                               TextWrapping="Wrap"
+                               TextAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,8,0"/>
+                </DockPanel>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+</UserControl>

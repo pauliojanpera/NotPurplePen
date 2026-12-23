@@ -26,4 +26,9 @@ namespace PurplePen.MapModel
     // Color: the palette color.
     // Use: Points, Lines or Areas.
     public readonly record struct PaletteColorUse(SymColor Color, InkUse Use);
+
+    // One use of the ink of an IOF color, which can have a depth reduction method of its own (DepthReductionMethods).
+    // IofColor: the IOF color. Brown 100 % and brown 50 % are different inks.
+    // Use: Points, Lines or Areas.
+    public readonly record struct IofColorUse(IofColor IofColor, InkUse Use);
 }

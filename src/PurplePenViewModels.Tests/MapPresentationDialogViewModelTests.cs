@@ -85,7 +85,8 @@ namespace PurplePenViewModels.Tests
         {
             MapPresentation screened = MapPresentation.ScreenedLaserPrinting;
             MapPresentation withFineLines = screened with {
-                DepthReductionMethods = new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> { { InkUse.Lines, ThresholdMethod.AmScreen("Fine", 150, 45, SpotFunction.Euclidean) } }, null)
+                DepthReductionMethods = new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> { { InkUse.Lines, ThresholdMethod.AmScreen("Fine", 150, 45, SpotFunction.Euclidean) } }, null,
+                    new Dictionary<IofColorUse, DepthReductionMethod> { { new IofColorUse(IofColor.FromName("Brown 100%"), InkUse.Lines), ThresholdMethod.AmScreen("Finer", 200, 45, SpotFunction.Euclidean) } })
             };
             MapPresentationDialogViewModel dialog = Edit(screened);
 
@@ -103,7 +104,7 @@ namespace PurplePenViewModels.Tests
             Assert.That(dialog.EditDepthReductionMethodsCommand.CanExecute(null), Is.True);
             Assert.That(dialog.Presentation, Is.EqualTo(screened));
 
-            // Gives the lines a method in the dialog of the methods.
+            // Gives the lines a method, and those in brown 100 % one of their own, in the dialog of the methods.
             // isAccepted: whether the user accepts the dialog.
             async Task EditMethodsAsync(bool isAccepted)
             {
@@ -113,6 +114,11 @@ namespace PurplePenViewModels.Tests
                     DepthReductionMethodRow lines = methods.Rows[1];
                     lines.IsAmScreen = true;
                     (lines.Frequency, lines.Angle, lines.MethodName) = (150, 45, "Fine");
+                    methods.SelectedRow = lines;
+                    methods.AddIofColorCommand.Execute(null);
+                    IofColorMethodRow brownLines = methods.SelectedIofColor!;
+                    brownLines.Color.SelectedOption = brownLines.Color.Options.Single(option => option.Answer?.IofColor?.Name == "Brown 100%");
+                    (brownLines.Frequency, brownLines.MethodName) = (200, "Finer");
                     return Task.FromResult(isAccepted);
                 };
                 await dialog.EditDepthReductionMethodsCommand.ExecuteAsync(null);

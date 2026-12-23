@@ -81,7 +81,7 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>
         /// The user can give an own color its shade as an RGB value, which begins from the palette color as the map view shows it. A row
-        /// whose answer has a shade shows it.
+        /// whose answer has a shade shows it, also when the answer is a suggestion from the memory.
         /// </summary>
         [Test]
         public void OwnColorCanHaveAShade()
@@ -102,6 +102,10 @@ namespace PurplePenViewModels.Tests
             MapColorRow confirmed = again.Rows.Single();
             Assert.That((confirmed.HasOwnShade, confirmed.IsConfirmed, confirmed.OwnShade), Is.EqualTo((true, true, Color.FromArgb(26, 153, 51))));
             Assert.That(again.Identification.GetAnswer(contour), Is.EqualTo(row.Answer));
+
+            again.SetColors(new[] { new MapColorToIdentify(contour, Color.Orange, new[] { "101" }, new MapColorSuggestion(row.Answer!, MapColorSuggestionSource.Memory)) }, MapColorIdentification.None);
+            MapColorRow suggested = again.Rows.Single();
+            Assert.That((suggested.HasOwnShade, suggested.IsConfirmed, suggested.OwnShade), Is.EqualTo((true, false, Color.FromArgb(26, 153, 51))));
         }
 
         /// <summary>The button confirms the suggestions of all the rows, and is not available without a suggestion.</summary>
