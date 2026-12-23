@@ -36,7 +36,9 @@ namespace PurplePen.Graphics2D
         // The pdfImport is the file name of the PDF to import from, and pageImport is the page number (0-based) to import from that file.
         // partialSourcePageInInches is a rectangle in the coordinate space of the imported PDF page that specifies the portion of the page to import,
         // and destinationInInches is a rectangle in the coordinate space of the new PDF page that specifies where to place the imported portion.
-        IGraphicsTarget BeginCopiedPartialPage(string pdfImport, int pageImport, SizeF pageSizeInInches, RectangleF partialSourcePageInInches, RectangleF destinationInInches);
+        // With isTurned, the new page is that of the destination after a quarter turn clockwise, and pageSizeInInches is its size.
+        IGraphicsTarget BeginCopiedPartialPage(string pdfImport, int pageImport, SizeF pageSizeInInches, RectangleF partialSourcePageInInches, RectangleF destinationInInches,
+                                               bool isTurned = false);
 
         // Add a page whose only content is an image, from the top left corner of the page. Consecutive pages with the same image
         // share it in the file.

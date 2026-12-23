@@ -709,4 +709,28 @@ Paina OK ja yritä etsiä karttatiedoston kopio tietokoneeltasi.</value>
   <data name="SaveEndProductQuestion" xml:space="preserve">
     <value>Tallennetaanko lopputuotteen muutokset?</value>
   </data>
+  <data name="TiffHasOtherResolution" xml:space="preserve">
+    <value>Tulostusjono ottaa TIFFin, jossa on {3} × {4} näytettä tuumalle, ja kohdelaitteella {0} niitä on {1} × {2}.</value>
+  </data>
+  <data name="RouteTakesNoReducedEndProduct" xml:space="preserve">
+    <value>Ei ota lopputuotetta, jonka NotPurplePen rasteroi.</value>
+  </data>
+  <data name="RouteTakesOnlyReducedEndProduct" xml:space="preserve">
+    <value>Ottaa vain lopputuotteen, jonka NotPurplePen rasteroi.</value>
+  </data>
+  <data name="RouteTakesNoSpotColors" xml:space="preserve">
+    <value>Ei ota vielä spottivärejä.</value>
+  </data>
+  <data name="DestinationIsMissing" xml:space="preserve">
+    <value>Tässä versiossa ei ole kohdetta "{0}".</value>
+  </data>
+  <data name="EndProductIsMissing" xml:space="preserve">
+    <value>Lopputuotetta "{0}" ei ole.</value>
+  </data>
+  <data name="EndProductIsInPresets" xml:space="preserve">
+    <value>Lopputuotetta "{0}" ei voi poistaa, koska nämä tulostuksen ja viennin esiasetukset käyttävät sitä: {1}.</value>
+  </data>
+  <data name="PublishingPresetName" xml:space="preserve">
+    <value>Julkaisu</value>
+  </data>
 </root>

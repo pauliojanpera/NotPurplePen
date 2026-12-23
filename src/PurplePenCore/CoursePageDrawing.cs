@@ -45,12 +45,12 @@ namespace PurplePen
             }
             mapDisplay.SetPrintArea(null);
 
-            Matrix transform = Geometry.CreateInvertedRectangleTransform(page.mapRectangle, page.printRectangle);
+            Matrix transform = page.CreateMapToPageTransform();
             Matrix inverseTransform = transform.Clone();
             inverseTransform.Invert();
             float minResolution = Geometry.TransformDistance(100F / dpi, inverseTransform);
 
-            grTarget.PushClip(page.printRectangle);
+            grTarget.PushClip(page.PrintedRectangle);
             grTarget.PushTransform(transform);
             IVectorFileTarget vectorFileTarget = grTarget as IVectorFileTarget;
             if (vectorFileTarget != null)

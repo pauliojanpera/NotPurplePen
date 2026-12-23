@@ -11,14 +11,16 @@ namespace PurplePen
     public sealed class RasterPdfPrintTarget : IPrintingTarget
     {
         private readonly string pathName;
-        private readonly PageRasterizer rasterizer = new PageRasterizer();
+        private readonly PageRasterizer rasterizer;
         private IPdfDocumentWriter pdfWriter;
         private int pageCount;
 
         // pathName: the file.
-        public RasterPdfPrintTarget(string pathName)
+        // colorConverter: gives the RGB values of the colors.
+        public RasterPdfPrintTarget(string pathName, IColorConverter colorConverter)
         {
             this.pathName = pathName;
+            rasterizer = new PageRasterizer(colorConverter);
         }
 
         // Raised before each page is drawn, with the number of the page and the number of the pages. An exception ends the print.

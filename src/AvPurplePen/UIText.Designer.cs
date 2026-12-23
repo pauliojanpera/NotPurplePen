@@ -3409,24 +3409,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Select a folder for the SVG files.
-        /// </summary>
-        public static string CreateSvgCourses_folderBrowserDialog_Description {
-            get {
-                return ResourceManager.GetString("CreateSvgCourses_folderBrowserDialog_Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Special options.
-        /// </summary>
-        public static string CreateSvgCourses_specialOptionsGroupBox_Text {
-            get {
-                return ResourceManager.GetString("CreateSvgCourses_specialOptionsGroupBox_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Change text....
         /// </summary>
         public static string CustomSymbolText_buttonChangeText_Text {
@@ -6536,6 +6518,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Map exchanges on one map.
+        /// </summary>
+        public static string MapPresentationDialog_mapExchangesCheckBox_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_mapExchangesCheckBox_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Medium:.
         /// </summary>
         public static string MapPresentationDialog_mediumLabel_Text {
@@ -9087,42 +9078,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Turn a wide page to portrait.
-        /// </summary>
-        public static string PrintAndExport_autoRotateCheckBox {
-            get {
-                return ResourceManager.GetString("PrintAndExport_autoRotateCheckBox", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Each process colorant has one bit to a sample..
-        /// </summary>
-        public static string PrintAndExport_bitDepthInfo {
-            get {
-                return ResourceManager.GetString("PrintAndExport_bitDepthInfo", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The route gives the process colorants as they are..
-        /// </summary>
-        public static string PrintAndExport_cmykInfo {
-            get {
-                return ResourceManager.GetString("PrintAndExport_cmykInfo", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Color.
-        /// </summary>
-        public static string PrintAndExport_colorTab {
-            get {
-                return ResourceManager.GetString("PrintAndExport_colorTab", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Courses.
         /// </summary>
         public static string PrintAndExport_content_Courses {
@@ -9159,15 +9114,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Control descriptions on the map.
-        /// </summary>
-        public static string PrintAndExport_controlDescriptionsCheckBox {
-            get {
-                return ResourceManager.GetString("PrintAndExport_controlDescriptionsCheckBox", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to {0} copies.
         /// </summary>
         public static string PrintAndExport_copyCount {
@@ -9186,20 +9132,11 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Each page has the paper and the margins of the print area of its course..
+        ///   Looks up a localized string similar to Large print area cropped to one page.
         /// </summary>
-        public static string PrintAndExport_coursePaperInfo {
+        public static string PrintAndExport_croppedPrintArea {
             get {
-                return ResourceManager.GetString("PrintAndExport_coursePaperInfo", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Customize Appearance....
-        /// </summary>
-        public static string PrintAndExport_customizeAppearanceButton {
-            get {
-                return ResourceManager.GetString("PrintAndExport_customizeAppearanceButton", resourceCulture);
+                return ResourceManager.GetString("PrintAndExport_croppedPrintArea", resourceCulture);
             }
         }
         
@@ -9218,15 +9155,6 @@ namespace AvPurplePen {
         public static string PrintAndExport_deletePresetButton {
             get {
                 return ResourceManager.GetString("PrintAndExport_deletePresetButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Depth Reduction.
-        /// </summary>
-        public static string PrintAndExport_depthReductionTab {
-            get {
-                return ResourceManager.GetString("PrintAndExport_depthReductionTab", resourceCulture);
             }
         }
         
@@ -9330,6 +9258,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Large print area divided into pages.
+        /// </summary>
+        public static string PrintAndExport_dividedPrintArea {
+            get {
+                return ResourceManager.GetString("PrintAndExport_dividedPrintArea", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to NotPurplePen draws the pages.
         /// </summary>
         public static string PrintAndExport_effect_ApplicationDraws {
@@ -9344,6 +9281,15 @@ namespace AvPurplePen {
         public static string PrintAndExport_effect_Cmyk {
             get {
                 return ResourceManager.GetString("PrintAndExport_effect_Cmyk", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CMYK as it is, and RGB beside it.
+        /// </summary>
+        public static string PrintAndExport_effect_CmykAndRgb {
+            get {
+                return ResourceManager.GetString("PrintAndExport_effect_CmykAndRgb", resourceCulture);
             }
         }
         
@@ -9375,6 +9321,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to colors as in print, in RGB.
+        /// </summary>
+        public static string PrintAndExport_effect_PrintInRgb {
+            get {
+                return ResourceManager.GetString("PrintAndExport_effect_PrintInRgb", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The reader of the file draws the pages.
         /// </summary>
         public static string PrintAndExport_effect_ReaderDraws {
@@ -9389,15 +9344,6 @@ namespace AvPurplePen {
         public static string PrintAndExport_effect_Rgb {
             get {
                 return ResourceManager.GetString("PrintAndExport_effect_Rgb", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Colors of the event.
-        /// </summary>
-        public static string PrintAndExport_eventColorsGroup {
-            get {
-                return ResourceManager.GetString("PrintAndExport_eventColorsGroup", resourceCulture);
             }
         }
         
@@ -9483,24 +9429,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Images.
-        /// </summary>
-        public static string PrintAndExport_imageGroup {
-            get {
-                return ResourceManager.GetString("PrintAndExport_imageGroup", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Each image has the size of the print area of its course..
-        /// </summary>
-        public static string PrintAndExport_imagePageInfo {
-            get {
-                return ResourceManager.GetString("PrintAndExport_imagePageInfo", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Job.
         /// </summary>
         public static string PrintAndExport_jobTab {
@@ -9533,6 +9461,15 @@ namespace AvPurplePen {
         public static string PrintAndExport_mapFileInfo {
             get {
                 return ResourceManager.GetString("PrintAndExport_mapFileInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: {1}.
+        /// </summary>
+        public static string PrintAndExport_nameOf {
+            get {
+                return ResourceManager.GetString("PrintAndExport_nameOf", resourceCulture);
             }
         }
         
@@ -9582,15 +9519,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0}: {1}.
-        /// </summary>
-        public static string PrintAndExport_ofOutput {
-            get {
-                return ResourceManager.GetString("PrintAndExport_ofOutput", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to 1 copy.
         /// </summary>
         public static string PrintAndExport_oneCopy {
@@ -9609,29 +9537,11 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Overprint effect of the map:.
-        /// </summary>
-        public static string PrintAndExport_overprintEffectLabel {
-            get {
-                return ResourceManager.GetString("PrintAndExport_overprintEffectLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Files with pages.
         /// </summary>
         public static string PrintAndExport_pageFileGroup {
             get {
                 return ResourceManager.GetString("PrintAndExport_pageFileGroup", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to As the print area.
-        /// </summary>
-        public static string PrintAndExport_pageOfPrintArea {
-            get {
-                return ResourceManager.GetString("PrintAndExport_pageOfPrintArea", resourceCulture);
             }
         }
         
@@ -9645,29 +9555,20 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The pages have the colors of offset printing on coated paper (FOGRA51), in RGB..
+        ///   Looks up a localized string similar to End product.
         /// </summary>
-        public static string PrintAndExport_paperColorInfo {
+        public static string PrintAndExport_presentationGroup {
             get {
-                return ResourceManager.GetString("PrintAndExport_paperColorInfo", resourceCulture);
+                return ResourceManager.GetString("PrintAndExport_presentationGroup", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to As in print.
+        ///   Looks up a localized string similar to The map view shows the end product. Select and change it with End Product in the View menu..
         /// </summary>
-        public static string PrintAndExport_paperColors {
+        public static string PrintAndExport_presentationInfo {
             get {
-                return ResourceManager.GetString("PrintAndExport_paperColors", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Publishing.
-        /// </summary>
-        public static string PrintAndExport_preset_publish {
-            get {
-                return ResourceManager.GetString("PrintAndExport_preset_publish", resourceCulture);
+                return ResourceManager.GetString("PrintAndExport_presentationInfo", resourceCulture);
             }
         }
         
@@ -9983,6 +9884,15 @@ namespace AvPurplePen {
         public static string PrintAndExport_turnedPage {
             get {
                 return ResourceManager.GetString("PrintAndExport_turnedPage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The map view shows changes of the end product that are not saved. Save them before you save a preset..
+        /// </summary>
+        public static string PrintAndExport_unsavedPresentation {
+            get {
+                return ResourceManager.GetString("PrintAndExport_unsavedPresentation", resourceCulture);
             }
         }
         

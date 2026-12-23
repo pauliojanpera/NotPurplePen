@@ -2405,12 +2405,6 @@ Til å skrive ut konkuranskekart anbefales at løypene eksporteres til OCAD file
   <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
     <value>Lag S_VG-filer...</value>
   </data>
-  <data name="CreateSvgCourses_Text" xml:space="preserve">
-    <value>Lag SVG-filer</value>
-  </data>
-  <data name="CreateSvgCourses_specialOptionsGroupBox_Text" xml:space="preserve">
-    <value>Spesielle innstillingar</value>
-  </data>
   <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
     <value>Bilde i kartet:</value>
   </data>
@@ -2437,8 +2431,5 @@ Til å skrive ut konkuranskekart anbefales at løypene eksporteres til OCAD file
   </data>
   <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
     <value>Skriv innhaldet i karta inn i filene</value>
-  </data>
-  <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
-    <value>Vel mappe for SVG-filene</value>
   </data>
 </root>

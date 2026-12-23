@@ -25,14 +25,12 @@ namespace PurplePen
         None = 0,
         Selection = 1,                  // Some of the courses of the event.
         Variations = 2,                 // The variations of a course.
-        MapExchangesOnOneMap = 4,
-        WithoutBaseMap = 8,
-        WithoutControlDescriptions = 16,
-        AllControlsAtFirst = 32,        // The first selection for an event has all the controls too.
+        AllControlsAtFirst = 4,         // The first selection for an event has all the controls too.
     }
 
-    // The colors that a route gives to its destination.
-    public enum PageColors { Rgb, Cmyk }
+    // The colors that a route gives to its destination: RGB, the colors of a print in RGB, CMYK, or CMYK with the colors of the print in
+    // RGB beside it.
+    public enum PageColors { Rgb, PrintInRgb, Cmyk, CmykAndRgb }
 
     // What a route does to the pages, for the user to see before the request runs.
     public sealed class RouteEffects
@@ -75,6 +73,29 @@ namespace PurplePen
         public PrintHandoff Handoff { get; }
         public CourseChoices CourseChoices { get; private init; } = CourseChoices.Selection | CourseChoices.Variations;
 
+        // Does the route draw an end product? The others give the control descriptions, the punch cards or the data of the courses.
+        public bool DrawsPresentation {
+            get { return Content == PrintContent.Courses && Handoff != PrintHandoff.Data; }
+        }
+
+        // Tell why the route cannot draw an end product, or null when it can. A route that draws none takes the content with any.
+        // presentation: the end product.
+        public string DescribeObstacle(MapPresentation presentation)
+        {
+            if (!DrawsPresentation)
+                return null;
+
+            bool hasOwnDots = presentation.Rasterizer == PresentationRasterizer.NotPurplePen;
+            if (hasOwnDots != (Handoff == PrintHandoff.ReducedRaster))
+                return hasOwnDots ? MiscText.RouteTakesNoReducedEndProduct : MiscText.RouteTakesOnlyReducedEndProduct;
+            return (Handoff == PrintHandoff.Vector && presentation.Colorants == PresentationColorants.SpotColors) ? MiscText.RouteTakesNoSpotColors : null;
+        }
+
+        // Do the pages of the route have the paper of the print area? The page of an image is the print area itself.
+        public bool HasPaper {
+            get { return DestinationKind == PrintDestinationKind.Printer || Handoff == PrintHandoff.Vector; }
+        }
+
         // Can the pages of the route be drawn for the print preview?
         public bool HasPreview { get; private init; }
 
@@ -108,9 +129,8 @@ namespace PurplePen
         private static IEnumerable<RouteTemplate> CreatePrinterRoutes(string id, PrintFormat format, PrintHandoff handoff)
         {
             yield return new RouteTemplate(id, PrintContent.Courses, PrintDestinationKind.Printer, format, handoff,
-                controller => new RouteSettings { CropLargePrintArea = true, Copies = 1, PauseAfterCourse = false },
+                controller => new RouteSettings { Copies = 1, PauseAfterCourse = false },
                 context => new CoursePrintingExecutor(context)) {
-                CourseChoices = CourseChoices.Selection | CourseChoices.Variations | CourseChoices.MapExchangesOnOneMap,
                 HasPreview = true,
             };
             yield return new RouteTemplate(id, PrintContent.Descriptions, PrintDestinationKind.Printer, format, handoff,
@@ -128,15 +148,9 @@ namespace PurplePen
         // The routes that draw pages into files.
         private static IEnumerable<RouteTemplate> CreatePageFileRoutes()
         {
-            const CourseChoices drawingChoices = CourseChoices.Selection | CourseChoices.Variations | CourseChoices.MapExchangesOnOneMap | CourseChoices.WithoutBaseMap;
-
             yield return new RouteTemplate("pdf-file", PrintContent.Courses, PrintDestinationKind.File, PrintFormat.Pdf, PrintHandoff.Vector,
-                controller => new RouteSettings {
-                    ColorModel = ColorModel.CMYK, CropLargePrintArea = true,
-                    FileDivision = CoursePdfSettings.PdfFileCreation.FilePerCourse, FileNamePrefix = "", MapContent = true,
-                },
+                controller => new RouteSettings { FileDivision = CoursePdfSettings.PdfFileCreation.FilePerCourse, FileNamePrefix = "", MapContent = true },
                 context => new CoursePdfExecutor(context)) {
-                CourseChoices = drawingChoices | CourseChoices.WithoutControlDescriptions,
                 HasPreview = true,
             };
             yield return new RouteTemplate("pdf-file", PrintContent.Descriptions, PrintDestinationKind.File, PrintFormat.Pdf, PrintHandoff.Vector,
@@ -151,27 +165,20 @@ namespace PurplePen
             };
             yield return new RouteTemplate("svg-file", PrintContent.Courses, PrintDestinationKind.File, PrintFormat.Svg, PrintHandoff.Vector,
                 controller => new RouteSettings {
-                    ColorModel = ColorModel.CMYK, CropLargePrintArea = true,
                     FileDivision = CoursePdfSettings.PdfFileCreation.FilePerCourse, FileNamePrefix = "",
                     SvgBitmaps = SvgBitmapHandling.Embedded, SvgJpegQuality = 90, SvgIsCompressed = false,
                     SvgPatternsAsShapes = false, SvgUnionForm = false, MapContent = true,
                 },
-                context => new CourseSvgExecutor(context)) {
-                CourseChoices = drawingChoices | CourseChoices.WithoutControlDescriptions,
-            };
+                context => new CourseSvgExecutor(context));
             yield return new RouteTemplate("separated-tiff-file", PrintContent.Courses, PrintDestinationKind.File, PrintFormat.SeparatedTiff, PrintHandoff.ReducedRaster,
-                controller => new RouteSettings { AutoRotate = false, FileNamePrefix = "", PrefixIsEventFileName = false, WorldFile = false },
-                context => new CourseImageExecutor(context)) {
-                CourseChoices = drawingChoices,
-            };
+                controller => new RouteSettings { FileNamePrefix = "", PrefixIsEventFileName = false, WorldFile = false },
+                context => new CourseImageExecutor(context));
             yield return new RouteTemplate("image-file", PrintContent.Courses, PrintDestinationKind.File, PrintFormat.Image, PrintHandoff.Raster,
                 controller => new RouteSettings {
-                    AutoRotate = false, FileNamePrefix = "", PrefixIsEventFileName = false,
+                    FileNamePrefix = "", PrefixIsEventFileName = false,
                     ImageFormat = BitmapCreationSettings.BitmapKind.Png, ImageResolution = 200, ImageQuality = 80, WorldFile = false,
                 },
-                context => new CourseImageExecutor(context)) {
-                CourseChoices = drawingChoices,
-            };
+                context => new CourseImageExecutor(context));
         }
 
         // The routes that write the courses as data into files.
@@ -238,15 +245,6 @@ namespace PurplePen
             get { return Template.Id; }
         }
 
-        // The conversion of the colors in the print preview of the route, which is that of its output: in a PDF file that of the
-        // color model, which is RGB on a route that does not take one, and on a printer that of the paper.
-        // settings: the settings of the route.
-        public IColorConverter GetPreviewColorConverter(RouteSettings settings)
-        {
-            ColorModel colorModel = (Template.Format == PrintFormat.Pdf) ? settings.ColorModel ?? ColorModel.RGB : ColorModel.CMYK;
-            return colorModel.GetColorConverter();
-        }
-
         // Is this the route that a request names?
         // content: the content of the request.
         // destination: the identifier of its destination.
@@ -258,20 +256,29 @@ namespace PurplePen
 
         // What the route does to the pages.
         // settings: the settings of the route.
-        public RouteEffects FindEffects(RouteSettings settings)
+        // presentation: the end product, or null on a route that does not draw one.
+        // targetDevice: the target device, for which NotPurplePen reduces the depth of the colors.
+        public RouteEffects FindEffects(RouteSettings settings, MapPresentation presentation, DeviceProfile targetDevice)
         {
-            RouteEffects effects = new RouteEffects { Handoff = Template.Handoff };
-            if (Template.Format == PrintFormat.SeparatedTiff) {
-                effects.Colors = PageColors.Cmyk;
-                effects.SamplesPerInch = new SizeF(SeparatedTiffWriter.SamplesPerInchAcross, SeparatedTiffWriter.SamplesPerInchDown);
-            }
-            else if (Template.Format == PrintFormat.Pdf && settings.ColorModel == ColorModel.CMYK) {
-                effects.Colors = PageColors.Cmyk;
-            }
-
-            if (settings.ImageResolution is float resolution)
+            RouteEffects effects = new RouteEffects { Handoff = Template.Handoff, Colors = FindColors(presentation) };
+            if (Template.Handoff == PrintHandoff.ReducedRaster)
+                effects.SamplesPerInch = new SizeF(targetDevice.SamplesPerInchAcross, targetDevice.SamplesPerInchDown);
+            else if (settings.ImageResolution is float resolution)
                 effects.SamplesPerInch = new SizeF(resolution, resolution);
             return effects;
+        }
+
+        // The colors of the pages. The printer gets those of a print in RGB also of the content without an end product.
+        // presentation: the end product, or null.
+        private PageColors FindColors(MapPresentation presentation)
+        {
+            if (presentation == null)
+                return (Destination.Kind == PrintDestinationKind.Printer) ? PageColors.PrintInRgb : PageColors.Rgb;
+            if (presentation.Medium == PresentationMedium.Display)
+                return PageColors.Rgb;
+            if (presentation.Colorants == PresentationColorants.Rgb || Template.Handoff == PrintHandoff.Raster)
+                return PageColors.PrintInRgb;
+            return (Template.Format == PrintFormat.Svg) ? PageColors.CmykAndRgb : PageColors.Cmyk;
         }
     }
 }

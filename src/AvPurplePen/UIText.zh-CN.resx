@@ -3625,12 +3625,6 @@
   <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
     <value>创建SVG文件(_V)...</value>
   </data>
-  <data name="CreateSvgCourses_Text" xml:space="preserve">
-    <value>创建SVG文件</value>
-  </data>
-  <data name="CreateSvgCourses_specialOptionsGroupBox_Text" xml:space="preserve">
-    <value>特殊选项</value>
-  </data>
   <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
     <value>地图中的位图：</value>
   </data>
@@ -3657,8 +3651,5 @@
   </data>
   <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
     <value>将地图内容写入文件</value>
-  </data>
-  <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
-    <value>选择一个SVG文件的文件夹</value>
   </data>
 </root>

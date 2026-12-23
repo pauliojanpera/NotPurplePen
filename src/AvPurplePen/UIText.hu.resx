@@ -3498,12 +3498,6 @@ A versenytérképek nyomtatásához javasolt a pályákat OCAD formátumba expor
   <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
     <value>_SVG fájlok létrehozása...</value>
   </data>
-  <data name="CreateSvgCourses_Text" xml:space="preserve">
-    <value>SVG fájlok létrehozása</value>
-  </data>
-  <data name="CreateSvgCourses_specialOptionsGroupBox_Text" xml:space="preserve">
-    <value>Speciális beállítások</value>
-  </data>
   <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
     <value>Képek a térképen:</value>
   </data>
@@ -3530,8 +3524,5 @@ A versenytérképek nyomtatásához javasolt a pályákat OCAD formátumba expor
   </data>
   <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
     <value>A térképek tartalmának írása a fájlokba</value>
-  </data>
-  <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
-    <value>Válassza ki az SVG fájlok könyvtárát</value>
   </data>
 </root>

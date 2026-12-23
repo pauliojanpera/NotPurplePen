@@ -117,9 +117,9 @@ namespace PurplePen
         {
             List<Pair<string, IEnumerable<CourseDesignator>>> files = CourseOutputPages.GetFilesToCreate(
                 eventDB, settings.FileCreation, settings.CourseIds, settings.VariationChoicesPerCourse,
-                settings.PrintMapExchangesOnOneMap, settings.filePrefix, settings.outputDirectory, Extension);
+                settings.Presentation.HasMapExchangesOnOneMap, settings.filePrefix, settings.outputDirectory, Extension);
 
-            CoursePageLayout pageLayout = new CoursePageLayout(eventDB, symbolDB, controller, appearance, settings.Presentation.CropsLargePrintArea);
+            CoursePageLayout pageLayout = new CoursePageLayout(eventDB, symbolDB, controller, appearance, settings.Presentation);
             return (from file in files
                     select new Pair<string, List<CoursePage>>(file.First, pageLayout.LayoutPages(file.Second))).ToList();
         }
@@ -238,15 +238,14 @@ namespace PurplePen
             return partKey;
         }
 
-        // The size of a page's paper in millimetres, turned for a landscape page (F-4). Paper sizes are whole hundredths
+        // The size of a page's paper in millimetres, as the page is printed (F-4). Paper sizes are whole hundredths
         // of an inch, which are converted as such, so that A5, 583 by 827 hundredths, is 148.082 by 210.058 millimetres
         // and not those values with the error of inches held in single precision.
         // page: the page.
         private static SizeF PaperSize(CoursePage page)
         {
-            double width = Math.Round(page.paperSize.SizeInInches.Width * 100.0) * 254 / 1000;
-            double height = Math.Round(page.paperSize.SizeInInches.Height * 100.0) * 254 / 1000;
-            return page.landscape ? new SizeF((float)height, (float)width) : new SizeF((float)width, (float)height);
+            SizeF inches = page.PrintedSize.SizeInInches;
+            return new SizeF((float)(Math.Round(inches.Width * 100.0) * 254 / 1000), (float)(Math.Round(inches.Height * 100.0) * 254 / 1000));
         }
 
         // The transform from map coordinates to millimetres on a page's paper, with the y axis pointing down: PDF
@@ -254,7 +253,7 @@ namespace PurplePen
         // page: the page.
         private static Matrix MapToPage(CoursePage page)
         {
-            Matrix transform = Geometry.CreateInvertedRectangleTransform(page.mapRectangle, page.printRectangle);
+            Matrix transform = page.CreateMapToPageTransform();
             transform.Scale(MillimetresPerHundredthOfInch, MillimetresPerHundredthOfInch, MatrixOrder.Append);
             return transform;
         }

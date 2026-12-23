@@ -55,17 +55,13 @@ namespace PurplePen
         public bool HasBaseMap { get; init; } = true;
         public bool HasControlDescriptions { get; init; } = true;
 
+        // Are the parts of a course with map exchanges on one map in an export? The map view shows the part that the user selects.
+        public bool HasMapExchangesOnOneMap { get; init; }
+
         // The page: whether a print area larger than the page is cropped to it, or divided into pages, and whether a page that is
         // wider than it is tall is turned to portrait.
         public bool CropsLargePrintArea { get; init; } = true;
         public bool TurnsWidePage { get; init; }
-
-        // The end product of a file in a color model. A file in RGB shows the map as a display, and a file in CMYK as a print.
-        // colorModel: the color model.
-        public static MapPresentation OfColorModel(ColorModel colorModel)
-        {
-            return ((colorModel == ColorModel.CMYK) ? PublishedPdf : Display) with { Id = null };
-        }
 
         // Is a page turned a quarter turn clockwise to portrait?
         // page: the page.
@@ -77,6 +73,13 @@ namespace PurplePen
         [JsonIgnore]
         public string Key {
             get { return (Id != null) ? "application:" + Id : "user:" + Name; }
+        }
+
+        // The name, or the identifier, of the end product that has a key.
+        // key: the key, or null.
+        public static string NameOfKey(string key)
+        {
+            return key?.Substring(key.IndexOf(':') + 1) ?? "";
         }
 
         // Is there such a combination? A display shows RGB, NotPurplePen makes the dots of the process colorants only, and the methods

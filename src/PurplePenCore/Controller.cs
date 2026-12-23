@@ -791,53 +791,6 @@ namespace PurplePen
             return successXml && successGif;
         }
 
-        // Get the route gadget file names.
-        public void GetRouteGadgetFileNames(RouteGadgetCreationSettings settings, out string xmlFileName, out string gifFileName)
-        {
-            string outputDirectory;
-
-            // Process the fileDirectory and mapDirectory fields.
-            if (settings.fileDirectory) {
-                outputDirectory = Path.GetDirectoryName(FileName);
-            }
-            else if (settings.mapDirectory) {
-                outputDirectory = Path.GetDirectoryName(MapFileName);
-            }
-            else {
-                outputDirectory = settings.outputDirectory;
-            }
-
-            xmlFileName = Path.Combine(outputDirectory, settings.fileBaseName + ".xml");
-            gifFileName = Path.Combine(outputDirectory, settings.fileBaseName + ".gif");
-        }
-
-        // Get the list of files that will be overwritteing by creating RouteGadget files
-        public List<string> OverwritingRouteGadgetFiles(RouteGadgetCreationSettings settings)
-        {
-            string xmlFileName, gifFileName;
-
-            GetRouteGadgetFileNames(settings, out xmlFileName, out gifFileName);
-
-            List<string> overwrittenFiles = new List<string>();
-            if (File.Exists(xmlFileName))
-                overwrittenFiles.Add(xmlFileName);
-            if (File.Exists(gifFileName))
-                overwrittenFiles.Add(gifFileName);
-
-            return overwrittenFiles;
-        }
-
-
-        // Create the RouteGadgetFiles, given the settings.
-        public bool CreateRouteGadgetFiles(RouteGadgetCreationSettings settings)
-        {
-            string xmlFileName, gifFileName;
-
-            GetRouteGadgetFileNames(settings, out xmlFileName, out gifFileName);
-            return ExportRouteGadget(xmlFileName, gifFileName, settings.xmlVersion);
-        }
-
-
         // Get the list of tab names.
         public string[] GetTabNames()
         {
@@ -1311,57 +1264,6 @@ namespace PurplePen
         }
 
 
-        // Print to a printer, through the platform's printing support. The print function draws the document onto the
-        // IPrintingTarget passed to it and returns success or failure, e.g.
-        //     target => controller.PrintDescriptions(target, settings, paperSizeWithMargins)
-        // If documentPrinting.PrintUsingPdf is true, the rasters of the pages go into a temporary PDF file, which is then
-        // printed with documentPrinting.PrintPdfAsync and deleted. Otherwise, it is drawn onto documentPrinting.GetPrintingTarget.
-        // Returns success or failure; any errors are already reported to the user. Cancelling the print isn't a failure.
-        public async Task<bool> PrintToPrinterAsync(IDocumentPrinting documentPrinting, Func<IPrintingTarget, bool> print)
-        {
-            if (!documentPrinting.PrintUsingPdf) {
-                return print(documentPrinting.GetPrintingTarget());
-            }
-
-            string documentTitle = QueryEvent.GetEventTitle(eventDB, " ");
-
-            // The PDF goes into its own temporary directory, so it can be named after the document; the
-            // name of the file may be shown as the name of the print job.
-            string tempDirectory = Path.Combine(Path.GetTempPath(), "PurplePen-" + Guid.NewGuid().ToString("N"));
-            string fileName = Util.FilterInvalidPathChars(documentTitle).Trim();
-            if (fileName == "")
-                fileName = "PurplePen";
-            string pdfPath = Path.Combine(tempDirectory, fileName + ".pdf");
-
-            try {
-                if (!HandleExceptions(() => Directory.CreateDirectory(tempDirectory), MiscText.CannotPrint, documentTitle))
-                    return false;
-
-                if (!print(new RasterPdfPrintTarget(pdfPath)))
-                    return false;
-
-                try {
-                    await documentPrinting.PrintPdfAsync(pdfPath);
-                    return true;
-                }
-                catch (Exception e) {
-                    await ui.ErrorMessage(string.Format(MiscText.CannotPrint, documentTitle) + "\r\n\r\n" + e.Message);
-                    return false;
-                }
-            }
-            finally {
-                try {
-                    if (Directory.Exists(tempDirectory))
-                        Directory.Delete(tempDirectory, true);
-                }
-                catch (IOException) {
-                    // Leaving a temporary file behind is harmless.
-                }
-                catch (UnauthorizedAccessException) {
-                }
-            }
-        }
-
         // Print or print preview the descriptions. Returns success or failure; any errors are already reported to the user.
         public bool PrintDescriptions(IPrintingTarget printingTarget, DescriptionPrintSettings descriptionPrintSettings, PrintingPaperSizeWithMargins paperSizeWithMargins)
         {
@@ -1380,50 +1282,8 @@ namespace PurplePen
             return success;
         }
 
-        // Create a PDF for descriptions. Returns success or failure; any errors are already reported to the user.
-        public bool CreateDescriptionsPdf(DescriptionPrintSettings descriptionPrintSettings, PrintingPaperSizeWithMargins paperSizeWithMargins, string pathName)
-        {
-            string documentTitle = QueryEvent.GetEventTitle(eventDB, " ");
-
-            bool success = HandleExceptions(
-                delegate {
-                    DescriptionPrinting descriptionPrinter = new DescriptionPrinting(eventDB, symbolDB, descriptionPrintSettings);
-
-                    PdfPrintTarget pdfPrintTarget = new PdfPrintTarget(pathName, cmykMode: false);
-
-                    PrintManager printManager = new PrintManager(documentTitle, pdfPrintTarget, descriptionPrinter);
-                    printManager.SetDefaultPaperSize(paperSizeWithMargins);
-                    printManager.DoPrinting();
-                },
-                MiscText.CannotCreatePdfs);
-
-            return success;
-        }
-
-
         // Print or print preview punch cards. Returns success or failure; any errors are already reported to the user.
-        // punchcardFormat: the punch card layout to use, or null to use the event's. Lets a preview show a layout
-        // that hasn't been applied to the event yet.
-        public bool PrintPunches(IPrintingTarget printingTarget, CorePunchPrintSettings punchPrintSettings, PrintingPaperSizeWithMargins paperSizeWithMargins,
-                                 PunchcardFormat punchcardFormat = null)
-        {
-            string documentTitle = QueryEvent.GetEventTitle(eventDB, " ");
-
-            bool success = HandleExceptions(
-                delegate {
-                    PunchPrinting punchPrinter = new PunchPrinting(eventDB, punchPrintSettings, punchcardFormat);
-
-                    PrintManager printManager = new PrintManager(documentTitle, printingTarget, punchPrinter);
-                    printManager.SetDefaultPaperSize(paperSizeWithMargins);
-                    printManager.DoPrinting();
-                },
-                MiscText.CannotPrint, documentTitle);
-
-            return success;
-        }
-
-        // Create PDF for punch cards. Returns success or failure; any errors are already reported to the user.
-        public bool CreatePunchesPdf(CorePunchPrintSettings punchPrintSettings, PrintingPaperSizeWithMargins paperSizeWithMargins, string pathName)
+        public bool PrintPunches(IPrintingTarget printingTarget, CorePunchPrintSettings punchPrintSettings, PrintingPaperSizeWithMargins paperSizeWithMargins)
         {
             string documentTitle = QueryEvent.GetEventTitle(eventDB, " ");
 
@@ -1431,13 +1291,11 @@ namespace PurplePen
                 delegate {
                     PunchPrinting punchPrinter = new PunchPrinting(eventDB, punchPrintSettings);
 
-                    PdfPrintTarget pdfPrintTarget = new PdfPrintTarget(pathName, cmykMode: false);
-
-                    PrintManager printManager = new PrintManager(documentTitle, pdfPrintTarget, punchPrinter);
+                    PrintManager printManager = new PrintManager(documentTitle, printingTarget, punchPrinter);
                     printManager.SetDefaultPaperSize(paperSizeWithMargins);
                     printManager.DoPrinting();
                 },
-                MiscText.CannotCreatePdfs);
+                MiscText.CannotPrint, documentTitle);
 
             return success;
         }
@@ -1512,15 +1370,6 @@ namespace PurplePen
             return success;
         }
 
-        // Get the list of files that will be overwritteing by creating PDF files
-        public List<string> OverwritingPdfFiles(CoursePdfSettings coursePdfSettings)
-        {
-            SetOutputDirectory(coursePdfSettings);
-
-            CoursePdf coursePdf = new CoursePdf(eventDB, symbolDB, this, mapDisplay, coursePdfSettings, GetCourseAppearance());
-            return coursePdf.OverwrittenFiles();
-        }
-
         // Create SVG files of courses, one page to a file. Returns false if an error occurred, which it reports.
         public bool CreateCourseSvgs(CourseSvgSettings courseSvgSettings)
         {
@@ -1535,15 +1384,6 @@ namespace PurplePen
                 MiscText.CannotCreateSvgs);
 
             return success;
-        }
-
-        // Get the list of files that creating SVG files would overwrite.
-        public List<string> OverwritingSvgFiles(CourseSvgSettings courseSvgSettings)
-        {
-            SetOutputDirectory(courseSvgSettings);
-
-            CourseSvg courseSvg = new CourseSvg(eventDB, symbolDB, this, mapDisplay, courseSvgSettings, GetCourseAppearance());
-            return courseSvg.OverwrittenFiles();
         }
 
         // Set the outputDirectory field of CourseSvgSettings.
@@ -1570,18 +1410,6 @@ namespace PurplePen
             }
         }
 
-        // Set the outputDirectory field of ExportKmlSettings.
-        private void SetOutputDirectory(ExportKmlSettings creationSettings)
-        {
-            // Process the fileDirectory and mapDirectory fields.
-            if (creationSettings.fileDirectory) {
-                creationSettings.outputDirectory = Path.GetDirectoryName(FileName);
-            }
-            else if (creationSettings.mapDirectory) {
-                creationSettings.outputDirectory = Path.GetDirectoryName(MapFileName);
-            }
-        }
-
         // Set the outputDirectory field of BitmapCreationSettings.
         private void SetOutputDirectory(BitmapCreationSettings creationSettings)
         {
@@ -1594,7 +1422,7 @@ namespace PurplePen
             }
         }
 
-        // Set the outputDirectory field of OcadCreationSettings.
+        // Set the outputDirectory field of CoursePdfSettings.
         private void SetOutputDirectory(CoursePdfSettings coursePdfSettings)
         {
             // Process the fileDirectory and mapDirectory fields.
@@ -1642,15 +1470,6 @@ namespace PurplePen
             return success;
         }
 
-        // Any warnings other that overwriting for creating OCAD files.
-        public List<string> OcadFilesWarnings(OcadCreationSettings creationSettings)
-        {
-            SetOutputDirectory(creationSettings);
-
-            OcadCreation creation = new OcadCreation(symbolDB, eventDB, this, GetCourseAppearance(), creationSettings);
-            return creation.WarningMessages();
-        }
-
         // Get the list of files that will be overwritteing by creating OCAD files
         public List<string> OverwritingOcadFiles(OcadCreationSettings creationSettings)
         {
@@ -1658,42 +1477,6 @@ namespace PurplePen
 
             OcadCreation creation = new OcadCreation(symbolDB, eventDB, this, GetCourseAppearance(), creationSettings);
             return creation.OverwrittenFiles();
-        }
-
-        // Create KML files.
-        // Returns success or failure; any errors are already reported to the user.
-        // If mapDirectory or fileDirectory is set, the outputDirectory fields is filled in.
-        public bool CreateKmlFiles(ExportKmlSettings creationSettings)
-        {
-            SetOutputDirectory(creationSettings);
-
-            bool success = HandleExceptions(
-                delegate {
-                    string msg;
-                    if (!CanExportGpxOrKml(out msg)) {
-                        throw new Exception(msg);
-                    }
-
-                    ExportKml exportKml = new ExportKml(eventDB, creationSettings, mapDisplay.CoordinateMapper);
-                    exportKml.CreateKmlFiles();
-                },
-                MiscText.CannotCreateOcadFiles);
-
-            return success;
-        }
-
-        // Get the list of files that will be overwritteing by creating KML files
-        public List<string> OverwritingKmlFiles(ExportKmlSettings creationSettings)
-        {
-            string msg;
-            if (!CanExportGpxOrKml(out msg)) {
-                return new List<string>();
-            }
-
-            SetOutputDirectory(creationSettings);
-
-            ExportKml exportKml = new ExportKml(eventDB, creationSettings, mapDisplay.CoordinateMapper);
-            return exportKml.OverwrittenFiles();
         }
 
         // Create Bitmap files.
@@ -1711,15 +1494,6 @@ namespace PurplePen
                 MiscText.CannotCreateImageFiles);
 
             return success;
-        }
-
-        // Get the list of files that will be overwritteing by creating Bitmaps files
-        public List<string> OverwritingBitmapFiles(BitmapCreationSettings creationSettings)
-        {
-            SetOutputDirectory(creationSettings);
-
-            BitmapCreation creation = new BitmapCreation(eventDB, symbolDB, this, mapDisplay, creationSettings, GetCourseAppearance());
-            return creation.OverwrittenFiles();
         }
 
         // Should bitmap files enable world file.

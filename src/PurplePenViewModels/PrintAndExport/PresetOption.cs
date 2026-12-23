@@ -21,24 +21,20 @@ namespace PurplePen.ViewModels
         /// <param name="preset">The preset.</param>
         /// <param name="name">Its name.</param>
         /// <param name="nameOutputs">Names its outputs in one line, with the changes of the user.</param>
-        /// <param name="isAvailable">Whether its outputs have routes here.</param>
+        /// <param name="obstacle">Why its outputs cannot be made here, or null when they can.</param>
         /// <param name="isChanged">Tells whether the user has changed the preset and has not saved the changes.</param>
         /// <param name="isSelected">Tells whether the dialog has selected the preset.</param>
         /// <param name="select">Selects the preset.</param>
-        public PresetOption(PrintAndExportPreset preset, TextReference name, Func<TextReference> nameOutputs, bool isAvailable, Func<bool> isChanged, Func<bool> isSelected, Action select)
-            : base(name, null, isSelected, select)
+        public PresetOption(PrintAndExportPreset preset, TextReference name, Func<TextReference> nameOutputs, TextReference? obstacle, Func<bool> isChanged, Func<bool> isSelected, Action select)
+            : base(name, null, isSelected, select, obstacle)
         {
             Preset = preset;
-            IsAvailable = isAvailable;
             this.nameOutputs = nameOutputs;
             this.isChanged = isChanged;
         }
 
         /// <summary>The preset.</summary>
         public PrintAndExportPreset Preset { get; }
-
-        /// <summary>Whether the user can select the preset.</summary>
-        public bool IsAvailable { get; }
 
         /// <summary>Whether the user has changed the preset and has not saved the changes.</summary>
         public bool IsChanged => isChanged();

@@ -13,7 +13,8 @@ namespace PurplePen.ViewModels
         private PrintAndExportEventChoices? printAndExportEventChoices;
 
         /// <summary>
-        /// Shows the print and export dialog.
+        /// Shows the print and export dialog. The dialog End Product, when it is open, takes no changes meanwhile, so the end product that
+        /// the map view shows stays the one that goes out.
         /// </summary>
         /// <param name="start">The content and the destination with which the dialog opens, or null for the last ones of the user.</param>
         [RelayCommand]
@@ -25,12 +26,20 @@ namespace PurplePen.ViewModels
             if (printAndExportEventChoices?.BelongTo(eventDB) != true)
                 printAndExportEventChoices = new PrintAndExportEventChoices(eventDB);
 
-            await Services.DialogService.ShowDialogAsync(new PrintAndExportDialogViewModel(
-                controller, symbolDB, Services.DocumentPrinting, PrintAndExportMemory.ReadFrom(UserSettings.Current),
+            PrintAndExportDialogViewModel dialogViewModel = new PrintAndExportDialogViewModel(
+                controller, symbolDB, Services.DocumentPrinting, presentations, PrintAndExportMemory.ReadFrom(UserSettings.Current),
                 PrintAndExportPresets.ReadFrom(UserSettings.Current), printAndExportEventChoices, start) {
                 ConfirmMapAsync = () => CheckForNonRenderableObjects(false, true),
-                CustomizeAppearanceAsync = CustomizeCourseAppearance,
-            });
+            };
+            if (endProductDialog != null)
+                endProductDialog.IsBlocked = true;
+            try {
+                await Services.DialogService.ShowDialogAsync(dialogViewModel);
+            }
+            finally {
+                if (endProductDialog != null)
+                    endProductDialog.IsBlocked = false;
+            }
         }
     }
 }
