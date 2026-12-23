@@ -25,19 +25,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Build order: Innosetup must build after PurplePen and FontInstaller -->
-    <ProjectReference Include="..\PurplePen\PurplePen.csproj">
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-    </ProjectReference>
-    <ProjectReference Include="..\FontInstaller\FontInstaller.csproj">
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-    </ProjectReference>
-    <ProjectReference Include="..\Help\Help.csproj">
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-    </ProjectReference>
-  </ItemGroup>
-
-  <ItemGroup>
     <None Include="$(InnoProjectFile)" />
     <None Include="CodeDependencies.iss" />
     <None Include="compile-setup.bat" />

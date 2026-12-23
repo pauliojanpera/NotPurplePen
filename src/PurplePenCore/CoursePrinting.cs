@@ -60,6 +60,7 @@ namespace PurplePen
         private SymbolDB symbolDB;
         private MapDisplay mapDisplay;
         private CourseAppearance appearance;
+        private readonly CoursePageDrawing pageDrawing;
 
         // mapDisplay is a MapDisplay that contains the correct map. All other features of the map display need to be customized.
         public CoursePrinting(EventDB eventDB, SymbolDB symbolDB, Controller controller, MapDisplay mapDisplay, CoursePrintSettings coursePrintSettings, CourseAppearance appearance)
@@ -75,7 +76,7 @@ namespace PurplePen
             mapDisplay.MapIntensity = 1.0F;
             mapDisplay.AntiAlias = false;
             mapDisplay.Printing = true;
-            mapDisplay.ColorModel = coursePrintSettings.PrintingColorModel;
+            pageDrawing = new CoursePageDrawing(eventDB, symbolDB, mapDisplay, appearance, renderDescriptions: true);
         }
 
         // Layout all the pages, return the total number of pages.
@@ -105,28 +106,6 @@ namespace PurplePen
             return new PrintingPaperSize(landscape, paperSize);
         }
 
-#if !PORTING
-        // Need to implement the pausing functionality still, maybe. Not sure how this 
-        // integrates into IPrintable.
-
-        protected override bool PausePrintingAfterPage(int pageNumber, out string pauseMessage)
-        {
-            if (coursePrintSettings.PauseAfterCourseOrPart && pages[pageNumber].lastPageOfCourseOrPart && pageNumber + 1 < pages.Count) {
-                pauseMessage = PausePrintingMessage(pageNumber);
-                return true;
-            }
-            else {
-                pauseMessage = null;
-                return false;
-            }
-        }
-
-        private string PausePrintingMessage(int pageNumber)
-        {
-            return string.Format(MiscText.PausePrinting, pages[pageNumber].description, pages[pageNumber + 1].description);
-        }
-#endif
-
         // The core printing routine. The origin of the graphics is the upper-left of the margins,
         // in hundreths of an inch. The page is drawn directly onto grTarget; purple blending is
         // correct only if grTarget supports blending, so printing targets that don't (e.g., GDI+
@@ -135,46 +114,10 @@ namespace PurplePen
         {
             CoursePage page = pages[pageNumber - 1];
 
-            // Get the course view for the course we are printing.
-            CourseView courseView = CourseView.CreatePrintingCourseView(eventDB, page.courseDesignator);
-
-            // Get the correct purple color to print the course in.
-            short ocadId;
-            float purpleC, purpleM, purpleY, purpleK;
-            bool purpleOverprint;
-            FindPurple.GetPurpleColor(mapDisplay, appearance, out ocadId, out purpleC, out purpleM, out purpleY, out purpleK, out purpleOverprint);
-
-            // Create a course layout from the view.
-            CourseLayout layout = new CourseLayout();
-            layout.SetLayerColor(CourseLayer.Descriptions, NormalCourseAppearance.blackColorOcadId, NormalCourseAppearance.blackColorName, NormalCourseAppearance.blackColorC, NormalCourseAppearance.blackColorM, NormalCourseAppearance.blackColorY, NormalCourseAppearance.blackColorK, false);
-            layout.SetLayerColor(CourseLayer.MainCourse, ocadId, NormalCourseAppearance.courseColorName, purpleC, purpleM, purpleY, purpleK, purpleOverprint);
-            layout.SetLowerLayerColor(CourseLayer.MainCourse, NormalCourseAppearance.lowerPurpleOcadId, NormalCourseAppearance.lowerPurpleColorName, purpleC, purpleM, purpleY, purpleK, purpleOverprint);
-
-            CourseFormatter.FormatCourseToLayout(symbolDB, courseView, appearance, layout, CourseLayer.MainCourse);
-
-            // Set the course layout into the map display
-            mapDisplay.SetCourse(layout);
-            this.mapDisplay.SetPrintArea(null);
-
             // Collecting garbage should make out of memory less common.
             GC.Collect();
 
-            // Set the transform, and the clip.
-            Matrix transform = Geometry.CreateInvertedRectangleTransform(page.mapRectangle, page.printRectangle);
-            grTarget.PushClip(page.printRectangle);
-            grTarget.PushTransform(transform);
-
-            // Determine the resolution in map coordinates: one printer dot.
-            Matrix inverseTransform = transform.Clone();
-            inverseTransform.Invert();
-            float minResolutionPage = 100F / dpi;
-            float minResolutionMap = Geometry.TransformDistance(minResolutionPage, inverseTransform);
-
-            // And draw.
-            mapDisplay.Draw(grTarget, page.mapRectangle, minResolutionMap, null);
-
-            grTarget.PopTransform();
-            grTarget.PopClip();
+            pageDrawing.DrawPage(grTarget, page, dpi);
         }
 
         public void PrintingComplete()

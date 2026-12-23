@@ -49,11 +49,17 @@ namespace PurplePen.ViewModels
 
         /// <summary>The selected file-format combo item.</summary>
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsQualityEnabled), nameof(IsDpiEnabled))]
         private BitmapKindOption? selectedFileFormat;
 
         /// <summary>File name prefix.</summary>
         [ObservableProperty]
         private string filePrefix = "";
+
+        /// <summary>Whether the prefix is the name of the NotPurplePen file, in place of <see cref="FilePrefix"/>.</summary>
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsFilePrefixEnabled))]
+        private bool prefixIsEventFileName;
 
         /// <summary>Output folder (only meaningful when <see cref="UseOtherDirectory"/> is true).</summary>
         [ObservableProperty]
@@ -78,9 +84,13 @@ namespace PurplePen.ViewModels
         [ObservableProperty]
         private string dpiText = "200";
 
-        /// <summary>Selected color model — true for CMYK, false for RGB. Bound to the combo's SelectedIndex.</summary>
+        /// <summary>Whether a landscape image is turned to portrait.</summary>
         [ObservableProperty]
-        private int colorModelIndex; // 0 = RGB, 1 = CMYK
+        private bool autoRotate;
+
+        /// <summary>Compression quality, for the formats that have one.</summary>
+        [ObservableProperty]
+        private int quality = 80;
 
         /// <summary>Whether to write a world file alongside each image. Combo: 0 = No, 1 = Yes.</summary>
         [ObservableProperty]
@@ -94,6 +104,17 @@ namespace PurplePen.ViewModels
 
         /// <summary>True when the "Other folder" textbox + button should be visible.</summary>
         public bool IsOtherDirectoryVisible => UseOtherDirectory;
+
+        /// <summary>True for the formats that have a quality to choose; PNG and GIF have none.</summary>
+        public bool IsQualityEnabled =>
+            SelectedFileFormat?.Kind == BitmapCreationSettings.BitmapKind.Jpeg;
+
+        /// <summary>True for the formats whose resolution the user chooses; a TIFF has 1200 × 600 samples to an inch.</summary>
+        public bool IsDpiEnabled =>
+            SelectedFileFormat?.Kind != BitmapCreationSettings.BitmapKind.Tiff;
+
+        /// <summary>True when the user types the prefix.</summary>
+        public bool IsFilePrefixEnabled => !PrefixIsEventFileName;
 
         /// <summary>
         /// The bitmap file formats shown in the combo. Built per instance
@@ -112,6 +133,7 @@ namespace PurplePen.ViewModels
                 new BitmapKindOption("PNG",  BitmapCreationSettings.BitmapKind.Png),
                 new BitmapKindOption("JPEG", BitmapCreationSettings.BitmapKind.Jpeg),
                 new BitmapKindOption("GIF",  BitmapCreationSettings.BitmapKind.Gif),
+                new BitmapKindOption("TIFF (CMYK, 1 bit, 1200 × 600 ppi)", BitmapCreationSettings.BitmapKind.Tiff),
             };
             SelectedFileFormat = AvailableFileFormats[0];
         }
@@ -142,13 +164,15 @@ namespace PurplePen.ViewModels
                     AllCourses = allCourses,
                     ExportedBitmapKind = SelectedFileFormat?.Kind ?? BitmapCreationSettings.BitmapKind.Png,
                     Dpi = dpi,
-                    ColorModel = ColorModelIndex == 1 ? ColorModel.CMYK : ColorModel.RGB,
+                    AutoRotate = AutoRotate,
+                    Quality = Quality,
                     WorldFile = WorldFileIndex == 1,
                     DontPrintBaseMap = PrintBaseMapIndex == 1,
                     mapDirectory = UseMapDirectory,
                     fileDirectory = UseFileDirectory,
                     outputDirectory = OutputDirectory,
                     filePrefix = FilePrefix,
+                    PrefixIsEventFileName = PrefixIsEventFileName,
                     VariationChoicesPerCourse = VariationChoicesPerCourse,
                 };
             }
@@ -175,12 +199,14 @@ namespace PurplePen.ViewModels
                                      ?? AvailableFileFormats[0];
 
                 DpiText = value.Dpi.ToString(CultureInfo.CurrentCulture);
-                ColorModelIndex = value.ColorModel == ColorModel.CMYK ? 1 : 0;
+                AutoRotate = value.AutoRotate;
+                Quality = value.Quality;
                 WorldFileIndex = value.WorldFile ? 1 : 0;
                 PrintBaseMapIndex = value.DontPrintBaseMap ? 1 : 0;
 
                 OutputDirectory = value.outputDirectory ?? "";
                 FilePrefix = value.filePrefix ?? "";
+                PrefixIsEventFileName = value.PrefixIsEventFileName;
 
                 UseMapDirectory = value.mapDirectory;
                 UseFileDirectory = value.fileDirectory;

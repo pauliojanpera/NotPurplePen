@@ -124,9 +124,6 @@
   <data name="AboutForm_copyrightLabel_Text" xml:space="preserve">
     <value>Copyright © Peter Golde</value>
   </data>
-  <data name="AboutForm_freeLabel_Text" xml:space="preserve">
-    <value>NotPurplePen on vapaa ohjelma, jota saa kopioida ja jakaa.</value>
-  </data>
   <data name="AboutForm_disclaimerLabel_Text" xml:space="preserve">
     <value>TEKIJÄNOIKEUKSIEN OMISTAJAT JA AVUSTAJAT TARJOAVAT TÄMÄN OHJELMAN ”SELLAISENAAN” ILMAN MITÄÄN SUORIA TAI EPÄSUORIA TAKUITA MUKAAN LUKIEN, MUTTA EI RAJOITTUEN, KIISTETÄÄN EPÄSUORAT TAKUUT OHJELMAN KÄYTETTÄVYYDESTÄ KAUPALLISIIN TARKOITUKSIIN JA SOPIVUUDESTA JOHONKIN TIETTYYN TARKOITUKSEEN.</value>
   </data>
@@ -134,9 +131,6 @@
     <value>OK</value>
   </data>
   <data name="InitialScreen_okButton_Text" xml:space="preserve">
-    <value>OK</value>
-  </data>
-  <data name="LicenseForm_okButton_Text" xml:space="preserve">
     <value>OK</value>
   </data>
   <data name="MissingFonts_okButton_Text" xml:space="preserve">
@@ -147,9 +141,6 @@
   </data>
   <data name="AboutForm_creditsButton_Text" xml:space="preserve">
     <value>Tekijät</value>
-  </data>
-  <data name="AboutForm_licenseButton_Text" xml:space="preserve">
-    <value>Lisenssi</value>
   </data>
   <data name="AboutForm_Text" xml:space="preserve">
     <value>Tietoja ohjelmasta</value>
@@ -1210,6 +1201,30 @@
   <data name="PrintCourses_comboBoxColorModel_Items2" xml:space="preserve">
     <value>CMYK</value>
   </data>
+  <data name="CreateImageFiles_comboBoxPrintBaseMap_Items" xml:space="preserve">
+    <value>Rata ja kartta</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_comboBoxPrintBaseMap_Items" xml:space="preserve">
+    <value>Rata ja kartta</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreateImageFiles_comboBoxPrintBaseMap_Items1" xml:space="preserve">
+    <value>Vain rata</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_comboBoxPrintBaseMap_Items1" xml:space="preserve">
+    <value>Vain rata</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreateImageFiles_labelPrintBaseMap_Text" xml:space="preserve">
+    <value>Sisältö:</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
+  <data name="CreatePdfCourses_labelPrintBaseMap_Text" xml:space="preserve">
+    <value>Sisältö:</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
+  </data>
   <data name="CreateImageFiles_outputGroupBox_Text" xml:space="preserve">
     <value>Tuotos</value>
   </data>
@@ -1370,7 +1385,8 @@
     <value>Valitse kansio PDF-tiedostoille</value>
   </data>
   <data name="CreatePdfCourses_Text" xml:space="preserve">
-    <value>Tulosta radat</value>
+    <value>Luo PDF-tiedostoja</value>
+    <comment>translator=claude-opus-5-5; effort=max; date=2026-11-16</comment>
   </data>
   <data name="CreateRouteGadget_label1_Text" xml:space="preserve">
     <value>Syötä nimi (ilman .xml tai .gif -päätteitä) molemmille Reittihärveli-tiedostoille:</value>
@@ -1469,7 +1485,7 @@
     <value>Avaa olemassa oleva tapahtuma...</value>
   </data>
   <data name="InitialScreen_label1_Text" xml:space="preserve">
-    <value>NotPurplePen is free software and may be copied and shared. Development of NotPurplePen is supported only by your donations.</value>
+    <value>Development of NotPurplePen is supported only by your donations.</value>
   </data>
   <data name="InitialScreen_donationLink_Text" xml:space="preserve">
     <value>Make a donation</value>
@@ -1491,12 +1507,6 @@
   </data>
   <data name="LegAssignmentsDialog_Text" xml:space="preserve">
     <value>Osuusmäärittelyt</value>
-  </data>
-  <data name="LicenseForm_bsdLicenseLinkLabel_Text" xml:space="preserve">
-    <value>Ohjelman NotPurplePen lisenssi on BSD-tyylinen.</value>
-  </data>
-  <data name="LicenseForm_Text" xml:space="preserve">
-    <value>NotPurplePen lisenssi</value>
   </data>
   <data name="LinePropertiesDialog_buttonChangeColor_Text" xml:space="preserve">
     <value> Vaihda väri...</value>
@@ -1705,6 +1715,39 @@
   <data name="MainFrame_mapQualityMenu_Text" xml:space="preserve">
     <value>Kartan _laatu</value>
   </data>
+  <data name="MainFrame_paletteColorOrderMenu_Text" xml:space="preserve">
+    <value>Paletin värijärjestys</value>
+  </data>
+  <data name="MainFrame_screenedLaserPrintingMenu_Text" xml:space="preserve">
+    <value>Typistetty lasertulostus</value>
+  </data>
+  <data name="MainFrame_platePrintingMenu_Text" xml:space="preserve">
+    <value>Levypaino</value>
+  </data>
+  <data name="MainFrame_colorantsMenu_Text" xml:space="preserve">
+    <value>Väriaineet</value>
+  </data>
+  <data name="MainFrame_cyanColorantMenu_Text" xml:space="preserve">
+    <value>Syaani</value>
+  </data>
+  <data name="MainFrame_magentaColorantMenu_Text" xml:space="preserve">
+    <value>Magenta</value>
+  </data>
+  <data name="MainFrame_yellowColorantMenu_Text" xml:space="preserve">
+    <value>Keltainen</value>
+  </data>
+  <data name="MainFrame_blackColorantMenu_Text" xml:space="preserve">
+    <value>Musta</value>
+  </data>
+  <data name="MainFrame_redColorantMenu_Text" xml:space="preserve">
+    <value>Punainen</value>
+  </data>
+  <data name="MainFrame_greenColorantMenu_Text" xml:space="preserve">
+    <value>Vihreä</value>
+  </data>
+  <data name="MainFrame_blueColorantMenu_Text" xml:space="preserve">
+    <value>Sininen</value>
+  </data>
   <data name="MainFrame_showPrintAreaMenu_Text" xml:space="preserve">
     <value>Nä_ytä tulostusalue</value>
   </data>
@@ -1755,6 +1798,9 @@
   </data>
   <data name="MainFrame_addTextLineMenu_Text" xml:space="preserve">
     <value>_Tekstirivi...</value>
+  </data>
+  <data name="MainFrame_splitMenu_Text" xml:space="preserve">
+    <value>Halkai_se</value>
   </data>
   <data name="MainFrame_addMapIssueMenu_Text" xml:space="preserve">
     <value>Aikalähtö</value>
@@ -3628,5 +3674,581 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="NewEventWizard_finishButton_Text" xml:space="preserve">
     <value>_Maali</value>
+  </data>
+  <data name="MainFrame_createSvgFilesMenu_Text" xml:space="preserve">
+    <value>Lu_o SVG-tiedostoja...</value>
+  </data>
+  <data name="CreateSvgCourses_Text" xml:space="preserve">
+    <value>Luo SVG-tiedostoja</value>
+  </data>
+  <data name="CreateSvgCourses_specialOptionsGroupBox_Text" xml:space="preserve">
+    <value>Erityisasetukset</value>
+  </data>
+  <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
+    <value>Kartan kuvat:</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items" xml:space="preserve">
+    <value>Upota jokaiseen tiedostoon</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items1" xml:space="preserve">
+    <value>Tallenna jokaisen tiedoston viereen</value>
+  </data>
+  <data name="CreateSvgCourses_comboBoxBitmaps_Items2" xml:space="preserve">
+    <value>Jätä pois</value>
+  </data>
+  <data name="CreateSvgCourses_jpegQualityLabel_Text" xml:space="preserve">
+    <value>JPEG-laatu:</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxCompress_Text" xml:space="preserve">
+    <value>Pakkaa tiedostot (.svgz)</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text" xml:space="preserve">
+    <value>Piirrä alueiden kuviot ja katkoviivat erillisinä muotoina</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
+    <value>Kirjoita unionimuoto läpinäkyvyyden litistystä varten</value>
+  </data>
+  <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
+    <value>Kirjoita karttojen sisältö tiedostoihin</value>
+  </data>
+  <data name="CreateSvgCourses_folderBrowserDialog_Description" xml:space="preserve">
+    <value>Valitse kansio SVG-tiedostoille</value>
+  </data>
+  <data name="MainFrame_publishCoursesMenu_Text" xml:space="preserve">
+    <value>Julkaise ratoja...</value>
+  </data>
+  <data name="MainFrame_publishCoursesToolStripButton_ToolTipText" xml:space="preserve">
+    <value>Julkaise ratoja</value>
+  </data>
+  <data name="CreateImageFiles_prefixIsEventFileName_Text" xml:space="preserve">
+    <value>NotPurplePen-tiedoston nimi</value>
+  </data>
+  <data name="MainFrame_settingsMenu_Text" xml:space="preserve">
+    <value>As_etukset...</value>
+  </data>
+  <data name="NewEventSettings_descriptionLanguageLabel_Text" xml:space="preserve">
+    <value>Sanallisten rastinmääritteiden kieli:</value>
+  </data>
+  <data name="SettingsDialog_newEventsSection_Text" xml:space="preserve">
+    <value>Uudet tapahtumat</value>
+  </data>
+  <data name="SettingsDialog_targetDeviceSection_Text" xml:space="preserve">
+    <value>Kohdelaite</value>
+  </data>
+  <data name="TargetDeviceSettings_deviceLabel_Text" xml:space="preserve">
+    <value>Tulostin, jonka bitit näkymä näyttää valinnalla Typistetty lasertulostus:</value>
+  </data>
+  <data name="TargetDeviceSettings_addButton_Text" xml:space="preserve">
+    <value>Uusi</value>
+  </data>
+  <data name="TargetDeviceSettings_removeButton_Text" xml:space="preserve">
+    <value>Poista</value>
+  </data>
+  <data name="TargetDeviceSettings_nameLabel_Text" xml:space="preserve">
+    <value>Nimi:</value>
+  </data>
+  <data name="TargetDeviceSettings_resolutionLabel_Text" xml:space="preserve">
+    <value>Tarkkuus (näytettä/tuuma):</value>
+  </data>
+  <data name="SettingsDialog_Title" xml:space="preserve">
+    <value>Asetukset</value>
+  </data>
+  <data name="MainFrame_colorDefinitionsMenu_Text" xml:space="preserve">
+    <value>_Värimäärittelyt...</value>
+  </data>
+  <data name="ColorDefinitionsDialog_Text" xml:space="preserve">
+    <value>Värimäärittelyt</value>
+  </data>
+  <data name="ColorDefinitionsDialog_colorsLabel_Text" xml:space="preserve">
+    <value>Prosessivärit ja kartan palettivärit:</value>
+  </data>
+  <data name="ColorDefinitionsDialog_processColorantTag_Text" xml:space="preserve">
+    <value>prosessiväri</value>
+  </data>
+  <data name="ColorDefinitionsDialog_methodLabel_Text" xml:space="preserve">
+    <value>TIFF-viennin typistysmenetelmä:</value>
+  </data>
+  <data name="ColorDefinitionsDialog_noMethodRadio_Text" xml:space="preserve">
+    <value>Ei omaa menetelmää</value>
+  </data>
+  <data name="ColorDefinitionsDialog_noMethodHint_Text" xml:space="preserve">
+    <value>Palettiväri ilman menetelmää käyttää väriaineidensa menetelmiä, ja prosessiväri ilman menetelmää viennin oletusta.</value>
+  </data>
+  <data name="ColorDefinitionsDialog_amScreenRadio_Text" xml:space="preserve">
+    <value>AM-rasteri</value>
+  </data>
+  <data name="ColorDefinitionsDialog_frequencyLabel_Text" xml:space="preserve">
+    <value>Taajuus (linjaa/tuuma):</value>
+  </data>
+  <data name="ColorDefinitionsDialog_angleLabel_Text" xml:space="preserve">
+    <value>Kulma (astetta):</value>
+  </data>
+  <data name="ColorDefinitionsDialog_spotFunctionLabel_Text" xml:space="preserve">
+    <value>Pistefunktio: euklidinen</value>
+  </data>
+  <data name="ColorDefinitionsDialog_thresholdArrayRadio_Text" xml:space="preserve">
+    <value>Kynnystaulukko</value>
+  </data>
+  <data name="ColorDefinitionsDialog_loadArrayButton_Text" xml:space="preserve">
+    <value>Lue kuvasta...</value>
+  </data>
+  <data name="ColorDefinitionsDialog_arraySizeLabel_Text" xml:space="preserve">
+    <value>Koko (pikseliä):</value>
+  </data>
+  <data name="ColorDefinitionsDialog_nameLabel_Text" xml:space="preserve">
+    <value>Menetelmän nimi:</value>
+  </data>
+  <data name="MainFrame_printAndExportMenu_Text" xml:space="preserve">
+    <value>Tulosta _ja vie...</value>
+  </data>
+  <data name="PrintAndExport_Text" xml:space="preserve">
+    <value>Tulosta ja vie</value>
+  </data>
+  <data name="PrintAndExport_contentTab" xml:space="preserve">
+    <value>Mitä</value>
+  </data>
+  <data name="PrintAndExport_destinationTab" xml:space="preserve">
+    <value>Kohde</value>
+  </data>
+  <data name="PrintAndExport_routeTab" xml:space="preserve">
+    <value>Reitti</value>
+  </data>
+  <data name="PrintAndExport_colorTab" xml:space="preserve">
+    <value>Väri</value>
+  </data>
+  <data name="PrintAndExport_depthReductionTab" xml:space="preserve">
+    <value>Typistys</value>
+  </data>
+  <data name="PrintAndExport_pageTab" xml:space="preserve">
+    <value>Sivu</value>
+  </data>
+  <data name="PrintAndExport_jobTab" xml:space="preserve">
+    <value>Työ</value>
+  </data>
+  <data name="PrintAndExport_filesTab" xml:space="preserve">
+    <value>Tiedostot</value>
+  </data>
+  <data name="PrintAndExport_formatTab" xml:space="preserve">
+    <value>Muoto</value>
+  </data>
+  <data name="PrintAndExport_unseenChange" xml:space="preserve">
+    <value>Toisen välilehden valinta muutti tätä välilehteä.</value>
+  </data>
+  <data name="PrintAndExport_content_Courses" xml:space="preserve">
+    <value>Radat</value>
+  </data>
+  <data name="PrintAndExport_content_Descriptions" xml:space="preserve">
+    <value>Rastinmääritteet</value>
+  </data>
+  <data name="PrintAndExport_content_PunchCards" xml:space="preserve">
+    <value>Leimauskuviot</value>
+  </data>
+  <data name="PrintAndExport_oneCourse" xml:space="preserve">
+    <value>1 rata</value>
+  </data>
+  <data name="PrintAndExport_courseCount" xml:space="preserve">
+    <value>{0} rataa</value>
+  </data>
+  <data name="PrintAndExport_wholeEvent" xml:space="preserve">
+    <value>Koko tapahtuma</value>
+  </data>
+  <data name="PrintAndExport_wholeEventInfo" xml:space="preserve">
+    <value>Tiedostoissa ovat kaikki tapahtuman radat.</value>
+  </data>
+  <data name="PrintAndExport_controlDescriptionsCheckBox" xml:space="preserve">
+    <value>Rastinmääritteet kartalla</value>
+  </data>
+  <data name="PrintAndExport_printerGroup" xml:space="preserve">
+    <value>Tulostin</value>
+  </data>
+  <data name="PrintAndExport_pageFileGroup" xml:space="preserve">
+    <value>Tiedostot, joissa on sivuja</value>
+  </data>
+  <data name="PrintAndExport_dataFileGroup" xml:space="preserve">
+    <value>Tiedostot, joissa on ratadataa</value>
+  </data>
+  <data name="PrintAndExport_destination_Printer" xml:space="preserve">
+    <value>Käyttöjärjestelmän tulostin</value>
+  </data>
+  <data name="PrintAndExport_destination_Pdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="PrintAndExport_destination_Svg" xml:space="preserve">
+    <value>SVG</value>
+  </data>
+  <data name="PrintAndExport_destination_SeparatedTiff" xml:space="preserve">
+    <value>Typistetty TIFF (CMYK, 1 bitti)</value>
+  </data>
+  <data name="PrintAndExport_destination_Image" xml:space="preserve">
+    <value>Kuva (PNG, JPEG, GIF)</value>
+  </data>
+  <data name="PrintAndExport_destination_MapFile" xml:space="preserve">
+    <value>OCAD tai OpenOrienteering Mapper</value>
+  </data>
+  <data name="PrintAndExport_destination_IofXml" xml:space="preserve">
+    <value>IOF XML</value>
+  </data>
+  <data name="PrintAndExport_destination_Gpx" xml:space="preserve">
+    <value>GPX</value>
+  </data>
+  <data name="PrintAndExport_destination_Kml" xml:space="preserve">
+    <value>KML</value>
+  </data>
+  <data name="PrintAndExport_destination_RouteGadget" xml:space="preserve">
+    <value>Reittihärveli</value>
+  </data>
+  <data name="PrintAndExport_asksPrinterLater" xml:space="preserve">
+    <value>Käyttöjärjestelmä kysyy tulostimen ja sen asetukset, kun tulostat.</value>
+  </data>
+  <data name="PrintAndExport_route_SystemRaster_Name" xml:space="preserve">
+    <value>Rasteri tulostimen ajurille</value>
+  </data>
+  <data name="PrintAndExport_route_SystemRaster_Description" xml:space="preserve">
+    <value>NotPurplePen piirtää sivut, ja tulostimen ajuri muuntaa ne tulostimelle.</value>
+  </data>
+  <data name="PrintAndExport_route_PdfFile_Name" xml:space="preserve">
+    <value>PDF-tiedosto</value>
+  </data>
+  <data name="PrintAndExport_route_PdfFile_Description" xml:space="preserve">
+    <value>Sivut ovat vektoreita, jotka tiedoston lukija piirtää.</value>
+  </data>
+  <data name="PrintAndExport_route_SvgFile_Name" xml:space="preserve">
+    <value>SVG-tiedosto</value>
+  </data>
+  <data name="PrintAndExport_route_SvgFile_Description" xml:space="preserve">
+    <value>Sivut ovat vektoreita, jotka tiedoston lukija piirtää.</value>
+  </data>
+  <data name="PrintAndExport_route_SeparatedTiffFile_Name" xml:space="preserve">
+    <value>Väriaineiden separaatioiden TIFF</value>
+  </data>
+  <data name="PrintAndExport_route_SeparatedTiffFile_Description" xml:space="preserve">
+    <value>NotPurplePen piirtää kunkin radan tulostusalueen prosessiväreiksi ja typistää ne yhteen bittiin. Tulostusjono ottaa tiedoston sellaisenaan.</value>
+  </data>
+  <data name="PrintAndExport_route_ImageFile_Name" xml:space="preserve">
+    <value>Kuvatiedosto</value>
+  </data>
+  <data name="PrintAndExport_route_ImageFile_Description" xml:space="preserve">
+    <value>NotPurplePen piirtää kunkin radan tulostusalueen kuvaksi.</value>
+  </data>
+  <data name="PrintAndExport_route_MapFile_Name" xml:space="preserve">
+    <value>Karttatiedosto</value>
+  </data>
+  <data name="PrintAndExport_route_MapFile_Description" xml:space="preserve">
+    <value>Radat ovat kartan kohteita OCADille tai OpenOrienteering Mapperille.</value>
+  </data>
+  <data name="PrintAndExport_route_IofXmlFile_Name" xml:space="preserve">
+    <value>IOF XML -tiedosto</value>
+  </data>
+  <data name="PrintAndExport_route_IofXmlFile_Description" xml:space="preserve">
+    <value>Rastit ja radat tapahtuman ohjelmille Kansainvälisen suunnistusliiton muodossa.</value>
+  </data>
+  <data name="PrintAndExport_route_GpxFile_Name" xml:space="preserve">
+    <value>GPX-tiedosto</value>
+  </data>
+  <data name="PrintAndExport_route_GpxFile_Description" xml:space="preserve">
+    <value>Rastit ovat reittipisteitä GPS-laitteelle tai puhelimelle.</value>
+  </data>
+  <data name="PrintAndExport_route_KmlFile_Name" xml:space="preserve">
+    <value>KML-tiedosto</value>
+  </data>
+  <data name="PrintAndExport_route_KmlFile_Description" xml:space="preserve">
+    <value>Rastit ja radat karttaohjelmalle, kuten Google Earthille.</value>
+  </data>
+  <data name="PrintAndExport_route_RouteGadgetFiles_Name" xml:space="preserve">
+    <value>Reittihärvelin tiedostot</value>
+  </data>
+  <data name="PrintAndExport_route_RouteGadgetFiles_Description" xml:space="preserve">
+    <value>Kartan kuva (.gif) ja radat IOF XML:nä (.xml) samalla nimellä.</value>
+  </data>
+  <data name="PrintAndExport_cmykInfo" xml:space="preserve">
+    <value>Reitti antaa prosessivärit sellaisinaan.</value>
+  </data>
+  <data name="PrintAndExport_paperColors" xml:space="preserve">
+    <value>Painetun näköinen</value>
+  </data>
+  <data name="PrintAndExport_paperColorInfo" xml:space="preserve">
+    <value>Sivuilla on päällystetyn paperin offsetpainon värit (FOGRA51) RGB:nä.</value>
+  </data>
+  <data name="PrintAndExport_eventColorsGroup" xml:space="preserve">
+    <value>Tapahtuman värit</value>
+  </data>
+  <data name="PrintAndExport_overprintEffectLabel" xml:space="preserve">
+    <value>Kartan päällepainatus:</value>
+  </data>
+  <data name="PrintAndExport_methodsApply" xml:space="preserve">
+    <value>Tapahtuman typistysmenetelmät vaikuttavat tällä reitillä.</value>
+  </data>
+  <data name="PrintAndExport_methodsDoNotApply" xml:space="preserve">
+    <value>Tapahtuman typistysmenetelmät eivät vaikuta tällä reitillä.</value>
+  </data>
+  <data name="PrintAndExport_customizeAppearanceButton" xml:space="preserve">
+    <value>Muokkaa ulkoasua...</value>
+  </data>
+  <data name="PrintAndExport_defineColorsButton" xml:space="preserve">
+    <value>Värimäärittelyt...</value>
+  </data>
+  <data name="PrintAndExport_samples" xml:space="preserve">
+    <value>{0} × {1} näytettä tuumalle</value>
+  </data>
+  <data name="PrintAndExport_bitDepthInfo" xml:space="preserve">
+    <value>Jokaisella prosessivärillä on yksi bitti näytettä kohti.</value>
+  </data>
+  <data name="PrintAndExport_colorsWithMethod" xml:space="preserve">
+    <value>Tapahtuma antaa menetelmän näille väreille: {0}. Muilla väreillä on viennin oletusmenetelmä.</value>
+  </data>
+  <data name="PrintAndExport_noColorsWithMethod" xml:space="preserve">
+    <value>Tapahtuma ei anna menetelmiä, joten väreillä on viennin oletusmenetelmä.</value>
+  </data>
+  <data name="PrintAndExport_coursePaperInfo" xml:space="preserve">
+    <value>Sivulla on radan tulostusalueen paperi ja marginaalit.</value>
+  </data>
+  <data name="PrintAndExport_imagePageInfo" xml:space="preserve">
+    <value>Kuva on radan tulostusalueen kokoinen.</value>
+  </data>
+  <data name="PrintAndExport_autoRotateCheckBox" xml:space="preserve">
+    <value>Käännä leveä sivu pystyyn</value>
+  </data>
+  <data name="PrintAndExport_turnedPage" xml:space="preserve">
+    <value>Leveät sivut pystyyn</value>
+  </data>
+  <data name="PrintAndExport_pageOfPrintArea" xml:space="preserve">
+    <value>Tulostusalueen mukaan</value>
+  </data>
+  <data name="PrintAndExport_oneCopy" xml:space="preserve">
+    <value>1 kappale</value>
+  </data>
+  <data name="PrintAndExport_copyCount" xml:space="preserve">
+    <value>{0} kappaletta</value>
+  </data>
+  <data name="PrintAndExport_fileNameLabel" xml:space="preserve">
+    <value>Tiedoston nimi:</value>
+  </data>
+  <data name="PrintAndExport_eventFileFolder" xml:space="preserve">
+    <value>Tapahtuman kansio</value>
+  </data>
+  <data name="PrintAndExport_mapFileFolder" xml:space="preserve">
+    <value>Kartan kansio</value>
+  </data>
+  <data name="PrintAndExport_folderPicker" xml:space="preserve">
+    <value>Valitse kansio tiedostoille</value>
+  </data>
+  <data name="PrintAndExport_existingFilesLabel" xml:space="preserve">
+    <value>Vienti korvaa nämä tiedostot:</value>
+  </data>
+  <data name="PrintAndExport_imageGroup" xml:space="preserve">
+    <value>Kuvat</value>
+  </data>
+  <data name="PrintAndExport_resolution" xml:space="preserve">
+    <value>{0} dpi</value>
+  </data>
+  <data name="PrintAndExport_worldFileCheckBox" xml:space="preserve">
+    <value>World-tiedosto kunkin kuvan viereen</value>
+  </data>
+  <data name="PrintAndExport_worldFile" xml:space="preserve">
+    <value>World-tiedosto</value>
+  </data>
+  <data name="PrintAndExport_noWorldFile" xml:space="preserve">
+    <value>Ei world-tiedostoa</value>
+  </data>
+  <data name="PrintAndExport_mapContent" xml:space="preserve">
+    <value>Karttojen sisältö mukana</value>
+  </data>
+  <data name="PrintAndExport_noMapContent" xml:space="preserve">
+    <value>Ilman karttojen sisältöä</value>
+  </data>
+  <data name="PrintAndExport_mapFileInfo" xml:space="preserve">
+    <value>Radat saavat sen purppuran, jonka tapahtuman ulkoasu antaa.</value>
+  </data>
+  <data name="PrintAndExport_noPrefix" xml:space="preserve">
+    <value>Ei etuliitettä</value>
+  </data>
+  <data name="PrintAndExport_effect_ApplicationDraws" xml:space="preserve">
+    <value>NotPurplePen piirtää sivut</value>
+  </data>
+  <data name="PrintAndExport_effect_ReaderDraws" xml:space="preserve">
+    <value>Tiedoston lukija piirtää sivut</value>
+  </data>
+  <data name="PrintAndExport_effect_Data" xml:space="preserve">
+    <value>Dataa ilman sivuja</value>
+  </data>
+  <data name="PrintAndExport_effect_MethodsApply" xml:space="preserve">
+    <value>typistysmenetelmät vaikuttavat</value>
+  </data>
+  <data name="PrintAndExport_effect_DriverReducesDepth" xml:space="preserve">
+    <value>ajuri typistää värit</value>
+  </data>
+  <data name="PrintAndExport_effect_Cmyk" xml:space="preserve">
+    <value>CMYK sellaisenaan</value>
+  </data>
+  <data name="PrintAndExport_effect_Rgb" xml:space="preserve">
+    <value>värit RGB:nä</value>
+  </data>
+  <data name="PrintAndExport_previewButton" xml:space="preserve">
+    <value>Esikatsele...</value>
+  </data>
+  <data name="PrintAndExport_nextButton" xml:space="preserve">
+    <value>Seuraava</value>
+  </data>
+  <data name="PrintAndExport_exportButton" xml:space="preserve">
+    <value>Vie</value>
+  </data>
+  <data name="CourseAppearanceDialog_labelOverprintMode_Text" xml:space="preserve">
+    <value>Päällepainatus:</value>
+  </data>
+  <data name="CourseAppearanceDialog_comboBoxOverprintMode_Items" xml:space="preserve">
+    <value>Ei käytössä</value>
+  </data>
+  <data name="CourseAppearanceDialog_comboBoxOverprintMode_Items1" xml:space="preserve">
+    <value>Kunkin värin sekoitustilan mukaan</value>
+  </data>
+  <data name="CourseAppearanceDialog_comboBoxOverprintMode_Items2" xml:space="preserve">
+    <value>Tummenna "overprint"-merkityt värit</value>
+  </data>
+  <data name="CourseAppearanceDialog_comboBoxOverprintMode_Items3" xml:space="preserve">
+    <value>Sekoita kertomalla "overprint"-merkityt värit</value>
+  </data>
+  <data name="PrintAndExport_subfolderLabel" xml:space="preserve">
+    <value>Alikansio:</value>
+  </data>
+  <data name="PrintAndExport_eventSubfolder" xml:space="preserve">
+    <value>Tapahtuman omaan kansioon: {0}</value>
+  </data>
+  <data name="PrintAndExport_folderPath" xml:space="preserve">
+    <value>Tiedostot menevät kansioon {0}</value>
+  </data>
+  <data name="PrintAndExport_newFolderPath" xml:space="preserve">
+    <value>Tiedostot menevät uuteen kansioon {0}</value>
+  </data>
+  <data name="PrintAndExport_presetGroup" xml:space="preserve">
+    <value>Esiasetukset</value>
+  </data>
+  <data name="PrintAndExport_preset_publish" xml:space="preserve">
+    <value>Julkaisu</value>
+  </data>
+  <data name="PrintAndExport_presetIsChanged" xml:space="preserve">
+    <value>muutettu</value>
+  </data>
+  <data name="PrintAndExport_shownOutputLabel" xml:space="preserve">
+    <value>Muut välilehdet näyttävät tulosteen:</value>
+  </data>
+  <data name="PrintAndExport_savePresetChangesButton" xml:space="preserve">
+    <value>Tallenna muutokset</value>
+  </data>
+  <data name="PrintAndExport_saveAsPresetButton" xml:space="preserve">
+    <value>Tallenna esiasetukseksi...</value>
+  </data>
+  <data name="PrintAndExport_removeOutputButton" xml:space="preserve">
+    <value>Poista tuloste</value>
+  </data>
+  <data name="PrintAndExport_deletePresetButton" xml:space="preserve">
+    <value>Poista esiasetus...</value>
+  </data>
+  <data name="PrintAndExport_restorePresetButton" xml:space="preserve">
+    <value>Palauta esiasetus...</value>
+  </data>
+  <data name="PrintAndExport_ofOutput" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="SavePresetDialog_Text" xml:space="preserve">
+    <value>Tallenna esiasetukseksi</value>
+  </data>
+  <data name="SavePresetDialog_newPresetRadioButton_Text" xml:space="preserve">
+    <value>Uusi esiasetus</value>
+  </data>
+  <data name="SavePresetDialog_nameLabel_Text" xml:space="preserve">
+    <value>Nimi:</value>
+  </data>
+  <data name="SavePresetDialog_nameIsUsed" xml:space="preserve">
+    <value>Toisella esiasetuksella on tämä nimi.</value>
+  </data>
+  <data name="SavePresetDialog_otherPresetRadioButton_Text" xml:space="preserve">
+    <value>Lisää esiasetukseen:</value>
+  </data>
+  <data name="FailedOutputsDialog_failedOutputsLabel_Text" xml:space="preserve">
+    <value>Nämä esiasetuksen tulosteet eivät onnistuneet:</value>
+  </data>
+  <data name="CreateImageFiles_labelImageQuality_Text" xml:space="preserve">
+    <value>Kuvanlaatu:</value>
+  </data>
+  <data name="YesButton" xml:space="preserve">
+    <value>Kyllä</value>
+  </data>
+  <data name="NoButton" xml:space="preserve">
+    <value>Ei</value>
+  </data>
+  <data name="MainFrame_mapColorIdentificationMenu_Text" xml:space="preserve">
+    <value>Karttavärien _tunnistus...</value>
+  </data>
+  <data name="MapColorIdentificationDialog_Text" xml:space="preserve">
+    <value>Karttavärien tunnistus</value>
+  </data>
+  <data name="MapColorIdentificationDialog_mapColorLabel_Text" xml:space="preserve">
+    <value>Kartan väri</value>
+  </data>
+  <data name="MapColorIdentificationDialog_symbolsLabel_Text" xml:space="preserve">
+    <value>Merkit</value>
+  </data>
+  <data name="MapColorIdentificationDialog_questionLabel_Text" xml:space="preserve">
+    <value>Mikä IOF-väri tämä on?</value>
+  </data>
+  <data name="MapColorIdentificationDialog_confirmSuggestionsButton_Text" xml:space="preserve">
+    <value>_Vahvista ehdotukset</value>
+  </data>
+  <data name="MapColorIdentificationDialog_confirmed_Text" xml:space="preserve">
+    <value>vahvistettu</value>
+  </data>
+  <data name="MapColorIdentificationDialog_suggested_Text" xml:space="preserve">
+    <value>ehdotettu</value>
+  </data>
+  <data name="MapColorIdentificationDialog_noAnswer_Text" xml:space="preserve">
+    <value>Ei ehdotusta</value>
+  </data>
+  <data name="MapColorIdentificationDialog_ownColor_Text" xml:space="preserve">
+    <value>Oma väri</value>
+  </data>
+  <data name="MapColorIdentificationDialog_percentages_Text" xml:space="preserve">
+    <value>Muu prosentti tai sekoitus</value>
+  </data>
+  <data name="IofColor_Black" xml:space="preserve">
+    <value>Musta</value>
+  </data>
+  <data name="IofColor_Brown" xml:space="preserve">
+    <value>Ruskea</value>
+  </data>
+  <data name="IofColor_Yellow" xml:space="preserve">
+    <value>Keltainen</value>
+  </data>
+  <data name="IofColor_Blue" xml:space="preserve">
+    <value>Sininen</value>
+  </data>
+  <data name="IofColor_Green" xml:space="preserve">
+    <value>Vihreä</value>
+  </data>
+  <data name="IofColor_Grey" xml:space="preserve">
+    <value>Harmaa</value>
+  </data>
+  <data name="IofColor_GreenForSkiO" xml:space="preserve">
+    <value>Hiihtosuunnistuksen vihreä</value>
+  </data>
+  <data name="IofColor_Purple" xml:space="preserve">
+    <value>Violetti</value>
+  </data>
+  <data name="IofColor_Orange" xml:space="preserve">
+    <value>Oranssi</value>
+  </data>
+  <data name="IofColor_White" xml:space="preserve">
+    <value>Valkoinen</value>
+  </data>
+  <data name="IofColor_OliveGreen" xml:space="preserve">
+    <value>Oliivinvihreä</value>
+  </data>
+  <data name="IofColor_DarkGreen" xml:space="preserve">
+    <value>Tummanvihreä</value>
+  </data>
+  <data name="IofColor_Part" xml:space="preserve">
+    <value>{0} {1} %</value>
+  </data>
+  <data name="IofColor_Mixture" xml:space="preserve">
+    <value>{0} + {1}</value>
   </data>
 </root>

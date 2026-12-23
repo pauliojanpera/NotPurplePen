@@ -37,7 +37,6 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
@@ -58,7 +57,7 @@ namespace PurplePen.MapModel.Tests
         {
             string filename = TestUtil.GetTestFile(name);
             // Create and open the map file.
-            map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(Path.GetDirectoryName(filename)));
+            map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(Path.GetDirectoryName(filename)));
             InputOutput.ReadFile(filename, map);
             undoMgr = new UndoMgr(100);
             map.UndoMgr = undoMgr;
@@ -253,27 +252,27 @@ namespace PurplePen.MapModel.Tests
             LoadMap(@"undo\simple1.ocd");
 
             using (map.Read()) {
-                Assert.IsFalse(map.UseEuclideanMetric);
+                Assert.IsTrue(map.UseEuclideanMetric);
             }
 
             using (map.UndoableWrite("Metric")) {
-                map.UseEuclideanMetric = true;
+                map.UseEuclideanMetric = false;
             }
 
             using (map.Read()) {
-                Assert.IsTrue(map.UseEuclideanMetric);
+                Assert.IsFalse(map.UseEuclideanMetric);
             }
 
             Undo();
 
             using (map.Read()) {
-                Assert.IsFalse(map.UseEuclideanMetric);
+                Assert.IsTrue(map.UseEuclideanMetric);
             }
 
             Redo();
 
             using (map.Read()) {
-                Assert.IsTrue(map.UseEuclideanMetric);
+                Assert.IsFalse(map.UseEuclideanMetric);
             }
         }
 

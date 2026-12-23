@@ -56,7 +56,7 @@ namespace PurplePen.MapModel
 {
 
     // A GraphicsTarget encapsulates either a Graphics (for WinForms) or a DrawingContext (for WPF)
-    public class Pdf_GraphicsTarget: IGraphicsTarget
+    public class Pdf_GraphicsTarget: IVectorFileTarget, IPaletteStackEncodingProvider
     {
         // Bitmaps larger than this many pixels are drawn as a set of smaller tiles rather than
         // in one piece. A single very large image forces everything downstream -- our own PNG
@@ -66,8 +66,13 @@ namespace PurplePen.MapModel
         private const int BITMAP_DRAW_LIMIT = 4000000;
 
         private bool cmykMode;   // true=CMYK, false=RGB
+        private IColorConverter colorConverter;   // converts the colors to RGB, when not cmykMode
         private XGraphics gfx;
         private PdfGlyphSubstituter glyphSubstituter;   // supplies shaped glyphs to PDFsharp
+        private PdfEncoding encoding;   // writes the palette colors of the maps on the page
+        private PdfSharedObjects sharedObjects;   // the objects and the records of the maps, which the pages of the document share
+        private Stack<MapRecord> openMaps = new Stack<MapRecord>();   // the maps that have begun and not ended
+        private bool isObjectOpen;   // an object that refers to its map has begun and not ended
         private Stack<XGraphicsState> stateStack;
         private XStringFormat stringFormat;
         private Dictionary<object, XPen> penMap = new Dictionary<object, XPen>(new IdentityComparer<object>());
@@ -83,7 +88,7 @@ namespace PurplePen.MapModel
         //   gfx - the PDFsharp graphics object to draw into.
         //   cmykMode - true for CMYK output, false for RGB.
         public Pdf_GraphicsTarget(XGraphics gfx, bool cmykMode)
-            : this(gfx, cmykMode, null)
+            : this(gfx, cmykMode, null, null, new PdfSharedObjects(gfx.PdfPage.Owner))
         {
         }
 
@@ -96,10 +101,13 @@ namespace PurplePen.MapModel
         //   glyphSubstituter - the substituter hooked to the owning document's RenderTextEvent,
         //     used to hand PDFsharp the shaped glyph for each character drawn. May be null, in
         //     which case PDFsharp maps characters to glyphs itself.
-        internal Pdf_GraphicsTarget(XGraphics gfx, bool cmykMode, PdfGlyphSubstituter glyphSubstituter)
+        //   colorConverter - converts the colors of RGB output, or null for the conversion of the display.
+        //   sharedObjects - the objects that the palette colors of the maps share in the document.
+        internal Pdf_GraphicsTarget(XGraphics gfx, bool cmykMode, PdfGlyphSubstituter glyphSubstituter, IColorConverter colorConverter, PdfSharedObjects sharedObjects)
         {
             this.gfx = gfx;
             this.cmykMode = cmykMode;
+            this.colorConverter = colorConverter ?? DisplayColorConverter.Instance;
             this.glyphSubstituter = glyphSubstituter;
             stateStack = new Stack<XGraphicsState>();
             stringFormat = new XStringFormat();
@@ -114,6 +122,158 @@ namespace PurplePen.MapModel
             // Using the baseline keeps DrawText and DrawTextOutline consistent and keeps all
             // vertical positioning decisions in FontVerticalMetrics.
             stringFormat.LineAlignment = XLineAlignment.BaseLine;
+
+            this.sharedObjects = sharedObjects;
+            encoding = new PdfEncoding(this, sharedObjects);
+        }
+
+        // The encoding that writes the palette colors of the maps on the page.
+        public IPaletteStackEncoding PaletteStackEncoding
+        {
+            get { return encoding; }
+        }
+
+        // Whether the colors of the document are CMYK, and not RGB.
+        internal bool IsCmyk
+        {
+            get { return cmykMode; }
+        }
+
+        // The device color space of the document, with its slash.
+        internal string DeviceColorSpace
+        {
+            get { return cmykMode ? "/DeviceCMYK" : "/DeviceRGB"; }
+        }
+
+        // The components of a color in the device color space of the document.
+        // color - the color.
+        internal float[] GetDeviceComponents(CmykColor color)
+        {
+            if (cmykMode)
+                return PdfEncoding.GetProcessComponents(color);
+            System.Drawing.Color displayColor = color.ToDisplayColor(colorConverter);
+            return new float[] { displayColor.R / 255F, displayColor.G / 255F, displayColor.B / 255F };
+        }
+
+        // Set the transformation of the target on a content stream that WriteOnPage gets, so that the operators after it take
+        // the coordinates in which the target draws now.
+        // content - the content stream.
+        internal void TransformToWorld(PdfContentStream content)
+        {
+            XMatrix matrix = gfx.Internals.RealizeWorldToContentTransform();
+            content.Transform(matrix.M11, matrix.M12, matrix.M21, matrix.M22, matrix.OffsetX, matrix.OffsetY);
+        }
+
+        // An object under a name that the page has for no other object: its own name, unless the page has it, as a page that is
+        // copied from a PDF file has the names of its own resources.
+        // namedObject - the object, which a content stream of the page names.
+        internal PdfNamedObject NameOnPage(PdfNamedObject namedObject)
+        {
+            PdfDictionary category = (PdfDictionary)gfx.PdfPage.Resources.Elements.GetValue(namedObject.Category, VCF.Create);
+            string name = namedObject.Name;
+            while (category.Elements.ContainsKey(name) && category.Elements[name] != namedObject.Object.Reference)
+                name += "n";
+            return new PdfNamedObject(namedObject.Category, name, namedObject.Object);
+        }
+
+        // The record of the map that has begun last and not ended, to which the drawn objects refer, or null when the drawing
+        // began no map.
+        internal MapRecord OpenMap
+        {
+            get { return (openMaps.Count > 0) ? openMaps.Peek() : null; }
+        }
+
+        // Begin a labeled map: what the target draws until the map ends refers to its record.
+        public void BeginMap(object mapKey, string label)
+        {
+            MapRecord map = sharedObjects.MapDocument.BeginMap(mapKey, label);
+            openMaps.Push(map);
+            WriteOnPage(content => content.BeginReferences(('m', map.Number)));
+        }
+
+        // End the map begun last.
+        public void EndMap()
+        {
+            openMaps.Pop();
+            WriteOnPage(content => content.EndReferences());
+        }
+
+        // Begin an object of the map that is open, which the map draws beside its palette colors: what the target draws until
+        // the object ends refers to its symbol definition and its symbol. The object of a map that has not begun on the target
+        // is drawn without references.
+        public void BeginObject(string objectKey, object symbolKey, string symbolId, string symbolName)
+        {
+            if (isObjectOpen)
+                throw new InvalidOperationException("BeginObject: an object is open already; objects do not nest.");
+            if (OpenMap == null)
+                return;
+            isObjectOpen = true;
+            OpenMap.RecordSymbolKey(objectKey);
+            int numberOfSymdef = OpenMap.RecordSymbol(symbolKey, symbolId, symbolName).Number;
+            WriteOnPage(content => content.BeginReferences(('s', numberOfSymdef), ('k', objectKey)));
+        }
+
+        // End the object begun last.
+        public void EndObject()
+        {
+            if (isObjectOpen)
+                WriteOnPage(content => content.EndReferences());
+            isObjectOpen = false;
+        }
+
+        // Record where a map that has begun lies in the real world.
+        public void SetGeoreference(object mapKey, MapGeoreference georeference)
+        {
+            sharedObjects.MapDocument.GetMap(mapKey, nameof(SetGeoreference)).Georeference = georeference;
+        }
+
+        // Record the depth reduction methods that the export gives to the inks of a map that has begun.
+        public void SetDepthReductionMethods(object mapKey, IDepthReductionMethodSource methods)
+        {
+            sharedObjects.MapDocument.GetMap(mapKey, nameof(SetDepthReductionMethods)).DepthReductionMethods = methods;
+        }
+
+        // The IOF inks that the export gives to the palette colors of the maps, which the content of the maps keeps, or null.
+        public IIofInkSource IofInks
+        {
+            get { return sharedObjects.MapDocument.IofInks; }
+            set { sharedObjects.MapDocument.IofInks = value; }
+        }
+
+        // Record the course that a map draws.
+        public void DescribeCourse(object mapKey, CourseRecord course)
+        {
+            sharedObjects.MapDocument.GetMap(mapKey, nameof(DescribeCourse)).Course = course;
+        }
+
+        // Record what each course object that a course added to a map draws.
+        public void DescribeObjects(object mapKey, IReadOnlyDictionary<string, CourseObjectRecord> objects)
+        {
+            sharedObjects.MapDocument.GetMap(mapKey, nameof(DescribeObjects)).ObjectDescriptions = objects;
+        }
+
+        // The encoding fills the hatchings and the regular area patterns with tiling patterns, whose cells are vectors.
+        public bool PatternBrushesAreVectors
+        {
+            get { return true; }
+        }
+
+        // Write operators on the page, after what the target has drawn.
+        // write - writes the operators on a content stream.
+        private void WriteOnPage(Action<PdfContentStream> write)
+        {
+            gfx.Internals.RealizeWorldToContentTransform();
+            PdfContentStream content = new PdfContentStream();
+            write(content);
+            WriteOnPage(content);
+        }
+
+        // Write a content stream on the page, after what the target has drawn. It leaves the graphics state as it is.
+        // content - the content stream.
+        internal void WriteOnPage(PdfContentStream content)
+        {
+            gfx.Internals.ContentStringBuilder.Append(content.Operators);
+            content.AddResourcesTo(gfx.PdfPage.Resources);
         }
 
         public float Intensity {
@@ -225,7 +385,7 @@ namespace PurplePen.MapModel
             if (cmykMode)
                 return XColor.FromCmyk(color.Alpha, color.Cyan, color.Magenta, color.Yellow, color.Black);
             else {
-                System.Drawing.Color sysDrawColor = PurplePen.Graphics2D.ColorConverter.ToColor(color);
+                System.Drawing.Color sysDrawColor = color.ToDisplayColor(colorConverter);
                 return XColor.FromArgb(sysDrawColor.A, sysDrawColor.R, sysDrawColor.G, sysDrawColor.B);
             }
         }
@@ -562,7 +722,7 @@ namespace PurplePen.MapModel
 
         // Given a Skia typeface and height, create an XFont that we can use to draw with. We encode the Skia typeface information into the family name,
         // and then use our PdfFontResolver to get the font data when needed.
-        private XFont XFontFromTypeface(SKTypeface typeFace, float height)
+        internal static XFont XFontFromTypeface(SKTypeface typeFace, float height)
         {
             string encodedFamilyName = PdfFontResolver.GetEncodedFamilyName(typeFace.FamilyName, (SKFontStyleWeight) typeFace.FontWeight, (SKFontStyleWidth) typeFace.FontWidth, typeFace.FontSlant);
             return new XFont(encodedFamilyName, height, XFontStyleEx.Regular, new XPdfFontOptions(PdfFontEncoding.Unicode, PdfFontEmbedding.TryComputeSubset));

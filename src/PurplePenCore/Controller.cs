@@ -290,7 +290,9 @@ namespace PurplePen
                 mapDisplay.SetMapFile(MapType.None, null);
             }
 
-            mapDisplay.OcadOverprintEffect = (eventDB != null && eventDB.GetEvent().courseAppearance.useOcadOverprint);
+            mapDisplay.OverprintMode = (eventDB != null) ? eventDB.GetEvent().courseAppearance.overprintMode : OverprintMode.None;
+
+            TakeRememberedMapColors();
 
             checkForMissingFonts = true;          // Warn about missing fonts once for this map.
             checkForUnrenderableObjects = true;   // warn about non-renderable objects.
@@ -301,6 +303,24 @@ namespace PurplePen
             // at the top of this method) while the map was still loading. Make sure the UI updates again now.
             ForceChangeUpdate(true);
             QueueIdleEvent();
+        }
+
+        // Give the event the answers that the user has confirmed before for the palettes of its maps, where the event has no
+        // answer of its own. They join the last command, or the event as it was loaded, so that they are no change that can be
+        // undone, and the event does not ask to be saved because of them. The next save writes them.
+        private void TakeRememberedMapColors()
+        {
+            if (undoMgr.CommandInProgress)
+                return;
+
+            MapColorIdentification identification = GetMapColorIdentification();
+            MapColorIdentification completed = MapColorMemory.Read().Complete(identification, GetIdentifiableMaps());
+            if (completed.Equals(identification))
+                return;
+
+            undoMgr.ReopenLastCommand(320);
+            ChangeEvent.ChangeMapColorIdentification(eventDB, completed);
+            undoMgr.EndCommand(320);
         }
 
         // Try to recover from a missing map file. If the map file can be found in the same directory as the event file, then
@@ -1294,14 +1314,13 @@ namespace PurplePen
         // Print to a printer, through the platform's printing support. The print function draws the document onto the
         // IPrintingTarget passed to it and returns success or failure, e.g.
         //     target => controller.PrintDescriptions(target, settings, paperSizeWithMargins)
-        // If documentPrinting.PrintUsingPdf is true, the document is drawn into a temporary PDF file, which is then
+        // If documentPrinting.PrintUsingPdf is true, the rasters of the pages go into a temporary PDF file, which is then
         // printed with documentPrinting.PrintPdfAsync and deleted. Otherwise, it is drawn onto documentPrinting.GetPrintingTarget.
-        // colorModel: the color model used to render the pages.
         // Returns success or failure; any errors are already reported to the user. Cancelling the print isn't a failure.
-        public async Task<bool> PrintToPrinterAsync(IDocumentPrinting documentPrinting, ColorModel colorModel, Func<IPrintingTarget, bool> print)
+        public async Task<bool> PrintToPrinterAsync(IDocumentPrinting documentPrinting, Func<IPrintingTarget, bool> print)
         {
             if (!documentPrinting.PrintUsingPdf) {
-                return print(documentPrinting.GetPrintingTarget(colorModel));
+                return print(documentPrinting.GetPrintingTarget());
             }
 
             string documentTitle = QueryEvent.GetEventTitle(eventDB, " ");
@@ -1318,7 +1337,7 @@ namespace PurplePen
                 if (!HandleExceptions(() => Directory.CreateDirectory(tempDirectory), MiscText.CannotPrint, documentTitle))
                     return false;
 
-                if (!print(new PdfPrintTarget(pdfPath, cmykMode: colorModel == ColorModel.CMYK)))
+                if (!print(new RasterPdfPrintTarget(pdfPath)))
                     return false;
 
                 try {
@@ -1433,7 +1452,7 @@ namespace PurplePen
                 return (Environment.OSVersion.Version.Major <= 5 ||
                         MapType != MapType.OCAD ||
                         (eventDB.GetEvent().courseAppearance.purpleColorBlend == PurpleColorBlend.Blend)||
-                        eventDB.GetEvent().courseAppearance.useOcadOverprint);
+                        eventDB.GetEvent().courseAppearance.overprintMode != OverprintMode.None);
                 */
                 return true;  // We always rasterize now.
             }
@@ -1505,6 +1524,45 @@ namespace PurplePen
 
             CoursePdf coursePdf = new CoursePdf(eventDB, symbolDB, this, mapDisplay.CloneToFullIntensity(), coursePdfSettings, GetCourseAppearance());
             return coursePdf.OverwrittenFiles();
+        }
+
+        // Create SVG files of courses, one page to a file. Returns false if an error occurred, which it reports.
+        public bool CreateCourseSvgs(CourseSvgSettings courseSvgSettings)
+        {
+            SetOutputDirectory(courseSvgSettings);
+
+            bool success = HandleExceptions(
+                delegate {
+                    MapDisplay clonedMapDisplay = mapDisplay.CloneToFullIntensity();
+
+                    CourseAppearance courseAppearance = GetCourseAppearance();
+                    CourseSvg courseSvg = new CourseSvg(eventDB, symbolDB, this, clonedMapDisplay, courseSvgSettings, courseAppearance);
+                    courseSvg.CreateSvgs();
+                },
+                MiscText.CannotCreateSvgs);
+
+            return success;
+        }
+
+        // Get the list of files that creating SVG files would overwrite.
+        public List<string> OverwritingSvgFiles(CourseSvgSettings courseSvgSettings)
+        {
+            SetOutputDirectory(courseSvgSettings);
+
+            CourseSvg courseSvg = new CourseSvg(eventDB, symbolDB, this, mapDisplay.CloneToFullIntensity(), courseSvgSettings, GetCourseAppearance());
+            return courseSvg.OverwrittenFiles();
+        }
+
+        // Set the outputDirectory field of CourseSvgSettings.
+        private void SetOutputDirectory(CourseSvgSettings courseSvgSettings)
+        {
+            // Process the fileDirectory and mapDirectory fields.
+            if (courseSvgSettings.fileDirectory) {
+                courseSvgSettings.outputDirectory = Path.GetDirectoryName(FileName);
+            }
+            else if (courseSvgSettings.mapDirectory) {
+                courseSvgSettings.outputDirectory = Path.GetDirectoryName(MapFileName);
+            }
         }
 
         // Set the outputDirectory field of OcadCreationSettings.
@@ -1609,33 +1667,6 @@ namespace PurplePen
             return creation.OverwrittenFiles();
         }
 
-        // Check if the system needs to have Roboto fonts installed on it.
-        public bool ShouldInstallRobotoFonts()
-        {
-#if PORTING
-            throw new NotImplementedException("Unported Controller method");
-#else //!PORTING
-
-
-            // Install Roboto fonts if they are not installed. (Hence the not).
-            return !FontInstallation.AreRobotoFontsInstalledOnSystem();
-        
-#endif
-        }
-
-        // Install the Roboto fonts. Return true if succeeded, return false if didn't.
-        public bool InstallRobotoFonts()
-        {
-#if PORTING
-            throw new NotImplementedException("Unported Controller method");
-#else //!PORTING
-
-
-            return FontInstallation.RunRobotoFontInstaller();
-        
-#endif
-        }
-
         // Create KML files.
         // Returns success or failure; any errors are already reported to the user.
         // If mapDirectory or fileDirectory is set, the outputDirectory fields is filled in.
@@ -1730,7 +1761,8 @@ namespace PurplePen
 
             // We can delete any selected control or a special or a text line
             if (selection.SelectionKind == SelectionKind.Control || selection.SelectionKind == SelectionKind.Special ||
-                selection.SelectionKind == SelectionKind.TextLine || selection.SelectionKind == SelectionKind.MapExchangeOrFlipAtControl)
+                selection.SelectionKind == SelectionKind.TextLine || selection.SelectionKind == SelectionKind.MapExchangeOrFlipAtControl ||
+                selection.SelectionKind == SelectionKind.CuttingLine)
                 return true;
 
             return false;
@@ -1771,6 +1803,17 @@ namespace PurplePen
                     ChangeEvent.ChangeTextLine(eventDB, selection.SelectedCourseControl, null, (textLineKind == DescriptionLine.TextLineKind.BeforeCourseControl));
 
                 undoMgr.EndCommand(811);
+                return true;
+            }
+            else if (selection.SelectionKind == SelectionKind.CuttingLine) {
+                // Join the fragment below the cutting line back to the one above it.
+                Id<Special> descriptionsId = FindActiveCourseDescriptionsSpecial();
+                if (descriptionsId.IsNone)
+                    return false;
+
+                undoMgr.BeginCommand(813, CommandNameText.RemoveDescriptionFragment);
+                ChangeEvent.RemoveDescriptionFragment(eventDB, descriptionsId, selection.SelectedFragmentStartLine);
+                undoMgr.EndCommand(813);
                 return true;
             }
             else if (selection.SelectionKind == SelectionKind.MapExchangeOrFlipAtControl) {
@@ -2318,16 +2361,31 @@ namespace PurplePen
             undoMgr.EndCommand(871);
         }
 
-        // Move a descripion to a new location, and possibly change the number of columns also.
-        public void MoveSpecial(Id<Special> specialId, PointF[] newLocations, int numColumns)
+        // Move one fragment of a descriptions object to a new location, and possibly change the
+        // number of columns also. An unsplit description has its one fragment starting at line 0.
+        public void MoveDescriptionFragment(Id<Special> specialId, int startLine, PointF[] newLocations, int numColumns)
         {
             undoMgr.BeginCommand(871, CommandNameText.MoveObject);
-            ChangeEvent.ChangeSpecialLocations(eventDB, specialId, newLocations);
-            int currentNumColumns = QueryEvent.GetDescriptionColumns(eventDB, specialId);
-            if (numColumns != currentNumColumns) {
-                ChangeEvent.ChangeDescriptionColumns(eventDB, specialId, numColumns);
-            }
+            ChangeEvent.ChangeDescriptionFragmentLocations(eventDB, specialId, startLine, newLocations);
+            ChangeEvent.ChangeDescriptionColumns(eventDB, specialId, numColumns, startLine);
             undoMgr.EndCommand(871);
+        }
+
+        // Move one fragment of a descriptions object by translation, leaving the others where
+        // they are.
+        public void MoveDescriptionFragmentDelta(Id<Special> specialId, int startLine, float deltaX, float deltaY)
+        {
+            Special special = eventDB.GetSpecial(specialId);
+            int index = special.FindDescriptionFragment(startLine);
+            if (index < 0)
+                return;
+
+            PointF[] newLocations = new PointF[2] {
+                new PointF(special.locations[2 * index].X + deltaX, special.locations[2 * index].Y + deltaY),
+                new PointF(special.locations[2 * index + 1].X + deltaX, special.locations[2 * index + 1].Y + deltaY)
+            };
+
+            MoveDescriptionFragment(specialId, startLine, newLocations, special.fragments[index].numColumns);
         }
 
         // Move a special to a new location by translation
@@ -3265,25 +3323,7 @@ namespace PurplePen
         // Get/Set the default description language for new events.
         public string DefaultDescriptionLanguage {
             get {
-                // Use language set as default language.
-                string defaultLang = UserSettings.Current.DefaultDescriptionLanguage;
-
-                // If none, use current.
-                if (string.IsNullOrEmpty(defaultLang))
-                    defaultLang = System.Threading.Thread.CurrentThread.CurrentUICulture.Name;
-
-                if (HasDescriptionLanguage(defaultLang))
-                    return defaultLang;
-
-                // Truncate at the dash.
-                int dash = defaultLang.IndexOf('-');
-                if (dash > 0)
-                    defaultLang = defaultLang.Substring(0, dash);
-                if (HasDescriptionLanguage(defaultLang))
-                    return defaultLang;
-
-                // Use English.
-                return "en";
+                return ChooseDefaultDescriptionLanguage(symbolDB);
             }
             set {
                 if (HasDescriptionLanguage(value)) {
@@ -3291,6 +3331,33 @@ namespace PurplePen
                     UserSettings.Current.Save();
                 }
             }
+        }
+
+        // Choose the description language of new events: the default description language of the user settings, or the
+        // language of the user interface if the settings have none; else that language up to its dash; else English. A
+        // language is chosen only if the symbol database has it.
+        // symbolDB: the symbol database, which has the languages of the descriptions.
+        public static string ChooseDefaultDescriptionLanguage(SymbolDB symbolDB)
+        {
+            // Use language set as default language.
+            string defaultLang = UserSettings.Current.DefaultDescriptionLanguage;
+
+            // If none, use current.
+            if (string.IsNullOrEmpty(defaultLang))
+                defaultLang = System.Threading.Thread.CurrentThread.CurrentUICulture.Name;
+
+            if (symbolDB.HasLanguage(defaultLang))
+                return defaultLang;
+
+            // Truncate at the dash.
+            int dash = defaultLang.IndexOf('-');
+            if (dash > 0)
+                defaultLang = defaultLang.Substring(0, dash);
+            if (symbolDB.HasLanguage(defaultLang))
+                return defaultLang;
+
+            // Use English.
+            return "en";
         }
 
         // Can we add a variation.
@@ -3430,6 +3497,55 @@ namespace PurplePen
             return true;
         }
 
+        // A description can be cut above the control or leg that is selected, as long as the
+        // active course shows a descriptions object to cut.
+        public CommandStatus CanAddCuttingLine()
+        {
+            SelectionInfo selection = selectionMgr.Selection;
+
+            if (selection.SelectionKind != SelectionKind.Control && selection.SelectionKind != SelectionKind.Leg)
+                return CommandStatus.Disabled;
+
+            if (FindActiveCourseDescriptionsSpecial().IsNone)
+                return CommandStatus.Disabled;
+
+            return CommandStatus.Enabled;
+        }
+
+        // Cut the descriptions of the active course above the selected control, so that the lines
+        // from there on are placed as a rectangle of their own.
+        public void AddCuttingLine()
+        {
+            if (CanAddCuttingLine() != CommandStatus.Enabled)
+                return;
+
+            SelectionInfo selection = selectionMgr.Selection;
+
+            // Count the description lines above the selected one. Cutting lines are shown in the
+            // description but are not description lines, so they do not count.
+            int startLine = 0;
+            foreach (DescriptionLine line in selectionMgr.ActiveDescription) {
+                if (line.courseControlId.IsNotNone && line.courseControlId == selection.SelectedCourseControl)
+                    break;
+                if (line.kind != DescriptionLineKind.CuttingLine)
+                    ++startLine;
+            }
+
+            undoMgr.BeginCommand(814, CommandNameText.AddDescriptionFragment);
+            ChangeEvent.AddDescriptionFragment(eventDB, FindActiveCourseDescriptionsSpecial(), startLine);
+            undoMgr.EndCommand(814);
+        }
+
+        // The descriptions object shown on the active course, or none if it shows none.
+        private Id<Special> FindActiveCourseDescriptionsSpecial()
+        {
+            Id<Course> activeCourseId = selectionMgr.Selection.ActiveCourseDesignator.CourseId;
+
+            return eventDB.AllSpecialIds.FirstOrDefault(specialId =>
+                eventDB.GetSpecial(specialId).kind == SpecialKind.Descriptions &&
+                QueryEvent.GetSpecialDisplayedCourses(eventDB, specialId, false).Any(courseDesignator => courseDesignator.CourseId == activeCourseId));
+        }
+
         public CommandStatus CanAddTextLine()
         {
             string dummy1;
@@ -3512,6 +3628,94 @@ namespace PurplePen
             undoMgr.EndCommand(318);
         }
 
+        // A palette color of the map that the color definition dialog shows: its name, its OCAD id and the shares of its
+        // ink of the CMYK process colorants of laser printing.
+        public struct PaletteColorInfo
+        {
+            public string name;
+            public short ocadId;
+            public CmykColor cmyk;
+        }
+
+        // Get the palette colors of the map, from top to bottom, for the color definition dialog. A map that is not an
+        // OCAD or Mapper map has none.
+        public PaletteColorInfo[] GetMapPaletteColors()
+        {
+            if (mapDisplay == null)
+                return new PaletteColorInfo[0];
+
+            List<SymColor> symColors = mapDisplay.GetMapColors();
+            List<PaletteColorInfo> result = new List<PaletteColorInfo>();
+            for (int i = symColors.Count - 1; i >= 0; --i)
+                result.Add(new PaletteColorInfo { name = symColors[i].Name ?? "", ocadId = symColors[i].OcadId, cmyk = symColors[i].CmykColor });
+            return result.ToArray();
+        }
+
+        // The depth reduction methods of the event, which the color definition dialog gives.
+        public DepthReductionMethods GetDepthReductionMethods()
+        {
+            return eventDB.GetEvent().depthReductionMethods;
+        }
+
+        // Get the screened view of the active course, or of its active part, for a target device. Its page is the print area,
+        // as in the TIFF export.
+        // targetDevice: the target device.
+        public ScreenedView GetScreenedView(DeviceProfile targetDevice)
+        {
+            return new ScreenedView(targetDevice, GetCurrentPrintAreaRectangle(PrintAreaKind.OnePart), selectionMgr.ActiveCourseView.ScaleRatio, GetDepthReductionMethods());
+        }
+
+        // Change the depth reduction methods of the event, as one change that can be undone.
+        // methods: the methods.
+        public void SetDepthReductionMethods(DepthReductionMethods methods)
+        {
+            undoMgr.BeginCommand(319, CommandNameText.ChangeDepthReductionMethods);
+            ChangeEvent.ChangeDepthReductionMethods(eventDB, methods);
+            undoMgr.EndCommand(319);
+        }
+
+        // The maps whose palette colors can be identified: the background map, when it is an OCAD or Mapper map, and its
+        // templates that are maps.
+        private IEnumerable<Map> GetIdentifiableMaps()
+        {
+            return mapDisplay.GetPaletteColorsOfMaps().Select(color => color.ContainingMap).Distinct();
+        }
+
+        // Can the user identify the palette colors of the background map? An image or a PDF has none.
+        public bool CanIdentifyMapColors
+        {
+            get { return mapDisplay.MapType == MapType.OCAD; }
+        }
+
+        // The palette colors that the symbols of the background map and of its templates use, from top to bottom, with a
+        // suggestion for each.
+        public IReadOnlyList<MapColorToIdentify> GetMapColorsToIdentify()
+        {
+            return MapColorToIdentify.FindAll(mapDisplay, eventDB.GetEvent().courseAppearance.mapStandard, MapColorMemory.Read());
+        }
+
+        // Which IOF colors the palette colors of the map are, by the answers that the user has confirmed.
+        public MapColorIdentification GetMapColorIdentification()
+        {
+            return eventDB.GetEvent().mapColorIdentification;
+        }
+
+        // Take the answers that the user has confirmed: the event gets them as one change that can be undone, and the memory
+        // keeps them for the palettes of the maps, also for other events.
+        // identification: the answers.
+        public void SetMapColorIdentification(MapColorIdentification identification)
+        {
+            if (!identification.Equals(GetMapColorIdentification())) {
+                undoMgr.BeginCommand(320, CommandNameText.IdentifyMapColors);
+                ChangeEvent.ChangeMapColorIdentification(eventDB, identification);
+                undoMgr.EndCommand(320);
+            }
+
+            MapColorMemory memory = MapColorMemory.Read();
+            memory.Remember(GetIdentifiableMaps(), identification);
+            memory.Write();
+        }
+
         // Get the map colors for the underlying map, from top to bottom, as a pair
         // of OCAD ID, name. Used for the Course Appearance dialog. If the underlying map isn't
         // an OCAD or OOM file, returns an empty list.
@@ -3540,8 +3744,9 @@ namespace PurplePen
             return FindPurple.FindBestLowerPurpleLayer(symColors);
         }
 
-        public bool OcadOverprintEffect {
-            get { return GetCourseAppearance().useOcadOverprint; }
+        // The overprint mode of the course appearance, which the map display applies to the OCAD map.
+        public OverprintMode OverprintMode {
+            get { return GetCourseAppearance().overprintMode; }
         }
 
         // Map layer of lower purple if using upper/lower purple blending method.

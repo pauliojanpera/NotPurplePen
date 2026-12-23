@@ -78,11 +78,6 @@ namespace PurplePen.Tests
             Dispose(disposing: true);
         }
 
-        Bitmap GetBitmap()
-        {
-            return TestRenderingUtils.GdiPlusBitmapFromSkBitmap(bitmap);
-        }
-
 
         void DrawToBitmap(MapDisplay mapdisplay, RectangleF clip)
         {
@@ -125,9 +120,7 @@ namespace PurplePen.Tests
             RectangleF drawRect = RectangleF.FromLTRB(50F, 170F, 100F, 220F);
             DrawToBitmap(mapDisplay, drawRect);
 
-            using (Bitmap bm = GetBitmap()) {
-                BitmapTestUtil.CompareBitmapBaseline(bm, TestUtil.GetTestFile(@"mapdisplay\BasicOcadMap.png"));
-            }
+            BitmapTestUtil.CompareBitmapBaseline(bitmap.Copy(), TestUtil.GetTestFile(@"mapdisplay\BasicOcadMap.png"));
         }
 
         [TestMethod]
@@ -144,9 +137,7 @@ namespace PurplePen.Tests
             RectangleF drawRect = RectangleF.FromLTRB(50F, 170F, 100F, 220F);
             DrawToBitmap(mapDisplay, drawRect);
 
-            using (Bitmap bm = GetBitmap()) {
-                BitmapTestUtil.CompareBitmapBaseline(bm, TestUtil.GetTestFile(@"mapdisplay\BasicBitmapMap.png"));
-            }
+            BitmapTestUtil.CompareBitmapBaseline(bitmap.Copy(), TestUtil.GetTestFile(@"mapdisplay\BasicBitmapMap.png"));
         }
 
         [TestMethod]
@@ -163,9 +154,7 @@ namespace PurplePen.Tests
             RectangleF drawRect = RectangleF.FromLTRB(50F, 170F, 100F, 220F);
             DrawToBitmap(mapDisplay, drawRect);
 
-            using (Bitmap bm = GetBitmap()) {
-                BitmapTestUtil.CompareBitmapBaseline(bm, TestUtil.GetTestFile(@"mapdisplay\AntialiasOcadMap.png"));
-            }
+            BitmapTestUtil.CompareBitmapBaseline(bitmap.Copy(), TestUtil.GetTestFile(@"mapdisplay\AntialiasOcadMap.png"));
         }
 
         [TestMethod]
@@ -183,9 +172,7 @@ namespace PurplePen.Tests
             RectangleF drawRect = RectangleF.FromLTRB(50F, 170F, 100F, 220F);
             DrawToBitmap(mapDisplay, drawRect);
 
-            using (Bitmap bm = GetBitmap()) {
-                BitmapTestUtil.CompareBitmapBaseline(bm, TestUtil.GetTestFile(@"mapdisplay\AntialiasBitmapMap.png"));
-            }
+            BitmapTestUtil.CompareBitmapBaseline(bitmap.Copy(), TestUtil.GetTestFile(@"mapdisplay\AntialiasBitmapMap.png"));
         }
 
         [TestMethod]
@@ -202,9 +189,7 @@ namespace PurplePen.Tests
             RectangleF drawRect = RectangleF.FromLTRB(50F, 170F, 100F, 220F);
             DrawToBitmap(mapDisplay, drawRect);
 
-            using (Bitmap bm = GetBitmap()) {
-                BitmapTestUtil.CompareBitmapBaseline(bm, TestUtil.GetTestFile(@"mapdisplay\IntensityOcadMap.png"));
-            }
+            BitmapTestUtil.CompareBitmapBaseline(bitmap.Copy(), TestUtil.GetTestFile(@"mapdisplay\IntensityOcadMap.png"));
         }
 
         [TestMethod]
@@ -222,9 +207,7 @@ namespace PurplePen.Tests
             RectangleF drawRect = RectangleF.FromLTRB(50F, 170F, 100F, 220F);
             DrawToBitmap(mapDisplay, drawRect);
 
-            using (Bitmap bm = GetBitmap()) {
-                BitmapTestUtil.CompareBitmapBaseline(bm, TestUtil.GetTestFile(@"mapdisplay\IntensityBitmapMap.png"));
-            }
+            BitmapTestUtil.CompareBitmapBaseline(bitmap.Copy(), TestUtil.GetTestFile(@"mapdisplay\IntensityBitmapMap.png"));
         }
 
         [TestMethod]
@@ -245,16 +228,12 @@ namespace PurplePen.Tests
             cloned.MapIntensity = 1.0F;
             DrawToBitmap(cloned, drawRect);
 
-            using (Bitmap bm = GetBitmap()) {
-                BitmapTestUtil.CompareBitmapBaseline(bm, TestUtil.GetTestFile(@"mapdisplay\ClonedOcadMap.png"));
-            }
+            BitmapTestUtil.CompareBitmapBaseline(bitmap.Copy(), TestUtil.GetTestFile(@"mapdisplay\ClonedOcadMap.png"));
 
             SetupBitmap();
             DrawToBitmap(mapDisplay, drawRect);
 
-            using (Bitmap bm = GetBitmap()) {
-                BitmapTestUtil.CompareBitmapBaseline(bm, TestUtil.GetTestFile(@"mapdisplay\NonclonedOcadMap.png"));
-            }
+            BitmapTestUtil.CompareBitmapBaseline(bitmap.Copy(), TestUtil.GetTestFile(@"mapdisplay\NonclonedOcadMap.png"));
         }
 
         [TestMethod]
@@ -276,16 +255,12 @@ namespace PurplePen.Tests
             cloned.MapIntensity = 1.0F;
             DrawToBitmap(cloned, drawRect);
 
-            using (Bitmap bm = GetBitmap()) {
-                BitmapTestUtil.CompareBitmapBaseline(bm, TestUtil.GetTestFile(@"mapdisplay\ClonedBitmapMap.png"));
-            }
+            BitmapTestUtil.CompareBitmapBaseline(bitmap.Copy(), TestUtil.GetTestFile(@"mapdisplay\ClonedBitmapMap.png"));
 
             SetupBitmap();
             DrawToBitmap(mapDisplay, drawRect);
 
-            using (Bitmap bm = GetBitmap()) {
-                BitmapTestUtil.CompareBitmapBaseline(bm, TestUtil.GetTestFile(@"mapdisplay\NonclonedBitmapMap.png"));
-            }
+            BitmapTestUtil.CompareBitmapBaseline(bitmap.Copy(), TestUtil.GetTestFile(@"mapdisplay\NonclonedBitmapMap.png"));
         }
 
         [TestMethod]
@@ -298,14 +273,12 @@ namespace PurplePen.Tests
             mapDisplay.SetMapFile(MapType.OCAD, TestUtil.GetTestFile(@"mapdisplay\overprint.ocd"));
             mapDisplay.AntiAlias = false;
             mapDisplay.MapIntensity = 1F;
-            mapDisplay.OcadOverprintEffect = true;
+            mapDisplay.OverprintMode = OverprintMode.Darken;
 
             RectangleF drawRect = RectangleF.FromLTRB(50F, 170F, 100F, 220F);
             DrawToBitmap(mapDisplay, drawRect);
 
-            using (Bitmap bm = GetBitmap()) {
-                BitmapTestUtil.CompareBitmapBaseline(bm, TestUtil.GetTestFile(@"mapdisplay\OverprintOcadMap.png"));
-            }
+            BitmapTestUtil.CompareBitmapBaseline(bitmap.Copy(), TestUtil.GetTestFile(@"mapdisplay\OverprintOcadMap.png"));
         }
 
 
@@ -319,14 +292,12 @@ namespace PurplePen.Tests
             mapDisplay.SetMapFile(MapType.OCAD, TestUtil.GetTestFile(@"mapdisplay\overprint.ocd"));
             mapDisplay.AntiAlias = false;
             mapDisplay.MapIntensity = 1F;
-            mapDisplay.OcadOverprintEffect = false;
+            mapDisplay.OverprintMode = OverprintMode.None;
 
             RectangleF drawRect = RectangleF.FromLTRB(50F, 170F, 100F, 220F);
             DrawToBitmap(mapDisplay, drawRect);
 
-            using (Bitmap bm = GetBitmap()) {
-                BitmapTestUtil.CompareBitmapBaseline(bm, TestUtil.GetTestFile(@"mapdisplay\NoOverprintOcadMap.png"));
-            }
+            BitmapTestUtil.CompareBitmapBaseline(bitmap.Copy(), TestUtil.GetTestFile(@"mapdisplay\NoOverprintOcadMap.png"));
         }
 
 

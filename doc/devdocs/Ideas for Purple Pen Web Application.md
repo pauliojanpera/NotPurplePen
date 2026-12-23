@@ -126,7 +126,7 @@ the print dialog.
 
 ## Color conversion CMYK->RGB
 
-I did some work on emulating the color conversion stuff. It is in 
+I did some work on emulating the color conversion stuff. It is in the history of the repository, in 
 PurplePen/src/Tools/LinearColorConverter
 
 ### OCAD Compatible mode

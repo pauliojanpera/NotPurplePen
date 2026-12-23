@@ -40,6 +40,8 @@ using Color = System.Drawing.Color;
 
 using TestingUtils;
 using System.IO;
+using System.Linq;
+using System.Text;
 
 namespace PurplePen.MapModel.Tests
 {
@@ -122,14 +124,14 @@ namespace PurplePen.MapModel.Tests
         [Test]
         public void MissingFonts()
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("ocadimport")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("ocadimport")));
             InputOutput.ReadFile(TestUtil.GetTestFile("ocadimport\\missingfont9.ocd"), map);
 
             string[] expected = { "Spyroclassic", "GeosansLight" };
             string[] missingFonts = map.MissingFonts;
             TestUtil.TestEnumerableAnyOrder(missingFonts, expected);
 
-            map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("ocadimport")));
+            map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("ocadimport")));
             InputOutput.ReadFile(TestUtil.GetTestFile("ocadimport\\missingfont6.ocd"), map);
 
             missingFonts = map.MissingFonts;
@@ -139,7 +141,7 @@ namespace PurplePen.MapModel.Tests
         [Test]
         public void UnrenderableObjects9()
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("ocadimport")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("ocadimport")));
             InputOutput.ReadFile(TestUtil.GetTestFile("ocadimport\\nonrenderable9.ocd"), map);
 
             string[] expected = {
@@ -153,7 +155,7 @@ namespace PurplePen.MapModel.Tests
         [Test]
         public void UnrenderableObjects12()
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("ocadimport")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("ocadimport")));
             InputOutput.ReadFile(TestUtil.GetTestFile("ocadimport\\nonrenderable12.ocd"), map);
 
             string[] expected = {
@@ -174,7 +176,7 @@ namespace PurplePen.MapModel.Tests
         [Test]
         public void UnrenderableObjects6()
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("ocadimport")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("ocadimport")));
             InputOutput.ReadFile(TestUtil.GetTestFile("ocadimport\\nonrenderable6.ocd"), map);
 
             string[] expected = {
@@ -188,7 +190,7 @@ namespace PurplePen.MapModel.Tests
         [Test]
         public void FileInformation8()
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("ocadimport")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("ocadimport")));
             InputOutput.ReadFile(TestUtil.GetTestFile("ocadimport\\fileinfo_8.ocd"), map);
 
             string expected = "Here is some file information.\r\n\r\n\r\nIt can have many lines,\r\nlike these.\r\n\r\nTHis line\thas tabs\r\n\tThis line has \t\t\tthree tabs.\r\nThis is the end.";
@@ -203,7 +205,7 @@ namespace PurplePen.MapModel.Tests
         [Test]
         public void FileInformation9()
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("ocadimport")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("ocadimport")));
             InputOutput.ReadFile(TestUtil.GetTestFile("ocadimport\\fileinfo_9.ocd"), map);
 
             string expected = "This is my file information.\r\nIt has many lines.\r\n\r\nAnd some blank lines.\r\n\r\nAlso a line with tabs? Not this one.\r\nTHis line\thas tabs.\r\nAnd this does not.\r\n\r\n\r\n\tThis line has \t\t\tthree tabs.\r\nAt the end.\r\n";
@@ -218,7 +220,7 @@ namespace PurplePen.MapModel.Tests
 
             InputOutput.WriteFile(tempFile, map, new MapFileFormat(MapFileFormatKind.OCAD, 9));
             try {
-                Map newMap = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("ocadimport")));
+                Map newMap = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("ocadimport")));
                 InputOutput.ReadFile(tempFile, newMap);
 
                 using (newMap.Read())
@@ -227,7 +229,7 @@ namespace PurplePen.MapModel.Tests
                 Assert.AreEqual(expected, result);
 
                 InputOutput.WriteFile(tempFile, map, new MapFileFormat(MapFileFormatKind.OCAD, 6));
-                newMap = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("ocadimport")));
+                newMap = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("ocadimport")));
                 InputOutput.ReadFile(tempFile, newMap);
 
                 using (newMap.Read())
@@ -243,7 +245,7 @@ namespace PurplePen.MapModel.Tests
         [Test]
         public void EncryptDecryptMap()
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("ocadimport")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("ocadimport")));
             InputOutput.ReadFile(TestUtil.GetTestFile("ocadimport\\fileinfo_9.ocd"), map);
 
             string expected = "This is my file information.\r\nIt has many lines.\r\n\r\nAnd some blank lines.\r\n\r\nAlso a line with tabs? Not this one.\r\nTHis line\thas tabs.\r\nAnd this does not.\r\n\r\n\r\n\tThis line has \t\t\tthree tabs.\r\nAt the end.\r\n";
@@ -259,7 +261,7 @@ namespace PurplePen.MapModel.Tests
             InputOutput.WriteFileEncrypted(tempFile, map, new MapFileFormat(MapFileFormatKind.OCAD, 9));
 
             try {
-                Map newMap = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("ocadimport")));
+                Map newMap = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("ocadimport")));
                 InputOutput.ReadFile(tempFile, newMap);
 
                 using (newMap.Read())
@@ -268,7 +270,7 @@ namespace PurplePen.MapModel.Tests
                 Assert.AreEqual(expected, result);
 
                 InputOutput.WriteFileEncrypted(tempFile, map, new MapFileFormat(MapFileFormatKind.OCAD, 6));
-                newMap = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("ocadimport")));
+                newMap = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("ocadimport")));
                 InputOutput.ReadFile(tempFile, newMap);
 
                 using (newMap.Read())
@@ -284,7 +286,7 @@ namespace PurplePen.MapModel.Tests
         [Test]
         public void ReadEncryptedMap()
         {
-            Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("ocadimport")));
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("ocadimport")));
             InputOutput.ReadFile(TestUtil.GetTestFile("ocadimport\\encrypted_fileinfo_9.emylar"), map);
 
             string expected = "This is my file information.\r\nIt has many lines.\r\n\r\nAnd some blank lines.\r\n\r\nAlso a line with tabs? Not this one.\r\nTHis line\thas tabs.\r\nAnd this does not.\r\n\r\n\r\n\tThis line has \t\t\tthree tabs.\r\nAt the end.\r\n";
@@ -306,7 +308,7 @@ namespace PurplePen.MapModel.Tests
                 InputOutput.EncryptFile(TestUtil.GetTestFile("ocadimport\\fileinfo_8.ocd"), encryptedTempFile);
                 InputOutput.DecryptFile(encryptedTempFile, decryptedTempFile);
 
-                Map map = new Map(new GDIPlus_TextMetrics(), new GDIPlus_FileLoader(TestUtil.GetTestFile("ocadimport")));
+                Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(TestUtil.GetTestFile("ocadimport")));
                 InputOutput.ReadFile(encryptedTempFile, map);
 
                 string expected = "Here is some file information.\r\n\r\n\r\nIt can have many lines,\r\nlike these.\r\n\r\nTHis line\thas tabs\r\n\tThis line has \t\t\tthree tabs.\r\nThis is the end.";
@@ -347,6 +349,68 @@ namespace PurplePen.MapModel.Tests
             Assert.AreEqual(exporter.NearestOcadColorSlow(c, true), exporter.NearestOcadColor(c, true));
             c = Color.FromArgb(186, 96, 0);
             Assert.AreEqual(exporter.NearestOcadColorSlow(c, true), exporter.NearestOcadColor(c, true));
+        }
+
+        // The ISSprOM 2019 symbol set of the Finnish Orienteering Federation (SSL), as OCAD 2018 saved it. It names its
+        // colors in Finnish.
+        const string Utf8TestMap = "ocadimport\\ssl_issprom2019.ocd";
+        const string GreenPointColor = "Vihreä - Pistekohde";
+
+        Map LoadOcadMap(string fileName)
+        {
+            Map map = new Map(new Skia_TextMetrics(), new Skia_FileLoader(Path.GetDirectoryName(fileName)));
+            InputOutput.ReadFile(fileName, map);
+            return map;
+        }
+
+        static List<string> ColorNames(Map map)
+        {
+            using (map.Read())
+                return map.AllColors.Select(color => color.Name).ToList();
+        }
+
+        // The place of a sequence of bytes in an array of bytes, or -1.
+        static int IndexOf(byte[] bytes, byte[] sequence)
+        {
+            for (int i = 0; i + sequence.Length <= bytes.Length; ++i) {
+                int matched = 0;
+                while (matched < sequence.Length && bytes[i + matched] == sequence[matched])
+                    ++matched;
+                if (matched == sequence.Length)
+                    return i;
+            }
+            return -1;
+        }
+
+        // OCAD 11 and later encode their strings in UTF-8.
+        [Test]
+        public void Ocad2018StringsAreUtf8()
+        {
+            List<string> names = ColorNames(LoadOcadMap(TestUtil.GetTestFile(Utf8TestMap)));
+
+            CollectionAssert.Contains(names, GreenPointColor);
+            CollectionAssert.Contains(names, "Apuväri - Punainen");
+            CollectionAssert.Contains(names, "Tumma vihreä - kielletty pensasaita");
+            Assert.IsFalse(names.Any(name => name.Contains('�') || name.Contains('Ã')));
+        }
+
+        // OCAD 9 and 10 encode their strings in the 8-bit code page, and OCAD 11 and later in UTF-8.
+        [TestCase(9)]
+        [TestCase(10)]
+        [TestCase(11)]
+        [TestCase(12)]
+        [TestCase(2018)]
+        public void WriteStringsInEncodingOfVersion(int version)
+        {
+            Map map = LoadOcadMap(TestUtil.GetTestFile(Utf8TestMap));
+            string tempFile = TestUtil.GetTestFile(string.Format("ocadimport\\ssl_issprom2019_ocad{0}_temp.ocd", version));
+            InputOutput.WriteFile(tempFile, map, new MapFileFormat(MapFileFormatKind.OCAD, version));
+
+            Encoding encoding = (version >= 11) ? Encoding.UTF8 : Util.GetDefaultOcadEncoding();
+            Assert.GreaterOrEqual(IndexOf(File.ReadAllBytes(tempFile), encoding.GetBytes(GreenPointColor)), 0);
+            List<string> names = ColorNames(LoadOcadMap(tempFile));
+            CollectionAssert.AreEqual(ColorNames(map), names);
+            CollectionAssert.Contains(names, GreenPointColor);
         }
 
     }

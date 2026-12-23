@@ -1,0 +1,4 @@
+FOGRA51.icc is the ICC profile of the printing condition FOGRA51: offset printing on premium coated paper of 115 g/m2, ISO 12647-2:2013.
+
+src/Tools/PrintingConditionProfile made it from the characterization data FOGRA51 of Fogra (www.fogra.org, developed by GMG GmbH & Co. KG, Heidelberger Druckmaschinen AG, May 2015):
+https://registry.color.org/cmyk-registry/chardata/FOGRA51.txt

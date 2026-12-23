@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -23,10 +24,14 @@ namespace PurplePen
         public Guid ClientId = Guid.NewGuid();
         public bool ViewAllControls = false;
         public bool ShowPrintArea = true;
+        public string TargetDeviceProfile;      // The file of the device profile of the target device (DeviceProfiles), or null for the default device.
         public string DefaultDescriptionLanguage;
         public string NewEventMapStandard = "2017";
         public string NewEventDescriptionStandard = "2018";
         public string LiveloxSettings;
+        public string PublishTargetFolder;      // The folder of the dialog that published the courses, which PrintAndExportPresets takes over.
+        public JsonNode PrintAndExport;     // The last choices of the print and export dialog (PrintAndExportMemory).
+        public JsonNode PrintAndExportPresets;      // The presets of the print and export dialog (PrintAndExportPresets).
 
         public static UserSettings Current;
 

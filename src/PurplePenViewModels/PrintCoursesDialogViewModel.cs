@@ -95,13 +95,6 @@ namespace PurplePen.ViewModels
         [ObservableProperty]
         private int multiPageIndex;
 
-        /// <summary>
-        /// 0 = RGB, 1 = CMYK. Bound to the color-model combo's SelectedIndex.
-        /// Matches the values of <see cref="PurplePen.ColorModel"/>.
-        /// </summary>
-        [ObservableProperty]
-        private int colorModelIndex;
-
         /// <summary>"Print Map Exchanges on Same Map" checkbox.</summary>
         [ObservableProperty]
         private bool mergeParts;
@@ -146,7 +139,6 @@ namespace PurplePen.ViewModels
                     // Index 0 = "Crop to a single page" -> CropLargePrintArea = true.
                     CropLargePrintArea = MultiPageIndex == 0,
                     PrintMapExchangesOnOneMap = MergeParts,
-                    PrintingColorModel = (ColorModel)ColorModelIndex,
                 };
             }
             set
@@ -172,7 +164,6 @@ namespace PurplePen.ViewModels
                 PausePrinting = value.PauseAfterCourseOrPart;
                 MultiPageIndex = value.CropLargePrintArea ? 0 : 1;
                 MergeParts = value.PrintMapExchangesOnOneMap;
-                ColorModelIndex = (int)value.PrintingColorModel;
             }
         }
 
@@ -218,6 +209,7 @@ namespace PurplePen.ViewModels
 
                 PrintPreviewDialogViewModel previewVm = new PrintPreviewDialogViewModel {
                     PrintTarget = printTarget,
+                    ColorConverter = PaperColorConverter.Instance,
                 };
                 await Services.DialogService.ShowDialogAsync(previewVm);
             }

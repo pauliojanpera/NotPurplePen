@@ -3,6 +3,8 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
+using PdfSharp.Drawing;
+using PdfSharp.Fonts;
 using PdfSharp.Pdf.IO;
 
 namespace PdfSharp.Pdf.Advanced
@@ -181,6 +183,19 @@ namespace PdfSharp.Pdf.Advanced
             Debug.Assert(result != null, "CreateIndirectObject failed with type " + typeof(T).FullName);
 #endif
             return obj;
+        }
+
+        /// <summary>
+        /// Gets the PDF font of a font for strings of glyph indices, and adds glyphs to the subset of the font that the
+        /// document embeds.
+        /// </summary>
+        /// <param name="font">The font.</param>
+        /// <param name="glyphs">The glyph indices, each with the code point that it stands for.</param>
+        public PdfFont GetFontOfGlyphs(XFont font, CodePointGlyphIndexPair[] glyphs)
+        {
+            var pdfFont = _document.FontTable.GetOrCreateFont(font.GlyphTypeface, FontType.Type0Unicode);
+            pdfFont.AddChars(glyphs);
+            return pdfFont;
         }
 
         /// <summary>

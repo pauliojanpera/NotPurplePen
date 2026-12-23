@@ -93,13 +93,13 @@ namespace AvPurplePen.Views
             RectangleF rect = new RectangleF(0, 0, 10F * bitmapWidth / bitmapHeight, 10F);
             IGraphicsBitmap sampleBitmap;
             using (Skia_BitmapGraphicsTarget bitmapTarget = new Skia_BitmapGraphicsTarget(
-                    bitmapWidth, bitmapHeight, false, CmykColor.FromCmyk(0, 0, 0, 0), rect, false, SwopColorConverter.Instance)) {
+                    bitmapWidth, bitmapHeight, false, CmykColor.FromCmyk(0, 0, 0, 0), rect, false, viewModel.ColorConverter)) {
                 viewModel.DrawSample(bitmapTarget);
                 sampleBitmap = bitmapTarget.FinishBitmap();
             }
 
             using (sampleBitmap)
-            using (Skia_GraphicsTarget canvasTarget = new Skia_GraphicsTarget(e.Canvas, false, SwopColorConverter.Instance)) {
+            using (Skia_GraphicsTarget canvasTarget = new Skia_GraphicsTarget(e.Canvas, false, viewModel.ColorConverter)) {
                 canvasTarget.DrawBitmap(sampleBitmap, new RectangleF(0, 0, (float)e.LogicalSize.Width, (float)e.LogicalSize.Height), BitmapScaling.HighQuality);
             }
         }

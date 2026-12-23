@@ -191,22 +191,8 @@ namespace PurplePen.MapModel
         {
             SymColor[] colors = map.AllColors.ToArray();
 
-            // count colors.
-            int count = 0;
-            for (int i = colors.Length - 1; i >= 0; --i) {
-                SymColor color = colors[i];
-
-                if (i == colors.Length - 1 && color.CmykColor.Cyan == 1.0F && color.CmykColor.Magenta == 1.0F && color.CmykColor.Yellow == 1.0F && color.CmykColor.Black == 1.0F) {
-                    // OpenMapper uses -900 as special Registration Black, not written to the file.
-                }
-                else {
-                    ++count;
-                }
-            }
-
-           xmlWriter.WriteStartElement("colors");
-            xmlWriter.WriteAttributeString("count", XmlConvert.ToString(count));
-
+            // The colors to write, the top one first.
+            List<SymColor> writtenColors = new List<SymColor>();
             for (int i = colors.Length - 1; i >= 0; --i) {
                 SymColor color = colors[i];
 
@@ -215,24 +201,102 @@ namespace PurplePen.MapModel
                     mapSymColorToId[color] = OpenMapperColor.RegistrationBlackId;
                 }
                 else {
-                    int id = (colors.Length - 1) - i;
-                    mapSymColorToId[color] = id;
-
-                    OpenMapperColor omColor = new OpenMapperColor();
-                    omColor.priority = id;
-                    omColor.name = color.Name;
-                    omColor.c = color.CmykColor.Cyan;
-                    omColor.m = color.CmykColor.Magenta;
-                    omColor.y = color.CmykColor.Yellow;
-                    omColor.k = color.CmykColor.Black;
-                    omColor.opacity = color.CmykColor.Alpha;
-                    omColor.knockout = !color.OverPrint;  // Knockout is the opposite of overprint.
-
-                    omColor.WriteToXml(xmlWriter);
+                    writtenColors.Add(color);
                 }
             }
 
+            // The id of a color is its place in the file, from the top one down: Mapper finds the color of an id there.
+            // Mapper has a spot colorant as a color that is the spot color as such. A spot colorant that no color is
+            // gets such a color below the others.
+            Dictionary<Colorant, int> mapColorantToId = new Dictionary<Colorant, int>();
+            for (int id = 0; id < writtenColors.Count; ++id) {
+                mapSymColorToId[writtenColors[id]] = id;
+
+                Colorant spotColorant = writtenColors[id].SpotColorant;
+                if (spotColorant != null && !mapColorantToId.ContainsKey(spotColorant))
+                    mapColorantToId.Add(spotColorant, id);
+            }
+            List<Colorant> colorantsWithoutColor = map.AllColorants.Where(colorant => !colorant.IsProcessColorant && !mapColorantToId.ContainsKey(colorant)).ToList();
+            int colorantColorId = writtenColors.Count;
+            foreach (Colorant colorant in colorantsWithoutColor)
+                mapColorantToId.Add(colorant, colorantColorId++);
+
+            xmlWriter.WriteStartElement("colors");
+            xmlWriter.WriteAttributeString("count", XmlConvert.ToString(writtenColors.Count + colorantsWithoutColor.Count));
+
+            foreach (SymColor color in writtenColors) {
+                OpenMapperColor omColor = new OpenMapperColor();
+                omColor.priority = mapSymColorToId[color];
+                omColor.name = color.Name;
+                omColor.c = color.CmykColor.Cyan;
+                omColor.m = color.CmykColor.Magenta;
+                omColor.y = color.CmykColor.Yellow;
+                omColor.k = color.CmykColor.Black;
+                omColor.cmykMethod = GetMethodOfInk(color, ColoringTechnique.LaserPrinting);
+                omColor.rgbMethod = GetMethodOfInk(color, ColoringTechnique.Display);
+                if (omColor.rgbMethod == OpenMapperColor.Custom) {
+                    Ink displayInk = color.GetInk(ColoringTechnique.Display);
+                    omColor.r = displayInk.ShareOf(Colorant.Red);
+                    omColor.g = displayInk.ShareOf(Colorant.Green);
+                    omColor.b = displayInk.ShareOf(Colorant.Blue);
+                }
+                omColor.opacity = color.Opacity;
+                omColor.knockout = !color.OverPrint;  // Knockout is the opposite of overprint.
+
+                if (color.SpotColorant != null && mapColorantToId[color.SpotColorant] == omColor.priority) {
+                    SetSpotColor(omColor, color.SpotColorant);
+                }
+                else if (color.HasSpotDefinition) {
+                    foreach (InkComponent component in color.GetInk(ColoringTechnique.PlatePrinting).Components)
+                        omColor.components.Add(new OpenMapperSpotColorComponent(component.Factor, mapColorantToId[component.Colorant]));
+                }
+
+                omColor.WriteToXml(xmlWriter);
+            }
+
+            foreach (Colorant colorant in colorantsWithoutColor) {
+                OpenMapperColor omColor = new OpenMapperColor();
+                omColor.priority = mapColorantToId[colorant];
+                omColor.name = colorant.Name;
+                omColor.c = colorant.Appearance.Cyan;
+                omColor.m = colorant.Appearance.Magenta;
+                omColor.y = colorant.Appearance.Yellow;
+                omColor.k = colorant.Appearance.Black;
+                omColor.opacity = 1.0F;
+                SetSpotColor(omColor, colorant);
+
+                omColor.WriteToXml(xmlWriter);
+            }
+
             xmlWriter.WriteEndElement();  // </colors>
+        }
+
+        // The method of the CMYK value or the RGB value of a Mapper color: where its ink comes from.
+        // color: the palette color.
+        // coloringTechnique: the coloring technique of the ink: laser printing for the CMYK value, and the display for the
+        //   RGB value.
+        private static string GetMethodOfInk(SymColor color, ColoringTechnique coloringTechnique)
+        {
+            switch (color.GetInkSource(coloringTechnique)) {
+                case ColoringTechnique.LaserPrinting:
+                    return OpenMapperColor.FromCmyk;
+                case ColoringTechnique.PlatePrinting:
+                    return OpenMapperColor.FromSpotColors;
+                case ColoringTechnique.Display:
+                    return OpenMapperColor.FromRgb;
+                default:
+                    return OpenMapperColor.Custom;
+            }
+        }
+
+        // Make a Mapper color the given spot colorant as such.
+        private static void SetSpotColor(OpenMapperColor omColor, Colorant colorant)
+        {
+            omColor.spotColorName = colorant.Name;
+            if (colorant.Screen.HasValue) {
+                omColor.screenFrequency = colorant.Screen.Value.Frequency;
+                omColor.screenAngle = colorant.Screen.Value.Angle;
+            }
         }
 
         private void WriteSymbolsElement()

@@ -270,6 +270,12 @@
   <data name="ChangeCourseAppearance" xml:space="preserve">
     <value>Muokkaa ratamerkintöjen ulkoasua</value>
   </data>
+  <data name="ChangeDepthReductionMethods" xml:space="preserve">
+    <value>Muuta värimäärittelyjä</value>
+  </data>
+  <data name="IdentifyMapColors" xml:space="preserve">
+    <value>Tunnista karttavärit</value>
+  </data>
   <data name="AddMapExchange" xml:space="preserve">
     <value>Lisää kartanvaihto</value>
   </data>

@@ -130,7 +130,6 @@ namespace PurplePen.Tests
             settings.CourseIds = new Id<Course>[] { CourseId(0), CourseId(1), CourseId(2) };
             settings.Dpi = 200;
             settings.ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Png;
-            settings.ColorModel = ColorModel.RGB;
             settings.WorldFile = true;
             settings.filePrefix = "BM";
 
@@ -161,7 +160,6 @@ namespace PurplePen.Tests
             settings.CourseIds = new Id<Course>[] { CourseId(0), CourseId(1), CourseId(2) };
             settings.Dpi = 200;
             settings.ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Png;
-            settings.ColorModel = ColorModel.RGB;
             settings.WorldFile = true;
             settings.filePrefix = "BM";
             settings.DontPrintBaseMap = true;
@@ -193,7 +191,6 @@ namespace PurplePen.Tests
             settings.CourseIds = new Id<Course>[] { CourseId(3), CourseId(4) };
             settings.Dpi = 120;
             settings.ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Gif;
-            settings.ColorModel = ColorModel.CMYK;
             settings.filePrefix = "";
 
             Directory.CreateDirectory(settings.outputDirectory);

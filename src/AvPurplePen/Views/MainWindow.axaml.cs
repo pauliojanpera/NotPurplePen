@@ -7,6 +7,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
@@ -14,6 +15,7 @@ using AvUtil;
 using PurplePen;
 using PurplePen.ViewModels;
 using System;
+using System.Collections.Specialized;
 using System.Drawing;
 using System.Globalization;
 using System.Linq;
@@ -93,14 +95,71 @@ namespace AvPurplePen.Views
             if (subscribedViewModel != null) {
                 subscribedViewModel.ExitRequested -= ViewModel_ExitRequested;
                 subscribedViewModel.ReloadInitialScreenRequested -= ViewModel_ReloadInitialScreenRequested;
+                subscribedViewModel.Colorants.CollectionChanged -= ViewModel_ColorantsChanged;
                 subscribedViewModel = null;
             }
 
             if (DataContext is MainWindowViewModel viewModel) {
                 viewModel.ExitRequested += ViewModel_ExitRequested;
                 viewModel.ReloadInitialScreenRequested += ViewModel_ReloadInitialScreenRequested;
+                viewModel.Colorants.CollectionChanged += ViewModel_ColorantsChanged;
                 subscribedViewModel = viewModel;
             }
+            UpdateColorantItems();
+        }
+
+        // The colorants of the map display changed in the ViewModel: make their check boxes again.
+        private void ViewModel_ColorantsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            UpdateColorantItems();
+        }
+
+        // Make a check box for each colorant of the ViewModel (MainWindowViewModel.Colorants) in the submenu Colorants of
+        // the View menu, in place of those made before: NativeMenu has no items source. A check box tells whether the map
+        // display shows the colorant, and is visible while the drawing has the colorant. The spot colorants have the names
+        // that their maps give them, and the others translated names.
+        private void UpdateColorantItems()
+        {
+            NativeMenu? mainMenu = NativeMenu.GetMenu(this);
+            NativeMenu? colorantsMenu = (mainMenu != null) ? FindMarkedItem(mainMenu, "colorants")?.Menu : null;
+            if (colorantsMenu == null)
+                return;
+
+            colorantsMenu.Items.Clear();
+            if (subscribedViewModel == null)
+                return;
+
+            foreach (ColorantVisibility colorant in subscribedViewModel.Colorants) {
+                NativeMenuItem item = new NativeMenuItem() { ToggleType = MenuItemToggleType.CheckBox };
+                if (colorant.IsSpotColorant)
+                    item.Header = colorant.Name;
+                else
+                    item.Bind(NativeMenuItem.HeaderProperty, new Binding(nameof(LocalizedString.Value)) { Source = LocalizedStringManager.Instance.GetLocalizedString(ColorantNameKey(colorant.Name)) });
+                item.Bind(NativeMenuItem.IsCheckedProperty, new Binding(nameof(ColorantVisibility.IsShown)) { Source = colorant, Mode = BindingMode.TwoWay });
+                item.Bind(NativeMenuItem.IsVisibleProperty, new Binding(nameof(ColorantVisibility.IsInDrawing)) { Source = colorant });
+                colorantsMenu.Items.Add(item);
+            }
+        }
+
+        // The key of the translated name of a process colorant or a colorant of the display (Colorant.ProcessColorants,
+        // Colorant.DisplayColorants), by its name.
+        // name: the name of the colorant.
+        private static string ColorantNameKey(string name)
+        {
+            return "MainFrame_" + name.ToLowerInvariant() + "ColorantMenu_Text";
+        }
+
+        // Find the item of a menu, or of its submenus, that has a mark (MenuMarks), or null.
+        // menu: the menu.
+        // mark: the mark.
+        private static NativeMenuItem? FindMarkedItem(NativeMenu menu, string mark)
+        {
+            foreach (NativeMenuItem item in menu.Items.OfType<NativeMenuItem>()) {
+                NativeMenuItem? found = (MenuMarks.GetMark(item) == mark) ? item : (item.Menu != null) ? FindMarkedItem(item.Menu, mark) : null;
+                if (found != null)
+                    return found;
+            }
+            return null;
         }
 
         // Raised by the ViewModel when the current file has been closed but a new event could not be

@@ -1,0 +1,186 @@
+# The features of NotPurplePen
+
+NotPurplePen is a fork of Purple Pen ([Introduction.md](Introduction.md)). This document tells the features that the fork adds to upstream, as the Avalonia application, AvPurplePen, shows them.
+
+## The drawing of the map
+
+The fork draws the map and the courses from one palette stack: the palette colors of the maps in palette order, each with its inks, its opacity and its blend mode. [PaletteStack/Specification.md](PaletteStack/Specification.md) gives the architecture.
+
+The View menu has three choices of how the map shows, which draw from the same palette stack:
+
+- **Plate Printing.** The default. The map shows as plate printing prints it on coated paper. The palette colors split into the colorants of their inks of plate printing, and each colorant composites in its own colorant separation, as the colorants overprint in print. A palette color without an ink of plate printing uses its CMYK value, an ink of the process colorants. The process colorants of a pixel are converted together, as one CMYK color. Each spot colorant is tinted with its CMYK appearance and multiplied into the image. A palette color with the knockout of a Mapper map erases the colorants below it that it has no share of.
+- **Palette Color Order.** The map shows as OCAD and OpenOrienteering Mapper show it on a display. Each palette color composites as one color, in palette order, as upstream draws. The color is the ink of the display of the palette color, its RGB value. A Mapper map can give this value itself, and it shows as it is. Otherwise the value is derived, as the map tells, and it is the value that Mapper derives: from the CMYK value of the palette color, or from its spot colors as the product of their tints. An OCAD map gives no RGB values.
+- **Screened Laser Printing.** The map shows the samples of 1 bit that a printer gets ([The screened view](#the-screened-view)).
+
+The submenu Colorants of the View menu has a check box for each colorant that the drawing has. A colorant that is not checked is not shown. In Plate Printing, the submenu has the process colorants, and then the spot colorants of the palette stack. In Screened Laser Printing, it has only the process colorants of the target device, because the screened view has no other colorants. In Palette Color Order, it has red, green and blue, the colorants of the display. They mix additively, so white paper without red is cyan, and a colorant that is not checked is out of the whole view, also out of the paper and of a background map that is an image. The choices stay when the view changes.
+
+A background map that is an image, the templates that are images, and the image and layout layers of a map cover the colorants below them. The colors of the courses that do not overprint erase the colorants below them, as they cover the map in the palette color order: the white of the descriptions and of the white-outs, the black of the descriptions, and the purple when the course appearance does not blend it. When the purple of the courses comes from the map, the inks of plate printing of the purple of the courses and of the lower purple have the spot colorants of the map purple, so they print as the map purple. The choice applies to the view only, and each start of the application begins with Plate Printing. The printing, its print preview and the image export draw as plate printing prints, with all the colorants. The printing draws each page into a raster ([The raster of the printing](#the-raster-of-the-printing)). The PDF export and its preview, and the SVG export, draw in the palette color order. The PDF export writes the palette stack into the file ([The PDF export](#the-pdf-export)), and its preview draws the pages with Skia. The readers of a PDF in CMYK blend the colors by C, M, Y and K, and the preview blends them in RGB, so a color that darkens or multiplies what is below it can look different in the two. The colors of each view, print and file are those of the paper or those of the display ([The colors of the paper and of the display](#the-colors-of-the-paper-and-of-the-display)). The export to a Mapper file keeps the RGB values of a Mapper map, and which of its values are given and which are derived.
+
+### The colors of the paper and of the display
+
+A CMYK value has one color on paper and another on a display. The fork has a conversion for each, and a view, a print or a file has one of the two:
+
+- **The paper** (`PaperColorConverter`). The value has the color that offset printing on coated paper gives it, as the characterization data FOGRA51 of Fogra has it, relative to the white of the paper. So the paper is 255, 255, 255. A value with 100 % of black is 0, 0, 0, although the black of FOGRA51 is 43, 43, 41. These have the colors of the paper: Plate Printing, Screened Laser Printing, the printing and its preview, the images, the image for RouteGadget, the SVG files in CMYK, and the preview of a PDF in CMYK. They use the CMYK values also when a Mapper map gives RGB values.
+- **The display** (`DisplayColorConverter`). The value has the RGB value that OCAD and OpenOrienteering Mapper show for it: R = (1 − C)(1 − K), G = (1 − M)(1 − K) and B = (1 − Y)(1 − K). These have the colors of the display: Palette Color Order, the SVG files and the PDF files in RGB, the PDF files of the control descriptions and of the punch cards, and the user interface.
+
+For example, the green C 76 %, Y 91 % is 42, 169, 75 on the paper and 61, 255, 23 on the display. The brown M 56 %, Y 100 %, K 18 % is 208, 118, 26 on the paper and 209, 92, 0 on the display.
+
+The files tell which colors they have:
+
+- A PDF names the condition of its colors in its output intent: FOGRA51 for CMYK, by its name in the registry of the ICC, and sRGB for RGB, with its profile. The PDF that carries the rasters of a print has no output intent, because it only goes to the printing system.
+- An SVG in CMYK has the CMYK value of each color, the color of the paper in sRGB beside it, and the ICC profile of FOGRA51.
+- PNG and JPEG images declare their colors sRGB.
+
+The dialogs show their samples of the colors in the conversion of the map view. The profile of FOGRA51 is `src/PurplePenCore/Resources/FOGRA51.icc`, and the tool `src/Tools/PrintingConditionProfile` makes it from the measurement file of Fogra.
+
+### The screened view
+
+Screened Laser Printing in the View menu shows the samples of 1 bit that the target device gets when it prints the page of the course, which is the print area at the print scale. The view draws on the four-color route of the TIFF export ([The image export](#the-image-export)), as laser printing prints and with the depth reduction methods of the event, at the resolution of the target device.
+
+- **Magnified.** Each sample has the color of its colorants, so the dots of the screens show. While a sample is as large as a pixel of the view or larger, the view shows exactly the samples that the device gets. With the resolution of the TIFF export, they are the samples of the TIFF.
+- **Zoomed out.** A pixel of the view shows the mean light of the samples that it covers, as the eye joins the dots of a print into a tone. The route then reduces a coarser drawing, with 16 subsamples to a pixel of the view, so the edges can differ from the print.
+
+The target device is a printer that takes samples of 1 bit. Its device profile is a file of its own, with the name, the resolution and the process colorants of the device, and belongs to the device and not to the map or the event. The settings give the target device ([The settings](#the-settings)). Without one, it is the device of the TIFF export.
+
+The view shows the samples and not the colorants on paper: the dots do not grow as they do on paper, so a tint is lighter than in print. It shows the page as it is on the map: a TIFF whose wide page is turned to portrait has other samples, as its screens do not turn with the map. The submenu Colorants can hide process colorants, for example to show the dots of black alone, and the samples of the other colorants stay the same. The map intensity and the map quality do not apply to the screened view.
+
+## The print and export dialog
+
+One dialog prints and exports the courses, the control descriptions and the punch cards. The command Print and Export in the File menu opens it with the last choices of the user. The commands of the File menu that print and the ones that create files open it too, each with its content and its destination. The command Publish courses opens it with a preset ([Publish courses](#publish-courses)).
+
+The tabs at the left of the dialog are the choices in their order, and below the name of each tab is its current choice. The button Next opens the next tab, and the user can open each tab directly. When a choice changes the choice of another tab, a dot marks that tab until the user opens it.
+
+- **What.** The content: the courses with their variations, the control descriptions or the punch cards, and the choices of each. The courses can be without the base map, without the control descriptions on the map, or with the map exchanges on one map, where the route can draw them so.
+- **Destination.** The printer, the files with pages (PDF, SVG, the depth-reduced TIFF and the images) or the files with course data (OCAD or OpenOrienteering Mapper, IOF XML, GPX, KML and RouteGadget). The control descriptions and the punch cards go only to the printer and into a PDF file. The presets are destinations too ([The presets](#the-presets)). On Windows, NotPurplePen selects the printer. On Linux and macOS, the operating system asks for the printer when the user prints.
+- **Route.** The way of the content to the destination: who draws the pages, and in which form they go. Each destination has one route now. The printer gets the pages as rasters ([The raster of the printing](#the-raster-of-the-printing)).
+- **The settings of the route.** Color, Depth Reduction, Page, Job, Files and Format. The dialog shows only the tabs that the route has settings for. The overprint effect and the depth reduction methods belong to the event, so Color and Depth Reduction show them, and open the dialogs that change them ([The course appearance](#the-course-appearance), [The color definitions](#the-color-definitions)). Color has the color model of a PDF file or an SVG file. The printer and the images take only RGB, so they get the colors of the paper in RGB, and Color tells this. On Files, the user selects the folder of the event file, that of the map file or another one. The files can go to a subfolder, which is a path from that folder and can begin with `..`, and to a folder in it that has the name of the event file, without its extension and without a suffix " (...)". The export makes a subfolder that does not exist. The tab shows the whole path.
+
+The bottom row is the same on all the tabs. It tells what the route does: who draws the pages and who reduces the depth of the colors, in which colors, and with how many samples to an inch. It also tells what the check of the choices finds, for example a page that is too large for the print queue, or a print area that its page crops. The button that starts names the destination: Print or Export. The dialog asks before it overwrites files, and the tab Files shows them. When the printing or the export fails, the dialog shows the reason and stays open. Preview shows the pages of the printing and of the PDF files.
+
+The user settings file keeps the last choices of each content and of each route when the application closes. The selected courses and the name of the file are kept only while the event is open. The numbers of copies always start at 1, except those of a preset.
+
+The core of the dialog is `src/PurplePenCore/PrintAndExport/`. A request (`PrintAndExportRequest`) names the content, the destination and the route by identifiers and has their settings, and `PrintAndExportRunner` runs it with the classes that print and export. The core shows nothing, and an error comes back in the result, so it also works without the dialog.
+
+### The presets
+
+A preset is a combination of outputs that the user saves by a name and uses again in one event after another. An output has a destination, its route, the settings of the route and the choices of the content, for example that the base map is not drawn. The outputs of a preset have the same content. The tab Destination shows the presets of the selected content above the other destinations.
+
+- **To save a preset.** Save as Preset makes a new preset of the choices of the dialog, or adds them to another preset as an output. The preset also keeps the number of copies, and whether all the controls are among the courses. It does not keep the courses or the name of the file, as they belong to an event.
+- **To use it.** A run makes all the outputs of the selected preset, with the courses that the user selects. The button that starts tells what they do: Print, Export, or Print and Export. Below the name of the preset, the user selects the output that the other tabs and Preview show. The dialog asks once before the outputs overwrite files. An output that fails does not stop the others. The dialog then tells which outputs failed and why, and stays open. When the user cancels an output in the progress window of NotPurplePen, the next ones do not run. The operating system does not tell NotPurplePen when the user cancels the printing in one of its windows, so the next outputs run then. An output does not overwrite a file that another output of the same run wrote.
+- **To change it.** A change is for the runs of the open dialog, and "changed" shows beside the name of the preset until Save Changes saves it. Remove Output takes the shown output out of the preset, which is a change as the others. A setting that the open event cannot take, for example a world file for a map without real world coordinates, stays in the preset.
+- **To delete it.** Delete Preset deletes a preset of the user. For a preset of the application, the button is Restore Preset, and makes the preset again as the application has it.
+
+The dialog that the command Print and Export opens has the preset selected when the last run was that of a preset. A run of a preset does not change the last choices of its routes.
+
+The user settings file keeps the presets (`UserSettings.PrintAndExportPresets`), and the application reads each by itself. One that it cannot read stays in the file as it is. A preset (`PrintAndExportPreset`) names its destinations, its routes and their values by identifiers, and `PrintAndExportRunner` makes its requests and runs them, so a preset also runs without the dialog. When there is no such route as an output names, the output takes the first route to its destination. When there is no such destination, the dialog shows the preset, and the user cannot select it.
+
+### The raster of the printing
+
+NotPurplePen draws each page that goes to the printer into a raster, with Skia and in the rendering mode of the print preview (`PageRasterizer`). The route is the same on each platform, and the platform only carries the rasters to its printing system.
+
+- **The resolution** is that of the printer, divided by the smallest whole number that brings it to at most 720 dpi, so each pixel covers a whole number of printer dots. When the resolution of the printer is not known, it is 600 dpi.
+- **The colors** are those of the paper, in RGB ([The colors of the paper and of the display](#the-colors-of-the-paper-and-of-the-display)).
+- **The transport.** On Windows, GDI takes the rasters. On Linux and macOS, a PDF carries them: the only content of each page is its raster, as one image (`RasterPdfPrintTarget`). The print portal of the desktop (XDG) takes the PDF on Linux, and PDFKit takes it on macOS. Both ask for the printer after they get the PDF, so its rasters have 600 dpi.
+- **The paper.** On Linux and macOS, the print dialog of the operating system starts with the paper and the orientation of the first page, so the map prints at its scale. On Linux, this is so when the page has a standard paper size, and on macOS, when the printer has the paper. In the other cases, the dialog starts with its default paper. When the user selects another paper on Linux, the printing system can scale the page to it.
+- **The progress.** While NotPurplePen makes the PDF, a window shows the page that it draws, and the user can cancel the printing. On Windows, the window of the operating system does this.
+
+## The PDF export
+
+The command Courses in the submenu Create PDFs of the File menu opens [the print and export dialog](#the-print-and-export-dialog) with PDF as the destination. The export writes the palette stack of the map and the courses:
+
+- **The palette colors.** Each palette color is one transparency group in the order of the palette stack. The page paints it once, with its opacity and with the blend mode that the overprint effect of the event gives it. So the overlaps of the objects of one color do not get darker, and each choice of the overprint effect works. With the choice "By the blend mode of each color", a color that is marked "overprint" leaves the process colors that it does not have, as in the PDF files of OCAD.
+- **The colors.** In the color model CMYK, the file has the CMYK values as they are, and in RGB the colors of the display. The output intent names the condition of the colors ([The colors of the paper and of the display](#the-colors-of-the-paper-and-of-the-display)).
+- **The patterns.** The hatchings and the regular area patterns are pattern fills, which stay sharp at each magnification. The parts of a point symbol are in the file once, and so is a map that several pages show.
+- **The content of the maps.** The file carries the content of the maps that it draws, as the SVG files do, and what is drawn refers to it ([PaletteStack/VectorFiles.md](PaletteStack/VectorFiles.md)). The check box on the tab Format leaves the content out.
+- **The colorants.** The dialog exports in the palette color order. The core can also export as plate printing prints, with the spot colors of the map as spot colors of the file, and as laser printing prints (`CoursePdfSettings.RenderingMode`, `CoursePdfSettings.ColoringTechnique`). The printing of the courses to a PDF file (`PdfPrintTarget`) takes them from its map display. No destination of the dialog uses it yet.
+
+A background map that is a PDF file is copied into the file as before, below the courses.
+
+## The SVG export
+
+The command Create SVG Files in the File menu opens [the print and export dialog](#the-print-and-export-dialog) with SVG as the destination. The export writes the courses as SVG files. In the color model CMYK, a file has the CMYK values with the profile of FOGRA51, and beside each value the color of the paper in sRGB, which the browsers show. In RGB, it has the colors of the display ([The colors of the paper and of the display](#the-colors-of-the-paper-and-of-the-display)). [SvgExportDesign.md](SvgExportDesign.md) gives its design.
+
+## The image export
+
+The image export draws as plate printing prints, with all the colorants ([The drawing of the map](#the-drawing-of-the-map)) and in the colors of the paper ([The colors of the paper and of the display](#the-colors-of-the-paper-and-of-the-display)). The command Create Image Files in the File menu opens [the print and export dialog](#the-print-and-export-dialog) with an image as the destination, or with the TIFF when the user exported it last. The export has a format and three settings that upstream does not have:
+
+- **TIFF.** The destination Depth-reduced TIFF: a TIFF of the colorant separations of the process colorants C, M, Y and K, 1 bit to a sample at 1200 × 600 samples to an inch, for the print queue of orienteering-tools, whose printer host prints it as it is. Each colorant has a plane of its own (PlanarConfiguration 2), in strips of 64 rows compressed with Deflate. The dialog has no resolution for it. The export draws the colorant separations as laser printing prints, with only the process colorants: each palette color is its ink of laser printing, the process colorants of its CMYK value, so a palette color of spot colorants takes part with its CMYK value. The export draws the page on the four-color route: supersampled and without antialiasing, 2 × 4 subsamples to a sample, which are squares of 1/2400 in. It draws the page in tiles, which are at the same places of the page also when the screened view draws a part of it, so the two have the same samples. The drawing gives the colorant separations of the subsamples and a context layer, the topmost palette color of each subsample, to the composite depth reduction function, which reduces each sample once with the method of the ink of the topmost palette color of its subsamples ([The color definitions](#the-color-definitions)). A threshold method compares the mean share of each colorant in the subsamples with its threshold. A palette color without a method uses the methods of the process colorants, and a process colorant without a method the default: a clustered-dot screen of round dots, C at 18.4°, M at 71.6°, Y at 0° and K at 45°, with 95 to 106 lines to an inch. A bitmap of the map gives C, M and Y as the complements of its red, green and blue, and no K, and its samples have the methods of the process colorants. The print queue takes at most 9984 × 9472 samples, so the dialog tells that a larger page does not fit, and tells to turn it where the turn would make it fit.
+- **Image quality.** The compression quality of a JPEG file, from 1 to 100. The default is 80. PNG, GIF and TIFF have no quality, so the setting is disabled for them.
+- **Turn a wide page to portrait.** A check box on the tab Page. When it is on, an image that is wider than it is tall turns a quarter turn clockwise, to portrait. The drawing turns, not the pixels, and the world file follows the turn. The default is off.
+- **The name of the NotPurplePen file.** A check box below the file name prefix, on the tab Files. When it is on, the prefix is the name of the event file without its extension, and " - " comes between it and the name of the course, as in `2026-12-05 Iltarasti - A-rata.tif`. The print queue groups its files by the words of their names, split at spaces, and " - " keeps the name of the course apart from the last word of the prefix.
+
+## Publish courses
+
+The command Publish courses, in the File menu and on the toolbar, opens [the print and export dialog](#the-print-and-export-dialog) with a preset of the application, Publishing ([The presets](#the-presets)). At first, it has all the courses and all the controls selected. The preset has two outputs:
+
+- a JPEG file of each course in the target folder, at 600 dpi, with the image quality 95 and with a wide page turned to portrait;
+- a PDF file of each course, in CMYK, in a subfolder of the target folder. The name of the subfolder is the name of the event file, without its extension and without a suffix " (...)".
+
+The target folder is a path from the folder of the event file: `../Print/System`, and `../Tulostus/Järjestelmä` in Finnish. The user changes the target folder and the other settings as in the other presets. A target folder that the user selected in an earlier version of NotPurplePen is in the preset.
+
+## The control descriptions
+
+- **Text macros.** A title line, a secondary title line and a text line expand the text macros, as the other texts of a course do. The secondary title expands before it splits at its vertical bars, so a macro that expands to a vertical bar starts a new line.
+- **Split descriptions.** The command Split in the Item menu cuts a description above the selected control or leg. Each piece has its own place and its own number of columns, and the user moves each piece apart from the others. When the user sizes a piece, all the pieces get the same cell size. To delete a cutting line joins the piece below it to the piece above it. The event file keeps the pieces, and it keeps a description in one piece and one column as upstream keeps it.
+
+## The map color identification
+
+The command Map Color Identification in the Event menu asks which color of the IOF each palette color of the map is. An answer tells which color it is, and not how it is printed. So it does not change the views, the printing or the exports, and only the content of the maps in an SVG file or a PDF file has it. The command is not available when the background map is an image or a PDF file, because they have no palette colors.
+
+The dialog has a row for each palette color that a symbol definition of the map draws, from the top of the palette to the bottom. The palette colors of the templates that are maps have rows too, and palette colors with the same name and OCAD id have one row. A row shows the palette color, its name, the numbers of the symbols that it draws, the answer, and whether the answer is confirmed or only suggested.
+
+![The dialog on a sprint map. The user has confirmed some of the suggestions, made a blue an own color, and given the percentages of a black. An orange has no suggestion.](MapColorIdentification/dialog.png)
+
+- **The answer** is an IOF color, or an own color, which is no IOF color, for example a color of a logo. The list has the 25 IOF colors that the symbols of the present map specifications of the IOF use. For another percentage or mixture, the user gives the percentages of the nine base colors of the IOF. Several palette colors can be the same IOF color.
+- **The suggestion** comes from the first of these that gives one:
+  - the last answer that the user confirmed for a palette color with the same name and OCAD id in another palette;
+  - the symbols: the IOF color that most of the symbols of the palette color have, in the map specification of the IOF, for what the palette color draws in them: points, lines or areas. The specification is the one that fits the symbols of the map best, and the map standard of the event decides between those that fit equally. When the symbols give several colors equally, the name of the palette color decides. When the name tells a color that an earlier edition of the specification gave to a symbol, for example black 30 % for bare rock, this color counts too;
+  - the name of the palette color, which can be in English or in Finnish and can have a PMS number.
+- **To confirm.** Confirm Suggestions confirms all the suggestions, and the check box of a row confirms the suggestion of that row. An answer that the user selects is confirmed. OK saves the confirmed answers as one change that can be undone. It does not save a suggestion that is not confirmed.
+- **The event file** keeps the answers in the element `map-color-identification`, by the names and OCAD ids of the palette colors. So they go with the event to another computer, and upstream skips the element.
+- **The memory.** The answers are also in the file `MapColorIdentifications.json` beside the user settings file. When a map of an event has the same palette as a map that the user identified before, which is the same names, OCAD ids and color values, the event gets its answers confirmed as the map is opened, and the next save of the event writes them into the event file. The answers that the event has already stay. When the palette is not the same, the answers of the memory are suggestions.
+- **The colors of NotPurplePen** are not in the dialog. The purple of the courses is purple 100 %, also when it comes from the map, the black of the control descriptions is black 100 %, and the white of the white-outs is white. A color that the user gives to an object as a CMYK value is an own color.
+
+## The color definitions
+
+The command Color Definitions in the Event menu shows the process colorants C, M, Y and K and the palette colors of the map, with their OCAD ids and CMYK values, and gives each a depth reduction method for the TIFF of the image export ([The image export](#the-image-export)) and for the screened view ([The screened view](#the-screened-view)):
+
+- **No method of its own.** A palette color without a method uses the methods of the process colorants, and a process colorant without a method the default screen of the export.
+- **AM screen.** A frequency in lines to an inch and an angle in degrees, with the Euclidean spot function. The screen takes the lattice of the grid of 1200 × 600 samples to an inch that is nearest to them, or in the screened view that of the grid of the target device.
+- **Array of thresholds.** An array that the dialog reads from a gray image of at most 1024 × 1024 pixels. The gray value g of a pixel, from 0 for black to 255 for white, is the threshold 1 + g × 254 / 255, so a black pixel inks its sample at the lowest share.
+
+The method of a palette color applies to all the process colorants of its ink, so their dots are nested. The purple of the courses that comes from the map takes the method of the purple of the map. OK changes the methods as one change that can be undone. The event file keeps them in the element `depth-reduction-methods`, the methods of the palette colors by their names and OCAD ids, so they go with the event to another computer, and upstream skips the element. The SVG export writes the methods into the content of the maps ([PaletteStack/VectorFiles.md](PaletteStack/VectorFiles.md)).
+
+## The course appearance
+
+- **Overprinted custom color.** The color chooser of a custom color has the check box Overprint. The palette color that the course map gets for an overprinted custom color is overprinted. The event file keeps the flag only when it is set.
+
+## The settings
+
+The command Settings opens the settings window. On Windows and Linux, the command is in the File menu, above Program Language, and its shortcut is Ctrl+,. On macOS, the command is in the application menu, below About, and its shortcut is Cmd+,. There it also opens the window when the welcome screen shows. The window shows its sections one below the other.
+
+The first section is New Events:
+
+- **The language of the textual control descriptions** that a new event gets, from the languages of the description symbols. When the user settings have no language, the window shows the language of the user interface, or English if the symbols do not have that language. Then the window writes the language only if the user selects another one.
+- **The map standard** and **the description standard** that the New Event wizard selects first.
+
+The second section is Target Device:
+
+- **The target device** of the screened view ([The screened view](#the-screened-view)): the device of the TIFF export, CMYK 1200 × 600, or a device that the user adds. New adds a device with the resolution and the colorants of the selected one, and Remove removes the selected one.
+- **The name** and **the resolution** of a device that the user added. The resolution is in samples to an inch, across and down.
+
+OK writes the values into the user settings file, `NotPurplePen/NotPurplePenSettings.json` in the application data folder of the user. It writes the device profile of each device that the user added or changed into a JSON file of its own, in the folder `DeviceProfiles` beside the user settings file, and deletes the file of a device that the user removed. The file also names the process colorants of the device, which the window does not change. The window leaves out a file that holds no device profile. Cancel does not change the files. The New Event wizard keeps the standards that the user selects in it, and the dialog Customize Description Text and the change of the program language can set the language of the descriptions for new events, so they change the same settings as the window.
+
+## The starts and the errors
+
+NotPurplePen sends nothing about its starts or its errors. Upstream sends both to its own server.
+
+When an error occurs, the crash dialog opens. View Error Details shows the version of the application, the operating system, the runtime and the text of the error, and Copy to Clipboard copies them. Continue Working undoes the command that did not complete and goes on. Restart starts the application again and restores the unsaved work. When the application cannot go on after the error, the dialog does not have Continue Working.
+
+An error that gets no dialog goes to the standard error output, for example an error before the first window opens, an error that a background task leaves unread, and each error after ten dialogs.
+
+## The copyrights
+
+The About window shows the copyright of Purple Pen and the copyright of NotPurplePen. The changes and the additions of NotPurplePen have no license, so the window has no button for one.
+
+The license of Purple Pen asks that its copyright notice, its conditions and its disclaimer go with the source code and with each copy of the program. They are in the file `PurplePen-NOTICE.txt`, which is in the root of the repository and in each package: on Windows in the installation folder, on Linux in `/opt/notpurplepen`, and on macOS in `Contents/MonoBundle` of the application. A package without the file does not build. On Linux, the copyright file of the package has the same text.
