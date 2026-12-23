@@ -4044,6 +4044,12 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_noWorldFile" xml:space="preserve">
     <value>Ei world-tiedostoa</value>
   </data>
+  <data name="PrintAndExport_mapContent" xml:space="preserve">
+    <value>Karttojen sisältö mukana</value>
+  </data>
+  <data name="PrintAndExport_noMapContent" xml:space="preserve">
+    <value>Ilman karttojen sisältöä</value>
+  </data>
   <data name="PrintAndExport_mapFileInfo" xml:space="preserve">
     <value>Radat saavat sen purppuran, jonka tapahtuman ulkoasu antaa.</value>
   </data>

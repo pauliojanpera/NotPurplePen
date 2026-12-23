@@ -74,6 +74,8 @@ namespace PurplePen
         public bool? SvgIsCompressed { get; set; }
         public bool? SvgPatternsAsShapes { get; set; }
         public bool? SvgUnionForm { get; set; }
+
+        // The SVG and PDF files.
         public bool? MapContent { get; set; }                       // Do the files carry the content of the maps that they draw?
 
         // The data files.

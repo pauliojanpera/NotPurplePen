@@ -40,7 +40,7 @@ namespace PurplePen.ViewModels
         }
 
         /// <inheritdoc/>
-        public override bool HasChoices => HasImageChoices || HasWorldFileChoice || HasSvgChoices || HasMapFileChoices || HasXmlChoices || HasGpxChoices;
+        public override bool HasChoices => HasImageChoices || HasWorldFileChoice || HasSvgChoices || HasMapContentChoice || HasMapFileChoices || HasXmlChoices || HasGpxChoices;
 
         // ===== The images =====
 
@@ -135,6 +135,11 @@ namespace PurplePen.ViewModels
             set => ChangeChoice(SvgUnionForm, value, newValue => Settings.SvgUnionForm = newValue);
         }
 
+        // ===== The SVG and PDF files =====
+
+        /// <summary>Whether the files of the route can carry the content of the maps that they draw.</summary>
+        public bool HasMapContentChoice => Settings.MapContent != null;
+
         /// <summary>Whether the files carry the content of the maps that they draw.</summary>
         public bool MapContent
         {
@@ -200,6 +205,8 @@ namespace PurplePen.ViewModels
                 yield return ReferToText(WorldFile ? "worldFile" : "noWorldFile");
             if (HasSvgChoices)
                 yield return TextReference.Literal(SvgIsCompressed ? ".svgz" : ".svg");
+            if (HasMapContentChoice)
+                yield return ReferToText(MapContent ? "mapContent" : "noMapContent");
             if (HasMapFileChoices)
                 yield return TextReference.Literal(MapFileFormat?.DisplayName ?? "");
             if (HasXmlChoices)
