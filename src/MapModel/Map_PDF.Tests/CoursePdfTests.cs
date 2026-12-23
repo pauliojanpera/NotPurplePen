@@ -43,7 +43,7 @@ namespace Map_PDF.Tests
         public void ExportEmbedsTheDocumentOfTheSvgExport()
         {
             string svgFile = Path.Combine(folder, "courses.svg");
-            new CourseSvg(loadedEvent.Controller.GetEventDB(), loadedEvent.SymbolDB, loadedEvent.Controller, CloneMapDisplay(), new CourseSvgSettings {
+            new CourseSvg(loadedEvent.Controller.GetEventDB(), loadedEvent.SymbolDB, loadedEvent.Controller, loadedEvent.Controller.MapDisplay, new CourseSvgSettings {
                 CourseIds = courseIds, AllCourses = false, ShowProgressDialog = false, FileCreation = CoursePdfSettings.PdfFileCreation.SingleFile, outputDirectory = CreateFolder("svg"),
             }, loadedEvent.Controller.GetCourseAppearance()).CreateSvgs();
             XElement documentOfSvg = XDocument.Load(Directory.GetFiles(Path.Combine(folder, "svg")).Single()).Descendants(PdfPageStructure.Npp + "document").Single();
@@ -69,26 +69,26 @@ namespace Map_PDF.Tests
             Assert.IsNotEmpty(document.Descendants(PdfPageStructure.Npp + "symdef"));
         }
 
-        // The export of a dialog, whose settings give no rendering mode, draws in the palette color order.
-        [TestCase(ColorModel.CMYK, "/DeviceCMYK")]
-        [TestCase(ColorModel.RGB, "/DeviceRGB")]
-        public void ExportIsInThePaletteColorOrderByDefault(ColorModel colorModel, string colorSpace)
+        // A file in RGB has the inks of the display, a file in CMYK the CMYK values, and a file in spot colors the colorants of plate
+        // printing.
+        [TestCase(PresentationMedium.Display, PresentationColorants.Rgb, "/DeviceRGB")]
+        [TestCase(PresentationMedium.Paper, PresentationColorants.Rgb, "/DeviceRGB")]
+        [TestCase(PresentationMedium.Paper, PresentationColorants.Cmyk, "/DeviceCMYK")]
+        [TestCase(PresentationMedium.Paper, PresentationColorants.SpotColors, "/DeviceN /Separation")]
+        public void ExportHasTheColorantsOfItsEndProduct(PresentationMedium medium, PresentationColorants colorants, string colorSpaces)
         {
-            foreach (PaintedGroup group in new PdfPageStructure(Export("default-" + colorModel, new CoursePdfSettings { ColorModel = colorModel })).Pages.SelectMany(groups => groups))
-                Assert.AreEqual(colorSpace, FindColorSpace(group));
+            PdfPageStructure exported = new PdfPageStructure(Export(medium + "-" + colorants, new CoursePdfSettings { Presentation = new MapPresentation { Medium = medium, Colorants = colorants } }));
+            Assert.AreEqual(colorSpaces, DescribeColorSpaces(exported));
         }
 
-        [TestCase(RenderingMode.PaletteColorOrder, ColoringTechnique.LaserPrinting, "/DeviceCMYK")]
-        [TestCase(RenderingMode.Colorants, ColoringTechnique.PlatePrinting, "/DeviceN /Separation")]
-        [TestCase(RenderingMode.Colorants, ColoringTechnique.LaserPrinting, "/DeviceN")]
-        public void ExportAndPrintingDrawInTheRenderingModeOfTheCaller(RenderingMode renderingMode, ColoringTechnique coloringTechnique, string colorSpaces)
+        // The printing of the courses into a PDF file writes the groups that the export writes, with the colorants of plate printing.
+        [Test]
+        public void PrintingWritesTheGroupsOfTheExport()
         {
-            string name = renderingMode + "-" + coloringTechnique;
-            PdfPageStructure exported = new PdfPageStructure(Export("export-" + name, new CoursePdfSettings { RenderingMode = renderingMode, ColoringTechnique = coloringTechnique }));
-            PdfPageStructure printed = new PdfPageStructure(Print("print-" + name, renderingMode, coloringTechnique));
+            PdfPageStructure exported = new PdfPageStructure(Export("export-plates", new CoursePdfSettings { Presentation = MapPresentation.PlatePrinting }));
+            PdfPageStructure printed = new PdfPageStructure(Print("print-plates", cmykMode: true));
 
-            foreach (PdfPageStructure structure in new[] { exported, printed })
-                Assert.AreEqual(colorSpaces, string.Join(" ", structure.Pages.SelectMany(groups => groups).Select(FindColorSpace).Distinct().OrderBy(colorSpace => colorSpace, StringComparer.Ordinal)));
+            Assert.AreEqual("/DeviceN /Separation", DescribeColorSpaces(printed));
             Assert.AreEqual(DescribeGroups(exported), DescribeGroups(printed));
             Assert.AreEqual(Describe(exported.ReadMapDocument().Root), Describe(printed.ReadMapDocument().Root), "the printing embeds the document, too");
         }
@@ -97,9 +97,13 @@ namespace Map_PDF.Tests
         [Test]
         public void PrintingInRgbIsInThePaletteColorOrder()
         {
-            string fileName = Print("print-rgb", RenderingMode.Colorants, ColoringTechnique.PlatePrinting, cmykMode: false);
-            foreach (PaintedGroup group in new PdfPageStructure(fileName).Pages.SelectMany(groups => groups))
-                Assert.AreEqual("/DeviceRGB", FindColorSpace(group));
+            Assert.AreEqual("/DeviceRGB", DescribeColorSpaces(new PdfPageStructure(Print("print-rgb", cmykMode: false))));
+        }
+
+        // The color spaces of the colors of the groups, each once.
+        private static string DescribeColorSpaces(PdfPageStructure structure)
+        {
+            return string.Join(" ", structure.Pages.SelectMany(groups => groups).Select(FindColorSpace).Distinct().OrderBy(colorSpace => colorSpace, StringComparer.Ordinal));
         }
 
         // The color space of the color of a group.
@@ -134,33 +138,22 @@ namespace Map_PDF.Tests
             settings.ShowProgressDialog = false;
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.SingleFile;
             settings.outputDirectory = CreateFolder(name);
-            new CoursePdf(loadedEvent.Controller.GetEventDB(), loadedEvent.SymbolDB, loadedEvent.Controller, CloneMapDisplay(), settings, loadedEvent.Controller.GetCourseAppearance()).CreatePdfs();
+            new CoursePdf(loadedEvent.Controller.GetEventDB(), loadedEvent.SymbolDB, loadedEvent.Controller, loadedEvent.Controller.MapDisplay, settings, loadedEvent.Controller.GetCourseAppearance()).CreatePdfs();
             return Directory.GetFiles(settings.outputDirectory).Single();
         }
 
         // Print the courses to a PDF file, and return its name.
         // name: the name of the file.
-        // renderingMode: the rendering mode of the map display that the printing gets.
-        // coloringTechnique: its coloring technique.
         // cmykMode: whether the colors of the file are CMYK.
-        private string Print(string name, RenderingMode renderingMode, ColoringTechnique coloringTechnique, bool cmykMode = true)
+        private string Print(string name, bool cmykMode)
         {
             string fileName = Path.Combine(folder, name + ".pdf");
-            MapDisplay mapDisplay = CloneMapDisplay();
-            mapDisplay.RenderingMode = renderingMode;
-            mapDisplay.ColoringTechnique = coloringTechnique;
-            CoursePrinting printing = new CoursePrinting(loadedEvent.Controller.GetEventDB(), loadedEvent.SymbolDB, loadedEvent.Controller, mapDisplay,
+            CoursePrinting printing = new CoursePrinting(loadedEvent.Controller.GetEventDB(), loadedEvent.SymbolDB, loadedEvent.Controller, loadedEvent.Controller.MapDisplay,
                                                          new CoursePrintSettings { CourseIds = courseIds, AllCourses = false }, loadedEvent.Controller.GetCourseAppearance());
             PrintManager printManager = new PrintManager("", new PdfPrintTarget(fileName, cmykMode), printing);
             printManager.SetDefaultPaperSize(new PrintingPaperSizeWithMargins(PrintingStandards.StandardPaperSizes[0], new PrintingMarginSize(0)));
             printManager.DoPrinting();
             return fileName;
-        }
-
-        // The map display of the event, for an export or a printing.
-        private MapDisplay CloneMapDisplay()
-        {
-            return loadedEvent.Controller.MapDisplay.CloneToFullIntensity();
         }
 
         // Create a folder within the folder of the tests, and return its path.

@@ -23,8 +23,8 @@ namespace PurplePenViewModels.Tests
 {
     /// <summary>
     /// Prints a course on a platform that takes a PDF, with the PDF writer of the application, and reads the raster of the page
-    /// from the PDF. The map has spot colorants, which overprint in the rendering mode of the print preview and not in the palette
-    /// color order.
+    /// from the PDF. The map has spot colorants, which overprint in the plate printing of the print preview and not in an end product
+    /// in RGB.
     /// </summary>
     [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
     public class RasterPrintingTests
@@ -80,10 +80,10 @@ namespace PurplePenViewModels.Tests
             // A band of the raster cuts the paths that cross its edges, which moves a few of the pixels on the edges of these paths.
             Assert.That(CompareImages(raster, previewPage), Is.LessThan(0.0001));
 
-            using RecordingPrintTarget paletteColorOrder = new RecordingPrintTarget();
-            PrintCourse(paletteColorOrder, RenderingMode.PaletteColorOrder);
-            using SKBitmap pageInPaletteColorOrder = DrawPage(paletteColorOrder.Pages.Single(), raster.Info, PaperColorConverter.Instance);
-            Assert.That(CompareImages(raster, pageInPaletteColorOrder), Is.GreaterThan(0.01), "the spot colorants of the map overprint");
+            using RecordingPrintTarget printInRgb = new RecordingPrintTarget();
+            PrintCourse(printInRgb, new MapPresentation { Colorants = PresentationColorants.Rgb });
+            using SKBitmap pageInRgb = DrawPage(printInRgb.Pages.Single(), raster.Info, PaperColorConverter.Instance);
+            Assert.That(CompareImages(raster, pageInRgb), Is.GreaterThan(0.01), "the spot colorants of the map overprint");
         }
 
         /// <summary>The copies of a page have their raster once in the PDF.</summary>
@@ -103,7 +103,7 @@ namespace PurplePenViewModels.Tests
             RasterPdfPrintTarget printingTarget = new RasterPdfPrintTarget(Path.Combine(openEvent.Folder, "error.pdf"));
             printingTarget.PageStarting += (pageNumber, pageCount) => throw new IOException(pageNumber + " of " + pageCount);
 
-            Assert.That(() => PrintCourse(printingTarget, RenderingMode.Colorants), Throws.InstanceOf<IOException>().With.Message.EqualTo("1 of 1"));
+            Assert.That(() => PrintCourse(printingTarget, MapPresentation.PlatePrinting), Throws.InstanceOf<IOException>().With.Message.EqualTo("1 of 1"));
         }
 
         // Creates a request to print a course.
@@ -130,15 +130,13 @@ namespace PurplePenViewModels.Tests
 
         // Prints the course of the requests without a request.
         // printingTarget: the target that gets the page.
-        // renderingMode: the rendering mode of the map and the course.
-        private void PrintCourse(IPrintingTarget printingTarget, RenderingMode renderingMode)
+        // presentation: the end product.
+        private void PrintCourse(IPrintingTarget printingTarget, MapPresentation presentation)
         {
-            MapDisplay mapDisplay = openEvent.Controller.MapDisplay.CloneToFullIntensity();
-            mapDisplay.RenderingMode = renderingMode;
             CoursePrintSettings settings = new CoursePrintSettings {
-                CourseIds = new[] { openEvent.FindCourse("Course 1") }, Count = 1, CropLargePrintArea = true,
+                CourseIds = new[] { openEvent.FindCourse("Course 1") }, Count = 1, Presentation = presentation,
             };
-            PrintManager printManager = new PrintManager("", printingTarget, new CoursePrinting(openEvent.Controller.GetEventDB(), symbolDB, openEvent.Controller, mapDisplay, settings,
+            PrintManager printManager = new PrintManager("", printingTarget, new CoursePrinting(openEvent.Controller.GetEventDB(), symbolDB, openEvent.Controller, openEvent.Controller.MapDisplay, settings,
                                                                                                openEvent.Controller.GetCourseAppearance()));
             printManager.SetDefaultPaperSize(new PrintingPaperSizeWithMargins(PrintingStandards.StandardPaperSizes[0], new PrintingMarginSize(0)));
             printManager.DoPrinting();

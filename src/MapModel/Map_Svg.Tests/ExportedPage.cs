@@ -62,7 +62,7 @@ namespace Map_Svg.Tests
                 eventDB, settings.FileCreation, settings.CourseIds, settings.VariationChoicesPerCourse,
                 settings.PrintMapExchangesOnOneMap, settings.filePrefix, settings.outputDirectory, settings.Compress ? ".svgz" : ".svg");
             CoursePageLayout pageLayout = new CoursePageLayout(eventDB, loadedEvent.SymbolDB, loadedEvent.Controller,
-                                                               loadedEvent.Controller.GetCourseAppearance(), settings.CropLargePrintArea);
+                                                               loadedEvent.Controller.GetCourseAppearance(), settings.Presentation.CropsLargePrintArea);
             List<ExportedPage> pages = new List<ExportedPage>();
             foreach (Pair<string, IEnumerable<CourseDesignator>> file in files) {
                 List<CoursePage> filePages = pageLayout.LayoutPages(file.Second);
@@ -126,16 +126,15 @@ namespace Map_Svg.Tests
             return reference;
         }
 
-        // Create a map display that draws the page: a copy of the controller's at full intensity, set up as CourseSvg
-        // sets up the map display it draws with, holding the page's course laid out as CourseSvg lays it out.
+        // Create a map display that draws the page: the one with which CourseSvg draws the pages, holding the page's course laid
+        // out as CourseSvg lays it out.
         // loadedEvent: the event, loaded, as the export loaded it.
         // settings: the settings the event was exported with.
         private MapDisplay CreateMapDisplay(CourseExport.LoadedEvent loadedEvent, CourseSvgSettings settings)
         {
-            MapDisplay mapDisplay = loadedEvent.Controller.MapDisplay.CloneToFullIntensity();
-            CourseSvg.SetUpMapDisplay(mapDisplay, settings);
+            MapDisplay mapDisplay = CourseSvg.CreateMapDisplayOfPages(loadedEvent.Controller.MapDisplay, settings);
             CourseLayout layout = CourseOutputPages.CreateCourseLayout(loadedEvent.Controller.GetEventDB(), loadedEvent.SymbolDB, mapDisplay,
-                                                                       loadedEvent.Controller.GetCourseAppearance(), Page.courseDesignator, settings.RenderControlDescriptions);
+                                                                       loadedEvent.Controller.GetCourseAppearance(), Page.courseDesignator, settings.Presentation.HasControlDescriptions);
             mapDisplay.SetCourse(layout);
             mapDisplay.SetPrintArea(null);
             return mapDisplay;
