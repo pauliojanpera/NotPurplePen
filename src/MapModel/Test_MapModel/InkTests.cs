@@ -6,6 +6,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Xml;
+using System.Xml.Linq;
 using NUnit.Framework;
 using PurplePen.Graphics2D;
 using TestingUtils;
@@ -202,7 +203,7 @@ namespace PurplePen.MapModel.Tests
             Colorant purple = new Colorant("Purple", CmykColor.FromCmyk(0.3F, 1, 0, 0), null);
             SymColor color = new SymColor("Purple 50%", 12, 0.15F, 0.5F, 0, 0, true);
 
-            // The CMYK value of a color is given, and its ink of the display is derived from it and has no shares.
+            // The CMYK value of a color is given, and its ink of the display is derived from it.
             Assert.AreEqual("LaserPrinting given, Display LaserPrinting", DescribeSources(color));
             Assert.IsNull(color.GetInk(ColoringTechnique.Display));
 
@@ -234,6 +235,81 @@ namespace PurplePen.MapModel.Tests
             Assert.AreEqual("LaserPrinting given, Display given", DescribeSources(color));
         }
 
+        // A color converter of a drawing whose values are not those of the ink of the display.
+        sealed class PinkColorConverter : IColorConverter
+        {
+            public Color ToColor(CmykColor cmykColor) => Color.HotPink;
+        }
+
+        // The color of a palette color on a display at an intensity: red, green and blue. The color converter of the drawing has no
+        // effect on it.
+        static string DescribeDisplayColor(SymColor color, float intensity = 1)
+        {
+            CmykColor value = color.ColorValue.AtIntensity(intensity);
+            Color shown = value.ToDisplayColor(DisplayColorConverter.Instance);
+            Assert.AreEqual(shown, value.ToDisplayColor(new PinkColorConverter()));
+            return string.Format("{0},{1},{2}", shown.R, shown.G, shown.B);
+        }
+
+        [Test]
+        public void DerivedInkOfTheDisplayHasTheRgbValueThatMapperDerives()
+        {
+            Colorant green = new Colorant("GREEN", CmykColor.FromCmyk(0.76F, 0, 0.91F, 0), null), brown = new Colorant("BROWN", CmykColor.FromCmyk(0, 0.56F, 1, 0.18F), null);
+            SymColor greenAsSuch = new SymColor("Green", 1, 0.76F, 0, 0.91F, 0, false), mixture = new SymColor("Mixture", 2, 0.1F, 0.2F, 0.3F, 0, false);
+            greenAsSuch.SetSpotColorant(green);
+            mixture.SetSpotComposition(new InkComponent[] { new InkComponent(green, 0.3F), new InkComponent(brown, 0.5F) });
+            Assert.AreEqual("230,204,178", DescribeDisplayColor(mixture), "the CMYK value");
+
+            // From the spot colorants: the product of 1 - f(1 - r), where f is the share of a colorant and r its red. Without a palette
+            // color of the map that is the colorant as such, r is that of its appearance.
+            mixture.DeriveInk(ColoringTechnique.Display, ColoringTechnique.PlatePrinting);
+            Assert.AreEqual("179,174,93", DescribeDisplayColor(mixture), "0.772 × 0.91, 1 × 0.6804 and 0.727 × 0.5");
+            Assert.AreEqual("217,214,174", DescribeDisplayColor(mixture, 0.5F), "halfway to white");
+
+            // With one, r is that of its ink of the display.
+            greenAsSuch.SetInk(Ink.FromRgb("Green", 0.1F, 0.6F, 0.2F));
+            Map map = new Map(new Skia_TextMetrics(), null);
+            using (map.Write()) {
+                map.AddSpotColorant(green);
+                map.AddSpotColorant(brown);
+                map.AddColor(greenAsSuch);
+                map.AddColor(mixture);
+                Assert.AreEqual("26,153,51", DescribeDisplayColor(greenAsSuch));
+                Assert.AreEqual("169,153,97", DescribeDisplayColor(mixture), "0.73 × 0.91, 0.88 × 0.6804 and 0.76 × 0.5");
+            }
+        }
+
+        // The Mapper test maps of the versions that are read have the RGB values that Mapper derived from CMYK values and from spot
+        // colors.
+        [Test]
+        public void DerivedInksOfTheDisplayAreThoseThatMapperWrote()
+        {
+            Dictionary<string, int> comparedColors = new Dictionary<string, int> { { "cmyk", 0 }, { "spotcolor", 0 } };
+            string folder = TestUtil.GetTestFile("openmapper");
+            foreach (string path in Directory.GetFiles(folder, "*.omap").Concat(Directory.GetFiles(folder, "*.xmap")).Where(path => !path.Contains("_temp"))) {
+                XElement document = XElement.Load(path);
+                if ((int)document.Attribute("version") < 6)
+                    continue;
+
+                XElement colors = document.Descendants().First(element => element.Name.LocalName == "colors");
+                Map map = ReadMap(path);
+                using (map.Read()) {
+                    foreach (XElement written in colors.Elements()) {
+                        XElement rgb = written.Elements().FirstOrDefault(element => element.Name.LocalName == "rgb");
+                        string method = (string)rgb?.Attribute("method");
+                        if (method == null || !comparedColors.ContainsKey(method))
+                            continue;
+
+                        Ink ink = map.AllColors.Single(color => color.OcadId == (int)written.Attribute("priority")).GetDisplayInk();
+                        foreach (Colorant colorant in Colorant.DisplayColorants)
+                            Assert.AreEqual((float)rgb.Attribute(colorant.Name.Substring(0, 1).ToLowerInvariant()), ink.ShareOf(colorant), 1 / 255F, "{0}, {1}, {2}", path, ink.Name, colorant.Name);
+                        ++comparedColors[method];
+                    }
+                }
+            }
+            Assert.Greater(comparedColors.Values.Min(), 500);
+        }
+
         [Test]
         public void ColorValueHasTheInkThatADisplayShowsBesideTheCmykValue()
         {
@@ -244,9 +320,9 @@ namespace PurplePen.MapModel.Tests
 
             foreach (CmykColor value in new CmykColor[] { conversion, given, given.Clone() })
                 Assert.AreEqual("0.76,0,0.91,0", DescribeCmyk(value));
-            Assert.AreEqual(Color.FromArgb(61, 255, 23), conversion.ToDisplayColor(DefaultColorConverter.Instance));
-            Assert.AreEqual(Color.FromArgb(26, 153, 51), given.ToDisplayColor(DefaultColorConverter.Instance));
-            Assert.AreEqual(Color.FromArgb(26, 153, 51), given.Clone().ToDisplayColor(DefaultColorConverter.Instance), "a copy");
+            Assert.AreEqual(Color.FromArgb(61, 255, 23), conversion.ToDisplayColor(DisplayColorConverter.Instance));
+            Assert.AreEqual(Color.FromArgb(26, 153, 51), given.ToDisplayColor(DisplayColorConverter.Instance));
+            Assert.AreEqual(Color.FromArgb(26, 153, 51), given.Clone().ToDisplayColor(DisplayColorConverter.Instance), "a copy");
 
             Assert.IsTrue(given.Equals(color.ColorValue) && given.Equals(given.Clone()));
             Assert.IsFalse(given.Equals(conversion) || conversion.Equals(given), "a display shows the two in different colors");

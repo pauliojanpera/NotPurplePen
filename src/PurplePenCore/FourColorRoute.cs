@@ -164,7 +164,7 @@ namespace PurplePen
 
             mapDisplay.ColorantSeparationReceiver = piece;
             using (IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(piece.Subsamples.Width, piece.Subsamples.Height))
-            using (IBitmapGraphicsTarget target = bitmap.GetGraphicsTarget(false, DefaultColorConverter.Instance)) {
+            using (IBitmapGraphicsTarget target = bitmap.GetGraphicsTarget(false, DisplayColorConverter.Instance)) {
                 target.PushTransform(transform);
                 mapDisplay.Draw(target, Geometry.TransformRectangle(toMap, new RectangleF(0, 0, piece.Subsamples.Width, piece.Subsamples.Height)),
                                 Geometry.TransformDistance(1, toMap), throwOnCancel);

@@ -1,8 +1,8 @@
 <!--
     PrintColorTabView.axaml
 
-    The tab Color of the print and export dialog: the color model of the route, and the colors that the event gives,
-    which their own dialogs change.
+    The tab Color of the print and export dialog: the colors of the pages, and the colors that the event gives, which
+    their own dialogs change.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -33,7 +33,7 @@
                     <ComboBoxItem Content="{resx:Localize CreatePdfCourses_comboBoxColorModel_Items1}"/>
                 </ComboBox>
             </StackPanel>
-            <TextBlock Text="{resx:Localize PrintAndExport_cmykInfo}"
+            <TextBlock Text="{Binding PageColorInfo, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
                        TextWrapping="Wrap"
                        IsVisible="{Binding !HasColorModelChoice}"/>
 

@@ -1,7 +1,4 @@
-﻿// Which CMYK -> RGB color conversion algorithm to use?
-#define OCADRGBCMYK
-
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Drawing;
@@ -188,54 +185,22 @@ namespace PurplePen.Graphics2D
             return CmykaToColor(cmykColor.Cyan, cmykColor.Magenta, cmykColor.Yellow, cmykColor.Black, cmykColor.Alpha);
         }
 
+        // The RGB value that OCAD and OpenOrienteering Mapper show for a CMYK value on a display.
         public static void CmykToRgb(float cyan, float magenta, float yellow, float black, out float red, out float green, out float blue)
         {
-#if OCADRGBCMYK
-            red = (float)Math.Max(0.0F, 1.0F - (cyan + black));
-            green = (float)Math.Max(0.0F, 1.0F - (magenta + black));
-            blue = (float)Math.Max(0.0F, 1.0F - (yellow + black));
-#else
-            red = Math.Max(0F, 1 - (cyan * (1 - black) + black));
-            green = Math.Max(0F, 1 - (magenta * (1 - black) + black));
-            blue = Math.Max(0F, 1 - (yellow * (1 - black) + black));
-#endif
+            red = Math.Max(0F, (1 - cyan) * (1 - black));
+            green = Math.Max(0F, (1 - magenta) * (1 - black));
+            blue = Math.Max(0F, (1 - yellow) * (1 - black));
         }
 
+        // The inverse of CmykToRgb, with as much black as the RGB value allows.
         public static void RgbToCmyk(float red, float green, float blue, out float cyan, out float magenta, out float yellow, out float black)
         {
-#if OCADRGBCMYK
-            cyan = 1.0F - red;
-            magenta = 1.0F - green;
-            yellow = 1.0F - blue;
-
-            black = Math.Min(cyan, Math.Min(magenta, yellow));
-            cyan -= black;
-            magenta -= black;
-            yellow -= black;
-#else
-            cyan = 1.0F - red;
-            magenta = 1.0F - green;
-            yellow = 1.0F - blue;
-
-            black = Math.Min(cyan, Math.Min(magenta, yellow));
-            if (black > 0.99)
-            {
-                cyan = magenta = yellow = 0;
-            }
-            else
-            {
-                cyan = (cyan - black) / (1 - black);
-                magenta = (magenta - black) / (1 - black);
-                yellow = (yellow - black) / (1 - black);
-            }
-#endif
-        }
-
-        public static void CmykToHsv(float cyan, float magenta, float yellow, float black, out float h, out float s, out float v)
-        {
-            float red, green, blue;
-            CmykToRgb(cyan, magenta, yellow, black, out red, out green, out blue);
-            RgbToHsv(red, green, blue, out h, out s, out v);
+            float light = Math.Max(red, Math.Max(green, blue));
+            cyan = (light > 0) ? 1 - red / light : 0;
+            magenta = (light > 0) ? 1 - green / light : 0;
+            yellow = (light > 0) ? 1 - blue / light : 0;
+            black = 1 - light;
         }
 
         public static void HsvToCmyk(float h, float s, float b, out float cyan, out float magenta, out float yellow, out float black)
@@ -328,17 +293,19 @@ namespace PurplePen.Graphics2D
         }
     }
 
-    // Default color converter, which uses the default RGB <-> CMYK conversion algorithm. 
-    public class DefaultColorConverter : IColorConverter
+    // The conversion of the display: a CMYK value has the RGB value that OCAD and OpenOrienteering Mapper show for it
+    // (ColorConverter.CmykToRgb). An RGB value that was stored as a CMYK value (CmykColor.FromRgb) comes back.
+    public sealed class DisplayColorConverter : IColorConverter
     {
-        public static DefaultColorConverter Instance { get { return instance; } }
-        private static DefaultColorConverter instance = new DefaultColorConverter();
+        public static DisplayColorConverter Instance { get; } = new DisplayColorConverter();
 
-        public virtual Color ToColor(CmykColor cmykColor)
+        private DisplayColorConverter()
+        {
+        }
+
+        public Color ToColor(CmykColor cmykColor)
         {
             return ColorConverter.ToColor(cmykColor);
         }
     }
-
-
 }

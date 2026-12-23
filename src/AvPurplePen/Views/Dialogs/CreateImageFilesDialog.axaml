@@ -3,9 +3,9 @@
 
     Dialog for exporting courses as PNG / JPEG / GIF image files. Layout is
     the same shape as CreateOcadFilesDialog: CourseSelector on the left,
-    Output (file format / DPI / world file / color model / include base map /
-    file name prefix) and Folder (3 radio buttons + optional folder picker)
-    groups on the right, Create/Cancel buttons at the bottom.
+    Output (file format / DPI / world file / include base map / file name
+    prefix) and Folder (3 radio buttons + optional folder picker) groups on
+    the right, Create/Cancel buttons at the bottom.
 
     Migrated from WinForms PurplePen/CreateImageFiles.cs.
 -->
@@ -80,14 +80,14 @@
             <!-- === Right column: Output (top) + Folder (bottom) === -->
             <DockPanel Grid.Column="2">
 
-                <!-- Output group: file format, DPI, world file, color model,
+                <!-- Output group: file format, DPI, world file,
                      include base map, filename prefix. -->
                 <HeaderedContentControl DockPanel.Dock="Top"
                                         Header="{resx:Localize CreateImageFiles_outputGroupBox_Text}"
                                         Padding="8"
                                         Margin="0,0,0,8">
                     <Grid ColumnDefinitions="Auto,8,*"
-                          RowDefinitions="Auto,4,Auto,4,Auto,4,Auto,4,Auto,4,Auto,4,Auto,4,Auto">
+                          RowDefinitions="Auto,4,Auto,4,Auto,4,Auto,4,Auto,4,Auto,4,Auto">
 
                         <!-- Row 0: File format -->
                         <TextBlock Grid.Row="0" Grid.Column="0"
@@ -126,37 +126,23 @@
                             <ComboBoxItem Content="{resx:Localize CreateImageFiles_comboBoxWorldFile_Items1}"/>
                         </ComboBox>
 
-                        <!-- Row 6: Color model -->
+                        <!-- Row 6: Include (base map or just course) -->
                         <TextBlock Grid.Row="6" Grid.Column="0"
-                                   Text="{resx:Localize CreateImageFiles_labelColorModel_Text}"
-                                   IsEnabled="{Binding IsColorModelEnabled}"
-                                   VerticalAlignment="Center"/>
-                        <ComboBox x:Name="comboBoxColorModel"
-                                  Grid.Row="6" Grid.Column="2"
-                                  HorizontalAlignment="Stretch"
-                                  IsEnabled="{Binding IsColorModelEnabled}"
-                                  SelectedIndex="{Binding ColorModelIndex, Mode=TwoWay}">
-                            <ComboBoxItem Content="{resx:Localize CreateImageFiles_comboBoxColorModel_Items}"/>
-                            <ComboBoxItem Content="{resx:Localize CreateImageFiles_comboBoxColorModel_Items1}"/>
-                        </ComboBox>
-
-                        <!-- Row 8: Include (base map or just course) -->
-                        <TextBlock Grid.Row="8" Grid.Column="0"
                                    Text="{resx:Localize CreateImageFiles_labelPrintBaseMap_Text}"
                                    VerticalAlignment="Center"/>
                         <ComboBox x:Name="comboBoxPrintBaseMap"
-                                  Grid.Row="8" Grid.Column="2"
+                                  Grid.Row="6" Grid.Column="2"
                                   HorizontalAlignment="Stretch"
                                   SelectedIndex="{Binding PrintBaseMapIndex, Mode=TwoWay}">
                             <ComboBoxItem Content="{resx:Localize CreateImageFiles_comboBoxPrintBaseMap_Items}"/>
                             <ComboBoxItem Content="{resx:Localize CreateImageFiles_comboBoxPrintBaseMap_Items1}"/>
                         </ComboBox>
 
-                        <!-- Row 10: File name prefix -->
-                        <TextBlock Grid.Row="10" Grid.Column="0"
+                        <!-- Row 8: File name prefix -->
+                        <TextBlock Grid.Row="8" Grid.Column="0"
                                    Text="{resx:Localize CreateImageFiles_fileNamePrefixLabel_Text}"
                                    VerticalAlignment="Center"/>
-                        <StackPanel Grid.Row="10" Grid.Column="2" Spacing="4">
+                        <StackPanel Grid.Row="8" Grid.Column="2" Spacing="4">
                             <TextBox x:Name="filenamePrefixTextBox"
                                      IsEnabled="{Binding IsFilePrefixEnabled}"
                                      Text="{Binding FilePrefix, Mode=TwoWay}"/>
@@ -165,21 +151,21 @@
                                       IsChecked="{Binding PrefixIsEventFileName, Mode=TwoWay}"/>
                         </StackPanel>
 
-                        <!-- Row 12: Auto rotate -->
-                        <TextBlock Grid.Row="12" Grid.Column="0"
+                        <!-- Row 10: Auto rotate -->
+                        <TextBlock Grid.Row="10" Grid.Column="0"
                                    Text="{resx:Localize CreateImageFiles_labelAutoRotate_Text}"
                                    VerticalAlignment="Center"/>
                         <CheckBox x:Name="autoRotateCheckBox"
-                                  Grid.Row="12" Grid.Column="2"
+                                  Grid.Row="10" Grid.Column="2"
                                   IsChecked="{Binding AutoRotate, Mode=TwoWay}"/>
 
-                        <!-- Row 14: Image quality, for the formats that have one -->
-                        <TextBlock Grid.Row="14" Grid.Column="0"
+                        <!-- Row 12: Image quality, for the formats that have one -->
+                        <TextBlock Grid.Row="12" Grid.Column="0"
                                    Text="{resx:Localize CreateImageFiles_labelImageQuality_Text}"
                                    IsEnabled="{Binding IsQualityEnabled}"
                                    VerticalAlignment="Center"/>
                         <NumericUpDown x:Name="imageQualityUpDown"
-                                       Grid.Row="14" Grid.Column="2"
+                                       Grid.Row="12" Grid.Column="2"
                                        Minimum="1" Maximum="100" Increment="1" FormatString="0"
                                        HorizontalAlignment="Left" Width="100"
                                        IsEnabled="{Binding IsQualityEnabled}"

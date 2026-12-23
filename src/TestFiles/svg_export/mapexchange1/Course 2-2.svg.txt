@@ -167,25 +167,25 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <inkscape:page x="0" y="0" width="279.4" height="215.9" inkscape:label="Course 2-2"/>
 </sodipodi:namedview>
 <defs>
-<color-profile id="cmyk" name="cmyk" xlink:href="data:application/vnd.iccprofile;base64,sha256:a4cb0af0777cef9b31261a9c8ab71ece6b5eac928efbc59a749e1aa667b43baa"/>
+<color-profile id="cmyk" name="cmyk" xlink:href="data:application/vnd.iccprofile;base64,sha256:c4a01e2e32193ca41dd91fca819288d4da10b0061ea74e965378e49c0cc202db"/>
 <clipPath id="d">
 <path d="M0 30000h90000v50000H0z"/>
 </clipPath>
 <pattern id="b" xlink:href="#e" patternTransform="rotate(45)"/>
 <pattern id="c" xlink:href="#f" patternTransform="rotate(135)"/>
 <pattern id="e" patternUnits="userSpaceOnUse" x="-300" y="-300" width="600" height="600" viewBox="-300 -300 600 600">
-<g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)">
+<g style="fill:#ae4691;fill:#ae4691 icc-color(cmyk,.35,.85,0,0);stroke:#ae4691;stroke:#ae4691 icc-color(cmyk,.35,.85,0,0)">
 <path style="fill:none;stroke-width:250;stroke-miterlimit:5" d="M-600 0H600"/>
 </g>
 </pattern>
 <pattern id="f" patternUnits="userSpaceOnUse" x="-300" y="-300" width="600" height="600" viewBox="-300 -300 600 600">
-<g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)">
+<g style="fill:#ae4691;fill:#ae4691 icc-color(cmyk,.35,.85,0,0);stroke:#ae4691;stroke:#ae4691 icc-color(cmyk,.35,.85,0,0)">
 <path style="fill:none;stroke-width:250;stroke-miterlimit:5" d="M-600 0H600"/>
 </g>
 </pattern>
 <g id="a">
 <g data-m="1">
-<g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)" data-c="2">
+<g style="fill:#ae4691;fill:#ae4691 icc-color(cmyk,.35,.85,0,0);stroke:#ae4691;stroke:#ae4691 icc-color(cmyk,.35,.85,0,0)" data-c="2">
 <g style="font-size:5.57px;font-family:'Roboto';stroke:none" data-s="9">
 <g transform="matrix(1 0 0-1 42744 32918)" data-k="label.o.3M.0/0">
 <text transform="translate(0 5293)scale(1000)">7</text>
@@ -195,7 +195,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 </g>
 </g>
 </g>
-<g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)" data-c="3">
+<g style="fill:#ae4691;fill:#ae4691 icc-color(cmyk,.35,.85,0,0);stroke:#ae4691;stroke:#ae4691 icc-color(cmyk,.35,.85,0,0)" data-c="3">
 <g data-s="4">
 <path style="fill:url(#b);stroke:none;fill-rule:evenodd" data-k="special.4.0/0" data-g="hatching.0" d="M11509 78449-1455 60193l37306-2382-1587 17463-22755 3175z"/>
 <path style="fill:url(#c);stroke:none;fill-rule:evenodd" data-k="special.4.0/0" data-g="hatching.1" d="M11509 78449-1455 60193l37306-2382-1587 17463-22755 3175z"/>

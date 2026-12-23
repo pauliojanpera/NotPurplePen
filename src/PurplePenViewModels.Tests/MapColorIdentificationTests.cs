@@ -299,7 +299,7 @@ namespace PurplePenViewModels.Tests
             canvas.Clear(SKColors.White);
             canvas.Scale(bitmap.Width / area.Width, bitmap.Height / area.Height);
             canvas.Translate(-area.Left, -area.Top);
-            using Skia_GraphicsTarget target = new Skia_GraphicsTarget(canvas, ownCanvas: false, SwopColorConverter.Instance);
+            using Skia_GraphicsTarget target = new Skia_GraphicsTarget(canvas, ownCanvas: false, Controller.MapDisplay.ColorConverter);
             Controller.MapDisplay.Draw(target, area, area.Width / bitmap.Width, null);
             Assert.That(bitmap.Pixels.Distinct().Count(), Is.GreaterThan(2));
             return bitmap.Pixels;

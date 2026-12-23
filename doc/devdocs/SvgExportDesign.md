@@ -62,11 +62,15 @@ document. The sections after it tell about later work.
 
 ### Colours
 
-- `icc-color()` names the profile `cmyk`. The document declares it as `<color-profile id="cmyk" name="cmyk"
-  xlink:href="data:application/vnd.iccprofile;base64,..."/>`. The profile is a device-CMYK profile of 516 bytes (see
-  "Colours for Scribus and Inkscape").
-- The sRGB value comes from the colour converter that the caller gives. The comparison gives `DefaultColorConverter`,
-  which converts as the Skia references do.
+- The sRGB value comes from the colour converter that the caller gives (COL-2). The export gives that of the colour
+  model: under RGB `DisplayColorConverter`, the formula of OCAD and Mapper, and under CMYK `PaperColorConverter`, the
+  colour of the CMYK value on coated paper, also for a palette colour whose map gives an RGB value. The comparison gives
+  `DisplayColorConverter`, which converts as the Skia references do.
+- `icc-color()` names the profile `cmyk` (COL-3). The document declares it as `<color-profile id="cmyk" name="cmyk"
+  xlink:href="data:application/vnd.iccprofile;base64,..."/>`. The caller gives the profile. The export gives that of
+  `PaperColorConverter`, `PurplePenCore/Resources/FOGRA51.icc`: an ICC 2.1 output profile of 14,860 bytes, whose one
+  table, A2B0, has the CIELAB values of the characterization data FOGRA51 at seven steps of each of C, M, Y and K. So a
+  reader that converts the CMYK value with the profile shows the sRGB value beside it. The CMYK values are the map's own.
 
 ### Anti-aliasing
 
@@ -644,10 +648,11 @@ are.
 - **The style sheet** keeps the `@font-face` rules and the rule that all text follows, and is written only when the
   document draws text. Scribus reads neither: it draws text in installed fonts by their family, as Inkscape does, and
   knows none of the rule's four properties.
-- **The profile.** `SvgPaints` holds the 516 bytes of `SvgColourReaders/device-cmyk.icc`, which `make_profile.py
-  naive 2` writes, and the document embeds them as `data:application/vnd.iccprofile;base64,` in its
-  `<color-profile id="cmyk" name="cmyk">` whenever a color refers to it. Under the CMYK color model the id `cmyk` is
-  kept from every other id and from the pages' views (L-5).
+- **The profile.** The document embeds the CMYK profile that `SvgPaints` gets as
+  `data:application/vnd.iccprofile;base64,` in its `<color-profile id="cmyk" name="cmyk">` whenever a color refers to
+  it. Under the CMYK color model the id `cmyk` is kept from every other id and from the pages' views (L-5). The first
+  profile was a device CMYK profile of 516 bytes (`SvgColourReaders/device-cmyk.icc`, which `make_profile.py naive 2`
+  writes), and the sizes below are with it. Now it is that of FOGRA51 ("Colours" above).
 - **Tests.** `SvgDocumentTests` expect the styles where the pass puts them; the renderings of the comparison and of
   the course pages must not move, since Chromium draws as before; the export baselines (V-2) move in the styles' form
   alone; and F-6 is read again with `SvgColourReaders/` on documents the new code writes.
@@ -1460,7 +1465,7 @@ Percent of the pixels, in Chromium / Firefox / WebKit; Cairo's 1.86 GB document 
 - **The vectors** differ for two reasons, which the variants tell apart. With each CMYK colour converted as PDFium
   converts it, `--pdfium-colors`, they lie within the tolerance but for at most 0.16 % of the pixels, along fine
   hatching that two rasterizers draw, and Lincoln-CMYK matches entirely in all three browsers: the drawing is the
-  same. The rest is the conversion: COL-2 converts CMYK through `SwopColorConverter`, as for an OCAD map and the
+  same. The rest is the conversion: COL-2 converted CMYK through a SWOP table then, as for an OCAD map and the
   course, where PDFium converts it its own way, black (0, 0, 0, 100 %) as `#000` against (35, 31, 32), the green of
   (70 %, 0, 100 %, 10 %) as (72, 168, 66) against (67, 168, 66). An RGB map drawn through `CmykColor.FromRgb` and the
   CMYK model fails across a fifth to two fifths of the page; in the RGB model, which gives its colours back as they
@@ -1498,9 +1503,9 @@ Within (e), @Pauli would also settle:
 
 1. **Overprinting:** drawn darker as the map display's overprint effect says, as an OCAD map's overprinted colours are
    (`OcadOverprintEffect`); or never, as the application's own drawing of a PDF map shows it.
-2. **The colours' sRGB:** COL-2's, through `SwopColorConverter`, as for an OCAD map and the course; or PDFium's, as the
-   application shows the PDF on screen. The loop then holds the SVG to the reader's calls drawn by the Skia target,
-   as every map case is held, and the comparison with PDFium's bitmap above checks the reader.
+2. **The colours' sRGB:** COL-2's, as for an OCAD map and the course; or PDFium's, as the application shows the PDF on
+   screen. The loop then holds the SVG to the reader's calls drawn by the Skia target, as every map case is held, and
+   the comparison with PDFium's bitmap above checks the reader.
 3. **OCAD's layers:** the page under the map's label outside any run (M-5), as a bitmap map is now; or each layer as a
    colour run (M-3) named as OCAD names the colour, its CMYK taken from what the layer paints.
 4. **The default:** vectors for every PDF map, the bitmap where the reader cannot draw a page; or vectors as a setting

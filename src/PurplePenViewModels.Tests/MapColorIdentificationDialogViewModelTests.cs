@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -33,13 +34,13 @@ namespace PurplePenViewModels.Tests
             MapColorIdentificationDialogViewModel dialog = new MapColorIdentificationDialogViewModel();
             dialog.SetColors(new[] {
                 CreateColor(contour, "Brown 100%", "101", "102"), CreateColor(road, "Brown 30%", "502"), CreateColor(mixture, "Yellow 50% + Green 20%"), CreateColor(club, null),
-            }, new MapColorIdentification(new Dictionary<PaletteColorKey, MapColorAnswer> { { road, Answer("Brown 50%") }, { other, MapColorAnswer.OwnColor } }), DefaultColorConverter.Instance);
+            }, new MapColorIdentification(new Dictionary<PaletteColorKey, MapColorAnswer> { { road, Answer("Brown 50%") }, { other, MapColorAnswer.OwnColor } }));
             return dialog;
         }
 
         private static MapColorToIdentify CreateColor(PaletteColorKey key, string? suggestion, params string[] symbolNumbers)
         {
-            return new MapColorToIdentify(key, CmykColor.FromCmyk(0, 0.5F, 1, 0), symbolNumbers, (suggestion != null) ? new MapColorSuggestion(Answer(suggestion), MapColorSuggestionSource.Name) : null);
+            return new MapColorToIdentify(key, Color.Orange, symbolNumbers, (suggestion != null) ? new MapColorSuggestion(Answer(suggestion), MapColorSuggestionSource.Name) : null);
         }
 
         private static MapColorAnswer Answer(string iofColor)
@@ -63,7 +64,7 @@ namespace PurplePenViewModels.Tests
             }));
             Assert.That(dialog.Rows.Select(row => row.Options.Count), Is.EqualTo(new[] { 27, 27, 28, 27 }));
             Assert.That(dialog.Rows.All(row => row.SelectedOption == null || row.Options.Contains(row.SelectedOption)));
-            Assert.That(dialog.Rows[0].DisplayColor, Is.EqualTo(System.Drawing.Color.FromArgb(255, 128, 0)));
+            Assert.That(dialog.Rows[0].DisplayColor, Is.EqualTo(Color.Orange));
             Assert.That(dialog.Identification, Is.EqualTo(new MapColorIdentification(new Dictionary<PaletteColorKey, MapColorAnswer> { { road, Answer("Brown 50%") }, { other, MapColorAnswer.OwnColor } })));
         }
 

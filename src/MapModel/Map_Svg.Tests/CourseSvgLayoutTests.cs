@@ -43,6 +43,14 @@ namespace Map_Svg.Tests
         // shortest text of a single-precision number.
         private const double LengthTolerance = 0.001;
 
+        // The pages whose images differ from the pages as the application draws them by a known difference, by the names of
+        // their images. A page fails once it matches, or differs by more pixels than when it was set apart.
+        private static readonly Dictionary<string, SetApartDocument> KnownDifferences = new Dictionary<string, SetApartDocument> {
+            { "layout-LincolnParkPrintAreas2-OneFile-LincolnPark-1",
+              new SetApartDocument("F-1: Chromium shades the edges of a glyph otherwise than Skia does, here where the foot of a digit of the course " +
+                                   "meets a text of the map; a difference of a pixel is insignificant", 1) },
+        };
+
         // The reference exports, each with its name, its event's file, the kind of map the event is drawn on, the
         // courses exported, or none for every course and the page of all controls, whether the course is drawn in upper
         // and lower purple, which pages go in each file, and the course whose print area is made twice as wide and high,
@@ -126,8 +134,14 @@ namespace Map_Svg.Tests
                     using (SKBitmap reference = page.RenderReference(loadedEvent, settings, pixelSize))
                     using (SKBitmap rendering = await BrowserRenderer.RenderAsync(svgPath, pixelSize, null, viewIds[index])) {
                         string difference = ImageComparison.DescribeDifference(caseName, reference, rendering,
-                                                                               CourseSvgPageTests.DrawsText(text) ? PixelTolerance.Text : PixelTolerance.Default);
+                                                                               CourseSvgPageTests.DrawsText(text) ? PixelTolerance.Text : PixelTolerance.Default, out int pixelsOutside);
                         LoopResults.KeepRendering(Path.Combine("course-pages", caseName + ".png"), reference);
+                        if (KnownDifferences.TryGetValue(caseName, out SetApartDocument setApart)) {
+                            if (difference == null)
+                                differences.Add(caseName + " matches the page as the application draws it: take it off the known differences.");
+                            else if (pixelsOutside > 0 && pixelsOutside <= setApart.PixelsOutside)
+                                continue;
+                        }
                         if (difference != null) {
                             LoopResults.SaveImage(Path.Combine("course-pages", caseName + ".png"), reference);
                             differences.Add(difference + " The page as the application draws it is course-pages/" + caseName + ".png.");

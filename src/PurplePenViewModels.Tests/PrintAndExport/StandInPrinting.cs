@@ -58,9 +58,9 @@ namespace PurplePenViewModels.Tests
         public bool PrintUsingPdf { get; }
 
         /// <inheritdoc/>
-        public IPrintingTarget GetPrintingTarget(ColorModel colorModel)
+        public IPrintingTarget GetPrintingTarget()
         {
-            return Error == null ? new JobTarget(this, colorModel) : throw Error;
+            return Error == null ? new JobTarget(this) : throw Error;
         }
 
         /// <inheritdoc/>
@@ -79,10 +79,9 @@ namespace PurplePenViewModels.Tests
             private readonly StandInPrinting printing;
             private readonly StringBuilder job = new StringBuilder();
 
-            public JobTarget(StandInPrinting printing, ColorModel colorModel)
+            public JobTarget(StandInPrinting printing)
             {
                 this.printing = printing;
-                job.Append(colorModel).Append('\n');
             }
 
             public void StartPrinting(string documentTitle, int pageCount)
@@ -170,6 +169,8 @@ namespace PurplePenViewModels.Tests
             }
 
             public bool WriteMapContent { get; set; } = true;
+
+            public bool HasOutputIntent { get; set; } = true;
 
             public void EndPage(IGraphicsTarget graphicsTarget)
             {

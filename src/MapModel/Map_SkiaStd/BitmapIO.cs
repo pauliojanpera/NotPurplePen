@@ -279,7 +279,8 @@ namespace PurplePen.MapModel
         /// Shared implementation for writing pixel data from an SKPixmap to a stream.
         /// Converts pixels to Bgra8888 with straight (unpremultiplied) alpha for ImageSharp,
         /// then encodes with the specified format and resolution metadata. JPEG is written
-        /// by WriteJpegToStream instead.
+        /// by WriteJpegToStream instead. PNG and JPEG data declare their colors sRGB, in which
+        /// the application shows them.
         /// </summary>
         /// <param name="sourcePixmap">The source pixel data.</param>
         /// <param name="format">The target file format.</param>
@@ -319,7 +320,32 @@ namespace PurplePen.MapModel
                 image.Metadata.ResolutionUnits = PixelResolutionUnit.PixelsPerInch;
 
                 IImageEncoder encoder = CreateEncoder(format, quality);
-                image.Save(stream, encoder);
+                if (format == GraphicsBitmapFormat.PNG)
+                    WritePngToStream(image, encoder, stream);
+                else
+                    image.Save(stream, encoder);
+            }
+        }
+
+        /// <summary>
+        /// Writes an image to a stream as PNG that declares its colors sRGB, with the chunk sRGB after the header (PNG,
+        /// section 11.3.2.5), which ImageSharp's encoder does not write.
+        /// </summary>
+        /// <param name="image">The image.</param>
+        /// <param name="encoder">The PNG encoder.</param>
+        /// <param name="stream">The stream to write to.</param>
+        private static void WritePngToStream(Image<Bgra32> image, IImageEncoder encoder, Stream stream)
+        {
+            // The header: the signature and the chunk IHDR. The chunk sRGB: its length, its type, the rendering intent, which
+            // is relative colorimetric, and its checksum.
+            const int HeaderLength = 8 + 25;
+            byte[] srgbChunk = { 0, 0, 0, 1, (byte)'s', (byte)'R', (byte)'G', (byte)'B', 1, 0xD9, 0xC9, 0x2C, 0x7F };
+
+            using (MemoryStream png = new MemoryStream()) {
+                image.Save(png, encoder);
+                stream.Write(png.GetBuffer(), 0, HeaderLength);
+                stream.Write(srgbChunk, 0, srgbChunk.Length);
+                stream.Write(png.GetBuffer(), HeaderLength, (int)png.Length - HeaderLength);
             }
         }
 
@@ -327,7 +353,8 @@ namespace PurplePen.MapModel
         /// Writes pixel data to a stream as JPEG, encoded by SkiaSharp's libjpeg-turbo, whose integer arithmetic gives
         /// the same bytes on every machine, where ImageSharp's encoder gave other bytes with .NET's hardware intrinsics
         /// off. The pixels are encoded with straight alpha, which JPEG drops, and above a quality of 90 with their colour
-        /// at full resolution, as ImageSharp's encoder kept it. The resolution goes into the JFIF header.
+        /// at full resolution, as ImageSharp's encoder kept it. The colour space of the pixels goes into an ICC profile,
+        /// and the resolution into the JFIF header.
         /// </summary>
         /// <param name="sourcePixmap">The source pixel data.</param>
         /// <param name="horizontalDpi">Horizontal resolution in DPI.</param>
@@ -338,12 +365,13 @@ namespace PurplePen.MapModel
         {
             SKImageInfo straightInfo = new SKImageInfo(sourcePixmap.Width, sourcePixmap.Height, SKColorType.Bgra8888, SKAlphaType.Unpremul);
             SKJpegEncoderDownsample downsample = quality > 90 ? SKJpegEncoderDownsample.Downsample444 : SKJpegEncoderDownsample.Downsample420;
+            using (SKColorSpace srgb = SKColorSpace.CreateSrgb())
             using (SKBitmap straight = new SKBitmap(straightInfo)) {
                 if (!sourcePixmap.ReadPixels(straight.Info, straight.GetPixels(), straight.RowBytes))
                     throw new InvalidOperationException("Failed to convert pixel data for encoding.");
 
                 byte[] jpeg;
-                using (SKPixmap pixels = straight.PeekPixels())
+                using (SKPixmap pixels = new SKPixmap(straightInfo.WithColorSpace(srgb), straight.GetPixels(), straight.RowBytes))
                 using (SKData encoded = pixels.Encode(new SKJpegEncoderOptions(quality, downsample, SKJpegEncoderAlphaOption.Ignore))) {
                     if (encoded == null)
                         throw new InvalidOperationException("Failed to encode JPEG.");

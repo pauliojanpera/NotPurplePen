@@ -3963,6 +3963,12 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_cmykInfo" xml:space="preserve">
     <value>Reitti antaa prosessivärit sellaisinaan.</value>
   </data>
+  <data name="PrintAndExport_paperColors" xml:space="preserve">
+    <value>Painetun näköinen</value>
+  </data>
+  <data name="PrintAndExport_paperColorInfo" xml:space="preserve">
+    <value>Sivuilla on päällystetyn paperin offsetpainon värit (FOGRA51) RGB:nä.</value>
+  </data>
   <data name="PrintAndExport_eventColorsGroup" xml:space="preserve">
     <value>Tapahtuman värit</value>
   </data>

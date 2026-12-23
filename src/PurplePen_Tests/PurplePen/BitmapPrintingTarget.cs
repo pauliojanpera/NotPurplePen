@@ -27,17 +27,13 @@ namespace PurplePen_Tests.PurplePen
 
         readonly PageRasterizer pageRasterizer;
 
-        // Create a printing target that draws each page directly onto its bitmap.
-        public BitmapPrintingTarget()
+        // Create a printing target.
+        // usesRasters: whether each page is drawn the way a printer gets it, into a raster (PageRasterizer) whose bands are
+        //   then drawn onto the page bitmap, and not directly onto its bitmap.
+        public BitmapPrintingTarget(bool usesRasters = false)
         {
-        }
-
-        // Create a printing target that draws each page the way a printer gets it: into a raster (PageRasterizer),
-        // whose bands are then drawn onto the page bitmap.
-        // colorModel: the color model of the print.
-        public BitmapPrintingTarget(ColorModel colorModel)
-        {
-            pageRasterizer = new PageRasterizer(colorModel, RasterDpi, MaxBandBytes);
+            if (usesRasters)
+                pageRasterizer = new PageRasterizer(RasterDpi, MaxBandBytes);
         }
 
         public void StartPrinting(string documentTitle, int pageCount)

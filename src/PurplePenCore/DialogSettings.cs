@@ -35,7 +35,6 @@ namespace PurplePen
         public bool CropLargePrintArea = true;       // If true, crop a large print area instead of printing multiple pages 
         public bool PrintMapExchangesOnOneMap = false;
         public bool PauseAfterCourseOrPart = false;  // If true, printing pauses after each course or part of course printed.
-        public ColorModel PrintingColorModel = ColorModel.CMYK;
     }
 
     // All the information needed to print courses.
@@ -142,7 +141,6 @@ namespace PurplePen
         public bool AutoRotate = false;             // Turn a landscape image to portrait?
         public int Quality = 80;                    // Compression quality, for the formats that have one.
         public bool WorldFile;                      // Create a world file?
-        public ColorModel ColorModel = ColorModel.CMYK;
 
         public bool mapDirectory, fileDirectory;     // directory to place output files in
         public string outputDirectory;               // the output directory if mapDirectory and fileDirectoy are false.

@@ -60,7 +60,7 @@ namespace PurplePen.MapModel
         private PdfDocument document;
         private PdfGlyphSubstituter glyphSubstituter;
         private PdfSharedObjects sharedObjects;    // The objects that the palette colors of the maps share.
-        private IColorConverter colorConverter;    // Gives the RGB values of a document in RGB, or null for the plain conversion.
+        private IColorConverter colorConverter;    // Gives the RGB values of a document in RGB, or null for the conversion of the display.
         private PdfDictionary lastPageImage;    // The image of the last page that AddImagePage added.
 
         static PdfDocumentWriter()
@@ -271,10 +271,49 @@ namespace PurplePen.MapModel
             set { sharedObjects.MapDocument.WritesMapContent = value; }
         }
 
+        public bool HasOutputIntent { get; set; } = true;
+
+        // Name the output condition of the colors of the document (ISO 32000-1, 14.11.5): that of CMYK values by its name in the
+        // registry of the ICC, which needs no profile, and sRGB with the profile that PDFsharp has for it.
+        private void AddOutputIntent()
+        {
+            PdfDictionary outputIntent = new PdfDictionary(document);
+            outputIntent.Elements.SetName("/Type", "/OutputIntent");
+            outputIntent.Elements.SetString("/RegistryName", "http://www.color.org");
+            if (document.Options.ColorMode == PdfColorMode.Cmyk) {
+                outputIntent.Elements.SetName("/S", "/GTS_PDFX");
+                outputIntent.Elements.SetString("/OutputConditionIdentifier", "FOGRA51");
+            }
+            else {
+                outputIntent.Elements.SetName("/S", "/GTS_PDFA1");
+                outputIntent.Elements.SetString("/OutputConditionIdentifier", "sRGB");
+                outputIntent.Elements.SetString("/Info", "sRGB IEC61966-2.1");
+                outputIntent.Elements.SetReference("/DestOutputProfile", AddProfileOfSrgb());
+            }
+            document.Internals.Catalog.Elements["/OutputIntents"] = new PdfArray(document, outputIntent);
+        }
+
+        // Add the ICC profile of sRGB to the document.
+        private PdfDictionary AddProfileOfSrgb()
+        {
+            PdfDictionary profile = new PdfDictionary(document);
+            profile.Elements.SetInteger("/N", 3);
+            using (Stream resource = typeof(PdfDocument).Assembly.GetManifestResourceStream("PdfSharp.Resources.sRGB2014.icc")) {
+                byte[] data = new byte[resource.Length];
+                resource.ReadExactly(data);
+                profile.CreateStream(data);
+            }
+            profile.Stream.Zip();
+            document.Internals.AddObject(profile);
+            return profile;
+        }
+
         // Save the PDF 
         public void Save()
         {
             sharedObjects.EmbedMapDocument();
+            if (HasOutputIntent)
+                AddOutputIntent();
             document.Save(fileName);
         }
     }

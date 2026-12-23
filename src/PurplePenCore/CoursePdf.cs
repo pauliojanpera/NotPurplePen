@@ -78,7 +78,6 @@ namespace PurplePen
             mapDisplay.MapIntensity = 1.0F;
             mapDisplay.AntiAlias = false;
             mapDisplay.Printing = true;
-            mapDisplay.ColorModel = coursePdfSettings.ColorModel;
             mapDisplay.RenderingMode = coursePdfSettings.RenderingMode;
             if (coursePdfSettings.RenderingMode == RenderingMode.Colorants)
                 mapDisplay.ColoringTechnique = coursePdfSettings.ColoringTechnique;
@@ -198,7 +197,7 @@ namespace PurplePen
             List<CoursePage> pages = LayoutPages(courseDesignators);
             // The colorants of printing composite in CMYK.
             bool isCmyk = coursePdfSettings.ColorModel == ColorModel.CMYK || coursePdfSettings.RenderingMode == RenderingMode.Colorants;
-            IPdfDocumentWriter pdfDocumentWriter = Services.PdfWriter.CreateDocument(fileName, Path.GetFileNameWithoutExtension(fileName), isCmyk, SwopColorConverter.Instance);
+            IPdfDocumentWriter pdfDocumentWriter = Services.PdfWriter.CreateDocument(fileName, Path.GetFileNameWithoutExtension(fileName), isCmyk, mapDisplay.ColorConverter);
             pdfDocumentWriter.WriteMapContent = coursePdfSettings.WriteMapContent;
 
             foreach (CoursePage page in pages) {

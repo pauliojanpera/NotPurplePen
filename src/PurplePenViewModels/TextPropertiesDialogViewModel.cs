@@ -23,7 +23,7 @@ namespace PurplePen.ViewModels
     /// ViewModel for the Text Properties dialog. Holds every text appearance
     /// setting as a bindable property and can draw the live preview sample.
     /// </summary>
-    public partial class TextPropertiesDialogViewModel : ViewModelBase
+    public partial class TextPropertiesDialogViewModel : ColorSampleViewModelBase
     {
         /// <summary>The purple color used for rendering (from map or default).</summary>
         [ObservableProperty]

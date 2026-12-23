@@ -133,7 +133,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 <inkscape:page x="0" y="0" width="215.9" height="279.4" inkscape:label="Short"/>
 </sodipodi:namedview>
 <defs>
-<color-profile id="cmyk" name="cmyk" xlink:href="data:application/vnd.iccprofile;base64,sha256:a4cb0af0777cef9b31261a9c8ab71ece6b5eac928efbc59a749e1aa667b43baa"/>
+<color-profile id="cmyk" name="cmyk" xlink:href="data:application/vnd.iccprofile;base64,sha256:c4a01e2e32193ca41dd91fca819288d4da10b0061ea74e965378e49c0cc202db"/>
 <clipPath id="e">
 <path d="M-6477-13462h215900v279400H-6477z"/>
 </clipPath>
@@ -145,7 +145,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 </g>
 <g id="c">
 <g data-m="2">
-<g style="fill:#ab499c;fill:#ab499c icc-color(cmyk,.35,.85,0,0);stroke:#ab499c;stroke:#ab499c icc-color(cmyk,.35,.85,0,0)" data-c="2">
+<g style="fill:#ae4691;fill:#ae4691 icc-color(cmyk,.35,.85,0,0);stroke:#ae4691;stroke:#ae4691 icc-color(cmyk,.35,.85,0,0)" data-c="2">
 <g data-s="3">
 <use data-k="control.1.1.0/0" xlink:href="#d" transform="translate(140207 57447)rotate(13.427)"/>
 </g>
@@ -180,7 +180,7 @@ text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white
 </g>
 </g>
 </g>
-<image id="b" width="2397" height="2982" xlink:href="data:image/png;base64,sha256:d1655b716e0bed91935d4a9e700843bbcd353ec026e4b9ae86322ca55681976a"/>
+<image id="b" width="2397" height="2982" xlink:href="data:image/png;base64,sha256:87412194762578f356ca3d18facd55d6f6ce04080ace4312b40c06738942aa05"/>
 </defs>
 <view id="Short" viewBox="0 0 215.9 279.4"/>
 <g transform="matrix(.001 0 0-.001 6.477 265.938)" clip-path="url(#e)">

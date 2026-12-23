@@ -84,7 +84,7 @@ namespace Map_Svg.Tests
         // drawingToPage: the transform from the drawing's coordinates to the page's.
         private static string WriteDocument(IGraphicsBitmap bitmap, Matrix drawingToPage)
         {
-            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DefaultColorConverter.Instance, true, SvgBitmapOptions.Default, textMetrics, fontSubsets)) {
+            using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(DisplayColorConverter.Instance, TestCmykProfile.Data, SvgBitmapOptions.Default, textMetrics, fontSubsets)) {
                 object part = new object();
                 target.BeginPart(part);
                 target.BeginMap(new object(), "map");

@@ -93,12 +93,11 @@ namespace AvPurplePen.Views
                 return;
 
             // The sample is drawn over a region 10 mm tall; the visible width is
-            // proportional to the preview's aspect ratio. Use the SWOP color
-            // converter so the preview matches print colors.
+            // proportional to the preview's aspect ratio.
             RectangleF rect = new RectangleF(0, 0, 10F * bitmapWidth / bitmapHeight, 10F);
             IGraphicsBitmap sampleBitmap;
             using (Skia_BitmapGraphicsTarget bitmapTarget = new Skia_BitmapGraphicsTarget(
-                    bitmapWidth, bitmapHeight, false, CmykColor.FromCmyk(0, 0, 0, 0), rect, false, SwopColorConverter.Instance)) {
+                    bitmapWidth, bitmapHeight, false, CmykColor.FromCmyk(0, 0, 0, 0), rect, false, viewModel.ColorConverter)) {
                 viewModel.DrawSample(bitmapTarget);
                 sampleBitmap = bitmapTarget.FinishBitmap();
             }
@@ -106,7 +105,7 @@ namespace AvPurplePen.Views
             // Draw the rendered sample onto the (already device-scaled) view canvas,
             // filling the logical bounds. The target doesn't own the view canvas, which is shared across paints.
             using (sampleBitmap)
-            using (Skia_GraphicsTarget canvasTarget = new Skia_GraphicsTarget(e.Canvas, false, SwopColorConverter.Instance)) {
+            using (Skia_GraphicsTarget canvasTarget = new Skia_GraphicsTarget(e.Canvas, false, viewModel.ColorConverter)) {
                 canvasTarget.DrawBitmap(sampleBitmap, new RectangleF(0, 0, (float)e.LogicalSize.Width, (float)e.LogicalSize.Height), BitmapScaling.HighQuality);
             }
         }

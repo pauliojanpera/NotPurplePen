@@ -90,13 +90,11 @@ namespace PurplePenViewModels.Tests
                     old.SelectedFileFormat = old.AvailableFileFormats.Single(format => format.Kind == BitmapCreationSettings.BitmapKind.Jpeg);
                     old.DpiText = "40";
                     old.Quality = 60;
-                    old.ColorModelIndex = 0;
                 },
                 dialog => {
                     dialog.FormatTab.ImageFormat = dialog.FormatTab.ImageFormats.Single(format => format.Kind == BitmapCreationSettings.BitmapKind.Jpeg);
                     dialog.FormatTab.ImageResolutionText = "40";
                     dialog.FormatTab.ImageQuality = 60;
-                    dialog.ColorTab.ColorModelIndex = 0;
                 }),
             Images("separated-tiff-file", PrintFormat.SeparatedTiff,
                 old => old.SelectedFileFormat = old.AvailableFileFormats.Single(format => format.Kind == BitmapCreationSettings.BitmapKind.Tiff),
@@ -263,7 +261,6 @@ namespace PurplePenViewModels.Tests
                     old.Copies = 2;
                     old.PausePrinting = true;
                     old.MultiPageIndex = 1;
-                    old.ColorModelIndex = 0;
                     old.MergeParts = true;
                 },
                 (dialog, choices) => {
@@ -272,7 +269,6 @@ namespace PurplePenViewModels.Tests
                     dialog.JobTab.Copies = 2;
                     dialog.JobTab.PauseAfterCourse = true;
                     dialog.PageTab.PrintAreaIndex = 1;
-                    dialog.ColorTab.ColorModelIndex = 0;
                 }, printUsingPdf);
         }
 
@@ -373,7 +369,7 @@ namespace PurplePenViewModels.Tests
             BitmapCreationSettings settings = old.Settings;
             if (settings.ExportedBitmapKind == BitmapCreationSettings.BitmapKind.Tiff) {
                 BitmapCreationSettings unusedSettings = new BitmapCreationSettings();
-                (settings.Dpi, settings.Quality, settings.ColorModel) = (unusedSettings.Dpi, unusedSettings.Quality, unusedSettings.ColorModel);
+                (settings.Dpi, settings.Quality) = (unusedSettings.Dpi, unusedSettings.Quality);
             }
             return settings;
         }

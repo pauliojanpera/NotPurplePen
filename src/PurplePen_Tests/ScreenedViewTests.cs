@@ -249,7 +249,7 @@ namespace PurplePen.Tests
                 for (int row = Math.Max(0, samples.Top); row < samples.Bottom; ++row) {
                     for (int column = Math.Max(0, samples.Left); column < samples.Right; ++column) {
                         float[] shares = Colorant.ProcessColorants.Select((colorant, plane) => (colorants.Contains(colorant) && tiff.IsInked(plane, column, row)) ? 1F : 0F).ToArray();
-                        Color color = SwopColorConverter.Instance.ToColor(CmykColor.FromCmyk(shares[0], shares[1], shares[2], shares[3]));
+                        Color color = PaperColorConverter.Instance.ToColor(CmykColor.FromCmyk(shares[0], shares[1], shares[2], shares[3]));
                         int at = 3 * (((row - samples.Top) * 6 + 3) * samples.Width * 3 + (column - samples.Left) * 3 + 1);
                         if (color.R != view[at] || color.G != view[at + 1] || color.B != view[at + 2])
                             Assert.Fail($"sample ({column}, {row}), {names}: ({view[at]}, {view[at + 1]}, {view[at + 2]}), not {color}");

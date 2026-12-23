@@ -49,7 +49,7 @@ namespace PurplePen.ViewModels
 
         /// <summary>The selected file-format combo item.</summary>
         [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(IsQualityEnabled), nameof(IsDpiEnabled), nameof(IsColorModelEnabled))]
+        [NotifyPropertyChangedFor(nameof(IsQualityEnabled), nameof(IsDpiEnabled))]
         private BitmapKindOption? selectedFileFormat;
 
         /// <summary>File name prefix.</summary>
@@ -92,10 +92,6 @@ namespace PurplePen.ViewModels
         [ObservableProperty]
         private int quality = 80;
 
-        /// <summary>Selected color model — true for CMYK, false for RGB. Bound to the combo's SelectedIndex.</summary>
-        [ObservableProperty]
-        private int colorModelIndex; // 0 = RGB, 1 = CMYK
-
         /// <summary>Whether to write a world file alongside each image. Combo: 0 = No, 1 = Yes.</summary>
         [ObservableProperty]
         private int worldFileIndex;
@@ -115,10 +111,6 @@ namespace PurplePen.ViewModels
 
         /// <summary>True for the formats whose resolution the user chooses; a TIFF has 1200 × 600 samples to an inch.</summary>
         public bool IsDpiEnabled =>
-            SelectedFileFormat?.Kind != BitmapCreationSettings.BitmapKind.Tiff;
-
-        /// <summary>True for the formats whose color model the user chooses; a TIFF holds the process colorants.</summary>
-        public bool IsColorModelEnabled =>
             SelectedFileFormat?.Kind != BitmapCreationSettings.BitmapKind.Tiff;
 
         /// <summary>True when the user types the prefix.</summary>
@@ -174,7 +166,6 @@ namespace PurplePen.ViewModels
                     Dpi = dpi,
                     AutoRotate = AutoRotate,
                     Quality = Quality,
-                    ColorModel = ColorModelIndex == 1 ? ColorModel.CMYK : ColorModel.RGB,
                     WorldFile = WorldFileIndex == 1,
                     DontPrintBaseMap = PrintBaseMapIndex == 1,
                     mapDirectory = UseMapDirectory,
@@ -210,7 +201,6 @@ namespace PurplePen.ViewModels
                 DpiText = value.Dpi.ToString(CultureInfo.CurrentCulture);
                 AutoRotate = value.AutoRotate;
                 Quality = value.Quality;
-                ColorModelIndex = value.ColorModel == ColorModel.CMYK ? 1 : 0;
                 WorldFileIndex = value.WorldFile ? 1 : 0;
                 PrintBaseMapIndex = value.DontPrintBaseMap ? 1 : 0;
 
