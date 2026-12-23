@@ -32,6 +32,8 @@ namespace PurplePen
         public string PublishTargetFolder;      // The folder of the dialog that published the courses, which PrintAndExportPresets takes over.
         public JsonNode PrintAndExport;     // The last choices of the print and export dialog (PrintAndExportMemory).
         public JsonNode PrintAndExportPresets;      // The presets of the print and export dialog (PrintAndExportPresets).
+        public JsonNode MapPresentations;       // The end products that the user has made or changed (MapPresentations).
+        public string SelectedMapPresentation;      // The end product that the map view shows (MapPresentation.Key), or null before the first choice.
 
         public static UserSettings Current;
 

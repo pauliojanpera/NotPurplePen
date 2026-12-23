@@ -75,7 +75,7 @@ namespace PurplePen.Tests
             mapDisplay.AntiAlias = false;
             mapDisplay.MapIntensity = 0.3F;
 
-            ExportBitmap exporter = new ExportBitmap(mapDisplay.Clone());
+            ExportBitmap exporter = new ExportBitmap(mapDisplay.CloneForOutput(MapPresentation.PlatePrinting, DrawingTarget.Raster));
             exporter.CreateBitmap(filenameJpeg, RectangleF.FromLTRB(-90F, 10F, 60F, 105F), GraphicsBitmapFormat.JPEG, 200F, null);
             exporter.CreateBitmap(filenameGif, RectangleF.FromLTRB(-90F, 10F, 60F, 105F), GraphicsBitmapFormat.GIF, 200F, null);
         }
@@ -92,7 +92,7 @@ namespace PurplePen.Tests
             mapDisplay.AntiAlias = false;
             mapDisplay.MapIntensity = 0.3F;
 
-            ExportBitmap exporter = new ExportBitmap(mapDisplay.Clone());
+            ExportBitmap exporter = new ExportBitmap(mapDisplay.CloneForOutput(MapPresentation.PlatePrinting, DrawingTarget.Raster));
             exporter.CreateBitmap(filename, RectangleF.FromLTRB(0F, 70F, 300F, 400F), GraphicsBitmapFormat.JPEG, 200F, null);
 
             Assert.IsFalse(mapDisplay.AntiAlias);
@@ -113,7 +113,7 @@ namespace PurplePen.Tests
             mapDisplay.AntiAlias = false;
             mapDisplay.MapIntensity = 0.3F;
 
-            ExportBitmap exporter = new ExportBitmap(mapDisplay.Clone());
+            ExportBitmap exporter = new ExportBitmap(mapDisplay.CloneForOutput(MapPresentation.PlatePrinting, DrawingTarget.Raster));
             exporter.CreateBitmapAutoDpi(filename, RectangleF.FromLTRB(0F, 70F, 300F, 200F), GraphicsBitmapFormat.JPEG, 1700, 100, 200);
 
             Assert.IsFalse(mapDisplay.AntiAlias);
@@ -126,7 +126,7 @@ namespace PurplePen.Tests
             string pngFilename = TestUtil.GetTestFile(@"routegadget\exportautodpi1.png");
             string pngBaseline = TestUtil.GetTestFile(@"routegadget\exportautodpi1_baseline.png");
 
-            new ExportBitmap(mapDisplay.Clone()).CreateBitmapAutoDpi(pngFilename, RectangleF.FromLTRB(0F, 70F, 300F, 200F), GraphicsBitmapFormat.PNG, 1700, 100, 200);
+            new ExportBitmap(mapDisplay.CloneForOutput(MapPresentation.PlatePrinting, DrawingTarget.Raster)).CreateBitmapAutoDpi(pngFilename, RectangleF.FromLTRB(0F, 70F, 300F, 200F), GraphicsBitmapFormat.PNG, 1700, 100, 200);
 
             BitmapTestUtil.CompareBitmapBaseline(pngFilename, pngBaseline);
             File.Delete(pngFilename);
@@ -142,7 +142,7 @@ namespace PurplePen.Tests
             mapDisplay.AntiAlias = false;
             mapDisplay.MapIntensity = 0.3F;
 
-            ExportBitmap exporter = new ExportBitmap(mapDisplay.Clone());
+            ExportBitmap exporter = new ExportBitmap(mapDisplay.CloneForOutput(MapPresentation.PlatePrinting, DrawingTarget.Raster));
             exporter.CreateBitmapAutoDpi(filename, RectangleF.FromLTRB(0F, 70F, 100F, 100F), GraphicsBitmapFormat.JPEG, 1700, 100, 200);
 
             Assert.IsFalse(mapDisplay.AntiAlias);
@@ -155,7 +155,7 @@ namespace PurplePen.Tests
             string pngFilename = TestUtil.GetTestFile(@"routegadget\exportautodpi2.png");
             string pngBaseline = TestUtil.GetTestFile(@"routegadget\exportautodpi2_baseline.png");
 
-            new ExportBitmap(mapDisplay.Clone()).CreateBitmapAutoDpi(pngFilename, RectangleF.FromLTRB(0F, 70F, 100F, 100F), GraphicsBitmapFormat.PNG, 1700, 100, 200);
+            new ExportBitmap(mapDisplay.CloneForOutput(MapPresentation.PlatePrinting, DrawingTarget.Raster)).CreateBitmapAutoDpi(pngFilename, RectangleF.FromLTRB(0F, 70F, 100F, 100F), GraphicsBitmapFormat.PNG, 1700, 100, 200);
 
             BitmapTestUtil.CompareBitmapBaseline(pngFilename, pngBaseline);
             File.Delete(pngFilename);
@@ -172,7 +172,7 @@ namespace PurplePen.Tests
             mapDisplay.AntiAlias = false;
             mapDisplay.MapIntensity = 0.3F;
 
-            ExportBitmap exporter = new ExportBitmap(mapDisplay.Clone());
+            ExportBitmap exporter = new ExportBitmap(mapDisplay.CloneForOutput(MapPresentation.PlatePrinting, DrawingTarget.Raster));
             exporter.CreateBitmapAutoDpi(filename, RectangleF.FromLTRB(0F, 70F, 600F, 600F), GraphicsBitmapFormat.JPEG, 1700, 100, 200);
 
             Assert.IsFalse(mapDisplay.AntiAlias);
@@ -185,7 +185,7 @@ namespace PurplePen.Tests
             string pngFilename = TestUtil.GetTestFile(@"routegadget\exportautodpi3.png");
             string pngBaseline = TestUtil.GetTestFile(@"routegadget\exportautodpi3_baseline.png");
 
-            new ExportBitmap(mapDisplay.Clone()).CreateBitmapAutoDpi(pngFilename, RectangleF.FromLTRB(0F, 70F, 600F, 600F), GraphicsBitmapFormat.PNG, 1700, 100, 200);
+            new ExportBitmap(mapDisplay.CloneForOutput(MapPresentation.PlatePrinting, DrawingTarget.Raster)).CreateBitmapAutoDpi(pngFilename, RectangleF.FromLTRB(0F, 70F, 600F, 600F), GraphicsBitmapFormat.PNG, 1700, 100, 200);
 
             BitmapTestUtil.CompareBitmapBaseline(pngFilename, pngBaseline);
             File.Delete(pngFilename);
@@ -203,7 +203,7 @@ namespace PurplePen.Tests
             mapDisplay.AntiAlias = false;
             mapDisplay.MapIntensity = 0.3F;
 
-            ExportBitmap exporter = new ExportBitmap(mapDisplay.Clone());
+            ExportBitmap exporter = new ExportBitmap(mapDisplay.CloneForOutput(MapPresentation.PlatePrinting, DrawingTarget.Raster));
             exporter.CreateBitmap(filename, RectangleF.FromLTRB(0F, 70F, 300F, 400F), GraphicsBitmapFormat.GIF, 200F, null);
 
             Assert.IsFalse(mapDisplay.AntiAlias);
@@ -226,7 +226,7 @@ namespace PurplePen.Tests
             mapDisplay.AntiAlias = false;
             mapDisplay.MapIntensity = 0.3F;
 
-            ExportBitmap exporter = new ExportBitmap(mapDisplay.Clone());
+            ExportBitmap exporter = new ExportBitmap(mapDisplay.CloneForOutput(MapPresentation.PlatePrinting, DrawingTarget.Raster));
             exporter.CreateBitmap(filename, RectangleF.FromLTRB(-43.78F, 201.04F, 168.46F, 418.32F), GraphicsBitmapFormat.GIF, 200F, mapDisplay.CoordinateMapper);
 
             Assert.IsFalse(mapDisplay.AntiAlias);

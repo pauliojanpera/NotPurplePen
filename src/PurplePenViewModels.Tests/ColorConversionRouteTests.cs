@@ -70,16 +70,18 @@ namespace PurplePenViewModels.Tests
             openEvent.Dispose();
         }
 
-        /// <summary>The view of the plate printing has the colors of the paper, and the palette color order has those of the display.</summary>
-        /// <param name="renderingMode">The rendering mode of the view.</param>
-        [TestCase(RenderingMode.Colorants)]
-        [TestCase(RenderingMode.PaletteColorOrder)]
-        public void ViewHasTheColorsOfItsRenderingMode(RenderingMode renderingMode)
+        /// <summary>The map view has the colors of the display when the end product is on a display, and otherwise those of the paper.</summary>
+        /// <param name="medium">The medium of the end product.</param>
+        /// <param name="colorants">Its colorants.</param>
+        [TestCase(PresentationMedium.Display, PresentationColorants.Rgb)]
+        [TestCase(PresentationMedium.Paper, PresentationColorants.Rgb)]
+        [TestCase(PresentationMedium.Paper, PresentationColorants.Cmyk)]
+        [TestCase(PresentationMedium.Paper, PresentationColorants.SpotColors)]
+        public void ViewHasTheColorsOfTheMediumOfTheEndProduct(PresentationMedium medium, PresentationColorants colorants)
         {
-            MapDisplay view = openEvent.Controller.MapDisplay.CloneToFullIntensity();
-            view.RenderingMode = renderingMode;
+            MapDisplay view = openEvent.Controller.MapDisplay.CloneForOutput(new MapPresentation { Medium = medium, Colorants = colorants }, DrawingTarget.Raster);
             view.SetPrintArea(null);
-            AssertHasColors(OutputColors.DrawView(view, GetPrintArea()), isPaper: renderingMode == RenderingMode.Colorants);
+            AssertHasColors(OutputColors.DrawView(view, GetPrintArea()), isPaper: medium == PresentationMedium.Paper);
         }
 
         /// <summary>The raster that a printer gets and the preview of the print have the colors of the paper.</summary>

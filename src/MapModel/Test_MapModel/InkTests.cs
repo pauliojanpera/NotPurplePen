@@ -245,7 +245,7 @@ namespace PurplePen.MapModel.Tests
         // effect on it.
         static string DescribeDisplayColor(SymColor color, float intensity = 1)
         {
-            CmykColor value = color.ColorValue.AtIntensity(intensity);
+            PaintColor value = color.ColorValue.AtIntensity(intensity);
             Color shown = value.ToDisplayColor(DisplayColorConverter.Instance);
             Assert.AreEqual(shown, value.ToDisplayColor(new PinkColorConverter()));
             return string.Format("{0},{1},{2}", shown.R, shown.G, shown.B);
@@ -311,21 +311,24 @@ namespace PurplePen.MapModel.Tests
         }
 
         [Test]
-        public void ColorValueHasTheInkThatADisplayShowsBesideTheCmykValue()
+        public void InkIsOneColorOnADisplayAndInLaserPrinting()
         {
+            // The ink of the display is an RGB value, given or derived from the CMYK value, and the ink of laser printing is the CMYK
+            // value. An ink of spot colorants is not one color.
+            Colorant green = new Colorant("GREEN", CmykColor.FromCmyk(0.76F, 0, 0.91F, 0), null);
             SymColor color = new SymColor("Green", 1, 0.76F, 0, 0.91F, 0, false);
-            CmykColor conversion = color.ColorValue;
+            Assert.AreEqual(DisplayColorConverter.ToRgb(CmykColor.FromCmyk(0.76F, 0, 0.91F, 0)), color.ColorValue);
             color.SetInk(Ink.FromRgb("Green", 0.1F, 0.6F, 0.2F));
-            CmykColor given = color.ColorValue;
+            color.SetSpotColorant(green);
 
-            foreach (CmykColor value in new CmykColor[] { conversion, given, given.Clone() })
-                Assert.AreEqual("0.76,0,0.91,0", DescribeCmyk(value));
-            Assert.AreEqual(Color.FromArgb(61, 255, 23), conversion.ToDisplayColor(DisplayColorConverter.Instance));
-            Assert.AreEqual(Color.FromArgb(26, 153, 51), given.ToDisplayColor(DisplayColorConverter.Instance));
-            Assert.AreEqual(Color.FromArgb(26, 153, 51), given.Clone().ToDisplayColor(DisplayColorConverter.Instance), "a copy");
+            Assert.AreEqual(RgbColor.FromRgb(0.1F, 0.6F, 0.2F), color.ColorValue);
+            Assert.AreEqual(color.ColorValue, InksOfMaps.Display.GetInk(color).ToPaintColor());
+            Assert.AreEqual(CmykColor.FromCmyk(0.76F, 0, 0.91F, 0), InksOfMaps.LaserPrinting.GetInk(color).ToPaintColor());
+            Assert.AreSame(color.GetInk(ColoringTechnique.PlatePrinting), InksOfMaps.PlatePrinting.GetInk(color));
+            Assert.IsNull(InksOfMaps.PlatePrinting.GetInk(color).ToPaintColor());
 
-            Assert.IsTrue(given.Equals(color.ColorValue) && given.Equals(given.Clone()));
-            Assert.IsFalse(given.Equals(conversion) || conversion.Equals(given), "a display shows the two in different colors");
+            SymColor withoutPlates = new SymColor("Blue", 2, 1, 0, 0, 0, false);
+            Assert.AreSame(withoutPlates.GetInk(ColoringTechnique.LaserPrinting), InksOfMaps.PlatePrinting.GetInk(withoutPlates));
         }
 
         [Test]

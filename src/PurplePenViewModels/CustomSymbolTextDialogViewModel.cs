@@ -234,7 +234,7 @@ namespace PurplePen.ViewModels
             using (IBitmapGraphicsTarget grTarget = Services.BitmapGraphicsTargetProvider.CreateBitmapGraphicsTarget(
                        SymbolImagePixelSize, SymbolImagePixelSize, CmykColor.FromCmyka(0, 0, 0, 0, 0), DisplayColorConverter.Instance)) {
                 grTarget.PushAntiAliasing(true);
-                symbol.Draw(grTarget, CmykColor.FromColor(Color.Black), new RectangleF(0, 0, SymbolImagePixelSize, SymbolImagePixelSize));
+                symbol.Draw(grTarget, RgbColor.FromColor(Color.Black), new RectangleF(0, 0, SymbolImagePixelSize, SymbolImagePixelSize));
                 return grTarget.FinishBitmap();
             }
         }

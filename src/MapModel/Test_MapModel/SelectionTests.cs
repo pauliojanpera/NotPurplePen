@@ -283,7 +283,7 @@ namespace PurplePen.MapModel.Tests
             highlightOpts.style = fidelity;
 
             object bluePen = new object();
-            grTarget.CreatePen(bluePen, CmykColor.FromRgb(0, 0, 1), pixelSize, LineCapMode.Flat, LineJoinMode.Miter, 5);
+            grTarget.CreatePen(bluePen, RgbColor.FromRgb(0, 0, 1), pixelSize, LineCapMode.Flat, LineJoinMode.Miter, 5);
 
             using (map.Read()) {
                 map.Draw(grTarget, rect, renderOpts, null);
@@ -318,7 +318,7 @@ namespace PurplePen.MapModel.Tests
             renderOpts.minResolution = pixelSize;
 
             object fullRed = new object();
-            grTarget.CreateSolidBrush(fullRed, CmykColor.FromRgb(1, 0, 0));
+            grTarget.CreateSolidBrush(fullRed, RgbColor.FromRgb(1, 0, 0));
 
             using (map.Read()) {
                 map.Draw(grTarget, rect, renderOpts, null);
@@ -337,7 +337,7 @@ namespace PurplePen.MapModel.Tests
                                 brush = new object();
 
                                 float intensity = 1F - (hits[0].distance / (pixelSize * 6));
-                                grTarget.CreateSolidBrush(brush, CmykColor.FromRgba(1F, 0, 0, intensity));
+                                grTarget.CreateSolidBrush(brush, RgbColor.FromRgba(1F, 0, 0, intensity));
                             }
 
                             grTarget.FillRectangle(brush, pixel);

@@ -143,7 +143,7 @@ namespace PurplePen.Tests
 
 
             // Get the pages of the printing.
-            CoursePrinting coursePrinter = new CoursePrinting(controller.GetEventDB(), ui.symbolDB, controller, mapDisplay.CloneToFullIntensity(), coursePrintSettings, appearance);
+            CoursePrinting coursePrinter = new CoursePrinting(controller.GetEventDB(), ui.symbolDB, controller, mapDisplay, coursePrintSettings, appearance);
 
             BitmapPrintingTarget bitmapPrintTarget = new BitmapPrintingTarget(usesRasters: true);
 
@@ -164,7 +164,7 @@ namespace PurplePen.Tests
         {
             await controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\marymoor.ppen"), true);
             CoursePrintSettings coursePrintSettings = new CoursePrintSettings();
-            coursePrintSettings.CropLargePrintArea = false;
+            coursePrintSettings.Presentation = MapPresentation.PlatePrinting with { CropsLargePrintArea = false };
 
             coursePrintSettings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(0) };
             CoursePrintingTest("courseprinting\\test1", coursePrintSettings, new CourseAppearance());
@@ -175,7 +175,7 @@ namespace PurplePen.Tests
         {
             await controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\marymoor.ppen"), true);
             CoursePrintSettings coursePrintSettings = new CoursePrintSettings();
-            coursePrintSettings.CropLargePrintArea = false;
+            coursePrintSettings.Presentation = MapPresentation.PlatePrinting with { CropsLargePrintArea = false };
 
             CourseAppearance appearance = new CourseAppearance();
             appearance.purpleColorBlend = PurpleColorBlend.None;
@@ -189,7 +189,7 @@ namespace PurplePen.Tests
         {
             await controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\Lord Hill Feb 2024 - Final.ppen"), true);
             CoursePrintSettings coursePrintSettings = new CoursePrintSettings();
-            coursePrintSettings.CropLargePrintArea = false;
+            coursePrintSettings.Presentation = MapPresentation.PlatePrinting with { CropsLargePrintArea = false };
 
             CourseAppearance appearance = new CourseAppearance();
             appearance.mapStandard = "2017";
@@ -204,7 +204,7 @@ namespace PurplePen.Tests
         {
             await controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\Lord Hill Feb 2024 - Final.ppen"), true);
             CoursePrintSettings coursePrintSettings = new CoursePrintSettings();
-            coursePrintSettings.CropLargePrintArea = false;
+            coursePrintSettings.Presentation = MapPresentation.PlatePrinting with { CropsLargePrintArea = false };
 
             CourseAppearance appearance = new CourseAppearance();
             appearance.mapStandard = "2017";
@@ -220,7 +220,7 @@ namespace PurplePen.Tests
         {
             await controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\Lord Hill Feb 2024 - Final.ppen"), true);
             CoursePrintSettings coursePrintSettings = new CoursePrintSettings();
-            coursePrintSettings.CropLargePrintArea = false;
+            coursePrintSettings.Presentation = MapPresentation.PlatePrinting with { CropsLargePrintArea = false };
 
             CourseAppearance appearance = new CourseAppearance();
             appearance.mapStandard = "Spr2019";
@@ -236,7 +236,7 @@ namespace PurplePen.Tests
         {
             await controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\Lord Hill Feb 2024 - Final.ppen"), true);
             CoursePrintSettings coursePrintSettings = new CoursePrintSettings();
-            coursePrintSettings.CropLargePrintArea = false;
+            coursePrintSettings.Presentation = MapPresentation.PlatePrinting with { CropsLargePrintArea = false };
 
             CourseAppearance appearance = new CourseAppearance();
             appearance.mapStandard = "2017";
@@ -252,7 +252,7 @@ namespace PurplePen.Tests
         {
             await controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\marymoor.ppen"), true);
             CoursePrintSettings coursePrintSettings = new CoursePrintSettings();
-            coursePrintSettings.CropLargePrintArea = false;
+            coursePrintSettings.Presentation = MapPresentation.PlatePrinting with { CropsLargePrintArea = false };
 
             CourseAppearance appearance = new CourseAppearance();
             appearance.numberRoboto = false;
@@ -278,7 +278,7 @@ namespace PurplePen.Tests
 
             await controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\marymoor.ppen"), true);
             CoursePrintSettings coursePrintSettings = new CoursePrintSettings();
-            coursePrintSettings.CropLargePrintArea = false;
+            coursePrintSettings.Presentation = MapPresentation.PlatePrinting with { CropsLargePrintArea = false };
 
             coursePrintSettings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(0) };
             CoursePrintingTest("courseprinting\\test2", coursePrintSettings, appearance);
@@ -290,7 +290,7 @@ namespace PurplePen.Tests
         {
             await controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\marymoor2.ppen"), true);
             CoursePrintSettings coursePrintSettings = new CoursePrintSettings();
-            coursePrintSettings.CropLargePrintArea = true;
+            coursePrintSettings.Presentation = MapPresentation.PlatePrinting with { CropsLargePrintArea = true };
 
             coursePrintSettings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(0) };
             CoursePrintingTest("courseprinting\\test3", coursePrintSettings, new CourseAppearance());
@@ -302,7 +302,7 @@ namespace PurplePen.Tests
         {
             await controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\marymoor_graphics.ppen"), true);
             CoursePrintSettings coursePrintSettings = new CoursePrintSettings();
-            coursePrintSettings.CropLargePrintArea = true;
+            coursePrintSettings.Presentation = MapPresentation.PlatePrinting with { CropsLargePrintArea = true };
 
             coursePrintSettings.CourseIds = new Id<Course>[] {CourseId(2) };
             CoursePrintingTest("courseprinting\\test4", coursePrintSettings, new CourseAppearance());
@@ -313,7 +313,7 @@ namespace PurplePen.Tests
         {
             await controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\Lincoln Park.ppen"), true);
             CoursePrintSettings coursePrintSettings = new CoursePrintSettings();
-            coursePrintSettings.CropLargePrintArea = true;
+            coursePrintSettings.Presentation = MapPresentation.PlatePrinting with { CropsLargePrintArea = true };
 
             coursePrintSettings.CourseIds = new Id<Course>[] { CourseId(1) };
             CoursePrintingTest("courseprinting\\bitmapbase", coursePrintSettings, new CourseAppearance());
@@ -324,7 +324,7 @@ namespace PurplePen.Tests
         {
             await controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\Lincoln Park PDF.ppen"), true);
             CoursePrintSettings coursePrintSettings = new CoursePrintSettings();
-            coursePrintSettings.CropLargePrintArea = true;
+            coursePrintSettings.Presentation = MapPresentation.PlatePrinting with { CropsLargePrintArea = true };
 
             coursePrintSettings.CourseIds = new Id<Course>[] { CourseId(1) };
             CoursePrintingTest("courseprinting\\pdfbase", coursePrintSettings, new CourseAppearance());
@@ -335,7 +335,7 @@ namespace PurplePen.Tests
         {
             await controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\Overprint test.ppen"), true);
             CoursePrintSettings coursePrintSettings = new CoursePrintSettings();
-            coursePrintSettings.CropLargePrintArea = true;
+            coursePrintSettings.Presentation = MapPresentation.PlatePrinting with { CropsLargePrintArea = true };
 
             coursePrintSettings.CourseIds = new Id<Course>[] { CourseId(1) };
 
@@ -351,7 +351,7 @@ namespace PurplePen.Tests
         {
             await controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\Template.ppen"), true);
             CoursePrintSettings coursePrintSettings = new CoursePrintSettings();
-            coursePrintSettings.CropLargePrintArea = true;
+            coursePrintSettings.Presentation = MapPresentation.PlatePrinting with { CropsLargePrintArea = true };
 
             coursePrintSettings.CourseIds = new Id<Course>[] { CourseId(1) };
             CoursePrintingTest("courseprinting\\templatebase", coursePrintSettings, new CourseAppearance());
@@ -382,7 +382,7 @@ Settings to access printer 'foobar' are not valid.'
         {
             await controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\Lincoln Park PrintAreas 2.ppen"), true);
             CoursePrintSettings coursePrintSettings = new CoursePrintSettings();
-            coursePrintSettings.CropLargePrintArea = false;
+            coursePrintSettings.Presentation = MapPresentation.PlatePrinting with { CropsLargePrintArea = false };
 
             coursePrintSettings.CourseIds = new Id<Course>[] { CourseId(0), CourseId(1), CourseId(2), CourseId(3), CourseId(4) };
             CoursePrintingTest("courseprinting\\areas", coursePrintSettings, new CourseAppearance());

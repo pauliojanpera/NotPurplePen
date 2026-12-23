@@ -16,7 +16,7 @@ using TestingUtils;
 
 namespace PurplePen.Tests
 {
-    // The screened view of the map display (MapDisplay.ScreenedView), which shows the bits that a target device gets when it
+    // The screened view of the map display (PresentationDrawing.ScreenedView), which shows the bits that a target device gets when it
     // prints a page. The page is a part of the print area of course 1 of the event of the image export's tests, whose
     // palette colors have an AM screen of their own.
     [TestClass]
@@ -56,6 +56,35 @@ namespace PurplePen.Tests
             foreach (Colorant colorant in Colorant.ProcessColorants)
                 AssertViewShowsTheBits(tiff, new DeviceProfile("Device", 1200, 600, new[] { colorant }), colorant);
             AssertViewShowsTheBits(tiff, DeviceProfile.Default, Colorant.ProcessColorants.ToArray());
+        }
+
+        // The view of a page that the end product turns to portrait does not turn, but it has the bits of the turned page: in a
+        // magnified view, the pixel in the middle of each sample has the color of the bits of the TIFF, turned back.
+        [TestMethod]
+        public void ViewOfATurnedPageShowsTheBitsOfItsTiff()
+        {
+            const int magnification = 5;
+            CreateTiffTests.ReadTiff tiff = ExportTiffOfPage(true);
+            float across = 25.4F / 600 * scaleRatio, up = 25.4F / 1200 * scaleRatio;    // The samples of a column of the TIFF go along the page, and those of a row up the page.
+            Rectangle samples = new Rectangle(333, 500, 200, 300);                       // Along and up the page, from its bottom left corner.
+            RectangleF area = new RectangleF(page.Left + samples.Left * across, page.Top + samples.Top * up, samples.Width * across, samples.Height * up);
+            display.Drawing = MakeDrawing(DeviceProfile.Default, true);
+            byte[] view = DrawView(area, samples.Width * magnification, samples.Height * magnification);
+
+            int[] inked = new int[4];
+            for (int row = samples.Top; row < samples.Bottom; ++row) {
+                for (int column = samples.Left; column < samples.Right; ++column) {
+                    float[] shares = Enumerable.Range(0, 4).Select(plane => tiff.IsInked(plane, row, column) ? 1F : 0F).ToArray();
+                    Color color = PaperColorConverter.Instance.ToColor(CmykColor.FromCmyk(shares[0], shares[1], shares[2], shares[3]));
+                    int y = (samples.Bottom - 1 - row) * magnification + magnification / 2, x = (column - samples.Left) * magnification + magnification / 2;
+                    int at = 3 * (y * samples.Width * magnification + x);
+                    if (color.R != view[at] || color.G != view[at + 1] || color.B != view[at + 2])
+                        Assert.Fail($"sample ({row}, {column}) of the TIFF: ({view[at]}, {view[at + 1]}, {view[at + 2]}), not {color}");
+                    for (int plane = 0; plane < 4; ++plane)
+                        inked[plane] += (int)shares[plane];
+                }
+            }
+            Assert.IsTrue(inked.All(count => count > 0), "the area has bits of each colorant");
         }
 
         // The view leaves out the colorants that the display hides, and the others have the bits of the TIFF. The TIFF has the
@@ -142,7 +171,7 @@ namespace PurplePen.Tests
         public void VisibleAreaIsDrawnBeforeItsSurroundingsAndTheWholeMap()
         {
             RectangleF bounds = display.Bounds;
-            display.ScreenedView = new ScreenedView(DeviceProfile.Default, page, scaleRatio, methods);
+            display.Drawing = MakeDrawing(DeviceProfile.Default, false);
             foreach (RectangleF visible in new[] { new RectangleF(page.Location, new SizeF(20, 10)), RectangleF.Inflate(bounds, 20, 30) }) {
                 RectangleF surroundings = RectangleF.Inflate(visible, visible.Width, visible.Height);
                 ConcurrentQueue<string> drawn = new ConcurrentQueue<string>();
@@ -200,34 +229,47 @@ namespace PurplePen.Tests
             }
         }
 
-        // The map display tells a change of its screened view, and a drawing of it for the printing or an export is not
-        // screened and tells its changes to nobody.
+        // The map display tells a change of its screened view, and a drawing of it for an export is not a screened view and tells
+        // its changes to nobody.
         [TestMethod]
         public void MapDisplayTellsAChangeOfItsScreenedView()
         {
             int changes = 0;
+            display.Drawing = MakeDrawing(DeviceProfile.Default, false);
             display.Changed += () => ++changes;
-            display.ScreenedView = new ScreenedView(DeviceProfile.Default, page, scaleRatio, methods);
-            Assert.AreEqual(1, changes);
-            display.ScreenedView = new ScreenedView(DeviceProfile.Default, page, scaleRatio, methods);
-            Assert.AreEqual(1, changes, "the same view");
-            display.ScreenedView = new ScreenedView(DeviceProfile.Default, page, 1, methods);
-            Assert.AreEqual(2, changes, "another scale ratio");
+            display.Drawing = MakeDrawing(DeviceProfile.Default, false);
+            Assert.AreEqual(0, changes, "the same view");
+            scaleRatio = 1;
+            display.Drawing = MakeDrawing(DeviceProfile.Default, false);
+            Assert.AreEqual(1, changes, "another scale ratio");
+            display.Drawing = MakeDrawing(DeviceProfile.Default, true);
+            Assert.AreEqual(2, changes, "a turned page");
 
-            MapDisplay clone = display.CloneToFullIntensity();
-            Assert.IsNull(clone.ScreenedView);
-            clone.Printing = true;
+            MapDisplay clone = display.CloneForOutput(display.Drawing.Presentation, DrawingTarget.Separations);
+            Assert.IsNull(clone.Drawing.ScreenedView);
+            clone.MapIntensity = 0.5F;
             clone.AntiAlias = !clone.AntiAlias;
             display.Clone().AntiAlias = !display.AntiAlias;
             Assert.AreEqual(2, changes, "changes of the clones");
         }
 
-        // Export the TIFF of the page, and read it.
-        private CreateTiffTests.ReadTiff ExportTiffOfPage()
+        // The drawing of the view for a target device.
+        // device: the target device.
+        // turnsWidePage: whether the device gets a page that is wider than it is tall turned to portrait.
+        private PresentationDrawing MakeDrawing(DeviceProfile device, bool turnsWidePage)
         {
+            MapPresentation presentation = MapPresentation.ScreenedLaserPrinting with { TurnsWidePage = turnsWidePage };
+            return new PresentationDrawing(presentation, DrawingTarget.Raster, new ScreenedView(device, page, scaleRatio, presentation.IsTurned(page), methods));
+        }
+
+        // Export the TIFF of the page, and read it.
+        // turnsWidePage: whether a page that is wider than it is tall is turned to portrait.
+        private CreateTiffTests.ReadTiff ExportTiffOfPage(bool turnsWidePage = false)
+        {
+            MapPresentation presentation = MapPresentation.ScreenedLaserPrinting with { TurnsWidePage = turnsWidePage };
             string fileName = Path.Combine(Path.GetTempPath(), "screened-view-" + Environment.ProcessId + ".tif");
             try {
-                new ExportBitmap(display.CloneToFullIntensity()).CreateSeparatedTiff(fileName, page, null, scaleRatio, false, display.GetDepthReductionMethodSource(methods));
+                new ExportBitmap(display.CloneForOutput(presentation, DrawingTarget.Separations)).CreateSeparatedTiff(fileName, page, null, scaleRatio, display.GetDepthReductionMethodSource(methods));
                 return CreateTiffTests.ReadTiff.Read(fileName);
             }
             finally {
@@ -271,8 +313,16 @@ namespace PurplePen.Tests
         {
             float across = 25.4F / device.SamplesPerInchAcross * scaleRatio, down = 25.4F / device.SamplesPerInchDown * scaleRatio;
             RectangleF area = new RectangleF(page.Left + samples.Left * across, page.Bottom - samples.Bottom * down, samples.Width * across, samples.Height * down);
-            display.ScreenedView = new ScreenedView(device, page, scaleRatio, methods);
+            display.Drawing = MakeDrawing(device, false);
+            return DrawView(area, width, height);
+        }
 
+        // Draw a view of an area into pixels, as the map viewer draws it. Returns the red, green and blue of each pixel, from the top
+        // left.
+        // area: the area, in map coordinates.
+        // width, height: the pixels of the view.
+        private byte[] DrawView(RectangleF area, int width, int height)
+        {
             byte[] rgb = new byte[3 * width * height], row = new byte[3 * width];
             using (IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(width, height)) {
                 display.Draw(bitmap, Geometry.CreateInvertedRectangleTransform(area, new RectangleF(0, 0, width, height)));

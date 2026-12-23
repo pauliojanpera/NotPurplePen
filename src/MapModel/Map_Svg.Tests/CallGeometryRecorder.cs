@@ -289,7 +289,7 @@ namespace Map_Svg.Tests
         }
 
         // Create a brush of a color under a key.
-        public void CreateSolidBrush(object key, CmykColor color)
+        public void CreateSolidBrush(object key, PaintColor color)
         {
             brushes.Add(key, Paint.Color);
         }
@@ -321,7 +321,7 @@ namespace Map_Svg.Tests
         }
 
         // Create a pen of a color, under a key.
-        public void CreatePen(object key, CmykColor color, float width, LineCapMode caps, LineJoinMode join, float miterLimit)
+        public void CreatePen(object key, PaintColor color, float width, LineCapMode caps, LineJoinMode join, float miterLimit)
         {
             pens.Add(key, new PenRecord(width, Paint.Color));
         }

@@ -730,4 +730,16 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
   <data name="RestorePresetQuestion" xml:space="preserve">
     <value>Make the preset again as the application has it?</value>
   </data>
+  <data name="NewEndProductName" xml:space="preserve">
+    <value>New End Product</value>
+  </data>
+  <data name="DeleteEndProductQuestion" xml:space="preserve">
+    <value>Delete the end product "{0}"?</value>
+  </data>
+  <data name="RestoreEndProductQuestion" xml:space="preserve">
+    <value>Make the end product again as the application has it?</value>
+  </data>
+  <data name="SaveEndProductQuestion" xml:space="preserve">
+    <value>Save the changes of the end product?</value>
+  </data>
 </root>

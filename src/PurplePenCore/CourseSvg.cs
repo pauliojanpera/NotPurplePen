@@ -38,7 +38,7 @@ namespace PurplePen
         // eventDB: the event.
         // symbolDB: the symbols of the control descriptions.
         // controller: the controller, which shows the progress.
-        // mapDisplay: a map display that holds the event's map, which the writer sets up for drawing pages.
+        // mapDisplay: a map display that holds the event's map.
         // settings: what to write, and where.
         // appearance: the course appearance.
         public CourseSvg(EventDB eventDB, SymbolDB symbolDB, Controller controller, MapDisplay mapDisplay,
@@ -47,33 +47,25 @@ namespace PurplePen
             this.eventDB = eventDB;
             this.symbolDB = symbolDB;
             this.controller = controller;
-            this.mapDisplay = mapDisplay;
+            this.mapDisplay = CreateMapDisplayOfPages(mapDisplay, settings);
             this.settings = settings;
             this.appearance = appearance;
-            SetUpMapDisplay(mapDisplay, settings);
         }
 
-        // Set up a map display to draw pages as PDF export draws them: the map at full intensity, as for printing, with its
-        // CMYK values under the CMYK color model, and with the inks of the display under the RGB color model; but
-        // anti-aliased, with a bitmap map scaled smoothly, and with the regular area patterns and the hatchings as pattern
-        // brushes, which the map display draws for the SVG target, whose brushes are vectors, where PDF export draws each
-        // element and each line; unless the settings ask for area patterns as separate shapes, drawn element by element as
-        // PDF export draws them (S-7). Printing alone turns anti-aliasing off, which the PDF target ignores and the SVG
-        // target writes as crisp edges (D-9).
+        // Make the map display that draws the pages: its end product as for the PDF export, but with smooth edges, with a bitmap
+        // map scaled smoothly, and with the regular area patterns and the hatchings as pattern brushes, which the map display
+        // draws for the SVG target, whose brushes are vectors; unless the settings ask for area patterns as separate shapes,
+        // drawn element by element (S-7).
         // mapDisplay: a map display that holds the event's map.
         // settings: what to write.
-        internal static void SetUpMapDisplay(MapDisplay mapDisplay, CourseSvgSettings settings)
+        internal static MapDisplay CreateMapDisplayOfPages(MapDisplay mapDisplay, CourseSvgSettings settings)
         {
-            mapDisplay.MapIntensity = 1.0F;
-            mapDisplay.AntiAlias = true;
-            mapDisplay.Printing = true;
-            mapDisplay.AntiAliasWhenPrinting = true;
-            mapDisplay.AreaPatternsAndDashesAsSeparateShapes = settings.DrawAreaPatternsAndDashesAsSeparateShapes;
-            mapDisplay.UseUnionForm = settings.UseUnionForm;
-            mapDisplay.RenderingMode = RenderingMode.PaletteColorOrder;    // The SVG encoding does not compose by colorants.
-            mapDisplay.ColoringTechnique = (settings.ColorModel == ColorModel.CMYK) ? ColoringTechnique.LaserPrinting : ColoringTechnique.Display;
-            if (settings.DontPrintBaseMap)
-                mapDisplay.SetMapFile(MapType.None, null);
+            MapDisplay mapDisplayOfPages = mapDisplay.CloneForOutput(settings.Presentation, DrawingTarget.SvgFile);
+            mapDisplayOfPages.AreaPatternsAndDashesAsSeparateShapes = settings.DrawAreaPatternsAndDashesAsSeparateShapes;
+            mapDisplayOfPages.UseUnionForm = settings.UseUnionForm;
+            if (!settings.Presentation.HasBaseMap)
+                mapDisplayOfPages.SetMapFile(MapType.None, null);       // The purple of the course does not come from a map that is not shown.
+            return mapDisplayOfPages;
         }
 
         // The extension of the files written.
@@ -127,7 +119,7 @@ namespace PurplePen
                 eventDB, settings.FileCreation, settings.CourseIds, settings.VariationChoicesPerCourse,
                 settings.PrintMapExchangesOnOneMap, settings.filePrefix, settings.outputDirectory, Extension);
 
-            CoursePageLayout pageLayout = new CoursePageLayout(eventDB, symbolDB, controller, appearance, settings.CropLargePrintArea);
+            CoursePageLayout pageLayout = new CoursePageLayout(eventDB, symbolDB, controller, appearance, settings.Presentation.CropsLargePrintArea);
             return (from file in files
                     select new Pair<string, List<CoursePage>>(file.First, pageLayout.LayoutPages(file.Second))).ToList();
         }
@@ -148,7 +140,7 @@ namespace PurplePen
             SvgBitmapOptions bitmapOptions = new SvgBitmapOptions(settings.BitmapHandling, settings.JpegQuality,
                                                                   settings.BitmapHandling == SvgBitmapHandling.Linked ? BitmapStoreBeside(fileName) : null);
 
-            byte[] cmykProfile = (settings.ColorModel == ColorModel.CMYK) ? PaperColorConverter.Instance.Profile.ToArray() : null;
+            byte[] cmykProfile = (settings.Presentation.Colorants == PresentationColorants.Cmyk) ? PaperColorConverter.Instance.Profile.ToArray() : null;
             using (Svg_GraphicsTarget target = new Svg_GraphicsTarget(mapDisplay.ColorConverter, cmykProfile, bitmapOptions,
                                                                       Services.TextMetricsProvider, Services.FontSubsetProvider)) {
                 target.WriteMapContent = settings.WriteMapContent;
@@ -171,7 +163,7 @@ namespace PurplePen
 
                 foreach (CoursePartPages coursePart in courseParts) {
                     // Lay the course part out in its purple and put it into the map display.
-                    CourseLayout layout = CourseOutputPages.CreateCourseLayout(eventDB, symbolDB, mapDisplay, appearance, coursePart.Designator, settings.RenderControlDescriptions);
+                    CourseLayout layout = CourseOutputPages.CreateCourseLayout(eventDB, symbolDB, mapDisplay, appearance, coursePart.Designator, settings.Presentation.HasControlDescriptions);
                     mapDisplay.SetCourse(layout);
 
                     CoursePage firstPage = coursePart.Pages[0];

@@ -31,8 +31,8 @@ namespace PurplePen
         // variation choices for courses with variations.
         public Dictionary<Id<Course>, VariationChoices> VariationChoicesPerCourse = new Dictionary<Id<Course>, VariationChoices>();
 
+        public MapPresentation Presentation = MapPresentation.PlatePrinting;     // The end product that the pages show.
         public int Count = 1;                         // count of copies to print
-        public bool CropLargePrintArea = true;       // If true, crop a large print area instead of printing multiple pages 
         public bool PrintMapExchangesOnOneMap = false;
         public bool PauseAfterCourseOrPart = false;  // If true, printing pauses after each course or part of course printed.
     }
@@ -43,16 +43,11 @@ namespace PurplePen
         public Id<Course>[] CourseIds;          // Courses to print, None is all controls.
         public bool AllCourses = true;          // If true, overrides CourseIds except for all controls.
 
-        public bool DontPrintBaseMap = false;    // If true, the base map is not rendered, just the course.
-        public bool CropLargePrintArea = true;       // If true, crop a large print area instead of printing multiple pages 
+        public MapPresentation Presentation = MapPresentation.PublishedPdf;     // The end product that the pages show.
         public bool PrintMapExchangesOnOneMap = false;
         public PdfFileCreation FileCreation = PdfFileCreation.FilePerCourse;
-        public ColorModel ColorModel = ColorModel.CMYK;
-        public bool RenderControlDescriptions = true;
         public bool ShowProgressDialog = true;
         public bool WriteMapContent = true;          // Whether the files carry the content of each map that they draw, so that they are self-supporting vector files (MapContentWriter).
-        public RenderingMode RenderingMode = RenderingMode.PaletteColorOrder;        // The rendering mode of the pages. The colorants are composited in CMYK, whatever the color model.
-        public ColoringTechnique ColoringTechnique = ColoringTechnique.PlatePrinting;    // The coloring technique whose colorants the rendering mode Colorants draws.
 
         public bool mapDirectory, fileDirectory;     // directory to place output files in
         public string outputDirectory;               // the output directory if mapDirectory and fileDirectoy are false.
@@ -77,12 +72,9 @@ namespace PurplePen
         public Id<Course>[] CourseIds;          // Courses to write, None is all controls.
         public bool AllCourses = true;          // If true, overrides CourseIds except for all controls.
 
-        public bool DontPrintBaseMap = false;    // If true, the base map is not drawn, just the course.
-        public bool CropLargePrintArea = true;       // If true, crop a large print area instead of writing multiple pages
+        public MapPresentation Presentation = MapPresentation.PublishedPdf;     // The end product that the pages show.
         public bool PrintMapExchangesOnOneMap = false;
         public CoursePdfSettings.PdfFileCreation FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;  // which pages go in each file, as for PDF export
-        public ColorModel ColorModel = ColorModel.CMYK;
-        public bool RenderControlDescriptions = true;
         public bool ShowProgressDialog = true;
 
         public bool mapDirectory, fileDirectory;     // directory to place output files in
@@ -134,11 +126,10 @@ namespace PurplePen
         public Id<Course>[] CourseIds;          // Courses to print, None is all controls.
         public bool AllCourses = true;          // If true, overrides CourseIds except for all controls.
 
-        public bool DontPrintBaseMap = false;    // If true, the base map is not rendered, just the course.
+        public MapPresentation Presentation = MapPresentation.PlatePrinting;     // The end product that the images show.
         public bool PrintMapExchangesOnOneMap = false;
         public BitmapKind ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Png;
         public float Dpi;
-        public bool AutoRotate = false;             // Turn a landscape image to portrait?
         public int Quality = 80;                    // Compression quality, for the formats that have one.
         public bool WorldFile;                      // Create a world file?
 

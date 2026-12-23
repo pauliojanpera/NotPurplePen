@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using NUnit.Framework;
 using PurplePen.Graphics2D;
 using PurplePen.MapModel;
@@ -125,7 +126,7 @@ namespace Map_Skia.Tests
 
             // Laser printing in the palette color order draws the CMYK values, as the reader of a PDF in CMYK shows them.
             SKColor converted = new SKColor(61 * 61 / 255, 255, 23 * 23 / 255);
-            AssertColors(Draw(map, new RenderOptions { coloringTechnique = ColoringTechnique.LaserPrinting }, true, converter, 1), converted, converted, converted);
+            AssertColors(Draw(map, new RenderOptions { inkSource = InksOfMaps.LaserPrinting }, true, converter, 1), converted, converted, converted);
 
             void AssertColors(Rendering rendering, SKColor givenInk, SKColor inkFromPlates, SKColor inkFromCmyk)
             {
@@ -220,7 +221,7 @@ namespace Map_Skia.Tests
             RenderOptions colorants = CreateOptions(null);
             RenderOptions paletteColorOrder = CreateOptions(null);
             paletteColorOrder.renderingMode = RenderingMode.PaletteColorOrder;
-            paletteColorOrder.coloringTechnique = ColoringTechnique.LaserPrinting;
+            paletteColorOrder.inkSource = InksOfMaps.LaserPrinting;
             IColorConverter converter = new AddingColorConverter();
             Rendering byInks = Draw(map, colorants, true, converter, 1), byPaletteColorOrder = Draw(map, paletteColorOrder, true, converter, 1);
             AssertPixel(byPaletteColorOrder.At(1, 1), byInks.At(1, 1), "purple");
@@ -267,11 +268,11 @@ namespace Map_Skia.Tests
         }
 
         [Test]
-        public void LaserPrintingGivesWhatIsBesideTheStackAsComplementsOfCyanMagentaYellow()
+        public void ReceiverGetsWhatIsBesideTheStackAsComplementsOfCyanMagentaYellow()
         {
-            // With laser printing, which has only the process colorants, a gray of the layout layer gives cyan, magenta
-            // and yellow the complements of its red, green and blue, and erases the black below it. A spot color is the
-            // process colorants of its CMYK value.
+            // For a receiver of the colorant separations, a gray of the layout layer gives cyan, magenta and yellow the
+            // complements of its red, green and blue, and erases the black below it. Without a receiver, it shows as it is. A spot
+            // color is the process colorants of its CMYK value.
             Map map = CreateMap();
             using (map.Write()) {
                 AddArea(map, AddProcessColor(map, "Black 100", 0, 0, 0, 1), 0, 0);
@@ -283,15 +284,40 @@ namespace Map_Skia.Tests
                 map.ChangeColorAtIndex(1, spot.Name, spot.OcadId, 0, 0, 1, 0, false);
             }
 
-            RenderOptions cyanMagentaYellow = CreateOptions(new Colorant[] { Colorant.Cyan, Colorant.Magenta, Colorant.Yellow });
-            cyanMagentaYellow.coloringTechnique = ColoringTechnique.LaserPrinting;
-            RenderOptions black = CreateOptions(new Colorant[] { Colorant.Black });
-            black.coloringTechnique = ColoringTechnique.LaserPrinting;
+            RenderOptions options = CreateOptions(null);
+            options.inkSource = InksOfMaps.LaserPrinting;
+            Rendering rendering = Draw(map, options);
+            AssertPixel(new SKColor(0, 0, 0), rendering.At(1, 1), "black alone");
+            AssertPixel(new SKColor(128, 128, 128), rendering.At(3, 1), "the gray");
+            AssertPixel(new SKColor(255, 255, 0), rendering.At(11, 1), "the spot color as yellow");
 
-            AssertPixel(new SKColor(128, 128, 128), Draw(map, cyanMagentaYellow).At(3, 1), "cyan, magenta and yellow of the gray");
-            AssertPixel(new SKColor(255, 255, 255), Draw(map, black).At(3, 1), "black under the gray");
-            AssertPixel(new SKColor(0, 0, 0), Draw(map, black).At(1, 1), "black alone");
-            AssertPixel(new SKColor(255, 255, 0), Draw(map, cyanMagentaYellow).At(11, 1), "the spot color as yellow");
+            SharesAt receiver = new SharesAt(new PointF(1, 1), new PointF(3, 1), new PointF(11, 1));
+            options.colorantSeparationReceiver = receiver;
+            Draw(map, options);
+            Assert.AreEqual("0 0 0 255", receiver.Shares[0], "black alone");
+            Assert.AreEqual("127 127 127 0", receiver.Shares[1], "the gray");
+            Assert.AreEqual("0 0 255 0", receiver.Shares[2], "the spot color as yellow");
+        }
+
+        // A receiver that reads the shares of cyan, magenta, yellow and black at some points.
+        private sealed class SharesAt : IColorantSeparationReceiver
+        {
+            private readonly PointF[] points;
+
+            public SharesAt(params PointF[] points)
+            {
+                this.points = points;
+            }
+
+            public List<string> Shares { get; } = new List<string>();
+
+            public void Receive(ColorantSeparations separations)
+            {
+                foreach (PointF point in points) {
+                    int x = (int)((point.X - Area.Left) / PixelSize), y = (int)((Area.Bottom - point.Y) / PixelSize);
+                    Shares.Add(string.Join(" ", Colorant.ProcessColorants.Select(colorant => separations.GetPlane(colorant)[y * separations.Width + x])));
+                }
+            }
         }
 
         [Test]

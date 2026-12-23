@@ -93,13 +93,14 @@ namespace PurplePenViewModels.Tests
             Assert.That(DisplayColorConverter.Instance.ToColor(translucent), Is.EqualTo(Color.FromArgb(102, displayColor)));
         }
 
-        /// <summary>An RGB color of the user interface, which the drawing code has as a CMYK value, comes back from the display.</summary>
+        /// <summary>An RGB color of the user interface is drawn as it is, whatever the conversion of the CMYK values is.</summary>
         [Test]
-        public void RgbColorComesBackFromTheDisplay()
+        public void RgbColorIsDrawnAsItIs()
         {
             int[] levels = Enumerable.Range(0, 52).Select(step => 5 * step).ToArray();
             IEnumerable<Color> colors = levels.SelectMany(red => levels.SelectMany(green => levels.Select(blue => Color.FromArgb(red, green, blue))));
-            Assert.That(colors.Where(color => DisplayColorConverter.Instance.ToColor(CmykColor.FromColor(color)) != color).Take(3), Is.Empty);
+            foreach (IColorConverter converter in new IColorConverter[] { DisplayColorConverter.Instance, PaperColorConverter.Instance })
+                Assert.That(colors.Where(color => RgbColor.FromColor(color).ToDisplayColor(converter) != color).Take(3), Is.Empty);
         }
 
         /// <summary>The color difference is CIEDE2000, with the values that Sharma, Wu and Dalal published for its tests.</summary>

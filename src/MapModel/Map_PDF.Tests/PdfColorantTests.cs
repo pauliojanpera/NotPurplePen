@@ -45,7 +45,7 @@ namespace Map_PDF.Tests
         [TestCase(RenderingMode.Colorants)]
         public void ProcessColorantsOfTheSampleAreThoseOfOcad(RenderingMode renderingMode)
         {
-            RenderOptions options = new RenderOptions { renderingMode = renderingMode, coloringTechnique = ColoringTechnique.LaserPrinting, overprintMode = OverprintMode.ByPaletteColor };
+            RenderOptions options = new RenderOptions { renderingMode = renderingMode, inkSource = InksOfMaps.LaserPrinting, overprintMode = OverprintMode.ByPaletteColor };
             int regions = CompareSampleWithOcad(options, "ocad-viewer-export-cmyk.pdf", new[] { "Cyan", "Magenta", "Yellow", "Black" }, region => true);
             Assert.AreEqual(336, regions);
         }
@@ -55,7 +55,7 @@ namespace Map_PDF.Tests
         [Test]
         public void SpotColorantsOfTheSampleAreThoseOfOcad()
         {
-            RenderOptions options = new RenderOptions { renderingMode = RenderingMode.Colorants, coloringTechnique = ColoringTechnique.PlatePrinting, overprintMode = OverprintMode.None };
+            RenderOptions options = new RenderOptions { renderingMode = RenderingMode.Colorants, inkSource = InksOfMaps.PlatePrinting, overprintMode = OverprintMode.None };
             int regions = CompareSampleWithOcad(options, "ocad-viewer-export-spot-combined.pdf", new[] { "Spot Violet", "Spot Blue", "Spot Brown" },
                                                 region => region.GetProperty("stack").EnumerateArray().All(color => color.GetString().StartsWith("Spot", StringComparison.Ordinal)));
             Assert.AreEqual(100, regions);
@@ -79,7 +79,7 @@ namespace Map_PDF.Tests
                 map.AddSymbol(new AreaSymbol(underB, new SymPathWithHoles(CreateSquarePath(14, 0, 4), null), 0, new PointF()));
             }
 
-            PdfSeparations separations = Separate(map, "mapper", ColoringTechnique.PlatePrinting);
+            PdfSeparations separations = Separate(map, "mapper", InksOfMaps.PlatePrinting);
             AssertShare(separations, SpotA, 1, 1, 1, "the spot colorant A alone");
             AssertShare(separations, SpotA, 1, 6, 0.4F, "the spot colorant A of the mixture");
             AssertShare(separations, SpotB, 1, 6, 0.6F, "the spot colorant B of the mixture");
@@ -106,7 +106,7 @@ namespace Map_PDF.Tests
                 AddArea(map, AddSpotColor(map, "Spot A 60 B 40 Darken", ColorBlendMode.Darken, new InkComponent(SpotA, 0.6F), new InkComponent(SpotB, 0.4F)), 12, 5);
             }
 
-            PdfSeparations separations = Separate(map, "shares", ColoringTechnique.PlatePrinting);
+            PdfSeparations separations = Separate(map, "shares", InksOfMaps.PlatePrinting);
             AssertShare(separations, Colorant.Cyan, 3, 1, 0.6F, "cyan under the spot color");
             AssertShare(separations, SpotA, 3, 1, 0.5F, "the spot colorant A over cyan");
             AssertShare(separations, SpotA, 5, 1, 0, "the spot colorant A under its share 0");
@@ -130,7 +130,7 @@ namespace Map_PDF.Tests
                 map.AddSymbol(new AreaSymbol(symdef, new SymPathWithHoles(CreateSquarePath(0, 0, 4), null), 0, new PointF()));
             }
 
-            PdfSeparations separations = Separate(map, "pattern", ColoringTechnique.PlatePrinting);
+            PdfSeparations separations = Separate(map, "pattern", InksOfMaps.PlatePrinting);
             AssertShare(separations, SpotA, 2, 3, 0.5F, "a line of the hatching");
             AssertShare(separations, Colorant.Cyan, 2, 3, 0.6F, "cyan under the line");
             AssertShare(separations, SpotA, 2, 1.5F, 0, "between the lines");
@@ -172,17 +172,17 @@ namespace Map_PDF.Tests
             }
 
             CollectionAssert.AreEqual(new[] { "/Separation /Spot A: 0.25", "/DeviceN [/Spot B /Spot A]: 0 1", "/Separation /Black 2: 1", "/DeviceN [/Cyan /Magenta /Yellow /Black]: 0.1 0 0.3 0" },
-                                      DescribeInks(map, ColoringTechnique.PlatePrinting));
-            CollectionAssert.AreEqual(Enumerable.Repeat("/DeviceN [/Cyan /Magenta /Yellow /Black]", 4), DescribeInks(map, ColoringTechnique.LaserPrinting).Select(ink => ink.Substring(0, ink.IndexOf(':'))));
+                                      DescribeInks(map, InksOfMaps.PlatePrinting));
+            CollectionAssert.AreEqual(Enumerable.Repeat("/DeviceN [/Cyan /Magenta /Yellow /Black]", 4), DescribeInks(map, InksOfMaps.LaserPrinting).Select(ink => ink.Substring(0, ink.IndexOf(':'))));
         }
 
         // The color space and the components of the ink of each group of a map.
         // map: the map.
-        // technique: the coloring technique.
-        private List<string> DescribeInks(Map map, ColoringTechnique technique)
+        // inkSource: the source of the inks.
+        private List<string> DescribeInks(Map map, IInkSource inkSource)
         {
-            string fileName = Path.Combine(folder, "inks-" + technique + ".pdf");
-            PdfEncodingTests.DrawMap(map, fileName, area, CreateOptions(technique));
+            string fileName = Path.Combine(folder, "inks-" + Guid.NewGuid().ToString("N") + ".pdf");
+            PdfEncodingTests.DrawMap(map, fileName, area, CreateOptions(inkSource));
             List<string> inks = new List<string>();
             foreach (PaintedGroup group in new PdfPageStructure(fileName).Pages.Single()) {
                 string name = group.Operators.First(pdfOperator => pdfOperator.Name == "cs").Operands[0];
@@ -239,19 +239,19 @@ namespace Map_PDF.Tests
         // The separations of the PDF of a map of squares, drawn by colorants with the blend modes of its palette colors.
         // map: the map.
         // name: the name of the file.
-        // technique: the coloring technique.
-        private PdfSeparations Separate(Map map, string name, ColoringTechnique technique)
+        // inkSource: the source of the inks.
+        private PdfSeparations Separate(Map map, string name, IInkSource inkSource)
         {
             string fileName = Path.Combine(folder, name + ".pdf");
-            PdfEncodingTests.DrawMap(map, fileName, area, CreateOptions(technique));
+            PdfEncodingTests.DrawMap(map, fileName, area, CreateOptions(inkSource));
             return new PdfSeparations(fileName, folder, area);
         }
 
         // The render options of a drawing by colorants with the blend modes of the palette colors.
-        // technique: the coloring technique.
-        private static RenderOptions CreateOptions(ColoringTechnique technique)
+        // inkSource: the source of the inks.
+        private static RenderOptions CreateOptions(IInkSource inkSource)
         {
-            return new RenderOptions { renderingMode = RenderingMode.Colorants, coloringTechnique = technique, overprintMode = OverprintMode.ByPaletteColor, usePatternBitmaps = true };
+            return new RenderOptions { renderingMode = RenderingMode.Colorants, inkSource = inkSource, overprintMode = OverprintMode.ByPaletteColor, usePatternBitmaps = true };
         }
 
         // Check the share of a colorant at a point.

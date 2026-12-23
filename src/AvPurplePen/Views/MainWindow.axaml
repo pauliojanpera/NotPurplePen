@@ -250,7 +250,7 @@
 
                     <NativeMenuItemSeparator/>
 
-                    <NativeMenuItem Header="{resx:Localize MainFrame_mapIntensityMenu_Text}" IsEnabled="{Binding !ScreenedViewChecked}">
+                    <NativeMenuItem Header="{resx:Localize MainFrame_mapIntensityMenu_Text}" IsEnabled="{Binding !IsMapScreened}">
                         <NativeMenu>
                             <NativeMenuItem Header="{resx:Localize MainFrame_veryLowIntensityMenu_Text}" Command="{Binding SetMapIntensityCommand}"
                                             CommandParameter="{Binding Source=0.4, Converter={x:Static avutil:StringToDoubleConverter.Instance}}"
@@ -270,7 +270,7 @@
                         </NativeMenu>
                     </NativeMenuItem>
 
-                    <NativeMenuItem Header="{resx:Localize MainFrame_mapQualityMenu_Text}" IsEnabled="{Binding !ScreenedViewChecked}">
+                    <NativeMenuItem Header="{resx:Localize MainFrame_mapQualityMenu_Text}" IsEnabled="{Binding !IsMapScreened}">
                         <NativeMenu>
                             <NativeMenuItem Header="{resx:Localize MainFrame_normalQualityMenu_Text}"
                                             Command="{Binding SetNormalQualityCommand}"
@@ -281,21 +281,17 @@
                         </NativeMenu>
                     </NativeMenuItem>
 
-                    <!-- How the map is drawn: in the palette color order, with the inks of the display, screened for the
-                         target device (MapDisplay.ScreenedView), or in the colorants of the inks of plate printing
-                         (RenderingMode.Colorants). The submenu Colorants selects the colorants that the drawing shows.
-                         The window adds its check boxes (MainWindow.UpdateColorantItems), as a NativeMenu has no items
-                         source. -->
+                    <!-- The end product that the map view shows, and the colorants of its drawing. The window adds the end products at the
+                         top of the submenu End Product (MainWindow.UpdateEndProductItems), and the check boxes of the submenu
+                         Colorants (MainWindow.UpdateColorantItems), as a NativeMenu has no items source. -->
                     <NativeMenuItemSeparator/>
-                    <NativeMenuItem Header="{resx:Localize MainFrame_paletteColorOrderMenu_Text}"
-                                    Command="{Binding SetPaletteColorOrderCommand}"
-                                    ToggleType="CheckBox" IsChecked="{Binding PaletteColorOrderChecked, Mode=TwoWay}"/>
-                    <NativeMenuItem Header="{resx:Localize MainFrame_screenedLaserPrintingMenu_Text}"
-                                    Command="{Binding ShowScreenedViewCommand}"
-                                    ToggleType="CheckBox" IsChecked="{Binding ScreenedViewChecked, Mode=TwoWay}"/>
-                    <NativeMenuItem Header="{resx:Localize MainFrame_platePrintingMenu_Text}"
-                                    Command="{Binding SetColorantsCommand}"
-                                    ToggleType="CheckBox" IsChecked="{Binding ColorantsRenderingMode, Mode=TwoWay}"/>
+                    <NativeMenuItem Header="{resx:Localize MainFrame_endProductMenu_Text}" views:MenuMarks.Mark="end products">
+                        <NativeMenu>
+                            <NativeMenuItemSeparator/>
+                            <NativeMenuItem Header="{resx:Localize MainFrame_editEndProductMenu_Text}" Command="{Binding EditEndProductCommand}"/>
+                            <NativeMenuItem Header="{resx:Localize MainFrame_newEndProductMenu_Text}" Command="{Binding NewEndProductCommand}"/>
+                        </NativeMenu>
+                    </NativeMenuItem>
                     <NativeMenuItem Header="{resx:Localize MainFrame_colorantsMenu_Text}" views:MenuMarks.Mark="colorants">
                         <NativeMenu/>
                     </NativeMenuItem>

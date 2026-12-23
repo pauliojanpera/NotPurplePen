@@ -14,7 +14,6 @@ namespace PurplePen
         private readonly SymbolDB symbolDB;
         private readonly MapDisplay mapDisplay;
         private readonly CourseAppearance appearance;
-        private readonly bool renderDescriptions;
         private readonly VectorFileCourseMaps vectorFileMaps;
         private CourseDesignator courseDesignator;      // The course part of the page drawn last.
         private CourseLayout layout;                    // The course layout of the course part, which the map display has.
@@ -22,16 +21,14 @@ namespace PurplePen
         // Create the drawing of the pages of courses.
         // eventDB: the event.
         // symbolDB: the symbols of the control descriptions.
-        // mapDisplay: a map display that holds the map, set up for drawing pages.
+        // mapDisplay: a map display that holds the map, a clone for the output (MapDisplay.CloneForOutput).
         // appearance: the course appearance.
-        // renderDescriptions: whether to draw the control descriptions that the courses place on the map.
-        public CoursePageDrawing(EventDB eventDB, SymbolDB symbolDB, MapDisplay mapDisplay, CourseAppearance appearance, bool renderDescriptions)
+        public CoursePageDrawing(EventDB eventDB, SymbolDB symbolDB, MapDisplay mapDisplay, CourseAppearance appearance)
         {
             this.eventDB = eventDB;
             this.symbolDB = symbolDB;
             this.mapDisplay = mapDisplay;
             this.appearance = appearance;
-            this.renderDescriptions = renderDescriptions;
             vectorFileMaps = new VectorFileCourseMaps(eventDB, mapDisplay);
         }
 
@@ -43,7 +40,7 @@ namespace PurplePen
         {
             if (layout == null || !courseDesignator.Equals(page.courseDesignator)) {
                 courseDesignator = page.courseDesignator;
-                layout = CourseOutputPages.CreateCourseLayout(eventDB, symbolDB, mapDisplay, appearance, courseDesignator, renderDescriptions);
+                layout = CourseOutputPages.CreateCourseLayout(eventDB, symbolDB, mapDisplay, appearance, courseDesignator, mapDisplay.Drawing.Presentation.HasControlDescriptions);
                 mapDisplay.SetCourse(layout);
             }
             mapDisplay.SetPrintArea(null);

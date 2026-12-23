@@ -60,7 +60,7 @@ namespace PurplePen
             this.symbolDB = symbolDB;
             this.eventDB = eventDB;
             this.controller = controller;
-            this.mapDisplay = mapDisplay.CloneToFullIntensity();
+            this.mapDisplay = mapDisplay.CloneForOutput(MapPresentation.PlatePrinting, DrawingTarget.Raster);
             this.mapDisplay.SetCourse(null);
             this.mapDisplay.SetPrintArea(null);
         }

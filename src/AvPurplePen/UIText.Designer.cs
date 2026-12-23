@@ -3661,6 +3661,51 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Display.
+        /// </summary>
+        public static string EndProduct_display {
+            get {
+                return ResourceManager.GetString("EndProduct_display", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Plate Printing.
+        /// </summary>
+        public static string EndProduct_plate_printing {
+            get {
+                return ResourceManager.GetString("EndProduct_plate-printing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Publishing: JPEG.
+        /// </summary>
+        public static string EndProduct_published_image {
+            get {
+                return ResourceManager.GetString("EndProduct_published-image", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Publishing: PDF.
+        /// </summary>
+        public static string EndProduct_published_pdf {
+            get {
+                return ResourceManager.GetString("EndProduct_published-pdf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Screened Laser Printing.
+        /// </summary>
+        public static string EndProduct_screened_laser_printing {
+            get {
+                return ResourceManager.GetString("EndProduct_screened-laser-printing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Case.
         /// </summary>
         public static string EnterSymbolText_caseColumn_HeaderText {
@@ -5069,6 +5114,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Edit End Product....
+        /// </summary>
+        public static string MainFrame_editEndProductMenu_Text {
+            get {
+                return ResourceManager.GetString("MainFrame_editEndProductMenu_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to _Edit.
         /// </summary>
         public static string MainFrame_editMenu_Text {
@@ -5092,6 +5146,15 @@ namespace AvPurplePen {
         public static string MainFrame_endFlaggingMenu_Text {
             get {
                 return ResourceManager.GetString("MainFrame_endFlaggingMenu_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to End Product.
+        /// </summary>
+        public static string MainFrame_endProductMenu_Text {
+            get {
+                return ResourceManager.GetString("MainFrame_endProductMenu_Text", resourceCulture);
             }
         }
         
@@ -5501,6 +5564,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to New End Product....
+        /// </summary>
+        public static string MainFrame_newEndProductMenu_Text {
+            get {
+                return ResourceManager.GetString("MainFrame_newEndProductMenu_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to _New Event....
         /// </summary>
         public static string MainFrame_newEventMenu_Text {
@@ -5902,15 +5974,6 @@ namespace AvPurplePen {
         public static string MainFrame_saveXmlFileDialog_Title {
             get {
                 return ResourceManager.GetString("MainFrame_saveXmlFileDialog_Title", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Screened Laser Printing.
-        /// </summary>
-        public static string MainFrame_screenedLaserPrintingMenu_Text {
-            get {
-                return ResourceManager.GetString("MainFrame_screenedLaserPrintingMenu_Text", resourceCulture);
             }
         }
         
@@ -6334,6 +6397,204 @@ namespace AvPurplePen {
         public static string MapIssueChoiceDialog_Text {
             get {
                 return ResourceManager.GetString("MapIssueChoiceDialog_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Base map.
+        /// </summary>
+        public static string MapPresentationDialog_baseMapCheckBox_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_baseMapCheckBox_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CMYK.
+        /// </summary>
+        public static string MapPresentationDialog_cmykRadioButton_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_cmykRadioButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Colorants:.
+        /// </summary>
+        public static string MapPresentationDialog_colorantsLabel_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_colorantsLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Content:.
+        /// </summary>
+        public static string MapPresentationDialog_contentLabel_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_contentLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Control descriptions.
+        /// </summary>
+        public static string MapPresentationDialog_controlDescriptionsCheckBox_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_controlDescriptionsCheckBox_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crop a large print area to one page.
+        /// </summary>
+        public static string MapPresentationDialog_cropLargePrintAreaCheckBox_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_cropLargePrintAreaCheckBox_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete....
+        /// </summary>
+        public static string MapPresentationDialog_deleteButton_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_deleteButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Device.
+        /// </summary>
+        public static string MapPresentationDialog_deviceRadioButton_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_deviceRadioButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Display.
+        /// </summary>
+        public static string MapPresentationDialog_displayRadioButton_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_displayRadioButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Medium:.
+        /// </summary>
+        public static string MapPresentationDialog_mediumLabel_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_mediumLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Another end product has this name..
+        /// </summary>
+        public static string MapPresentationDialog_nameIsUsed {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_nameIsUsed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Name:.
+        /// </summary>
+        public static string MapPresentationDialog_nameLabel_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_nameLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NotPurplePen.
+        /// </summary>
+        public static string MapPresentationDialog_notPurplePenRadioButton_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_notPurplePenRadioButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Page:.
+        /// </summary>
+        public static string MapPresentationDialog_pageLabel_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_pageLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Paper.
+        /// </summary>
+        public static string MapPresentationDialog_paperRadioButton_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_paperRadioButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rasterizing:.
+        /// </summary>
+        public static string MapPresentationDialog_rasterizerLabel_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_rasterizerLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restore....
+        /// </summary>
+        public static string MapPresentationDialog_restoreButton_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_restoreButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to RGB.
+        /// </summary>
+        public static string MapPresentationDialog_rgbRadioButton_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_rgbRadioButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save.
+        /// </summary>
+        public static string MapPresentationDialog_saveButton_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_saveButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Spot colors.
+        /// </summary>
+        public static string MapPresentationDialog_spotColorsRadioButton_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_spotColorsRadioButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to End Product: {0}.
+        /// </summary>
+        public static string MapPresentationDialog_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn a wide page to portrait.
+        /// </summary>
+        public static string MapPresentationDialog_turnWidePageCheckBox_Text {
+            get {
+                return ResourceManager.GetString("MapPresentationDialog_turnWidePageCheckBox_Text", resourceCulture);
             }
         }
         

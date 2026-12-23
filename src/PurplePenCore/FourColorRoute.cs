@@ -10,10 +10,10 @@ using PurplePen.Graphics2D;
 namespace PurplePen
 {
     // The four-color route: it draws a page of a map display on the grid of a device and reduces it to the bits of the
-    // process colorants that the device gets. The map display draws in the rendering mode Colorants with laser printing,
-    // which has only the process colorants (MapDisplay.ColoringTechnique), supersampled and without antialiasing. The
-    // drawing gives the colorant separations of the subsamples and its context layer to the composite depth reduction
-    // function (CompositeDepthReduction), which reduces each result pixel once with the methods of the ink of its topmost
+    // process colorants that the device gets. The map display draws the separations of its end product in the process
+    // colorants (DrawingTarget.Separations), supersampled and without antialiasing. The drawing gives the colorant
+    // separations of the subsamples and its context layer to the composite depth reduction function
+    // (CompositeDepthReduction), which reduces each result pixel once with the methods of the ink of its topmost
     // palette color. A palette color has the method that the source of the methods gives to it, and otherwise its
     // colorants have the default: the methods that the source gives to the process colorants, or the default screens
     // (DepthReductionMethod.OfProcessColorant).
@@ -48,11 +48,9 @@ namespace PurplePen
         public FourColorRoute(MapDisplay mapDisplay, DeviceProfile device, RectangleF page, float scaleRatio, bool turned, IDepthReductionMethodSource methods)
         {
             this.device = device;
-            this.mapDisplay = mapDisplay.CloneToFullIntensity();
-            this.mapDisplay.ColoringTechnique = ColoringTechnique.LaserPrinting;
+            MapPresentation presentation = mapDisplay.Drawing.Presentation with { Medium = PresentationMedium.Paper, Colorants = PresentationColorants.Cmyk };
+            this.mapDisplay = mapDisplay.CloneForOutput(presentation, DrawingTarget.Separations);
             this.mapDisplay.HiddenColorants = Colorant.ProcessColorants.Except(device.Colorants).Union(mapDisplay.HiddenColorants).ToList();
-            this.mapDisplay.Printing = true;
-            this.mapDisplay.AntiAliasWhenPrinting = false;
 
             // The map in inches from the top left corner of the page, turned on request, in result pixels.
             float inchesOfUnit = 1 / 25.4F / scaleRatio;
@@ -64,11 +62,12 @@ namespace PurplePen
 
             Func<Colorant, DepthReductionMethod> defaultOfColorant = colorant =>
                 ((methods != null) ? methods.GetMethodOfProcessColorant(colorant) : null) ?? DepthReductionMethod.OfProcessColorant(colorant);
+            IInkSource inkSource = this.mapDisplay.Drawing.InkSource;
             Func<Ink, DepthReductionMethod[]> selectMethods = ink =>
                 DepthReductionMethod.SelectMethods(ink, Colorant.ProcessColorants, defaultOfColorant)
                     .Select(method => method.OnGrid(device.SamplesPerInchAcross, device.SamplesPerInchDown)).ToArray();
             methodsWithoutPaletteColor = selectMethods(null);
-            methodsOfPaletteColor = color => selectMethods(InkOfLaserPrinting(color, methods));
+            methodsOfPaletteColor = color => selectMethods(WithMethodOfPaletteColor(inkSource.GetInk(color), color, methods));
         }
 
         // The transformation from the map to the result pixels, from the top left corner of the page.
@@ -172,14 +171,13 @@ namespace PurplePen
             }
         }
 
-        // The ink of the CMYK process colorants of laser printing of a palette color, with the method that a source of methods
-        // gives to the palette color, or the ink as it is.
+        // An ink of a palette color with the method that a source of methods gives to the palette color, or the ink as it is.
+        // ink: the ink.
         // color: the palette color.
         // methods: the source of the depth reduction methods, or null.
-        private static Ink InkOfLaserPrinting(SymColor color, IDepthReductionMethodSource methods)
+        private static Ink WithMethodOfPaletteColor(Ink ink, SymColor color, IDepthReductionMethodSource methods)
         {
-            Ink ink = color.GetInk(ColoringTechnique.LaserPrinting);
-            DepthReductionMethod method = (ink != null && methods != null) ? methods.GetMethodOfPaletteColor(color) : null;
+            DepthReductionMethod method = (methods != null) ? methods.GetMethodOfPaletteColor(color) : null;
             return (method != null) ? ink.WithDepthReductionMethod(method) : ink;
         }
 

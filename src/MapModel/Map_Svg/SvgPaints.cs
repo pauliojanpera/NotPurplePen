@@ -6,7 +6,7 @@ using PurplePen.Graphics2D;
 namespace PurplePen.MapModel
 {
     // Writes the declarations that paint a fill or a stroke with a color (COL-1 to COL-6). The sRGB value is the color in
-    // which a display shows the color (CmykColor.ToDisplayColor). Under the CMYK color model the color is declared a
+    // which a display shows the color (PaintColor.ToDisplayColor). Under the CMYK color model a CMYK value is declared a
     // second time, as the same sRGB followed by icc-color() with the map's CMYK values: a browser, which rejects that
     // declaration, keeps the first, and a print tool reads the second.
     public sealed class SvgPaints
@@ -51,14 +51,14 @@ namespace PurplePen.MapModel
         // followed by its opacity when the color is not opaque (COL-5).
         // property: "fill" or "stroke".
         // color: the color.
-        public string Paint(string property, CmykColor color)
+        public string Paint(string property, PaintColor color)
         {
             string rgb = FormatRgb(color.ToDisplayColor(colorConverter));
             StringBuilder declarations = new StringBuilder();
             declarations.Append(property).Append(':').Append(rgb);
-            if (DeclaresCmykColors) {
+            if (DeclaresCmykColors && color is CmykColor cmykColor) {
                 declarations.Append(';').Append(property).Append(':').Append(rgb).Append(" icc-color(").Append(CmykProfileName);
-                foreach (float component in new float[] { color.Cyan, color.Magenta, color.Yellow, color.Black })
+                foreach (float component in new float[] { cmykColor.Cyan, cmykColor.Magenta, cmykColor.Yellow, cmykColor.Black })
                     declarations.Append(',').Append(SvgNumbers.FormatShortest(component));
                 declarations.Append(')');
                 RefersToCmykProfile = true;

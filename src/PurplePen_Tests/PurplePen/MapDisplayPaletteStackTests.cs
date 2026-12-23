@@ -185,8 +185,8 @@ namespace PurplePen.Tests
             Assert.AreEqual(true, course.AntiAlias, "the antialiasing of the course map");
             Assert.AreEqual(OverprintMode.Darken, course.OverprintMode, "the overprint mode of the course map");
 
-            // Printing without anti-aliasing draws neither map anti-aliased.
-            mapDisplay.Printing = true;
+            // The raster of a printer has no smooth edges in either map.
+            mapDisplay.Drawing = new PresentationDrawing(MapPresentation.PlatePrinting, DrawingTarget.PrinterRaster);
             stack = mapDisplay.PaletteStack;
             Assert.AreEqual(false, SettingsOf(stack, BackgroundMap(stack)).AntiAlias, "the antialiasing of the background map when printing");
             Assert.AreEqual(false, SettingsOf(stack, CourseMap(stack)).AntiAlias, "the antialiasing of the course map when printing");
@@ -307,7 +307,7 @@ namespace PurplePen.Tests
             mapDisplay.SetPrintArea(null);
             mapDisplay.MapIntensity = 1;
             mapDisplay.AntiAlias = false;
-            mapDisplay.RenderingMode = RenderingMode.Colorants;
+            mapDisplay.Drawing = new PresentationDrawing(MapPresentation.PlatePrinting, DrawingTarget.Raster);
             SymColor mapPurple = FindPurple.GetMapPurpleColor(mapDisplay, appearance);
             Assert.IsNotNull(mapPurple, "the purple of the map");
             mapDisplay.HiddenColorants = Colorant.ProcessColorants

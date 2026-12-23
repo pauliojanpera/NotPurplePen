@@ -159,15 +159,16 @@ namespace PurplePen.ViewModels
                 bool allCourses = EventDB != null
                                   && courseIds.Count(c => c != Id<Course>.None) == EventDB.AllCourseIds.Count;
 
+                BitmapCreationSettings.BitmapKind kind = SelectedFileFormat?.Kind ?? BitmapCreationSettings.BitmapKind.Png;
+                MapPresentation colors = (kind == BitmapCreationSettings.BitmapKind.Tiff) ? MapPresentation.ScreenedLaserPrinting : MapPresentation.PlatePrinting;
                 return new BitmapCreationSettings {
                     CourseIds = courseIds,
                     AllCourses = allCourses,
-                    ExportedBitmapKind = SelectedFileFormat?.Kind ?? BitmapCreationSettings.BitmapKind.Png,
+                    Presentation = colors with { Id = null, HasBaseMap = PrintBaseMapIndex == 0, TurnsWidePage = AutoRotate },
+                    ExportedBitmapKind = kind,
                     Dpi = dpi,
-                    AutoRotate = AutoRotate,
                     Quality = Quality,
                     WorldFile = WorldFileIndex == 1,
-                    DontPrintBaseMap = PrintBaseMapIndex == 1,
                     mapDirectory = UseMapDirectory,
                     fileDirectory = UseFileDirectory,
                     outputDirectory = OutputDirectory,
@@ -199,10 +200,10 @@ namespace PurplePen.ViewModels
                                      ?? AvailableFileFormats[0];
 
                 DpiText = value.Dpi.ToString(CultureInfo.CurrentCulture);
-                AutoRotate = value.AutoRotate;
+                AutoRotate = value.Presentation.TurnsWidePage;
                 Quality = value.Quality;
                 WorldFileIndex = value.WorldFile ? 1 : 0;
-                PrintBaseMapIndex = value.DontPrintBaseMap ? 1 : 0;
+                PrintBaseMapIndex = value.Presentation.HasBaseMap ? 0 : 1;
 
                 OutputDirectory = value.outputDirectory ?? "";
                 FilePrefix = value.filePrefix ?? "";

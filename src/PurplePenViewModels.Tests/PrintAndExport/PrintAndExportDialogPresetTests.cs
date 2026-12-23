@@ -306,10 +306,10 @@ namespace PurplePenViewModels.Tests
             string targetFolder = Path.Combine(Path.GetDirectoryName(openEvent.Folder)!, "Print", "System");
             BitmapCreationSettings images = new BitmapCreationSettings {
                 CourseIds = courses.CourseIds, VariationChoicesPerCourse = courses.VariationChoicesPerCourse, ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Jpeg, Dpi = 600,
-                AutoRotate = true, Quality = 95, fileDirectory = true, outputDirectory = targetFolder,
+                Presentation = MapPresentation.PublishedImage with { Id = null }, Quality = 95, fileDirectory = true, outputDirectory = targetFolder,
             };
             CoursePdfSettings pdf = new CoursePdfSettings {
-                CourseIds = courses.CourseIds, VariationChoicesPerCourse = courses.VariationChoicesPerCourse, ColorModel = ColorModel.CMYK, fileDirectory = true, outputDirectory = Path.Combine(targetFolder, "GRC"),
+                CourseIds = courses.CourseIds, VariationChoicesPerCourse = courses.VariationChoicesPerCourse, Presentation = MapPresentation.PublishedPdf with { Id = null }, fileDirectory = true, outputDirectory = Path.Combine(targetFolder, "GRC"),
             };
             Assert.That(settings, Is.EqualTo(new[] { PrintAndExportRouteSettingsTests.Describe(images), PrintAndExportRouteSettingsTests.Describe(pdf) }));
         }

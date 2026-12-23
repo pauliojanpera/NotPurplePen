@@ -147,12 +147,11 @@ namespace PurplePen.MapModel
 
         // The components of a color in the device color space of the document.
         // color - the color.
-        internal float[] GetDeviceComponents(CmykColor color)
+        internal float[] GetDeviceComponents(PaintColor color)
         {
-            if (cmykMode)
-                return PdfEncoding.GetProcessComponents(color);
-            System.Drawing.Color displayColor = color.ToDisplayColor(colorConverter);
-            return new float[] { displayColor.R / 255F, displayColor.G / 255F, displayColor.B / 255F };
+            XColor deviceColor = ToXColor(color);
+            return cmykMode ? new float[] { (float)deviceColor.C, (float)deviceColor.M, (float)deviceColor.Y, (float)deviceColor.K }
+                            : new float[] { deviceColor.R / 255F, deviceColor.G / 255F, deviceColor.B / 255F };
         }
 
         // Set the transformation of the target on a content stream that WriteOnPage gets, so that the operators after it take
@@ -291,7 +290,7 @@ namespace PurplePen.MapModel
             get { return gfx; }
         }
 
-        public void CreateSolidBrush(object brushKey, CmykColor color)
+        public void CreateSolidBrush(object brushKey, PaintColor color)
         {
             if (brushMap.ContainsKey(brushKey))
                 throw new InvalidOperationException("Key already has a brush created for it");
@@ -323,7 +322,7 @@ namespace PurplePen.MapModel
             penMap.Add(penKey, pen);
         }
 
-        public void CreatePen(object penKey, CmykColor color, float width, LineCapMode caps, LineJoinMode join, float miterLimit)
+        public void CreatePen(object penKey, PaintColor color, float width, LineCapMode caps, LineJoinMode join, float miterLimit)
         {
             if (penMap.ContainsKey(penKey))
                 throw new InvalidOperationException("Key already has a pen created for it");
@@ -380,14 +379,15 @@ namespace PurplePen.MapModel
             return new XRect(rect.X, rect.Y, rect.Width, rect.Height);
         }
 
-        private XColor ToXColor(CmykColor color)
+        // A color as PDFsharp takes it. A document in CMYK has the CMYK value as it is, and PDFsharp converts an RGB value for it.
+        // color: the color.
+        private XColor ToXColor(PaintColor color)
         {
-            if (cmykMode)
-                return XColor.FromCmyk(color.Alpha, color.Cyan, color.Magenta, color.Yellow, color.Black);
-            else {
-                System.Drawing.Color sysDrawColor = color.ToDisplayColor(colorConverter);
-                return XColor.FromArgb(sysDrawColor.A, sysDrawColor.R, sysDrawColor.G, sysDrawColor.B);
-            }
+            if (cmykMode && color is CmykColor cmykColor)
+                return XColor.FromCmyk(cmykColor.Alpha, cmykColor.Cyan, cmykColor.Magenta, cmykColor.Yellow, cmykColor.Black);
+
+            System.Drawing.Color displayColor = color.ToDisplayColor(colorConverter);
+            return XColor.FromArgb(displayColor.A, displayColor.R, displayColor.G, displayColor.B);
         }
 
         private XFontStyleEx ToXFontStyleEx(TextEffects effects)

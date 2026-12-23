@@ -96,6 +96,7 @@ namespace AvPurplePen.Views
                 subscribedViewModel.ExitRequested -= ViewModel_ExitRequested;
                 subscribedViewModel.ReloadInitialScreenRequested -= ViewModel_ReloadInitialScreenRequested;
                 subscribedViewModel.Colorants.CollectionChanged -= ViewModel_ColorantsChanged;
+                subscribedViewModel.EndProducts.CollectionChanged -= ViewModel_EndProductsChanged;
                 subscribedViewModel = null;
             }
 
@@ -103,9 +104,42 @@ namespace AvPurplePen.Views
                 viewModel.ExitRequested += ViewModel_ExitRequested;
                 viewModel.ReloadInitialScreenRequested += ViewModel_ReloadInitialScreenRequested;
                 viewModel.Colorants.CollectionChanged += ViewModel_ColorantsChanged;
+                viewModel.EndProducts.CollectionChanged += ViewModel_EndProductsChanged;
                 subscribedViewModel = viewModel;
             }
             UpdateColorantItems();
+            UpdateEndProductItems();
+        }
+
+        // The end products changed in the ViewModel: make their items again.
+        private void ViewModel_EndProductsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            UpdateEndProductItems();
+        }
+
+        // Make an item for each end product of the ViewModel (MainWindowViewModel.EndProducts) at the top of the submenu End
+        // Product of the View menu, in place of those made before.
+        private void UpdateEndProductItems()
+        {
+            NativeMenu? endProductMenu = FindMarkedMenu("end products");
+            if (endProductMenu == null)
+                return;
+
+            while (endProductMenu.Items.Count > 0 && endProductMenu.Items[0] is not NativeMenuItemSeparator)
+                endProductMenu.Items.RemoveAt(0);
+            if (subscribedViewModel == null)
+                return;
+
+            for (int i = 0; i < subscribedViewModel.EndProducts.Count; ++i) {
+                EndProductItem endProduct = subscribedViewModel.EndProducts[i];
+                NativeMenuItem item = new NativeMenuItem() { ToggleType = MenuItemToggleType.Radio, Command = endProduct.SelectCommand, CommandParameter = endProduct.Presentation };
+                if (endProduct.Name.Key != null)
+                    BindLocalizedHeader(item, endProduct.Name.Key);
+                else
+                    SetNameAsHeader(item, (string)endProduct.Name.Arguments[0]);
+                item.Bind(NativeMenuItem.IsCheckedProperty, new Binding(nameof(EndProductItem.IsSelected)) { Source = endProduct, Mode = BindingMode.TwoWay });
+                endProductMenu.Items.Insert(i, item);
+            }
         }
 
         // The colorants of the map display changed in the ViewModel: make their check boxes again.
@@ -120,8 +154,7 @@ namespace AvPurplePen.Views
         // that their maps give them, and the others translated names.
         private void UpdateColorantItems()
         {
-            NativeMenu? mainMenu = NativeMenu.GetMenu(this);
-            NativeMenu? colorantsMenu = (mainMenu != null) ? FindMarkedItem(mainMenu, "colorants")?.Menu : null;
+            NativeMenu? colorantsMenu = FindMarkedMenu("colorants");
             if (colorantsMenu == null)
                 return;
 
@@ -132,9 +165,9 @@ namespace AvPurplePen.Views
             foreach (ColorantVisibility colorant in subscribedViewModel.Colorants) {
                 NativeMenuItem item = new NativeMenuItem() { ToggleType = MenuItemToggleType.CheckBox };
                 if (colorant.IsSpotColorant)
-                    item.Header = colorant.Name;
+                    SetNameAsHeader(item, colorant.Name);
                 else
-                    item.Bind(NativeMenuItem.HeaderProperty, new Binding(nameof(LocalizedString.Value)) { Source = LocalizedStringManager.Instance.GetLocalizedString(ColorantNameKey(colorant.Name)) });
+                    BindLocalizedHeader(item, ColorantNameKey(colorant.Name));
                 item.Bind(NativeMenuItem.IsCheckedProperty, new Binding(nameof(ColorantVisibility.IsShown)) { Source = colorant, Mode = BindingMode.TwoWay });
                 item.Bind(NativeMenuItem.IsVisibleProperty, new Binding(nameof(ColorantVisibility.IsInDrawing)) { Source = colorant });
                 colorantsMenu.Items.Add(item);
@@ -147,6 +180,31 @@ namespace AvPurplePen.Views
         private static string ColorantNameKey(string name)
         {
             return "MainFrame_" + name.ToLowerInvariant() + "ColorantMenu_Text";
+        }
+
+        // Give an item a text that follows the language of the user interface.
+        // item: the item.
+        // key: the key of the text.
+        private static void BindLocalizedHeader(NativeMenuItem item, string key)
+        {
+            item.Bind(NativeMenuItem.HeaderProperty, new Binding(nameof(LocalizedString.Value)) { Source = LocalizedStringManager.Instance.GetLocalizedString(key) });
+        }
+
+        // Give an item a name that is not a text of the user interface, as it is: an underscore in a header marks an access key, and
+        // two of them are an underscore.
+        // item: the item.
+        // name: the name.
+        private static void SetNameAsHeader(NativeMenuItem item, string name)
+        {
+            item.Header = name.Replace("_", "__");
+        }
+
+        // Find the submenu of the item of the main menu that has a mark (MenuMarks), or null.
+        // mark: the mark.
+        private NativeMenu? FindMarkedMenu(string mark)
+        {
+            NativeMenu? mainMenu = NativeMenu.GetMenu(this);
+            return (mainMenu != null) ? FindMarkedItem(mainMenu, mark)?.Menu : null;
         }
 
         // Find the item of a menu, or of its submenus, that has a mark (MenuMarks), or null.

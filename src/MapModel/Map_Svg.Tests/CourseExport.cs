@@ -123,7 +123,7 @@ namespace Map_Svg.Tests
 
             CourseSvgSettings settings = new CourseSvgSettings {
                 mapDirectory = false, fileDirectory = false, outputDirectory = directory,
-                CourseIds = courseIds, AllCourses = false, ShowProgressDialog = false, CropLargePrintArea = false,
+                CourseIds = courseIds, AllCourses = false, ShowProgressDialog = false, Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = false },
                 FileCreation = fileCreation, DrawAreaPatternsAndDashesAsSeparateShapes = drawAreaPatternsAndDashesAsSeparateShapes, Compress = compress,
             };
             Assert.IsTrue(loadedEvent.Controller.CreateCourseSvgs(settings), "exports: " + string.Join(" ", loadedEvent.Messages));

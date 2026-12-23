@@ -12,7 +12,7 @@ namespace PurplePen.MapModel
         public static float MITER_LIMIT = 5.0F;
 
         // Create a solid pen
-        public static void CreateSolidPen(IGraphicsTarget g, object penKey, CmykColor color, float thickness, LineStyle style)
+        public static void CreateSolidPen(IGraphicsTarget g, object penKey, PaintColor color, float thickness, LineStyle style)
         {
             switch (style)
             {
