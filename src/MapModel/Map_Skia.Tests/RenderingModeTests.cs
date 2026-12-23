@@ -13,7 +13,7 @@ namespace Map_Skia.Tests
     // makes with process colorants and with spot colorants, the blend modes of the palette colors in the blending color
     // space of each colorant, the knockout, what is drawn beside the palette stack, and the drawing with only the
     // process colorants. A test reads the colorant separation of one colorant from a drawing that shows that colorant
-    // alone. The plain conversion of the colors (SkiaColorConverter) tints the share s of cyan as the red 1 − s, and of
+    // alone. The conversion of the display (DisplayColorConverter) tints the share s of cyan as the red 1 − s, and of
     // black, the appearance of each spot colorant of these tests, as the gray 1 − s. Each test makes its map.
     [TestFixture]
     public class RenderingModeTests
@@ -100,50 +100,39 @@ namespace Map_Skia.Tests
         }
 
         [Test]
-        public void PaletteColorOrderDrawsAGivenInkOfTheDisplayAsItIs()
+        public void PaletteColorOrderDrawsTheInkOfTheDisplayAsItIs()
         {
-            Map map = CreateMap();
-            using (map.Write()) {
-                SymColor green = new SymColor("Green", 1, 0.76F, 0, 0.91F, 0, false);
-                green.SetInk(Ink.FromRgb("Green", 0.24F, 1, 0.09F));
-                AddArea(map, map.AddColor(green), 0, 0);
-                AddArea(map, AddProcessColor(map, "Green without an ink of its own", 0.76F, 0, 0.91F, 0), 10, 0);
-            }
-
-            IColorConverter converter = new SquaringColorConverter();
-            Rendering rendering = Draw(map, new RenderOptions(), true, converter, 1);
-            Assert.AreEqual(new SKColor(61, 255, 23), rendering.At(1, 1), "the ink of the display");
-            Assert.AreEqual(new SKColor(61 * 61 / 255, 255, 23 * 23 / 255), rendering.At(11, 1), "the conversion of the CMYK value");
-
-            // At half the intensity, the ink is half way to white.
-            Assert.AreEqual(new SKColor(158, 255, 139), Draw(map, new RenderOptions(), true, converter, 0.5F).At(1, 1), "at half the intensity");
-
-            // Laser printing in the palette color order draws the CMYK values, as the reader of a PDF in CMYK shows them.
-            rendering = Draw(map, new RenderOptions { coloringTechnique = ColoringTechnique.LaserPrinting }, true, converter, 1);
-            Assert.AreEqual(rendering.At(11, 1), rendering.At(1, 1), "with laser printing");
-        }
-
-        [TestCase(1)]
-        [TestCase(0.5F)]
-        public void InkOfTheDisplayFromThatOfPlatePrintingIsTheColorThatPlatePrintingShows(float intensity)
-        {
-            // Two spot colorants, whose tints overprint, in a color of another CMYK value.
+            // Three palette colors with the CMYK value of a green: an ink of the display that is given, one that is derived from the
+            // CMYK value, and one that is derived from two spot colorants (SymColor.GetDisplayInk).
             Colorant brown = new Colorant("Brown", CmykColor.FromCmyk(0, 0.56F, 1, 0.18F), null), green = new Colorant("Green", CmykColor.FromCmyk(0.76F, 0, 0.91F, 0), null);
+            SymColor given = new SymColor("Given", 1, 0.76F, 0, 0.91F, 0, false), fromPlates = new SymColor("Brown 50 green 30", 2, 0.76F, 0, 0.91F, 0, false);
+            given.SetInk(Ink.FromRgb("Given", 0.1F, 0.6F, 0.2F));
+            fromPlates.SetSpotComposition(new InkComponent[] { new InkComponent(brown, 0.5F), new InkComponent(green, 0.3F) });
+            fromPlates.DeriveInk(ColoringTechnique.Display, ColoringTechnique.PlatePrinting);
             Map map = CreateMap();
             using (map.Write()) {
                 map.AddSpotColorant(brown);
                 map.AddSpotColorant(green);
-                SymColor color = new SymColor("Brown 50 green 30", 1, 0, 0, 0, 1, false);
-                color.SetSpotComposition(new InkComponent[] { new InkComponent(brown, 0.5F), new InkComponent(green, 0.3F) });
-                color.DeriveInk(ColoringTechnique.Display, ColoringTechnique.PlatePrinting);
-                AddArea(map, map.AddColor(color), 0, 0);
+                AddArea(map, map.AddColor(given), 0, 0);
+                AddArea(map, map.AddColor(fromPlates), 5, 0);
+                AddArea(map, AddProcessColor(map, "From the CMYK value", 0.76F, 0, 0.91F, 0), 10, 0);
             }
 
+            // The conversion of the drawing has no effect on the inks. At half the intensity, they are halfway to white.
             IColorConverter converter = new SquaringColorConverter();
-            Rendering paletteColorOrder = Draw(map, new RenderOptions(), false, converter, intensity);
-            Rendering platePrinting = Draw(map, new RenderOptions { renderingMode = RenderingMode.Colorants }, false, converter, intensity);
-            Assert.AreEqual(platePrinting.Pixels, paletteColorOrder.Pixels);
-            Assert.AreNotEqual(SKColors.White, paletteColorOrder.At(1, 1));
+            AssertColors(Draw(map, new RenderOptions(), true, converter, 1), new SKColor(26, 153, 51), new SKColor(179, 174, 93), new SKColor(61, 255, 23));
+            AssertColors(Draw(map, new RenderOptions(), true, converter, 0.5F), new SKColor(140, 204, 153), new SKColor(217, 214, 174), new SKColor(158, 255, 139));
+
+            // Laser printing in the palette color order draws the CMYK values, as the reader of a PDF in CMYK shows them.
+            SKColor converted = new SKColor(61 * 61 / 255, 255, 23 * 23 / 255);
+            AssertColors(Draw(map, new RenderOptions { coloringTechnique = ColoringTechnique.LaserPrinting }, true, converter, 1), converted, converted, converted);
+
+            void AssertColors(Rendering rendering, SKColor givenInk, SKColor inkFromPlates, SKColor inkFromCmyk)
+            {
+                Assert.AreEqual(givenInk, rendering.At(1, 1), "the given ink");
+                Assert.AreEqual(inkFromPlates, rendering.At(6, 1), "the ink from the spot colorants");
+                Assert.AreEqual(inkFromCmyk, rendering.At(11, 1), "the ink from the CMYK value");
+            }
         }
 
         [Test]
@@ -219,8 +208,9 @@ namespace Map_Skia.Tests
         public void ProcessColorLooksAsInPaletteColorOrder()
         {
             // The shares of the process colorants of a pixel are converted together, so a palette color of the process
-            // colorants has the color that the conversion gives it in the palette color order: here the plain
-            // conversion, in which black adds to cyan, magenta and yellow, 1 − (s + k), and does not multiply.
+            // colorants has the color that the conversion gives to its CMYK value in the palette color order of laser
+            // printing: here a conversion in which black adds to cyan, magenta and yellow, 1 − (s + k), and does not
+            // multiply.
             Map map = CreateMap();
             using (map.Write()) {
                 AddArea(map, AddProcessColor(map, "Purple", 0.35F, 0.85F, 0, 0), 0, 0);
@@ -230,7 +220,9 @@ namespace Map_Skia.Tests
             RenderOptions colorants = CreateOptions(null);
             RenderOptions paletteColorOrder = CreateOptions(null);
             paletteColorOrder.renderingMode = RenderingMode.PaletteColorOrder;
-            Rendering byInks = Draw(map, colorants), byPaletteColorOrder = Draw(map, paletteColorOrder);
+            paletteColorOrder.coloringTechnique = ColoringTechnique.LaserPrinting;
+            IColorConverter converter = new AddingColorConverter();
+            Rendering byInks = Draw(map, colorants, true, converter, 1), byPaletteColorOrder = Draw(map, paletteColorOrder, true, converter, 1);
             AssertPixel(byPaletteColorOrder.At(1, 1), byInks.At(1, 1), "purple");
             AssertPixel(byPaletteColorOrder.At(11, 1), byInks.At(11, 1), "brown");
             AssertPixel(new SKColor(209, 66, 0), byInks.At(11, 1), "brown, 1 − (0.56 + 0.18) in green");
@@ -413,7 +405,7 @@ namespace Map_Skia.Tests
 
         // Draw the area of the tests of a map with Skia on white.
         // antiAlias: whether the drawing is antialiased.
-        // colorConverter: the color converter of the drawing, or null for the plain conversion.
+        // colorConverter: the color converter of the drawing, or null for the conversion of the display.
         // intensity: the intensity of the drawing.
         static Rendering Draw(Map map, RenderOptions options, bool antiAlias, IColorConverter colorConverter, float intensity)
         {
@@ -426,14 +418,23 @@ namespace Map_Skia.Tests
             }, colorConverter);
         }
 
-        // A color converter that no plain conversion matches: the light of each of red, green and blue is the square of that
-        // of the plain conversion.
+        // A color converter in which black adds to cyan, magenta and yellow.
+        sealed class AddingColorConverter : IColorConverter
+        {
+            public Color ToColor(CmykColor cmykColor)
+            {
+                int ToLight(float share) => (int)Math.Round(255 * Math.Max(0, 1 - (share + cmykColor.Black)));
+                return Color.FromArgb(ToLight(cmykColor.Cyan), ToLight(cmykColor.Magenta), ToLight(cmykColor.Yellow));
+            }
+        }
+
+        // A color converter whose light of each of red, green and blue is the square of that of the conversion of the display.
         sealed class SquaringColorConverter : IColorConverter
         {
             public Color ToColor(CmykColor cmykColor)
             {
-                Color plain = DisplayColorConverter.Instance.ToColor(cmykColor);
-                return Color.FromArgb(plain.A, plain.R * plain.R / 255, plain.G * plain.G / 255, plain.B * plain.B / 255);
+                Color color = DisplayColorConverter.Instance.ToColor(cmykColor);
+                return Color.FromArgb(color.A, color.R * color.R / 255, color.G * color.G / 255, color.B * color.B / 255);
             }
         }
 
@@ -457,7 +458,7 @@ namespace Map_Skia.Tests
             // area: the area of the map.
             // pixelSize: the size of a pixel, in the coordinates of the map.
             // draw: the drawing.
-            // colorConverter: the color converter of the drawing, or null for the plain conversion.
+            // colorConverter: the color converter of the drawing, or null for the conversion of the display.
             public static Rendering Of(RectangleF area, float pixelSize, Action<IGraphicsTarget> draw, IColorConverter colorConverter = null)
             {
                 int width = (int)Math.Round(area.Width / pixelSize), height = (int)Math.Round(area.Height / pixelSize);

@@ -279,14 +279,19 @@ namespace PurplePen.MapModel.Tests
             }
         }
 
-        // The Mapper test maps have the RGB values that Mapper derived from CMYK values and from spot colors.
+        // The Mapper test maps of the versions that are read have the RGB values that Mapper derived from CMYK values and from spot
+        // colors.
         [Test]
         public void DerivedInksOfTheDisplayAreThoseThatMapperWrote()
         {
             Dictionary<string, int> comparedColors = new Dictionary<string, int> { { "cmyk", 0 }, { "spotcolor", 0 } };
             string folder = TestUtil.GetTestFile("openmapper");
             foreach (string path in Directory.GetFiles(folder, "*.omap").Concat(Directory.GetFiles(folder, "*.xmap")).Where(path => !path.Contains("_temp"))) {
-                XElement colors = XElement.Load(path).Descendants().FirstOrDefault(element => element.Name.LocalName == "colors");
+                XElement document = XElement.Load(path);
+                if ((int)document.Attribute("version") < 6)
+                    continue;
+
+                XElement colors = document.Descendants().First(element => element.Name.LocalName == "colors");
                 Map map = ReadMap(path);
                 using (map.Read()) {
                     foreach (XElement written in colors.Elements()) {

@@ -272,14 +272,14 @@ namespace PurplePenViewModels.Tests
             PrintAndExportDialogViewModel dialog = OpenDialog(PrintAndExportStart.CoursePdf);
             dialog.NextCommand.Execute(null);
             dialog.DestinationTab.PageFiles.Single(option => option.Name.Key!.EndsWith("Image")).IsSelected = true;
-            Assert.That(DescribeTabs(dialog, tab => tab.HasUnseenChange), Is.EqualTo("route page files format"));
+            Assert.That(DescribeTabs(dialog, tab => tab.HasUnseenChange), Is.EqualTo("route color page files format"));
 
             dialog.NextCommand.Execute(null);
-            Assert.That(DescribeTabs(dialog, tab => tab.HasUnseenChange), Is.EqualTo("page files format"));
+            Assert.That(DescribeTabs(dialog, tab => tab.HasUnseenChange), Is.EqualTo("color page files format"));
 
             dialog.SelectedTabIndex = dialog.Tabs.ToList().IndexOf(dialog.PageTab);
             dialog.PageTab.AutoRotate = true;
-            Assert.That(DescribeTabs(dialog, tab => tab.HasUnseenChange), Is.EqualTo("files format"));
+            Assert.That(DescribeTabs(dialog, tab => tab.HasUnseenChange), Is.EqualTo("color files format"));
         }
 
         /// <summary>A route keeps its settings while the user tries another one.</summary>

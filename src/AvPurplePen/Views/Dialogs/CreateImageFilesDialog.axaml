@@ -80,7 +80,7 @@
             <!-- === Right column: Output (top) + Folder (bottom) === -->
             <DockPanel Grid.Column="2">
 
-                <!-- Output group: file format, DPI, world file, color model,
+                <!-- Output group: file format, DPI, world file,
                      include base map, filename prefix. -->
                 <HeaderedContentControl DockPanel.Dock="Top"
                                         Header="{resx:Localize CreateImageFiles_outputGroupBox_Text}"

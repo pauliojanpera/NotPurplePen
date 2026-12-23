@@ -74,6 +74,7 @@ namespace PurplePenViewModels.Tests
         {
             MapDisplay view = openEvent.Controller.MapDisplay.CloneToFullIntensity();
             view.RenderingMode = renderingMode;
+            view.SetPrintArea(null);
             AssertHasColors(OutputColors.DrawView(view, GetPrintArea()), isPaper: renderingMode == RenderingMode.Colorants);
         }
 
@@ -196,13 +197,13 @@ namespace PurplePenViewModels.Tests
             Assert.That(ReadOutputIntent(pdf)!.Elements.GetString("/OutputConditionIdentifier"), Is.EqualTo("sRGB"));
         }
 
-        // Adds a line of each color to the event, across the print area of the course.
+        // Adds a line of each color to the event, across the middle of the print area of the course, which each page shows.
         private void AddLinesToTheCourse()
         {
             RectangleF area = GetPrintArea();
             openEvent.Controller.GetUndoMgr().BeginCommand(1, "Add lines");
             for (int index = 0; index < cmykValues.Length; ++index) {
-                float y = area.Top + area.Height * (index + 1) / (cmykValues.Length + 1);
+                float y = area.Top + area.Height / 2 + 20 * index;
                 ChangeEvent.AddLineSpecial(openEvent.Controller.GetEventDB(), new[] { new PointF(area.Left, y), new PointF(area.Right, y) }, new SpecialColor(cmykValues[index]), LineKind.Single, 10, 0, 0);
             }
             openEvent.Controller.GetUndoMgr().EndCommand(1);
