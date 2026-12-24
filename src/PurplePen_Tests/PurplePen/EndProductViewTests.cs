@@ -19,6 +19,7 @@ namespace PurplePen.Tests
         [DataRow("display")]
         [DataRow("plate-printing")]
         [DataRow("screened-laser-printing")]
+        [DataRow("process-tones")]
         public async Task EndProductShowsAsItsFormerView(string id)
         {
             // An event on a Mapper map with spot colorants, from which the purple of the courses comes.
@@ -26,7 +27,7 @@ namespace PurplePen.Tests
             Assert.IsTrue(await ui.controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\Lord Hill Feb 2024 - Final.ppen"), true), ui.output.ToString());
             ui.controller.SelectTab(1);
             MapDisplay view = ui.controller.MapDisplay;
-            MapPresentation[] presentations = { MapPresentation.Display, MapPresentation.PlatePrinting, MapPresentation.ScreenedLaserPrinting };
+            MapPresentation[] presentations = { MapPresentation.Display, MapPresentation.PlatePrinting, MapPresentation.ScreenedLaserPrinting, MapPresentation.PublishedPdf with { Id = "process-tones" } };
             ui.controller.ShowPresentation(presentations.Single(presentation => presentation.Id == id), DeviceProfile.Default);
             view.SetCourse(ui.controller.GetCourseLayout());
 
