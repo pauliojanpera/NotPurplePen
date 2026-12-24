@@ -70,24 +70,24 @@ namespace PurplePenViewModels.Tests
             openEvent.Dispose();
         }
 
-        /// <summary>The map view has the colors of the display when the end product is on a display, and otherwise those of the paper.</summary>
-        /// <param name="medium">The medium of the end product.</param>
+        /// <summary>The map view has the colors of the display when the presentation is on a display, and otherwise those of the paper.</summary>
+        /// <param name="medium">The medium of the presentation.</param>
         /// <param name="colorants">Its colorants.</param>
         [TestCase(PresentationMedium.Display, PresentationColorants.Rgb)]
         [TestCase(PresentationMedium.Paper, PresentationColorants.Rgb)]
         [TestCase(PresentationMedium.Paper, PresentationColorants.Cmyk)]
         [TestCase(PresentationMedium.Paper, PresentationColorants.SpotColors)]
-        public void ViewHasTheColorsOfTheMediumOfTheEndProduct(PresentationMedium medium, PresentationColorants colorants)
+        public void ViewHasTheColorsOfTheMediumOfThePresentation(PresentationMedium medium, PresentationColorants colorants)
         {
             MapDisplay view = openEvent.Controller.MapDisplay.CloneForOutput(new MapPresentation { Medium = medium, Colorants = colorants }, DrawingTarget.Raster);
             view.SetPrintArea(null);
             AssertHasColors(OutputColors.DrawView(view, GetPrintArea()), isPaper: medium == PresentationMedium.Paper);
         }
 
-        /// <summary>The raster that a printer gets and the preview of the print have the colors of the medium of the end product.</summary>
-        /// <param name="isPaper">Whether the end product is on paper.</param>
+        /// <summary>The raster that a printer gets and the preview of the print have the colors of the medium of the presentation.</summary>
+        /// <param name="isPaper">Whether the presentation is on paper.</param>
         [Test]
-        public async Task PrintHasTheColorsOfTheMediumOfTheEndProduct([Values] bool isPaper)
+        public async Task PrintHasTheColorsOfTheMediumOfThePresentation([Values] bool isPaper)
         {
             PrintAndExportRequest request = CreateRequest("system-raster", isPaper);
             await openEvent.RunAsync(request);
@@ -99,11 +99,11 @@ namespace PurplePenViewModels.Tests
             AssertHasColors(openEvent.DrawPreview(request), isPaper);
         }
 
-        /// <summary>An image has the colors of the medium of the end product, and it declares them sRGB.</summary>
+        /// <summary>An image has the colors of the medium of the presentation, and it declares them sRGB.</summary>
         /// <param name="format">The format of the image.</param>
-        /// <param name="isPaper">Whether the end product is on paper.</param>
+        /// <param name="isPaper">Whether the presentation is on paper.</param>
         [Test]
-        public async Task ImageHasTheColorsOfTheMediumOfTheEndProduct([Values(BitmapCreationSettings.BitmapKind.Png, BitmapCreationSettings.BitmapKind.Jpeg)] BitmapCreationSettings.BitmapKind format, [Values] bool isPaper)
+        public async Task ImageHasTheColorsOfTheMediumOfThePresentation([Values(BitmapCreationSettings.BitmapKind.Png, BitmapCreationSettings.BitmapKind.Jpeg)] BitmapCreationSettings.BitmapKind format, [Values] bool isPaper)
         {
             string path = await ExportAsync("image-file", isPaper, new RouteSettings { ImageFormat = format, ImageQuality = 100, ImageResolution = 100 });
             using SKBitmap image = SKBitmap.Decode(path);
@@ -132,12 +132,12 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// A PDF of an end product on a display has the colors of the display in RGB, and one of a print in CMYK has the CMYK values, which its
+        /// A PDF of a presentation on a display has the colors of the display in RGB, and one of a print in CMYK has the CMYK values, which its
         /// preview shows in the colors of the paper. The output intent names the condition of the colors.
         /// </summary>
-        /// <param name="isPaper">Whether the end product is a print in CMYK.</param>
+        /// <param name="isPaper">Whether the presentation is a print in CMYK.</param>
         [Test]
-        public async Task PdfHasTheColorsOfTheEndProduct([Values] bool isPaper)
+        public async Task PdfHasTheColorsOfThePresentation([Values] bool isPaper)
         {
             string path = await ExportAsync("pdf-file", isPaper);
             if (isPaper)
@@ -162,13 +162,13 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// An SVG of an end product on a display has the colors of the display. One of a print in CMYK has the CMYK values, and beside each of
+        /// An SVG of a presentation on a display has the colors of the display. One of a print in CMYK has the CMYK values, and beside each of
         /// them the color of the paper. Its CMYK profile gives the color of the paper too, within 1 ΔE2000, to these values and to the palette
         /// colors of the test maps.
         /// </summary>
-        /// <param name="isPaper">Whether the end product is a print in CMYK.</param>
+        /// <param name="isPaper">Whether the presentation is a print in CMYK.</param>
         [Test]
-        public async Task SvgHasTheColorsOfTheEndProduct([Values] bool isPaper)
+        public async Task SvgHasTheColorsOfThePresentation([Values] bool isPaper)
         {
             string svg = File.ReadAllText(await ExportAsync("svg-file", isPaper));
             List<(SKColor Rgb, string? Cmyk)> paints = OutputColors.ReadSvg(svg);
@@ -195,7 +195,7 @@ namespace PurplePenViewModels.Tests
         [TestCase(PrintContent.PunchCards)]
         public async Task PdfOfDescriptionsAndOfPunchCardsIsInRgb(PrintContent content)
         {
-            string path = (await openEvent.RunAsync(openEvent.CreateRequest("pdf-file", MapPresentation.PublishedPdf, content: content))).Single();
+            string path = (await openEvent.RunAsync(openEvent.CreateRequest("pdf-file", MapPresentation.ProcessTones, content: content))).Single();
             Assert.That(OutputColors.ReadCmykOfPdf(path), Is.Empty);
             Assert.That(OutputColors.ReadRgbOfPdf(path), Does.Contain(SKColors.Black));
 
@@ -230,11 +230,11 @@ namespace PurplePenViewModels.Tests
 
         // Creates a request to print or export the course.
         // route: the identifier of the route.
-        // isPaper: whether the end product is a print in CMYK or on a display.
+        // isPaper: whether the presentation is a print in CMYK or on a display.
         // settings: the settings of the route that are not its defaults, or null.
         private PrintAndExportRequest CreateRequest(string route, bool isPaper, RouteSettings? settings = null)
         {
-            return openEvent.CreateRequest(route, isPaper ? MapPresentation.PublishedPdf : MapPresentation.Display, settings);
+            return openEvent.CreateRequest(route, isPaper ? MapPresentation.ProcessTones : MapPresentation.Display, settings);
         }
 
         // Exports the course, and returns the path of its first file.

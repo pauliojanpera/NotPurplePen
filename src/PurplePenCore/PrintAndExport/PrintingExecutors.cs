@@ -115,7 +115,7 @@ namespace PurplePen
         {
         }
 
-        // The colors of the end product.
+        // The colors of the presentation.
         public override IColorConverter ColorConverter {
             get { return new PresentationDrawing(Presentation, DrawingTarget.PrinterRaster).ColorConverter; }
         }
@@ -134,6 +134,7 @@ namespace PurplePen
                 AllCourses = Courses.IsAllCourses,
                 VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
                 Presentation = Presentation,
+                PageChoices = PageChoices,
                 Count = Settings.Copies.Value,
                 PauseAfterCourseOrPart = Settings.PauseAfterCourse.Value,
             };

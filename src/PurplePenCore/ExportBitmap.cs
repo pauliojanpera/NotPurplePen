@@ -62,7 +62,8 @@ namespace PurplePen
 
         // Create a bitmap file of the mapDisplay supplied at construction.
         // If mapperForWorldFile is not null and real world coords are defined, also create a world file.
-        public void CreateBitmap(string fileName, RectangleF rect, GraphicsBitmapFormat imageFormat, float dpi, CoordinateMapper mapperForWorldFile, float scaleRatio = 1.0F, int quality = 80)
+        // isTurned: whether the image is turned a quarter turn clockwise.
+        public void CreateBitmap(string fileName, RectangleF rect, GraphicsBitmapFormat imageFormat, float dpi, CoordinateMapper mapperForWorldFile, float scaleRatio = 1.0F, int quality = 80, bool isTurned = false)
         {
             float bitmapWidth, bitmapHeight; // size of the bitmap in pixels.
             int pixelWidth, pixelHeight; // bitmapWidth/Height, rounded up to integer.
@@ -72,17 +73,15 @@ namespace PurplePen
             pixelWidth = (int)Math.Ceiling(bitmapWidth);
             pixelHeight = (int)Math.Ceiling(bitmapHeight);
 
-            // Landscape output is turned to portrait by drawing through a rotated transform into a
-            // bitmap with swapped dimensions, rather than rotating the pixels after the fact.
-            bool rotate = mapDisplay.Drawing.Presentation.IsTurned(rect);
-
-            IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(rotate ? pixelHeight : pixelWidth, rotate ? pixelWidth : pixelHeight);
+            // The output is turned by drawing through a rotated transform into a bitmap with swapped
+            // dimensions, rather than rotating the pixels after the fact.
+            IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(isTurned ? pixelHeight : pixelWidth, isTurned ? pixelWidth : pixelHeight);
             bitmap.HorizontalResolution = dpi;
             bitmap.VerticalResolution = dpi;
 
             // Set the transform
             Matrix transform = Geometry.CreateInvertedRectangleTransform(rect, new RectangleF(0, 0, bitmapWidth, bitmapHeight));
-            if (rotate) {
+            if (isTurned) {
                 // Quarter turn clockwise: (x, y) -> (bitmapHeight - y, x).
                 transform.Multiply(new Matrix(0, 1, -1, 0, bitmapHeight, 0), MatrixOrder.Append);
             }
@@ -101,7 +100,7 @@ namespace PurplePen
             if (mapperForWorldFile != null && mapperForWorldFile.HasRealWorldCoords) {
                 string extension = Path.GetExtension(fileName);
                 string worldFileName = Path.ChangeExtension(fileName, WorldFileExtension(extension));
-                CreateWorldFile(worldFileName, rect, bitmapWidth, bitmapHeight, rotate, mapperForWorldFile);
+                CreateWorldFile(worldFileName, rect, bitmapWidth, bitmapHeight, isTurned, mapperForWorldFile);
             }
         }
 
@@ -130,11 +129,11 @@ namespace PurplePen
         // bit to a sample (SeparatedTiffWriter), on the four-color route (FourColorRoute), which draws with laser printing. Its
         // samples are those that a target device gets. If mapperForWorldFile is not null and real world coords are defined, also
         // create a world file.
-        public void CreateSeparatedTiff(string fileName, RectangleF rect, DeviceProfile targetDevice, CoordinateMapper mapperForWorldFile, float scaleRatio = 1.0F)
+        // isTurned: whether the page is turned a quarter turn clockwise.
+        public void CreateSeparatedTiff(string fileName, RectangleF rect, DeviceProfile targetDevice, CoordinateMapper mapperForWorldFile, float scaleRatio = 1.0F, bool isTurned = false)
         {
-            bool rotate = mapDisplay.Drawing.Presentation.IsTurned(rect);
-            Size size = FourColorRoute.GetPageSize(targetDevice, rect, scaleRatio, rotate);
-            FourColorRoute route = new FourColorRoute(mapDisplay, targetDevice, rect, scaleRatio, rotate);
+            Size size = FourColorRoute.GetPageSize(targetDevice, rect, scaleRatio, isTurned);
+            FourColorRoute route = new FourColorRoute(mapDisplay, targetDevice, rect, scaleRatio, isTurned);
             SeparatedTiffWriter tiff = new SeparatedTiffWriter(size.Width, size.Height, targetDevice.SamplesPerInchAcross, targetDevice.SamplesPerInchDown);
             route.Reduce(new Rectangle(new Point(0, 0), size), (band, bits) => {
                 foreach (byte[][] row in bits) {

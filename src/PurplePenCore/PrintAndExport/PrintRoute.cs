@@ -14,7 +14,7 @@ namespace PurplePen
     {
         Vector,         // The receiver draws the pages and reduces the depth.
         Raster,         // NotPurplePen draws the pages in 8-bit RGB, and a printer reduces the depth.
-        ReducedRaster,  // NotPurplePen draws the pages, and reduces the depth with the methods of the end product.
+        ReducedRaster,  // NotPurplePen draws the pages, and reduces the depth with the methods of the presentation.
         Data            // The content is data, without pages.
     }
 
@@ -73,13 +73,13 @@ namespace PurplePen
         public PrintHandoff Handoff { get; }
         public CourseChoices CourseChoices { get; private init; } = CourseChoices.Selection | CourseChoices.Variations;
 
-        // Does the route draw an end product? The others give the control descriptions, the punch cards or the data of the courses.
+        // Does the route draw a presentation? The others give the control descriptions, the punch cards or the data of the courses.
         public bool DrawsPresentation {
             get { return Content == PrintContent.Courses && Handoff != PrintHandoff.Data; }
         }
 
-        // Tell why the route cannot draw an end product, or null when it can. A route that draws none takes the content with any.
-        // presentation: the end product.
+        // Tell why the route cannot draw a presentation, or null when it can. A route that draws none takes the content with any.
+        // presentation: the presentation.
         public string DescribeObstacle(MapPresentation presentation)
         {
             if (!DrawsPresentation)
@@ -87,13 +87,8 @@ namespace PurplePen
 
             bool hasOwnDots = presentation.Rasterizer == PresentationRasterizer.NotPurplePen;
             if (hasOwnDots != (Handoff == PrintHandoff.ReducedRaster))
-                return hasOwnDots ? MiscText.RouteTakesNoReducedEndProduct : MiscText.RouteTakesOnlyReducedEndProduct;
+                return hasOwnDots ? MiscText.RouteTakesNoReducedPresentation : MiscText.RouteTakesOnlyReducedPresentation;
             return (Format == PrintFormat.Svg && presentation.Colorants == PresentationColorants.SpotColors) ? MiscText.RouteTakesNoSpotColors : null;
-        }
-
-        // Do the pages of the route have the paper of the print area? The page of an image is the print area itself.
-        public bool HasPaper {
-            get { return DestinationKind == PrintDestinationKind.Printer || Handoff == PrintHandoff.Vector; }
         }
 
         // Can the pages of the route be drawn for the print preview?
@@ -129,7 +124,7 @@ namespace PurplePen
         private static IEnumerable<RouteTemplate> CreatePrinterRoutes(string id, PrintFormat format, PrintHandoff handoff)
         {
             yield return new RouteTemplate(id, PrintContent.Courses, PrintDestinationKind.Printer, format, handoff,
-                controller => new RouteSettings { Copies = 1, PauseAfterCourse = false },
+                controller => new RouteSettings { CropsLargePrintArea = true, TurnsWidePage = false, Copies = 1, PauseAfterCourse = false },
                 context => new CoursePrintingExecutor(context)) {
                 HasPreview = true,
             };
@@ -149,7 +144,10 @@ namespace PurplePen
         private static IEnumerable<RouteTemplate> CreatePageFileRoutes()
         {
             yield return new RouteTemplate("pdf-file", PrintContent.Courses, PrintDestinationKind.File, PrintFormat.Pdf, PrintHandoff.Vector,
-                controller => new RouteSettings { FileDivision = CoursePdfSettings.PdfFileCreation.FilePerCourse, FileNamePrefix = "", MapContent = true },
+                controller => new RouteSettings {
+                    CropsLargePrintArea = true, TurnsWidePage = false,
+                    FileDivision = CoursePdfSettings.PdfFileCreation.FilePerCourse, FileNamePrefix = "", MapContent = true,
+                },
                 context => new CoursePdfExecutor(context)) {
                 HasPreview = true,
             };
@@ -165,17 +163,18 @@ namespace PurplePen
             };
             yield return new RouteTemplate("svg-file", PrintContent.Courses, PrintDestinationKind.File, PrintFormat.Svg, PrintHandoff.Vector,
                 controller => new RouteSettings {
+                    CropsLargePrintArea = true, TurnsWidePage = false,
                     FileDivision = CoursePdfSettings.PdfFileCreation.FilePerCourse, FileNamePrefix = "",
                     SvgBitmaps = SvgBitmapHandling.Embedded, SvgJpegQuality = 90, SvgIsCompressed = false,
                     SvgPatternsAsShapes = false, SvgUnionForm = false, MapContent = true,
                 },
                 context => new CourseSvgExecutor(context));
             yield return new RouteTemplate("separated-tiff-file", PrintContent.Courses, PrintDestinationKind.File, PrintFormat.SeparatedTiff, PrintHandoff.ReducedRaster,
-                controller => new RouteSettings { FileNamePrefix = "", PrefixIsEventFileName = false, WorldFile = false },
+                controller => new RouteSettings { TurnsWidePage = false, FileNamePrefix = "", PrefixIsEventFileName = false, WorldFile = false },
                 context => new CourseImageExecutor(context));
             yield return new RouteTemplate("image-file", PrintContent.Courses, PrintDestinationKind.File, PrintFormat.Image, PrintHandoff.Raster,
                 controller => new RouteSettings {
-                    FileNamePrefix = "", PrefixIsEventFileName = false,
+                    TurnsWidePage = false, FileNamePrefix = "", PrefixIsEventFileName = false,
                     ImageFormat = BitmapCreationSettings.BitmapKind.Png, ImageResolution = 200, ImageQuality = 80, WorldFile = false,
                 },
                 context => new CourseImageExecutor(context));
@@ -256,7 +255,7 @@ namespace PurplePen
 
         // What the route does to the pages.
         // settings: the settings of the route.
-        // presentation: the end product, or null on a route that does not draw one.
+        // presentation: the presentation, or null on a route that does not draw one.
         // targetDevice: the target device, for which NotPurplePen reduces the depth of the colors.
         public RouteEffects FindEffects(RouteSettings settings, MapPresentation presentation, DeviceProfile targetDevice)
         {
@@ -268,8 +267,8 @@ namespace PurplePen
             return effects;
         }
 
-        // The colors of the pages. The printer gets those of a print in RGB also of the content without an end product.
-        // presentation: the end product, or null.
+        // The colors of the pages. The printer gets those of a print in RGB also of the content without a presentation.
+        // presentation: the presentation, or null.
         private PageColors FindColors(MapPresentation presentation)
         {
             if (presentation == null)

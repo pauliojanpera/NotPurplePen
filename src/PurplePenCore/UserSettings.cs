@@ -30,9 +30,9 @@ namespace PurplePen
         public string NewEventDescriptionStandard = "2018";
         public string LiveloxSettings;
         public JsonNode PrintAndExportMemory;       // The last choices of the print and export dialog (PrintAndExportMemory).
-        public JsonNode EndProductPresets;      // The presets of the print and export dialog (PrintAndExportPresets).
-        public JsonNode MapPresentations;       // The end products that the user has made or changed (MapPresentations).
-        public string SelectedMapPresentation;      // The end product that the map view shows (MapPresentation.Key), or null before the first choice.
+        public JsonNode PresentationPresets;      // The presets of the print and export dialog (PrintAndExportPresets).
+        public JsonNode MapPresentations;       // The presentations that the user has made or changed (MapPresentations).
+        public string SelectedMapPresentation;      // The presentation that the map view shows (MapPresentation.Key), or null before the first choice.
 
         public static UserSettings Current;
 

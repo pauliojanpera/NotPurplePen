@@ -5,7 +5,7 @@ namespace PurplePen
 {
     using PurplePen.Graphics2D;
 
-    // A shade: the color that a color of the map must have in an end product, with the RGB value that shows it and the CMYK value that
+    // A shade: the color that a color of the map must have in a presentation, with the RGB value that shows it and the CMYK value that
     // prints it. The color does not depend on the values that make it. A shade does not change after it is made.
     public sealed class Shade
     {

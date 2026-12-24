@@ -133,8 +133,8 @@ namespace PurplePen.ViewModels
             // Update checked status of Quality.
             HighQualityMapDisplay = MapDisplay?.AntiAlias ?? true;
 
-            // Update the end products, and the colorants of the palette stack.
-            UpdateEndProducts();
+            // Update the presentations, and the colorants of the palette stack.
+            UpdatePresentationItems();
             UpdateColorants();
 
             // Update checked status of Show All Controls.

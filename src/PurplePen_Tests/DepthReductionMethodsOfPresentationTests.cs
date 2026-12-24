@@ -14,15 +14,15 @@ using TestingUtils;
 
 namespace PurplePen.Tests
 {
-    // The depth reduction methods of an end product (MapPresentation.DepthReductionMethods), which reduce each map.
+    // The depth reduction methods of a presentation (MapPresentation.DepthReductionMethods), which reduce each map.
     [TestClass]
-    public class DepthReductionMethodsOfEndProductTests : TestFixtureBase
+    public class DepthReductionMethodsOfPresentationTests : TestFixtureBase
     {
         private static readonly Dictionary<InkUse, DepthReductionMethod> methods = new Dictionary<InkUse, DepthReductionMethod> {
             { InkUse.Points, ThresholdMethod.ClusteredDotScreen(4, 4) }, { InkUse.Lines, ThresholdMethod.ClusteredDotScreen(3, 3) }, { InkUse.Areas, ThresholdMethod.ClusteredDotScreen(6, 2) },
         };
 
-        // The same end product reduces a map of Mapper and a map of OCAD, which have different palettes, with its methods. The bits
+        // The same presentation reduces a map of Mapper and a map of OCAD, which have different palettes, with its methods. The bits
         // that change with the method of one use are those of the result pixels whose topmost use it is. Each use has such bits in
         // both maps, and they are the bits of a reduction of all the uses with that method.
         [TestMethod]
@@ -47,16 +47,16 @@ namespace PurplePen.Tests
             }
         }
 
-        // The brown lines of two maps have the method that the end product gives to the lines of the IOF color, although the browns
+        // The brown lines of two maps have the method that the presentation gives to the lines of the IOF color, although the browns
         // of the maps have different names and CMYK values. The brown points and areas, the lines in brown 50 % and the lines in a
-        // palette color that is not identified have the methods of their uses. It is the same whether the end product has the own
+        // palette color that is not identified have the methods of their uses. It is the same whether the presentation has the own
         // numbers of the map or the shades of the IOF colors.
         [TestMethod]
         public void LinesOfAnIofColorHaveTheirMethodInEachMap()
         {
             IofColor brown = IofColor.FromName("Brown 100%");
             DepthReductionMethod methodOfBrownLines = ThresholdMethod.ClusteredDotScreen(5, 1);
-            DepthReductionMethods methodsOfEndProduct = new DepthReductionMethods(methods, null, new Dictionary<IofColorUse, DepthReductionMethod> { { new IofColorUse(brown, InkUse.Lines), methodOfBrownLines } });
+            DepthReductionMethods methodsOfPresentation = new DepthReductionMethods(methods, null, new Dictionary<IofColorUse, DepthReductionMethod> { { new IofColorUse(brown, InkUse.Lines), methodOfBrownLines } });
             Dictionary<string, (RectangleF Area, DepthReductionMethod Method)> shapes = new Dictionary<string, (RectangleF Area, DepthReductionMethod Method)> {
                 { "the brown line", (new RectangleF(1, 1, 18, 2), methodOfBrownLines) }, { "the line in brown 50 %", (new RectangleF(1, 5, 18, 2), methods[InkUse.Lines]) },
                 { "the line that is not identified", (new RectangleF(1, 9, 18, 2), methods[InkUse.Lines]) }, { "the brown point", (new RectangleF(3, 13, 2, 2), methods[InkUse.Points]) },
@@ -75,7 +75,7 @@ namespace PurplePen.Tests
                     });
 
                     foreach (PresentationMapColors mapColors in Enum.GetValues<PresentationMapColors>()) {
-                        MapPresentation presentation = MapPresentation.ScreenedLaserPrinting with { MapColors = mapColors, DepthReductionMethods = methodsOfEndProduct };
+                        MapPresentation presentation = MapPresentation.ScreenedLaserPrinting with { MapColors = mapColors, DepthReductionMethods = methodsOfPresentation };
                         byte[] bits = Reduce(display, presentation);
                         foreach (DepthReductionMethod method in methods.Values.Append(methodOfBrownLines)) {
                             byte[] ofOneMethod = Reduce(display, presentation with { DepthReductionMethods = new DepthReductionMethods(InkUses.All.ToDictionary(use => use, use => method), null) });
@@ -90,7 +90,7 @@ namespace PurplePen.Tests
             }
         }
 
-        // The lines of a course have the method that the end product gives to the lines in purple 100 %, although the user has given
+        // The lines of a course have the method that the presentation gives to the lines in purple 100 %, although the user has given
         // no answers. Without the base map and the control descriptions, a drawing has no other lines.
         [TestMethod]
         public async Task LinesOfACourseHaveTheMethodOfPurple()
@@ -109,7 +109,7 @@ namespace PurplePen.Tests
             CollectionAssert.AreEqual(ReduceWith(new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod>(methods) { [InkUse.Lines] = methodOfPurpleLines }, null)), bits);
             CollectionAssert.AreNotEqual(ReduceWith(new DepthReductionMethods(methods, null)), bits);
 
-            byte[] ReduceWith(DepthReductionMethods methodsOfEndProduct) => Reduce(display, presentation with { DepthReductionMethods = methodsOfEndProduct }, page);
+            byte[] ReduceWith(DepthReductionMethods methodsOfPresentation) => Reduce(display, presentation with { DepthReductionMethods = methodsOfPresentation }, page);
         }
 
         // Write an OCAD map with a line, a point and an area in a brown, a line in a lighter brown, and a line in green, on a page of
@@ -157,8 +157,8 @@ namespace PurplePen.Tests
 
         // Reduce the page in the middle of a map for the device of the TIFF export. Returns the bits of the process colorants, row by
         // row.
-        // display: the map display, which shows the end product.
-        // presentation: the end product.
+        // display: the map display, which shows the presentation.
+        // presentation: the presentation.
         private static byte[] Reduce(MapDisplay display, MapPresentation presentation)
         {
             return Reduce(display, presentation, PageOf(display));

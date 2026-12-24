@@ -6,7 +6,7 @@ namespace PurplePen
     using PurplePen.Graphics2D;
     using PurplePen.MapModel;
 
-    // What a map display draws an end product into.
+    // What a map display draws a presentation into.
     public enum DrawingTarget
     {
         Raster,             // The map view, a preview or an image file. Its edges are smooth.
@@ -16,14 +16,14 @@ namespace PurplePen
         Separations         // The colorant separations whose depth the four-color route reduces (FourColorRoute).
     }
 
-    // The drawing of an end product into a target. The map view and each export prepare their map display with it
+    // The drawing of a presentation into a target. The map view and each export prepare their map display with it
     // (MapDisplay.Drawing), so an export draws what the map view shows. It does not change after it is made, and two are equal when
-    // they draw alike, whatever the names of their end products are.
+    // they draw alike, whatever the names of their presentations are.
     public sealed record PresentationDrawing
     {
-        // presentation: the end product.
+        // presentation: the presentation.
         // target: what the map display draws into.
-        // screenedView: the bits that a target device gets, for a map view of an end product whose dots NotPurplePen makes, or null.
+        // screenedView: the bits that a target device gets, for a map view of a presentation whose dots NotPurplePen makes, or null.
         public PresentationDrawing(MapPresentation presentation, DrawingTarget target, ScreenedView screenedView = null)
         {
             Presentation = presentation;
@@ -35,7 +35,7 @@ namespace PurplePen
         public DrawingTarget Target { get; }
         public ScreenedView ScreenedView { get; }
 
-        // The palette colors of an end product in RGB are drawn as one color each, and those of a print by its colorants. A vector
+        // The palette colors of a presentation in RGB are drawn as one color each, and those of a print by its colorants. A vector
         // file has the CMYK values as they are, one color each, and its reader composes them by the process colorants.
         public RenderingMode RenderingMode
         {
@@ -56,7 +56,7 @@ namespace PurplePen
             return (Presentation.Colorants == PresentationColorants.SpotColors) ? InksOfMaps.PlatePrinting : InksOfMaps.LaserPrinting;
         }
 
-        // The conversion of a CMYK value to the color in which a display shows the end product. Beside the shades of the IOF colors, a
+        // The conversion of a CMYK value to the color in which a display shows the presentation. Beside the shades of the IOF colors, a
         // CMYK value has its color on the paper on a display too.
         public IColorConverter ColorConverter
         {

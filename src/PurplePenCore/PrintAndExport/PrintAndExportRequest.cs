@@ -11,7 +11,7 @@ namespace PurplePen
         public ContentSettings ContentSettings { get; set; } = new ContentSettings();
         public CourseSelection Courses { get; set; }
 
-        // The end product, or null on a route that does not draw one (RouteTemplate.DrawsPresentation).
+        // The presentation, or null on a route that does not draw one (RouteTemplate.DrawsPresentation).
         public MapPresentation Presentation { get; set; }
 
         public string Destination { get; set; }

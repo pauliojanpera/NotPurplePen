@@ -18,7 +18,7 @@ namespace PurplePenViewModels.Tests
     [TestFixture]
     public class ShadeTableTests
     {
-        /// <summary>The shades have the RGB values of the plan of the end products, within two levels.</summary>
+        /// <summary>The shades have the RGB values of the plan of the presentations, within two levels.</summary>
         /// <param name="name">The name of the IOF color.</param>
         /// <param name="pms">The RGB value in the table PMS.</param>
         /// <param name="iof2024">The RGB value in the table IOF 2024.</param>

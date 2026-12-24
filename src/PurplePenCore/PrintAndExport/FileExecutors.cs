@@ -21,6 +21,7 @@ namespace PurplePen
                 AllCourses = Courses.IsAllCourses,
                 VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
                 Presentation = Presentation,
+                PageChoices = PageChoices,
                 FileCreation = Settings.FileDivision.Value,
                 ShowProgressDialog = Request.ShowsProgress,
                 outputDirectory = OutputDirectory,
@@ -69,6 +70,7 @@ namespace PurplePen
                 AllCourses = Courses.IsAllCourses,
                 VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
                 Presentation = Presentation,
+                PageChoices = PageChoices,
                 FileCreation = Settings.FileDivision.Value,
                 ShowProgressDialog = Request.ShowsProgress,
                 outputDirectory = OutputDirectory,
@@ -114,7 +116,7 @@ namespace PurplePen
             get { return Route.Template.Format == PrintFormat.SeparatedTiff; }
         }
 
-        // The target device of the user settings, for which the map view shows the end product too.
+        // The target device of the user settings, for which the map view shows the presentation too.
         private static DeviceProfile TargetDevice {
             get { return DeviceProfiles.ReadTargetDevice(); }
         }
@@ -126,6 +128,7 @@ namespace PurplePen
                 AllCourses = Courses.IsAllCourses,
                 VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
                 Presentation = Presentation,
+                PageChoices = PageChoices,
                 ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Tiff,
                 TargetDevice = TargetDevice,
                 WorldFile = Settings.WorldFile.Value,
@@ -158,12 +161,12 @@ namespace PurplePen
             if (!IsSeparatedTiff)
                 return base.Check();
 
-            MapPresentation presentation = Presentation;
+            CoursePageChoices pageChoices = PageChoices;
             DeviceProfile targetDevice = TargetDevice;
             IEnumerable<string> tooLarge = from designator in EnumeratePrintAreas()
                                            let courseView = CourseView.CreatePrintingCourseView(EventDB, designator)
                                            let page = Controller.GetCurrentPrintAreaRectangle(designator)
-                                           let ofCourse = ExportBitmap.DescribeTooLargeTiff(page, targetDevice, courseView.ScaleRatio, presentation.IsTurned(page))
+                                           let ofCourse = ExportBitmap.DescribeTooLargeTiff(page, targetDevice, courseView.ScaleRatio, pageChoices.IsTurned(page))
                                            where ofCourse != null
                                            select courseView.CourseNameAndPart + ": " + ofCourse;
             string note = ExportBitmap.DescribeOtherResolution(targetDevice) ?? tooLarge.FirstOrDefault();

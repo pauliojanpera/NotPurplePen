@@ -10,23 +10,26 @@ using TestingUtils;
 
 namespace PurplePen.Tests
 {
-    // The map view of the end products that stand for the three views that the View menu had before them: Display for Palette Color
-    // Order, Plate Printing, and Screened Laser Printing. The baselines are the drawings of the code that had these views.
+    // The map view of the presentations that stand for the views that the View menu had before them: Display for Palette Color Order, Plate
+    // Printing, Process Tones for Publishing: PDF, and Screened Laser Printing. The baselines are the drawings of the code that had these views.
     [TestClass]
-    public class EndProductViewTests: TestFixtureBase
+    public class PresentationViewTests: TestFixtureBase
     {
         [DataTestMethod]
         [DataRow("display")]
         [DataRow("plate-printing")]
+        [DataRow("process-tones")]
         [DataRow("screened-laser-printing")]
-        public async Task EndProductShowsAsItsFormerView(string id)
+        public async Task PresentationShowsAsItsFormerView(string id)
         {
             // An event on a Mapper map with spot colorants, from which the purple of the courses comes.
             TestUI ui = TestUI.Create();
             Assert.IsTrue(await ui.controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\Lord Hill Feb 2024 - Final.ppen"), true), ui.output.ToString());
             ui.controller.SelectTab(1);
             MapDisplay view = ui.controller.MapDisplay;
-            MapPresentation[] presentations = { MapPresentation.Display, MapPresentation.PlatePrinting, MapPresentation.ScreenedLaserPrinting };
+            MapPresentation[] presentations = {
+                MapPresentation.Display, MapPresentation.PlatePrinting, MapPresentation.ProcessTones, MapPresentation.ScreenedLaserPrinting
+            };
             ui.controller.ShowPresentation(presentations.Single(presentation => presentation.Id == id), DeviceProfile.Default);
             view.SetCourse(ui.controller.GetCourseLayout());
 

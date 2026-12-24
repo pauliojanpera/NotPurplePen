@@ -10,12 +10,12 @@ using PurplePen.Graphics2D;
 namespace PurplePen
 {
     // The four-color route: it draws a page of a map display on the grid of a device and reduces it to the bits of the
-    // process colorants that the device gets. The map display draws the separations of its end product in the process
+    // process colorants that the device gets. The map display draws the separations of its presentation in the process
     // colorants (DrawingTarget.Separations), supersampled and without antialiasing. The drawing gives the colorant
     // separations of the subsamples and its context layer to the composite depth reduction function
     // (CompositeDepthReduction), which reduces each result pixel once with the methods of the topmost use of an ink in it.
-    // A use has the method that the end product gives to it, or to the IOF color that the palette color is
-    // (MapDisplay.DepthReductionMethodSource), and otherwise its colorants have the default: the methods that the end product
+    // A use has the method that the presentation gives to it, or to the IOF color that the palette color is
+    // (MapDisplay.DepthReductionMethodSource), and otherwise its colorants have the default: the methods that the presentation
     // gives to the process colorants, or the default screens (DepthReductionMethod.OfProcessColorant).
     public sealed class FourColorRoute
     {
@@ -39,7 +39,7 @@ namespace PurplePen
 
         // Make the route of a page.
         // mapDisplay: the map display, which the route draws as it is now, at full intensity, with the depth reduction methods
-        //   of its end product. A process colorant that it hides has no bits, and the others have the same bits as without
+        //   of its presentation. A process colorant that it hides has no bits, and the others have the same bits as without
         //   hidden colorants.
         // device: the device. A process colorant that it does not print has no bits.
         // page: the page on the map.

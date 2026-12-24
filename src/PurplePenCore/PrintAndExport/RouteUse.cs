@@ -9,7 +9,7 @@ namespace PurplePen
         // The choices of the content, or null for the last use of a route, as the routes share the last choices of a content.
         public ContentSettings ContentSettings { get; set; }
 
-        // The key of the end product (MapPresentation.Key), or null for the last use of a route, which makes the end product that the map
+        // The key of the presentation (MapPresentation.Key), or null for the last use of a route, which makes the presentation that the map
         // view shows, and on a route that does not draw one.
         public string Presentation { get; set; }
 
@@ -38,7 +38,7 @@ namespace PurplePen
 
         // Creates a request that uses the route in the same way.
         // courses: the courses of the request.
-        // presentations: the end products.
+        // presentations: the presentations.
         public PrintAndExportRequest CreateRequest(CourseSelection courses, MapPresentations presentations)
         {
             return new PrintAndExportRequest {

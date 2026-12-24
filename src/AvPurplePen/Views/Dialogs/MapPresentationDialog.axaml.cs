@@ -1,6 +1,6 @@
 // MapPresentationDialog.axaml.cs
 //
-// Code-behind for the dialog End Product. All state is data-bound to MapPresentationDialogViewModel; this file places the
+// Code-behind for the dialog Presentation. All state is data-bound to MapPresentationDialogViewModel; this file places the
 // window and closes it, when the user has decided on the changes.
 
 using Avalonia;
@@ -12,7 +12,7 @@ using System;
 namespace AvPurplePen.Views
 {
     /// <summary>
-    /// The dialog End Product. The caller sets the DataContext to a <see cref="MapPresentationDialogViewModel"/> and shows the
+    /// The dialog Presentation. The caller sets the DataContext to a <see cref="MapPresentationDialogViewModel"/> and shows the
     /// dialog via <c>IDialogService.ShowOwnedDialog(vm, disableOwner: false)</c>, so that the map stays usable.
     /// </summary>
     public partial class MapPresentationDialog : Window
