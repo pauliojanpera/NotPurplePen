@@ -27,22 +27,18 @@ namespace PurplePen
 
         // Make a screened view.
         // targetDevice: the device.
-        // page: the page on the map, whose top left corner is the place of the first result pixel, unless the page is turned.
+        // page: the page on the map, whose top left corner is the place of the first result pixel.
         // scaleRatio: the ratio of the print scale to the map scale (CourseView.ScaleRatio).
-        // isTurned: whether the device gets the page turned a quarter turn clockwise. The view does not turn, but its bits are
-        //   those of the turned page.
-        public ScreenedView(DeviceProfile targetDevice, RectangleF page, float scaleRatio, bool isTurned)
+        public ScreenedView(DeviceProfile targetDevice, RectangleF page, float scaleRatio)
         {
             TargetDevice = targetDevice;
             Page = page;
             ScaleRatio = scaleRatio;
-            IsTurned = isTurned;
         }
 
         public DeviceProfile TargetDevice { get; }
         public RectangleF Page { get; }
         public float ScaleRatio { get; }
-        public bool IsTurned { get; }
 
         // Draw an area of the map onto a graphics target.
         // mapDisplay: the map display.
@@ -77,9 +73,7 @@ namespace PurplePen
         private IGraphicsBitmap DrawBitmap(MapDisplay mapDisplay, RectangleF area, float pixelSize, IColorConverter colorConverter, DrawingTurn turn, Action throwOnCancel)
         {
             Size size = new Size(Math.Max(1, (int)Math.Round(area.Width / pixelSize)), Math.Max(1, (int)Math.Round(area.Height / pixelSize)));
-            if (IsTurned)
-                size = new Size(size.Height, size.Width);
-            FourColorRoute route = new FourColorRoute(mapDisplay, TargetDevice, Page, ScaleRatio, IsTurned);
+            FourColorRoute route = new FourColorRoute(mapDisplay, TargetDevice, Page, ScaleRatio, turned: false);
             RectangleF areaInPixels = Geometry.TransformRectangle(route.MapToPixels, area);
             LightOfPixels light = new LightOfPixels(size, areaInPixels, colorConverter);
             Action<Rectangle, byte[][][]> receiveBand = (band, bits) => {
@@ -97,12 +91,12 @@ namespace PurplePen
                 else
                     route.ReduceCoarsely(pixels, CoarseSubsamplesOfPixel * size.Width * size.Height, receiveBand, throwOnCancel);
             }
-            return light.ToBitmap(IsTurned);
+            return light.ToBitmap();
         }
 
         public bool Equals(ScreenedView other)
         {
-            return other != null && TargetDevice.Equals(other.TargetDevice) && Page == other.Page && ScaleRatio == other.ScaleRatio && IsTurned == other.IsTurned;
+            return other != null && TargetDevice.Equals(other.TargetDevice) && Page == other.Page && ScaleRatio == other.ScaleRatio;
         }
 
         public override bool Equals(object obj)
@@ -112,7 +106,7 @@ namespace PurplePen
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(TargetDevice, Page, ScaleRatio, IsTurned);
+            return HashCode.Combine(TargetDevice, Page, ScaleRatio);
         }
 
         // The light of the pixels of a view: each gets the mean light of the result pixels that it covers, by the area that
@@ -125,13 +119,13 @@ namespace PurplePen
             // For each byte of bits of a colorant, eight bytes with the bits: 1 for an inked result pixel, otherwise 0.
             private static readonly ulong[] bytesOfBits = MakeBytesOfBits();
 
-            private readonly Size size;                              // The pixels of the view, turned as the page.
+            private readonly Size size;                              // The pixels of the view.
             private readonly double left, top;                       // The first pixel of the view, in result pixels of the page.
             private readonly Vector4[] lightTakenByCombination;      // By the bits of the process colorants, the first in the lowest bit.
             private readonly Vector4[] lightTaken;                   // By pixel of the view, from the top left, times the area of a pixel.
 
             // Make the light of a view without colorants.
-            // size: the pixels of the view, across and down the page as the device gets it.
+            // size: the pixels of the view, across and down.
             // areaInPixels: the area of the view, in result pixels from the top left corner of the page.
             // colorConverter: gives the color of each combination.
             public LightOfPixels(Size size, RectangleF areaInPixels, IColorConverter colorConverter)
@@ -216,26 +210,23 @@ namespace PurplePen
             }
 
             // The view as a bitmap, whose rows go up the map, as the rows of the map coordinates.
-            // isTurned: whether the page is turned a quarter turn clockwise, which the bitmap turns back.
-            public IGraphicsBitmap ToBitmap(bool isTurned)
+            public IGraphicsBitmap ToBitmap()
             {
                 byte[] codes = new byte[StepsOfLight + 1];
                 for (int i = 0; i < codes.Length; ++i)
                     codes[i] = ToCode((float)i / StepsOfLight);
 
-                Size bitmapSize = isTurned ? new Size(size.Height, size.Width) : size;
-                IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(bitmapSize.Width, bitmapSize.Height);
+                IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(size.Width, size.Height);
                 float area = (float)(PixelsAcross * PixelsDown);
-                byte[] rgb = new byte[3 * bitmapSize.Width];
-                for (int y = 0; y < bitmapSize.Height; ++y) {
-                    for (int x = 0; x < bitmapSize.Width; ++x) {
-                        int pixel = isTurned ? x * size.Width + size.Width - 1 - y : y * size.Width + x;
-                        Vector4 steps = Vector4.Clamp(Vector4.One - lightTaken[pixel] / area, Vector4.Zero, Vector4.One) * StepsOfLight + new Vector4(0.5F);
+                byte[] rgb = new byte[3 * size.Width];
+                for (int y = 0; y < size.Height; ++y) {
+                    for (int x = 0; x < size.Width; ++x) {
+                        Vector4 steps = Vector4.Clamp(Vector4.One - lightTaken[y * size.Width + x] / area, Vector4.Zero, Vector4.One) * StepsOfLight + new Vector4(0.5F);
                         rgb[3 * x] = codes[(int)steps.X];
                         rgb[3 * x + 1] = codes[(int)steps.Y];
                         rgb[3 * x + 2] = codes[(int)steps.Z];
                     }
-                    bitmap.SetRowRgb(bitmapSize.Height - 1 - y, rgb);
+                    bitmap.SetRowRgb(size.Height - 1 - y, rgb);
                 }
                 return bitmap;
             }

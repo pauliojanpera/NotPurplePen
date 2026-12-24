@@ -10,16 +10,16 @@ using TestingUtils;
 
 namespace PurplePen.Tests
 {
-    // The map view of the end products that stand for the three views that the View menu had before them: Display for Palette Color
+    // The map view of the presentations that stand for the three views that the View menu had before them: Display for Palette Color
     // Order, Plate Printing, and Screened Laser Printing. The baselines are the drawings of the code that had these views.
     [TestClass]
-    public class EndProductViewTests: TestFixtureBase
+    public class PresentationViewTests: TestFixtureBase
     {
         [DataTestMethod]
         [DataRow("display")]
         [DataRow("plate-printing")]
         [DataRow("screened-laser-printing")]
-        public async Task EndProductShowsAsItsFormerView(string id)
+        public async Task PresentationShowsAsItsFormerView(string id)
         {
             // An event on a Mapper map with spot colorants, from which the purple of the courses comes.
             TestUI ui = TestUI.Create();

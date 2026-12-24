@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 namespace PurplePen
 {
     // Something that the application has and the user can change, or that the user saves by a name: a preset of the print and
-    // export dialog, or an end product.
+    // export dialog, or a presentation.
     public interface ISavedItem
     {
         // The identifier of an item of the application, whose name is a text of the user interface, or null for an item of the user.

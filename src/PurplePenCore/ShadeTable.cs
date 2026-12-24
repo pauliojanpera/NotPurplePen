@@ -9,7 +9,7 @@ namespace PurplePen
     using PurplePen.Graphics2D;
     using PurplePen.MapModel;
 
-    // A shade table, which gives each IOF color its shade. An end product selects one of the tables (All). A new table is a new class and
+    // A shade table, which gives each IOF color its shade. A presentation selects one of the tables (All). A new table is a new class and
     // a member of All.
     public abstract class ShadeTable
     {

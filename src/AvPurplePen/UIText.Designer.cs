@@ -3760,51 +3760,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Display.
-        /// </summary>
-        public static string EndProduct_display {
-            get {
-                return ResourceManager.GetString("EndProduct_display", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Plate Printing.
-        /// </summary>
-        public static string EndProduct_plate_printing {
-            get {
-                return ResourceManager.GetString("EndProduct_plate-printing", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Publishing: JPEG.
-        /// </summary>
-        public static string EndProduct_published_image {
-            get {
-                return ResourceManager.GetString("EndProduct_published-image", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Publishing: PDF.
-        /// </summary>
-        public static string EndProduct_published_pdf {
-            get {
-                return ResourceManager.GetString("EndProduct_published-pdf", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Screened Laser Printing.
-        /// </summary>
-        public static string EndProduct_screened_laser_printing {
-            get {
-                return ResourceManager.GetString("EndProduct_screened-laser-printing", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Case.
         /// </summary>
         public static string EnterSymbolText_caseColumn_HeaderText {
@@ -5204,20 +5159,20 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Edit End Product....
-        /// </summary>
-        public static string MainFrame_editEndProductMenu_Text {
-            get {
-                return ResourceManager.GetString("MainFrame_editEndProductMenu_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to _Edit.
         /// </summary>
         public static string MainFrame_editMenu_Text {
             get {
                 return ResourceManager.GetString("MainFrame_editMenu_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Edit Presentation....
+        /// </summary>
+        public static string MainFrame_editPresentationMenu_Text {
+            get {
+                return ResourceManager.GetString("MainFrame_editPresentationMenu_Text", resourceCulture);
             }
         }
         
@@ -5236,15 +5191,6 @@ namespace AvPurplePen {
         public static string MainFrame_endFlaggingMenu_Text {
             get {
                 return ResourceManager.GetString("MainFrame_endFlaggingMenu_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to End Product.
-        /// </summary>
-        public static string MainFrame_endProductMenu_Text {
-            get {
-                return ResourceManager.GetString("MainFrame_endProductMenu_Text", resourceCulture);
             }
         }
         
@@ -5654,20 +5600,20 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to New End Product....
-        /// </summary>
-        public static string MainFrame_newEndProductMenu_Text {
-            get {
-                return ResourceManager.GetString("MainFrame_newEndProductMenu_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to _New Event....
         /// </summary>
         public static string MainFrame_newEventMenu_Text {
             get {
                 return ResourceManager.GetString("MainFrame_newEventMenu_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New Presentation....
+        /// </summary>
+        public static string MainFrame_newPresentationMenu_Text {
+            get {
+                return ResourceManager.GetString("MainFrame_newPresentationMenu_Text", resourceCulture);
             }
         }
         
@@ -5758,6 +5704,15 @@ namespace AvPurplePen {
         public static string MainFrame_outOfBoundsToolStripMenuItem_Text {
             get {
                 return ResourceManager.GetString("MainFrame_outOfBoundsToolStripMenuItem_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Presentation.
+        /// </summary>
+        public static string MainFrame_presentationMenu_Text {
+            get {
+                return ResourceManager.GetString("MainFrame_presentationMenu_Text", resourceCulture);
             }
         }
         
@@ -6563,15 +6518,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Crop a large print area to one page.
-        /// </summary>
-        public static string MapPresentationDialog_cropLargePrintAreaCheckBox_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_cropLargePrintAreaCheckBox_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Delete....
         /// </summary>
         public static string MapPresentationDialog_deleteButton_Text {
@@ -6644,15 +6590,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Map exchanges on one map.
-        /// </summary>
-        public static string MapPresentationDialog_mapExchangesCheckBox_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_mapExchangesCheckBox_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Medium:.
         /// </summary>
         public static string MapPresentationDialog_mediumLabel_Text {
@@ -6662,7 +6599,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Another end product has this name..
+        ///   Looks up a localized string similar to Another presentation has this name..
         /// </summary>
         public static string MapPresentationDialog_nameIsUsed {
             get {
@@ -6703,15 +6640,6 @@ namespace AvPurplePen {
         public static string MapPresentationDialog_numbersOfMapRadioButton_Text {
             get {
                 return ResourceManager.GetString("MapPresentationDialog_numbersOfMapRadioButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Page:.
-        /// </summary>
-        public static string MapPresentationDialog_pageLabel_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_pageLabel_Text", resourceCulture);
             }
         }
         
@@ -6779,20 +6707,11 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to End Product: {0}.
+        ///   Looks up a localized string similar to Presentation: {0}.
         /// </summary>
         public static string MapPresentationDialog_Text {
             get {
                 return ResourceManager.GetString("MapPresentationDialog_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Turn a wide page to portrait.
-        /// </summary>
-        public static string MapPresentationDialog_turnWidePageCheckBox_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_turnWidePageCheckBox_Text", resourceCulture);
             }
         }
         
@@ -9222,6 +9141,42 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Display.
+        /// </summary>
+        public static string Presentation_display {
+            get {
+                return ResourceManager.GetString("Presentation_display", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Plate Printing.
+        /// </summary>
+        public static string Presentation_plate_printing {
+            get {
+                return ResourceManager.GetString("Presentation_plate-printing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Process Tones.
+        /// </summary>
+        public static string Presentation_process_tones {
+            get {
+                return ResourceManager.GetString("Presentation_process-tones", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Screened Laser Printing.
+        /// </summary>
+        public static string Presentation_screened_laser_printing {
+            get {
+                return ResourceManager.GetString("Presentation_screened-laser-printing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The operating system asks for the printer and its settings when you print..
         /// </summary>
         public static string PrintAndExport_asksPrinterLater {
@@ -9281,15 +9236,6 @@ namespace AvPurplePen {
         public static string PrintAndExport_courseCount {
             get {
                 return ResourceManager.GetString("PrintAndExport_courseCount", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Large print area cropped to one page.
-        /// </summary>
-        public static string PrintAndExport_croppedPrintArea {
-            get {
-                return ResourceManager.GetString("PrintAndExport_croppedPrintArea", resourceCulture);
             }
         }
         
@@ -9407,15 +9353,6 @@ namespace AvPurplePen {
         public static string PrintAndExport_destinationTab {
             get {
                 return ResourceManager.GetString("PrintAndExport_destinationTab", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Large print area divided into pages.
-        /// </summary>
-        public static string PrintAndExport_dividedPrintArea {
-            get {
-                return ResourceManager.GetString("PrintAndExport_dividedPrintArea", resourceCulture);
             }
         }
         
@@ -9708,6 +9645,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to As the print area.
+        /// </summary>
+        public static string PrintAndExport_pageOfPrintArea {
+            get {
+                return ResourceManager.GetString("PrintAndExport_pageOfPrintArea", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Page.
         /// </summary>
         public static string PrintAndExport_pageTab {
@@ -9717,7 +9663,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to End product.
+        ///   Looks up a localized string similar to Presentation.
         /// </summary>
         public static string PrintAndExport_presentationGroup {
             get {
@@ -9726,7 +9672,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The map view shows the end product. Select and change it with End Product in the View menu..
+        ///   Looks up a localized string similar to The map view shows the presentation. Select and change it with Presentation in the View menu..
         /// </summary>
         public static string PrintAndExport_presentationInfo {
             get {
@@ -10050,7 +9996,16 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The map view shows changes of the end product that are not saved. Save them before you save a preset..
+        ///   Looks up a localized string similar to Turn a wide page to portrait.
+        /// </summary>
+        public static string PrintAndExport_turnWidePageCheckBox {
+            get {
+                return ResourceManager.GetString("PrintAndExport_turnWidePageCheckBox", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The map view shows changes of the presentation that are not saved. Save them before you save a preset..
         /// </summary>
         public static string PrintAndExport_unsavedPresentation {
             get {

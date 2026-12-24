@@ -694,41 +694,41 @@ Paina OK ja yritä etsiä karttatiedoston kopio tietokoneeltasi.</value>
   <data name="RestorePresetQuestion" xml:space="preserve">
     <value>Palautetaanko esiasetus sellaiseksi, jollaisena se on ohjelmassa?</value>
   </data>
-  <data name="NewEndProductName" xml:space="preserve">
-    <value>Uusi lopputuote</value>
+  <data name="NewPresentationName" xml:space="preserve">
+    <value>Uusi esitystapa</value>
   </data>
-  <data name="DeleteEndProductQuestion" xml:space="preserve">
-    <value>Poistetaanko lopputuote "{0}"?</value>
+  <data name="DeletePresentationQuestion" xml:space="preserve">
+    <value>Poistetaanko esitystapa "{0}"?</value>
   </data>
-  <data name="RestoreEndProductQuestion" xml:space="preserve">
-    <value>Palautetaanko lopputuote sellaiseksi, jollaisena se on ohjelmassa?</value>
+  <data name="RestorePresentationQuestion" xml:space="preserve">
+    <value>Palautetaanko esitystapa sellaiseksi, jollaisena se on ohjelmassa?</value>
   </data>
-  <data name="SaveEndProductQuestion" xml:space="preserve">
-    <value>Tallennetaanko lopputuotteen muutokset?</value>
+  <data name="SavePresentationQuestion" xml:space="preserve">
+    <value>Tallennetaanko esitystavan muutokset?</value>
   </data>
   <data name="TiffHasOtherResolution" xml:space="preserve">
     <value>Tulostusjono ottaa TIFFin, jossa on {3} × {4} näytettä tuumalle, ja kohdelaitteella {0} niitä on {1} × {2}.</value>
   </data>
-  <data name="RouteTakesNoReducedEndProduct" xml:space="preserve">
-    <value>Ei ota lopputuotetta, jonka NotPurplePen rasteroi.</value>
+  <data name="RouteTakesNoReducedPresentation" xml:space="preserve">
+    <value>Ei ota esitystapaa, jonka NotPurplePen rasteroi.</value>
   </data>
-  <data name="RouteTakesOnlyReducedEndProduct" xml:space="preserve">
-    <value>Ottaa vain lopputuotteen, jonka NotPurplePen rasteroi.</value>
+  <data name="RouteTakesOnlyReducedPresentation" xml:space="preserve">
+    <value>Ottaa vain esitystavan, jonka NotPurplePen rasteroi.</value>
   </data>
   <data name="RouteTakesNoSpotColors" xml:space="preserve">
     <value>Ei ota vielä spottivärejä.</value>
   </data>
   <data name="MapColorsAreNotIdentified" xml:space="preserve">
-    <value>Tunnistamattomia karttavärejä: {0}. IOF-väreillä tehty lopputuote tarvitsee vastauksen jokaisesta.</value>
+    <value>Tunnistamattomia karttavärejä: {0}. Esitystapa, jossa on IOF-värit, tarvitsee vastauksen jokaisesta.</value>
   </data>
   <data name="DestinationIsMissing" xml:space="preserve">
     <value>Tässä versiossa ei ole kohdetta "{0}".</value>
   </data>
-  <data name="EndProductIsMissing" xml:space="preserve">
-    <value>Lopputuotetta "{0}" ei ole.</value>
+  <data name="PresentationIsMissing" xml:space="preserve">
+    <value>Esitystapaa "{0}" ei ole.</value>
   </data>
-  <data name="EndProductIsInPresets" xml:space="preserve">
-    <value>Lopputuotetta "{0}" ei voi poistaa, koska nämä tulostuksen ja viennin esiasetukset käyttävät sitä: {1}.</value>
+  <data name="PresentationIsInPresets" xml:space="preserve">
+    <value>Esitystapaa "{0}" ei voi poistaa, koska nämä tulostuksen ja viennin esiasetukset käyttävät sitä: {1}.</value>
   </data>
   <data name="PublishingPresetName" xml:space="preserve">
     <value>Julkaisu</value>

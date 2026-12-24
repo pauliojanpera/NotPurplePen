@@ -99,7 +99,7 @@ namespace PurplePen
             // Create a file for each course part or variation (or both)
             foreach (CourseDesignator designator in
                      QueryEvent.EnumerateCourseDesignators(eventDB, bitmapCreationSettings.CourseIds,
-                                                           bitmapCreationSettings.VariationChoicesPerCourse, !bitmapCreationSettings.Presentation.HasMapExchangesOnOneMap)) {
+                                                           bitmapCreationSettings.VariationChoicesPerCourse, !bitmapCreationSettings.PageChoices.HasMapExchangesOnOneMap)) {
                 fileList.Add(new Pair<string, CourseDesignator>(CreateOutputFileName(designator), designator));
             }
 
@@ -171,12 +171,13 @@ namespace PurplePen
             CoordinateMapper coordinateMapper = bitmapCreationSettings.WorldFile ? currentMapDisplay.CoordinateMapper : null;
 
             ExportBitmap exportBitmap = new ExportBitmap(currentMapDisplay);
+            bool isTurned = bitmapCreationSettings.PageChoices.IsTurned(mapRectangle);
             if (bitmapCreationSettings.ExportedBitmapKind == BitmapCreationSettings.BitmapKind.Tiff) {
-                exportBitmap.CreateSeparatedTiff(fileName, mapRectangle, bitmapCreationSettings.TargetDevice, coordinateMapper, courseView.ScaleRatio);
+                exportBitmap.CreateSeparatedTiff(fileName, mapRectangle, bitmapCreationSettings.TargetDevice, coordinateMapper, courseView.ScaleRatio, isTurned);
             }
             else {
                 exportBitmap.CreateBitmap(fileName, mapRectangle, GetImageFormat(), bitmapCreationSettings.Dpi, coordinateMapper, courseView.ScaleRatio,
-                                          bitmapCreationSettings.Quality);
+                                          bitmapCreationSettings.Quality, isTurned);
             }
         }
     }

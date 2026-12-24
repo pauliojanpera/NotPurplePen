@@ -5,8 +5,8 @@ namespace PurplePen
     using PurplePen.Graphics2D;
     using PurplePen.MapModel;
 
-    // The inks of an end product whose map colors are IOF colors. An IOF color, of a map or of a course, has its shade from the shade
-    // table of the end product, whatever the numbers of the map are, and an own color has the shade that the user has given it. The
+    // The inks of a presentation whose map colors are IOF colors. An IOF color, of a map or of a course, has its shade from the shade
+    // table of the presentation, whatever the numbers of the map are, and an own color has the shade that the user has given it. The
     // other palette colors have their own numbers.
     public sealed class InksOfShades : IInkSource
     {
@@ -14,7 +14,7 @@ namespace PurplePen
         private readonly MapColorAnswers answers;
         private readonly ShadeTable shadeTable;
 
-        // presentation: the end product.
+        // presentation: the presentation.
         // answers: the answers of the event for the palette colors of its maps.
         public InksOfShades(MapPresentation presentation, MapColorAnswers answers)
         {

@@ -366,20 +366,20 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// A request of a route that cannot draw its end product has only that obstacle, whatever the request lacks beside it, and fails with it.
+        /// A request of a route that cannot draw its presentation has only that obstacle, whatever the request lacks beside it, and fails with it.
         /// The TIFF has the dots that NotPurplePen makes, and the others do not. An SVG has no spot colorants yet.
         /// </summary>
         /// <param name="route">The route.</param>
-        /// <param name="endProduct">The identifier of the end product.</param>
+        /// <param name="presentationId">The identifier of the presentation.</param>
         [Test]
-        public async Task RouteTellsWhyItCannotDrawAnEndProduct([Values("system-raster", "pdf-file", "svg-file", "image-file", "separated-tiff-file")] string route,
-                                                                [Values("display", "plate-printing", "screened-laser-printing", "published-image", "published-pdf")] string endProduct)
+        public async Task RouteTellsWhyItCannotDrawAPresentation([Values("system-raster", "pdf-file", "svg-file", "image-file", "separated-tiff-file")] string route,
+                                                                 [Values("display", "plate-printing", "process-tones", "screened-laser-printing")] string presentationId)
         {
-            string? obstacle = (route == "separated-tiff-file") ? (endProduct == "screened-laser-printing") ? null : MiscText.RouteTakesOnlyReducedEndProduct
-                                                                : (endProduct == "screened-laser-printing") ? MiscText.RouteTakesNoReducedEndProduct
-                                                                : (route == "svg-file" && endProduct is "plate-printing" or "published-image") ? MiscText.RouteTakesNoSpotColors : null;
+            string? obstacle = (route == "separated-tiff-file") ? (presentationId == "screened-laser-printing") ? null : MiscText.RouteTakesOnlyReducedPresentation
+                                                                : (presentationId == "screened-laser-printing") ? MiscText.RouteTakesNoReducedPresentation
+                                                                : (route == "svg-file" && presentationId == "plate-printing") ? MiscText.RouteTakesNoSpotColors : null;
             PrintRoute printRoute = runner.FindRoutes(PrintContent.Courses).Single(candidate => candidate.Id == route);
-            PrintAndExportRequest request = CreateRequest(printRoute, OpenEvent.Presentations.All.Single(presentation => presentation.Id == endProduct));
+            PrintAndExportRequest request = CreateRequest(printRoute, OpenEvent.Presentations.All.Single(presentation => presentation.Id == presentationId));
             Assert.That(printRoute.Template.DescribeObstacle(request.Presentation), Is.EqualTo(obstacle));
 
             request.Courses = CourseSelection.Of(controller.GetEventDB(), Array.Empty<Id<Course>>());
@@ -389,19 +389,19 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// An end product in IOF colors needs the answer of the user for each palette color of the map: each route stops without one, tells how
-        /// many are missing, and runs after the user has given them. An end product without the base map, or with the own numbers of the map,
-        /// also when the brown lines have a depth reduction method of their own, and a route that draws no end product need none.
+        /// A presentation in IOF colors needs the answer of the user for each palette color of the map: each route stops without one, tells how
+        /// many are missing, and runs after the user has given them. A presentation without the base map, or with the own numbers of the map,
+        /// also when the brown lines have a depth reduction method of their own, and a route that draws no presentation need none.
         /// </summary>
         /// <param name="route">The route.</param>
         [Test]
-        public async Task EndProductInIofColorsNeedsTheAnswerOfEachMapColor([Values("system-raster", "pdf-file", "svg-file", "image-file", "separated-tiff-file")] string route)
+        public async Task PresentationInIofColorsNeedsTheAnswerOfEachMapColor([Values("system-raster", "pdf-file", "svg-file", "image-file", "separated-tiff-file")] string route)
         {
             PrintRoute printRoute = runner.FindRoutes(PrintContent.Courses).Single(candidate => candidate.Id == route);
             MapPresentation withMethodOfBrownLines = MapPresentation.ScreenedLaserPrinting with {
                 DepthReductionMethods = new DepthReductionMethods(null, null, new Dictionary<IofColorUse, DepthReductionMethod> { { new IofColorUse(IofColor.FromName("Brown 100%"), InkUse.Lines), ThresholdMethod.AmScreen("Fine", 200, 45, SpotFunction.Euclidean) } })
             };
-            MapPresentation inNumbers = (route == "separated-tiff-file") ? withMethodOfBrownLines : MapPresentation.PublishedPdf, inIofColors = inNumbers with { MapColors = PresentationMapColors.IofColors };
+            MapPresentation inNumbers = (route == "separated-tiff-file") ? withMethodOfBrownLines : MapPresentation.ProcessTones, inIofColors = inNumbers with { MapColors = PresentationMapColors.IofColors };
             PrintAndExportRequest request = CreateRequest(printRoute, inIofColors);
             request.CanOverwriteFiles = true;
             KeyValuePair<PaletteColorKey, MapColorAnswer>[] answers = controller.GetMapColorsToIdentify().Select(color => KeyValuePair.Create(color.Key, color.Suggestion?.Answer ?? MapColorAnswer.OwnColor)).ToArray();
@@ -423,9 +423,9 @@ namespace PurplePenViewModels.Tests
             Assert.That((await runner.RunAsync(request)).Status, Is.EqualTo(PrintAndExportStatus.Completed));
         }
 
-        /// <summary>A request of a route that draws an end product fails without one.</summary>
+        /// <summary>A request of a route that draws a presentation fails without one.</summary>
         [Test]
-        public async Task RequestWithoutItsEndProductFails()
+        public async Task RequestWithoutItsPresentationFails()
         {
             PrintAndExportRequest request = CreateRequest(PrintContent.Courses, PrintFormat.Pdf);
             request.Presentation = null;
@@ -459,7 +459,7 @@ namespace PurplePenViewModels.Tests
             PrintAndExportRequest request = CreateRequest(PrintContent.Courses);
             Assert.That(DescribeFindings(request), Is.EqualTo(new[] { "note: " + string.Format(MiscText.PrintAreaIsCropped, "Course 1") }));
 
-            request.Presentation = MapPresentation.PublishedPdf with { CropsLargePrintArea = false };
+            request.RouteSettings = new RouteSettings { CropsLargePrintArea = false };
             Assert.That(DescribeFindings(request), Is.Empty);
             controller.Undo();
         }
@@ -498,19 +498,19 @@ namespace PurplePenViewModels.Tests
             runner = new PrintAndExportRunner(controller, new SymbolDB(Util.GetFileInAppDirectory("symbols.xml")), printing);
         }
 
-        // Creates a request of the course Course 1 with the default settings of its route, and with an end product that the route can draw.
+        // Creates a request of the course Course 1 with the default settings of its route, and with a presentation that the route can draw.
         // content: the content.
         // format: the format of the files, or null for the printer.
         private PrintAndExportRequest CreateRequest(PrintContent content, PrintFormat? format = null)
         {
             PrintRoute route = runner.FindRoutes(content).First(candidate =>
                 format == null ? candidate.Destination.Kind == PrintDestinationKind.Printer : candidate.Destination == PrintDestination.OfFiles(format.Value));
-            return CreateRequest(route, (format == PrintFormat.SeparatedTiff) ? MapPresentation.ScreenedLaserPrinting : MapPresentation.PublishedPdf);
+            return CreateRequest(route, (format == PrintFormat.SeparatedTiff) ? MapPresentation.ScreenedLaserPrinting : MapPresentation.ProcessTones);
         }
 
         // Creates a request of the course Course 1 with the default settings of a route.
         // route: the route.
-        // presentation: the end product, which a route that draws none leaves out.
+        // presentation: the presentation, which a route that draws none leaves out.
         private PrintAndExportRequest CreateRequest(PrintRoute route, MapPresentation presentation)
         {
             return new PrintAndExportRequest {

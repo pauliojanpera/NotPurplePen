@@ -1,6 +1,6 @@
-// EndProductMenuTests.cs
+// PresentationMenuTests.cs
 //
-// Tests the submenu End Product of the View menu.
+// Tests the submenu Presentation of the View menu.
 
 using System.Drawing;
 using System.IO;
@@ -14,15 +14,15 @@ using PurplePen.ViewModels;
 namespace PurplePenViewModels.Tests
 {
     /// <summary>
-    /// Tests that the submenu has the end products, that the map view shows the one that the user selects, also at the next start,
-    /// and that the bits of an end product whose dots NotPurplePen makes follow the event and the target device. The view model of
+    /// Tests that the submenu has the presentations, that the map view shows the one that the user selects, also at the next start,
+    /// and that the bits of a presentation whose dots NotPurplePen makes follow the event and the target device. The view model of
     /// the main window drives a controller on an event without a map, and the tests update the view model as the application does
     /// when it is idle.
     /// </summary>
     [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
-    public class EndProductMenuTests
+    public class PresentationMenuTests
     {
-        private static readonly MapPresentation eveningMap = MapPresentation.PublishedPdf with { Id = null, Name = "Evening map", HasBaseMap = false };
+        private static readonly MapPresentation eveningMap = MapPresentation.ProcessTones with { Id = null, Name = "Evening map", HasBaseMap = false };
 
         private UserSettingsOfTest settings = null!;
         private StandInDialogService dialogs = null!;
@@ -36,7 +36,7 @@ namespace PurplePenViewModels.Tests
             settings = new UserSettingsOfTest();
             dialogs = new StandInDialogService();
             Services.RegisterServiceProvider(new StandInServices(dialogs));
-            await StartAsync(isLandscape: false);
+            await StartAsync();
         }
 
         /// <summary>Puts the user settings of the other tests back.</summary>
@@ -48,17 +48,17 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The first start shows the display. A selected end product is shown and is the only one that is checked, and the next start
+        /// The first start shows the display. A selected presentation is shown and is the only one that is checked, and the next start
         /// shows it.
         /// </summary>
         [Test]
-        public async Task MapViewShowsTheSelectedEndProductAlsoAtTheNextStart()
+        public async Task MapViewShowsTheSelectedPresentationAlsoAtTheNextStart()
         {
             MapPresentation[] ofTheApplication = {
-                MapPresentation.Display, MapPresentation.PlatePrinting, MapPresentation.ScreenedLaserPrinting, MapPresentation.PublishedImage, MapPresentation.PublishedPdf
+                MapPresentation.Display, MapPresentation.PlatePrinting, MapPresentation.ProcessTones, MapPresentation.ScreenedLaserPrinting
             };
-            Assert.That(viewModel.EndProducts.Select(item => item.Presentation), Is.EqualTo(ofTheApplication));
-            Assert.That(viewModel.EndProducts.Select(item => item.Name.Key), Is.EqualTo(ofTheApplication.Select(presentation => "EndProduct_" + presentation.Id)));
+            Assert.That(viewModel.PresentationItems.Select(item => item.Presentation), Is.EqualTo(ofTheApplication));
+            Assert.That(viewModel.PresentationItems.Select(item => item.Name.Key), Is.EqualTo(ofTheApplication.Select(presentation => "Presentation_" + presentation.Id)));
             AssertShown(MapPresentation.Display);
 
             MapPresentations presentations = MapPresentations.ReadFrom(UserSettings.Current);
@@ -66,11 +66,11 @@ namespace PurplePenViewModels.Tests
             presentations.WriteTo(UserSettings.Current);
             await RestartAsync();
             AssertShown(MapPresentation.Display);
-            Assert.That(viewModel.EndProducts.Select(item => item.Presentation), Is.EqualTo(ofTheApplication.Append(eveningMap)));
-            Assert.That(viewModel.EndProducts.Last().Name, Is.EqualTo(TextReference.Literal("Evening map")));
+            Assert.That(viewModel.PresentationItems.Select(item => item.Presentation), Is.EqualTo(ofTheApplication.Append(eveningMap)));
+            Assert.That(viewModel.PresentationItems.Last().Name, Is.EqualTo(TextReference.Literal("Evening map")));
 
-            foreach (MapPresentation presentation in viewModel.EndProducts.Select(item => item.Presentation).ToArray()) {
-                viewModel.EndProducts.Single(item => item.Presentation == presentation).SelectCommand.Execute(presentation);
+            foreach (MapPresentation presentation in viewModel.PresentationItems.Select(item => item.Presentation).ToArray()) {
+                viewModel.PresentationItems.Single(item => item.Presentation == presentation).SelectCommand.Execute(presentation);
                 AssertShown(presentation);
                 await RestartAsync();
                 AssertShown(presentation);
@@ -79,17 +79,17 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>The intensity and the quality of the map do not apply to bits, and the control descriptions can be added only when the map shows them.</summary>
         [Test]
-        public void EndProductTakesCommandsAway()
+        public void PresentationTakesCommandsAway()
         {
-            foreach (EndProductItem item in viewModel.EndProducts.ToArray()) {
+            foreach (PresentationItem item in viewModel.PresentationItems.ToArray()) {
                 Select(item.Presentation);
                 Assert.That(viewModel.IsMapScreened, Is.EqualTo(item.Presentation == MapPresentation.ScreenedLaserPrinting), item.Presentation.Id);
                 Assert.That(viewModel.AddDescriptionsCommand.CanExecute(null), Is.True, item.Presentation.Id);
             }
 
-            Select(MapPresentation.PublishedPdf with { HasControlDescriptions = false });
+            Select(MapPresentation.ProcessTones with { HasControlDescriptions = false });
             Assert.That(viewModel.AddDescriptionsCommand.CanExecute(null), Is.False);
-            Select(MapPresentation.PublishedPdf);
+            Select(MapPresentation.ProcessTones);
             Assert.That(viewModel.AddDescriptionsCommand.CanExecute(null), Is.True);
         }
 
@@ -105,30 +105,16 @@ namespace PurplePenViewModels.Tests
             Select(MapPresentation.ScreenedLaserPrinting);
             RectangleF page = controller.GetCurrentPrintAreaRectangle(PrintAreaKind.OnePart);
             Assert.That(page.Width, Is.EqualTo(827 * 0.254F * 10000 / 15000).Within(0.01));
-            Assert.That(ShownBits, Is.EqualTo(new ScreenedView(device, page, 10000F / 15000F, false)));
+            Assert.That(ShownBits, Is.EqualTo(new ScreenedView(device, page, 10000F / 15000F)));
 
             controller.ChangeAllControlsProperties(5000, DescriptionKind.Symbols);
             viewModel.UpdateStateOnIdle();
             RectangleF changedPage = controller.GetCurrentPrintAreaRectangle(PrintAreaKind.OnePart);
             Assert.That(changedPage.Width, Is.EqualTo(page.Width / 2).Within(0.01));
-            Assert.That(ShownBits, Is.EqualTo(new ScreenedView(device, changedPage, 5000F / 15000F, false)));
+            Assert.That(ShownBits, Is.EqualTo(new ScreenedView(device, changedPage, 5000F / 15000F)));
 
             Select(MapPresentation.PlatePrinting);
             Assert.That(ShownBits, Is.Null);
-        }
-
-        /// <summary>The bits are those of a page that is turned to portrait when the end product turns a wide page and the page is wide.</summary>
-        /// <param name="isLandscape">Whether the page is wide.</param>
-        [Test]
-        public async Task ScreenedViewHasTheBitsOfATurnedPage([Values] bool isLandscape)
-        {
-            controller.Dispose();
-            await StartAsync(isLandscape);
-            foreach (bool turnsWidePage in new[] { false, true }) {
-                Select(MapPresentation.ScreenedLaserPrinting with { TurnsWidePage = turnsWidePage });
-                Assert.That(ShownBits!.Page.Width > ShownBits.Page.Height, Is.EqualTo(isLandscape));
-                Assert.That(ShownBits.IsTurned, Is.EqualTo(turnsWidePage && isLandscape));
-            }
         }
 
         /// <summary>
@@ -161,13 +147,12 @@ namespace PurplePenViewModels.Tests
         private ScreenedView? ShownBits => viewModel.MapDisplay!.Drawing.ScreenedView;
 
         // Start the application on a new event without a map.
-        // isLandscape: whether the page of the event is wide.
-        private async Task StartAsync(bool isLandscape)
+        private async Task StartAsync()
         {
             viewModel = new MainWindowViewModel();
             controller = new Controller(viewModel);
             Assert.That(await controller.InitialNewEvent(new Controller.CreateEventInfo {
-                title = "End products",
+                title = "Presentations",
                 eventFileName = Path.Combine(settings.Folder, "event.ppen"),
                 mapType = MapType.None,
                 scale = 15000,
@@ -176,7 +161,7 @@ namespace PurplePenViewModels.Tests
                 descriptionStandard = "2018",
                 mapStandard = "2017",
                 blend = PurpleColorBlend.Blend,
-                printArea = new PrintArea { autoPrintArea = true, restrictToPageSize = true, pageWidth = 827, pageHeight = 1169, pageLandscape = isLandscape },
+                printArea = new PrintArea { autoPrintArea = true, restrictToPageSize = true, pageWidth = 827, pageHeight = 1169 },
             }), Is.True);
             viewModel.UpdateStateOnIdle();
         }
@@ -187,25 +172,25 @@ namespace PurplePenViewModels.Tests
             UserSettings.Current.Save();
             controller.Dispose();
             settings.Read();
-            await StartAsync(isLandscape: false);
+            await StartAsync();
         }
 
-        // Select an end product in the submenu.
+        // Select a presentation in the submenu.
         private void Select(MapPresentation presentation)
         {
-            viewModel.SelectEndProductCommand.Execute(presentation);
+            viewModel.SelectPresentationCommand.Execute(presentation);
             viewModel.UpdateStateOnIdle();
         }
 
-        // Check that the map view shows an end product, and that its item is the only one that is checked, after an update. A click
+        // Check that the map view shows a presentation, and that its item is the only one that is checked, after an update. A click
         // changes the check mark of its item itself, which the update sets right.
         private void AssertShown(MapPresentation presentation)
         {
-            foreach (EndProductItem item in viewModel.EndProducts)
+            foreach (PresentationItem item in viewModel.PresentationItems)
                 item.IsSelected = !item.IsSelected;
             viewModel.UpdateStateOnIdle();
             Assert.That(viewModel.MapDisplay!.Drawing.Presentation, Is.EqualTo(presentation));
-            Assert.That(viewModel.EndProducts.Where(item => item.IsSelected).Select(item => item.Presentation), Is.EqualTo(new[] { presentation }));
+            Assert.That(viewModel.PresentationItems.Where(item => item.IsSelected).Select(item => item.Presentation), Is.EqualTo(new[] { presentation }));
         }
     }
 }

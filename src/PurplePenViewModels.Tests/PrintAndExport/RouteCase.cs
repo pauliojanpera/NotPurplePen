@@ -14,7 +14,7 @@ using PurplePen.ViewModels;
 namespace PurplePenViewModels.Tests
 {
     /// <summary>
-    /// A route, with an end product that it draws, the choices that a test makes in the dialog, the settings that the class of the
+    /// A route, with a presentation that it draws, the choices that a test makes in the dialog, the settings that the class of the
     /// route gets with these choices and without them, and the files that it writes with them.
     /// </summary>
     public sealed class RouteCase
@@ -34,7 +34,7 @@ namespace PurplePenViewModels.Tests
             PunchCards("system-raster", PrintAndExportStart.PrintPunchCards, printUsingPdf: true),
             PunchCards("pdf-file", PrintAndExportStart.PunchCardPdf, printUsingPdf: true, "chosen.pdf"),
 
-            new RouteCase("pdf-file", PrintAndExportStart.CoursePdf, MapPresentation.PublishedPdf, "p-Exchg-1.pdf", "p-Exchg-2.pdf") {
+            new RouteCase("pdf-file", PrintAndExportStart.CoursePdf, MapPresentation.ProcessTones, "p-Exchg-1.pdf", "p-Exchg-2.pdf") {
                 CreateSettings = (openEvent, isChosen) => new CoursePdfSettings {
                     FileCreation = isChosen ? CoursePdfSettings.PdfFileCreation.FilePerCoursePart : CoursePdfSettings.PdfFileCreation.FilePerCourse, WriteMapContent = !isChosen,
                 },
@@ -61,7 +61,7 @@ namespace PurplePenViewModels.Tests
                 },
             },
 
-            new RouteCase("image-file", PrintAndExportStart.CourseImages, MapPresentation.PublishedImage, "GRC - Exchg-1.jgw", "GRC - Exchg-1.jpg", "GRC - Exchg-2.jgw", "GRC - Exchg-2.jpg") {
+            new RouteCase("image-file", PrintAndExportStart.CourseImages, MapPresentation.PlatePrinting, "GRC - Exchg-1.jgw", "GRC - Exchg-1.jpg", "GRC - Exchg-2.jgw", "GRC - Exchg-2.jpg") {
                 CreateSettings = (openEvent, isChosen) => new BitmapCreationSettings {
                     ExportedBitmapKind = isChosen ? BitmapCreationSettings.BitmapKind.Jpeg : BitmapCreationSettings.BitmapKind.Png, Dpi = isChosen ? 40 : 200, Quality = isChosen ? 60 : 80,
                     WorldFile = isChosen, PrefixIsEventFileName = isChosen,
@@ -123,7 +123,7 @@ namespace PurplePenViewModels.Tests
         /// <summary>Whether the platform takes the pages as a PDF.</summary>
         public bool PrintUsingPdf { get; private init; } = true;
 
-        /// <summary>The end product that the map view shows, which the route can draw when it draws one.</summary>
+        /// <summary>The presentation that the map view shows, which the route can draw when it draws one.</summary>
         public MapPresentation Presentation { get; }
 
         /// <summary>The names of the files of the course with a map exchange, or none for the printer.</summary>
@@ -139,7 +139,7 @@ namespace PurplePenViewModels.Tests
         private Action<PrintAndExportDialogViewModel> Choose { get; init; } = null!;
 
         /// <summary>
-        /// Shows the end product in the map view, opens the dialog, and makes the choices.
+        /// Shows the presentation in the map view, opens the dialog, and makes the choices.
         /// </summary>
         /// <param name="openEvent">The event.</param>
         /// <param name="choices">The choices, or null when the user changes nothing.</param>
@@ -158,6 +158,12 @@ namespace PurplePenViewModels.Tests
         {
             Choose(dialog);
             SelectCoursesAndFileName(dialog, choices);
+            if (dialog.ContentTab.HasMapExchangeChoice)
+                dialog.ContentTab.HasMapExchangesOnOneMap = choices.HasMapExchangesOnOneMap;
+            if (dialog.PageTab.HasPrintAreaChoice)
+                dialog.PageTab.PrintAreaIndex = 1;
+            if (dialog.PageTab.HasTurnChoice)
+                dialog.PageTab.TurnsWidePage = true;
             if (dialog.FilesTab.HasPrefixChoice)
                 dialog.FilesTab.FileNamePrefix = FileNamePrefix;
             if (HasPaper)
@@ -195,6 +201,7 @@ namespace PurplePenViewModels.Tests
                 ("AllCourses", !isChosen),
                 ("VariationChoicesPerCourse", choices?.Variations ?? new Dictionary<Id<Course>, VariationChoices>()),
                 ("Presentation", Presentation),
+                ("PageChoices", new CoursePageChoices { HasMapExchangesOnOneMap = choices?.HasMapExchangesOnOneMap == true, CropsLargePrintArea = !isChosen || Route is "image-file" or "separated-tiff-file", TurnsWidePage = isChosen }),
                 ("outputDirectory", choices?.Folder ?? openEvent.Folder),
                 ("filePrefix", isChosen ? FileNamePrefix : ""),
             })
@@ -292,6 +299,9 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>The courses, where None is all the controls.</summary>
         public Id<Course>[] CourseIds { get; }
+
+        /// <summary>Whether the parts of a course with map exchanges are on one map.</summary>
+        public bool HasMapExchangesOnOneMap { get; init; }
 
         /// <summary>The variations of the courses.</summary>
         public Dictionary<Id<Course>, VariationChoices> Variations { get; }

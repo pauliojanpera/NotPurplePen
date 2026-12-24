@@ -13,7 +13,7 @@ using PurplePen.ViewModels;
 namespace PurplePenViewModels.Tests
 {
     /// <summary>
-    /// Opens the dialog for each route, with an end product of the route in the map view, and makes the choices of the user.
+    /// Opens the dialog for each route, with a presentation of the route in the map view, and makes the choices of the user.
     /// </summary>
     [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
     public class PrintAndExportRouteTests
@@ -51,15 +51,15 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The class of the route gets the choices of the user, and its defaults when the user changes nothing. A route that draws an end
-        /// product gets the one that the map view shows.
+        /// The class of the route gets the choices of the user, and its defaults when the user changes nothing. A route that draws a
+        /// presentation gets the one that the map view shows.
         /// </summary>
         /// <param name="route">The route.</param>
         /// <param name="isChosen">Whether the user makes choices.</param>
         [Test]
         public void RouteGetsTheChoicesOfTheUser([ValueSource(typeof(RouteCase), nameof(RouteCase.All))] RouteCase route, [Values] bool isChosen)
         {
-            DialogChoices? choices = isChosen ? new DialogChoices(openEvent, "files", Id<Course>.None, openEvent.FindCourse("Course 1"), openEvent.FindCourse("Relay")) : null;
+            DialogChoices? choices = isChosen ? new DialogChoices(openEvent, "files", Id<Course>.None, openEvent.FindCourse("Course 1"), openEvent.FindCourse("Relay")) { HasMapExchangesOnOneMap = true } : null;
             PrintAndExportRequest request = route.OpenDialog(openEvent, choices).CreateRequest();
 
             Assert.That((request.Route, request.Presentation), Is.EqualTo((route.Route, RouteTemplate.All.First(template => template.Id == route.Route && template.Content == request.Content).DrawsPresentation ? route.Presentation : null)));

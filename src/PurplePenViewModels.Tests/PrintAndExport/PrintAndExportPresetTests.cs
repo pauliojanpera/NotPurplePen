@@ -73,7 +73,7 @@ namespace PurplePenViewModels.Tests
         public void SettingsFileHasIdentifiers()
         {
             SaveAndRestart(CreatePreset("Web", CreateUse("image-file", new RouteSettings { ImageFormat = BitmapCreationSettings.BitmapKind.Png, Folder = OutputFolder.MapFile })));
-            JsonNode output = UserSettings.Current.EndProductPresets[0]!["Outputs"]![0]!;
+            JsonNode output = UserSettings.Current.PresentationPresets[0]!["Outputs"]![0]!;
             Assert.That(output["Content"]!.GetValue<string>(), Is.EqualTo("courses"));
             Assert.That(output["Destination"]!.GetValue<string>(), Is.EqualTo("file:image"));
             Assert.That(output["Route"]!.GetValue<string>(), Is.EqualTo("image-file"));
@@ -95,11 +95,11 @@ namespace PurplePenViewModels.Tests
         {
             PrintAndExportPreset readable = CreatePreset("Readable", CreateUse("pdf-file"));
             SaveAndRestart(readable);
-            ((JsonArray)UserSettings.Current.EndProductPresets).Insert(0, JsonNode.Parse(unreadable));
+            ((JsonArray)UserSettings.Current.PresentationPresets).Insert(0, JsonNode.Parse(unreadable));
 
             PrintAndExportPresets presets = SaveAndRestart(CreatePreset("Later", CreateUse("svg-file")));
             Assert.That(presets.FindPresets(PrintContent.Courses).Select(preset => preset.Key), Is.EqualTo(new[] { "application:publish", "user:Readable", "user:Later" }));
-            Assert.That(JsonNode.DeepEquals(UserSettings.Current.EndProductPresets[0], JsonNode.Parse(unreadable)), Is.True);
+            Assert.That(JsonNode.DeepEquals(UserSettings.Current.PresentationPresets[0], JsonNode.Parse(unreadable)), Is.True);
         }
 
         /// <summary>A setting that another version wrote and this one does not know stays in the file while the user does not save that preset.</summary>
@@ -107,36 +107,37 @@ namespace PurplePenViewModels.Tests
         public void UnknownSettingStaysInTheSettings()
         {
             SaveAndRestart(CreatePreset("Newer", CreateUse("pdf-file")));
-            UserSettings.Current.EndProductPresets[0]!["Outputs"]![0]!["Settings"]!["Rendering"] = "plate";
+            UserSettings.Current.PresentationPresets[0]!["Outputs"]![0]!["Settings"]!["Rendering"] = "plate";
             SaveAndRestart(CreatePreset("Later", CreateUse("svg-file")));
-            Assert.That(UserSettings.Current.EndProductPresets[0]!["Outputs"]![0]!["Settings"]!["Rendering"]!.GetValue<string>(), Is.EqualTo("plate"));
+            Assert.That(UserSettings.Current.PresentationPresets[0]!["Outputs"]![0]!["Settings"]!["Rendering"]!.GetValue<string>(), Is.EqualTo("plate"));
         }
 
-        /// <summary>The preset that publishes the courses goes to the folder Print/System beside the folder of the event, and each of its outputs has an end product of the application.</summary>
+        /// <summary>The preset that publishes the courses goes to the folder Print/System beside the folder of the event, and each of its outputs has a presentation of the application.</summary>
         [Test]
         public void PublishingIsThePresetOfTheApplication()
         {
             PrintAndExportPreset publishing = OpenEvent.Presets.FindPresets(PrintContent.Courses).Single();
             Assert.That((publishing.Key, publishing.DisplayName, publishing.HasAllControls), Is.EqualTo(("application:publish", MiscText.PublishingPresetName, true)));
-            Assert.That(publishing.Outputs.Select(output => (output.Route, output.Presentation)), Is.EqualTo(new[] { ("image-file", "application:published-image"), ("pdf-file", "application:published-pdf") }));
+            Assert.That(publishing.Outputs.Select(output => (output.Route, output.Presentation)), Is.EqualTo(new[] { ("image-file", "application:plate-printing"), ("pdf-file", "application:process-tones") }));
+            Assert.That(publishing.Outputs.Select(output => output.Settings.TurnsWidePage), Is.EqualTo(new bool?[] { true, null }), "the images are turned to portrait");
             Assert.That(publishing.Outputs.Select(output => (output.Settings.Folder, output.Settings.Subfolder)), Is.All.EqualTo(((OutputFolder?)OutputFolder.EventFile, Path.Combine("..", "Print", "System"))));
-            Assert.That(runner.CreateRequests(publishing, SelectCourse("Course 1"), OpenEvent.Presentations).Select(request => request.Presentation), Is.EqualTo(new[] { MapPresentation.PublishedImage, MapPresentation.PublishedPdf }));
+            Assert.That(runner.CreateRequests(publishing, SelectCourse("Course 1"), OpenEvent.Presentations).Select(request => request.Presentation), Is.EqualTo(new[] { MapPresentation.PlatePrinting, MapPresentation.ProcessTones }));
         }
 
         /// <summary>
-        /// A preset cannot be made when its destination is not here, when its end product is not there any more, and when its route cannot draw
-        /// the end product as the user has changed it.
+        /// A preset cannot be made when its destination is not here, when its presentation is not there any more, and when its route cannot draw
+        /// the presentation as the user has changed it.
         /// </summary>
         [Test]
         public void ObstacleOfAPresetTellsWhyItCannotBeMade()
         {
             MapPresentation eveningMap = new MapPresentation { Name = "Evening map", Colorants = PresentationColorants.Cmyk };
             RouteUse use = CreateUse("pdf-file", presentation: eveningMap);
-            Assert.That(runner.DescribeObstacle(use, OpenEvent.Presentations), Is.EqualTo(string.Format(MiscText.EndProductIsMissing, "Evening map")));
+            Assert.That(runner.DescribeObstacle(use, OpenEvent.Presentations), Is.EqualTo(string.Format(MiscText.PresentationIsMissing, "Evening map")));
             OpenEvent.Save(eveningMap);
             Assert.That(runner.DescribeObstacle(use, OpenEvent.Presentations), Is.Null);
             OpenEvent.Save(eveningMap with { Rasterizer = PresentationRasterizer.NotPurplePen });
-            Assert.That(runner.DescribeObstacle(use, OpenEvent.Presentations), Is.EqualTo(MiscText.RouteTakesNoReducedEndProduct));
+            Assert.That(runner.DescribeObstacle(use, OpenEvent.Presentations), Is.EqualTo(MiscText.RouteTakesNoReducedPresentation));
             Assert.That(runner.DescribeObstacle(CreateUse("separated-tiff-file", presentation: eveningMap), OpenEvent.Presentations), Is.Null);
             Assert.That(runner.DescribeObstacle(CreateUse("gpx-file"), OpenEvent.Presentations), Is.Null);
             use.Destination = "queue:maps";
@@ -161,18 +162,18 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// A preset runs from the core: its outputs have the same courses, each has its end product as it is saved, and a file has the name that
+        /// A preset runs from the core: its outputs have the same courses, each has its presentation as it is saved, and a file has the name that
         /// the open event gives.
         /// </summary>
         [Test]
         public async Task PresetRunsWithTheCoursesOfTheEvent()
         {
-            RouteUse image = CreateUse("image-file", new RouteSettings { ImageResolution = 40, Subfolder = "web" }, presentation: MapPresentation.PublishedImage);
+            RouteUse image = CreateUse("image-file", new RouteSettings { ImageResolution = 40, Subfolder = "web" }, presentation: MapPresentation.PlatePrinting);
             PrintAndExportPreset preset = SaveAndRestart(CreatePreset("Race day", CreateUse("pdf-file", new RouteSettings { HasEventSubfolder = true }), image, CreateUse("iof-xml-file"))).FindPresets(PrintContent.Courses)[1];
-            MapPresentation withoutTheMap = MapPresentation.PublishedImage with { HasBaseMap = false };
+            MapPresentation withoutTheMap = MapPresentation.PlatePrinting with { HasBaseMap = false };
             OpenEvent.Save(withoutTheMap);
             IReadOnlyList<PrintAndExportRequest> requests = runner.CreateRequests(preset, SelectCourse("Course 1"), OpenEvent.Presentations);
-            Assert.That(requests.Select(request => request.Presentation), Is.EqualTo(new[] { MapPresentation.PublishedPdf, withoutTheMap, null }));
+            Assert.That(requests.Select(request => request.Presentation), Is.EqualTo(new[] { MapPresentation.ProcessTones, withoutTheMap, null }));
 
             IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(requests);
             Assert.That(results.Select(result => result.Error), Has.All.Null);
@@ -184,12 +185,12 @@ namespace PurplePenViewModels.Tests
         // Creates a use of a route.
         // route: the identifier of the route.
         // settings: the settings that are not the defaults of the route.
-        // presentation: the end product, or null for PublishedPdf, which a route that draws none leaves out.
+        // presentation: the presentation, or null for ProcessTones, which a route that draws none leaves out.
         private RouteUse CreateUse(string route, RouteSettings? settings = null, PrintContent content = PrintContent.Courses, MapPresentation? presentation = null)
         {
             PrintRoute printRoute = runner.FindRoutes(content).Single(candidate => candidate.Id == route);
             return RouteUse.Of(new PrintAndExportRequest {
-                Content = content, Presentation = printRoute.Template.DrawsPresentation ? presentation ?? MapPresentation.PublishedPdf : null,
+                Content = content, Presentation = printRoute.Template.DrawsPresentation ? presentation ?? MapPresentation.ProcessTones : null,
                 Destination = printRoute.Destination.Id, Route = route, RouteSettings = runner.CompleteSettings(printRoute, settings ?? new RouteSettings()),
             });
         }

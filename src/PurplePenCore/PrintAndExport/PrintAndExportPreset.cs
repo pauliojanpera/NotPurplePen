@@ -7,7 +7,7 @@ using System.Text.Json.Serialization;
 namespace PurplePen
 {
     // A preset of the print and export dialog: one or more outputs of a content, which the user repeats in one event after another.
-    // An output names its end product, and several can name the same one. The outputs of a run have the same courses. The courses
+    // An output names its presentation, and several can name the same one. The outputs of a run have the same courses. The courses
     // belong to an event, so a preset only tells whether all the controls are among them.
     public sealed class PrintAndExportPreset : ISavedItem
     {
@@ -65,10 +65,10 @@ namespace PurplePen
                 Id = PublishId,
                 HasAllControls = true,
                 Outputs = new[] {
-                    CreateOutput(MapPresentation.PublishedImage, PrintFormat.Image, "image-file", new RouteSettings {
-                        ImageFormat = BitmapCreationSettings.BitmapKind.Jpeg, ImageResolution = 600, ImageQuality = 95,
+                    CreateOutput(MapPresentation.PlatePrinting, PrintFormat.Image, "image-file", new RouteSettings {
+                        TurnsWidePage = true, ImageFormat = BitmapCreationSettings.BitmapKind.Jpeg, ImageResolution = 600, ImageQuality = 95,
                     }),
-                    CreateOutput(MapPresentation.PublishedPdf, PrintFormat.Pdf, "pdf-file", new RouteSettings {
+                    CreateOutput(MapPresentation.ProcessTones, PrintFormat.Pdf, "pdf-file", new RouteSettings {
                         FileDivision = CoursePdfSettings.PdfFileCreation.FilePerCourse, HasEventSubfolder = true,
                     }),
                 },

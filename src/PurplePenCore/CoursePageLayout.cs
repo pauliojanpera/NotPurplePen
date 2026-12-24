@@ -87,6 +87,26 @@ namespace PurplePen
         }
     }
 
+    // How the courses go onto the pages of a print or of files. The map view does not show it, so it is not in the presentation.
+    public sealed record CoursePageChoices
+    {
+        // Are the parts of a course with map exchanges on one map?
+        public bool HasMapExchangesOnOneMap { get; init; }
+
+        // Is a print area that is larger than the page cropped to it, or divided into pages?
+        public bool CropsLargePrintArea { get; init; } = true;
+
+        // Is a page that is wider than it is tall turned to portrait?
+        public bool TurnsWidePage { get; init; }
+
+        // Is a page turned a quarter turn clockwise to portrait?
+        // page: the page.
+        public bool IsTurned(RectangleF page)
+        {
+            return TurnsWidePage && page.Width > page.Height;
+        }
+    }
+
     // Class to layout the printing onto pages. Used for both printing and PDF creation.
     public class CoursePageLayout
     {
@@ -114,17 +134,16 @@ namespace PurplePen
         private SymbolDB symbolDB;
         private Controller controller;
         private CourseAppearance appearance;
-        private MapPresentation presentation;
+        private CoursePageChoices choices;
 
-        // presentation: the end product, which tells whether a large print area is cropped to one page, and whether a wide page is turned.
         public CoursePageLayout(EventDB eventDB, SymbolDB symbolDB, Controller controller,  
-                                CourseAppearance appearance, MapPresentation presentation)
+                                CourseAppearance appearance, CoursePageChoices choices)
         {
             this.eventDB = eventDB;
             this.symbolDB = symbolDB;
             this.controller = controller;
             this.appearance = appearance;
-            this.presentation = presentation;
+            this.choices = choices;
         }
 
         // Layout all the pages, return the total number of pages.
@@ -184,7 +203,7 @@ namespace PurplePen
                     page.description = description;
                     page.landscape = landscape;
                     page.paperSize = paperSize;
-                    page.isTurned = presentation.IsTurned(new RectangleF(new PointF(), page.UnturnedSize.SizeInInches));
+                    page.isTurned = choices.IsTurned(new RectangleF(new PointF(), page.UnturnedSize.SizeInInches));
                     page.mapRectangle = new RectangleF(horizontalLayout.startMap, verticalLayout.startMap, horizontalLayout.lengthMap, verticalLayout.lengthMap);
                     page.printRectangle = new RectangleF(horizontalLayout.startPage, verticalLayout.startPage, horizontalLayout.lengthPage, verticalLayout.lengthPage);
                     pageList.Add(page);
@@ -257,7 +276,7 @@ namespace PurplePen
             paperSize = new PrintingPaperSize("Custom", printArea.pageWidth, printArea.pageHeight);
             margins = printArea.pageMargins;
 
-            if (presentation.CropsLargePrintArea) {
+            if (choices.CropsLargePrintArea) {
                 // Crop the print area to a single page, portrait or landscape.
                 // Try to keep CourseObjects in view as much as possible.
                 CourseLayout layout = new CourseLayout();
