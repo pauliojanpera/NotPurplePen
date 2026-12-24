@@ -143,7 +143,7 @@ The map view of a presentation whose dots NotPurplePen makes, for example Screen
 
 The target device is a printer that takes samples of 1 bit. Its device profile is a file of its own, with the name, the resolution and the process colorants of the device, and belongs to the device and not to the map or the event. The settings give the target device ([The settings](#the-settings)). Without one, it is CMYK 1200 × 600, whose TIFFs the print queue of orienteering-tools takes.
 
-The view shows the samples and not the colorants on paper: the dots do not grow as they do on paper, so a tint is lighter than in print. The view always shows the page as it is on the map. When the export turns a wide page to portrait, the screens do not turn with the map, so the dots of the TIFF are then at other places of the map than those of the view. The submenu Colorants can hide process colorants, for example to show the dots of black alone, and the samples of the other colorants stay the same. The map intensity and the map quality do not apply to the screened view.
+The view shows the samples and not the colorants on paper: the dots do not grow as they do on paper, so a tint is lighter than in print. The view always shows the page as it is on the map. When the export turns a wide page to portrait, the samples and the screens of the target device do not turn with the map, so the TIFF then has other samples of the map than the view. The submenu Colorants can hide process colorants, for example to show the dots of black alone, and the samples of the other colorants stay the same. The map intensity and the map quality do not apply to the screened view.
 
 ## The print and export dialog
 
