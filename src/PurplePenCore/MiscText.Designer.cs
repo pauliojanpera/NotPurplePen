@@ -745,20 +745,20 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Delete the end product "{0}"?.
-        /// </summary>
-        public static string DeleteEndProductQuestion {
-            get {
-                return ResourceManager.GetString("DeleteEndProductQuestion", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Controls {0} are no longer used by any course. Do you want to delete these controls from the control collection?.
         /// </summary>
         public static string DeleteMultipleControlsFromControlsCollection {
             get {
                 return ResourceManager.GetString("DeleteMultipleControlsFromControlsCollection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete the presentation "{0}"?.
+        /// </summary>
+        public static string DeletePresentationQuestion {
+            get {
+                return ResourceManager.GetString("DeletePresentationQuestion", resourceCulture);
             }
         }
         
@@ -804,24 +804,6 @@ namespace PurplePen {
         public static string DuplicateCourseTitle {
             get {
                 return ResourceManager.GetString("DuplicateCourseTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The end product &quot;{0}&quot; cannot be deleted, because these presets of Print and Export use it: {1}..
-        /// </summary>
-        public static string EndProductIsInPresets {
-            get {
-                return ResourceManager.GetString("EndProductIsInPresets", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to There is no end product &quot;{0}&quot;..
-        /// </summary>
-        public static string EndProductIsMissing {
-            get {
-                return ResourceManager.GetString("EndProductIsMissing", resourceCulture);
             }
         }
         
@@ -1157,7 +1139,7 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Map colors that are not identified: {0}. An end product in IOF colors needs an answer for each one..
+        ///   Looks up a localized string similar to Map colors that are not identified: {0}. A presentation in IOF colors needs an answer for each one..
         /// </summary>
         public static string MapColorsAreNotIdentified {
             get {
@@ -1278,15 +1260,6 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to New End Product.
-        /// </summary>
-        public static string NewEndProductName {
-            get {
-                return ResourceManager.GetString("NewEndProductName", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Version {0} of Purple Pen is now available for download. (You are currently running version {1}.)
         ///
         ///Would you like to download and install the latest version?.
@@ -1294,6 +1267,15 @@ namespace PurplePen {
         public static string NewerVersionAvailable {
             get {
                 return ResourceManager.GetString("NewerVersionAvailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New Presentation.
+        /// </summary>
+        public static string NewPresentationName {
+            get {
+                return ResourceManager.GetString("NewPresentationName", resourceCulture);
             }
         }
         
@@ -1478,6 +1460,24 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The presentation &quot;{0}&quot; cannot be deleted, because these presets of Print and Export use it: {1}..
+        /// </summary>
+        public static string PresentationIsInPresets {
+            get {
+                return ResourceManager.GetString("PresentationIsInPresets", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There is no presentation &quot;{0}&quot;..
+        /// </summary>
+        public static string PresentationIsMissing {
+            get {
+                return ResourceManager.GetString("PresentationIsMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The print area is larger than the page, and the page shows a part of it: {0}..
         /// </summary>
         public static string PrintAreaIsCropped {
@@ -1568,11 +1568,11 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Make the end product again as the application has it?.
+        ///   Looks up a localized string similar to Make the presentation again as the application has it?.
         /// </summary>
-        public static string RestoreEndProductQuestion {
+        public static string RestorePresentationQuestion {
             get {
-                return ResourceManager.GetString("RestoreEndProductQuestion", resourceCulture);
+                return ResourceManager.GetString("RestorePresentationQuestion", resourceCulture);
             }
         }
         
@@ -1595,11 +1595,11 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Does not take an end product that NotPurplePen rasterizes..
+        ///   Looks up a localized string similar to Does not take a presentation that NotPurplePen rasterizes..
         /// </summary>
-        public static string RouteTakesNoReducedEndProduct {
+        public static string RouteTakesNoReducedPresentation {
             get {
-                return ResourceManager.GetString("RouteTakesNoReducedEndProduct", resourceCulture);
+                return ResourceManager.GetString("RouteTakesNoReducedPresentation", resourceCulture);
             }
         }
         
@@ -1613,11 +1613,11 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Takes only an end product that NotPurplePen rasterizes..
+        ///   Looks up a localized string similar to Takes only a presentation that NotPurplePen rasterizes..
         /// </summary>
-        public static string RouteTakesOnlyReducedEndProduct {
+        public static string RouteTakesOnlyReducedPresentation {
             get {
-                return ResourceManager.GetString("RouteTakesOnlyReducedEndProduct", resourceCulture);
+                return ResourceManager.GetString("RouteTakesOnlyReducedPresentation", resourceCulture);
             }
         }
         
@@ -1631,20 +1631,20 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Save the changes of the end product?.
-        /// </summary>
-        public static string SaveEndProductQuestion {
-            get {
-                return ResourceManager.GetString("SaveEndProductQuestion", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Purple Pen file|*.ppen.
         /// </summary>
         public static string SaveFileDialog_PurplePenFilter {
             get {
                 return ResourceManager.GetString("SaveFileDialog_PurplePenFilter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save the changes of the presentation?.
+        /// </summary>
+        public static string SavePresentationQuestion {
+            get {
+                return ResourceManager.GetString("SavePresentationQuestion", resourceCulture);
             }
         }
         

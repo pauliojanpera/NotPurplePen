@@ -79,8 +79,8 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Whether the output that the tabs show has an end product as it is saved, or none, so that a preset can name it. The map view can
-        /// show an end product with changes that the user has not saved.
+        /// Whether the output that the tabs show has a presentation as it is saved, or none, so that a preset can name it. The map view can
+        /// show a presentation with changes that the user has not saved.
         /// </summary>
         public bool HasSavedPresentation => Dialog.HasSavedPresentation;
 
@@ -143,7 +143,7 @@ namespace PurplePen.ViewModels
             }
         }
 
-        // Names an output with its end product and with the folder of its files.
+        // Names an output with its presentation and with the folder of its files.
         // output: the output.
         private TextReference NameOutput(PrintAndExportOutput output)
         {
@@ -218,7 +218,7 @@ namespace PurplePen.ViewModels
             base.ShowRoute();
         }
 
-        // The destinations of some routes as options. The user cannot select a destination when none of its routes can draw the end product.
+        // The destinations of some routes as options. The user cannot select a destination when none of its routes can draw the presentation.
         // routes: the routes.
         private PrintAndExportOption[] CreateOptions(IEnumerable<PrintRoute> routes)
         {

@@ -727,41 +727,41 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
   <data name="RestorePresetQuestion" xml:space="preserve">
     <value>Make the preset again as the application has it?</value>
   </data>
-  <data name="NewEndProductName" xml:space="preserve">
-    <value>New End Product</value>
+  <data name="NewPresentationName" xml:space="preserve">
+    <value>New Presentation</value>
   </data>
-  <data name="DeleteEndProductQuestion" xml:space="preserve">
-    <value>Delete the end product "{0}"?</value>
+  <data name="DeletePresentationQuestion" xml:space="preserve">
+    <value>Delete the presentation "{0}"?</value>
   </data>
-  <data name="RestoreEndProductQuestion" xml:space="preserve">
-    <value>Make the end product again as the application has it?</value>
+  <data name="RestorePresentationQuestion" xml:space="preserve">
+    <value>Make the presentation again as the application has it?</value>
   </data>
-  <data name="SaveEndProductQuestion" xml:space="preserve">
-    <value>Save the changes of the end product?</value>
+  <data name="SavePresentationQuestion" xml:space="preserve">
+    <value>Save the changes of the presentation?</value>
   </data>
   <data name="TiffHasOtherResolution" xml:space="preserve">
     <value>The print queue takes a TIFF of {3} × {4} samples to an inch, and the target device {0} has {1} × {2}.</value>
   </data>
-  <data name="RouteTakesNoReducedEndProduct" xml:space="preserve">
-    <value>Does not take an end product that NotPurplePen rasterizes.</value>
+  <data name="RouteTakesNoReducedPresentation" xml:space="preserve">
+    <value>Does not take a presentation that NotPurplePen rasterizes.</value>
   </data>
-  <data name="RouteTakesOnlyReducedEndProduct" xml:space="preserve">
-    <value>Takes only an end product that NotPurplePen rasterizes.</value>
+  <data name="RouteTakesOnlyReducedPresentation" xml:space="preserve">
+    <value>Takes only a presentation that NotPurplePen rasterizes.</value>
   </data>
   <data name="RouteTakesNoSpotColors" xml:space="preserve">
     <value>Does not take spot colors yet.</value>
   </data>
   <data name="MapColorsAreNotIdentified" xml:space="preserve">
-    <value>Map colors that are not identified: {0}. An end product in IOF colors needs an answer for each one.</value>
+    <value>Map colors that are not identified: {0}. A presentation in IOF colors needs an answer for each one.</value>
   </data>
   <data name="DestinationIsMissing" xml:space="preserve">
     <value>This version has no destination "{0}".</value>
   </data>
-  <data name="EndProductIsMissing" xml:space="preserve">
-    <value>There is no end product "{0}".</value>
+  <data name="PresentationIsMissing" xml:space="preserve">
+    <value>There is no presentation "{0}".</value>
   </data>
-  <data name="EndProductIsInPresets" xml:space="preserve">
-    <value>The end product "{0}" cannot be deleted, because these presets of Print and Export use it: {1}.</value>
+  <data name="PresentationIsInPresets" xml:space="preserve">
+    <value>The presentation "{0}" cannot be deleted, because these presets of Print and Export use it: {1}.</value>
   </data>
   <data name="PublishingPresetName" xml:space="preserve">
     <value>Publishing</value>

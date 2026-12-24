@@ -1,9 +1,9 @@
 // PrintAndExportDialogViewModel.cs
 //
-// The dialog that prints and exports the open event. The courses go out as the end product that the map view shows. The tabs ask
+// The dialog that prints and exports the open event. The courses go out as the presentation that the map view shows. The tabs ask
 // in order what, where and on which route, and then the settings of the route, and the bottom row tells what the route does and
 // runs the request. The dialog is a layer over the core of the prints and the exports (PrintAndExportRunner), which it asks for the
-// routes and which runs the request. A preset is a destination too: it has its own outputs, each with its end product, and the tabs
+// routes and which runs the request. A preset is a destination too: it has its own outputs, each with its presentation, and the tabs
 // show one of them.
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -24,7 +24,7 @@ namespace PurplePen.ViewModels
     {
         private readonly PrintAndExportRunner runner;
         private readonly MapPresentations presentations;
-        private readonly MapPresentation shownPresentation;     // The end product that the map view shows.
+        private readonly MapPresentation shownPresentation;     // The presentation that the map view shows.
         private readonly PrintAndExportMemory memory;
         private readonly PrintAndExportPresets presets;
         private readonly PrintAndExportEventChoices? eventChoices;
@@ -54,7 +54,7 @@ namespace PurplePen.ViewModels
         /// <param name="controller">The controller, which has the event.</param>
         /// <param name="symbolDB">The symbols of the control descriptions.</param>
         /// <param name="documentPrinting">The printing of the platform, or null when it has none.</param>
-        /// <param name="presentations">The end products as they are saved, which the presets name.</param>
+        /// <param name="presentations">The presentations as they are saved, which the presets name.</param>
         /// <param name="memory">The last choices of the user.</param>
         /// <param name="presets">The presets.</param>
         /// <param name="eventChoices">The last choices for the event.</param>
@@ -196,7 +196,7 @@ namespace PurplePen.ViewModels
 
         /// <summary>
         /// The name of the button that runs the requests, which names what they do, and to what: they print, export or do both to a preset or
-        /// to an end product. The other contents have no name.
+        /// to a presentation. The other contents have no name.
         /// </summary>
         public TextReference RunName
         {
@@ -255,7 +255,7 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Selects a destination of the content, with its last route that can draw the end product.
+        /// Selects a destination of the content, with its last route that can draw the presentation.
         /// </summary>
         /// <param name="destination">The destination, which has such a route.</param>
         public void SelectDestination(PrintDestination destination)
@@ -325,7 +325,7 @@ namespace PurplePen.ViewModels
                 .FirstOrDefault(candidate => (start?.PresetId != null) ? candidate.Id == start.PresetId : candidate.Key == key);
         }
 
-        // The route with which the dialog opens: the last one of the user among the routes of the start that can draw the end product. When
+        // The route with which the dialog opens: the last one of the user among the routes of the start that can draw the presentation. When
         // none of them can, it is such a one among the other routes that draw it.
         // start: the start, or null for all the routes.
         private PrintRoute FindFirstRoute(PrintAndExportStart? start)
@@ -352,8 +352,8 @@ namespace PurplePen.ViewModels
             return startRoutes.Length > 0 && startRoutes.All(route => DescribeObstacle(route) != null);
         }
 
-        // The last used route of some that can draw the end product, or the first one of them.
-        // candidates: the routes, some of which can draw the end product.
+        // The last used route of some that can draw the presentation, or the first one of them.
+        // candidates: the routes, some of which can draw the presentation.
         private PrintRoute FindLastUsedOrFirst(IEnumerable<PrintRoute> candidates)
         {
             PrintRoute[] available = candidates.Where(route => DescribeObstacle(route) == null).ToArray();
@@ -361,7 +361,7 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Tells why the user cannot select a route: it cannot draw the end product that the map view shows. When it can, null.
+        /// Tells why the user cannot select a route: it cannot draw the presentation that the map view shows. When it can, null.
         /// </summary>
         /// <param name="route">The route.</param>
         internal TextReference? DescribeObstacle(PrintRoute route)
@@ -458,7 +458,7 @@ namespace PurplePen.ViewModels
             return null;
         }
 
-        /// <summary>Whether the output that the tabs show has an end product as it is saved, or none, so that a preset can name it.</summary>
+        /// <summary>Whether the output that the tabs show has a presentation as it is saved, or none, so that a preset can name it.</summary>
         internal bool HasSavedPresentation => Output.Presentation == null || presentations.All.Contains(Output.Presentation);
 
         /// <summary>

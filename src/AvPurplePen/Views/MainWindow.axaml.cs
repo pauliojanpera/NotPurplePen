@@ -96,7 +96,7 @@ namespace AvPurplePen.Views
                 subscribedViewModel.ExitRequested -= ViewModel_ExitRequested;
                 subscribedViewModel.ReloadInitialScreenRequested -= ViewModel_ReloadInitialScreenRequested;
                 subscribedViewModel.Colorants.CollectionChanged -= ViewModel_ColorantsChanged;
-                subscribedViewModel.EndProducts.CollectionChanged -= ViewModel_EndProductsChanged;
+                subscribedViewModel.PresentationItems.CollectionChanged -= ViewModel_PresentationItemsChanged;
                 subscribedViewModel = null;
             }
 
@@ -104,41 +104,41 @@ namespace AvPurplePen.Views
                 viewModel.ExitRequested += ViewModel_ExitRequested;
                 viewModel.ReloadInitialScreenRequested += ViewModel_ReloadInitialScreenRequested;
                 viewModel.Colorants.CollectionChanged += ViewModel_ColorantsChanged;
-                viewModel.EndProducts.CollectionChanged += ViewModel_EndProductsChanged;
+                viewModel.PresentationItems.CollectionChanged += ViewModel_PresentationItemsChanged;
                 subscribedViewModel = viewModel;
             }
             UpdateColorantItems();
-            UpdateEndProductItems();
+            UpdatePresentationItems();
         }
 
-        // The end products changed in the ViewModel: make their items again.
-        private void ViewModel_EndProductsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        // The presentations changed in the ViewModel: make their items again.
+        private void ViewModel_PresentationItemsChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
-            UpdateEndProductItems();
+            UpdatePresentationItems();
         }
 
-        // Make an item for each end product of the ViewModel (MainWindowViewModel.EndProducts) at the top of the submenu End
-        // Product of the View menu, in place of those made before.
-        private void UpdateEndProductItems()
+        // Make an item for each presentation of the ViewModel (MainWindowViewModel.PresentationItems) at the top of the submenu
+        // Presentation of the View menu, in place of those made before.
+        private void UpdatePresentationItems()
         {
-            NativeMenu? endProductMenu = FindMarkedMenu("end products");
-            if (endProductMenu == null)
+            NativeMenu? presentationMenu = FindMarkedMenu("presentations");
+            if (presentationMenu == null)
                 return;
 
-            while (endProductMenu.Items.Count > 0 && endProductMenu.Items[0] is not NativeMenuItemSeparator)
-                endProductMenu.Items.RemoveAt(0);
+            while (presentationMenu.Items.Count > 0 && presentationMenu.Items[0] is not NativeMenuItemSeparator)
+                presentationMenu.Items.RemoveAt(0);
             if (subscribedViewModel == null)
                 return;
 
-            for (int i = 0; i < subscribedViewModel.EndProducts.Count; ++i) {
-                EndProductItem endProduct = subscribedViewModel.EndProducts[i];
-                NativeMenuItem item = new NativeMenuItem() { ToggleType = MenuItemToggleType.Radio, Command = endProduct.SelectCommand, CommandParameter = endProduct.Presentation };
-                if (endProduct.Name.Key != null)
-                    BindLocalizedHeader(item, endProduct.Name.Key);
+            for (int i = 0; i < subscribedViewModel.PresentationItems.Count; ++i) {
+                PresentationItem presentationItem = subscribedViewModel.PresentationItems[i];
+                NativeMenuItem item = new NativeMenuItem() { ToggleType = MenuItemToggleType.Radio, Command = presentationItem.SelectCommand, CommandParameter = presentationItem.Presentation };
+                if (presentationItem.Name.Key != null)
+                    BindLocalizedHeader(item, presentationItem.Name.Key);
                 else
-                    SetNameAsHeader(item, (string)endProduct.Name.Arguments[0]);
-                item.Bind(NativeMenuItem.IsCheckedProperty, new Binding(nameof(EndProductItem.IsSelected)) { Source = endProduct, Mode = BindingMode.TwoWay });
-                endProductMenu.Items.Insert(i, item);
+                    SetNameAsHeader(item, (string)presentationItem.Name.Arguments[0]);
+                item.Bind(NativeMenuItem.IsCheckedProperty, new Binding(nameof(PresentationItem.IsSelected)) { Source = presentationItem, Mode = BindingMode.TwoWay });
+                presentationMenu.Items.Insert(i, item);
             }
         }
 

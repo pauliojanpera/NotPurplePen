@@ -95,7 +95,7 @@ namespace PurplePen
         float mapIntensity = 1.0F;   // Intensity to display the map at.
         bool antialiased = false;        // anti-alias (high quality) the map display?
         OverprintMode overprintMode = OverprintMode.None; // the blend mode of the colors in the OCAD map (not the purple of the course on top).
-        PresentationDrawing drawing = new PresentationDrawing(MapPresentation.PlatePrinting, DrawingTarget.Raster);  // the drawing of the end product.
+        PresentationDrawing drawing = new PresentationDrawing(MapPresentation.PlatePrinting, DrawingTarget.Raster);  // the drawing of the presentation.
         MapColorIdentification mapColorIdentification = MapColorIdentification.None;  // which IOF colors the palette colors of the maps are.
         IReadOnlyCollection<Colorant> hiddenColorants = new Colorant[0];  // the colorants that the display does not show.
         bool showBounds = false;       // show symbols bounds (for testing)
@@ -165,9 +165,9 @@ namespace PurplePen
             disposed = true;
         }
 
-        // Clone this map display for an output of an end product, without the aids of the map view: at full intensity, in high
+        // Clone this map display for an output of a presentation, without the aids of the map view: at full intensity, in high
         // quality and with all the colorants.
-        // presentation: the end product.
+        // presentation: the presentation.
         // target: what the clone draws into.
         public MapDisplay CloneForOutput(MapPresentation presentation, DrawingTarget target)
         {
@@ -356,7 +356,7 @@ namespace PurplePen
         }
 
         // The answers that the user has given for the palette colors of the background map and of its templates that are maps, for
-        // an end product that uses them (MapPresentation.UsesMapColorAnswers).
+        // a presentation that uses them (MapPresentation.UsesMapColorAnswers).
         public MapColorIdentification MapColorIdentification
         {
             get { return mapColorIdentification; }
@@ -481,7 +481,7 @@ namespace PurplePen
             }
         }
 
-        // The drawing of the end product. By default, it is that of plate printing. One that draws alike, whose end product has another
+        // The drawing of the presentation. By default, it is that of plate printing. One that draws alike, whose presentation has another
         // name, does not change what the map display shows.
         public PresentationDrawing Drawing
         {
@@ -522,7 +522,7 @@ namespace PurplePen
             get { return GetInkSource(TakeDrawSnapshot(drawing)); }
         }
 
-        // The source of the depth reduction methods that the end product gives to the palette colors.
+        // The source of the depth reduction methods that the presentation gives to the palette colors.
         public IDepthReductionMethodSource DepthReductionMethodSource
         {
             get
@@ -981,7 +981,7 @@ namespace PurplePen
         }
 
         // Read the fields a drawing draws from, for all of its layers, and get the palette stack made from them.
-        // drawing: the drawing of the end product, which the caller has read.
+        // drawing: the drawing of the presentation, which the caller has read.
         private DrawSnapshot TakeDrawSnapshot(PresentationDrawing drawing)
         {
             DrawSnapshot snapshot = new DrawSnapshot();
@@ -1084,7 +1084,7 @@ namespace PurplePen
 
         // Draw one layer of the map and course, with the options of the drawing it belongs to: the slice of the palette
         // stack that the layer is. Each map of the stack is drawn with its settings (MakePaletteStack). A bitmap or a PDF as
-        // the background map is drawn beside the palette stack, at the bottom of the first layer. An end product without the
+        // the background map is drawn beside the palette stack, at the bottom of the first layer. A presentation without the
         // base map has only the layers of the course.
         // grTarget: the target to draw onto.
         // layer: the layer to draw.

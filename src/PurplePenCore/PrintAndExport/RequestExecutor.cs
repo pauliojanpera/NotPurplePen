@@ -34,9 +34,17 @@ namespace PurplePen
         protected PrintAndExportRequest Request { get { return context.Request; } }
         protected ContentSettings ContentSettings { get { return context.Request.ContentSettings; } }
 
-        // The end product of a route that draws one. The pages of a PDF map always have the size of the map, so they are not divided.
-        protected MapPresentation Presentation {
-            get { return (Controller.MapType == MapType.PDF) ? Request.Presentation with { CropsLargePrintArea = true } : Request.Presentation; }
+        // The presentation of a route that draws one, and how the courses go onto its pages. The pages of a PDF map always have the size
+        // of the map, so they are not divided.
+        protected MapPresentation Presentation { get { return context.Request.Presentation; } }
+        protected CoursePageChoices PageChoices {
+            get {
+                return new CoursePageChoices {
+                    HasMapExchangesOnOneMap = ContentSettings.HasMapExchangesOnOneMap,
+                    CropsLargePrintArea = Settings.CropsLargePrintArea != false || Controller.MapType == MapType.PDF,
+                    TurnsWidePage = Settings.TurnsWidePage == true,
+                };
+            }
         }
 
         protected CourseSelection Courses { get { return context.Request.Courses; } }
@@ -155,10 +163,10 @@ namespace PurplePen
         // The finding that the pages of some courses crop their print areas, which are larger than a page, or none.
         protected IEnumerable<PrintAndExportFinding> CheckCroppedPrintAreas()
         {
-            if (!Presentation.CropsLargePrintArea)
+            if (!PageChoices.CropsLargePrintArea)
                 yield break;
 
-            CoursePageLayout uncroppedLayout = new CoursePageLayout(EventDB, SymbolDB, Controller, CourseAppearance, Presentation with { CropsLargePrintArea = false });
+            CoursePageLayout uncroppedLayout = new CoursePageLayout(EventDB, SymbolDB, Controller, CourseAppearance, PageChoices with { CropsLargePrintArea = false });
             string[] croppedCourses = (from designator in EnumeratePrintAreas()
                                        let printArea = Controller.GetCurrentPrintArea(designator)
                                        where !printArea.autoPrintArea && !printArea.restrictToPageSize
@@ -172,7 +180,7 @@ namespace PurplePen
         // The courses, or the parts of courses, whose print areas the request uses. The variations of a course share its print area.
         protected IEnumerable<CourseDesignator> EnumeratePrintAreas()
         {
-            return (from designator in QueryEvent.EnumerateCourseDesignators(EventDB, Courses.CourseIds, Courses.VariationChoicesPerCourse, !Presentation.HasMapExchangesOnOneMap)
+            return (from designator in QueryEvent.EnumerateCourseDesignators(EventDB, Courses.CourseIds, Courses.VariationChoicesPerCourse, !ContentSettings.HasMapExchangesOnOneMap)
                     group designator by (designator.CourseId, designator.AllParts ? -1 : designator.Part) into variations
                     select variations.First());
         }

@@ -62,7 +62,7 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The submenu has the colorants of the end product: red, green and blue in RGB, the process colorants in CMYK, each
+        /// The submenu has the colorants of the presentation: red, green and blue in RGB, the process colorants in CMYK, each
         /// colorant of print in spot colors, and the process colorants of the target device when NotPurplePen makes the dots.
         /// </summary>
         [Test]
@@ -71,8 +71,7 @@ namespace PurplePenViewModels.Tests
             string[] ofPrint = viewModel.Colorants.SkipLast(3).Select(item => item.Name).ToArray();
             AssertInSubmenu(MapPresentation.Display, displayColorants);
             AssertInSubmenu(MapPresentation.PlatePrinting, ofPrint);
-            AssertInSubmenu(MapPresentation.PublishedImage, ofPrint);
-            AssertInSubmenu(MapPresentation.PublishedPdf, processColorants);
+            AssertInSubmenu(MapPresentation.ProcessTones, processColorants);
             AssertInSubmenu(MapPresentation.ScreenedLaserPrinting, processColorants);
 
             UserSettings.Current.TargetDeviceProfile = DeviceProfiles.Write(new DeviceProfile("Mustavalko", 600, 600, new[] { Colorant.Black }));
@@ -103,17 +102,17 @@ namespace PurplePenViewModels.Tests
             Assert.That(viewModel.Colorants.Where(item => !item.IsShown), Is.EqualTo(new[] { spotColorant }));
         }
 
-        // Check which colorants the submenu has when the map view shows an end product.
+        // Check which colorants the submenu has when the map view shows a presentation.
         private void AssertInSubmenu(MapPresentation presentation, params string[] names)
         {
             Select(presentation);
             Assert.That(viewModel.Colorants.Where(item => item.IsInDrawing).Select(item => item.Name), Is.EqualTo(names), presentation.Id);
         }
 
-        // Select an end product in the submenu End Product.
+        // Select a presentation in the submenu Presentation.
         private void Select(MapPresentation presentation)
         {
-            viewModel.SelectEndProductCommand.Execute(presentation);
+            viewModel.SelectPresentationCommand.Execute(presentation);
             viewModel.UpdateStateOnIdle();
         }
     }

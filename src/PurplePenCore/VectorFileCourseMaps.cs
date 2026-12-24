@@ -20,7 +20,7 @@ namespace PurplePen
         private readonly MapDisplay mapDisplay;
         private readonly object backgroundMapKey = new object();
         private IIofInkSource iofInks;                  // The IOF inks of the event, after the first drawing.
-        private IDepthReductionMethodSource depthReductionMethods;  // The depth reduction methods of the end product, after the first drawing.
+        private IDepthReductionMethodSource depthReductionMethods;  // The depth reduction methods of the presentation, after the first drawing.
 
         // Create the drawing of the maps of a map display.
         // eventDB: the event.
@@ -51,7 +51,7 @@ namespace PurplePen
         }
 
         // Draw a layer of the background map, named after its file, and record where the map lies in the real world (G-1, G-2).
-        // Without a background map, or in an end product without the base map, nothing is drawn.
+        // Without a background map, or in a presentation without the base map, nothing is drawn.
         // target: the graphics target.
         // layer: the layer: MapBelowCourse or MapAboveCourse.
         // mapArea: the area of the map to draw.
@@ -68,7 +68,7 @@ namespace PurplePen
                 target.SetGeoreference(backgroundMapKey, georeference);
         }
 
-        // Draw a layer of the map display within the map that it is of, and record the depth reduction methods of its end product
+        // Draw a layer of the map display within the map that it is of, and record the depth reduction methods of its presentation
         // and the IOF inks of the event.
         // target: the graphics target.
         // layer: the layer.

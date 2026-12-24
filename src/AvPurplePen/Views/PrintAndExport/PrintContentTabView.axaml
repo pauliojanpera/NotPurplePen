@@ -2,7 +2,8 @@
     PrintContentTabView.axaml
 
     The tab What of the print and export dialog: the contents at the top, the courses at the left, and at the right the
-    choices of the control descriptions and of the punch cards, or the end product of the courses.
+    choices of the control descriptions and of the punch cards, or the presentation of the courses and the choice of their
+    map exchanges.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -57,26 +58,24 @@
                 </Panel>
             </HeaderedContentControl>
 
-            <!-- === Right: the end product that the courses go out as === -->
-            <HeaderedContentControl Grid.Column="1"
-                                    Width="290"
-                                    Margin="12,0,0,0"
-                                    Header="{resx:Localize PrintAndExport_presentationGroup}"
-                                    Padding="8,10,8,8"
-                                    VerticalAlignment="Top"
-                                    IsVisible="{Binding HasPresentation}">
-                <StackPanel Spacing="6">
-                    <TextBlock Text="{Binding PresentationName, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                               FontWeight="Bold"
-                               TextWrapping="Wrap"/>
-                    <TextBlock Text="{Binding PresentationPages, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                               TextWrapping="Wrap"
-                               IsVisible="{Binding PresentationPages.Arguments.Count}"/>
-                    <TextBlock Text="{resx:Localize PrintAndExport_presentationInfo}"
-                               TextWrapping="Wrap"
-                               Opacity="0.7"/>
-                </StackPanel>
-            </HeaderedContentControl>
+            <!-- === Right: the presentation that the courses go out as, and the map exchanges === -->
+            <StackPanel Grid.Column="1" Width="290" Margin="12,0,0,0" Spacing="12" IsVisible="{Binding HasPresentation}">
+                <HeaderedContentControl Header="{resx:Localize PrintAndExport_presentationGroup}"
+                                        Padding="8,10,8,8">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="{Binding PresentationName, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                   FontWeight="Bold"
+                                   TextWrapping="Wrap"/>
+                        <TextBlock Text="{resx:Localize PrintAndExport_presentationInfo}"
+                                   TextWrapping="Wrap"
+                                   Opacity="0.7"/>
+                    </StackPanel>
+                </HeaderedContentControl>
+                <CheckBox x:Name="mapExchangesCheckBox"
+                          Content="{resx:Localize PrintCourses_checkBoxMergeParts_Text}"
+                          IsChecked="{Binding HasMapExchangesOnOneMap, Mode=TwoWay}"
+                          IsVisible="{Binding HasMapExchangeChoice}"/>
+            </StackPanel>
 
             <!-- === Right: the control descriptions === -->
             <StackPanel Grid.Column="1" Width="290" Margin="12,0,0,0" Spacing="8" IsVisible="{Binding IsDescriptions}">

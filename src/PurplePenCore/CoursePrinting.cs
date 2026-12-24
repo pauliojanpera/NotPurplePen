@@ -75,8 +75,8 @@ namespace PurplePen
         // Layout all the pages, return the total number of pages.
         public int LayoutPages(PrintingPaperSizeWithMargins defaultPaperSizeWithMargins)
         {
-            CoursePageLayout pageLayout = new CoursePageLayout(eventDB, symbolDB, controller, appearance, coursePrintSettings.Presentation);
-            IEnumerable<CourseDesignator> courseDesignators = QueryEvent.EnumerateCourseDesignators(eventDB, coursePrintSettings.CourseIds, coursePrintSettings.VariationChoicesPerCourse, !coursePrintSettings.Presentation.HasMapExchangesOnOneMap);
+            CoursePageLayout pageLayout = new CoursePageLayout(eventDB, symbolDB, controller, appearance, coursePrintSettings.PageChoices);
+            IEnumerable<CourseDesignator> courseDesignators = QueryEvent.EnumerateCourseDesignators(eventDB, coursePrintSettings.CourseIds, coursePrintSettings.VariationChoicesPerCourse, !coursePrintSettings.PageChoices.HasMapExchangesOnOneMap);
             List<CoursePage> layoutPages = pageLayout.LayoutPages(courseDesignators);
 
             // Copies are made here, rather than by the printer, uncollated: all the copies of

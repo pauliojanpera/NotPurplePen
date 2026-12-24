@@ -52,7 +52,7 @@ namespace PurplePen
             this.appearance = appearance;
         }
 
-        // Make the map display that draws the pages: its end product as for the PDF export, but with smooth edges, with a bitmap
+        // Make the map display that draws the pages: its presentation as for the PDF export, but with smooth edges, with a bitmap
         // map scaled smoothly, and with the regular area patterns and the hatchings as pattern brushes, which the map display
         // draws for the SVG target, whose brushes are vectors; unless the settings ask for area patterns as separate shapes,
         // drawn element by element (S-7).
@@ -115,9 +115,9 @@ namespace PurplePen
         {
             List<Pair<string, IEnumerable<CourseDesignator>>> files = CourseOutputPages.GetFilesToCreate(
                 eventDB, settings.FileCreation, settings.CourseIds, settings.VariationChoicesPerCourse,
-                settings.Presentation.HasMapExchangesOnOneMap, settings.filePrefix, settings.outputDirectory, Extension);
+                settings.PageChoices.HasMapExchangesOnOneMap, settings.filePrefix, settings.outputDirectory, Extension);
 
-            CoursePageLayout pageLayout = new CoursePageLayout(eventDB, symbolDB, controller, appearance, settings.Presentation);
+            CoursePageLayout pageLayout = new CoursePageLayout(eventDB, symbolDB, controller, appearance, settings.PageChoices);
             return (from file in files
                     select new Pair<string, List<CoursePage>>(file.First, pageLayout.LayoutPages(file.Second))).ToList();
         }
