@@ -128,7 +128,7 @@ namespace PurplePenViewModels.Tests
             printManager.DoPrinting();
         }
 
-        // Opens the print preview of the course of the requests from the dialog, and draws its only page into an image.
+        // Opens the page of the course of the requests from the toolbar, and draws the only page of the preview into an image.
         // info: the size and the format of the image.
         private async Task<SKBitmap> DrawPreviewAsync(SKImageInfo info)
         {
@@ -138,10 +138,9 @@ namespace PurplePenViewModels.Tests
                 image = DrawPage(preview.Pages.Single(), info, preview.ColorConverter);
                 return Task.FromResult(true);
             };
-            openEvent.Show(MapPresentation.PlatePrinting);
-            PrintAndExportDialogViewModel dialog = openEvent.OpenDialog(PrintAndExportStart.PrintCourses);
-            dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
-            await dialog.PreviewCommand.ExecuteAsync(null);
+            openEvent.ViewModel.SelectRecipeCommand.Execute(new Recipe { Name = "Print", Look = MapPresentation.PlatePrinting, Destination = "printer", Route = "system-raster" });
+            openEvent.Controller.SelectTab(Array.IndexOf(openEvent.Controller.GetTabNames(), "Course 1"));
+            await openEvent.ViewModel.ShowPageCommand.ExecuteAsync(null);
             Assert.That(openEvent.Messages, Is.Empty);
             return image!;
         }

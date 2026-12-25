@@ -1,7 +1,7 @@
 <!--
     PrintPageTabView.axaml
 
-    The tab Page of the print and export dialog: what becomes of a large print area and of a wide page of the courses, and the paper of
+    The step Page of the recipe panel: what becomes of a large print area and of a wide page of the courses, and the paper of
     the control descriptions and of the punch cards.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"

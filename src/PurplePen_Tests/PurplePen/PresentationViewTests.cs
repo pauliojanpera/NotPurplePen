@@ -10,8 +10,9 @@ using TestingUtils;
 
 namespace PurplePen.Tests
 {
-    // The map view of the presentations that stand for the views that the View menu had before them: Display for Palette Color Order, Plate
-    // Printing, Process Tones for Publishing: PDF, and Screened Laser Printing. The baselines are the drawings of the code that had these views.
+    // The map view of the looks that stand for the views that the View menu had before them: the default view for Palette Color Order, and the
+    // preset recipes for Plate Printing, for Publishing: PDF in process tones, and for Screened Laser Printing. The baselines are the drawings
+    // of the code that had these views.
     [TestClass]
     public class PresentationViewTests: TestFixtureBase
     {
@@ -27,10 +28,8 @@ namespace PurplePen.Tests
             Assert.IsTrue(await ui.controller.LoadInitialFile(TestUtil.GetTestFile("courseprinting\\Lord Hill Feb 2024 - Final.ppen"), true), ui.output.ToString());
             ui.controller.SelectTab(1);
             MapDisplay view = ui.controller.MapDisplay;
-            MapPresentation[] presentations = {
-                MapPresentation.Display, MapPresentation.PlatePrinting, MapPresentation.ProcessTones, MapPresentation.ScreenedLaserPrinting
-            };
-            ui.controller.ShowPresentation(presentations.Single(presentation => presentation.Id == id), DeviceProfile.Default);
+            MapPresentation look = (id == "display") ? MapPresentation.Display : Recipes.ReadFrom(new UserSettings()).FindPreset(id).Look;
+            ui.controller.ShowPresentation(look, DeviceProfile.Default);
             view.SetCourse(ui.controller.GetCourseLayout());
 
             // The page as the map view first shows it, and a detail in which a sample of the target device is larger than a pixel.

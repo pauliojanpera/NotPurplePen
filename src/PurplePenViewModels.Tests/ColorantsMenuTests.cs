@@ -106,7 +106,7 @@ namespace PurplePenViewModels.Tests
         private void AssertInSubmenu(MapPresentation presentation, params string[] names)
         {
             Select(presentation);
-            Assert.That(viewModel.Colorants.Where(item => item.IsInDrawing).Select(item => item.Name), Is.EqualTo(names), presentation.Id);
+            Assert.That(viewModel.Colorants.Where(item => item.IsInDrawing).Select(item => item.Name), Is.EqualTo(names), presentation.ToString());
         }
 
         // Select a recipe that has the look of a presentation.

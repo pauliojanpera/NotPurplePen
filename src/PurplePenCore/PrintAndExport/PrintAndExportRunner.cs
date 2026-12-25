@@ -41,44 +41,6 @@ namespace PurplePen
                     select new PrintRoute(template, destination)).ToArray();
         }
 
-        // The route of a use that the user settings keep: the route that it names, or the first one to its destination when there is no
-        // such route. Without a route to the destination, null.
-        // use: the use.
-        public PrintRoute FindRoute(RouteUse use)
-        {
-            IReadOnlyList<PrintRoute> routes = FindRoutes(use.Content).Where(route => route.Destination.Id == use.Destination).ToArray();
-            return routes.FirstOrDefault(use.IsOf) ?? routes.FirstOrDefault();
-        }
-
-        // Tell why an output of a preset cannot be made here, or null when it can. A preset can name a destination of another version, or an
-        // presentation that there is no longer or whose changes the route cannot follow.
-        // output: the output.
-        // presentations: the presentations.
-        public string DescribeObstacle(RouteUse output, MapPresentations presentations)
-        {
-            PrintRoute route = FindRoute(output);
-            if (route == null)
-                return string.Format(MiscText.DestinationIsMissing, output.Destination);
-            if (!route.Template.DrawsPresentation)
-                return null;
-
-            MapPresentation presentation = presentations.Find(output.Presentation);
-            return (presentation != null) ? route.Template.DescribeObstacle(presentation) : string.Format(MiscText.PresentationIsMissing, MapPresentation.NameOfKey(output.Presentation));
-        }
-
-        // The requests of the outputs of a preset.
-        // preset: the preset.
-        // courses: the courses.
-        // presentations: the presentations.
-        public IReadOnlyList<PrintAndExportRequest> CreateRequests(PrintAndExportPreset preset, CourseSelection courses, MapPresentations presentations)
-        {
-            return preset.Outputs.Select(output => {
-                PrintAndExportRequest request = output.CreateRequest(courses, presentations);
-                request.Route = FindRoute(output)?.Id ?? output.Route;
-                return request;
-            }).ToArray();
-        }
-
         // The settings with which a request runs on a route: the given settings, with the defaults of the route where they lack one,
         // and as the map of the event requires. A setting that the route does not take is null.
         // route: the route.
@@ -178,44 +140,17 @@ namespace PurplePen
             }
         }
 
-        // Run a request.
+        // Run a request. One that would overwrite files and may not (PrintAndExportRequest.CanOverwriteFiles) writes nothing, and the result has
+        // these files.
         // request: the request.
         public async Task<PrintAndExportResult> RunAsync(PrintAndExportRequest request)
-        {
-            return (await RunAsync(new[] { request })).Single();
-        }
-
-        // Run requests one after another, as those of a preset, and return the result of each. When one of them would overwrite files
-        // and may not, none runs, and each result has the files of its request. When a request fails, the next ones still run. When the
-        // user cancels one, the next ones end in the same way.
-        // requests: the requests.
-        public async Task<IReadOnlyList<PrintAndExportResult>> RunAsync(IReadOnlyList<PrintAndExportRequest> requests)
-        {
-            PrintAndExportResult[] filesExist = requests.Select(request => PrintAndExportResult.FilesExist(request.CanOverwriteFiles ? Array.Empty<string>() : FindExistingFilesOrNone(request))).ToArray();
-            if (filesExist.Any(result => result.Files.Count > 0))
-                return filesExist;
-
-            List<PrintAndExportResult> results = new List<PrintAndExportResult>();
-            HashSet<string> writtenFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (PrintAndExportRequest request in requests) {
-                PrintAndExportResult result = results.LastOrDefault(former => former.IsCancelled) ?? await RunAsync(request, writtenFiles);
-                writtenFiles.UnionWith(result.Files);
-                results.Add(result);
-            }
-            return results;
-        }
-
-        // Run a request.
-        // request: the request.
-        // writtenFiles: the files of the requests before it, which it may not overwrite.
-        private async Task<PrintAndExportResult> RunAsync(PrintAndExportRequest request, IReadOnlySet<string> writtenFiles)
         {
             try {
                 RequestExecutor executor = CreateExecutor(request, out PrintRoute route, out _);
                 if ((route.Template.DescribeObstacle(request.Presentation) ?? DescribeMissingMapColorAnswers(request)) is string obstacle)
                     throw new InvalidOperationException(obstacle);
-                if (executor.FindExistingFiles().Find(writtenFiles.Contains) is string writtenFile)
-                    throw new InvalidOperationException(string.Format(MiscText.AnotherOutputHasTheFile, writtenFile));
+                if (!request.CanOverwriteFiles && executor.FindExistingFiles() is { Count: > 0 } existingFiles)
+                    return PrintAndExportResult.FilesExist(existingFiles);
 
                 executor.CreateSubfolder();
                 await executor.RunAsync();
@@ -225,18 +160,6 @@ namespace PurplePen
             }
             catch (Exception e) {
                 return PrintAndExportResult.Failed(e);
-            }
-        }
-
-        // The files that a request would overwrite, or none when the request cannot tell them. The run tells then why it fails.
-        // request: the request.
-        private IReadOnlyList<string> FindExistingFilesOrNone(PrintAndExportRequest request)
-        {
-            try {
-                return CreateExecutor(request).FindExistingFiles();
-            }
-            catch (Exception) {
-                return Array.Empty<string>();
             }
         }
 

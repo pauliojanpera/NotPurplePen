@@ -38,7 +38,9 @@ namespace PurplePenViewModels.Tests
         /// <param name="request">The request.</param>
         public static string Of(OpenEvent openEvent, PrintAndExportRequest request)
         {
-            return Of(openEvent.CreateRunner().CreateExecutor(request).ClassSettings, request.RouteSettings.Paper);
+            PrintAndExportRunner runner = openEvent.CreateRunner();
+            PrintRoute route = runner.FindRoutes(request.Content).Single(candidate => candidate.IsNamed(request.Content, request.Destination, request.Route));
+            return Of(runner.CreateExecutor(request).ClassSettings, runner.CompleteSettings(route, request.RouteSettings).Paper);
         }
 
         // Appends a value with its name, or each of its members.

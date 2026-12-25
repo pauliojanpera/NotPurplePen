@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using System.Xml.Linq;
 using NUnit.Framework;
 using PurplePen;
+using PurplePen.Graphics2D;
 using PurplePen.MapModel;
 using PurplePen.ViewModels;
 
@@ -133,7 +134,7 @@ namespace PurplePenViewModels.Tests
             await EditMethodsAsync(isAccepted: true);
             Assert.That((IsChanged, Panel.MapColorsStep.UsesIdentification), Is.EqualTo((true, true)), "an IOF color has a method of its own");
             DepthReductionMethods methods = Panel.Recipe.DepthReductionMethods;
-            Assert.That(Shown.Drawing.Presentation, Is.EqualTo(MapPresentation.ScreenedLaserPrinting with { Id = null, DepthReductionMethods = methods }));
+            Assert.That(Shown.Drawing.Presentation, Is.EqualTo(MapPresentation.ScreenedLaserPrinting with { DepthReductionMethods = methods }));
             Assert.That(Panel.DepthReductionStep.Methods.Select(text => text.ToString()), Is.EqualTo(new[] {
                 "Recipe_methodOf(DepthReductionMethodsDialog_Lines, Fine)",
                 "Recipe_methodOf(Recipe_useOfIofColor(DepthReductionMethodsDialog_Lines, " + MapColorAnswerOption.NameOf(IofColor.FromName("Brown 100%")) + "), Finer)",
@@ -269,7 +270,7 @@ namespace PurplePenViewModels.Tests
             File.Copy(Path.Combine(openEvent.Folder, "GRC.ppen"), copy);
             Assert.That(await openEvent.Controller.LoadNewFile(copy), Is.True);
             Window.UpdateStateOnIdle();
-            Assert.That(Shown.Drawing.Presentation, Is.EqualTo(MapPresentation.PlatePrinting with { Id = null, Colorants = PresentationColorants.Rgb }));
+            Assert.That(Shown.Drawing.Presentation, Is.EqualTo(MapPresentation.PlatePrinting with { Colorants = PresentationColorants.Rgb }));
             Assert.That((Panel.IsShown, Panel.ContentStep.HasAllCourses, Panel.ContentStep.AllCoursesChoice), Is.EqualTo((true, true, courses)));
         }
 
@@ -316,7 +317,7 @@ namespace PurplePenViewModels.Tests
             Assert.That((Panel.IsShown, Panel.Name, Window.RunName.ToString()), Is.EqualTo((true, "Web maps", "Recipe_withDots(Web maps)")));
             AssertSaving("Recipe_saveButton", canSave: false);
             Assert.That(Saved("application:plate-printing"), Is.EqualTo(OpenEvent.Recipes.FindOriginal(Saved("application:plate-printing"))));
-            Assert.That(Saved("user:Web maps").Look, Is.EqualTo(MapPresentation.PlatePrinting with { Id = null, Colorants = PresentationColorants.Rgb }));
+            Assert.That(Saved("user:Web maps").Look, Is.EqualTo(MapPresentation.PlatePrinting with { Colorants = PresentationColorants.Rgb }));
 
             // The same recipe
             Choose(Panel.MediumStep, PresentationMedium.Display);
@@ -420,6 +421,27 @@ namespace PurplePenViewModels.Tests
             Assert.That(Shown.Drawing.Presentation, Is.EqualTo(original.Look));
         }
 
+        /// <summary>The courses and the name of the file that the user has given for the event stay when the user saves the recipe by another name.</summary>
+        [Test]
+        public void AnotherNameKeepsTheChoicesOfTheEvent()
+        {
+            Edit(Recipe.ProcessTonesId);
+            Destination("file:gpx").IsSelected = true;
+            Panel.ContentStep.HasSelectedCourses = true;
+            Panel.ContentStep.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
+            Panel.FilesTab.FileName = "waypoints";
+            foreach (string name in new[] { "Evening", "Night" }) {
+                Panel.Name = name;
+                if (name == "Night")
+                    Panel.RenameCommand.Execute(null);
+                else
+                    Panel.SaveCommand.Execute(null);
+                Assert.That((Panel.Recipe.Name, Panel.ContentStep.HasSelectedCourses, Panel.FilesTab.FileName), Is.EqualTo((name, true, "waypoints")));
+                PrintAndExportRequest request = Panel.CreateRequest();
+                Assert.That((request.Courses.CourseIds.Single(), request.RouteSettings.FileName), Is.EqualTo((openEvent.FindCourse("Course 1"), "waypoints")));
+            }
+        }
+
         /// <summary>The user deletes a recipe of the user, after a question. The default view is then selected.</summary>
         [Test]
         public async Task RecipeOfTheUserIsDeleted()
@@ -477,7 +499,7 @@ namespace PurplePenViewModels.Tests
             Choose(Panel.ColorantsStep, PresentationColorants.Rgb);
             Select(Recipe.ProcessTonesId);
             Assert.That((Panel.IsShown, IsChanged), Is.EqualTo((false, false)));
-            Assert.That(Shown.Drawing.Presentation, Is.EqualTo(MapPresentation.ProcessTones with { Id = null }));
+            Assert.That(Shown.Drawing.Presentation, Is.EqualTo(MapPresentation.ProcessTones));
 
             Edit(Recipe.PlatePrintingId);
             Assert.That((Panel.Recipe.Look.Colorants, IsChanged), Is.EqualTo((PresentationColorants.Rgb, true)));
@@ -527,6 +549,34 @@ namespace PurplePenViewModels.Tests
             Assert.That(Window.ShowPageCommand.CanExecute(null), Is.True);
         }
 
+        /// <summary>
+        /// The page has the colors of the output: those of the medium of the look, and for a content without the map those of the paper in a print
+        /// and those of the display in a PDF.
+        /// </summary>
+        [Test]
+        public async Task PageHasTheColorsOfTheOutput()
+        {
+            IColorConverter? colorConverter = null;
+            openEvent.Answer = preview => {
+                colorConverter = ((PrintPreviewDialogViewModel)preview).ColorConverter;
+                return Task.FromResult(true);
+            };
+            Edit(Recipe.ProcessTonesId);
+            foreach ((PresentationMedium medium, IColorConverter ofMedium) in new (PresentationMedium, IColorConverter)[] { (PresentationMedium.Display, DisplayColorConverter.Instance), (PresentationMedium.Paper, PaperColorConverter.Instance) }) {
+                Choose(Panel.MediumStep, medium);
+                foreach (PrintContent content in Enum.GetValues<PrintContent>()) {
+                    Content(content).IsSelected = true;
+                    foreach ((string destination, IColorConverter ofPlainPage) in new (string, IColorConverter)[] { ("printer", PaperColorConverter.Instance), ("file:pdf", DisplayColorConverter.Instance) }) {
+                        Destination(destination).IsSelected = true;
+                        colorConverter = null;
+                        await Window.ShowPageCommand.ExecuteAsync(null);
+                        Assert.That(colorConverter, Is.SameAs((content == PrintContent.Courses) ? ofMedium : ofPlainPage), medium + " " + content + " " + destination);
+                    }
+                }
+                Content(PrintContent.Courses).IsSelected = true;
+            }
+        }
+
         // ===== The texts =====
 
         /// <summary>
@@ -571,11 +621,30 @@ namespace PurplePenViewModels.Tests
             AddTexts(texts);
             Panel.ToggleAllStepsCommand.Execute(null);
             AddTexts(texts);
+
+            foreach (RouteCase route in RouteCase.All) {
+                route.OpenPanel(openEvent, null);
+                AddTexts(texts);
+                if (Panel.PageTab.HasPrintAreaChoice)
+                    Panel.PageTab.PrintAreaIndex = 1;
+                if (Panel.PageTab.HasTurnChoice)
+                    Panel.PageTab.TurnsWidePage = true;
+                if (Panel.JobTab.HasChoices)
+                    Panel.JobTab.Copies = 2;
+                if (Panel.FilesTab.HasChoices) {
+                    Panel.FilesTab.IsMapFileFolder = true;
+                    Panel.FilesTab.Subfolder = "new";
+                }
+                if (Panel.FormatTab.HasWorldFileChoice)
+                    Panel.FormatTab.WorldFile = true;
+                Panel.ToggleAllStepsCommand.Execute(null);
+                AddTexts(texts);
+            }
             texts.UnionWith(new[] { new TextReference("Recipe_fileIsWritten", ""), new TextReference("Recipe_filesAreWritten", 2, ""), new TextReference("Recipe_isSentForPrinting", "") });
 
             texts.UnionWith(texts.SelectMany(text => text.Arguments).OfType<TextReference>().ToArray());
             texts.UnionWith(texts.SelectMany(text => text.Arguments).OfType<TextReference>().ToArray());
-            Assert.That(texts.Count(text => text.Key != null), Is.GreaterThan(80));
+            Assert.That(texts.Count(text => text.Key != null), Is.GreaterThan(130));
             foreach (string file in new[] { "UIText.resx", "UIText.fi.resx" }) {
                 Dictionary<string, string> language = XDocument.Load(Path.Combine(OpenEvent.FindSources(), "AvPurplePen", file)).Root!.Elements("data")
                     .ToDictionary(data => data.Attribute("name")!.Value, data => data.Element("value")!.Value);
@@ -598,7 +667,7 @@ namespace PurplePenViewModels.Tests
                 texts.UnionWith(step.Summary.Append(step.Title).Append(step.StateName).Append(step.Note ?? step.Title));
             foreach (PrintAndExportOption option in Panel.Steps.OfType<RecipeOptionsStepViewModel>().SelectMany(step => step.Options).Concat(Panel.MapColorsStep.ShadeTables).Concat(Destinations).Concat(Panel.RouteTab.Routes))
                 texts.UnionWith(new[] { option.Name, option.Description ?? option.Name, option.Obstacle ?? option.Name });
-            texts.Add(Panel.ColorantsStep.Remark ?? Panel.RecipeName);
+            texts.UnionWith(Panel.ContentStep.Contents.Select(content => content.Name).Append(Panel.FilesTab.EventSubfolderChoice).Append(Panel.FilesTab.FolderPath).Append(Panel.ColorantsStep.Remark ?? Panel.RecipeName));
         }
 
         // ===== Helpers =====
@@ -634,13 +703,13 @@ namespace PurplePenViewModels.Tests
         }
 
         // Checks the request of the recipe, the look that the map view shows, and the button that runs the recipe.
-        // look: the look, with or without the identifier of a presentation of the application.
+        // look: the look.
         // destination: the identifier of the destination.
         // runName: the text of the button.
         private PrintAndExportRequest AssertRequest(MapPresentation look, string destination, string runName)
         {
             PrintAndExportRequest request = Panel.CreateRequest();
-            Assert.That(request.Presentation, Is.EqualTo(look with { Id = null }));
+            Assert.That(request.Presentation, Is.EqualTo(look));
             Assert.That(Shown.Drawing.Presentation, Is.EqualTo(request.Presentation));
             Assert.That((request.Destination, Window.RunName.ToString()), Is.EqualTo((destination, runName)));
             return request;

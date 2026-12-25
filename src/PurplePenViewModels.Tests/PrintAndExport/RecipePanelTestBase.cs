@@ -94,6 +94,11 @@ namespace PurplePenViewModels.Tests
             Assert.That(option.IsSelected, Is.True, value.ToString());
         }
 
+        private protected PrintAndExportOption Content(PrintContent content)
+        {
+            return Panel.ContentStep.Contents.Single(option => option.Name.Key == "PrintAndExport_content_" + content);
+        }
+
         // The option of a destination, by the identifier of the destination.
         private protected PrintAndExportOption Destination(string id)
         {

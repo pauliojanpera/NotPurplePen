@@ -1,7 +1,7 @@
 <!--
     PrintJobTabView.axaml
 
-    The tab Job of the print and export dialog: the copies of each course, and the pauses between the courses.
+    The print job in the step Job and Files of the recipe panel: the copies of each course, and the pauses between the courses.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"

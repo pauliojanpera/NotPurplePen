@@ -1,13 +1,13 @@
 // PrintRouteTabView.axaml.cs
 //
-// The view of the tab Route of the print and export dialog.
+// The view of the step Route of the recipe panel.
 
 using Avalonia.Controls;
 
 namespace AvPurplePen.Views
 {
     /// <summary>
-    /// The view of the tab Route of the print and export dialog. Binds to PrintRouteTabViewModel.
+    /// The view of the step Route of the recipe panel. Binds to PrintRouteTabViewModel.
     /// </summary>
     public partial class PrintRouteTabView : UserControl
     {

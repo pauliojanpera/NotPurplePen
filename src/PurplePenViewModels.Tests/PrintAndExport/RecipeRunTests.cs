@@ -422,40 +422,35 @@ namespace PurplePenViewModels.Tests
         // ===== The routes =====
 
         /// <summary>
-        /// A recipe makes the same files, or the same print job, on each route as the print and export dialog with the same choices. The texts of
-        /// the files that tell the time are not compared.
+        /// The user saves the choices of a command of the menu as a recipe, which then makes the same files, or the same print job, on each route
+        /// as the command. The texts of the files that tell the time are not compared.
         /// </summary>
         /// <param name="route">The route.</param>
         [TestCaseSource(typeof(RouteCase), nameof(RouteCase.All))]
-        public async Task RecipeMakesWhatTheDialogMakes(RouteCase route)
+        public async Task SavedRecipeMakesWhatTheCommandMakes(RouteCase route)
         {
-            openEvent.Dispose();
-            StandInPrinting printingOfRecipe = new StandInPrinting(route.PrintUsingPdf);
-            openEvent = await OpenEvent.OpenAsync(printingOfRecipe);
-
-            DialogChoices choices = new DialogChoices(openEvent, "files", openEvent.FindCourse("Exchg"));
-            PrintAndExportDialogViewModel dialog = route.OpenDialog(openEvent, choices);
-            PrintAndExportRequest request = dialog.CreateRequest();
-            await dialog.RunCommand.ExecuteAsync(null);
-            Dictionary<string, string> filesOfDialog = ReadFiles();
-            Assert.That(filesOfDialog.Keys.Select(Path.GetFileName).Order(StringComparer.Ordinal), Is.EqualTo(route.Files));
-
-            Window.SelectRecipeCommand.Execute(new Recipe {
-                Name = Name, Content = request.Content, ContentSettings = request.ContentSettings, HasAllControls = request.Courses.HasAllControls, Look = request.Presentation ?? MapPresentation.Display,
-                Destination = request.Destination, Route = request.Route, RouteSettings = request.RouteSettings, AskedSteps = new[] { RecipeStep.Content },
-            });
-            await PressAsync(Window.RunRecipeCommand);
-            Panel.ContentStep.HasSelectedCourses = true;
-            Panel.ContentStep.SelectCourses(request.Courses.CourseIds, request.Courses.VariationChoicesPerCourse);
-            if (Panel.FilesTab.HasFileNameChoice)
-                Panel.FilesTab.FileName = DialogChoices.FileName;
-            Assert.That(Panel.Findings.Where(finding => finding.IsObstacle), Is.Empty);
+            PanelChoices choices = new PanelChoices(openEvent, "files", openEvent.FindCourse("Exchg"));
+            route.OpenPanel(openEvent, choices);
             await PressAsync(Panel.RunCommand);
+            Dictionary<string, string> filesOfCommand = ReadFiles();
+            string[] jobsOfCommand = openEvent.Printing!.Jobs.ToArray();
+            Assert.That(filesOfCommand.Keys.Select(Path.GetFileName).Order(StringComparer.Ordinal), Is.EqualTo(route.Files));
+            Assert.That(jobsOfCommand, Has.Length.EqualTo((route.Files.Count == 0) ? 1 : 0));
 
-            Assert.That((Panel.IsShown, Panel.Notice != null), Is.EqualTo((false, true)));
-            Assert.That(ReadFiles(), Is.EqualTo(filesOfDialog));
-            Assert.That(printingOfRecipe.Jobs, Is.EqualTo(openEvent.Printing!.Jobs));
-            Assert.That(printingOfRecipe.Jobs, Has.Count.EqualTo((route.Files.Count == 0) ? 1 : 0));
+            route.OpenPanel(openEvent, choices);
+            Panel.ToggleAllStepsCommand.Execute(null);
+            Panel.Name = Name;
+            Panel.SaveCommand.Execute(null);
+            Panel.HideCommand.Execute(null);
+            Assert.That((Panel.Recipe.Name, Window.SelectedName.ToString(), IsChanged), Is.EqualTo((Name, Name, false)));
+            Assert.That((Saved("user:" + Name).Content, Saved("user:" + Name).Route), Is.EqualTo((route.Start.Content, route.Route)));
+
+            await PressAsync(Window.RunRecipeCommand);
+            Assert.That((Panel.IsAsking, Panel.Findings.Any(finding => finding.IsObstacle)), Is.EqualTo((true, false)));
+            await PressAsync(Panel.RunCommand);
+            Assert.That((Panel.IsShown, Panel.Notice != null, Panel.Recipe.Name), Is.EqualTo((false, true, Name)));
+            Assert.That(ReadFiles(), Is.EqualTo(filesOfCommand));
+            Assert.That(openEvent.Printing.Jobs.Skip(jobsOfCommand.Length), Is.EqualTo(jobsOfCommand));
 
             // Reads the files in the folder, and deletes them. The bytes are characters, so that a text without its times is comparable too.
             Dictionary<string, string> ReadFiles()

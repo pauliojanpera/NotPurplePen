@@ -1,7 +1,7 @@
 <!--
     PrintRouteTabView.axaml
 
-    The tab Route of the print and export dialog: the routes to the destination, each with what it does.
+    The step Route of the recipe panel: the routes to the destination, each with what it does.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"

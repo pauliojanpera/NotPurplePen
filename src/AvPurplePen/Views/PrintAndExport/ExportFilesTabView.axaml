@@ -1,8 +1,8 @@
 <!--
     ExportFilesTabView.axaml
 
-    The tab Files of the print and export dialog: the files of the courses, their names and their folder, and the files
-    that the export overwrites. The folder is the selected one or a subfolder of it, and the tab shows its whole path.
+    The files in the step Job and Files of the recipe panel: the division of the courses into files, their names and their folder, and
+    the files that the export overwrites. The folder is the selected one or a subfolder of it, and the view shows its whole path.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"

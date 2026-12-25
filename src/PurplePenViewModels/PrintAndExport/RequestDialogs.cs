@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// Shows the preview and the error of a request, runs requests with the questions of the run, and describes what a route does.
+    /// Shows the preview and the error of a request, runs it with the questions of the run, and describes what a route does.
     /// </summary>
     internal static class RequestDialogs
     {
@@ -32,26 +32,25 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Runs requests one after another. The user accepts a map whose objects are not all drawn, and the files that the requests overwrite.
+        /// Runs a request. The user accepts a map whose objects are not all drawn, and the files that the request overwrites.
         /// </summary>
         /// <param name="runner">The prints and the exports of the open event.</param>
-        /// <param name="requests">The requests.</param>
-        /// <param name="confirmMapAsync">Asks the user about a map whose objects are not all drawn, or null for no question.</param>
-        /// <returns>The result of each request, or null when the user did not accept the run.</returns>
-        public static async Task<IReadOnlyList<PrintAndExportResult>?> RunAsync(PrintAndExportRunner runner, IReadOnlyList<PrintAndExportRequest> requests, Func<Task<bool>>? confirmMapAsync)
+        /// <param name="request">The request.</param>
+        /// <param name="confirmMapAsync">Asks the user about a map whose objects are not all drawn.</param>
+        /// <returns>The result, or null when the user did not accept the run.</returns>
+        public static async Task<PrintAndExportResult?> RunAsync(PrintAndExportRunner runner, PrintAndExportRequest request, Func<Task<bool>> confirmMapAsync)
         {
-            if (confirmMapAsync != null && requests.Any(request => request.Presentation?.HasBaseMap == true) && !await confirmMapAsync())
+            if (request.Presentation?.HasBaseMap == true && !await confirmMapAsync())
                 return null;
 
-            IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(requests);
-            if (results.All(result => result.Status != PrintAndExportStatus.FilesExist))
-                return results;
+            PrintAndExportResult result = await runner.RunAsync(request);
+            if (result.Status != PrintAndExportStatus.FilesExist)
+                return result;
 
-            if (!await Services.DialogService.ShowDialogAsync(new OverwritingFilesDialogViewModel { Filenames = results.SelectMany(result => result.Files).Distinct().ToList() }))
+            if (!await Services.DialogService.ShowDialogAsync(new OverwritingFilesDialogViewModel { Filenames = result.Files.ToList() }))
                 return null;
-            foreach (PrintAndExportRequest request in requests)
-                request.CanOverwriteFiles = true;
-            return await runner.RunAsync(requests);
+            request.CanOverwriteFiles = true;
+            return await runner.RunAsync(request);
         }
 
         /// <summary>

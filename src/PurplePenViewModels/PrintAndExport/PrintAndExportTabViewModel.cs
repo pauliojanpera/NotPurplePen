@@ -1,7 +1,6 @@
 // PrintAndExportTabViewModel.cs
 //
-// The base class of the tabs of the print and export dialog (PrintAndExportDialogViewModel), some of which the steps of the recipe panel
-// show too (RecipePanelViewModel).
+// The base class of the parts of the steps Page, Destination, Route, and Job and Files of the recipe panel (RecipePanelViewModel).
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using System;
@@ -12,38 +11,29 @@ using System.Runtime.CompilerServices;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// A tab of the print and export dialog, or a part of a step of the recipe panel. A tab shows a part of the choices and changes them
-    /// in place, so it holds no choices of its own.
+    /// A part of a step (RecipeTabsStepViewModel), which shows some of the choices of the recipe panel and changes them in place. It holds no
+    /// choices of its own.
     /// </summary>
     public abstract partial class PrintAndExportTabViewModel : ViewModelBase
     {
         /// <summary>
-        /// Creates a tab.
+        /// Creates a part of a step.
         /// </summary>
-        /// <param name="choices">The choices.</param>
-        /// <param name="name">The name of the tab in the keys of the texts of the view.</param>
-        protected PrintAndExportTabViewModel(IOutputChoices choices, string name)
+        /// <param name="choices">The panel, which has the choices.</param>
+        protected PrintAndExportTabViewModel(RecipePanelViewModel choices)
         {
             Choices = choices;
-            Title = ReferToText(name);
         }
 
-        /// <summary>The choices that the tab shows and changes.</summary>
-        public IOutputChoices Choices { get; }
+        /// <summary>The panel, which has the choices.</summary>
+        protected RecipePanelViewModel Choices { get; }
 
-        /// <summary>The name of the tab.</summary>
-        public TextReference Title { get; }
-
-        /// <summary>Whether the route has choices for the tab. The user sees only the tabs that have some.</summary>
+        /// <summary>Whether the route has choices for the part. The user sees only the parts that have some.</summary>
         public virtual bool HasChoices => true;
 
-        /// <summary>The current choices of the tab, which the dialog shows below its name.</summary>
+        /// <summary>The current choices of the part in short.</summary>
         [ObservableProperty]
         private IReadOnlyList<TextReference> summary = Array.Empty<TextReference>();
-
-        /// <summary>Whether a choice on another tab has changed the choices of the tab since the user saw it.</summary>
-        [ObservableProperty]
-        private bool hasUnseenChange;
 
         /// <summary>The settings of the route.</summary>
         protected RouteSettings Settings => Choices.Settings;
@@ -52,7 +42,7 @@ namespace PurplePen.ViewModels
         protected RouteTemplate Template => Choices.Route.Template;
 
         /// <summary>
-        /// Describes the current choices of the tab, when it has some.
+        /// Describes the current choices of the part, when it has some.
         /// </summary>
         protected abstract IEnumerable<TextReference> DescribeChoices();
 
@@ -67,19 +57,15 @@ namespace PurplePen.ViewModels
         /// <summary>
         /// Shows the summary of the choices, after a choice changed.
         /// </summary>
-        /// <param name="isOpening">Whether the dialog opens, so that the user has seen no choice yet.</param>
-        internal virtual void ShowSummary(bool isOpening)
+        internal virtual void ShowSummary()
         {
             TextReference[] newSummary = HasChoices ? DescribeChoices().ToArray() : Array.Empty<TextReference>();
-            if (newSummary.SequenceEqual(Summary))
-                return;
-
-            Summary = newSummary;
-            HasUnseenChange = !isOpening && HasChoices && !Choices.IsOpen(this);
+            if (!newSummary.SequenceEqual(Summary))
+                Summary = newSummary;
         }
 
         /// <summary>
-        /// Changes a choice, and tells it to what has the choices.
+        /// Changes a choice, and tells it to the panel.
         /// </summary>
         /// <param name="oldValue">The value of the choice.</param>
         /// <param name="newValue">The new value.</param>
@@ -106,7 +92,7 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Refers to a text of the dialog.
+        /// Refers to a text of the prints and the exports.
         /// </summary>
         /// <param name="name">The name of the text in its key.</param>
         /// <param name="arguments">The values of its placeholders.</param>

@@ -4,17 +4,28 @@ using System.Text.Json;
 
 namespace PurplePen
 {
-    // The last choices of the print and export dialog, which the user settings keep: the choices of the contents, and the uses of
-    // the routes with their settings. The courses belong to an event, so the memory does not have them.
+    // The last choices of the user, which the user settings keep and a new recipe suggests: the choices of the contents, and the settings
+    // of each route. The courses belong to an event, so the memory does not have them.
     public sealed class PrintAndExportMemory
     {
+        // The last use of a route for a content. It names its destination and its route by their identifiers, as a request does.
+        public sealed class LastUse
+        {
+            public PrintContent Content { get; set; }
+            public string Destination { get; set; }
+            public string Route { get; set; }
+            public RouteSettings Settings { get; set; }
+
+            internal bool IsOf(PrintRoute route)
+            {
+                return route.IsNamed(Content, Destination, Route);
+            }
+        }
+
         public ContentSettings ContentSettings { get; set; } = new ContentSettings();
 
         // The last use of each route for each content, the latest first.
-        public List<RouteUse> Uses { get; set; } = new List<RouteUse>();
-
-        // The preset of the last run (PrintAndExportPreset.Key), or null when the last run was not that of a preset.
-        public string LastPreset { get; set; }
+        public List<LastUse> Uses { get; set; } = new List<LastUse>();
 
         // Read the memory from user settings. Settings without a memory, or with one that cannot be read, give an empty one.
         // userSettings: the user settings.
@@ -35,28 +46,19 @@ namespace PurplePen
             userSettings.PrintAndExportMemory = JsonSerializer.SerializeToNode(this, PrintAndExportJson.Options);
         }
 
-        // Remember the choices of a request. The numbers of copies and the name of the file are not remembered: the dialog begins
-        // with one copy, and the name belongs to the event.
+        // Remember the choices of a request. The numbers of copies and the name of the file are not remembered: a new recipe begins with
+        // one copy, and the name belongs to the event.
         // request: the request.
         public void Remember(PrintAndExportRequest request)
         {
             ContentSettings = request.ContentSettings.Clone();
             ContentSettings.PunchCardCopies = 1;
 
-            RouteUse use = RouteUse.Of(request);
-            use.ContentSettings = null;
-            use.Presentation = null;
-            use.Settings.Copies = null;
-            Uses.RemoveAll(other => other.Content == use.Content && other.Destination == use.Destination && other.Route == use.Route);
-            Uses.Insert(0, use);
-            LastPreset = null;
-        }
-
-        // Remember that the last run was that of a preset. It leaves the last choices of the routes as they are.
-        // preset: the preset.
-        public void Remember(PrintAndExportPreset preset)
-        {
-            LastPreset = preset.Key;
+            RouteSettings settings = request.RouteSettings.Clone();
+            settings.Copies = null;
+            settings.FileName = null;
+            Uses.RemoveAll(use => use.Content == request.Content && use.Destination == request.Destination && use.Route == request.Route);
+            Uses.Insert(0, new LastUse { Content = request.Content, Destination = request.Destination, Route = request.Route, Settings = settings });
         }
 
         // The route that was used last among some routes, or null when none of them was used.

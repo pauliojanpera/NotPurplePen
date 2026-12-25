@@ -1,14 +1,18 @@
 // MainWindowViewModel_PrintAndExport.cs
 //
-// The command that opens the print and export dialog, which the commands of the File menu share.
+// The command that the items of the File menu that print and export share.
 
 using CommunityToolkit.Mvvm.Input;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace PurplePen.ViewModels
 {
     public partial class MainWindowViewModel
     {
+        // The steps that the recipe of a command of the menu asks: those that are not in the command and that do not show in the map view.
+        private static readonly RecipeStep[] askedStepsOfCommands = { RecipeStep.Content, RecipeStep.Page, RecipeStep.JobAndFiles };
+
         // The last choices of the prints and the exports for the open event.
         private PrintAndExportEventChoices? printAndExportEventChoices;
 
@@ -21,20 +25,34 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Shows the print and export dialog. The courses go out in the look that the map view shows.
+        /// Asks the choices of a print or an export in the recipe panel, and runs it once. The courses go out in the look that the map view shows.
         /// </summary>
-        /// <param name="start">The content and the destination with which the dialog opens, or null for the last ones of the user.</param>
+        /// <param name="start">The content and the destination, or null to run the selected recipe. In the default view, that begins a new recipe.</param>
         [RelayCommand]
         private async Task PrintAndExport(PrintAndExportStart? start)
         {
-            if (controller == null) { return; }
+            if (controller == null || RecipePanel.IsRunning)
+                return;
 
-            await Services.DialogService.ShowDialogAsync(new PrintAndExportDialogViewModel(
-                controller, symbolDB, Services.DocumentPrinting, MapPresentations.ReadFrom(UserSettings.Current), PrintAndExportMemory.ReadFrom(UserSettings.Current),
-                PrintAndExportPresets.ReadFrom(UserSettings.Current), FindEventChoices(), start, SelectedName) {
-                ConfirmMapAsync = () => CheckForNonRenderableObjects(false, true),
-                IdentifyMapColorsAsync = IdentifyMapColors,
-            });
+            if (start != null)
+                RecipePanel.AskForOneRun(CreateRecipe(start));
+            else if (HasRecipe)
+                await RunRecipe();
+            else
+                NewRecipe();
+        }
+
+        // Make the recipe of a command, on the route that the user used last among those of the command that can have the look of the map view.
+        // start: the content and the destination.
+        private Recipe CreateRecipe(PrintAndExportStart start)
+        {
+            PrintRoute[] routes = printAndExportRunner.FindRoutes(start.Content).ToArray(), ofStart = start.SelectRoutes(routes).DefaultIfEmpty(routes[0]).ToArray();
+            PrintRoute[] possible = ofStart.Where(candidate => candidate.Template.DescribeObstacle(RecipeSelection.Look) == null).DefaultIfEmpty(ofStart[0]).ToArray();
+            PrintRoute route = PrintAndExportMemory.ReadFrom(UserSettings.Current).FindLastUsed(possible) ?? possible[0];
+            return new Recipe {
+                Content = start.Content, HasAllControls = route.Template.CourseChoices.HasFlag(CourseChoices.AllControlsAtFirst), Look = RecipeSelection.Look,
+                Destination = route.Destination.Id, Route = route.Id, AskedSteps = askedStepsOfCommands,
+            };
         }
     }
 }

@@ -53,12 +53,12 @@ namespace PurplePenViewModels.Tests
             openEvent.Dispose();
         }
 
-        // Presentations of the application, and some of the user: one in IOF colors, and those that leave out a part of the content.
+        // Presentations of the application, one in IOF colors, and those that leave out a part of the content.
         private static IEnumerable<MapPresentation> Presentations => new[] {
             MapPresentation.Display, MapPresentation.PlatePrinting, MapPresentation.ProcessTones,
-            MapPresentation.ProcessTones with { Id = null, Name = "In IOF colors", MapColors = PresentationMapColors.IofColors },
-            MapPresentation.PlatePrinting with { Id = null, Name = "Without the base map", HasBaseMap = false },
-            MapPresentation.PlatePrinting with { Id = null, Name = "Without the control descriptions", HasControlDescriptions = false },
+            MapPresentation.ProcessTones with { MapColors = PresentationMapColors.IofColors },
+            MapPresentation.PlatePrinting with { HasBaseMap = false },
+            MapPresentation.PlatePrinting with { HasControlDescriptions = false },
         };
 
         // The routes that draw pages in colors, each with each presentation with the whole content that it can draw.
@@ -67,7 +67,7 @@ namespace PurplePenViewModels.Tests
             where template.DrawsPresentation && template.Handoff != PrintHandoff.ReducedRaster
             from presentation in Presentations
             where presentation.HasBaseMap && presentation.HasControlDescriptions && template.DescribeObstacle(presentation) == null
-            select new TestCaseData(template.Id, presentation).SetArgDisplayNames(template.Id, presentation.Id ?? presentation.Name);
+            select new TestCaseData(template.Id, presentation);
 
         /// <summary>
         /// An image has the pixels that the map view draws of the same area at the same resolution, also when the export turns the wide page to
@@ -171,16 +171,29 @@ namespace PurplePenViewModels.Tests
             Assert.That(OutputColors.ReadSvg(File.ReadAllText((await RunAsync("svg-file", "Course 1")).Single())), Is.EqualTo(new[] { (inks[0], OutputColors.FormatCmyk(purple)) }));
         }
 
-        /// <summary>The preset that publishes the courses gives an image and a PDF the colors of their presentations, whatever the map view shows.</summary>
+        /// <summary>
+        /// Two recipes give an image and a PDF of a course their own colors, whatever the map view shows before them, and their own folders: one
+        /// beside the folder of the event, and one in it that has the name of the event.
+        /// </summary>
         [Test]
-        public async Task PublishingHasTheColorsOfItsPresentations()
+        public async Task RecipesHaveTheirOwnColorsAndFolders()
         {
             UseMapWithInks();
             SKColor[] inksOfImage = StripedMap.DrawInks(Show(MapPresentation.PlatePrinting, "Course 1"));
             Show(MapPresentation.Display, "Course 1");
-            PrintAndExportDialogViewModel dialog = openEvent.OpenDialog(PrintAndExportStart.Publish);
-            dialog.ContentTab.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
-            await dialog.RunCommand.ExecuteAsync(null);
+            foreach (Recipe recipe in new[] {
+                new Recipe { Name = "Web", Look = MapPresentation.PlatePrinting, Destination = "file:image", Route = "image-file",
+                             RouteSettings = new RouteSettings { Subfolder = "../Print/System", ImageFormat = BitmapCreationSettings.BitmapKind.Jpeg, ImageResolution = 600, ImageQuality = 95 } },
+                new Recipe { Name = "Printer", Look = MapPresentation.ProcessTones, Destination = "file:pdf", Route = "pdf-file",
+                             RouteSettings = new RouteSettings { Subfolder = "../Print/System", HasEventSubfolder = true } },
+            }) {
+                openEvent.ViewModel.SelectRecipeCommand.Execute(recipe with { AskedSteps = new[] { RecipeStep.Content } });
+                await openEvent.ViewModel.RunRecipeCommand.ExecuteAsync(null);
+                RecipePanelViewModel panel = openEvent.ViewModel.RecipePanel;
+                panel.ContentStep.HasSelectedCourses = true;
+                panel.ContentStep.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
+                await panel.RunCommand.ExecuteAsync(null);
+            }
             Assert.That(openEvent.ListWrittenFiles().Where(file => file != MapWithInks), Is.EqualTo(new[] { "../Print/System/Course 1.jpg", "../Print/System/GRC/Course 1.pdf" }));
 
             // JPEG moves the colors by a few levels.
