@@ -160,7 +160,7 @@ namespace PurplePen
                 },
                 context => new CourseSvgExecutor(context));
             yield return new RouteTemplate("separated-tiff-file", PrintContent.Courses, PrintDestinationKind.File, PrintFormat.SeparatedTiff, PrintHandoff.ReducedRaster,
-                controller => new RouteSettings { TurnsWidePage = false, FileNamePrefix = "", PrefixIsEventFileName = false, WorldFile = false },
+                controller => new RouteSettings { TurnsWidePage = false, TargetDevice = "", FileNamePrefix = "", PrefixIsEventFileName = false, WorldFile = false },
                 context => new CourseImageExecutor(context));
             yield return new RouteTemplate("image-file", PrintContent.Courses, PrintDestinationKind.File, PrintFormat.Image, PrintHandoff.Raster,
                 controller => new RouteSettings {
@@ -246,11 +246,10 @@ namespace PurplePen
         // What the route does to the pages.
         // settings: the settings of the route.
         // presentation: the presentation, or null on a route that does not draw one.
-        // targetDevice: the target device, for which NotPurplePen reduces the depth of the colors.
-        public RouteEffects FindEffects(RouteSettings settings, MapPresentation presentation, DeviceProfile targetDevice)
+        public RouteEffects FindEffects(RouteSettings settings, MapPresentation presentation)
         {
             RouteEffects effects = new RouteEffects { Handoff = Template.Handoff, Colors = FindColors(presentation) };
-            if (Template.Handoff == PrintHandoff.ReducedRaster)
+            if (Template.Handoff == PrintHandoff.ReducedRaster && DeviceProfiles.Find(settings.TargetDevice) is DeviceProfile targetDevice)
                 effects.SamplesPerInch = new SizeF(targetDevice.SamplesPerInchAcross, targetDevice.SamplesPerInchDown);
             else if (settings.ImageResolution is float resolution)
                 effects.SamplesPerInch = new SizeF(resolution, resolution);

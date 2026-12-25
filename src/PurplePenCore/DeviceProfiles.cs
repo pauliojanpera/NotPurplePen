@@ -4,8 +4,8 @@ using System.IO;
 
 namespace PurplePen
 {
-    // The device profiles of the user. Each is a file of its own in a folder beside the file of the user settings, which
-    // name the file of the target device (UserSettings.TargetDeviceProfile).
+    // The device profiles of the user. Each is a file of its own in a folder beside the file of the user settings. The settings of a
+    // route name the file of the target device (RouteSettings.TargetDevice).
     public static class DeviceProfiles
     {
         private const string FileExtension = ".json";
@@ -31,12 +31,11 @@ namespace PurplePen
             return profiles;
         }
 
-        // Read the target device of the user settings. It is the default device when they name no file, or a file that holds
-        // no device profile.
-        public static DeviceProfile ReadTargetDevice()
+        // Find a device by the name of its file. Returns null when the folder has no device profile of that name.
+        // fileName: the name of the file, or null or empty for the default device.
+        public static DeviceProfile Find(string fileName)
         {
-            string fileName = UserSettings.Current.TargetDeviceProfile;
-            return ((fileName != null) ? TryRead(fileName) : null) ?? DeviceProfile.Default;
+            return string.IsNullOrEmpty(fileName) ? DeviceProfile.Default : TryRead(fileName);
         }
 
         // Write a device profile into the folder. Returns the name of its file.
