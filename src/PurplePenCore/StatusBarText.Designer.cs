@@ -358,6 +358,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Left mouse button: move page;   Scroll wheel: zoom in/out.
+        /// </summary>
+        public static string PageView {
+            get {
+                return ResourceManager.GetString("PageView", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Click left mouse button on a gap in the control circle to remove it.
         /// </summary>
         public static string RemovingControlGap {

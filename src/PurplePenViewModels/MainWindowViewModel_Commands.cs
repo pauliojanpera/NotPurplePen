@@ -148,7 +148,7 @@ namespace PurplePen.ViewModels
         // Determine if the give zoom label (e.g. "100%") should be checked based on the current zoom factor.
         bool UpdateZoomChecked(float zoomLabel)
         {
-            return Math.Abs(MapZoomFactor/zoomLabel - 1.0F) < 0.05F;
+            return Math.Abs(ShownZoomFactor/zoomLabel - 1.0F) < 0.05F;
         }
 
         // Determine if the give zoom label (e.g. "100%") should be checked based on the current zoom factor.
@@ -513,6 +513,7 @@ namespace PurplePen.ViewModels
             if (controller == null) { return; }
 
             // Show the entire course.
+            IsPageShown = false;
             RectangleF courseBounds = controller.GetCourseBounds();
             ShowMapRectangle(courseBounds);
         }
@@ -526,6 +527,7 @@ namespace PurplePen.ViewModels
             if (MapDisplay == null) { return; }
 
             // Show the entire map.
+            IsPageShown = false;
             RectangleF mapBounds = MapDisplay.MapBounds;
             ShowMapRectangle(mapBounds);
         }
@@ -536,7 +538,7 @@ namespace PurplePen.ViewModels
         [RelayCommand]
         private void SetZoom(double zoomFactor)
         {
-            MapZoomFactor = (float)zoomFactor;
+            ShownZoomFactor = (float)zoomFactor;
         }
 
         // Bindable properties to indicate if a zoom level menu item should be checked.

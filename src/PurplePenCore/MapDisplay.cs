@@ -646,6 +646,9 @@ namespace PurplePen
         // and wait for the load to finish rather than act on the map display.
         public bool IsLoadingMap { get; private set; }
 
+        // How many times SetMapFile has replaced the map. It tells also that the same map file was loaded again.
+        public int LoadCount { get; private set; }
+
         // Set the map file used to draw.
         // The new map is loaded into locals and only stored into the fields once loading has fully succeeded,
         // so the fields are always mutually consistent (a Bitmap/PDF map type always has a bitmap, an OCAD map
@@ -664,6 +667,7 @@ namespace PurplePen
             this.bitmap = null;
             this.pdfMapFile = null;
             this.mapVersion = new MapFileFormat(MapFileFormatKind.None, 0);
+            ++LoadCount;
             UpdateDimmedBitmap();
 
             MapType loadedMapType = newMapType;

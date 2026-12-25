@@ -665,6 +665,7 @@
             </Menu>
             <Button x:Name="pageButton"
                     Classes="recipe"
+                    Classes.isShown="{Binding IsPageShown}"
                     Margin="6,0,0,0"
                     ToolTip.Tip="{resx:Localize MainFrame_pageButton_ToolTipText}"
                     Command="{Binding ShowPageCommand}">
@@ -1025,7 +1026,7 @@
 
             <!-- Zoom percentage label -->
             <TextBlock x:Name="zoomAmountLabel" Grid.Column="4"
-                       Text="{Binding MapZoomFactor, StringFormat='Zoom: {0:P0}'}"
+                       Text="{Binding ShownZoomFactor, StringFormat='Zoom: {0:P0}'}"
                        VerticalAlignment="Center" Margin="4,0"/>
 
             <!-- Zoom slider (replaces WinForms ToolStripTrackBar) -->
@@ -1202,7 +1203,13 @@
                     MouseWheelAction="Zoom"
                     MinZoom="0.1"
                     MaxZoom="100"
+                    IsVisible="{Binding !IsPageShown}"
                 />
+
+                <!-- The pages as they go out with the selected recipe, in place of the map -->
+                <Panel x:Name="pageViewPlace" Grid.Row="1" IsVisible="{Binding IsPageShown}">
+                    <panels:PageView x:Name="pageView" Focusable="True" DataContext="{Binding Page}"/>
+                </Panel>
 
                 <!-- What came of the last run, for a short time. A click hides it. -->
                 <Border x:Name="notice"

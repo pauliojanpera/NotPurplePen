@@ -127,6 +127,16 @@ namespace PurplePen
             return findings;
         }
 
+        // Throw an exception when a request cannot be drawn: its route cannot have the presentation, or palette colors of the map are not
+        // identified.
+        // request: the request.
+        // route: its route.
+        private void ThrowIfItCannotBeDrawn(PrintAndExportRequest request, PrintRoute route)
+        {
+            if ((route.Template.DescribeObstacle(request.Presentation) ?? DescribeMissingMapColorAnswers(request)) is string obstacle)
+                throw new InvalidOperationException(obstacle);
+        }
+
         // Tell how many palette colors of the map the user has not identified, when the presentation of a request needs the answers, or null
         // when none is missing.
         // request: the request.
@@ -157,12 +167,15 @@ namespace PurplePen
             return CreateExecutor(request).FindExistingFiles();
         }
 
-        // Create the preview of a request, whose route has one (RouteTemplate.HasPreview). An error comes back in the preview.
+        // Create the preview of a request, whose route has one (RouteTemplate.HasPreview). An error comes back in the preview, also that of a
+        // request that cannot be drawn. What prevents only its files does not prevent the preview.
         // request: the request.
         public RequestPreview CreatePreview(PrintAndExportRequest request)
         {
             try {
-                return CreateExecutor(request).CreatePreview();
+                RequestExecutor executor = CreateExecutor(request, out PrintRoute route, out _);
+                ThrowIfItCannotBeDrawn(request, route);
+                return executor.CreatePreview();
             }
             catch (Exception e) {
                 return new RequestPreview(e);
@@ -203,8 +216,7 @@ namespace PurplePen
         {
             try {
                 RequestExecutor executor = CreateExecutor(request, out PrintRoute route, out _);
-                if ((route.Template.DescribeObstacle(request.Presentation) ?? DescribeMissingMapColorAnswers(request)) is string obstacle)
-                    throw new InvalidOperationException(obstacle);
+                ThrowIfItCannotBeDrawn(request, route);
                 if (executor.FindExistingFiles().Find(writtenFiles.Contains) is string writtenFile)
                     throw new InvalidOperationException(string.Format(MiscText.AnotherOutputHasTheFile, writtenFile));
 

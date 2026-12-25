@@ -30,6 +30,7 @@ namespace AvUtil
         private const int FullRenderSize = 1300;  // Size of the full render along the longest dimension.
 
         private readonly IThreadsafeSkiaDrawing underlyingDrawing;
+        private readonly Action<DrawingContext, Rect> drawUnrendered;
 
         // List of all the renders that are in progress or complete that render the detailed
         // version of the drawing at the resolution requested.
@@ -58,11 +59,18 @@ namespace AvUtil
         // True once Dispose has been called.
         private volatile bool disposed = false;
 
-        public CachedDrawing(IThreadsafeSkiaDrawing drawing)
+        // drawing: the drawing to cache.
+        // drawUnrendered: draws what shows of a rectangle of the drawing while no render has it, or null for white.
+        public CachedDrawing(IThreadsafeSkiaDrawing drawing, Action<DrawingContext, Rect>? drawUnrendered = null)
         {
             this.underlyingDrawing = drawing;
             this.underlyingDrawing.DrawingChanged += OnUnderlyingDrawingChanged;
+            this.drawUnrendered = drawUnrendered ?? ((drawingContext, rect) => drawingContext.FillRectangle(Brushes.White, rect));
         }
+
+        // Is the drawing on the display? While it is not, no render starts, and a change of the underlying drawing ends the renders that go on.
+        // A control draws the drawing again when it comes to the display.
+        public bool IsShown { get; set; } = true;
 
         // The event is raised when a new drawing is available. This occurs either:
         // 1. When the underlying drawing has changed, and a new render of the change
@@ -134,8 +142,8 @@ namespace AvUtil
             else {
                 // Otherwise, draw the full render, then the enclosing, then detailed render on top.
                 if (fullRender == null || !fullRender.rect.Contains(rectToDraw)) {
-                    // Draw white background to fill the whole rectangle.
-                    drawingContext.FillRectangle(Brushes.White, rectToDraw);    
+                    // Fill the whole rectangle.
+                    drawUnrendered(drawingContext, rectToDraw);
                 }
 
                 if (enclosingRender == null || !enclosingRender.rect.Contains(rectToDraw)) {
@@ -241,6 +249,8 @@ namespace AvUtil
 
             // Cancel any in-progress render that is still going on, and discard any pending render.
             CancelInProgressRenders(currentRenders);
+            if (!IsShown)
+                return;
 
             // Create a new render for the exact bounds and resolution requested. Start it now if nothing else in
             // the list is running; otherwise it stays pending until the running render finishes.

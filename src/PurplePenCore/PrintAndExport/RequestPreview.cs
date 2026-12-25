@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace PurplePen
 {
@@ -37,6 +38,13 @@ namespace PurplePen
 
         // Why there are no pages, or null.
         public Exception Error { get; }
+
+        // Find the first page of a part of a course. Returns its index, or 0 when no page has the part apart from the others.
+        // course: the course with its part, or with all its parts.
+        public int FindPageOfPart(CourseDesignator course)
+        {
+            return course.AllParts ? 0 : Math.Max(0, Pages.ToList().FindIndex(page => page.CourseDesignator?.AllParts == false && page.CourseDesignator.Part == course.Part));
+        }
 
         public void Dispose()
         {

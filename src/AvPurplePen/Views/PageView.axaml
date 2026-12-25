@@ -1,0 +1,118 @@
+<!--
+    PageView.axaml
+    The page view: it shows the pages of the open course as they go out with
+    the selected recipe, in place of the map of the main window. The user goes
+    from a page to another, and zooms and scrolls the page.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PurplePen.ViewModels"
+             xmlns:views="using:AvPurplePen.Views"
+             xmlns:resx="using:AvPurplePen"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="700" d:DesignHeight="500"
+             x:Class="AvPurplePen.Views.PageView"
+             x:DataType="vm:PageViewModel">
+
+    <Design.DataContext>
+        <vm:PageViewModel/>
+    </Design.DataContext>
+
+    <UserControl.Styles>
+        <!-- The buttons have a frame, as those of the banner of the course parts above the map. -->
+        <Style Selector="Border.pageTools Button /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="BorderBrush" Value="{DynamicResource SemiGrey4}"/>
+        </Style>
+        <Style Selector="Border.pageTools Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="BorderBrush" Value="{DynamicResource SemiGrey5}"/>
+        </Style>
+        <!-- Square buttons with a vector icon, which is gray while the button is disabled. The icons are drawn within a box of 10 x 10. -->
+        <Style Selector="Button.pageIcon">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Button.pageIcon Path">
+            <Setter Property="Fill" Value="{Binding $parent[Button].Foreground}"/>
+            <Setter Property="Width" Value="10"/>
+            <Setter Property="Height" Value="10"/>
+            <Setter Property="Stretch" Value="None"/>
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel>
+        <Border Classes="pageTools"
+                DockPanel.Dock="Top"
+                Background="#E0E0E0"
+                BorderBrush="{DynamicResource DarkGreyBorder}"
+                BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="3,2">
+
+                <StackPanel x:Name="pageNavigation"
+                            Orientation="Horizontal"
+                            Spacing="3"
+                            IsVisible="{Binding HasSeveralPages}">
+                    <Button Classes="Small pageIcon"
+                            Command="{Binding FirstPageCommand}"
+                            ToolTip.Tip="{resx:Localize PrintPreviewDialog_firstPageButton_ToolTip}"
+                            AutomationProperties.Name="{resx:Localize PrintPreviewDialog_firstPageButton_ToolTip}">
+                        <Path Data="M 0,0 H 2 V 10 H 0 Z M 10,0 L 3,5 L 10,10 Z"/>
+                    </Button>
+                    <Button Classes="Small pageIcon"
+                            Command="{Binding PreviousPageCommand}"
+                            ToolTip.Tip="{resx:Localize PrintPreviewDialog_previousPageButton_ToolTip}"
+                            AutomationProperties.Name="{resx:Localize PrintPreviewDialog_previousPageButton_ToolTip}">
+                        <Path Data="M 9,0 L 1,5 L 9,10 Z"/>
+                    </Button>
+                    <!-- The width keeps the buttons in their places when the number changes. -->
+                    <TextBlock Text="{Binding PageNumberOfPages, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                               MinWidth="96"
+                               TextAlignment="Center"
+                               VerticalAlignment="Center"
+                               Margin="6,0"/>
+                    <Button Classes="Small pageIcon"
+                            Command="{Binding NextPageCommand}"
+                            ToolTip.Tip="{resx:Localize PrintPreviewDialog_nextPageButton_ToolTip}"
+                            AutomationProperties.Name="{resx:Localize PrintPreviewDialog_nextPageButton_ToolTip}">
+                        <Path Data="M 1,0 L 9,5 L 1,10 Z"/>
+                    </Button>
+                    <Button Classes="Small pageIcon"
+                            Command="{Binding LastPageCommand}"
+                            ToolTip.Tip="{resx:Localize PrintPreviewDialog_lastPageButton_ToolTip}"
+                            AutomationProperties.Name="{resx:Localize PrintPreviewDialog_lastPageButton_ToolTip}">
+                        <Path Data="M 0,0 L 7,5 L 0,10 Z M 8,0 H 10 V 10 H 8 Z"/>
+                    </Button>
+                    <TextBlock Text="{Binding PartOfCourse}" VerticalAlignment="Center" Margin="10,0"/>
+                </StackPanel>
+
+                <Button x:Name="fitPageButton"
+                        Grid.Column="2"
+                        Classes="Small"
+                        Content="{resx:Localize PrintPreviewDialog_fitPageButton_Text}"
+                        IsEnabled="{Binding HasPages}"
+                        Click="FitPageButton_Click"/>
+            </Grid>
+        </Border>
+
+        <Panel Background="#C8C8C8">
+            <views:PrintPageViewer x:Name="pageViewer"
+                                   Page="{Binding CurrentPage}"
+                                   ColorConverter="{Binding ColorConverter}"
+                                   ZoomFactor="{Binding ZoomFactor, Mode=TwoWay}"
+                                   IsVisible="{Binding HasPages}"/>
+            <!-- What prevents the pages -->
+            <Border IsVisible="{Binding Obstacle, Converter={x:Static ObjectConverters.IsNotNull}}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    MaxWidth="460"
+                    Margin="24" Padding="20,14"
+                    Background="{DynamicResource InputBackground}"
+                    BorderBrush="{DynamicResource DarkGreyBorder}"
+                    BorderThickness="1"
+                    CornerRadius="3">
+                <TextBlock Text="{Binding Obstacle}" TextWrapping="Wrap"/>
+            </Border>
+        </Panel>
+    </DockPanel>
+</UserControl>

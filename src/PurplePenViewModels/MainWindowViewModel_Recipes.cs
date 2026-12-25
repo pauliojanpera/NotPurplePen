@@ -272,37 +272,5 @@ namespace PurplePen.ViewModels
         }
 
         private bool CanRunRecipe => HasRecipe && !RecipePanel.IsRunning;
-
-        /// <summary>
-        /// Shows the pages of the open course as they go out with the selected recipe, or what prevents it.
-        /// </summary>
-        [RelayCommand(CanExecute = nameof(HasPage))]
-        private async Task ShowPage()
-        {
-            if (controller == null || RecipeSelection.CreateRequest(FindOpenCourse(controller)) is not PrintAndExportRequest request)
-                return;
-
-            PrintAndExportFinding? obstacle = printAndExportRunner.Check(request).FirstOrDefault(finding => finding.IsObstacle);
-            if (obstacle != null)
-                await ErrorMessage(obstacle.Message);
-            else
-                await RequestDialogs.ShowPreviewAsync(printAndExportRunner, controller, request);
-        }
-
-        private bool HasPage => RecipeSelection.Recipe is Recipe recipe && RecipeSelection.Steps.FindRoute(recipe).Template.HasPreview;
-
-        // The course that is open in the main window, or all the controls, with the variation that is open.
-        // controller: the controller.
-        private static CourseSelection FindOpenCourse(Controller controller)
-        {
-            CourseDesignator openCourse = controller.CurrentCourseDesignator;
-            Dictionary<Id<Course>, VariationChoices> variations = new Dictionary<Id<Course>, VariationChoices>();
-            if (openCourse.IsVariation) {
-                variations.Add(openCourse.CourseId, new VariationChoices {
-                    Kind = VariationChoices.VariationChoicesKind.ChosenVariations, ChosenVariations = new List<string> { openCourse.VariationInfo.CodeString },
-                });
-            }
-            return CourseSelection.Of(controller.GetEventDB(), new[] { openCourse.CourseId }, variations);
-        }
     }
 }
