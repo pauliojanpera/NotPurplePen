@@ -224,10 +224,10 @@ namespace PurplePenViewModels.Tests
         {
             PrintAndExportRequest request = CreateRequest(PrintContent.Courses);
             request.RouteSettings.Copies = 3;
-            using RecordingPrintTarget pages = new RecordingPrintTarget();
+            using RequestPreview preview = runner.CreatePreview(request);
 
-            Assert.That(runner.DrawPreview(request, pages).Status, Is.EqualTo(PrintAndExportStatus.Completed));
-            Assert.That(pages.Pages, Has.Count.EqualTo(1));
+            Assert.That(preview.Error, Is.Null);
+            Assert.That(preview.Pages, Has.Count.EqualTo(1));
             Assert.That(printing.Jobs, Is.Empty);
         }
 

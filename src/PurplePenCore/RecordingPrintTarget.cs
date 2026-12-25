@@ -1,6 +1,7 @@
 using PurplePen.Graphics2D;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Threading;
 
 namespace PurplePen
@@ -157,7 +158,7 @@ namespace PurplePen
     }
 
     // A single page recorded by a RecordingPrintTarget.
-    public sealed class RecordedPrintPage
+    public sealed class RecordedPrintPage : PreviewPage
     {
         private readonly RecordingPrintTarget owner;
         private readonly RecordingGraphicsTarget recording;
@@ -168,18 +169,11 @@ namespace PurplePen
         // paperSize: the paper size of the page.
         // recording: the recording of the page; must have ended recording.
         internal RecordedPrintPage(RecordingPrintTarget owner, int pageNumber, PrintingPaperSize paperSize, RecordingGraphicsTarget recording)
+            : base(pageNumber, paperSize, null)
         {
             this.owner = owner;
             this.recording = recording;
-            PageNumber = pageNumber;
-            PaperSize = paperSize;
         }
-
-        // The page number, starting at 1.
-        public int PageNumber { get; }
-
-        // The paper size (and thus orientation) of the page.
-        public PrintingPaperSize PaperSize { get; }
 
         // Draw the page onto a graphics target. The coordinates are the same as when the page was printed: hundredths
         // of an inch from the top-left corner of the paper. The paper itself is not drawn; the caller should fill the
@@ -190,6 +184,12 @@ namespace PurplePen
         public bool Draw(IGraphicsTarget target, CancellationToken cancellationToken = default)
         {
             return owner.PlaybackPage(recording, target, cancellationToken);
+        }
+
+        // Draw the whole page, whose recording has the resolution of the print.
+        public override void Draw(IGraphicsTarget target, RectangleF area, float pixelSize, CancellationToken cancellationToken)
+        {
+            Draw(target, cancellationToken);
         }
 
         // Dispose the recording. Called only by the owning RecordingPrintTarget.

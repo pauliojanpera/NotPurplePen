@@ -45,9 +45,10 @@ namespace PurplePen
             return CheckCroppedPrintAreas();
         }
 
-        public override void DrawPreview(IPrintingTarget printingTarget)
+        // The base map of a PDF map is drawn as the map view draws it, and not copied from its file.
+        public override RequestPreview CreatePreview()
         {
-            CreateExport().DrawPreview(printingTarget);
+            return CreatePreviewOfPaper(DrawingTarget.Raster);
         }
 
         protected override void WriteFiles()
@@ -97,6 +98,12 @@ namespace PurplePen
         public override IEnumerable<PrintAndExportFinding> Check()
         {
             return CheckCroppedPrintAreas();
+        }
+
+        // The pages of the SVG files are laid out as those of the PDF files.
+        public override RequestPreview CreatePreview()
+        {
+            return CreatePreviewOfPaper(DrawingTarget.Raster);
         }
 
         protected override void WriteFiles()
@@ -171,6 +178,11 @@ namespace PurplePen
                                            select courseView.CourseNameAndPart + ": " + ofCourse;
             string note = ExportBitmap.DescribeOtherResolution(targetDevice) ?? tooLarge.FirstOrDefault();
             return (note != null) ? new[] { new PrintAndExportFinding(note, isObstacle: false) } : Array.Empty<PrintAndExportFinding>();
+        }
+
+        public override RequestPreview CreatePreview()
+        {
+            return new RequestPreview(CreateExport().CreatePreviewPages(), ColorConverter);
         }
 
         protected override void WriteFiles()

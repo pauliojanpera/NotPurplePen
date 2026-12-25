@@ -224,10 +224,9 @@ namespace PurplePenViewModels.Tests
         /// <param name="request">The request.</param>
         public SKColor[] DrawPreview(PrintAndExportRequest request)
         {
-            using RecordingPrintTarget recording = new RecordingPrintTarget();
-            PrintAndExportRunner runner = CreateRunner();
-            Assert.That(runner.DrawPreview(request, recording).Error, Is.Null);
-            return OutputColors.DrawPreview(recording, runner.FindColorConverter(request));
+            using RequestPreview preview = CreateRunner().CreatePreview(request);
+            Assert.That(preview.Error, Is.Null);
+            return OutputColors.DrawPreview(preview);
         }
 
         /// <summary>Finds the folder of the sources, which has the folders of the projects and of the test files.</summary>

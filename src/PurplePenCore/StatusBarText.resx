@@ -120,6 +120,9 @@
   <data name="DefaultStatus" xml:space="preserve">
     <value>Left mouse button: select object;   Right mouse button: move map;   Scroll wheel: zoom in/out</value>
   </data>
+  <data name="PageView" xml:space="preserve">
+    <value>Left mouse button: move page;   Scroll wheel: zoom in/out</value>
+  </data>
   <data name="DefaultRectangle" xml:space="preserve">
     <value>Left mouse button: move/size rectangle;   Right mouse button: move map;   Scroll wheel: zoom in/out</value>
   </data>

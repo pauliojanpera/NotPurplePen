@@ -66,19 +66,19 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The only content of a page of the PDF is its raster, and the raster is the page that the print preview of the dialog draws
-        /// at the same resolution, in the same colors.
+        /// The only content of a page of the PDF is its raster, and the raster is the page that the main window shows, drawn at the same
+        /// resolution, in the same colors.
         /// </summary>
         [Test]
-        public async Task RasterIsThePageOfThePreview()
+        public async Task RasterIsThePageThatTheMainWindowShows()
         {
             using PdfDocument pdf = await PrintAsync(new RouteSettings());
             Assert.That(pdf.PageCount, Is.EqualTo(1));
             using SKBitmap raster = ReadRaster(pdf.Pages[0]);
-            using SKBitmap previewPage = await DrawPreviewAsync(raster.Info);
+            using SKBitmap shownPage = DrawShownPage(raster.Info);
 
             // A band of the raster cuts the paths that cross its edges, which moves a few of the pixels on the edges of these paths.
-            Assert.That(CompareImages(raster, previewPage), Is.LessThan(0.0001));
+            Assert.That(CompareImages(raster, shownPage), Is.LessThan(0.0001));
 
             using RecordingPrintTarget printInRgb = new RecordingPrintTarget();
             PrintCourse(printInRgb, new MapPresentation { Colorants = PresentationColorants.Rgb });
@@ -128,28 +128,21 @@ namespace PurplePenViewModels.Tests
             printManager.DoPrinting();
         }
 
-        // Opens the page of the course of the requests from the toolbar, and draws the only page of the preview into an image.
+        // Shows the page of the course of the requests in the main window, and draws it into an image.
         // info: the size and the format of the image.
-        private async Task<SKBitmap> DrawPreviewAsync(SKImageInfo info)
+        private SKBitmap DrawShownPage(SKImageInfo info)
         {
-            SKBitmap? image = null;
-            openEvent.Answer = viewModel => {
-                PrintPreviewDialogViewModel preview = (PrintPreviewDialogViewModel)viewModel;
-                image = DrawPage(preview.Pages.Single(), info, preview.ColorConverter);
-                return Task.FromResult(true);
-            };
             openEvent.ViewModel.SelectRecipeCommand.Execute(new Recipe { Name = "Print", Look = MapPresentation.PlatePrinting, Destination = "printer", Route = "system-raster" });
             openEvent.Controller.SelectTab(Array.IndexOf(openEvent.Controller.GetTabNames(), "Course 1"));
-            await openEvent.ViewModel.ShowPageCommand.ExecuteAsync(null);
-            Assert.That(openEvent.Messages, Is.Empty);
-            return image!;
+            openEvent.ViewModel.ShowPageCommand.Execute(null);
+            return DrawPage(openEvent.ViewModel.Page.Pages.Single(), info, openEvent.ViewModel.Page.ColorConverter);
         }
 
-        // Draws a recorded page into an image, as the print preview draws it on the screen.
+        // Draws a page into an image, as the page view draws it on the screen.
         // page: the page.
         // info: the size and the format of the image.
         // colorConverter: the color conversion, or null for the default one.
-        private static SKBitmap DrawPage(RecordedPrintPage page, SKImageInfo info, IColorConverter? colorConverter)
+        private static SKBitmap DrawPage(PreviewPage page, SKImageInfo info, IColorConverter? colorConverter)
         {
             SKBitmap image = new SKBitmap(info);
             using SKCanvas canvas = new SKCanvas(image);
@@ -157,7 +150,7 @@ namespace PurplePenViewModels.Tests
             canvas.Scale(info.Width / page.PaperSize.SizeInHundreths.Width);
             using Skia_GraphicsTarget target = new Skia_GraphicsTarget(canvas, ownCanvas: false, colorConverter);
             target.PushAntiAliasing(true);
-            Assert.That(page.Draw(target), Is.True);
+            page.Draw(target, new System.Drawing.RectangleF(default, page.PaperSize.SizeInHundreths), page.PaperSize.SizeInHundreths.Width / info.Width, default);
             target.PopAntiAliasing();
             return image;
         }

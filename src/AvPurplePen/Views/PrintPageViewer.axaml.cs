@@ -1,18 +1,19 @@
 // PrintPageViewer.axaml.cs
 //
-// Displays one page recorded by a RecordingPrintTarget in a PanAndZoom control.
-// The page is drawn by RecordedPageDrawing (wrapped in a CachedDrawing so it is
-// rendered in the background and stays crisp at every zoom level).
+// Displays one page of a preview in a PanAndZoom control. The page is drawn by
+// PreviewPageDrawing (wrapped in a CachedDrawing so it is rendered in the
+// background and stays crisp at every zoom level). When the page changes, the
+// old one shows until the new one has been rendered.
 //
 //   * Mouse wheel / trackpad pinch zooms around the pointer.
 //   * Dragging with the left or middle button pans.
 //   * Scrolling is constrained so the page can't be scrolled out of view; when
 //     the page is smaller than the window in a dimension it is centered.
-//   * FitPage(), FitWidth(), ShowActualSize(), ZoomIn(), ZoomOut(), and ZoomTo()
+//   * FitPage(), FitWidth(), ShowActualSize(), ZoomIn(), ZoomOut(), and ZoomFactor
 //     change the zoom. FitPage and FitWidth are "sticky": they are re-applied when the
 //     control is resized or the page changes, until the user zooms some other way.
 //
-// World coordinates are millimeters (see RecordedPageDrawing), so a ZoomFactor
+// World coordinates are millimeters (see PreviewPageDrawing), so a ZoomFactor
 // of 1 is actual size.
 
 using Avalonia;
@@ -27,7 +28,7 @@ using static AvUtil.PanAndZoom;
 namespace AvPurplePen.Views
 {
     /// <summary>
-    /// Shows a <see cref="RecordedPrintPage"/> with panning and zooming.
+    /// Shows a <see cref="PreviewPage"/> with panning and zooming.
     /// </summary>
     public partial class PrintPageViewer : UserControl
     {
@@ -38,22 +39,29 @@ namespace AvPurplePen.Views
         private const float ZoomStep = 1.41421356F;  // square root of 2; two steps double the zoom.
 
         /// <summary>Defines the <see cref="Page"/> property.</summary>
-        public static readonly StyledProperty<RecordedPrintPage?> PageProperty =
-            AvaloniaProperty.Register<PrintPageViewer, RecordedPrintPage?>(nameof(Page));
+        public static readonly StyledProperty<PreviewPage?> PageProperty =
+            AvaloniaProperty.Register<PrintPageViewer, PreviewPage?>(nameof(Page));
 
         /// <summary>Defines the <see cref="ColorConverter"/> property.</summary>
         public static readonly StyledProperty<IColorConverter?> ColorConverterProperty =
             AvaloniaProperty.Register<PrintPageViewer, IColorConverter?>(nameof(ColorConverter));
 
-        /// <summary>Defines the <see cref="ZoomFactor"/> property (read-only; 1 is actual size).</summary>
+        /// <summary>Defines the <see cref="ZoomFactor"/> property (1 is actual size).</summary>
         public static readonly DirectProperty<PrintPageViewer, float> ZoomFactorProperty =
-            AvaloniaProperty.RegisterDirect<PrintPageViewer, float>(nameof(ZoomFactor), o => o.ZoomFactor);
+            AvaloniaProperty.RegisterDirect<PrintPageViewer, float>(nameof(ZoomFactor), o => o.ZoomFactor, (o, value) => o.ZoomFactor = value);
 
         // The current fit mode. The page initially fits in the window.
         private FitMode fitMode = FitMode.FitPage;
 
         // True while this control is changing the zoom itself (so the change doesn't cancel the fit mode).
         private bool applyingZoom = false;
+
+        // The drawing of the page and its renders, or null while there is no page.
+        private PreviewPageDrawing? pageDrawing;
+        private CachedDrawing? cachedDrawing;
+
+        // The page that showed last, or null when none has.
+        private PreviewPage? lastPage;
 
         /// <summary>Create the control.</summary>
         public PrintPageViewer()
@@ -62,7 +70,7 @@ namespace AvPurplePen.Views
         }
 
         /// <summary>The page to show, or null to show nothing.</summary>
-        public RecordedPrintPage? Page {
+        public PreviewPage? Page {
             get => GetValue(PageProperty);
             set => SetValue(PageProperty, value);
         }
@@ -73,8 +81,16 @@ namespace AvPurplePen.Views
             set => SetValue(ColorConverterProperty, value);
         }
 
-        /// <summary>The current zoom factor; 1 shows the page at actual size.</summary>
-        public float ZoomFactor => panAndZoom.ZoomFactor;
+        /// <summary>The current zoom factor; 1 shows the page at actual size. Setting it zooms around the center of the window.</summary>
+        public float ZoomFactor {
+            get => panAndZoom.ZoomFactor;
+            set {
+                if (value != panAndZoom.ZoomFactor) {
+                    fitMode = FitMode.None;
+                    SetZoom(value);
+                }
+            }
+        }
 
         /// <summary>Zoom so the whole page is visible. Stays in effect when the window is resized.</summary>
         public void FitPage()
@@ -111,21 +127,27 @@ namespace AvPurplePen.Views
             SetZoom(panAndZoom.ZoomFactor / ZoomStep);
         }
 
-        /// <summary>Set the zoom factor, around the center of the window.</summary>
-        /// <param name="zoomFactor">The new zoom factor; 1 is actual size.</param>
-        public void ZoomTo(float zoomFactor)
+        /// <summary>Scroll by the same steps as a click of an arrow of a scroll bar.</summary>
+        /// <param name="horizontalSteps">The number of steps to the right.</param>
+        /// <param name="verticalSteps">The number of steps down.</param>
+        public void ScrollBySmallIncrements(int horizontalSteps, int verticalSteps)
         {
-            fitMode = FitMode.None;
-            SetZoom(zoomFactor);
+            panAndZoom.ScrollBySmallIncrements(horizontalSteps, verticalSteps);
         }
 
-        // Respond to changes of the page or color converter by creating a new drawing.
+        // Respond to changes of the page or color converter by drawing the page. The page that takes the place of one with the same number and
+        // the same size stays where that one was.
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);
 
-            if (change.Property == PageProperty || change.Property == ColorConverterProperty) {
-                UpdateDrawing(showTop: change.Property == PageProperty);
+            if (change.Property == PageProperty) {
+                PreviewPage? page = Page;
+                UpdateDrawing(showTop: page?.PageNumber != lastPage?.PageNumber || page?.PaperSize.SizeInHundreths != lastPage?.PaperSize.SizeInHundreths);
+                lastPage = page ?? lastPage;
+            }
+            else if (change.Property == ColorConverterProperty) {
+                UpdateDrawing(showTop: false);
             }
         }
 
@@ -133,7 +155,7 @@ namespace AvPurplePen.Views
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
         {
             base.OnAttachedToVisualTree(e);
-            if (panAndZoom.Drawing == null && Page != null)
+            if (pageDrawing == null)
                 UpdateDrawing(showTop: false);
         }
 
@@ -141,30 +163,36 @@ namespace AvPurplePen.Views
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
         {
             base.OnDetachedFromVisualTree(e);
-            ReplaceDrawing(null);
+            RemoveDrawing();
         }
 
-        // Create the drawing for the current page and show it.
+        // Draw the current page.
         // showTop: if true, scroll to the top of the page (used when the page changes).
         private void UpdateDrawing(bool showTop)
         {
-            RecordedPrintPage? page = Page;
-            if (page == null) {
-                ReplaceDrawing(null);
+            if (Page is not PreviewPage page) {
+                RemoveDrawing();
                 return;
             }
 
-            ReplaceDrawing(new CachedDrawing(new RecordedPageDrawing(page, ColorConverter)));
+            if (pageDrawing != null) {
+                pageDrawing.Show(page, ColorConverter);
+            }
+            else {
+                pageDrawing = new PreviewPageDrawing(page, ColorConverter);
+                cachedDrawing = new CachedDrawing(pageDrawing, pageDrawing.DrawEmptyPaper);
+                panAndZoom.Drawing = cachedDrawing;
+            }
             ApplyFitMode(showTop);
         }
 
-        // Show a new drawing (or none), disposing the previous drawing so its cached bitmaps are released.
-        // newDrawing: the drawing to show, or null to show nothing.
-        private void ReplaceDrawing(CachedDrawing? newDrawing)
+        // Show nothing, and release the bitmaps of the renders.
+        private void RemoveDrawing()
         {
-            IAvaloniaDrawing? oldDrawing = panAndZoom.Drawing;
-            panAndZoom.Drawing = newDrawing;
-            (oldDrawing as IDisposable)?.Dispose();
+            panAndZoom.Drawing = null;
+            cachedDrawing?.Dispose();
+            cachedDrawing = null;
+            pageDrawing = null;
         }
 
         // Apply the current fit mode, if any, to the current drawing.

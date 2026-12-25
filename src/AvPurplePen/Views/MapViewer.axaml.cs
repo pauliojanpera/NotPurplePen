@@ -274,7 +274,7 @@ public partial class MapViewer : UserControl
         if (newMapDisplay != null) {
             // The PanAndZoom control should display the merging of the map and the highlights.
             cacheableMapDisplay = new CacheableMapDisplay(newMapDisplay);
-            mapDrawing = new CachedDrawing(cacheableMapDisplay);
+            mapDrawing = new CachedDrawing(cacheableMapDisplay) { IsShown = IsVisible };
             mergedDrawing = new AvaloniaDrawingMerge(mapDrawing, highlightDrawing);
 
             panAndZoom.Drawing = mergedDrawing;
@@ -310,6 +310,12 @@ public partial class MapViewer : UserControl
         else if (change.Property == MapHighlightsProperty) {
             IMapViewerHighlight[]? newMapHighlights = change.GetNewValue<IMapViewerHighlight[]?>();
             HighlightsChanged(newMapHighlights);
+        }
+        else if (change.Property == IsVisibleProperty) {
+            // A hidden map is not drawn when it changes.
+            if (mapDrawing != null)
+                mapDrawing.IsShown = IsVisible;
+            panAndZoom.InvalidateVisual();
         }
         else if (change.Property == HorizontalScrollBarVisibilityProperty) {
             panAndZoom.HorizontalScrollBarVisibility = change.GetNewValue<ScrollBarVisibility>();
