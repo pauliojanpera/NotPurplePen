@@ -11,7 +11,9 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
+using AvPurplePen.Controls;
 using AvUtil;
 using PurplePen;
 using PurplePen.ViewModels;
@@ -44,6 +46,9 @@ namespace AvPurplePen.Views
 
         // The width of the editing tools of the toolbar with their texts, as they last had them.
         private double widthOfToolsWithTexts;
+
+        // Hides what came of the last run after a while.
+        private readonly DispatcherTimer noticeTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
 
         // The shortcuts of the window and of the main menu that a text field has for itself while it has the focus.
         private readonly List<KeyBinding> waitingKeyBindings = new List<KeyBinding>();
@@ -103,6 +108,20 @@ namespace AvPurplePen.Views
                 if (e.Property == IsVisibleProperty)
                     mapViewer.KeepPlaceAtNextResize();
             };
+            recipePanel.PropertyChanged += (sender, e) => {
+                if (e.Property == WidthProperty)
+                    mapViewer.KeepPlaceAtNextResize();
+            };
+
+            DoubleClicks.TakeAsOnePress(runRecipeButton);
+            noticeTimer.Tick += (sender, e) => HideNotice();
+            notice.PointerPressed += (sender, e) => HideNotice();
+            notice.PropertyChanged += (sender, e) => {
+                if (e.Property == IsVisibleProperty) {
+                    noticeTimer.Stop();
+                    noticeTimer.IsEnabled = notice.IsVisible;
+                }
+            };
 
             // The window's close button (the X) and the File/Exit menu both route through
             // the ViewModel's Exit command, which prompts to save before allowing the exit.
@@ -154,6 +173,13 @@ namespace AvPurplePen.Views
                 part.ClearValue(DataContextProperty);
             }
             editingTools.Classes.Remove("iconsOnly");
+        }
+
+        // Hide what came of the last run.
+        private void HideNotice()
+        {
+            if (DataContext is MainWindowViewModel viewModel)
+                viewModel.RecipePanel.Notice = null;
         }
 
         // Leave the texts of the editing tools out when they do not fit in the toolbar beside the tools of the recipe.

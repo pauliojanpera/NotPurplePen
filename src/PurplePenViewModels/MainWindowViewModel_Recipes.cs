@@ -44,7 +44,11 @@ namespace PurplePen.ViewModels
 
         /// <summary>The name of the recipe, with a mark when it has changes, or the name of the default view.</summary>
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(RunTip))]
         private TextReference selectedName = TextReference.Literal("");
+
+        /// <summary>The tip of the button that runs the recipe: the name of the recipe, or that a press hides the questions.</summary>
+        public TextReference RunTip => RecipePanel.IsAsking ? RecipeNames.Of("hideChoices") : SelectedName;
 
         /// <summary>The entries of the menu that selects a recipe.</summary>
         [ObservableProperty]
@@ -92,7 +96,7 @@ namespace PurplePen.ViewModels
         {
             printAndExportRunner = new PrintAndExportRunner(controller, symbolDB, Services.DocumentPrinting);
             RecipePanel = new RecipePanelViewModel(controller, Services.DocumentPrinting, printAndExportRunner, Recipes.ReadFrom(UserSettings.Current), FindEventChoices) {
-                IdentifyMapColorsAsync = IdentifyMapColors,
+                ConfirmMapAsync = () => CheckForNonRenderableObjects(false, true), IdentifyMapColorsAsync = IdentifyMapColors,
             };
             RecipePanel.PropertyChanged += RecipePanel_PropertyChanged;
             RecipeSelection.Changed += ShowRecipe;
@@ -103,6 +107,10 @@ namespace PurplePen.ViewModels
         {
             if (e.PropertyName == nameof(RecipePanelViewModel.IsShown))
                 UpdateMapColors();
+            else if (e.PropertyName == nameof(RecipePanelViewModel.IsAsking))
+                OnPropertyChanged(nameof(RunTip));
+            else if (e.PropertyName == nameof(RecipePanelViewModel.IsRunning))
+                RunRecipeCommand.NotifyCanExecuteChanged();
         }
 
         // Show the selected recipe, or the default view, in the map view, in the status bar and in the toolbar.
@@ -249,18 +257,21 @@ namespace PurplePen.ViewModels
         [RelayCommand]
         private void NewRecipe()
         {
-            RecipeSelection.SelectNew(RecipeSelection.Recipes.FindPreset(Recipe.ProcessTonesId));
+            RecipeSelection.SelectNew(RecipeSelection.Recipes.FindPreset(Recipe.ProcessTonesId), PrintAndExportMemory.ReadFrom(UserSettings.Current));
             RecipePanel.EditCommand.Execute(null);
         }
 
         /// <summary>
-        /// Opens the print and export dialog with the choices of the selected recipe.
+        /// Runs the selected recipe, or shows in the panel what the application asks before the run or what prevents it. The next press hides
+        /// the questions.
         /// </summary>
-        [RelayCommand(CanExecute = nameof(HasRecipe))]
+        [RelayCommand(CanExecute = nameof(CanRunRecipe))]
         private async Task RunRecipe()
         {
-            await PrintAndExport(PrintAndExportStart.OfRecipe(RecipePanel.CreateRequest()));
+            await RecipePanel.RunOrAskAsync();
         }
+
+        private bool CanRunRecipe => HasRecipe && !RecipePanel.IsRunning;
 
         /// <summary>
         /// Shows the pages of the open course as they go out with the selected recipe, or what prevents it.

@@ -116,13 +116,7 @@ namespace PurplePen.ViewModels
         /// <inheritdoc/>
         protected override IEnumerable<TextReference> DescribeValues()
         {
-            int courseCount = Courses.CourseCount;
-            if (HasAllCourses)
-                yield return AllCoursesChoice;
-            else if (courseCount == 1)
-                yield return new TextReference("PrintAndExport_oneCourse");
-            else
-                yield return new TextReference("PrintAndExport_courseCount", courseCount);
+            yield return HasAllCourses ? AllCoursesChoice : RecipeNames.OfCourseCount(Courses.CourseCount);
             if (HasAllControls)
                 yield return new TextReference("MiscText_AllControls");
             foreach (TextReference text in RecipeNames.DescribeMissingContent(Recipe.Look))

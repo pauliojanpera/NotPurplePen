@@ -1,0 +1,507 @@
+// RecipeRunTests.cs
+//
+// Tests of the run of a recipe: the button of the toolbar, the questions of the recipe panel, and what comes of the run.
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.Input;
+using NUnit.Framework;
+using PurplePen;
+using PurplePen.MapModel;
+using PurplePen.ViewModels;
+
+namespace PurplePenViewModels.Tests
+{
+    /// <summary>
+    /// Selects a recipe of the user, presses the button that runs it, answers the questions as the user does, and reads the files and the
+    /// print jobs.
+    /// </summary>
+    [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
+    public class RecipeRunTests : RecipePanelTestBase
+    {
+        // The name of the recipe of the user.
+        private const string Name = "Evening";
+
+        // ===== The button of the toolbar =====
+
+        /// <summary>
+        /// A recipe that has decided everything runs with one press, and once. A press during the run does nothing. The main window tells what
+        /// came of the run.
+        /// </summary>
+        [Test]
+        public async Task DecidedRecipeRunsOnceWithOnePress()
+        {
+            SelectRecipe("file:gpx");
+            Assert.That(Window.RunName.ToString(), Is.EqualTo(Name));
+            await PressAsync(Window.RunRecipeCommand);
+            Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "GRC.gpx" }));
+            Assert.That((Panel.IsShown, Panel.Notice), Is.EqualTo((false, new TextReference("Recipe_fileIsWritten", Path.Combine(openEvent.Folder, "GRC.gpx")))));
+
+            SelectRecipe("printer");
+            Assert.That(Panel.Notice, Is.Null);
+            TaskCompletionSource answer = new TaskCompletionSource();
+            openEvent.Printing!.Answer = answer.Task;
+            Task run = Window.RunRecipeCommand.ExecuteAsync(null);
+            Assert.That((Panel.IsShown, Panel.IsRunning, Window.RunRecipeCommand.CanExecute(null)), Is.EqualTo((false, true, false)));
+            await PressAsync(Window.RunRecipeCommand);
+            answer.SetResult();
+            await run;
+            Assert.That((Panel.IsShown, Panel.IsRunning, Window.RunRecipeCommand.CanExecute(null)), Is.EqualTo((false, false, true)));
+            Assert.That(openEvent.Printing.Jobs, Has.Count.EqualTo(1));
+            Assert.That(Panel.Notice!.ToString(), Is.EqualTo("Recipe_isSentForPrinting(PrintAndExport_content_PunchCards · PrintAndExport_courseCount(4))"));
+        }
+
+        /// <summary>
+        /// The panel has only the questions, and at the end the confirmation, which has all the choices. The user goes to the next one with a
+        /// button, opens any of them, and runs the recipe at any time. The confirmation comes before the run.
+        /// </summary>
+        [Test]
+        public async Task PanelAsksWhatTheRecipeLeavesOpen()
+        {
+            SelectRecipe("file:gpx", asksConfirmation: true, RecipeStep.Colorants, RecipeStep.Content, RecipeStep.JobAndFiles);
+            await PressAsync(Window.RunRecipeCommand);
+            Assert.That((Panel.IsShown, Panel.IsAsking, Panel.ShowsAllSteps, Panel.HasNameRow), Is.EqualTo((true, true, false, false)));
+            AssertQuestions(Step(RecipeStep.Content), Step(RecipeStep.Content), Step(RecipeStep.JobAndFiles), Panel.ConfirmationStep);
+            Assert.That((Panel.RunName.ToString(), Panel.HasNextStep, Panel.BackCommand.CanExecute(null)), Is.EqualTo(("Recipe_withDots(Recipe_export)", true, false)));
+
+            Panel.NextCommand.Execute(null);
+            Assert.That(Panel.SelectedStep, Is.EqualTo(Step(RecipeStep.JobAndFiles)));
+            Panel.NextCommand.Execute(null);
+            Assert.That((Panel.SelectedStep, Panel.SelectedRecipeStep, Panel.HasNextStep), Is.EqualTo(((RecipePanelStepViewModel)Panel.ConfirmationStep, (RecipeStepViewModel?)null, false)));
+            Panel.BackCommand.Execute(null);
+            Panel.BackCommand.Execute(null);
+            Assert.That(Panel.SelectedStep, Is.EqualTo(Step(RecipeStep.Content)));
+
+            await PressAsync(Panel.RunCommand);
+            Assert.That((Panel.SelectedStep, Panel.RunName.ToString()), Is.EqualTo(((RecipePanelStepViewModel)Panel.ConfirmationStep, "Recipe_export")));
+            Assert.That(Panel.ConfirmationStep.Choices.Select(step => step.Step), Is.EqualTo(new[] { RecipeStep.Content, RecipeStep.Destination, RecipeStep.JobAndFiles }), "a file with course data has no look");
+            Assert.That(openEvent.ListWrittenFiles(), Is.Empty);
+            await PressAsync(Panel.RunCommand);
+            Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "GRC.gpx" }));
+            Assert.That((Panel.IsShown, Panel.IsAsking), Is.EqualTo((false, false)));
+
+            // The next run begins with the first question again.
+            await PressAsync(Window.RunRecipeCommand);
+            Assert.That(Panel.SelectedStep, Is.EqualTo(Step(RecipeStep.Content)));
+        }
+
+        /// <summary>The confirmation alone opens the panel too, and it is the only page.</summary>
+        [Test]
+        public async Task ConfirmationIsAskedAlone()
+        {
+            SelectRecipe("file:gpx", asksConfirmation: true);
+            await PressAsync(Window.RunRecipeCommand);
+            AssertQuestions(Panel.ConfirmationStep, Panel.ConfirmationStep);
+            Assert.That((Panel.HasStepColumn, Panel.CanHideStepColumn), Is.EqualTo((false, false)));
+            await PressAsync(Panel.RunCommand);
+            Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "GRC.gpx" }));
+        }
+
+        /// <summary>
+        /// The button hides the questions, and shows them again where the user was, with the answers. The user can also close the panel. Changing
+        /// the recipe or selecting another one begins the questions anew.
+        /// </summary>
+        [Test]
+        public async Task HiddenQuestionsGoOnWhereTheUserWas()
+        {
+            SelectRecipe("file:svg", asksConfirmation: false, RecipeStep.Content, RecipeStep.Page, RecipeStep.JobAndFiles);
+            await PressAsync(Window.RunRecipeCommand);
+            Panel.ContentStep.HasSelectedCourses = true;
+            Panel.ContentStep.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
+            Panel.NextCommand.Execute(null);
+            Panel.PageTab.TurnsWidePage = true;
+
+            await PressAsync(Window.RunRecipeCommand);
+            Assert.That((Panel.IsShown, Panel.IsAsking), Is.EqualTo((false, false)));
+            await PressAsync(Window.RunRecipeCommand);
+            AssertQuestions(Step(RecipeStep.Page), Step(RecipeStep.Content), Step(RecipeStep.Page), Step(RecipeStep.JobAndFiles));
+            Assert.That((Panel.PageTab.TurnsWidePage, Panel.CreateRequest().Courses.CourseCount, IsChanged), Is.EqualTo((true, 1, false)));
+
+            Panel.ToggleAllStepsCommand.Execute(null);
+            Panel.SelectedStep = Panel.ColorantsStep;
+            Panel.HideCommand.Execute(null);
+            await PressAsync(Window.RunRecipeCommand);
+            Assert.That((Panel.ShowsAllSteps, Panel.SelectedStep), Is.EqualTo((true, (RecipePanelStepViewModel)Panel.ColorantsStep)));
+
+            Panel.EditCommand.Execute(null);
+            Assert.That((Panel.IsAsking, Panel.ShowsAllSteps, Panel.RunCommand.CanExecute(null)), Is.EqualTo((false, true, false)));
+            await PressAsync(Window.RunRecipeCommand);
+            AssertQuestions(Step(RecipeStep.Content), Step(RecipeStep.Content), Step(RecipeStep.Page), Step(RecipeStep.JobAndFiles));
+
+            Panel.NextCommand.Execute(null);
+            Select(Recipe.PlatePrintingId);
+            Window.SelectRecipeCommand.Execute(Saved("user:" + Name));
+            await PressAsync(Window.RunRecipeCommand);
+            Assert.That(Panel.SelectedStep, Is.EqualTo(Step(RecipeStep.Content)));
+        }
+
+        /// <summary>
+        /// The user can see all the steps among the questions and change a decided one, which changes the recipe. A question that the user
+        /// decides stays in the panel until the user leaves it. A question that another choice answers leaves the panel.
+        /// </summary>
+        [Test]
+        public async Task QuestionsFollowTheChoices()
+        {
+            SelectRecipe("file:pdf", asksConfirmation: false, RecipeStep.Colorants, RecipeStep.Destination, RecipeStep.Route);
+            await PressAsync(Window.RunRecipeCommand);
+            AssertQuestions(Panel.ColorantsStep, Panel.ColorantsStep, Step(RecipeStep.Destination));
+            Assert.That((Panel.CanShowQuestions, Panel.ShowStepsName.Key), Is.EqualTo((true, "Recipe_showAllStepsButton")));
+
+            Panel.ToggleAllStepsCommand.Execute(null);
+            Assert.That(Panel.ShownSteps, Is.EqualTo(Panel.Steps));
+            Assert.That((Panel.ShowStepsName.Key, Panel.HasNameRow, IsChanged), Is.EqualTo(("Recipe_showQuestionsButton", true, false)));
+            Panel.SelectedStep = Panel.MapColorsStep;
+            Choose(Panel.MediumStep, PresentationMedium.Display);
+            Panel.ToggleAllStepsCommand.Execute(null);
+            Assert.That(Panel.ColorantsStep.IsFollowing, Is.True);
+            AssertQuestions(Step(RecipeStep.Destination), Step(RecipeStep.Destination));
+            Assert.That((IsChanged, Panel.HasNameRow), Is.EqualTo((true, true)));
+            Panel.RevertCommand.Execute(null);
+            AssertQuestions(Step(RecipeStep.Destination), Panel.ColorantsStep, Step(RecipeStep.Destination));
+            Panel.SelectedStep = Panel.ColorantsStep;
+
+            Panel.ColorantsStep.AsksEachTime = false;
+            AssertQuestions(Panel.ColorantsStep, Panel.ColorantsStep, Step(RecipeStep.Destination));
+            Assert.That(Panel.ColorantsStep.IsDecided, Is.True);
+            Panel.ToggleAllStepsCommand.Execute(null);
+            Panel.ToggleAllStepsCommand.Execute(null);
+            AssertQuestions(Step(RecipeStep.Destination), Step(RecipeStep.Destination));
+
+            Destination("file:gpx").IsSelected = true;
+            Assert.That(Panel.RunCommand.CanExecute(null), Is.True);
+            await PressAsync(Panel.RunCommand);
+            Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "GRC.gpx" }));
+            Assert.That(IsChanged, Is.True, "a run saves no changes");
+        }
+
+        /// <summary>Several questions have a column of the steps, which the user can hide. The user settings remember it. All the steps always have the column.</summary>
+        [Test]
+        public async Task ColumnOfTheQuestionsCanBeHidden()
+        {
+            SelectRecipe("file:pdf", asksConfirmation: false, RecipeStep.Colorants, RecipeStep.Page);
+            await PressAsync(Window.RunRecipeCommand);
+            Assert.That((Panel.HasStepColumn, Panel.CanHideStepColumn, Panel.StepColumnName.Key), Is.EqualTo((true, true, "Recipe_hideSteps")));
+            Panel.ToggleStepColumnCommand.Execute(null);
+            Assert.That((Panel.HasStepColumn, Panel.CanHideStepColumn, Panel.StepColumnName.Key), Is.EqualTo((false, true, "Recipe_showSteps")));
+
+            openEvent.RestartUserSettings();
+            await PressAsync(Window.RunRecipeCommand);
+            await PressAsync(Window.RunRecipeCommand);
+            Assert.That(Panel.HasStepColumn, Is.False);
+            Panel.ToggleAllStepsCommand.Execute(null);
+            Assert.That((Panel.HasStepColumn, Panel.CanHideStepColumn), Is.EqualTo((true, false)));
+            Panel.ToggleAllStepsCommand.Execute(null);
+            Panel.ToggleStepColumnCommand.Execute(null);
+            Assert.That(Panel.HasStepColumn, Is.True);
+        }
+
+        // ===== What prevents the run =====
+
+        /// <summary>
+        /// A recipe that has decided everything opens the panel in the step that prevents its run. The step and the bottom of the panel tell the
+        /// reason. The step stays there when the user has taken the obstacle away.
+        /// </summary>
+        [Test]
+        public async Task ObstacleOpensItsStep()
+        {
+            // The map colors, which the user identifies from the panel
+            SelectRecipe("file:pdf");
+            Panel.EditCommand.Execute(null);
+            Choose(Panel.MapColorsStep, PresentationMapColors.IofColors);
+            Panel.SaveCommand.Execute(null);
+            Panel.HideCommand.Execute(null);
+            await PressAsync(Window.RunRecipeCommand);
+            TextReference missingAnswers = TextReference.Literal(string.Format(MiscText.MapColorsAreNotIdentified, openEvent.Controller.GetMapColorsToIdentify().Count));
+            AssertQuestions(Panel.MapColorsStep, Panel.MapColorsStep);
+            Assert.That(Panel.Findings, Is.EqualTo(new[] { new OutputFinding(missingAnswers, IsObstacle: true, IsOfMapColorIdentification: true) }));
+            Assert.That((Panel.MapColorsStep.Obstacle, Panel.RunCommand.CanExecute(null)), Is.EqualTo((missingAnswers, false)));
+            openEvent.Answer = dialog => {
+                foreach (MapColorRow row in ((MapColorIdentificationDialogViewModel)dialog).Rows)
+                    row.SelectedOption = row.Options.Single(option => option.Answer?.Equals(MapColorAnswer.OwnColor) == true);
+                return Task.FromResult(true);
+            };
+            await Panel.MapColorsStep.IdentifyMapColorsCommand.ExecuteAsync(null);
+            Window.UpdateStateOnIdle();
+            Assert.That((Panel.Findings.Count, Panel.MapColorsStep.Obstacle, Panel.RunCommand.CanExecute(null)), Is.EqualTo((0, (TextReference?)null, true)));
+            AssertQuestions(Panel.MapColorsStep, Panel.MapColorsStep);
+
+            // A folder that there is not
+            SelectRecipe("file:gpx");
+            Panel.EditCommand.Execute(null);
+            Panel.FilesTab.IsOtherFolder = true;
+            Panel.FilesTab.OtherFolder = Path.Combine(openEvent.Folder, "missing");
+            await PressAsync(Window.RunRecipeCommand);
+            AssertQuestions(Step(RecipeStep.JobAndFiles), Step(RecipeStep.JobAndFiles));
+            Assert.That(Step(RecipeStep.JobAndFiles).Obstacle, Is.EqualTo(TextReference.Literal(string.Format(MiscText.FolderDoesNotExist, Panel.FilesTab.OtherFolder))));
+            Directory.CreateDirectory(Panel.FilesTab.OtherFolder);
+            Panel.FilesTab.FileName = "waypoints";
+            await PressAsync(Panel.RunCommand);
+            Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "missing/waypoints.gpx" }));
+
+            // No courses
+            SelectRecipe("file:pdf", asksConfirmation: false, RecipeStep.Content);
+            await PressAsync(Window.RunRecipeCommand);
+            Panel.ContentStep.HasSelectedCourses = true;
+            Panel.ContentStep.SelectCourses(Array.Empty<Id<Course>>(), new Dictionary<Id<Course>, VariationChoices>());
+            Assert.That((Panel.ContentStep.Obstacle, Panel.RunCommand.CanExecute(null)), Is.EqualTo((TextReference.Literal(MiscText.NoCoursesSelected), false)));
+        }
+
+        // ===== The questions of the run and its end =====
+
+        /// <summary>The application asks before it overwrites files. When the user declines, the panel stays as it was.</summary>
+        [Test]
+        public async Task OverwritingIsAsked()
+        {
+            string file = Path.Combine(openEvent.Folder, "GRC.gpx");
+            File.WriteAllText(file, "old");
+            IReadOnlyList<string>? asked = null;
+            bool isAccepted = false;
+            openEvent.Answer = dialog => {
+                asked = ((OverwritingFilesDialogViewModel)dialog).Filenames;
+                return Task.FromResult(isAccepted);
+            };
+
+            SelectRecipe("file:gpx");
+            await PressAsync(Window.RunRecipeCommand);
+            Assert.That(asked, Is.EqualTo(new[] { file }));
+            Assert.That((File.ReadAllText(file), Panel.IsShown, Panel.IsRunning, Panel.Notice), Is.EqualTo(("old", false, false, (TextReference?)null)));
+
+            SelectRecipe("file:gpx", asksConfirmation: false, RecipeStep.Content, RecipeStep.JobAndFiles);
+            await PressAsync(Window.RunRecipeCommand);
+            Panel.NextCommand.Execute(null);
+            Assert.That(Panel.FilesTab.ExistingFiles, Is.EqualTo(new[] { "GRC.gpx" }));
+            await PressAsync(Panel.RunCommand);
+            Assert.That((File.ReadAllText(file), Panel.IsShown, Panel.SelectedStep, Panel.Findings.Count), Is.EqualTo(("old", true, (RecipePanelStepViewModel)Step(RecipeStep.JobAndFiles), 0)));
+
+            isAccepted = true;
+            await PressAsync(Panel.RunCommand);
+            Assert.That(File.ReadAllText(file), Does.Contain("<gpx"));
+            Assert.That(Panel.IsShown, Is.False);
+        }
+
+        /// <summary>
+        /// After an error, the panel tells the reason and stays open, and the user can try again. A recipe that asks nothing opens the panel for
+        /// the reason, in the step that has the printer or the files.
+        /// </summary>
+        [Test]
+        public async Task ErrorLeavesThePanelOpen()
+        {
+            openEvent.Printing!.Error = new IOException("no paper");
+            SelectRecipe("printer");
+            await PressAsync(Window.RunRecipeCommand);
+            AssertQuestions(Step(RecipeStep.Destination), Step(RecipeStep.Destination));
+            AssertFailure("GRC", "no paper");
+            openEvent.Printing.Error = null;
+            await PressAsync(Panel.RunCommand);
+            Assert.That((Panel.IsShown, Panel.Findings.Count, openEvent.Printing.Jobs.Count), Is.EqualTo((false, 0, 1)));
+
+            string folderInTheWay = Directory.CreateDirectory(Path.Combine(openEvent.Folder, "GRC.gpx")).FullName;
+            SelectRecipe("file:gpx", asksConfirmation: false, RecipeStep.Content);
+            await PressAsync(Window.RunRecipeCommand);
+            await PressAsync(Panel.RunCommand);
+            AssertQuestions(Step(RecipeStep.Content), Step(RecipeStep.Content));
+            AssertFailure(MiscText.CannotExport, "GRC.gpx");
+            Panel.ContentStep.HasAllControls = true;
+            Assert.That(Panel.Findings, Is.Empty, "the user has changed something");
+
+            Directory.Delete(folderInTheWay);
+            await PressAsync(Panel.RunCommand);
+            Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "GRC.gpx" }));
+
+            void AssertFailure(string what, string reason)
+            {
+                Assert.That((Panel.IsShown, Panel.IsRunning, Panel.RunCommand.CanExecute(null), Panel.Notice), Is.EqualTo((true, false, true, (TextReference?)null)));
+                Assert.That(Panel.Findings, Has.Count.EqualTo(1));
+                Assert.That((Panel.Findings[0].IsObstacle, Panel.Findings[0].Text.ToString().Contains(what), Panel.Findings[0].Text.ToString().Contains(reason)), Is.EqualTo((true, true, true)), Panel.Findings[0].Text.ToString());
+                Assert.That(openEvent.Messages, Is.Empty);
+            }
+        }
+
+        /// <summary>When the user cancels the run in the dialog of the progress, nothing more goes out, and the panel stays as it was, without an error.</summary>
+        [Test]
+        public async Task CancelledRunLeavesThePanelAsItWas()
+        {
+            openEvent.UserClosesOwnedDialogs = true;
+            SelectRecipe("file:pdf");
+            await PressAsync(Window.RunRecipeCommand);
+            Assert.That(openEvent.OwnedDialogs, Has.Count.EqualTo(1));
+            Assert.That((Panel.IsShown, Panel.IsRunning, Panel.Notice), Is.EqualTo((false, false, (TextReference?)null)));
+
+            SelectRecipe("printer", asksConfirmation: false, RecipeStep.Content, RecipeStep.Page);
+            await PressAsync(Window.RunRecipeCommand);
+            Panel.NextCommand.Execute(null);
+            await PressAsync(Panel.RunCommand);
+            Assert.That((Panel.IsShown, Panel.SelectedStep, Panel.Findings.Count, Panel.Notice), Is.EqualTo((true, (RecipePanelStepViewModel)Step(RecipeStep.Page), 0, (TextReference?)null)));
+            Assert.That(openEvent.Printing!.Jobs, Is.Empty);
+        }
+
+        /// <summary>The application asks about a map whose objects are not all drawn before the map goes out, and not before a file without the map.</summary>
+        [Test]
+        public async Task MapWithObjectsThatAreNotDrawnIsConfirmed()
+        {
+            string map = Path.Combine(OpenEvent.FindSources(), "MapModel", "TestFiles", "ocadimport", "nonrenderable12.ocd");
+            openEvent.Controller.ChangeMapFile(MapType.OCAD, map, 10000, 0);
+            int questions = 0;
+            openEvent.Answer = dialog => {
+                ++questions;
+                Assert.That(((NonPrintableObjectsDialogViewModel)dialog).ShowCancelButton, Is.True);
+                return Task.FromResult(false);
+            };
+
+            SelectRecipe("file:pdf");
+            await PressAsync(Window.RunRecipeCommand);
+            Assert.That((questions, openEvent.ListWrittenFiles().Length), Is.EqualTo((1, 0)));
+            SelectRecipe("file:iof-xml");
+            await PressAsync(Window.RunRecipeCommand);
+            Assert.That((questions, openEvent.ListWrittenFiles().Length), Is.EqualTo((1, 1)));
+        }
+
+        // ===== What the application remembers =====
+
+        /// <summary>
+        /// The answers are the suggestions of the next run, also after the application restarts. They change no decision, and the courses and the
+        /// name of the file stay with the event.
+        /// </summary>
+        [Test]
+        public async Task AnswersAreTheSuggestionsOfTheNextRun()
+        {
+            SelectRecipe("file:gpx", asksConfirmation: false, RecipeStep.Content, RecipeStep.JobAndFiles);
+            await PressAsync(Window.RunRecipeCommand);
+            Panel.ContentStep.HasAllControls = true;
+            Panel.FormatTab.WaypointPrefix = "W";
+            Panel.FilesTab.FileName = "waypoints";
+            await PressAsync(Panel.RunCommand);
+            Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "waypoints.gpx" }));
+            Assert.That(IsChanged, Is.False);
+
+            await PressAsync(Window.RunRecipeCommand);
+            Assert.That((Panel.ContentStep.HasAllControls, Panel.FormatTab.WaypointPrefix, Panel.FilesTab.FileName), Is.EqualTo((true, "W", "waypoints")));
+            openEvent.RestartUserSettings();
+            Recipe saved = Saved("user:" + Name);
+            Assert.That((saved.HasAllControls, saved.RouteSettings.WaypointPrefix, saved.RouteSettings.FileName), Is.EqualTo((true, "W", (string?)null)));
+            Assert.That(saved.AskedSteps, Is.EqualTo(new[] { RecipeStep.Content, RecipeStep.JobAndFiles }));
+        }
+
+        /// <summary>
+        /// A new recipe suggests the settings of the last run on each route, until the user has made a choice in their step. In the questions
+        /// before its run, the suggestions show, and an answer decides nothing.
+        /// </summary>
+        [Test]
+        public async Task NewRecipeSuggestsTheLastSettings()
+        {
+            SelectRecipe("file:gpx");
+            Panel.EditCommand.Execute(null);
+            Panel.FormatTab.WaypointPrefix = "W";
+            Panel.FilesTab.Subfolder = "gps";
+            await PressAsync(Window.RunRecipeCommand);
+            Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "gps/GRC.gpx" }));
+
+            Window.NewRecipeCommand.Execute(null);
+            Assert.That(Step(RecipeStep.Destination).IsUntouched, Is.True);
+            Destination("file:gpx").IsSelected = true;
+            Assert.That((Panel.FormatTab.WaypointPrefix, Panel.FilesTab.Subfolder), Is.EqualTo(("W", "gps")));
+            Panel.FormatTab.WaypointPrefix = "X";
+            Destination("file:pdf").IsSelected = true;
+            Destination("file:gpx").IsSelected = true;
+            Assert.That((Panel.FormatTab.WaypointPrefix, Panel.FilesTab.Subfolder), Is.EqualTo(("X", "gps")), "the user has chosen the job and the files");
+            Assert.That((Step(RecipeStep.Destination).IsDecided, Step(RecipeStep.JobAndFiles).IsDecided), Is.EqualTo((true, true)));
+
+            await PressAsync(Window.RunRecipeCommand);
+            AssertQuestions(Panel.ContentStep, Panel.ContentStep);
+            Assert.That(Panel.ContentStep.IsUntouched, Is.False);
+            Panel.ContentStep.HasAllControls = true;
+            AssertQuestions(Panel.ContentStep, Panel.ContentStep);
+            Assert.That(Panel.ContentStep.IsAsked, Is.True);
+        }
+
+        // ===== The routes =====
+
+        /// <summary>
+        /// A recipe makes the same files, or the same print job, on each route as the print and export dialog with the same choices. The texts of
+        /// the files that tell the time are not compared.
+        /// </summary>
+        /// <param name="route">The route.</param>
+        [TestCaseSource(typeof(RouteCase), nameof(RouteCase.All))]
+        public async Task RecipeMakesWhatTheDialogMakes(RouteCase route)
+        {
+            openEvent.Dispose();
+            StandInPrinting printingOfRecipe = new StandInPrinting(route.PrintUsingPdf);
+            openEvent = await OpenEvent.OpenAsync(printingOfRecipe);
+
+            DialogChoices choices = new DialogChoices(openEvent, "files", openEvent.FindCourse("Exchg"));
+            PrintAndExportDialogViewModel dialog = route.OpenDialog(openEvent, choices);
+            PrintAndExportRequest request = dialog.CreateRequest();
+            await dialog.RunCommand.ExecuteAsync(null);
+            Dictionary<string, string> filesOfDialog = ReadFiles();
+            Assert.That(filesOfDialog.Keys.Select(Path.GetFileName).Order(StringComparer.Ordinal), Is.EqualTo(route.Files));
+
+            Window.SelectRecipeCommand.Execute(new Recipe {
+                Name = Name, Content = request.Content, ContentSettings = request.ContentSettings, HasAllControls = request.Courses.HasAllControls, Look = request.Presentation ?? MapPresentation.Display,
+                Destination = request.Destination, Route = request.Route, RouteSettings = request.RouteSettings, AskedSteps = new[] { RecipeStep.Content },
+            });
+            await PressAsync(Window.RunRecipeCommand);
+            Panel.ContentStep.HasSelectedCourses = true;
+            Panel.ContentStep.SelectCourses(request.Courses.CourseIds, request.Courses.VariationChoicesPerCourse);
+            if (Panel.FilesTab.HasFileNameChoice)
+                Panel.FilesTab.FileName = DialogChoices.FileName;
+            Assert.That(Panel.Findings.Where(finding => finding.IsObstacle), Is.Empty);
+            await PressAsync(Panel.RunCommand);
+
+            Assert.That((Panel.IsShown, Panel.Notice != null), Is.EqualTo((false, true)));
+            Assert.That(ReadFiles(), Is.EqualTo(filesOfDialog));
+            Assert.That(printingOfRecipe.Jobs, Is.EqualTo(openEvent.Printing!.Jobs));
+            Assert.That(printingOfRecipe.Jobs, Has.Count.EqualTo((route.Files.Count == 0) ? 1 : 0));
+
+            // Reads the files in the folder, and deletes them. The bytes are characters, so that a text without its times is comparable too.
+            Dictionary<string, string> ReadFiles()
+            {
+                Dictionary<string, string> files = Directory.GetFiles(choices.Folder).ToDictionary(file => file, file => Regex.Replace(Encoding.Latin1.GetString(File.ReadAllBytes(file)), @"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[^""<]*", "time"));
+                foreach (string file in files.Keys)
+                    File.Delete(file);
+                return files;
+            }
+        }
+
+        // ===== Helpers =====
+
+        // Presses a button, which does nothing while it is disabled.
+        private static async Task PressAsync(IAsyncRelayCommand command)
+        {
+            if (command.CanExecute(null))
+                await command.ExecuteAsync(null);
+        }
+
+        // Saves a recipe of the user with the look of the process tones, and selects it. The panel is hidden. The printer gets punch cards, as
+        // the rasters of the maps take a long time.
+        // destination: the identifier of its destination.
+        // asksConfirmation: whether it asks for a confirmation.
+        // askedSteps: the steps that it asks.
+        private void SelectRecipe(string destination, bool asksConfirmation = false, params RecipeStep[] askedSteps)
+        {
+            PrintContent content = (destination == "printer") ? PrintContent.PunchCards : PrintContent.Courses;
+            Window.SelectRecipeCommand.Execute(null);
+            Window.SelectRecipeCommand.Execute(new Recipe {
+                Name = "Values", Look = MapPresentation.ProcessTones, Content = content, Destination = destination, Route = openEvent.CreateRunner().FindRoutes(content).First(route => route.Destination.Id == destination).Id,
+                AskedSteps = askedSteps, AsksConfirmation = asksConfirmation,
+            });
+            Panel.EditCommand.Execute(null);
+            Panel.Name = Name;
+            Panel.SaveCommand.Execute(null);
+            Panel.HideCommand.Execute(null);
+            Assert.That((Panel.Recipe.Name, IsChanged, Panel.IsShown), Is.EqualTo((Name, false, false)));
+        }
+
+        // Checks the pages of the panel while it asks, and which one is open.
+        private void AssertQuestions(RecipePanelStepViewModel selected, params RecipePanelStepViewModel[] steps)
+        {
+            Assert.That((Panel.IsShown, Panel.IsAsking), Is.EqualTo((true, true)));
+            Assert.That(Panel.ShownSteps, Is.EqualTo(steps));
+            Assert.That(Panel.SelectedStep, Is.EqualTo(selected));
+        }
+    }
+}

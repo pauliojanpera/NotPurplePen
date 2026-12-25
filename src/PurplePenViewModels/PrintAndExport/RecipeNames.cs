@@ -118,9 +118,25 @@ namespace PurplePen.ViewModels
         /// <param name="steps">How the steps of the recipe limit each other.</param>
         public static TextReference OfAction(Recipe recipe, RecipeSteps steps)
         {
-            if (steps.GetState(recipe, RecipeStep.Destination) == RecipeStepState.Asked)
-                return Of("printOrExport");
-            return Of((steps.FindRoute(recipe).Destination.Kind == PrintDestinationKind.Printer) ? "print" : "export");
+            return (steps.GetState(recipe, RecipeStep.Destination) == RecipeStepState.Asked) ? Of("printOrExport") : OfAction(steps.FindRoute(recipe).Destination);
+        }
+
+        /// <summary>
+        /// Tells what a run does to a destination.
+        /// </summary>
+        /// <param name="destination">The destination.</param>
+        public static TextReference OfAction(PrintDestination destination)
+        {
+            return Of((destination.Kind == PrintDestinationKind.Printer) ? "print" : "export");
+        }
+
+        /// <summary>
+        /// Tells how many courses go out.
+        /// </summary>
+        /// <param name="courseCount">The number of the courses.</param>
+        public static TextReference OfCourseCount(int courseCount)
+        {
+            return (courseCount == 1) ? new TextReference("PrintAndExport_oneCourse") : new TextReference("PrintAndExport_courseCount", courseCount);
         }
 
         /// <summary>

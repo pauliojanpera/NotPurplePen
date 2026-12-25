@@ -14,8 +14,10 @@ namespace PurplePen
         // The recipes that have changes, and the new recipe, by their keys.
         private readonly Dictionary<string, Recipe> unsavedRecipes = new Dictionary<string, Recipe>();
 
-        // The steps of the new recipe that have no other values than the ones it began with.
+        // The steps of the new recipe that have no other values than the ones it began with, and the last choices of the user, which it
+        // suggests.
         private readonly HashSet<RecipeStep> untouchedSteps = new HashSet<RecipeStep>();
+        private PrintAndExportMemory memoryOfNewRecipe = new PrintAndExportMemory();
 
         // Creates the selection, which is at first the default view.
         // recipes: the recipes as they are saved.
@@ -85,25 +87,40 @@ namespace PurplePen
 
         // Select a new recipe, in place of the former new one. It asks all its steps, and a choice of the user decides its step.
         // values: the recipe whose values it suggests.
-        public void SelectNew(Recipe values)
+        // memory: the last choices of the user, whose settings it suggests for each route.
+        public void SelectNew(Recipe values, PrintAndExportMemory memory)
         {
             untouchedSteps.UnionWith(RecipeSteps.All);
-            Show(Steps.Adapt(values with { Id = null, Name = null, AskedSteps = RecipeSteps.All, AsksConfirmation = false }));
+            memoryOfNewRecipe = memory;
+            Show(SuggestLastSettings(Steps.Adapt(values with {
+                Id = null, Name = null, ContentSettings = memory.ContentSettings, AskedSteps = RecipeSteps.All, AsksConfirmation = false,
+            })));
+        }
+
+        // The new recipe with the settings of the last use of its route, in the steps in which the user has chosen nothing yet.
+        // recipe: the new recipe.
+        private Recipe SuggestLastSettings(Recipe recipe)
+        {
+            Recipe withLast = recipe with { RouteSettings = memoryOfNewRecipe.FindSettings(Steps.FindRoute(recipe)) ?? new RouteSettings() };
+            return untouchedSteps.Intersect(new[] { RecipeStep.Page, RecipeStep.JobAndFiles }).Aggregate(recipe, (suggested, step) => suggested.WithValuesOf(withLast, step));
         }
 
         // ===== The changes =====
 
-        // Make a choice in a step of the selected recipe.
+        // Make a choice in a step of the selected recipe. In a new recipe, the choice decides the step, unless it is an answer.
         // step: the step.
         // chosen: the recipe with the choice.
+        // isAnswer: whether the choice answers a question before a run.
         // returns: the steps whose values did not go with the choice, and which now have other ones.
-        public IReadOnlyList<RecipeStep> Choose(RecipeStep step, Recipe chosen)
+        public IReadOnlyList<RecipeStep> Choose(RecipeStep step, Recipe chosen, bool isAnswer = false)
         {
             RecipeChange change = Steps.Choose(Recipe, step, chosen);
-            bool isNew = SavedRecipe == null;
-            if (isNew)
+            Recipe changed = change.Recipe;
+            if (SavedRecipe == null) {
                 untouchedSteps.ExceptWith(change.MovedSteps.Append(step));
-            Show(isNew ? change.Recipe.Ask(step, false) : change.Recipe);
+                changed = SuggestLastSettings(isAnswer ? changed : changed.Ask(step, false));
+            }
+            Show(changed);
             return change.MovedSteps;
         }
 

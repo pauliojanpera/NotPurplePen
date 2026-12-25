@@ -1,13 +1,15 @@
 // RecipePanelViewModel.cs
 //
 // The panel beside the map that has the steps of the selected recipe as tabs, with the choices of one step at a time, and the name of the
-// recipe with the commands that save it. The map view and the button that runs the recipe follow each choice.
+// recipe with the commands that save it. The map view and the button that runs the recipe follow each choice. The other part of the class,
+// RecipePanelViewModel_Run.cs, has the questions before a run and the run.
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PurplePen.MapModel;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -65,7 +67,10 @@ namespace PurplePen.ViewModels
                 new RecipeTabsStepViewModel(this, RecipeStep.Route, RouteTab = new PrintRouteTabViewModel(this)),
                 new RecipeTabsStepViewModel(this, RecipeStep.JobAndFiles, JobTab = new PrintJobTabViewModel(this), FilesTab = new ExportFilesTabViewModel(this), FormatTab = new ExportFormatTabViewModel(this)),
             }.OrderBy(step => step.Step).ToArray();
+            ConfirmationStep = new RecipeConfirmationStepViewModel(this);
+            ShownSteps = new ObservableCollection<RecipePanelStepViewModel>(Steps);
             selectedStep = Steps[0];
+            selectedStep.IsSelected = true;
             tabs = Steps.OfType<RecipeTabsStepViewModel>().SelectMany(step => step.Tabs).ToArray();
 
             selection.Changed += ShowRecipe;
@@ -100,6 +105,8 @@ namespace PurplePen.ViewModels
             if (IsShown) {
                 MapColorsStep.Refresh();
                 ColorantsStep.Refresh();
+                ShowFindings();
+                ListSteps();
             }
         }
 
@@ -121,12 +128,12 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Whether the user has chosen nothing in a step of a new recipe yet.
+        /// Whether the user has chosen nothing in a step of a new recipe yet. The questions before a run show the values with which it runs.
         /// </summary>
         /// <param name="step">The step.</param>
         internal bool IsUntouched(RecipeStep step)
         {
-            return selection.IsUntouched(step);
+            return !IsAsking && selection.IsUntouched(step);
         }
 
         /// <summary>
@@ -144,25 +151,27 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Makes a choice in a step, and marks the steps whose values did not go with it.
+        /// Makes a choice in a step, or answers its question, and marks the steps whose values did not go with it.
         /// </summary>
         /// <param name="step">The step.</param>
         /// <param name="chosen">The recipe with the choice.</param>
         internal void Choose(RecipeStep step, Recipe chosen)
         {
-            IReadOnlyList<RecipeStep> movedSteps = selection.Choose(step, chosen);
+            IReadOnlyList<RecipeStep> movedSteps = selection.Choose(step, chosen, isAnswer: IsAsking);
             foreach (RecipeStepViewModel other in Steps.Where(other => other != SelectedStep && movedSteps.Contains(other.Step)))
                 other.HasMoved = true;
         }
 
         /// <summary>
-        /// Tells whether the application asks a step each time.
+        /// Tells whether the application asks a step each time. A question that the user decides stays among the questions of the run.
         /// </summary>
         /// <param name="step">The step.</param>
         /// <param name="isAsked">Whether it asks the step.</param>
-        internal void Ask(RecipeStep step, bool isAsked)
+        internal void Ask(RecipeStepViewModel step, bool isAsked)
         {
-            selection.Ask(step, isAsked);
+            if (!isAsked)
+                decidedStepsAmongQuestions.Add(step);
+            selection.Ask(step.Step, isAsked);
         }
 
         /// <summary>Whether the application always asks for a confirmation before the run.</summary>
@@ -222,19 +231,28 @@ namespace PurplePen.ViewModels
         // The tabs that the steps show.
         private readonly PrintAndExportTabViewModel[] tabs;
 
-        /// <summary>The steps in their order.</summary>
+        /// <summary>The steps of the recipe in their order.</summary>
         public IReadOnlyList<RecipeStepViewModel> Steps { get; }
 
-        /// <summary>The step whose choices the panel shows.</summary>
+        /// <summary>The step whose choices the panel shows, or the confirmation.</summary>
         [ObservableProperty]
-        private RecipeStepViewModel selectedStep;
+        [NotifyPropertyChangedFor(nameof(SelectedRecipeStep))]
+        private RecipePanelStepViewModel selectedStep;
 
-        partial void OnSelectedStepChanged(RecipeStepViewModel value)
+        partial void OnSelectedStepChanged(RecipePanelStepViewModel? oldValue, RecipePanelStepViewModel newValue)
         {
-            if (value != null)
-                value.HasMoved = false;
+            if (oldValue != null)
+                oldValue.IsSelected = false;
+            if (newValue != null) {
+                newValue.IsSelected = true;
+                newValue.HasMoved = false;
+            }
+            ShowPlaceOfStep();
             FilesTab.ShowExistingFiles();
         }
+
+        /// <summary>The step whose choices the panel shows, or null at the confirmation.</summary>
+        public RecipeStepViewModel? SelectedRecipeStep => SelectedStep as RecipeStepViewModel;
 
         /// <summary>The content.</summary>
         public RecipeContentStepViewModel ContentStep { get; }
@@ -359,7 +377,7 @@ namespace PurplePen.ViewModels
         /// <inheritdoc/>
         IReadOnlyList<string> IOutputChoices.FindExistingFiles()
         {
-            return (HasEvent && !runner.Check(CreateRequest()).Any(finding => finding.IsObstacle)) ? runner.FindExistingFiles(CreateRequest()) : Array.Empty<string>();
+            return (HasEvent && !hasObstacle) ? runner.FindExistingFiles(CreateRequest()) : Array.Empty<string>();
         }
 
         // The settings of the route for the open event.
@@ -377,10 +395,32 @@ namespace PurplePen.ViewModels
 
         partial void OnIsShownChanged(bool value)
         {
-            if (value)
+            if (value) {
+                ShowSteps(isShownByTab: false);
+                return;
+            }
+
+            hiddenQuestions = IsAsking ? (SelectedStep, ShowsAllSteps) : null;
+            IsAsking = false;
+            failure = null;
+            KeepRecipes();
+        }
+
+        // Shows the panel.
+        // isAsking: whether it asks the user before a run.
+        // showsAllSteps: whether it shows all the steps, and not only the questions.
+        // step: the step with which it opens, or null for the first one.
+        private void Open(bool isAsking, bool showsAllSteps, RecipePanelStepViewModel? step)
+        {
+            (IsAsking, ShowsAllSteps) = (isAsking, showsAllSteps);
+            decidedStepsAmongQuestions.Clear();
+            if (step is RecipeStepViewModel stepOfRecipe)
+                decidedStepsAmongQuestions.Add(stepOfRecipe);
+            if (IsShown)
                 ShowSteps(isShownByTab: false);
             else
-                KeepRecipes();
+                IsShown = true;
+            SelectedStep = (step != null && ShownSteps.Contains(step)) ? step : ShownSteps[0];
         }
 
         /// <summary>What the route does to the pages.</summary>
@@ -388,18 +428,19 @@ namespace PurplePen.ViewModels
         private IReadOnlyList<TextReference> effects = Array.Empty<TextReference>();
 
         /// <summary>
-        /// Shows the steps of the selected recipe.
+        /// Shows all the steps of the selected recipe, in which the user changes it.
         /// </summary>
         [RelayCommand(CanExecute = nameof(HasRecipe))]
         private void Edit()
         {
-            IsShown = true;
+            hiddenQuestions = null;
+            Open(isAsking: false, showsAllSteps: true, SelectedStep);
         }
 
         private bool HasRecipe => selection.Recipe != null;
 
         /// <summary>
-        /// Hides the panel. The recipe keeps its changes.
+        /// Hides the panel. The recipe keeps its changes and its answers.
         /// </summary>
         [RelayCommand]
         private void Hide()
@@ -419,8 +460,13 @@ namespace PurplePen.ViewModels
             bool isOther = selection.Recipe?.Key != shownKey && !isGettingAnotherName;
             shownKey = selection.Recipe?.Key;
             Recipe = selection.Recipe ?? Recipe;
+            failure = null;
             if (isOther) {
                 IsShown = false;
+                hiddenQuestions = null;
+                Notice = null;
+                ShowsAllSteps = true;
+                ListSteps();
                 SelectedStep = Steps[0];
                 foreach (RecipeStepViewModel step in Steps)
                     step.HasMoved = false;
@@ -451,6 +497,9 @@ namespace PurplePen.ViewModels
             }
             foreach (RecipeStepViewModel step in Steps)
                 step.Refresh();
+            ConfirmationStep.Refresh();
+            ShowFindings();
+            ListSteps();
             FilesTab.ShowExistingFiles();
             Effects = RequestDialogs.DescribeEffects(Route, Settings, Route.Template.DrawsPresentation ? Recipe.Look : null,
                                                      HasEvent ? DeviceProfiles.ReadTargetDevice() : DeviceProfile.Default).ToArray();
@@ -486,6 +535,9 @@ namespace PurplePen.ViewModels
         }
 
         // ===== The name and the saving =====
+
+        /// <summary>Whether the panel has the name and the commands that save: always with all the steps, and with the questions when the recipe has changes.</summary>
+        public bool HasNameRow => ShowsAllSteps || selection.IsChanged;
 
         /// <summary>The name in the field of the panel, by which Save saves the recipe.</summary>
         [ObservableProperty]
@@ -613,6 +665,7 @@ namespace PurplePen.ViewModels
         // Shows what the name in the field makes possible.
         private void ShowSaving()
         {
+            OnPropertyChanged(nameof(HasNameRow));
             OnPropertyChanged(nameof(SaveName));
             OnPropertyChanged(nameof(CanRename));
             OnPropertyChanged(nameof(HasRevertButton));
