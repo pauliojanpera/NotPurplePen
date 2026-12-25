@@ -112,12 +112,19 @@ namespace PurplePen
         }
 
         // The recipe as it can run here. A destination or a route that there is not here becomes the first possible one, and the application
-        // asks it at the run.
+        // asks it at the run. So does a target device that there is not here, which becomes the default device.
         // recipe: the recipe.
         public Recipe Adapt(Recipe recipe)
         {
             RecipeChange change = Settle(recipe, All);
-            return change.MovedSteps.Aggregate(change.Recipe, (adapted, step) => adapted.Ask(step, true));
+            Recipe adapted = change.MovedSteps.Aggregate(change.Recipe, (moved, step) => moved.Ask(step, true));
+            RouteSettings settings = adapted.RouteSettings;
+            if (DeviceProfiles.Find(settings.TargetDevice) != null)
+                return adapted;
+
+            settings.TargetDevice = "";
+            adapted = adapted with { RouteSettings = settings };
+            return (FindRoute(adapted).Template.Handoff == PrintHandoff.ReducedRaster) ? adapted.Ask(RecipeStep.Destination, true) : adapted;
         }
 
         // Make the values of a recipe go together. Each step in turn keeps its value when it goes with those of the steps before it, and has

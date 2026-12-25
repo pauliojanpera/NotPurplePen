@@ -74,9 +74,8 @@ namespace PurplePenViewModels.Tests
             AssertInSubmenu(MapPresentation.ProcessTones, processColorants);
             AssertInSubmenu(MapPresentation.ScreenedLaserPrinting, processColorants);
 
-            UserSettings.Current.TargetDeviceProfile = DeviceProfiles.Write(new DeviceProfile("Mustavalko", 600, 600, new[] { Colorant.Black }));
-            AssertInSubmenu(MapPresentation.PlatePrinting, ofPrint);
-            AssertInSubmenu(MapPresentation.ScreenedLaserPrinting, "Black");
+            openEvent.SelectRecipeOf(MapPresentation.ScreenedLaserPrinting, DeviceProfiles.Write(new DeviceProfile("Mustavalko", 600, 600, new[] { Colorant.Black })));
+            AssertIsInSubmenu("Black");
         }
 
         /// <summary>
@@ -106,7 +105,14 @@ namespace PurplePenViewModels.Tests
         private void AssertInSubmenu(MapPresentation presentation, params string[] names)
         {
             Select(presentation);
-            Assert.That(viewModel.Colorants.Where(item => item.IsInDrawing).Select(item => item.Name), Is.EqualTo(names), presentation.ToString());
+            AssertIsInSubmenu(names);
+        }
+
+        // Check which colorants the submenu shows of the selected recipe.
+        // names: the names of the colorants.
+        private void AssertIsInSubmenu(params string[] names)
+        {
+            Assert.That(viewModel.Colorants.Where(item => item.IsInDrawing).Select(item => item.Name), Is.EqualTo(names), viewModel.MapDisplay!.Drawing.Presentation.ToString());
         }
 
         // Select a recipe that has the look of a presentation.

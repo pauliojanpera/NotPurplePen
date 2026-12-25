@@ -53,10 +53,9 @@ namespace PurplePen.ViewModels
         /// <param name="route">The route.</param>
         /// <param name="settings">Its settings.</param>
         /// <param name="presentation">The presentation, or null on a route that does not draw one.</param>
-        /// <param name="targetDevice">The device for which NotPurplePen makes the dots.</param>
-        public static IEnumerable<TextReference> DescribeEffects(PrintRoute route, RouteSettings settings, MapPresentation? presentation, DeviceProfile targetDevice)
+        public static IEnumerable<TextReference> DescribeEffects(PrintRoute route, RouteSettings settings, MapPresentation? presentation)
         {
-            RouteEffects effects = route.FindEffects(settings, presentation, targetDevice);
+            RouteEffects effects = route.FindEffects(settings, presentation);
             if (effects.Handoff == PrintHandoff.Data) {
                 yield return new TextReference("PrintAndExport_effect_Data");
                 yield break;

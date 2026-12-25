@@ -3730,7 +3730,7 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
     <value>Kohdelaite</value>
   </data>
   <data name="TargetDeviceSettings_deviceLabel_Text" xml:space="preserve">
-    <value>Tulostin, jonka bitit näkymä näyttää valinnalla Typistetty lasertulostus:</value>
+    <value>Tulostimet, joille NotPurplePen voi tehdä rasteripisteet. Valmistuskaavan tulostin valitaan sen vaiheessa Kohde.</value>
   </data>
   <data name="TargetDeviceSettings_addButton_Text" xml:space="preserve">
     <value>Uusi</value>
@@ -3893,6 +3893,12 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="PrintAndExport_destination_RouteGadget" xml:space="preserve">
     <value>Reittihärveli</value>
+  </data>
+  <data name="PrintAndExport_targetDevice" xml:space="preserve">
+    <value>Kohdelaite:</value>
+  </data>
+  <data name="PrintAndExport_editDevices" xml:space="preserve">
+    <value>Laitteet...</value>
   </data>
   <data name="PrintAndExport_asksPrinterLater" xml:space="preserve">
     <value>Käyttöjärjestelmä kysyy tulostimen ja sen asetukset, kun tulostat.</value>
