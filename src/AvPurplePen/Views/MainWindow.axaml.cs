@@ -168,7 +168,7 @@ namespace AvPurplePen.Views
         // interface.
         private void ShowTextsInNewLanguage()
         {
-            foreach (Control part in new Control[] { recipeTools, statusBar, recipePanelPlace }) {
+            foreach (Control part in new Control[] { recipeTools, statusBar, recipePanelPlace, pageViewPlace }) {
                 part.DataContext = null;
                 part.ClearValue(DataContextProperty);
             }
@@ -375,7 +375,8 @@ namespace AvPurplePen.Views
         // Unmodified arrow keys scroll the main map by the same step as clicking a scroll bar arrow, no
         // matter which control has focus (for example the course tab strip), except for controls where
         // the arrow keys are essential: text boxes (moving the caret), menus (moving between items) and the
-        // recipe panel (moving between steps and values).
+        // recipe panel (moving between steps and values). While the page view shows in place of the map, they
+        // scroll the page, and Page Up and Page Down go to the previous and to the next page.
         //   sender: the window.
         //   e: the key event arguments.
         private void MainWindow_KeyDown(object? sender, KeyEventArgs e)
@@ -385,18 +386,26 @@ namespace AvPurplePen.Views
             if (IsArrowKeyControl(e.Source))
                 return;
 
+            PageViewModel? page = (DataContext is MainWindowViewModel { IsPageShown: true } viewModel) ? viewModel.Page : null;
+            Action<int, int> scroll = (page != null) ? pageView.ScrollBySmallIncrements : mapViewer.ScrollBySmallIncrements;
             switch (e.Key) {
             case Key.Left:
-                mapViewer.ScrollBySmallIncrements(-1, 0);
+                scroll(-1, 0);
                 break;
             case Key.Right:
-                mapViewer.ScrollBySmallIncrements(1, 0);
+                scroll(1, 0);
                 break;
             case Key.Up:
-                mapViewer.ScrollBySmallIncrements(0, -1);
+                scroll(0, -1);
                 break;
             case Key.Down:
-                mapViewer.ScrollBySmallIncrements(0, 1);
+                scroll(0, 1);
+                break;
+            case Key.PageUp when page?.PreviousPageCommand.CanExecute(null) == true:
+                page.PreviousPageCommand.Execute(null);
+                break;
+            case Key.PageDown when page?.NextPageCommand.CanExecute(null) == true:
+                page.NextPageCommand.Execute(null);
                 break;
             default:
                 return;
@@ -436,10 +445,10 @@ namespace AvPurplePen.Views
             Avalonia.Threading.Dispatcher.UIThread.Post(MoveFocusOutOfClosedMenu);
         }
 
-        // If the keyboard focus is on a menu that is no longer open, moves it to the main map viewer, so
-        // that the arrow keys and Escape act on the map again. Does nothing while this window is not
-        // active (for example, a menu command has opened a dialog): the focus is checked again when this
-        // window is activated.
+        // If the keyboard focus is on a menu that is no longer open, moves it to the main map viewer or to the
+        // page view that shows in its place, so that the arrow keys and Escape act on the map or the page again.
+        // Does nothing while this window is not active (for example, a menu command has opened a dialog): the
+        // focus is checked again when this window is activated.
         private void MoveFocusOutOfClosedMenu()
         {
             if (!IsActive)
@@ -449,7 +458,7 @@ namespace AvPurplePen.Views
 
             MenuBase? menu = focused as MenuBase ?? focused.FindAncestorOfType<MenuBase>();
             if (menu != null && !menu.IsOpen) {
-                mapViewer.Focus();
+                (mapViewer.IsVisible ? (Control)mapViewer : pageView).Focus();
             }
         }
 

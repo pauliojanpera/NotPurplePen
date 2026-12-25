@@ -54,7 +54,7 @@ namespace PurplePen
         // The color conversion of a graphics target that shows the drawing.
         IColorConverter ColorConverter { get; }
 
-        void Draw(IGraphicsBitmap bitmap, Matrix transform, RectangleF? clipRect);
+        void Draw(IGraphicsBitmap bitmap, Matrix transform, RectangleF? clipRect, Action throwOnCancel);
         void Draw(IGraphicsTarget grTarget, RectangleF visRect, float minResolution, Action throwOnCancel);
 
         event MapDisplayChanged Changed;
@@ -646,6 +646,9 @@ namespace PurplePen
         // and wait for the load to finish rather than act on the map display.
         public bool IsLoadingMap { get; private set; }
 
+        // How many times SetMapFile has replaced the map. It tells also that the same map file was loaded again.
+        public int LoadCount { get; private set; }
+
         // Set the map file used to draw.
         // The new map is loaded into locals and only stored into the fields once loading has fully succeeded,
         // so the fields are always mutually consistent (a Bitmap/PDF map type always has a bitmap, an OCAD map
@@ -664,6 +667,7 @@ namespace PurplePen
             this.bitmap = null;
             this.pdfMapFile = null;
             this.mapVersion = new MapFileFormat(MapFileFormatKind.None, 0);
+            ++LoadCount;
             UpdateDimmedBitmap();
 
             MapType loadedMapType = newMapType;
@@ -846,7 +850,8 @@ namespace PurplePen
 
         // Draw the map and course onto a bitmap of the given size. The given rectangle is mapped onto the whole bitmap, then
         // the given clip region is applied.
-        public void Draw(IGraphicsBitmap bitmap, Matrix transform, RectangleF? clipRect = null)
+        // throwOnCancel: called now and then to throw if the drawing is to stop, or null.
+        public void Draw(IGraphicsBitmap bitmap, Matrix transform, RectangleF? clipRect = null, Action throwOnCancel = null)
         {
             if (bitmap.PixelHeight == 0 || bitmap.PixelWidth == 0)
                 return;
@@ -866,7 +871,7 @@ namespace PurplePen
                 transformInverse.Invert();
                 RectangleF clipBounds = Geometry.TransformRectangle(transformInverse, new RectangleF(0, 0, bitmap.PixelWidth, bitmap.PixelHeight));
 
-                DrawHelper(grTarget, clipBounds, minResolution, null);
+                DrawHelper(grTarget, clipBounds, minResolution, throwOnCancel);
 
                 grTarget.FinishBitmap();
             }

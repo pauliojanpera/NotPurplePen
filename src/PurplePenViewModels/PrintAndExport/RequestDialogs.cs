@@ -22,13 +22,11 @@ namespace PurplePen.ViewModels
         /// <param name="request">The request, whose route has a preview.</param>
         public static async Task ShowPreviewAsync(PrintAndExportRunner runner, Controller controller, PrintAndExportRequest request)
         {
-            // The resolution of a PDF stands for that of a printer too.
-            using RecordingPrintTarget printTarget = new RecordingPrintTarget(PdfPrintTarget.PdfDpi);
-            PrintAndExportResult result = runner.DrawPreview(request, printTarget);
-            if (result.Status == PrintAndExportStatus.Failed)
-                await ShowErrorAsync(controller, request, result);
+            using RequestPreview preview = runner.CreatePreview(request);
+            if (preview.Error != null)
+                await ShowErrorAsync(controller, request, PrintAndExportResult.Failed(preview.Error));
             else
-                await Services.DialogService.ShowDialogAsync(new PrintPreviewDialogViewModel { PrintTarget = printTarget, ColorConverter = runner.FindColorConverter(request) });
+                await Services.DialogService.ShowDialogAsync(new PrintPreviewDialogViewModel { Preview = preview });
         }
 
         /// <summary>

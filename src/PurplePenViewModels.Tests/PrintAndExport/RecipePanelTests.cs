@@ -486,47 +486,6 @@ namespace PurplePenViewModels.Tests
             Assert.That(Saved("application:plate-printing").Look.Colorants, Is.EqualTo(PresentationColorants.SpotColors));
         }
 
-        // ===== The toolbar =====
-
-        /// <summary>
-        /// The button Page shows the preview of the course or the variation that is open in the main window, in the colors of the recipe, on the
-        /// routes that have a preview. It tells what prevents the page.
-        /// </summary>
-        [Test]
-        public async Task PageShowsTheOpenCourse()
-        {
-            List<int> pageCounts = new List<int>();
-            openEvent.Answer = view => {
-                if (view is PrintPreviewDialogViewModel preview)
-                    pageCounts.Add(preview.PrintTarget!.Pages.Count);
-                return Task.FromResult(true);
-            };
-            Select(Recipe.ProcessTonesId);
-            openEvent.Controller.SelectTab(Array.IndexOf(openEvent.Controller.GetTabNames(), "Course 1"));
-            await Window.ShowPageCommand.ExecuteAsync(null);
-            string relay = openEvent.Controller.GetTabNames().Single(name => {
-                openEvent.Controller.SelectTab(Array.IndexOf(openEvent.Controller.GetTabNames(), name));
-                return openEvent.Controller.HasVariations;
-            });
-            openEvent.Controller.SelectTab(Array.IndexOf(openEvent.Controller.GetTabNames(), relay));
-            object[] variations = openEvent.Controller.GetVariations();
-            await Window.ShowPageCommand.ExecuteAsync(null);
-            openEvent.Controller.CurrentVariation = variations.Last();
-            await Window.ShowPageCommand.ExecuteAsync(null);
-            Assert.That(pageCounts, Is.EqualTo(new[] { 1, variations.Length - 1, 1 }));
-
-            Panel.EditCommand.Execute(null);
-            Choose(Panel.MapColorsStep, PresentationMapColors.IofColors);
-            await Window.ShowPageCommand.ExecuteAsync(null);
-            Assert.That(pageCounts, Has.Count.EqualTo(3));
-            Assert.That(openEvent.Messages, Has.Count.EqualTo(1), "the map colors are not identified");
-
-            Destination("file:gpx").IsSelected = true;
-            Assert.That(Window.ShowPageCommand.CanExecute(null), Is.False);
-            Destination("file:pdf").IsSelected = true;
-            Assert.That(Window.ShowPageCommand.CanExecute(null), Is.True);
-        }
-
         // ===== The texts =====
 
         /// <summary>

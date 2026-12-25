@@ -4254,6 +4254,30 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="MainFrame_defaultViewMenu_Text" xml:space="preserve">
     <value>Oletusnäkymä</value>
   </data>
+  <data name="PrintPreviewDialog_Text" xml:space="preserve">
+    <value>Tulostuksen esikatselu</value>
+  </data>
+  <data name="PrintPreviewDialog_firstPageButton_ToolTip" xml:space="preserve">
+    <value>Ensimmäinen sivu</value>
+  </data>
+  <data name="PrintPreviewDialog_previousPageButton_ToolTip" xml:space="preserve">
+    <value>Edellinen sivu</value>
+  </data>
+  <data name="PrintPreviewDialog_pageNumberLabel_Text" xml:space="preserve">
+    <value>Sivu {0} / {1}</value>
+  </data>
+  <data name="PrintPreviewDialog_nextPageButton_ToolTip" xml:space="preserve">
+    <value>Seuraava sivu</value>
+  </data>
+  <data name="PrintPreviewDialog_lastPageButton_ToolTip" xml:space="preserve">
+    <value>Viimeinen sivu</value>
+  </data>
+  <data name="PrintPreviewDialog_fitPageButton_Text" xml:space="preserve">
+    <value>Koko sivu</value>
+  </data>
+  <data name="PrintPreviewDialog_noPagesLabel_Text" xml:space="preserve">
+    <value>Näytettäviä sivuja ei ole.</value>
+  </data>
   <data name="MainFrame_pageButton_Text" xml:space="preserve">
     <value>Sivu</value>
   </data>

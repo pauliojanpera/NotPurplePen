@@ -127,6 +127,16 @@ namespace PurplePen
             return findings;
         }
 
+        // Throw an exception when a request cannot be drawn: its route cannot have the presentation, or palette colors of the map are not
+        // identified.
+        // request: the request.
+        // route: its route.
+        private void ThrowIfItCannotBeDrawn(PrintAndExportRequest request, PrintRoute route)
+        {
+            if ((route.Template.DescribeObstacle(request.Presentation) ?? DescribeMissingMapColorAnswers(request)) is string obstacle)
+                throw new InvalidOperationException(obstacle);
+        }
+
         // Tell how many palette colors of the map the user has not identified, when the presentation of a request needs the answers, or null
         // when none is missing.
         // request: the request.
@@ -157,24 +167,18 @@ namespace PurplePen
             return CreateExecutor(request).FindExistingFiles();
         }
 
-        // The object that gives the RGB values of the colors in the output of a request, and in its print preview.
+        // Create the preview of a request, whose route has one (RouteTemplate.HasPreview). An error comes back in the preview, also that of a
+        // request that cannot be drawn. What prevents only its files does not prevent the preview.
         // request: the request.
-        public IColorConverter FindColorConverter(PrintAndExportRequest request)
-        {
-            return CreateExecutor(request).ColorConverter;
-        }
-
-        // Draw the pages of a request for the print preview.
-        // request: the request.
-        // printingTarget: the target that gets the pages.
-        public PrintAndExportResult DrawPreview(PrintAndExportRequest request, IPrintingTarget printingTarget)
+        public RequestPreview CreatePreview(PrintAndExportRequest request)
         {
             try {
-                CreateExecutor(request).DrawPreview(printingTarget);
-                return PrintAndExportResult.Completed(Array.Empty<string>());
+                RequestExecutor executor = CreateExecutor(request, out PrintRoute route, out _);
+                ThrowIfItCannotBeDrawn(request, route);
+                return executor.CreatePreview();
             }
             catch (Exception e) {
-                return PrintAndExportResult.Failed(e);
+                return new RequestPreview(e);
             }
         }
 
@@ -212,8 +216,7 @@ namespace PurplePen
         {
             try {
                 RequestExecutor executor = CreateExecutor(request, out PrintRoute route, out _);
-                if ((route.Template.DescribeObstacle(request.Presentation) ?? DescribeMissingMapColorAnswers(request)) is string obstacle)
-                    throw new InvalidOperationException(obstacle);
+                ThrowIfItCannotBeDrawn(request, route);
                 if (executor.FindExistingFiles().Find(writtenFiles.Contains) is string writtenFile)
                     throw new InvalidOperationException(string.Format(MiscText.AnotherOutputHasTheFile, writtenFile));
 

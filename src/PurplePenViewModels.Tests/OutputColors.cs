@@ -41,16 +41,15 @@ namespace PurplePenViewModels.Tests
         /// <summary>
         /// Draws the only page of a preview, as the preview dialog shows it, and returns its pixels.
         /// </summary>
-        /// <param name="recording">The recorded page.</param>
-        /// <param name="colorConverter">The color converter of the preview.</param>
-        public static SKColor[] DrawPreview(RecordingPrintTarget recording, IColorConverter colorConverter)
+        /// <param name="preview">The preview.</param>
+        public static SKColor[] DrawPreview(RequestPreview preview)
         {
-            RecordedPrintPage page = recording.Pages.Single();
+            PreviewPage page = preview.Pages.Single();
             using SKBitmap image = new SKBitmap((int)page.PaperSize.SizeInHundreths.Width, (int)page.PaperSize.SizeInHundreths.Height);
             using SKCanvas canvas = new SKCanvas(image);
             canvas.Clear(SKColors.White);
-            using Skia_GraphicsTarget target = new Skia_GraphicsTarget(canvas, ownCanvas: false, colorConverter);
-            Assert.That(page.Draw(target), Is.True);
+            using Skia_GraphicsTarget target = new Skia_GraphicsTarget(canvas, ownCanvas: false, preview.ColorConverter);
+            page.Draw(target, new RectangleF(0, 0, image.Width, image.Height), 1, default);
             return image.Pixels;
         }
 

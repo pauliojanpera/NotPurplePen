@@ -120,6 +120,9 @@
   <data name="DefaultStatus" xml:space="preserve">
     <value>Hiiren vasen painike: Valitse kohde; Hiiren oikea painike: Siirrä karttaa; Hiiren rulla: Lähennä/loitonna</value>
   </data>
+  <data name="PageView" xml:space="preserve">
+    <value>Hiiren vasen painike: Siirrä sivua; Hiiren rulla: Lähennä/loitonna</value>
+  </data>
   <data name="DefaultRectangle" xml:space="preserve">
     <value>Hiiren vasen painike: Siirrä/rajaa tulostusaluetta; Hiiren oikea painike: Siirrä karttaa; Hiiren rulla: Lähennä/loitonna</value>
   </data>

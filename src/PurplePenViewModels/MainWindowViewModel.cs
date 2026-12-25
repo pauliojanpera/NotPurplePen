@@ -119,7 +119,7 @@ namespace PurplePen.ViewModels
         [ObservableProperty]
         private TextPart[] selectedObjectDescription = new TextPart[0];
 
-        [ObservableProperty, NotifyPropertyChangedFor(nameof(ZoomSliderValue))]
+        [ObservableProperty, NotifyPropertyChangedFor(nameof(ShownZoomFactor)), NotifyPropertyChangedFor(nameof(ZoomSliderValue))]
         private float mapZoomFactor;
 
         [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusBarLocationDisplay))]
@@ -154,12 +154,12 @@ namespace PurplePen.ViewModels
         private string createOcadFilesCommandName = "";
 
 
-        // The slider view of the zoom, which is a log-based based of the true zoom, clamped to 0-100.
+        // The slider view of the zoom of the view that shows, which is a log-based based of the true zoom, clamped to 0-100.
         private const float zoomSliderMin = 0.25F; //25%
         private const float zoomSliderMax = 10.0F; //1000%
         public float ZoomSliderValue {
             get {
-                float zoomTrackValue = (float) ((Math.Log10(MapZoomFactor) - Math.Log10(zoomSliderMin)) * (100 / (Math.Log10(zoomSliderMax) - Math.Log10(zoomSliderMin))));
+                float zoomTrackValue = (float) ((Math.Log10(ShownZoomFactor) - Math.Log10(zoomSliderMin)) * (100 / (Math.Log10(zoomSliderMax) - Math.Log10(zoomSliderMin))));
                 if (zoomTrackValue < 0)
                     zoomTrackValue = 0;
                 else if (zoomTrackValue > 100)
@@ -168,8 +168,8 @@ namespace PurplePen.ViewModels
             }
             set {
                 float newZoomFactor = (float) Math.Pow(10.0, ((value / 100) * (Math.Log10(zoomSliderMax) - Math.Log10(zoomSliderMin))) + Math.Log10(zoomSliderMin));
-                if (newZoomFactor == 0 || Math.Abs(MapZoomFactor / newZoomFactor - 1.0) > 0.0001F) {
-                    MapZoomFactor = newZoomFactor;
+                if (newZoomFactor == 0 || Math.Abs(ShownZoomFactor / newZoomFactor - 1.0) > 0.0001F) {
+                    ShownZoomFactor = newZoomFactor;
                 }
             }
         }
@@ -260,6 +260,8 @@ namespace PurplePen.ViewModels
                 _ = CheckForMissingFonts();
             }
 
+            UpdatePage();
+
             if (checkForUpdatedMapFile && controller != null) {
                 checkForUpdatedMapFile = false;
                 _ = controller.CheckForChangedMapFile();  // can't await here, but the controller will call back to UpdateStateOnIdle when it is done checking.
@@ -270,7 +272,7 @@ namespace PurplePen.ViewModels
         void UpdateStatusText()
         {
             if (controller == null) { return; }
-            this.StatusBarText = controller.StatusText;
+            this.StatusBarText = IsPageShown ? PurplePen.StatusBarText.PageView : controller.StatusText;
         }
 
 

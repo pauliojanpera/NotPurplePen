@@ -649,8 +649,8 @@ namespace PurplePenViewModels.Tests
             await dialog.PreviewCommand.ExecuteAsync(null);
             Assert.That(pages, Is.EqualTo(3));
 
-            dialog.SelectDestination(PrintDestination.OfFiles(PrintFormat.Svg));
-            Assert.That(dialog.PreviewCommand.CanExecute(null), Is.False);
+            dialog.SelectDestination(PrintDestination.OfFiles(PrintFormat.Gpx));
+            Assert.That(dialog.PreviewCommand.CanExecute(null), Is.False, "a file with course data has no pages");
         }
 
         /// <summary>

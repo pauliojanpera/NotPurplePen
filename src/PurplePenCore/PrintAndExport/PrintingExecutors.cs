@@ -15,14 +15,13 @@ namespace PurplePen
         }
 
         // The pages of the content.
-        // isPreview: whether the pages are for the print preview.
-        protected abstract IPrintable CreatePrintable(bool isPreview);
+        protected abstract IPrintable CreatePrintable();
 
         // The paper and the margins of the pages that have none of their own.
         protected abstract PrintingPaperSizeWithMargins Paper { get; }
 
         // The printer gets the colors of the paper, and a PDF file has those of a display.
-        public override IColorConverter ColorConverter {
+        protected override IColorConverter ColorConverter {
             get { return (Route.Destination.Kind == PrintDestinationKind.Printer) ? PaperColorConverter.Instance : DisplayColorConverter.Instance; }
         }
 
@@ -35,9 +34,18 @@ namespace PurplePen
             return (Route.Destination.Kind == PrintDestinationKind.File) ? SelectExisting(FilePath(".pdf")) : base.FindExistingFiles();
         }
 
-        public override void DrawPreview(IPrintingTarget printingTarget)
+        // The pages as recordings. The resolution of a PDF stands for that of a printer too.
+        public override RequestPreview CreatePreview()
         {
-            Print(printingTarget, isPreview: true);
+            RecordingPrintTarget recording = new RecordingPrintTarget(PdfPrintTarget.PdfDpi);
+            try {
+                Print(recording);
+                return new RequestPreview(recording.Pages, ColorConverter, recording);
+            }
+            catch {
+                recording.Dispose();
+                throw;
+            }
         }
 
         public override Task RunAsync()
@@ -47,7 +55,7 @@ namespace PurplePen
 
         protected override void WriteFiles()
         {
-            Print(new PdfPrintTarget(FilePath(".pdf"), cmykMode: false), isPreview: false);
+            Print(new PdfPrintTarget(FilePath(".pdf"), cmykMode: false));
         }
 
         // Print the rasters of the pages on the printer of the operating system. A printing that takes a PDF gets them in one, from
@@ -55,7 +63,7 @@ namespace PurplePen
         private async Task PrintOnSystemPrinterAsync()
         {
             if (!DocumentPrinting.PrintUsingPdf) {
-                Print(DocumentPrinting.GetPrintingTarget(ColorConverter), isPreview: false);
+                Print(DocumentPrinting.GetPrintingTarget(ColorConverter));
                 return;
             }
 
@@ -83,7 +91,7 @@ namespace PurplePen
         {
             RasterPdfPrintTarget printingTarget = new RasterPdfPrintTarget(pdfFile, ColorConverter);
             if (!Request.ShowsProgress) {
-                Print(printingTarget, isPreview: false);
+                Print(printingTarget);
                 return;
             }
 
@@ -93,16 +101,16 @@ namespace PurplePen
             };
             Controller.ShowProgressDialog(true);
             try {
-                Print(printingTarget, isPreview: false);
+                Print(printingTarget);
             }
             finally {
                 Controller.EndProgressDialog();
             }
         }
 
-        private void Print(IPrintingTarget printingTarget, bool isPreview)
+        private void Print(IPrintingTarget printingTarget)
         {
-            PrintManager printManager = new PrintManager(DocumentTitle, printingTarget, CreatePrintable(isPreview));
+            PrintManager printManager = new PrintManager(DocumentTitle, printingTarget, CreatePrintable());
             printManager.SetDefaultPaperSize(Paper);
             printManager.DoPrinting();
         }
@@ -116,7 +124,7 @@ namespace PurplePen
         }
 
         // The colors of the presentation.
-        public override IColorConverter ColorConverter {
+        protected override IColorConverter ColorConverter {
             get { return new PresentationDrawing(Presentation, DrawingTarget.PrinterRaster).ColorConverter; }
         }
 
@@ -145,13 +153,15 @@ namespace PurplePen
             return CheckCroppedPrintAreas();
         }
 
-        // The preview shows one copy.
-        protected override IPrintable CreatePrintable(bool isPreview)
+        protected override IPrintable CreatePrintable()
         {
-            CoursePrintSettings settings = CreateClassSettings();
-            if (isPreview)
-                settings.Count = 1;
-            return new CoursePrinting(EventDB, SymbolDB, Controller, Controller.MapDisplay, settings, CourseAppearance);
+            return new CoursePrinting(EventDB, SymbolDB, Controller, Controller.MapDisplay, CreateClassSettings(), CourseAppearance);
+        }
+
+        // The preview shows one copy.
+        public override RequestPreview CreatePreview()
+        {
+            return CreatePreviewOfPaper(DrawingTarget.PrinterRaster);
         }
     }
 
@@ -180,7 +190,7 @@ namespace PurplePen
             };
         }
 
-        protected override IPrintable CreatePrintable(bool isPreview)
+        protected override IPrintable CreatePrintable()
         {
             return new DescriptionPrinting(EventDB, SymbolDB, CreateClassSettings());
         }
@@ -208,7 +218,7 @@ namespace PurplePen
             };
         }
 
-        protected override IPrintable CreatePrintable(bool isPreview)
+        protected override IPrintable CreatePrintable()
         {
             return new PunchPrinting(EventDB, CreateClassSettings());
         }

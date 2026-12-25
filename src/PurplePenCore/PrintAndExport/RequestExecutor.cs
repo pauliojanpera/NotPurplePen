@@ -71,16 +71,31 @@ namespace PurplePen
             return Enumerable.Empty<PrintAndExportFinding>();
         }
 
-        // Gives the RGB values of the colors in the output, and in its print preview.
-        public virtual IColorConverter ColorConverter {
+        // Gives the RGB values of the colors in the output, and in its preview.
+        protected virtual IColorConverter ColorConverter {
             get { return new PresentationDrawing(Presentation, DrawingTarget.Raster).ColorConverter; }
         }
 
-        // Draw the pages of the request for the print preview.
-        // printingTarget: the target that gets the pages.
-        public virtual void DrawPreview(IPrintingTarget printingTarget)
+        // The preview of the request.
+        public virtual RequestPreview CreatePreview()
         {
             throw new NotSupportedException("The route " + Route.Id + " has no preview.");
+        }
+
+        // The preview of a request that lays the courses out on paper. It draws the map and the courses as a view shows them, so it
+        // needs no more of the event after it is made.
+        // target: what the output draws into, which tells how the preview draws.
+        protected RequestPreview CreatePreviewOfPaper(DrawingTarget target)
+        {
+            List<PreviewPage> pages = new List<PreviewPage>();
+            CoursePageLayout pageLayout = new CoursePageLayout(EventDB, SymbolDB, Controller, CourseAppearance, PageChoices);
+            MapDisplay mapDisplay = Controller.MapDisplay.CloneForOutput(Presentation, target);
+            foreach (CourseDesignator designator in EnumerateCourses()) {
+                MapDisplay mapDisplayOfCourse = CourseOutputPages.CloneWithCourse(EventDB, SymbolDB, mapDisplay, CourseAppearance, designator);
+                foreach (CoursePage page in pageLayout.LayoutPages(new[] { designator }))
+                    pages.Add(new MapPreviewPage(pages.Count + 1, page.PrintedSize, designator, mapDisplayOfCourse, page.PrintedRectangle, page.CreateMapToPageTransform(), PdfPrintTarget.PdfDpi));
+            }
+            return new RequestPreview(pages, ColorConverter);
         }
 
         // Print the content, or write its files.
@@ -177,10 +192,16 @@ namespace PurplePen
                 yield return new PrintAndExportFinding(string.Format(MiscText.PrintAreaIsCropped, string.Join(", ", croppedCourses)), isObstacle: false);
         }
 
+        // The courses with their variations, or the parts of them, in the order in which their pages go out.
+        private IEnumerable<CourseDesignator> EnumerateCourses()
+        {
+            return QueryEvent.EnumerateCourseDesignators(EventDB, Courses.CourseIds, Courses.VariationChoicesPerCourse, !ContentSettings.HasMapExchangesOnOneMap);
+        }
+
         // The courses, or the parts of courses, whose print areas the request uses. The variations of a course share its print area.
         protected IEnumerable<CourseDesignator> EnumeratePrintAreas()
         {
-            return (from designator in QueryEvent.EnumerateCourseDesignators(EventDB, Courses.CourseIds, Courses.VariationChoicesPerCourse, !ContentSettings.HasMapExchangesOnOneMap)
+            return (from designator in EnumerateCourses()
                     group designator by (designator.CourseId, designator.AllParts ? -1 : designator.Part) into variations
                     select variations.First());
         }
