@@ -1,7 +1,6 @@
 // TargetDeviceSettingsViewModel.cs
 //
-// The section Target Device of the settings window: the target device of the screened view, and the device profiles that
-// the user defines.
+// The section Target Device of the settings window: the printers for which NotPurplePen can make the dots.
 
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -80,9 +79,9 @@ namespace PurplePen.ViewModels
     }
 
     /// <summary>
-    /// The section Target Device of the settings window. It selects the target device (UserSettings.TargetDeviceProfile)
-    /// among the default device and the devices that the user defines, and edits those. Their device profiles are files of
-    /// their own (DeviceProfiles), which the section changes when it is written.
+    /// The section Target Device of the settings window. It edits the devices that the user defines. Their device profiles are files of
+    /// their own (DeviceProfiles), which the section changes when it is written. A recipe selects its device itself
+    /// (RouteSettings.TargetDevice).
     /// </summary>
     public partial class TargetDeviceSettingsViewModel : SettingsSectionViewModel
     {
@@ -100,7 +99,7 @@ namespace PurplePen.ViewModels
         /// <summary>The resolutions that a device can have: those of laser printers, and those of the device profiles.</summary>
         public IReadOnlyList<DeviceResolution> Resolutions { get; }
 
-        /// <summary>The target device.</summary>
+        /// <summary>The device that the section shows.</summary>
         [ObservableProperty]
         [NotifyCanExecuteChangedFor(nameof(RemoveDeviceCommand))]
         private TargetDeviceItem? selectedDevice;
@@ -108,7 +107,7 @@ namespace PurplePen.ViewModels
         /// <summary>
         /// Creates the section with the default device only, for the designer.
         /// </summary>
-        public TargetDeviceSettingsViewModel() : this(new Dictionary<string, DeviceProfile>(), null)
+        public TargetDeviceSettingsViewModel() : this(new Dictionary<string, DeviceProfile>())
         {
         }
 
@@ -116,14 +115,12 @@ namespace PurplePen.ViewModels
         /// Creates the section.
         /// </summary>
         /// <param name="profiles">The device profiles of the user, by the names of their files.</param>
-        /// <param name="targetDevice">The name of the file of the target device, or null for the default device. A file
-        /// that is not among the device profiles gives the default device.</param>
-        public TargetDeviceSettingsViewModel(IReadOnlyDictionary<string, DeviceProfile> profiles, string? targetDevice)
+        public TargetDeviceSettingsViewModel(IReadOnlyDictionary<string, DeviceProfile> profiles)
         {
             Devices.Add(new TargetDeviceItem(DeviceProfile.Default, null, false));
             foreach (KeyValuePair<string, DeviceProfile> profile in profiles.OrderBy(profile => profile.Value.Name, StringComparer.CurrentCultureIgnoreCase))
                 Devices.Add(new TargetDeviceItem(profile.Value, profile.Key, true));
-            SelectedDevice = Devices.FirstOrDefault(device => device.FileName == targetDevice) ?? Devices[0];
+            SelectedDevice = Devices.ElementAtOrDefault(1) ?? Devices[0];
 
             Resolutions = resolutionsOfLaserPrinters.Concat(Devices.Select(device => device.Resolution!)).Distinct()
                 .OrderBy(resolution => resolution.SamplesPerInchAcross).ThenBy(resolution => resolution.SamplesPerInchDown).ToList();
@@ -161,17 +158,15 @@ namespace PurplePen.ViewModels
         private bool CanRemoveDevice => SelectedDevice?.IsEditable ?? false;
 
         /// <summary>
-        /// Writes the device profiles that the user changed, deletes those that the user removed, and writes the target
-        /// device into the user settings.
+        /// Writes the device profiles that the user changed, and deletes those that the user removed.
         /// </summary>
-        /// <param name="settings">The user settings.</param>
+        /// <param name="settings">The user settings, which have nothing of the devices.</param>
         public override void WriteTo(UserSettings settings)
         {
             foreach (string fileName in removedFiles)
                 DeviceProfiles.Delete(fileName);
             foreach (TargetDeviceItem device in Devices)
                 device.Save();
-            settings.TargetDeviceProfile = SelectedDevice?.FileName;
         }
     }
 }

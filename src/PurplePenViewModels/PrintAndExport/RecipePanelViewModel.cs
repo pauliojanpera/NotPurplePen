@@ -93,6 +93,9 @@ namespace PurplePen.ViewModels
         /// <summary>Shows the dialog in which the user identifies the palette colors of the map.</summary>
         public Func<Task> IdentifyMapColorsAsync { get; init; } = () => Task.CompletedTask;
 
+        /// <summary>Shows the settings window, in which the user edits the devices for which NotPurplePen makes the dots.</summary>
+        public Func<Task> EditDevicesAsync { get; init; } = () => Task.CompletedTask;
+
         /// <summary>
         /// The palette colors that the symbols of the map use, each with the answer that the user has confirmed, or null for one that is not
         /// identified.
@@ -391,7 +394,7 @@ namespace PurplePen.ViewModels
                 getEventChoices()?.Remember(Recipe, Settings.FileName);
             isTabChanging = true;
             try {
-                Choose((tab == PageTab) ? RecipeStep.Page : RecipeStep.JobAndFiles, Recipe with { RouteSettings = Settings.TakeUnchangedFrom(loadedSettings, Recipe.RouteSettings) });
+                Choose(tab.Step, Recipe with { RouteSettings = Settings.TakeUnchangedFrom(loadedSettings, Recipe.RouteSettings) });
             }
             finally {
                 isTabChanging = false;
@@ -555,8 +558,7 @@ namespace PurplePen.ViewModels
             ShowFindings();
             ListSteps();
             FilesTab.ShowExistingFiles();
-            Effects = RequestDialogs.DescribeEffects(Route, Settings, Route.Template.DrawsPresentation ? Recipe.Look : null,
-                                                     HasEvent ? DeviceProfiles.ReadTargetDevice() : DeviceProfile.Default).ToArray();
+            Effects = RequestDialogs.DescribeEffects(Route, Settings, Route.Template.DrawsPresentation ? Recipe.Look : null).ToArray();
             OnPropertyChanged(nameof(HelpTopic));
             OnPropertyChanged(nameof(RecipeName));
         }

@@ -1,8 +1,8 @@
 <!--
     TargetDeviceSettingsView.axaml
 
-    The section Target Device of the settings window: the target device of the screened view, with buttons that add and
-    remove a device, and the name and the resolution of the selected device. The DataContext is a
+    The section Target Device of the settings window: the devices for which NotPurplePen can make the dots, with buttons that
+    add and remove a device, and the name and the resolution of the device that shows. The DataContext is a
     TargetDeviceSettingsViewModel.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
@@ -22,7 +22,7 @@
 
     <StackPanel Spacing="10">
 
-        <!-- The target device among the devices -->
+        <!-- The devices -->
         <StackPanel Spacing="4">
             <TextBlock TextWrapping="Wrap"
                        Text="{resx:Localize TargetDeviceSettings_deviceLabel_Text}"/>
@@ -49,7 +49,7 @@
             </Grid>
         </StackPanel>
 
-        <!-- The device profile of the selected device -->
+        <!-- The device profile of the device that shows -->
         <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6"
               IsEnabled="{Binding SelectedDevice.IsEditable}">
             <TextBlock Grid.Row="0" Grid.Column="0"

@@ -63,6 +63,9 @@ namespace PurplePen
         // The presentation that the map view shows. It stays as it was while the selected recipe draws no map.
         public MapPresentation Look { get; private set; } = MapPresentation.Display;
 
+        // The device whose dots the map view shows when NotPurplePen makes those of the presentation: the target device of its recipe.
+        public DeviceProfile TargetDevice { get; private set; } = DeviceProfile.Default;
+
         // Has a recipe changes that the user has not saved?
         // recipe: the recipe.
         public bool HasChanges(Recipe recipe)
@@ -92,10 +95,22 @@ namespace PurplePen
         private void SetRecipe(Recipe recipe)
         {
             Recipe = recipe;
-            if (recipe == null)
+            if (recipe == null) {
                 Look = MapPresentation.Display;
-            else if (Steps.Concerns(recipe, RecipeStep.Medium))
+            }
+            else if (Steps.Concerns(recipe, RecipeStep.Medium)) {
                 Look = recipe.Look;
+                TargetDevice = DeviceProfiles.Find(recipe.RouteSettings.TargetDevice) ?? DeviceProfile.Default;
+            }
+        }
+
+        // Take the changes that the user has made to the device profiles. A recipe whose target device there is no more asks its destination.
+        public void FollowDeviceProfiles()
+        {
+            foreach (string key in unsavedRecipes.Keys.ToArray())
+                unsavedRecipes[key] = Steps.Adapt(unsavedRecipes[key]);
+            SetRecipe((Recipe != null) ? Steps.Adapt(Recipe) : null);
+            Changed?.Invoke();
         }
 
         // Select a new recipe, in place of the former new one. It asks all its steps, and a choice of the user decides its step.
@@ -132,12 +147,16 @@ namespace PurplePen
             Show(SuggestLastSettings(Steps.Adapt(recipe with { ContentSettings = memory.ContentSettings })));
         }
 
-        // A recipe that is not saved with the settings of the last use of its route, in the steps in which the user has chosen nothing yet.
+        // A recipe that is not saved with the settings of the last use of its route, in the steps in which the user has chosen nothing yet. It has
+        // the target device of the last use until the user selects one.
         // recipe: the recipe.
         private Recipe SuggestLastSettings(Recipe recipe)
         {
             Recipe withLast = recipe with { RouteSettings = memory.FindSettings(Steps.FindRoute(recipe)) ?? new RouteSettings() };
-            return FindUntouchedSteps(recipe).Intersect(new[] { RecipeStep.Page, RecipeStep.JobAndFiles }).Aggregate(recipe, (suggested, step) => suggested.WithValuesOf(withLast, step));
+            IEnumerable<RecipeStep> suggestedSteps = FindUntouchedSteps(recipe).Intersect(new[] { RecipeStep.Page, RecipeStep.JobAndFiles });
+            if (recipe.RouteSettings.TargetDevice == null && DeviceProfiles.Find(withLast.RouteSettings.TargetDevice) != null)
+                suggestedSteps = suggestedSteps.Append(RecipeStep.Destination);
+            return suggestedSteps.Aggregate(recipe, (suggested, step) => suggested.WithValuesOf(withLast, step));
         }
 
         // The steps in which the user has chosen nothing yet, which the choices of the user change.

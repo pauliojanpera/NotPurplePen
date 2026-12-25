@@ -2308,14 +2308,14 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Shows the settings window (SettingsDialogViewModel.ShowAndSaveAsync), from File > Settings. The map view changes to the
-        /// target device that the user selected.
+        /// Shows the settings window (SettingsDialogViewModel.ShowAndSaveAsync), from File > Settings and from the step Destination of a recipe. The
+        /// recipes and the map view follow the changes of the device profiles.
         /// </summary>
         [RelayCommand]
         private async Task ShowSettingsDialog()
         {
-            if (await SettingsDialogViewModel.ShowAndSaveAsync() && controller != null)
-                ShowPresentation(controller.Presentation);
+            if (await SettingsDialogViewModel.ShowAndSaveAsync())
+                RecipeSelection.FollowDeviceProfiles();
         }
 
         /// <summary>

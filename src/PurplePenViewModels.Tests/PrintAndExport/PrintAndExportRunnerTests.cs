@@ -382,7 +382,7 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>
         /// A TIFF that the print queue does not take is a note, with the course of the first one that is too large. A target device whose samples
-        /// the queue does not take is a note about all of them. The export writes the TIFF.
+        /// the queue does not take is a note about all of them. The export writes the TIFF. A device that there is not is an obstacle.
         /// </summary>
         [Test]
         public async Task TiffThatThePrintQueueDoesNotTakeIsANote()
@@ -393,10 +393,16 @@ namespace PurplePenViewModels.Tests
             request.Courses = CourseSelection.Of(controller.GetEventDB(), new[] { openEvent.FindCourse("Course 1"), openEvent.FindCourse("Course 2") });
             Assert.That(DescribeFindings(request).Single(), Does.StartWith("note: Course 2: ").And.Contain("9984"));
 
-            UserSettings.Current.TargetDeviceProfile = DeviceProfiles.Write(new DeviceProfile("Kirjuri", 600, 300, Colorant.ProcessColorants));
+            string device = DeviceProfiles.Write(new DeviceProfile("Kirjuri", 600, 300, Colorant.ProcessColorants));
+            request.RouteSettings = new RouteSettings { TargetDevice = device };
             request.Courses = CourseSelection.Of(controller.GetEventDB(), new[] { openEvent.FindCourse("Course 1") });
             Assert.That(DescribeFindings(request), Is.EqualTo(new[] { "note: " + string.Format(MiscText.TiffHasOtherResolution, "Kirjuri", 600, 300, 1200, 600) }));
             Assert.That((await runner.RunAsync(request)).Files.Single(), Does.Exist);
+
+            DeviceProfiles.Delete(device);
+            string obstacle = string.Format(MiscText.TargetDeviceIsMissing, "Kirjuri");
+            Assert.That(DescribeFindings(request), Is.EqualTo(new[] { "obstacle: " + obstacle }));
+            Assert.That((await runner.RunAsync(request)).Error!.Message, Is.EqualTo(obstacle));
         }
 
         /// <summary>A print area that a page crops is a note, and a print area that is divided into pages is not.</summary>

@@ -28,6 +28,9 @@ namespace PurplePen.ViewModels
         /// <summary>The panel, which has the choices.</summary>
         protected RecipePanelViewModel Choices { get; }
 
+        /// <summary>The step to which the settings of the part belong.</summary>
+        internal virtual RecipeStep Step => RecipeStep.JobAndFiles;
+
         /// <summary>Whether the route has choices for the part. The user sees only the parts that have some.</summary>
         public virtual bool HasChoices => true;
 

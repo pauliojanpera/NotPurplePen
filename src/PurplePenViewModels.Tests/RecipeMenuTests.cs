@@ -193,15 +193,14 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The screened view has the target device of the user settings, and the print area and the scale of the active course, and it
-        /// follows the changes of the event.
+        /// The screened view has the target device of the recipe, and the print area and the scale of the active course, and it follows the
+        /// changes of the event.
         /// </summary>
         [Test]
-        public void ScreenedViewFollowsTheEvent()
+        public async Task ScreenedViewFollowsTheEvent()
         {
-            DeviceProfile device = new DeviceProfile("Kirjuri", 600, 600, Colorant.ProcessColorants);
-            UserSettings.Current.TargetDeviceProfile = DeviceProfiles.Write(device);
-            Select("Export Screened...");
+            DeviceProfile device = await AddRecipeWithDeviceAsync();
+            Select("Kirjuri");
             RectangleF page = controller.GetCurrentPrintAreaRectangle(PrintAreaKind.OnePart);
             Assert.That(page.Width, Is.EqualTo(827 * 0.254F * 10000 / 15000).Within(0.01));
             Assert.That(ShownBits, Is.EqualTo(new ScreenedView(device, page, 10000F / 15000F)));
@@ -217,29 +216,43 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The settings window changes the target device of a screened map, and leaves a map that is not screened as it is.
+        /// A screened map follows the changes that the user makes to the target device of the recipe in the settings window. A map that is not
+        /// screened stays as it is.
         /// </summary>
         [Test]
-        public async Task SettingsWindowChangesTheTargetDeviceOfAScreenedMap()
+        public async Task ScreenedMapFollowsTheDeviceInTheSettingsWindow()
         {
-            dialogs.Answer = dialog => {
-                TargetDeviceSettingsViewModel section = ((SettingsDialogViewModel)dialog).Sections.OfType<TargetDeviceSettingsViewModel>().Single();
-                section.AddDeviceCommand.Execute(null);
-                section.SelectedDevice!.Name = "Kirjuri";
-                return true;
-            };
-            await viewModel.ShowSettingsDialogCommand.ExecuteAsync(null);
+            DeviceProfile device = await AddRecipeWithDeviceAsync();
+            await SetResolutionAsync(new DeviceResolution(1200, 1200));
             AssertSelected("Default View", MapPresentation.Display);
 
-            Select("Export Screened...");
-            Assert.That(ShownBits!.TargetDevice.Name, Is.EqualTo("Kirjuri"));
-            dialogs.Answer = dialog => {
-                TargetDeviceSettingsViewModel section = ((SettingsDialogViewModel)dialog).Sections.OfType<TargetDeviceSettingsViewModel>().Single();
-                section.SelectedDevice = section.Devices[0];
-                return true;
-            };
-            await viewModel.ShowSettingsDialogCommand.ExecuteAsync(null);
-            Assert.That(ShownBits!.TargetDevice, Is.EqualTo(DeviceProfile.Default));
+            Select("Kirjuri");
+            Assert.That(ShownBits!.TargetDevice, Is.EqualTo(new DeviceProfile(device.Name, 1200, 1200, device.Colorants)));
+            await SetResolutionAsync(new DeviceResolution(600, 1200));
+            Assert.That(ShownBits!.TargetDevice, Is.EqualTo(new DeviceProfile(device.Name, 600, 1200, device.Colorants)));
+            AssertSelected("Kirjuri", MapPresentation.ScreenedLaserPrinting);
+
+            // Gives the device of the user a resolution in the settings window.
+            async Task SetResolutionAsync(DeviceResolution resolution)
+            {
+                dialogs.Answer = dialog => {
+                    ((SettingsDialogViewModel)dialog).Sections.OfType<TargetDeviceSettingsViewModel>().Single().SelectedDevice!.Resolution = resolution;
+                    return true;
+                };
+                await viewModel.ShowSettingsDialogCommand.ExecuteAsync(null);
+            }
+        }
+
+        // Add a device of the user and a recipe that is named after it and has it as the target device, and start the application again.
+        private async Task<DeviceProfile> AddRecipeWithDeviceAsync()
+        {
+            DeviceProfile device = new DeviceProfile("Kirjuri", 600, 600, Colorant.ProcessColorants);
+            Save(new Recipe {
+                Name = device.Name, Look = MapPresentation.ScreenedLaserPrinting, Destination = "file:separated-tiff", Route = "separated-tiff-file",
+                RouteSettings = new RouteSettings { TargetDevice = DeviceProfiles.Write(device) },
+            });
+            await RestartAsync();
+            return device;
         }
 
         // The bits that the map view shows, or null.

@@ -31,6 +31,7 @@
                            TextWrapping="Wrap"
                            Margin="24,0,0,0"
                            IsVisible="{Binding !IsAvailable}"/>
+                <ContentControl Content="{Binding Details}" Margin="24,2,0,4" IsVisible="{Binding HasShownDetails}"/>
             </StackPanel>
         </DataTemplate>
     </UserControl.Resources>
