@@ -1,0 +1,220 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace PurplePen
+{
+    using PurplePen.MapModel;
+
+    // A recipe: a named set of choices that makes one output of the map and the courses, pages for a printer or files. It has the values
+    // of each step (RecipeStep), and tells which steps the application asks at the run. The values of an asked step are the last answer,
+    // which the application suggests. A recipe has nothing of an event: a request gets the courses and the name of the file from the
+    // event. It names its destination and its route by their identifiers, as a request does. It does not change after it is made.
+    public sealed record Recipe : ISavedItem
+    {
+        // The settings of the routes that are choices of the page. The others belong to the job and the files.
+        private static readonly string[] settingsOfPage = { nameof(RouteSettings.Paper), nameof(RouteSettings.CropsLargePrintArea), nameof(RouteSettings.TurnsWidePage) };
+
+        private readonly ContentSettings contentSettings = new ContentSettings();
+        private readonly RouteSettings routeSettings = new RouteSettings();
+        private readonly IReadOnlyList<RecipeStep> askedSteps = Array.Empty<RecipeStep>();
+
+        // The identifier of a preset recipe, which the application has, or null for a recipe of the user.
+        public string Id { get; init; }
+
+        // The name of a recipe of the user, or null for a preset recipe, whose name is a text of the user interface. A new recipe that the
+        // user has not saved has neither.
+        public string Name { get; init; }
+
+        [JsonIgnore]
+        public string Key {
+            get { return (Id != null) ? "application:" + Id : "user:" + Name; }
+        }
+
+        // ===== The look: what the map view shows of the recipe =====
+
+        // The presentation of the recipe, without an identifier and a name. It has the depth reduction methods while NotPurplePen makes the
+        // dots. A presentation that has methods gives them to the recipe.
+        [JsonIgnore]
+        public MapPresentation Look {
+            get {
+                return (LookWithoutMethods.Rasterizer == PresentationRasterizer.NotPurplePen) ? LookWithoutMethods with { DepthReductionMethods = DepthReductionMethods }
+                                                                                              : LookWithoutMethods;
+            }
+            init {
+                LookWithoutMethods = value with { Id = null, Name = null, DepthReductionMethods = DepthReductionMethods.None };
+                if (!value.DepthReductionMethods.IsEmpty)
+                    DepthReductionMethods = value.DepthReductionMethods;
+            }
+        }
+
+        [JsonInclude, JsonPropertyName(nameof(Look))]
+        private MapPresentation LookWithoutMethods { get; init; } = new MapPresentation();
+
+        // The depth reduction methods. The recipe keeps them also while the device makes the dots.
+        public DepthReductionMethods DepthReductionMethods { get; init; } = DepthReductionMethods.None;
+
+        // ===== The content =====
+
+        public PrintContent Content { get; init; }
+
+        public ContentSettings ContentSettings {
+            get { return contentSettings.Clone(); }
+            init { contentSettings = value?.Clone(); }
+        }
+
+        // Are all the controls among the courses? A recipe that does not ask its content takes all the courses.
+        public bool HasAllControls { get; init; }
+
+        // ===== The destination and the route =====
+
+        public string Destination { get; init; }
+        public string Route { get; init; }
+
+        // The settings of the routes. The recipe keeps also those that its route does not take, as the user can answer with another
+        // destination. A route has its default for a setting that is null.
+        public RouteSettings RouteSettings {
+            get { return routeSettings.Clone(); }
+            init {
+                routeSettings = value?.Clone();
+                if (routeSettings != null)
+                    routeSettings.FileName = null;      // The name of a file belongs to an event.
+            }
+        }
+
+        // ===== The questions =====
+
+        // The steps that the application asks at the run, in their order.
+        public IReadOnlyList<RecipeStep> AskedSteps {
+            get { return askedSteps; }
+            init { askedSteps = value?.Distinct().Order().ToArray(); }
+        }
+
+        // Does the application always ask for a confirmation before the run?
+        public bool AsksConfirmation { get; init; }
+
+        // Does the application ask a step at the run?
+        // step: the step.
+        public bool Asks(RecipeStep step)
+        {
+            return askedSteps.Contains(step);
+        }
+
+        // The recipe that asks a step at the run, or has decided it.
+        // step: the step.
+        // isAsked: whether the application asks the step.
+        public Recipe Ask(RecipeStep step, bool isAsked)
+        {
+            return this with { AskedSteps = isAsked ? askedSteps.Append(step).ToArray() : askedSteps.Where(asked => asked != step).ToArray() };
+        }
+
+        // ===== The values of the steps =====
+
+        // The value of a step that limits the values of other steps: a value of an enumeration, or the identifier of the destination or of
+        // the route. The choices of the other steps limit nothing, and they have null.
+        // step: the step.
+        public object GetValue(RecipeStep step)
+        {
+            switch (step) {
+                case RecipeStep.Content: return Content;
+                case RecipeStep.Medium: return Look.Medium;
+                case RecipeStep.MapColors: return Look.MapColors;
+                case RecipeStep.Colorants: return Look.Colorants;
+                case RecipeStep.Rasterizing: return Look.Rasterizer;
+                case RecipeStep.Destination: return Destination;
+                case RecipeStep.Route: return Route;
+                default: return null;
+            }
+        }
+
+        // The recipe with another value of a step (GetValue).
+        // step: the step.
+        // value: the value.
+        public Recipe WithValue(RecipeStep step, object value)
+        {
+            switch (step) {
+                case RecipeStep.Content: return this with { Content = (PrintContent)value };
+                case RecipeStep.Medium: return this with { Look = Look with { Medium = (PresentationMedium)value } };
+                case RecipeStep.MapColors: return this with { Look = Look with { MapColors = (PresentationMapColors)value } };
+                case RecipeStep.Colorants: return this with { Look = Look with { Colorants = (PresentationColorants)value } };
+                case RecipeStep.Rasterizing: return this with { Look = Look with { Rasterizer = (PresentationRasterizer)value } };
+                case RecipeStep.Destination: return this with { Destination = (string)value };
+                case RecipeStep.Route: return this with { Route = (string)value };
+                default: return this;
+            }
+        }
+
+        // The recipe with all the values that a step has in another recipe.
+        // other: the other recipe.
+        // step: the step.
+        public Recipe WithValuesOf(Recipe other, RecipeStep step)
+        {
+            Recipe changed = WithValue(step, other.GetValue(step));
+            switch (step) {
+                case RecipeStep.Content:
+                    return changed with {
+                        ContentSettings = other.ContentSettings, HasAllControls = other.HasAllControls,
+                        Look = changed.Look with { HasBaseMap = other.Look.HasBaseMap, HasControlDescriptions = other.Look.HasControlDescriptions },
+                    };
+                case RecipeStep.MapColors:
+                    return changed with { Look = changed.Look with { ShadeTableId = other.Look.ShadeTableId } };
+                case RecipeStep.DepthReduction:
+                    return changed with { DepthReductionMethods = other.DepthReductionMethods };
+                case RecipeStep.Page:
+                case RecipeStep.JobAndFiles:
+                    RouteSettings settings = RouteSettings;
+                    foreach (PropertyInfo setting in FindSettings(step))
+                        setting.SetValue(settings, setting.GetValue(other.routeSettings));
+                    return changed with { RouteSettings = settings };
+                default:
+                    return changed;
+            }
+        }
+
+        // The settings of the routes that belong to a step.
+        // step: Page or JobAndFiles.
+        internal static IEnumerable<PropertyInfo> FindSettings(RecipeStep step)
+        {
+            return typeof(RouteSettings).GetProperties().Where(setting => settingsOfPage.Contains(setting.Name) == (step == RecipeStep.Page));
+        }
+
+        // ===== The request =====
+
+        // Creates the request that the recipe makes.
+        // courses: the courses of the request.
+        public PrintAndExportRequest CreateRequest(CourseSelection courses)
+        {
+            bool drawsPresentation = RouteTemplate.All.Any(template => template.Content == Content && template.Id == Route && template.DrawsPresentation);
+            return new PrintAndExportRequest {
+                Content = Content, ContentSettings = ContentSettings, Courses = courses, Presentation = drawsPresentation ? Look : null,
+                Destination = Destination, Route = Route, RouteSettings = RouteSettings,
+            };
+        }
+
+        public bool IsComplete()
+        {
+            return (Id == null) != string.IsNullOrWhiteSpace(Name) && LookWithoutMethods?.DepthReductionMethods != null && LookWithoutMethods.IsPossible && DepthReductionMethods != null
+                   && contentSettings != null && Destination != null && Route != null && routeSettings != null && askedSteps != null;
+        }
+
+        // Two recipes are equal when they have the same identifier and name, the same values and the same questions. The methods can have large
+        // arrays, so they are compared apart from the others.
+        public bool Equals(Recipe other)
+        {
+            return other != null && DepthReductionMethods.Equals(other.DepthReductionMethods) && Describe() == other.Describe();
+        }
+
+        public override int GetHashCode()
+        {
+            return Describe().GetHashCode();
+        }
+
+        private string Describe()
+        {
+            return JsonSerializer.Serialize(this with { DepthReductionMethods = DepthReductionMethods.None }, PrintAndExportJson.Options);
+        }
+    }
+}

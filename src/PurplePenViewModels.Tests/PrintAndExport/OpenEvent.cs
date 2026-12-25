@@ -113,6 +113,9 @@ namespace PurplePenViewModels.Tests
         /// <summary>The presets of the user settings.</summary>
         public static PrintAndExportPresets Presets => PrintAndExportPresets.ReadFrom(UserSettings.Current);
 
+        /// <summary>The recipes of the user settings.</summary>
+        public static Recipes Recipes => Recipes.ReadFrom(UserSettings.Current);
+
         /// <summary>Saves a presentation into the user settings.</summary>
         /// <param name="presentation">The presentation.</param>
         public static void Save(MapPresentation presentation)
