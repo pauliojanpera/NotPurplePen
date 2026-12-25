@@ -221,7 +221,7 @@ namespace PurplePen.ViewModels
         /// Runs the recipe when the application asks nothing and nothing prevents the run. Otherwise, asks the user, from where the user was
         /// when the questions were hidden. Questions that show already are hidden.
         /// </summary>
-        public async Task RunOrAskAsync()
+        internal async Task RunOrAskAsync()
         {
             if (IsAsking)
                 IsShown = false;
@@ -236,7 +236,7 @@ namespace PurplePen.ViewModels
         /// selected again.
         /// </summary>
         /// <param name="recipe">The recipe of the command, with its content, its destination and its look, and with the steps that it asks.</param>
-        public void AskForOneRun(Recipe recipe)
+        internal void AskForOneRun(Recipe recipe)
         {
             IsShown = false;
             recipe = recipe with { IsForOneRun = true };

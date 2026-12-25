@@ -1721,9 +1721,6 @@
   <data name="MainFrame_unidentifiedMapColors" xml:space="preserve">
     <value>Tunnistamattomia karttavärejä: {0}</value>
   </data>
-  <data name="Presentation_display" xml:space="preserve">
-    <value>Näyttö</value>
-  </data>
   <data name="Presentation_plate-printing" xml:space="preserve">
     <value>Levypaino</value>
   </data>
