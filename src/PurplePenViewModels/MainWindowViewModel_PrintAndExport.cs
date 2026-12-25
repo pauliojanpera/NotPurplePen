@@ -42,7 +42,8 @@ namespace PurplePen.ViewModels
                 NewRecipe();
         }
 
-        // Make the recipe of a command, on the route that the user used last among those of the command that can have the look of the map view.
+        // Make the recipe of a command, on the route that the user used last among those of the command that can have the look of the map view. Its
+        // dots are for the device whose dots the map view shows.
         // start: the content and the destination.
         private Recipe CreateRecipe(PrintAndExportStart start)
         {
@@ -51,7 +52,8 @@ namespace PurplePen.ViewModels
             PrintRoute route = PrintAndExportMemory.ReadFrom(UserSettings.Current).FindLastUsed(possible) ?? possible[0];
             return new Recipe {
                 Content = start.Content, HasAllControls = route.Template.CourseChoices.HasFlag(CourseChoices.AllControlsAtFirst), Look = RecipeSelection.Look,
-                Destination = route.Destination.Id, Route = route.Id, AskedSteps = askedStepsOfCommands,
+                Destination = route.Destination.Id, Route = route.Id, RouteSettings = new RouteSettings { TargetDevice = RecipeSelection.ShownRecipe?.RouteSettings.TargetDevice ?? "" },
+                AskedSteps = askedStepsOfCommands,
             };
         }
     }
