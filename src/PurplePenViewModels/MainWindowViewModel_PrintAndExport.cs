@@ -9,12 +9,19 @@ namespace PurplePen.ViewModels
 {
     public partial class MainWindowViewModel
     {
-        // The last choices of the print and export dialog for the open event.
+        // The last choices of the prints and the exports for the open event.
         private PrintAndExportEventChoices? printAndExportEventChoices;
 
+        // Find the last choices for the open event, or null when there is no event.
+        private PrintAndExportEventChoices? FindEventChoices()
+        {
+            if (controller?.GetEventDB() is EventDB eventDB && printAndExportEventChoices?.BelongTo(eventDB) != true)
+                printAndExportEventChoices = new PrintAndExportEventChoices(eventDB);
+            return printAndExportEventChoices;
+        }
+
         /// <summary>
-        /// Shows the print and export dialog. The dialog Presentation, when it is open, takes no changes meanwhile, so the presentation that
-        /// the map view shows stays the one that goes out.
+        /// Shows the print and export dialog. The courses go out in the look that the map view shows.
         /// </summary>
         /// <param name="start">The content and the destination with which the dialog opens, or null for the last ones of the user.</param>
         [RelayCommand]
@@ -22,25 +29,12 @@ namespace PurplePen.ViewModels
         {
             if (controller == null) { return; }
 
-            EventDB eventDB = controller.GetEventDB();
-            if (printAndExportEventChoices?.BelongTo(eventDB) != true)
-                printAndExportEventChoices = new PrintAndExportEventChoices(eventDB);
-
-            PrintAndExportDialogViewModel dialogViewModel = new PrintAndExportDialogViewModel(
-                controller, symbolDB, Services.DocumentPrinting, presentations, PrintAndExportMemory.ReadFrom(UserSettings.Current),
-                PrintAndExportPresets.ReadFrom(UserSettings.Current), printAndExportEventChoices, start) {
+            await Services.DialogService.ShowDialogAsync(new PrintAndExportDialogViewModel(
+                controller, symbolDB, Services.DocumentPrinting, MapPresentations.ReadFrom(UserSettings.Current), PrintAndExportMemory.ReadFrom(UserSettings.Current),
+                PrintAndExportPresets.ReadFrom(UserSettings.Current), FindEventChoices(), start, SelectedName) {
                 ConfirmMapAsync = () => CheckForNonRenderableObjects(false, true),
                 IdentifyMapColorsAsync = IdentifyMapColors,
-            };
-            if (presentationDialog != null)
-                presentationDialog.IsBlocked = true;
-            try {
-                await Services.DialogService.ShowDialogAsync(dialogViewModel);
-            }
-            finally {
-                if (presentationDialog != null)
-                    presentationDialog.IsBlocked = false;
-            }
+            });
         }
     }
 }

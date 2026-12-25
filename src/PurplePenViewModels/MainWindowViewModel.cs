@@ -244,6 +244,7 @@ namespace PurplePen.ViewModels
                 UpdatePrintArea();
                 controller.UpdatePresentation();
                 UpdateMapColors();
+                RecipePanel.ShowEvent();
                 UpdateTopology();
                 UpdateTopologyHighlight();
                 UpdateCustomSymbolText();
@@ -304,7 +305,7 @@ namespace PurplePen.ViewModels
                 controller.MapDisplay.MapIntensity = UserSettings.Current.MapIntensity;
                 controller.MapDisplay.AntiAlias = UserSettings.Current.MapHighQuality;
                 controller.ShowAllControls = UserSettings.Current.ViewAllControls;
-                ShowPresentation(presentationDialog?.Presentation ?? presentations.Selected);
+                ShowPresentation(RecipeSelection.Look);
                 ShowMapRectangle(MapDisplay.MapBounds);
             }
 

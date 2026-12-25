@@ -1,6 +1,6 @@
 // PrintAndExportDialogViewModel.cs
 //
-// The dialog that prints and exports the open event. The courses go out as the presentation that the map view shows. The tabs ask
+// The dialog that prints and exports the open event. The courses go out as the look that the map view shows. The tabs ask
 // in order what, where and on which route, and then the settings of the route, and the bottom row tells what the route does and
 // runs the request. The dialog is a layer over the core of the prints and the exports (PrintAndExportRunner), which it asks for the
 // routes and which runs the request. A preset is a destination too: it has its own outputs, each with its presentation, and the tabs
@@ -20,11 +20,12 @@ namespace PurplePen.ViewModels
     /// the content and the destination, and each route has its own settings. A preset has an output for each of its routes, with
     /// settings of its own.
     /// </summary>
-    public partial class PrintAndExportDialogViewModel : ViewModelBase
+    public partial class PrintAndExportDialogViewModel : ViewModelBase, IOutputChoices
     {
         private readonly PrintAndExportRunner runner;
         private readonly MapPresentations presentations;
-        private readonly MapPresentation shownPresentation;     // The presentation that the map view shows.
+        private readonly MapPresentation shownPresentation;     // The presentation of the start, or the one that the map view shows.
+        private readonly TextReference? nameOfLook;             // Its name, or null when it has its own.
         private readonly PrintAndExportMemory memory;
         private readonly PrintAndExportPresets presets;
         private readonly PrintAndExportEventChoices? eventChoices;
@@ -59,13 +60,15 @@ namespace PurplePen.ViewModels
         /// <param name="presets">The presets.</param>
         /// <param name="eventChoices">The last choices for the event.</param>
         /// <param name="start">The content and the destination with which the dialog opens, or null for the last ones of the user.</param>
+        /// <param name="nameOfLook">The name of the recipe or of the view whose look the map view shows, or null for a presentation that has its own name.</param>
         public PrintAndExportDialogViewModel(Controller? controller, SymbolDB? symbolDB, IDocumentPrinting? documentPrinting, MapPresentations presentations, PrintAndExportMemory memory,
-                                             PrintAndExportPresets presets, PrintAndExportEventChoices? eventChoices, PrintAndExportStart? start)
+                                             PrintAndExportPresets presets, PrintAndExportEventChoices? eventChoices, PrintAndExportStart? start, TextReference? nameOfLook = null)
         {
             Controller = controller;
             DocumentPrinting = documentPrinting;
             this.presentations = presentations;
-            shownPresentation = controller?.Presentation ?? presentations.Selected;
+            shownPresentation = controller?.Presentation ?? MapPresentation.Display;
+            this.nameOfLook = nameOfLook;
             this.memory = memory;
             this.presets = presets;
             this.eventChoices = eventChoices;
@@ -204,7 +207,7 @@ namespace PurplePen.ViewModels
                 TextReference action = new TextReference(Outputs.All(IsToPrinter) ? "PrintCourses_okButton_Text" : Outputs.Any(IsToPrinter) ? "PrintAndExport_Text" : "PrintAndExport_exportButton");
                 if (SelectedPreset != null)
                     return new TextReference("PrintAndExport_nameOf", action, TextReference.Literal(SelectedPreset.Original.DisplayName));
-                return (Output.Presentation != null) ? new TextReference("PrintAndExport_nameOf", action, MapPresentationDialogViewModel.NameOf(Output.Presentation)) : action;
+                return (Output.PresentationName != null) ? new TextReference("PrintAndExport_nameOf", action, Output.PresentationName) : action;
             }
         }
 
@@ -237,9 +240,27 @@ namespace PurplePen.ViewModels
         /// <summary>
         /// Finds the routes of the content to each destination.
         /// </summary>
-        internal IReadOnlyList<PrintRoute> FindRoutes()
+        public IReadOnlyList<PrintRoute> FindRoutes()
         {
             return runner.FindRoutes(Content);
+        }
+
+        /// <inheritdoc/>
+        public bool IsSelected(PrintDestination destination)
+        {
+            return SelectedPreset == null && Route.Destination == destination;
+        }
+
+        /// <inheritdoc/>
+        public bool IsSelected(PrintRoute route)
+        {
+            return Route == route;
+        }
+
+        /// <inheritdoc/>
+        public bool IsOpen(PrintAndExportTabViewModel tab)
+        {
+            return SelectedTab == tab;
         }
 
         /// <summary>
@@ -364,7 +385,7 @@ namespace PurplePen.ViewModels
         /// Tells why the user cannot select a route: it cannot draw the presentation that the map view shows. When it can, null.
         /// </summary>
         /// <param name="route">The route.</param>
-        internal TextReference? DescribeObstacle(PrintRoute route)
+        public TextReference? DescribeObstacle(PrintRoute route)
         {
             return (route.Template.DescribeObstacle(shownPresentation) is string obstacle) ? TextReference.Literal(obstacle) : null;
         }
@@ -376,10 +397,18 @@ namespace PurplePen.ViewModels
             if (!outputs.TryGetValue(route, out PrintAndExportOutput? output)) {
                 RouteSettings lastSettings = memory.FindSettings(route)?.Clone() ?? new RouteSettings();
                 lastSettings.FileName = eventChoices?.FindFileName(route);
-                output = new PrintAndExportOutput(route, shownPresentation, contentSettings, CompleteSettings(route, lastSettings));
+                output = CreateOutput(route, lastSettings);
                 outputs.Add(route, output);
             }
             return output;
+        }
+
+        // Creates the output of a route without a preset.
+        // route: the route.
+        // settings: its settings.
+        private PrintAndExportOutput CreateOutput(PrintRoute route, RouteSettings settings)
+        {
+            return new PrintAndExportOutput(route, shownPresentation, contentSettings, CompleteSettings(route, settings), nameOfLook);
         }
 
         // A preset with the changes that the user has made since the dialog opened.
@@ -608,6 +637,11 @@ namespace PurplePen.ViewModels
             Update(isOpening: false);
         }
 
+        void IOutputChoices.Update(PrintAndExportTabViewModel tab)
+        {
+            Update();
+        }
+
         private void Update(bool isOpening)
         {
             if (Controller != null) {
@@ -616,7 +650,7 @@ namespace PurplePen.ViewModels
                     outputFindings[output] = runner.Check(output.CreateRequest(Courses));
                 Findings = DescribeFindings().ToList();
             }
-            Effects = DescribeEffects().ToArray();
+            Effects = RequestDialogs.DescribeEffects(Route, Settings, Output.Presentation, (Controller == null) ? DeviceProfile.Default : DeviceProfiles.ReadTargetDevice()).ToArray();
             foreach (PrintAndExportTabViewModel tab in Tabs)
                 tab.ShowSummary(isOpening);
             FilesTab.ShowExistingFiles();
@@ -642,40 +676,21 @@ namespace PurplePen.ViewModels
             return new TextReference("PrintAndExport_nameOf", name, message);
         }
 
-        // Tells who draws the pages, who reduces the depth of their colors, in which colors, and how finely.
-        private IEnumerable<TextReference> DescribeEffects()
-        {
-            RouteEffects effects = Route.FindEffects(Settings, Output.Presentation, (Controller == null) ? DeviceProfile.Default : DeviceProfiles.ReadTargetDevice());
-            if (effects.Handoff == PrintHandoff.Data) {
-                yield return new TextReference("PrintAndExport_effect_Data");
-                yield break;
-            }
-
-            yield return new TextReference((effects.Handoff == PrintHandoff.Vector) ? "PrintAndExport_effect_ReaderDraws" : "PrintAndExport_effect_ApplicationDraws");
-            if (effects.Handoff == PrintHandoff.ReducedRaster)
-                yield return new TextReference("PrintAndExport_effect_MethodsApply");
-            else if (effects.Handoff == PrintHandoff.Raster && Route.Destination.Kind == PrintDestinationKind.Printer)
-                yield return new TextReference("PrintAndExport_effect_DriverReducesDepth");
-            yield return new TextReference("PrintAndExport_effect_" + effects.Colors);
-            if (!effects.SamplesPerInch.IsEmpty)
-                yield return new TextReference("PrintAndExport_samples", effects.SamplesPerInch.Width, effects.SamplesPerInch.Height);
-        }
-
         /// <summary>
         /// Creates the default settings of the route.
         /// </summary>
-        internal RouteSettings CreateDefaultSettings()
+        public RouteSettings CreateDefaultSettings()
         {
             return CompleteSettings(Route, new RouteSettings());
         }
 
         /// <summary>The name of the folder named after the event file.</summary>
-        internal string EventSubfolderName => (Controller == null) ? "" : runner.EventSubfolderName;
+        public string EventSubfolderName => (Controller == null) ? "" : runner.EventSubfolderName;
 
         /// <summary>
         /// Finds the folder in which the output that the tabs show writes its files.
         /// </summary>
-        internal string FindOutputFolder()
+        public string FindOutputFolder()
         {
             return (Controller == null || Route.Destination.Kind != PrintDestinationKind.File) ? "" : runner.FindOutputFolder(CreateRequest());
         }
@@ -683,7 +698,7 @@ namespace PurplePen.ViewModels
         /// <summary>
         /// Finds the files that the output that the tabs show would overwrite.
         /// </summary>
-        internal IReadOnlyList<string> FindExistingFiles()
+        public IReadOnlyList<string> FindExistingFiles()
         {
             return (Controller == null || HasShownObstacle) ? Array.Empty<string>() : runner.FindExistingFiles(CreateRequest());
         }
@@ -727,14 +742,7 @@ namespace PurplePen.ViewModels
         [RelayCommand(CanExecute = nameof(CanPreview))]
         private async Task PreviewAsync()
         {
-            // The resolution of a PDF stands for that of a printer too.
-            using RecordingPrintTarget printTarget = new RecordingPrintTarget(PdfPrintTarget.PdfDpi);
-            PrintAndExportRequest request = CreateRequest();
-            PrintAndExportResult result = runner.DrawPreview(request, printTarget);
-            if (result.Status == PrintAndExportStatus.Failed)
-                await ShowErrorAsync(result);
-            else
-                await Services.DialogService.ShowDialogAsync(new PrintPreviewDialogViewModel { PrintTarget = printTarget, ColorConverter = runner.FindColorConverter(request) });
+            await RequestDialogs.ShowPreviewAsync(runner, Controller!, CreateRequest());
         }
 
         private bool CanPreview => Controller != null && Route.Template.HasPreview && !HasShownObstacle;
@@ -752,23 +760,15 @@ namespace PurplePen.ViewModels
             PrintAndExportRequest[] requests = Outputs.Select(output => output.CreateRequest(Courses)).ToArray();
             IsRunning = true;
             try {
-                if (Outputs.Any(DrawsBaseMap) && ConfirmMapAsync != null && !await ConfirmMapAsync())
+                IReadOnlyList<PrintAndExportResult>? results = await RequestDialogs.RunAsync(runner, requests, ConfirmMapAsync);
+                if (results == null)
                     return;
-
-                IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(requests);
-                if (results.Any(result => result.Status == PrintAndExportStatus.FilesExist)) {
-                    if (!await Services.DialogService.ShowDialogAsync(new OverwritingFilesDialogViewModel { Filenames = results.SelectMany(result => result.Files).Distinct().ToList() }))
-                        return;
-                    foreach (PrintAndExportRequest request in requests)
-                        request.CanOverwriteFiles = true;
-                    results = await runner.RunAsync(requests);
-                }
 
                 Remember(requests);
                 if (results.All(result => result.Status == PrintAndExportStatus.Completed))
                     Completed?.Invoke();
                 else if (results.Count == 1)
-                    await ShowErrorAsync(results[0]);
+                    await RequestDialogs.ShowErrorAsync(Controller!, requests[0], results[0]);
                 else
                     await Services.DialogService.ShowDialogAsync(new FailedOutputsDialogViewModel {
                         Failures = Outputs.Zip(results).Where(pair => pair.Second.Error != null).Select(pair => DescribeOutput(pair.First.Name, pair.Second.Error.Message)).ToList(),
@@ -780,13 +780,6 @@ namespace PurplePen.ViewModels
         }
 
         private bool CanRun => Controller != null && !Findings.Any(finding => finding.IsObstacle);
-
-        // Does an output draw the map of the event?
-        // output: the output.
-        private static bool DrawsBaseMap(PrintAndExportOutput output)
-        {
-            return output.Presentation?.HasBaseMap == true;
-        }
 
         // Remembers the choices of the run, in the user settings and for the event. A preset leaves the last choices of its routes as they are.
         // requests: the requests of the run.
@@ -802,20 +795,6 @@ namespace PurplePen.ViewModels
             }
             memory.WriteTo(UserSettings.Current);
             UserSettings.Current.Save();
-        }
-
-        // Shows why a request failed.
-        // result: the result of the request.
-        private async Task ShowErrorAsync(PrintAndExportResult result)
-        {
-            string message = (Route.Destination.Kind == PrintDestinationKind.Printer) ? string.Format(MiscText.CannotPrint, QueryEvent.GetEventTitle(Controller!.GetEventDB(), " "))
-                                                                                       : MiscText.CannotExport;
-            await Services.DialogService.ShowDialogAsync(new MessageBoxDialogViewModel {
-                Message = message + "\r\n\r\n" + result.Error.Message,
-                Buttons = MessageBoxButtons.Ok,
-                DefaultButton = MessageBoxButton.Ok,
-                Icon = MessageBoxIcon.Error,
-            });
         }
     }
 }

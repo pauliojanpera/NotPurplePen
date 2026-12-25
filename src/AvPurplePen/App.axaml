@@ -319,27 +319,28 @@
              use TemplateBinding for BorderBrush on the ContentPresenter).
              :not(.borderless) lets a Button opt out via Classes="borderless"
              so the BorderlessButton ControlTheme can take effect. -->
-        <Style Selector="Window.dialog Button:not(.borderless) /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector=":is(TemplatedControl).dialog Button:not(.borderless) /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="BorderBrush" Value="{DynamicResource SemiGrey4}"/>
         </Style>
-        <Style Selector="Window.dialog Button:not(.borderless):pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector=":is(TemplatedControl).dialog Button:not(.borderless):pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="BorderBrush" Value="{DynamicResource SemiGrey5}"/>
         </Style>
-        <Style Selector="Window.dialog Button:not(.borderless):pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector=":is(TemplatedControl).dialog Button:not(.borderless):pressed /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="BorderBrush" Value="{DynamicResource SemiGrey5}"/>
         </Style>
-        <Style Selector="Window.dialog Button:not(.borderless):disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector=":is(TemplatedControl).dialog Button:not(.borderless):disabled /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="BorderBrush" Value="{DynamicResource SemiGrey2}"/>
         </Style>
         <!-- Default (Enter) button gets accent border, but not when disabled -->
-        <Style Selector="Window.dialog Button[IsDefault=True]:not(.borderless):not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector=":is(TemplatedControl).dialog Button[IsDefault=True]:not(.borderless):not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="BorderBrush" Value="{DynamicResource SemiColorFocusBorder}"/>
         </Style>
 
-        <!-- Dialog text: use Medium (500) weight by default.
+        <!-- The class "dialog" is also that of a panel of the main window that has the choices of a dialog (RecipePanel).
+             Dialog text: use Medium (500) weight by default.
              Inherited by all children unless they set their own FontWeight
              (e.g. Button ControlTheme, inline SemiBold on GroupBox headers). -->
-        <Style Selector="Window.dialog">
+        <Style Selector=":is(TemplatedControl).dialog">
             <Setter Property="FontWeight" Value="Medium"/>
             <Setter Property="Background" Value="{DynamicResource DialogBackground}"/>
         </Style>
@@ -381,7 +382,7 @@
         <!-- ==================== Toolbar Styles ==================== -->
 
         <!-- Toolbar container: gradient background from lighter at top to darker at bottom -->
-        <Style Selector="StackPanel.toolbar">
+        <Style Selector="Border.toolbar">
             <Setter Property="Background">
                 <Setter.Value>
                     <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
@@ -421,6 +422,11 @@
             <Setter Property="Foreground" Value="{DynamicResource SemiColorText0}"/>
         </Style>
 
+        <!-- The tools of a narrow window that have an icon and a text show only the icon -->
+        <Style Selector="StackPanel.toolbar.iconsOnly > Button TextBlock, StackPanel.toolbar.iconsOnly > Menu > MenuItem TextBlock">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+
         <!-- Toolbar separators: thin vertical bars -->
         <Style Selector="StackPanel.toolbar > Separator">
             <Setter Property="Width" Value="1"/>
@@ -456,6 +462,46 @@
         <Style Selector="StackPanel.toolbar > Menu > MenuItem:selected /template/ Border#PART_LayoutRoot">
             <Setter Property="Background" Value="#30000000"/>
             <Setter Property="BorderBrush" Value="#50000000"/>
+        </Style>
+
+        <!-- The tools of the selected recipe have a frame. The menu that selects the recipe continues the button that runs it. -->
+        <Style Selector="StackPanel.toolbar > Button.recipe">
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="Padding" Value="8,1"/>
+            <Setter Property="Height" Value="22"/>
+        </Style>
+        <Style Selector="StackPanel.toolbar > Button.recipe:not(:pointerover) /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource InputActiveBackground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DarkGreyBorder}"/>
+        </Style>
+        <!-- The button stays pressed while the panel asks the questions of the recipe. -->
+        <Style Selector="StackPanel.toolbar > Button.recipe.isAsking /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}"/>
+        </Style>
+        <Style Selector="StackPanel.toolbar > Button.recipe:disabled">
+            <Setter Property="Opacity" Value="0.45"/>
+        </Style>
+        <Style Selector="StackPanel.toolbar > Menu.recipe > MenuItem">
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="Padding" Value="8,1"/>
+            <Setter Property="Height" Value="22"/>
+        </Style>
+        <Style Selector="StackPanel.toolbar > Menu.recipe.isSplit > MenuItem">
+            <Setter Property="CornerRadius" Value="0,3,3,0"/>
+            <Setter Property="Padding" Value="6,1"/>
+            <Setter Property="Margin" Value="-1,0,0,0"/>
+        </Style>
+        <Style Selector="StackPanel.toolbar > Menu.recipe > MenuItem:not(:pointerover):not(:selected) /template/ Border#PART_LayoutRoot">
+            <Setter Property="Background" Value="{DynamicResource InputActiveBackground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DarkGreyBorder}"/>
+        </Style>
+        <Style Selector="StackPanel.toolbar > Menu.recipe MenuItem:disabled TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource SemiColorDisabledText}"/>
+        </Style>
+        <Style Selector="Menu.recipe TextBlock.heading">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
         </Style>
 
         <!-- Status bar zoom slider: smaller thumb and track to fit in 26px status bar -->

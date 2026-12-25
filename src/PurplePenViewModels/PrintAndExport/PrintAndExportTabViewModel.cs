@@ -1,6 +1,7 @@
 // PrintAndExportTabViewModel.cs
 //
-// The base class of the tabs of the print and export dialog (PrintAndExportDialogViewModel).
+// The base class of the tabs of the print and export dialog (PrintAndExportDialogViewModel), some of which the steps of the recipe panel
+// show too (RecipePanelViewModel).
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using System;
@@ -11,29 +12,29 @@ using System.Runtime.CompilerServices;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// A tab of the print and export dialog. A tab shows a part of the choices of the dialog and changes them in place, so it
-    /// holds no choices of its own.
+    /// A tab of the print and export dialog, or a part of a step of the recipe panel. A tab shows a part of the choices and changes them
+    /// in place, so it holds no choices of its own.
     /// </summary>
     public abstract partial class PrintAndExportTabViewModel : ViewModelBase
     {
         /// <summary>
         /// Creates a tab.
         /// </summary>
-        /// <param name="dialog">The dialog, which has the choices.</param>
+        /// <param name="choices">The choices.</param>
         /// <param name="name">The name of the tab in the keys of the texts of the view.</param>
-        protected PrintAndExportTabViewModel(PrintAndExportDialogViewModel dialog, string name)
+        protected PrintAndExportTabViewModel(IOutputChoices choices, string name)
         {
-            Dialog = dialog;
+            Choices = choices;
             Title = ReferToText(name);
         }
 
-        /// <summary>The dialog.</summary>
-        public PrintAndExportDialogViewModel Dialog { get; }
+        /// <summary>The choices that the tab shows and changes.</summary>
+        public IOutputChoices Choices { get; }
 
         /// <summary>The name of the tab.</summary>
         public TextReference Title { get; }
 
-        /// <summary>Whether the route has choices for the tab. The dialog shows only the tabs that have some.</summary>
+        /// <summary>Whether the route has choices for the tab. The user sees only the tabs that have some.</summary>
         public virtual bool HasChoices => true;
 
         /// <summary>The current choices of the tab, which the dialog shows below its name.</summary>
@@ -45,10 +46,10 @@ namespace PurplePen.ViewModels
         private bool hasUnseenChange;
 
         /// <summary>The settings of the route.</summary>
-        protected RouteSettings Settings => Dialog.Settings;
+        protected RouteSettings Settings => Choices.Settings;
 
         /// <summary>The template of the route, which tells its choices.</summary>
-        protected RouteTemplate Template => Dialog.Route.Template;
+        protected RouteTemplate Template => Choices.Route.Template;
 
         /// <summary>
         /// Describes the current choices of the tab, when it has some.
@@ -74,11 +75,11 @@ namespace PurplePen.ViewModels
                 return;
 
             Summary = newSummary;
-            HasUnseenChange = !isOpening && HasChoices && Dialog.SelectedTab != this;
+            HasUnseenChange = !isOpening && HasChoices && !Choices.IsOpen(this);
         }
 
         /// <summary>
-        /// Changes a choice, and updates the dialog.
+        /// Changes a choice, and tells it to what has the choices.
         /// </summary>
         /// <param name="oldValue">The value of the choice.</param>
         /// <param name="newValue">The new value.</param>
@@ -87,7 +88,7 @@ namespace PurplePen.ViewModels
         protected void ChangeChoice<T>(T oldValue, T newValue, Action<T> change, [CallerMemberName] string? propertyName = null)
         {
             if (SetProperty(oldValue, newValue, change, propertyName))
-                Dialog.Update();
+                Choices.Update(this);
         }
 
         /// <summary>

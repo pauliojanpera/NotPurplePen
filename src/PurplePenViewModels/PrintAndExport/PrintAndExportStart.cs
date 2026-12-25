@@ -8,8 +8,8 @@ using System.Linq;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// The content and the destination with which the print and export dialog opens, or a preset of the application. When the
-    /// start has several destinations, the dialog opens with the one that the user used last, or with the first one.
+    /// The content and the destination with which the print and export dialog opens, or a preset of the application. When the start has
+    /// several destinations, the dialog opens with the one that the user used last, or with the first one.
     /// </summary>
     public sealed class PrintAndExportStart
     {

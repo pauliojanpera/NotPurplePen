@@ -29,9 +29,13 @@ namespace PurplePen.ViewModels
         /// <param name="dialog">The dialog.</param>
         internal PrintContentTabViewModel(PrintAndExportDialogViewModel dialog) : base(dialog, "contentTab")
         {
+            Dialog = dialog;
             Contents = Enum.GetValues<PrintContent>().Select(content =>
                 new PrintAndExportOption(ReferToText("content_" + content), null, () => Dialog.Content == content, () => Dialog.SelectContent(content))).ToArray();
         }
+
+        /// <summary>The dialog.</summary>
+        public PrintAndExportDialogViewModel Dialog { get; }
 
         /// <summary>The contents.</summary>
         public IReadOnlyList<PrintAndExportOption> Contents { get; }
@@ -93,7 +97,7 @@ namespace PurplePen.ViewModels
         public bool HasPresentation => Presentation != null;
 
         /// <summary>The name of the presentation, or empty.</summary>
-        public TextReference PresentationName => (Presentation != null) ? MapPresentationDialogViewModel.NameOf(Presentation) : TextReference.Literal("");
+        public TextReference PresentationName => Dialog.Output.PresentationName ?? TextReference.Literal("");
 
         // ===== The choices of the control descriptions =====
 

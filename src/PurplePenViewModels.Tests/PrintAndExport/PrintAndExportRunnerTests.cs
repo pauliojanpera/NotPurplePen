@@ -524,7 +524,9 @@ namespace PurplePenViewModels.Tests
 
         private string[] DescribeFindings(PrintAndExportRequest request)
         {
-            return runner.Check(request).Select(finding => (finding.IsObstacle ? "obstacle: " : "note: ") + finding.Message).ToArray();
+            IReadOnlyList<PrintAndExportFinding> findings = runner.Check(request);
+            Assert.That(findings.Where(finding => finding.IsObstacle).Select(finding => finding.Step), Has.None.Null, "the user corrects an obstacle in its step");
+            return findings.Select(finding => (finding.IsObstacle ? "obstacle: " : "note: ") + finding.Message).ToArray();
         }
 
         private static IEnumerable<string> FindDestinations(PrintAndExportRunner runner, PrintContent content)
