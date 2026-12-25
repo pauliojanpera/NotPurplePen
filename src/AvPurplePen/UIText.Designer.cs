@@ -8889,15 +8889,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Display.
-        /// </summary>
-        public static string Presentation_display {
-            get {
-                return ResourceManager.GetString("Presentation_display", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Plate Printing.
         /// </summary>
         public static string Presentation_plate_printing {
