@@ -454,7 +454,8 @@ namespace AvPurplePen.Views
         }
 
         // Returns whether the given key event source is, or is inside, a control that needs the arrow
-        // keys for itself and so should keep them rather than have them scroll the map.
+        // keys for itself and so should keep them rather than have them scroll the map. The items of an open
+        // combo box live in a separate popup, whose visual tree does not reach the recipe panel.
         //   source: the source of the key event (the focused element).
         private static bool IsArrowKeyControl(object? source)
         {
@@ -462,7 +463,7 @@ namespace AvPurplePen.Views
                 return false;
 
             foreach (Visual v in visual.GetSelfAndVisualAncestors()) {
-                if (v is TextBox || v is RecipePanel || IsMenuControl(v))
+                if (v is TextBox || v is ComboBoxItem || v is RecipePanel || IsMenuControl(v))
                     return true;
             }
 
