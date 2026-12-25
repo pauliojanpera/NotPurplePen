@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 
 namespace PurplePen
 {
@@ -33,13 +32,6 @@ namespace PurplePen
         public MapPresentation Selected {
             get { return Find(selectedKey) ?? All[0]; }
             set { selectedKey = Find(value.Key)?.Key ?? selectedKey; }
-        }
-
-        // The presentation that has a key (MapPresentation.Key), or null.
-        // key: the key.
-        public MapPresentation Find(string key)
-        {
-            return All.FirstOrDefault(presentation => presentation.Key == key);
         }
 
         protected override IEnumerable<MapPresentation> CreateApplicationItems()

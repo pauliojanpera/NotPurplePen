@@ -781,11 +781,29 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The destination does not take this content..
+        /// </summary>
+        public static string DestinationDoesNotTakeContent {
+            get {
+                return ResourceManager.GetString("DestinationDoesNotTakeContent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to This version has no destination &quot;{0}&quot;..
         /// </summary>
         public static string DestinationIsMissing {
             get {
                 return ResourceManager.GetString("DestinationIsMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A display has only RGB..
+        /// </summary>
+        public static string DisplayHasOnlyRgb {
+            get {
+                return ResourceManager.GetString("DisplayHasOnlyRgb", resourceCulture);
             }
         }
         
@@ -1045,6 +1063,15 @@ namespace PurplePen {
         public static string ImagesMayAppearBadlyLayeredInOcad10Below {
             get {
                 return ResourceManager.GetString("ImagesMayAppearBadlyLayeredInOcad10Below", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to IOF colors have no spot colors..
+        /// </summary>
+        public static string IofColorsHaveNoSpotColors {
+            get {
+                return ResourceManager.GetString("IofColorsHaveNoSpotColors", resourceCulture);
             }
         }
         
@@ -1312,6 +1339,15 @@ namespace PurplePen {
         public static string NoSymbol {
             get {
                 return ResourceManager.GetString("NoSymbol", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NotPurplePen makes the dots of CMYK only..
+        /// </summary>
+        public static string NotPurplePenRasterizesOnlyCmyk {
+            get {
+                return ResourceManager.GetString("NotPurplePenRasterizesOnlyCmyk", resourceCulture);
             }
         }
         
