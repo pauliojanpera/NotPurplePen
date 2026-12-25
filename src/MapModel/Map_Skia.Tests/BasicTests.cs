@@ -219,6 +219,26 @@ namespace Map_Skia.Tests
             ShapedTypeface.ClearCache();
         }
 
+        // Verifies that a family is installed as soon as it has a private font, and no longer than it has one, also when it was asked for before.
+        [Test]
+        public void FontFamilyIsInstalled_FollowsPrivateFonts()
+        {
+            ClearFontState();
+            Assert.IsFalse(SkiaFontManager.FontFamilyIsInstalled("TestFont"));
+
+            SkiaFontManager.AddFontFile("TestFont", SKFontStyleWeight.Normal, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright, FontPath("Roboto-Regular.ttf"));
+            Assert.IsTrue(SkiaFontManager.FontFamilyIsInstalled("TestFont"));
+            Assert.IsTrue(SkiaFontManager.FontFamilyIsInstalled("TESTFONT"));
+
+            // Creating the typeface also registers the file under the family name that the file has.
+            SkiaFontManager.FontFamilyIsInstalled("Roboto");
+            SkiaFontManager.CreateTypeface("TestFont", SKFontStyleWeight.Normal, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright).Dispose();
+            Assert.IsTrue(SkiaFontManager.FontFamilyIsInstalled("Roboto"));
+
+            ClearFontState();
+            Assert.IsFalse(SkiaFontManager.FontFamilyIsInstalled("TestFont"));
+        }
+
         // Verifies that an exact weight/slant match returns the correct font.
         [Test]
         public void FontMatch_ExactMatch()

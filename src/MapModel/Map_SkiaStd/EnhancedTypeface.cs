@@ -997,6 +997,11 @@ namespace Map_SkiaStd
     {
         private static object lockObj = new object();
         private static Dictionary<FontKey, string> privateTypeFace = new Dictionary<FontKey, string>();
+
+        // The answers of FontFamilyIsInstalled, until the private fonts change. The system takes long to answer, above all about a family that
+        // it does not have, and each text of a course asks.
+        private static readonly Dictionary<string, bool> installedFamilies = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+
         private static string defaultFontFamilyName = "Arial";
         private static readonly SuffixEntry[] allSuffixes = BuildSuffixTable();
 
@@ -1020,6 +1025,7 @@ namespace Map_SkiaStd
                 FontKey fontKey = new FontKey(familyName, weight, width, slant);
                 if (!privateTypeFace.ContainsKey(fontKey)) {
                     privateTypeFace.Add(fontKey, fontFilePath);
+                    installedFamilies.Clear();
                 }
             }
         }
@@ -1058,6 +1064,7 @@ namespace Map_SkiaStd
                             FontKey perfectKey = new FontKey(typeface.FamilyName, (SKFontStyleWeight) typeface.FontWeight, (SKFontStyleWidth) typeface.FontWidth, typeface.FontSlant);
                             if (!privateTypeFace.ContainsKey(perfectKey)) {
                                 privateTypeFace.Add(perfectKey, privateFontPath);
+                                installedFamilies.Clear();
                             }
                         }
                         return typeface;
@@ -1092,14 +1099,16 @@ namespace Map_SkiaStd
         {
             lock (lockObj) {
                 try {
-                    if (privateTypeFace.Any(pair => string.Equals(pair.Key.familyName, familyName, StringComparison.OrdinalIgnoreCase))) {
-                        return true;
-                    }
-                    else {
-                        using (SKTypeface typeface = TryGetTypefaceFromNameAndStyle(familyName, SKFontStyleWeight.Normal, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright, false)) {
-                            return typeface != null;
+                    if (!installedFamilies.TryGetValue(familyName, out bool isInstalled)) {
+                        isInstalled = privateTypeFace.Any(pair => string.Equals(pair.Key.familyName, familyName, StringComparison.OrdinalIgnoreCase));
+                        if (!isInstalled) {
+                            using (SKTypeface typeface = TryGetTypefaceFromNameAndStyle(familyName, SKFontStyleWeight.Normal, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright, false)) {
+                                isInstalled = typeface != null;
+                            }
                         }
+                        installedFamilies.Add(familyName, isInstalled);
                     }
+                    return isInstalled;
                 }
                 catch {
                     return false;
@@ -1421,6 +1430,7 @@ namespace Map_SkiaStd
         {
             lock (lockObj) {
                 privateTypeFace.Clear();
+                installedFamilies.Clear();
             }
         }
 
