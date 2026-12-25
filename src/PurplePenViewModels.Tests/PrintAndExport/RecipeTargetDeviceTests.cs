@@ -2,7 +2,6 @@
 //
 // Tests of the target device of a recipe, which the user selects in the step Destination of the recipe panel.
 
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -27,6 +26,10 @@ namespace PurplePenViewModels.Tests
 
         private TargetDeviceTabViewModel Choice => Panel.DestinationTab.TargetDevice;
 
+        private IEnumerable<string> DeviceNames => Choice.Devices.Select(device => device.Name);
+
+        private string? SelectedDevice => Choice.Device?.Name;
+
         // The device whose dots the map view shows.
         private DeviceProfile ShownDevice => Shown.Drawing.ScreenedView!.TargetDevice;
 
@@ -43,19 +46,19 @@ namespace PurplePenViewModels.Tests
             Edit(Recipe.ScreenedLaserPrintingId);
             PrintAndExportOption tiff = Destination("file:separated-tiff");
             Assert.That(Destinations.Where(option => option.Details != null), Is.EqualTo(new[] { tiff }));
-            Assert.That((tiff.Details, tiff.HasShownDetails, Choice.HasChoices, Choice.DeviceIndex), Is.EqualTo(((ViewModelBase?)Choice, true, true, 0)));
-            Assert.That(Choice.Devices, Is.EqualTo(new[] { DeviceProfile.Default.Name, "Kirjuri", "Office" }));
+            Assert.That((tiff.Details, tiff.HasShownDetails, Choice.HasChoices, SelectedDevice), Is.EqualTo(((ViewModelBase?)Choice, true, true, DeviceProfile.Default.Name)));
+            Assert.That(DeviceNames, Is.EqualTo(new[] { DeviceProfile.Default.Name, "Kirjuri", "Office" }));
             Assert.That(DestinationStep.Summary, Is.EqualTo(new[] { tiff.Name }));
 
-            Choice.DeviceIndex = 1;
-            Choice.DeviceIndex = -1;    // The list has no selected item while the view loads.
-            Assert.That((Choice.DeviceIndex, ShownDevice, Panel.CreateRequest().RouteSettings.TargetDevice), Is.EqualTo((1, kirjuri, "Kirjuri.json")));
+            SelectDevice("Kirjuri");
+            Choice.Device = null;       // The list has no selected item while the view loads.
+            Assert.That((SelectedDevice, ShownDevice, Panel.CreateRequest().RouteSettings.TargetDevice), Is.EqualTo(("Kirjuri", kirjuri, "Kirjuri.json")));
             Assert.That(DestinationStep.Summary, Is.EqualTo(new[] { TextReference.Literal("Kirjuri"), tiff.Name }));
 
             Choose(Panel.RasterizingStep, PresentationRasterizer.Device);
             Assert.That((tiff.HasShownDetails, Choice.HasChoices, DestinationStep.Summary.Count), Is.EqualTo((false, false, 1)));
             Choose(Panel.RasterizingStep, PresentationRasterizer.NotPurplePen);
-            Assert.That((tiff.HasShownDetails, Choice.DeviceIndex, ShownDevice), Is.EqualTo((true, 1, kirjuri)));
+            Assert.That((tiff.HasShownDetails, SelectedDevice, ShownDevice), Is.EqualTo((true, "Kirjuri", kirjuri)));
 
             Panel.HideCommand.Execute(null);
             Assert.That((IsChanged, Saved(Panel.Recipe.Key).RouteSettings.TargetDevice), Is.EqualTo((false, "Kirjuri.json")));
@@ -66,13 +69,13 @@ namespace PurplePenViewModels.Tests
         public async Task StepHasTheDeviceThatTheUserAddsInTheSettingsWindow()
         {
             Edit(Recipe.ScreenedLaserPrintingId);
-            Assert.That(Choice.Devices, Is.EqualTo(new[] { DeviceProfile.Default.Name }));
-            await EditDevicesAsync(section => {
+            Assert.That(DeviceNames, Is.EqualTo(new[] { DeviceProfile.Default.Name }));
+            await openEvent.EditDevicesAsync(section => {
                 section.AddDeviceCommand.Execute(null);
                 section.SelectedDevice!.Name = "Kirjuri";
             });
-            Assert.That(Choice.Devices, Is.EqualTo(new[] { DeviceProfile.Default.Name, "Kirjuri" }));
-            Assert.That((Choice.DeviceIndex, ShownDevice, IsChanged), Is.EqualTo((0, DeviceProfile.Default, false)));
+            Assert.That(DeviceNames, Is.EqualTo(new[] { DeviceProfile.Default.Name, "Kirjuri" }));
+            Assert.That((SelectedDevice, ShownDevice, IsChanged), Is.EqualTo((DeviceProfile.Default.Name, DeviceProfile.Default, false)));
         }
 
         /// <summary>
@@ -84,17 +87,17 @@ namespace PurplePenViewModels.Tests
         {
             DeviceProfiles.Write(kirjuri);
             SaveAs("Kirjuri", Recipe.ScreenedLaserPrintingId);
-            Choice.DeviceIndex = 1;
+            SelectDevice("Kirjuri");
             foreach (RecipeStepViewModel step in Panel.Steps.Where(step => step.IsAsked).ToArray())
                 step.AsksEachTime = false;
             Panel.SaveCommand.Execute(null);
             Assert.That((DestinationStep.IsDecided, ShownDevice, Window.RunName.ToString()), Is.EqualTo((true, kirjuri, "Kirjuri")));
-            Choice.DeviceIndex = 0;
+            SelectDevice(DeviceProfile.Default.Name);
             Assert.That(IsChanged, Is.True, "the recipe has decided its device");
             Panel.RevertCommand.Execute(null);
 
-            await EditDevicesAsync(section => section.RemoveDeviceCommand.Execute(null));
-            Assert.That((DestinationStep.IsAsked, Choice.Devices.Count, Choice.DeviceIndex, ShownDevice), Is.EqualTo((true, 1, 0, DeviceProfile.Default)));
+            await openEvent.EditDevicesAsync(section => section.RemoveDeviceCommand.Execute(null));
+            Assert.That((DestinationStep.IsAsked, Choice.Devices.Count, SelectedDevice, ShownDevice), Is.EqualTo((true, 1, DeviceProfile.Default.Name, DeviceProfile.Default)));
             Assert.That((IsChanged, Saved("user:Kirjuri").RouteSettings.TargetDevice, Window.RunName.ToString()), Is.EqualTo((false, "Kirjuri.json", "Recipe_withDots(Kirjuri)")));
 
             Panel.HideCommand.Execute(null);
@@ -112,7 +115,7 @@ namespace PurplePenViewModels.Tests
         {
             string fileName = DeviceProfiles.Write(kirjuri);
             Edit(Recipe.ScreenedLaserPrintingId);
-            Choice.DeviceIndex = 1;
+            SelectDevice("Kirjuri");
             Panel.ContentStep.HasSelectedCourses = true;
             Panel.ContentStep.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
             await Window.RunRecipeCommand.ExecuteAsync(null);
@@ -120,15 +123,15 @@ namespace PurplePenViewModels.Tests
             Assert.That(Panel.IsShown, Is.False, "the recipe has run");
 
             StartScreenedRecipe();
-            Assert.That((Choice.DeviceIndex, ShownDevice), Is.EqualTo((1, kirjuri)));
-            Choice.DeviceIndex = 0;
+            Assert.That((SelectedDevice, ShownDevice), Is.EqualTo(("Kirjuri", kirjuri)));
+            SelectDevice(DeviceProfile.Default.Name);
             Choose(Panel.RasterizingStep, PresentationRasterizer.Device);
             Choose(Panel.RasterizingStep, PresentationRasterizer.NotPurplePen);
-            Assert.That((Choice.DeviceIndex, ShownDevice), Is.EqualTo((0, DeviceProfile.Default)), "the user has selected the default device");
+            Assert.That((SelectedDevice, ShownDevice), Is.EqualTo((DeviceProfile.Default.Name, DeviceProfile.Default)), "the user has selected the default device");
 
             DeviceProfiles.Delete(fileName);
             StartScreenedRecipe();
-            Assert.That((Choice.DeviceIndex, ShownDevice, Panel.Findings.Any(finding => finding.IsObstacle)), Is.EqualTo((0, DeviceProfile.Default, false)));
+            Assert.That((SelectedDevice, ShownDevice, Panel.Findings.Any(finding => finding.IsObstacle)), Is.EqualTo((DeviceProfile.Default.Name, DeviceProfile.Default, false)));
 
             // Starts a new recipe with the values of one whose dots the printer makes, and lets NotPurplePen make them.
             void StartScreenedRecipe()
@@ -139,15 +142,9 @@ namespace PurplePenViewModels.Tests
             }
         }
 
-        // Opens the settings window with the button of the step, edits the devices there and accepts the window.
-        // edit: edits the devices.
-        private async Task EditDevicesAsync(Action<TargetDeviceSettingsViewModel> edit)
+        private void SelectDevice(string name)
         {
-            openEvent.Answer = dialog => {
-                edit(((SettingsDialogViewModel)dialog).Sections.OfType<TargetDeviceSettingsViewModel>().Single());
-                return Task.FromResult(true);
-            };
-            await Choice.EditDevicesCommand.ExecuteAsync(null);
+            Choice.Device = Choice.Devices.Single(device => device.Name == name);
         }
     }
 }

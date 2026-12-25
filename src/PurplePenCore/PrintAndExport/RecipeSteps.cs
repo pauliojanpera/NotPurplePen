@@ -124,14 +124,7 @@ namespace PurplePen
 
             settings.TargetDevice = "";
             adapted = adapted with { RouteSettings = settings };
-            return TakesTargetDevice(adapted) ? adapted.Ask(RecipeStep.Destination, true) : adapted;
-        }
-
-        // Does the route of a recipe take the target device (RouteSettings.TargetDevice)?
-        // recipe: the recipe, whose route there is here.
-        public bool TakesTargetDevice(Recipe recipe)
-        {
-            return FindRoute(recipe).Template.Handoff == PrintHandoff.ReducedRaster;
+            return (FindRoute(adapted).Template.Handoff == PrintHandoff.ReducedRaster) ? adapted.Ask(RecipeStep.Destination, true) : adapted;
         }
 
         // Make the values of a recipe go together. Each step in turn keeps its value when it goes with those of the steps before it, and has

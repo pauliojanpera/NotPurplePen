@@ -137,6 +137,19 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
+        /// Opens the settings window with the button of the step Destination of the recipe panel, edits the devices there and accepts the window.
+        /// </summary>
+        /// <param name="edit">Edits the devices.</param>
+        public async Task EditDevicesAsync(Action<TargetDeviceSettingsViewModel> edit)
+        {
+            Answer = dialog => {
+                edit(((SettingsDialogViewModel)dialog).Sections.OfType<TargetDeviceSettingsViewModel>().Single());
+                return Task.FromResult(true);
+            };
+            await ViewModel.RecipePanel.DestinationTab.TargetDevice.EditDevicesCommand.ExecuteAsync(null);
+        }
+
+        /// <summary>
         /// Identifies each palette color of the map, as the user who confirms the suggestions. One without a suggestion is an own color.
         /// </summary>
         public void IdentifyMapColors()

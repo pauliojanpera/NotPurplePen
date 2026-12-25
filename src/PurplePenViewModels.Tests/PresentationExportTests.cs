@@ -313,7 +313,7 @@ namespace PurplePenViewModels.Tests
                 openEvent.ViewModel.SelectPresetRecipeCommand.Execute(Recipe.ScreenedLaserPrintingId);
                 panel.EditCommand.Execute(null);
                 TargetDeviceTabViewModel choice = panel.DestinationTab.TargetDevice;
-                choice.DeviceIndex = choice.Devices.ToList().IndexOf(device.Name);
+                choice.Device = choice.Devices.Single(candidate => candidate.Name == device.Name);
                 panel.Name = device.Name;
                 panel.SaveCommand.Execute(null);
             }

@@ -1,26 +1,35 @@
 // TargetDeviceTabViewModel.cs
 //
-// The choice of the target device in the step Destination of the recipe panel: the printer for which NotPurplePen makes the dots.
+// The choice of the target device below the depth-reduced TIFF, among the destinations: the printer for which NotPurplePen makes the dots.
 
 using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 
 namespace PurplePen.ViewModels
 {
     /// <summary>
+    /// A device in the list of the target devices.
+    /// </summary>
+    /// <param name="FileName">The file of its device profile, or empty for the default device.</param>
+    /// <param name="Name">The name that the list shows.</param>
+    public sealed record TargetDeviceOption(string FileName, string Name)
+    {
+        /// <summary>The name.</summary>
+        public override string ToString() => Name;
+    }
+
+    /// <summary>
     /// The devices for which NotPurplePen can make the dots: the default device, and those that the user has added in the settings window. The
     /// destination that takes the dots shows them (PrintAndExportOption.Details).
     /// </summary>
     public partial class TargetDeviceTabViewModel : PrintAndExportTabViewModel
     {
-        // The files of the device profiles in the order of the names. The default device has none.
-        private string[] files = { "" };
-
         /// <summary>
-        /// Creates the choice of an empty panel, for the designer.
+        /// Creates the choice of an empty recipe panel, for the designer.
         /// </summary>
         public TargetDeviceTabViewModel() : this(new RecipePanelViewModel())
         {
@@ -40,14 +49,20 @@ namespace PurplePen.ViewModels
         /// <inheritdoc/>
         public override bool HasChoices => Settings.TargetDevice != null;
 
-        /// <summary>The names of the devices: the default device first, and then those of the user.</summary>
-        public IReadOnlyList<string> Devices { get; private set; } = new[] { DeviceProfile.Default.Name };
+        /// <summary>The devices: the default device first, and then those of the user by name.</summary>
+        public ObservableCollection<TargetDeviceOption> Devices { get; } = new() { new TargetDeviceOption("", DeviceProfile.Default.Name) };
 
-        /// <summary>The index of the target device among the devices.</summary>
-        public int DeviceIndex
+        /// <summary>
+        /// The target device, or null when there is no such device. The view has no selected item while the list changes, so setting null changes
+        /// nothing.
+        /// </summary>
+        public TargetDeviceOption? Device
         {
-            get => Array.IndexOf(files, Settings.TargetDevice);
-            set => ChangeIndex(DeviceIndex, value, index => Settings.TargetDevice = files[index]);
+            get => Devices.FirstOrDefault(device => device.FileName == Settings.TargetDevice);
+            set {
+                if (value != null)
+                    ChangeChoice(Device, value, device => Settings.TargetDevice = device!.FileName);
+            }
         }
 
         /// <summary>
@@ -62,19 +77,29 @@ namespace PurplePen.ViewModels
         /// <inheritdoc/>
         internal override void ShowRoute()
         {
-            if (HasChoices) {
-                KeyValuePair<string, DeviceProfile>[] ofTheUser = DeviceProfiles.ReadAll().OrderBy(device => device.Value.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
-                files = ofTheUser.Select(device => device.Key).Prepend("").ToArray();
-                Devices = ofTheUser.Select(device => device.Value.Name).Prepend(DeviceProfile.Default.Name).ToArray();
-            }
+            if (HasChoices)
+                ListDevices();
             base.ShowRoute();
+        }
+
+        // Lists the devices of the user after the default device. The list stays the same object, with which the view finds the selected item again.
+        private void ListDevices()
+        {
+            TargetDeviceOption[] devices = DeviceProfiles.ReadAll().Select(device => new TargetDeviceOption(device.Key, device.Value.Name))
+                .OrderBy(device => device.Name, StringComparer.CurrentCultureIgnoreCase).Prepend(Devices[0]).ToArray();
+            if (devices.SequenceEqual(Devices))
+                return;
+
+            Devices.Clear();
+            foreach (TargetDeviceOption device in devices)
+                Devices.Add(device);
         }
 
         /// <inheritdoc/>
         protected override IEnumerable<TextReference> DescribeChoices()
         {
-            if (DeviceIndex > 0)
-                yield return TextReference.Literal(Devices[DeviceIndex]);
+            if (Device != null && Device != Devices[0])
+                yield return TextReference.Literal(Device.Name);
         }
     }
 }
