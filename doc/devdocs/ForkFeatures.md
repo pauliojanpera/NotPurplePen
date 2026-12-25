@@ -262,9 +262,11 @@ Preview opens a window with the pages that the choices of the dialog make. Each 
 - **An image.** The page is the print area without paper around it. When the user magnifies it until a pixel of the image is larger than a pixel of the display, the pixels of the image show.
 - **The depth-reduced TIFF.** The page is the print area too, and shows the samples of the target device as the screened view does ([The screened view](#the-screened-view)). When it is magnified until a sample is as large as a pixel of the display, it shows exactly the bits of the TIFF, also on a page that is turned.
 
-![The preview of an image and of a depth-reduced TIFF, magnified. The pixels of the image and the dots of the TIFF show.](Previews/magnified.png)
+![The preview of a course as an image and as a depth-reduced TIFF.](Previews/whole.png)
 
-The window draws a page of the courses in the background when the page comes into view, first the area that shows, and draws it again when the user magnifies it. So the preview opens at once also when the event has many courses. The pages of the control descriptions and of the punch cards are recordings of their drawings.
+![A part of the same two pages, magnified. The pixels of the image and the dots of the TIFF show.](Previews/magnified.png)
+
+The window draws a page of the courses in the background when the page comes into view, and again when the user magnifies it, so the drawing does not delay the window. The pages of the control descriptions and of the punch cards are recordings, which are ready before the window opens.
 
 `PrintAndExportRunner.CreatePreview` gives the preview of a request (`RequestPreview`), or the error that prevents it. A page of a preview (`PreviewPage`) has the size of the page and names its course and the part of the course, and a view gives it the area to draw, the size of the pixels of the view and a cancellation. A page of a course draws the map display that has the course (`MapPreviewPage`, `ImagePreviewPage`), and a recorded page plays back its recording (`RecordedPrintPage`).
 
