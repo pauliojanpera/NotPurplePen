@@ -120,7 +120,7 @@ namespace PurplePen.ViewModels
             Devices.Add(new TargetDeviceItem(DeviceProfile.Default, null, false));
             foreach (KeyValuePair<string, DeviceProfile> profile in profiles.OrderBy(profile => profile.Value.Name, StringComparer.CurrentCultureIgnoreCase))
                 Devices.Add(new TargetDeviceItem(profile.Value, profile.Key, true));
-            SelectedDevice = Devices[^1];
+            SelectedDevice = Devices.ElementAtOrDefault(1) ?? Devices[0];
 
             Resolutions = resolutionsOfLaserPrinters.Concat(Devices.Select(device => device.Resolution!)).Distinct()
                 .OrderBy(resolution => resolution.SamplesPerInchAcross).ThenBy(resolution => resolution.SamplesPerInchDown).ToList();

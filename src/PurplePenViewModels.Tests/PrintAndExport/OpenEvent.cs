@@ -120,18 +120,19 @@ namespace PurplePenViewModels.Tests
             return (id == "display") ? MapPresentation.Display : Recipes.FindPreset(id).Look;
         }
 
-        /// <summary>Shows a presentation in the map view, for the target device of the user settings.</summary>
+        /// <summary>Shows a presentation in the map view, for the default device.</summary>
         /// <param name="presentation">The presentation.</param>
         public void Show(MapPresentation presentation)
         {
-            Controller.ShowPresentation(presentation, DeviceProfiles.ReadTargetDevice());
+            Controller.ShowPresentation(presentation, DeviceProfile.Default);
         }
 
         /// <summary>Selects a recipe that has a look in the main window, which then shows the look. The destination is one that takes it.</summary>
         /// <param name="look">The look.</param>
-        public void SelectRecipeOf(MapPresentation look)
+        /// <param name="targetDevice">The file of the target device, or null for the default device.</param>
+        public void SelectRecipeOf(MapPresentation look, string? targetDevice = null)
         {
-            ViewModel.SelectRecipeCommand.Execute(new Recipe { Name = "Look", Look = look, Destination = "file:pdf", Route = "pdf-file" });
+            ViewModel.SelectRecipeCommand.Execute(new Recipe { Name = "Look", Look = look, Destination = "file:pdf", Route = "pdf-file", RouteSettings = new RouteSettings { TargetDevice = targetDevice } });
             ViewModel.UpdateStateOnIdle();
         }
 

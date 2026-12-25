@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Numerics;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Xml.Linq;
@@ -284,22 +285,52 @@ namespace PurplePenViewModels.Tests
             }
         }
 
-        /// <summary>
-        /// A TIFF is for the target device of the user settings, as the map view of its presentation, and it has the depth reduction methods that
-        /// the map view shows, also those that the user has not saved.
-        /// </summary>
+        /// <summary>A TIFF has the depth reduction methods that the map view shows, also those that the user has not saved.</summary>
         [Test]
-        public void TiffIsForTheDeviceOfTheView()
+        public void TiffHasTheMethodsOfTheView()
         {
-            DeviceProfile device = new DeviceProfile("Kirjuri", 600, 300, Colorant.ProcessColorants);
-            UserSettings.Current.TargetDeviceProfile = DeviceProfiles.Write(device);
             Show(MapPresentation.ScreenedLaserPrinting with {
                 DepthReductionMethods = new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> { { InkUse.Lines, ThresholdMethod.AmScreen("Fine", 150, 45, SpotFunction.Euclidean) } }, null)
             }, "Course 1");
 
             BitmapCreationSettings settings = (BitmapCreationSettings)openEvent.CreateRunner().CreateExecutor(openEvent.CreateRequest("separated-tiff-file", openEvent.Controller.Presentation)).ClassSettings;
-            Assert.That((settings.Presentation, settings.TargetDevice), Is.EqualTo((Shown.Drawing.Presentation, device)));
-            Assert.That(Shown.Drawing.ScreenedView!.TargetDevice, Is.EqualTo(device));
+            Assert.That(settings.Presentation, Is.EqualTo(Shown.Drawing.Presentation));
+        }
+
+        /// <summary>
+        /// Two recipes have a target device each. The dots of the map view, the TIFF and the resolution in the bottom row of the panel are those of
+        /// the device of the selected recipe.
+        /// </summary>
+        [Test]
+        public async Task RecipesHaveTheirOwnTargetDevices()
+        {
+            const int dpiOfView = 600, width = 2, height = 3;
+            SetPage("Course 1", width, height);
+            DeviceProfile[] devices = { new DeviceProfile("Kirjuri", 600, 300, Colorant.ProcessColorants), new DeviceProfile("Office", 300, 600, Colorant.ProcessColorants) };
+            RecipePanelViewModel panel = openEvent.ViewModel.RecipePanel;
+            foreach (DeviceProfile device in devices) {
+                DeviceProfiles.Write(device);
+                openEvent.ViewModel.SelectPresetRecipeCommand.Execute(Recipe.ScreenedLaserPrintingId);
+                panel.EditCommand.Execute(null);
+                TargetDeviceTabViewModel choice = panel.DestinationTab.TargetDevice;
+                choice.DeviceIndex = choice.Devices.ToList().IndexOf(device.Name);
+                panel.Name = device.Name;
+                panel.SaveCommand.Execute(null);
+            }
+
+            foreach (DeviceProfile device in devices) {
+                Select(OpenEvent.Recipes.Find("user:" + device.Name), "Course 1");
+                panel.EditCommand.Execute(null);
+                (int Across, int Down) samples = (device.SamplesPerInchAcross, device.SamplesPerInchDown);
+                Assert.That(FindSampleSize(Draw(Shown, CreateMapToPixels("Course 1", dpiOfView, isTurned: false), new SKSizeI(width * dpiOfView, height * dpiOfView)), width * dpiOfView),
+                            Is.EqualTo((dpiOfView / samples.Across, dpiOfView / samples.Down)), "the dots of the map view");
+                Assert.That(panel.Effects, Does.Contain(new TextReference("PrintAndExport_samples", (float)samples.Across, (float)samples.Down)));
+
+                PrintAndExportRequest request = panel.CreateRequest();
+                request.Courses = CourseSelection.Of(openEvent.Controller.GetEventDB(), new[] { openEvent.FindCourse("Course 1") });
+                request.CanOverwriteFiles = true;
+                Assert.That(ReadTiffSize((await openEvent.RunAsync(request)).Single()), Is.EqualTo((width * samples.Across, height * samples.Down, samples.Across, samples.Down)));
+            }
         }
 
         private MapDisplay Shown => openEvent.ViewModel.MapDisplay!;
@@ -310,8 +341,17 @@ namespace PurplePenViewModels.Tests
         // course: the name of the course.
         private MapDisplay Show(MapPresentation presentation, string course)
         {
+            return Select(new Recipe { Name = "Look", Look = presentation, Destination = "file:pdf", Route = "pdf-file" }, course);
+        }
+
+        // Selects a recipe, whose look the map view then shows of a course, as Show does.
+        // recipe: the recipe.
+        // course: the name of the course.
+        private MapDisplay Select(Recipe recipe, string course)
+        {
             openEvent.Controller.SelectTab(Array.IndexOf(openEvent.Controller.GetTabNames(), course));
-            openEvent.SelectRecipeOf(presentation);
+            openEvent.ViewModel.SelectRecipeCommand.Execute(recipe);
+            openEvent.ViewModel.UpdateStateOnIdle();
             Shown.MapIntensity = 1;
             Shown.AntiAlias = true;
             Shown.SetPrintArea(null);
@@ -401,6 +441,36 @@ namespace PurplePenViewModels.Tests
             for (int pixel = 0; pixel < pixels.Length; ++pixel)
                 pixels[pixel] = new SKColor(rgb[3 * pixel], rgb[3 * pixel + 1], rgb[3 * pixel + 2]);
             return pixels;
+        }
+
+        // The size of a sample of a device in an image of its dots, in pixels: the color changes only at the multiples of the size.
+        // pixels: the pixels of the image.
+        // width: the width of the image.
+        private static (int Across, int Down) FindSampleSize(SKColor[] pixels, int width)
+        {
+            const int trace = 3;        // Of the next sample
+            int across = 0, down = 0;
+            for (int index = 0; index < pixels.Length; ++index) {
+                (int x, int y) = (index % width, index / width);
+                if (x > 0 && !OutputColors.IsWithin(trace, pixels[index], pixels[index - 1]))
+                    across = (int)BigInteger.GreatestCommonDivisor(across, x);
+                if (y > 0 && !OutputColors.IsWithin(trace, pixels[index], pixels[index - width]))
+                    down = (int)BigInteger.GreatestCommonDivisor(down, y);
+            }
+            return (across, down);
+        }
+
+        // Reads the size of a TIFF, in samples, and its samples to an inch.
+        // fileName: the file, whose only directory has the values.
+        private static (int Width, int Height, int SamplesPerInchAcross, int SamplesPerInchDown) ReadTiffSize(string fileName)
+        {
+            byte[] data = File.ReadAllBytes(fileName);
+            int directory = BitConverter.ToInt32(data, 4);
+            Dictionary<int, int> entries = Enumerable.Range(0, BitConverter.ToUInt16(data, directory)).Select(entry => directory + 2 + 12 * entry).ToDictionary(entry => (int)BitConverter.ToUInt16(data, entry));
+            return (ReadNumber(256), ReadNumber(257), ReadRatio(282), ReadRatio(283));
+
+            int ReadNumber(int tag) => (BitConverter.ToUInt16(data, entries[tag] + 2) == 3) ? BitConverter.ToUInt16(data, entries[tag] + 8) : BitConverter.ToInt32(data, entries[tag] + 8);
+            int ReadRatio(int tag) => BitConverter.ToInt32(data, ReadNumber(tag)) / BitConverter.ToInt32(data, ReadNumber(tag) + 4);
         }
 
         // The mean colors of the squares of an image.

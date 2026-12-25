@@ -13281,7 +13281,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The printers for which NotPurplePen can make the dots. The step Destination of a recipe selects its printer..
+        ///   Looks up a localized string similar to The printers for which NotPurplePen can make the dots. Select the printer of a recipe in its step Destination..
         /// </summary>
         public static string TargetDeviceSettings_deviceLabel_Text {
             get {

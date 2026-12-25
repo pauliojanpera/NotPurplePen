@@ -3730,7 +3730,7 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
     <value>Kohdelaite</value>
   </data>
   <data name="TargetDeviceSettings_deviceLabel_Text" xml:space="preserve">
-    <value>Tulostimet, joille NotPurplePen voi tehdä rasteripisteet. Valmistuskaavan vaihe Kohde valitsee sen tulostimen.</value>
+    <value>Tulostimet, joille NotPurplePen voi tehdä rasteripisteet. Valmistuskaavan tulostin valitaan sen vaiheessa Kohde.</value>
   </data>
   <data name="TargetDeviceSettings_addButton_Text" xml:space="preserve">
     <value>Uusi</value>

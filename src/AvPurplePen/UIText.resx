@@ -3993,7 +3993,7 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
     <value>Target Device</value>
   </data>
   <data name="TargetDeviceSettings_deviceLabel_Text" xml:space="preserve">
-    <value>The printers for which NotPurplePen can make the dots. The step Destination of a recipe selects its printer.</value>
+    <value>The printers for which NotPurplePen can make the dots. Select the printer of a recipe in its step Destination.</value>
   </data>
   <data name="TargetDeviceSettings_addButton_Text" xml:space="preserve">
     <value>New</value>

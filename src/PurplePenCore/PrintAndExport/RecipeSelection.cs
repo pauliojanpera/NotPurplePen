@@ -147,12 +147,16 @@ namespace PurplePen
             Show(SuggestLastSettings(Steps.Adapt(recipe with { ContentSettings = memory.ContentSettings })));
         }
 
-        // A recipe that is not saved with the settings of the last use of its route, in the steps in which the user has chosen nothing yet.
+        // A recipe that is not saved with the settings of the last use of its route, in the steps in which the user has chosen nothing yet. It has
+        // the target device of the last use until the user selects one.
         // recipe: the recipe.
         private Recipe SuggestLastSettings(Recipe recipe)
         {
             Recipe withLast = recipe with { RouteSettings = memory.FindSettings(Steps.FindRoute(recipe)) ?? new RouteSettings() };
-            return FindUntouchedSteps(recipe).Intersect(new[] { RecipeStep.Page, RecipeStep.JobAndFiles }).Aggregate(recipe, (suggested, step) => suggested.WithValuesOf(withLast, step));
+            IEnumerable<RecipeStep> suggestedSteps = FindUntouchedSteps(recipe).Intersect(new[] { RecipeStep.Page, RecipeStep.JobAndFiles });
+            if (recipe.RouteSettings.TargetDevice == null && DeviceProfiles.Find(withLast.RouteSettings.TargetDevice) != null)
+                suggestedSteps = suggestedSteps.Append(RecipeStep.Destination);
+            return suggestedSteps.Aggregate(recipe, (suggested, step) => suggested.WithValuesOf(withLast, step));
         }
 
         // The steps in which the user has chosen nothing yet, which the choices of the user change.
