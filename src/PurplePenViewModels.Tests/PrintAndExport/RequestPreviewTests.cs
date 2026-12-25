@@ -144,7 +144,7 @@ namespace PurplePenViewModels.Tests
         {
             RouteSettings settings = new RouteSettings { FileDivision = division, CropsLargePrintArea = cropsLargePrintArea, TurnsWidePage = turnsWidePage };
             Id<Course>[] courses = { openEvent.FindCourse("Course 2"), openEvent.FindCourse("Exchg") };
-            SetSmallPage(courses[0]);
+            SetSmallPage(openEvent, courses[0]);
             PrintAndExportRequest request = CreateRequest("svg-file", settings), ofPdf = CreateRequest("pdf-file", settings);
             request.Courses = ofPdf.Courses = CourseSelection.Of(openEvent.Controller.GetEventDB(), courses);
 
@@ -186,6 +186,25 @@ namespace PurplePenViewModels.Tests
             Assert.That(() => Draw(page, preview.ColorConverter, new RectangleF(new PointF(), page.PaperSize.SizeInHundreths), viewDpi, ended.Token), Throws.InstanceOf<OperationCanceledException>());
         }
 
+        /// <summary>
+        /// The preview of a request that cannot be drawn tells why. What prevents only its files does not prevent the preview.
+        /// </summary>
+        [Test]
+        public void PreviewTellsWhyTheRequestCannotBeDrawn()
+        {
+            PrintAndExportRunner runner = openEvent.CreateRunner();
+            PrintAndExportRequest request = CreateRequest("pdf-file", new RouteSettings { Folder = OutputFolder.Other, OtherFolder = "there is no such folder" });
+            Assert.That(runner.Check(request).Single().IsObstacle, Is.True);
+            CreatePreview(request).Dispose();
+
+            foreach (MapPresentation presentation in new[] { MapPresentation.ProcessTones with { MapColors = PresentationMapColors.IofColors }, MapPresentation.ScreenedLaserPrinting }) {
+                request.Presentation = presentation;
+                using RequestPreview preview = runner.CreatePreview(request);
+                Assert.That(preview.Pages, Is.Empty);
+                Assert.That(preview.Error.Message, Is.EqualTo(runner.Check(request).First(finding => finding.IsObstacle).Message));
+            }
+        }
+
         private Id<Course> FindRelay()
         {
             EventDB eventDB = openEvent.Controller.GetEventDB();
@@ -206,7 +225,7 @@ namespace PurplePenViewModels.Tests
         }
 
         // Gives a course a wide page of A5 without margins. Its print area stays, and is larger than the page.
-        private void SetSmallPage(Id<Course> course)
+        internal static void SetSmallPage(OpenEvent openEvent, Id<Course> course)
         {
             CourseDesignator designator = new CourseDesignator(course);
             openEvent.Controller.GetUndoMgr().BeginCommand(1, "Set the page");
@@ -229,7 +248,7 @@ namespace PurplePenViewModels.Tests
         }
 
         // Draws a whole page as a view shows it.
-        private static SKBitmap DrawPage(PreviewPage page, IColorConverter colorConverter, float dpi)
+        internal static SKBitmap DrawPage(PreviewPage page, IColorConverter colorConverter, float dpi)
         {
             return Draw(page, colorConverter, new RectangleF(new PointF(), page.PaperSize.SizeInHundreths), dpi);
         }
@@ -252,7 +271,7 @@ namespace PurplePenViewModels.Tests
         // Counts the pixels of an image that differ from those that they are to be.
         // getExpected: gives the color of the pixel in a column and a row.
         // levels: the levels by which a component can differ.
-        private static int CountDifferentPixels(SKBitmap image, Func<int, int, SKColor> getExpected, int levels = 0)
+        internal static int CountDifferentPixels(SKBitmap image, Func<int, int, SKColor> getExpected, int levels = 0)
         {
             SKColor[] pixels = image.Pixels;
             return Enumerable.Range(0, pixels.Length).Count(index => !OutputColors.IsWithin(levels, pixels[index], getExpected(index % image.Width, index / image.Width)));

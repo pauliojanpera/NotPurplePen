@@ -1,17 +1,20 @@
+using Avalonia;
+using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using AvUtil;
 using PurplePen;
 using PurplePen.Graphics2D;
 using PurplePen.MapModel;
 using SkiaSharp;
 using System;
-using System.Drawing;
 using System.Threading;
+using RectangleF = System.Drawing.RectangleF;
 
 namespace AvPurplePen
 {
     // Draws a page of a preview as an IThreadsafeSkiaDrawing, for display in a PanAndZoom control
     // (wrapped in a CachedDrawing). The page is shown as a sheet of white paper with a drop shadow, on
-    // a gray background that surrounds the paper by PaperMarginMm.
+    // a gray background that surrounds the paper by PaperMarginMm. The drawing can go over to another page.
     //
     // World coordinates are millimeters with Y increasing upward (as PanAndZoom expects), so a zoom factor of 1
     // shows the page at actual size. The top-left corner of the paper is at (0,0), so the paper occupies
@@ -32,31 +35,39 @@ namespace AvPurplePen
         private static readonly SKColor ShadowColor = new SKColor(0x00, 0x00, 0x00, 0x50);
         private static readonly SKColor OutlineColor = new SKColor(0x90, 0x90, 0x90);
 
-        private readonly PreviewPage page;
-        private readonly IColorConverter? colorConverter;
+        private static readonly IBrush BackgroundBrush = new ImmutableSolidColorBrush((uint)BackgroundColor);
+        private static readonly IBrush ShadowBrush = new ImmutableSolidColorBrush((uint)ShadowColor);
+
+        // What is drawn. A render takes all of it at once.
+        private sealed record Contents(PreviewPage Page, IColorConverter? ColorConverter);
+        private volatile Contents contents;
 
         // Create a drawing of a page.
         // page: the page to draw.
         // colorConverter: converts CMYK colors to display colors; null uses the Skia default conversion.
         public PreviewPageDrawing(PreviewPage page, IColorConverter? colorConverter)
         {
-            this.page = page;
-            this.colorConverter = colorConverter;
+            contents = new Contents(page, colorConverter);
         }
 
         // The page being drawn.
-        public PreviewPage Page => page;
+        public PreviewPage Page => contents.Page;
 
-        // The drawing never changes.
-        public event EventHandler? DrawingChanged {
-            add { }
-            remove { }
+        // Raised after Show.
+        public event EventHandler? DrawingChanged;
+
+        // Draw another page from now on. Must be called on the UI thread.
+        // page, colorConverter: as the constructor takes them.
+        public void Show(PreviewPage page, IColorConverter? colorConverter)
+        {
+            contents = new Contents(page, colorConverter);
+            DrawingChanged?.Invoke(this, EventArgs.Empty);
         }
 
         // The bounds of the drawing: the paper plus the surrounding margin, in world coordinates.
         public SKRect Bounds {
             get {
-                SKRect bounds = GetPaperRect(page.PaperSize);
+                SKRect bounds = GetPaperRect(Page.PaperSize);
                 bounds.Inflate(PaperMarginMm, PaperMarginMm);
                 return bounds;
             }
@@ -72,6 +83,19 @@ namespace AvPurplePen
             return new SKRect(0, -height, width, 0);
         }
 
+        // Draw the background and the empty paper, which show until the page has been drawn.
+        // drawingContext: where to draw, in world coordinates.
+        // rectToDraw: the area being drawn, in world coordinates.
+        public void DrawEmptyPaper(DrawingContext drawingContext, Rect rectToDraw)
+        {
+            Rect paperRect = Conv.ToAvRect(GetPaperRect(Page.PaperSize));
+            using (drawingContext.PushClip(rectToDraw)) {
+                drawingContext.FillRectangle(BackgroundBrush, rectToDraw);
+                drawingContext.FillRectangle(ShadowBrush, paperRect.Translate(new Vector(ShadowOffsetMm, -ShadowOffsetMm)));
+                drawingContext.FillRectangle(Brushes.White, paperRect);
+            }
+        }
+
         // Draw the background, paper, and page contents. Called on a background thread by CachedDrawing.
         // canvas: the canvas, already transformed so that world coordinates are used.
         // rectToDraw: the area being drawn, in world coordinates.
@@ -79,7 +103,8 @@ namespace AvPurplePen
         // cancelToken: cancels the drawing.
         public void ThreadsafeDraw(SKCanvas canvas, SKRect rectToDraw, SKSizeI pixelSize, CancellationToken cancelToken)
         {
-            SKRect paperRect = GetPaperRect(page.PaperSize);
+            Contents drawn = contents;
+            SKRect paperRect = GetPaperRect(drawn.Page.PaperSize);
             float worldPerPixel = (pixelSize.Width > 0) ? rectToDraw.Width / pixelSize.Width : 0;
 
             canvas.Clear(BackgroundColor);
@@ -98,7 +123,7 @@ namespace AvPurplePen
             int saveCount = canvas.Save();
             try {
                 canvas.Scale(MmPerHundredth, -MmPerHundredth);
-                DrawPageContents(canvas, page, area, worldPerPixel / MmPerHundredth, colorConverter, cancelToken);
+                DrawPageContents(canvas, drawn.Page, area, worldPerPixel / MmPerHundredth, drawn.ColorConverter, cancelToken);
             }
             finally {
                 canvas.RestoreToCount(saveCount);

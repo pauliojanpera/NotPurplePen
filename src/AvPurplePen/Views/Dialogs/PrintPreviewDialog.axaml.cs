@@ -47,7 +47,7 @@ namespace AvPurplePen.Views
 
             double logMin = Math.Log10(ZoomSliderMinZoom), logMax = Math.Log10(ZoomSliderMaxZoom);
             double newZoom = Math.Pow(10.0, logMin + (e.NewValue / 100) * (logMax - logMin));
-            pageViewer.ZoomTo((float)newZoom);
+            pageViewer.ZoomFactor = (float)newZoom;
         }
 
         /// <summary>Keep the slider in step with the viewer's zoom, however it was changed.</summary>
