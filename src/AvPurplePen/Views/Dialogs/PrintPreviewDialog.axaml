@@ -1,7 +1,7 @@
 <!--
     PrintPreviewDialog.axaml
-    Print Preview dialog: shows the pages recorded in a RecordingPrintTarget.
-    Generic — usable to preview anything that prints through an IPrintingTarget.
+    Print Preview dialog: shows the pages of a request to print or export
+    (RequestPreview).
 
     Layout:
       * Toolbar at the top: page navigation (first / previous / "Page X of Y" /
@@ -167,13 +167,13 @@
                          ItemsSource="{Binding Pages}"
                          SelectedIndex="{Binding CurrentPageIndex, Mode=TwoWay}">
                     <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="pp:RecordedPrintPage">
+                        <DataTemplate x:DataType="pp:PreviewPage">
                             <StackPanel HorizontalAlignment="Center"
                                         Spacing="2"
                                         Margin="0,6">
-                                <controls:RecordedPageThumbnail Page="{Binding}"
-                                                                ThumbnailSize="110"
-                                                                ColorConverter="{Binding $parent[ListBox].((vm:PrintPreviewDialogViewModel)DataContext).ColorConverter}"/>
+                                <controls:PreviewPageThumbnail Page="{Binding}"
+                                                               ThumbnailSize="110"
+                                                               ColorConverter="{Binding $parent[ListBox].((vm:PrintPreviewDialogViewModel)DataContext).ColorConverter}"/>
                                 <TextBlock Text="{Binding PageNumber}"
                                            HorizontalAlignment="Center"/>
                             </StackPanel>

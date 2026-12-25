@@ -45,9 +45,10 @@ namespace PurplePen
             return CheckCroppedPrintAreas();
         }
 
-        public override void DrawPreview(IPrintingTarget printingTarget)
+        // The base map of a PDF map is drawn as the map view draws it, and not copied from its file.
+        public override RequestPreview CreatePreview()
         {
-            CreateExport().DrawPreview(printingTarget);
+            return CreatePreviewOfPaper(DrawingTarget.Raster);
         }
 
         protected override void WriteFiles()

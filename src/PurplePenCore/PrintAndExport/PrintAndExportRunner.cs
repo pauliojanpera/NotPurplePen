@@ -157,24 +157,15 @@ namespace PurplePen
             return CreateExecutor(request).FindExistingFiles();
         }
 
-        // The object that gives the RGB values of the colors in the output of a request, and in its print preview.
+        // Create the preview of a request, whose route has one (RouteTemplate.HasPreview). An error comes back in the preview.
         // request: the request.
-        public IColorConverter FindColorConverter(PrintAndExportRequest request)
-        {
-            return CreateExecutor(request).ColorConverter;
-        }
-
-        // Draw the pages of a request for the print preview.
-        // request: the request.
-        // printingTarget: the target that gets the pages.
-        public PrintAndExportResult DrawPreview(PrintAndExportRequest request, IPrintingTarget printingTarget)
+        public RequestPreview CreatePreview(PrintAndExportRequest request)
         {
             try {
-                CreateExecutor(request).DrawPreview(printingTarget);
-                return PrintAndExportResult.Completed(Array.Empty<string>());
+                return CreateExecutor(request).CreatePreview();
             }
             catch (Exception e) {
-                return PrintAndExportResult.Failed(e);
+                return new RequestPreview(e);
             }
         }
 

@@ -1,8 +1,8 @@
 // PrintPageViewer.axaml.cs
 //
-// Displays one page recorded by a RecordingPrintTarget in a PanAndZoom control.
-// The page is drawn by RecordedPageDrawing (wrapped in a CachedDrawing so it is
-// rendered in the background and stays crisp at every zoom level).
+// Displays one page of a preview in a PanAndZoom control. The page is drawn by
+// PreviewPageDrawing (wrapped in a CachedDrawing so it is rendered in the
+// background and stays crisp at every zoom level).
 //
 //   * Mouse wheel / trackpad pinch zooms around the pointer.
 //   * Dragging with the left or middle button pans.
@@ -12,7 +12,7 @@
 //     change the zoom. FitPage and FitWidth are "sticky": they are re-applied when the
 //     control is resized or the page changes, until the user zooms some other way.
 //
-// World coordinates are millimeters (see RecordedPageDrawing), so a ZoomFactor
+// World coordinates are millimeters (see PreviewPageDrawing), so a ZoomFactor
 // of 1 is actual size.
 
 using Avalonia;
@@ -27,7 +27,7 @@ using static AvUtil.PanAndZoom;
 namespace AvPurplePen.Views
 {
     /// <summary>
-    /// Shows a <see cref="RecordedPrintPage"/> with panning and zooming.
+    /// Shows a <see cref="PreviewPage"/> with panning and zooming.
     /// </summary>
     public partial class PrintPageViewer : UserControl
     {
@@ -38,8 +38,8 @@ namespace AvPurplePen.Views
         private const float ZoomStep = 1.41421356F;  // square root of 2; two steps double the zoom.
 
         /// <summary>Defines the <see cref="Page"/> property.</summary>
-        public static readonly StyledProperty<RecordedPrintPage?> PageProperty =
-            AvaloniaProperty.Register<PrintPageViewer, RecordedPrintPage?>(nameof(Page));
+        public static readonly StyledProperty<PreviewPage?> PageProperty =
+            AvaloniaProperty.Register<PrintPageViewer, PreviewPage?>(nameof(Page));
 
         /// <summary>Defines the <see cref="ColorConverter"/> property.</summary>
         public static readonly StyledProperty<IColorConverter?> ColorConverterProperty =
@@ -62,7 +62,7 @@ namespace AvPurplePen.Views
         }
 
         /// <summary>The page to show, or null to show nothing.</summary>
-        public RecordedPrintPage? Page {
+        public PreviewPage? Page {
             get => GetValue(PageProperty);
             set => SetValue(PageProperty, value);
         }
@@ -148,13 +148,13 @@ namespace AvPurplePen.Views
         // showTop: if true, scroll to the top of the page (used when the page changes).
         private void UpdateDrawing(bool showTop)
         {
-            RecordedPrintPage? page = Page;
+            PreviewPage? page = Page;
             if (page == null) {
                 ReplaceDrawing(null);
                 return;
             }
 
-            ReplaceDrawing(new CachedDrawing(new RecordedPageDrawing(page, ColorConverter)));
+            ReplaceDrawing(new CachedDrawing(new PreviewPageDrawing(page, ColorConverter)));
             ApplyFitMode(showTop);
         }
 

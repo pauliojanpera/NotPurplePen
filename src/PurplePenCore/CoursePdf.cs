@@ -137,30 +137,6 @@ namespace PurplePen
             }
         }
 
-        // Draw the pages that CreatePdfs would create onto a printing target instead of into PDF files, to preview them. The
-        // pages of all the files are drawn in order, at the same paper sizes. The base map of a PDF map is drawn the normal
-        // way, rather than being copied from the PDF map file.
-        // printingTarget: the target to draw the pages onto.
-        public void DrawPreview(IPrintingTarget printingTarget)
-        {
-            CoursePageDrawing previewDrawing = new CoursePageDrawing(eventDB, symbolDB, mapDisplay.CloneForOutput(coursePdfSettings.Presentation, DrawingTarget.Raster), appearance);
-
-            List<CoursePage> pages = new List<CoursePage>();
-            foreach (var pair in GetFilesToCreate()) {
-                pages.AddRange(LayoutPages(pair.Second));
-            }
-
-            printingTarget.StartPrinting(QueryEvent.GetEventTitle(eventDB, " "), pages.Count);
-
-            for (int i = 0; i < pages.Count; ++i) {
-                CoursePage page = pages[i];
-
-                printingTarget.PrintPage(i + 1, page.PrintedSize, grTarget => previewDrawing.DrawPage(grTarget, page, Dpi));
-            }
-
-            printingTarget.EndPrinting();
-        }
-
         // Get the files that we should create. along with the corresponding courses on them.
 #if TEST
         internal

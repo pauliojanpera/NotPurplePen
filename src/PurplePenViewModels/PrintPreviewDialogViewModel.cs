@@ -1,21 +1,7 @@
 // PrintPreviewDialogViewModel.cs
 //
-// ViewModel for the Print Preview dialog. The dialog is generic: it shows the
-// pages recorded in a RecordingPrintTarget, so it can preview anything that
-// prints through an IPrintingTarget (descriptions, punch cards, courses, ...).
-//
-// Typical usage:
-//
-//     using (RecordingPrintTarget printTarget = new RecordingPrintTarget()) {
-//         if (runner.DrawPreview(request, printTarget).Status == PrintAndExportStatus.Completed) {
-//             PrintPreviewDialogViewModel vm = new PrintPreviewDialogViewModel { PrintTarget = printTarget };
-//             await Services.DialogService.ShowDialogAsync(vm);
-//         }
-//     }
-//
-// The caller owns the RecordingPrintTarget and disposes it after the dialog
-// closes. (Any background rendering still in progress at that time finishes
-// safely; see RecordingPrintTarget.)
+// ViewModel for the Print Preview dialog. The dialog shows the pages of a
+// request to print or export (RequestPreview). RequestDialogs opens it.
 //
 // This ViewModel handles page navigation only. Zooming and panning are pure
 // view behavior and live in the PrintPageViewer control.
@@ -30,29 +16,22 @@ namespace PurplePen.ViewModels
 {
     /// <summary>
     /// ViewModel for the Print Preview dialog. The caller sets
-    /// <see cref="PrintTarget"/> (already printed to) and optionally
-    /// <see cref="ColorConverter"/>, then shows the dialog.
+    /// <see cref="Preview"/>, then shows the dialog.
     /// </summary>
     public partial class PrintPreviewDialogViewModel : ViewModelBase
     {
         // ===== Inputs (set by caller before showing) =====
 
         /// <summary>
-        /// The print target holding the recorded pages to preview. Setting it
-        /// resets the current page to the first page.
+        /// The preview whose pages the dialog shows. The caller disposes it after
+        /// the dialog closes. Setting it resets the current page to the first page.
         /// </summary>
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(Pages))]
         [NotifyPropertyChangedFor(nameof(PageCount))]
         [NotifyPropertyChangedFor(nameof(HasPages))]
-        [NotifyPropertyChangedFor(nameof(DocumentTitle))]
-        private RecordingPrintTarget? printTarget;
-
-        /// <summary>
-        /// Converts CMYK colors to display colors when drawing the pages. Null
-        /// uses the rendering backend's default (simple) conversion.
-        /// </summary>
-        public IColorConverter? ColorConverter { get; set; }
+        [NotifyPropertyChangedFor(nameof(ColorConverter))]
+        private RequestPreview? preview;
 
         // ===== UI state =====
 
@@ -71,9 +50,8 @@ namespace PurplePen.ViewModels
 
         // ===== Computed properties =====
 
-        /// <summary>The recorded pages, in order. Empty if there is no print target.</summary>
-        public IReadOnlyList<RecordedPrintPage> Pages =>
-            PrintTarget?.Pages ?? (IReadOnlyList<RecordedPrintPage>)Array.Empty<RecordedPrintPage>();
+        /// <summary>The pages, in order. Empty if there is no preview.</summary>
+        public IReadOnlyList<PreviewPage> Pages => Preview?.Pages ?? Array.Empty<PreviewPage>();
 
         /// <summary>The number of pages.</summary>
         public int PageCount => Pages.Count;
@@ -81,11 +59,11 @@ namespace PurplePen.ViewModels
         /// <summary>True if there is at least one page to show.</summary>
         public bool HasPages => PageCount > 0;
 
-        /// <summary>The title of the printed document.</summary>
-        public string DocumentTitle => PrintTarget?.DocumentTitle ?? "";
+        /// <summary>Converts the CMYK colors of the pages to those of the output. Null if there is no preview.</summary>
+        public IColorConverter? ColorConverter => Preview?.ColorConverter;
 
         /// <summary>The page being shown, or null if there are no pages.</summary>
-        public RecordedPrintPage? CurrentPage =>
+        public PreviewPage? CurrentPage =>
             (CurrentPageIndex >= 0 && CurrentPageIndex < PageCount) ? Pages[CurrentPageIndex] : null;
 
         /// <summary>
@@ -102,8 +80,8 @@ namespace PurplePen.ViewModels
             }
         }
 
-        // Reset to the first page whenever the print target changes.
-        partial void OnPrintTargetChanged(RecordingPrintTarget? value)
+        // Reset to the first page whenever the preview changes.
+        partial void OnPreviewChanged(RequestPreview? value)
         {
             CurrentPageIndex = HasPages ? 0 : -1;
         }
