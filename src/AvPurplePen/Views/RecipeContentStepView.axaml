@@ -19,6 +19,11 @@
 
     <StackPanel Spacing="6">
         <ItemsControl ItemsSource="{Binding Contents}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Spacing="6"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:PrintAndExportOption">
                     <RadioButton GroupName="RecipeContent"
