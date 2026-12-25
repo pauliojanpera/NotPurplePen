@@ -107,10 +107,10 @@ namespace PurplePen.ViewModels
         /// <inheritdoc/>
         protected override IEnumerable<TextReference> DescribeChoices()
         {
-            bool hasPrinterName = Choices.Route.Destination.Kind == PrintDestinationKind.Printer && PrinterName.Length > 0;
-            yield return hasPrinterName ? TextReference.Literal(PrinterName) : RecipeNames.OfDestination(Choices.Route.Destination);
             foreach (TextReference targetDevice in TargetDevice.Summary)
                 yield return targetDevice;
+            bool hasPrinterName = Choices.Route.Destination.Kind == PrintDestinationKind.Printer && PrinterName.Length > 0;
+            yield return hasPrinterName ? TextReference.Literal(PrinterName) : RecipeNames.OfDestination(Choices.Route.Destination);
         }
     }
 }

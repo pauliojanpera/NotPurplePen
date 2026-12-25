@@ -50,7 +50,7 @@ namespace PurplePenViewModels.Tests
             Choice.DeviceIndex = 1;
             Choice.DeviceIndex = -1;    // The list has no selected item while the view loads.
             Assert.That((Choice.DeviceIndex, ShownDevice, Panel.CreateRequest().RouteSettings.TargetDevice), Is.EqualTo((1, kirjuri, "Kirjuri.json")));
-            Assert.That(DestinationStep.Summary, Is.EqualTo(new[] { tiff.Name, TextReference.Literal("Kirjuri") }));
+            Assert.That(DestinationStep.Summary, Is.EqualTo(new[] { TextReference.Literal("Kirjuri"), tiff.Name }));
 
             Choose(Panel.RasterizingStep, PresentationRasterizer.Device);
             Assert.That((tiff.HasShownDetails, Choice.HasChoices, DestinationStep.Summary.Count), Is.EqualTo((false, false, 1)));
