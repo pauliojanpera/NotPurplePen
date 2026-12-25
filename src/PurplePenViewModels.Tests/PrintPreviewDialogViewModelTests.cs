@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using NUnit.Framework;
 using PurplePen;
+using PurplePen.Graphics2D;
 using PurplePen.MapModel;
 using PurplePen.ViewModels;
 
@@ -15,7 +16,7 @@ namespace PurplePenViewModels.Tests
     public class PrintPreviewDialogViewModelTests
     {
         private PrintPreviewDialogViewModel vm = null!;
-        private List<RecordingPrintTarget> printTargets = new List<RecordingPrintTarget>();
+        private List<RequestPreview> previews = new List<RequestPreview>();
 
         [SetUp]
         public void Initialize()
@@ -26,16 +27,17 @@ namespace PurplePenViewModels.Tests
         [TearDown]
         public void Cleanup()
         {
-            foreach (RecordingPrintTarget printTarget in printTargets)
-                printTarget.Dispose();
-            printTargets.Clear();
+            foreach (RequestPreview preview in previews)
+                preview.Dispose();
+            previews.Clear();
         }
 
-        // Create a RecordingPrintTarget that has recorded the given number of (blank) letter-size pages.
-        private RecordingPrintTarget CreatePrintTarget(int pageCount)
+        // Create a preview that has the given number of (blank) letter-size pages.
+        private RequestPreview CreatePreview(int pageCount)
         {
             RecordingPrintTarget printTarget = new RecordingPrintTarget(new SkiaBitmapGraphicsLoader());
-            printTargets.Add(printTarget);
+            RequestPreview preview = new RequestPreview(printTarget.Pages, DisplayColorConverter.Instance, printTarget);
+            previews.Add(preview);
 
             PrintingPaperSize paperSize = new PrintingPaperSize("Letter", 850, 1100);
             printTarget.StartPrinting("Test Document", pageCount);
@@ -44,26 +46,25 @@ namespace PurplePenViewModels.Tests
             }
             printTarget.EndPrinting();
 
-            return printTarget;
+            return preview;
         }
 
         [Test]
-        public void NoPrintTarget()
+        public void NoPreview()
         {
             Assert.That(vm.PageCount, Is.EqualTo(0));
             Assert.That(vm.HasPages, Is.False);
             Assert.That(vm.CurrentPageIndex, Is.EqualTo(-1));
             Assert.That(vm.CurrentPage, Is.Null);
             Assert.That(vm.CurrentPageNumber, Is.EqualTo(0));
-            Assert.That(vm.DocumentTitle, Is.EqualTo(""));
             Assert.That(vm.FirstPageCommand.CanExecute(null), Is.False);
             Assert.That(vm.NextPageCommand.CanExecute(null), Is.False);
         }
 
         [Test]
-        public void EmptyPrintTarget()
+        public void EmptyPreview()
         {
-            vm.PrintTarget = CreatePrintTarget(0);
+            vm.Preview = CreatePreview(0);
 
             Assert.That(vm.HasPages, Is.False);
             Assert.That(vm.CurrentPageIndex, Is.EqualTo(-1));
@@ -73,24 +74,24 @@ namespace PurplePenViewModels.Tests
         }
 
         [Test]
-        public void SettingPrintTargetShowsFirstPage()
+        public void SettingPreviewShowsFirstPage()
         {
-            RecordingPrintTarget printTarget = CreatePrintTarget(3);
-            vm.PrintTarget = printTarget;
+            RequestPreview preview = CreatePreview(3);
+            vm.Preview = preview;
 
             Assert.That(vm.PageCount, Is.EqualTo(3));
             Assert.That(vm.HasPages, Is.True);
-            Assert.That(vm.DocumentTitle, Is.EqualTo("Test Document"));
+            Assert.That(vm.ColorConverter, Is.SameAs(preview.ColorConverter));
             Assert.That(vm.CurrentPageIndex, Is.EqualTo(0));
             Assert.That(vm.CurrentPageNumber, Is.EqualTo(1));
-            Assert.That(vm.CurrentPage, Is.SameAs(printTarget.Pages[0]));
+            Assert.That(vm.CurrentPage, Is.SameAs(preview.Pages[0]));
             Assert.That(vm.CurrentPage!.PageNumber, Is.EqualTo(1));
         }
 
         [Test]
         public void NavigationCommands()
         {
-            vm.PrintTarget = CreatePrintTarget(3);
+            vm.Preview = CreatePreview(3);
 
             // On the first page: can only go forward.
             Assert.That(vm.FirstPageCommand.CanExecute(null), Is.False);
@@ -118,7 +119,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void ChangingPageRaisesPropertyChanged()
         {
-            vm.PrintTarget = CreatePrintTarget(2);
+            vm.Preview = CreatePreview(2);
 
             List<string?> changed = new List<string?>();
             vm.PropertyChanged += (object? sender, PropertyChangedEventArgs e) => changed.Add(e.PropertyName);
@@ -133,7 +134,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void CurrentPageNumberIsClamped()
         {
-            vm.PrintTarget = CreatePrintTarget(3);
+            vm.Preview = CreatePreview(3);
 
             vm.CurrentPageNumber = 2;
             Assert.That(vm.CurrentPageIndex, Is.EqualTo(1));
@@ -146,12 +147,12 @@ namespace PurplePenViewModels.Tests
         }
 
         [Test]
-        public void ChangingPrintTargetResetsToFirstPage()
+        public void ChangingPreviewResetsToFirstPage()
         {
-            vm.PrintTarget = CreatePrintTarget(3);
+            vm.Preview = CreatePreview(3);
             vm.LastPageCommand.Execute(null);
 
-            vm.PrintTarget = CreatePrintTarget(2);
+            vm.Preview = CreatePreview(2);
             Assert.That(vm.CurrentPageIndex, Is.EqualTo(0));
             Assert.That(vm.PageCount, Is.EqualTo(2));
         }

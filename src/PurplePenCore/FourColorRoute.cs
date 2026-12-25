@@ -42,9 +42,7 @@ namespace PurplePen
         //   of its presentation. A process colorant that it hides has no bits, and the others have the same bits as without
         //   hidden colorants.
         // device: the device. A process colorant that it does not print has no bits.
-        // page: the page on the map.
-        // scaleRatio: the ratio of the print scale to the map scale (CourseView.ScaleRatio).
-        // turned: whether the page is turned a quarter turn clockwise.
+        // page, scaleRatio, turned: as in the transformation of the page (CreateMapToPixels).
         public FourColorRoute(MapDisplay mapDisplay, DeviceProfile device, RectangleF page, float scaleRatio, bool turned)
         {
             this.device = device;
@@ -52,13 +50,7 @@ namespace PurplePen
             this.mapDisplay = mapDisplay.CloneForOutput(presentation, DrawingTarget.Separations);
             this.mapDisplay.HiddenColorants = Colorant.ProcessColorants.Except(device.Colorants).Union(mapDisplay.HiddenColorants).ToList();
 
-            // The map in inches from the top left corner of the page, turned on request, in result pixels.
-            float inchesOfUnit = 1 / 25.4F / scaleRatio;
-            mapToPixels = new Matrix(1, 0, 0, 1, -page.Left, -page.Bottom);
-            mapToPixels.Multiply(new Matrix(inchesOfUnit, 0, 0, -inchesOfUnit, 0, 0), MatrixOrder.Append);
-            if (turned)
-                mapToPixels.Multiply(new Matrix(0, 1, -1, 0, page.Height * inchesOfUnit, 0), MatrixOrder.Append);
-            mapToPixels.Multiply(new Matrix(device.SamplesPerInchAcross, 0, 0, device.SamplesPerInchDown, 0, 0), MatrixOrder.Append);
+            mapToPixels = CreateMapToPixels(device, page, scaleRatio, turned);
 
             IDepthReductionMethodSource methods = this.mapDisplay.DepthReductionMethodSource;
             Func<Colorant, DepthReductionMethod> defaultOfColorant = colorant => methods.GetMethodOfProcessColorant(colorant) ?? DepthReductionMethod.OfProcessColorant(colorant);
@@ -76,8 +68,25 @@ namespace PurplePen
             get { return mapToPixels.Clone(); }
         }
 
+        // Create the transformation from the map to the result pixels of a page, from its top left corner.
+        // device: the device.
+        // page: the page on the map.
+        // scaleRatio: the ratio of the print scale to the map scale (CourseView.ScaleRatio).
+        // turned: whether the page is turned a quarter turn clockwise.
+        public static Matrix CreateMapToPixels(DeviceProfile device, RectangleF page, float scaleRatio, bool turned)
+        {
+            // The map in inches, turned on request, in result pixels.
+            float inchesOfUnit = 1 / 25.4F / scaleRatio;
+            Matrix mapToPixels = new Matrix(1, 0, 0, 1, -page.Left, -page.Bottom);
+            mapToPixels.Multiply(new Matrix(inchesOfUnit, 0, 0, -inchesOfUnit, 0, 0), MatrixOrder.Append);
+            if (turned)
+                mapToPixels.Multiply(new Matrix(0, 1, -1, 0, page.Height * inchesOfUnit, 0), MatrixOrder.Append);
+            mapToPixels.Multiply(new Matrix(device.SamplesPerInchAcross, 0, 0, device.SamplesPerInchDown, 0, 0), MatrixOrder.Append);
+            return mapToPixels;
+        }
+
         // The result pixels of a page on the grid of a device, across and down.
-        // device, page, scaleRatio, turned: as the route takes them.
+        // device, page, scaleRatio, turned: as in the transformation of the page.
         public static Size GetPageSize(DeviceProfile device, RectangleF page, float scaleRatio, bool turned)
         {
             SizeF inches = new SizeF(page.Width / 25.4F / scaleRatio, page.Height / 25.4F / scaleRatio);

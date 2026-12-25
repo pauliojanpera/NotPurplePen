@@ -54,7 +54,7 @@ namespace PurplePen
         // The color conversion of a graphics target that shows the drawing.
         IColorConverter ColorConverter { get; }
 
-        void Draw(IGraphicsBitmap bitmap, Matrix transform, RectangleF? clipRect);
+        void Draw(IGraphicsBitmap bitmap, Matrix transform, RectangleF? clipRect, Action throwOnCancel);
         void Draw(IGraphicsTarget grTarget, RectangleF visRect, float minResolution, Action throwOnCancel);
 
         event MapDisplayChanged Changed;
@@ -846,7 +846,8 @@ namespace PurplePen
 
         // Draw the map and course onto a bitmap of the given size. The given rectangle is mapped onto the whole bitmap, then
         // the given clip region is applied.
-        public void Draw(IGraphicsBitmap bitmap, Matrix transform, RectangleF? clipRect = null)
+        // throwOnCancel: called now and then to throw if the drawing is to stop, or null.
+        public void Draw(IGraphicsBitmap bitmap, Matrix transform, RectangleF? clipRect = null, Action throwOnCancel = null)
         {
             if (bitmap.PixelHeight == 0 || bitmap.PixelWidth == 0)
                 return;
@@ -866,7 +867,7 @@ namespace PurplePen
                 transformInverse.Invert();
                 RectangleF clipBounds = Geometry.TransformRectangle(transformInverse, new RectangleF(0, 0, bitmap.PixelWidth, bitmap.PixelHeight));
 
-                DrawHelper(grTarget, clipBounds, minResolution, null);
+                DrawHelper(grTarget, clipBounds, minResolution, throwOnCancel);
 
                 grTarget.FinishBitmap();
             }

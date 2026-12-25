@@ -119,6 +119,61 @@ namespace PurplePen.Tests
             Assert.IsTrue(inked["descriptions"] > 0 || !hasControlDescriptions, "the samples of the control descriptions");
         }
 
+        // The preview of the TIFF of a course has the bits of the TIFF, also when the export turns the wide page of the course. Where a
+        // sample is as wide or as high as a pixel of the view, each pixel has the color of its sample, with a trace of the next one at most,
+        // and the paper beside the page is white.
+        [TestMethod]
+        [DataRow(1200, 600, false)]
+        [DataRow(1200, 600, true)]
+        [DataRow(600, 1200, true)]
+        [DataRow(600, 600, true)]
+        public void PreviewHasTheBitsOfTheTiff(int samplesPerInchAcross, int samplesPerInchDown, bool turnsWidePage)
+        {
+            SetWidePage(CourseId(2));
+            BitmapCreationSettings settings = new BitmapCreationSettings {
+                CourseIds = new[] { CourseId(2) }, AllCourses = false, Presentation = MakePresentation(), ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Tiff,
+                TargetDevice = new DeviceProfile("Device", samplesPerInchAcross, samplesPerInchDown, Colorant.ProcessColorants), PageChoices = new CoursePageChoices { TurnsWidePage = turnsWidePage },
+                outputDirectory = Path.Combine(Path.GetTempPath(), "screened-view-" + Guid.NewGuid().ToString("N")),
+            };
+            Directory.CreateDirectory(settings.outputDirectory);
+            CreateTiffTests.ReadTiff tiff;
+            PreviewPage previewPage;
+            try {
+                BitmapCreation creation = ui.MakeBitmapCreation(settings);
+                creation.CreateBitmaps();
+                tiff = CreateTiffTests.ReadTiff.Read(Directory.GetFiles(settings.outputDirectory).Single());
+                previewPage = creation.CreatePreviewPages().Single();
+            }
+            finally {
+                Directory.Delete(settings.outputDirectory, true);
+            }
+            Assert.AreEqual(!turnsWidePage, tiff.Width * samplesPerInchDown > tiff.Height * samplesPerInchAcross, "a wide page");
+            Assert.AreEqual(new CourseDesignator(CourseId(2)), previewPage.CourseDesignator);
+            Assert.AreEqual(100F * tiff.Width / samplesPerInchAcross, previewPage.PaperSize.SizeInHundreths.Width, 0.001F);
+            Assert.AreEqual(100F * tiff.Height / samplesPerInchDown, previewPage.PaperSize.SizeInHundreths.Height, 0.001F);
+
+            // The middle of the page, and its corners with the paper beside them.
+            int pixelsPerInch = Math.Max(samplesPerInchAcross, samplesPerInchDown), across = pixelsPerInch / samplesPerInchAcross, down = pixelsPerInch / samplesPerInchDown;
+            const int width = 600, height = 400, trace = 3;
+            int inked = 0;
+            foreach (Point first in new[] { new Point(tiff.Width / 2, tiff.Height / 2), new Point(-50, -40), new Point(tiff.Width - width + 50, tiff.Height - height + 40) }) {
+                byte[] view = DrawPage(previewPage, new RectangleF(100F * first.X / samplesPerInchAcross, 100F * first.Y / samplesPerInchDown, 100F * width / samplesPerInchAcross, 100F * height / samplesPerInchDown), pixelsPerInch);
+                for (int y = 0; y < height * down; ++y) {
+                    for (int x = 0; x < width * across; ++x) {
+                        int column = first.X + x / across, row = first.Y + y / down;
+                        bool isOnPage = column >= 0 && row >= 0 && column < tiff.Width && row < tiff.Height;
+                        float[] shares = Enumerable.Range(0, 4).Select(plane => (isOnPage && tiff.IsInked(plane, column, row)) ? 1F : 0F).ToArray();
+                        Color color = PaperColorConverter.Instance.ToColor(CmykColor.FromCmyk(shares[0], shares[1], shares[2], shares[3]));
+                        int at = 3 * (y * width * across + x);
+                        if (Math.Abs(color.R - view[at]) > trace || Math.Abs(color.G - view[at + 1]) > trace || Math.Abs(color.B - view[at + 2]) > trace)
+                            Assert.Fail($"sample ({column}, {row}): ({view[at]}, {view[at + 1]}, {view[at + 2]}), not {color}");
+                        inked += shares.Count(share => share > 0);
+                    }
+                }
+            }
+            Assert.IsTrue(inked > 1000, "the samples of the map");
+        }
+
         // The view leaves out the colorants that the display hides, and the others have the bits of the TIFF. The TIFF has the
         // bits of all the colorants, whatever the display hides. A hidden spot colorant changes nothing, as laser printing has
         // no spot colorants.
@@ -286,6 +341,18 @@ namespace PurplePen.Tests
             Assert.AreEqual(2, changes, "changes of the clones");
         }
 
+        // Give a course a wide page of 3 × 2 in without margins, in the middle of its print area.
+        private void SetWidePage(Id<Course> courseId)
+        {
+            const int width = 300, height = 200;
+            CourseDesignator designator = new CourseDesignator(courseId);
+            float mapUnitsPerHundredth = 0.254F * CourseView.CreatePrintingCourseView(controller.GetEventDB(), designator).ScaleRatio;
+            RectangleF area = Geometry.RectangleFromCenterSize(Geometry.RectCenter(controller.GetCurrentPrintAreaRectangle(designator)), new SizeF(width * mapUnitsPerHundredth, height * mapUnitsPerHundredth));
+            controller.GetUndoMgr().BeginCommand(1, "Set the page");
+            ChangeEvent.ChangePrintArea(controller.GetEventDB(), designator, false, new PrintArea(false, true, area) { pageWidth = height, pageHeight = width, pageMargins = 0, pageLandscape = true });
+            controller.GetUndoMgr().EndCommand(1);
+        }
+
         // The presentation of the view and of the TIFF.
         private MapPresentation MakePresentation()
         {
@@ -358,13 +425,39 @@ namespace PurplePen.Tests
         // width, height: the pixels of the view.
         private byte[] DrawView(RectangleF area, int width, int height)
         {
-            byte[] rgb = new byte[3 * width * height], row = new byte[3 * width];
             using (IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(width, height)) {
                 display.Draw(bitmap, Geometry.CreateInvertedRectangleTransform(area, new RectangleF(0, 0, width, height)));
-                for (int y = 0; y < height; ++y) {
-                    bitmap.CopyRowRgb(y, row);
-                    Array.Copy(row, 0, rgb, y * row.Length, row.Length);
-                }
+                return ReadPixels(bitmap);
+            }
+        }
+
+        // Draw an area of a page of a preview into pixels, as the page viewer draws it. Returns the red, green and blue of each pixel,
+        // from the top left.
+        // previewPage: the page.
+        // area: the area, in hundredths of an inch.
+        // dpi: the pixels of the view to an inch.
+        private static byte[] DrawPage(PreviewPage previewPage, RectangleF area, float dpi)
+        {
+            using (IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap((int)Math.Round(area.Width * dpi / 100), (int)Math.Round(area.Height * dpi / 100)))
+            using (IBitmapGraphicsTarget target = bitmap.GetGraphicsTarget(false, PaperColorConverter.Instance)) {
+                object paper = new object();
+                target.CreateSolidBrush(paper, CmykColor.FromCmyk(0, 0, 0, 0));
+                target.FillRectangle(paper, new RectangleF(0, 0, bitmap.PixelWidth, bitmap.PixelHeight));
+                target.PushTransform(new Matrix(dpi / 100, 0, 0, dpi / 100, -area.Left * dpi / 100, -area.Top * dpi / 100));
+                previewPage.Draw(target, area, 100 / dpi, CancellationToken.None);
+                target.PopTransform();
+                target.FinishBitmap();
+                return ReadPixels(bitmap);
+            }
+        }
+
+        // The red, green and blue of each pixel of a bitmap, from the top left.
+        private static byte[] ReadPixels(IGraphicsBitmap bitmap)
+        {
+            byte[] rgb = new byte[3 * bitmap.PixelWidth * bitmap.PixelHeight], row = new byte[3 * bitmap.PixelWidth];
+            for (int y = 0; y < bitmap.PixelHeight; ++y) {
+                bitmap.CopyRowRgb(y, row);
+                Array.Copy(row, 0, rgb, y * row.Length, row.Length);
             }
             return rgb;
         }
