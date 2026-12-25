@@ -1703,6 +1703,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to There is no target device {0}..
+        /// </summary>
+        public static string TargetDeviceIsMissing {
+            get {
+                return ResourceManager.GetString("TargetDeviceIsMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 32-bit.
         /// </summary>
         public static string ThirtytwoBit {

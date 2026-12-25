@@ -1,0 +1,39 @@
+<!--
+    TargetDeviceTabView.axaml
+
+    The choice of the target device, for which NotPurplePen makes the dots, below the destination that takes them in the step
+    Destination of the recipe panel. The button opens the settings window, in which the user adds and changes the devices.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PurplePen.ViewModels"
+             xmlns:resx="using:AvPurplePen"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="300" d:DesignHeight="80"
+             x:Class="AvPurplePen.Views.TargetDeviceTabView"
+             x:DataType="vm:TargetDeviceTabViewModel">
+
+    <Design.DataContext>
+        <vm:TargetDeviceTabViewModel/>
+    </Design.DataContext>
+
+    <StackPanel Spacing="4">
+        <TextBlock Text="{resx:Localize PrintAndExport_targetDevice}"/>
+        <DockPanel>
+            <Button x:Name="editDevicesButton"
+                    DockPanel.Dock="Right"
+                    Margin="6,0,0,0"
+                    Classes="Small"
+                    Content="{resx:Localize PrintAndExport_editDevices}"
+                    Command="{Binding EditDevicesCommand}"/>
+            <ComboBox x:Name="devicesComboBox"
+                      Classes="Small"
+                      ItemsSource="{Binding Devices}"
+                      SelectedIndex="{Binding DeviceIndex, Mode=TwoWay}"
+                      HorizontalAlignment="Stretch"/>
+        </DockPanel>
+    </StackPanel>
+
+</UserControl>

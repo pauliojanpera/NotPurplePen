@@ -30,7 +30,11 @@ namespace PurplePen.ViewModels
         /// <param name="choices">The panel.</param>
         internal PrintDestinationTabViewModel(RecipePanelViewModel choices) : base(choices)
         {
+            TargetDevice = new TargetDeviceTabViewModel(choices);
         }
+
+        /// <summary>The choice of the target device, below the depth-reduced TIFF.</summary>
+        public TargetDeviceTabViewModel TargetDevice { get; }
 
         /// <summary>The printer of the operating system, or none when the platform has no printing.</summary>
         public IReadOnlyList<PrintAndExportOption> Printers { get; private set; } = Array.Empty<PrintAndExportOption>();
@@ -78,7 +82,15 @@ namespace PurplePen.ViewModels
             foreach (PrintAndExportOption option in Printers.Concat(PageFiles).Concat(DataFiles))
                 option.Refresh();
             ChangePrinterCommand.NotifyCanExecuteChanged();
+            TargetDevice.ShowRoute();
             base.ShowRoute();
+        }
+
+        /// <inheritdoc/>
+        internal override void ShowSummary()
+        {
+            TargetDevice.ShowSummary();
+            base.ShowSummary();
         }
 
         // The destinations of some routes as options. The user cannot select a destination when the user can select none of its routes.
@@ -87,7 +99,9 @@ namespace PurplePen.ViewModels
         {
             return routes.GroupBy(route => route.Destination).Select(ofDestination =>
                 new PrintAndExportOption(RecipeNames.OfDestination(ofDestination.Key), null, () => Choices.IsSelected(ofDestination.Key), () => Choices.SelectDestination(ofDestination.Key),
-                                         () => ofDestination.Select(Choices.DescribeObstacle).Aggregate((first, second) => (first == null || second == null) ? null : first))).ToArray();
+                                         () => ofDestination.Select(Choices.DescribeObstacle).Aggregate((first, second) => (first == null || second == null) ? null : first)) {
+                    Details = (ofDestination.Key.Format == PrintFormat.SeparatedTiff) ? TargetDevice : null,
+                }).ToArray();
         }
 
         /// <inheritdoc/>
@@ -95,6 +109,8 @@ namespace PurplePen.ViewModels
         {
             bool hasPrinterName = Choices.Route.Destination.Kind == PrintDestinationKind.Printer && PrinterName.Length > 0;
             yield return hasPrinterName ? TextReference.Literal(PrinterName) : RecipeNames.OfDestination(Choices.Route.Destination);
+            foreach (TextReference targetDevice in TargetDevice.Summary)
+                yield return targetDevice;
         }
     }
 }

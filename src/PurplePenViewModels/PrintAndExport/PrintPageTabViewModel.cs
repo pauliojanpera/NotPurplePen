@@ -33,6 +33,9 @@ namespace PurplePen.ViewModels
         }
 
         /// <inheritdoc/>
+        internal override RecipeStep Step => RecipeStep.Page;
+
+        /// <inheritdoc/>
         public override bool HasChoices => HasPrintAreaChoice || HasTurnChoice || HasPaperChoice;
 
         /// <summary>Whether the route can divide a large print area into pages. The page of an image is the print area itself.</summary>

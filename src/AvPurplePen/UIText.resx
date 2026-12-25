@@ -3993,7 +3993,7 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
     <value>Target Device</value>
   </data>
   <data name="TargetDeviceSettings_deviceLabel_Text" xml:space="preserve">
-    <value>The printer whose bits the view shows in Screened Laser Printing:</value>
+    <value>The printers for which NotPurplePen can make the dots. The step Destination of a recipe selects its printer.</value>
   </data>
   <data name="TargetDeviceSettings_addButton_Text" xml:space="preserve">
     <value>New</value>
@@ -4156,6 +4156,12 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   </data>
   <data name="PrintAndExport_destination_RouteGadget" xml:space="preserve">
     <value>RouteGadget</value>
+  </data>
+  <data name="PrintAndExport_targetDevice" xml:space="preserve">
+    <value>Target device:</value>
+  </data>
+  <data name="PrintAndExport_editDevices" xml:space="preserve">
+    <value>Devices...</value>
   </data>
   <data name="PrintAndExport_asksPrinterLater" xml:space="preserve">
     <value>The operating system asks for the printer and its settings when you print.</value>

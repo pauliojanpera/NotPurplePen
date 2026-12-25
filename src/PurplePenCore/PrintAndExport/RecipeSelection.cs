@@ -63,6 +63,9 @@ namespace PurplePen
         // The presentation that the map view shows. It stays as it was while the selected recipe draws no map.
         public MapPresentation Look { get; private set; } = MapPresentation.Display;
 
+        // The device whose dots the map view shows when NotPurplePen makes those of the presentation: the target device of its recipe.
+        public DeviceProfile TargetDevice { get; private set; } = DeviceProfile.Default;
+
         // Has a recipe changes that the user has not saved?
         // recipe: the recipe.
         public bool HasChanges(Recipe recipe)
@@ -92,10 +95,22 @@ namespace PurplePen
         private void SetRecipe(Recipe recipe)
         {
             Recipe = recipe;
-            if (recipe == null)
+            if (recipe == null) {
                 Look = MapPresentation.Display;
-            else if (Steps.Concerns(recipe, RecipeStep.Medium))
+            }
+            else if (Steps.Concerns(recipe, RecipeStep.Medium)) {
                 Look = recipe.Look;
+                TargetDevice = DeviceProfiles.Find(recipe.RouteSettings.TargetDevice) ?? DeviceProfile.Default;
+            }
+        }
+
+        // Take the changes that the user has made to the device profiles. A recipe whose target device there is no more asks its destination.
+        public void FollowDeviceProfiles()
+        {
+            foreach (string key in unsavedRecipes.Keys.ToArray())
+                unsavedRecipes[key] = Steps.Adapt(unsavedRecipes[key]);
+            SetRecipe((Recipe != null) ? Steps.Adapt(Recipe) : null);
+            Changed?.Invoke();
         }
 
         // Select a new recipe, in place of the former new one. It asks all its steps, and a choice of the user decides its step.

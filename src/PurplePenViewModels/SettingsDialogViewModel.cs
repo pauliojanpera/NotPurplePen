@@ -32,7 +32,7 @@ namespace PurplePen.ViewModels
         public SettingsDialogViewModel(SymbolDB symbolDB)
         {
             Sections.Add(new NewEventSettingsViewModel(symbolDB));
-            Sections.Add(new TargetDeviceSettingsViewModel(DeviceProfiles.ReadAll(), UserSettings.Current.TargetDeviceProfile));
+            Sections.Add(new TargetDeviceSettingsViewModel(DeviceProfiles.ReadAll()));
         }
 
         /// <summary>

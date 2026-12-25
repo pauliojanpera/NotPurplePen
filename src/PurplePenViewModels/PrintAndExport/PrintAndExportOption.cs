@@ -39,6 +39,12 @@ namespace PurplePen.ViewModels
         /// <summary>What the option does, or null.</summary>
         public TextReference? Description { get; }
 
+        /// <summary>The further choices of the option, which show below it while it is selected, or null.</summary>
+        public ViewModelBase? Details { get; init; }
+
+        /// <summary>Whether the view shows the further choices.</summary>
+        public bool HasShownDetails => Details != null && IsSelected;
+
         /// <summary>Why the user cannot select the option, or null when the user can.</summary>
         public TextReference? Obstacle => describeObstacle();
 
@@ -65,6 +71,7 @@ namespace PurplePen.ViewModels
         {
             OnPropertyChanged(nameof(IsAvailable));
             OnPropertyChanged(nameof(HasShownDescription));
+            OnPropertyChanged(nameof(HasShownDetails));
             OnPropertyChanged(nameof(Obstacle));
             OnPropertyChanged(nameof(IsSelected));
         }

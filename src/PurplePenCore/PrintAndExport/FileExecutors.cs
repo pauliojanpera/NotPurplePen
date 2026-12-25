@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 
 namespace PurplePen
@@ -116,9 +117,13 @@ namespace PurplePen
             get { return Route.Template.Format == PrintFormat.SeparatedTiff; }
         }
 
-        // The target device of the user settings, for which the map view shows the presentation too.
-        private static DeviceProfile TargetDevice {
-            get { return DeviceProfiles.ReadTargetDevice(); }
+        // The target device of the settings, for which the map view shows the presentation too, or null when its device profile is missing.
+        private DeviceProfile TargetDevice {
+            get { return DeviceProfiles.Find(Settings.TargetDevice); }
+        }
+
+        private string MissingTargetDevice {
+            get { return string.Format(MiscText.TargetDeviceIsMissing, Path.GetFileNameWithoutExtension(Settings.TargetDevice)); }
         }
 
         protected override BitmapCreationSettings CreateClassSettings()
@@ -130,7 +135,7 @@ namespace PurplePen
                 Presentation = Presentation,
                 PageChoices = PageChoices,
                 ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Tiff,
-                TargetDevice = TargetDevice,
+                TargetDevice = TargetDevice ?? throw new InvalidOperationException(MissingTargetDevice),
                 WorldFile = Settings.WorldFile.Value,
                 outputDirectory = OutputDirectory,
                 filePrefix = Settings.FileNamePrefix,
@@ -161,8 +166,11 @@ namespace PurplePen
             if (!IsSeparatedTiff)
                 return base.Check();
 
-            CoursePageChoices pageChoices = PageChoices;
             DeviceProfile targetDevice = TargetDevice;
+            if (targetDevice == null)
+                return new[] { new PrintAndExportFinding(MissingTargetDevice, isObstacle: true) { Step = RecipeStep.Destination } };
+
+            CoursePageChoices pageChoices = PageChoices;
             IEnumerable<string> tooLarge = from designator in EnumeratePrintAreas()
                                            let courseView = CourseView.CreatePrintingCourseView(EventDB, designator)
                                            let page = Controller.GetCurrentPrintAreaRectangle(designator)
