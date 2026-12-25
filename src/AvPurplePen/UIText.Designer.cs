@@ -8889,15 +8889,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Display.
-        /// </summary>
-        public static string Presentation_display {
-            get {
-                return ResourceManager.GetString("Presentation_display", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Plate Printing.
         /// </summary>
         public static string Presentation_plate_printing {
@@ -9074,6 +9065,15 @@ namespace AvPurplePen {
         public static string PrintAndExport_destination_Svg {
             get {
                 return ResourceManager.GetString("PrintAndExport_destination_Svg", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Devices....
+        /// </summary>
+        public static string PrintAndExport_editDevices {
+            get {
+                return ResourceManager.GetString("PrintAndExport_editDevices", resourceCulture);
             }
         }
         
@@ -9551,6 +9551,15 @@ namespace AvPurplePen {
         public static string PrintAndExport_subfolderLabel {
             get {
                 return ResourceManager.GetString("PrintAndExport_subfolderLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Target device:.
+        /// </summary>
+        public static string PrintAndExport_targetDevice {
+            get {
+                return ResourceManager.GetString("PrintAndExport_targetDevice", resourceCulture);
             }
         }
         
@@ -13263,7 +13272,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The printer whose bits the view shows in Screened Laser Printing:.
+        ///   Looks up a localized string similar to The printers for which NotPurplePen can make the dots. Select the printer of a recipe in its step Destination..
         /// </summary>
         public static string TargetDeviceSettings_deviceLabel_Text {
             get {

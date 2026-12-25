@@ -105,8 +105,8 @@ namespace AvPurplePen
 
         /// <summary>
         /// Shows the settings window, for the macOS application menu declared in App.axaml. When a main window is up, this
-        /// defers to its ViewModel's ShowSettingsDialog command, which shows a screened map for the target device that the
-        /// user selected. The window needs no event, so the welcome screen shows it too
+        /// defers to its ViewModel's ShowSettingsDialog command, after which the recipes and the map follow the changes of the
+        /// device profiles. The window needs no event, so the welcome screen shows it too
         /// (SettingsDialogViewModel.ShowAndSaveAsync).
         /// </summary>
         /// <param name="sender">The menu item that was picked.</param>

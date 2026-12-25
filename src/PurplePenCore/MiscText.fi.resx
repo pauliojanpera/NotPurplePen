@@ -706,6 +706,9 @@ Paina OK ja yritä etsiä karttatiedoston kopio tietokoneeltasi.</value>
   <data name="NotPurplePenRasterizesOnlyCmyk" xml:space="preserve">
     <value>NotPurplePen tekee vain CMYK:n pisteet.</value>
   </data>
+  <data name="TargetDeviceIsMissing" xml:space="preserve">
+    <value>Kohdelaitetta {0} ei ole.</value>
+  </data>
   <data name="DestinationDoesNotTakeContent" xml:space="preserve">
     <value>Kohde ei ota tätä sisältöä.</value>
   </data>

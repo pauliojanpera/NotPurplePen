@@ -104,20 +104,20 @@ namespace PurplePenViewModels.Tests
             Assert.That(DeviceProfiles.ReadAll(), Is.EquivalentTo(new Dictionary<string, DeviceProfile> { { firstFile, second } }));
         }
 
-        /// <summary>The target device is the one that the user settings name, and otherwise the default device.</summary>
+        /// <summary>A device is found by the name of its file. The default device has none.</summary>
         [Test]
-        public void TargetDeviceIsThatOfTheUserSettings()
+        public void DeviceIsFoundByItsFile()
         {
-            Assert.That(DeviceProfiles.ReadTargetDevice(), Is.EqualTo(DeviceProfile.Default), "no target device in the settings");
+            Assert.That(new[] { DeviceProfiles.Find(null), DeviceProfiles.Find("") }, Is.All.EqualTo(DeviceProfile.Default));
 
             DeviceProfile profile = new DeviceProfile("Device", 600, 600, Colorant.ProcessColorants);
-            UserSettings.Current.TargetDeviceProfile = DeviceProfiles.Write(profile);
-            Assert.That(DeviceProfiles.ReadTargetDevice(), Is.EqualTo(profile));
+            string fileName = DeviceProfiles.Write(profile);
+            Assert.That(DeviceProfiles.Find(fileName), Is.EqualTo(profile));
 
-            File.WriteAllText(Path.Combine(DeviceProfiles.Folder, UserSettings.Current.TargetDeviceProfile), "{}");
-            Assert.That(DeviceProfiles.ReadTargetDevice(), Is.EqualTo(DeviceProfile.Default), "a file without a device profile");
-            DeviceProfiles.Delete(UserSettings.Current.TargetDeviceProfile);
-            Assert.That(DeviceProfiles.ReadTargetDevice(), Is.EqualTo(DeviceProfile.Default), "a file that does not exist");
+            File.WriteAllText(Path.Combine(DeviceProfiles.Folder, fileName), "{}");
+            Assert.That(DeviceProfiles.Find(fileName), Is.Null, "a file without a device profile");
+            DeviceProfiles.Delete(fileName);
+            Assert.That(DeviceProfiles.Find(fileName), Is.Null, "a file that does not exist");
         }
     }
 }
