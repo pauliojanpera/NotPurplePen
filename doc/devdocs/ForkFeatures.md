@@ -133,7 +133,7 @@ The map view of a presentation whose dots NotPurplePen makes, for example Screen
 
 The target device is a printer that takes samples of 1 bit. Its device profile is a file of its own, with the name, the resolution and the process colorants of the device, and belongs to the device and not to the map or the event. The settings give the target device ([The settings](#the-settings)). Without one, it is CMYK 1200 × 600, whose TIFFs the print queue of orienteering-tools takes.
 
-The view shows the samples and not the colorants on paper: the dots do not grow as they do on paper, so a tint is lighter than in print. The view always shows the page as it is on the map. When the export turns a wide page to portrait, the samples and the screens of the target device do not turn with the map, so the TIFF then has other samples of the map than the view. The submenu Colorants can hide process colorants, for example to show the dots of black alone, and the samples of the other colorants stay the same. The map intensity and the map quality do not apply to the screened view.
+The view shows the samples and not the colorants on paper: the dots do not grow as they do on paper, so a tint is lighter than in print. The view always shows the page as it is on the map. When the export turns a wide page to portrait, the samples and the screens of the target device do not turn with the map, so the TIFF then has other samples of the map than the view. The preview of the TIFF ([The preview](#the-preview)) shows the page as the device gets it: it draws the turned page with the screened view (`ScreenedView.IsTurned`). The submenu Colorants can hide process colorants, for example to show the dots of black alone, and the samples of the other colorants stay the same. The map intensity and the map quality do not apply to the screened view.
 
 ## The recipes
 
@@ -145,7 +145,7 @@ The tools of the selected recipe are at the right end of the toolbar. In the def
 
 - **The button that runs the recipe** has the name of the recipe. Three dots after the name tell that the application asks something before the run. When the recipe has changes that are not saved, or no name yet, the button tells what the recipe does to its destination: Export, Print, or Print or Export while the destination is a question. The tip of the button has the name. A press runs the recipe when it has decided everything and nothing prevents the run. If not, the button opens [the questions](#the-run-of-a-recipe) and stays pressed, and the next press hides them. A double click is one press.
 - **The menu** opens with the arrow beside the button, and only selects. It has the default view, the preset recipes and the recipes of the user, each with its decisions in short. A recipe with changes has the mark "changed", and a new one "not saved". At the end are Edit and New, and Rename and Delete for a recipe of the user, or Restore Defaults for a preset recipe.
-- **Page** opens the print preview of the course or the variation that is open in the main window, as the recipe prints or exports it, or tells what prevents it. It is for the routes that have a preview.
+- **Page** opens the print preview of the course or the variation that is open in the main window, as the recipe prints or exports it, or tells what prevents it ([The preview](#the-preview)). It is disabled for a recipe that makes files with course data, which have no pages.
 
 In a narrow window, the other tools of the toolbar lose their texts before these ones, and their tips tell what they are.
 
@@ -248,11 +248,25 @@ A look in IOF colors needs an answer of the user for each palette color that the
 
 Each route follows the content of the look, the choice of the map exchanges and the choices of the page (`CoursePageChoices`). The page of an image and that of the TIFF are the print area itself, so only the printer, the PDF files and the SVG files crop or divide a large print area. A wide page turns a quarter turn clockwise to portrait, and the drawing turns, not the pixels. The pages of a background map that is a PDF file have the size of the map, so they are not divided.
 
-The bottom row is the same on all the tabs. It tells what the route does: who draws the pages and who reduces the depth of the colors, in which colors, and with how many samples to an inch. It also tells what the check of the choices finds, for example a page that is too large for the print queue, or a print area that its page crops. The button that starts tells what it does and names the recipe or the default view, for example Print: Default View. The dialog asks before it overwrites files, and the tab Files shows them. When the printing or the export fails, the dialog shows the reason and stays open. Preview shows the pages of the printing and of the PDF files.
+The bottom row is the same on all the tabs. It tells what the route does: who draws the pages and who reduces the depth of the colors, in which colors, and with how many samples to an inch. It also tells what the check of the choices finds, for example a page that is too large for the print queue, or a print area that its page crops. The button that starts tells what it does and names the recipe or the default view, for example Print: Default View. The dialog asks before it overwrites files, and the tab Files shows them. When the printing or the export fails, the dialog shows the reason and stays open. Preview shows the pages ([The preview](#the-preview)).
 
 The user settings file keeps the last choices of each content and of each route when the application closes (`UserSettings.PrintAndExportMemory`). The application does not read the choices of the versions that had the colors and the page in this dialog. The selected courses and the name of the file are kept only while the event is open. The numbers of copies always start at 1, except those of a preset.
 
 The core of the dialog is `src/PurplePenCore/PrintAndExport/`. A request (`PrintAndExportRequest`) names the content, the destination and the route by identifiers and has the presentation and the settings, and `PrintAndExportRunner` runs it with the classes that print and export. The core shows nothing, and an error comes back in the result, so it also works without the dialog.
+
+### The preview
+
+Preview opens a window with the pages that the choices of the dialog make. Each route has a preview, except those of the files with course data, which have no pages. At the left is a list of the pages, and beside it is the selected page, which the user can magnify and scroll. A page shows as it goes out: cropped or divided, turned when a wide page is turned to portrait, and in the colors of the print or of the file.
+
+- **The printer, PDF and SVG.** The page is the paper with the print area on it. The pages of the SVG files are those of the PDF files with the same choices.
+- **An image.** The page is the print area without paper around it. When the user magnifies it until a pixel of the image is larger than a pixel of the display, the pixels of the image show.
+- **The depth-reduced TIFF.** The page is the print area too, and shows the samples of the target device as the screened view does ([The screened view](#the-screened-view)). When it is magnified until a sample is as large as a pixel of the display, it shows exactly the bits of the TIFF, also on a page that is turned.
+
+![The preview of an image and of a depth-reduced TIFF, magnified. The pixels of the image and the dots of the TIFF show.](Previews/magnified.png)
+
+The window draws a page of the courses in the background when the page comes into view, first the area that shows, and draws it again when the user magnifies it. So the preview opens at once also when the event has many courses. The pages of the control descriptions and of the punch cards are recordings of their drawings.
+
+`PrintAndExportRunner.CreatePreview` gives the preview of a request (`RequestPreview`), or the error that prevents it. A page of a preview (`PreviewPage`) has the size of the page and names its course and the part of the course, and a view gives it the area to draw, the size of the pixels of the view and a cancellation. A page of a course draws the map display that has the course (`MapPreviewPage`, `ImagePreviewPage`), and a recorded page plays back its recording (`RecordedPrintPage`).
 
 ### The presets
 
@@ -303,6 +317,8 @@ The image export draws the presentation that the map view shows into an image in
 - **The name of the NotPurplePen file.** A check box below the file name prefix, on the tab Files. When it is on, the prefix is the name of the event file without its extension, and " - " comes between it and the name of the course, as in `2026-12-05 Iltarasti - A-rata.tif`. The print queue groups its files by the words of their names, split at spaces, and " - " keeps the name of the course apart from the last word of the prefix.
 
 When the export turns a wide page to portrait, the world file follows the turn.
+
+The preview of an image and of a TIFF ([The preview](#the-preview)) shows the page with the geometry of the file (`ExportBitmap.CreateMapToBitmap`), so its pixels are at the places of the pixels of the file.
 
 ## Publish courses
 
