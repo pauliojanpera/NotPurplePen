@@ -29,6 +29,7 @@ namespace PurplePen
         public string NewEventMapStandard = "2017";
         public string NewEventDescriptionStandard = "2018";
         public string LiveloxSettings;
+        public JsonNode Recipes;        // The recipes that the user has made or changed (Recipes).
         public JsonNode PrintAndExportMemory;       // The last choices of the print and export dialog (PrintAndExportMemory).
         public JsonNode PresentationPresets;      // The presets of the print and export dialog (PrintAndExportPresets).
         public JsonNode MapPresentations;       // The presentations that the user has made or changed (MapPresentations).

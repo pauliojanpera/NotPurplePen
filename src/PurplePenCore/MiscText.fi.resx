@@ -733,4 +733,16 @@ Paina OK ja yritä etsiä karttatiedoston kopio tietokoneeltasi.</value>
   <data name="PublishingPresetName" xml:space="preserve">
     <value>Julkaisu</value>
   </data>
+  <data name="DisplayHasOnlyRgb" xml:space="preserve">
+    <value>Näytöllä on vain RGB.</value>
+  </data>
+  <data name="IofColorsHaveNoSpotColors" xml:space="preserve">
+    <value>IOF-väreillä ei ole spottivärejä.</value>
+  </data>
+  <data name="NotPurplePenRasterizesOnlyCmyk" xml:space="preserve">
+    <value>NotPurplePen tekee vain CMYK:n pisteet.</value>
+  </data>
+  <data name="DestinationDoesNotTakeContent" xml:space="preserve">
+    <value>Kohde ei ota tätä sisältöä.</value>
+  </data>
 </root>

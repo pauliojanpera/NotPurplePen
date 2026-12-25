@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 
 namespace PurplePen
 {
-    // Something that the application has and the user can change, or that the user saves by a name: a preset of the print and
+    // Something that the application has and the user can change, or that the user saves by a name: a recipe, a preset of the print and
     // export dialog, or a presentation.
     public interface ISavedItem
     {
@@ -48,6 +48,13 @@ namespace PurplePen
                 return CreateApplicationItems().Select(original => items.FirstOrDefault(item => item.Key == original.Key) ?? original)
                     .Concat(items.Where(item => item.Id == null).DistinctBy(item => item.Key)).ToArray();
             }
+        }
+
+        // The item that has a key (ISavedItem.Key), or null.
+        // key: the key.
+        public TItem Find(string key)
+        {
+            return All.FirstOrDefault(item => item.Key == key);
         }
 
         // Do the user settings have an item? If not, an item of the application is as the application has it.

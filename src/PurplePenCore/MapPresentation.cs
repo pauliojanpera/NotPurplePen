@@ -87,14 +87,24 @@ namespace PurplePen
             return key?.Substring(key.IndexOf(':') + 1) ?? "";
         }
 
-        // Is there such a combination? A display shows RGB, the shades have RGB and CMYK values, NotPurplePen makes the dots of the
-        // process colorants only, and the methods are for the dots that it makes.
+        // Tell why there is no such combination of choices, or null when there is. A display shows RGB, the shades have RGB and CMYK values,
+        // and NotPurplePen makes the dots of the process colorants only.
+        public string DescribeObstacle()
+        {
+            if (Medium == PresentationMedium.Display && Colorants != PresentationColorants.Rgb)
+                return MiscText.DisplayHasOnlyRgb;
+            if (MapColors == PresentationMapColors.IofColors && Colorants == PresentationColorants.SpotColors)
+                return MiscText.IofColorsHaveNoSpotColors;
+            if (Rasterizer == PresentationRasterizer.NotPurplePen && Colorants != PresentationColorants.Cmyk)
+                return MiscText.NotPurplePenRasterizesOnlyCmyk;
+            return null;
+        }
+
+        // Is there such a presentation? The depth reduction methods are for the dots that NotPurplePen makes.
         [JsonIgnore]
         public bool IsPossible {
             get {
-                return (Medium == PresentationMedium.Paper || Colorants == PresentationColorants.Rgb)
-                       && (MapColors == PresentationMapColors.NumbersOfMap || Colorants != PresentationColorants.SpotColors)
-                       && ((Rasterizer == PresentationRasterizer.Device) ? DepthReductionMethods.IsEmpty : Colorants == PresentationColorants.Cmyk)
+                return DescribeObstacle() == null && (Rasterizer == PresentationRasterizer.NotPurplePen || DepthReductionMethods.IsEmpty)
                        && ShadeTable.Find(ShadeTableId) != null;
             }
         }
