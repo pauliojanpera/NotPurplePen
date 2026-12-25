@@ -23,8 +23,8 @@ namespace PurplePen.ViewModels
         /// <summary>
         /// Creates the tab.
         /// </summary>
-        /// <param name="dialog">The dialog.</param>
-        internal PrintRouteTabViewModel(PrintAndExportDialogViewModel dialog) : base(dialog, "routeTab")
+        /// <param name="choices">The choices.</param>
+        internal PrintRouteTabViewModel(IOutputChoices choices) : base(choices, "routeTab")
         {
         }
 
@@ -34,9 +34,9 @@ namespace PurplePen.ViewModels
         /// <inheritdoc/>
         internal override void ShowRoute()
         {
-            Routes = Dialog.FindRoutes().Where(route => route.Destination == Dialog.Route.Destination).Select(route =>
-                new PrintAndExportOption(ReferToRoute(route, "Name"), ReferToRoute(route, "Description"), () => Dialog.Route == route, () => Dialog.SelectRoute(route),
-                                         Dialog.DescribeObstacle(route))).ToArray();
+            Routes = Choices.FindRoutes().Where(route => route.Destination == Choices.Route.Destination).Select(route =>
+                new PrintAndExportOption(ReferToRoute(route, "Name"), ReferToRoute(route, "Description"), () => Choices.IsSelected(route), () => Choices.SelectRoute(route),
+                                         () => Choices.DescribeObstacle(route))).ToArray();
             base.ShowRoute();
         }
 
@@ -52,7 +52,7 @@ namespace PurplePen.ViewModels
         /// <inheritdoc/>
         protected override IEnumerable<TextReference> DescribeChoices()
         {
-            yield return ReferToRoute(Dialog.Route, "Name");
+            yield return ReferToRoute(Choices.Route, "Name");
         }
     }
 }

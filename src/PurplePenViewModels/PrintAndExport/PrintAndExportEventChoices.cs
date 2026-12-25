@@ -1,7 +1,7 @@
 // PrintAndExportEventChoices.cs
 //
-// The last choices of the print and export dialog that belong to the open event: the courses, and the names of the files.
-// They are in memory only. The other choices are in the user settings (PrintAndExportMemory).
+// The last choices that belong to the open event: the courses, and the names of the files. They are in memory only. The other
+// choices of the print and export dialog are in the user settings (PrintAndExportMemory), and those of the recipes in the recipes.
 
 using System.Collections.Generic;
 using System.Linq;
@@ -9,14 +9,16 @@ using System.Linq;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// The courses and the name of the file of the last request on each route for the open event, and those of the last run of each
-    /// preset.
+    /// The courses and the name of the file of the last request on each route for the open event, those of the last run of each preset,
+    /// and those that the user has selected for each recipe.
     /// </summary>
     public sealed class PrintAndExportEventChoices
     {
         private readonly EventDB eventDB;
         private readonly Dictionary<(PrintContent Content, string Destination, string Route), PrintAndExportRequest> lastRequests = new();
         private readonly Dictionary<string, IReadOnlyList<PrintAndExportRequest>> lastRequestsOfPresets = new();
+        private readonly Dictionary<string, CourseSelection?> coursesOfRecipes = new();
+        private readonly Dictionary<(string Recipe, string Destination, string Route), string?> fileNamesOfRecipes = new();
 
         /// <summary>
         /// Creates the choices of an event, which has none yet.
@@ -53,6 +55,46 @@ namespace PurplePen.ViewModels
         public void Remember(PrintAndExportPreset preset, IReadOnlyList<PrintAndExportRequest> requests)
         {
             lastRequestsOfPresets[preset.Key] = requests;
+        }
+
+        /// <summary>
+        /// Remembers the courses that the user has selected for a recipe.
+        /// </summary>
+        /// <param name="recipe">The recipe.</param>
+        /// <param name="courses">The courses, or null for all the courses.</param>
+        public void Remember(Recipe recipe, CourseSelection? courses)
+        {
+            coursesOfRecipes[recipe.Key] = courses;
+        }
+
+        /// <summary>
+        /// Finds the courses that the user has selected for a recipe, without those that the event does not have any more.
+        /// </summary>
+        /// <param name="recipe">The recipe.</param>
+        /// <returns>The courses, or null for all the courses.</returns>
+        public CourseSelection? FindCourses(Recipe recipe)
+        {
+            return FollowEvent(coursesOfRecipes.GetValueOrDefault(recipe.Key));
+        }
+
+        /// <summary>
+        /// Remembers the name that the user has given to the file of a recipe.
+        /// </summary>
+        /// <param name="recipe">The recipe.</param>
+        /// <param name="fileName">The name, without its extension.</param>
+        public void Remember(Recipe recipe, string? fileName)
+        {
+            fileNamesOfRecipes[(recipe.Key, recipe.Destination, recipe.Route)] = fileName;
+        }
+
+        /// <summary>
+        /// Finds the name that the user has given to the file of a recipe.
+        /// </summary>
+        /// <param name="recipe">The recipe.</param>
+        /// <returns>The name, or null when there is none.</returns>
+        public string? FindFileName(Recipe recipe)
+        {
+            return fileNamesOfRecipes.GetValueOrDefault((recipe.Key, recipe.Destination, recipe.Route));
         }
 
         /// <summary>

@@ -298,8 +298,7 @@ namespace PurplePenViewModels.Tests
         private MapDisplay Show(MapPresentation presentation, string course)
         {
             openEvent.Controller.SelectTab(Array.IndexOf(openEvent.Controller.GetTabNames(), course));
-            openEvent.ViewModel.SelectPresentationCommand.Execute(presentation);
-            openEvent.ViewModel.UpdateStateOnIdle();
+            openEvent.SelectRecipeOf(presentation);
             Shown.MapIntensity = 1;
             Shown.AntiAlias = true;
             Shown.SetPrintArea(null);

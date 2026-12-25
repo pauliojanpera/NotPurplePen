@@ -127,6 +127,12 @@ namespace AvPurplePen
         private readonly Dictionary<string, LocalizedString> _strings = new Dictionary<string, LocalizedString>();
 
         /// <summary>
+        /// Raised after the localized bindings have the texts of another language. A view that shows the texts of a view model by
+        /// their keys (LocalizedTextConverter) starts the bindings of these again.
+        /// </summary>
+        public event Action? LanguageChanged;
+
+        /// <summary>
         /// Gets or creates a LocalizedString for the given resource key.
         /// All controls using the same key share a single instance, so
         /// opening and closing dialogs does not leak memory.
@@ -151,6 +157,7 @@ namespace AvPurplePen
             foreach (LocalizedString s in _strings.Values) {
                 s.Refresh();
             }
+            LanguageChanged?.Invoke();
         }
 
         /// <summary>

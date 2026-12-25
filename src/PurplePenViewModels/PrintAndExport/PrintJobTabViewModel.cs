@@ -21,8 +21,8 @@ namespace PurplePen.ViewModels
         /// <summary>
         /// Creates the tab.
         /// </summary>
-        /// <param name="dialog">The dialog.</param>
-        internal PrintJobTabViewModel(PrintAndExportDialogViewModel dialog) : base(dialog, "jobTab")
+        /// <param name="choices">The choices.</param>
+        internal PrintJobTabViewModel(IOutputChoices choices) : base(choices, "jobTab")
         {
         }
 

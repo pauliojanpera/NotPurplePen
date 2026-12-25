@@ -179,7 +179,7 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>
         /// A presentation with the depth reduction method of an IOF color uses the answers of the user, also with the own numbers of the map. The
-        /// main window and the dialog Presentation tell how many palette colors are not identified. Such a color has the method of its use, and
+        /// main window and the recipe panel tell how many palette colors are not identified. Such a color has the method of its use, and
         /// the map view shows the dots of the IOF color when the user has identified it. Without the base map, there is nothing to tell.
         /// </summary>
         [Test]
@@ -194,10 +194,10 @@ namespace PurplePenViewModels.Tests
             Assert.That(fineDots, Is.Not.EqualTo(coarseDots));
 
             Show(MakePresentation(coarse, fine));
-            openEvent.ViewModel.EditPresentationCommand.Execute(null);
-            MapPresentationDialogViewModel dialog = openEvent.OwnedDialogs.OfType<MapPresentationDialogViewModel>().Single();
+            RecipePanelViewModel panel = openEvent.ViewModel.RecipePanel;
+            panel.EditCommand.Execute(null);
             Assert.That(openEvent.ViewModel.UnidentifiedMapColors, Is.EqualTo(new TextReference("MainFrame_unidentifiedMapColors", 1)));
-            Assert.That(dialog.MapColorCounts, Is.EqualTo(new TextReference("MapPresentationDialog_mapColorCounts", 4, 2, 1)));
+            Assert.That(panel.MapColorsStep.MapColorCounts, Is.EqualTo(new TextReference("Recipe_mapColorCounts", 4, 2, 1)));
             Assert.That(DrawColorWithoutAnswer(), Is.EqualTo(coarseDots));
 
             int drawings = 0;
@@ -206,13 +206,13 @@ namespace PurplePenViewModels.Tests
             Assert.That(drawings, Is.EqualTo(1));
             openEvent.ViewModel.UpdateStateOnIdle();
             Assert.That(openEvent.ViewModel.UnidentifiedMapColors, Is.Null);
-            Assert.That(dialog.MapColorCounts, Is.EqualTo(new TextReference("MapPresentationDialog_mapColorCounts", 5, 2, 0)));
+            Assert.That(panel.MapColorsStep.MapColorCounts, Is.EqualTo(new TextReference("Recipe_mapColorCounts", 5, 2, 0)));
             Assert.That(DrawColorWithoutAnswer(), Is.EqualTo(fineDots));
 
             openEvent.Controller.SetMapColorIdentification(identification);
             openEvent.ViewModel.UpdateStateOnIdle();
             Assert.That(openEvent.ViewModel.UnidentifiedMapColors, Is.Not.Null);
-            dialog.HasBaseMap = false;
+            panel.ContentStep.HasBaseMap = false;
             Assert.That(openEvent.ViewModel.UnidentifiedMapColors, Is.Null);
 
             // A presentation with a method for the areas, and one of their own for those in brown 100 %, or null for none.
@@ -257,8 +257,7 @@ namespace PurplePenViewModels.Tests
         // presentation: the presentation.
         private void Show(MapPresentation presentation)
         {
-            openEvent.ViewModel.SelectPresentationCommand.Execute(presentation);
-            openEvent.ViewModel.UpdateStateOnIdle();
+            openEvent.SelectRecipeOf(presentation);
             Shown.MapIntensity = 1;
             Shown.AntiAlias = true;
             Shown.SetPrintArea(null);

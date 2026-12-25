@@ -1,0 +1,296 @@
+<!--
+    RecipePanel.axaml
+
+    The panel beside the map that changes the selected recipe. The DataContext is a RecipePanelViewModel.
+
+    Layout:
+      * The heading: the name of the recipe, and the button that hides the panel.
+      * The name in a field, with the button that saves the recipe by it, and the buttons that give the recipe the name, take the
+        changes back and restore a preset recipe.
+      * The steps at the left as tabs, each with an icon of its state and with its values in short. A dot marks a step whose values a
+        choice in another step changed. The arrow keys go from step to step.
+      * The choices of the open step at the right, and whether the application asks the step each time.
+      * The bottom row, which all the steps share: what the route does, and whether the application always asks for a confirmation.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PurplePen.ViewModels"
+             xmlns:views="using:AvPurplePen.Views"
+             xmlns:resx="using:AvPurplePen"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="560"
+             x:Class="AvPurplePen.Views.RecipePanel"
+             x:DataType="vm:RecipePanelViewModel"
+             Classes="dialog"
+             Width="492">
+
+    <Design.DataContext>
+        <vm:RecipePanelViewModel IsShown="True"/>
+    </Design.DataContext>
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.small">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style Selector="TextBlock.heading">
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+
+        <!-- The icons of the states of a step, on 18 x 18 pixels -->
+        <Style Selector="Path.state">
+            <Setter Property="Stroke" Value="{DynamicResource SemiColorText2}"/>
+            <Setter Property="StrokeThickness" Value="1.7"/>
+        </Style>
+    </UserControl.Styles>
+
+    <UserControl.Resources>
+        <!-- A value that the user selects, with what it does, or with the reason why the recipe cannot have it. The names are in text
+             blocks, as a button would take an underscore in them for the mark of an access key. -->
+        <DataTemplate x:Key="ShadeTableTemplate" x:DataType="vm:PrintAndExportOption">
+            <RadioButton GroupName="RecipeShadeTable"
+                         IsChecked="{Binding IsSelected, Mode=TwoWay}">
+                <TextBlock Text="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+            </RadioButton>
+        </DataTemplate>
+        <DataTemplate x:Key="OptionTemplate" x:DataType="vm:PrintAndExportOption">
+            <StackPanel Margin="0,0,0,6">
+                <RadioButton GroupName="{Binding $parent[ItemsControl].((vm:RecipeOptionsStepViewModel)DataContext).GroupName}"
+                             IsEnabled="{Binding IsAvailable}"
+                             IsChecked="{Binding IsSelected, Mode=TwoWay}">
+                    <TextBlock Text="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+                </RadioButton>
+                <Panel Margin="24,0,0,0">
+                    <TextBlock Classes="small" Opacity="0.7"
+                               Text="{Binding Description, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                               IsVisible="{Binding HasShownDescription}"/>
+                    <TextBlock Classes="small"
+                               Text="{Binding Obstacle, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                               IsVisible="{Binding !IsAvailable}"/>
+                </Panel>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Border BorderBrush="{DynamicResource DarkGreyBorder}" BorderThickness="1,0,0,0">
+        <DockPanel>
+
+            <!-- === The heading === -->
+            <DockPanel DockPanel.Dock="Top" Margin="12,6,6,2">
+                <Button x:Name="hideButton"
+                        DockPanel.Dock="Right"
+                        Theme="{DynamicResource BorderlessButton}"
+                        Classes="Small borderless"
+                        Padding="6"
+                        ToolTip.Tip="{resx:Localize CloseButton}"
+                        Command="{Binding HideCommand}">
+                    <Path Data="M 1,1 L 11,11 M 11,1 L 1,11" Stroke="{DynamicResource SemiColorText0}" StrokeThickness="1.5"/>
+                </Button>
+                <TextBlock x:Name="recipeNameLabel"
+                           Classes="heading"
+                           FontSize="15"
+                           VerticalAlignment="Center"
+                           Text="{Binding RecipeName, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                           TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+
+            <!-- === The name and the saving === -->
+            <StackPanel DockPanel.Dock="Top" Margin="12,0,12,10" Spacing="6">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left"
+                               Text="{resx:Localize Recipe_nameLabel}"
+                               VerticalAlignment="Center"
+                               Margin="0,0,8,0"/>
+                    <TextBox x:Name="nameTextBox"
+                             MaxLength="60"
+                             PlaceholderText="{resx:Localize Recipe_nameExample}"
+                             Text="{Binding Name, Mode=TwoWay}">
+                        <TextBox.KeyBindings>
+                            <KeyBinding Gesture="Enter" Command="{Binding SaveCommand}"/>
+                        </TextBox.KeyBindings>
+                    </TextBox>
+                </DockPanel>
+                <WrapPanel ItemSpacing="8" LineSpacing="4">
+                    <Button x:Name="saveButton"
+                            Classes="Small"
+                            Content="{Binding SaveName, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                            Command="{Binding SaveCommand}"/>
+                    <Button x:Name="renameButton"
+                            Classes="Small"
+                            Content="{resx:Localize Recipe_renameButton}"
+                            IsVisible="{Binding CanRename}"
+                            Command="{Binding RenameCommand}"/>
+                    <Button x:Name="revertButton"
+                            Classes="Small"
+                            Content="{resx:Localize Recipe_revertButton}"
+                            IsVisible="{Binding HasRevertButton}"
+                            Command="{Binding RevertCommand}"/>
+                    <Button x:Name="restoreButton"
+                            Classes="Small"
+                            Content="{Binding RestoreName, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                            IsVisible="{Binding IsPreset}"
+                            Command="{Binding DeleteCommand}"/>
+                </WrapPanel>
+            </StackPanel>
+
+            <!-- === The bottom row === -->
+            <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource DarkGreyBorder}" BorderThickness="0,1,0,0" Padding="12,8">
+                <StackPanel Spacing="8">
+                    <TextBlock x:Name="effectsLabel"
+                               Text="{Binding Effects, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                               TextWrapping="Wrap"/>
+                    <CheckBox x:Name="confirmationCheckBox"
+                              Content="{resx:Localize Recipe_askConfirmation}"
+                              IsChecked="{Binding AsksConfirmation, Mode=TwoWay}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- === The steps and the choices of the open one === -->
+            <Border BorderBrush="{DynamicResource DarkGreyBorder}" BorderThickness="0,1,0,0">
+                <Grid ColumnDefinitions="178,*">
+                    <ListBox x:Name="stepList"
+                             Grid.Column="0"
+                             BorderThickness="0,0,1,0"
+                             CornerRadius="0"
+                             SelectionMode="AlwaysSelected"
+                             ItemsSource="{Binding Steps}"
+                             SelectedItem="{Binding SelectedStep, Mode=TwoWay}">
+                        <ListBox.Resources>
+                            <Thickness x:Key="ListBoxItemDefaultPadding">8,2</Thickness>
+                        </ListBox.Resources>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RecipeStepViewModel">
+                                <Grid ColumnDefinitions="18,8,*,Auto"
+                                      ToolTip.Tip="{Binding Summary, Converter={x:Static resx:LocalizedTextConverter.Instance}}">
+                                    <Panel Width="18" Height="18" VerticalAlignment="Top"
+                                           ToolTip.Tip="{Binding StateName, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                           Background="Transparent">
+                                        <Panel IsVisible="{Binding IsDecided}">
+                                            <Path Classes="state" Data="M 5.5,8 V 5.8 A 3.5,3.5 0 0 1 12.5,5.8 V 8"/>
+                                            <Rectangle Width="10.4" Height="7.2" RadiusX="1.4" RadiusY="1.4" Margin="3.8,8,0,0"
+                                                       HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                       Fill="{DynamicResource SemiColorText2}"/>
+                                        </Panel>
+                                        <Panel IsVisible="{Binding IsAsked}">
+                                            <Ellipse Width="16" Height="16" Stroke="{DynamicResource SemiColorPrimary}" StrokeThickness="2"/>
+                                            <Path Data="M 7,7.3 A 2,2 0 1 1 9.9,9.1 C 9.2,9.5 9,9.8 9,10.4" Stroke="{DynamicResource SemiColorPrimary}" StrokeThickness="1.6"/>
+                                            <Ellipse Width="2" Height="2" Margin="8,11.6,0,0"
+                                                     HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                     Fill="{DynamicResource SemiColorPrimary}"/>
+                                        </Panel>
+                                        <Path Classes="state" Data="M 4,4 V 9 H 13 M 10,6 L 13,9 L 10,12" IsVisible="{Binding IsFollowing}"/>
+                                        <Path Classes="state" Data="M 5,9 H 13" IsVisible="{Binding !IsConcerned}"/>
+                                    </Panel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Classes="heading" Text="{Binding Title, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+                                        <TextBlock Text="{Binding Summary, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                                   FontSize="12"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                    <Ellipse Grid.Column="3"
+                                             Width="8" Height="8"
+                                             VerticalAlignment="Top" Margin="4,5,0,0"
+                                             Fill="{DynamicResource SemiColorPrimary}"
+                                             IsVisible="{Binding HasMoved}"
+                                             ToolTip.Tip="{resx:Localize PrintAndExport_unseenChange}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <ScrollViewer x:Name="stepScrollViewer" Grid.Column="1" Padding="12,10">
+                        <StackPanel Spacing="10">
+                            <TextBlock x:Name="stepNote"
+                                       Text="{Binding SelectedStep.Note, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                       TextWrapping="Wrap"
+                                       IsVisible="{Binding SelectedStep.Note, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+
+                            <ContentControl x:Name="stepContent"
+                                            Content="{Binding SelectedStep}"
+                                            IsVisible="{Binding SelectedStep.IsConcerned}">
+                                <ContentControl.DataTemplates>
+
+                                    <DataTemplate x:DataType="vm:RecipeContentStepViewModel">
+                                        <views:RecipeContentStepView/>
+                                    </DataTemplate>
+
+                                    <DataTemplate x:DataType="vm:RecipeMapColorsStepViewModel">
+                                        <StackPanel>
+                                            <ItemsControl ItemsSource="{Binding Options}" ItemTemplate="{StaticResource OptionTemplate}"/>
+                                            <StackPanel Spacing="6" Margin="0,4,0,0" IsVisible="{Binding UsesIdentification}">
+                                                <TextBlock Text="{Binding MapColorCounts, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                                           TextWrapping="Wrap"/>
+                                                <Button Classes="Small"
+                                                        HorizontalAlignment="Left"
+                                                        Content="{resx:Localize Recipe_identifyMapColorsButton}"
+                                                        Command="{Binding IdentifyMapColorsCommand}"/>
+                                            </StackPanel>
+                                            <StackPanel Spacing="6" Margin="0,12,0,0" IsVisible="{Binding HasIofColors}">
+                                                <TextBlock Classes="heading" Text="{resx:Localize Recipe_shadesLabel}"/>
+                                                <ItemsControl ItemsSource="{Binding ShadeTables}" ItemTemplate="{StaticResource ShadeTableTemplate}"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </DataTemplate>
+
+                                    <DataTemplate x:DataType="vm:RecipeOptionsStepViewModel">
+                                        <StackPanel>
+                                            <ItemsControl ItemsSource="{Binding Options}" ItemTemplate="{StaticResource OptionTemplate}"/>
+                                            <TextBlock Text="{Binding Remark, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                                       TextWrapping="Wrap"
+                                                       IsVisible="{Binding Remark, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+
+                                    <DataTemplate x:DataType="vm:RecipeDepthReductionStepViewModel">
+                                        <StackPanel Spacing="8">
+                                            <ItemsControl ItemsSource="{Binding Methods}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:TextReference">
+                                                        <TextBlock Text="{Binding Converter={x:Static resx:LocalizedTextConverter.Instance}}" TextWrapping="Wrap"/>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <Button Classes="Small"
+                                                    HorizontalAlignment="Left"
+                                                    Content="{resx:Localize Recipe_methodsButton}"
+                                                    Command="{Binding EditMethodsCommand}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+
+                                    <!-- The tabs of the print and export dialog that have choices on the route, one below the other -->
+                                    <DataTemplate x:DataType="vm:RecipeTabsStepViewModel">
+                                        <ItemsControl ItemsSource="{Binding Tabs}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:PrintAndExportTabViewModel">
+                                                    <ContentControl Content="{Binding}" Margin="0,0,0,10" IsVisible="{Binding HasChoices}"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </DataTemplate>
+
+                                </ContentControl.DataTemplates>
+                            </ContentControl>
+
+                            <!-- Whether the application asks the step. Single courses belong to an event, so they are always asked. -->
+                            <Border BorderBrush="{DynamicResource SemiGrey2}" BorderThickness="0,1,0,0" Padding="0,8,0,0"
+                                    IsVisible="{Binding SelectedStep.IsConcerned}">
+                                <StackPanel>
+                                    <CheckBox x:Name="askEachTimeCheckBox"
+                                              Content="{resx:Localize Recipe_askEachTime}"
+                                              IsEnabled="{Binding SelectedStep.CanDecide}"
+                                              IsChecked="{Binding SelectedStep.AsksEachTime, Mode=TwoWay}"/>
+                                    <TextBlock Classes="small" Margin="24,0,0,0"
+                                               Text="{resx:Localize Recipe_coursesAreAsked}"
+                                               IsVisible="{Binding !SelectedStep.CanDecide}"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </DockPanel>
+    </Border>
+
+</UserControl>

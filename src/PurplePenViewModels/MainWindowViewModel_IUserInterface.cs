@@ -18,6 +18,7 @@ namespace PurplePen.ViewModels
             DescriptionViewerViewModel.SymbolDB = symbolDB;
             DescriptionViewerViewModel.Controller = controller;
             CoursePartBannerViewModel.Controller = controller;
+            InitializeRecipes();
         }
 
         public void QueueIdleEvent()

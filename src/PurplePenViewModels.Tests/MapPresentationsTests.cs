@@ -13,7 +13,7 @@ using PurplePen.MapModel;
 namespace PurplePenViewModels.Tests
 {
     /// <summary>
-    /// Tests that the presentations survive the file of the user settings, each by itself, with the one that the user selected.
+    /// Tests that the presentations survive the file of the user settings, each by itself.
     /// </summary>
     [TestFixture]
     public class MapPresentationsTests
@@ -33,30 +33,6 @@ namespace PurplePenViewModels.Tests
                 { new IofColorUse(IofColor.FromName("Yellow 50% + Green 20%"), InkUse.Areas), ThresholdMethod.AmScreen("Coarse", 75, 45, SpotFunction.Euclidean) },
             })
         };
-
-        /// <summary>The first start shows the display, and the next start the presentation that the user selected last.</summary>
-        [Test]
-        public void SelectedPresentationSurvivesARestart()
-        {
-            MapPresentations presentations = MapPresentations.ReadFrom(new UserSettings());
-            Assert.That(presentations.All.Select(presentation => presentation.Key), Is.EqualTo(keysOfTheApplication));
-            Assert.That(presentations.Selected, Is.SameAs(MapPresentation.Display));
-
-            presentations.Selected = MapPresentation.PlatePrinting;
-            Assert.That(Restart(presentations).Selected, Is.EqualTo(MapPresentation.PlatePrinting));
-
-            presentations.Save(eveningMap);
-            presentations.Selected = eveningMap;
-            presentations = Restart(presentations);
-            Assert.That(presentations.Selected, Is.EqualTo(eveningMap));
-
-            presentations.Delete(eveningMap);
-            Assert.That(presentations.Selected, Is.EqualTo(MapPresentation.Display), "the presentation that the user selected is deleted");
-
-            presentations.Selected = MapPresentation.PlatePrinting;
-            presentations.Selected = eveningMap;
-            Assert.That(presentations.Selected, Is.EqualTo(MapPresentation.PlatePrinting), "there is no longer such a presentation");
-        }
 
         /// <summary>
         /// The user adds a presentation and changes one of the application. Both survive a restart, and the one of the application can be
@@ -124,8 +100,8 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// A presentation that has choices of the pages, which an earlier version saved in it, is read without them. One of the application that
-        /// there is no longer does not show, and the display takes its place in the map view.
+        /// A presentation that has choices of the pages, which an earlier version saved in it, is read without them. There is no longer one of the
+        /// application that an earlier version had.
         /// </summary>
         [Test]
         public void PresentationOfAnEarlierVersionIsReadWithoutTheChoicesOfThePages()
@@ -134,13 +110,11 @@ namespace PurplePenViewModels.Tests
             UserSettings settings = new UserSettings {
                 MapPresentations = new JsonArray(JsonNode.Parse("{ \"Name\": \"Evening map\", \"Colorants\": \"cmyk\", \"HasBaseMap\": false, " + pages + " }"),
                                                  JsonNode.Parse("{ \"Id\": \"published-pdf\", \"Colorants\": \"cmyk\", " + pages + " }")),
-                SelectedMapPresentation = "application:published-pdf",
             };
             MapPresentations presentations = MapPresentations.ReadFrom(settings);
 
             Assert.That(presentations.All.Select(presentation => presentation.Key), Is.EqualTo(keysOfTheApplication.Append("user:Evening map")));
             Assert.That(presentations.All.Last(), Is.EqualTo(eveningMap));
-            Assert.That(presentations.Selected, Is.EqualTo(MapPresentation.Display));
         }
 
         // The presentations after a restart, which reads the user settings from their file.

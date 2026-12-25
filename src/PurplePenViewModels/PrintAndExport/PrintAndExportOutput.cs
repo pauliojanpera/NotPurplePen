@@ -19,10 +19,12 @@ namespace PurplePen.ViewModels
         /// <param name="presentation">The presentation, which a route that does not draw one leaves out.</param>
         /// <param name="contentSettings">The choices of the content.</param>
         /// <param name="settings">The settings of the route.</param>
-        public PrintAndExportOutput(PrintRoute route, MapPresentation? presentation, ContentSettings contentSettings, RouteSettings settings)
+        /// <param name="nameOfLook">The name of the recipe or of the view whose look the presentation is, or null for a presentation that has its own name.</param>
+        public PrintAndExportOutput(PrintRoute route, MapPresentation? presentation, ContentSettings contentSettings, RouteSettings settings, TextReference? nameOfLook = null)
         {
             Route = route;
             Presentation = route.Template.DrawsPresentation ? presentation : null;
+            PresentationName = (Presentation != null) ? nameOfLook ?? NamePresentation(Presentation) : null;
             ContentSettings = contentSettings;
             Settings = settings;
         }
@@ -32,6 +34,15 @@ namespace PurplePen.ViewModels
 
         /// <summary>The presentation, or null on a route that does not draw one.</summary>
         public MapPresentation? Presentation { get; }
+
+        /// <summary>The name of the presentation, or null on a route that does not draw one.</summary>
+        public TextReference? PresentationName { get; }
+
+        // Names a presentation: with a text of the view for one of the application, and with its own name for one of the user.
+        private static TextReference NamePresentation(MapPresentation presentation)
+        {
+            return (presentation.Id != null) ? new TextReference("Presentation_" + presentation.Id) : TextReference.Literal(presentation.Name);
+        }
 
         /// <summary>The choices of the content. The outputs that no preset has share them.</summary>
         public ContentSettings ContentSettings { get; }

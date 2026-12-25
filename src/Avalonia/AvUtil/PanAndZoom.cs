@@ -51,6 +51,9 @@ namespace AvUtil
         // everywhere the available drawing space is needed (transform, render, hit testing).
         private Size drawingAreaSize = new Size(0, 0);
 
+        // Does the drawing stay in its place on the display at the next change of the size (KeepPlaceAtNextResize)?
+        private bool keepsPlaceAtNextResize = false;
+
         // Defines what part of the map we are viewing.
         private Point centerPoint = new Point(0, 0);			// center point in world coordinates.
         private float zoom = 1.0F;							    // zoom, 1.0 == approx real world size.
@@ -353,11 +356,24 @@ namespace AvUtil
 
             Size newDrawingAreaSize = new Size(drawWidth, drawHeight);
             if (newDrawingAreaSize != drawingAreaSize) {
+                if (keepsPlaceAtNextResize) {
+                    double scale = ScaleFactor;
+                    centerPoint = new Point(centerPoint.X + (newDrawingAreaSize.Width - drawingAreaSize.Width) / 2 / scale,
+                                            centerPoint.Y - (newDrawingAreaSize.Height - drawingAreaSize.Height) / 2 / scale);
+                    keepsPlaceAtNextResize = false;
+                }
                 drawingAreaSize = newDrawingAreaSize;
                 ViewportHasChanged();
             }
 
             return finalSize;
+        }
+
+        // Keep the drawing in its place on the display at the next change of the size, which moves the right or the bottom edge of the
+        // control. At the other changes, the center of the drawing area stays.
+        public void KeepPlaceAtNextResize()
+        {
+            keepsPlaceAtNextResize = true;
         }
 
         // The size of the area available for drawing: the control size minus any visible scroll bars.
