@@ -81,6 +81,35 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
+        /// The page has the dots of the target device of the recipe, also after the user has changed the device in the settings window. When the user
+        /// removes the device, the page has the dots of the default one.
+        /// </summary>
+        [Test]
+        public async Task PageFollowsTheTargetDevice()
+        {
+            OpenCourse("Course 2");
+            RequestPreviewTests.SetSmallPage(openEvent, openEvent.FindCourse("Course 2"));
+            DeviceProfiles.Write(new DeviceProfile("Kirjuri", 300, 300, Colorant.ProcessColorants));
+            ShowPageOf(Recipe.ScreenedLaserPrintingId);
+            using SKBitmap ofDefaultDevice = DrawThePage();
+
+            Panel.DestinationTab.TargetDevice.Device = Panel.DestinationTab.TargetDevice.Devices[1];
+            Window.UpdateStateOnIdle();
+            using SKBitmap ofDevice = DrawThePage();
+            Assert.That(IsTheSame(ofDevice, ofDefaultDevice), Is.False);
+
+            await openEvent.EditDevicesAsync(section => section.SelectedDevice!.Resolution = new DeviceResolution(600, 600));
+            Window.UpdateStateOnIdle();
+            using SKBitmap ofChangedDevice = DrawThePage();
+            Assert.That(IsTheSame(ofChangedDevice, ofDevice) || IsTheSame(ofChangedDevice, ofDefaultDevice), Is.False);
+
+            await openEvent.EditDevicesAsync(section => section.RemoveDeviceCommand.Execute(null));
+            Window.UpdateStateOnIdle();
+            using SKBitmap withoutDevice = DrawThePage();
+            Assert.That(IsTheSame(withoutDevice, ofDefaultDevice), Is.True);
+        }
+
+        /// <summary>
         /// The page stays the same object while nothing changes that it shows, so it is not drawn again. The page follows its sources also while the
         /// map shows, from the time when the page shows again.
         /// </summary>

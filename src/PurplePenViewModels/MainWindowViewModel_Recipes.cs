@@ -96,7 +96,7 @@ namespace PurplePen.ViewModels
         {
             printAndExportRunner = new PrintAndExportRunner(controller, symbolDB, Services.DocumentPrinting);
             RecipePanel = new RecipePanelViewModel(controller, Services.DocumentPrinting, printAndExportRunner, Recipes.ReadFrom(UserSettings.Current), FindEventChoices) {
-                ConfirmMapAsync = () => CheckForNonRenderableObjects(false, true), IdentifyMapColorsAsync = IdentifyMapColors,
+                ConfirmMapAsync = () => CheckForNonRenderableObjects(false, true), IdentifyMapColorsAsync = IdentifyMapColors, EditDevicesAsync = ShowSettingsDialog,
             };
             RecipePanel.PropertyChanged += RecipePanel_PropertyChanged;
             RecipeSelection.Changed += ShowRecipe;
@@ -122,7 +122,7 @@ namespace PurplePen.ViewModels
             languageOfRecipeNames = null;
 
             LookDescription = RecipeNames.DescribeLook(RecipeSelection.Look).ToArray();
-            if (controller != null && controller.Presentation != RecipeSelection.Look)
+            if (controller != null && (controller.Presentation != RecipeSelection.Look || controller.MapDisplay.Drawing.ScreenedView?.TargetDevice.Equals(RecipeSelection.TargetDevice) == false))
                 ShowPresentation(RecipeSelection.Look);
         }
 
@@ -224,10 +224,10 @@ namespace PurplePen.ViewModels
             RecipePanel.MapColors = mapColors;
         }
 
-        // Show a presentation in the map view. The view of one whose dots NotPurplePen makes is that of the target device of the user settings.
+        // Show a presentation in the map view. The view of one whose dots NotPurplePen makes is that of the target device of the recipe.
         private void ShowPresentation(MapPresentation presentation)
         {
-            controller?.ShowPresentation(presentation, DeviceProfiles.ReadTargetDevice());
+            controller?.ShowPresentation(presentation, RecipeSelection.TargetDevice);
             UpdateMapColors();
         }
 

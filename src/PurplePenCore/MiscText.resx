@@ -739,6 +739,9 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
   <data name="NotPurplePenRasterizesOnlyCmyk" xml:space="preserve">
     <value>NotPurplePen makes the dots of CMYK only.</value>
   </data>
+  <data name="TargetDeviceIsMissing" xml:space="preserve">
+    <value>There is no target device {0}.</value>
+  </data>
   <data name="DestinationDoesNotTakeContent" xml:space="preserve">
     <value>The destination does not take this content.</value>
   </data>

@@ -20,8 +20,11 @@ namespace PurplePen
         public const string ProcessTonesId = "process-tones";
         public const string ScreenedLaserPrintingId = "screened-laser-printing";
 
-        // The settings of the routes that are choices of the page. The others belong to the job and the files.
-        private static readonly string[] settingsOfPage = { nameof(RouteSettings.Paper), nameof(RouteSettings.CropsLargePrintArea), nameof(RouteSettings.TurnsWidePage) };
+        // The steps of the settings of the routes. The other settings belong to the job and the files.
+        private static readonly Dictionary<string, RecipeStep> stepsOfSettings = new Dictionary<string, RecipeStep> {
+            { nameof(RouteSettings.Paper), RecipeStep.Page }, { nameof(RouteSettings.CropsLargePrintArea), RecipeStep.Page }, { nameof(RouteSettings.TurnsWidePage), RecipeStep.Page },
+            { nameof(RouteSettings.TargetDevice), RecipeStep.Destination },
+        };
 
         private readonly ContentSettings contentSettings = new ContentSettings();
         private readonly RouteSettings routeSettings = new RouteSettings();
@@ -187,6 +190,7 @@ namespace PurplePen
                 case RecipeStep.DepthReduction:
                     return changed with { DepthReductionMethods = other.DepthReductionMethods };
                 case RecipeStep.Page:
+                case RecipeStep.Destination:
                 case RecipeStep.JobAndFiles:
                     RouteSettings settings = RouteSettings;
                     foreach (PropertyInfo setting in FindSettings(step))
@@ -206,10 +210,10 @@ namespace PurplePen
         }
 
         // The settings of the routes that belong to a step.
-        // step: Page or JobAndFiles.
+        // step: Page, Destination or JobAndFiles.
         internal static IEnumerable<PropertyInfo> FindSettings(RecipeStep step)
         {
-            return typeof(RouteSettings).GetProperties().Where(setting => settingsOfPage.Contains(setting.Name) == (step == RecipeStep.Page));
+            return typeof(RouteSettings).GetProperties().Where(setting => stepsOfSettings.GetValueOrDefault(setting.Name, RecipeStep.JobAndFiles) == step);
         }
 
         // ===== The request =====

@@ -9078,6 +9078,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Devices....
+        /// </summary>
+        public static string PrintAndExport_editDevices {
+            get {
+                return ResourceManager.GetString("PrintAndExport_editDevices", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to NotPurplePen draws the pages.
         /// </summary>
         public static string PrintAndExport_effect_ApplicationDraws {
@@ -9551,6 +9560,15 @@ namespace AvPurplePen {
         public static string PrintAndExport_subfolderLabel {
             get {
                 return ResourceManager.GetString("PrintAndExport_subfolderLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Target device:.
+        /// </summary>
+        public static string PrintAndExport_targetDevice {
+            get {
+                return ResourceManager.GetString("PrintAndExport_targetDevice", resourceCulture);
             }
         }
         
@@ -13263,7 +13281,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The printer whose bits the view shows in Screened Laser Printing:.
+        ///   Looks up a localized string similar to The printers for which NotPurplePen can make the dots. Select the printer of a recipe in its step Destination..
         /// </summary>
         public static string TargetDeviceSettings_deviceLabel_Text {
             get {

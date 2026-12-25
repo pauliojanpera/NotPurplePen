@@ -1,8 +1,9 @@
 // TargetDeviceSettingsViewModelTests.cs
 //
 // Tests the section Target Device of the settings window: the devices that it shows, and what OK writes into the files of
-// the device profiles and into the user settings.
+// the device profiles.
 
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
@@ -41,23 +42,23 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The section shows the default device first and then those of the user by name, with the target device selected. Each
-        /// device can have the resolution that a device profile has.
+        /// The section has the default device first and then those of the user by name. It shows the first device of the user, or the default
+        /// device when the user has none. Each device can have the resolution that a device profile has.
         /// </summary>
         [Test]
-        public void SectionShowsTheDevicesAndTheTargetDevice()
+        public void SectionShowsTheDevices()
         {
-            Assert.That(CreateSection().SelectedDevice?.Name, Is.EqualTo(DeviceProfile.Default.Name), "no target device in the settings");
-
-            UserSettings.Current.TargetDeviceProfile = "first printer.json";
             TargetDeviceSettingsViewModel section = CreateSection();
             Assert.That(section.Devices.Select(device => device.Name), Is.EqualTo(new[] { DeviceProfile.Default.Name, "Kirjuri", "Office" }));
-            Assert.That(section.SelectedDevice, Is.SameAs(section.Devices[2]));
-            Assert.That(section.SelectedDevice!.Resolution, Is.EqualTo(new DeviceResolution(720, 360)));
+            Assert.That(section.SelectedDevice, Is.SameAs(section.Devices[1]));
+            Assert.That(section.Devices[2].Resolution, Is.EqualTo(new DeviceResolution(720, 360)));
             Assert.That(section.Resolutions, Does.Contain(new DeviceResolution(720, 360)).And.Contain(new DeviceResolution(1200, 600)));
 
-            UserSettings.Current.TargetDeviceProfile = "removed.json";
-            Assert.That(CreateSection().SelectedDevice?.Name, Is.EqualTo(DeviceProfile.Default.Name), "a file that does not exist");
+            foreach (string fileName in DeviceProfiles.ReadAll().Keys)
+                DeviceProfiles.Delete(fileName);
+            section = CreateSection();
+            Assert.That(section.SelectedDevice, Is.SameAs(section.Devices.Single()));
+            Assert.That(section.SelectedDevice!.Name, Is.EqualTo(DeviceProfile.Default.Name));
         }
 
         /// <summary>The user cannot edit or remove the default device, and it gets no file.</summary>
@@ -65,23 +66,22 @@ namespace PurplePenViewModels.Tests
         public void DefaultDeviceHasNoFile()
         {
             TargetDeviceSettingsViewModel section = CreateSection();
-            Assert.That(section.SelectedDevice!.IsEditable, Is.False);
+            section.SelectedDevice = section.Devices[0];
+            Assert.That(section.SelectedDevice.IsEditable, Is.False);
             Assert.That(section.RemoveDeviceCommand.CanExecute(null), Is.False);
 
             section.WriteTo(UserSettings.Current);
-            Assert.That(UserSettings.Current.TargetDeviceProfile, Is.Null);
             Assert.That(DeviceProfiles.ReadAll().Keys, Is.EquivalentTo(new[] { "first printer.json", "Kirjuri.json" }));
         }
 
         /// <summary>
-        /// A device that the user adds starts with the resolution and the colorants of the selected one, and becomes the target
-        /// device. OK writes its device profile into a file of its own.
+        /// A device that the user adds starts with the resolution and the colorants of the one that shows. OK writes its device profile into a
+        /// file of its own.
         /// </summary>
         [Test]
-        public void AddedDeviceIsTheTargetDevice()
+        public void AddedDeviceGetsAFile()
         {
             TargetDeviceSettingsViewModel section = CreateSection();
-            section.SelectedDevice = section.Devices[1];
             section.AddDeviceCommand.Execute(null);
             Assert.That(section.SelectedDevice, Is.SameAs(section.Devices[3]));
             Assert.That(section.SelectedDevice!.ToProfile(), Is.EqualTo(new DeviceProfile(MiscText.NewDevice, 600, 600, new[] { Colorant.Black })));
@@ -90,8 +90,7 @@ namespace PurplePenViewModels.Tests
             section.SelectedDevice.Resolution = new DeviceResolution(2400, 600);
             Assert.That(DeviceProfiles.ReadAll(), Has.Count.EqualTo(2), "before OK");
             section.WriteTo(UserSettings.Current);
-            Assert.That(UserSettings.Current.TargetDeviceProfile, Is.EqualTo("Laser.json"));
-            Assert.That(DeviceProfiles.ReadTargetDevice(), Is.EqualTo(new DeviceProfile("Laser", 2400, 600, new[] { Colorant.Black })));
+            Assert.That(DeviceProfiles.Find("Laser.json"), Is.EqualTo(new DeviceProfile("Laser", 2400, 600, new[] { Colorant.Black })));
             Assert.That(DeviceProfiles.ReadAll(), Has.Count.EqualTo(3));
         }
 
@@ -107,18 +106,15 @@ namespace PurplePenViewModels.Tests
             string otherContent = File.ReadAllText(otherFile);
 
             TargetDeviceSettingsViewModel section = CreateSection();
-            section.SelectedDevice = section.Devices[1];
-            section.SelectedDevice.Name = "";
+            section.SelectedDevice!.Name = "";
             section.SelectedDevice.Resolution = new DeviceResolution(1200, 1200);
             section.WriteTo(UserSettings.Current);
-            Assert.That(UserSettings.Current.TargetDeviceProfile, Is.EqualTo("Kirjuri.json"));
-            Assert.That(DeviceProfiles.ReadTargetDevice(), Is.EqualTo(new DeviceProfile("Kirjuri", 1200, 1200, new[] { Colorant.Black })));
+            Assert.That(DeviceProfiles.Find("Kirjuri.json"), Is.EqualTo(new DeviceProfile("Kirjuri", 1200, 1200, new[] { Colorant.Black })));
 
             section = CreateSection();
             section.SelectedDevice!.Name = "Map printer";
             section.WriteTo(UserSettings.Current);
-            Assert.That(UserSettings.Current.TargetDeviceProfile, Is.EqualTo("Kirjuri.json"));
-            Assert.That(DeviceProfiles.ReadTargetDevice(), Is.EqualTo(new DeviceProfile("Map printer", 1200, 1200, new[] { Colorant.Black })));
+            Assert.That(DeviceProfiles.Find("Kirjuri.json"), Is.EqualTo(new DeviceProfile("Map printer", 1200, 1200, new[] { Colorant.Black })));
             Assert.That(File.ReadAllText(otherFile), Is.EqualTo(otherContent));
         }
 
@@ -126,16 +122,15 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void RemovedDeviceLosesItsFile()
         {
-            UserSettings.Current.TargetDeviceProfile = "first printer.json";
             TargetDeviceSettingsViewModel section = CreateSection();
+            section.SelectedDevice = section.Devices[2];
             section.RemoveDeviceCommand.Execute(null);
             Assert.That(section.Devices, Has.Count.EqualTo(2));
             Assert.That(section.SelectedDevice, Is.SameAs(section.Devices[1]));
             Assert.That(DeviceProfiles.ReadAll(), Has.Count.EqualTo(2), "before OK");
 
             section.WriteTo(UserSettings.Current);
-            Assert.That(DeviceProfiles.ReadAll().Keys, Is.EqualTo(new[] { "Kirjuri.json" }));
-            Assert.That(DeviceProfiles.ReadTargetDevice(), Is.EqualTo(kirjuri));
+            Assert.That(DeviceProfiles.ReadAll(), Is.EquivalentTo(new Dictionary<string, DeviceProfile> { { "Kirjuri.json", kirjuri } }));
         }
 
         // Create the section as the settings window does.
