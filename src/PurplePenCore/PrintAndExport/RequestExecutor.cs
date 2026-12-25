@@ -89,23 +89,13 @@ namespace PurplePen
         {
             List<PreviewPage> pages = new List<PreviewPage>();
             CoursePageLayout pageLayout = new CoursePageLayout(EventDB, SymbolDB, Controller, CourseAppearance, PageChoices);
+            MapDisplay mapDisplay = Controller.MapDisplay.CloneForOutput(Presentation, target);
             foreach (CourseDesignator designator in EnumerateCourses()) {
-                MapDisplay mapDisplay = CreateMapDisplay(designator, target);
+                MapDisplay mapDisplayOfCourse = CourseOutputPages.CloneWithCourse(EventDB, SymbolDB, mapDisplay, CourseAppearance, designator);
                 foreach (CoursePage page in pageLayout.LayoutPages(new[] { designator }))
-                    pages.Add(new MapPreviewPage(pages.Count + 1, page.PrintedSize, designator, mapDisplay, page.PrintedRectangle, page.CreateMapToPageTransform()));
+                    pages.Add(new MapPreviewPage(pages.Count + 1, page.PrintedSize, designator, mapDisplayOfCourse, page.PrintedRectangle, page.CreateMapToPageTransform()));
             }
             return new RequestPreview(pages, ColorConverter);
-        }
-
-        // Create a map display that draws the map and a course in the presentation of the request.
-        // designator: the course, or the part of it.
-        // target: what the map display draws into.
-        private MapDisplay CreateMapDisplay(CourseDesignator designator, DrawingTarget target)
-        {
-            MapDisplay mapDisplay = Controller.MapDisplay.CloneForOutput(Presentation, target);
-            mapDisplay.SetCourse(CourseOutputPages.CreateCourseLayout(EventDB, SymbolDB, mapDisplay, CourseAppearance, designator, Presentation.HasControlDescriptions));
-            mapDisplay.SetPrintArea(null);
-            return mapDisplay;
         }
 
         // Print the content, or write its files.

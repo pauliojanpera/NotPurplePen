@@ -1,3 +1,4 @@
+using System;
 using System.Drawing;
 using System.Threading;
 
@@ -7,12 +8,12 @@ using Matrix = PurplePen.Graphics2D.Matrix;
 namespace PurplePen
 {
     // A page with the map and a course, which it draws when a view asks for it.
-    internal sealed class MapPreviewPage : PreviewPage
+    internal class MapPreviewPage : PreviewPage
     {
-        private readonly MapDisplay mapDisplay;
         private readonly RectangleF printedRectangle;
         private readonly Matrix mapToPage, pageToMap;
 
+        // Make a page on paper.
         // pageNumber, paperSize, courseDesignator: as every page has them.
         // mapDisplay: a map display that has the course and does not change.
         // printedRectangle: the rectangle of the page that has the map.
@@ -20,24 +21,64 @@ namespace PurplePen
         public MapPreviewPage(int pageNumber, PrintingPaperSize paperSize, CourseDesignator courseDesignator, MapDisplay mapDisplay, RectangleF printedRectangle, Matrix mapToPage)
             : base(pageNumber, paperSize, courseDesignator)
         {
-            this.mapDisplay = mapDisplay;
+            MapDisplay = mapDisplay;
             this.printedRectangle = printedRectangle;
             this.mapToPage = mapToPage;
             pageToMap = mapToPage.Clone();
             pageToMap.Invert();
         }
 
+        // Make a page that is an image, whose pixels fill the page.
+        // pageNumber, courseDesignator, mapDisplay: as of a page on paper.
+        // size: the size of the image, in pixels.
+        // pixelsPerInch: the pixels of the image to an inch, across and down.
+        // mapToPixels: takes the map to the pixels of the image.
+        public MapPreviewPage(int pageNumber, CourseDesignator courseDesignator, MapDisplay mapDisplay, Size size, SizeF pixelsPerInch, Matrix mapToPixels)
+            : this(pageNumber, new PrintingPaperSize(size.Width * 100 / pixelsPerInch.Width, size.Height * 100 / pixelsPerInch.Height), courseDesignator, mapDisplay,
+                   new RectangleF(0, 0, size.Width * 100 / pixelsPerInch.Width, size.Height * 100 / pixelsPerInch.Height), CreateMapToPage(mapToPixels, pixelsPerInch))
+        {
+        }
+
+        private static Matrix CreateMapToPage(Matrix mapToPixels, SizeF pixelsPerInch)
+        {
+            Matrix mapToPage = mapToPixels.Clone();
+            mapToPage.Scale(100 / pixelsPerInch.Width, 100 / pixelsPerInch.Height, MatrixOrder.Append);
+            return mapToPage;
+        }
+
+        protected MapDisplay MapDisplay { get; }
+
         public override void Draw(IGraphicsTarget target, RectangleF area, float pixelSize, CancellationToken cancellationToken)
         {
-            RectangleF drawnArea = RectangleF.Intersect(area, printedRectangle);
-            if (drawnArea.IsEmpty)
+            RectangleF printedArea = RectangleF.Intersect(area, printedRectangle);
+            if (printedArea.IsEmpty)
                 return;
 
+            // The map display draws whole pixels of the view.
+            RectangleF drawnArea = GetRectangle(FindPixels(printedArea, area.Location, pixelSize), area.Location, pixelSize);
             target.PushClip(printedRectangle);
             target.PushTransform(mapToPage);
-            mapDisplay.Draw(target, Geometry.TransformRectangle(pageToMap, drawnArea), Geometry.TransformDistance(pixelSize, pageToMap), cancellationToken.ThrowIfCancellationRequested);
+            MapDisplay.Draw(target, Geometry.TransformRectangle(pageToMap, drawnArea), Geometry.TransformDistance(pixelSize, pageToMap), cancellationToken.ThrowIfCancellationRequested);
             target.PopTransform();
             target.PopClip();
+        }
+
+        // Find the pixels that a rectangle of the page touches.
+        // rectangle: the rectangle.
+        // origin: the corner of the first pixel.
+        // pixelSize: the size of a pixel.
+        protected static Rectangle FindPixels(RectangleF rectangle, PointF origin, float pixelSize)
+        {
+            return Rectangle.FromLTRB((int)Math.Floor((rectangle.Left - origin.X) / pixelSize), (int)Math.Floor((rectangle.Top - origin.Y) / pixelSize),
+                                      (int)Math.Ceiling((rectangle.Right - origin.X) / pixelSize), (int)Math.Ceiling((rectangle.Bottom - origin.Y) / pixelSize));
+        }
+
+        // The rectangle of the page that pixels cover.
+        // pixels: the pixels.
+        // origin, pixelSize: as they find the pixels.
+        protected static RectangleF GetRectangle(Rectangle pixels, PointF origin, float pixelSize)
+        {
+            return new RectangleF(origin.X + pixels.Left * pixelSize, origin.Y + pixels.Top * pixelSize, pixels.Width * pixelSize, pixels.Height * pixelSize);
         }
     }
 }

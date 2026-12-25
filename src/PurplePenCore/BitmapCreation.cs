@@ -88,6 +88,37 @@ namespace PurplePen
             }
         }
 
+        // Create the pages of a preview, one for each file.
+        internal List<PreviewPage> CreatePreviewPages()
+        {
+            List<PreviewPage> pages = new List<PreviewPage>();
+            foreach (CourseDesignator courseDesignator in GetFilesToCreate().Select(file => file.Second)) {
+                ExportBitmap exportBitmap = new ExportBitmap(CourseOutputPages.CloneWithCourse(eventDB, symbolDB, mapDisplay, appearance, courseDesignator));
+                RectangleF mapRectangle = GetPage(courseDesignator, out float scaleRatio, out bool isTurned);
+                pages.Add(IsSeparatedTiff ? exportBitmap.CreatePreviewPageOfTiff(pages.Count + 1, courseDesignator, mapRectangle, bitmapCreationSettings.TargetDevice, scaleRatio, isTurned)
+                                          : exportBitmap.CreatePreviewPage(pages.Count + 1, courseDesignator, mapRectangle, bitmapCreationSettings.Dpi, scaleRatio, isTurned));
+            }
+            return pages;
+        }
+
+        // Are the files TIFFs of the colorant separations?
+        private bool IsSeparatedTiff
+        {
+            get { return bitmapCreationSettings.ExportedBitmapKind == BitmapCreationSettings.BitmapKind.Tiff; }
+        }
+
+        // Get the rectangle of the map that the bitmap of a course has.
+        // courseDesignator: the course.
+        // scaleRatio: gets the ratio of the print scale to the map scale.
+        // isTurned: gets whether the bitmap is turned a quarter turn clockwise.
+        private RectangleF GetPage(CourseDesignator courseDesignator, out float scaleRatio, out bool isTurned)
+        {
+            RectangleF mapRectangle = controller.GetCurrentPrintAreaRectangle(courseDesignator);
+            scaleRatio = CourseView.CreatePrintingCourseView(eventDB, courseDesignator).ScaleRatio;
+            isTurned = bitmapCreationSettings.PageChoices.IsTurned(mapRectangle);
+            return mapRectangle;
+        }
+
         // Get the files that we should create. along with the corresponding courses on them.
 #if TEST
         internal
@@ -151,32 +182,19 @@ namespace PurplePen
             }
         }
 
-        // Create a single PDF file
+        // Create a single bitmap file
         void CreateOneBitmap(string fileName, CourseDesignator courseDesignator)
         {
-            MapDisplay currentMapDisplay = mapDisplay.Clone();
-
-            RectangleF mapRectangle = controller.GetCurrentPrintAreaRectangle(courseDesignator);
-
-            // Get the course view for the course we are printing.
-            CourseView courseView = CourseView.CreatePrintingCourseView(eventDB, courseDesignator);
-
-            CourseLayout layout = CourseOutputPages.CreateCourseLayout(eventDB, symbolDB, currentMapDisplay, appearance, courseDesignator,
-                                                                       bitmapCreationSettings.Presentation.HasControlDescriptions);
-
-            // Set the course layout into the map display
-            currentMapDisplay.SetCourse(layout);
-            currentMapDisplay.SetPrintArea(null);
-
+            MapDisplay currentMapDisplay = CourseOutputPages.CloneWithCourse(eventDB, symbolDB, mapDisplay, appearance, courseDesignator);
+            RectangleF mapRectangle = GetPage(courseDesignator, out float scaleRatio, out bool isTurned);
             CoordinateMapper coordinateMapper = bitmapCreationSettings.WorldFile ? currentMapDisplay.CoordinateMapper : null;
 
             ExportBitmap exportBitmap = new ExportBitmap(currentMapDisplay);
-            bool isTurned = bitmapCreationSettings.PageChoices.IsTurned(mapRectangle);
-            if (bitmapCreationSettings.ExportedBitmapKind == BitmapCreationSettings.BitmapKind.Tiff) {
-                exportBitmap.CreateSeparatedTiff(fileName, mapRectangle, bitmapCreationSettings.TargetDevice, coordinateMapper, courseView.ScaleRatio, isTurned);
+            if (IsSeparatedTiff) {
+                exportBitmap.CreateSeparatedTiff(fileName, mapRectangle, bitmapCreationSettings.TargetDevice, coordinateMapper, scaleRatio, isTurned);
             }
             else {
-                exportBitmap.CreateBitmap(fileName, mapRectangle, GetImageFormat(), bitmapCreationSettings.Dpi, coordinateMapper, courseView.ScaleRatio,
+                exportBitmap.CreateBitmap(fileName, mapRectangle, GetImageFormat(), bitmapCreationSettings.Dpi, coordinateMapper, scaleRatio,
                                           bitmapCreationSettings.Quality, isTurned);
             }
         }
