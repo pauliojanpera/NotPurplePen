@@ -694,6 +694,14 @@ jobs:
     # because another run may have published after this one: its packages are
     # in the branch and not here, and reading the branch is what keeps them
     # from being taken away as strangers.
+    #
+    # A run uploads its packages before it publishes the site, so a package the
+    # catalog does not name may be one that another run is about to name. This
+    # job is given an hour, so whoever uploaded a package more than two hours
+    # ago is done with it, and a younger one is left for a later run.
+    #
+    # Another run may be taking the same things away at the same moment, so a
+    # thing that could not be taken away is an error only if it is still there.
     - name: Take away what fell out of the catalog
       shell: pwsh
       env:
@@ -713,16 +721,25 @@ jobs:
         $wanted = @{}
         foreach ($entry in $entries) { $wanted["$($entry.tag)/$($entry.file)"] = $true }
 
+        function AssetsOf($tag) {
+            & gh release view $tag --json assets | ConvertFrom-Json | ForEach-Object { $_.assets }
+        }
+
+        $twoHoursAgo = [DateTime]::UtcNow.AddHours(-2)
         $tags = @(& gh release list --limit 200 --json tagName --jq '.[].tagName' |
                   Where-Object { $_ -like 'channel-*' -or $_ -like 'trial-*' })
         foreach ($tag in $tags) {
-            $assets = @(& gh release view $tag --json assets --jq '.assets[].name')
-            $stale = @($assets | Where-Object { -not $wanted.ContainsKey("$tag/$_") })
+            $assets = @(AssetsOf $tag)
+            $unnamed = @($assets | Where-Object { -not $wanted.ContainsKey("$tag/$($_.name)") })
+            $stale, $young = $unnamed.Where({ $_.createdAt -lt $twoHoursAgo }, 'Split')
 
-            foreach ($name in $stale) {
-                "  $tag -> $name"
-                & gh release delete-asset $tag $name --yes
-                if ($LASTEXITCODE -ne 0) { throw "Could not take $name out of the release $tag." }
+            foreach ($asset in $young) { "  $tag keeps $($asset.name), uploaded $($asset.createdAt.ToString('u'))" }
+            foreach ($asset in $stale) {
+                "  $tag -> $($asset.name), uploaded $($asset.createdAt.ToString('u'))"
+                & gh release delete-asset $tag $asset.name --yes
+                if ($LASTEXITCODE -ne 0 -and $asset.name -in (AssetsOf $tag).name) {
+                    throw "Could not take $($asset.name) out of the release $tag."
+                }
             }
 
             # A release holding nothing is left alone: another run may have
@@ -730,6 +747,9 @@ jobs:
             if ($assets.Count -gt 0 -and $stale.Count -eq $assets.Count) {
                 "  $tag -> the release itself"
                 & gh release delete $tag --yes --cleanup-tag
-                if ($LASTEXITCODE -ne 0) { throw "Could not take away the release $tag." }
+                if ($LASTEXITCODE -ne 0 -and (& gh release view $tag --json tagName)) {
+                    throw "Could not take away the release $tag."
+                }
             }
         }
+        exit 0
