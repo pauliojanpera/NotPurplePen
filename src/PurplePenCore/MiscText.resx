@@ -740,7 +740,7 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
     <value>Does not take spot colors yet.</value>
   </data>
   <data name="MapColorsAreNotIdentified" xml:space="preserve">
-    <value>Map colors that are not identified: {0}. A presentation in IOF colors needs an answer for each one.</value>
+    <value>Map colors that are not identified: {0}. The IOF colors need an answer for each one.</value>
   </data>
   <data name="DestinationIsMissing" xml:space="preserve">
     <value>This version has no destination "{0}".</value>

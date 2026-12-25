@@ -158,7 +158,7 @@
                              ItemsSource="{Binding Steps}"
                              SelectedItem="{Binding SelectedStep, Mode=TwoWay}">
                         <ListBox.Resources>
-                            <Thickness x:Key="ListBoxItemDefaultPadding">8,4</Thickness>
+                            <Thickness x:Key="ListBoxItemDefaultPadding">8,2</Thickness>
                         </ListBox.Resources>
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="vm:RecipeStepViewModel">

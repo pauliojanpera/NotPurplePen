@@ -1049,7 +1049,7 @@
                 <!-- Have minimum widths for left and right panels so they don't collapse too much when gridsplitter is dragged. -->
 				<ColumnDefinition Width="250" MinWidth="166"/>
                 <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*" MinWidth="200"/>
+                <ColumnDefinition Width="*" MinWidth="100"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
