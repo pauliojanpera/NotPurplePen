@@ -1,6 +1,6 @@
 // RecipeTabsStepViewModel.cs
 //
-// The steps of a recipe whose choices the tabs of the print and export dialog show: the page, the destination, the route, and the job
+// The steps of a recipe that have several parts, or that show the choices of the route: the page, the destination, the route, and the job
 // and the files.
 
 using System.Collections.Generic;
@@ -9,7 +9,7 @@ using System.Linq;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// A step that shows some tabs one below the other: those that have choices on the route.
+    /// A step that shows its parts one below the other: those that have choices on the route.
     /// </summary>
     public sealed class RecipeTabsStepViewModel : RecipeStepViewModel
     {
@@ -18,13 +18,13 @@ namespace PurplePen.ViewModels
         /// </summary>
         /// <param name="panel">The panel.</param>
         /// <param name="step">The step.</param>
-        /// <param name="tabs">The tabs.</param>
+        /// <param name="tabs">The parts.</param>
         internal RecipeTabsStepViewModel(RecipePanelViewModel panel, RecipeStep step, params PrintAndExportTabViewModel[] tabs) : base(panel, step)
         {
             Tabs = tabs;
         }
 
-        /// <summary>The tabs, also those that have no choices on the route.</summary>
+        /// <summary>The parts, also those that have no choices on the route.</summary>
         public IReadOnlyList<PrintAndExportTabViewModel> Tabs { get; }
 
         /// <inheritdoc/>

@@ -7,8 +7,8 @@ namespace PurplePen
 {
     using PurplePen.MapModel;
 
-    // How the user settings keep the choices of the print and export dialog. The values of enumerations and the formats of the map
-    // files are identifiers, and a setting that a route does not take is left out.
+    // How the user settings keep the recipes and the last choices of the prints and the exports. The values of enumerations and the formats
+    // of the map files are identifiers, and a setting that a route does not take is left out.
     internal static class PrintAndExportJson
     {
         public static JsonSerializerOptions Options { get; } = new JsonSerializerOptions {

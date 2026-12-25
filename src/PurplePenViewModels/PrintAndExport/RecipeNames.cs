@@ -46,7 +46,16 @@ namespace PurplePen.ViewModels
         /// <param name="destination">The destination.</param>
         public static TextReference OfDestination(PrintDestination destination)
         {
-            return PrintAndExportOutput.DescribeName(destination, null);
+            return new TextReference("PrintAndExport_destination_" + ((destination.Kind == PrintDestinationKind.Printer) ? "Printer" : destination.Format));
+        }
+
+        /// <summary>
+        /// Names a content.
+        /// </summary>
+        /// <param name="content">The content.</param>
+        public static TextReference OfContent(PrintContent content)
+        {
+            return new TextReference("PrintAndExport_content_" + content);
         }
 
         /// <summary>
@@ -89,7 +98,8 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Describes the choices of a recipe that the application does not ask, in short: the look and the destination.
+        /// Describes the choices of a recipe that the application does not ask, in short: a content other than the courses, the look and the
+        /// destination.
         /// </summary>
         /// <param name="recipe">The recipe, whose route there is here.</param>
         /// <param name="steps">How the steps of the recipe limit each other.</param>
@@ -97,6 +107,8 @@ namespace PurplePen.ViewModels
         {
             bool IsDecided(RecipeStep step) => steps.GetState(recipe, step) == RecipeStepState.Decided;
 
+            if (recipe.Content != PrintContent.Courses)
+                yield return OfContent(recipe.Content);
             if (IsDecided(RecipeStep.Medium))
                 yield return Of(recipe.Look.Medium);
             if (IsDecided(RecipeStep.MapColors)) {

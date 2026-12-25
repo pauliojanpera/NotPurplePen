@@ -1,6 +1,6 @@
 // RouteCase.cs
 //
-// The routes of the print and export dialog, each with the choices that a test makes in the dialog and what comes of them.
+// The routes of the prints and the exports, each with the choices that a test makes in the recipe panel and what comes of them.
 
 using System;
 using System.Collections.Generic;
@@ -14,7 +14,7 @@ using PurplePen.ViewModels;
 namespace PurplePenViewModels.Tests
 {
     /// <summary>
-    /// A route, with a presentation that it draws, the choices that a test makes in the dialog, the settings that the class of the
+    /// A route, with a presentation that it draws, the choices that a test makes in the panel, the settings that the class of the
     /// route gets with these choices and without them, and the files that it writes with them.
     /// </summary>
     public sealed class RouteCase
@@ -38,9 +38,9 @@ namespace PurplePenViewModels.Tests
                 CreateSettings = (openEvent, isChosen) => new CoursePdfSettings {
                     FileCreation = isChosen ? CoursePdfSettings.PdfFileCreation.FilePerCoursePart : CoursePdfSettings.PdfFileCreation.FilePerCourse, WriteMapContent = !isChosen,
                 },
-                Choose = dialog => {
-                    dialog.FilesTab.FileDivisionIndex = 2;
-                    dialog.FormatTab.MapContent = false;
+                Choose = panel => {
+                    panel.FilesTab.FileDivisionIndex = 2;
+                    panel.FormatTab.MapContent = false;
                 },
             },
 
@@ -50,14 +50,14 @@ namespace PurplePenViewModels.Tests
                     BitmapHandling = isChosen ? (SvgBitmapHandling)1 : SvgBitmapHandling.Embedded, JpegQuality = isChosen ? 55 : 90, Compress = isChosen,
                     DrawAreaPatternsAndDashesAsSeparateShapes = isChosen, UseUnionForm = isChosen,
                 },
-                Choose = dialog => {
-                    dialog.FilesTab.FileDivisionIndex = 2;
-                    dialog.FormatTab.SvgBitmapsIndex = 1;
-                    dialog.FormatTab.SvgJpegQuality = 55;
-                    dialog.FormatTab.SvgIsCompressed = true;
-                    dialog.FormatTab.SvgPatternsAsShapes = true;
-                    dialog.FormatTab.SvgUnionForm = true;
-                    dialog.FormatTab.MapContent = false;
+                Choose = panel => {
+                    panel.FilesTab.FileDivisionIndex = 2;
+                    panel.FormatTab.SvgBitmapsIndex = 1;
+                    panel.FormatTab.SvgJpegQuality = 55;
+                    panel.FormatTab.SvgIsCompressed = true;
+                    panel.FormatTab.SvgPatternsAsShapes = true;
+                    panel.FormatTab.SvgUnionForm = true;
+                    panel.FormatTab.MapContent = false;
                 },
             },
 
@@ -66,43 +66,43 @@ namespace PurplePenViewModels.Tests
                     ExportedBitmapKind = isChosen ? BitmapCreationSettings.BitmapKind.Jpeg : BitmapCreationSettings.BitmapKind.Png, Dpi = isChosen ? 40 : 200, Quality = isChosen ? 60 : 80,
                     WorldFile = isChosen, PrefixIsEventFileName = isChosen,
                 },
-                Choose = dialog => {
-                    dialog.FormatTab.ImageFormat = dialog.FormatTab.ImageFormats.Single(format => format.Kind == BitmapCreationSettings.BitmapKind.Jpeg);
-                    dialog.FormatTab.ImageResolutionText = "40";
-                    dialog.FormatTab.ImageQuality = 60;
-                    dialog.FormatTab.WorldFile = true;
-                    dialog.FilesTab.PrefixIsEventFileName = true;
+                Choose = panel => {
+                    panel.FormatTab.ImageFormat = panel.FormatTab.ImageFormats.Single(format => format.Kind == BitmapCreationSettings.BitmapKind.Jpeg);
+                    panel.FormatTab.ImageResolutionText = "40";
+                    panel.FormatTab.ImageQuality = 60;
+                    panel.FormatTab.WorldFile = true;
+                    panel.FilesTab.PrefixIsEventFileName = true;
                 },
             },
             new RouteCase("separated-tiff-file", PrintAndExportStart.CourseImages, MapPresentation.ScreenedLaserPrinting, "GRC - Exchg-1.tfw", "GRC - Exchg-1.tif", "GRC - Exchg-2.tfw", "GRC - Exchg-2.tif") {
                 CreateSettings = (openEvent, isChosen) => new BitmapCreationSettings {
                     ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Tiff, TargetDevice = DeviceProfile.Default, WorldFile = isChosen, PrefixIsEventFileName = isChosen,
                 },
-                Choose = dialog => {
-                    dialog.FormatTab.WorldFile = true;
-                    dialog.FilesTab.PrefixIsEventFileName = true;
+                Choose = panel => {
+                    panel.FormatTab.WorldFile = true;
+                    panel.FilesTab.PrefixIsEventFileName = true;
                 },
             },
 
             new RouteCase("map-file", PrintAndExportStart.CourseMapFiles, MapPresentation.Display, "p-Exchg-1.ocd", "p-Exchg-2.ocd") {
                 CreateSettings = CreateMapFileSettings,
-                Choose = dialog => dialog.FormatTab.MapFileFormat = dialog.FormatTab.MapFileFormats.Single(format => format.Format.version == 9),
+                Choose = panel => panel.FormatTab.MapFileFormat = panel.FormatTab.MapFileFormats.Single(format => format.Format.version == 9),
             },
             new RouteCase("iof-xml-file", PrintAndExportStart.IofXml, MapPresentation.Display, "chosen.xml") {
                 CreateSettings = (openEvent, isChosen) => isChosen ? 2 : 3,
-                Choose = dialog => dialog.FormatTab.XmlVersionIndex = 0,
+                Choose = panel => panel.FormatTab.XmlVersionIndex = 0,
             },
             new RouteCase("gpx-file", PrintAndExportStart.Gpx, MapPresentation.Display, "chosen.gpx") {
                 CreateSettings = (openEvent, isChosen) => new GpxCreationSettings { CodePrefix = isChosen ? "W" : "" },
-                Choose = dialog => dialog.FormatTab.WaypointPrefix = "W",
+                Choose = panel => panel.FormatTab.WaypointPrefix = "W",
             },
             new RouteCase("kml-file", PrintAndExportStart.Kml, MapPresentation.Display, "p-GRC.kml") {
                 CreateSettings = (openEvent, isChosen) => new ExportKmlSettings { FileCreation = isChosen ? ExportKmlSettings.KmlFileCreation.SingleFile : ExportKmlSettings.KmlFileCreation.FilePerCourse },
-                Choose = dialog => dialog.FilesTab.FileDivisionIndex = 0,
+                Choose = panel => panel.FilesTab.FileDivisionIndex = 0,
             },
             new RouteCase("route-gadget-files", PrintAndExportStart.RouteGadget, MapPresentation.Display, "chosen.gfw", "chosen.gif", "chosen.xml") {
                 CreateSettings = (openEvent, isChosen) => isChosen ? 2 : 3,
-                Choose = dialog => dialog.FormatTab.XmlVersionIndex = 0,
+                Choose = panel => panel.FormatTab.XmlVersionIndex = 0,
             },
         };
 
@@ -117,7 +117,7 @@ namespace PurplePenViewModels.Tests
         /// <summary>The identifier of the route.</summary>
         public string Route { get; }
 
-        /// <summary>The content and the destination with which the dialog opens.</summary>
+        /// <summary>The content and the destination of the command that opens the panel.</summary>
         public PrintAndExportStart Start { get; }
 
         /// <summary>Whether the platform takes the pages as a PDF.</summary>
@@ -135,56 +135,53 @@ namespace PurplePenViewModels.Tests
         // Creates the settings of the class with the choices or without them, apart from the settings that several classes have.
         private Func<OpenEvent, bool, object> CreateSettings { get; init; } = null!;
 
-        // Makes the choices of the route in the dialog, apart from those that several routes have.
-        private Action<PrintAndExportDialogViewModel> Choose { get; init; } = null!;
+        // Makes the choices of the route in the panel, apart from those that several routes have.
+        private Action<RecipePanelViewModel> Choose { get; init; } = null!;
 
         /// <summary>
-        /// Shows the presentation in the map view, opens the dialog, and makes the choices.
+        /// Shows the presentation in the map view, opens the panel by the command of the menu, and makes the choices.
         /// </summary>
-        /// <param name="openEvent">The event.</param>
+        /// <param name="openEvent">The event, on a platform that prints.</param>
         /// <param name="choices">The choices, or null when the user changes nothing.</param>
-        internal PrintAndExportDialogViewModel OpenDialog(OpenEvent openEvent, DialogChoices? choices)
+        internal RecipePanelViewModel OpenPanel(OpenEvent openEvent, PanelChoices? choices)
         {
-            openEvent.Printing = new StandInPrinting(PrintUsingPdf);
-            openEvent.Show(Presentation);
-            PrintAndExportDialogViewModel dialog = openEvent.OpenDialog(Start);
+            openEvent.Printing!.PrintUsingPdf = PrintUsingPdf;
+            openEvent.SelectRecipeOf(Presentation);
+            RecipePanelViewModel panel = openEvent.OpenPanel(Start);
             if (choices != null)
-                MakeChoices(dialog, choices);
-            return dialog;
-        }
-
-        // Makes the choices in the dialog.
-        private void MakeChoices(PrintAndExportDialogViewModel dialog, DialogChoices choices)
-        {
-            Choose(dialog);
-            SelectCoursesAndFileName(dialog, choices);
-            if (dialog.ContentTab.HasMapExchangeChoice)
-                dialog.ContentTab.HasMapExchangesOnOneMap = choices.HasMapExchangesOnOneMap;
-            if (dialog.PageTab.HasPrintAreaChoice)
-                dialog.PageTab.PrintAreaIndex = 1;
-            if (dialog.PageTab.HasTurnChoice)
-                dialog.PageTab.TurnsWidePage = true;
-            if (dialog.FilesTab.HasPrefixChoice)
-                dialog.FilesTab.FileNamePrefix = FileNamePrefix;
-            if (HasPaper)
-                dialog.PageTab.Paper.PaperSizeWithMargins = DialogChoices.Paper;
-            if (dialog.FilesTab.HasChoices) {
-                dialog.FilesTab.IsOtherFolder = true;
-                dialog.FilesTab.OtherFolder = choices.Folder;
-            }
+                MakeChoices(panel, choices);
+            return panel;
         }
 
         /// <summary>
-        /// Makes the choices that belong to the event, which a preset does not have.
+        /// Makes the choices in the panel.
         /// </summary>
-        /// <param name="dialog">The dialog.</param>
+        /// <param name="panel">The panel.</param>
         /// <param name="choices">The choices.</param>
-        public static void SelectCoursesAndFileName(PrintAndExportDialogViewModel dialog, DialogChoices choices)
+        internal void MakeChoices(RecipePanelViewModel panel, PanelChoices choices)
         {
-            if (dialog.ContentTab.HasCourseSelection)
-                dialog.ContentTab.SelectCourses(choices.CourseIds, choices.Variations);
-            if (dialog.FilesTab.HasFileNameChoice)
-                dialog.FilesTab.FileName = DialogChoices.FileName;
+            Choose(panel);
+            if (panel.ContentStep.HasCourseSelection) {
+                panel.ContentStep.HasSelectedCourses = true;
+                panel.ContentStep.SelectCourses(choices.CourseIds.Where(id => id.IsNotNone).ToArray(), choices.Variations);
+                panel.ContentStep.HasAllControls = choices.CourseIds.Any(id => id.IsNone);
+            }
+            if (panel.FilesTab.HasFileNameChoice)
+                panel.FilesTab.FileName = PanelChoices.FileName;
+            if (panel.ContentStep.HasMapExchangeChoice)
+                panel.ContentStep.HasMapExchangesOnOneMap = choices.HasMapExchangesOnOneMap;
+            if (panel.PageTab.HasPrintAreaChoice)
+                panel.PageTab.PrintAreaIndex = 1;
+            if (panel.PageTab.HasTurnChoice)
+                panel.PageTab.TurnsWidePage = true;
+            if (panel.FilesTab.HasPrefixChoice)
+                panel.FilesTab.FileNamePrefix = FileNamePrefix;
+            if (HasPaper)
+                panel.PageTab.Paper.PaperSizeWithMargins = PanelChoices.Paper;
+            if (panel.FilesTab.HasChoices) {
+                panel.FilesTab.IsOtherFolder = true;
+                panel.FilesTab.OtherFolder = choices.Folder;
+            }
         }
 
         /// <summary>
@@ -192,7 +189,7 @@ namespace PurplePenViewModels.Tests
         /// </summary>
         /// <param name="openEvent">The event.</param>
         /// <param name="choices">The choices, or null when the user changes nothing.</param>
-        internal string DescribeSettings(OpenEvent openEvent, DialogChoices? choices)
+        internal string DescribeSettings(OpenEvent openEvent, PanelChoices? choices)
         {
             bool isChosen = choices != null, hasAllControls = Route == "gpx-file";
             object settings = CreateSettings(openEvent, isChosen);
@@ -209,7 +206,7 @@ namespace PurplePenViewModels.Tests
 
             PrintingPaperSizeWithMargins letter = new PrintingPaperSizeWithMargins(PrintingStandards.StandardPaperSizes[PrintingStandards.DefaultEnglishPaperSizeIndex],
                                                                                    new PrintingMarginSize(PrintingStandards.DefaultDescriptionsEnglishMarginInHundreths));
-            return SettingsDescription.Of(settings, !HasPaper ? null : isChosen ? DialogChoices.Paper : letter);
+            return SettingsDescription.Of(settings, !HasPaper ? null : isChosen ? PanelChoices.Paper : letter);
         }
 
         /// <summary>The name of the case, which NUnit shows.</summary>
@@ -225,9 +222,9 @@ namespace PurplePenViewModels.Tests
             return new RouteCase("system-raster", PrintAndExportStart.PrintCourses, MapPresentation.PlatePrinting) {
                 PrintUsingPdf = printUsingPdf,
                 CreateSettings = (openEvent, isChosen) => new CoursePrintSettings { Count = isChosen ? 2 : 1, PauseAfterCourseOrPart = isChosen },
-                Choose = dialog => {
-                    dialog.JobTab.Copies = 2;
-                    dialog.JobTab.PauseAfterCourse = true;
+                Choose = panel => {
+                    panel.JobTab.Copies = 2;
+                    panel.JobTab.PauseAfterCourse = true;
                 },
             };
         }
@@ -239,11 +236,11 @@ namespace PurplePenViewModels.Tests
                 CreateSettings = (openEvent, isChosen) => isChosen ? new DescriptionPrintSettings {
                     CountKind = CorePrintingCountKind.DescriptionCount, Count = 4, BoxSize = 5.5F, UseCourseDefault = false, DescKind = DescriptionKind.SymbolsAndText,
                 } : new DescriptionPrintSettings(),
-                Choose = dialog => {
-                    dialog.ContentTab.DescriptionLayoutIndex = 2;
-                    dialog.ContentTab.DescriptionCount = 4;
-                    dialog.ContentTab.DescriptionKindIndex = 3;
-                    dialog.ContentTab.DescriptionLineSize = 5.5m;
+                Choose = panel => {
+                    panel.ContentStep.DescriptionLayoutIndex = 2;
+                    panel.ContentStep.DescriptionCount = 4;
+                    panel.ContentStep.DescriptionKindIndex = 3;
+                    panel.ContentStep.DescriptionLineSize = 5.5m;
                 },
             };
         }
@@ -253,9 +250,9 @@ namespace PurplePenViewModels.Tests
             return new RouteCase(route, start, MapPresentation.Display, files) {
                 PrintUsingPdf = printUsingPdf,
                 CreateSettings = (openEvent, isChosen) => isChosen ? new CorePunchPrintSettings { Count = 2, BoxSize = 15.5F } : new CorePunchPrintSettings(),
-                Choose = dialog => {
-                    dialog.ContentTab.PunchCardCopies = 2;
-                    dialog.ContentTab.PunchBoxSize = 15.5m;
+                Choose = panel => {
+                    panel.ContentStep.PunchCardCopies = 2;
+                    panel.ContentStep.PunchBoxSize = 15.5m;
                 },
             };
         }
@@ -272,9 +269,9 @@ namespace PurplePenViewModels.Tests
     }
 
     /// <summary>
-    /// The courses, the paper and the files that a test chooses in the dialog.
+    /// The courses, the paper and the files that a test chooses in the panel.
     /// </summary>
-    public sealed class DialogChoices
+    public sealed class PanelChoices
     {
         /// <summary>The name of the file of a route that writes one.</summary>
         public const string FileName = "chosen";
@@ -285,7 +282,7 @@ namespace PurplePenViewModels.Tests
         // openEvent: the event.
         // folder: the name of the folder of the files, which is made in the folder of the event.
         // courseIds: the courses, where None is all the controls.
-        internal DialogChoices(OpenEvent openEvent, string folder, params Id<Course>[] courseIds)
+        internal PanelChoices(OpenEvent openEvent, string folder, params Id<Course>[] courseIds)
         {
             Folder = Directory.CreateDirectory(Path.Combine(openEvent.Folder, folder)).FullName;
             CourseIds = courseIds;

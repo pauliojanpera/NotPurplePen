@@ -102,17 +102,12 @@ namespace PurplePen
 
         public bool Equals(PresentationDrawing other)
         {
-            return other != null && WithoutName(Presentation) == WithoutName(other.Presentation) && Target == other.Target && Equals(ScreenedView, other.ScreenedView);
+            return other != null && Presentation == other.Presentation && Target == other.Target && Equals(ScreenedView, other.ScreenedView);
         }
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(WithoutName(Presentation), Target, ScreenedView);
-        }
-
-        private static MapPresentation WithoutName(MapPresentation presentation)
-        {
-            return presentation with { Id = null, Name = null };
+            return HashCode.Combine(Presentation, Target, ScreenedView);
         }
     }
 }

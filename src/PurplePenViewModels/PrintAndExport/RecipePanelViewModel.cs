@@ -19,16 +19,16 @@ namespace PurplePen.ViewModels
     /// The view model of the recipe panel. The selected recipe (RecipeSelection) has the choices, and the steps show and change them. The
     /// open event has the courses and the name of the file (PrintAndExportEventChoices).
     /// </summary>
-    public partial class RecipePanelViewModel : ViewModelBase, IOutputChoices
+    public partial class RecipePanelViewModel : ViewModelBase
     {
         private readonly RecipeSelection selection;
         private readonly PrintAndExportRunner runner;
         private readonly Func<PrintAndExportEventChoices?> getEventChoices;
 
-        // The settings of the route as the tabs began to change them.
+        // The settings of the route as the parts of the steps began to change them.
         private RouteSettings loadedSettings = new RouteSettings();
         private PrintRoute shownRoute;
-        private bool isTabChanging;         // Is the change of the recipe that of a tab, which shows it already?
+        private bool isTabChanging;         // Is the change of the recipe that of a part of a step, which shows it already?
 
         /// <summary>
         /// Creates a panel without an event, for the designer.
@@ -76,13 +76,13 @@ namespace PurplePen.ViewModels
             selection.Changed += ShowRecipe;
         }
 
-        /// <inheritdoc/>
+        /// <summary>The controller, or null in the designer.</summary>
         public Controller? Controller { get; }
 
         // Is an event open? The controller has none before the application has opened one.
         private bool HasEvent => Controller?.FileName != null;
 
-        /// <inheritdoc/>
+        /// <summary>The printing of the platform, or null when it has none.</summary>
         public IDocumentPrinting? DocumentPrinting { get; }
 
         /// <summary>What the main window has selected.</summary>
@@ -115,8 +115,30 @@ namespace PurplePen.ViewModels
         /// <summary>The selected recipe with its changes. With the default view, it is the recipe that was selected last, and the panel is hidden.</summary>
         public Recipe Recipe { get; private set; }
 
-        /// <summary>The name of the recipe, or that it has none.</summary>
-        public TextReference RecipeName => (Recipe.DisplayName != null) ? TextReference.Literal(Recipe.DisplayName) : RecipeNames.Of("unnamed");
+        /// <summary>The name of the recipe, or that it has none. That of a command of the menu has the content and the destination in place of a name.</summary>
+        public TextReference RecipeName {
+            get {
+                if (Recipe.IsForOneRun)
+                    return TextReference.Line(new[] { RecipeNames.OfContent(Recipe.Content), RecipeNames.OfDestination(Route.Destination) });
+                return (Recipe.DisplayName != null) ? TextReference.Literal(Recipe.DisplayName) : RecipeNames.Of("unnamed");
+            }
+        }
+
+        /// <summary>The help topic of the content and the destination, or null when there is none.</summary>
+        public string? HelpTopic => (Recipe.Content, Route.Destination.Kind, Route.Destination.Format) switch {
+            (PrintContent.Descriptions, PrintDestinationKind.Printer, _) => "FilePrintDescriptions.htm",
+            (PrintContent.Descriptions, _, _) => "FileCreatePdfDescriptions.htm",
+            (PrintContent.PunchCards, PrintDestinationKind.Printer, _) => "FilePrintPunchCards.htm",
+            (PrintContent.PunchCards, _, _) => "FileCreatePdfPunchCards.htm",
+            (_, PrintDestinationKind.Printer, _) => "FilePrintCourses.htm",
+            (_, _, PrintFormat.Pdf) => "FileCreatePdfCourses.htm",
+            (_, _, PrintFormat.Image or PrintFormat.SeparatedTiff) => "FileCreateImageFiles.htm",
+            (_, _, PrintFormat.MapFile) => "FileCreateOcadFiles.htm",
+            (_, _, PrintFormat.Gpx) => "GpsCreateGpxFile.htm",
+            (_, _, PrintFormat.Kml) => "FileCreateKmlFiles.htm",
+            (_, _, PrintFormat.RouteGadget) => "FileCreateRouteGadget.htm",
+            _ => null,
+        };
 
         /// <summary>
         /// What the application does with a step at the run.
@@ -228,7 +250,7 @@ namespace PurplePen.ViewModels
 
         // ===== The steps =====
 
-        // The tabs that the steps show.
+        // The parts of the steps.
         private readonly PrintAndExportTabViewModel[] tabs;
 
         /// <summary>The steps of the recipe in their order.</summary>
@@ -290,55 +312,75 @@ namespace PurplePen.ViewModels
         /// <summary>The format of the files.</summary>
         public ExportFormatTabViewModel FormatTab { get; }
 
-        // ===== The choices that the tabs show =====
+        // ===== The choices that the parts of the steps show =====
 
-        /// <inheritdoc/>
+        /// <summary>The route.</summary>
         public PrintRoute Route => selection.Steps.FindRoute(Recipe);
 
-        /// <inheritdoc/>
+        /// <summary>The settings of the route for the open event, which a part changes in place before it calls Update.</summary>
         public RouteSettings Settings { get; private set; } = new RouteSettings();
 
-        /// <inheritdoc/>
-        public string EventSubfolderName => HasEvent ? runner.EventSubfolderName : "";
+        /// <summary>The name of the folder named after the event file.</summary>
+        internal string EventSubfolderName => HasEvent ? runner.EventSubfolderName : "";
 
-        /// <inheritdoc/>
-        IReadOnlyList<PrintRoute> IOutputChoices.FindRoutes()
+        /// <summary>
+        /// Finds the routes of the content to each destination.
+        /// </summary>
+        internal IReadOnlyList<PrintRoute> FindRoutes()
         {
             return runner.FindRoutes(Recipe.Content);
         }
 
-        /// <inheritdoc/>
-        TextReference? IOutputChoices.DescribeObstacle(PrintRoute route)
+        /// <summary>
+        /// Tells why the user cannot select a route. When the user can, null.
+        /// </summary>
+        /// <param name="route">The route.</param>
+        internal TextReference? DescribeObstacle(PrintRoute route)
         {
             return DescribeObstacle(RecipeStep.Destination, route.Destination.Id) ?? DescribeObstacle(RecipeStep.Route, route.Id);
         }
 
-        /// <inheritdoc/>
-        bool IOutputChoices.IsSelected(PrintDestination destination)
+        /// <summary>
+        /// Tells whether a destination is selected.
+        /// </summary>
+        /// <param name="destination">The destination.</param>
+        internal bool IsSelected(PrintDestination destination)
         {
             return Recipe.Destination == destination.Id && !IsUntouched(RecipeStep.Destination);
         }
 
-        /// <inheritdoc/>
-        bool IOutputChoices.IsSelected(PrintRoute route)
+        /// <summary>
+        /// Tells whether a route is selected.
+        /// </summary>
+        /// <param name="route">The route.</param>
+        internal bool IsSelected(PrintRoute route)
         {
             return Recipe.Route == route.Id && !IsUntouched(RecipeStep.Route);
         }
 
-        /// <inheritdoc/>
-        void IOutputChoices.SelectDestination(PrintDestination destination)
+        /// <summary>
+        /// Selects a destination of the content.
+        /// </summary>
+        /// <param name="destination">The destination, which the user can select.</param>
+        internal void SelectDestination(PrintDestination destination)
         {
             Choose(RecipeStep.Destination, Recipe.WithValue(RecipeStep.Destination, destination.Id));
         }
 
-        /// <inheritdoc/>
-        void IOutputChoices.SelectRoute(PrintRoute route)
+        /// <summary>
+        /// Selects a route.
+        /// </summary>
+        /// <param name="route">The route.</param>
+        internal void SelectRoute(PrintRoute route)
         {
             Choose(RecipeStep.Route, Recipe.WithValue(RecipeStep.Route, route.Id));
         }
 
-        /// <inheritdoc/>
-        void IOutputChoices.Update(PrintAndExportTabViewModel tab)
+        /// <summary>
+        /// Takes the choices that a part of a step has changed.
+        /// </summary>
+        /// <param name="tab">The part.</param>
+        internal void Update(PrintAndExportTabViewModel tab)
         {
             if (tab == DestinationTab) {
                 ShowSteps(isShownByTab: false);     // The user has selected another printer, which the recipe does not have.
@@ -356,26 +398,35 @@ namespace PurplePen.ViewModels
             }
         }
 
-        /// <inheritdoc/>
-        bool IOutputChoices.IsOpen(PrintAndExportTabViewModel tab)
+        /// <summary>
+        /// Tells whether the user sees a part of a step.
+        /// </summary>
+        /// <param name="tab">The part.</param>
+        internal bool IsOpen(PrintAndExportTabViewModel tab)
         {
             return IsShown && SelectedStep is RecipeTabsStepViewModel step && step.Tabs.Contains(tab);
         }
 
-        /// <inheritdoc/>
-        RouteSettings IOutputChoices.CreateDefaultSettings()
+        /// <summary>
+        /// Creates the default settings of the route for the open event.
+        /// </summary>
+        internal RouteSettings CreateDefaultSettings()
         {
             return CompleteSettings(new RouteSettings());
         }
 
-        /// <inheritdoc/>
-        string IOutputChoices.FindOutputFolder()
+        /// <summary>
+        /// Finds the folder in which the request writes its files.
+        /// </summary>
+        internal string FindOutputFolder()
         {
             return (HasEvent && Route.Destination.Kind == PrintDestinationKind.File) ? runner.FindOutputFolder(CreateRequest()) : "";
         }
 
-        /// <inheritdoc/>
-        IReadOnlyList<string> IOutputChoices.FindExistingFiles()
+        /// <summary>
+        /// Finds the files that the request would overwrite.
+        /// </summary>
+        internal IReadOnlyList<string> FindExistingFiles()
         {
             return (HasEvent && !hasObstacle) ? runner.FindExistingFiles(CreateRequest()) : Array.Empty<string>();
         }
@@ -404,6 +455,7 @@ namespace PurplePen.ViewModels
             IsAsking = false;
             failure = null;
             KeepRecipes();
+            selection.EndOneRun();
         }
 
         // Shows the panel.
@@ -458,6 +510,8 @@ namespace PurplePen.ViewModels
         private void ShowRecipe()
         {
             bool isOther = selection.Recipe?.Key != shownKey && !isGettingAnotherName;
+            if (isGettingAnotherName)
+                getEventChoices()?.Copy(Recipe, selection.Recipe!);
             shownKey = selection.Recipe?.Key;
             Recipe = selection.Recipe ?? Recipe;
             failure = null;
@@ -493,7 +547,7 @@ namespace PurplePen.ViewModels
             foreach (PrintAndExportTabViewModel tab in tabs) {
                 if (!isShownByTab)
                     tab.ShowRoute();
-                tab.ShowSummary(isOpening: true);
+                tab.ShowSummary();
             }
             foreach (RecipeStepViewModel step in Steps)
                 step.Refresh();
@@ -503,6 +557,8 @@ namespace PurplePen.ViewModels
             FilesTab.ShowExistingFiles();
             Effects = RequestDialogs.DescribeEffects(Route, Settings, Route.Template.DrawsPresentation ? Recipe.Look : null,
                                                      HasEvent ? DeviceProfiles.ReadTargetDevice() : DeviceProfile.Default).ToArray();
+            OnPropertyChanged(nameof(HelpTopic));
+            OnPropertyChanged(nameof(RecipeName));
         }
 
         /// <summary>
@@ -536,8 +592,8 @@ namespace PurplePen.ViewModels
 
         // ===== The name and the saving =====
 
-        /// <summary>Whether the panel has the name and the commands that save: always with all the steps, and with the questions when the recipe has changes.</summary>
-        public bool HasNameRow => ShowsAllSteps || selection.IsChanged;
+        /// <summary>Whether the panel has the name and the commands that save: always with all the steps, and with the questions when the user has changed the recipe.</summary>
+        public bool HasNameRow => ShowsAllSteps || (selection.IsChanged && !Recipe.IsForOneRun);
 
         /// <summary>The name in the field of the panel, by which Save saves the recipe.</summary>
         [ObservableProperty]
@@ -588,7 +644,7 @@ namespace PurplePen.ViewModels
                 GiveName(() => selection.Rename(Name));
         }
 
-        // Saves the recipe by another name. The panel stays as it is.
+        // Saves the recipe by another name. The panel stays as it is, with the choices that belong to the event.
         // save: saves the recipe.
         private void GiveName(Action save)
         {

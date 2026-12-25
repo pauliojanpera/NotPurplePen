@@ -3895,15 +3895,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to These outputs of the preset did not succeed:.
-        /// </summary>
-        public static string FailedOutputsDialog_failedOutputsLabel_Text {
-            get {
-                return ResourceManager.GetString("FailedOutputsDialog_failedOutputsLabel_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Help.
         /// </summary>
         public static string HelpButton_ToolTip {
@@ -5812,24 +5803,6 @@ namespace AvPurplePen {
         public static string MainFrame_propertiesMenu_Text {
             get {
                 return ResourceManager.GetString("MainFrame_propertiesMenu_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Publish courses....
-        /// </summary>
-        public static string MainFrame_publishCoursesMenu_Text {
-            get {
-                return ResourceManager.GetString("MainFrame_publishCoursesMenu_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Publish courses.
-        /// </summary>
-        public static string MainFrame_publishCoursesToolStripButton_ToolTipText {
-            get {
-                return ResourceManager.GetString("MainFrame_publishCoursesToolStripButton_ToolTipText", resourceCulture);
             }
         }
         
@@ -8988,15 +8961,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to What.
-        /// </summary>
-        public static string PrintAndExport_contentTab {
-            get {
-                return ResourceManager.GetString("PrintAndExport_contentTab", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to {0} copies.
         /// </summary>
         public static string PrintAndExport_copyCount {
@@ -9020,15 +8984,6 @@ namespace AvPurplePen {
         public static string PrintAndExport_dataFileGroup {
             get {
                 return ResourceManager.GetString("PrintAndExport_dataFileGroup", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Delete Preset....
-        /// </summary>
-        public static string PrintAndExport_deletePresetButton {
-            get {
-                return ResourceManager.GetString("PrintAndExport_deletePresetButton", resourceCulture);
             }
         }
         
@@ -9119,15 +9074,6 @@ namespace AvPurplePen {
         public static string PrintAndExport_destination_Svg {
             get {
                 return ResourceManager.GetString("PrintAndExport_destination_Svg", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Destination.
-        /// </summary>
-        public static string PrintAndExport_destinationTab {
-            get {
-                return ResourceManager.GetString("PrintAndExport_destinationTab", resourceCulture);
             }
         }
         
@@ -9249,29 +9195,11 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Export.
-        /// </summary>
-        public static string PrintAndExport_exportButton {
-            get {
-                return ResourceManager.GetString("PrintAndExport_exportButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to File name:.
         /// </summary>
         public static string PrintAndExport_fileNameLabel {
             get {
                 return ResourceManager.GetString("PrintAndExport_fileNameLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Files.
-        /// </summary>
-        public static string PrintAndExport_filesTab {
-            get {
-                return ResourceManager.GetString("PrintAndExport_filesTab", resourceCulture);
             }
         }
         
@@ -9290,24 +9218,6 @@ namespace AvPurplePen {
         public static string PrintAndExport_folderPicker {
             get {
                 return ResourceManager.GetString("PrintAndExport_folderPicker", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Format.
-        /// </summary>
-        public static string PrintAndExport_formatTab {
-            get {
-                return ResourceManager.GetString("PrintAndExport_formatTab", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Job.
-        /// </summary>
-        public static string PrintAndExport_jobTab {
-            get {
-                return ResourceManager.GetString("PrintAndExport_jobTab", resourceCulture);
             }
         }
         
@@ -9429,60 +9339,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Page.
-        /// </summary>
-        public static string PrintAndExport_pageTab {
-            get {
-                return ResourceManager.GetString("PrintAndExport_pageTab", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Look.
-        /// </summary>
-        public static string PrintAndExport_presentationGroup {
-            get {
-                return ResourceManager.GetString("PrintAndExport_presentationGroup", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The map view shows the look. Select and change the recipe in the main window..
-        /// </summary>
-        public static string PrintAndExport_presentationInfo {
-            get {
-                return ResourceManager.GetString("PrintAndExport_presentationInfo", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Presets.
-        /// </summary>
-        public static string PrintAndExport_presetGroup {
-            get {
-                return ResourceManager.GetString("PrintAndExport_presetGroup", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to changed.
-        /// </summary>
-        public static string PrintAndExport_presetIsChanged {
-            get {
-                return ResourceManager.GetString("PrintAndExport_presetIsChanged", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Preview....
-        /// </summary>
-        public static string PrintAndExport_previewButton {
-            get {
-                return ResourceManager.GetString("PrintAndExport_previewButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Printer.
         /// </summary>
         public static string PrintAndExport_printerGroup {
@@ -9492,29 +9348,11 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Remove Output.
-        /// </summary>
-        public static string PrintAndExport_removeOutputButton {
-            get {
-                return ResourceManager.GetString("PrintAndExport_removeOutputButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to {0} dpi.
         /// </summary>
         public static string PrintAndExport_resolution {
             get {
                 return ResourceManager.GetString("PrintAndExport_resolution", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Restore Preset....
-        /// </summary>
-        public static string PrintAndExport_restorePresetButton {
-            get {
-                return ResourceManager.GetString("PrintAndExport_restorePresetButton", resourceCulture);
             }
         }
         
@@ -9699,15 +9537,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Route.
-        /// </summary>
-        public static string PrintAndExport_routeTab {
-            get {
-                return ResourceManager.GetString("PrintAndExport_routeTab", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to {0} × {1} samples to an inch.
         /// </summary>
         public static string PrintAndExport_samples {
@@ -9717,38 +9546,11 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Save Changes.
-        /// </summary>
-        public static string PrintAndExport_savePresetChangesButton {
-            get {
-                return ResourceManager.GetString("PrintAndExport_savePresetChangesButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The other tabs show the output:.
-        /// </summary>
-        public static string PrintAndExport_shownOutputLabel {
-            get {
-                return ResourceManager.GetString("PrintAndExport_shownOutputLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Subfolder:.
         /// </summary>
         public static string PrintAndExport_subfolderLabel {
             get {
                 return ResourceManager.GetString("PrintAndExport_subfolderLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Print and Export.
-        /// </summary>
-        public static string PrintAndExport_Text {
-            get {
-                return ResourceManager.GetString("PrintAndExport_Text", resourceCulture);
             }
         }
         
@@ -12116,51 +11918,6 @@ namespace AvPurplePen {
         public static string ReportText_RelayVariation_Title {
             get {
                 return ResourceManager.GetString("ReportText_RelayVariation_Title", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Another preset has this name..
-        /// </summary>
-        public static string SavePresetDialog_nameIsUsed {
-            get {
-                return ResourceManager.GetString("SavePresetDialog_nameIsUsed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Name:.
-        /// </summary>
-        public static string SavePresetDialog_nameLabel_Text {
-            get {
-                return ResourceManager.GetString("SavePresetDialog_nameLabel_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to New preset.
-        /// </summary>
-        public static string SavePresetDialog_newPresetRadioButton_Text {
-            get {
-                return ResourceManager.GetString("SavePresetDialog_newPresetRadioButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Add to the preset:.
-        /// </summary>
-        public static string SavePresetDialog_otherPresetRadioButton_Text {
-            get {
-                return ResourceManager.GetString("SavePresetDialog_otherPresetRadioButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Save as Preset.
-        /// </summary>
-        public static string SavePresetDialog_Text {
-            get {
-                return ResourceManager.GetString("SavePresetDialog_Text", resourceCulture);
             }
         }
         

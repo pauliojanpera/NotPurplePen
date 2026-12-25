@@ -5,7 +5,8 @@
     RecipePanelViewModel.
 
     Layout:
-      * The heading: the name of the recipe, the button that hides the panel, and the one that hides the column of the questions.
+      * The heading: the name of the recipe, the help, the button that hides the panel, and the one that hides the column of the
+        questions.
       * The name in a field, with the button that saves the recipe by it, and the buttons that give the recipe the name, take the
         changes back and restore a preset recipe. Among the questions, it shows only when the recipe has changes.
       * The steps at the left as tabs, each with an icon of its state and with its values in short. A dot marks a step whose values a
@@ -21,6 +22,7 @@
              xmlns:vm="using:PurplePen.ViewModels"
              xmlns:views="using:AvPurplePen.Views"
              xmlns:resx="using:AvPurplePen"
+             xmlns:controls="using:AvPurplePen.Controls"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
@@ -195,6 +197,11 @@
                         Command="{Binding HideCommand}">
                     <Path Data="M 1,1 L 11,11 M 11,1 L 1,11" Stroke="{DynamicResource SemiColorText0}" StrokeThickness="1.5"/>
                 </Button>
+                <controls:HelpButton DockPanel.Dock="Right"
+                                     Margin="0,0,4,0"
+                                     VerticalAlignment="Center"
+                                     IsVisible="{Binding HelpTopic, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                     HelpTopic="{Binding HelpTopic}"/>
                 <Button x:Name="stepColumnButton"
                         DockPanel.Dock="Left"
                         Theme="{DynamicResource BorderlessButton}"
@@ -464,7 +471,7 @@
                                         </StackPanel>
                                     </DataTemplate>
 
-                                    <!-- The tabs of the print and export dialog that have choices on the route, one below the other -->
+                                    <!-- The parts of a step that have choices on the route, one below the other -->
                                     <DataTemplate x:DataType="vm:RecipeTabsStepViewModel">
                                         <ItemsControl ItemsSource="{Binding Tabs}">
                                             <ItemsControl.ItemTemplate>
@@ -480,7 +487,7 @@
 
                             <!-- Whether the application asks the step. Single courses belong to an event, so they are always asked. -->
                             <Border BorderBrush="{DynamicResource SemiGrey2}" BorderThickness="0,1,0,0" Padding="0,8,0,0"
-                                    IsVisible="{Binding SelectedRecipeStep.IsConcerned, FallbackValue=False}">
+                                    IsVisible="{Binding HasAskChoice}">
                                 <StackPanel>
                                     <CheckBox x:Name="askEachTimeCheckBox"
                                               Content="{resx:Localize Recipe_askEachTime}"

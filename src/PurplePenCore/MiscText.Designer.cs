@@ -160,15 +160,6 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Another output of the preset has written the file "{0}"..
-        /// </summary>
-        public static string AnotherOutputHasTheFile {
-            get {
-                return ResourceManager.GetString("AnotherOutputHasTheFile", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to course setting for orienteering.
         /// </summary>
         public static string AppSubtitle {
@@ -718,15 +709,6 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to ../Print/System.
-        /// </summary>
-        public static string DefaultPublishPath {
-            get {
-                return ResourceManager.GetString("DefaultPublishPath", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Default View.
         /// </summary>
         public static string DefaultViewName {
@@ -763,15 +745,6 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Delete the preset "{0}"?.
-        /// </summary>
-        public static string DeletePresetQuestion {
-            get {
-                return ResourceManager.GetString("DeletePresetQuestion", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Delete the recipe &quot;{0}&quot;?.
         /// </summary>
         public static string DeleteRecipeQuestion {
@@ -795,15 +768,6 @@ namespace PurplePen {
         public static string DestinationDoesNotTakeContent {
             get {
                 return ResourceManager.GetString("DestinationDoesNotTakeContent", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This version has no destination &quot;{0}&quot;..
-        /// </summary>
-        public static string DestinationIsMissing {
-            get {
-                return ResourceManager.GetString("DestinationIsMissing", resourceCulture);
             }
         }
         
@@ -1505,15 +1469,6 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to There is no presentation &quot;{0}&quot;..
-        /// </summary>
-        public static string PresentationIsMissing {
-            get {
-                return ResourceManager.GetString("PresentationIsMissing", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to The print area is larger than the page, and the page shows a part of it: {0}..
         /// </summary>
         public static string PrintAreaIsCropped {
@@ -1537,15 +1492,6 @@ namespace PurplePen {
         public static string ProcessTonesRecipeName {
             get {
                 return ResourceManager.GetString("ProcessTonesRecipeName", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Publishing.
-        /// </summary>
-        public static string PublishingPresetName {
-            get {
-                return ResourceManager.GetString("PublishingPresetName", resourceCulture);
             }
         }
         
@@ -1609,15 +1555,6 @@ namespace PurplePen {
         public static string RequireStar {
             get {
                 return ResourceManager.GetString("RequireStar", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Make the preset again as the application has it?.
-        /// </summary>
-        public static string RestorePresetQuestion {
-            get {
-                return ResourceManager.GetString("RestorePresetQuestion", resourceCulture);
             }
         }
         

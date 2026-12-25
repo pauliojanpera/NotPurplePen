@@ -1,8 +1,8 @@
 <!--
     ExportFormatTabView.axaml
 
-    The tab Format of the print and export dialog: the settings of the images, the SVG files, the PDF files, the map
-    files, the IOF XML files and the GPX files, of which the tab shows those that the route takes.
+    The format of the files in the step Job and Files of the recipe panel: the settings of the images, the SVG files, the PDF files, the
+    map files, the IOF XML files and the GPX files, of which the view shows those that the route takes.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"

@@ -1,6 +1,6 @@
 // OpenEvent.cs
 //
-// An event that the tests of the print and export dialog have open: a copy of a test file in a folder of its own, with the
+// An event that the tests of the prints and the exports have open: a copy of a test file in a folder of its own, with the
 // main window's view model and a controller, the graphics library of the application, and stand-ins for the dialogs, the
 // printer and the writer of PDF files.
 
@@ -21,7 +21,7 @@ namespace PurplePenViewModels.Tests
 {
     /// <summary>
     /// An open event. The test answers the dialogs (Answer), and reads what the stand-in printer printed (Printing) and the files
-    /// that the dialog wrote. The user settings are in the folder of the event, and Dispose gives the other tests theirs back.
+    /// that the run wrote. The user settings are in the folder of the event, and Dispose gives the other tests theirs back.
     /// </summary>
     internal sealed class OpenEvent : IDisposable, IServiceProvider, IDialogService, IApplicationIdleService, IEventDispatcherService
     {
@@ -110,22 +110,14 @@ namespace PurplePenViewModels.Tests
         /// <summary>Whether the user closes a dialog that does not wait for the user, as with Cancel in the dialog of the progress.</summary>
         public bool UserClosesOwnedDialogs { get; set; }
 
-        /// <summary>The presentations of the user settings.</summary>
-        public static MapPresentations Presentations => MapPresentations.ReadFrom(UserSettings.Current);
-
-        /// <summary>The presets of the user settings.</summary>
-        public static PrintAndExportPresets Presets => PrintAndExportPresets.ReadFrom(UserSettings.Current);
-
         /// <summary>The recipes of the user settings.</summary>
         public static Recipes Recipes => Recipes.ReadFrom(UserSettings.Current);
 
-        /// <summary>Saves a presentation into the user settings.</summary>
-        /// <param name="presentation">The presentation.</param>
-        public static void Save(MapPresentation presentation)
+        /// <summary>Finds the look of a preset recipe, or that of the default view.</summary>
+        /// <param name="id">The identifier of the recipe, or "display".</param>
+        public static MapPresentation FindLook(string id)
         {
-            MapPresentations presentations = Presentations;
-            presentations.Save(presentation);
-            presentations.WriteTo(UserSettings.Current);
+            return (id == "display") ? MapPresentation.Display : Recipes.FindPreset(id).Look;
         }
 
         /// <summary>Shows a presentation in the map view, for the target device of the user settings.</summary>
@@ -151,20 +143,12 @@ namespace PurplePenViewModels.Tests
             Controller.SetMapColorIdentification(new MapColorIdentification(Controller.GetMapColorsToIdentify().Select(color => KeyValuePair.Create(color.Key, color.Suggestion?.Answer ?? MapColorAnswer.OwnColor))));
         }
 
-        /// <summary>
-        /// Opens the print and export dialog with the presentations, the last choices and the presets of the user settings. It takes the
-        /// presentation that the map view shows.
-        /// </summary>
-        /// <param name="start">The start, or null for the last use.</param>
-        /// <param name="eventChoices">The last choices for the event, or null for none.</param>
-        /// <param name="confirmMapAsync">Answers the question about the objects of the map that are not drawn, or null for no question.</param>
-        public PrintAndExportDialogViewModel OpenDialog(PrintAndExportStart? start, PrintAndExportEventChoices? eventChoices = null, Func<Task<bool>>? confirmMapAsync = null)
+        /// <summary>Opens the recipe panel by a command of the File menu that prints or exports.</summary>
+        /// <param name="start">The content and the destination of the command.</param>
+        public RecipePanelViewModel OpenPanel(PrintAndExportStart start)
         {
-            return new PrintAndExportDialogViewModel(Controller, new SymbolDB(Util.GetFileInAppDirectory("symbols.xml")), Printing, Presentations,
-                                                     PrintAndExportMemory.ReadFrom(UserSettings.Current), Presets, eventChoices, start) {
-                ConfirmMapAsync = confirmMapAsync,
-                IdentifyMapColorsAsync = () => ViewModel.IdentifyMapColorsCommand.ExecuteAsync(null),
-            };
+            ViewModel.PrintAndExportCommand.Execute(start);
+            return ViewModel.RecipePanel;
         }
 
         /// <summary>Finds a course by its name.</summary>
@@ -236,7 +220,7 @@ namespace PurplePenViewModels.Tests
             return result.Files;
         }
 
-        /// <summary>Draws the only page of the preview of a request, as the preview dialog shows it, and returns its pixels.</summary>
+        /// <summary>Draws the only page of the preview of a request, as the page view shows it, and returns its pixels.</summary>
         /// <param name="request">The request.</param>
         public SKColor[] DrawPreview(PrintAndExportRequest request)
         {

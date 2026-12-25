@@ -39,7 +39,7 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// Draws the only page of a preview, as the preview dialog shows it, and returns its pixels.
+        /// Draws the only page of a preview, as the page view shows it, and returns its pixels.
         /// </summary>
         /// <param name="preview">The preview.</param>
         public static SKColor[] DrawPreview(RequestPreview preview)

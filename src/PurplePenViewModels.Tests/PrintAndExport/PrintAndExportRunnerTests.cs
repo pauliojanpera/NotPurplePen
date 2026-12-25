@@ -205,69 +205,17 @@ namespace PurplePenViewModels.Tests
             Assert.That(File.ReadAllText(file), Does.Contain("CourseData"));
         }
 
-        /// <summary>The outputs of a preset run in their order, and an error of one does not stop the next ones. The result of each tells how it went.</summary>
+        /// <summary>When the user cancels a request in the dialog of the progress, no file comes of it, and the result tells it.</summary>
         [Test]
-        public async Task ErrorDoesNotStopTheNextOutputs()
+        public async Task UserCancelsTheRequest()
         {
-            PrintAndExportRequest[] choices = { CreateRequest(PrintContent.Courses), CreateRequest(PrintContent.Courses, PrintFormat.Pdf), CreateRequest(PrintContent.Courses, PrintFormat.IofXml) };
-            PrintAndExportPreset preset = new PrintAndExportPreset { Name = "Race day", Outputs = choices.Select(RouteUse.Of).ToArray() };
-            printing.Error = new IOException("no paper");
-            IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(runner.CreateRequests(preset, choices[0].Courses, OpenEvent.Presentations));
-
-            Assert.That(results.Select(result => result.Status), Is.EqualTo(new[] { PrintAndExportStatus.Failed, PrintAndExportStatus.Completed, PrintAndExportStatus.Completed }));
-            Assert.That(results[0].Error.Message, Is.EqualTo("no paper"));
-            Assert.That(results.SelectMany(result => result.Files).Select(Path.GetFileName), Is.EqualTo(new[] { "Course 1.pdf", "GRC.xml" }));
-            Assert.That(results.SelectMany(result => result.Files), Has.All.Exist);
-            Assert.That(userInterface.Calls, Is.Empty);
-        }
-
-        /// <summary>When one of the requests would overwrite files and may not, none runs, and each result has the files of its request.</summary>
-        [Test]
-        public async Task NoRequestRunsWhenOneMayNotOverwriteItsFiles()
-        {
-            string file = Path.Combine(openEvent.Folder, "GRC.xml");
-            File.WriteAllText(file, "old");
-            PrintAndExportRequest[] requests = { CreateRequest(PrintContent.Courses, PrintFormat.Pdf), CreateRequest(PrintContent.Courses, PrintFormat.IofXml) };
-
-            IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(requests);
-            Assert.That(results.Select(result => result.Status), Has.All.EqualTo(PrintAndExportStatus.FilesExist));
-            Assert.That(results.Select(result => result.Files), Is.EqualTo(new[] { Array.Empty<string>(), new[] { file } }));
-            Assert.That(Path.Combine(openEvent.Folder, "Course 1.pdf"), Does.Not.Exist);
-            Assert.That(File.ReadAllText(file), Is.EqualTo("old"));
-
-            requests[1].CanOverwriteFiles = true;
-            results = await runner.RunAsync(requests);
-            Assert.That(results.Select(result => result.Status), Has.All.EqualTo(PrintAndExportStatus.Completed));
-            Assert.That(File.ReadAllText(file), Does.Contain("CourseData"));
-        }
-
-        /// <summary>A request that would overwrite a file of a request before it fails, also when it may overwrite files.</summary>
-        [Test]
-        public async Task RequestDoesNotOverwriteTheFilesOfAnother()
-        {
-            PrintAndExportRequest first = CreateRequest(PrintContent.Courses, PrintFormat.Pdf), second = CreateRequest(PrintContent.Courses, PrintFormat.Pdf), third = CreateRequest(PrintContent.Courses, PrintFormat.Pdf);
-            second.Presentation = MapPresentation.Display;
-            second.CanOverwriteFiles = true;
-            third.RouteSettings.Subfolder = "maps";
-            IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(new[] { first, second, third });
-
-            Assert.That(results.Select(result => result.Status), Is.EqualTo(new[] { PrintAndExportStatus.Completed, PrintAndExportStatus.Failed, PrintAndExportStatus.Completed }));
-            Assert.That(results[1].Error.Message, Is.EqualTo(string.Format(MiscText.AnotherOutputHasTheFile, results[0].Files.Single())));
-            Assert.That(File.ReadAllText(results[0].Files.Single()), Does.Contain("CMYK"));
-        }
-
-        /// <summary>When the user cancels a request, the next ones do not run, and their results tell it.</summary>
-        [Test]
-        public async Task CancellingStopsTheNextRequests()
-        {
-            PrintAndExportRequest[] requests = { CreateRequest(PrintContent.Courses, PrintFormat.IofXml), CreateRequest(PrintContent.Courses, PrintFormat.Pdf), CreateRequest(PrintContent.Courses, PrintFormat.Gpx) };
-            requests[1].ShowsProgress = true;
+            PrintAndExportRequest request = CreateRequest(PrintContent.Courses, PrintFormat.Pdf);
+            request.ShowsProgress = true;
             userInterface.Answers.Add(nameof(IUserInterface.UpdateProgressDialog), true);
-            IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(requests);
+            PrintAndExportResult result = await runner.RunAsync(request);
 
-            Assert.That(results.Select(result => result.Status), Is.EqualTo(new[] { PrintAndExportStatus.Completed, PrintAndExportStatus.Failed, PrintAndExportStatus.Failed }));
-            Assert.That(results.Skip(1).Select(result => result.Error.Message), Has.All.EqualTo(MiscText.CancelledByUser));
-            Assert.That(Directory.GetFiles(openEvent.Folder).Select(Path.GetExtension), Does.Contain(".xml").And.Not.Contain(".gpx"));
+            Assert.That((result.Status, result.IsCancelled, result.Error.Message), Is.EqualTo((PrintAndExportStatus.Failed, true, MiscText.CancelledByUser)));
+            Assert.That(openEvent.ListWrittenFiles(), Is.Empty);
         }
 
         /// <summary>The preview draws the pages that the request prints, and one copy of them.</summary>
@@ -370,16 +318,16 @@ namespace PurplePenViewModels.Tests
         /// The TIFF has the dots that NotPurplePen makes, and the others do not. An SVG has no spot colorants yet.
         /// </summary>
         /// <param name="route">The route.</param>
-        /// <param name="presentationId">The identifier of the presentation.</param>
+        /// <param name="look">The identifier of the preset recipe whose look is the presentation, or "display".</param>
         [Test]
         public async Task RouteTellsWhyItCannotDrawAPresentation([Values("system-raster", "pdf-file", "svg-file", "image-file", "separated-tiff-file")] string route,
-                                                                 [Values("display", "plate-printing", "process-tones", "screened-laser-printing")] string presentationId)
+                                                                 [Values("display", "plate-printing", "process-tones", "screened-laser-printing")] string look)
         {
-            string? obstacle = (route == "separated-tiff-file") ? (presentationId == "screened-laser-printing") ? null : MiscText.RouteTakesOnlyReducedPresentation
-                                                                : (presentationId == "screened-laser-printing") ? MiscText.RouteTakesNoReducedPresentation
-                                                                : (route == "svg-file" && presentationId == "plate-printing") ? MiscText.RouteTakesNoSpotColors : null;
+            string? obstacle = (route == "separated-tiff-file") ? (look == "screened-laser-printing") ? null : MiscText.RouteTakesOnlyReducedPresentation
+                                                                : (look == "screened-laser-printing") ? MiscText.RouteTakesNoReducedPresentation
+                                                                : (route == "svg-file" && look == "plate-printing") ? MiscText.RouteTakesNoSpotColors : null;
             PrintRoute printRoute = runner.FindRoutes(PrintContent.Courses).Single(candidate => candidate.Id == route);
-            PrintAndExportRequest request = CreateRequest(printRoute, OpenEvent.Presentations.All.Single(presentation => presentation.Id == presentationId));
+            PrintAndExportRequest request = CreateRequest(printRoute, OpenEvent.FindLook(look));
             Assert.That(printRoute.Template.DescribeObstacle(request.Presentation), Is.EqualTo(obstacle));
 
             request.Courses = CourseSelection.Of(controller.GetEventDB(), Array.Empty<Id<Course>>());

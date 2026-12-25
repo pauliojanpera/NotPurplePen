@@ -13,7 +13,7 @@ namespace PurplePen
     // of each step (RecipeStep), and tells which steps the application asks at the run. The values of an asked step are the last answer,
     // which the application suggests. A recipe has nothing of an event: a request gets the courses and the name of the file from the
     // event. It names its destination and its route by their identifiers, as a request does. It does not change after it is made.
-    public sealed record Recipe : ISavedItem
+    public sealed record Recipe
     {
         // The identifiers of the preset recipes.
         public const string PlatePrintingId = "plate-printing";
@@ -34,9 +34,14 @@ namespace PurplePen
         // user has not saved has neither.
         public string Name { get; init; }
 
+        // Is the recipe that of a command of the menu, which goes away after one run? The user can save it by a name.
+        [JsonIgnore]
+        public bool IsForOneRun { get; init; }
+
+        // What tells the recipe from all the others.
         [JsonIgnore]
         public string Key {
-            get { return (Id != null) ? "application:" + Id : "user:" + Name; }
+            get { return IsForOneRun ? "one-run:" : (Id != null) ? "application:" + Id : "user:" + Name; }
         }
 
         // The name that the user sees, or null for a new recipe.
@@ -54,8 +59,8 @@ namespace PurplePen
 
         // ===== The look: what the map view shows of the recipe =====
 
-        // The presentation of the recipe, without an identifier and a name. It has the depth reduction methods while NotPurplePen makes the
-        // dots. A presentation that has methods gives them to the recipe.
+        // The presentation of the recipe. It has the depth reduction methods while NotPurplePen makes the dots. A presentation that has
+        // methods gives them to the recipe.
         [JsonIgnore]
         public MapPresentation Look {
             get {
@@ -63,7 +68,7 @@ namespace PurplePen
                                                                                               : LookWithoutMethods;
             }
             init {
-                LookWithoutMethods = value with { Id = null, Name = null, DepthReductionMethods = DepthReductionMethods.None };
+                LookWithoutMethods = value with { DepthReductionMethods = DepthReductionMethods.None };
                 if (!value.DepthReductionMethods.IsEmpty)
                     DepthReductionMethods = value.DepthReductionMethods;
             }
@@ -220,6 +225,7 @@ namespace PurplePen
             };
         }
 
+        // Has the recipe what each recipe has? One that another version or a person wrote may lack something.
         public bool IsComplete()
         {
             return (Id == null) != string.IsNullOrWhiteSpace(Name) && LookWithoutMethods?.DepthReductionMethods != null && LookWithoutMethods.IsPossible && DepthReductionMethods != null

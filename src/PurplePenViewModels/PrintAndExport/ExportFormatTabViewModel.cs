@@ -1,6 +1,6 @@
 // ExportFormatTabViewModel.cs
 //
-// The tab Format of the print and export dialog: the settings that belong to the format of the files.
+// The choices of the format of the files in the step Job and Files of the recipe panel.
 
 using System.Collections.Generic;
 using System.Globalization;
@@ -10,7 +10,7 @@ using PurplePen.MapModel;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// The tab of the format of the files: the settings of the images, the SVG files, the map files, the IOF XML files and the
+    /// The choices of the format of the files: the settings of the images, the SVG files, the map files, the IOF XML files and the
     /// GPX files. The view shows the ones that the route takes.
     /// </summary>
     public partial class ExportFormatTabViewModel : PrintAndExportTabViewModel
@@ -18,20 +18,18 @@ namespace PurplePen.ViewModels
         private string imageResolutionText = "";
 
         /// <summary>
-        /// Creates the tab of an empty dialog, for the designer.
+        /// Creates the choices of an empty panel, for the designer.
         /// </summary>
-        public ExportFormatTabViewModel() : this(new PrintAndExportDialogViewModel())
+        public ExportFormatTabViewModel() : this(new RecipePanelViewModel())
         {
         }
 
         /// <summary>
-        /// Creates the tab.
+        /// Creates the choices.
         /// </summary>
-        /// <param name="choices">The choices.</param>
-        internal ExportFormatTabViewModel(IOutputChoices choices) : base(choices, "formatTab")
+        /// <param name="choices">The panel.</param>
+        internal ExportFormatTabViewModel(RecipePanelViewModel choices) : base(choices)
         {
-            MapDisplay? mapDisplay = choices.Controller?.MapDisplay;
-            MapFileFormats = FileFormatOption.CreateAll((mapDisplay?.MapType == MapType.OCAD) ? mapDisplay.MapVersion.kind : MapFileFormatKind.None);
         }
 
         /// <inheritdoc/>
@@ -148,7 +146,7 @@ namespace PurplePen.ViewModels
         public bool HasMapFileChoices => Settings.MapFileFormat != null;
 
         /// <summary>The formats of the map files, of the program of the map of the event.</summary>
-        public IReadOnlyList<FileFormatOption> MapFileFormats { get; }
+        public IReadOnlyList<FileFormatOption> MapFileFormats { get; private set; } = FileFormatOption.CreateAll(MapFileFormatKind.None);
 
         /// <summary>The format of the map files.</summary>
         public FileFormatOption? MapFileFormat
@@ -186,6 +184,10 @@ namespace PurplePen.ViewModels
         internal override void ShowRoute()
         {
             imageResolutionText = Settings.ImageResolution?.ToString(CultureInfo.CurrentCulture) ?? "";
+            MapDisplay? mapDisplay = Choices.Controller?.MapDisplay;
+            IReadOnlyList<FileFormatOption> formats = FileFormatOption.CreateAll((mapDisplay?.MapType == MapType.OCAD) ? mapDisplay.MapVersion.kind : MapFileFormatKind.None);
+            if (!formats.SequenceEqual(MapFileFormats))
+                MapFileFormats = formats;
             base.ShowRoute();
         }
 

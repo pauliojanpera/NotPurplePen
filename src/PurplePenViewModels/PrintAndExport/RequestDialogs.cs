@@ -1,6 +1,6 @@
 // RequestDialogs.cs
 //
-// What the user sees of a request apart from its choices: what its route does, its print preview, the questions of its run, and why it failed.
+// What the user sees of a request apart from its choices: what its route does, the questions of its run, and that it failed.
 
 using System;
 using System.Collections.Generic;
@@ -10,46 +10,30 @@ using System.Threading.Tasks;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// Shows the preview and the error of a request, runs requests with the questions of the run, and describes what a route does.
+    /// Runs a request with the questions of the run, and describes a failure and what a route does.
     /// </summary>
     internal static class RequestDialogs
     {
         /// <summary>
-        /// Shows the pages of a request in the print preview, in the colors of its output, or why they cannot be drawn.
+        /// Runs a request. The user accepts a map whose objects are not all drawn, and the files that the request overwrites.
         /// </summary>
         /// <param name="runner">The prints and the exports of the open event.</param>
-        /// <param name="controller">The controller, which has the event.</param>
-        /// <param name="request">The request, whose route has a preview.</param>
-        public static async Task ShowPreviewAsync(PrintAndExportRunner runner, Controller controller, PrintAndExportRequest request)
+        /// <param name="request">The request.</param>
+        /// <param name="confirmMapAsync">Asks the user about a map whose objects are not all drawn.</param>
+        /// <returns>The result, or null when the user did not accept the run.</returns>
+        public static async Task<PrintAndExportResult?> RunAsync(PrintAndExportRunner runner, PrintAndExportRequest request, Func<Task<bool>> confirmMapAsync)
         {
-            using RequestPreview preview = runner.CreatePreview(request);
-            if (preview.Error != null)
-                await ShowErrorAsync(controller, request, PrintAndExportResult.Failed(preview.Error));
-            else
-                await Services.DialogService.ShowDialogAsync(new PrintPreviewDialogViewModel { Preview = preview });
-        }
-
-        /// <summary>
-        /// Runs requests one after another. The user accepts a map whose objects are not all drawn, and the files that the requests overwrite.
-        /// </summary>
-        /// <param name="runner">The prints and the exports of the open event.</param>
-        /// <param name="requests">The requests.</param>
-        /// <param name="confirmMapAsync">Asks the user about a map whose objects are not all drawn, or null for no question.</param>
-        /// <returns>The result of each request, or null when the user did not accept the run.</returns>
-        public static async Task<IReadOnlyList<PrintAndExportResult>?> RunAsync(PrintAndExportRunner runner, IReadOnlyList<PrintAndExportRequest> requests, Func<Task<bool>>? confirmMapAsync)
-        {
-            if (confirmMapAsync != null && requests.Any(request => request.Presentation?.HasBaseMap == true) && !await confirmMapAsync())
+            if (request.Presentation?.HasBaseMap == true && !await confirmMapAsync())
                 return null;
 
-            IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(requests);
-            if (results.All(result => result.Status != PrintAndExportStatus.FilesExist))
-                return results;
+            PrintAndExportResult result = await runner.RunAsync(request);
+            if (result.Status != PrintAndExportStatus.FilesExist)
+                return result;
 
-            if (!await Services.DialogService.ShowDialogAsync(new OverwritingFilesDialogViewModel { Filenames = results.SelectMany(result => result.Files).Distinct().ToList() }))
+            if (!await Services.DialogService.ShowDialogAsync(new OverwritingFilesDialogViewModel { Filenames = result.Files.ToList() }))
                 return null;
-            foreach (PrintAndExportRequest request in requests)
-                request.CanOverwriteFiles = true;
-            return await runner.RunAsync(requests);
+            request.CanOverwriteFiles = true;
+            return await runner.RunAsync(request);
         }
 
         /// <summary>
@@ -61,22 +45,6 @@ namespace PurplePen.ViewModels
         {
             return (request.Destination == PrintDestination.Printer.Id) ? string.Format(MiscText.CannotPrint, QueryEvent.GetEventTitle(controller.GetEventDB(), " "))
                                                                         : MiscText.CannotExport;
-        }
-
-        /// <summary>
-        /// Shows why a request failed.
-        /// </summary>
-        /// <param name="controller">The controller, which has the event.</param>
-        /// <param name="request">The request.</param>
-        /// <param name="result">The result of the request.</param>
-        public static async Task ShowErrorAsync(Controller controller, PrintAndExportRequest request, PrintAndExportResult result)
-        {
-            await Services.DialogService.ShowDialogAsync(new MessageBoxDialogViewModel {
-                Message = DescribeFailure(controller, request) + "\r\n\r\n" + result.Error.Message,
-                Buttons = MessageBoxButtons.Ok,
-                DefaultButton = MessageBoxButton.Ok,
-                Icon = MessageBoxIcon.Error,
-            });
         }
 
         /// <summary>

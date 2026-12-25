@@ -31,9 +31,7 @@ namespace PurplePen
         public string LiveloxSettings;
         public JsonNode Recipes;        // The recipes that the user has made or changed (Recipes).
         public bool ShowsRecipeSteps = true;    // Does the recipe panel show its steps in a column beside the choices, when it asks several?
-        public JsonNode PrintAndExportMemory;       // The last choices of the print and export dialog (PrintAndExportMemory).
-        public JsonNode PresentationPresets;      // The presets of the print and export dialog (PrintAndExportPresets).
-        public JsonNode MapPresentations;       // The presentations that the user has made or changed (MapPresentations).
+        public JsonNode PrintAndExportMemory;       // The last choices of the prints and the exports (PrintAndExportMemory).
 
         public static UserSettings Current;
 

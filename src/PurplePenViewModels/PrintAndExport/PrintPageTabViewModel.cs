@@ -1,7 +1,7 @@
 // PrintPageTabViewModel.cs
 //
-// The tab Page of the print and export dialog: how the courses go onto the pages, and the paper of the control descriptions and of the
-// punch cards.
+// The choices of the step Page of the recipe panel: how the courses go onto the pages, and the paper of the control descriptions and of
+// the punch cards.
 
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -9,7 +9,7 @@ using System.ComponentModel;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// The tab of the pages. The courses have what becomes of a large print area and of a wide page, as the print area of each course has
+    /// The choices of the pages. The courses have what becomes of a large print area and of a wide page, as the print area of each course has
     /// the paper of its pages. The control descriptions and the punch cards have a paper.
     /// </summary>
     public partial class PrintPageTabViewModel : PrintAndExportTabViewModel
@@ -17,17 +17,17 @@ namespace PurplePen.ViewModels
         private bool isShowingPaper;
 
         /// <summary>
-        /// Creates the tab of an empty dialog, for the designer.
+        /// Creates the choices of an empty panel, for the designer.
         /// </summary>
-        public PrintPageTabViewModel() : this(new PrintAndExportDialogViewModel())
+        public PrintPageTabViewModel() : this(new RecipePanelViewModel())
         {
         }
 
         /// <summary>
-        /// Creates the tab.
+        /// Creates the choices.
         /// </summary>
-        /// <param name="choices">The choices.</param>
-        internal PrintPageTabViewModel(IOutputChoices choices) : base(choices, "pageTab")
+        /// <param name="choices">The panel.</param>
+        internal PrintPageTabViewModel(RecipePanelViewModel choices) : base(choices)
         {
             Paper.PropertyChanged += Paper_PropertyChanged;
         }
