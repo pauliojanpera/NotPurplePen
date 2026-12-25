@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -27,21 +28,42 @@ namespace PurplePen
             userSettings.Recipes = ToJson();
         }
 
-        // The preset recipes, each with the identifier of the presentation whose look it has.
+        // The recipe that has a name, or null. Lower and upper case are the same.
+        // name: the name.
+        public Recipe FindByName(string name)
+        {
+            return All.FirstOrDefault(recipe => string.Equals(recipe.DisplayName, name.Trim(), StringComparison.CurrentCultureIgnoreCase));
+        }
+
+        // The preset recipe that has an identifier.
+        // id: the identifier.
+        public Recipe FindPreset(string id)
+        {
+            return Find(new Recipe { Id = id }.Key);
+        }
+
+        // The preset recipe as the application has it, or null for a recipe of the user.
+        // recipe: the recipe.
+        public Recipe FindOriginal(Recipe recipe)
+        {
+            return CreateApplicationItems().FirstOrDefault(original => original.Key == recipe.Key);
+        }
+
         protected override IEnumerable<Recipe> CreateApplicationItems()
         {
-            yield return CreatePreset(MapPresentation.PlatePrinting, PrintFormat.Pdf, "pdf-file");
-            yield return CreatePreset(MapPresentation.ProcessTones, PrintFormat.Pdf, "pdf-file");
-            yield return CreatePreset(MapPresentation.ScreenedLaserPrinting, PrintFormat.SeparatedTiff, "separated-tiff-file");
+            yield return CreatePreset(Recipe.PlatePrintingId, MapPresentation.PlatePrinting, PrintFormat.Pdf, "pdf-file");
+            yield return CreatePreset(Recipe.ProcessTonesId, MapPresentation.ProcessTones, PrintFormat.Pdf, "pdf-file");
+            yield return CreatePreset(Recipe.ScreenedLaserPrintingId, MapPresentation.ScreenedLaserPrinting, PrintFormat.SeparatedTiff, "separated-tiff-file");
         }
 
         // Creates a preset recipe, which exports the courses.
+        // id: the identifier of the recipe.
         // look: the presentation whose look it has.
         // format: the format of the files that it suggests.
         // route: the identifier of the route that it suggests.
-        private static Recipe CreatePreset(MapPresentation look, PrintFormat format, string route)
+        private static Recipe CreatePreset(string id, MapPresentation look, PrintFormat format, string route)
         {
-            return new Recipe { Id = look.Id, Look = look, Destination = PrintDestination.OfFiles(format).Id, Route = route, AskedSteps = askedStepsOfPresets };
+            return new Recipe { Id = id, Look = look, Destination = PrintDestination.OfFiles(format).Id, Route = route, AskedSteps = askedStepsOfPresets };
         }
     }
 }

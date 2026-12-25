@@ -25,8 +25,8 @@ namespace PurplePen.ViewModels
         /// <summary>
         /// Creates the tab.
         /// </summary>
-        /// <param name="dialog">The dialog.</param>
-        internal ExportFilesTabViewModel(PrintAndExportDialogViewModel dialog) : base(dialog, "filesTab")
+        /// <param name="choices">The choices.</param>
+        internal ExportFilesTabViewModel(IOutputChoices choices) : base(choices, "filesTab")
         {
         }
 
@@ -106,7 +106,7 @@ namespace PurplePen.ViewModels
             get => Settings.Folder == OutputFolder.Other;
             set {
                 if (value && string.IsNullOrEmpty(Settings.OtherFolder))
-                    Settings.OtherFolder = Path.GetDirectoryName(Dialog.Controller?.FileName) ?? "";
+                    Settings.OtherFolder = Path.GetDirectoryName(Choices.Controller?.FileName) ?? "";
                 SelectFolder(OutputFolder.Other, value);
             }
         }
@@ -131,7 +131,7 @@ namespace PurplePen.ViewModels
             OnPropertyChanged(nameof(IsMapFileFolder));
             OnPropertyChanged(nameof(IsOtherFolder));
             OnPropertyChanged(nameof(OtherFolder));
-            Dialog.Update();
+            Choices.Update(this);
         }
 
         /// <summary>The path from the selected folder to the files, or empty.</summary>
@@ -149,13 +149,13 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>The choice of the folder named after the event file, with its name.</summary>
-        public TextReference EventSubfolderChoice => ReferToText("eventSubfolder", Dialog.EventSubfolderName);
+        public TextReference EventSubfolderChoice => ReferToText("eventSubfolder", Choices.EventSubfolderName);
 
         /// <summary>The whole path of the folder of the files, or nothing when the user has not selected a folder.</summary>
         public TextReference FolderPath
         {
             get {
-                string folder = (IsOtherFolder && string.IsNullOrWhiteSpace(OtherFolder)) ? "" : Dialog.FindOutputFolder();
+                string folder = (IsOtherFolder && string.IsNullOrWhiteSpace(OtherFolder)) ? "" : Choices.FindOutputFolder();
                 return (folder.Length == 0) ? TextReference.Literal("") : ReferToText(Directory.Exists(folder) ? "folderPath" : "newFolderPath", folder);
             }
         }
@@ -193,7 +193,7 @@ namespace PurplePen.ViewModels
         /// </summary>
         internal void ShowExistingFiles()
         {
-            ExistingFiles = (Dialog.SelectedTab == this) ? Dialog.FindExistingFiles().Select(file => Path.GetFileName(file)).ToArray() : Array.Empty<string>();
+            ExistingFiles = (Choices.IsOpen(this)) ? Choices.FindExistingFiles().Select(file => Path.GetFileName(file)).ToArray() : Array.Empty<string>();
         }
 
         /// <inheritdoc/>
@@ -210,7 +210,7 @@ namespace PurplePen.ViewModels
                 yield return ReferToItem("CreatePdfCourses_comboBoxFileFormat", FileDivisionIndex);
             if (HasFileNameChoice)
                 yield return TextReference.Literal(FileName);
-            foreach (TextReference text in DescribeFolder(Settings, Dialog.EventSubfolderName))
+            foreach (TextReference text in DescribeFolder(Settings, Choices.EventSubfolderName))
                 yield return text;
         }
     }

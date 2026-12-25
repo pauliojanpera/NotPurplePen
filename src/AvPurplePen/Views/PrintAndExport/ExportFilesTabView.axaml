@@ -19,102 +19,100 @@
         <vm:ExportFilesTabViewModel/>
     </Design.DataContext>
 
-    <ScrollViewer>
-        <StackPanel Spacing="8">
+    <StackPanel Spacing="8">
 
-            <!-- The files and their names -->
-            <HeaderedContentControl Header="{resx:Localize CreatePdfCourses_outputGroupBox_Text}"
-                                    Padding="8,10,8,8">
-                <StackPanel Spacing="6">
-                    <Grid ColumnDefinitions="Auto,8,*" IsVisible="{Binding HasFileDivisionChoice}">
-                        <TextBlock Grid.Column="0"
-                                   Text="{resx:Localize CreatePdfCourses_filesLabel_Text}"
-                                   VerticalAlignment="Center"/>
-                        <ComboBox x:Name="fileDivisionComboBox"
-                                  Grid.Column="2"
-                                  HorizontalAlignment="Stretch"
-                                  SelectedIndex="{Binding FileDivisionIndex, Mode=TwoWay}">
-                            <ComboBoxItem Content="{resx:Localize CreatePdfCourses_comboBoxFileFormat_Items}"/>
-                            <ComboBoxItem Content="{resx:Localize CreatePdfCourses_comboBoxFileFormat_Items1}"/>
-                            <ComboBoxItem Content="{resx:Localize CreatePdfCourses_comboBoxFileFormat_Items2}"
-                                          IsVisible="{Binding HasFilePerPart}"/>
-                        </ComboBox>
-                    </Grid>
-                    <Grid ColumnDefinitions="Auto,8,*" IsVisible="{Binding HasPrefixChoice}">
-                        <TextBlock Grid.Column="0"
-                                   Text="{resx:Localize CreateImageFiles_fileNamePrefixLabel_Text}"
-                                   VerticalAlignment="Center"/>
-                        <TextBox x:Name="fileNamePrefixTextBox"
-                                 Grid.Column="2"
-                                 IsEnabled="{Binding IsPrefixEnabled}"
-                                 Text="{Binding FileNamePrefix, Mode=TwoWay}"/>
-                    </Grid>
-                    <CheckBox x:Name="eventFilePrefixCheckBox"
-                              Content="{resx:Localize CreateImageFiles_prefixIsEventFileName_Text}"
-                              IsChecked="{Binding PrefixIsEventFileName, Mode=TwoWay}"
-                              IsVisible="{Binding HasEventFilePrefixChoice}"/>
-                    <Grid ColumnDefinitions="Auto,8,*" IsVisible="{Binding HasFileNameChoice}">
-                        <TextBlock Grid.Column="0"
-                                   Text="{resx:Localize PrintAndExport_fileNameLabel}"
-                                   VerticalAlignment="Center"/>
-                        <TextBox x:Name="fileNameTextBox"
-                                 Grid.Column="2"
-                                 Text="{Binding FileName, Mode=TwoWay}"/>
-                    </Grid>
-                </StackPanel>
-            </HeaderedContentControl>
-
-            <!-- The folder -->
-            <HeaderedContentControl Header="{resx:Localize CreatePdfCourses_folderGroupBox_Text}"
-                                    Padding="8,10,8,8">
-                <StackPanel Spacing="4">
-                    <RadioButton x:Name="eventFileFolderRadioButton"
-                                 GroupName="OutputFolder"
-                                 Content="{resx:Localize CreatePdfCourses_coursesDirectory_Text}"
-                                 IsChecked="{Binding IsEventFileFolder, Mode=TwoWay}"/>
-                    <RadioButton x:Name="mapFileFolderRadioButton"
-                                 GroupName="OutputFolder"
-                                 Content="{resx:Localize CreatePdfCourses_mapDirectory_Text}"
-                                 IsChecked="{Binding IsMapFileFolder, Mode=TwoWay}"/>
-                    <RadioButton x:Name="otherFolderRadioButton"
-                                 GroupName="OutputFolder"
-                                 Content="{resx:Localize CreatePdfCourses_otherDirectory_Text}"
-                                 IsChecked="{Binding IsOtherFolder, Mode=TwoWay}"/>
-                    <DockPanel Margin="24,2,0,0" IsVisible="{Binding IsOtherFolder}">
-                        <Button x:Name="selectFolderButton"
-                                DockPanel.Dock="Right"
-                                Classes="Small"
-                                Margin="8,0,0,0"
-                                Content="{resx:Localize CreatePdfCourses_selectOtherDirectoryButton_Text}"
-                                Click="SelectFolderButton_Click"/>
-                        <TextBox x:Name="otherFolderTextBox"
-                                 Text="{Binding OtherFolder, Mode=TwoWay}"/>
-                    </DockPanel>
-                    <Grid ColumnDefinitions="Auto,8,*" Margin="0,6,0,0">
-                        <TextBlock Grid.Column="0"
-                                   Text="{resx:Localize PrintAndExport_subfolderLabel}"
-                                   VerticalAlignment="Center"/>
-                        <TextBox x:Name="subfolderTextBox"
-                                 Grid.Column="2"
-                                 Text="{Binding Subfolder, Mode=TwoWay}"/>
-                    </Grid>
-                    <CheckBox x:Name="eventSubfolderCheckBox"
-                              IsChecked="{Binding HasEventSubfolder, Mode=TwoWay}">
-                        <TextBlock Text="{Binding EventSubfolderChoice, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
-                    </CheckBox>
-                    <TextBlock Text="{Binding FolderPath, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                               TextWrapping="Wrap"
-                               Margin="0,4,0,0"/>
-                </StackPanel>
-            </HeaderedContentControl>
-
-            <!-- The files that exist -->
-            <StackPanel Spacing="4" IsVisible="{Binding HasExistingFiles}">
-                <TextBlock Text="{resx:Localize PrintAndExport_existingFilesLabel}"
-                           TextWrapping="Wrap"/>
-                <ItemsControl ItemsSource="{Binding ExistingFiles}" Margin="12,0,0,0"/>
+        <!-- The files and their names -->
+        <HeaderedContentControl Header="{resx:Localize CreatePdfCourses_outputGroupBox_Text}"
+                                Padding="8,10,8,8">
+            <StackPanel Spacing="6">
+                <Grid ColumnDefinitions="Auto,8,*" IsVisible="{Binding HasFileDivisionChoice}">
+                    <TextBlock Grid.Column="0"
+                               Text="{resx:Localize CreatePdfCourses_filesLabel_Text}"
+                               VerticalAlignment="Center"/>
+                    <ComboBox x:Name="fileDivisionComboBox"
+                              Grid.Column="2"
+                              HorizontalAlignment="Stretch"
+                              SelectedIndex="{Binding FileDivisionIndex, Mode=TwoWay}">
+                        <ComboBoxItem Content="{resx:Localize CreatePdfCourses_comboBoxFileFormat_Items}"/>
+                        <ComboBoxItem Content="{resx:Localize CreatePdfCourses_comboBoxFileFormat_Items1}"/>
+                        <ComboBoxItem Content="{resx:Localize CreatePdfCourses_comboBoxFileFormat_Items2}"
+                                      IsVisible="{Binding HasFilePerPart}"/>
+                    </ComboBox>
+                </Grid>
+                <Grid ColumnDefinitions="Auto,8,*" IsVisible="{Binding HasPrefixChoice}">
+                    <TextBlock Grid.Column="0"
+                               Text="{resx:Localize CreateImageFiles_fileNamePrefixLabel_Text}"
+                               VerticalAlignment="Center"/>
+                    <TextBox x:Name="fileNamePrefixTextBox"
+                             Grid.Column="2"
+                             IsEnabled="{Binding IsPrefixEnabled}"
+                             Text="{Binding FileNamePrefix, Mode=TwoWay}"/>
+                </Grid>
+                <CheckBox x:Name="eventFilePrefixCheckBox"
+                          Content="{resx:Localize CreateImageFiles_prefixIsEventFileName_Text}"
+                          IsChecked="{Binding PrefixIsEventFileName, Mode=TwoWay}"
+                          IsVisible="{Binding HasEventFilePrefixChoice}"/>
+                <Grid ColumnDefinitions="Auto,8,*" IsVisible="{Binding HasFileNameChoice}">
+                    <TextBlock Grid.Column="0"
+                               Text="{resx:Localize PrintAndExport_fileNameLabel}"
+                               VerticalAlignment="Center"/>
+                    <TextBox x:Name="fileNameTextBox"
+                             Grid.Column="2"
+                             Text="{Binding FileName, Mode=TwoWay}"/>
+                </Grid>
             </StackPanel>
+        </HeaderedContentControl>
+
+        <!-- The folder -->
+        <HeaderedContentControl Header="{resx:Localize CreatePdfCourses_folderGroupBox_Text}"
+                                Padding="8,10,8,8">
+            <StackPanel Spacing="4">
+                <RadioButton x:Name="eventFileFolderRadioButton"
+                             GroupName="OutputFolder"
+                             Content="{resx:Localize CreatePdfCourses_coursesDirectory_Text}"
+                             IsChecked="{Binding IsEventFileFolder, Mode=TwoWay}"/>
+                <RadioButton x:Name="mapFileFolderRadioButton"
+                             GroupName="OutputFolder"
+                             Content="{resx:Localize CreatePdfCourses_mapDirectory_Text}"
+                             IsChecked="{Binding IsMapFileFolder, Mode=TwoWay}"/>
+                <RadioButton x:Name="otherFolderRadioButton"
+                             GroupName="OutputFolder"
+                             Content="{resx:Localize CreatePdfCourses_otherDirectory_Text}"
+                             IsChecked="{Binding IsOtherFolder, Mode=TwoWay}"/>
+                <DockPanel Margin="24,2,0,0" IsVisible="{Binding IsOtherFolder}">
+                    <Button x:Name="selectFolderButton"
+                            DockPanel.Dock="Right"
+                            Classes="Small"
+                            Margin="8,0,0,0"
+                            Content="{resx:Localize CreatePdfCourses_selectOtherDirectoryButton_Text}"
+                            Click="SelectFolderButton_Click"/>
+                    <TextBox x:Name="otherFolderTextBox"
+                             Text="{Binding OtherFolder, Mode=TwoWay}"/>
+                </DockPanel>
+                <Grid ColumnDefinitions="Auto,8,*" Margin="0,6,0,0">
+                    <TextBlock Grid.Column="0"
+                               Text="{resx:Localize PrintAndExport_subfolderLabel}"
+                               VerticalAlignment="Center"/>
+                    <TextBox x:Name="subfolderTextBox"
+                             Grid.Column="2"
+                             Text="{Binding Subfolder, Mode=TwoWay}"/>
+                </Grid>
+                <CheckBox x:Name="eventSubfolderCheckBox"
+                          IsChecked="{Binding HasEventSubfolder, Mode=TwoWay}">
+                    <TextBlock Text="{Binding EventSubfolderChoice, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+                </CheckBox>
+                <TextBlock Text="{Binding FolderPath, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                           TextWrapping="Wrap"
+                           Margin="0,4,0,0"/>
+            </StackPanel>
+        </HeaderedContentControl>
+
+        <!-- The files that exist -->
+        <StackPanel Spacing="4" IsVisible="{Binding HasExistingFiles}">
+            <TextBlock Text="{resx:Localize PrintAndExport_existingFilesLabel}"
+                       TextWrapping="Wrap"/>
+            <ItemsControl ItemsSource="{Binding ExistingFiles}" Margin="12,0,0,0"/>
         </StackPanel>
-    </ScrollViewer>
+    </StackPanel>
 
 </UserControl>

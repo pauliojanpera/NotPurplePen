@@ -727,26 +727,14 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
   <data name="RestorePresetQuestion" xml:space="preserve">
     <value>Make the preset again as the application has it?</value>
   </data>
-  <data name="NewPresentationName" xml:space="preserve">
-    <value>New Presentation</value>
-  </data>
-  <data name="DeletePresentationQuestion" xml:space="preserve">
-    <value>Delete the presentation "{0}"?</value>
-  </data>
-  <data name="RestorePresentationQuestion" xml:space="preserve">
-    <value>Make the presentation again as the application has it?</value>
-  </data>
-  <data name="SavePresentationQuestion" xml:space="preserve">
-    <value>Save the changes of the presentation?</value>
-  </data>
   <data name="TiffHasOtherResolution" xml:space="preserve">
     <value>The print queue takes a TIFF of {3} × {4} samples to an inch, and the target device {0} has {1} × {2}.</value>
   </data>
   <data name="RouteTakesNoReducedPresentation" xml:space="preserve">
-    <value>Does not take a presentation that NotPurplePen rasterizes.</value>
+    <value>Does not take the dots of NotPurplePen.</value>
   </data>
   <data name="RouteTakesOnlyReducedPresentation" xml:space="preserve">
-    <value>Takes only a presentation that NotPurplePen rasterizes.</value>
+    <value>Takes only the dots of NotPurplePen.</value>
   </data>
   <data name="RouteTakesNoSpotColors" xml:space="preserve">
     <value>Does not take spot colors yet.</value>
@@ -759,9 +747,6 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
   </data>
   <data name="PresentationIsMissing" xml:space="preserve">
     <value>There is no presentation "{0}".</value>
-  </data>
-  <data name="PresentationIsInPresets" xml:space="preserve">
-    <value>The presentation "{0}" cannot be deleted, because these presets of Print and Export use it: {1}.</value>
   </data>
   <data name="PublishingPresetName" xml:space="preserve">
     <value>Publishing</value>
@@ -777,5 +762,23 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
   </data>
   <data name="DestinationDoesNotTakeContent" xml:space="preserve">
     <value>The destination does not take this content.</value>
+  </data>
+  <data name="DefaultViewName" xml:space="preserve">
+    <value>Default View</value>
+  </data>
+  <data name="PlatePrintingRecipeName" xml:space="preserve">
+    <value>Export for Plate Printing</value>
+  </data>
+  <data name="ProcessTonesRecipeName" xml:space="preserve">
+    <value>Export in Process Tones</value>
+  </data>
+  <data name="ScreenedRecipeName" xml:space="preserve">
+    <value>Export Screened</value>
+  </data>
+  <data name="DeleteRecipeQuestion" xml:space="preserve">
+    <value>Delete the recipe "{0}"?</value>
+  </data>
+  <data name="RestoreRecipeQuestion" xml:space="preserve">
+    <value>Restore the defaults of the recipe "{0}"? The changes that you have saved are lost.</value>
   </data>
 </root>

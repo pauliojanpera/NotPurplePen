@@ -132,6 +132,14 @@ namespace PurplePenViewModels.Tests
             Controller.ShowPresentation(presentation, DeviceProfiles.ReadTargetDevice());
         }
 
+        /// <summary>Selects a recipe that has a look in the main window, which then shows the look. The destination is one that takes it.</summary>
+        /// <param name="look">The look.</param>
+        public void SelectRecipeOf(MapPresentation look)
+        {
+            ViewModel.SelectRecipeCommand.Execute(new Recipe { Name = "Look", Look = look, Destination = "file:pdf", Route = "pdf-file" });
+            ViewModel.UpdateStateOnIdle();
+        }
+
         /// <summary>
         /// Identifies each palette color of the map, as the user who confirms the suggestions. One without a suggestion is an own color.
         /// </summary>

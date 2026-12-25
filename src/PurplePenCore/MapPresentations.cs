@@ -2,14 +2,12 @@ using System.Collections.Generic;
 
 namespace PurplePen
 {
-    // The presentations that the map view shows: those of the application, and those of the user (SavedItems).
+    // The presentations that the presets of the print and export dialog name: those of the application, and those that the user has saved
+    // (SavedItems). The recipes have their own looks.
     public sealed class MapPresentations : SavedItems<MapPresentation>
     {
-        private string selectedKey;
-
         private MapPresentations(UserSettings userSettings) : base(userSettings.MapPresentations)
         {
-            selectedKey = userSettings.SelectedMapPresentation;
         }
 
         // Read the presentations from user settings.
@@ -19,19 +17,11 @@ namespace PurplePen
             return new MapPresentations(userSettings);
         }
 
-        // Write the presentations into user settings, with the one that the user selected.
+        // Write the presentations into user settings.
         // userSettings: the user settings.
         public void WriteTo(UserSettings userSettings)
         {
             userSettings.MapPresentations = ToJson();
-            userSettings.SelectedMapPresentation = selectedKey;
-        }
-
-        // The presentation that the user selected last. Before the first choice, and when there is no longer such a presentation, it is
-        // the display. The selection of a presentation that there is no longer changes nothing.
-        public MapPresentation Selected {
-            get { return Find(selectedKey) ?? All[0]; }
-            set { selectedKey = Find(value.Key)?.Key ?? selectedKey; }
         }
 
         protected override IEnumerable<MapPresentation> CreateApplicationItems()

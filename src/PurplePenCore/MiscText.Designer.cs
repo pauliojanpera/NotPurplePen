@@ -727,6 +727,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Default View.
+        /// </summary>
+        public static string DefaultViewName {
+            get {
+                return ResourceManager.GetString("DefaultViewName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Control {0} is currently used by the following courses: {1}. Do you want to delete this control anyway?.
         /// </summary>
         public static string DeleteControlFromAllControls {
@@ -754,20 +763,20 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Delete the presentation "{0}"?.
-        /// </summary>
-        public static string DeletePresentationQuestion {
-            get {
-                return ResourceManager.GetString("DeletePresentationQuestion", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Delete the preset "{0}"?.
         /// </summary>
         public static string DeletePresetQuestion {
             get {
                 return ResourceManager.GetString("DeletePresetQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete the recipe &quot;{0}&quot;?.
+        /// </summary>
+        public static string DeleteRecipeQuestion {
+            get {
+                return ResourceManager.GetString("DeleteRecipeQuestion", resourceCulture);
             }
         }
         
@@ -1298,15 +1307,6 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to New Presentation.
-        /// </summary>
-        public static string NewPresentationName {
-            get {
-                return ResourceManager.GetString("NewPresentationName", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to &amp;Next &gt;.
         /// </summary>
         public static string NextButtonText {
@@ -1478,6 +1478,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Export for Plate Printing.
+        /// </summary>
+        public static string PlatePrintingRecipeName {
+            get {
+                return ResourceManager.GetString("PlatePrintingRecipeName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to plural.
         /// </summary>
         public static string Plural {
@@ -1492,15 +1501,6 @@ namespace PurplePen {
         public static string Portrait {
             get {
                 return ResourceManager.GetString("Portrait", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The presentation &quot;{0}&quot; cannot be deleted, because these presets of Print and Export use it: {1}..
-        /// </summary>
-        public static string PresentationIsInPresets {
-            get {
-                return ResourceManager.GetString("PresentationIsInPresets", resourceCulture);
             }
         }
         
@@ -1528,6 +1528,15 @@ namespace PurplePen {
         public static string PrintingPage {
             get {
                 return ResourceManager.GetString("PrintingPage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Export in Process Tones.
+        /// </summary>
+        public static string ProcessTonesRecipeName {
+            get {
+                return ResourceManager.GetString("ProcessTonesRecipeName", resourceCulture);
             }
         }
         
@@ -1604,20 +1613,20 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Make the presentation again as the application has it?.
-        /// </summary>
-        public static string RestorePresentationQuestion {
-            get {
-                return ResourceManager.GetString("RestorePresentationQuestion", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Make the preset again as the application has it?.
         /// </summary>
         public static string RestorePresetQuestion {
             get {
                 return ResourceManager.GetString("RestorePresetQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restore the defaults of the recipe &quot;{0}&quot;? The changes that you have saved are lost..
+        /// </summary>
+        public static string RestoreRecipeQuestion {
+            get {
+                return ResourceManager.GetString("RestoreRecipeQuestion", resourceCulture);
             }
         }
         
@@ -1631,7 +1640,7 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Does not take a presentation that NotPurplePen rasterizes..
+        ///   Looks up a localized string similar to Does not take the dots of NotPurplePen..
         /// </summary>
         public static string RouteTakesNoReducedPresentation {
             get {
@@ -1649,7 +1658,7 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Takes only a presentation that NotPurplePen rasterizes..
+        ///   Looks up a localized string similar to Takes only the dots of NotPurplePen..
         /// </summary>
         public static string RouteTakesOnlyReducedPresentation {
             get {
@@ -1676,15 +1685,6 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Save the changes of the presentation?.
-        /// </summary>
-        public static string SavePresentationQuestion {
-            get {
-                return ResourceManager.GetString("SavePresentationQuestion", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to IOF XML version 3.0|*.xml|IOF XML version 2.0.3|*.xml.
         /// </summary>
         public static string SaveXmlFileDialog_Filter {
@@ -1699,6 +1699,15 @@ namespace PurplePen {
         public static string SaveXmlFileDialog_Title {
             get {
                 return ResourceManager.GetString("SaveXmlFileDialog_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Export Screened.
+        /// </summary>
+        public static string ScreenedRecipeName {
+            get {
+                return ResourceManager.GetString("ScreenedRecipeName", resourceCulture);
             }
         }
         

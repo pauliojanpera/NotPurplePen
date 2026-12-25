@@ -26,8 +26,8 @@ namespace PurplePen.ViewModels
         /// <summary>
         /// Creates the tab.
         /// </summary>
-        /// <param name="dialog">The dialog.</param>
-        internal PrintPageTabViewModel(PrintAndExportDialogViewModel dialog) : base(dialog, "pageTab")
+        /// <param name="choices">The choices.</param>
+        internal PrintPageTabViewModel(IOutputChoices choices) : base(choices, "pageTab")
         {
             Paper.PropertyChanged += Paper_PropertyChanged;
         }
@@ -39,7 +39,7 @@ namespace PurplePen.ViewModels
         public bool HasPrintAreaChoice => Settings.CropsLargePrintArea != null;
 
         /// <summary>Whether the map lets a large print area be divided. The pages of a PDF map have the size of the map.</summary>
-        public bool IsPrintAreaChoiceEnabled => Dialog.Controller?.MapType != MapType.PDF;
+        public bool IsPrintAreaChoiceEnabled => Choices.Controller?.MapType != MapType.PDF;
 
         /// <summary>What becomes of a print area that is larger than a page: 0 when it is cropped to one, and 1 when it is divided into several.</summary>
         public int PrintAreaIndex
@@ -79,7 +79,7 @@ namespace PurplePen.ViewModels
         {
             if (HasPaperChoice && !isShowingPaper) {
                 Settings.Paper = Paper.PaperSizeWithMargins;
-                Dialog.Update();
+                Choices.Update(this);
             }
         }
 

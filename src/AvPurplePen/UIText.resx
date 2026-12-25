@@ -1818,12 +1818,6 @@
   <data name="MainFrame_presentationMenu_Text" xml:space="preserve">
     <value>Presentation</value>
   </data>
-  <data name="MainFrame_editPresentationMenu_Text" xml:space="preserve">
-    <value>Edit Presentation...</value>
-  </data>
-  <data name="MainFrame_newPresentationMenu_Text" xml:space="preserve">
-    <value>New Presentation...</value>
-  </data>
   <data name="MainFrame_unidentifiedMapColors" xml:space="preserve">
     <value>Map colors that are not identified: {0}</value>
   </data>
@@ -4131,7 +4125,7 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
     <value>Format</value>
   </data>
   <data name="PrintAndExport_unseenChange" xml:space="preserve">
-    <value>A choice on another tab changed this tab.</value>
+    <value>Another choice changed this.</value>
   </data>
   <data name="PrintAndExport_content_Courses" xml:space="preserve">
     <value>Courses</value>
@@ -4359,13 +4353,10 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
     <value>{0}: {1}</value>
   </data>
   <data name="PrintAndExport_presentationGroup" xml:space="preserve">
-    <value>Presentation</value>
+    <value>Look</value>
   </data>
   <data name="PrintAndExport_presentationInfo" xml:space="preserve">
-    <value>The map view shows the presentation. Select and change it with Presentation in the View menu.</value>
-  </data>
-  <data name="PrintAndExport_unsavedPresentation" xml:space="preserve">
-    <value>The map view shows changes of the presentation that are not saved. Save them before you save a preset.</value>
+    <value>The map view shows the look. Select and change the recipe in the main window.</value>
   </data>
   <data name="PrintAndExport_effect_PrintInRgb" xml:space="preserve">
     <value>colors as in print, in RGB</value>
@@ -4387,9 +4378,6 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   </data>
   <data name="PrintAndExport_savePresetChangesButton" xml:space="preserve">
     <value>Save Changes</value>
-  </data>
-  <data name="PrintAndExport_saveAsPresetButton" xml:space="preserve">
-    <value>Save as Preset...</value>
   </data>
   <data name="PrintAndExport_removeOutputButton" xml:space="preserve">
     <value>Remove Output</value>
@@ -4496,94 +4484,259 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="IofColor_Mixture" xml:space="preserve">
     <value>{0} + {1}</value>
   </data>
-  <data name="MapPresentationDialog_Text" xml:space="preserve">
-    <value>Presentation: {0}</value>
-  </data>
-  <data name="MapPresentationDialog_nameLabel_Text" xml:space="preserve">
-    <value>Name:</value>
-  </data>
-  <data name="MapPresentationDialog_nameIsUsed" xml:space="preserve">
-    <value>Another presentation has this name.</value>
-  </data>
-  <data name="MapPresentationDialog_mediumLabel_Text" xml:space="preserve">
-    <value>Medium:</value>
-  </data>
-  <data name="MapPresentationDialog_paperRadioButton_Text" xml:space="preserve">
-    <value>Paper</value>
-  </data>
-  <data name="MapPresentationDialog_displayRadioButton_Text" xml:space="preserve">
-    <value>Display</value>
-  </data>
-  <data name="MapPresentationDialog_mapColorsLabel_Text" xml:space="preserve">
-    <value>Map colors:</value>
-  </data>
-  <data name="MapPresentationDialog_numbersOfMapRadioButton_Text" xml:space="preserve">
-    <value>Own numbers of the map</value>
-  </data>
-  <data name="MapPresentationDialog_iofColorsRadioButton_Text" xml:space="preserve">
-    <value>IOF colors</value>
-  </data>
-  <data name="MapPresentationDialog_mapColorCounts" xml:space="preserve">
-    <value>{0} identified, {1} own, {2} not identified</value>
-  </data>
-  <data name="MapPresentationDialog_noMapColors" xml:space="preserve">
-    <value>The map has no colors to identify.</value>
-  </data>
-  <data name="MapPresentationDialog_identifyMapColorsButton_Text" xml:space="preserve">
-    <value>Map Color Identification...</value>
-  </data>
-  <data name="MapPresentationDialog_shadesLabel_Text" xml:space="preserve">
-    <value>Shades:</value>
-  </data>
   <data name="ShadeTable_pms" xml:space="preserve">
     <value>PMS</value>
   </data>
   <data name="ShadeTable_iof-2024" xml:space="preserve">
     <value>IOF 2024</value>
   </data>
-  <data name="MapPresentationDialog_colorantsLabel_Text" xml:space="preserve">
-    <value>Colorants:</value>
+  <data name="MainFrame_defaultViewMenu_Text" xml:space="preserve">
+    <value>Default View</value>
   </data>
-  <data name="MapPresentationDialog_rgbRadioButton_Text" xml:space="preserve">
+  <data name="MainFrame_pageButton_Text" xml:space="preserve">
+    <value>Page</value>
+  </data>
+  <data name="MainFrame_pageButton_ToolTipText" xml:space="preserve">
+    <value>Preview of the page</value>
+  </data>
+  <data name="MainFrame_recipeMenu_ToolTipText" xml:space="preserve">
+    <value>Select a recipe</value>
+  </data>
+  <data name="RecipeStep_Content" xml:space="preserve">
+    <value>Content</value>
+  </data>
+  <data name="RecipeStep_Medium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="RecipeStep_MapColors" xml:space="preserve">
+    <value>Map Colors</value>
+  </data>
+  <data name="RecipeStep_Colorants" xml:space="preserve">
+    <value>Colorants</value>
+  </data>
+  <data name="RecipeStep_Rasterizing" xml:space="preserve">
+    <value>Rasterizing</value>
+  </data>
+  <data name="RecipeStep_DepthReduction" xml:space="preserve">
+    <value>Depth Reduction</value>
+  </data>
+  <data name="RecipeStep_Page" xml:space="preserve">
+    <value>Page</value>
+  </data>
+  <data name="RecipeStep_Destination" xml:space="preserve">
+    <value>Destination</value>
+  </data>
+  <data name="RecipeStep_Route" xml:space="preserve">
+    <value>Route</value>
+  </data>
+  <data name="RecipeStep_JobAndFiles" xml:space="preserve">
+    <value>Job and Files</value>
+  </data>
+  <data name="RecipeStepState_Decided" xml:space="preserve">
+    <value>decided</value>
+  </data>
+  <data name="RecipeStepState_Asked" xml:space="preserve">
+    <value>asked</value>
+  </data>
+  <data name="RecipeStepState_Follows" xml:space="preserve">
+    <value>follows from the other choices</value>
+  </data>
+  <data name="RecipeStepState_NotConcerned" xml:space="preserve">
+    <value>does not apply</value>
+  </data>
+  <data name="Recipe_Paper" xml:space="preserve">
+    <value>Paper</value>
+  </data>
+  <data name="Recipe_Paper_Description" xml:space="preserve">
+    <value>The numbers of the map as they print.</value>
+  </data>
+  <data name="Recipe_Display" xml:space="preserve">
+    <value>Display</value>
+  </data>
+  <data name="Recipe_Display_Description" xml:space="preserve">
+    <value>The numbers of the map as in OCAD and in Mapper.</value>
+  </data>
+  <data name="Recipe_NumbersOfMap" xml:space="preserve">
+    <value>Own numbers of the map</value>
+  </data>
+  <data name="Recipe_IofColors" xml:space="preserve">
+    <value>IOF colors</value>
+  </data>
+  <data name="Recipe_shadesLabel" xml:space="preserve">
+    <value>Shades</value>
+  </data>
+  <data name="Recipe_mapColorCounts" xml:space="preserve">
+    <value>{0} identified, {1} own, {2} not identified</value>
+  </data>
+  <data name="Recipe_noMapColors" xml:space="preserve">
+    <value>The map has no colors to identify.</value>
+  </data>
+  <data name="Recipe_identifyMapColorsButton" xml:space="preserve">
+    <value>Map Color Identification...</value>
+  </data>
+  <data name="Recipe_Rgb" xml:space="preserve">
     <value>RGB</value>
   </data>
-  <data name="MapPresentationDialog_cmykRadioButton_Text" xml:space="preserve">
+  <data name="Recipe_Cmyk" xml:space="preserve">
     <value>CMYK</value>
   </data>
-  <data name="MapPresentationDialog_spotColorsRadioButton_Text" xml:space="preserve">
+  <data name="Recipe_SpotColors" xml:space="preserve">
     <value>Spot colors</value>
   </data>
-  <data name="MapPresentationDialog_colorsOutsideCmyk" xml:space="preserve">
+  <data name="Recipe_SpotColors_Description" xml:space="preserve">
+    <value>The own inks of the map, one on top of another.</value>
+  </data>
+  <data name="Recipe_colorsOutsideCmyk" xml:space="preserve">
     <value>CMYK has only the nearest color: {0}</value>
   </data>
-  <data name="MapPresentationDialog_rasterizerLabel_Text" xml:space="preserve">
-    <value>Rasterizing:</value>
-  </data>
-  <data name="MapPresentationDialog_deviceRadioButton_Text" xml:space="preserve">
+  <data name="Recipe_Device" xml:space="preserve">
     <value>Device</value>
   </data>
-  <data name="MapPresentationDialog_notPurplePenRadioButton_Text" xml:space="preserve">
+  <data name="Recipe_Device_Description" xml:space="preserve">
+    <value>The printer or the reader makes the dots.</value>
+  </data>
+  <data name="Recipe_NotPurplePen" xml:space="preserve">
     <value>NotPurplePen</value>
   </data>
-  <data name="MapPresentationDialog_depthReductionMethodsButton_Text" xml:space="preserve">
+  <data name="Recipe_NotPurplePen_Description" xml:space="preserve">
+    <value>The dots are made for the selected destination, and the map shows them.</value>
+  </data>
+  <data name="Recipe_deviceMakesTheDots" xml:space="preserve">
+    <value>The device makes the dots, so no methods are necessary.</value>
+  </data>
+  <data name="Recipe_defaultScreens" xml:space="preserve">
+    <value>Default screens</value>
+  </data>
+  <data name="Recipe_methodOf" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Recipe_useOfIofColor" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="Recipe_methodsButton" xml:space="preserve">
     <value>Depth Reduction Methods...</value>
   </data>
-  <data name="MapPresentationDialog_contentLabel_Text" xml:space="preserve">
-    <value>Content:</value>
+  <data name="Recipe_allCourses" xml:space="preserve">
+    <value>All {0} courses</value>
   </data>
-  <data name="MapPresentationDialog_baseMapCheckBox_Text" xml:space="preserve">
+  <data name="Recipe_selectedCourses" xml:space="preserve">
+    <value>Selected courses</value>
+  </data>
+  <data name="Recipe_onTheMapLabel" xml:space="preserve">
+    <value>On the map</value>
+  </data>
+  <data name="Recipe_baseMap" xml:space="preserve">
     <value>Base map</value>
   </data>
-  <data name="MapPresentationDialog_controlDescriptionsCheckBox_Text" xml:space="preserve">
+  <data name="Recipe_controlDescriptions" xml:space="preserve">
     <value>Control descriptions</value>
   </data>
-  <data name="MapPresentationDialog_saveButton_Text" xml:space="preserve">
-    <value>Save</value>
+  <data name="Recipe_mapExchanges" xml:space="preserve">
+    <value>Map exchanges on one map</value>
   </data>
-  <data name="MapPresentationDialog_deleteButton_Text" xml:space="preserve">
+  <data name="Recipe_noBaseMap" xml:space="preserve">
+    <value>no base map</value>
+  </data>
+  <data name="Recipe_noControlDescriptions" xml:space="preserve">
+    <value>no control descriptions</value>
+  </data>
+  <data name="Recipe_mapExchangesOnOneMap" xml:space="preserve">
+    <value>map exchanges on one map</value>
+  </data>
+  <data name="Recipe_dotsOfNotPurplePen" xml:space="preserve">
+    <value>dots of NotPurplePen</value>
+  </data>
+  <data name="Recipe_askEachTime" xml:space="preserve">
+    <value>Ask This Every Time</value>
+  </data>
+  <data name="Recipe_coursesAreAsked" xml:space="preserve">
+    <value>The courses belong to the event and not to the recipe.</value>
+  </data>
+  <data name="Recipe_askConfirmation" xml:space="preserve">
+    <value>Always Ask for Confirmation</value>
+  </data>
+  <data name="Recipe_isAskedEachTime" xml:space="preserve">
+    <value>Asked every time</value>
+  </data>
+  <data name="Recipe_doesNotApply" xml:space="preserve">
+    <value>Does not apply</value>
+  </data>
+  <data name="Recipe_stepIsNotConcerned" xml:space="preserve">
+    <value>This does not apply to the selected content or destination.</value>
+  </data>
+  <data name="Recipe_stepFollows" xml:space="preserve">
+    <value>The other choices leave one alternative, so this is not asked.</value>
+  </data>
+  <data name="Recipe_print" xml:space="preserve">
+    <value>Print</value>
+  </data>
+  <data name="Recipe_export" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="Recipe_printOrExport" xml:space="preserve">
+    <value>Print or Export</value>
+  </data>
+  <data name="Recipe_withDots" xml:space="preserve">
+    <value>{0}...</value>
+  </data>
+  <data name="Recipe_unnamed" xml:space="preserve">
+    <value>Recipe without a Name</value>
+  </data>
+  <data name="Recipe_isChanged" xml:space="preserve">
+    <value>changed</value>
+  </data>
+  <data name="Recipe_isNotSaved" xml:space="preserve">
+    <value>not saved</value>
+  </data>
+  <data name="Recipe_defaultViewDescription" xml:space="preserve">
+    <value>The map as in OCAD. Nothing is printed or exported.</value>
+  </data>
+  <data name="Recipe_presetRecipes" xml:space="preserve">
+    <value>Preset Recipes</value>
+  </data>
+  <data name="Recipe_recipesOfTheUser" xml:space="preserve">
+    <value>My Recipes</value>
+  </data>
+  <data name="Recipe_editMenu" xml:space="preserve">
+    <value>Edit...</value>
+  </data>
+  <data name="Recipe_newMenu" xml:space="preserve">
+    <value>New...</value>
+  </data>
+  <data name="Recipe_renameMenu" xml:space="preserve">
+    <value>Rename...</value>
+  </data>
+  <data name="Recipe_deleteMenu" xml:space="preserve">
     <value>Delete...</value>
   </data>
-  <data name="MapPresentationDialog_restoreButton_Text" xml:space="preserve">
-    <value>Restore...</value>
+  <data name="Recipe_restoreMenu" xml:space="preserve">
+    <value>Restore Defaults...</value>
+  </data>
+  <data name="Recipe_nameLabel" xml:space="preserve">
+    <value>Name:</value>
+  </data>
+  <data name="Recipe_nameExample" xml:space="preserve">
+    <value>For example Export Relay Maps</value>
+  </data>
+  <data name="Recipe_saveButton" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Recipe_saveAsNewButton" xml:space="preserve">
+    <value>Save as New</value>
+  </data>
+  <data name="Recipe_replaceButton" xml:space="preserve">
+    <value>Replace</value>
+  </data>
+  <data name="Recipe_renameButton" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="Recipe_revertButton" xml:space="preserve">
+    <value>Revert Changes</value>
+  </data>
+  <data name="Recipe_restoreButton" xml:space="preserve">
+    <value>Restore Defaults</value>
+  </data>
+  <data name="MainFrame_look_ToolTipText" xml:space="preserve">
+    <value>The look of the map</value>
   </data>
 </root>

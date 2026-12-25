@@ -1718,12 +1718,6 @@
   <data name="MainFrame_presentationMenu_Text" xml:space="preserve">
     <value>Esitystapa</value>
   </data>
-  <data name="MainFrame_editPresentationMenu_Text" xml:space="preserve">
-    <value>Muokkaa esitystapaa...</value>
-  </data>
-  <data name="MainFrame_newPresentationMenu_Text" xml:space="preserve">
-    <value>Uusi esitystapa...</value>
-  </data>
   <data name="MainFrame_unidentifiedMapColors" xml:space="preserve">
     <value>Tunnistamattomia karttavärejä: {0}</value>
   </data>
@@ -3868,7 +3862,7 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
     <value>Muoto</value>
   </data>
   <data name="PrintAndExport_unseenChange" xml:space="preserve">
-    <value>Toisen välilehden valinta muutti tätä välilehteä.</value>
+    <value>Toinen valinta muutti tätä.</value>
   </data>
   <data name="PrintAndExport_content_Courses" xml:space="preserve">
     <value>Radat</value>
@@ -4111,13 +4105,10 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
     <value>{0}: {1}</value>
   </data>
   <data name="PrintAndExport_presentationGroup" xml:space="preserve">
-    <value>Esitystapa</value>
+    <value>Ulkoasu</value>
   </data>
   <data name="PrintAndExport_presentationInfo" xml:space="preserve">
-    <value>Esitystapa näkyy kartassa. Se valitaan ja sitä muokataan Näytä-valikon kohdassa Esitystapa.</value>
-  </data>
-  <data name="PrintAndExport_unsavedPresentation" xml:space="preserve">
-    <value>Kartassa näkyy esitystavan muutoksia, joita ei ole tallennettu. Tallenna ne ennen esiasetusta.</value>
+    <value>Ulkoasu näkyy kartassa. Valmistuskaava valitaan ja sitä muokataan pääikkunassa.</value>
   </data>
   <data name="PrintAndExport_effect_PrintInRgb" xml:space="preserve">
     <value>painetun näköiset värit RGB:nä</value>
@@ -4139,9 +4130,6 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="PrintAndExport_savePresetChangesButton" xml:space="preserve">
     <value>Tallenna muutokset</value>
-  </data>
-  <data name="PrintAndExport_saveAsPresetButton" xml:space="preserve">
-    <value>Tallenna esiasetukseksi...</value>
   </data>
   <data name="PrintAndExport_removeOutputButton" xml:space="preserve">
     <value>Poista tuloste</value>
@@ -4257,94 +4245,259 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="IofColor_Mixture" xml:space="preserve">
     <value>{0} + {1}</value>
   </data>
-  <data name="MapPresentationDialog_Text" xml:space="preserve">
-    <value>Esitystapa: {0}</value>
-  </data>
-  <data name="MapPresentationDialog_nameLabel_Text" xml:space="preserve">
-    <value>Nimi:</value>
-  </data>
-  <data name="MapPresentationDialog_nameIsUsed" xml:space="preserve">
-    <value>Toisella esitystavalla on tämä nimi.</value>
-  </data>
-  <data name="MapPresentationDialog_mediumLabel_Text" xml:space="preserve">
-    <value>Esitysmuoto:</value>
-  </data>
-  <data name="MapPresentationDialog_paperRadioButton_Text" xml:space="preserve">
-    <value>Paperi</value>
-  </data>
-  <data name="MapPresentationDialog_displayRadioButton_Text" xml:space="preserve">
-    <value>Näyttö</value>
-  </data>
-  <data name="MapPresentationDialog_mapColorsLabel_Text" xml:space="preserve">
-    <value>Karttavärit:</value>
-  </data>
-  <data name="MapPresentationDialog_numbersOfMapRadioButton_Text" xml:space="preserve">
-    <value>Kartan omat luvut</value>
-  </data>
-  <data name="MapPresentationDialog_iofColorsRadioButton_Text" xml:space="preserve">
-    <value>IOF-värit</value>
-  </data>
-  <data name="MapPresentationDialog_mapColorCounts" xml:space="preserve">
-    <value>{0} tunnistettu, {1} omaa, {2} tunnistamatta</value>
-  </data>
-  <data name="MapPresentationDialog_noMapColors" xml:space="preserve">
-    <value>Kartassa ei ole tunnistettavia värejä.</value>
-  </data>
-  <data name="MapPresentationDialog_identifyMapColorsButton_Text" xml:space="preserve">
-    <value>Karttavärien tunnistus...</value>
-  </data>
-  <data name="MapPresentationDialog_shadesLabel_Text" xml:space="preserve">
-    <value>Sävyt:</value>
-  </data>
   <data name="ShadeTable_pms" xml:space="preserve">
     <value>PMS</value>
   </data>
   <data name="ShadeTable_iof-2024" xml:space="preserve">
     <value>IOF 2024</value>
   </data>
-  <data name="MapPresentationDialog_colorantsLabel_Text" xml:space="preserve">
-    <value>Väriaineet:</value>
+  <data name="MainFrame_defaultViewMenu_Text" xml:space="preserve">
+    <value>Oletusnäkymä</value>
   </data>
-  <data name="MapPresentationDialog_rgbRadioButton_Text" xml:space="preserve">
+  <data name="MainFrame_pageButton_Text" xml:space="preserve">
+    <value>Sivu</value>
+  </data>
+  <data name="MainFrame_pageButton_ToolTipText" xml:space="preserve">
+    <value>Sivun esikatselu</value>
+  </data>
+  <data name="MainFrame_recipeMenu_ToolTipText" xml:space="preserve">
+    <value>Valitse valmistuskaava</value>
+  </data>
+  <data name="RecipeStep_Content" xml:space="preserve">
+    <value>Sisältö</value>
+  </data>
+  <data name="RecipeStep_Medium" xml:space="preserve">
+    <value>Esitysmuoto</value>
+  </data>
+  <data name="RecipeStep_MapColors" xml:space="preserve">
+    <value>Karttavärit</value>
+  </data>
+  <data name="RecipeStep_Colorants" xml:space="preserve">
+    <value>Väriaineet</value>
+  </data>
+  <data name="RecipeStep_Rasterizing" xml:space="preserve">
+    <value>Rasterointi</value>
+  </data>
+  <data name="RecipeStep_DepthReduction" xml:space="preserve">
+    <value>Typistys</value>
+  </data>
+  <data name="RecipeStep_Page" xml:space="preserve">
+    <value>Sivu</value>
+  </data>
+  <data name="RecipeStep_Destination" xml:space="preserve">
+    <value>Kohde</value>
+  </data>
+  <data name="RecipeStep_Route" xml:space="preserve">
+    <value>Reitti</value>
+  </data>
+  <data name="RecipeStep_JobAndFiles" xml:space="preserve">
+    <value>Työ ja tiedostot</value>
+  </data>
+  <data name="RecipeStepState_Decided" xml:space="preserve">
+    <value>päätetty</value>
+  </data>
+  <data name="RecipeStepState_Asked" xml:space="preserve">
+    <value>kysytään</value>
+  </data>
+  <data name="RecipeStepState_Follows" xml:space="preserve">
+    <value>seuraa muista valinnoista</value>
+  </data>
+  <data name="RecipeStepState_NotConcerned" xml:space="preserve">
+    <value>ei koske</value>
+  </data>
+  <data name="Recipe_Paper" xml:space="preserve">
+    <value>Paperi</value>
+  </data>
+  <data name="Recipe_Paper_Description" xml:space="preserve">
+    <value>Kartan luvut painettuina.</value>
+  </data>
+  <data name="Recipe_Display" xml:space="preserve">
+    <value>Näyttö</value>
+  </data>
+  <data name="Recipe_Display_Description" xml:space="preserve">
+    <value>Kartan luvut kuten OCADissa ja Mapperissa.</value>
+  </data>
+  <data name="Recipe_NumbersOfMap" xml:space="preserve">
+    <value>Kartan omat luvut</value>
+  </data>
+  <data name="Recipe_IofColors" xml:space="preserve">
+    <value>IOF-värit</value>
+  </data>
+  <data name="Recipe_shadesLabel" xml:space="preserve">
+    <value>Sävyt</value>
+  </data>
+  <data name="Recipe_mapColorCounts" xml:space="preserve">
+    <value>{0} tunnistettu, {1} omaa, {2} tunnistamatta</value>
+  </data>
+  <data name="Recipe_noMapColors" xml:space="preserve">
+    <value>Kartassa ei ole tunnistettavia värejä.</value>
+  </data>
+  <data name="Recipe_identifyMapColorsButton" xml:space="preserve">
+    <value>Karttavärien tunnistus...</value>
+  </data>
+  <data name="Recipe_Rgb" xml:space="preserve">
     <value>RGB</value>
   </data>
-  <data name="MapPresentationDialog_cmykRadioButton_Text" xml:space="preserve">
+  <data name="Recipe_Cmyk" xml:space="preserve">
     <value>CMYK</value>
   </data>
-  <data name="MapPresentationDialog_spotColorsRadioButton_Text" xml:space="preserve">
+  <data name="Recipe_SpotColors" xml:space="preserve">
     <value>Spottivärit</value>
   </data>
-  <data name="MapPresentationDialog_colorsOutsideCmyk" xml:space="preserve">
+  <data name="Recipe_SpotColors_Description" xml:space="preserve">
+    <value>Kartan omat painovärit päällekkäin.</value>
+  </data>
+  <data name="Recipe_colorsOutsideCmyk" xml:space="preserve">
     <value>CMYK:lla vain lähin väri: {0}</value>
   </data>
-  <data name="MapPresentationDialog_rasterizerLabel_Text" xml:space="preserve">
-    <value>Rasterointi:</value>
-  </data>
-  <data name="MapPresentationDialog_deviceRadioButton_Text" xml:space="preserve">
+  <data name="Recipe_Device" xml:space="preserve">
     <value>Laite</value>
   </data>
-  <data name="MapPresentationDialog_notPurplePenRadioButton_Text" xml:space="preserve">
+  <data name="Recipe_Device_Description" xml:space="preserve">
+    <value>Tulostin tai lukija tekee pisteet.</value>
+  </data>
+  <data name="Recipe_NotPurplePen" xml:space="preserve">
     <value>NotPurplePen</value>
   </data>
-  <data name="MapPresentationDialog_depthReductionMethodsButton_Text" xml:space="preserve">
+  <data name="Recipe_NotPurplePen_Description" xml:space="preserve">
+    <value>Pisteet tehdään valitulle kohteelle ja näkyvät kartassa.</value>
+  </data>
+  <data name="Recipe_deviceMakesTheDots" xml:space="preserve">
+    <value>Laite tekee pisteet, joten menetelmiä ei tarvita.</value>
+  </data>
+  <data name="Recipe_defaultScreens" xml:space="preserve">
+    <value>Oletusrasterit</value>
+  </data>
+  <data name="Recipe_methodOf" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Recipe_useOfIofColor" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="Recipe_methodsButton" xml:space="preserve">
     <value>Typistysmenetelmät...</value>
   </data>
-  <data name="MapPresentationDialog_contentLabel_Text" xml:space="preserve">
-    <value>Sisältö:</value>
+  <data name="Recipe_allCourses" xml:space="preserve">
+    <value>Kaikki {0} rataa</value>
   </data>
-  <data name="MapPresentationDialog_baseMapCheckBox_Text" xml:space="preserve">
+  <data name="Recipe_selectedCourses" xml:space="preserve">
+    <value>Valitut radat</value>
+  </data>
+  <data name="Recipe_onTheMapLabel" xml:space="preserve">
+    <value>Kartalla</value>
+  </data>
+  <data name="Recipe_baseMap" xml:space="preserve">
     <value>Pohjakartta</value>
   </data>
-  <data name="MapPresentationDialog_controlDescriptionsCheckBox_Text" xml:space="preserve">
+  <data name="Recipe_controlDescriptions" xml:space="preserve">
     <value>Rastinmääritteet</value>
   </data>
-  <data name="MapPresentationDialog_saveButton_Text" xml:space="preserve">
-    <value>Tallenna</value>
+  <data name="Recipe_mapExchanges" xml:space="preserve">
+    <value>Kartanvaihdot yhdellä kartalla</value>
   </data>
-  <data name="MapPresentationDialog_deleteButton_Text" xml:space="preserve">
+  <data name="Recipe_noBaseMap" xml:space="preserve">
+    <value>ei pohjakarttaa</value>
+  </data>
+  <data name="Recipe_noControlDescriptions" xml:space="preserve">
+    <value>ei rastinmääritteitä</value>
+  </data>
+  <data name="Recipe_mapExchangesOnOneMap" xml:space="preserve">
+    <value>kartanvaihdot yhdellä kartalla</value>
+  </data>
+  <data name="Recipe_dotsOfNotPurplePen" xml:space="preserve">
+    <value>NotPurplePenin pisteet</value>
+  </data>
+  <data name="Recipe_askEachTime" xml:space="preserve">
+    <value>Kysy tämä joka kerta</value>
+  </data>
+  <data name="Recipe_coursesAreAsked" xml:space="preserve">
+    <value>Radat kuuluvat tapahtumaan eivätkä kaavaan.</value>
+  </data>
+  <data name="Recipe_askConfirmation" xml:space="preserve">
+    <value>Kysy vahvistus aina</value>
+  </data>
+  <data name="Recipe_isAskedEachTime" xml:space="preserve">
+    <value>Kysytään joka kerta</value>
+  </data>
+  <data name="Recipe_doesNotApply" xml:space="preserve">
+    <value>Ei koske</value>
+  </data>
+  <data name="Recipe_stepIsNotConcerned" xml:space="preserve">
+    <value>Tämä ei koske valittua sisältöä tai kohdetta.</value>
+  </data>
+  <data name="Recipe_stepFollows" xml:space="preserve">
+    <value>Muut valinnat jättävät yhden vaihtoehdon, joten tätä ei kysytä.</value>
+  </data>
+  <data name="Recipe_print" xml:space="preserve">
+    <value>Tulosta</value>
+  </data>
+  <data name="Recipe_export" xml:space="preserve">
+    <value>Vie</value>
+  </data>
+  <data name="Recipe_printOrExport" xml:space="preserve">
+    <value>Tulosta tai vie</value>
+  </data>
+  <data name="Recipe_withDots" xml:space="preserve">
+    <value>{0}...</value>
+  </data>
+  <data name="Recipe_unnamed" xml:space="preserve">
+    <value>Nimetön valmistuskaava</value>
+  </data>
+  <data name="Recipe_isChanged" xml:space="preserve">
+    <value>muutettu</value>
+  </data>
+  <data name="Recipe_isNotSaved" xml:space="preserve">
+    <value>tallentamatta</value>
+  </data>
+  <data name="Recipe_defaultViewDescription" xml:space="preserve">
+    <value>Kartta kuten OCADissa. Mitään ei tulosteta eikä viedä.</value>
+  </data>
+  <data name="Recipe_presetRecipes" xml:space="preserve">
+    <value>Esimääritellyt valmistuskaavat</value>
+  </data>
+  <data name="Recipe_recipesOfTheUser" xml:space="preserve">
+    <value>Omat valmistuskaavat</value>
+  </data>
+  <data name="Recipe_editMenu" xml:space="preserve">
+    <value>Muokkaa...</value>
+  </data>
+  <data name="Recipe_newMenu" xml:space="preserve">
+    <value>Uusi...</value>
+  </data>
+  <data name="Recipe_renameMenu" xml:space="preserve">
+    <value>Nimeä...</value>
+  </data>
+  <data name="Recipe_deleteMenu" xml:space="preserve">
     <value>Poista...</value>
   </data>
-  <data name="MapPresentationDialog_restoreButton_Text" xml:space="preserve">
-    <value>Palauta...</value>
+  <data name="Recipe_restoreMenu" xml:space="preserve">
+    <value>Palauta oletusasetukset...</value>
+  </data>
+  <data name="Recipe_nameLabel" xml:space="preserve">
+    <value>Nimi:</value>
+  </data>
+  <data name="Recipe_nameExample" xml:space="preserve">
+    <value>Esimerkiksi Vie viestikartat</value>
+  </data>
+  <data name="Recipe_saveButton" xml:space="preserve">
+    <value>Tallenna</value>
+  </data>
+  <data name="Recipe_saveAsNewButton" xml:space="preserve">
+    <value>Tallenna uutena</value>
+  </data>
+  <data name="Recipe_replaceButton" xml:space="preserve">
+    <value>Korvaa</value>
+  </data>
+  <data name="Recipe_renameButton" xml:space="preserve">
+    <value>Vaihda nimi</value>
+  </data>
+  <data name="Recipe_revertButton" xml:space="preserve">
+    <value>Peru muutokset</value>
+  </data>
+  <data name="Recipe_restoreButton" xml:space="preserve">
+    <value>Palauta oletusasetukset</value>
+  </data>
+  <data name="MainFrame_look_ToolTipText" xml:space="preserve">
+    <value>Kartan ulkoasu</value>
   </data>
 </root>

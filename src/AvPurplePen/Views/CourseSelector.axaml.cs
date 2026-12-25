@@ -171,6 +171,11 @@ namespace AvPurplePen.Views
             }
         }
 
+        /// <summary>
+        /// Raised after the user has chosen the variations of a course. The nodes tell of a change of the selected courses.
+        /// </summary>
+        public event Action? VariationChoicesChanged;
+
         // ===== Non-bindable (CLR) selection / variation state =====
 
         /// <summary>
@@ -402,6 +407,7 @@ namespace AvPurplePen.Views
             bool ok = await Services.DialogService.ShowDialogAsync(vm);
             if (ok) {
                 variationChoicesPerCourse[courseId] = vm.VariationChoices;
+                VariationChoicesChanged?.Invoke();
             }
         }
     }

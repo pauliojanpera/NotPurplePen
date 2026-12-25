@@ -9,12 +9,14 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using AvUtil;
 using PurplePen;
 using PurplePen.ViewModels;
 using System;
+using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Drawing;
 using System.Globalization;
@@ -39,6 +41,13 @@ namespace AvPurplePen.Views
         // The ViewModel whose ExitRequested event we are currently subscribed to.
         // Tracked so we can unsubscribe when the DataContext changes.
         private MainWindowViewModel? subscribedViewModel;
+
+        // The width of the editing tools of the toolbar with their texts, as they last had them.
+        private double widthOfToolsWithTexts;
+
+        // The shortcuts of the window and of the main menu that a text field has for itself while it has the focus.
+        private readonly List<KeyBinding> waitingKeyBindings = new List<KeyBinding>();
+        private readonly Dictionary<NativeMenuItem, KeyGesture> waitingGestures = new Dictionary<NativeMenuItem, KeyGesture>();
 
         // Has the MousePointerShape that should be used in the map viewer.
         public static readonly DirectProperty<MainWindow, MousePointerShape> MapMousePointerShapeProperty =
@@ -81,6 +90,20 @@ namespace AvPurplePen.Views
             // keyboard focus on a menu after it closes, which would keep taking the arrow keys and Escape.
             AddHandler(MenuBase.ClosedEvent, Menu_Closed, RoutingStrategies.Bubble, handledEventsToo: true);
 
+            // The keys that edit a text belong to the text field that has the focus.
+            AddHandler(GotFocusEvent, (sender, e) => GiveKeysToTextField(e.Source is TextBox), RoutingStrategies.Bubble, handledEventsToo: true);
+            AddHandler(LostFocusEvent, (sender, e) => GiveKeysToTextField(false), RoutingStrategies.Bubble, handledEventsToo: true);
+
+            // The tools of the recipe always fit in the toolbar.
+            foreach (Control part in new Control[] { toolbar, recipeTools, editingTools })
+                part.SizeChanged += (sender, e) => FitToolbar();
+
+            // The recipe panel takes its place from the map, which stays where it is.
+            recipePanelPlace.PropertyChanged += (sender, e) => {
+                if (e.Property == IsVisibleProperty)
+                    mapViewer.KeepPlaceAtNextResize();
+            };
+
             // The window's close button (the X) and the File/Exit menu both route through
             // the ViewModel's Exit command, which prompts to save before allowing the exit.
             DataContextChanged += MainWindow_DataContextChanged;
@@ -96,7 +119,6 @@ namespace AvPurplePen.Views
                 subscribedViewModel.ExitRequested -= ViewModel_ExitRequested;
                 subscribedViewModel.ReloadInitialScreenRequested -= ViewModel_ReloadInitialScreenRequested;
                 subscribedViewModel.Colorants.CollectionChanged -= ViewModel_ColorantsChanged;
-                subscribedViewModel.PresentationItems.CollectionChanged -= ViewModel_PresentationItemsChanged;
                 subscribedViewModel = null;
             }
 
@@ -104,42 +126,42 @@ namespace AvPurplePen.Views
                 viewModel.ExitRequested += ViewModel_ExitRequested;
                 viewModel.ReloadInitialScreenRequested += ViewModel_ReloadInitialScreenRequested;
                 viewModel.Colorants.CollectionChanged += ViewModel_ColorantsChanged;
-                viewModel.PresentationItems.CollectionChanged += ViewModel_PresentationItemsChanged;
                 subscribedViewModel = viewModel;
             }
             UpdateColorantItems();
-            UpdatePresentationItems();
         }
 
-        // The presentations changed in the ViewModel: make their items again.
-        private void ViewModel_PresentationItemsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        /// <inheritdoc/>
+        protected override void OnOpened(EventArgs e)
         {
-            UpdatePresentationItems();
+            base.OnOpened(e);
+            LocalizedStringManager.Instance.LanguageChanged += ShowTextsInNewLanguage;
         }
 
-        // Make an item for each presentation of the ViewModel (MainWindowViewModel.PresentationItems) at the top of the submenu
-        // Presentation of the View menu, in place of those made before.
-        private void UpdatePresentationItems()
+        /// <inheritdoc/>
+        protected override void OnClosed(EventArgs e)
         {
-            NativeMenu? presentationMenu = FindMarkedMenu("presentations");
-            if (presentationMenu == null)
-                return;
+            LocalizedStringManager.Instance.LanguageChanged -= ShowTextsInNewLanguage;
+            base.OnClosed(e);
+        }
 
-            while (presentationMenu.Items.Count > 0 && presentationMenu.Items[0] is not NativeMenuItemSeparator)
-                presentationMenu.Items.RemoveAt(0);
-            if (subscribedViewModel == null)
-                return;
-
-            for (int i = 0; i < subscribedViewModel.PresentationItems.Count; ++i) {
-                PresentationItem presentationItem = subscribedViewModel.PresentationItems[i];
-                NativeMenuItem item = new NativeMenuItem() { ToggleType = MenuItemToggleType.Radio, Command = presentationItem.SelectCommand, CommandParameter = presentationItem.Presentation };
-                if (presentationItem.Name.Key != null)
-                    BindLocalizedHeader(item, presentationItem.Name.Key);
-                else
-                    SetNameAsHeader(item, (string)presentationItem.Name.Arguments[0]);
-                item.Bind(NativeMenuItem.IsCheckedProperty, new Binding(nameof(PresentationItem.IsSelected)) { Source = presentationItem, Mode = BindingMode.TwoWay });
-                presentationMenu.Items.Insert(i, item);
+        // Start the bindings again that show the texts of the ViewModel by their keys, as they do not follow the language of the user
+        // interface.
+        private void ShowTextsInNewLanguage()
+        {
+            foreach (Control part in new Control[] { recipeTools, statusBar, recipePanelPlace }) {
+                part.DataContext = null;
+                part.ClearValue(DataContextProperty);
             }
+            editingTools.Classes.Remove("iconsOnly");
+        }
+
+        // Leave the texts of the editing tools out when they do not fit in the toolbar beside the tools of the recipe.
+        private void FitToolbar()
+        {
+            if (!editingTools.Classes.Contains("iconsOnly"))
+                widthOfToolsWithTexts = editingTools.Children.Where(tool => tool.IsVisible).Sum(tool => tool.DesiredSize.Width + editingTools.Spacing);
+            editingTools.Classes.Set("iconsOnly", widthOfToolsWithTexts + recipeTools.DesiredSize.Width > toolbar.Bounds.Width);
         }
 
         // The colorants of the map display changed in the ViewModel: make their check boxes again.
@@ -199,25 +221,53 @@ namespace AvPurplePen.Views
             item.Header = name.Replace("_", "__");
         }
 
+        // Let a text field that has the focus have the keys that edit a text, for example Delete and the one that selects all. A KeyBinding
+        // of the window, and an item of the menu bar of macOS, would take them before the field.
+        // isInTextField: whether a text field has the focus.
+        private void GiveKeysToTextField(bool isInTextField)
+        {
+            if (isInTextField == (waitingKeyBindings.Count > 0))
+                return;
+
+            if (isInTextField) {
+                waitingKeyBindings.AddRange(KeyBindings.Where(binding => IsTextEditingGesture(binding.Gesture)));
+                KeyBindings.RemoveAll(waitingKeyBindings.Contains);
+                foreach (NativeMenuItem item in EnumerateItems(NativeMenu.GetMenu(this)).Where(item => IsTextEditingGesture(item.Gesture))) {
+                    waitingGestures.Add(item, item.Gesture!);
+                    item.Gesture = null;
+                }
+            }
+            else {
+                KeyBindings.AddRange(waitingKeyBindings);
+                waitingKeyBindings.Clear();
+                foreach ((NativeMenuItem item, KeyGesture gesture) in waitingGestures)
+                    item.Gesture = gesture;
+                waitingGestures.Clear();
+            }
+        }
+
+        // Does a gesture edit the text in a text field?
+        // gesture: the gesture, or null.
+        private bool IsTextEditingGesture(KeyGesture? gesture)
+        {
+            if (gesture == null || this.GetPlatformSettings()?.HotkeyConfiguration is not PlatformHotkeyConfiguration hotkeys)
+                return false;
+            return gesture.Key is Key.Delete or Key.Back
+                || new[] { hotkeys.Undo, hotkeys.Redo, hotkeys.SelectAll, hotkeys.Cut, hotkeys.Copy, hotkeys.Paste }.Any(gestures => gestures.Contains(gesture));
+        }
+
+        // The items of a menu and of its submenus.
+        // menu: the menu, or null.
+        private static IEnumerable<NativeMenuItem> EnumerateItems(NativeMenu? menu)
+        {
+            return (menu == null) ? Enumerable.Empty<NativeMenuItem>() : menu.Items.OfType<NativeMenuItem>().SelectMany(item => EnumerateItems(item.Menu).Prepend(item));
+        }
+
         // Find the submenu of the item of the main menu that has a mark (MenuMarks), or null.
         // mark: the mark.
         private NativeMenu? FindMarkedMenu(string mark)
         {
-            NativeMenu? mainMenu = NativeMenu.GetMenu(this);
-            return (mainMenu != null) ? FindMarkedItem(mainMenu, mark)?.Menu : null;
-        }
-
-        // Find the item of a menu, or of its submenus, that has a mark (MenuMarks), or null.
-        // menu: the menu.
-        // mark: the mark.
-        private static NativeMenuItem? FindMarkedItem(NativeMenu menu, string mark)
-        {
-            foreach (NativeMenuItem item in menu.Items.OfType<NativeMenuItem>()) {
-                NativeMenuItem? found = (MenuMarks.GetMark(item) == mark) ? item : (item.Menu != null) ? FindMarkedItem(item.Menu, mark) : null;
-                if (found != null)
-                    return found;
-            }
-            return null;
+            return EnumerateItems(NativeMenu.GetMenu(this)).FirstOrDefault(item => MenuMarks.GetMark(item) == mark)?.Menu;
         }
 
         // Raised by the ViewModel when the current file has been closed but a new event could not be
@@ -298,7 +348,8 @@ namespace AvPurplePen.Views
         // Handles key presses as they tunnel down from the window, before the focused control sees them.
         // Unmodified arrow keys scroll the main map by the same step as clicking a scroll bar arrow, no
         // matter which control has focus (for example the course tab strip), except for controls where
-        // the arrow keys are essential: text boxes (moving the caret) and menus (moving between items).
+        // the arrow keys are essential: text boxes (moving the caret), menus (moving between items) and the
+        // recipe panel (moving between steps and values).
         //   sender: the window.
         //   e: the key event arguments.
         private void MainWindow_KeyDown(object? sender, KeyEventArgs e)
@@ -385,7 +436,7 @@ namespace AvPurplePen.Views
                 return false;
 
             foreach (Visual v in visual.GetSelfAndVisualAncestors()) {
-                if (v is TextBox || IsMenuControl(v))
+                if (v is TextBox || v is RecipePanel || IsMenuControl(v))
                     return true;
             }
 
