@@ -1,14 +1,14 @@
-// RecordedPageThumbnail.cs
+// PreviewPageThumbnail.cs
 //
-// Displays a small image of a page recorded by a RecordingPrintTarget, for
-// example in the page list of the Print Preview dialog. The page is scaled to
+// Displays a small image of a page of a preview, for example in the page list
+// of the Print Preview dialog. The page is scaled to
 // fit within a square of ThumbnailSize logical pixels, centered, with a drop
 // shadow. The image is rendered on a background thread; a blank white page is
 // shown until it is ready.
 //
 // Usage:
 //     xmlns:controls="using:AvPurplePen.Controls"
-//     <controls:RecordedPageThumbnail Page="{Binding}" ThumbnailSize="110"/>
+//     <controls:PreviewPageThumbnail Page="{Binding}" ThumbnailSize="110"/>
 
 using Avalonia;
 using Avalonia.Controls;
@@ -25,9 +25,9 @@ using System.Threading.Tasks;
 namespace AvPurplePen.Controls
 {
     /// <summary>
-    /// Shows a thumbnail image of a <see cref="RecordedPrintPage"/>.
+    /// Shows a thumbnail image of a <see cref="PreviewPage"/>.
     /// </summary>
-    public class RecordedPageThumbnail : Control
+    public class PreviewPageThumbnail : Control
     {
         // Offset of the drop shadow, in logical pixels.
         private const double ShadowOffset = 2;
@@ -36,16 +36,16 @@ namespace AvPurplePen.Controls
         private static readonly IPen OutlinePen = new Pen(new SolidColorBrush(Color.FromRgb(0x90, 0x90, 0x90)), 1);
 
         /// <summary>Defines the <see cref="Page"/> property.</summary>
-        public static readonly StyledProperty<RecordedPrintPage?> PageProperty =
-            AvaloniaProperty.Register<RecordedPageThumbnail, RecordedPrintPage?>(nameof(Page));
+        public static readonly StyledProperty<PreviewPage?> PageProperty =
+            AvaloniaProperty.Register<PreviewPageThumbnail, PreviewPage?>(nameof(Page));
 
         /// <summary>Defines the <see cref="ColorConverter"/> property.</summary>
         public static readonly StyledProperty<IColorConverter?> ColorConverterProperty =
-            AvaloniaProperty.Register<RecordedPageThumbnail, IColorConverter?>(nameof(ColorConverter));
+            AvaloniaProperty.Register<PreviewPageThumbnail, IColorConverter?>(nameof(ColorConverter));
 
         /// <summary>Defines the <see cref="ThumbnailSize"/> property.</summary>
         public static readonly StyledProperty<double> ThumbnailSizeProperty =
-            AvaloniaProperty.Register<RecordedPageThumbnail, double>(nameof(ThumbnailSize), defaultValue: 100);
+            AvaloniaProperty.Register<PreviewPageThumbnail, double>(nameof(ThumbnailSize), defaultValue: 100);
 
         // The rendered image of the page, or null if not rendered yet.
         private WriteableBitmapTracker? bitmap;
@@ -54,7 +54,7 @@ namespace AvPurplePen.Controls
         private CancellationTokenSource? renderCancel;
 
         /// <summary>The page to show.</summary>
-        public RecordedPrintPage? Page {
+        public PreviewPage? Page {
             get => GetValue(PageProperty);
             set => SetValue(PageProperty, value);
         }
@@ -109,7 +109,7 @@ namespace AvPurplePen.Controls
         // thumbnail square (less room for the shadow) and centered. Returns an empty rectangle if there is no page.
         private Rect GetPaperRect()
         {
-            RecordedPrintPage? page = Page;
+            PreviewPage? page = Page;
             if (page == null)
                 return new Rect();
 
@@ -144,7 +144,7 @@ namespace AvPurplePen.Controls
             bitmap = null;
             InvalidateVisual();
 
-            RecordedPrintPage? page = Page;
+            PreviewPage? page = Page;
             Rect paperRect = GetPaperRect();
             if (page == null || VisualRoot == null || paperRect.Width <= 0 || paperRect.Height <= 0)
                 return;
@@ -162,8 +162,9 @@ namespace AvPurplePen.Controls
             WriteableBitmapTracker? result = null;
             try {
                 result = await Task.Run(() => SkiaWriteableBitmapUtil.DrawToBitmap(pixelSize, (canvas, cancelToken) => {
-                    canvas.Scale(pixelSize.Width / page.PaperSize.SizeInHundreths.Width, pixelSize.Height / page.PaperSize.SizeInHundreths.Height);
-                    RecordedPageDrawing.DrawPageContents(canvas, page, colorConverter, cancelToken);
+                    System.Drawing.SizeF paperSize = page.PaperSize.SizeInHundreths;
+                    canvas.Scale(pixelSize.Width / paperSize.Width, pixelSize.Height / paperSize.Height);
+                    PreviewPageDrawing.DrawPageContents(canvas, page, new System.Drawing.RectangleF(default, paperSize), paperSize.Width / pixelSize.Width, colorConverter, cancelToken);
                 }, token), token);
             }
             catch (OperationCanceledException) {

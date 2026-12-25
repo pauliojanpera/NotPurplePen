@@ -15,7 +15,7 @@ namespace AvPurplePen.Views
 {
     /// <summary>
     /// Print Preview dialog. The caller must set DataContext to a
-    /// <see cref="PrintPreviewDialogViewModel"/> with its PrintTarget set before showing.
+    /// <see cref="PrintPreviewDialogViewModel"/> with its Preview set before showing.
     /// </summary>
     public partial class PrintPreviewDialog : Window
     {

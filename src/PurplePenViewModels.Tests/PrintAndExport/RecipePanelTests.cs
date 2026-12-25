@@ -498,7 +498,7 @@ namespace PurplePenViewModels.Tests
             List<int> pageCounts = new List<int>();
             openEvent.Answer = view => {
                 if (view is PrintPreviewDialogViewModel preview)
-                    pageCounts.Add(preview.PrintTarget!.Pages.Count);
+                    pageCounts.Add(preview.PageCount);
                 return Task.FromResult(true);
             };
             Select(Recipe.ProcessTonesId);

@@ -91,8 +91,10 @@ namespace PurplePen
             return (Format == PrintFormat.Svg && presentation.Colorants == PresentationColorants.SpotColors) ? MiscText.RouteTakesNoSpotColors : null;
         }
 
-        // Can the pages of the route be drawn for the print preview?
-        public bool HasPreview { get; private init; }
+        // Has the route a preview (PrintAndExportRunner.CreatePreview)? Each route with pages has one.
+        public bool HasPreview {
+            get { return Handoff != PrintHandoff.Data; }
+        }
 
         // Creates the executor of a request on the route.
         internal Func<RequestContext, RequestExecutor> CreateExecutor { get; }
@@ -125,19 +127,13 @@ namespace PurplePen
         {
             yield return new RouteTemplate(id, PrintContent.Courses, PrintDestinationKind.Printer, format, handoff,
                 controller => new RouteSettings { CropsLargePrintArea = true, TurnsWidePage = false, Copies = 1, PauseAfterCourse = false },
-                context => new CoursePrintingExecutor(context)) {
-                HasPreview = true,
-            };
+                context => new CoursePrintingExecutor(context));
             yield return new RouteTemplate(id, PrintContent.Descriptions, PrintDestinationKind.Printer, format, handoff,
                 controller => new RouteSettings { Paper = CreateDefaultPaper() },
-                context => new DescriptionPrintingExecutor(context)) {
-                HasPreview = true,
-            };
+                context => new DescriptionPrintingExecutor(context));
             yield return new RouteTemplate(id, PrintContent.PunchCards, PrintDestinationKind.Printer, format, handoff,
                 controller => new RouteSettings { Paper = CreateDefaultPaper() },
-                context => new PunchCardPrintingExecutor(context)) {
-                HasPreview = true,
-            };
+                context => new PunchCardPrintingExecutor(context));
         }
 
         // The routes that draw pages into files.
@@ -148,19 +144,13 @@ namespace PurplePen
                     CropsLargePrintArea = true, TurnsWidePage = false,
                     FileDivision = CoursePdfSettings.PdfFileCreation.FilePerCourse, FileNamePrefix = "", MapContent = true,
                 },
-                context => new CoursePdfExecutor(context)) {
-                HasPreview = true,
-            };
+                context => new CoursePdfExecutor(context));
             yield return new RouteTemplate("pdf-file", PrintContent.Descriptions, PrintDestinationKind.File, PrintFormat.Pdf, PrintHandoff.Vector,
                 controller => new RouteSettings { Paper = CreateDefaultPaper(), FileName = string.Format(MiscText.DescriptionsFileName, GetEventFileName(controller)) },
-                context => new DescriptionPrintingExecutor(context)) {
-                HasPreview = true,
-            };
+                context => new DescriptionPrintingExecutor(context));
             yield return new RouteTemplate("pdf-file", PrintContent.PunchCards, PrintDestinationKind.File, PrintFormat.Pdf, PrintHandoff.Vector,
                 controller => new RouteSettings { Paper = CreateDefaultPaper(), FileName = string.Format(MiscText.PunchCardsFileName, GetEventFileName(controller)) },
-                context => new PunchCardPrintingExecutor(context)) {
-                HasPreview = true,
-            };
+                context => new PunchCardPrintingExecutor(context));
             yield return new RouteTemplate("svg-file", PrintContent.Courses, PrintDestinationKind.File, PrintFormat.Svg, PrintHandoff.Vector,
                 controller => new RouteSettings {
                     CropsLargePrintArea = true, TurnsWidePage = false,

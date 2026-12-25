@@ -146,11 +146,11 @@ namespace PurplePenViewModels.Tests
             return image!;
         }
 
-        // Draws a recorded page into an image, as the print preview draws it on the screen.
+        // Draws a page into an image, as the print preview draws it on the screen.
         // page: the page.
         // info: the size and the format of the image.
         // colorConverter: the color conversion, or null for the default one.
-        private static SKBitmap DrawPage(RecordedPrintPage page, SKImageInfo info, IColorConverter? colorConverter)
+        private static SKBitmap DrawPage(PreviewPage page, SKImageInfo info, IColorConverter? colorConverter)
         {
             SKBitmap image = new SKBitmap(info);
             using SKCanvas canvas = new SKCanvas(image);
@@ -158,7 +158,7 @@ namespace PurplePenViewModels.Tests
             canvas.Scale(info.Width / page.PaperSize.SizeInHundreths.Width);
             using Skia_GraphicsTarget target = new Skia_GraphicsTarget(canvas, ownCanvas: false, colorConverter);
             target.PushAntiAliasing(true);
-            Assert.That(page.Draw(target), Is.True);
+            page.Draw(target, new System.Drawing.RectangleF(default, page.PaperSize.SizeInHundreths), page.PaperSize.SizeInHundreths.Width / info.Width, default);
             target.PopAntiAliasing();
             return image;
         }

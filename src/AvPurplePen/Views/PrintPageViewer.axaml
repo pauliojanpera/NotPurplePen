@@ -1,9 +1,9 @@
 <!--
     PrintPageViewer.axaml
-    Displays one page recorded by a RecordingPrintTarget in a PanAndZoom
-    control, so the user can zoom (mouse wheel / pinch) and pan (drag, or the
-    scroll bars) around the page. Used by the Print Preview dialog; reusable
-    anywhere a recorded page needs to be shown.
+    Displays one page of a preview in a PanAndZoom control, so the user can
+    zoom (mouse wheel / pinch) and pan (drag, or the scroll bars) around the
+    page. Used by the Print Preview dialog; reusable anywhere a page of a
+    preview needs to be shown.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"

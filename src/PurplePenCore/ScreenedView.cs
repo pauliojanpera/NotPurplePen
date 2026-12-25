@@ -13,13 +13,15 @@ namespace PurplePen
     // The screened view of a map display (PresentationDrawing.ScreenedView): it shows the bits that a target device gets when it
     // prints a page, and not the colorants on paper. The view draws its area at the resolution of the device on the
     // four-color route (FourColorRoute), so its bits are those that the route gives to the device. Where a pixel of the view
-    // covers several result pixels, it shows the mean of their light, as the eye joins the dots of a print into a tone. A
-    // screened view does not change after it is made, and two are equal when they show the same.
+    // covers several result pixels, it shows the mean of their light, as the eye joins the dots of a print into a tone. The map
+    // view shows the page as it is on the map, and a preview shows a turned page as it goes out. A screened view does not
+    // change after it is made, and two are equal when they show the same.
     public sealed class ScreenedView : IEquatable<ScreenedView>
     {
-        // The most result pixels that a pixel of the view covers when the view shows the exact bits. Beyond it, they cannot
-        // be told apart, and the input of the reduction follows the resolution of the view.
-        private const double MaxExactPixels = 1;
+        // The most result pixels that a pixel of the view covers when the view shows the exact bits: one, with room for the
+        // rounding of the area. Beyond it, they cannot be told apart, and the input of the reduction follows the resolution of
+        // the view.
+        private const double MaxExactPixels = 1.001;
 
         // The subsamples of a coarse input to a pixel of the view. The time of a drawing follows the pixels of the view, and a
         // map that fills only a part of the view is drawn finer.
@@ -27,18 +29,21 @@ namespace PurplePen
 
         // Make a screened view.
         // targetDevice: the device.
-        // page: the page on the map, whose top left corner is the place of the first result pixel.
+        // page: the page on the map.
         // scaleRatio: the ratio of the print scale to the map scale (CourseView.ScaleRatio).
-        public ScreenedView(DeviceProfile targetDevice, RectangleF page, float scaleRatio)
+        // isTurned: whether the device gets the page turned a quarter turn clockwise.
+        public ScreenedView(DeviceProfile targetDevice, RectangleF page, float scaleRatio, bool isTurned = false)
         {
             TargetDevice = targetDevice;
             Page = page;
             ScaleRatio = scaleRatio;
+            IsTurned = isTurned;
         }
 
         public DeviceProfile TargetDevice { get; }
         public RectangleF Page { get; }
         public float ScaleRatio { get; }
+        public bool IsTurned { get; }
 
         // Draw an area of the map onto a graphics target.
         // mapDisplay: the map display.
@@ -49,14 +54,24 @@ namespace PurplePen
         // throwOnCancel: called now and then to throw if the drawing is to stop, or null.
         public void Draw(MapDisplay mapDisplay, IGraphicsTarget target, RectangleF area, float pixelSize, IColorConverter colorConverter, Action throwOnCancel)
         {
-            using (DrawingTurn turn = new DrawingTurn(GetOrder(area, mapDisplay.Bounds, pixelSize), throwOnCancel))
-            using (IGraphicsBitmap bitmap = DrawBitmap(mapDisplay, area, pixelSize, colorConverter, turn, throwOnCancel))
-                target.DrawBitmap(bitmap, area, BitmapScaling.NearestNeighbor);
+            using (DrawingTurn turn = new DrawingTurn(GetOrder(area, mapDisplay.Bounds, pixelSize), throwOnCancel)) {
+                FourColorRoute route = new FourColorRoute(mapDisplay, TargetDevice, Page, ScaleRatio, IsTurned);
+                Matrix pixelsToMap = route.MapToPixels;
+                RectangleF areaInPixels = Geometry.TransformRectangle(pixelsToMap, area);
+                pixelsToMap.Invert();
+                SizeF areaOnPage = IsTurned ? new SizeF(area.Height, area.Width) : area.Size;
+                Size size = new Size(Math.Max(1, (int)Math.Round(areaOnPage.Width / pixelSize)), Math.Max(1, (int)Math.Round(areaOnPage.Height / pixelSize)));
+                using (IGraphicsBitmap bitmap = DrawBitmap(mapDisplay, route, areaInPixels, size, colorConverter, turn, throwOnCancel)) {
+                    target.PushTransform(pixelsToMap);
+                    target.DrawBitmap(bitmap, areaInPixels, BitmapScaling.NearestNeighbor);
+                    target.PopTransform();
+                }
+            }
         }
 
         // The order of the turn of a drawing. A viewer draws the visible area, its surroundings and the whole map at the same
-        // time, and shows the last two until the next visible area is ready. So the smallest area goes first, and the whole
-        // map last, as the visible area can be larger than it.
+        // time, and shows the last two until the next visible area is ready. So the smallest area goes first, and of two drawings
+        // of the same area the one with the fewest pixels. The whole map is last, as the visible area can be larger than it.
         // area: the area of the drawing.
         // bounds: the bounds of the map.
         // pixelSize: the size of a pixel of the view.
@@ -64,17 +79,17 @@ namespace PurplePen
         {
             bool isWholeMap = Math.Abs(area.Left - bounds.Left) < pixelSize && Math.Abs(area.Top - bounds.Top) < pixelSize
                               && Math.Abs(area.Right - bounds.Right) < pixelSize && Math.Abs(area.Bottom - bounds.Bottom) < pixelSize;
-            return isWholeMap ? float.MaxValue : area.Width * area.Height;
+            return isWholeMap ? float.MaxValue : area.Width * area.Height / pixelSize;
         }
 
-        // Draw an area of the map into a bitmap with the pixels of the view.
-        // mapDisplay, area, pixelSize, colorConverter, throwOnCancel: as in the drawing onto a graphics target.
+        // Draw an area of the page, as the device gets it, into a bitmap with the pixels of the view.
+        // mapDisplay, colorConverter, throwOnCancel: as in the drawing onto a graphics target.
+        // route: the route of the page.
+        // areaInPixels: the area, in result pixels from the top left corner of the page.
+        // size: the pixels of the view, across and down the page.
         // turn: the turn of the drawing, which gives way after each band.
-        private IGraphicsBitmap DrawBitmap(MapDisplay mapDisplay, RectangleF area, float pixelSize, IColorConverter colorConverter, DrawingTurn turn, Action throwOnCancel)
+        private static IGraphicsBitmap DrawBitmap(MapDisplay mapDisplay, FourColorRoute route, RectangleF areaInPixels, Size size, IColorConverter colorConverter, DrawingTurn turn, Action throwOnCancel)
         {
-            Size size = new Size(Math.Max(1, (int)Math.Round(area.Width / pixelSize)), Math.Max(1, (int)Math.Round(area.Height / pixelSize)));
-            FourColorRoute route = new FourColorRoute(mapDisplay, TargetDevice, Page, ScaleRatio, turned: false);
-            RectangleF areaInPixels = Geometry.TransformRectangle(route.MapToPixels, area);
             LightOfPixels light = new LightOfPixels(size, areaInPixels, colorConverter);
             Action<Rectangle, byte[][][]> receiveBand = (band, bits) => {
                 light.Add(band, bits);
@@ -96,7 +111,7 @@ namespace PurplePen
 
         public bool Equals(ScreenedView other)
         {
-            return other != null && TargetDevice.Equals(other.TargetDevice) && Page == other.Page && ScaleRatio == other.ScaleRatio;
+            return other != null && TargetDevice.Equals(other.TargetDevice) && Page == other.Page && ScaleRatio == other.ScaleRatio && IsTurned == other.IsTurned;
         }
 
         public override bool Equals(object obj)
@@ -106,7 +121,7 @@ namespace PurplePen
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(TargetDevice, Page, ScaleRatio);
+            return HashCode.Combine(TargetDevice, Page, ScaleRatio, IsTurned);
         }
 
         // The light of the pixels of a view: each gets the mean light of the result pixels that it covers, by the area that
@@ -209,7 +224,7 @@ namespace PurplePen
                 return bytesOfBits;
             }
 
-            // The view as a bitmap, whose rows go up the map, as the rows of the map coordinates.
+            // The view as a bitmap, whose rows go down the page.
             public IGraphicsBitmap ToBitmap()
             {
                 byte[] codes = new byte[StepsOfLight + 1];
@@ -226,7 +241,7 @@ namespace PurplePen
                         rgb[3 * x + 1] = codes[(int)steps.Y];
                         rgb[3 * x + 2] = codes[(int)steps.Z];
                     }
-                    bitmap.SetRowRgb(size.Height - 1 - y, rgb);
+                    bitmap.SetRowRgb(y, rgb);
                 }
                 return bitmap;
             }

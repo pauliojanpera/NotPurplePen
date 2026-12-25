@@ -65,28 +65,10 @@ namespace PurplePen
         // isTurned: whether the image is turned a quarter turn clockwise.
         public void CreateBitmap(string fileName, RectangleF rect, GraphicsBitmapFormat imageFormat, float dpi, CoordinateMapper mapperForWorldFile, float scaleRatio = 1.0F, int quality = 80, bool isTurned = false)
         {
-            float bitmapWidth, bitmapHeight; // size of the bitmap in pixels.
-            int pixelWidth, pixelHeight; // bitmapWidth/Height, rounded up to integer.
-
-            bitmapWidth = (rect.Width / 25.4F) * (dpi / scaleRatio);
-            bitmapHeight = (rect.Height / 25.4F) * (dpi / scaleRatio);
-            pixelWidth = (int)Math.Ceiling(bitmapWidth);
-            pixelHeight = (int)Math.Ceiling(bitmapHeight);
-
-            // The output is turned by drawing through a rotated transform into a bitmap with swapped
-            // dimensions, rather than rotating the pixels after the fact.
-            IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(isTurned ? pixelHeight : pixelWidth, isTurned ? pixelWidth : pixelHeight);
+            Matrix transform = CreateMapToBitmap(rect, dpi, scaleRatio, isTurned, out SizeF unturnedSize, out Size size);
+            IGraphicsBitmap bitmap = Services.BitmapLoader.CreateEmptyBitmap(size.Width, size.Height);
             bitmap.HorizontalResolution = dpi;
             bitmap.VerticalResolution = dpi;
-
-            // Set the transform
-            Matrix transform = Geometry.CreateInvertedRectangleTransform(rect, new RectangleF(0, 0, bitmapWidth, bitmapHeight));
-            if (isTurned) {
-                // Quarter turn clockwise: (x, y) -> (bitmapHeight - y, x).
-                transform.Multiply(new Matrix(0, 1, -1, 0, bitmapHeight, 0), MatrixOrder.Append);
-            }
-
-            // And draw.
             mapDisplay.Draw(bitmap, transform);
 
             // JPEG and GIF have special code paths because the default Save method isn't
@@ -100,8 +82,33 @@ namespace PurplePen
             if (mapperForWorldFile != null && mapperForWorldFile.HasRealWorldCoords) {
                 string extension = Path.GetExtension(fileName);
                 string worldFileName = Path.ChangeExtension(fileName, WorldFileExtension(extension));
-                CreateWorldFile(worldFileName, rect, bitmapWidth, bitmapHeight, isTurned, mapperForWorldFile);
+                CreateWorldFile(worldFileName, rect, unturnedSize.Width, unturnedSize.Height, isTurned, mapperForWorldFile);
             }
+        }
+
+        // Create the page of a preview that has the bitmap of a rectangle of the map, as CreateBitmap draws it.
+        // pageNumber, courseDesignator: as every page of a preview has them.
+        internal PreviewPage CreatePreviewPage(int pageNumber, CourseDesignator courseDesignator, RectangleF rect, float dpi, float scaleRatio, bool isTurned)
+        {
+            Matrix transform = CreateMapToBitmap(rect, dpi, scaleRatio, isTurned, out _, out Size size);
+            return new ImagePreviewPage(pageNumber, courseDesignator, mapDisplay, size, dpi, transform);
+        }
+
+        // Create the transformation from the map to the pixels of the bitmap of a rectangle of the map. The bitmap is turned by
+        // drawing through the transformation, rather than by rotating the pixels after the fact.
+        // unturnedSize: gets the size of the bitmap before the turn, in pixels, with parts of pixels.
+        // size: gets the size of the bitmap, in whole pixels.
+        private static Matrix CreateMapToBitmap(RectangleF rect, float dpi, float scaleRatio, bool isTurned, out SizeF unturnedSize, out Size size)
+        {
+            unturnedSize = new SizeF((rect.Width / 25.4F) * (dpi / scaleRatio), (rect.Height / 25.4F) * (dpi / scaleRatio));
+            size = new Size((int)Math.Ceiling(unturnedSize.Width), (int)Math.Ceiling(unturnedSize.Height));
+            Matrix transform = Geometry.CreateInvertedRectangleTransform(rect, new RectangleF(new PointF(), unturnedSize));
+            if (isTurned) {
+                // Quarter turn clockwise: (x, y) -> (height - y, x).
+                size = new Size(size.Height, size.Width);
+                transform.Multiply(new Matrix(0, 1, -1, 0, unturnedSize.Height, 0), MatrixOrder.Append);
+            }
+            return transform;
         }
 
         public void CreateBitmapAutoDpi(string fileName, RectangleF rect, GraphicsBitmapFormat imageFormat, int maxPixelWidth, float minDpi, float maxDpi, CoordinateMapper mapperForWorldFile = null)
@@ -152,6 +159,16 @@ namespace PurplePen
                 string worldFileName = Path.ChangeExtension(fileName, WorldFileExtension(Path.GetExtension(fileName)));
                 CreateWorldFile(worldFileName, sampleToMap, mapperForWorldFile);
             }
+        }
+
+        // Create the page of a preview that has the samples of a TIFF, as CreateSeparatedTiff draws it.
+        // pageNumber, courseDesignator: as every page of a preview has them.
+        internal PreviewPage CreatePreviewPageOfTiff(int pageNumber, CourseDesignator courseDesignator, RectangleF rect, DeviceProfile targetDevice, float scaleRatio, bool isTurned)
+        {
+            MapDisplay screenedMapDisplay = mapDisplay.Clone();
+            screenedMapDisplay.Drawing = new PresentationDrawing(mapDisplay.Drawing.Presentation, DrawingTarget.Raster, new ScreenedView(targetDevice, rect, scaleRatio, isTurned));
+            return new MapPreviewPage(pageNumber, courseDesignator, screenedMapDisplay, FourColorRoute.GetPageSize(targetDevice, rect, scaleRatio, isTurned),
+                                      new SizeF(targetDevice.SamplesPerInchAcross, targetDevice.SamplesPerInchDown), FourColorRoute.CreateMapToPixels(targetDevice, rect, scaleRatio, isTurned));
         }
 
         // Tell why the reader of the print queue does not take the TIFFs of a target device, or null when it takes those that are not
