@@ -1,28 +1,28 @@
 // PrintJobTabViewModel.cs
 //
-// The tab Job of the print and export dialog: the copies and the pauses of a print job.
+// The choices of the print job in the step Job and Files of the recipe panel: the copies and the pauses.
 
 using System.Collections.Generic;
 
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// The tab of the print job of the courses. The descriptions and the punch cards have their numbers in the content.
+    /// The choices of the print job of the courses. The descriptions and the punch cards have their numbers in the content.
     /// </summary>
     public partial class PrintJobTabViewModel : PrintAndExportTabViewModel
     {
         /// <summary>
-        /// Creates the tab of an empty dialog, for the designer.
+        /// Creates the choices of an empty panel, for the designer.
         /// </summary>
-        public PrintJobTabViewModel() : this(new PrintAndExportDialogViewModel())
+        public PrintJobTabViewModel() : this(new RecipePanelViewModel())
         {
         }
 
         /// <summary>
-        /// Creates the tab.
+        /// Creates the choices.
         /// </summary>
-        /// <param name="choices">The choices.</param>
-        internal PrintJobTabViewModel(IOutputChoices choices) : base(choices, "jobTab")
+        /// <param name="choices">The panel.</param>
+        internal PrintJobTabViewModel(RecipePanelViewModel choices) : base(choices)
         {
         }
 

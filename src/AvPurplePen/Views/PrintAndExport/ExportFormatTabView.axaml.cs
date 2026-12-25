@@ -1,13 +1,13 @@
 // ExportFormatTabView.axaml.cs
 //
-// The view of the tab Format of the print and export dialog.
+// The view of the format of the files in the step Job and Files of the recipe panel.
 
 using Avalonia.Controls;
 
 namespace AvPurplePen.Views
 {
     /// <summary>
-    /// The view of the tab Format of the print and export dialog. Binds to ExportFormatTabViewModel.
+    /// The view of the format of the files in the step Job and Files of the recipe panel. Binds to ExportFormatTabViewModel.
     /// </summary>
     public partial class ExportFormatTabView : UserControl
     {

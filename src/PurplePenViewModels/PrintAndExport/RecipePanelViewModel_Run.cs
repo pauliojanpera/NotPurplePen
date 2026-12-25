@@ -143,9 +143,13 @@ namespace PurplePen.ViewModels
             ShowPlaceOfStep();
         }
 
+        /// <summary>Whether the user tells if the application asks the selected step each time. A recipe for one run has no next time, unless the user saves it.</summary>
+        public bool HasAskChoice => SelectedRecipeStep?.IsConcerned == true && (ShowsAllSteps || !Recipe.IsForOneRun);
+
         // Shows what is beside the selected step.
         private void ShowPlaceOfStep()
         {
+            OnPropertyChanged(nameof(HasAskChoice));
             OnPropertyChanged(nameof(HasStepColumn));
             OnPropertyChanged(nameof(CanHideStepColumn));
             OnPropertyChanged(nameof(StepColumnName));
@@ -217,7 +221,7 @@ namespace PurplePen.ViewModels
         /// Runs the recipe when the application asks nothing and nothing prevents the run. Otherwise, asks the user, from where the user was
         /// when the questions were hidden. Questions that show already are hidden.
         /// </summary>
-        internal async Task RunOrAskAsync()
+        public async Task RunOrAskAsync()
         {
             if (IsAsking)
                 IsShown = false;
@@ -225,6 +229,19 @@ namespace PurplePen.ViewModels
                 Open(isAsking: true, hiddenQuestions?.ShowsAllSteps == true, hiddenQuestions?.Step);
             else
                 await RunRecipeAsync();
+        }
+
+        /// <summary>
+        /// Asks the choices of a command of the menu before one run. After the run, or when the user hides the panel, what is selected now is
+        /// selected again.
+        /// </summary>
+        /// <param name="recipe">The recipe of the command, with its content, its destination and its look, and with the steps that it asks.</param>
+        public void AskForOneRun(Recipe recipe)
+        {
+            IsShown = false;
+            recipe = recipe with { IsForOneRun = true };
+            selection.SelectForOneRun(getEventChoices()?.Begin(recipe) ?? recipe, PrintAndExportMemory.ReadFrom(UserSettings.Current));
+            Open(isAsking: true, showsAllSteps: false, (Recipe.Destination != recipe.Destination) ? Steps.Single(step => step.Step == RecipeStep.Destination) : null);
         }
 
         // Runs the recipe. After a completed run, the panel is hidden, and the main window tells what came of the run. After a failed one, the
@@ -240,11 +257,11 @@ namespace PurplePen.ViewModels
                 ShowFindings();
             IsRunning = true;
             try {
-                PrintAndExportResult? result = (await RequestDialogs.RunAsync(runner, new[] { request }, ConfirmMapAsync))?.Single();
+                PrintAndExportResult? result = await RequestDialogs.RunAsync(runner, request, ConfirmMapAsync);
                 if (result == null)
                     return;
 
-                RememberSettings(route, request);
+                Remember(route, request);
                 if (result.Status == PrintAndExportStatus.Completed) {
                     IsShown = false;
                     hiddenQuestions = null;
@@ -263,12 +280,13 @@ namespace PurplePen.ViewModels
             }
         }
 
-        // Remembers the settings of a route, which a new recipe suggests. The answers are in the recipe already, and the courses and the name of
-        // the file with the event.
+        // Remembers the choices of a request for a new recipe and for the next command of the menu: the settings of the route in the user
+        // settings, and the courses and the name of the file with the event. The recipe has the answers already.
         // route: the route.
         // request: the request that ran on it.
-        private void RememberSettings(PrintRoute route, PrintAndExportRequest request)
+        private void Remember(PrintRoute route, PrintAndExportRequest request)
         {
+            getEventChoices()?.Remember(request);
             request.RouteSettings = runner.CompleteSettings(route, request.RouteSettings);
             PrintAndExportMemory memory = PrintAndExportMemory.ReadFrom(UserSettings.Current);
             memory.Remember(request);
@@ -280,7 +298,7 @@ namespace PurplePen.ViewModels
         private static TextReference DescribeResult(PrintAndExportRequest request, PrintAndExportResult result)
         {
             if (request.Destination == PrintDestination.Printer.Id) {
-                return RecipeNames.Of("isSentForPrinting", TextReference.Line(new[] { new TextReference("PrintAndExport_content_" + request.Content), RecipeNames.OfCourseCount(request.Courses.CourseCount) }));
+                return RecipeNames.Of("isSentForPrinting", TextReference.Line(new[] { RecipeNames.OfContent(request.Content), RecipeNames.OfCourseCount(request.Courses.CourseCount) }));
             }
             return (result.Files.Count == 1) ? RecipeNames.Of("fileIsWritten", result.Files[0])
                                              : RecipeNames.Of("filesAreWritten", result.Files.Count, Path.GetDirectoryName(result.Files.FirstOrDefault()) ?? "");

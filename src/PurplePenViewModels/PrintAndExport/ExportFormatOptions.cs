@@ -1,6 +1,6 @@
 // ExportFormatOptions.cs
 //
-// The formats of the images and of the map files that the tab Format of the print and export dialog offers.
+// The formats of the images and of the map files that the step Job and Files of the recipe panel offers.
 
 using System.Collections.Generic;
 using System.Linq;

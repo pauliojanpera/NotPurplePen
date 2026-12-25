@@ -1,6 +1,6 @@
 // ExportFilesTabViewModel.cs
 //
-// The tab Files of the print and export dialog: the files of the courses, their names and their folder.
+// The choices of the files in the step Job and Files of the recipe panel: the division of the courses into files, their names and their folder.
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using System;
@@ -11,22 +11,22 @@ using System.Linq;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// The tab of the files that a route writes.
+    /// The choices of the files that a route writes.
     /// </summary>
     public partial class ExportFilesTabViewModel : PrintAndExportTabViewModel
     {
         /// <summary>
-        /// Creates the tab of an empty dialog, for the designer.
+        /// Creates the choices of an empty panel, for the designer.
         /// </summary>
-        public ExportFilesTabViewModel() : this(new PrintAndExportDialogViewModel())
+        public ExportFilesTabViewModel() : this(new RecipePanelViewModel())
         {
         }
 
         /// <summary>
-        /// Creates the tab.
+        /// Creates the choices.
         /// </summary>
-        /// <param name="choices">The choices.</param>
-        internal ExportFilesTabViewModel(IOutputChoices choices) : base(choices, "filesTab")
+        /// <param name="choices">The panel.</param>
+        internal ExportFilesTabViewModel(RecipePanelViewModel choices) : base(choices)
         {
         }
 
@@ -189,7 +189,7 @@ namespace PurplePen.ViewModels
         public bool HasExistingFiles => ExistingFiles.Count > 0;
 
         /// <summary>
-        /// Finds the files that the request would overwrite, while the tab is open.
+        /// Finds the files that the request would overwrite, while the user sees the choices.
         /// </summary>
         internal void ShowExistingFiles()
         {
@@ -197,9 +197,9 @@ namespace PurplePen.ViewModels
         }
 
         /// <inheritdoc/>
-        internal override void ShowSummary(bool isOpening)
+        internal override void ShowSummary()
         {
-            base.ShowSummary(isOpening);
+            base.ShowSummary();
             OnPropertyChanged(nameof(FolderPath));
         }
 

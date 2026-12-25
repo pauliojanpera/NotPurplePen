@@ -1,6 +1,6 @@
 // PrintAndExportOption.cs
 //
-// One of the values that a tab of the print and export dialog or a step of the recipe panel shows.
+// One of the values that a step of the recipe panel shows.
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using System;

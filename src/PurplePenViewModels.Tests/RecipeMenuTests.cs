@@ -123,7 +123,7 @@ namespace PurplePenViewModels.Tests
             AssertChecked(null);
             foreach ((string id, MapPresentation look) in presetIds.Zip(new[] { MapPresentation.PlatePrinting, MapPresentation.ProcessTones, MapPresentation.ScreenedLaserPrinting })) {
                 viewModel.SelectPresetRecipeCommand.Execute(id);
-                Assert.That(viewModel.MapDisplay!.Drawing.Presentation, Is.EqualTo(look with { Id = null }));
+                Assert.That(viewModel.MapDisplay!.Drawing.Presentation, Is.EqualTo(look));
                 AssertChecked(id);
             }
 
@@ -320,7 +320,7 @@ namespace PurplePenViewModels.Tests
             viewModel.UpdateStateOnIdle();
             Assert.That(viewModel.RecipeMenu.Where(entry => entry.IsSelected).Select(entry => ToText(entry.Name)), Is.EqualTo(new[] { name }));
             Assert.That(RunName, Is.EqualTo(name));
-            Assert.That(viewModel.MapDisplay!.Drawing.Presentation with { Id = null }, Is.EqualTo(look with { Id = null }));
+            Assert.That(viewModel.MapDisplay!.Drawing.Presentation, Is.EqualTo(look));
         }
 
         // Check which item of the submenu Presentation is checked after an update. A click changes the check mark of its item itself, which the

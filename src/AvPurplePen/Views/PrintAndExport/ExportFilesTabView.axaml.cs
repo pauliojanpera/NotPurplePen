@@ -1,6 +1,6 @@
 // ExportFilesTabView.axaml.cs
 //
-// The view of the tab Files of the print and export dialog. The platform's folder picker needs the window, so the view opens it.
+// The view of the files in the step Job and Files of the recipe panel. The platform's folder picker needs the window, so the view opens it.
 
 using System.Collections.Generic;
 using Avalonia.Controls;
@@ -11,7 +11,7 @@ using PurplePen.ViewModels;
 namespace AvPurplePen.Views
 {
     /// <summary>
-    /// The view of the tab Files of the print and export dialog. Binds to ExportFilesTabViewModel.
+    /// The view of the files in the step Job and Files of the recipe panel. Binds to ExportFilesTabViewModel.
     /// </summary>
     public partial class ExportFilesTabView : UserControl
     {

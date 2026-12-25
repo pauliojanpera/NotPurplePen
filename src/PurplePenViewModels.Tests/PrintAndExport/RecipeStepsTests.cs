@@ -163,7 +163,7 @@ namespace PurplePenViewModels.Tests
 
             RecipeChange toDisplay = steps.Choose(toDots.Recipe, RecipeStep.Medium, toDots.Recipe.WithValue(RecipeStep.Medium, PresentationMedium.Display));
             Assert.That(toDisplay.MovedSteps, Is.EqualTo(new[] { RecipeStep.Colorants, RecipeStep.Rasterizing, RecipeStep.Destination, RecipeStep.Route }));
-            Assert.That(toDisplay.Recipe.Look, Is.EqualTo(MapPresentation.Display with { Id = null }));
+            Assert.That(toDisplay.Recipe.Look, Is.EqualTo(MapPresentation.Display));
             Assert.That(toDisplay.Recipe.Destination, Is.EqualTo("printer"), "the first destination");
 
             RecipeChange toCmyk = steps.Choose(toDisplay.Recipe, RecipeStep.Medium, toDisplay.Recipe.WithValue(RecipeStep.Medium, PresentationMedium.Paper));
@@ -189,7 +189,7 @@ namespace PurplePenViewModels.Tests
             recipe = recipe.Ask(RecipeStep.Colorants, true);
             RecipeChange change = steps.Choose(recipe, RecipeStep.Medium, recipe.WithValue(RecipeStep.Medium, PresentationMedium.Display));
             Assert.That(change.MovedSteps, Is.EqualTo(new[] { RecipeStep.Colorants }));
-            Assert.That(change.Recipe.Look, Is.EqualTo(MapPresentation.Display with { Id = null }));
+            Assert.That(change.Recipe.Look, Is.EqualTo(MapPresentation.Display));
         }
 
         /// <summary>The look that a file with course data leaves out does not keep the user from another destination, unless the recipe has decided the look and asks the destination.</summary>

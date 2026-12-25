@@ -6,18 +6,22 @@ namespace PurplePen
 {
     // What the main window has selected: a recipe with the changes that the user has not saved, or the default view, which shows the map as
     // on a display and makes nothing. The changes of each recipe, and a new recipe that has no name yet, stay until the application
-    // closes. An answer to a step that a recipe asks is no change: the recipe keeps it for the next run.
+    // closes. An answer to a step that a recipe asks is no change: the recipe keeps it for the next run. A command of the menu selects a
+    // recipe of its own for one run.
     public sealed class RecipeSelection
     {
         private readonly PrintAndExportRunner runner;
 
-        // The recipes that have changes, and the new recipe, by their keys.
+        // The recipes that have changes, the new recipe and that of a command, by their keys.
         private readonly Dictionary<string, Recipe> unsavedRecipes = new Dictionary<string, Recipe>();
 
-        // The steps of the new recipe that have no other values than the ones it began with, and the last choices of the user, which it
-        // suggests.
-        private readonly HashSet<RecipeStep> untouchedSteps = new HashSet<RecipeStep>();
-        private PrintAndExportMemory memoryOfNewRecipe = new PrintAndExportMemory();
+        // The steps of the new recipe and of that of a command that have no other values than the ones it began with, by the key of the
+        // recipe, and the last choices of the user, which they suggest.
+        private readonly Dictionary<string, HashSet<RecipeStep>> untouchedSteps = new Dictionary<string, HashSet<RecipeStep>>();
+        private PrintAndExportMemory memory = new PrintAndExportMemory();
+
+        // What was selected before the recipe of a command, or null for the default view.
+        private Recipe selectedBeforeOneRun;
 
         // Creates the selection, which is at first the default view.
         // recipes: the recipes as they are saved.
@@ -56,10 +60,8 @@ namespace PurplePen
             get { return Recipe != null && HasChanges(Recipe); }
         }
 
-        // The presentation that the map view shows.
-        public MapPresentation Look {
-            get { return Recipe?.Look ?? MapPresentation.Display; }
-        }
+        // The presentation that the map view shows. It stays as it was while the selected recipe draws no map.
+        public MapPresentation Look { get; private set; } = MapPresentation.Display;
 
         // Has a recipe changes that the user has not saved?
         // recipe: the recipe.
@@ -81,8 +83,19 @@ namespace PurplePen
         // recipe: the recipe, or null for the default view.
         public void Select(Recipe recipe)
         {
-            Recipe = (recipe == null) ? null : FindWithChanges(recipe);
+            if (Recipe?.IsForOneRun == true)
+                unsavedRecipes.Remove(Recipe.Key);
+            SetRecipe((recipe == null) ? null : FindWithChanges(recipe));
             Changed?.Invoke();
+        }
+
+        private void SetRecipe(Recipe recipe)
+        {
+            Recipe = recipe;
+            if (recipe == null)
+                Look = MapPresentation.Display;
+            else if (Steps.Concerns(recipe, RecipeStep.Medium))
+                Look = recipe.Look;
         }
 
         // Select a new recipe, in place of the former new one. It asks all its steps, and a choice of the user decides its step.
@@ -90,19 +103,50 @@ namespace PurplePen
         // memory: the last choices of the user, whose settings it suggests for each route.
         public void SelectNew(Recipe values, PrintAndExportMemory memory)
         {
-            untouchedSteps.UnionWith(RecipeSteps.All);
-            memoryOfNewRecipe = memory;
-            Show(SuggestLastSettings(Steps.Adapt(values with {
-                Id = null, Name = null, ContentSettings = memory.ContentSettings, AskedSteps = RecipeSteps.All, AsksConfirmation = false,
-            })));
+            Begin(values with { Id = null, Name = null, AskedSteps = RecipeSteps.All, AsksConfirmation = false }, memory);
         }
 
-        // The new recipe with the settings of the last use of its route, in the steps in which the user has chosen nothing yet.
-        // recipe: the new recipe.
+        // Select the recipe of a command of the menu for one run. A destination that cannot have the look becomes another one, which the recipe
+        // then asks.
+        // recipe: the recipe, which asks what the user chooses at the run.
+        // memory: the last choices of the user, whose settings it suggests for each route.
+        public void SelectForOneRun(Recipe recipe, PrintAndExportMemory memory)
+        {
+            EndOneRun();
+            selectedBeforeOneRun = Recipe;
+            Begin(recipe with { IsForOneRun = true }, memory);
+        }
+
+        // Select what was selected before the recipe of a command, when such a recipe is selected.
+        public void EndOneRun()
+        {
+            if (Recipe?.IsForOneRun == true)
+                Select(selectedBeforeOneRun);
+        }
+
+        // Select a recipe that is not saved, with the last choices of the user.
+        private void Begin(Recipe recipe, PrintAndExportMemory memory)
+        {
+            this.memory = memory;
+            FindUntouchedSteps(recipe).UnionWith(RecipeSteps.All);
+            Show(SuggestLastSettings(Steps.Adapt(recipe with { ContentSettings = memory.ContentSettings })));
+        }
+
+        // A recipe that is not saved with the settings of the last use of its route, in the steps in which the user has chosen nothing yet.
+        // recipe: the recipe.
         private Recipe SuggestLastSettings(Recipe recipe)
         {
-            Recipe withLast = recipe with { RouteSettings = memoryOfNewRecipe.FindSettings(Steps.FindRoute(recipe)) ?? new RouteSettings() };
-            return untouchedSteps.Intersect(new[] { RecipeStep.Page, RecipeStep.JobAndFiles }).Aggregate(recipe, (suggested, step) => suggested.WithValuesOf(withLast, step));
+            Recipe withLast = recipe with { RouteSettings = memory.FindSettings(Steps.FindRoute(recipe)) ?? new RouteSettings() };
+            return FindUntouchedSteps(recipe).Intersect(new[] { RecipeStep.Page, RecipeStep.JobAndFiles }).Aggregate(recipe, (suggested, step) => suggested.WithValuesOf(withLast, step));
+        }
+
+        // The steps in which the user has chosen nothing yet, which the choices of the user change.
+        // recipe: a recipe that is not saved.
+        private HashSet<RecipeStep> FindUntouchedSteps(Recipe recipe)
+        {
+            if (!untouchedSteps.TryGetValue(recipe.Key, out HashSet<RecipeStep> steps))
+                untouchedSteps.Add(recipe.Key, steps = new HashSet<RecipeStep>());
+            return steps;
         }
 
         // ===== The changes =====
@@ -117,7 +161,7 @@ namespace PurplePen
             RecipeChange change = Steps.Choose(Recipe, step, chosen);
             Recipe changed = change.Recipe;
             if (SavedRecipe == null) {
-                untouchedSteps.ExceptWith(change.MovedSteps.Append(step));
+                FindUntouchedSteps(Recipe).ExceptWith(change.MovedSteps.Append(step));
                 changed = SuggestLastSettings(isAnswer ? changed : changed.Ask(step, false));
             }
             Show(changed);
@@ -128,7 +172,7 @@ namespace PurplePen
         // step: the step.
         public bool IsUntouched(RecipeStep step)
         {
-            return Recipe != null && SavedRecipe == null && untouchedSteps.Contains(step);
+            return Recipe != null && SavedRecipe == null && FindUntouchedSteps(Recipe).Contains(step);
         }
 
         // Tell whether the application asks a step of the selected recipe at the run.
@@ -137,7 +181,7 @@ namespace PurplePen
         public void Ask(RecipeStep step, bool isAsked)
         {
             if (SavedRecipe == null)
-                untouchedSteps.Remove(step);
+                FindUntouchedSteps(Recipe).Remove(step);
             Show(Recipe.Ask(step, isAsked));
         }
 
@@ -158,7 +202,7 @@ namespace PurplePen
         // recipe: the recipe.
         private void Show(Recipe recipe)
         {
-            Recipe = recipe;
+            SetRecipe(recipe);
             if (SavedRecipe is Recipe saved && DecideTheSame(recipe, saved)) {
                 unsavedRecipes.Remove(recipe.Key);
                 KeepAnswers();
@@ -203,7 +247,8 @@ namespace PurplePen
         // name: the name.
         public void Save(string name)
         {
-            Recipe target = Recipes.FindByName(name), saved = CreateSavedRecipe() with { Id = target?.Id, Name = (target != null) ? target.Name : name.Trim() };
+            Recipe target = Recipes.FindByName(name);
+            Recipe saved = CreateSavedRecipe() with { Id = target?.Id, Name = (target != null) ? target.Name : name.Trim(), IsForOneRun = false };
             unsavedRecipes.Remove(Recipe.Key);
             unsavedRecipes.Remove(saved.Key);
             Recipes.Save(saved);

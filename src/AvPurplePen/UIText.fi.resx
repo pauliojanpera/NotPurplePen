@@ -3714,12 +3714,6 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="CreateSvgCourses_checkBoxWriteMapContent_Text" xml:space="preserve">
     <value>Kirjoita karttojen sisältö tiedostoihin</value>
   </data>
-  <data name="MainFrame_publishCoursesMenu_Text" xml:space="preserve">
-    <value>Julkaise ratoja...</value>
-  </data>
-  <data name="MainFrame_publishCoursesToolStripButton_ToolTipText" xml:space="preserve">
-    <value>Julkaise ratoja</value>
-  </data>
   <data name="CreateImageFiles_prefixIsEventFileName_Text" xml:space="preserve">
     <value>NotPurplePen-tiedoston nimi</value>
   </data>
@@ -3836,30 +3830,6 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="MainFrame_printAndExportMenu_Text" xml:space="preserve">
     <value>Tulosta _ja vie...</value>
-  </data>
-  <data name="PrintAndExport_Text" xml:space="preserve">
-    <value>Tulosta ja vie</value>
-  </data>
-  <data name="PrintAndExport_contentTab" xml:space="preserve">
-    <value>Mitä</value>
-  </data>
-  <data name="PrintAndExport_destinationTab" xml:space="preserve">
-    <value>Kohde</value>
-  </data>
-  <data name="PrintAndExport_routeTab" xml:space="preserve">
-    <value>Reitti</value>
-  </data>
-  <data name="PrintAndExport_pageTab" xml:space="preserve">
-    <value>Sivu</value>
-  </data>
-  <data name="PrintAndExport_jobTab" xml:space="preserve">
-    <value>Työ</value>
-  </data>
-  <data name="PrintAndExport_filesTab" xml:space="preserve">
-    <value>Tiedostot</value>
-  </data>
-  <data name="PrintAndExport_formatTab" xml:space="preserve">
-    <value>Muoto</value>
   </data>
   <data name="PrintAndExport_unseenChange" xml:space="preserve">
     <value>Toinen valinta muutti tätä.</value>
@@ -4065,14 +4035,8 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_effect_Rgb" xml:space="preserve">
     <value>värit RGB:nä</value>
   </data>
-  <data name="PrintAndExport_previewButton" xml:space="preserve">
-    <value>Esikatsele...</value>
-  </data>
   <data name="PrintAndExport_nextButton" xml:space="preserve">
     <value>Seuraava</value>
-  </data>
-  <data name="PrintAndExport_exportButton" xml:space="preserve">
-    <value>Vie</value>
   </data>
   <data name="CourseAppearanceDialog_labelOverprintMode_Text" xml:space="preserve">
     <value>Päällepainatus:</value>
@@ -4104,12 +4068,6 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_nameOf" xml:space="preserve">
     <value>{0}: {1}</value>
   </data>
-  <data name="PrintAndExport_presentationGroup" xml:space="preserve">
-    <value>Ulkoasu</value>
-  </data>
-  <data name="PrintAndExport_presentationInfo" xml:space="preserve">
-    <value>Ulkoasu näkyy kartassa. Valmistuskaava valitaan ja sitä muokataan pääikkunassa.</value>
-  </data>
   <data name="PrintAndExport_effect_PrintInRgb" xml:space="preserve">
     <value>painetun näköiset värit RGB:nä</value>
   </data>
@@ -4118,45 +4076,6 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="PrintAndExport_effect_SpotColors" xml:space="preserve">
     <value>spottivärit sellaisinaan</value>
-  </data>
-  <data name="PrintAndExport_presetGroup" xml:space="preserve">
-    <value>Esiasetukset</value>
-  </data>
-  <data name="PrintAndExport_presetIsChanged" xml:space="preserve">
-    <value>muutettu</value>
-  </data>
-  <data name="PrintAndExport_shownOutputLabel" xml:space="preserve">
-    <value>Muut välilehdet näyttävät tulosteen:</value>
-  </data>
-  <data name="PrintAndExport_savePresetChangesButton" xml:space="preserve">
-    <value>Tallenna muutokset</value>
-  </data>
-  <data name="PrintAndExport_removeOutputButton" xml:space="preserve">
-    <value>Poista tuloste</value>
-  </data>
-  <data name="PrintAndExport_deletePresetButton" xml:space="preserve">
-    <value>Poista esiasetus...</value>
-  </data>
-  <data name="PrintAndExport_restorePresetButton" xml:space="preserve">
-    <value>Palauta esiasetus...</value>
-  </data>
-  <data name="SavePresetDialog_Text" xml:space="preserve">
-    <value>Tallenna esiasetukseksi</value>
-  </data>
-  <data name="SavePresetDialog_newPresetRadioButton_Text" xml:space="preserve">
-    <value>Uusi esiasetus</value>
-  </data>
-  <data name="SavePresetDialog_nameLabel_Text" xml:space="preserve">
-    <value>Nimi:</value>
-  </data>
-  <data name="SavePresetDialog_nameIsUsed" xml:space="preserve">
-    <value>Toisella esiasetuksella on tämä nimi.</value>
-  </data>
-  <data name="SavePresetDialog_otherPresetRadioButton_Text" xml:space="preserve">
-    <value>Lisää esiasetukseen:</value>
-  </data>
-  <data name="FailedOutputsDialog_failedOutputsLabel_Text" xml:space="preserve">
-    <value>Nämä esiasetuksen tulosteet eivät onnistuneet:</value>
   </data>
   <data name="CreateImageFiles_labelImageQuality_Text" xml:space="preserve">
     <value>Kuvanlaatu:</value>

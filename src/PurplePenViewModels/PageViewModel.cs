@@ -1,7 +1,6 @@
 // PageViewModel.cs
 //
-// The pages of a request to print or export (RequestPreview), of which one shows at a time: in the page view of the main window (PageView),
-// or in the print preview (PrintPreviewDialog).
+// The pages of a request to print or export (RequestPreview), of which one shows at a time in the page view of the main window (PageView).
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;

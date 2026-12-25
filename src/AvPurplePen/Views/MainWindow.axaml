@@ -128,8 +128,8 @@
                     <NativeMenuItem Header="{resx:Localize MainFrame_saveAsMenu_Text}" Command="{Binding SaveAsCommand}"
                                     Icon="/Assets/Toolbar/noIcon.png"/>
                     <NativeMenuItemSeparator/>
-                    <!-- The print and export dialog. The commands below open it with their content and destination, or with a preset
-                         (PrintAndExportStart). -->
+                    <!-- The first command runs the selected recipe. The commands below open the recipe panel for one run with their content
+                         and destination (PrintAndExportStart). -->
                     <NativeMenuItem Header="{resx:Localize MainFrame_printAndExportMenu_Text}" Command="{Binding PrintAndExportCommand}"/>
                     <NativeMenuItemSeparator/>
                     <NativeMenuItem Header="{Binding CreateOcadFilesCommandName}" Command="{Binding PrintAndExportCommand}" CommandParameter="{x:Static vm:PrintAndExportStart.CourseMapFiles}"/>
@@ -150,8 +150,6 @@
                     <NativeMenuItem Header="{resx:Localize MainFrame_createXmlMenu_Text}" Command="{Binding PrintAndExportCommand}" CommandParameter="{x:Static vm:PrintAndExportStart.IofXml}"/>
                     <NativeMenuItem Header="{resx:Localize MainFrame_createGPXFileMenu_Text}" Command="{Binding PrintAndExportCommand}" CommandParameter="{x:Static vm:PrintAndExportStart.Gpx}"/>
                     <NativeMenuItem Header="{resx:Localize MainFrame_createKMLFileMenu_Text}" Command="{Binding PrintAndExportCommand}" CommandParameter="{x:Static vm:PrintAndExportStart.Kml}"/>
-                    <NativeMenuItem Header="{resx:Localize MainFrame_publishCoursesMenu_Text}" Command="{Binding PrintAndExportCommand}" CommandParameter="{x:Static vm:PrintAndExportStart.Publish}"
-                                    Icon="/Assets/Toolbar/publishCourses.png"/>
                     <NativeMenuItemSeparator/>
                     <NativeMenuItem Header="{resx:Localize MainFrame_printDescriptionsMenu_Text}" Gesture="{OnPlatform Default='Ctrl+P', macOS='Cmd+P'}" Command="{Binding PrintAndExportCommand}" CommandParameter="{x:Static vm:PrintAndExportStart.PrintDescriptions}"/>
                     <NativeMenuItem Header="{resx:Localize MainFrame_printPunchCardsMenu_Text}" Command="{Binding PrintAndExportCommand}" CommandParameter="{x:Static vm:PrintAndExportStart.PrintPunchCards}"/>
@@ -696,14 +694,6 @@
                 <Image Source="/Assets/Toolbar/save.png" Width="16" Height="16"/>
             </Button>
 
-            <!-- Publish courses (image only) -->
-            <Button x:Name="publishCoursesToolStripButton"
-                    ToolTip.Tip="{resx:Localize MainFrame_publishCoursesToolStripButton_ToolTipText}"
-                    Command="{Binding PrintAndExportCommand}"
-                    CommandParameter="{x:Static vm:PrintAndExportStart.Publish}"
-                    Padding="2,2">
-                <Image Source="/Assets/Toolbar/publishCourses.png" Width="16" Height="16"/>
-            </Button>
             <Separator Width="1" Margin="3,2"/>
 
             <!-- Undo (image only) -->

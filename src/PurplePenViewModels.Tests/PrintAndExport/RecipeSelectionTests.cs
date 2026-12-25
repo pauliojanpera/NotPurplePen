@@ -62,7 +62,7 @@ namespace PurplePenViewModels.Tests
             Assert.That(selection.CreateRequest(SelectCourse()), Is.Null);
 
             selection.Select(PlatePrinting);
-            Assert.That(selection.Look, Is.EqualTo(MapPresentation.PlatePrinting with { Id = null }));
+            Assert.That(selection.Look, Is.EqualTo(MapPresentation.PlatePrinting));
             Assert.That(changeCount, Is.EqualTo(1));
 
             selection.Select(null);
@@ -80,7 +80,7 @@ namespace PurplePenViewModels.Tests
             PrintAndExportRequest request = selection.CreateRequest(courses);
 
             Assert.That(request.Courses, Is.SameAs(courses));
-            Assert.That(request.Presentation, Is.EqualTo(MapPresentation.ProcessTones with { Id = null }));
+            Assert.That(request.Presentation, Is.EqualTo(MapPresentation.ProcessTones));
             Assert.That(request.Route, Is.EqualTo("pdf-file"));
         }
 

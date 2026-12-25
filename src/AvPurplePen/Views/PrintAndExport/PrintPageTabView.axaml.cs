@@ -1,13 +1,13 @@
 // PrintPageTabView.axaml.cs
 //
-// The view of the tab Page of the print and export dialog.
+// The view of the step Page of the recipe panel.
 
 using Avalonia.Controls;
 
 namespace AvPurplePen.Views
 {
     /// <summary>
-    /// The view of the tab Page of the print and export dialog. Binds to PrintPageTabViewModel.
+    /// The view of the step Page of the recipe panel. Binds to PrintPageTabViewModel.
     /// </summary>
     public partial class PrintPageTabView : UserControl
     {

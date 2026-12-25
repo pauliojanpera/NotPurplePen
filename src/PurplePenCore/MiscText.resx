@@ -679,9 +679,6 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
   <data name="Version_Patch" xml:space="preserve">
     <value>Patch</value>
   </data>
-  <data name="DefaultPublishPath" xml:space="preserve">
-    <value>../Print/System</value>
-  </data>
   <data name="TiffTooLarge" xml:space="preserve">
     <value>A TIFF for the print queue holds at most {2} × {3} samples, and this page needs {0} × {1}. Make the print area smaller.</value>
   </data>
@@ -718,15 +715,6 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
   <data name="SubfolderIsNotRelative" xml:space="preserve">
     <value>The subfolder "{0}" is not a path from the selected folder.</value>
   </data>
-  <data name="AnotherOutputHasTheFile" xml:space="preserve">
-    <value>Another output of the preset has written the file "{0}".</value>
-  </data>
-  <data name="DeletePresetQuestion" xml:space="preserve">
-    <value>Delete the preset "{0}"?</value>
-  </data>
-  <data name="RestorePresetQuestion" xml:space="preserve">
-    <value>Make the preset again as the application has it?</value>
-  </data>
   <data name="TiffHasOtherResolution" xml:space="preserve">
     <value>The print queue takes a TIFF of {3} × {4} samples to an inch, and the target device {0} has {1} × {2}.</value>
   </data>
@@ -741,15 +729,6 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
   </data>
   <data name="MapColorsAreNotIdentified" xml:space="preserve">
     <value>Map colors that are not identified: {0}. The IOF colors need an answer for each one.</value>
-  </data>
-  <data name="DestinationIsMissing" xml:space="preserve">
-    <value>This version has no destination "{0}".</value>
-  </data>
-  <data name="PresentationIsMissing" xml:space="preserve">
-    <value>There is no presentation "{0}".</value>
-  </data>
-  <data name="PublishingPresetName" xml:space="preserve">
-    <value>Publishing</value>
   </data>
   <data name="DisplayHasOnlyRgb" xml:space="preserve">
     <value>A display has only RGB.</value>

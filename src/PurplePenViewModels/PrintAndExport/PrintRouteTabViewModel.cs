@@ -1,6 +1,6 @@
 // PrintRouteTabViewModel.cs
 //
-// The tab Route of the print and export dialog: the routes to the destination, each with what it does.
+// The choices of the step Route of the recipe panel: the routes to the destination, each with what it does.
 
 using System;
 using System.Collections.Generic;
@@ -9,22 +9,22 @@ using System.Linq;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// The tab of the routes of the content to the destination.
+    /// The routes of the content to the destination.
     /// </summary>
     public partial class PrintRouteTabViewModel : PrintAndExportTabViewModel
     {
         /// <summary>
-        /// Creates the tab of an empty dialog, for the designer.
+        /// Creates the choices of an empty panel, for the designer.
         /// </summary>
-        public PrintRouteTabViewModel() : this(new PrintAndExportDialogViewModel())
+        public PrintRouteTabViewModel() : this(new RecipePanelViewModel())
         {
         }
 
         /// <summary>
-        /// Creates the tab.
+        /// Creates the choices.
         /// </summary>
-        /// <param name="choices">The choices.</param>
-        internal PrintRouteTabViewModel(IOutputChoices choices) : base(choices, "routeTab")
+        /// <param name="choices">The panel.</param>
+        internal PrintRouteTabViewModel(RecipePanelViewModel choices) : base(choices)
         {
         }
 

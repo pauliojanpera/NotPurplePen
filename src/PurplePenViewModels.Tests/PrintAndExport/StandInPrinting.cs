@@ -58,7 +58,7 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <inheritdoc/>
-        public bool PrintUsingPdf { get; }
+        public bool PrintUsingPdf { get; set; }
 
         /// <inheritdoc/>
         public IPrintingTarget GetPrintingTarget(IColorConverter colorConverter)

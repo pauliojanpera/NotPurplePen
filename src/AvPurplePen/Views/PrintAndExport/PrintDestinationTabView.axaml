@@ -1,10 +1,8 @@
 <!--
     PrintDestinationTabView.axaml
 
-    The tab Destination of the print and export dialog: the presets of the content, and the printer, the files with pages and
-    the files with course data that take the content. Below the name of a preset are its outputs. When the selected preset has
-    several, the user selects there the one that the other tabs show. Below a destination or a preset that the user cannot select
-    is the reason.
+    The step Destination of the recipe panel: the printer, the files with pages and the files with course data that take the
+    content. Below a destination that the user cannot select is the reason.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -22,46 +20,6 @@
     </Design.DataContext>
 
     <UserControl.Resources>
-        <DataTemplate x:Key="PresetTemplate" x:DataType="vm:PresetOption">
-            <StackPanel Spacing="2">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                    <!-- The name is in a text block, as a button would take an underscore in it for the mark of an access key. -->
-                    <RadioButton GroupName="PrintDestination"
-                                 IsEnabled="{Binding IsAvailable}"
-                                 IsChecked="{Binding IsSelected, Mode=TwoWay}">
-                        <TextBlock Text="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
-                    </RadioButton>
-                    <TextBlock Text="{resx:Localize PrintAndExport_presetIsChanged}"
-                               FontStyle="Italic"
-                               VerticalAlignment="Center"
-                               IsVisible="{Binding IsChanged}"/>
-                </StackPanel>
-                <TextBlock Text="{Binding OutputNames, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                           FontSize="12"
-                           TextWrapping="Wrap"
-                           Margin="24,0,0,0"
-                           IsVisible="{Binding !HasOutputs}"/>
-                <TextBlock Text="{Binding Obstacle, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                           FontSize="12"
-                           TextWrapping="Wrap"
-                           Margin="24,0,0,0"
-                           IsVisible="{Binding !IsAvailable}"/>
-                <StackPanel Margin="24,0,0,0" IsVisible="{Binding HasOutputs}">
-                    <TextBlock Text="{resx:Localize PrintAndExport_shownOutputLabel}" FontSize="12"/>
-                    <ItemsControl ItemsSource="{Binding Outputs}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:PrintAndExportOption">
-                                <RadioButton GroupName="PresetOutput"
-                                             IsChecked="{Binding IsSelected, Mode=TwoWay}">
-                                    <TextBlock Text="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                                               TextWrapping="Wrap"/>
-                                </RadioButton>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </StackPanel>
-        </DataTemplate>
         <DataTemplate x:Key="DestinationTemplate" x:DataType="vm:PrintAndExportOption">
             <StackPanel>
                 <RadioButton GroupName="PrintDestination"
@@ -79,38 +37,6 @@
 
     <StackPanel Spacing="8">
 
-        <HeaderedContentControl Header="{resx:Localize PrintAndExport_presetGroup}"
-                                Padding="8,10,8,8"
-                                IsVisible="{Binding HasPresets}">
-            <StackPanel Spacing="8">
-                <ItemsControl ItemsSource="{Binding Presets}"
-                              ItemTemplate="{StaticResource PresetTemplate}"
-                              IsVisible="{Binding Presets.Count}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <StackPanel Spacing="6"/>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                </ItemsControl>
-                <WrapPanel ItemSpacing="8" LineSpacing="4">
-                    <Button x:Name="savePresetChangesButton"
-                            Classes="Small"
-                            Content="{resx:Localize PrintAndExport_savePresetChangesButton}"
-                            IsVisible="{Binding HasPreset}"
-                            Command="{Binding SavePresetChangesCommand}"/>
-                    <Button x:Name="removeOutputButton"
-                            Classes="Small"
-                            Content="{resx:Localize PrintAndExport_removeOutputButton}"
-                            IsVisible="{Binding HasSeveralOutputs}"
-                            Command="{Binding RemoveOutputCommand}"/>
-                    <Button x:Name="deletePresetButton"
-                            Classes="Small"
-                            Content="{Binding DeletePresetName, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                            IsVisible="{Binding HasPreset}"
-                            Command="{Binding DeletePresetCommand}"/>
-                </WrapPanel>
-            </StackPanel>
-        </HeaderedContentControl>
         <HeaderedContentControl Header="{resx:Localize PrintAndExport_printerGroup}"
                                 Padding="8,10,8,8"
                                 IsVisible="{Binding Printers.Count}">
