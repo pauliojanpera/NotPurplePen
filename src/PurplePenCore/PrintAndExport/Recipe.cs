@@ -15,6 +15,11 @@ namespace PurplePen
     // event. It names its destination and its route by their identifiers, as a request does. It does not change after it is made.
     public sealed record Recipe : ISavedItem
     {
+        // The identifiers of the preset recipes.
+        public const string PlatePrintingId = "plate-printing";
+        public const string ProcessTonesId = "process-tones";
+        public const string ScreenedLaserPrintingId = "screened-laser-printing";
+
         // The settings of the routes that are choices of the page. The others belong to the job and the files.
         private static readonly string[] settingsOfPage = { nameof(RouteSettings.Paper), nameof(RouteSettings.CropsLargePrintArea), nameof(RouteSettings.TurnsWidePage) };
 
@@ -32,6 +37,19 @@ namespace PurplePen
         [JsonIgnore]
         public string Key {
             get { return (Id != null) ? "application:" + Id : "user:" + Name; }
+        }
+
+        // The name that the user sees, or null for a new recipe.
+        [JsonIgnore]
+        public string DisplayName {
+            get {
+                switch (Id) {
+                    case PlatePrintingId: return MiscText.PlatePrintingRecipeName;
+                    case ProcessTonesId: return MiscText.ProcessTonesRecipeName;
+                    case ScreenedLaserPrintingId: return MiscText.ScreenedRecipeName;
+                    default: return Name;
+                }
+            }
         }
 
         // ===== The look: what the map view shows of the recipe =====
@@ -172,6 +190,14 @@ namespace PurplePen
                 default:
                     return changed;
             }
+        }
+
+        // The recipe with a step of another recipe: the values, and whether the application asks them.
+        // other: the other recipe.
+        // step: the step.
+        public Recipe WithStepOf(Recipe other, RecipeStep step)
+        {
+            return WithValuesOf(other, step).Ask(step, other.Asks(step));
         }
 
         // The settings of the routes that belong to a step.

@@ -354,6 +354,14 @@ public partial class MapViewer : UserControl
         }
     }
 
+    /// <summary>
+    /// Keeps the map in its place on the display when the right or the bottom edge of the viewer moves next.
+    /// </summary>
+    public void KeepPlaceAtNextResize()
+    {
+        panAndZoom.KeepPlaceAtNextResize();
+    }
+
     private void panAndZoom_PropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
         // If the pan and zoom control's ZoomFactor changes, so does ours.

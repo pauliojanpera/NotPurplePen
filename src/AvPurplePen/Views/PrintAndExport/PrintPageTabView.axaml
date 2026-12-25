@@ -20,39 +20,37 @@
         <vm:PrintPageTabViewModel/>
     </Design.DataContext>
 
-    <ScrollViewer>
-        <StackPanel Spacing="12">
+    <StackPanel Spacing="12">
 
-            <!-- "If the print area is too large to fit on one page:" -->
-            <StackPanel Spacing="6" IsVisible="{Binding HasPrintAreaChoice}">
-                <TextBlock Text="{resx:Localize PrintCourses_labelAppearanceInfo_Text}"
-                           TextWrapping="Wrap"/>
-                <ComboBox x:Name="printAreaComboBox"
-                          MinWidth="240"
-                          IsEnabled="{Binding IsPrintAreaChoiceEnabled}"
-                          SelectedIndex="{Binding PrintAreaIndex, Mode=TwoWay}">
-                    <ComboBoxItem Content="{resx:Localize PrintCourses_comboBoxMultiPage_Items}"/>
-                    <ComboBoxItem Content="{resx:Localize PrintCourses_comboBoxMultiPage_Items1}"/>
-                </ComboBox>
-            </StackPanel>
-
-            <CheckBox x:Name="turnWidePageCheckBox"
-                      Content="{resx:Localize PrintAndExport_turnWidePageCheckBox}"
-                      IsChecked="{Binding TurnsWidePage, Mode=TwoWay}"
-                      IsVisible="{Binding HasTurnChoice}"/>
-
-            <views:PaperSizeControl x:Name="paperSizeControl"
-                                    HorizontalAlignment="Left"
-                                    IsVisible="{Binding HasPaperChoice}"
-                                    SeparateMargins="True"
-                                    PaperWidth="{Binding Paper.PaperWidth, Mode=TwoWay}"
-                                    PaperHeight="{Binding Paper.PaperHeight, Mode=TwoWay}"
-                                    PaperMarginTop="{Binding Paper.PaperMarginTop, Mode=TwoWay}"
-                                    PaperMarginBottom="{Binding Paper.PaperMarginBottom, Mode=TwoWay}"
-                                    PaperMarginLeft="{Binding Paper.PaperMarginLeft, Mode=TwoWay}"
-                                    PaperMarginRight="{Binding Paper.PaperMarginRight, Mode=TwoWay}"
-                                    Landscape="{Binding Paper.Landscape, Mode=TwoWay}"/>
+        <!-- "If the print area is too large to fit on one page:" -->
+        <StackPanel Spacing="6" IsVisible="{Binding HasPrintAreaChoice}">
+            <TextBlock Text="{resx:Localize PrintCourses_labelAppearanceInfo_Text}"
+                       TextWrapping="Wrap"/>
+            <ComboBox x:Name="printAreaComboBox"
+                      MinWidth="240"
+                      IsEnabled="{Binding IsPrintAreaChoiceEnabled}"
+                      SelectedIndex="{Binding PrintAreaIndex, Mode=TwoWay}">
+                <ComboBoxItem Content="{resx:Localize PrintCourses_comboBoxMultiPage_Items}"/>
+                <ComboBoxItem Content="{resx:Localize PrintCourses_comboBoxMultiPage_Items1}"/>
+            </ComboBox>
         </StackPanel>
-    </ScrollViewer>
+
+        <CheckBox x:Name="turnWidePageCheckBox"
+                  Content="{resx:Localize PrintAndExport_turnWidePageCheckBox}"
+                  IsChecked="{Binding TurnsWidePage, Mode=TwoWay}"
+                  IsVisible="{Binding HasTurnChoice}"/>
+
+        <views:PaperSizeControl x:Name="paperSizeControl"
+                                HorizontalAlignment="Left"
+                                IsVisible="{Binding HasPaperChoice}"
+                                SeparateMargins="True"
+                                PaperWidth="{Binding Paper.PaperWidth, Mode=TwoWay}"
+                                PaperHeight="{Binding Paper.PaperHeight, Mode=TwoWay}"
+                                PaperMarginTop="{Binding Paper.PaperMarginTop, Mode=TwoWay}"
+                                PaperMarginBottom="{Binding Paper.PaperMarginBottom, Mode=TwoWay}"
+                                PaperMarginLeft="{Binding Paper.PaperMarginLeft, Mode=TwoWay}"
+                                PaperMarginRight="{Binding Paper.PaperMarginRight, Mode=TwoWay}"
+                                Landscape="{Binding Paper.Landscape, Mode=TwoWay}"/>
+    </StackPanel>
 
 </UserControl>

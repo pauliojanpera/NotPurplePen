@@ -758,6 +758,13 @@ namespace PurplePen
             }
         }
 
+        // Get the current course with its open variation and part, or all controls.
+        public CourseDesignator CurrentCourseDesignator {
+            get {
+                return selectionMgr.Selection.ActiveCourseDesignator;
+            }
+        }
+
         // Get the current description to show in the description pane.
         public DescriptionLine[] GetDescription(out CourseView.CourseViewKind kind, out bool isCoursePart, out bool hasCustomLength)
         {

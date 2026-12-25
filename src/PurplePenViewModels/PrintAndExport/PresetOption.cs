@@ -26,7 +26,7 @@ namespace PurplePen.ViewModels
         /// <param name="isSelected">Tells whether the dialog has selected the preset.</param>
         /// <param name="select">Selects the preset.</param>
         public PresetOption(PrintAndExportPreset preset, TextReference name, Func<TextReference> nameOutputs, TextReference? obstacle, Func<bool> isChanged, Func<bool> isSelected, Action select)
-            : base(name, null, isSelected, select, obstacle)
+            : base(name, null, isSelected, select, () => obstacle)
         {
             Preset = preset;
             this.nameOutputs = nameOutputs;

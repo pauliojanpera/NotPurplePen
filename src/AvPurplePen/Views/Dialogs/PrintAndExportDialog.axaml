@@ -1,14 +1,14 @@
 <!--
     PrintAndExportDialog.axaml
 
-    The dialog that prints and exports the presentation that the map view shows. The DataContext is a PrintAndExportDialogViewModel.
+    The dialog that prints and exports the look that the map view shows. The DataContext is a PrintAndExportDialogViewModel.
 
     Layout:
       * The tabs at the left in the order of the choices: what, where, on which route, and then the settings of the route. Below
         the name of each tab is its current choice, and a dot marks a tab that a choice on another tab changed. A tab without
         choices on the route is hidden.
       * The bottom row, which all the tabs share: what the route does, what the check of the outputs found, and the buttons. The
-        button that prints or exports names the presentation or the preset. A finding of map colors that are not identified has a
+        button that prints or exports names the recipe or the preset. A finding of map colors that are not identified has a
         button that opens their identification.
 -->
 <Window xmlns="https://github.com/avaloniaui"
@@ -63,7 +63,7 @@
                                         Classes="Small"
                                         Margin="8,0,0,0"
                                         VerticalAlignment="Top"
-                                        Content="{resx:Localize MapPresentationDialog_identifyMapColorsButton_Text}"
+                                        Content="{resx:Localize Recipe_identifyMapColorsButton}"
                                         IsVisible="{Binding IsOfMapColorIdentification}"
                                         Command="{Binding $parent[ItemsControl].((vm:PrintAndExportDialogViewModel)DataContext).IdentifyMapColorsCommand}"/>
                                 <TextBlock Text="{Binding Text, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
@@ -158,22 +158,32 @@
                 <views:PrintContentTabView DataContext="{Binding ContentTab}"/>
             </TabItem>
             <TabItem Header="{Binding DestinationTab}">
-                <views:PrintDestinationTabView DataContext="{Binding DestinationTab}"/>
+                <ScrollViewer>
+                    <views:PrintDestinationTabView DataContext="{Binding DestinationTab}"/>
+                </ScrollViewer>
             </TabItem>
             <TabItem Header="{Binding RouteTab}">
-                <views:PrintRouteTabView DataContext="{Binding RouteTab}"/>
+                <ScrollViewer>
+                    <views:PrintRouteTabView DataContext="{Binding RouteTab}"/>
+                </ScrollViewer>
             </TabItem>
             <TabItem Header="{Binding PageTab}" IsVisible="{Binding PageTab.HasChoices}">
-                <views:PrintPageTabView DataContext="{Binding PageTab}"/>
+                <ScrollViewer>
+                    <views:PrintPageTabView DataContext="{Binding PageTab}"/>
+                </ScrollViewer>
             </TabItem>
             <TabItem Header="{Binding JobTab}" IsVisible="{Binding JobTab.HasChoices}">
                 <views:PrintJobTabView DataContext="{Binding JobTab}"/>
             </TabItem>
             <TabItem Header="{Binding FilesTab}" IsVisible="{Binding FilesTab.HasChoices}">
-                <views:ExportFilesTabView DataContext="{Binding FilesTab}"/>
+                <ScrollViewer>
+                    <views:ExportFilesTabView DataContext="{Binding FilesTab}"/>
+                </ScrollViewer>
             </TabItem>
             <TabItem Header="{Binding FormatTab}" IsVisible="{Binding FormatTab.HasChoices}">
-                <views:ExportFormatTabView DataContext="{Binding FormatTab}"/>
+                <ScrollViewer>
+                    <views:ExportFormatTabView DataContext="{Binding FormatTab}"/>
+                </ScrollViewer>
             </TabItem>
         </TabControl>
 

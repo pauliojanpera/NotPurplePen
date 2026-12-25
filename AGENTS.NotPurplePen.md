@@ -68,7 +68,7 @@ The installer carries `AvPurplePen`, the Avalonia application, and `PdfConverter
 - **The WinForms application.** The classes that `AGENTS.md` places in `PurplePen/`, for example `Controller` and `EventDB`, are in `src/PurplePenCore/`. A dialog that is ported to Avalonia is read from upstream: `git show upstream/master:src/PurplePen/<file>`.
 - **The constant `PORTING`.** No project of `dev` defines it, and no code of `dev` tests it. A command method has only the code of AvPurplePen.
 - **The prints and the exports.** One dialog prints and exports, `PrintAndExportDialogViewModel`, over the core in `src/PurplePenCore/PrintAndExport/`. `dev` does not have the dialogs of upstream that did it, for example `CreateOcadFilesDialog` and `PrintDescriptionsDialog`, their view models, their commands and the methods of `Controller` that the commands called, for example `Controller.PrintDescriptions`. A page is previewed with `PrintAndExportRunner.DrawPreview`.
-- **The owner of a dialog.** `DialogService` gives a new dialog the active window as its owner, and not the topmost dialog (`DialogService.GetActiveOwner`), because the dialog Presentation stays open beside the main window and does not block it.
+- **The owner of a dialog.** `DialogService` gives a new dialog the active window as its owner, and not the topmost dialog (`DialogService.GetActiveOwner`), because some dialogs stay open beside the main window and do not block it.
 - **The tests.** `PurplePen_Tests`, `Test_MapModel` and `PdfConverter.Tests` target `net10.0`, and `TestUtil.Skia` compares the images of all the tests.
 
 ## Commit messages

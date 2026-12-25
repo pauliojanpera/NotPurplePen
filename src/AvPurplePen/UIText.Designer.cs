@@ -5042,6 +5042,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Default View.
+        /// </summary>
+        public static string MainFrame_defaultViewMenu_Text {
+            get {
+                return ResourceManager.GetString("MainFrame_defaultViewMenu_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to _Delete Course.
         /// </summary>
         public static string MainFrame_deleteCourseMenu_Text {
@@ -5164,15 +5173,6 @@ namespace AvPurplePen {
         public static string MainFrame_editMenu_Text {
             get {
                 return ResourceManager.GetString("MainFrame_editMenu_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Edit Presentation....
-        /// </summary>
-        public static string MainFrame_editPresentationMenu_Text {
-            get {
-                return ResourceManager.GetString("MainFrame_editPresentationMenu_Text", resourceCulture);
             }
         }
         
@@ -5402,6 +5402,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The look of the map.
+        /// </summary>
+        public static string MainFrame_look_ToolTipText {
+            get {
+                return ResourceManager.GetString("MainFrame_look_ToolTipText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to _Low.
         /// </summary>
         public static string MainFrame_lowIntensityMenu_Text {
@@ -5609,15 +5618,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to New Presentation....
-        /// </summary>
-        public static string MainFrame_newPresentationMenu_Text {
-            get {
-                return ResourceManager.GetString("MainFrame_newPresentationMenu_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to No Flagging.
         /// </summary>
         public static string MainFrame_noFlaggingMenu_Text {
@@ -5704,6 +5704,24 @@ namespace AvPurplePen {
         public static string MainFrame_outOfBoundsToolStripMenuItem_Text {
             get {
                 return ResourceManager.GetString("MainFrame_outOfBoundsToolStripMenuItem_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Page.
+        /// </summary>
+        public static string MainFrame_pageButton_Text {
+            get {
+                return ResourceManager.GetString("MainFrame_pageButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Preview of the page.
+        /// </summary>
+        public static string MainFrame_pageButton_ToolTipText {
+            get {
+                return ResourceManager.GetString("MainFrame_pageButton_ToolTipText", resourceCulture);
             }
         }
         
@@ -5839,6 +5857,15 @@ namespace AvPurplePen {
         public static string MainFrame_radioButtonTopology_Text {
             get {
                 return ResourceManager.GetString("MainFrame_radioButtonTopology_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select a recipe.
+        /// </summary>
+        public static string MainFrame_recipeMenu_ToolTipText {
+            get {
+                return ResourceManager.GetString("MainFrame_recipeMenu_ToolTipText", resourceCulture);
             }
         }
         
@@ -6460,258 +6487,6 @@ namespace AvPurplePen {
         public static string MapIssueChoiceDialog_Text {
             get {
                 return ResourceManager.GetString("MapIssueChoiceDialog_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Base map.
-        /// </summary>
-        public static string MapPresentationDialog_baseMapCheckBox_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_baseMapCheckBox_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to CMYK.
-        /// </summary>
-        public static string MapPresentationDialog_cmykRadioButton_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_cmykRadioButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Colorants:.
-        /// </summary>
-        public static string MapPresentationDialog_colorantsLabel_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_colorantsLabel_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to CMYK has only the nearest color: {0}.
-        /// </summary>
-        public static string MapPresentationDialog_colorsOutsideCmyk {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_colorsOutsideCmyk", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Content:.
-        /// </summary>
-        public static string MapPresentationDialog_contentLabel_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_contentLabel_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Control descriptions.
-        /// </summary>
-        public static string MapPresentationDialog_controlDescriptionsCheckBox_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_controlDescriptionsCheckBox_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Delete....
-        /// </summary>
-        public static string MapPresentationDialog_deleteButton_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_deleteButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Depth Reduction Methods....
-        /// </summary>
-        public static string MapPresentationDialog_depthReductionMethodsButton_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_depthReductionMethodsButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Device.
-        /// </summary>
-        public static string MapPresentationDialog_deviceRadioButton_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_deviceRadioButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Display.
-        /// </summary>
-        public static string MapPresentationDialog_displayRadioButton_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_displayRadioButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Map Color Identification....
-        /// </summary>
-        public static string MapPresentationDialog_identifyMapColorsButton_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_identifyMapColorsButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to IOF colors.
-        /// </summary>
-        public static string MapPresentationDialog_iofColorsRadioButton_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_iofColorsRadioButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} identified, {1} own, {2} not identified.
-        /// </summary>
-        public static string MapPresentationDialog_mapColorCounts {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_mapColorCounts", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Map colors:.
-        /// </summary>
-        public static string MapPresentationDialog_mapColorsLabel_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_mapColorsLabel_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Medium:.
-        /// </summary>
-        public static string MapPresentationDialog_mediumLabel_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_mediumLabel_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Another presentation has this name..
-        /// </summary>
-        public static string MapPresentationDialog_nameIsUsed {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_nameIsUsed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Name:.
-        /// </summary>
-        public static string MapPresentationDialog_nameLabel_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_nameLabel_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The map has no colors to identify..
-        /// </summary>
-        public static string MapPresentationDialog_noMapColors {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_noMapColors", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to NotPurplePen.
-        /// </summary>
-        public static string MapPresentationDialog_notPurplePenRadioButton_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_notPurplePenRadioButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Own numbers of the map.
-        /// </summary>
-        public static string MapPresentationDialog_numbersOfMapRadioButton_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_numbersOfMapRadioButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Paper.
-        /// </summary>
-        public static string MapPresentationDialog_paperRadioButton_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_paperRadioButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Rasterizing:.
-        /// </summary>
-        public static string MapPresentationDialog_rasterizerLabel_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_rasterizerLabel_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Restore....
-        /// </summary>
-        public static string MapPresentationDialog_restoreButton_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_restoreButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to RGB.
-        /// </summary>
-        public static string MapPresentationDialog_rgbRadioButton_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_rgbRadioButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Save.
-        /// </summary>
-        public static string MapPresentationDialog_saveButton_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_saveButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Shades:.
-        /// </summary>
-        public static string MapPresentationDialog_shadesLabel_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_shadesLabel_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Spot colors.
-        /// </summary>
-        public static string MapPresentationDialog_spotColorsRadioButton_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_spotColorsRadioButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Presentation: {0}.
-        /// </summary>
-        public static string MapPresentationDialog_Text {
-            get {
-                return ResourceManager.GetString("MapPresentationDialog_Text", resourceCulture);
             }
         }
         
@@ -9663,7 +9438,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Presentation.
+        ///   Looks up a localized string similar to Look.
         /// </summary>
         public static string PrintAndExport_presentationGroup {
             get {
@@ -9672,7 +9447,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The map view shows the presentation. Select and change it with Presentation in the View menu..
+        ///   Looks up a localized string similar to The map view shows the look. Select and change the recipe in the main window..
         /// </summary>
         public static string PrintAndExport_presentationInfo {
             get {
@@ -9942,15 +9717,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Save as Preset....
-        /// </summary>
-        public static string PrintAndExport_saveAsPresetButton {
-            get {
-                return ResourceManager.GetString("PrintAndExport_saveAsPresetButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Save Changes.
         /// </summary>
         public static string PrintAndExport_savePresetChangesButton {
@@ -10005,16 +9771,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The map view shows changes of the presentation that are not saved. Save them before you save a preset..
-        /// </summary>
-        public static string PrintAndExport_unsavedPresentation {
-            get {
-                return ResourceManager.GetString("PrintAndExport_unsavedPresentation", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to A choice on another tab changed this tab..
+        ///   Looks up a localized string similar to Another choice changed this..
         /// </summary>
         public static string PrintAndExport_unseenChange {
             get {
@@ -10946,6 +10703,708 @@ namespace AvPurplePen {
         public static string PunchPatternDialog_Text {
             get {
                 return ResourceManager.GetString("PunchPatternDialog_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All {0} courses.
+        /// </summary>
+        public static string Recipe_allCourses {
+            get {
+                return ResourceManager.GetString("Recipe_allCourses", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Always Ask for Confirmation.
+        /// </summary>
+        public static string Recipe_askConfirmation {
+            get {
+                return ResourceManager.GetString("Recipe_askConfirmation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask This Every Time.
+        /// </summary>
+        public static string Recipe_askEachTime {
+            get {
+                return ResourceManager.GetString("Recipe_askEachTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Base map.
+        /// </summary>
+        public static string Recipe_baseMap {
+            get {
+                return ResourceManager.GetString("Recipe_baseMap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CMYK.
+        /// </summary>
+        public static string Recipe_Cmyk {
+            get {
+                return ResourceManager.GetString("Recipe_Cmyk", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CMYK has only the nearest color: {0}.
+        /// </summary>
+        public static string Recipe_colorsOutsideCmyk {
+            get {
+                return ResourceManager.GetString("Recipe_colorsOutsideCmyk", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Control descriptions.
+        /// </summary>
+        public static string Recipe_controlDescriptions {
+            get {
+                return ResourceManager.GetString("Recipe_controlDescriptions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The courses belong to the event and not to the recipe..
+        /// </summary>
+        public static string Recipe_coursesAreAsked {
+            get {
+                return ResourceManager.GetString("Recipe_coursesAreAsked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Default screens.
+        /// </summary>
+        public static string Recipe_defaultScreens {
+            get {
+                return ResourceManager.GetString("Recipe_defaultScreens", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The map as in OCAD. Nothing is printed or exported..
+        /// </summary>
+        public static string Recipe_defaultViewDescription {
+            get {
+                return ResourceManager.GetString("Recipe_defaultViewDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete....
+        /// </summary>
+        public static string Recipe_deleteMenu {
+            get {
+                return ResourceManager.GetString("Recipe_deleteMenu", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Device.
+        /// </summary>
+        public static string Recipe_Device {
+            get {
+                return ResourceManager.GetString("Recipe_Device", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The printer or the reader makes the dots..
+        /// </summary>
+        public static string Recipe_Device_Description {
+            get {
+                return ResourceManager.GetString("Recipe_Device_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The device makes the dots, so no methods are necessary..
+        /// </summary>
+        public static string Recipe_deviceMakesTheDots {
+            get {
+                return ResourceManager.GetString("Recipe_deviceMakesTheDots", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Display.
+        /// </summary>
+        public static string Recipe_Display {
+            get {
+                return ResourceManager.GetString("Recipe_Display", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The numbers of the map as in OCAD and in Mapper..
+        /// </summary>
+        public static string Recipe_Display_Description {
+            get {
+                return ResourceManager.GetString("Recipe_Display_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Does not apply.
+        /// </summary>
+        public static string Recipe_doesNotApply {
+            get {
+                return ResourceManager.GetString("Recipe_doesNotApply", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to dots of NotPurplePen.
+        /// </summary>
+        public static string Recipe_dotsOfNotPurplePen {
+            get {
+                return ResourceManager.GetString("Recipe_dotsOfNotPurplePen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Edit....
+        /// </summary>
+        public static string Recipe_editMenu {
+            get {
+                return ResourceManager.GetString("Recipe_editMenu", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Export.
+        /// </summary>
+        public static string Recipe_export {
+            get {
+                return ResourceManager.GetString("Recipe_export", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Map Color Identification....
+        /// </summary>
+        public static string Recipe_identifyMapColorsButton {
+            get {
+                return ResourceManager.GetString("Recipe_identifyMapColorsButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to IOF colors.
+        /// </summary>
+        public static string Recipe_IofColors {
+            get {
+                return ResourceManager.GetString("Recipe_IofColors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Asked every time.
+        /// </summary>
+        public static string Recipe_isAskedEachTime {
+            get {
+                return ResourceManager.GetString("Recipe_isAskedEachTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to changed.
+        /// </summary>
+        public static string Recipe_isChanged {
+            get {
+                return ResourceManager.GetString("Recipe_isChanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to not saved.
+        /// </summary>
+        public static string Recipe_isNotSaved {
+            get {
+                return ResourceManager.GetString("Recipe_isNotSaved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} identified, {1} own, {2} not identified.
+        /// </summary>
+        public static string Recipe_mapColorCounts {
+            get {
+                return ResourceManager.GetString("Recipe_mapColorCounts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Map exchanges on one map.
+        /// </summary>
+        public static string Recipe_mapExchanges {
+            get {
+                return ResourceManager.GetString("Recipe_mapExchanges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to map exchanges on one map.
+        /// </summary>
+        public static string Recipe_mapExchangesOnOneMap {
+            get {
+                return ResourceManager.GetString("Recipe_mapExchangesOnOneMap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: {1}.
+        /// </summary>
+        public static string Recipe_methodOf {
+            get {
+                return ResourceManager.GetString("Recipe_methodOf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Depth Reduction Methods....
+        /// </summary>
+        public static string Recipe_methodsButton {
+            get {
+                return ResourceManager.GetString("Recipe_methodsButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to For example Export Relay Maps.
+        /// </summary>
+        public static string Recipe_nameExample {
+            get {
+                return ResourceManager.GetString("Recipe_nameExample", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Name:.
+        /// </summary>
+        public static string Recipe_nameLabel {
+            get {
+                return ResourceManager.GetString("Recipe_nameLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New....
+        /// </summary>
+        public static string Recipe_newMenu {
+            get {
+                return ResourceManager.GetString("Recipe_newMenu", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to no base map.
+        /// </summary>
+        public static string Recipe_noBaseMap {
+            get {
+                return ResourceManager.GetString("Recipe_noBaseMap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to no control descriptions.
+        /// </summary>
+        public static string Recipe_noControlDescriptions {
+            get {
+                return ResourceManager.GetString("Recipe_noControlDescriptions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The map has no colors to identify..
+        /// </summary>
+        public static string Recipe_noMapColors {
+            get {
+                return ResourceManager.GetString("Recipe_noMapColors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NotPurplePen.
+        /// </summary>
+        public static string Recipe_NotPurplePen {
+            get {
+                return ResourceManager.GetString("Recipe_NotPurplePen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The dots are made for the selected destination, and the map shows them..
+        /// </summary>
+        public static string Recipe_NotPurplePen_Description {
+            get {
+                return ResourceManager.GetString("Recipe_NotPurplePen_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Own numbers of the map.
+        /// </summary>
+        public static string Recipe_NumbersOfMap {
+            get {
+                return ResourceManager.GetString("Recipe_NumbersOfMap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to On the map.
+        /// </summary>
+        public static string Recipe_onTheMapLabel {
+            get {
+                return ResourceManager.GetString("Recipe_onTheMapLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Paper.
+        /// </summary>
+        public static string Recipe_Paper {
+            get {
+                return ResourceManager.GetString("Recipe_Paper", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The numbers of the map as they print..
+        /// </summary>
+        public static string Recipe_Paper_Description {
+            get {
+                return ResourceManager.GetString("Recipe_Paper_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Preset Recipes.
+        /// </summary>
+        public static string Recipe_presetRecipes {
+            get {
+                return ResourceManager.GetString("Recipe_presetRecipes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Print.
+        /// </summary>
+        public static string Recipe_print {
+            get {
+                return ResourceManager.GetString("Recipe_print", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Print or Export.
+        /// </summary>
+        public static string Recipe_printOrExport {
+            get {
+                return ResourceManager.GetString("Recipe_printOrExport", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to My Recipes.
+        /// </summary>
+        public static string Recipe_recipesOfTheUser {
+            get {
+                return ResourceManager.GetString("Recipe_recipesOfTheUser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rename.
+        /// </summary>
+        public static string Recipe_renameButton {
+            get {
+                return ResourceManager.GetString("Recipe_renameButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rename....
+        /// </summary>
+        public static string Recipe_renameMenu {
+            get {
+                return ResourceManager.GetString("Recipe_renameMenu", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Replace.
+        /// </summary>
+        public static string Recipe_replaceButton {
+            get {
+                return ResourceManager.GetString("Recipe_replaceButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restore Defaults.
+        /// </summary>
+        public static string Recipe_restoreButton {
+            get {
+                return ResourceManager.GetString("Recipe_restoreButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restore Defaults....
+        /// </summary>
+        public static string Recipe_restoreMenu {
+            get {
+                return ResourceManager.GetString("Recipe_restoreMenu", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Revert Changes.
+        /// </summary>
+        public static string Recipe_revertButton {
+            get {
+                return ResourceManager.GetString("Recipe_revertButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to RGB.
+        /// </summary>
+        public static string Recipe_Rgb {
+            get {
+                return ResourceManager.GetString("Recipe_Rgb", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save as New.
+        /// </summary>
+        public static string Recipe_saveAsNewButton {
+            get {
+                return ResourceManager.GetString("Recipe_saveAsNewButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save.
+        /// </summary>
+        public static string Recipe_saveButton {
+            get {
+                return ResourceManager.GetString("Recipe_saveButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Selected courses.
+        /// </summary>
+        public static string Recipe_selectedCourses {
+            get {
+                return ResourceManager.GetString("Recipe_selectedCourses", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shades.
+        /// </summary>
+        public static string Recipe_shadesLabel {
+            get {
+                return ResourceManager.GetString("Recipe_shadesLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Spot colors.
+        /// </summary>
+        public static string Recipe_SpotColors {
+            get {
+                return ResourceManager.GetString("Recipe_SpotColors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The own inks of the map, one on top of another..
+        /// </summary>
+        public static string Recipe_SpotColors_Description {
+            get {
+                return ResourceManager.GetString("Recipe_SpotColors_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The other choices leave one alternative, so this is not asked..
+        /// </summary>
+        public static string Recipe_stepFollows {
+            get {
+                return ResourceManager.GetString("Recipe_stepFollows", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This does not apply to the selected content or destination..
+        /// </summary>
+        public static string Recipe_stepIsNotConcerned {
+            get {
+                return ResourceManager.GetString("Recipe_stepIsNotConcerned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Recipe without a Name.
+        /// </summary>
+        public static string Recipe_unnamed {
+            get {
+                return ResourceManager.GetString("Recipe_unnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1}.
+        /// </summary>
+        public static string Recipe_useOfIofColor {
+            get {
+                return ResourceManager.GetString("Recipe_useOfIofColor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}....
+        /// </summary>
+        public static string Recipe_withDots {
+            get {
+                return ResourceManager.GetString("Recipe_withDots", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Colorants.
+        /// </summary>
+        public static string RecipeStep_Colorants {
+            get {
+                return ResourceManager.GetString("RecipeStep_Colorants", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Content.
+        /// </summary>
+        public static string RecipeStep_Content {
+            get {
+                return ResourceManager.GetString("RecipeStep_Content", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Depth Reduction.
+        /// </summary>
+        public static string RecipeStep_DepthReduction {
+            get {
+                return ResourceManager.GetString("RecipeStep_DepthReduction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Destination.
+        /// </summary>
+        public static string RecipeStep_Destination {
+            get {
+                return ResourceManager.GetString("RecipeStep_Destination", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Job and Files.
+        /// </summary>
+        public static string RecipeStep_JobAndFiles {
+            get {
+                return ResourceManager.GetString("RecipeStep_JobAndFiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Map Colors.
+        /// </summary>
+        public static string RecipeStep_MapColors {
+            get {
+                return ResourceManager.GetString("RecipeStep_MapColors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Medium.
+        /// </summary>
+        public static string RecipeStep_Medium {
+            get {
+                return ResourceManager.GetString("RecipeStep_Medium", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Page.
+        /// </summary>
+        public static string RecipeStep_Page {
+            get {
+                return ResourceManager.GetString("RecipeStep_Page", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rasterizing.
+        /// </summary>
+        public static string RecipeStep_Rasterizing {
+            get {
+                return ResourceManager.GetString("RecipeStep_Rasterizing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Route.
+        /// </summary>
+        public static string RecipeStep_Route {
+            get {
+                return ResourceManager.GetString("RecipeStep_Route", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to asked.
+        /// </summary>
+        public static string RecipeStepState_Asked {
+            get {
+                return ResourceManager.GetString("RecipeStepState_Asked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to decided.
+        /// </summary>
+        public static string RecipeStepState_Decided {
+            get {
+                return ResourceManager.GetString("RecipeStepState_Decided", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to follows from the other choices.
+        /// </summary>
+        public static string RecipeStepState_Follows {
+            get {
+                return ResourceManager.GetString("RecipeStepState_Follows", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to does not apply.
+        /// </summary>
+        public static string RecipeStepState_NotConcerned {
+            get {
+                return ResourceManager.GetString("RecipeStepState_NotConcerned", resourceCulture);
             }
         }
         

@@ -27,10 +27,10 @@ namespace PurplePen.ViewModels
         /// <summary>
         /// Creates the tab.
         /// </summary>
-        /// <param name="dialog">The dialog.</param>
-        internal ExportFormatTabViewModel(PrintAndExportDialogViewModel dialog) : base(dialog, "formatTab")
+        /// <param name="choices">The choices.</param>
+        internal ExportFormatTabViewModel(IOutputChoices choices) : base(choices, "formatTab")
         {
-            MapDisplay? mapDisplay = dialog.Controller?.MapDisplay;
+            MapDisplay? mapDisplay = choices.Controller?.MapDisplay;
             MapFileFormats = FileFormatOption.CreateAll((mapDisplay?.MapType == MapType.OCAD) ? mapDisplay.MapVersion.kind : MapFileFormatKind.None);
         }
 
@@ -66,7 +66,7 @@ namespace PurplePen.ViewModels
             set => ChangeChoice(imageResolutionText, value ?? "", newValue => {
                 imageResolutionText = newValue;
                 bool isResolution = float.TryParse(newValue, NumberStyles.Float, CultureInfo.CurrentCulture, out float resolution) && resolution > 0;
-                Settings.ImageResolution = isResolution ? resolution : Dialog.CreateDefaultSettings().ImageResolution;
+                Settings.ImageResolution = isResolution ? resolution : Choices.CreateDefaultSettings().ImageResolution;
             });
         }
 
@@ -81,7 +81,7 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>Whether the route can write a world file beside each image. The map needs real world coordinates for it.</summary>
-        public bool HasWorldFileChoice => Settings.WorldFile != null && Dialog.Controller?.BitmapFilesCanCreateWorldFile() == true;
+        public bool HasWorldFileChoice => Settings.WorldFile != null && Choices.Controller?.BitmapFilesCanCreateWorldFile() == true;
 
         /// <summary>Whether a world file is written beside each image.</summary>
         public bool WorldFile

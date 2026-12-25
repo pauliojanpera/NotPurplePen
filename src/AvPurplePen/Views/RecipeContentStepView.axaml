@@ -1,0 +1,52 @@
+<!--
+    RecipeContentStepView.axaml
+
+    The step Content of the recipe panel: all the courses or those that the user selects, whether all the controls go out too, and
+    what the map has beside the courses. The DataContext is a RecipeContentStepViewModel.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PurplePen.ViewModels"
+             xmlns:views="using:AvPurplePen.Views"
+             xmlns:resx="using:AvPurplePen"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="290" d:DesignHeight="420"
+             x:Class="AvPurplePen.Views.RecipeContentStepView"
+             x:DataType="vm:RecipeContentStepViewModel">
+
+    <StackPanel Spacing="6">
+        <RadioButton x:Name="allCoursesRadioButton"
+                     GroupName="RecipeCourses"
+                     IsChecked="{Binding HasAllCourses, Mode=TwoWay}">
+            <TextBlock Text="{Binding AllCoursesChoice, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+        </RadioButton>
+        <RadioButton x:Name="selectedCoursesRadioButton"
+                     GroupName="RecipeCourses"
+                     Content="{resx:Localize Recipe_selectedCourses}"
+                     IsChecked="{Binding HasSelectedCourses, Mode=TwoWay}"/>
+        <views:CourseSelector x:Name="courseSelector"
+                              Height="220"
+                              ShowAllControls="False"
+                              ShowCourseParts="False"
+                              ShowVariationChooser="True"
+                              IsVisible="{Binding HasSelectedCourses}"/>
+        <CheckBox x:Name="allControlsCheckBox"
+                  Content="{resx:Localize MiscText_AllControls}"
+                  IsChecked="{Binding HasAllControls, Mode=TwoWay}"/>
+
+        <TextBlock Classes="heading" Text="{resx:Localize Recipe_onTheMapLabel}" Margin="0,8,0,0"/>
+        <CheckBox x:Name="baseMapCheckBox"
+                  Content="{resx:Localize Recipe_baseMap}"
+                  IsChecked="{Binding HasBaseMap, Mode=TwoWay}"/>
+        <CheckBox x:Name="controlDescriptionsCheckBox"
+                  Content="{resx:Localize Recipe_controlDescriptions}"
+                  IsChecked="{Binding HasControlDescriptions, Mode=TwoWay}"/>
+        <CheckBox x:Name="mapExchangesCheckBox"
+                  Content="{resx:Localize Recipe_mapExchanges}"
+                  IsChecked="{Binding HasMapExchangesOnOneMap, Mode=TwoWay}"
+                  IsVisible="{Binding HasMapExchangeChoice}"/>
+    </StackPanel>
+
+</UserControl>
