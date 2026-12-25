@@ -1,6 +1,6 @@
 // RequestDialogs.cs
 //
-// What the user sees of a request apart from its choices: what its route does, its print preview, the questions of its run, and why it failed.
+// What the user sees of a request apart from its choices: what its route does, the questions of its run, and that it failed.
 
 using System;
 using System.Collections.Generic;
@@ -10,25 +10,10 @@ using System.Threading.Tasks;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// Shows the preview and the error of a request, runs it with the questions of the run, and describes what a route does.
+    /// Runs a request with the questions of the run, and describes a failure and what a route does.
     /// </summary>
     internal static class RequestDialogs
     {
-        /// <summary>
-        /// Shows the pages of a request in the print preview, in the colors of its output, or why they cannot be drawn.
-        /// </summary>
-        /// <param name="runner">The prints and the exports of the open event.</param>
-        /// <param name="controller">The controller, which has the event.</param>
-        /// <param name="request">The request, whose route has a preview.</param>
-        public static async Task ShowPreviewAsync(PrintAndExportRunner runner, Controller controller, PrintAndExportRequest request)
-        {
-            using RequestPreview preview = runner.CreatePreview(request);
-            if (preview.Error != null)
-                await ShowErrorAsync(controller, request, PrintAndExportResult.Failed(preview.Error));
-            else
-                await Services.DialogService.ShowDialogAsync(new PrintPreviewDialogViewModel { Preview = preview });
-        }
-
         /// <summary>
         /// Runs a request. The user accepts a map whose objects are not all drawn, and the files that the request overwrites.
         /// </summary>
@@ -60,22 +45,6 @@ namespace PurplePen.ViewModels
         {
             return (request.Destination == PrintDestination.Printer.Id) ? string.Format(MiscText.CannotPrint, QueryEvent.GetEventTitle(controller.GetEventDB(), " "))
                                                                         : MiscText.CannotExport;
-        }
-
-        /// <summary>
-        /// Shows why a request failed.
-        /// </summary>
-        /// <param name="controller">The controller, which has the event.</param>
-        /// <param name="request">The request.</param>
-        /// <param name="result">The result of the request.</param>
-        public static async Task ShowErrorAsync(Controller controller, PrintAndExportRequest request, PrintAndExportResult result)
-        {
-            await Services.DialogService.ShowDialogAsync(new MessageBoxDialogViewModel {
-                Message = DescribeFailure(controller, request) + "\r\n\r\n" + result.Error.Message,
-                Buttons = MessageBoxButtons.Ok,
-                DefaultButton = MessageBoxButton.Ok,
-                Icon = MessageBoxIcon.Error,
-            });
         }
 
         /// <summary>

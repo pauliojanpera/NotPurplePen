@@ -1,7 +1,7 @@
 // RasterPrintingTests.cs
 //
 // Tests of the rasters of the pages that the printer gets: their resolution, and the PDF that carries them on a platform whose
-// printing takes one, against the pages of the print preview.
+// printing takes one, against the pages of the page view.
 
 using System;
 using System.Collections.Generic;
@@ -23,8 +23,7 @@ namespace PurplePenViewModels.Tests
 {
     /// <summary>
     /// Prints a course on a platform that takes a PDF, with the PDF writer of the application, and reads the raster of the page
-    /// from the PDF. The map has spot colorants, which overprint in the plate printing of the print preview and not in a presentation
-    /// in RGB.
+    /// from the PDF. The map has spot colorants, which overprint in the page of plate printing and not in a presentation in RGB.
     /// </summary>
     [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
     public class RasterPrintingTests

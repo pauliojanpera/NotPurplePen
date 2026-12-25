@@ -220,7 +220,7 @@ namespace PurplePenViewModels.Tests
             return result.Files;
         }
 
-        /// <summary>Draws the only page of the preview of a request, as the preview dialog shows it, and returns its pixels.</summary>
+        /// <summary>Draws the only page of the preview of a request, as the page view shows it, and returns its pixels.</summary>
         /// <param name="request">The request.</param>
         public SKColor[] DrawPreview(PrintAndExportRequest request)
         {

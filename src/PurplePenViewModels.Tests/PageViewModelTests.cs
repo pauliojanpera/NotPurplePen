@@ -9,19 +9,18 @@ using PurplePen.ViewModels;
 namespace PurplePenViewModels.Tests
 {
     /// <summary>
-    /// Tests for PrintPreviewDialogViewModel: page list, current page, and
-    /// page navigation commands.
+    /// Tests for PageViewModel: page list, current page, and page navigation commands.
     /// </summary>
     [TestFixture]
-    public class PrintPreviewDialogViewModelTests
+    public class PageViewModelTests
     {
-        private PrintPreviewDialogViewModel vm = null!;
+        private PageViewModel vm = null!;
         private List<RequestPreview> previews = new List<RequestPreview>();
 
         [SetUp]
         public void Initialize()
         {
-            vm = new PrintPreviewDialogViewModel();
+            vm = new PageViewModel();
         }
 
         [TearDown]
@@ -126,9 +125,9 @@ namespace PurplePenViewModels.Tests
 
             vm.NextPageCommand.Execute(null);
 
-            Assert.That(changed, Does.Contain(nameof(PrintPreviewDialogViewModel.CurrentPageIndex)));
-            Assert.That(changed, Does.Contain(nameof(PrintPreviewDialogViewModel.CurrentPage)));
-            Assert.That(changed, Does.Contain(nameof(PrintPreviewDialogViewModel.CurrentPageNumber)));
+            Assert.That(changed, Does.Contain(nameof(PageViewModel.CurrentPageIndex)));
+            Assert.That(changed, Does.Contain(nameof(PageViewModel.CurrentPage)));
+            Assert.That(changed, Does.Contain(nameof(PageViewModel.CurrentPageNumber)));
         }
 
         [Test]
