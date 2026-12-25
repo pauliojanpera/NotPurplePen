@@ -107,6 +107,9 @@ namespace PurplePenViewModels.Tests
         /// <summary>The view models of the dialogs that do not wait for the user, in the order in which they were shown.</summary>
         public List<object> OwnedDialogs { get; } = new List<object>();
 
+        /// <summary>Whether the user closes a dialog that does not wait for the user, as with Cancel in the dialog of the progress.</summary>
+        public bool UserClosesOwnedDialogs { get; set; }
+
         /// <summary>The presentations of the user settings.</summary>
         public static MapPresentations Presentations => MapPresentations.ReadFrom(UserSettings.Current);
 
@@ -288,7 +291,7 @@ namespace PurplePenViewModels.Tests
         INonModalDialog<TViewModel> IDialogService.ShowOwnedDialog<TViewModel>(TViewModel viewModel, bool disableOwner)
         {
             OwnedDialogs.Add(viewModel);
-            return new OwnedDialog<TViewModel>(viewModel);
+            return new OwnedDialog<TViewModel>(viewModel, UserClosesOwnedDialogs);
         }
 
         // The test updates the view model itself.
@@ -310,9 +313,11 @@ namespace PurplePenViewModels.Tests
         {
             private readonly TaskCompletionSource closed = new TaskCompletionSource();
 
-            public OwnedDialog(TViewModel viewModel)
+            public OwnedDialog(TViewModel viewModel, bool isClosedByUser)
             {
                 ViewModel = viewModel;
+                if (isClosedByUser)
+                    closed.SetResult();
             }
 
             public TViewModel ViewModel { get; }

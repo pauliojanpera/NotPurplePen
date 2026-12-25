@@ -169,7 +169,7 @@ namespace PurplePenViewModels.Tests
         {
             Assert.That(selection.NewRecipe, Is.Null);
             Recipe processTones = recipes.Find("application:process-tones");
-            selection.SelectNew(processTones);
+            selection.SelectNew(processTones, new PrintAndExportMemory());
             Assert.That(selection.Recipe.AskedSteps, Is.EqualTo(RecipeSteps.All));
             Assert.That((selection.Recipe.Id, selection.Recipe.Name, selection.SavedRecipe), Is.EqualTo(((string?)null, (string?)null, (Recipe?)null)));
             Assert.That(selection.IsChanged, Is.True);
@@ -185,7 +185,7 @@ namespace PurplePenViewModels.Tests
             selection.Select(selection.NewRecipe);
             Assert.That(selection.Recipe, Is.EqualTo(unsaved));
 
-            selection.SelectNew(processTones);
+            selection.SelectNew(processTones, new PrintAndExportMemory());
             Assert.That(selection.NewRecipe, Is.Not.EqualTo(unsaved), "another new recipe takes its place");
         }
 

@@ -10743,6 +10743,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Check before the run.
+        /// </summary>
+        public static string Recipe_checkBeforeTheRun {
+            get {
+                return ResourceManager.GetString("Recipe_checkBeforeTheRun", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to CMYK.
         /// </summary>
         public static string Recipe_Cmyk {
@@ -10757,6 +10766,15 @@ namespace AvPurplePen {
         public static string Recipe_colorsOutsideCmyk {
             get {
                 return ResourceManager.GetString("Recipe_colorsOutsideCmyk", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirmation.
+        /// </summary>
+        public static string Recipe_confirmation {
+            get {
+                return ResourceManager.GetString("Recipe_confirmation", resourceCulture);
             }
         }
         
@@ -10887,6 +10905,42 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Exported: {0}.
+        /// </summary>
+        public static string Recipe_fileIsWritten {
+            get {
+                return ResourceManager.GetString("Recipe_fileIsWritten", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Exported {0} files into {1}.
+        /// </summary>
+        public static string Recipe_filesAreWritten {
+            get {
+                return ResourceManager.GetString("Recipe_filesAreWritten", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hide Choices.
+        /// </summary>
+        public static string Recipe_hideChoices {
+            get {
+                return ResourceManager.GetString("Recipe_hideChoices", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hide Steps.
+        /// </summary>
+        public static string Recipe_hideSteps {
+            get {
+                return ResourceManager.GetString("Recipe_hideSteps", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Map Color Identification....
         /// </summary>
         public static string Recipe_identifyMapColorsButton {
@@ -10928,6 +10982,15 @@ namespace AvPurplePen {
         public static string Recipe_isNotSaved {
             get {
                 return ResourceManager.GetString("Recipe_isNotSaved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sent for printing: {0}.
+        /// </summary>
+        public static string Recipe_isSentForPrinting {
+            get {
+                return ResourceManager.GetString("Recipe_isSentForPrinting", resourceCulture);
             }
         }
         
@@ -11094,6 +11157,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Previous.
+        /// </summary>
+        public static string Recipe_previousStep {
+            get {
+                return ResourceManager.GetString("Recipe_previousStep", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Print.
         /// </summary>
         public static string Recipe_print {
@@ -11216,6 +11288,33 @@ namespace AvPurplePen {
         public static string Recipe_shadesLabel {
             get {
                 return ResourceManager.GetString("Recipe_shadesLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show All Choices.
+        /// </summary>
+        public static string Recipe_showAllStepsButton {
+            get {
+                return ResourceManager.GetString("Recipe_showAllStepsButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show Only Open Choices.
+        /// </summary>
+        public static string Recipe_showQuestionsButton {
+            get {
+                return ResourceManager.GetString("Recipe_showQuestionsButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show Steps.
+        /// </summary>
+        public static string Recipe_showSteps {
+            get {
+                return ResourceManager.GetString("Recipe_showSteps", resourceCulture);
             }
         }
         

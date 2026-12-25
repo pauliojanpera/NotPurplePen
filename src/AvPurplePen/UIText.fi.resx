@@ -4500,4 +4500,37 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="MainFrame_look_ToolTipText" xml:space="preserve">
     <value>Kartan ulkoasu</value>
   </data>
+  <data name="Recipe_confirmation" xml:space="preserve">
+    <value>Vahvistus</value>
+  </data>
+  <data name="Recipe_checkBeforeTheRun" xml:space="preserve">
+    <value>Tarkista ennen ajoa</value>
+  </data>
+  <data name="Recipe_showAllStepsButton" xml:space="preserve">
+    <value>Näytä kaikki valinnat</value>
+  </data>
+  <data name="Recipe_showQuestionsButton" xml:space="preserve">
+    <value>Näytä vain avoimet</value>
+  </data>
+  <data name="Recipe_showSteps" xml:space="preserve">
+    <value>Näytä vaiheet</value>
+  </data>
+  <data name="Recipe_hideSteps" xml:space="preserve">
+    <value>Piilota vaiheet</value>
+  </data>
+  <data name="Recipe_previousStep" xml:space="preserve">
+    <value>Edellinen</value>
+  </data>
+  <data name="Recipe_hideChoices" xml:space="preserve">
+    <value>Piilota valinnat</value>
+  </data>
+  <data name="Recipe_isSentForPrinting" xml:space="preserve">
+    <value>Lähetetty tulostettavaksi: {0}</value>
+  </data>
+  <data name="Recipe_fileIsWritten" xml:space="preserve">
+    <value>Viety: {0}</value>
+  </data>
+  <data name="Recipe_filesAreWritten" xml:space="preserve">
+    <value>Viety {0} tiedostoa kansioon {1}</value>
+  </data>
 </root>

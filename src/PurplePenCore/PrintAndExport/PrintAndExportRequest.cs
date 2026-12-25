@@ -46,6 +46,11 @@ namespace PurplePen
         // Why the request failed, or null.
         public Exception Error { get; }
 
+        // Did the user cancel the request? The exports that show their progress end then with an error that tells it.
+        public bool IsCancelled {
+            get { return Error?.Message == MiscText.CancelledByUser; }
+        }
+
         public static PrintAndExportResult Completed(IReadOnlyList<string> files)
         {
             return new PrintAndExportResult(PrintAndExportStatus.Completed, files, null);
@@ -74,7 +79,12 @@ namespace PurplePen
         public string Message { get; }
         public bool IsObstacle { get; }
 
+        // The step of a recipe whose values are the cause, or null when the check does not tell it. It tells it of each obstacle.
+        public RecipeStep? Step { get; init; }
+
         // Does the user take the obstacle away by the identification of the map colors?
-        public bool IsOfMapColorIdentification { get; init; }
+        public bool IsOfMapColorIdentification {
+            get { return Step == RecipeStep.MapColors; }
+        }
     }
 }

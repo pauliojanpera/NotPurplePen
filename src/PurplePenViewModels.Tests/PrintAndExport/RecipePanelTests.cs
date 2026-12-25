@@ -21,30 +21,8 @@ namespace PurplePenViewModels.Tests
     /// the user settings keep.
     /// </summary>
     [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
-    public class RecipePanelTests
+    public class RecipePanelTests : RecipePanelTestBase
     {
-        private OpenEvent openEvent = null!;
-        private Queue<MessageBoxButton> answers = null!;
-
-        /// <summary>Opens the event.</summary>
-        [SetUp]
-        public async Task OpenTheEvent()
-        {
-            openEvent = await OpenEvent.OpenAsync(new StandInPrinting(printUsingPdf: true));
-            answers = new Queue<MessageBoxButton>();
-            openEvent.Answer = dialog => {
-                ((MessageBoxDialogViewModel)dialog).ChosenButton = answers.Dequeue();
-                return Task.FromResult(true);
-            };
-        }
-
-        /// <summary>Closes the event.</summary>
-        [TearDown]
-        public void CloseTheEvent()
-        {
-            openEvent.Dispose();
-        }
-
         // ===== The steps =====
 
         /// <summary>
@@ -375,7 +353,7 @@ namespace PurplePenViewModels.Tests
             Panel.SelectedStep = Panel.MediumStep;
             Panel.Name = "Night";
             Panel.RenameCommand.Execute(null);
-            Assert.That((Panel.IsShown, Panel.SelectedStep, Panel.Name, Panel.RecipeName.ToString()), Is.EqualTo((true, (RecipeStepViewModel)Panel.MediumStep, "Night", "Night")));
+            Assert.That((Panel.IsShown, Panel.SelectedStep, Panel.Name, Panel.RecipeName.ToString()), Is.EqualTo((true, (RecipePanelStepViewModel)Panel.MediumStep, "Night", "Night")));
             Assert.That(KeysOfTheUser, Is.EqualTo(new[] { "user:Night" }));
 
             Select(Recipe.PlatePrintingId);
@@ -511,52 +489,6 @@ namespace PurplePenViewModels.Tests
         // ===== The toolbar =====
 
         /// <summary>
-        /// The button that runs the recipe opens the print and export dialog with the content, the destination, the route and the settings of
-        /// the recipe with its changes, and with the look that the map view shows. The dialog names the recipe.
-        /// </summary>
-        [Test]
-        public async Task RunOpensTheDialogWithTheChoicesOfTheRecipe()
-        {
-            Edit(Recipe.ProcessTonesId);
-            Destination("file:image").IsSelected = true;
-            Panel.PageTab.TurnsWidePage = true;
-            Panel.FormatTab.ImageResolutionText = "150";
-            Panel.ContentStep.HasMapExchangesOnOneMap = true;
-            Panel.ContentStep.HasSelectedCourses = true;
-            Panel.ContentStep.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
-            PrintAndExportRequest expected = Panel.CreateRequest();
-            await AssertDialogAsync(expected, TextReference.Literal("Export in Process Tones"));
-
-            Choose(Panel.ColorantsStep, PresentationColorants.Rgb);
-            await AssertDialogAsync(Panel.CreateRequest(), new TextReference(null, TextReference.Literal("Export in Process Tones"), new TextReference("Recipe_isChanged")));
-
-            Window.SelectPresetRecipeCommand.Execute(null);
-            openEvent.Answer = dialog => {
-                Assert.That(((PrintAndExportDialogViewModel)dialog).ContentTab.PresentationName, Is.EqualTo(TextReference.Literal("Default View")));
-                return Task.FromResult(false);
-            };
-            await Window.PrintAndExportCommand.ExecuteAsync(PrintAndExportStart.CourseImages);
-
-            async Task AssertDialogAsync(PrintAndExportRequest request, TextReference name)
-            {
-                int dialogCount = 0;
-                openEvent.Answer = view => {
-                    ++dialogCount;
-                    PrintAndExportDialogViewModel dialog = (PrintAndExportDialogViewModel)view;
-                    PrintAndExportRequest ofDialog = dialog.CreateRequest();
-                    Assert.That((ofDialog.Content, ofDialog.Destination, ofDialog.Route), Is.EqualTo((request.Content, request.Destination, request.Route)));
-                    Assert.That(ofDialog.Presentation, Is.EqualTo(request.Presentation));
-                    Assert.That(SettingsDescription.Of(ofDialog.RouteSettings), Is.EqualTo(SettingsDescription.Of(openEvent.CreateRunner().CompleteSettings(dialog.Route, request.RouteSettings))));
-                    Assert.That(SettingsDescription.Of(openEvent, ofDialog), Is.EqualTo(SettingsDescription.Of(openEvent, request)));
-                    Assert.That(dialog.ContentTab.PresentationName, Is.EqualTo(name));
-                    return Task.FromResult(false);
-                };
-                await Window.RunRecipeCommand.ExecuteAsync(null);
-                Assert.That(dialogCount, Is.EqualTo(1));
-            }
-        }
-
-        /// <summary>
         /// The button Page shows the preview of the course or the variation that is open in the main window, in the colors of the recipe, on the
         /// routes that have a preview. It tells what prevents the page.
         /// </summary>
@@ -632,6 +564,14 @@ namespace PurplePenViewModels.Tests
             AddTexts(texts);
             Window.NewRecipeCommand.Execute(null);
             AddTexts(texts);
+            Panel.AsksConfirmation = true;
+            Window.RunRecipeCommand.Execute(null);
+            AddTexts(texts);
+            Panel.ToggleStepColumnCommand.Execute(null);
+            AddTexts(texts);
+            Panel.ToggleAllStepsCommand.Execute(null);
+            AddTexts(texts);
+            texts.UnionWith(new[] { new TextReference("Recipe_fileIsWritten", ""), new TextReference("Recipe_filesAreWritten", 2, ""), new TextReference("Recipe_isSentForPrinting", "") });
 
             texts.UnionWith(texts.SelectMany(text => text.Arguments).OfType<TextReference>().ToArray());
             texts.UnionWith(texts.SelectMany(text => text.Arguments).OfType<TextReference>().ToArray());
@@ -650,11 +590,11 @@ namespace PurplePenViewModels.Tests
         private void AddTexts(HashSet<TextReference> texts)
         {
             Window.UpdateStateOnIdle();
-            texts.UnionWith(new[] { Window.RunName, Window.SelectedName, Panel.RecipeName, Panel.SaveName, Panel.RestoreName, Panel.MapColorsStep.MapColorCounts, Panel.ContentStep.AllCoursesChoice });
+            texts.UnionWith(new[] { Window.RunName, Window.RunTip, Window.SelectedName, Panel.RunName, Panel.ShowStepsName, Panel.StepColumnName, Panel.RecipeName, Panel.SaveName, Panel.RestoreName, Panel.MapColorsStep.MapColorCounts, Panel.ContentStep.AllCoursesChoice });
             texts.UnionWith(Window.LookDescription.Concat(Panel.Effects).Concat(Panel.DepthReductionStep.Methods));
             foreach (RecipeMenuEntry entry in Window.RecipeMenu.Where(entry => !entry.IsLine))
                 texts.UnionWith(entry.Description.Append(entry.Name).Append(entry.Mark ?? entry.Name));
-            foreach (RecipeStepViewModel step in Panel.Steps)
+            foreach (RecipePanelStepViewModel step in Panel.Steps.Append<RecipePanelStepViewModel>(Panel.ConfirmationStep))
                 texts.UnionWith(step.Summary.Append(step.Title).Append(step.StateName).Append(step.Note ?? step.Title));
             foreach (PrintAndExportOption option in Panel.Steps.OfType<RecipeOptionsStepViewModel>().SelectMany(step => step.Options).Concat(Panel.MapColorsStep.ShadeTables).Concat(Destinations).Concat(Panel.RouteTab.Routes))
                 texts.UnionWith(new[] { option.Name, option.Description ?? option.Name, option.Obstacle ?? option.Name });
@@ -663,76 +603,13 @@ namespace PurplePenViewModels.Tests
 
         // ===== Helpers =====
 
-        private MainWindowViewModel Window => openEvent.ViewModel;
-
-        private RecipePanelViewModel Panel => Window.RecipePanel;
-
-        // What the map view shows.
-        private MapDisplay Shown => Window.MapDisplay!;
-
-        // Has the selected recipe changes that are not saved? The button that saves by the name of the recipe tells it.
-        private bool IsChanged => Window.SelectedName.Arguments.Count > 1;
-
         private IEnumerable<RecipeStep> MovedSteps => Panel.Steps.Where(step => step.HasMoved).Select(step => step.Step);
 
         private IEnumerable<string> KeysOfTheUser => OpenEvent.Recipes.All.Where(recipe => recipe.Id == null).Select(recipe => recipe.Key);
 
-        private IEnumerable<PrintAndExportOption> Destinations => Panel.DestinationTab.Printers.Concat(Panel.DestinationTab.PageFiles).Concat(Panel.DestinationTab.DataFiles);
-
-        private static Recipe Saved(string key)
-        {
-            return OpenEvent.Recipes.Find(key);
-        }
-
-        private RecipeStepViewModel Step(RecipeStep step)
-        {
-            return Panel.Steps.Single(candidate => candidate.Step == step);
-        }
-
-        // Selects a preset recipe, which hides the panel.
-        private void Select(string id)
-        {
-            Window.SelectPresetRecipeCommand.Execute(id);
-            Assert.That(Panel.IsShown, Is.False);
-        }
-
-        // Selects a preset recipe and shows its steps.
-        private void Edit(string id)
-        {
-            Select(id);
-            Panel.EditCommand.Execute(null);
-            Assert.That((Panel.IsShown, Panel.SelectedStep), Is.EqualTo((true, (RecipeStepViewModel)Panel.ContentStep)));
-        }
-
-        // Saves a preset recipe as a recipe of the user, whose steps the panel then shows.
-        private void SaveAs(string name, string id)
-        {
-            Edit(id);
-            Panel.Name = name;
-            Panel.SaveCommand.Execute(null);
-            Assert.That(Saved("user:" + name), Is.Not.Null);
-        }
-
-        // Selects a value in a step of the look.
-        private static void Choose(RecipeOptionsStepViewModel step, object value)
-        {
-            PrintAndExportOption option = step.Options.Single(candidate => candidate.Name.Key == "Recipe_" + value);
-            Assert.That(option.Obstacle, Is.Null, value.ToString());
-            option.IsSelected = true;
-            Assert.That(option.IsSelected, Is.True, value.ToString());
-        }
-
         private static TextReference? ObstacleOf(RecipeOptionsStepViewModel step, object value)
         {
             return step.Options.Single(candidate => candidate.Name.Key == "Recipe_" + value).Obstacle;
-        }
-
-        // The option of a destination, by the identifier of the destination.
-        private PrintAndExportOption Destination(string id)
-        {
-            PrintDestination destination = openEvent.CreateRunner().FindRoutes(PrintContent.Courses).Select(route => route.Destination).First(candidate => candidate.Id == id);
-            string name = (destination.Kind == PrintDestinationKind.Printer) ? "Printer" : destination.Format.ToString()!;
-            return Destinations.Single(option => option.Name.Key == "PrintAndExport_destination_" + name);
         }
 
         // Answers the dialog of the depth reduction methods, which the step opens.

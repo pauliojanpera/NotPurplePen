@@ -1,14 +1,16 @@
 // RequestDialogs.cs
 //
-// What the user sees of a request apart from its choices: what its route does, its print preview, and why it failed.
+// What the user sees of a request apart from its choices: what its route does, its print preview, the questions of its run, and why it failed.
 
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// Shows the preview and the error of a request, and describes what its route does.
+    /// Shows the preview and the error of a request, runs requests with the questions of the run, and describes what a route does.
     /// </summary>
     internal static class RequestDialogs
     {
@@ -30,6 +32,40 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
+        /// Runs requests one after another. The user accepts a map whose objects are not all drawn, and the files that the requests overwrite.
+        /// </summary>
+        /// <param name="runner">The prints and the exports of the open event.</param>
+        /// <param name="requests">The requests.</param>
+        /// <param name="confirmMapAsync">Asks the user about a map whose objects are not all drawn, or null for no question.</param>
+        /// <returns>The result of each request, or null when the user did not accept the run.</returns>
+        public static async Task<IReadOnlyList<PrintAndExportResult>?> RunAsync(PrintAndExportRunner runner, IReadOnlyList<PrintAndExportRequest> requests, Func<Task<bool>>? confirmMapAsync)
+        {
+            if (confirmMapAsync != null && requests.Any(request => request.Presentation?.HasBaseMap == true) && !await confirmMapAsync())
+                return null;
+
+            IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(requests);
+            if (results.All(result => result.Status != PrintAndExportStatus.FilesExist))
+                return results;
+
+            if (!await Services.DialogService.ShowDialogAsync(new OverwritingFilesDialogViewModel { Filenames = results.SelectMany(result => result.Files).Distinct().ToList() }))
+                return null;
+            foreach (PrintAndExportRequest request in requests)
+                request.CanOverwriteFiles = true;
+            return await runner.RunAsync(requests);
+        }
+
+        /// <summary>
+        /// Tells that a request failed. The reason comes after it.
+        /// </summary>
+        /// <param name="controller">The controller, which has the event.</param>
+        /// <param name="request">The request.</param>
+        public static string DescribeFailure(Controller controller, PrintAndExportRequest request)
+        {
+            return (request.Destination == PrintDestination.Printer.Id) ? string.Format(MiscText.CannotPrint, QueryEvent.GetEventTitle(controller.GetEventDB(), " "))
+                                                                        : MiscText.CannotExport;
+        }
+
+        /// <summary>
         /// Shows why a request failed.
         /// </summary>
         /// <param name="controller">The controller, which has the event.</param>
@@ -37,10 +73,8 @@ namespace PurplePen.ViewModels
         /// <param name="result">The result of the request.</param>
         public static async Task ShowErrorAsync(Controller controller, PrintAndExportRequest request, PrintAndExportResult result)
         {
-            string message = (request.Destination == PrintDestination.Printer.Id) ? string.Format(MiscText.CannotPrint, QueryEvent.GetEventTitle(controller.GetEventDB(), " "))
-                                                                                  : MiscText.CannotExport;
             await Services.DialogService.ShowDialogAsync(new MessageBoxDialogViewModel {
-                Message = message + "\r\n\r\n" + result.Error.Message,
+                Message = DescribeFailure(controller, request) + "\r\n\r\n" + result.Error.Message,
                 Buttons = MessageBoxButtons.Ok,
                 DefaultButton = MessageBoxButton.Ok,
                 Icon = MessageBoxIcon.Error,

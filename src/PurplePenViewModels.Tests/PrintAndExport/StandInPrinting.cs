@@ -41,6 +41,9 @@ namespace PurplePenViewModels.Tests
         /// <summary>An error with which the printing fails, or null.</summary>
         public Exception? Error { get; set; }
 
+        /// <summary>Completes when the user has answered the dialog of the platform, which gets the PDF.</summary>
+        public Task Answer { get; set; } = Task.CompletedTask;
+
         /// <inheritdoc/>
         public bool CanChangePrinter => !PrintUsingPdf;
 
@@ -70,7 +73,7 @@ namespace PurplePenViewModels.Tests
                 return Task.FromException(Error);
             Pdf = File.ReadAllBytes(pathName);
             Jobs.Add(Path.GetFileName(pathName) + "\n" + Encoding.UTF8.GetString(Pdf));
-            return Task.CompletedTask;
+            return Answer;
         }
 
         // A printing target whose pages make a job.

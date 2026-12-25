@@ -22,7 +22,7 @@
               ├── Right panel
               │     ├── coursePartBanner (top)
               │     └── Map viewer with scroll bars
-              └── Recipe panel (RecipePanel), while the user changes the selected recipe
+              └── Recipe panel (RecipePanel), while the user changes the selected recipe or answers its questions
 -->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -601,13 +601,15 @@
         <DockPanel>
 
         <!-- === The selected recipe: the button that runs it, the menu that selects it, and the preview of its page === -->
-        <StackPanel x:Name="recipeTools" Classes="toolbar" DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,4,0">
+        <StackPanel x:Name="recipeTools" Classes="toolbar" DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,4,0"
+                    IsEnabled="{Binding !RecipePanel.IsRunning}">
             <!-- The names of the recipes are in text blocks, as a button would take an underscore in them for the mark of an access key. -->
             <Button x:Name="runRecipeButton"
                     Classes="recipe"
+                    Classes.isAsking="{Binding RecipePanel.IsAsking}"
                     CornerRadius="3,0,0,3"
                     IsVisible="{Binding HasRecipe}"
-                    ToolTip.Tip="{Binding SelectedName, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                    ToolTip.Tip="{Binding RunTip, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
                     Command="{Binding RunRecipeCommand}">
                 <TextBlock Text="{Binding RunName, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
                            MaxWidth="240"
@@ -1201,6 +1203,20 @@
                     MinZoom="0.1"
                     MaxZoom="100"
                 />
+
+                <!-- What came of the last run, for a short time. A click hides it. -->
+                <Border x:Name="notice"
+                        Grid.Row="1"
+                        HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                        Margin="16,16,24,24" MaxWidth="560"
+                        Padding="14,9"
+                        CornerRadius="4"
+                        Background="{DynamicResource SemiColorText0}"
+                        IsVisible="{Binding RecipePanel.Notice, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <TextBlock Text="{Binding RecipePanel.Notice, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                               Foreground="{DynamicResource InputBackground}"
+                               TextWrapping="Wrap"/>
+                </Border>
             </Grid>
 
             <!-- === RECIPE PANEL (the choices of the selected recipe) === -->

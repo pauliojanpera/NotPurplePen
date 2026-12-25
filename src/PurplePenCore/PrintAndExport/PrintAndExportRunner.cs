@@ -106,23 +106,23 @@ namespace PurplePen
             List<PrintAndExportFinding> findings = new List<PrintAndExportFinding>();
             RequestExecutor executor = CreateExecutor(request, out PrintRoute route, out RouteSettings settings);
             if (route.Template.DescribeObstacle(request.Presentation) is string obstacle) {
-                findings.Add(new PrintAndExportFinding(obstacle, isObstacle: true));
+                findings.Add(new PrintAndExportFinding(obstacle, isObstacle: true) { Step = RecipeStep.Route });
                 return findings;
             }
             if (DescribeMissingMapColorAnswers(request) is string missingAnswers)
-                findings.Add(new PrintAndExportFinding(missingAnswers, isObstacle: true) { IsOfMapColorIdentification = true });
+                findings.Add(new PrintAndExportFinding(missingAnswers, isObstacle: true) { Step = RecipeStep.MapColors });
             if (route.Template.CourseChoices.HasFlag(CourseChoices.Selection) && request.Courses.CourseIds.Length == 0) {
-                findings.Add(new PrintAndExportFinding(MiscText.NoCoursesSelected, isObstacle: true));
+                findings.Add(new PrintAndExportFinding(MiscText.NoCoursesSelected, isObstacle: true) { Step = RecipeStep.Content });
                 return findings;
             }
 
             if (settings.Folder == OutputFolder.Other && !Directory.Exists(settings.OtherFolder)) {
                 findings.Add(new PrintAndExportFinding(string.IsNullOrWhiteSpace(settings.OtherFolder) ? MiscText.NoFolderSelected
                                                                                                        : string.Format(MiscText.FolderDoesNotExist, settings.OtherFolder),
-                                                       isObstacle: true));
+                                                       isObstacle: true) { Step = RecipeStep.JobAndFiles });
             }
             if (Path.IsPathRooted(settings.Subfolder ?? ""))
-                findings.Add(new PrintAndExportFinding(string.Format(MiscText.SubfolderIsNotRelative, settings.Subfolder), isObstacle: true));
+                findings.Add(new PrintAndExportFinding(string.Format(MiscText.SubfolderIsNotRelative, settings.Subfolder), isObstacle: true) { Step = RecipeStep.JobAndFiles });
             findings.AddRange(executor.Check());
             return findings;
         }
@@ -198,7 +198,7 @@ namespace PurplePen
             List<PrintAndExportResult> results = new List<PrintAndExportResult>();
             HashSet<string> writtenFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (PrintAndExportRequest request in requests) {
-                PrintAndExportResult result = results.LastOrDefault(IsCancelled) ?? await RunAsync(request, writtenFiles);
+                PrintAndExportResult result = results.LastOrDefault(former => former.IsCancelled) ?? await RunAsync(request, writtenFiles);
                 writtenFiles.UnionWith(result.Files);
                 results.Add(result);
             }
@@ -238,13 +238,6 @@ namespace PurplePen
             catch (Exception) {
                 return Array.Empty<string>();
             }
-        }
-
-        // Did the user cancel a request? The exports that show their progress end then with an error that tells it.
-        // result: the result of the request.
-        private static bool IsCancelled(PrintAndExportResult result)
-        {
-            return result.Error?.Message == MiscText.CancelledByUser;
         }
 
         // The executor of a request.

@@ -474,6 +474,11 @@
             <Setter Property="Background" Value="{DynamicResource InputActiveBackground}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource DarkGreyBorder}"/>
         </Style>
+        <!-- The button stays pressed while the panel asks the questions of the recipe. -->
+        <Style Selector="StackPanel.toolbar > Button.recipe.isAsking /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}"/>
+        </Style>
         <Style Selector="StackPanel.toolbar > Button.recipe:disabled">
             <Setter Property="Opacity" Value="0.45"/>
         </Style>

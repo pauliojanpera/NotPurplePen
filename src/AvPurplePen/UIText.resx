@@ -4739,4 +4739,37 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="MainFrame_look_ToolTipText" xml:space="preserve">
     <value>The look of the map</value>
   </data>
+  <data name="Recipe_confirmation" xml:space="preserve">
+    <value>Confirmation</value>
+  </data>
+  <data name="Recipe_checkBeforeTheRun" xml:space="preserve">
+    <value>Check before the run</value>
+  </data>
+  <data name="Recipe_showAllStepsButton" xml:space="preserve">
+    <value>Show All Choices</value>
+  </data>
+  <data name="Recipe_showQuestionsButton" xml:space="preserve">
+    <value>Show Only Open Choices</value>
+  </data>
+  <data name="Recipe_showSteps" xml:space="preserve">
+    <value>Show Steps</value>
+  </data>
+  <data name="Recipe_hideSteps" xml:space="preserve">
+    <value>Hide Steps</value>
+  </data>
+  <data name="Recipe_previousStep" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="Recipe_hideChoices" xml:space="preserve">
+    <value>Hide Choices</value>
+  </data>
+  <data name="Recipe_isSentForPrinting" xml:space="preserve">
+    <value>Sent for printing: {0}</value>
+  </data>
+  <data name="Recipe_fileIsWritten" xml:space="preserve">
+    <value>Exported: {0}</value>
+  </data>
+  <data name="Recipe_filesAreWritten" xml:space="preserve">
+    <value>Exported {0} files into {1}</value>
+  </data>
 </root>

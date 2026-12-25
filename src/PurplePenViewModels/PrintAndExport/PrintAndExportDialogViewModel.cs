@@ -73,7 +73,7 @@ namespace PurplePen.ViewModels
             this.presets = presets;
             this.eventChoices = eventChoices;
             runner = new PrintAndExportRunner(controller, symbolDB, documentPrinting);
-            contentSettings = (start?.Request?.ContentSettings ?? memory.ContentSettings).Clone();
+            contentSettings = memory.ContentSettings.Clone();
 
             Tabs = new PrintAndExportTabViewModel[] {
                 ContentTab = new PrintContentTabViewModel(this),
@@ -85,11 +85,6 @@ namespace PurplePen.ViewModels
                 FormatTab = new ExportFormatTabViewModel(this),
             };
 
-            if (start?.Request is PrintAndExportRequest request) {
-                PrintRoute route = runner.FindRoutes(request.Content).Single(candidate => candidate.IsNamed(request.Content, request.Destination, request.Route));
-                outputs.Add(route, CreateOutput(route, request.RouteSettings));
-                courses.Add(request.Content, request.Courses);
-            }
             SelectedPreset = FindFirstPreset(start);
             Output = SelectedPreset?.ShownOutput ?? FindOutput(FindFirstRoute(start));
             if (HasObstacle(start))
@@ -359,9 +354,6 @@ namespace PurplePen.ViewModels
             if (start == null)
                 return FindLastUsedOrFirst(Enum.GetValues<PrintContent>().SelectMany(runner.FindRoutes));
 
-            if (start.Request != null)
-                return outputs.Keys.Single();
-
             IReadOnlyList<PrintRoute> contentRoutes = runner.FindRoutes(start.Content);
             PrintRoute[] startRoutes = start.SelectRoutes(contentRoutes).ToArray();
             if (HasObstacle(start))
@@ -373,7 +365,7 @@ namespace PurplePen.ViewModels
         // start: the start, or null for the last use, which the dialog can always follow with another route.
         private bool HasObstacle(PrintAndExportStart? start)
         {
-            if (start == null || start.Request != null)
+            if (start == null)
                 return false;
             if (start.PresetId != null)
                 return DescribeObstacle(FindPreset(start)!) != null;
@@ -768,17 +760,9 @@ namespace PurplePen.ViewModels
             PrintAndExportRequest[] requests = Outputs.Select(output => output.CreateRequest(Courses)).ToArray();
             IsRunning = true;
             try {
-                if (Outputs.Any(DrawsBaseMap) && ConfirmMapAsync != null && !await ConfirmMapAsync())
+                IReadOnlyList<PrintAndExportResult>? results = await RequestDialogs.RunAsync(runner, requests, ConfirmMapAsync);
+                if (results == null)
                     return;
-
-                IReadOnlyList<PrintAndExportResult> results = await runner.RunAsync(requests);
-                if (results.Any(result => result.Status == PrintAndExportStatus.FilesExist)) {
-                    if (!await Services.DialogService.ShowDialogAsync(new OverwritingFilesDialogViewModel { Filenames = results.SelectMany(result => result.Files).Distinct().ToList() }))
-                        return;
-                    foreach (PrintAndExportRequest request in requests)
-                        request.CanOverwriteFiles = true;
-                    results = await runner.RunAsync(requests);
-                }
 
                 Remember(requests);
                 if (results.All(result => result.Status == PrintAndExportStatus.Completed))
@@ -796,13 +780,6 @@ namespace PurplePen.ViewModels
         }
 
         private bool CanRun => Controller != null && !Findings.Any(finding => finding.IsObstacle);
-
-        // Does an output draw the map of the event?
-        // output: the output.
-        private static bool DrawsBaseMap(PrintAndExportOutput output)
-        {
-            return output.Presentation?.HasBaseMap == true;
-        }
 
         // Remembers the choices of the run, in the user settings and for the event. A preset leaves the last choices of its routes as they are.
         // requests: the requests of the run.

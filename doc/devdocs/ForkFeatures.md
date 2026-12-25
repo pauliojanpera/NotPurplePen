@@ -143,7 +143,7 @@ A recipe (`Recipe`) is a named set of choices that makes one output of the map a
 
 The tools of the selected recipe are at the right end of the toolbar. In the default view ([The drawing of the map](#the-drawing-of-the-map)), there is only the menu that selects a recipe, and the button Page is disabled.
 
-- **The button that runs the recipe** has the name of the recipe. Three dots after the name tell that the application asks something before the run. When the recipe has changes that are not saved, or no name yet, the button tells what the recipe does to its destination: Export, Print, or Print or Export while the destination is a question. The tip of the button has the name. The button opens [the print and export dialog](#the-print-and-export-dialog) with the content, the destination, the route and the settings of the recipe.
+- **The button that runs the recipe** has the name of the recipe. Three dots after the name tell that the application asks something before the run. When the recipe has changes that are not saved, or no name yet, the button tells what the recipe does to its destination: Export, Print, or Print or Export while the destination is a question. The tip of the button has the name. A press runs the recipe when it has decided everything and nothing prevents the run. If not, the button opens [the questions](#the-run-of-a-recipe) and stays pressed, and the next press hides them. A double click is one press.
 - **The menu** opens with the arrow beside the button, and only selects. It has the default view, the preset recipes and the recipes of the user, each with its decisions in short. A recipe with changes has the mark "changed", and a new one "not saved". At the end are Edit and New, and Rename and Delete for a recipe of the user, or Restore Defaults for a preset recipe.
 - **Page** opens the print preview of the course or the variation that is open in the main window, as the recipe prints or exports it, or tells what prevents it. It is for the routes that have a preview.
 
@@ -179,7 +179,23 @@ The choices are in ten steps, which are tabs at the left of the panel:
 - **The name and the saving.** The field at the top has the name of the recipe. The button below it tells what it does with the name: Save saves the recipe, Save as New makes a new recipe, and Replace gives the choices to the other recipe that has the name. Two recipes cannot have the same name, and no recipe has the name of the default view. Rename gives a recipe of the user without changes the name in the field. Revert Changes takes the changes back, and Restore Defaults makes a preset recipe again as the application has it. The application asks before it deletes a recipe, and before a restoration that removes saved changes.
 - **The changes** that are not saved stay until the application closes, also when the user selects another recipe meanwhile.
 
-A new recipe asks all the steps, and each choice of the user decides its step.
+A new recipe asks all the steps, and each choice of the user decides its step. It suggests the settings that the user last had on each route.
+
+The bottom row is the same for all the steps. It tells what the route does, and what prevents the run or is worth knowing before it. Next opens the next step.
+
+### The run of a recipe
+
+When a recipe asks something, or when something prevents its run, the button of the toolbar opens the recipe panel with the questions. The panel then has the button Export or Print, which runs the recipe with the present answers at any time.
+
+![The questions of a recipe with the column of the steps, without the column, and the confirmation.](Recipes/questions.png)
+
+- **The questions.** The panel has only the steps that the application asks. The user opens them in any order, or one after another with Next. Each has the last answer, or a suggestion. An answer is no change of the recipe. The questions that the user hides go on in the same step, with the answers, when the user opens them again.
+- **All the choices.** Show All Choices opens all the steps, and Show Only Open Choices goes back to the questions. The dots above the link are the steps in small: a full dot is a decided step, and an open one is asked. A step that follows from the others is pale, and one that does not apply is grey. When the user changes a decided step, the recipe has changes, and the name with the commands that save it shows above the steps.
+- **The column of the steps.** The button at the left of the heading hides the column, so that more of the map shows. The name of the step is then above its choices, with an arrow to the step before it. The user settings remember it (`UserSettings.ShowsRecipeSteps`). The panel of one question has no column.
+- **The confirmation.** When the recipe asks for a confirmation, it is the last page, and has all the choices. Export and Print open it before they run the recipe.
+- **What prevents the run.** Map colors that are not identified, a folder that does not exist, and an empty selection of the courses prevent the run. The bottom row tells the reason, and the step that is the cause has a warning sign. That step is among the questions, also when the recipe has decided it, and stays there after the user has corrected it.
+- **The run.** The application asks before it exports a map with objects that it does not draw, and before it overwrites files. It shows the progress. After the run, the panel closes, and a notice on the map tells for a short time which file the run made, or how many files and into which folder. After an error, the panel tells the reason and stays open. When the user cancels the run, the panel stays as it was.
+- **The memory.** The recipe keeps the answers. The courses and the name of the file stay with the event, until it closes. The user settings keep the settings of the last run on each route, for the next new recipe (`UserSettings.PrintAndExportMemory`).
 
 ### The preset recipes
 
@@ -194,11 +210,11 @@ The classes of the core are in `src/PurplePenCore/PrintAndExport/`:
 - **`RecipeSteps`** has the order of the steps and their limits. The rules are those of the presentations and of the routes (`MapPresentation.DescribeObstacle`, `RouteTemplate.DescribeObstacle`).
 - **`RecipeSelection`** is the selected recipe with its changes, or the default view. The map view, the toolbar and the panel read it.
 
-`RecipePanelViewModel` has the selection and the steps of the panel. The steps Page, Destination, Route, and Job and Files show the tabs of the print and export dialog, which get their choices from the dialog or from the panel (`IOutputChoices`).
+`RecipePanelViewModel` has the selection and the steps of the panel, the questions and the run. `PrintAndExportRunner` checks and runs the request of the recipe, and tells the step of each obstacle (`PrintAndExportFinding.Step`). The steps Page, Destination, Route, and Job and Files show the tabs of the print and export dialog, which get their choices from the dialog or from the panel (`IOutputChoices`).
 
 ## The print and export dialog
 
-One dialog prints and exports the courses, the control descriptions and the punch cards. The command Print and Export in the File menu opens it with the last choices of the user. The commands of the File menu that print and the ones that create files open it too, each with its content and its destination. The command Publish courses opens it with a preset ([Publish courses](#publish-courses)). The button that runs a recipe opens it with the choices of the recipe ([The recipes](#the-recipes)).
+One dialog prints and exports the courses, the control descriptions and the punch cards. The command Print and Export in the File menu opens it with the last choices of the user. The commands of the File menu that print and the ones that create files open it too, each with its content and its destination. The command Publish courses opens it with a preset ([Publish courses](#publish-courses)). A recipe runs without the dialog ([The run of a recipe](#the-run-of-a-recipe)).
 
 The courses go out in the look that the map view shows, that of the selected recipe or of the default view, also with changes that the user has not saved ([The drawing of the map](#the-drawing-of-the-map)). The dialog does not ask for the look. It asks for what the map view does not show: the map exchanges, the page and the settings of the route. The control descriptions, the punch cards and the files with course data have no look of the map.
 

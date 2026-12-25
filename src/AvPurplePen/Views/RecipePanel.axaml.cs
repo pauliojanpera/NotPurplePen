@@ -1,13 +1,14 @@
 // RecipePanel.axaml.cs
 //
-// Code-behind of the recipe panel: moves to the name of the recipe when the user wants to change it, and shows the choices of
-// another step from their top.
+// Code-behind of the recipe panel: moves to the name of the recipe when the user wants to change it, shows the choices of another step
+// from their top, and takes a double click on the button that runs as one press.
 
 using System;
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
+using AvPurplePen.Controls;
 using PurplePen.ViewModels;
 
 namespace AvPurplePen.Views
@@ -25,6 +26,7 @@ namespace AvPurplePen.Views
         public RecipePanel()
         {
             InitializeComponent();
+            DoubleClicks.TakeAsOnePress(runButton);
         }
 
         /// <inheritdoc/>
