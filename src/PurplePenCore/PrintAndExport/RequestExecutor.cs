@@ -93,7 +93,7 @@ namespace PurplePen
             foreach (CourseDesignator designator in EnumerateCourses()) {
                 MapDisplay mapDisplayOfCourse = CourseOutputPages.CloneWithCourse(EventDB, SymbolDB, mapDisplay, CourseAppearance, designator);
                 foreach (CoursePage page in pageLayout.LayoutPages(new[] { designator }))
-                    pages.Add(new MapPreviewPage(pages.Count + 1, page.PrintedSize, designator, mapDisplayOfCourse, page.PrintedRectangle, page.CreateMapToPageTransform()));
+                    pages.Add(new MapPreviewPage(pages.Count + 1, page.PrintedSize, designator, mapDisplayOfCourse, page.PrintedRectangle, page.CreateMapToPageTransform(), PdfPrintTarget.PdfDpi));
             }
             return new RequestPreview(pages, ColorConverter);
         }

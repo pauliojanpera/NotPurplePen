@@ -12,18 +12,21 @@ namespace PurplePen
     {
         private readonly RectangleF printedRectangle;
         private readonly Matrix mapToPage, pageToMap;
+        private readonly float dpi;
 
         // Make a page on paper.
         // pageNumber, paperSize, courseDesignator: as every page has them.
         // mapDisplay: a map display that has the course and does not change.
         // printedRectangle: the rectangle of the page that has the map.
         // mapToPage: takes the map to the page.
-        public MapPreviewPage(int pageNumber, PrintingPaperSize paperSize, CourseDesignator courseDesignator, MapDisplay mapDisplay, RectangleF printedRectangle, Matrix mapToPage)
+        // dpi: the resolution of the output. A view with larger pixels shows the same details, for example the gaps of the dashes.
+        public MapPreviewPage(int pageNumber, PrintingPaperSize paperSize, CourseDesignator courseDesignator, MapDisplay mapDisplay, RectangleF printedRectangle, Matrix mapToPage, float dpi)
             : base(pageNumber, paperSize, courseDesignator)
         {
             MapDisplay = mapDisplay;
             this.printedRectangle = printedRectangle;
             this.mapToPage = mapToPage;
+            this.dpi = dpi;
             pageToMap = mapToPage.Clone();
             pageToMap.Invert();
         }
@@ -35,7 +38,7 @@ namespace PurplePen
         // mapToPixels: takes the map to the pixels of the image.
         public MapPreviewPage(int pageNumber, CourseDesignator courseDesignator, MapDisplay mapDisplay, Size size, SizeF pixelsPerInch, Matrix mapToPixels)
             : this(pageNumber, new PrintingPaperSize(size.Width * 100 / pixelsPerInch.Width, size.Height * 100 / pixelsPerInch.Height), courseDesignator, mapDisplay,
-                   new RectangleF(0, 0, size.Width * 100 / pixelsPerInch.Width, size.Height * 100 / pixelsPerInch.Height), CreateMapToPage(mapToPixels, pixelsPerInch))
+                   new RectangleF(0, 0, size.Width * 100 / pixelsPerInch.Width, size.Height * 100 / pixelsPerInch.Height), CreateMapToPage(mapToPixels, pixelsPerInch), pixelsPerInch.Width)
         {
         }
 
@@ -54,11 +57,12 @@ namespace PurplePen
             if (printedArea.IsEmpty)
                 return;
 
-            // The map display draws whole pixels of the view.
+            // The map display draws whole pixels of the view. The screened view takes their size, and draws at the resolution of its device.
             RectangleF drawnArea = GetRectangle(FindPixels(printedArea, area.Location, pixelSize), area.Location, pixelSize);
+            float resolution = (MapDisplay.Drawing.ScreenedView != null) ? pixelSize : Math.Min(pixelSize, 100 / dpi);
             target.PushClip(printedRectangle);
             target.PushTransform(mapToPage);
-            MapDisplay.Draw(target, Geometry.TransformRectangle(pageToMap, drawnArea), Geometry.TransformDistance(pixelSize, pageToMap), cancellationToken.ThrowIfCancellationRequested);
+            MapDisplay.Draw(target, Geometry.TransformRectangle(pageToMap, drawnArea), Geometry.TransformDistance(resolution, pageToMap), cancellationToken.ThrowIfCancellationRequested);
             target.PopTransform();
             target.PopClip();
         }
