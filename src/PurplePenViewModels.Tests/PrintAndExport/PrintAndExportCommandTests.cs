@@ -82,6 +82,25 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
+        /// The depth-reduced TIFF is for the device whose dots the map view shows, also when the selected recipe draws no map, and not for the
+        /// device of the last TIFF.
+        /// </summary>
+        [Test]
+        public void TiffIsForTheDeviceOfTheMapView()
+        {
+            string kirjuri = DeviceProfiles.Write(new DeviceProfile("Kirjuri", 600, 600, Colorant.ProcessColorants));
+            foreach (string device in new[] { kirjuri, "" }) {
+                openEvent.SelectRecipeOf(MapPresentation.ScreenedLaserPrinting, device);
+                Window.SelectRecipeCommand.Execute(new Recipe { Name = "Waypoints", Destination = "file:gpx", Route = "gpx-file" });
+                openEvent.OpenPanel(PrintAndExportStart.CourseImages);
+                PrintAndExportRequest request = Panel.CreateRequest();
+                Assert.That((request.Route, request.RouteSettings.TargetDevice, Panel.DestinationTab.TargetDevice.Device?.FileName), Is.EqualTo(("separated-tiff-file", device, device)));
+                Assert.That(Shown.Drawing.ScreenedView!.TargetDevice, Is.EqualTo(DeviceProfiles.Find(device)));
+                Remember(request);
+            }
+        }
+
+        /// <summary>
         /// When the destination of a command cannot have the look that the map view shows, the panel opens in the step of the destinations, with
         /// one that can have it, and tells why the others cannot. The control descriptions have no look.
         /// </summary>

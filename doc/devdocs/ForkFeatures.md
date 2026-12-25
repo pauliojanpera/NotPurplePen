@@ -237,7 +237,7 @@ When a recipe asks something, or when something prevents its run, the button of 
 
 ### The commands of the File menu
 
-A command of the File menu that prints, or that creates files, opens the recipe panel with a recipe of its own for one run (`Recipe.IsForOneRun`). The recipe has the content and the destination of the command, and the look that the map view shows. The panel asks the content, the page, and the job and the files, and suggests the choices of the last run on the route. After the run, and when the user hides the panel, the main window has again the recipe or the default view that was selected before the command.
+A command of the File menu that prints, or that creates files, opens the recipe panel with a recipe of its own for one run (`Recipe.IsForOneRun`). The recipe has the content and the destination of the command, and the look that the map view shows, with the target device whose dots it shows. The panel asks the content, the page, and the job and the files, and suggests the choices of the last run on the route. After the run, and when the user hides the panel, the main window has again the recipe or the default view that was selected before the command.
 
 - **The destination.** When the destination of the command cannot have the look of the map view, the panel opens in the step Destination with another one, and tells why the user cannot select the others. The command Create Image Files makes the depth-reduced TIFF when NotPurplePen makes the dots of the look, and other images when not. When the platform has no printing, the commands that print make a PDF file.
 - **To keep the choices.** Show All Choices also shows the name and the button that saves, so the user can save the choices of the command as a recipe.
