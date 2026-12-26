@@ -24,8 +24,10 @@ namespace PurplePenViewModels.Tests
     {
         private static readonly string[] keysOfPresets = { "application:plate-printing", "application:process-tones", "application:screened-laser-printing" };
         private static readonly DepthReductionMethods methods = new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> {
-            { InkUse.Lines, ThresholdMethod.AmScreen("Fine", 150, 45, SpotFunction.Euclidean) }, { InkUse.Areas, new ThresholdMethod("Noise", 3, 2, new byte[] { 1, 100, 50, 200, 255, 150 }) },
-        }, null, new Dictionary<IofColorUse, DepthReductionMethod> {
+            { InkUse.Points, ModelBasedErrorDiffusion.Instance }, { InkUse.Lines, ThresholdMethod.AmScreen("Fine", 150, 45, SpotFunction.Euclidean) },
+            { InkUse.Areas, new ThresholdMethod("Noise", 3, 2, new byte[] { 1, 100, 50, 200, 255, 150 }) },
+        }, Colorant.ProcessColorants.ToDictionary(colorant => colorant, colorant => (DepthReductionMethod)ModelBasedErrorDiffusion.Instance), new Dictionary<IofColorUse, DepthReductionMethod> {
+            { new IofColorUse(IofColor.Purple, InkUse.Lines), ModelBasedErrorDiffusion.Instance },
             { new IofColorUse(IofColor.FromName("Brown 100%"), InkUse.Lines), ThresholdMethod.AmScreen("Finer", 200, 45, SpotFunction.Euclidean) },
             { new IofColorUse(IofColor.FromName("Yellow 50% + Green 20%"), InkUse.Areas), ThresholdMethod.AmScreen("Coarse", 75, 45, SpotFunction.Euclidean) },
         });

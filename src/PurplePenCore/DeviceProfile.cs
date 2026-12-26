@@ -29,6 +29,8 @@ namespace PurplePen
         };
 
         private readonly string name;       // Null for the generic laser printer.
+        private readonly Lazy<SpreadModel[]> spreadModels;
+        private readonly Lazy<ColorantDiffusion[]> diffusions;
 
         // Make a device profile.
         // name: the name of the device.
@@ -56,6 +58,10 @@ namespace PurplePen
             SamplesPerInchDown = samplesPerInchDown;
             Colorants = Colorant.ProcessColorants.Where(colorants.Contains).ToList().AsReadOnly();
             Paper = paper;
+
+            spreadModels = new Lazy<SpreadModel[]>(() => Colorant.ProcessColorants.Select(colorant => new SpreadModel(paper.GetSpread(colorant), samplesPerInchAcross, samplesPerInchDown)).ToArray());
+            diffusions = new Lazy<ColorantDiffusion[]>(() => Colorant.ProcessColorants.Select((colorant, k) =>
+                new ColorantDiffusion(SpreadModels[k], PaperColorConverter.Instance.GetCoverages(colorant), (double)k / Colorant.ProcessColorants.Count)).ToArray());
         }
 
         // The name of the device. The generic laser printer has its name in the language of the user interface.
@@ -74,6 +80,18 @@ namespace PurplePen
         // The paper, with the spread of the process colorants on it.
         public DevicePaper Paper { get; }
 
+        // The spread models and the model-based error diffusions of all the process colorants on the paper, in the order of the process colorants.
+        // The diffusions keep what they calculate, so those of a device profile are used for all its pages.
+        internal IReadOnlyList<SpreadModel> SpreadModels
+        {
+            get { return spreadModels.Value; }
+        }
+
+        internal IReadOnlyList<ColorantDiffusion> Diffusions
+        {
+            get { return diffusions.Value; }
+        }
+
         // Is the spread of the device measured? The spread of the generic laser printer on plain paper stands in for one that is not.
         public bool IsMeasured
         {
@@ -87,7 +105,7 @@ namespace PurplePen
             try {
                 Content content = JsonSerializer.Deserialize<Content>(File.ReadAllText(fileName), jsonOptions);
                 return new DeviceProfile(content.Name, content.SamplesPerInchAcross, content.SamplesPerInchDown, content.Colorants.Select(entry => FindColorant(entry.Name)),
-                                         (content.Paper != null) ? new DevicePaper(content.Paper.Name, content.Paper.Spread.ToDictionary(entry => FindColorant(entry.Colorant), entry => new ColorantSpread(entry.Across, entry.Down))) : null);
+                                         (content.Paper != null) ? new DevicePaper(content.Paper.Name, content.Paper.Spread.ToDictionary(entry => FindColorant(entry.Colorant), entry => new ColorantSpread(entry.Across, entry.Down, entry.Blur, entry.GapClosing ?? default))) : null);
             }
             catch (Exception e) when (e is JsonException || e is ArgumentException || e is InvalidOperationException || e is NullReferenceException) {
                 throw new InvalidDataException(string.Format("'{0}' is not a device profile.", fileName), e);
@@ -110,7 +128,9 @@ namespace PurplePen
                 Colorants = Colorants.Select(colorant => new ColorantContent { Name = colorant.Name }).ToList(),
                 Paper = !IsMeasured ? null : new PaperContent {
                     Name = Paper.Name,
-                    Spread = Colorants.Select(colorant => new SpreadContent { Colorant = colorant.Name, Across = Paper.GetSpread(colorant).Across, Down = Paper.GetSpread(colorant).Down }).ToList()
+                    Spread = Colorants.Select(colorant => (Name: colorant.Name, Spread: Paper.GetSpread(colorant))).Select(entry => new SpreadContent {
+                        Colorant = entry.Name, Across = entry.Spread.Across, Down = entry.Spread.Down, Blur = entry.Spread.Blur, GapClosing = (entry.Spread.GapClosing != default) ? entry.Spread.GapClosing : null
+                    }).ToList()
                 }
             };
             Directory.CreateDirectory(Path.GetDirectoryName(fileName));
@@ -161,6 +181,8 @@ namespace PurplePen
             public string Colorant { get; set; }
             public float Across { get; set; }
             public float Down { get; set; }
+            public float? Blur { get; set; }                // Null for the usual blur.
+            public GapClosing? GapClosing { get; set; }     // Null when the gaps close by the spread of their edges only.
         }
     }
 }

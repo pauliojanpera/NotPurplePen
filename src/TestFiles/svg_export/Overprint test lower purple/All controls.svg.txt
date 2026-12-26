@@ -4,7 +4,7 @@
 text{font-kerning:none;font-variant-ligatures:none;font-variant-emoji:text;white-space:pre}
 </style>
 <metadata>
-<npp:document version="7">
+<npp:document version="8">
 <npp:map n="1" label="overprint.ocd" views="All_controls" map-scale="10000" print-scale="0" use-euclidean-metric="1" symbol-key-counter="8">
 <npp:real-world-coords real-world-on="0" real-world-offset-x="0" real-world-offset-y="0" real-world-local-offset-x="0" real-world-local-offset-y="0" real-world-angle="0" real-world-grid-distance="100" paper-grid-distance="1000" grid-scale-factor="1" real-world-grid-and-zone="1000" epsg="0"/>
 <npp:colorant position="0" name="Cyan" coloring-technique="laser-printing" appearance="1,0,0,0"/>

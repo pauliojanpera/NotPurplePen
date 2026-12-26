@@ -20,9 +20,9 @@ namespace PurplePen.MapModel
         // colorant in place of whether it is a process colorant, the inks of the display and of PMS printing, and the
         // source of a derived ink. Version 6 writes the IOF ink of a palette color, whose colorants are the base colors of
         // the IOF, in place of the ink of PMS printing. Version 7 writes a depth reduction method for each use of the ink of
-        // laser printing, with the use.
+        // laser printing, with the use. Version 8 has the model-based error diffusion as a kind of the methods.
         public const string Namespace = MapContentWriter.Namespace;
-        public const string FormatVersion = "7";
+        public const string FormatVersion = "8";
 
         // How far from its origin a map's coordinates reach, in steps: the 8 m within which the map model's 32-bit
         // floats still resolve a step (S-1), and over which a map's georeference keeps its digits (S-2).

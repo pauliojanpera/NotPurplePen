@@ -4100,6 +4100,12 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="DepthReductionMethodsDialog_arraySizeLabel_Text" xml:space="preserve">
     <value>Size (pixels):</value>
   </data>
+  <data name="DepthReductionMethodsDialog_errorDiffusion" xml:space="preserve">
+    <value>Model-Based Error Diffusion</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_errorDiffusionDescription" xml:space="preserve">
+    <value>The dots are made for the spread of the toner on the paper, so thin lines and tones are right:</value>
+  </data>
   <data name="DepthReductionMethodsDialog_nameLabel_Text" xml:space="preserve">
     <value>Name of the method:</value>
   </data>

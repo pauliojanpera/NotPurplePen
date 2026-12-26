@@ -290,11 +290,15 @@ namespace Map_Skia.Tests
             }
 
             // Read the record of a depth reduction method: a threshold method, which is an AM screen or an array of
-            // thresholds.
+            // thresholds, or the model-based error diffusion.
             private DepthReductionMethod ReadDepthReductionMethod()
             {
                 string name = Text("name") ?? "";
                 string kind = Text("kind");
+                if (kind == "model-based-error-diffusion") {
+                    SkipRecord();
+                    return ModelBasedErrorDiffusion.Instance;
+                }
                 if (kind != "threshold")
                     throw new InvalidDataException(string.Format("A depth reduction method of the unknown kind '{0}'.", kind));
                 if (Flag("is-am-screen", false)) {

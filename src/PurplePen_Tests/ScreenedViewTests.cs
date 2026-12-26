@@ -29,6 +29,9 @@ namespace PurplePen.Tests
         private float scaleRatio;
         private DepthReductionMethods methods;
 
+        private static readonly DepthReductionMethods diffusionOfAllUses =
+            new DepthReductionMethods(InkUses.All.ToDictionary(use => use, use => (DepthReductionMethod)ModelBasedErrorDiffusion.Instance), null);
+
         [TestInitialize]
         public async Task Setup()
         {
@@ -49,13 +52,23 @@ namespace PurplePen.Tests
 
         // On the grid of the TIFF of the image export, the view shows the bits of the TIFF of the same page: in a magnified
         // view, the pixel in the middle of each sample has the color of its bits. A device with one colorant shows its bits
-        // also below black. The areas are in the middle of the page and over its top left corner.
+        // also below black. The areas are in the middle of the page and over its top left corner. With the model-based error
+        // diffusion, for all the uses or for two colorants of the points and the areas beside the screens of the others, the
+        // dots of a part of the page are those of the page too.
         [TestMethod]
-        public void ViewShowsTheBitsOfTheTiff()
+        [DataRow(false, false)]
+        [DataRow(true, false)]
+        [DataRow(false, true)]
+        public void ViewShowsTheBitsOfTheTiff(bool diffusesUses, bool diffusesColorants)
         {
+            if (diffusesUses)
+                methods = diffusionOfAllUses;
+            else if (diffusesColorants)
+                methods = new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> { { InkUse.Lines, methods.GetMethodOfUse(InkUse.Lines) } },
+                    new[] { Colorant.Magenta, Colorant.Black }.ToDictionary(colorant => colorant, colorant => (DepthReductionMethod)ModelBasedErrorDiffusion.Instance));
             CreateTiffTests.ReadTiff tiff = ExportTiffOfPage();
             foreach (Colorant colorant in Colorant.ProcessColorants)
-                AssertViewShowsTheBits(tiff, new DeviceProfile("Device", 1200, 600, new[] { colorant }), colorant);
+                AssertViewShowsTheBits(tiff, new DeviceProfile("Device", 1200, 600, new[] { colorant }, DeviceProfile.BrotherMfcL9550Cdw.Paper), colorant);
             AssertViewShowsTheBits(tiff, DeviceProfile.BrotherMfcL9550Cdw, Colorant.ProcessColorants.ToArray());
         }
 
@@ -124,13 +137,16 @@ namespace PurplePen.Tests
         // spread model calculates. The areas are in the middle of the page and over its corners. The paper beside the page is white, and the
         // edges of a pixel are as exact as the transformations to the map and back.
         [TestMethod]
-        [DataRow(1200, 600, false, 1200)]
-        [DataRow(1200, 600, true, 1200)]
-        [DataRow(600, 1200, true, 1200)]
-        [DataRow(600, 600, true, 2400)]
-        [DataRow(1200, 2400, false, 2400)]
-        public void PreviewHasThePaperThatTheSpreadModelCalculates(int samplesPerInchAcross, int samplesPerInchDown, bool turnsWidePage, int pixelsPerInch)
+        [DataRow(1200, 600, false, 1200, false)]
+        [DataRow(1200, 600, true, 1200, false)]
+        [DataRow(600, 1200, true, 1200, false)]
+        [DataRow(600, 600, true, 2400, false)]
+        [DataRow(1200, 2400, false, 2400, false)]
+        [DataRow(1200, 600, true, 1200, true)]
+        public void PreviewHasThePaperThatTheSpreadModelCalculates(int samplesPerInchAcross, int samplesPerInchDown, bool turnsWidePage, int pixelsPerInch, bool isDiffused)
         {
+            if (isDiffused)
+                methods = diffusionOfAllUses;
             const int width = 400, height = 260, trace = 3;
             DevicePaper paper = new DevicePaper("Paper", new Dictionary<Colorant, ColorantSpread> {
                 { Colorant.Cyan, new ColorantSpread(10, 12) }, { Colorant.Magenta, new ColorantSpread(25, 30) }, { Colorant.Yellow, new ColorantSpread(0, 0) }, { Colorant.Black, new ColorantSpread(6, 45) },
@@ -174,61 +190,42 @@ namespace PurplePen.Tests
             Assert.IsTrue(mixed > 1000, mixed + " pixels that colorants cover in part");
         }
 
-        // Calculate a view of the paper on which a device has printed a TIFF, from the cells that each row of samples covers and the heights in
-        // which the same rows cover the paper. Returns the color of each pixel, from the top left.
+        // Calculate a view of the paper on which a device has printed a TIFF, from the cells that each colorant covers. Returns the color of each
+        // pixel, from the top left.
         // first: the sample at the top left corner of the view, which can be beside the page.
-        // size: the pixels of the view, each of which has whole cells.
+        // size: the pixels of the view, each of which has whole cells and strips.
         // pixelsPerInch: the pixels of the view to an inch.
         private static Color[] CalculatePaper(CreateTiffTests.ReadTiff tiff, DeviceProfile device, Point first, Size size, int pixelsPerInch)
         {
             SpreadModel[] models = Colorant.ProcessColorants.Select(colorant => new SpreadModel(device.Paper.GetSpread(colorant), device.SamplesPerInchAcross, device.SamplesPerInchDown)).ToArray();
-            int cellsOfSample = models[0].CellsOfSample, cellsOfPixel = Math.DivRem(device.SamplesPerInchAcross * cellsOfSample, pixelsPerInch, out int remainder);
-            Assert.AreEqual(0, remainder, "the cells of a pixel");
-            double rowsOfPixel = (double)device.SamplesPerInchDown / pixelsPerInch;
+            CoveredPaper[] papers = models.Select((model, plane) => new CoveredPaper(model, tiff.Width, row => (row >= 0 && row < tiff.Height) ? tiff.Planes[plane][row] : null)).ToArray();
+            int cellsOfSample = models[0].CellsOfSample, stripsOfRow = models[0].StripsOfRow;
+            int cellsOfPixel = Math.DivRem(device.SamplesPerInchAcross * cellsOfSample, pixelsPerInch, out int remainder), stripsOfPixel = Math.DivRem(device.SamplesPerInchDown * stripsOfRow, pixelsPerInch, out int remainderDown);
+            Assert.AreEqual((0, 0), (remainder, remainderDown), "the cells and the strips of a pixel");
             double[][] lights = Enumerable.Range(0, 16).Select(ToColor).Select(color => new[] { ToLight(color.R), ToLight(color.G), ToLight(color.B) }).ToArray();
-            Dictionary<(int Plane, int Row), ulong[]> coveredCells = new Dictionary<(int Plane, int Row), ulong[]>();
 
             Color[] view = new Color[size.Width * size.Height];
+            ulong[][] covered = new ulong[4][];
             for (int y = 0; y < size.Height; ++y) {
-                double top = first.Y + y * rowsOfPixel, bottom = top + rowsOfPixel;
-                (int Plane, int Row, double Top, double Bottom)[] coveringRows = Enumerable.Range((int)top - 6, (int)rowsOfPixel + 13).Where(row => row >= 0 && row < tiff.Height)
-                    .SelectMany(row => models.Select((model, plane) => (plane, row, row - model.SpreadDown, row + 1 + model.SpreadDown))).ToArray();
-                double[] borders = coveringRows.SelectMany(covering => new[] { covering.Top, covering.Bottom, covering.Row, covering.Row + 1 }).Where(border => border > top && border < bottom)
-                    .Append(top).Append(bottom).Distinct().Order().ToArray();
-
                 double[,] light = new double[size.Width, 3];
-                foreach ((double from, double to) in borders.Zip(borders.Skip(1))) {
-                    double middle = (from + to) / 2;
-                    bool isOnPage = middle > 0 && middle < tiff.Height;
-                    ulong[][][] covering = Enumerable.Range(0, 4).Select(plane => coveringRows.Where(row => isOnPage && row.Plane == plane && row.Top < middle && row.Bottom > middle)
-                        .Select(row => FindCells(plane, row.Row)).ToArray()).ToArray();
+                for (int strip = first.Y * stripsOfRow + y * stripsOfPixel; strip < first.Y * stripsOfRow + (y + 1) * stripsOfPixel; ++strip) {
+                    bool isOnPage = strip >= 0 && strip < tiff.Height * stripsOfRow;
+                    for (int plane = 0; isOnPage && plane < 4; ++plane)
+                        covered[plane] = papers[plane].Cover(strip / stripsOfRow);
                     for (int cell = 0; cell < size.Width * cellsOfPixel; ++cell) {
                         int cellOfPage = first.X * cellsOfSample + cell, combination = 0;
-                        if (cellOfPage >= 0 && cellOfPage < tiff.Width * cellsOfSample) {
-                            for (int plane = 0; plane < 4; ++plane) {
-                                if (Array.Exists(covering[plane], cells => (cells[cellOfPage / 64] >> (cellOfPage % 64) & 1) != 0))
-                                    combination |= 1 << plane;
-                            }
+                        for (int plane = 0; isOnPage && cellOfPage >= 0 && cellOfPage < tiff.Width * cellsOfSample && plane < 4; ++plane) {
+                            if (covered[plane] != null)
+                                combination |= (int)(covered[plane][cellOfPage / cellsOfSample] >> (strip % stripsOfRow * cellsOfSample + cellOfPage % cellsOfSample) & 1) << plane;
                         }
                         for (int component = 0; component < 3; ++component)
-                            light[cell / cellsOfPixel, component] += lights[combination][component] * (to - from) / rowsOfPixel / cellsOfPixel;
+                            light[cell / cellsOfPixel, component] += lights[combination][component] / cellsOfPixel / stripsOfPixel;
                     }
                 }
                 for (int x = 0; x < size.Width; ++x)
                     view[y * size.Width + x] = Color.FromArgb(ToCode(light[x, 0]), ToCode(light[x, 1]), ToCode(light[x, 2]));
             }
             return view;
-
-            // The cells of the page that a row of samples covers with a colorant.
-            ulong[] FindCells(int plane, int row)
-            {
-                if (!coveredCells.TryGetValue((plane, row), out ulong[] cells)) {
-                    cells = new ulong[tiff.Width * cellsOfSample / 64 + 1];
-                    models[plane].CoverRow(tiff.Planes[plane][row], tiff.Width, cells);
-                    coveredCells.Add((plane, row), cells);
-                }
-                return cells;
-            }
         }
 
         // The view leaves out the colorants that the display hides, and the others have the bits of the TIFF. The TIFF has the
@@ -252,12 +249,16 @@ namespace PurplePen.Tests
         }
 
         // A view whose pixels cover many samples shows the tone of the bits, or that of the paper: each pixel has the mean light of the pixels of
-        // the magnified view that it covers. The edges of the view are as coarse as its input, so they can differ.
+        // the magnified view that it covers. The edges of the view are as coarse as its input, so they can differ, and the dots of the error
+        // diffusion beside them.
         [TestMethod]
-        [DataRow(false)]
-        [DataRow(true)]
-        public void ViewOfManySamplesInAPixelShowsTheTone(bool showsPaper)
+        [DataRow(false, false)]
+        [DataRow(true, false)]
+        [DataRow(true, true)]
+        public void ViewOfManySamplesInAPixelShowsTheTone(bool showsPaper, bool isDiffused)
         {
+            if (isDiffused)
+                methods = diffusionOfAllUses;
             const int across = 40, down = 32, magnifiedPixels = 25;
             Rectangle samples = new Rectangle(1200, 340, across * magnifiedPixels / 2, down * magnifiedPixels / 4);
             byte[] magnified = DrawView(DeviceProfile.BrotherMfcL9550Cdw, samples, across * magnifiedPixels, down * magnifiedPixels, showsPaper);
@@ -282,7 +283,7 @@ namespace PurplePen.Tests
             int count = 3 * across * down;
             Console.WriteLine($"mean light {sum / count:0.0000}, of the magnified view {sumOfMagnified / count:0.0000}, mean difference of a pixel {difference / count:0.0000}");
             Assert.AreEqual(sumOfMagnified / count, sum / count, 0.005, "the mean light");
-            Assert.IsTrue(difference / count < 0.03, "the mean difference of a pixel");
+            Assert.IsTrue(difference / count < (isDiffused ? 0.04 : 0.03), "the mean difference of a pixel");
         }
 
         // The view has the resolution of the target device: with 600 × 600 samples to an inch, a magnified view has squares of

@@ -42,7 +42,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void FileGivesTheDeviceProfileThatWasWritten()
         {
-            DevicePaper paper = new DevicePaper("Paperi \"A\"", new Dictionary<Colorant, ColorantSpread> { { Colorant.Cyan, new ColorantSpread(12.5F, 0) }, { Colorant.Black, new ColorantSpread(0, 100) } });
+            DevicePaper paper = new DevicePaper("Paperi \"A\"", new Dictionary<Colorant, ColorantSpread> { { Colorant.Cyan, new ColorantSpread(12.5F, 0, 21.5F, new GapClosing(30, 300, 400)) }, { Colorant.Black, new ColorantSpread(0, 100) } });
             DeviceProfile profile = new DeviceProfile("Kirjuri \"4\" × 1", 2400, 600, new[] { Colorant.Black, Colorant.Cyan }, paper);
             string fileName = Path.Combine(settings.Folder, "new folder", "profile.json");
             profile.Write(fileName);
@@ -53,7 +53,8 @@ namespace PurplePenViewModels.Tests
             Assert.That(read.Name, Is.EqualTo("Kirjuri \"4\" × 1"));
             Assert.That((read.SamplesPerInchAcross, read.SamplesPerInchDown), Is.EqualTo((2400, 600)));
             Assert.That(read.Colorants, Is.EqualTo(new[] { Colorant.Cyan, Colorant.Black }), "in the order of the process colorants");
-            Assert.That((read.IsMeasured, read.Paper.Name, read.Paper.GetSpread(Colorant.Cyan)), Is.EqualTo((true, "Paperi \"A\"", new ColorantSpread(12.5F, 0))));
+            Assert.That((read.IsMeasured, read.Paper.Name, read.Paper.GetSpread(Colorant.Cyan)), Is.EqualTo((true, "Paperi \"A\"", new ColorantSpread(12.5F, 0, 21.5F, new GapClosing(30, 300, 400)))));
+            Assert.That(read.Paper.GetSpread(Colorant.Black), Is.EqualTo(new ColorantSpread(0, 100)), "the usual blur, and no closing of the gaps");
         }
 
         /// <summary>
@@ -83,10 +84,10 @@ namespace PurplePenViewModels.Tests
                 "  \"samplesPerInchAcross\": 600,\n" +
                 "  \"samplesPerInchDown\": 1200,\n" +
                 "  \"colorants\": [ { \"name\": \"Black\", \"transferCurve\": [ 0, 1 ] } ],\n" +
-                "  \"paper\": { \"name\": \"Paper\", \"spread\": [ { \"colorant\": \"Black\", \"across\": 6.5, \"down\": 10 } ], \"whiteness\": 168 },\n" +
+                "  \"paper\": { \"name\": \"Paper\", \"spread\": [ { \"colorant\": \"Black\", \"across\": 6.5, \"down\": 10, \"blur\": 17, \"gapClosing\": { \"largest\": 54, \"widestGap\": 254, \"wideInk\": 423 } } ], \"whiteness\": 168 },\n" +
                 "  \"margins\": 4.2\n" +
                 "}\n");
-            DevicePaper paper = new DevicePaper("Paper", new Dictionary<Colorant, ColorantSpread> { { Colorant.Black, new ColorantSpread(6.5F, 10) } });
+            DevicePaper paper = new DevicePaper("Paper", new Dictionary<Colorant, ColorantSpread> { { Colorant.Black, new ColorantSpread(6.5F, 10, 17, new GapClosing(54, 254, 423)) } });
             Assert.That(DeviceProfile.Read(fileName), Is.EqualTo(new DeviceProfile("Device", 600, 1200, new[] { Colorant.Black }, paper)));
         }
 
@@ -102,6 +103,8 @@ namespace PurplePenViewModels.Tests
         [TestCase("{ \"name\": \"Device\", \"samplesPerInchAcross\": 600, \"samplesPerInchDown\": 600, \"colorants\": [ { \"name\": \"Purple\" } ] }", TestName = "InvalidFile(unknown colorant)")]
         [TestCase("{ \"name\": \"Device\", \"samplesPerInchAcross\": 1200, \"samplesPerInchDown\": 700, \"colorants\": [ { \"name\": \"Black\" } ] }", TestName = "InvalidFile(resolutions)")]
         [TestCase("{ \"name\": \"Device\", \"samplesPerInchAcross\": 600, \"samplesPerInchDown\": 600, \"colorants\": [ { \"name\": \"Black\" } ], \"paper\": { \"spread\": [] } }", TestName = "InvalidFile(paper without a name)")]
+        [TestCase("{ \"name\": \"Device\", \"samplesPerInchAcross\": 600, \"samplesPerInchDown\": 600, \"colorants\": [ { \"name\": \"Black\" } ], \"paper\": { \"name\": \"Paper\", \"spread\": [ { \"colorant\": \"Black\", \"across\": 5, \"down\": 5, \"blur\": -1 } ] } }", TestName = "InvalidFile(blur)")]
+        [TestCase("{ \"name\": \"Device\", \"samplesPerInchAcross\": 600, \"samplesPerInchDown\": 600, \"colorants\": [ { \"name\": \"Black\" } ], \"paper\": { \"name\": \"Paper\", \"spread\": [ { \"colorant\": \"Black\", \"across\": 5, \"down\": 5, \"gapClosing\": { \"largest\": 54, \"widestGap\": 5000, \"wideInk\": 423 } } ] } }", TestName = "InvalidFile(gap)")]
         [TestCase("{ \"name\": \"Device\", \"samplesPerInchAcross\": 600, \"samplesPerInchDown\": 600, \"colorants\": [ { \"name\": \"Black\" } ], \"paper\": { \"name\": \"Paper\", \"spread\": [ { \"colorant\": \"Black\", \"across\": -1, \"down\": 10 } ] } }", TestName = "InvalidFile(spread)")]
         public void InvalidFile(string content)
         {
@@ -149,7 +152,8 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>
         /// The application has a generic laser printer, whose name and paper are in the language of the user interface, and the printer that is
-        /// measured. The first is the default device, and has for now the spread of the second.
+        /// measured. The first is the default device. Each has numbers of its own: the generic one the usual blur, and the same edges for each
+        /// colorant, and only the measured one a closing of the gaps.
         /// </summary>
         [Test]
         public void ApplicationHasAGenericPrinterAndTheMeasuredOne()
@@ -157,7 +161,8 @@ namespace PurplePenViewModels.Tests
             Assert.That((DeviceProfile.Default.SamplesPerInchAcross, DeviceProfile.Default.SamplesPerInchDown, DeviceProfile.Default.IsMeasured), Is.EqualTo((600, 600, false)));
             Assert.That((DeviceProfile.BrotherMfcL9550Cdw.SamplesPerInchAcross, DeviceProfile.BrotherMfcL9550Cdw.SamplesPerInchDown, DeviceProfile.BrotherMfcL9550Cdw.IsMeasured), Is.EqualTo((1200, 600, true)));
             Assert.That((DeviceProfile.BrotherMfcL9550Cdw.Name, DeviceProfile.BrotherMfcL9550Cdw.Paper.Name), Is.EqualTo(("Brother MFC-L9550CDW", "MultiCopy 100 g/m²")));
-            Assert.That(Colorant.ProcessColorants.Select(DeviceProfile.Default.Paper.GetSpread), Is.EqualTo(Colorant.ProcessColorants.Select(DeviceProfile.BrotherMfcL9550Cdw.Paper.GetSpread)));
+            Assert.That(Colorant.ProcessColorants.Select(DeviceProfile.Default.Paper.GetSpread), Is.All.EqualTo(new ColorantSpread(10, 10)));
+            Assert.That(Colorant.ProcessColorants.Select(DeviceProfile.BrotherMfcL9550Cdw.Paper.GetSpread).Select(spread => (spread.Blur, spread.GapClosing)), Is.All.EqualTo((17F, new GapClosing(54, 254, 423))));
 
             CultureInfo language = CultureInfo.CurrentUICulture;
             try {
@@ -184,7 +189,8 @@ namespace PurplePenViewModels.Tests
         /// <summary>
         /// The spread model gives the lines and the gaps of the measured printer the widths that they have on the paper, with the exactness of the
         /// measurements: an edge of one line in one strip differs by up to 0.11 device pixels RMS from the mean. A gap of one device pixel across
-        /// the page fills, and one of two stays open. Down the page, a gap of one device pixel stays partly open.
+        /// the page fills, and one of two stays open. Down the page, a gap of one device pixel does not open to a half of its width, and one of two
+        /// stays open. A field of dots of one device pixel, one in each square of four, has 5 to 9 % of the darkness of the full tone.
         /// </summary>
         /// <param name="colorant">The colorant.</param>
         /// <param name="across">The measured edges across the page.</param>
@@ -195,25 +201,40 @@ namespace PurplePenViewModels.Tests
             const double variation = 0.11;
             foreach (int samplesOfPixel in new[] { 1, 2 }) {
                 SpreadModel model = new SpreadModel(DeviceProfile.BrotherMfcL9550Cdw.Paper.GetSpread(colorant), 600 * samplesOfPixel, 600);
-                double[] widths = { 3, 4, 5, 6, 7, 8 };
-                double[] edges = { widths.Average(width => FindEdge(width, true)), widths.Average(width => FindEdge(width, false)), FindEdge(3, true), FindEdge(3, false) };
+                int[] widths = { 3, 4, 5, 6, 7, 8 };
+                double[] edges = { widths.Average(width => FindEdge(width, true, true)), widths.Average(width => FindEdge(width, false, true)), FindEdge(3, true, true), FindEdge(3, false, true) };
+                double[] edgesDown = { widths.Average(width => FindEdge(width, true, false)), widths.Average(width => FindEdge(width, false, false)) };
                 Assert.That(edges, Is.EqualTo(across).Within(variation), "across the page");
-                Assert.That(new[] { model.SpreadDown, model.SpreadDown }, Is.EqualTo(down).Within(variation), "down the page");
-                Assert.That((FindEdge(1, false), FindEdge(2, false) < 1, 2 * model.SpreadDown < 1), Is.EqualTo((0.5, true, true)));
+                Assert.That(edgesDown, Is.EqualTo(down).Within(variation + 0.5 / model.StripsOfRow), "down the page, to the nearest strip");
+                Assert.That((FindEdge(1, false, true), FindEdge(2, false, true) < 0.75, FindEdge(1, false, false) >= 0.25, FindEdge(2, false, false) < 0.75), Is.EqualTo((0.5, true, true, true)));
+                Assert.That(FindCoverage(40, 40, (x, y) => x % 4 == 1 && y % 4 == 1), Is.InRange(0.045, 0.11), "a field of dots");
 
-                // How far the edges of a line or of a gap move, with 10 device pixels of paper or of ink on each side.
-                double FindEdge(double width, bool isLine)
+                // How far the edges of a line or of a gap move, with 10 device pixels of paper or of ink on each side of it.
+                double FindEdge(int width, bool isLine, bool isAcross)
                 {
-                    int side = 10 * samplesOfPixel, count = 2 * side + (int)width * samplesOfPixel;
-                    byte[] bits = new byte[(count + 7) / 8];
-                    for (int x = 0; x < count; ++x) {
-                        if ((x >= side && x < count - side) == isLine)
-                            bits[x / 8] |= (byte)(0x80 >> (x % 8));
-                    }
-                    ulong[] cells = new ulong[(count * model.CellsOfSample + 63) / 64];
-                    model.CoverRow(bits, count, cells);
-                    double covered = cells.Sum(BitOperations.PopCount) / (double)(model.CellsOfSample * samplesOfPixel);
+                    int count = 20 + width;
+                    double covered = count * (isAcross ? FindCoverage(count, 5, (x, y) => (x >= 10 && x < 10 + width) == isLine) : FindCoverage(1, count, (x, y) => (y >= 10 && y < 10 + width) == isLine));
                     return (covered - (isLine ? width : 20)) / 2;
+                }
+
+                // The part of the paper that ink covers, by the device pixels that have ink. The ink goes on beside them.
+                double FindCoverage(int pixels, int rows, Func<int, int, bool> isInked)
+                {
+                    const int beside = 4;
+                    int width = (pixels + 2 * beside) * samplesOfPixel;
+                    byte[][] bits = Enumerable.Range(-beside, rows + 2 * beside).Select(row => {
+                        byte[] bitsOfRow = new byte[(width + 7) / 8];
+                        for (int x = 0; x < width; ++x) {
+                            if (isInked((x / samplesOfPixel - beside + pixels) % pixels, (row + rows) % rows))
+                                bitsOfRow[x / 8] |= (byte)(0x80 >> (x % 8));
+                        }
+                        return bitsOfRow;
+                    }).ToArray();
+                    CoveredPaper paper = new CoveredPaper(model, width, row => (row >= 0 && row < bits.Length) ? bits[row] : null);
+                    int covered = 0;
+                    for (int row = beside; row < beside + rows; ++row)
+                        covered += paper.Cover(row)?.Skip(beside * samplesOfPixel).Take(pixels * samplesOfPixel).Sum(BitOperations.PopCount) ?? 0;
+                    return (double)covered / (pixels * samplesOfPixel * model.CellsOfSample * rows * model.StripsOfRow);
                 }
             }
         }

@@ -6,6 +6,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using PurplePen;
 using PurplePen.MapModel;
 using PurplePen.ViewModels;
 
@@ -31,14 +32,14 @@ namespace PurplePenViewModels.Tests
                 .Select(text => "DepthReductionMethodsDialog_" + text)));
             Assert.That(vm.SelectedRow, Is.SameAs(vm.Rows[0]));
             Assert.That(vm.Rows.Select(row => row.HasNoMethod), Is.EqualTo(new[] { true, false, true, true, true, true, false }));
-            Assert.That(vm.Rows[0].MethodSummary, Is.Empty);
+            Assert.That(vm.Rows[0].MethodSummary, Is.EqualTo(TextReference.Literal("")));
 
             DepthReductionMethodRow lines = vm.Rows[1];
             Assert.That(lines.IsAmScreen);
             Assert.That((lines.Frequency, lines.Angle, lines.MethodName), Is.EqualTo((150m, 45m, "Fine")));
 
             Assert.That(vm.Rows[6].MethodName, Is.Empty, "an AM screen named by its frequency and angle has no name of its own");
-            Assert.That(vm.Rows[6].MethodSummary, Is.EqualTo(black.Name));
+            Assert.That(vm.Rows[6].MethodSummary, Is.EqualTo(TextReference.Literal(black.Name)));
             Assert.That(vm.Methods, Is.EqualTo(methods), "the dialog gives back the methods that it shows");
         }
 
@@ -78,8 +79,47 @@ namespace PurplePenViewModels.Tests
             DepthReductionMethodsDialogViewModel vm = new DepthReductionMethodsDialogViewModel(methods);
             Assert.That(vm.Rows[0].IsThresholdArray);
             Assert.That(vm.Rows[0].ThresholdArraySizeText, Is.EqualTo("2 × 1"));
-            Assert.That(vm.Rows[0].MethodSummary, Is.EqualTo("Blue noise"));
+            Assert.That(vm.Rows[0].MethodSummary, Is.EqualTo(TextReference.Literal("Blue noise")));
             Assert.That(vm.Methods, Is.EqualTo(methods));
+        }
+
+        /// <summary>The user can give the model-based error diffusion to everything that can have a method: to each use, to an IOF color of each use, and to each process colorant.</summary>
+        [Test]
+        public void EverythingCanHaveTheErrorDiffusion()
+        {
+            DepthReductionMethodsDialogViewModel vm = new DepthReductionMethodsDialogViewModel();
+            foreach (InkUse use in InkUses.All) {
+                vm.SelectedRow = vm.Rows.Single(row => row.Use == use);
+                vm.AddIofColorCommand.Execute(null);
+                vm.SelectedIofColor!.Color.SelectedOption = MapColorAnswerChoice.IofColors.Single(option => option.Answer?.IofColor?.Name == "Brown 100%");
+            }
+            foreach (DepthReductionMethodRow row in vm.Rows) {
+                row.IsErrorDiffusion = true;
+                Assert.That((row.HasMethod, row.HasNoMethod, row.IsAmScreen, row.IsThresholdArray, row.CanHaveName), Is.EqualTo((true, false, false, false, false)));
+                Assert.That(row.MethodSummary, Is.EqualTo(new TextReference("DepthReductionMethodsDialog_errorDiffusion")));
+            }
+
+            IofColor brown = IofColor.FromName("Brown 100%");
+            DepthReductionMethods methods = new DepthReductionMethods(InkUses.All.ToDictionary(use => use, use => (DepthReductionMethod)ModelBasedErrorDiffusion.Instance),
+                Colorant.ProcessColorants.ToDictionary(colorant => colorant, colorant => (DepthReductionMethod)ModelBasedErrorDiffusion.Instance),
+                InkUses.All.ToDictionary(use => new IofColorUse(brown, use), use => (DepthReductionMethod)ModelBasedErrorDiffusion.Instance));
+            Assert.That((vm.AreIofColorsComplete, vm.Methods), Is.EqualTo((true, methods)));
+            DepthReductionMethodsDialogViewModel reopened = new DepthReductionMethodsDialogViewModel(methods);
+            Assert.That((reopened.Rows.All(row => row.IsErrorDiffusion), reopened.Methods), Is.EqualTo((true, methods)));
+
+            reopened.Rows[0].IsAmScreen = true;
+            Assert.That((reopened.Rows[0].IsErrorDiffusion, reopened.Rows[0].CanHaveName, reopened.Rows[0].ToMethod() is ThresholdMethod), Is.EqualTo((false, true, true)));
+        }
+
+        /// <summary>The dialog tells the printer and the paper for which the error diffusion makes the dots, and whether their spread is measured or a default.</summary>
+        [Test]
+        public void DialogTellsWhetherTheSpreadIsADefault()
+        {
+            Assert.That(new DepthReductionMethodsDialogViewModel().Printer, Is.EqualTo(new TextReference("MainFrame_genericPrinter", "Generic Laser Printer", "Plain Paper")));
+            Assert.That(PrinterOf(DeviceProfile.BrotherMfcL9550Cdw), Is.EqualTo(new TextReference("MainFrame_measuredPrinter", "Brother MFC-L9550CDW", "MultiCopy 100 g/m²")));
+            Assert.That(PrinterOf(new DeviceProfile("Kirjuri", 600, 600, Colorant.ProcessColorants)), Is.EqualTo(new TextReference("MainFrame_unmeasuredPrinter", "Kirjuri", "Generic Laser Printer", "Plain Paper")));
+
+            static TextReference PrinterOf(DeviceProfile device) => new DepthReductionMethodsDialogViewModel(DepthReductionMethods.None, device).Printer;
         }
 
         /// <summary>
