@@ -112,7 +112,7 @@ namespace PurplePen.Tests
             DescriptionFormatter.DumpDescription(symbolDB, description, writer);
             actual = writer.ToString();
 
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
         }
 
 
@@ -202,7 +202,7 @@ namespace PurplePen.Tests
 ( 18) |   10|   20|     |  1.3|     |    4|     |     |   [Reentrant, 4m deep]
 ( 19) |   11|   30| 0.1S|     |  8.5|     |     |     |   [S ]
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
         }
 
         [TestMethod]
@@ -238,7 +238,7 @@ namespace PurplePen.Tests
 ( 18) |   10|  303|     |  1.3|     |    4|     |   20|   [Reentrant, 4m deep]
 ( 19) |   11|  304| 0.1S|     |  8.5|     |     |   30|   [S ]
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
         }
 
 
@@ -275,7 +275,7 @@ namespace PurplePen.Tests
 ( 18) |   10|  303|     |  1.3|     |    4|     |     |   [Reentrant, 4m deep]
 ( 19) |   11|  304| 0.1S|     |  8.5|     |     |     |   [S ]
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
         }
 
         [TestMethod]
@@ -387,7 +387,7 @@ namespace PurplePen.Tests
 ( 18) |     |     |     |     |     |     |     |     |
 (  6) |                     :                         |
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
         }
 
         [TestMethod]

@@ -74,16 +74,7 @@ namespace PurplePen.Tests
             course.Dump(writer);
 
             // Check that the string is correct.
-            string actual = writer.ToString();
-            if (expected != actual) {
-                for (int i = 0; i < Math.Min(expected.Length, actual.Length); ++i)
-                    if (actual[i] != expected[i]) {
-                        Console.WriteLine("Difference at -->{0}", actual.Substring(i, 30));
-                        break;
-                    }
-            }
-
-            Assert.AreEqual(expected, writer.ToString());
+            TestUtil.AssertEqualText(expected, writer.ToString());
         }
 
         [TestMethod]

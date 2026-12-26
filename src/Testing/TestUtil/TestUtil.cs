@@ -401,6 +401,13 @@ namespace TestingUtils
             Assert.AreEqual(expected.Length, i);
         }
 
+        // Asserts that expected and actual are the same text, where a line break can be CRLF in one and LF in the other:
+        // a TextWriter writes the line break of the platform, and an expected text has that of its source file.
+        public static void AssertEqualText(string expected, string actual)
+        {
+            Assert.AreEqual(expected?.Replace("\r\n", "\n"), actual?.Replace("\r\n", "\n"));
+        }
+
         // Asserts that expected and actual are equal when any corresponding rectangle edge differs
         // by more than delta; performs no assertion when all four edge differences are within delta.
         public static void AssertEqualRect(RectangleF expected, RectangleF actual, double delta, string s)

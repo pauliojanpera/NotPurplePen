@@ -61,6 +61,17 @@ namespace TestingUtils.Tests
 
         }
 
+        [TestMethod]
+        public void AssertEqualText()
+        {
+            TestUtil.AssertEqualText("one\r\ntwo\r\n", "one\ntwo\n");
+            TestUtil.AssertEqualText("one\ntwo", "one\r\ntwo");
+            Assert.ThrowsExactly<AssertFailedException>(() => TestUtil.AssertEqualText("one\r\ntwo", "one two"));
+            Assert.ThrowsExactly<AssertFailedException>(() => TestUtil.AssertEqualText("one\r\ntwo", "one\r\n\r\ntwo"));
+            Assert.ThrowsExactly<AssertFailedException>(() => TestUtil.AssertEqualText("one\r\ntwo", "one\rtwo"));
+            Assert.ThrowsExactly<AssertFailedException>(() => TestUtil.AssertEqualText("one", null));
+        }
+
 #if false
         [TestMethod]
         public void CompareBitmaps()

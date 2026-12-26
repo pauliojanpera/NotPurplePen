@@ -185,7 +185,7 @@ namespace PurplePen.Tests
 ( 18) |    4|  303|     |  1.3|     |    4|     |     |   [Reentrant, 4m deep]
 (  6) |                 14.2: 1420 m                  |   [Navigate 1420 m to finish funnel]
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
 
             selectionMgr.ActiveTab = 0;
 
@@ -222,7 +222,7 @@ namespace PurplePen.Tests
 ( 15) |                 13.3:                         |   [Mandatory crossing point]
 ( 22) |                 13.4:                         |   [Mandatory passage]
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
 
             writer = new StringWriter();
         }
@@ -673,7 +673,7 @@ namespace PurplePen.Tests
 
             string expected = @"Start:          control:1  course-control:11  scale:1  location:(5,0)  orientation:82.91
 ";
-            Assert.AreEqual(expected, dump);
+            TestUtil.AssertEqualText(expected, dump);
 
             writer = new StringWriter();
             selectionMgr.SelectCourseView(Designator(0));
@@ -686,7 +686,7 @@ namespace PurplePen.Tests
 Code:           control:9  scale:1  text:211  top-left:(36.41,-3.71)
                 font-name:Roboto Condensed  font-style:Bold  font-height:4.18
 ";
-            Assert.AreEqual(expected, dump);
+            TestUtil.AssertEqualText(expected, dump);
 
         }
 #pragma warning restore VSTHRD103
@@ -806,7 +806,7 @@ Code:           control:9  scale:1  text:211  top-left:(36.41,-3.71)
             CourseLayout course = selectionMgr.CourseLayout;
 
             course.Dump(writer);
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"
 Start:          control:1  course-control:1  scale:1  location:(5,0)  orientation:333.43
 Leg:            control:1  course-control:1  scale:1  course-control2:2  path:N(6.81,3.61)--N(8.74,7.47)
@@ -822,7 +822,7 @@ ControlNumber:  control:2  course-control:2  scale:1  text:1  top-left:(7.54,20.
             writer = new StringWriter();
             course = selectionMgr.CourseLayout;
             course.Dump(writer);
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"
 Start:          control:1  course-control:1  scale:1  location:(5,0)  orientation:333.43
 Leg:            control:1  course-control:1  scale:1  course-control2:2  path:N(6.81,3.61)--N(8.74,7.47)
@@ -845,7 +845,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             writer = new StringWriter();
             course = selectionMgr.CourseLayout;
             course.Dump(writer);
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"
 Start:          control:1  course-control:1  scale:1  location:(5,0)  orientation:333.43
 Leg:            control:1  course-control:1  scale:1  course-control2:2  path:N(6.81,3.61)--N(8.74,7.47)
@@ -863,7 +863,7 @@ Start:          layer:12  control:7  scale:1  location:(0,5)  orientation:0
             writer = new StringWriter();
             course = selectionMgr.CourseLayout;
             course.Dump(writer);
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"
 Start:          control:1  course-control:1  scale:1  location:(5,0)  orientation:333.43
 Leg:            control:1  course-control:1  scale:1  course-control2:2  path:N(6.81,3.61)--N(8.74,7.47)

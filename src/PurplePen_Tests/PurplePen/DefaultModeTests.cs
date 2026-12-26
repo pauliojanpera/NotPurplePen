@@ -291,7 +291,7 @@ namespace PurplePen.Tests
             result = controller.GetToolTip(Pane.Map, new PointF(84.8F, 23.7F), 0.3F, out tipText, out titleText);
             Assert.IsTrue(result);
             Assert.AreEqual("Control 77 \u2013 Control 78", titleText);
-            Assert.AreEqual("Length: 212 m\r\nUsed in: Course 3", tipText);
+            TestUtil.AssertEqualText("Length: 212 m\r\nUsed in: Course 3", tipText);
 
             result = controller.GetToolTip(Pane.Map, new PointF(-7.2F, 5.4F), 0.3F, out tipText, out titleText);
             Assert.IsTrue(result);

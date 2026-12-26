@@ -104,7 +104,7 @@ namespace PurplePen.Tests
             Assert.IsTrue(success);
 
             string expected = "ERROR: '" + String.Format(MiscText.MissingMapFile, Path.GetFileName(ui.expectedMissingMapFile)) + "'\r\n";
-            Assert.AreEqual(expected, ui.output.ToString());
+            TestUtil.AssertEqualText(expected, ui.output.ToString());
 
             // The new map file should be set.
             Assert.AreEqual(ui.newMapFile, controller.MapFileName);
@@ -147,7 +147,7 @@ at line 45, column 3:
 Invalid control point kind 'norfmal''
 ";
 
-            Assert.AreEqual(expected, ui.output.ToString());
+            TestUtil.AssertEqualText(expected, ui.output.ToString());
         }
 
         [TestMethod]
@@ -238,7 +238,7 @@ Invalid control point kind 'norfmal''
             success = await controller.NewEvent(info);
             Assert.IsTrue(success);
             Assert.IsFalse(File.Exists(TestUtil.GetTestFile("file_temp.coursescribe")));  // make sure it was NOT saved.
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO/CANCEL QUESTION: 'Do you want to save the changes you made to 'file_temp.coursescribe'?' (default yes)
   (returned no)
 ",
@@ -300,7 +300,7 @@ Invalid control point kind 'norfmal''
 @"ERROR: 'Cannot save '" + info.eventFileName + @"' for the following reason:
 
 Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
-            Assert.AreEqual(expected, ui.output.ToString());
+            TestUtil.AssertEqualText(expected, ui.output.ToString());
         }
 	
 
@@ -386,7 +386,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             success = await controller.TryCloseFile();
             Assert.IsTrue(success);
             Assert.IsTrue(File.Exists(TestUtil.GetTestFile("file_temp.coursescribe")));  // make sure it was saved.
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO/CANCEL QUESTION: 'Do you want to save the changes you made to 'file_temp.coursescribe'?' (default yes)
   (returned yes)
 ",
@@ -406,7 +406,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             success = await controller.TryCloseFile();
             Assert.IsTrue(success);
             Assert.IsFalse(File.Exists(TestUtil.GetTestFile("file_temp.coursescribe")));  // make sure it was NOT saved.
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO/CANCEL QUESTION: 'Do you want to save the changes you made to 'file_temp.coursescribe'?' (default yes)
   (returned no)
 ",
@@ -427,7 +427,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             success = await controller.TryCloseFile();
             Assert.IsFalse(success);
             Assert.IsFalse(File.Exists(TestUtil.GetTestFile("file_temp.coursescribe")));  // make sure it was NOT saved.
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO/CANCEL QUESTION: 'Do you want to save the changes you made to 'file_temp.coursescribe'?' (default yes)
   (returned cancel)
 ",
@@ -450,7 +450,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             await controller.LoadNewFile(TestUtil.GetTestFile("marymoor.ppen"));
             Assert.IsTrue(success);
             Assert.IsFalse(File.Exists(TestUtil.GetTestFile("controller\\file_temp.coursescribe")));  // make sure it was NOT saved.
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO/CANCEL QUESTION: 'Do you want to save the changes you made to 'file_temp.coursescribe'?' (default yes)
   (returned no)
 ",
@@ -604,7 +604,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             control = eventDB.GetControl(ControlId(7));
             Assert.AreEqual("189", control.code);
 
-            Assert.AreEqual("ERROR: 'The control code '302' is already used by another control.'\r\n", ui.output.ToString());
+            TestUtil.AssertEqualText("ERROR: 'The control code '302' is already used by another control.'\r\n", ui.output.ToString());
 
             eventDB.Validate();
         }
@@ -625,7 +625,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             control = eventDB.GetControl(ControlId(7));
             Assert.AreEqual("666", control.code);   // Change did commit.
 
-            Assert.AreEqual("WARNING: 'A control code should not look like another number when upside-down.'\r\n", ui.output.ToString());
+            TestUtil.AssertEqualText("WARNING: 'A control code should not look like another number when upside-down.'\r\n", ui.output.ToString());
 
             eventDB.Validate();
         }
@@ -779,7 +779,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             courseControl = eventDB.GetCourseControl(CourseControlId(102));
             Assert.AreEqual(10, courseControl.points);
 
-            Assert.AreEqual("ERROR: 'The points for a control must be an integer 1-999.'\r\n", ui.output.ToString());
+            TestUtil.AssertEqualText("ERROR: 'The points for a control must be an integer 1-999.'\r\n", ui.output.ToString());
 
             eventDB.Validate();
         }
@@ -796,7 +796,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             await controller.DescriptionChange(DescriptionChangeKind.Climb, 1, 2, "-1");
 
             Assert.AreEqual(66F, eventDB.GetCourse(CourseId(1)).climb);
-            Assert.AreEqual("ERROR: 'The climb for a course must be a number 0-9999, or blank.'\r\n", ui.output.ToString());
+            TestUtil.AssertEqualText("ERROR: 'The climb for a course must be a number 0-9999, or blank.'\r\n", ui.output.ToString());
 
             eventDB.Validate();
         }
@@ -1020,7 +1020,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             Assert.IsFalse(eventDB.IsCourseControlPresent(CourseControlId(111)));
             Assert.AreEqual(112, eventDB.GetCourseControl(CourseControlId(110)).nextCourseControl.id);
             Assert.IsFalse(eventDB.IsControlPresent(ControlId(19)));
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO QUESTION: 'Control ""304"" is no longer used by any course. Do you want to delete this control from the control collection?' (default no)
   (returned yes)
 ",
@@ -1050,7 +1050,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             Assert.IsFalse(eventDB.IsCourseControlPresent(CourseControlId(111)));
             Assert.AreEqual(112, eventDB.GetCourseControl(CourseControlId(110)).nextCourseControl.id);
             Assert.IsTrue(eventDB.IsControlPresent(ControlId(19)));
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO QUESTION: 'Control ""304"" is no longer used by any course. Do you want to delete this control from the control collection?' (default no)
   (returned no)
 ",
@@ -1104,7 +1104,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             Assert.AreEqual(203, eventDB.GetCourseControl(CourseControlId(201)).nextCourseControl.id);
             Assert.IsFalse(eventDB.IsCourseControlPresent(CourseControlId(112)));
             Assert.AreEqual(113, eventDB.GetCourseControl(CourseControlId(111)).nextCourseControl.id);
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO QUESTION: 'Control ""305"" is currently used by the following courses: Green Y, Score 4. Do you want to delete this control anyway?' (default no)
   (returned yes)
 ",
@@ -1138,7 +1138,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             Assert.AreEqual(202, eventDB.GetCourseControl(CourseControlId(201)).nextCourseControl.id);
             Assert.IsTrue(eventDB.IsCourseControlPresent(CourseControlId(112)));
             Assert.AreEqual(112, eventDB.GetCourseControl(CourseControlId(111)).nextCourseControl.id);
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO QUESTION: 'Control ""305"" is currently used by the following courses: Green Y, Score 4. Do you want to delete this control anyway?' (default no)
   (returned no)
 ",
@@ -1167,7 +1167,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
 
             Assert.IsFalse(eventDB.IsCourseControlPresent(courseControlId));
             Assert.IsFalse(eventDB.IsControlPresent(ControlId(23)));
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO QUESTION: 'Control ""Start"" is no longer used by any course. Do you want to delete this control from the control collection?' (default no)
   (returned yes)
 ",
@@ -1307,7 +1307,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             course = controller.GetCourseLayout();
             writer = new StringWriter();
             course.Dump(writer);
-            Assert.AreEqual(mainCourseText +
+            TestUtil.AssertEqualText(mainCourseText +
 @"Control:        layer:12  control:3  scale:1  location:(20,-10.5)  gaps:56.25:67.5
 Control:        layer:12  control:4  scale:1  location:(35.4,-22.5)  gaps:
 Code:           layer:12  control:3  scale:1  text:32  top-left:(12.79,-10.93)
@@ -1320,7 +1320,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             course = controller.GetCourseLayout();
             writer = new StringWriter();
             course.Dump(writer);
-            Assert.AreEqual(mainCourseText + 
+            TestUtil.AssertEqualText(mainCourseText + 
 @"Start:          layer:12  control:7  scale:1  location:(0,5)  orientation:0
 ", writer.ToString());
 
@@ -1328,7 +1328,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             course = controller.GetCourseLayout();
             writer = new StringWriter();
             course.Dump(writer);
-            Assert.AreEqual(mainCourseText + 
+            TestUtil.AssertEqualText(mainCourseText + 
 @"Start:          layer:12  control:7  scale:1  location:(0,5)  orientation:0
 ", writer.ToString());
 
@@ -1336,7 +1336,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             course = controller.GetCourseLayout();
             writer = new StringWriter();
             course.Dump(writer);
-            Assert.AreEqual(mainCourseText +
+            TestUtil.AssertEqualText(mainCourseText +
 @"Start:          layer:12  control:7  scale:1  location:(0,5)  orientation:0
 Control:        layer:12  control:3  scale:1  location:(20,-10.5)  gaps:56.25:67.5
 Control:        layer:12  control:4  scale:1  location:(35.4,-22.5)  gaps:
@@ -1393,7 +1393,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             Assert.IsFalse(eventDB.IsCourseControlPresent(CourseControlId(608)));
             Assert.IsTrue(eventDB.IsControlPresent(ControlId(35)));
             Assert.IsTrue(eventDB.IsControlPresent(ControlId(37)));
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO QUESTION: 'Controls ""35"", ""37"" are no longer used by any course. Do you want to delete these controls from the control collection?' (default no)
   (returned no)
 ",
@@ -1432,7 +1432,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             Assert.IsFalse(eventDB.IsCourseControlPresent(CourseControlId(608)));
             Assert.IsFalse(eventDB.IsControlPresent(ControlId(35)));
             Assert.IsFalse(eventDB.IsControlPresent(ControlId(37)));
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO QUESTION: 'Controls ""35"", ""37"" are no longer used by any course. Do you want to delete these controls from the control collection?' (default no)
   (returned yes)
 ",
