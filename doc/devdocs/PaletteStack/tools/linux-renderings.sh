@@ -18,7 +18,8 @@
 # it writes its rendering beside the baseline as <baseline>_actual.png, and the differences as <baseline>_diff.png, when
 # they differ. The script moves these files into <results folder>/images, at their paths below src/, and keeps the trx
 # of the run in the results folder. It stops before the run if such files are already below src/, as they would mix
-# with the renderings of the run. The run sets TEST_SILENTRUN too.
+# with the renderings of the run. The run sets TEST_SILENTRUN too, and the locale en_US.UTF-8, as the expected texts are in
+# English with decimal points.
 #
 # The run leaves out the cases of FontFallbackTests.FallbackFindsAFontFor: they need fonts for scripts that the fonts of
 # the branch linux of data-archives do not have, for example Han and Devanagari, and they fail on Linux.
@@ -59,7 +60,8 @@ fi
 
 options=(--logger "trx;LogFileName=renderings.trx" --results-directory "$results" --verbosity quiet --nologo
          --filter "$filter")
-FONTCONFIG_FILE=$fonts TEST_SILENTRUN=True TEST_COLLECT_DIFFERENCES=True "${DOTNET:-$HOME/.dotnet/dotnet}" test \
+env LC_ALL=en_US.UTF-8 FONTCONFIG_FILE="$fonts" TEST_SILENTRUN=True TEST_COLLECT_DIFFERENCES=True \
+    "${DOTNET:-$HOME/.dotnet/dotnet}" test \
     "${build[@]}" "$worktree/src/$project/${project##*/}.csproj" "${options[@]}" \
     > "$results/renderings.log" 2>&1 || true
 grep -E "error|Passed!|Failed!" "$results/renderings.log" | grep -v "warning CS" | tail -5 || true
