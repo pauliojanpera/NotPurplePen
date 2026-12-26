@@ -47,6 +47,30 @@ namespace PurplePen.Tests
             }
         }
 
+        // The model-based error diffusion of one use changes the bits of that use, and the others keep the bits of their screens.
+        [TestMethod]
+        public void ErrorDiffusionOfAUseLeavesTheBitsOfTheOthers()
+        {
+            Dictionary<RectangleF, InkUse> shapes = new Dictionary<RectangleF, InkUse> {
+                { new RectangleF(1, 1, 18, 2), InkUse.Lines }, { new RectangleF(1, 5, 18, 2), InkUse.Lines }, { new RectangleF(3, 13, 2, 2), InkUse.Points }, { new RectangleF(11, 12, 8, 4), InkUse.Areas },
+            };
+            string mapFile = Path.Combine(Path.GetTempPath(), "error-diffusion-" + Guid.NewGuid().ToString("N") + ".ocd");
+            try {
+                WriteMapOfUses(mapFile, "Brown", CmykColor.FromCmyk(0, 0.56F, 1, 0.18F));
+                MapDisplay display = new MapDisplay();
+                display.SetMapFile(MapType.OCAD, mapFile);
+                byte[] screened = Reduce(display, MakePresentation(methods));
+                foreach (InkUse use in InkUses.All) {
+                    byte[] bits = Reduce(display, MakePresentation(new Dictionary<InkUse, DepthReductionMethod>(methods) { [use] = ModelBasedErrorDiffusion.Instance }));
+                    foreach ((RectangleF area, InkUse useOfShape) in shapes)
+                        Assert.AreEqual(use != useOfShape, HaveSameBits(bits, screened, display, area), $"the error diffusion of the {use} in the {useOfShape}");
+                }
+            }
+            finally {
+                File.Delete(mapFile);
+            }
+        }
+
         // The brown lines of two maps have the method that the presentation gives to the lines of the IOF color, although the browns
         // of the maps have different names and CMYK values. The brown points and areas, the lines in brown 50 % and the lines in a
         // palette color that is not identified have the methods of their uses. It is the same whether the presentation has the own

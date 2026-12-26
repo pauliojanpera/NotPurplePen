@@ -24,7 +24,6 @@ namespace PurplePen.MapModel
         // its edges, and one that is wider than ClosingGap by the spread only.
         private const double ClosingGap = 254, LargestClosing = 54;
 
-        private readonly int spreadAcross;      // In cells.
         private readonly int[] closings;        // For each number of samples in a gap, the cells by which it closes beside the spread of its edges.
 
         // Make the model.
@@ -39,23 +38,34 @@ namespace PurplePen.MapModel
 
             CellsOfSample = Math.Clamp((int)Math.Round((double)CellsPerInch / samplesPerInchAcross), 1, MaxCellsOfSample);
             double sample = MicrometersPerInch / samplesPerInchAcross, cell = sample / CellsOfSample;
-            spreadAcross = (int)Math.Round(spread.Across / cell);
+            SpreadAcross = (int)Math.Round(spread.Across / cell);
             closings = new int[(int)Math.Ceiling(ClosingGap / sample)];
             for (int gap = 1; gap < closings.Length; ++gap)
                 closings[gap] = (int)Math.Round(LargestClosing * Math.Pow(1 - gap * sample / ClosingGap, 2) / cell);
 
             SpreadDown = spread.Down * samplesPerInchDown / MicrometersPerInch;
-            ReachAcross = Math.Max(closings.Length, (int)Math.Ceiling((double)spreadAcross / CellsOfSample));
+            ReachAcross = Math.Max(closings.Length, (int)Math.Ceiling((double)SpreadAcross / CellsOfSample));
         }
 
         // The cells across of a sample.
         public int CellsOfSample { get; }
+
+        // How far each edge of the ink moves across the page, in cells.
+        internal int SpreadAcross { get; }
 
         // How far the ink of a row reaches above and below the row, in the heights of a row.
         public double SpreadDown { get; }
 
         // The samples beside a place that tell whether the place is covered.
         public int ReachAcross { get; }
+
+        // The cells by which a gap across the page closes beside the spread of its edges. The ink to the left of the gap covers half of them,
+        // rounded down.
+        // samples: the blank samples of the gap.
+        internal int GetClosing(int samples)
+        {
+            return (samples < closings.Length) ? closings[samples] : 0;
+        }
 
         // Find the cells that the ink of a row of samples covers. Returns false, with blank cells, for a row without ink.
         // bits: the bits of the row, one to a sample, the first sample in the high bit of the first byte. A bit of 1 inks its sample.
@@ -68,10 +78,10 @@ namespace PurplePen.MapModel
             if (start == width)
                 return false;
 
-            int from = start * CellsOfSample - spreadAcross;
+            int from = start * CellsOfSample - SpreadAcross;
             while (true) {
                 int end = FindSample(bits, start, width, false);
-                int to = end * CellsOfSample + spreadAcross;
+                int to = end * CellsOfSample + SpreadAcross;
                 start = FindSample(bits, end, width, true);
                 if (start == width) {
                     Cover(cells, from, Math.Min(to, width * CellsOfSample));
@@ -79,8 +89,8 @@ namespace PurplePen.MapModel
                 }
 
                 // The ink goes on over a gap that fills.
-                int closing = (start - end < closings.Length) ? closings[start - end] : 0;
-                int blank = start * CellsOfSample - spreadAcross - to - closing;
+                int closing = GetClosing(start - end);
+                int blank = start * CellsOfSample - SpreadAcross - to - closing;
                 if (blank > 0) {
                     to += closing / 2;
                     Cover(cells, from, to);

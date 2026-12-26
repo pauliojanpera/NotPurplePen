@@ -44,14 +44,6 @@ namespace PurplePen.MapModel
             get { return name; }
         }
 
-        // Reduce a row of shares, from 0 to 255, to bits: one bit to a sample, the first sample in the high bit of the
-        // first byte, as a row of a TIFF of 1 bit holds them. A bit of 1 inks its sample.
-        // row: the row of the image, from 0 at the top.
-        // shares: the share of the colorant in each sample of the row.
-        // width: the number of samples of the row.
-        // bits: the bits of the row, at least (width + 7) / 8 bytes.
-        public abstract void ReduceRow(int row, byte[] shares, int width, byte[] bits);
-
         // The method on the grid of a device: an AM screen with its array for that grid (ThresholdMethod). Other methods
         // are the same on each grid.
         // samplesPerInchAcross, samplesPerInchDown: the samples to an inch of the grid.
@@ -234,17 +226,17 @@ namespace PurplePen.MapModel
             return (byte[])thresholds.Clone();
         }
 
-        public override void ReduceRow(int row, byte[] shares, int width, byte[] bits)
+        // Reduce a row of shares, from 0 to 255, to bits: one bit to a sample, the first sample in the high bit of the
+        // first byte, as a row of a TIFF of 1 bit holds them. A bit of 1 inks its sample.
+        // row: the row of the image, from 0 at the top.
+        // shares: the share of the colorant in each sample of the row.
+        // width: the number of samples of the row.
+        // bits: the bits of the row, at least (width + 7) / 8 bytes.
+        public void ReduceRow(int row, byte[] shares, int width, byte[] bits)
         {
-            Array.Clear(bits, 0, (width + 7) / 8);
-            int rowStart = (row % tileHeight) * tileWidth;
-            int column = 0;
-            for (int x = 0; x < width; ++x) {
-                if (shares[x] >= thresholds[rowStart + column])
-                    bits[x >> 3] |= (byte)(0x80 >> (x & 7));
-                if (++column == tileWidth)
-                    column = 0;
-            }
+            byte[] thresholdsOfRow = new byte[width];
+            CopyThresholds(0, row, thresholdsOfRow);
+            BitRows.Reduce(shares.AsSpan(0, width), thresholdsOfRow, bits.AsSpan(0, (width + 7) / 8));
         }
 
         // The threshold method on the grid of a device: an AM screen makes its array for the grid, and an array that is
@@ -427,6 +419,18 @@ namespace PurplePen.MapModel
         public override int GetHashCode()
         {
             return isAmScreen ? HashCode.Combine(Name, frequency, angle, spotFunction) : HashCode.Combine(Name, tileWidth, tileHeight, thresholds.Length);
+        }
+    }
+
+    // The model-based error diffusion: a depth reduction method that makes each dot by the paper that it covers when its colorant has spread
+    // (ColorantDiffusion). It has no parameters, as the spread belongs to the device and its paper.
+    public sealed class ModelBasedErrorDiffusion : DepthReductionMethod
+    {
+        public static readonly ModelBasedErrorDiffusion Instance = new ModelBasedErrorDiffusion();
+
+        private ModelBasedErrorDiffusion()
+            : base("Model-Based Error Diffusion")
+        {
         }
     }
 }

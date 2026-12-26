@@ -29,6 +29,9 @@ namespace PurplePen.Tests
         private float scaleRatio;
         private DepthReductionMethods methods;
 
+        private static readonly DepthReductionMethods diffusionOfAllUses =
+            new DepthReductionMethods(InkUses.All.ToDictionary(use => use, use => (DepthReductionMethod)ModelBasedErrorDiffusion.Instance), null);
+
         [TestInitialize]
         public async Task Setup()
         {
@@ -49,10 +52,20 @@ namespace PurplePen.Tests
 
         // On the grid of the TIFF of the image export, the view shows the bits of the TIFF of the same page: in a magnified
         // view, the pixel in the middle of each sample has the color of its bits. A device with one colorant shows its bits
-        // also below black. The areas are in the middle of the page and over its top left corner.
+        // also below black. The areas are in the middle of the page and over its top left corner. With the model-based error
+        // diffusion, for all the uses or for two colorants of the points and the areas beside the screens of the others, the
+        // dots of a part of the page are those of the page too.
         [TestMethod]
-        public void ViewShowsTheBitsOfTheTiff()
+        [DataRow(false, false)]
+        [DataRow(true, false)]
+        [DataRow(false, true)]
+        public void ViewShowsTheBitsOfTheTiff(bool diffusesUses, bool diffusesColorants)
         {
+            if (diffusesUses)
+                methods = diffusionOfAllUses;
+            else if (diffusesColorants)
+                methods = new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> { { InkUse.Lines, methods.GetMethodOfUse(InkUse.Lines) } },
+                    new[] { Colorant.Magenta, Colorant.Black }.ToDictionary(colorant => colorant, colorant => (DepthReductionMethod)ModelBasedErrorDiffusion.Instance));
             CreateTiffTests.ReadTiff tiff = ExportTiffOfPage();
             foreach (Colorant colorant in Colorant.ProcessColorants)
                 AssertViewShowsTheBits(tiff, new DeviceProfile("Device", 1200, 600, new[] { colorant }), colorant);
@@ -124,13 +137,16 @@ namespace PurplePen.Tests
         // spread model calculates. The areas are in the middle of the page and over its corners. The paper beside the page is white, and the
         // edges of a pixel are as exact as the transformations to the map and back.
         [TestMethod]
-        [DataRow(1200, 600, false, 1200)]
-        [DataRow(1200, 600, true, 1200)]
-        [DataRow(600, 1200, true, 1200)]
-        [DataRow(600, 600, true, 2400)]
-        [DataRow(1200, 2400, false, 2400)]
-        public void PreviewHasThePaperThatTheSpreadModelCalculates(int samplesPerInchAcross, int samplesPerInchDown, bool turnsWidePage, int pixelsPerInch)
+        [DataRow(1200, 600, false, 1200, false)]
+        [DataRow(1200, 600, true, 1200, false)]
+        [DataRow(600, 1200, true, 1200, false)]
+        [DataRow(600, 600, true, 2400, false)]
+        [DataRow(1200, 2400, false, 2400, false)]
+        [DataRow(1200, 600, true, 1200, true)]
+        public void PreviewHasThePaperThatTheSpreadModelCalculates(int samplesPerInchAcross, int samplesPerInchDown, bool turnsWidePage, int pixelsPerInch, bool isDiffused)
         {
+            if (isDiffused)
+                methods = diffusionOfAllUses;
             const int width = 400, height = 260, trace = 3;
             DevicePaper paper = new DevicePaper("Paper", new Dictionary<Colorant, ColorantSpread> {
                 { Colorant.Cyan, new ColorantSpread(10, 12) }, { Colorant.Magenta, new ColorantSpread(25, 30) }, { Colorant.Yellow, new ColorantSpread(0, 0) }, { Colorant.Black, new ColorantSpread(6, 45) },
@@ -254,10 +270,13 @@ namespace PurplePen.Tests
         // A view whose pixels cover many samples shows the tone of the bits, or that of the paper: each pixel has the mean light of the pixels of
         // the magnified view that it covers. The edges of the view are as coarse as its input, so they can differ.
         [TestMethod]
-        [DataRow(false)]
-        [DataRow(true)]
-        public void ViewOfManySamplesInAPixelShowsTheTone(bool showsPaper)
+        [DataRow(false, false)]
+        [DataRow(true, false)]
+        [DataRow(true, true)]
+        public void ViewOfManySamplesInAPixelShowsTheTone(bool showsPaper, bool isDiffused)
         {
+            if (isDiffused)
+                methods = diffusionOfAllUses;
             const int across = 40, down = 32, magnifiedPixels = 25;
             Rectangle samples = new Rectangle(1200, 340, across * magnifiedPixels / 2, down * magnifiedPixels / 4);
             byte[] magnified = DrawView(DeviceProfile.BrotherMfcL9550Cdw, samples, across * magnifiedPixels, down * magnifiedPixels, showsPaper);
