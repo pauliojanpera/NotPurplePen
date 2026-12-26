@@ -5,12 +5,14 @@
 
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
 using PurplePen;
+using PurplePen.Graphics2D;
 using PurplePen.MapModel;
 
 namespace PurplePenViewModels.Tests
@@ -174,6 +176,59 @@ namespace PurplePenViewModels.Tests
             finally {
                 CultureInfo.CurrentUICulture = language;
             }
+        }
+
+        private static readonly TestCaseData[] devicesOfTheApplication = {
+            new TestCaseData(DeviceProfile.Default).SetArgDisplayNames("generic"), new TestCaseData(DeviceProfile.BrotherMfcL9550Cdw).SetArgDisplayNames("Brother"),
+        };
+
+        /// <summary>
+        /// The CMYK value of a flat area is the name of a color of the printing condition FOGRA51. When the model-based error diffusion makes the dots
+        /// of the area, their colorant covers so much of the paper of the device that the paper has the light of this color, from the lightest tone to
+        /// the darkest one. The light is the tristimulus value that the colorant takes the most of. A value of 50 % covers 66 % of the paper, as the
+        /// tone value increases by 16 % in this printing condition (ISO 12647-2).
+        /// </summary>
+        /// <param name="device">The target device.</param>
+        [TestCaseSource(nameof(devicesOfTheApplication))]
+        public void FlatAreaOfTheErrorDiffusionHasTheLightOfItsColor(DeviceProfile device)
+        {
+            const int beside = 32;
+            Size size = new Size(320, 192);
+            foreach ((Colorant colorant, int k) in Colorant.ProcessColorants.Select((colorant, k) => (colorant, k))) {
+                SpreadModel model = device.SpreadModels[k];
+                double GetLight(float share)
+                {
+                    float[] shares = Colorant.ProcessColorants.Select(other => (other == colorant) ? share : 0).ToArray();
+                    Vector3 light = PaperColorConverter.Instance.ToCielab(CmykColor.FromCmyk(shares[0], shares[1], shares[2], shares[3])).ToXyz();
+                    return (colorant == Colorant.Cyan) ? light.X : (colorant == Colorant.Yellow) ? light.Z : light.Y;
+                }
+
+                foreach (int percent in new[] { 2, 5, 10, 18, 30, 40, 50, 56, 70, 80, 90, 96 }) {
+                    int[] targets = new int[size.Width * size.Height];
+                    Array.Fill(targets, device.Diffusions[k].GetTarget((byte)Math.Round(percent * 2.55)));
+                    byte[] dots = new byte[targets.Length];
+                    device.Diffusions[k].Reduce(targets, size, new Point(), dots);
+
+                    CoveredPaper paper = new CoveredPaper(model, size.Width, row => (row >= 0 && row < size.Height) ? PackBits(dots.AsSpan(row * size.Width, size.Width)) : null);
+                    long covered = 0;
+                    for (int row = beside; row < size.Height - beside; ++row)
+                        covered += paper.Cover(row)?.Skip(beside).Take(size.Width - 2 * beside).Sum(BitOperations.PopCount) ?? 0;
+                    double coverage = (double)covered / ((size.Width - 2 * beside) * model.CellsOfSample * (size.Height - 2 * beside) * model.StripsOfRow);
+
+                    Assert.That(1 - coverage * (1 - GetLight(1)), Is.EqualTo(GetLight(percent / 100F)).Within(0.006), $"{colorant} {percent} %");
+                    if (percent == 50)
+                        Assert.That(coverage, Is.EqualTo(0.66).Within(0.03), $"{colorant} 50 %");
+                }
+            }
+        }
+
+        // Pack the dots of a row into bits, the first in the high bit of the first byte.
+        private static byte[] PackBits(ReadOnlySpan<byte> dots)
+        {
+            byte[] bits = new byte[(dots.Length + 7) / 8];
+            for (int x = 0; x < dots.Length; ++x)
+                bits[x / 8] |= (byte)(dots[x] << (7 - x % 8));
+            return bits;
         }
 
         // The measured edges of the MFC-L9550CDW on MultiCopy 100 g/m², in device pixels of 1/600 in: how far an edge of a line moves outward, and an
