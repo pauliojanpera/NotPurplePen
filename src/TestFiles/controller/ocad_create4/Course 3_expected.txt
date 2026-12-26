@@ -24,7 +24,7 @@ Setup structure:
   RealWorldOfsX=0, RealWorldOfsY=0, RealWorldAngle=0, RealWorldGrid=500
   GpsAngle=0.0000, nGpsAdjust=0
   DraftScaleX=10000, DraftScaleY=10000
-  TempOffset=(0.00,0.00), TemplateFileName=[[TESTDIR]]\controller\Marymoor.ocd
+  TempOffset=(0.00,0.00), TemplateFileName=[[TESTDIR]]\controller\marymoor.ocd
   TemplateEnabled=2, TempResol=0, rTempAng=0
   Res1=(0.00,0.00), Res2=0
   PrLowerLeft=(-44.70,-125.17), PrUpperRight=(248.68,98.36)

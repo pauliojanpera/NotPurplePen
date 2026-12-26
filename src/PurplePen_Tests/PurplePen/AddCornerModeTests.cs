@@ -67,7 +67,7 @@ namespace PurplePen.Tests
         [TestMethod]
         public async Task AddLegBend()
         {
-            await Setup("modes\\speciallegs.ppen");
+            await Setup("modes\\SpecialLegs.ppen");
 
             // Select course 1.
             controller.SelectTab(1);       // Course 1.
@@ -235,7 +235,7 @@ namespace PurplePen.Tests
         [TestMethod]
         public async Task RemoveLegBend()
         {
-            await Setup("modes\\speciallegs.ppen");
+            await Setup("modes\\SpecialLegs.ppen");
 
             // Select course 1.
             controller.SelectTab(1);       // Course 1.

@@ -323,7 +323,7 @@ namespace PurplePen.Tests
         [TestMethod]
         public void SpecialLegsFormatter()
         {
-            TestCourseFormatter("descformatter\\speciallegs.coursescribe", CourseId(1), false, 
+            TestCourseFormatter("descformatter\\SpecialLegs.coursescribe", CourseId(1), false, 
 @"      | SpecialLegs                                   |   [SpecialLegs]
       |Leggy            |2.3 km           |           |   [Length 2.3 km]
 (  1) |start|     |     |     |     |     |     |     |   [Start: ]
@@ -340,7 +340,7 @@ namespace PurplePen.Tests
         [TestMethod]
         public void SpecialLegsCrossingFormatter()
         {
-            TestCourseFormatter("descformatter\\speciallegs.coursescribe", CourseId(2), false,
+            TestCourseFormatter("descformatter\\SpecialLegs.coursescribe", CourseId(2), false,
 @"      | SpecialLegs                                   |   [SpecialLegs]
       |Crossings        |2.5 km           |           |   [Length 2.5 km]
 (  1) |start|     |     |     |     |     |     |     |   [Start: ]

@@ -879,7 +879,7 @@ Description:    layer:1  special:8  scale:1  rect:{X=-50,Y=39.5,Width=40.5,Heigh
         [TestMethod]
         public void SpecialLegs()
         {
-            CheckCourse("courseformat\\speciallegs.coursescribe", CourseId(1), 0, @"
+            CheckCourse("courseformat\\SpecialLegs.coursescribe", CourseId(1), 0, @"
 Start:          control:1  course-control:1  scale:1  location:(74.1,14)  orientation:135
 Leg:            control:1  course-control:1  scale:1  course-control2:2  path:N(71.24,11.14)--N(39.7,-20.4)
 Control:        control:2  course-control:2  scale:1  location:(37.7,-22.4)  gaps:

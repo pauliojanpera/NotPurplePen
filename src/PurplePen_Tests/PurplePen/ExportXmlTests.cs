@@ -202,7 +202,7 @@ namespace PurplePen.Tests
             string outputFile = TestUtil.GetTestFile("exportxml\\teanaway_actual.xml");
             string expectedFile = TestUtil.GetTestFile("exportxml\\teanaway_expected.xml");
 
-            await Setup("exportxml\\teanawayxml.ppen");
+            await Setup("exportxml\\TeanawayXML.ppen");
 
             ExportXml(outputFile, RectangleF.FromLTRB(-22F, -270F, 257F, -54F), 2);
 
@@ -218,7 +218,7 @@ namespace PurplePen.Tests
             string outputFile = TestUtil.GetTestFile("exportxml\\teanaway_actual_v3.xml");
             string expectedFile = TestUtil.GetTestFile("exportxml\\teanaway_expected_v3.xml");
 
-            await Setup("exportxml\\teanawayxml.ppen");
+            await Setup("exportxml\\TeanawayXML.ppen");
 
             ExportXml(outputFile, RectangleF.FromLTRB(-22F, -270F, 257F, -54F), 3);
 

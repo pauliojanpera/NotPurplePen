@@ -545,7 +545,7 @@ Total Length=0  Part Length=0  Total Climb=-1  ScoreColumn=-1  Total Score=0  To
             StringWriter writer = new StringWriter();
             string actual, expected;
 
-            eventDB.Load(TestUtil.GetTestFile("courseview\\speciallegs.coursescribe"));
+            eventDB.Load(TestUtil.GetTestFile("courseview\\SpecialLegs.coursescribe"));
             eventDB.Validate();
 
             CourseView courseView = CourseView.CreateViewingCourseView(eventDB, new CourseDesignator(CourseId(1)));

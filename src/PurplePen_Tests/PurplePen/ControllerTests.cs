@@ -1580,7 +1580,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
         {
             EventDB eventDB = controller.GetEventDB();
 
-            bool success = await controller.LoadInitialFile(TestUtil.GetTestFile("controller\\speciallegs.coursescribe"), true);
+            bool success = await controller.LoadInitialFile(TestUtil.GetTestFile("controller\\SpecialLegs.coursescribe"), true);
             Assert.IsTrue(success);
 
             FlaggingKind flagging;
@@ -1600,7 +1600,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             EventDB eventDB = controller.GetEventDB();
             UndoMgr undoMgr = controller.GetUndoMgr();
 
-            bool success = await controller.LoadInitialFile(TestUtil.GetTestFile("controller\\speciallegs.coursescribe"), true);
+            bool success = await controller.LoadInitialFile(TestUtil.GetTestFile("controller\\SpecialLegs.coursescribe"), true);
             Assert.IsTrue(success);
 
             FlaggingKind flagging;
@@ -2074,7 +2074,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             Directory.CreateDirectory(settings.outputDirectory);
 
             await CreateOcadFiles(TestUtil.GetTestFile("controller\\Madrona Permanent11.ppen"), settings, new CourseAppearance(),
-                new string[1] { TestUtil.GetTestFile("controller\\ocad_create8\\All Controls.ocd") },
+                new string[1] { TestUtil.GetTestFile("controller\\ocad_create8\\All controls.ocd") },
                 new string[1] { TestUtil.GetTestFile("controller\\ocad_create8\\All Controls_expected.txt") });
         }
 

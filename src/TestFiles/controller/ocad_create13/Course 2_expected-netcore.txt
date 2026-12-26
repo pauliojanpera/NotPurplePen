@@ -4759,7 +4759,7 @@ String of type 8
 
 String of type 8
   ObjIndex=0
-  firstField=[[TESTDIR]]\courseprinting\Marymoor.ocd
+  firstField=[[TESTDIR]]\courseprinting\marymoor.ocd
   code=r, value=1
   code=s, value=1
   code=x, value=0

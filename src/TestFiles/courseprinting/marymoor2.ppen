@@ -2,7 +2,7 @@
   <event id="1">
     <title>Marymoor WIOL 2</title>
     <notes>This is a sample event for testing.</notes>
-    <map kind="OCAD" scale="10000" ignore-missing-fonts="false">Marymoor.ocd</map>
+    <map kind="OCAD" scale="10000" ignore-missing-fonts="false">marymoor.ocd</map>
     <all-controls print-scale="7500" description-kind="symbols" />
     <print-area automatic="false" restrict-to-page-size="false" left="-29.26066" top="86.88066" right="233.240646" bottom="-113.690659" page-width="850" page-height="1100" page-margins="25" page-landscape="true" />
     <numbering start="31" disallow-invertible="true" />

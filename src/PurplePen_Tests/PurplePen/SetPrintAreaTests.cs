@@ -288,7 +288,7 @@ namespace PurplePen.Tests
                 new string[4] { TestUtil.GetTestFile("modes\\ocad_print_area\\Course 1.ocd"),
                                          TestUtil.GetTestFile("modes\\ocad_print_area\\Course 2.ocd"),
                                          TestUtil.GetTestFile("modes\\ocad_print_area\\Course 4B.ocd"),
-                                         TestUtil.GetTestFile("modes\\ocad_print_area\\All Controls.ocd") },
+                                         TestUtil.GetTestFile("modes\\ocad_print_area\\All controls.ocd") },
                 new RectangleF[4] { RectangleF.FromLTRB(-5.01F, -20F, 69.99F, 30F),
                                                                                RectangleF.FromLTRB(-51.5F, 0F, 170.06F, 39.8F),
                                                                                RectangleF.FromLTRB(0F, 20F, 177F, 100F),

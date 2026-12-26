@@ -262,7 +262,7 @@ namespace PurplePen.Tests
         [TestMethod]
         public async Task RoundtripSelectedLine2()
         {
-            await RoundtripSelectedLines("selectionmgr\\speciallegs.coursescribe", true);
+            await RoundtripSelectedLines("selectionmgr\\SpecialLegs.coursescribe", true);
         }
 
         [TestMethod]
@@ -485,7 +485,7 @@ namespace PurplePen.Tests
         [TestMethod]
         public async Task SelectLeg2()
         {
-            bool success = await controller.LoadInitialFile(TestUtil.GetTestFile("selectionmgr\\speciallegs.coursescribe"), true);
+            bool success = await controller.LoadInitialFile(TestUtil.GetTestFile("selectionmgr\\SpecialLegs.coursescribe"), true);
             Assert.IsTrue(success);
 
             selectionMgr.SelectCourseView(Designator(1));
