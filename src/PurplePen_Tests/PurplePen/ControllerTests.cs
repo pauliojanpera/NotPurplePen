@@ -36,6 +36,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.IO;
 using System.Diagnostics;
 using System.Globalization;
@@ -94,7 +95,9 @@ namespace PurplePen.Tests
         {
             string fileName = TestUtil.GetTestFile("controller\\missingmap2.ppen");
 
-            ui.expectedMissingMapFile = @"c:\users\Peter\Documents\Orienteering\Goofy.ocd";
+            // Only Windows takes the name of the map in the event for an absolute path. Elsewhere it is below the folder of the event.
+            const string mapFileInEvent = @"c:\users\Peter\Documents\Orienteering\Goofy.ocd";
+            ui.expectedMissingMapFile = OperatingSystem.IsWindows() ? mapFileInEvent : TestUtil.GetTestFile(@"controller\" + mapFileInEvent);
             ui.newMapFile = TestUtil.GetTestFile("controller\\Lake Sammamish.ocd");
             ui.newMapScale = 15000;
             ui.newMapType = MapType.OCAD;
@@ -1846,21 +1849,15 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
         }
 	
 
-        void DumpMapFile(string mapFileName, string outputDump)
-        {
-            using (TextWriter writer = new StreamWriter(outputDump, false, System.Text.Encoding.UTF8)) {
-                PurplePen.MapModel.DebugCode.OcadDump dump = new PurplePen.MapModel.DebugCode.OcadDump(TestUtil.GetTestFileDirectory());
-                dump.DumpFile(mapFileName, writer);
-            }
-        }
-
+        // Check an OCAD file against an expected dump, which has the paths of the test files with backslashes on every platform.
         void CheckDump(string ocadFile, string expectedDumpFile)
         {
-            string directory = Path.GetDirectoryName(ocadFile);
-            string basename = Path.GetFileNameWithoutExtension(ocadFile);
-            string dumpNewFileName = directory + @"\" + basename + @"_newdump.txt";
+            StringWriter writer = new StringWriter();
+            new PurplePen.MapModel.DebugCode.OcadDump(TestUtil.GetTestFileDirectory()).DumpFile(ocadFile, writer);
+            string dump = Regex.Replace(writer.ToString(), @"(?<=\[\[TESTDIR\]\]).*", path => path.Value.Replace('/', '\\'));
 
-            DumpMapFile(ocadFile, dumpNewFileName);
+            string dumpNewFileName = Path.Combine(Path.GetDirectoryName(ocadFile), Path.GetFileNameWithoutExtension(ocadFile) + "_newdump.txt");
+            File.WriteAllText(dumpNewFileName, dump, Encoding.UTF8);
             TextFileTestUtil.CompareTextFileBaseline(dumpNewFileName, expectedDumpFile);
             File.Delete(dumpNewFileName);
         }
@@ -1985,6 +1982,11 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             File.Delete(outputFile);
         }
 
+        // The OCAD file of the course "A&B/C&D\E?F" of create_ocad5.ppen with the prefix "MyEvent/Coolthing". Windows allows none
+        // of the characters /, \ and ? in a file name. The other platforms allow all of them but the slash.
+        private static readonly string ocadFileOfInvalidName = Path.Combine(TestUtil.GetTestFile("controller\\ocad_create5"),
+            OperatingSystem.IsWindows() ? "MyEvent_Coolthing-A&B_C&D_E_F.ocd" : @"MyEvent_Coolthing-A&B_C&D\E?F.ocd");
+
         // Test invalid paths and prefix
         [TestMethod]
         public async Task OcadCreation5()
@@ -2002,7 +2004,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             Directory.CreateDirectory(settings.outputDirectory);
 
             await CreateOcadFiles(TestUtil.GetTestFile("controller\\create_ocad5.ppen"), settings, new CourseAppearance(),
-                new string[1] { TestUtil.GetTestFile("controller\\ocad_create5\\MyEvent_Coolthing-A&B_C&D_E_F.ocd") },
+                new string[1] { ocadFileOfInvalidName },
                 new string[1] { TestUtil.GetTestFile("controller\\ocad_create5\\MyEvent_Coolthing_A&B_C&D_E_F_expected.txt") });
         }
 
@@ -2258,7 +2260,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
 
             List<string> result = ui.MakeOcadCreation(settings).OverwrittenFiles();
             CollectionAssert.AreEquivalent(new string[] {
-                        TestUtil.GetTestFile("controller\\ocad_create5\\MyEvent_Coolthing-A&B_C&D_E_F.ocd"),
+                        ocadFileOfInvalidName,
                         TestUtil.GetTestFile("controller\\ocad_create5\\MyEvent_Coolthing-Course 5.ocd")
                     }, result);
         }

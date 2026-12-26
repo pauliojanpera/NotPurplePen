@@ -62,6 +62,14 @@ namespace TestingUtils.Tests
         }
 
         [TestMethod]
+        public void GetPlatformPath()
+        {
+            Assert.AreEqual(OperatingSystem.IsWindows() ? @"c:\maps\a.ocd" : "/c/maps/a.ocd", TestUtil.GetPlatformPath(@"c:\maps\a.ocd"));
+            Assert.AreEqual(OperatingSystem.IsWindows() ? @"..\maps\a.ocd" : "../maps/a.ocd", TestUtil.GetPlatformPath(@"..\maps\a.ocd"));
+            Assert.AreEqual("a.ocd", TestUtil.GetPlatformPath("a.ocd"));
+        }
+
+        [TestMethod]
         public void AssertEqualText()
         {
             TestUtil.AssertEqualText("one\r\ntwo\r\n", "one\ntwo\n");

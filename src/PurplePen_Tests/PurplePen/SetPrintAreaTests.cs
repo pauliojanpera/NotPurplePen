@@ -227,25 +227,6 @@ namespace PurplePen.Tests
             TestUtil.AssertEqualRect(expectedPrintArea, autoPrintArea, 0.1, "print rectangle");
         }
 
-        void DumpMapFile(string mapFileName, string outputDump)
-        {
-            using (TextWriter writer = new StreamWriter(outputDump, false, System.Text.Encoding.UTF8)) {
-                PurplePen.MapModel.DebugCode.OcadDump dump = new PurplePen.MapModel.DebugCode.OcadDump(TestUtil.GetTestFileDirectory());
-                dump.DumpFile(mapFileName, writer);
-            }
-        }
-
-        void CheckDump(string ocadFile, string expectedDumpFile)
-        {
-            string directory = Path.GetDirectoryName(ocadFile);
-            string basename = Path.GetFileNameWithoutExtension(ocadFile);
-            string dumpNewFileName = directory + @"\" + basename + @"_newdump.txt";
-
-            DumpMapFile(ocadFile, dumpNewFileName);
-            TextFileTestUtil.CompareTextFileBaseline(dumpNewFileName, expectedDumpFile);
-            File.Delete(dumpNewFileName);
-        }
-
         // Create some courses, write them, and check against a dump.
         void CreateOcadFiles(OcadCreationSettings settings, string[] expectedOcadFiles, params RectangleF[] expectedPrintRectangles)
         {

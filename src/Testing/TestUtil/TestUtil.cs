@@ -93,6 +93,16 @@ namespace TestingUtils
             return Path.GetFullPath(Path.Combine(GetTestFileDirectory(), basename.Replace('\\', Path.DirectorySeparatorChar)));
         }
 
+        // Returns windowsPath, a path of Windows, as a path of this platform. On Windows it is windowsPath itself. Elsewhere
+        // slashes separate the directories, and a drive is a directory of the root: c:\maps\a.ocd is /c/maps/a.ocd.
+        public static string GetPlatformPath(string windowsPath)
+        {
+            if (OperatingSystem.IsWindows())
+                return windowsPath;
+
+            return Regex.Replace(windowsPath, "^([A-Za-z]):", "/$1").Replace('\\', '/');
+        }
+
         // Returns the absolute path obtained by combining the Tools directory with toolName;
         // the returned executable or file is not required to exist.
         public static string GetToolFullPath(string toolName)

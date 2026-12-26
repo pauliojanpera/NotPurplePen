@@ -451,7 +451,7 @@ namespace PurplePen.Tests
             e.title = "Hello";
             e.notes = "These are my notes";
             e.mapType = MapType.OCAD;
-            e.mapFileName = "C:\\hello.ocad";
+            e.mapFileName = TestUtil.GetPlatformPath(@"C:\hello.ocad");
             e.mapScale = 14000;
             e.allControlsPrintScale = 10000;
             e.allControlsDescKind = DescriptionKind.SymbolsAndText;
