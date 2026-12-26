@@ -84,7 +84,7 @@ namespace Map_Svg.Tests
                 lines.Add("</style>");
             }
             lines.AddRange(new string[] {
-                "<metadata>", "<npp:document version=\"7\">", "<npp:map n=\"1\" label=\"map\" views=\"page\"/>", "</npp:document>", "</metadata>",
+                "<metadata>", "<npp:document version=\"8\">", "<npp:map n=\"1\" label=\"map\" views=\"page\"/>", "</npp:document>", "</metadata>",
                 InkscapePageOf100By50[0], InkscapePageOf100By50[1], InkscapePageOf100By50[2],
                 "<defs>"
             });
@@ -118,7 +118,7 @@ namespace Map_Svg.Tests
                 lines.Add("</style>");
             }
             lines.AddRange(new string[] {
-                "<metadata>", "<npp:document version=\"7\">", "<npp:map n=\"1\" label=\"map\" views=\"page\"/>", "</npp:document>", "</metadata>",
+                "<metadata>", "<npp:document version=\"8\">", "<npp:map n=\"1\" label=\"map\" views=\"page\"/>", "</npp:document>", "</metadata>",
                 InkscapePageOf100By50[0], InkscapePageOf100By50[1], InkscapePageOf100By50[2],
                 "<defs>", "<clipPath id=\"" + clipId + "\">", "<path d=\"M0 0h100000v50000H0z\"/>", "</clipPath>"
             });
@@ -159,7 +159,7 @@ namespace Map_Svg.Tests
             string expected = string.Join("\n", new string[] {
                 RootOf100By50,
                 "<metadata>",
-                "<npp:document version=\"7\">",
+                "<npp:document version=\"8\">",
                 "<npp:map n=\"1\" label=\"map\" views=\"page\"/>",
                 "</npp:document>",
                 "</metadata>",
@@ -872,7 +872,7 @@ namespace Map_Svg.Tests
             });
             string expected = string.Join("\n", new string[] {
                 RootOf100By50,
-                "<metadata>", "<npp:document version=\"7\">", "<npp:map n=\"1\" label=\"map\" views=\"page\"/>", "</npp:document>", "</metadata>",
+                "<metadata>", "<npp:document version=\"8\">", "<npp:map n=\"1\" label=\"map\" views=\"page\"/>", "</npp:document>", "</metadata>",
                 InkscapePageOf100By50[0], InkscapePageOf100By50[1], InkscapePageOf100By50[2],
                 "<defs>",
                 TestCmykProfile.Declaration,

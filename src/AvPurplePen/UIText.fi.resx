@@ -3837,6 +3837,12 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="DepthReductionMethodsDialog_arraySizeLabel_Text" xml:space="preserve">
     <value>Koko (pikseliä):</value>
   </data>
+  <data name="DepthReductionMethodsDialog_errorDiffusion" xml:space="preserve">
+    <value>Mallipohjainen virheenhajotus</value>
+  </data>
+  <data name="DepthReductionMethodsDialog_errorDiffusionDescription" xml:space="preserve">
+    <value>Pisteet tehdään väriaineen leviämisen mukaan, joten ohuet viivat ja sävyt ovat paperilla oikein:</value>
+  </data>
   <data name="DepthReductionMethodsDialog_nameLabel_Text" xml:space="preserve">
     <value>Menetelmän nimi:</value>
   </data>

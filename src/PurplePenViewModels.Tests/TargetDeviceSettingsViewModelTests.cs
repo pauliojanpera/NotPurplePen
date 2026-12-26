@@ -153,6 +153,19 @@ namespace PurplePenViewModels.Tests
             Assert.That(item.ToProfile(), Is.EqualTo(kirjuri));
         }
 
+        /// <summary>The user edits the edges of a measured spread, and the blur and the closing of the gaps in the file stay as they are.</summary>
+        [Test]
+        public void EditedSpreadKeepsItsBlurAndItsGaps()
+        {
+            DeviceProfile MakeProfile(float across) => new DeviceProfile("Kirjuri", 600, 600, new[] { Colorant.Black },
+                new DevicePaper("Paper", new Dictionary<Colorant, ColorantSpread> { { Colorant.Black, new ColorantSpread(across, 4, 21, new GapClosing(30, 300, 400)) } }));
+            DeviceProfiles.Write(MakeProfile(6), "Kirjuri.json");
+            TargetDeviceSettingsViewModel section = CreateSection();
+            section.SelectedDevice!.Spreads.Single().Across = 9;
+            section.WriteTo(UserSettings.Current);
+            Assert.That(DeviceProfiles.Find("Kirjuri.json"), Is.EqualTo(MakeProfile(9)));
+        }
+
         /// <summary>A device that the user removes gives its place to the one before it. OK deletes its file.</summary>
         [Test]
         public void RemovedDeviceLosesItsFile()

@@ -36,7 +36,7 @@ namespace PurplePen.ViewModels
         private async Task EditMethods()
         {
             Recipe edited = Recipe;
-            DepthReductionMethodsDialogViewModel dialog = new DepthReductionMethodsDialogViewModel(edited.DepthReductionMethods);
+            DepthReductionMethodsDialogViewModel dialog = new DepthReductionMethodsDialogViewModel(edited.DepthReductionMethods, DeviceProfiles.Find(edited.RouteSettings.TargetDevice));
             if (await Services.DialogService.ShowDialogAsync(dialog))
                 Choose(edited with { DepthReductionMethods = dialog.Methods });
         }
@@ -51,13 +51,13 @@ namespace PurplePen.ViewModels
 
             foreach (InkUse use in InkUses.All) {
                 if (methods.GetMethodOfUse(use) is DepthReductionMethod method)
-                    yield return RecipeNames.Of("methodOf", NameOf(use), method.Name);
+                    yield return RecipeNames.Of("methodOf", NameOf(use), DepthReductionMethodRow.NameOf(method));
             }
             foreach ((IofColorUse use, DepthReductionMethod method) in methods.MethodsOfIofColors)
-                yield return RecipeNames.Of("methodOf", RecipeNames.Of("useOfIofColor", NameOf(use.Use), MapColorAnswerOption.NameOf(use.IofColor)), method.Name);
+                yield return RecipeNames.Of("methodOf", RecipeNames.Of("useOfIofColor", NameOf(use.Use), MapColorAnswerOption.NameOf(use.IofColor)), DepthReductionMethodRow.NameOf(method));
             foreach (Colorant colorant in Colorant.ProcessColorants) {
                 if (methods.GetMethodOfProcessColorant(colorant) is DepthReductionMethod method)
-                    yield return RecipeNames.Of("methodOf", TextReference.Literal(colorant.Name), method.Name);
+                    yield return RecipeNames.Of("methodOf", TextReference.Literal(colorant.Name), DepthReductionMethodRow.NameOf(method));
             }
         }
 

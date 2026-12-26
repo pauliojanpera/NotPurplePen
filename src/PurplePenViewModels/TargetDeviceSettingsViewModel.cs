@@ -25,6 +25,8 @@ namespace PurplePen.ViewModels
     /// </summary>
     public partial class ColorantSpreadItem : ObservableObject
     {
+        private ColorantSpread given;
+
         /// <summary>
         /// Creates the spread of a colorant.
         /// </summary>
@@ -53,11 +55,15 @@ namespace PurplePen.ViewModels
         [ObservableProperty]
         private decimal? down;
 
-        /// <summary>The spread. An empty field is 0.</summary>
+        /// <summary>The spread. An empty field is 0. The user edits the edges, and the rest stays as it was given.</summary>
         public ColorantSpread Spread
         {
-            get => new ColorantSpread((float)(Across ?? 0), (float)(Down ?? 0));
-            set => (Across, Down) = ((decimal)value.Across, (decimal)value.Down);
+            get => given with { Across = (float)(Across ?? 0), Down = (float)(Down ?? 0) };
+            set
+            {
+                given = value;
+                (Across, Down) = ((decimal)value.Across, (decimal)value.Down);
+            }
         }
     }
 

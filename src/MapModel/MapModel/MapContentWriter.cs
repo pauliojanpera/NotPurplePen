@@ -360,20 +360,24 @@ namespace PurplePen.MapModel
         // Write the record of a depth reduction method (npp:depth-reduction-method): the use of the ink whose method it is,
         // its name and its kind, which is the name of its class without Method, and the fields of its kind. A threshold
         // method is an AM screen with its frequency, angle and spot function, or an array of thresholds with its size, whose
-        // thresholds, row by row, are base64 text in npp:embedded-data.
+        // thresholds, row by row, are base64 text in npp:embedded-data. The model-based error diffusion has no fields.
         // method: the method.
         // use: the use, or None for the method of a colorant and the method that an ink carries.
         private void WriteDepthReductionMethod(DepthReductionMethod method, InkUse use = InkUse.None)
         {
             ThresholdMethod thresholdMethod = method as ThresholdMethod;
-            if (thresholdMethod == null)
-                throw new NotSupportedException("The records keep threshold methods only, not " + method.GetType().Name + ".");
+            if (thresholdMethod == null && method is not ModelBasedErrorDiffusion)
+                throw new NotSupportedException("The records do not keep a " + method.GetType().Name + ".");
 
             Begin("depth-reduction-method");
             if (use != InkUse.None)
                 Attribute("use", Name(use));
             Attribute("name", method.Name);
-            Attribute("kind", "threshold");
+            Attribute("kind", (thresholdMethod != null) ? "threshold" : "model-based-error-diffusion");
+            if (thresholdMethod == null) {
+                EndEmpty();
+                return;
+            }
             if (thresholdMethod.IsAmScreen) {
                 Attribute("is-am-screen", Flag(true));
                 Attribute("frequency", Number(thresholdMethod.Frequency));

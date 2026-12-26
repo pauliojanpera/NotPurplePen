@@ -119,6 +119,31 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
+        /// The dialog of the methods tells the printer for whose paper the model-based error diffusion makes the dots: the generic one until the user
+        /// chooses the target device of the recipe. The step names the method that the user gives to the lines, and the map view has it.
+        /// </summary>
+        [Test]
+        public async Task ErrorDiffusionIsForThePrinterOfTheRecipe()
+        {
+            Edit(Recipe.ScreenedLaserPrintingId);
+            await AnswerMethodsDialogAsync(dialog => {
+                Assert.That(dialog.Printer, Is.EqualTo(new TextReference("MainFrame_genericPrinter", "Generic Laser Printer", "Plain Paper")));
+                return false;
+            });
+
+            TargetDeviceTabViewModel choice = Panel.DestinationTab.TargetDevice;
+            choice.Device = choice.Devices.Single(device => device.Name == "Brother MFC-L9550CDW");
+            await AnswerMethodsDialogAsync(dialog => {
+                Assert.That(dialog.Printer, Is.EqualTo(new TextReference("MainFrame_measuredPrinter", "Brother MFC-L9550CDW", "MultiCopy 100 g/m²")));
+                dialog.Rows[1].IsErrorDiffusion = true;
+                return true;
+            });
+            Assert.That(Panel.DepthReductionStep.Methods.Select(text => text.ToString()), Is.EqualTo(new[] { "Recipe_methodOf(DepthReductionMethodsDialog_Lines, DepthReductionMethodsDialog_errorDiffusion)" }));
+            DepthReductionMethods methods = new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> { { InkUse.Lines, ModelBasedErrorDiffusion.Instance } }, null);
+            Assert.That(Shown.Drawing.Presentation, Is.EqualTo(MapPresentation.ScreenedLaserPrinting with { DepthReductionMethods = methods }));
+        }
+
+        /// <summary>
         /// The dialog of the depth reduction methods opens with the methods of the recipe when NotPurplePen makes the dots. OK gives the
         /// methods to the recipe, which the map view shows at once, and Cancel changes nothing. The step does not concern a recipe whose dots
         /// the device makes, and the recipe keeps its methods meanwhile.

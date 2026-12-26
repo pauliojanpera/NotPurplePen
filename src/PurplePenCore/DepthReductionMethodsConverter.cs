@@ -11,10 +11,14 @@ namespace PurplePen
     // How the user settings keep depth reduction methods: an object with the methods of the uses and those of the process colorants,
     // each by the name of the use or the colorant, and a list of those of the uses of IOF colors. An IOF color is the percentages of
     // its base colors by their names, and white has none. An AM screen is its frequency, its angle and its spot function, and an
-    // array of thresholds its size and its thresholds, row by row. A method that cannot be read makes the whole object unreadable.
+    // array of thresholds its size and its thresholds, row by row. The model-based error diffusion is its kind. A method that cannot
+    // be read makes the whole object unreadable.
     internal sealed class DepthReductionMethodsConverter : JsonConverter<DepthReductionMethods>
     {
-        private sealed record Method(string Name, float? Frequency, float? Angle, SpotFunction? SpotFunction, int? TileWidth, int? TileHeight, byte[] Thresholds);
+        // The kinds of the methods without parameters.
+        private enum MethodKind { ModelBasedErrorDiffusion }
+
+        private sealed record Method(string Name, MethodKind? Kind, float? Frequency, float? Angle, SpotFunction? SpotFunction, int? TileWidth, int? TileHeight, byte[] Thresholds);
 
         private readonly record struct MethodOfIofColor(Dictionary<string, int> IofColor, InkUse Use, Method Method);
 
@@ -62,6 +66,8 @@ namespace PurplePen
         {
             if (method == null)
                 throw new ArgumentNullException(nameof(method));
+            if (method.Kind == MethodKind.ModelBasedErrorDiffusion)
+                return ModelBasedErrorDiffusion.Instance;
             if (method.Thresholds != null)
                 return new ThresholdMethod(method.Name, method.TileWidth ?? 0, method.TileHeight ?? 0, method.Thresholds);
             return ThresholdMethod.AmScreen(method.Name, method.Frequency ?? 0, method.Angle ?? 0, method.SpotFunction ?? SpotFunction.Euclidean);
@@ -69,11 +75,13 @@ namespace PurplePen
 
         private static Method Describe(DepthReductionMethod method)
         {
+            if (method is ModelBasedErrorDiffusion)
+                return new Method(null, MethodKind.ModelBasedErrorDiffusion, null, null, null, null, null, null);
             if (method is not ThresholdMethod thresholdMethod)
-                throw new NotSupportedException("The user settings keep threshold methods only, not " + method.GetType().Name + ".");
+                throw new NotSupportedException("The user settings do not keep a " + method.GetType().Name + ".");
             if (thresholdMethod.IsAmScreen)
-                return new Method(method.Name, thresholdMethod.Frequency, thresholdMethod.Angle, thresholdMethod.SpotFunction, null, null, null);
-            return new Method(method.Name, null, null, null, thresholdMethod.TileWidth, thresholdMethod.TileHeight, thresholdMethod.GetThresholds());
+                return new Method(method.Name, null, thresholdMethod.Frequency, thresholdMethod.Angle, thresholdMethod.SpotFunction, null, null, null);
+            return new Method(method.Name, null, null, null, null, thresholdMethod.TileWidth, thresholdMethod.TileHeight, thresholdMethod.GetThresholds());
         }
     }
 }

@@ -49,6 +49,23 @@ namespace PurplePenViewModels.Tests
             Assert.That(text["ProcessColorants"]!.AsObject().Select(pair => pair.Key), Is.EqualTo(new[] { "Black" }));
         }
 
+        /// <summary>The model-based error diffusion is the same after it is read, for each use, for each use of each IOF color of the maps, and for each process colorant.</summary>
+        [Test]
+        public void ErrorDiffusionSurvivesItsTextForEverything()
+        {
+            DepthReductionMethods methods = new DepthReductionMethods(
+                InkUses.All.ToDictionary(use => use, use => (DepthReductionMethod)ModelBasedErrorDiffusion.Instance),
+                Colorant.ProcessColorants.ToDictionary(colorant => colorant, colorant => (DepthReductionMethod)ModelBasedErrorDiffusion.Instance),
+                IofColor.StandardColors.SelectMany(iofColor => InkUses.All, (iofColor, use) => new IofColorUse(iofColor, use)).ToDictionary(use => use, use => (DepthReductionMethod)ModelBasedErrorDiffusion.Instance));
+
+            JsonNode text = JsonSerializer.SerializeToNode(methods, options)!;
+            DepthReductionMethods read = JsonSerializer.Deserialize<DepthReductionMethods>(text.ToJsonString(), options)!;
+            Assert.That(read, Is.EqualTo(methods));
+            Assert.That(InkUses.All.Select(read.GetMethodOfUse).Concat(Colorant.ProcessColorants.Select(read.GetMethodOfProcessColorant)).Concat(read.MethodsOfIofColors.Values), Is.All.SameAs(ModelBasedErrorDiffusion.Instance));
+            Assert.That(read.MethodsOfIofColors, Has.Count.EqualTo(3 * IofColor.StandardColors.Count));
+            Assert.That(text["Uses"]!["lines"]!.ToJsonString(), Is.EqualTo("""{"Kind":"model-based-error-diffusion"}"""));
+        }
+
         /// <summary>No methods are an empty object.</summary>
         [Test]
         public void NoMethodsAreAnEmptyObject()
@@ -73,6 +90,7 @@ namespace PurplePenViewModels.Tests
         [TestCase("""{"Uses":{"lines":{"Name":"A","Angle":0}}}""")]
         [TestCase("""{"Uses":{"lines":{"Name":"A","Frequency":-5,"Angle":0}}}""")]
         [TestCase("""{"Uses":{"lines":{"Name":"A","Frequency":100,"SpotFunction":"star"}}}""")]
+        [TestCase("""{"Uses":{"lines":{"Name":"A","Kind":"stars"}}}""")]
         [TestCase("""{"Uses":{"lines":{"Name":"A","TileWidth":2,"TileHeight":2,"Thresholds":"AQID"}}}""")]
         [TestCase("""{"Uses":{"lines":{"Name":"A","TileWidth":3,"TileHeight":1,"Thresholds":"AQAD"}}}""")]
         public void WrongMethodsCannotBeRead(string text)

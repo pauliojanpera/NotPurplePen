@@ -16,7 +16,8 @@ namespace PurplePen
     // (CompositeDepthReduction), which reduces each result pixel once with the methods of the topmost use of an ink in it.
     // A use has the method that the presentation gives to it, or to the IOF color that the palette color is
     // (MapDisplay.DepthReductionMethodSource), and otherwise its colorants have the default: the methods that the presentation
-    // gives to the process colorants, or the default screens (DepthReductionMethod.OfProcessColorant).
+    // gives to the process colorants, or the default screens (DepthReductionMethod.OfProcessColorant). The model-based error
+    // diffusion makes its dots for the spread of the colorants on the paper of the device.
     public sealed class FourColorRoute
     {
         // The subsamples to an inch, across and down: squares of 1/2400 in. A resolution of the device that does not divide
@@ -25,7 +26,7 @@ namespace PurplePen
 
         // The size of a tile of the page, in subsamples. The route draws the page in tiles that lie at the same places of the
         // page whatever part of it is reduced. A drawing cuts the lines at its border, which moves their edges, so only the
-        // same tiles give the same bits.
+        // same tiles give the same bits. A tile is a block of the model-based error diffusion too.
         private const int TileWidth = 2048, TileHeight = 512;
 
         // The most subsamples of a band of a coarse input.
@@ -36,6 +37,8 @@ namespace PurplePen
         private readonly Matrix mapToPixels;
         private readonly Func<PaletteColorUse, DepthReductionMethod[]> getMethodsOfUse;
         private readonly DepthReductionMethod[] methodsWithoutPaletteColor;
+        private readonly SubsampleGrid gridOfDevice;        // Of the bits that the device gets.
+        private readonly BlocksOfPage tiles;
 
         // Make the route of a page.
         // mapDisplay: the map display, which the route draws as it is now, at full intensity, with the depth reduction methods
@@ -51,6 +54,8 @@ namespace PurplePen
             this.mapDisplay.HiddenColorants = Colorant.ProcessColorants.Except(device.Colorants).Union(mapDisplay.HiddenColorants).ToList();
 
             mapToPixels = CreateMapToPixels(device, page, scaleRatio, turned);
+            gridOfDevice = new SubsampleGrid(GetSubsamplesOfPixel(device.SamplesPerInchAcross), GetSubsamplesOfPixel(device.SamplesPerInchDown));
+            tiles = new BlocksOfPage(new Size(TileWidth / gridOfDevice.SubsamplesAcross, TileHeight / gridOfDevice.SubsamplesDown));
 
             IDepthReductionMethodSource methods = this.mapDisplay.DepthReductionMethodSource;
             Func<Colorant, DepthReductionMethod> defaultOfColorant = colorant => methods.GetMethodOfProcessColorant(colorant) ?? DepthReductionMethod.OfProcessColorant(colorant);
@@ -103,18 +108,11 @@ namespace PurplePen
         // throwOnCancel: called now and then to throw if the reduction is to stop, or null.
         public void Reduce(Rectangle pixels, Action<Rectangle, byte[][][]> receiveBand, Action throwOnCancel = null)
         {
-            SubsampleGrid grid = new SubsampleGrid(GetSubsamplesOfPixel(device.SamplesPerInchAcross), GetSubsamplesOfPixel(device.SamplesPerInchDown));
-            Size tile = new Size(TileWidth / grid.SubsamplesAcross, TileHeight / grid.SubsamplesDown);
-            Reduce(pixels, grid, tile.Height, band => {
-                List<Rectangle> tiles = new List<Rectangle>();
-                for (int left = FloorToMultiple(band.Left, tile.Width); left < band.Right; left += tile.Width)
-                    tiles.Add(new Rectangle(new Point(left, FloorToMultiple(band.Top, tile.Height)), tile));
-                return tiles;
-            }, receiveBand, throwOnCancel);
+            Reduce(pixels, gridOfDevice, tiles.Size.Height, tiles.FindTouched, receiveBand, throwOnCancel);
         }
 
         // Reduce result pixels with a coarse input, for a view that shows them too small to be told apart: each of its
-        // subsamples covers one or more result pixels whole. The bits have the thresholds of the device, and the edges of the
+        // subsamples covers one or more result pixels whole. The bits have the tones that the device gets, and the edges of the
         // drawing are as coarse as the subsamples.
         // pixels, receiveBand, throwOnCancel: as in the reduction to the bits that the device gets.
         // subsamplesOfPixel: the subsamples of the input to a result pixel, which the time of the drawing follows. The input has
@@ -136,10 +134,10 @@ namespace PurplePen
         private void Reduce(Rectangle pixels, SubsampleGrid grid, int bandHeight, Func<Rectangle, List<Rectangle>> getPieces, Action<Rectangle, byte[][][]> receiveBand,
                             Action throwOnCancel)
         {
-            CompositeDepthReduction reduction = new CompositeDepthReduction(pixels.Location, pixels.Width, grid, getMethodsOfUse, methodsWithoutPaletteColor);
+            CompositeDepthReduction reduction = new CompositeDepthReduction(pixels.Location, pixels.Width, grid, getMethodsOfUse, methodsWithoutPaletteColor, device.Diffusions, tiles);
             while (reduction.NextRow < pixels.Bottom) {
                 int top = reduction.NextRow;
-                Rectangle band = Rectangle.FromLTRB(pixels.Left, top, pixels.Right, Math.Min(pixels.Bottom, FloorToMultiple(top, bandHeight) + bandHeight));
+                Rectangle band = Rectangle.FromLTRB(pixels.Left, top, pixels.Right, Math.Min(pixels.Bottom, BlocksOfPage.FloorToMultiple(top, bandHeight) + bandHeight));
                 List<DrawnPiece> pieces = new List<DrawnPiece>();
                 byte[][][] bits;
                 try {
@@ -194,12 +192,6 @@ namespace PurplePen
         private static int GetSubsamplesOfPixel(int samplesPerInch)
         {
             return Math.Max(1, (int)Math.Round((double)SubsamplesPerInch / samplesPerInch));
-        }
-
-        // The largest multiple of a size that is not more than a place, which can be negative.
-        private static int FloorToMultiple(int place, int size)
-        {
-            return (int)Math.Floor((double)place / size) * size;
         }
 
         // A piece of the input of the reduction, whose drawing gives its colorant separations. It copies them into arrays that

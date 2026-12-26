@@ -3,8 +3,9 @@
 
     The dialog of the depth reduction methods. The list shows the points, the lines and the areas, each with the IOF colors
     that have a method of their own below it, and the process colorants C, M, Y and K. The panel beside it gives the method of
-    the selected row: none, an AM screen, or an array of thresholds read from a gray image. For an IOF color, it gives the
-    color too. The DataContext is a DepthReductionMethodsDialogViewModel.
+    the selected row: none, an AM screen, an array of thresholds read from a gray image, or the model-based error diffusion,
+    with the printer and the paper for which it makes the dots. For an IOF color, it gives the color too. The DataContext is a
+    DepthReductionMethodsDialogViewModel.
 
     OK and Cancel close the window, returning true or false to the caller via Window.Close(result).
 -->
@@ -16,13 +17,13 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        d:DesignWidth="760" d:DesignHeight="480"
+        d:DesignWidth="800" d:DesignHeight="600"
         x:Class="AvPurplePen.Views.DepthReductionMethodsDialog"
         Classes="dialog"
         x:DataType="vm:DepthReductionMethodsDialogViewModel"
         Title="{resx:Localize DepthReductionMethodsDialog_Text}"
         Icon="/Assets/transparent.ico"
-        Width="760" Height="480"
+        Width="800" Height="600"
         MinWidth="560" MinHeight="360"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False">
@@ -100,7 +101,10 @@
                                        Classes.iofColor="{Binding IsIofColor}"
                                        Text="{Binding Title, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
                                        TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Grid.Column="1" Text="{Binding MethodSummary}" TextTrimming="CharacterEllipsis" Margin="12,0,0,0"/>
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding MethodSummary, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                       TextTrimming="CharacterEllipsis"
+                                       Margin="12,0,0,0"/>
                         </Grid>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
@@ -181,11 +185,24 @@
                         <TextBlock Text="{Binding SelectedRow.ThresholdArraySizeText}" VerticalAlignment="Center"/>
                     </StackPanel>
 
-                    <StackPanel Spacing="4" Margin="0,8,0,0">
+                    <RadioButton x:Name="errorDiffusionRadioButton"
+                                 GroupName="Method"
+                                 Content="{resx:Localize DepthReductionMethodsDialog_errorDiffusion}"
+                                 IsChecked="{Binding SelectedRow.IsErrorDiffusion, Mode=TwoWay}"/>
+                    <StackPanel Spacing="4" Margin="24,0,0,0">
+                        <TextBlock Text="{resx:Localize DepthReductionMethodsDialog_errorDiffusionDescription}"
+                                   TextWrapping="Wrap"
+                                   Opacity="0.7"/>
+                        <TextBlock x:Name="printerTextBlock"
+                                   Text="{Binding Printer, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+
+                    <StackPanel Spacing="4" Margin="0,8,0,0" IsEnabled="{Binding SelectedRow.CanHaveName}">
                         <TextBlock Text="{resx:Localize DepthReductionMethodsDialog_nameLabel_Text}"/>
                         <TextBox x:Name="methodNameTextBox"
                                  Text="{Binding SelectedRow.MethodName, Mode=TwoWay}"
-                                 Watermark="{Binding SelectedRow.MethodSummary}"/>
+                                 Watermark="{Binding SelectedRow.MethodSummary, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
                     </StackPanel>
                 </StackPanel>
             </ScrollViewer>
