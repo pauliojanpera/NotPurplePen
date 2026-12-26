@@ -352,6 +352,7 @@ namespace PurplePenViewModels.Tests
             MapPresentation inNumbers = (route == "separated-tiff-file") ? withMethodOfBrownLines : MapPresentation.ProcessTones, inIofColors = inNumbers with { MapColors = PresentationMapColors.IofColors };
             PrintAndExportRequest request = CreateRequest(printRoute, inIofColors);
             request.CanOverwriteFiles = true;
+            request.RouteSettings = new RouteSettings { TargetDevice = DeviceProfiles.BrotherMfcL9550CdwId };
             KeyValuePair<PaletteColorKey, MapColorAnswer>[] answers = controller.GetMapColorsToIdentify().Select(color => KeyValuePair.Create(color.Key, color.Suggestion?.Answer ?? MapColorAnswer.OwnColor)).ToArray();
             Assert.That(answers, Has.Length.GreaterThan(3));
 
@@ -362,8 +363,11 @@ namespace PurplePenViewModels.Tests
                 Assert.That((await runner.RunAsync(request)).Error?.Message, Is.EqualTo(message));
                 Assert.That(printing.Jobs, Is.Empty);
                 Assert.That(openEvent.ListWrittenFiles(), Is.Empty);
-                foreach (MapPresentation presentation in new[] { inNumbers, inIofColors with { HasBaseMap = false } })
-                    Assert.That(DescribeFindings(CreateRequest(printRoute, presentation)), Is.Empty);
+                foreach (MapPresentation presentation in new[] { inNumbers, inIofColors with { HasBaseMap = false } }) {
+                    PrintAndExportRequest withoutAnswers = CreateRequest(printRoute, presentation);
+                    withoutAnswers.RouteSettings = request.RouteSettings;
+                    Assert.That(DescribeFindings(withoutAnswers), Is.Empty);
+                }
             }
 
             controller.SetMapColorIdentification(new MapColorIdentification(answers));
@@ -382,12 +386,15 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>
         /// A TIFF that the print queue does not take is a note, with the course of the first one that is too large. A target device whose samples
-        /// the queue does not take is a note about all of them. The export writes the TIFF. A device that there is not is an obstacle.
+        /// the queue does not take, as the default device, is a note about all of them. The export writes the TIFF. A device that there is not is
+        /// an obstacle.
         /// </summary>
         [Test]
         public async Task TiffThatThePrintQueueDoesNotTakeIsANote()
         {
             PrintAndExportRequest request = CreateRequest(PrintContent.Courses, PrintFormat.SeparatedTiff);
+            Assert.That(DescribeFindings(request), Is.EqualTo(new[] { "note: " + string.Format(MiscText.TiffHasOtherResolution, "Generic Laser Printer", 600, 600, 1200, 600) }));
+            request.RouteSettings = new RouteSettings { TargetDevice = DeviceProfiles.BrotherMfcL9550CdwId };
             Assert.That(DescribeFindings(request), Is.Empty);
 
             request.Courses = CourseSelection.Of(controller.GetEventDB(), new[] { openEvent.FindCourse("Course 1"), openEvent.FindCourse("Course 2") });

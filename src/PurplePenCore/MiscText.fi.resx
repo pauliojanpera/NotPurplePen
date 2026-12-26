@@ -264,6 +264,12 @@ Haluatko ladata ja asentaa viimeisimmän version?</value>
   <data name="NewDevice" xml:space="preserve">
     <value>Uusi laite</value>
   </data>
+  <data name="GenericLaserPrinter" xml:space="preserve">
+    <value>Tavallinen lasertulostin</value>
+  </data>
+  <data name="PlainPaper" xml:space="preserve">
+    <value>Tavallinen paperi</value>
+  </data>
   <data name="HelpFileNotFound" xml:space="preserve">
     <value>Ohjetiedostoa '{0}' ei voida avata.</value>
   </data>

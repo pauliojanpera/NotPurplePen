@@ -34,7 +34,7 @@ namespace PurplePenViewModels.Tests
         private DeviceProfile ShownDevice => Shown.Drawing.ScreenedView!.TargetDevice;
 
         /// <summary>
-        /// The depth-reduced TIFF has the devices below it while it is selected: the default device first, and then those of the user by name.
+        /// The depth-reduced TIFF has the devices below it while it is selected: those of the application, and then those of the user by name.
         /// The step names a device that is not the default one, and the map view shows its dots. The recipe keeps its device while the printer
         /// makes the dots. The preset recipe asks its destination, so the device is an answer, which it suggests at the next run.
         /// </summary>
@@ -47,7 +47,7 @@ namespace PurplePenViewModels.Tests
             PrintAndExportOption tiff = Destination("file:separated-tiff");
             Assert.That(Destinations.Where(option => option.Details != null), Is.EqualTo(new[] { tiff }));
             Assert.That((tiff.Details, tiff.HasShownDetails, Choice.HasChoices, SelectedDevice), Is.EqualTo(((ViewModelBase?)Choice, true, true, DeviceProfile.Default.Name)));
-            Assert.That(DeviceNames, Is.EqualTo(new[] { DeviceProfile.Default.Name, "Kirjuri", "Office" }));
+            Assert.That(DeviceNames, Is.EqualTo(new[] { DeviceProfile.Default.Name, "Brother MFC-L9550CDW", "Kirjuri", "Office" }));
             Assert.That(DestinationStep.Summary, Is.EqualTo(new[] { tiff.Name }));
 
             SelectDevice("Kirjuri");
@@ -69,12 +69,12 @@ namespace PurplePenViewModels.Tests
         public async Task StepHasTheDeviceThatTheUserAddsInTheSettingsWindow()
         {
             Edit(Recipe.ScreenedLaserPrintingId);
-            Assert.That(DeviceNames, Is.EqualTo(new[] { DeviceProfile.Default.Name }));
+            Assert.That(DeviceNames, Is.EqualTo(new[] { DeviceProfile.Default.Name, "Brother MFC-L9550CDW" }));
             await openEvent.EditDevicesAsync(section => {
                 section.AddDeviceCommand.Execute(null);
                 section.SelectedDevice!.Name = "Kirjuri";
             });
-            Assert.That(DeviceNames, Is.EqualTo(new[] { DeviceProfile.Default.Name, "Kirjuri" }));
+            Assert.That(DeviceNames, Is.EqualTo(new[] { DeviceProfile.Default.Name, "Brother MFC-L9550CDW", "Kirjuri" }));
             Assert.That((SelectedDevice, ShownDevice, IsChanged), Is.EqualTo((DeviceProfile.Default.Name, DeviceProfile.Default, false)));
         }
 
@@ -97,7 +97,7 @@ namespace PurplePenViewModels.Tests
             Panel.RevertCommand.Execute(null);
 
             await openEvent.EditDevicesAsync(section => section.RemoveDeviceCommand.Execute(null));
-            Assert.That((DestinationStep.IsAsked, Choice.Devices.Count, SelectedDevice, ShownDevice), Is.EqualTo((true, 1, DeviceProfile.Default.Name, DeviceProfile.Default)));
+            Assert.That((DestinationStep.IsAsked, Choice.Devices.Count, SelectedDevice, ShownDevice), Is.EqualTo((true, 2, DeviceProfile.Default.Name, DeviceProfile.Default)));
             Assert.That((IsChanged, Saved("user:Kirjuri").RouteSettings.TargetDevice, Window.RunName.ToString()), Is.EqualTo((false, "Kirjuri.json", "Recipe_withDots(Kirjuri)")));
 
             Panel.HideCommand.Execute(null);

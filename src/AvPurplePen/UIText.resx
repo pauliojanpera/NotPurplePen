@@ -4004,6 +4004,21 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="TargetDeviceSettings_resolutionLabel_Text" xml:space="preserve">
     <value>Resolution (samples/inch):</value>
   </data>
+  <data name="TargetDeviceSettings_spreadLabel_Text" xml:space="preserve">
+    <value>The toner spreads on the paper past the edges of the dots and the lines. The page view shows it. A printer that is not measured has the values of the generic laser printer on plain paper.</value>
+  </data>
+  <data name="TargetDeviceSettings_measuredCheckBox_Text" xml:space="preserve">
+    <value>The spread of this printer is measured</value>
+  </data>
+  <data name="TargetDeviceSettings_paperLabel_Text" xml:space="preserve">
+    <value>Paper:</value>
+  </data>
+  <data name="TargetDeviceSettings_acrossLabel_Text" xml:space="preserve">
+    <value>Vertical edges move (µm)</value>
+  </data>
+  <data name="TargetDeviceSettings_downLabel_Text" xml:space="preserve">
+    <value>Horizontal edges move (µm)</value>
+  </data>
   <data name="SettingsDialog_Title" xml:space="preserve">
     <value>Settings</value>
   </data>
@@ -4660,6 +4675,18 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   </data>
   <data name="MainFrame_look_ToolTipText" xml:space="preserve">
     <value>The look of the map</value>
+  </data>
+  <data name="MainFrame_printerOfPage_ToolTipText" xml:space="preserve">
+    <value>The printer and the paper whose result the page shows. The toner spreads on the paper past the edges of the dots and the lines.</value>
+  </data>
+  <data name="MainFrame_measuredPrinter" xml:space="preserve">
+    <value>{0} · {1} · measured spread</value>
+  </data>
+  <data name="MainFrame_genericPrinter" xml:space="preserve">
+    <value>{0} · {1} · default spread</value>
+  </data>
+  <data name="MainFrame_unmeasuredPrinter" xml:space="preserve">
+    <value>{0} · default spread: {1}, {2}</value>
   </data>
   <data name="Recipe_confirmation" xml:space="preserve">
     <value>Confirmation</value>

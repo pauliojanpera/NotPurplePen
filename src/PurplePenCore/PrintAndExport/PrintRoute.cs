@@ -160,7 +160,7 @@ namespace PurplePen
                 },
                 context => new CourseSvgExecutor(context));
             yield return new RouteTemplate("separated-tiff-file", PrintContent.Courses, PrintDestinationKind.File, PrintFormat.SeparatedTiff, PrintHandoff.ReducedRaster,
-                controller => new RouteSettings { TurnsWidePage = false, TargetDevice = "", FileNamePrefix = "", PrefixIsEventFileName = false, WorldFile = false },
+                controller => new RouteSettings { TurnsWidePage = false, TargetDevice = DeviceProfiles.DefaultId, FileNamePrefix = "", PrefixIsEventFileName = false, WorldFile = false },
                 context => new CourseImageExecutor(context));
             yield return new RouteTemplate("image-file", PrintContent.Courses, PrintDestinationKind.File, PrintFormat.Image, PrintHandoff.Raster,
                 controller => new RouteSettings {

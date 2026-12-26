@@ -122,7 +122,7 @@ namespace PurplePen
             if (DeviceProfiles.Find(settings.TargetDevice) != null)
                 return adapted;
 
-            settings.TargetDevice = "";
+            settings.TargetDevice = DeviceProfiles.DefaultId;
             adapted = adapted with { RouteSettings = settings };
             return (FindRoute(adapted).Template.Handoff == PrintHandoff.ReducedRaster) ? adapted.Ask(RecipeStep.Destination, true) : adapted;
         }

@@ -170,6 +170,37 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
+        /// A recipe that an earlier version saved has the target device that it had then. That version wrote its default device, the printer of the
+        /// print queue, as an empty text, and a still earlier one wrote no device. A recipe that asks the destination at the run, or that makes no
+        /// dots, gets no device.
+        /// </summary>
+        [Test]
+        public void RecipeOfAnEarlierVersionHasItsTargetDevice()
+        {
+            Recipe toTiff = new Recipe { Name = "Named", Look = MapPresentation.ScreenedLaserPrinting, Destination = "file:separated-tiff", Route = "separated-tiff-file", RouteSettings = new RouteSettings { TargetDevice = "Kirjuri.json" } };
+            Recipe[] withoutDevice = {
+                toTiff with { Name = "Decided", RouteSettings = new RouteSettings() }, toTiff with { Name = "Asks", RouteSettings = new RouteSettings(), AskedSteps = new[] { RecipeStep.Destination } },
+                new Recipe { Name = "PDF", Look = MapPresentation.ProcessTones, Destination = "file:pdf", Route = "pdf-file" },
+            };
+            PrintAndExportMemory memory = new PrintAndExportMemory();
+            memory.Remember(toTiff.CreateRequest(null));
+            memory.WriteTo(UserSettings.Current);
+            SaveAndRestart(withoutDevice.Prepend(toTiff).ToArray());
+            Assert.That(ReadDevices(), Is.EqualTo(new[] { "Kirjuri.json", "brother-mfc-l9550cdw", null, null, "Kirjuri.json" }));
+
+            string settings = File.ReadAllText(UserSettings.SettingsPath);
+            Assert.That(settings, Does.Contain("Kirjuri.json"));
+            File.WriteAllText(UserSettings.SettingsPath, settings.Replace("Kirjuri.json", ""));
+            openEvent.RestartUserSettings();
+            Assert.That(ReadDevices(), Is.EqualTo(new[] { "brother-mfc-l9550cdw", "brother-mfc-l9550cdw", null, null, "brother-mfc-l9550cdw" }));
+            Assert.That(DeviceProfiles.Find("brother-mfc-l9550cdw"), Is.EqualTo(DeviceProfile.BrotherMfcL9550Cdw));
+
+            // The devices of the recipes, and that of the last use of the route.
+            static IEnumerable<string?> ReadDevices() => OpenEvent.Recipes.All.Where(recipe => recipe.Id == null).Select(recipe => recipe.RouteSettings)
+                .Append(PrintAndExportMemory.ReadFrom(UserSettings.Current).Uses.Single().Settings).Select(settings => (string?)settings.TargetDevice);
+        }
+
+        /// <summary>
         /// The file of the settings of an earlier version has presets, presentations and the preset of the last run, which the application does not
         /// read. The recipes and the last choices beside them are there.
         /// </summary>
@@ -211,7 +242,10 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void MethodsStayWhileTheDeviceMakesTheDots()
         {
-            Recipe recipe = new Recipe { Name = "Evening", Look = MapPresentation.ScreenedLaserPrinting with { DepthReductionMethods = methods }, Destination = "file:separated-tiff", Route = "separated-tiff-file" };
+            Recipe recipe = new Recipe {
+                Name = "Evening", Look = MapPresentation.ScreenedLaserPrinting with { DepthReductionMethods = methods }, Destination = "file:separated-tiff", Route = "separated-tiff-file",
+                RouteSettings = new RouteSettings { TargetDevice = DeviceProfiles.DefaultId },
+            };
             Assert.That(recipe.Look, Is.EqualTo(MapPresentation.ScreenedLaserPrinting with { DepthReductionMethods = methods }));
 
             Recipe byDevice = SaveAndRestart(recipe.WithValue(RecipeStep.Rasterizing, PresentationRasterizer.Device)).Find(recipe.Key);

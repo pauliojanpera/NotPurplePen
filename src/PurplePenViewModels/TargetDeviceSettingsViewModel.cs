@@ -7,6 +7,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using PurplePen.MapModel;
 
 namespace PurplePen.ViewModels
 {
@@ -20,7 +21,48 @@ namespace PurplePen.ViewModels
     }
 
     /// <summary>
-    /// A device of the section Target Device. The section edits the name and the resolution of its device profile, and
+    /// The spread of a process colorant on the paper of a device, in micrometers.
+    /// </summary>
+    public partial class ColorantSpreadItem : ObservableObject
+    {
+        /// <summary>
+        /// Creates the spread of a colorant.
+        /// </summary>
+        /// <param name="colorant">The process colorant.</param>
+        /// <param name="spread">The spread.</param>
+        public ColorantSpreadItem(Colorant colorant, ColorantSpread spread)
+        {
+            Colorant = colorant;
+            Spread = spread;
+        }
+
+        /// <summary>The process colorant.</summary>
+        public Colorant Colorant { get; }
+
+        /// <summary>The name of the colorant.</summary>
+        public TextReference Name => new TextReference("MainFrame_" + Colorant.Name.ToLowerInvariant() + "ColorantMenu_Text");
+
+        /// <summary>The most that the user can give.</summary>
+        public decimal Maximum => (decimal)DevicePaper.MaxSpread;
+
+        /// <summary>How far a vertical edge moves, or null while the field is empty.</summary>
+        [ObservableProperty]
+        private decimal? across;
+
+        /// <summary>How far a horizontal edge moves, or null while the field is empty.</summary>
+        [ObservableProperty]
+        private decimal? down;
+
+        /// <summary>The spread. An empty field is 0.</summary>
+        public ColorantSpread Spread
+        {
+            get => new ColorantSpread((float)(Across ?? 0), (float)(Down ?? 0));
+            set => (Across, Down) = ((decimal)value.Across, (decimal)value.Down);
+        }
+    }
+
+    /// <summary>
+    /// A device of the section Target Device. The section edits the name, the resolution and the spread of its device profile, and
     /// keeps the colorants.
     /// </summary>
     public partial class TargetDeviceItem : ObservableObject
@@ -40,12 +82,15 @@ namespace PurplePen.ViewModels
             IsEditable = isEditable;
             name = profile.Name;
             resolution = new DeviceResolution(profile.SamplesPerInchAcross, profile.SamplesPerInchDown);
+            isMeasured = profile.IsMeasured;
+            paperName = profile.Paper.Name;
+            Spreads = profile.Colorants.Select(colorant => new ColorantSpreadItem(colorant, profile.Paper.GetSpread(colorant))).ToList();
         }
 
         /// <summary>The name of the file of the device profile, or null for a device without a file.</summary>
         public string? FileName { get; private set; }
 
-        /// <summary>Whether the user can edit and remove the device: the default device has no file.</summary>
+        /// <summary>Whether the user can edit and remove the device: those of the application have no file.</summary>
         public bool IsEditable { get; }
 
         /// <summary>The name of the device.</summary>
@@ -56,15 +101,41 @@ namespace PurplePen.ViewModels
         [ObservableProperty]
         private DeviceResolution? resolution;
 
+        /// <summary>Whether the spread of the device is measured. If not, the device has that of the generic laser printer on plain paper.</summary>
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(CanEditSpread))]
+        private bool isMeasured;
+
+        /// <summary>Whether the user can edit the paper and the spread.</summary>
+        public bool CanEditSpread => IsEditable && IsMeasured;
+
+        /// <summary>The name of the paper on which the spread was measured.</summary>
+        [ObservableProperty]
+        private string paperName;
+
+        /// <summary>The spread of each colorant of the device on the paper.</summary>
+        public IReadOnlyList<ColorantSpreadItem> Spreads { get; }
+
+        partial void OnIsMeasuredChanged(bool value)
+        {
+            if (value)
+                return;
+            PaperName = DevicePaper.Plain.Name;
+            foreach (ColorantSpreadItem item in Spreads)
+                item.Spread = DevicePaper.Plain.GetSpread(item.Colorant);
+        }
+
         /// <summary>
         /// Makes the device profile with the values of the section. A device whose name the user cleared keeps the name
-        /// that it had.
+        /// that it had, and a paper without a name is plain paper.
         /// </summary>
         public DeviceProfile ToProfile()
         {
+            DevicePaper? paper = !IsMeasured ? null : new DevicePaper(string.IsNullOrWhiteSpace(PaperName) ? DevicePaper.Plain.Name : PaperName.Trim(),
+                                                                      Spreads.ToDictionary(item => item.Colorant, item => item.Spread));
             return new DeviceProfile(string.IsNullOrWhiteSpace(Name) ? profile.Name : Name.Trim(),
                                      Resolution?.SamplesPerInchAcross ?? profile.SamplesPerInchAcross, Resolution?.SamplesPerInchDown ?? profile.SamplesPerInchDown,
-                                     profile.Colorants);
+                                     profile.Colorants, paper);
         }
 
         /// <summary>
@@ -93,7 +164,7 @@ namespace PurplePen.ViewModels
         // The files of the devices that the user removed.
         private readonly List<string> removedFiles = new List<string>();
 
-        /// <summary>The devices: the default device first, and then those of the user by name.</summary>
+        /// <summary>The devices: those of the application, the default device first, and then those of the user by name.</summary>
         public ObservableCollection<TargetDeviceItem> Devices { get; } = new();
 
         /// <summary>The resolutions that a device can have: those of laser printers, and those of the device profiles.</summary>
@@ -105,7 +176,7 @@ namespace PurplePen.ViewModels
         private TargetDeviceItem? selectedDevice;
 
         /// <summary>
-        /// Creates the section with the default device only, for the designer.
+        /// Creates the section with the devices of the application only, for the designer.
         /// </summary>
         public TargetDeviceSettingsViewModel() : this(new Dictionary<string, DeviceProfile>())
         {
@@ -117,10 +188,11 @@ namespace PurplePen.ViewModels
         /// <param name="profiles">The device profiles of the user, by the names of their files.</param>
         public TargetDeviceSettingsViewModel(IReadOnlyDictionary<string, DeviceProfile> profiles)
         {
-            Devices.Add(new TargetDeviceItem(DeviceProfile.Default, null, false));
+            foreach (KeyValuePair<string, DeviceProfile> device in DeviceProfiles.OfApplication)
+                Devices.Add(new TargetDeviceItem(device.Value, null, false));
             foreach (KeyValuePair<string, DeviceProfile> profile in profiles.OrderBy(profile => profile.Value.Name, StringComparer.CurrentCultureIgnoreCase))
                 Devices.Add(new TargetDeviceItem(profile.Value, profile.Key, true));
-            SelectedDevice = Devices.ElementAtOrDefault(1) ?? Devices[0];
+            SelectedDevice = Devices.FirstOrDefault(device => device.IsEditable) ?? Devices[0];
 
             Resolutions = resolutionsOfLaserPrinters.Concat(Devices.Select(device => device.Resolution!)).Distinct()
                 .OrderBy(resolution => resolution.SamplesPerInchAcross).ThenBy(resolution => resolution.SamplesPerInchDown).ToList();
@@ -130,7 +202,7 @@ namespace PurplePen.ViewModels
         public override string TitleKey => "SettingsDialog_targetDeviceSection_Text";
 
         /// <summary>
-        /// Adds a device with the resolution and the colorants of the selected one, and selects it.
+        /// Adds a device with the resolution and the colorants of the selected one, and selects it. Its spread is not measured.
         /// </summary>
         [RelayCommand]
         private void AddDevice()

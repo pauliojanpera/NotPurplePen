@@ -17,7 +17,7 @@ using TestingUtils;
 namespace PurplePen.Tests
 {
     // The screened view of the map display (PresentationDrawing.ScreenedView), which shows the bits that a target device gets when it
-    // prints a page. The page is a part of the print area of course 1 of the event of the image export's tests, and the
+    // prints a page, or its paper. The page is a part of the print area of course 1 of the event of the image export's tests, and the
     // presentation gives its lines and its areas AM screens of their own.
     [TestClass]
     public class ScreenedViewTests: TestFixtureBase
@@ -56,7 +56,7 @@ namespace PurplePen.Tests
             CreateTiffTests.ReadTiff tiff = ExportTiffOfPage();
             foreach (Colorant colorant in Colorant.ProcessColorants)
                 AssertViewShowsTheBits(tiff, new DeviceProfile("Device", 1200, 600, new[] { colorant }), colorant);
-            AssertViewShowsTheBits(tiff, DeviceProfile.Default, Colorant.ProcessColorants.ToArray());
+            AssertViewShowsTheBits(tiff, DeviceProfile.BrotherMfcL9550Cdw, Colorant.ProcessColorants.ToArray());
         }
 
         // The image export makes the TIFF of a presentation for the target device that it gets, with the bits that the map view shows of
@@ -119,20 +119,26 @@ namespace PurplePen.Tests
             Assert.IsTrue(inked["descriptions"] > 0 || !hasControlDescriptions, "the samples of the control descriptions");
         }
 
-        // The preview of the TIFF of a course has the bits of the TIFF, also when the export turns the wide page of the course. Where a
-        // sample is as wide or as high as a pixel of the view, each pixel has the color of its sample, with a trace of the next one at most,
-        // and the paper beside the page is white.
+        // The preview of the TIFF of a course shows the paper on which the device has printed the bits of the TIFF, also when the export turns the
+        // wide page of the course: each pixel has the mean light of the part of the paper that it covers, where each colorant covers what its
+        // spread model calculates. The areas are in the middle of the page and over its corners. The paper beside the page is white, and the
+        // edges of a pixel are as exact as the transformations to the map and back.
         [TestMethod]
-        [DataRow(1200, 600, false)]
-        [DataRow(1200, 600, true)]
-        [DataRow(600, 1200, true)]
-        [DataRow(600, 600, true)]
-        public void PreviewHasTheBitsOfTheTiff(int samplesPerInchAcross, int samplesPerInchDown, bool turnsWidePage)
+        [DataRow(1200, 600, false, 1200)]
+        [DataRow(1200, 600, true, 1200)]
+        [DataRow(600, 1200, true, 1200)]
+        [DataRow(600, 600, true, 2400)]
+        [DataRow(1200, 2400, false, 2400)]
+        public void PreviewHasThePaperThatTheSpreadModelCalculates(int samplesPerInchAcross, int samplesPerInchDown, bool turnsWidePage, int pixelsPerInch)
         {
+            const int width = 400, height = 260, trace = 3;
+            DevicePaper paper = new DevicePaper("Paper", new Dictionary<Colorant, ColorantSpread> {
+                { Colorant.Cyan, new ColorantSpread(10, 12) }, { Colorant.Magenta, new ColorantSpread(25, 30) }, { Colorant.Yellow, new ColorantSpread(0, 0) }, { Colorant.Black, new ColorantSpread(6, 45) },
+            });
             SetWidePage(CourseId(2));
             BitmapCreationSettings settings = new BitmapCreationSettings {
                 CourseIds = new[] { CourseId(2) }, AllCourses = false, Presentation = MakePresentation(), ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Tiff,
-                TargetDevice = new DeviceProfile("Device", samplesPerInchAcross, samplesPerInchDown, Colorant.ProcessColorants), PageChoices = new CoursePageChoices { TurnsWidePage = turnsWidePage },
+                TargetDevice = new DeviceProfile("Device", samplesPerInchAcross, samplesPerInchDown, Colorant.ProcessColorants, paper), PageChoices = new CoursePageChoices { TurnsWidePage = turnsWidePage },
                 outputDirectory = Path.Combine(Path.GetTempPath(), "screened-view-" + Guid.NewGuid().ToString("N")),
             };
             Directory.CreateDirectory(settings.outputDirectory);
@@ -152,26 +158,77 @@ namespace PurplePen.Tests
             Assert.AreEqual(100F * tiff.Width / samplesPerInchAcross, previewPage.PaperSize.SizeInHundreths.Width, 0.001F);
             Assert.AreEqual(100F * tiff.Height / samplesPerInchDown, previewPage.PaperSize.SizeInHundreths.Height, 0.001F);
 
-            // The middle of the page, and its corners with the paper beside them.
-            int pixelsPerInch = Math.Max(samplesPerInchAcross, samplesPerInchDown), across = pixelsPerInch / samplesPerInchAcross, down = pixelsPerInch / samplesPerInchDown;
-            const int width = 600, height = 400, trace = 3;
-            int inked = 0;
-            foreach (Point first in new[] { new Point(tiff.Width / 2, tiff.Height / 2), new Point(-50, -40), new Point(tiff.Width - width + 50, tiff.Height - height + 40) }) {
-                byte[] view = DrawPage(previewPage, new RectangleF(100F * first.X / samplesPerInchAcross, 100F * first.Y / samplesPerInchDown, 100F * width / samplesPerInchAcross, 100F * height / samplesPerInchDown), pixelsPerInch);
-                for (int y = 0; y < height * down; ++y) {
-                    for (int x = 0; x < width * across; ++x) {
-                        int column = first.X + x / across, row = first.Y + y / down;
-                        bool isOnPage = column >= 0 && row >= 0 && column < tiff.Width && row < tiff.Height;
-                        float[] shares = Enumerable.Range(0, 4).Select(plane => (isOnPage && tiff.IsInked(plane, column, row)) ? 1F : 0F).ToArray();
-                        Color color = PaperColorConverter.Instance.ToColor(CmykColor.FromCmyk(shares[0], shares[1], shares[2], shares[3]));
-                        int at = 3 * (y * width * across + x);
-                        if (Math.Abs(color.R - view[at]) > trace || Math.Abs(color.G - view[at + 1]) > trace || Math.Abs(color.B - view[at + 2]) > trace)
-                            Assert.Fail($"sample ({column}, {row}): ({view[at]}, {view[at + 1]}, {view[at + 2]}), not {color}");
-                        inked += shares.Count(share => share > 0);
-                    }
+            HashSet<Color> colorsOfCombinations = new HashSet<Color>(Enumerable.Range(0, 16).Select(ToColor));
+            int mixed = 0, columns = width * samplesPerInchAcross / pixelsPerInch, rows = height * samplesPerInchDown / pixelsPerInch;
+            foreach (Point first in new[] { new Point(tiff.Width / 2, tiff.Height / 2), new Point(-columns / 4, -rows / 5), new Point(tiff.Width - columns * 3 / 4, tiff.Height - rows * 4 / 5) }) {
+                Color[] calculated = CalculatePaper(tiff, settings.TargetDevice, first, new Size(width, height), pixelsPerInch);
+                byte[] view = DrawPage(previewPage, new RectangleF(100F * first.X / samplesPerInchAcross, 100F * first.Y / samplesPerInchDown, 100F * width / pixelsPerInch, 100F * height / pixelsPerInch), pixelsPerInch);
+                for (int pixel = 0; pixel < calculated.Length; ++pixel) {
+                    Color color = calculated[pixel];
+                    if (Math.Abs(color.R - view[3 * pixel]) > trace || Math.Abs(color.G - view[3 * pixel + 1]) > trace || Math.Abs(color.B - view[3 * pixel + 2]) > trace)
+                        Assert.Fail($"pixel ({pixel % width}, {pixel / width}) from the sample {first}: ({view[3 * pixel]}, {view[3 * pixel + 1]}, {view[3 * pixel + 2]}), not {color}");
+                    if (!colorsOfCombinations.Contains(color))
+                        ++mixed;
                 }
             }
-            Assert.IsTrue(inked > 1000, "the samples of the map");
+            Assert.IsTrue(mixed > 1000, mixed + " pixels that colorants cover in part");
+        }
+
+        // Calculate a view of the paper on which a device has printed a TIFF, from the cells that each row of samples covers and the heights in
+        // which the same rows cover the paper. Returns the color of each pixel, from the top left.
+        // first: the sample at the top left corner of the view, which can be beside the page.
+        // size: the pixels of the view, each of which has whole cells.
+        // pixelsPerInch: the pixels of the view to an inch.
+        private static Color[] CalculatePaper(CreateTiffTests.ReadTiff tiff, DeviceProfile device, Point first, Size size, int pixelsPerInch)
+        {
+            SpreadModel[] models = Colorant.ProcessColorants.Select(colorant => new SpreadModel(device.Paper.GetSpread(colorant), device.SamplesPerInchAcross, device.SamplesPerInchDown)).ToArray();
+            int cellsOfSample = models[0].CellsOfSample, cellsOfPixel = Math.DivRem(device.SamplesPerInchAcross * cellsOfSample, pixelsPerInch, out int remainder);
+            Assert.AreEqual(0, remainder, "the cells of a pixel");
+            double rowsOfPixel = (double)device.SamplesPerInchDown / pixelsPerInch;
+            double[][] lights = Enumerable.Range(0, 16).Select(ToColor).Select(color => new[] { ToLight(color.R), ToLight(color.G), ToLight(color.B) }).ToArray();
+            Dictionary<(int Plane, int Row), ulong[]> coveredCells = new Dictionary<(int Plane, int Row), ulong[]>();
+
+            Color[] view = new Color[size.Width * size.Height];
+            for (int y = 0; y < size.Height; ++y) {
+                double top = first.Y + y * rowsOfPixel, bottom = top + rowsOfPixel;
+                (int Plane, int Row, double Top, double Bottom)[] coveringRows = Enumerable.Range((int)top - 6, (int)rowsOfPixel + 13).Where(row => row >= 0 && row < tiff.Height)
+                    .SelectMany(row => models.Select((model, plane) => (plane, row, row - model.SpreadDown, row + 1 + model.SpreadDown))).ToArray();
+                double[] borders = coveringRows.SelectMany(covering => new[] { covering.Top, covering.Bottom, covering.Row, covering.Row + 1 }).Where(border => border > top && border < bottom)
+                    .Append(top).Append(bottom).Distinct().Order().ToArray();
+
+                double[,] light = new double[size.Width, 3];
+                foreach ((double from, double to) in borders.Zip(borders.Skip(1))) {
+                    double middle = (from + to) / 2;
+                    bool isOnPage = middle > 0 && middle < tiff.Height;
+                    ulong[][][] covering = Enumerable.Range(0, 4).Select(plane => coveringRows.Where(row => isOnPage && row.Plane == plane && row.Top < middle && row.Bottom > middle)
+                        .Select(row => FindCells(plane, row.Row)).ToArray()).ToArray();
+                    for (int cell = 0; cell < size.Width * cellsOfPixel; ++cell) {
+                        int cellOfPage = first.X * cellsOfSample + cell, combination = 0;
+                        if (cellOfPage >= 0 && cellOfPage < tiff.Width * cellsOfSample) {
+                            for (int plane = 0; plane < 4; ++plane) {
+                                if (Array.Exists(covering[plane], cells => (cells[cellOfPage / 64] >> (cellOfPage % 64) & 1) != 0))
+                                    combination |= 1 << plane;
+                            }
+                        }
+                        for (int component = 0; component < 3; ++component)
+                            light[cell / cellsOfPixel, component] += lights[combination][component] * (to - from) / rowsOfPixel / cellsOfPixel;
+                    }
+                }
+                for (int x = 0; x < size.Width; ++x)
+                    view[y * size.Width + x] = Color.FromArgb(ToCode(light[x, 0]), ToCode(light[x, 1]), ToCode(light[x, 2]));
+            }
+            return view;
+
+            // The cells of the page that a row of samples covers with a colorant.
+            ulong[] FindCells(int plane, int row)
+            {
+                if (!coveredCells.TryGetValue((plane, row), out ulong[] cells)) {
+                    cells = new ulong[tiff.Width * cellsOfSample / 64 + 1];
+                    models[plane].CoverRow(tiff.Planes[plane][row], tiff.Width, cells);
+                    coveredCells.Add((plane, row), cells);
+                }
+                return cells;
+            }
         }
 
         // The view leaves out the colorants that the display hides, and the others have the bits of the TIFF. The TIFF has the
@@ -185,24 +242,26 @@ namespace PurplePen.Tests
 
             display.HiddenColorants = Colorant.ProcessColorants;
             CreateTiffTests.ReadTiff tiff = ExportTiffOfPage();
-            AssertViewShowsTheBits(tiff, DeviceProfile.Default);
+            AssertViewShowsTheBits(tiff, DeviceProfile.BrotherMfcL9550Cdw);
 
             display.HiddenColorants = new[] { Colorant.Cyan, Colorant.Magenta, Colorant.Yellow, spotColorant };
-            AssertViewShowsTheBits(tiff, DeviceProfile.Default, Colorant.Black);
+            AssertViewShowsTheBits(tiff, DeviceProfile.BrotherMfcL9550Cdw, Colorant.Black);
             display.HiddenColorants = new[] { Colorant.Black };
-            AssertViewShowsTheBits(tiff, DeviceProfile.Default, Colorant.Cyan, Colorant.Magenta, Colorant.Yellow);
+            AssertViewShowsTheBits(tiff, DeviceProfile.BrotherMfcL9550Cdw, Colorant.Cyan, Colorant.Magenta, Colorant.Yellow);
             AssertViewShowsTheBits(tiff, deviceWithoutCyan, Colorant.Magenta, Colorant.Yellow);
         }
 
-        // A view whose pixels cover many samples shows the tone of the bits: each pixel has the mean light of the pixels of the
-        // magnified view that it covers. The edges of the view are as coarse as its input, so they can differ.
+        // A view whose pixels cover many samples shows the tone of the bits, or that of the paper: each pixel has the mean light of the pixels of
+        // the magnified view that it covers. The edges of the view are as coarse as its input, so they can differ.
         [TestMethod]
-        public void ViewOfManySamplesInAPixelShowsTheTone()
+        [DataRow(false)]
+        [DataRow(true)]
+        public void ViewOfManySamplesInAPixelShowsTheTone(bool showsPaper)
         {
             const int across = 40, down = 32, magnifiedPixels = 25;
             Rectangle samples = new Rectangle(1200, 340, across * magnifiedPixels / 2, down * magnifiedPixels / 4);
-            byte[] magnified = DrawView(DeviceProfile.Default, samples, across * magnifiedPixels, down * magnifiedPixels);
-            byte[] view = DrawView(DeviceProfile.Default, samples, across, down);
+            byte[] magnified = DrawView(DeviceProfile.BrotherMfcL9550Cdw, samples, across * magnifiedPixels, down * magnifiedPixels, showsPaper);
+            byte[] view = DrawView(DeviceProfile.BrotherMfcL9550Cdw, samples, across, down, showsPaper);
 
             double difference = 0, sum = 0, sumOfMagnified = 0;
             for (int y = 0; y < down; ++y) {
@@ -258,7 +317,7 @@ namespace PurplePen.Tests
         public void VisibleAreaIsDrawnBeforeItsSurroundingsAndTheWholeMap()
         {
             RectangleF bounds = display.Bounds;
-            display.Drawing = MakeDrawing(DeviceProfile.Default);
+            display.Drawing = MakeDrawing(DeviceProfile.BrotherMfcL9550Cdw);
             foreach (RectangleF visible in new[] { new RectangleF(page.Location, new SizeF(20, 10)), RectangleF.Inflate(bounds, 20, 30) }) {
                 RectangleF surroundings = RectangleF.Inflate(visible, visible.Width, visible.Height);
                 ConcurrentQueue<string> drawn = new ConcurrentQueue<string>();
@@ -322,23 +381,25 @@ namespace PurplePen.Tests
         public void MapDisplayTellsAChangeOfItsScreenedView()
         {
             int changes = 0;
-            display.Drawing = MakeDrawing(DeviceProfile.Default);
+            display.Drawing = MakeDrawing(DeviceProfile.BrotherMfcL9550Cdw);
             display.Changed += () => ++changes;
-            display.Drawing = MakeDrawing(DeviceProfile.Default);
+            display.Drawing = MakeDrawing(DeviceProfile.BrotherMfcL9550Cdw);
             Assert.AreEqual(0, changes, "the same view");
             scaleRatio = 1;
-            display.Drawing = MakeDrawing(DeviceProfile.Default);
+            display.Drawing = MakeDrawing(DeviceProfile.BrotherMfcL9550Cdw);
             Assert.AreEqual(1, changes, "another scale ratio");
             methods = DepthReductionMethods.None;
-            display.Drawing = MakeDrawing(DeviceProfile.Default);
+            display.Drawing = MakeDrawing(DeviceProfile.BrotherMfcL9550Cdw);
             Assert.AreEqual(2, changes, "other methods");
+            display.Drawing = MakeDrawing(DeviceProfile.BrotherMfcL9550Cdw, showsPaper: true);
+            Assert.AreEqual(3, changes, "the paper");
 
             MapDisplay clone = display.CloneForOutput(display.Drawing.Presentation, DrawingTarget.Separations);
             Assert.IsNull(clone.Drawing.ScreenedView);
             clone.MapIntensity = 0.5F;
             clone.AntiAlias = !clone.AntiAlias;
             display.Clone().AntiAlias = !display.AntiAlias;
-            Assert.AreEqual(2, changes, "changes of the clones");
+            Assert.AreEqual(3, changes, "changes of the clones");
         }
 
         // Give a course a wide page of 3 × 2 in without margins, in the middle of its print area.
@@ -361,9 +422,10 @@ namespace PurplePen.Tests
 
         // The drawing of the view for a target device.
         // device: the target device.
-        private PresentationDrawing MakeDrawing(DeviceProfile device)
+        // showsPaper: whether the view shows the paper of the device, and not the bits.
+        private PresentationDrawing MakeDrawing(DeviceProfile device, bool showsPaper = false)
         {
-            return new PresentationDrawing(MakePresentation(), DrawingTarget.Raster, new ScreenedView(device, page, scaleRatio));
+            return new PresentationDrawing(MakePresentation(), DrawingTarget.Raster, new ScreenedView(device, page, scaleRatio, showsPaper: showsPaper));
         }
 
         // Export the TIFF of the page, and read it.
@@ -371,7 +433,7 @@ namespace PurplePen.Tests
         {
             string fileName = Path.Combine(Path.GetTempPath(), "screened-view-" + Guid.NewGuid().ToString("N") + ".tif");
             try {
-                new ExportBitmap(display.CloneForOutput(MakePresentation(), DrawingTarget.Separations)).CreateSeparatedTiff(fileName, page, DeviceProfile.Default, null, scaleRatio);
+                new ExportBitmap(display.CloneForOutput(MakePresentation(), DrawingTarget.Separations)).CreateSeparatedTiff(fileName, page, DeviceProfile.BrotherMfcL9550Cdw, null, scaleRatio);
                 return CreateTiffTests.ReadTiff.Read(fileName);
             }
             finally {
@@ -408,14 +470,14 @@ namespace PurplePen.Tests
 
         // Draw a view of samples of the page into pixels, as the map viewer draws it. Returns the red, green and blue of each
         // pixel, from the top left.
-        // device: the target device.
+        // device, showsPaper: as of its drawing.
         // samples: the samples, from the top left corner of the page.
         // width, height: the pixels of the view.
-        private byte[] DrawView(DeviceProfile device, Rectangle samples, int width, int height)
+        private byte[] DrawView(DeviceProfile device, Rectangle samples, int width, int height, bool showsPaper = false)
         {
             float across = 25.4F / device.SamplesPerInchAcross * scaleRatio, down = 25.4F / device.SamplesPerInchDown * scaleRatio;
             RectangleF area = new RectangleF(page.Left + samples.Left * across, page.Bottom - samples.Bottom * down, samples.Width * across, samples.Height * down);
-            display.Drawing = MakeDrawing(device);
+            display.Drawing = MakeDrawing(device, showsPaper);
             return DrawView(area, width, height);
         }
 
@@ -467,6 +529,19 @@ namespace PurplePen.Tests
         {
             double component = code / 255.0;
             return (component <= 0.04045) ? component / 12.92 : Math.Pow((component + 0.055) / 1.055, 2.4);
+        }
+
+        // The component of sRGB of a light, from 0 to 1.
+        private static byte ToCode(double light)
+        {
+            return (byte)Math.Round(255 * ((light <= 0.0031308) ? 12.92 * light : 1.055 * Math.Pow(light, 1 / 2.4) - 0.055));
+        }
+
+        // The color of a combination of the process colorants at full tone.
+        // combination: the bits of the colorants, the first in the lowest bit.
+        private static Color ToColor(int combination)
+        {
+            return PaperColorConverter.Instance.ToColor(CmykColor.FromCmyk(combination & 1, (combination >> 1) & 1, (combination >> 2) & 1, (combination >> 3) & 1));
         }
     }
 }

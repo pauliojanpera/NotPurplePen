@@ -99,7 +99,7 @@ namespace PurplePen.Tests
             Assert.IsTrue(await ui.controller.LoadInitialFile(TestUtil.GetTestFile("bitmapcreate\\GRC.ppen"), true), ui.output.ToString());
             ui.controller.SelectTab(1);
             MapPresentation presentation = MakePresentation(methods) with { HasBaseMap = false, HasControlDescriptions = false };
-            ui.controller.ShowPresentation(presentation, DeviceProfile.Default);
+            ui.controller.ShowPresentation(presentation, DeviceProfile.BrotherMfcL9550Cdw);
             MapDisplay display = ui.controller.MapDisplay;
             display.SetCourse(ui.controller.GetCourseLayout());
 
@@ -170,7 +170,7 @@ namespace PurplePen.Tests
         {
             display.Drawing = new PresentationDrawing(presentation, DrawingTarget.Raster);
             List<byte> reduced = new List<byte>();
-            new FourColorRoute(display, DeviceProfile.Default, page, 1, false).Reduce(new Rectangle(new Point(0, 0), FourColorRoute.GetPageSize(DeviceProfile.Default, page, 1, false)),
+            new FourColorRoute(display, DeviceProfile.BrotherMfcL9550Cdw, page, 1, false).Reduce(new Rectangle(new Point(0, 0), FourColorRoute.GetPageSize(DeviceProfile.BrotherMfcL9550Cdw, page, 1, false)),
                 (band, bits) => reduced.AddRange(bits.SelectMany(row => row).SelectMany(bitsOfColorant => bitsOfColorant)));
             return reduced.ToArray();
         }
@@ -182,7 +182,7 @@ namespace PurplePen.Tests
         private static bool HaveSameBits(byte[] bits, byte[] others, MapDisplay display, RectangleF area)
         {
             RectangleF page = PageOf(display);
-            int width = FourColorRoute.GetPageSize(DeviceProfile.Default, page, 1, false).Width, bytesOfRow = (width + 7) / 8;
+            int width = FourColorRoute.GetPageSize(DeviceProfile.BrotherMfcL9550Cdw, page, 1, false).Width, bytesOfRow = (width + 7) / 8;
             Rectangle pixels = Rectangle.FromLTRB((int)Math.Ceiling((area.Left - page.Left) / 25.4F * 1200), (int)Math.Ceiling((page.Bottom - area.Bottom) / 25.4F * 600),
                                                   (int)Math.Floor((area.Right - page.Left) / 25.4F * 1200), (int)Math.Floor((page.Bottom - area.Top) / 25.4F * 600));
             for (int y = pixels.Top; y < pixels.Bottom; ++y) {

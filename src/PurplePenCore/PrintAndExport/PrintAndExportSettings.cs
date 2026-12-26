@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Text.Json.Serialization;
 
 namespace PurplePen
 {
@@ -44,7 +45,9 @@ namespace PurplePen
         public bool? CropsLargePrintArea { get; set; }              // Is a print area that is larger than the page cropped to it, or divided into pages?
         public bool? TurnsWidePage { get; set; }                    // Is a page that is wider than it is tall turned to portrait?
 
-        // The target device, for which NotPurplePen makes the dots: the file of its device profile (DeviceProfiles), or empty for the default device.
+        // The target device, for which NotPurplePen makes the dots: the identifier of a device of the application, or the file of the device
+        // profile of one of the user (DeviceProfiles).
+        [JsonConverter(typeof(TargetDeviceConverter))]
         public string TargetDevice { get; set; }
 
         // The print job.

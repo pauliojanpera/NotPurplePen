@@ -266,7 +266,7 @@ namespace PurplePen.Tests
             RectangleF page = Geometry.RectangleFromCenterSize(new PointF(printArea.X + printArea.Width * 2 / 3, printArea.Y + printArea.Height * 2 / 3), new SizeF(25, 20));
             string fileName = Path.Combine(Path.GetTempPath(), "tiff-without-methods-" + Environment.ProcessId + ".tif");
             try {
-                CreateExporter().CreateSeparatedTiff(fileName, page, DeviceProfile.Default, null);
+                CreateExporter().CreateSeparatedTiff(fileName, page, DeviceProfile.BrotherMfcL9550Cdw, null);
                 ReadTiff tiff = ReadTiff.Read(fileName);
                 SKBitmap bits = new SKBitmap(new SKImageInfo(tiff.Width, tiff.Height, SKColorType.Rgba8888, SKAlphaType.Opaque));
                 bits.Pixels = Enumerable.Range(0, tiff.Width * tiff.Height).Select(i => {
@@ -301,7 +301,7 @@ namespace PurplePen.Tests
 
                     foreach (ShadeTable shadeTable in ShadeTable.All) {
                         MapPresentation presentation = MapPresentation.ScreenedLaserPrinting with { MapColors = PresentationMapColors.IofColors, ShadeTableId = shadeTable.Id };
-                        new ExportBitmap(controller.MapDisplay.CloneForOutput(presentation, DrawingTarget.Separations)).CreateSeparatedTiff(tiffFile, RectangleF.Union(stripes[0], stripes[2]), DeviceProfile.Default, null);
+                        new ExportBitmap(controller.MapDisplay.CloneForOutput(presentation, DrawingTarget.Separations)).CreateSeparatedTiff(tiffFile, RectangleF.Union(stripes[0], stripes[2]), DeviceProfile.BrotherMfcL9550Cdw, null);
                         ReadTiff tiff = ReadTiff.Read(tiffFile);
                         for (int stripe = 0; stripe < stripes.Length; ++stripe) {
                             CmykColor expected = (stripe == 0) ? shadeTable.GetShade(lightBrown).Cmyk : value;
@@ -354,10 +354,10 @@ namespace PurplePen.Tests
             await LoadEvent();
             RectangleF printArea = controller.GetCurrentPrintAreaRectangle(Designator(1));
             RectangleF rect = new RectangleF(printArea.X + printArea.Width / 3, printArea.Y + printArea.Height / 3, 25, 20);
-            int width = (int)Math.Ceiling(rect.Width / 25.4F * DeviceProfile.Default.SamplesPerInchAcross);
-            int height = (int)Math.Ceiling(rect.Height / 25.4F * DeviceProfile.Default.SamplesPerInchDown);
+            int width = (int)Math.Ceiling(rect.Width / 25.4F * DeviceProfile.BrotherMfcL9550Cdw.SamplesPerInchAcross);
+            int height = (int)Math.Ceiling(rect.Height / 25.4F * DeviceProfile.BrotherMfcL9550Cdw.SamplesPerInchDown);
             Matrix transform = Geometry.CreateInvertedRectangleTransform(rect, new RectangleF(0, 0, rect.Width / 25.4F, rect.Height / 25.4F));
-            transform.Multiply(new Matrix(DeviceProfile.Default.SamplesPerInchAcross, 0, 0, DeviceProfile.Default.SamplesPerInchDown, 0, 0), MatrixOrder.Append);
+            transform.Multiply(new Matrix(DeviceProfile.BrotherMfcL9550Cdw.SamplesPerInchAcross, 0, 0, DeviceProfile.BrotherMfcL9550Cdw.SamplesPerInchDown, 0, 0), MatrixOrder.Append);
 
             byte[][] antialiased = AntialiasedShares(controller.MapDisplay.CloneForOutput(MapPresentation.ScreenedLaserPrinting, DrawingTarget.Raster), transform, width, height);
             byte[][] supersampled = MeanSharesOfSubsamples(controller.MapDisplay.CloneForOutput(MapPresentation.ScreenedLaserPrinting, DrawingTarget.Separations), transform, width, height);
@@ -559,6 +559,7 @@ namespace PurplePen.Tests
             settings.outputDirectory = Path.Combine(Path.GetTempPath(), "tiff-tests-" + Environment.ProcessId, folder);
             settings.CourseIds = new Id<Course>[1] { CourseId(courseId) };
             settings.ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Tiff;
+            settings.TargetDevice = DeviceProfile.BrotherMfcL9550Cdw;
             if (Directory.Exists(settings.outputDirectory))
                 Directory.Delete(settings.outputDirectory, true);
             Directory.CreateDirectory(settings.outputDirectory);
@@ -625,7 +626,7 @@ namespace PurplePen.Tests
             File.Delete(fileName);
 
             float scaleRatio = CourseView.CreatePrintingCourseView(controller.GetEventDB(), Designator(2)).ScaleRatio;
-            string note = ExportBitmap.DescribeTooLargeTiff(controller.GetCurrentPrintAreaRectangle(Designator(2)), DeviceProfile.Default, scaleRatio, true);
+            string note = ExportBitmap.DescribeTooLargeTiff(controller.GetCurrentPrintAreaRectangle(Designator(2)), DeviceProfile.BrotherMfcL9550Cdw, scaleRatio, true);
             StringAssert.Contains(note, "at most 9984 × 9472 samples, and this page needs 1020");
             StringAssert.Contains(note, "Make the print area smaller.");
             Assert.IsFalse(note.Contains("Turn it to portrait"));
@@ -644,8 +645,8 @@ namespace PurplePen.Tests
         {
             // An A4 page across is 14032 × 4961 samples, and turned to portrait 9922 × 7016.
             RectangleF page = new RectangleF(0, 100, 297, 210);
-            StringAssert.Contains(ExportBitmap.DescribeTooLargeTiff(page, DeviceProfile.Default, 1, false), "this page needs 14032 × 4961. Turn it to portrait, or make the print area smaller.");
-            Assert.IsNull(ExportBitmap.DescribeTooLargeTiff(page, DeviceProfile.Default, 1, true));
+            StringAssert.Contains(ExportBitmap.DescribeTooLargeTiff(page, DeviceProfile.BrotherMfcL9550Cdw, 1, false), "this page needs 14032 × 4961. Turn it to portrait, or make the print area smaller.");
+            Assert.IsNull(ExportBitmap.DescribeTooLargeTiff(page, DeviceProfile.BrotherMfcL9550Cdw, 1, true));
         }
 
         // A turned page is the wide page after a quarter turn clockwise. The dots do not turn with the page, so the test compares the
@@ -679,7 +680,7 @@ namespace PurplePen.Tests
             {
                 string fileName = Path.Combine(Path.GetTempPath(), "turned-tiff-" + Environment.ProcessId + ".tif");
                 try {
-                    CreateExporter().CreateSeparatedTiff(fileName, page, DeviceProfile.Default, null, isTurned: isTurned);
+                    CreateExporter().CreateSeparatedTiff(fileName, page, DeviceProfile.BrotherMfcL9550Cdw, null, isTurned: isTurned);
                     return ReadTiff.Read(fileName);
                 }
                 finally {

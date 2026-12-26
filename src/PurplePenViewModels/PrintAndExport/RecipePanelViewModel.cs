@@ -564,7 +564,8 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Shows the name of the recipe, after another recipe is selected, or after its name or the language of the user interface changed.
+        /// Shows the name of the recipe and of the devices, after another recipe is selected, or after the name of the recipe or the language of the
+        /// user interface changed.
         /// </summary>
         /// <param name="replacesEdits">Whether the name replaces the one that the user has written into the field.</param>
         internal void ShowNames(bool replacesEdits = false)
@@ -574,6 +575,7 @@ namespace PurplePen.ViewModels
                 Name = newName;
             shownName = newName;
             OnPropertyChanged(nameof(RecipeName));
+            DestinationTab.TargetDevice.ShowRoute();
             ShowSaving();
         }
 
