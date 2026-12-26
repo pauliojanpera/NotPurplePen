@@ -61,9 +61,9 @@ namespace PurplePen.MapModel.Tests
         {
             string directory = Path.GetDirectoryName(mapOrigFileName);
             string basename = Path.GetFileNameWithoutExtension(mapOrigFileName);
-            string mapNewFileName = directory + @"\" + basename + @"_new_temp.ocd";
-            string dumpOrigFileName = directory + @"\" + basename + @"_dump_temp.txt";
-            string dumpNewFileName = directory + @"\" + basename + @"_new_dump_temp.txt";
+            string mapNewFileName = Path.Combine(directory, basename + "_new_temp.ocd");
+            string dumpOrigFileName = Path.Combine(directory, basename + "_dump_temp.txt");
+            string dumpNewFileName = Path.Combine(directory, basename + "_new_dump_temp.txt");
             MapFileFormat format;
 
             // Create and open the map file.

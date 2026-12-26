@@ -1,4 +1,4 @@
-/* Copyright (c) 2006-2008, Peter Golde
+ï»¿/* Copyright (c) 2006-2008, Peter Golde
  * All rights reserved.
  * 
  * Redistribution and use in source and binary forms, with or without 
@@ -70,7 +70,7 @@ namespace PurplePen.Tests
             Assert.AreEqual("", Textifier.CapitalizeFirstLetter(""));
             Assert.AreEqual("A", Textifier.CapitalizeFirstLetter("a"));
             Assert.AreEqual("Z", Textifier.CapitalizeFirstLetter("Z"));
-            Assert.AreEqual("Étude", Textifier.CapitalizeFirstLetter("étude"));
+            Assert.AreEqual("Ã‰tude", Textifier.CapitalizeFirstLetter("Ã©tude"));
             Assert.AreEqual("Hi there", Textifier.CapitalizeFirstLetter("hi there"));
         }
 

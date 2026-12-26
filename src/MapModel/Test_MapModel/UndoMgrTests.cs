@@ -37,6 +37,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using NUnit.Framework;
+using TestingUtils;
 
 
 
@@ -199,7 +200,7 @@ namespace PurplePen.Tests
             Assert.AreEqual("My second command", undomgr.RedoName);
             Assert.IsFalse(undomgr.CommandInProgress);
 
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"Executing action 'action1'
 Undo
 Undoing   action 'action1'
@@ -312,7 +313,7 @@ Undoing   action 'action2'
             Assert.IsFalse(undomgr.CanRedo);
             Assert.IsFalse(undomgr.CommandInProgress);
 
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"Executing action 'action1'
 Executing action 'action2'
 Executing action 'action3'
@@ -417,7 +418,7 @@ Redoing   action 'action7'
             Assert.IsFalse(undomgr.CanRedo);
             Assert.IsFalse(undomgr.CommandInProgress);
 
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"Executing action 'action1'
 Rollback
 Undoing   action 'action1'
@@ -477,7 +478,7 @@ Redoing   action 'action6'
             Assert.IsFalse(undomgr.CanRedo);
             Assert.IsFalse(undomgr.CommandInProgress);
 
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"Executing non-persistent action 'foo'
 Executing non-persistent action 'foo'
 Executing non-persistent action 'bar'
@@ -699,7 +700,7 @@ Executing non-persistent action 'bar'
             Assert.IsTrue(undomgr.CanUndo);
             Assert.IsFalse(undomgr.CanRedo);
 
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"Executing action 'action1'
 Executing action 'action2'
 Executing action 'action3'
@@ -773,7 +774,7 @@ Redoing   action 'action8'
             undomgr.Redo();
 
 
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"Executing non-persistent action 'action1'
 Executing action 'action2'
 Executing non-persistent action 'action3'
