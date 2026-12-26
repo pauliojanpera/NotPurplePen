@@ -52,7 +52,7 @@ namespace PurplePen.ViewModels
             PrintRoute route = PrintAndExportMemory.ReadFrom(UserSettings.Current).FindLastUsed(possible) ?? possible[0];
             return new Recipe {
                 Content = start.Content, HasAllControls = route.Template.CourseChoices.HasFlag(CourseChoices.AllControlsAtFirst), Look = RecipeSelection.Look,
-                Destination = route.Destination.Id, Route = route.Id, RouteSettings = new RouteSettings { TargetDevice = RecipeSelection.ShownRecipe?.RouteSettings.TargetDevice ?? "" },
+                Destination = route.Destination.Id, Route = route.Id, RouteSettings = new RouteSettings { TargetDevice = RecipeSelection.ShownRecipe?.RouteSettings.TargetDevice ?? DeviceProfiles.DefaultId },
                 AskedSteps = askedStepsOfCommands,
             };
         }

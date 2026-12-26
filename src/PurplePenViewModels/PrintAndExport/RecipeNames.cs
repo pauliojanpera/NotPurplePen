@@ -75,6 +75,18 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
+        /// Describes the printer and the paper whose result the page view shows, and tells whether their spread is measured.
+        /// </summary>
+        /// <param name="device">The printer.</param>
+        public static TextReference DescribePrinter(DeviceProfile device)
+        {
+            if (device.IsMeasured)
+                return new TextReference("MainFrame_measuredPrinter", device.Name, device.Paper.Name);
+            return device.Equals(DeviceProfile.Default) ? new TextReference("MainFrame_genericPrinter", device.Name, device.Paper.Name)
+                                                        : new TextReference("MainFrame_unmeasuredPrinter", device.Name, DeviceProfile.Default.Name, device.Paper.Name);
+        }
+
+        /// <summary>
         /// Describes the map colors of a look, with the shade table of the IOF colors.
         /// </summary>
         /// <param name="look">The look.</param>

@@ -20,7 +20,6 @@
     </Design.DataContext>
 
     <StackPanel Spacing="4">
-        <TextBlock Text="{resx:Localize PrintAndExport_targetDevice}"/>
         <DockPanel>
             <Button x:Name="editDevicesButton"
                     DockPanel.Dock="Right"
@@ -28,12 +27,14 @@
                     Classes="Small"
                     Content="{resx:Localize PrintAndExport_editDevices}"
                     Command="{Binding EditDevicesCommand}"/>
-            <ComboBox x:Name="devicesComboBox"
-                      Classes="Small"
-                      ItemsSource="{Binding Devices}"
-                      SelectedItem="{Binding Device, Mode=TwoWay}"
-                      HorizontalAlignment="Stretch"/>
+            <TextBlock VerticalAlignment="Center"
+                       Text="{resx:Localize PrintAndExport_targetDevice}"/>
         </DockPanel>
+        <ComboBox x:Name="devicesComboBox"
+                  Classes="Small"
+                  ItemsSource="{Binding Devices}"
+                  SelectedItem="{Binding Device, Mode=TwoWay}"
+                  HorizontalAlignment="Stretch"/>
     </StackPanel>
 
 </UserControl>

@@ -5285,6 +5285,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} · {1} · default spread.
+        /// </summary>
+        public static string MainFrame_genericPrinter {
+            get {
+                return ResourceManager.GetString("MainFrame_genericPrinter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Purple Pen _Help.
         /// </summary>
         public static string MainFrame_helpContentsMenu_Text {
@@ -5564,6 +5573,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} · {1} · measured spread.
+        /// </summary>
+        public static string MainFrame_measuredPrinter {
+            get {
+                return ResourceManager.GetString("MainFrame_measuredPrinter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to _Medium.
         /// </summary>
         public static string MainFrame_mediumIntensityMenu_Text {
@@ -5776,6 +5794,15 @@ namespace AvPurplePen {
         public static string MainFrame_printDescriptionsMenu_Text {
             get {
                 return ResourceManager.GetString("MainFrame_printDescriptionsMenu_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The printer and the paper whose result the page shows. The toner spreads on the paper past the edges of the dots and the lines..
+        /// </summary>
+        public static string MainFrame_printerOfPage_ToolTipText {
+            get {
+                return ResourceManager.GetString("MainFrame_printerOfPage_ToolTipText", resourceCulture);
             }
         }
         
@@ -6163,6 +6190,15 @@ namespace AvPurplePen {
         public static string MainFrame_unidentifiedMapColors {
             get {
                 return ResourceManager.GetString("MainFrame_unidentifiedMapColors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} · default spread: {1}, {2}.
+        /// </summary>
+        public static string MainFrame_unmeasuredPrinter {
+            get {
+                return ResourceManager.GetString("MainFrame_unmeasuredPrinter", resourceCulture);
             }
         }
         
@@ -13263,6 +13299,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Vertical edges move (µm).
+        /// </summary>
+        public static string TargetDeviceSettings_acrossLabel_Text {
+            get {
+                return ResourceManager.GetString("TargetDeviceSettings_acrossLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to New.
         /// </summary>
         public static string TargetDeviceSettings_addButton_Text {
@@ -13281,11 +13326,38 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Horizontal edges move (µm).
+        /// </summary>
+        public static string TargetDeviceSettings_downLabel_Text {
+            get {
+                return ResourceManager.GetString("TargetDeviceSettings_downLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The spread of this printer is measured.
+        /// </summary>
+        public static string TargetDeviceSettings_measuredCheckBox_Text {
+            get {
+                return ResourceManager.GetString("TargetDeviceSettings_measuredCheckBox_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Name:.
         /// </summary>
         public static string TargetDeviceSettings_nameLabel_Text {
             get {
                 return ResourceManager.GetString("TargetDeviceSettings_nameLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Paper:.
+        /// </summary>
+        public static string TargetDeviceSettings_paperLabel_Text {
+            get {
+                return ResourceManager.GetString("TargetDeviceSettings_paperLabel_Text", resourceCulture);
             }
         }
         
@@ -13304,6 +13376,15 @@ namespace AvPurplePen {
         public static string TargetDeviceSettings_resolutionLabel_Text {
             get {
                 return ResourceManager.GetString("TargetDeviceSettings_resolutionLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The toner spreads on the paper past the edges of the dots and the lines. The page view shows it. A printer that is not measured has the values of the generic laser printer on plain paper..
+        /// </summary>
+        public static string TargetDeviceSettings_spreadLabel_Text {
+            get {
+                return ResourceManager.GetString("TargetDeviceSettings_spreadLabel_Text", resourceCulture);
             }
         }
         

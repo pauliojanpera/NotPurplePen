@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using NUnit.Framework;
@@ -93,12 +94,11 @@ namespace PurplePenViewModels.Tests
             ShowPageOf(Recipe.ScreenedLaserPrintingId);
             using SKBitmap ofDefaultDevice = DrawThePage();
 
-            Panel.DestinationTab.TargetDevice.Device = Panel.DestinationTab.TargetDevice.Devices[1];
-            Window.UpdateStateOnIdle();
+            SelectDevice("Kirjuri");
             using SKBitmap ofDevice = DrawThePage();
             Assert.That(IsTheSame(ofDevice, ofDefaultDevice), Is.False);
 
-            await openEvent.EditDevicesAsync(section => section.SelectedDevice!.Resolution = new DeviceResolution(600, 600));
+            await openEvent.EditDevicesAsync(section => section.SelectedDevice!.Resolution = new DeviceResolution(1200, 1200));
             Window.UpdateStateOnIdle();
             using SKBitmap ofChangedDevice = DrawThePage();
             Assert.That(IsTheSame(ofChangedDevice, ofDevice) || IsTheSame(ofChangedDevice, ofDefaultDevice), Is.False);
@@ -107,6 +107,66 @@ namespace PurplePenViewModels.Tests
             Window.UpdateStateOnIdle();
             using SKBitmap withoutDevice = DrawThePage();
             Assert.That(IsTheSame(withoutDevice, ofDefaultDevice), Is.True);
+        }
+
+        /// <summary>
+        /// The page shows the paper of the printer, and the status bar tells the two and whether the spread of the printer is measured. The generic
+        /// laser printer and plain paper stand in while no device is chosen, and for a device whose spread the user has not given.
+        /// </summary>
+        [Test]
+        public async Task PageShowsThePaperOfThePrinter()
+        {
+            OpenCourse("Course 2");
+            RequestPreviewTests.SetSmallPage(openEvent, openEvent.FindCourse("Course 2"));
+            DeviceProfiles.Write(new DeviceProfile("Kirjuri", 600, 600, Colorant.ProcessColorants));
+            ShowPageOf(Recipe.ScreenedLaserPrintingId);
+            Assert.That(Panel.Recipe.Asks(RecipeStep.Destination), Is.True);
+            Assert.That(Window.PrinterOfPage, Is.EqualTo(new TextReference("MainFrame_genericPrinter", "Generic Laser Printer", "Plain Paper")));
+            using SKBitmap ofGenericPrinter = DrawThePage();
+
+            SelectDevice("Brother MFC-L9550CDW");
+            Assert.That(Window.PrinterOfPage, Is.EqualTo(new TextReference("MainFrame_measuredPrinter", "Brother MFC-L9550CDW", "MultiCopy 100 g/m²")));
+
+            SelectDevice("Kirjuri");
+            Assert.That(Window.PrinterOfPage, Is.EqualTo(new TextReference("MainFrame_unmeasuredPrinter", "Kirjuri", "Generic Laser Printer", "Plain Paper")));
+            using SKBitmap ofUnmeasuredDevice = DrawThePage();
+            Assert.That(IsTheSame(ofUnmeasuredDevice, ofGenericPrinter), Is.True);
+
+            await openEvent.EditDevicesAsync(section => {
+                TargetDeviceItem device = section.SelectedDevice!;
+                (device.IsMeasured, device.PaperName) = (true, "Paper");
+                foreach (ColorantSpreadItem spread in device.Spreads)
+                    spread.Across = 40;
+            });
+            Window.UpdateStateOnIdle();
+            Assert.That(Window.PrinterOfPage, Is.EqualTo(new TextReference("MainFrame_measuredPrinter", "Kirjuri", "Paper")));
+            using SKBitmap ofMeasuredDevice = DrawThePage();
+            Assert.That(IsTheSame(ofMeasuredDevice, ofUnmeasuredDevice), Is.False);
+
+            PressPage();
+            Assert.That(Window.PrinterOfPage, Is.Null, "the map shows the dots alone");
+            PressPage();
+            Assert.That(Window.PrinterOfPage, Is.Not.Null);
+            Choose(Panel.RasterizingStep, PresentationRasterizer.Device);
+            Assert.That(Window.PrinterOfPage, Is.Null, "the printer makes the dots");
+        }
+
+        /// <summary>The generic laser printer and its paper have their names in the language of the user interface, in the status bar and in the list of the devices.</summary>
+        [Test]
+        public void GenericPrinterFollowsTheLanguage()
+        {
+            OpenCourse("Course 1");
+            ShowPageOf(Recipe.ScreenedLaserPrintingId);
+            CultureInfo english = CultureInfo.CurrentUICulture;
+            try {
+                CultureInfo.CurrentUICulture = new CultureInfo("fi");
+                Window.UpdateStateOnIdle();
+                Assert.That(Window.PrinterOfPage, Is.EqualTo(new TextReference("MainFrame_genericPrinter", "Tavallinen lasertulostin", "Tavallinen paperi")));
+                Assert.That(Panel.DestinationTab.TargetDevice.Device!.Name, Is.EqualTo("Tavallinen lasertulostin"));
+            }
+            finally {
+                CultureInfo.CurrentUICulture = english;
+            }
         }
 
         /// <summary>
@@ -314,6 +374,14 @@ namespace PurplePenViewModels.Tests
         private static void Choose(RecipeOptionsStepViewModel step, object value)
         {
             step.Options.Single(option => option.Name.Key == "Recipe_" + value).IsSelected = true;
+        }
+
+        // Chooses the target device that has a name.
+        private void SelectDevice(string name)
+        {
+            TargetDeviceTabViewModel choice = Panel.DestinationTab.TargetDevice;
+            choice.Device = choice.Devices.Single(device => device.Name == name);
+            Window.UpdateStateOnIdle();
         }
 
         // Chooses files as the destination.

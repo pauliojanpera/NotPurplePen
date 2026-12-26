@@ -161,12 +161,12 @@ namespace PurplePen
             }
         }
 
-        // Create the page of a preview that has the samples of a TIFF, as CreateSeparatedTiff draws it.
+        // Create the page of a preview that shows the paper on which a target device has printed a TIFF, as CreateSeparatedTiff draws it.
         // pageNumber, courseDesignator: as every page of a preview has them.
         internal PreviewPage CreatePreviewPageOfTiff(int pageNumber, CourseDesignator courseDesignator, RectangleF rect, DeviceProfile targetDevice, float scaleRatio, bool isTurned)
         {
             MapDisplay screenedMapDisplay = mapDisplay.Clone();
-            screenedMapDisplay.Drawing = new PresentationDrawing(mapDisplay.Drawing.Presentation, DrawingTarget.Raster, new ScreenedView(targetDevice, rect, scaleRatio, isTurned));
+            screenedMapDisplay.Drawing = new PresentationDrawing(mapDisplay.Drawing.Presentation, DrawingTarget.Raster, new ScreenedView(targetDevice, rect, scaleRatio, isTurned, showsPaper: true));
             return new MapPreviewPage(pageNumber, courseDesignator, screenedMapDisplay, FourColorRoute.GetPageSize(targetDevice, rect, scaleRatio, isTurned),
                                       new SizeF(targetDevice.SamplesPerInchAcross, targetDevice.SamplesPerInchDown), FourColorRoute.CreateMapToPixels(targetDevice, rect, scaleRatio, isTurned));
         }

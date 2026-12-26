@@ -124,6 +124,7 @@ namespace PurplePen.ViewModels
             LookDescription = RecipeNames.DescribeLook(RecipeSelection.Look).ToArray();
             if (controller != null && (controller.Presentation != RecipeSelection.Look || controller.MapDisplay.Drawing.ScreenedView?.TargetDevice.Equals(RecipeSelection.TargetDevice) == false))
                 ShowPresentation(RecipeSelection.Look);
+            UpdatePrinterOfPage();
         }
 
         // Name the selected recipe, or the default view, in the toolbar.
@@ -146,8 +147,10 @@ namespace PurplePen.ViewModels
         {
             string language = CultureInfo.CurrentUICulture.Name;
             if (language != languageOfRecipeNames) {
-                if (languageOfRecipeNames != null)
+                if (languageOfRecipeNames != null) {
                     RecipePanel.ShowNames();
+                    UpdatePrinterOfPage();
+                }
                 languageOfRecipeNames = language;
                 NameRecipe();
                 RecipeMenu = CreateRecipeMenu().ToArray();

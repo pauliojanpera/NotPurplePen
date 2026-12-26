@@ -333,6 +333,35 @@ namespace PurplePenViewModels.Tests
             }
         }
 
+        /// <summary>
+        /// A recipe that an earlier version saved makes the TIFF that it made then: that of a device of 1200 × 600 samples to an inch with all the
+        /// process colorants, which was the default device of that version.
+        /// </summary>
+        [Test]
+        public async Task RecipeOfAnEarlierVersionMakesTheSameTiff()
+        {
+            SetPage("Course 1", 2, 3);
+            RecipePanelViewModel panel = openEvent.ViewModel.RecipePanel;
+            Recipes recipes = OpenEvent.Recipes;
+            recipes.Save(new Recipe { Name = "Evening", Look = MapPresentation.ScreenedLaserPrinting, Destination = "file:separated-tiff", Route = "separated-tiff-file", RouteSettings = new RouteSettings { TargetDevice = "Device.json" } });
+            recipes.WriteTo(UserSettings.Current);
+            UserSettings.Current.Recipes[0]!["RouteSettings"]!["TargetDevice"] = "";
+            UserSettings.Current.Save();
+            openEvent.RestartUserSettings();
+
+            Select(OpenEvent.Recipes.Find("user:Evening"), "Course 1");
+            panel.EditCommand.Execute(null);
+            PrintAndExportRequest request = panel.CreateRequest();
+            request.Courses = CourseSelection.Of(openEvent.Controller.GetEventDB(), new[] { openEvent.FindCourse("Course 1") });
+            request.CanOverwriteFiles = true;
+            byte[] tiff = File.ReadAllBytes((await openEvent.RunAsync(request)).Single());
+
+            string device = DeviceProfiles.Write(new DeviceProfile("Device", 1200, 600, Colorant.ProcessColorants));
+            Show(MapPresentation.ScreenedLaserPrinting, "Course 1");
+            byte[] expected = File.ReadAllBytes((await RunAsync("separated-tiff-file", "Course 1", new RouteSettings { TargetDevice = device })).Single());
+            Assert.That(tiff.AsSpan().SequenceEqual(expected), Is.True);
+        }
+
         private MapDisplay Shown => openEvent.ViewModel.MapDisplay!;
 
         // Shows a presentation of a course in the map view, at full intensity, in high quality and without the outline of the print

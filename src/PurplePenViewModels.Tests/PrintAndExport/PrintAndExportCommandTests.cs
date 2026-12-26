@@ -89,12 +89,12 @@ namespace PurplePenViewModels.Tests
         public void TiffIsForTheDeviceOfTheMapView()
         {
             string kirjuri = DeviceProfiles.Write(new DeviceProfile("Kirjuri", 600, 600, Colorant.ProcessColorants));
-            foreach (string device in new[] { kirjuri, "" }) {
+            foreach (string device in new[] { kirjuri, DeviceProfiles.BrotherMfcL9550CdwId }) {
                 openEvent.SelectRecipeOf(MapPresentation.ScreenedLaserPrinting, device);
                 Window.SelectRecipeCommand.Execute(new Recipe { Name = "Waypoints", Destination = "file:gpx", Route = "gpx-file" });
                 openEvent.OpenPanel(PrintAndExportStart.CourseImages);
                 PrintAndExportRequest request = Panel.CreateRequest();
-                Assert.That((request.Route, request.RouteSettings.TargetDevice, Panel.DestinationTab.TargetDevice.Device?.FileName), Is.EqualTo(("separated-tiff-file", device, device)));
+                Assert.That((request.Route, request.RouteSettings.TargetDevice, Panel.DestinationTab.TargetDevice.Device?.Id), Is.EqualTo(("separated-tiff-file", device, device)));
                 Assert.That(Shown.Drawing.ScreenedView!.TargetDevice, Is.EqualTo(DeviceProfiles.Find(device)));
                 Remember(request);
             }

@@ -26,7 +26,7 @@ namespace PurplePen
         private Recipes(JsonNode settings)
         {
             if (settings is JsonArray nodes)
-                saved.AddRange(nodes.Select(node => (node?.DeepClone(), Read(node))));
+                saved.AddRange(nodes.Select(node => (node?.DeepClone(), CompleteTargetDevice(Read(node)))));
         }
 
         // Read the recipes from user settings.
@@ -110,6 +110,18 @@ namespace PurplePen
             catch (JsonException) {
                 return null;
             }
+        }
+
+        // Give a recipe that has decided to make depth-reduced TIFFs its target device, if it was saved before the recipes had one: the default
+        // device of that time.
+        // recipe: the recipe, or null for one that cannot be read.
+        private static Recipe CompleteTargetDevice(Recipe recipe)
+        {
+            RouteSettings settings = recipe?.RouteSettings;
+            if (settings == null || settings.TargetDevice != null || recipe.Destination != PrintDestination.OfFiles(PrintFormat.SeparatedTiff).Id || recipe.Asks(RecipeStep.Destination))
+                return recipe;
+            settings.TargetDevice = DeviceProfiles.BrotherMfcL9550CdwId;
+            return recipe with { RouteSettings = settings };
         }
 
         // Creates a preset recipe, which exports the courses.

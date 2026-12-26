@@ -1,14 +1,24 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 namespace PurplePen
 {
-    // The device profiles of the user. Each is a file of its own in a folder beside the file of the user settings. The settings of a
-    // route name the file of the target device (RouteSettings.TargetDevice).
+    // The device profiles: those that the application has, and those of the user. Each of the user is a file of its own in a folder beside the
+    // file of the user settings. The settings of a route name the target device by the identifier of a device of the application, or by the
+    // file of one of the user (RouteSettings.TargetDevice).
     public static class DeviceProfiles
     {
+        // The identifiers of the devices of the application.
+        public const string DefaultId = "generic-laser-printer", BrotherMfcL9550CdwId = "brother-mfc-l9550cdw";
+
         private const string FileExtension = ".json";
+
+        // The devices of the application by their identifiers, the default device first.
+        public static IReadOnlyList<KeyValuePair<string, DeviceProfile>> OfApplication { get; } = new[] {
+            KeyValuePair.Create(DefaultId, DeviceProfile.Default), KeyValuePair.Create(BrotherMfcL9550CdwId, DeviceProfile.BrotherMfcL9550Cdw),
+        };
 
         // The folder of the device profiles, which exists when the user has defined a device.
         public static string Folder
@@ -16,8 +26,7 @@ namespace PurplePen
             get { return Path.Combine(Path.GetDirectoryName(UserSettings.SettingsPath), "DeviceProfiles"); }
         }
 
-        // Read the device profiles of the folder, by the names of their files. A file that holds no device profile is left
-        // out.
+        // Read the device profiles of the user, by the names of their files. A file that holds no device profile is left out.
         public static Dictionary<string, DeviceProfile> ReadAll()
         {
             Dictionary<string, DeviceProfile> profiles = new Dictionary<string, DeviceProfile>();
@@ -31,11 +40,11 @@ namespace PurplePen
             return profiles;
         }
 
-        // Find a device by the name of its file. Returns null when the folder has no device profile of that name.
-        // fileName: the name of the file, or null or empty for the default device.
-        public static DeviceProfile Find(string fileName)
+        // Find a device by its identifier, or by the name of its file. Returns null when there is no such device.
+        // id: the identifier or the name of the file, or null for the default device.
+        public static DeviceProfile Find(string id)
         {
-            return string.IsNullOrEmpty(fileName) ? DeviceProfile.Default : TryRead(fileName);
+            return OfApplication.FirstOrDefault(device => device.Key == (id ?? DefaultId)).Value ?? TryRead(id);
         }
 
         // Write a device profile into the folder. Returns the name of its file.

@@ -29,7 +29,7 @@ namespace PurplePen.Tests
             ui.controller.SelectTab(1);
             MapDisplay view = ui.controller.MapDisplay;
             MapPresentation look = (id == "display") ? MapPresentation.Display : Recipes.ReadFrom(new UserSettings()).FindPreset(id).Look;
-            ui.controller.ShowPresentation(look, DeviceProfile.Default);
+            ui.controller.ShowPresentation(look, DeviceProfile.BrotherMfcL9550Cdw);
             view.SetCourse(ui.controller.GetCourseLayout());
 
             // The page as the map view first shows it, and a detail in which a sample of the target device is larger than a pixel.
