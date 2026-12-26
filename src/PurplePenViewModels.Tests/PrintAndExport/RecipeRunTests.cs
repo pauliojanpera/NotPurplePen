@@ -453,9 +453,10 @@ namespace PurplePenViewModels.Tests
             Assert.That(openEvent.Printing.Jobs.Skip(jobsOfCommand.Length), Is.EqualTo(jobsOfCommand));
 
             // Reads the files in the folder, and deletes them. The bytes are characters, so that a text without its times is comparable too.
+            // IOF XML of version 2 tells its time in ModifyDate.
             Dictionary<string, string> ReadFiles()
             {
-                Dictionary<string, string> files = Directory.GetFiles(choices.Folder).ToDictionary(file => file, file => Regex.Replace(Encoding.Latin1.GetString(File.ReadAllBytes(file)), @"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[^""<]*", "time"));
+                Dictionary<string, string> files = Directory.GetFiles(choices.Folder).ToDictionary(file => file, file => Regex.Replace(Encoding.Latin1.GetString(File.ReadAllBytes(file)), @"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[^""<]*|<ModifyDate>.*?</ModifyDate>", "time", RegexOptions.Singleline));
                 foreach (string file in files.Keys)
                     File.Delete(file);
                 return files;
