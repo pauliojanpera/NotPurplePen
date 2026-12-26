@@ -61,4 +61,20 @@ namespace PurplePen
             }
         }
     }
+
+    // A target device as its identifier or its file. An empty text is the printer of the print queue, which was the default device of the
+    // versions that wrote it.
+    internal sealed class TargetDeviceConverter : JsonConverter<string>
+    {
+        public override string Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            string device = reader.GetString();
+            return (device == "") ? DeviceProfiles.BrotherMfcL9550CdwId : device;
+        }
+
+        public override void Write(Utf8JsonWriter writer, string value, JsonSerializerOptions options)
+        {
+            writer.WriteStringValue(value);
+        }
+    }
 }

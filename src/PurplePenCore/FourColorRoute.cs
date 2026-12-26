@@ -117,11 +117,11 @@ namespace PurplePen
         // subsamples covers one or more result pixels whole. The bits have the thresholds of the device, and the edges of the
         // drawing are as coarse as the subsamples.
         // pixels, receiveBand, throwOnCancel: as in the reduction to the bits that the device gets.
-        // subsamples: the number of the subsamples of the input, which the time of the drawing follows. The input has about
-        //   as many, nearly square, or one to a result pixel when there are fewer of those.
-        public void ReduceCoarsely(Rectangle pixels, int subsamples, Action<Rectangle, byte[][][]> receiveBand, Action throwOnCancel = null)
+        // subsamplesOfPixel: the subsamples of the input to a result pixel, which the time of the drawing follows. The input has
+        //   about as many, nearly square, and at most one.
+        public void ReduceCoarsely(Rectangle pixels, double subsamplesOfPixel, Action<Rectangle, byte[][][]> receiveBand, Action throwOnCancel = null)
         {
-            double inchesOfSubsample = Math.Sqrt((double)pixels.Width / device.SamplesPerInchAcross * pixels.Height / device.SamplesPerInchDown / subsamples);
+            double inchesOfSubsample = Math.Sqrt(1 / subsamplesOfPixel / device.SamplesPerInchAcross / device.SamplesPerInchDown);
             SubsampleGrid grid = new SubsampleGrid(1, 1, Math.Max(1, (int)Math.Round(inchesOfSubsample * device.SamplesPerInchAcross)),
                                                          Math.Max(1, (int)Math.Round(inchesOfSubsample * device.SamplesPerInchDown)));
             int bandHeight = Math.Max(1, MaxSubsamplesOfCoarseBand / grid.GetSubsamples(pixels).Width) * grid.PixelsDown;

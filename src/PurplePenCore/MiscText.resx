@@ -267,6 +267,12 @@ Would you like to download and install the latest version?</value>
   <data name="NewDevice" xml:space="preserve">
     <value>New device</value>
   </data>
+  <data name="GenericLaserPrinter" xml:space="preserve">
+    <value>Generic Laser Printer</value>
+  </data>
+  <data name="PlainPaper" xml:space="preserve">
+    <value>Plain Paper</value>
+  </data>
   <data name="HelpFileNotFound" xml:space="preserve">
     <value>Help file '{0}' could not be opened.</value>
   </data>

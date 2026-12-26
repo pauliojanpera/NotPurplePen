@@ -157,7 +157,7 @@ namespace PurplePenViewModels.Tests
         [TestCase("pdf-file", PrintContent.Courses, "plate-printing", "ReaderDraws SpotColors")]
         [TestCase("svg-file", PrintContent.Courses, "display", "ReaderDraws Rgb")]
         [TestCase("svg-file", PrintContent.Courses, "process-tones", "ReaderDraws CmykAndRgb")]
-        [TestCase("separated-tiff-file", PrintContent.Courses, "screened-laser-printing", "ApplicationDraws MethodsApply Cmyk 1200×600")]
+        [TestCase("separated-tiff-file", PrintContent.Courses, "screened-laser-printing", "ApplicationDraws MethodsApply Cmyk 600×600")]
         [TestCase("kml-file", PrintContent.Courses, "display", "Data")]
         [TestCase("system-raster", PrintContent.Descriptions, "display", "ApplicationDraws DriverReducesDepth PrintInRgb")]
         [TestCase("pdf-file", PrintContent.Descriptions, "process-tones", "ReaderDraws Rgb")]

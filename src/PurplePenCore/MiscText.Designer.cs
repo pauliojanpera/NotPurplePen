@@ -959,6 +959,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Generic Laser Printer.
+        /// </summary>
+        public static string GenericLaserPrinter {
+            get {
+                return ResourceManager.GetString("GenericLaserPrinter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to GPX file|*.gpx.
         /// </summary>
         public static string GpxFilter {
@@ -1438,6 +1447,15 @@ namespace PurplePen {
         public static string PdfResultNotReadable {
             get {
                 return ResourceManager.GetString("PdfResultNotReadable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Plain Paper.
+        /// </summary>
+        public static string PlainPaper {
+            get {
+                return ResourceManager.GetString("PlainPaper", resourceCulture);
             }
         }
         

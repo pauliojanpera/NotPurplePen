@@ -2,7 +2,7 @@
     TargetDeviceSettingsView.axaml
 
     The section Target Device of the settings window: the devices for which NotPurplePen can make the dots, with buttons that
-    add and remove a device, and the name and the resolution of the device that shows. The DataContext is a
+    add and remove a device, and the name, the resolution and the spread of the device that shows. The DataContext is a
     TargetDeviceSettingsViewModel.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
@@ -12,7 +12,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
-             d:DesignWidth="440" d:DesignHeight="160"
+             d:DesignWidth="560" d:DesignHeight="360"
              x:Class="AvPurplePen.Views.TargetDeviceSettingsView"
              x:DataType="vm:TargetDeviceSettingsViewModel">
 
@@ -67,6 +67,54 @@
                       MinWidth="140"
                       HorizontalAlignment="Left"/>
         </Grid>
+
+        <!-- The spread of the device on its paper -->
+        <StackPanel Spacing="6">
+            <TextBlock TextWrapping="Wrap"
+                       Text="{resx:Localize TargetDeviceSettings_spreadLabel_Text}"/>
+            <CheckBox x:Name="measuredCheckBox"
+                      Content="{resx:Localize TargetDeviceSettings_measuredCheckBox_Text}"
+                      IsChecked="{Binding SelectedDevice.IsMeasured, Mode=TwoWay}"
+                      IsEnabled="{Binding SelectedDevice.IsEditable}"/>
+            <StackPanel Spacing="6" Margin="24,0,0,0"
+                        IsEnabled="{Binding SelectedDevice.CanEditSpread}">
+                <DockPanel>
+                    <TextBlock Margin="0,0,8,0"
+                               VerticalAlignment="Center"
+                               Text="{resx:Localize TargetDeviceSettings_paperLabel_Text}"/>
+                    <TextBox x:Name="paperTextBox"
+                             Text="{Binding SelectedDevice.PaperName, Mode=TwoWay}"/>
+                </DockPanel>
+                <!-- A column for each colorant -->
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Grid RowDefinitions="Auto,26,26" RowSpacing="4">
+                        <TextBlock Text=" "/>
+                        <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{resx:Localize TargetDeviceSettings_acrossLabel_Text}"/>
+                        <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="{resx:Localize TargetDeviceSettings_downLabel_Text}"/>
+                    </Grid>
+                    <ItemsControl x:Name="spreads" ItemsSource="{Binding SelectedDevice.Spreads}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="8"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ColorantSpreadItem">
+                                <Grid RowDefinitions="Auto,26,26" RowSpacing="4" Width="80">
+                                    <TextBlock Text="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+                                    <NumericUpDown Grid.Row="1"
+                                                   Minimum="0" Maximum="{Binding Maximum}" FormatString="0.#"
+                                                   Value="{Binding Across, Mode=TwoWay}"/>
+                                    <NumericUpDown Grid.Row="2"
+                                                   Minimum="0" Maximum="{Binding Maximum}" FormatString="0.#"
+                                                   Value="{Binding Down, Mode=TwoWay}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
 
     </StackPanel>
 

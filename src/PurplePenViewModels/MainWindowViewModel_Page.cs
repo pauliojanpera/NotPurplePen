@@ -28,6 +28,13 @@ namespace PurplePen.ViewModels
         [NotifyPropertyChangedFor(nameof(ShownZoomFactor)), NotifyPropertyChangedFor(nameof(ZoomSliderValue))]
         private bool isPageShown;
 
+        /// <summary>
+        /// The printer and the paper whose result the page shows, as the status bar tells them, or null when the map shows or when NotPurplePen
+        /// does not make the dots of the page.
+        /// </summary>
+        [ObservableProperty]
+        private TextReference? printerOfPage;
+
         /// <summary>The zoom factor of the view that shows, which is that of the map or that of the page.</summary>
         public float ShownZoomFactor {
             get => IsPageShown ? Page.ZoomFactor : MapZoomFactor;
@@ -72,6 +79,14 @@ namespace PurplePen.ViewModels
                 UpdatePage();
             }
             UpdateStatusText();
+            UpdatePrinterOfPage();
+        }
+
+        // Tell the printer and the paper of the page, after the page has come or gone, or after the recipe, its device or the language has changed.
+        private void UpdatePrinterOfPage()
+        {
+            bool hasDots = IsPageShown && RecipeSelection.Recipe is Recipe recipe && RecipeSelection.Steps.FindRoute(recipe).Template.Handoff == PrintHandoff.ReducedRaster;
+            PrinterOfPage = hasDots ? RecipeNames.DescribePrinter(RecipeSelection.TargetDevice) : null;
         }
 
         // Make the pages again when something from which they are made has changed, and go to the page of the part of the course that is open in

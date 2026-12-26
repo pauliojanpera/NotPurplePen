@@ -3741,6 +3741,21 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="TargetDeviceSettings_resolutionLabel_Text" xml:space="preserve">
     <value>Tarkkuus (näytettä/tuuma):</value>
   </data>
+  <data name="TargetDeviceSettings_spreadLabel_Text" xml:space="preserve">
+    <value>Väriaine leviää paperilla pisteiden ja viivojen reunojen yli. Sivunäkymä näyttää sen. Mittaamattomalla tulostimella on tavallisen lasertulostimen ja tavallisen paperin arvot.</value>
+  </data>
+  <data name="TargetDeviceSettings_measuredCheckBox_Text" xml:space="preserve">
+    <value>Tämän tulostimen leviäminen on mitattu</value>
+  </data>
+  <data name="TargetDeviceSettings_paperLabel_Text" xml:space="preserve">
+    <value>Paperi:</value>
+  </data>
+  <data name="TargetDeviceSettings_acrossLabel_Text" xml:space="preserve">
+    <value>Pystyreunat siirtyvät (µm)</value>
+  </data>
+  <data name="TargetDeviceSettings_downLabel_Text" xml:space="preserve">
+    <value>Vaakareunat siirtyvät (µm)</value>
+  </data>
   <data name="SettingsDialog_Title" xml:space="preserve">
     <value>Asetukset</value>
   </data>
@@ -4445,6 +4460,18 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="MainFrame_look_ToolTipText" xml:space="preserve">
     <value>Kartan ulkoasu</value>
+  </data>
+  <data name="MainFrame_printerOfPage_ToolTipText" xml:space="preserve">
+    <value>Tulostin ja paperi, joiden tuloksen sivu näyttää. Väriaine leviää paperilla pisteiden ja viivojen reunojen yli.</value>
+  </data>
+  <data name="MainFrame_measuredPrinter" xml:space="preserve">
+    <value>{0} · {1} · mitattu leviäminen</value>
+  </data>
+  <data name="MainFrame_genericPrinter" xml:space="preserve">
+    <value>{0} · {1} · leviämisen oletusarvot</value>
+  </data>
+  <data name="MainFrame_unmeasuredPrinter" xml:space="preserve">
+    <value>{0} · leviämisen oletusarvot: {1}, {2}</value>
   </data>
   <data name="Recipe_confirmation" xml:space="preserve">
     <value>Vahvistus</value>

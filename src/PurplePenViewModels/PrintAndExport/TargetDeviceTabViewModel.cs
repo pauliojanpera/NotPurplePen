@@ -14,17 +14,17 @@ namespace PurplePen.ViewModels
     /// <summary>
     /// A device in the list of the target devices.
     /// </summary>
-    /// <param name="FileName">The file of its device profile, or empty for the default device.</param>
+    /// <param name="Id">The identifier of a device of the application, or the file of the device profile of one of the user (DeviceProfiles).</param>
     /// <param name="Name">The name that the list shows.</param>
-    public sealed record TargetDeviceOption(string FileName, string Name)
+    public sealed record TargetDeviceOption(string Id, string Name)
     {
         /// <summary>The name.</summary>
         public override string ToString() => Name;
     }
 
     /// <summary>
-    /// The devices for which NotPurplePen can make the dots: the default device, and those that the user has added in the settings window. The
-    /// destination that takes the dots shows them (PrintAndExportOption.Details).
+    /// The devices for which NotPurplePen can make the dots: those of the application, and those that the user has added in the settings window.
+    /// The destination that takes the dots shows them (PrintAndExportOption.Details).
     /// </summary>
     public partial class TargetDeviceTabViewModel : PrintAndExportTabViewModel
     {
@@ -49,8 +49,8 @@ namespace PurplePen.ViewModels
         /// <inheritdoc/>
         public override bool HasChoices => Settings.TargetDevice != null;
 
-        /// <summary>The devices: the default device first, and then those of the user by name.</summary>
-        public ObservableCollection<TargetDeviceOption> Devices { get; } = new() { new TargetDeviceOption("", DeviceProfile.Default.Name) };
+        /// <summary>The devices: those of the application, the default device first, and then those of the user by name.</summary>
+        public ObservableCollection<TargetDeviceOption> Devices { get; } = new(DeviceProfiles.OfApplication.Select(CreateOption));
 
         /// <summary>
         /// The target device, or null when there is no such device. The view has no selected item while the list changes, so setting null changes
@@ -58,10 +58,10 @@ namespace PurplePen.ViewModels
         /// </summary>
         public TargetDeviceOption? Device
         {
-            get => Devices.FirstOrDefault(device => device.FileName == Settings.TargetDevice);
+            get => Devices.FirstOrDefault(device => device.Id == Settings.TargetDevice);
             set {
                 if (value != null)
-                    ChangeChoice(Device, value, device => Settings.TargetDevice = device!.FileName);
+                    ChangeChoice(Device, value, device => Settings.TargetDevice = device!.Id);
             }
         }
 
@@ -82,11 +82,16 @@ namespace PurplePen.ViewModels
             base.ShowRoute();
         }
 
-        // Lists the devices of the user after the default device. The list stays the same object, with which the view finds the selected item again.
+        private static TargetDeviceOption CreateOption(KeyValuePair<string, DeviceProfile> device)
+        {
+            return new TargetDeviceOption(device.Key, device.Value.Name);
+        }
+
+        // Lists the devices. The list stays the same object, with which the view finds the selected item again.
         private void ListDevices()
         {
-            TargetDeviceOption[] devices = DeviceProfiles.ReadAll().Select(device => new TargetDeviceOption(device.Key, device.Value.Name))
-                .OrderBy(device => device.Name, StringComparer.CurrentCultureIgnoreCase).Prepend(Devices[0]).ToArray();
+            TargetDeviceOption[] devices = DeviceProfiles.OfApplication.Select(CreateOption)
+                .Concat(DeviceProfiles.ReadAll().Select(CreateOption).OrderBy(device => device.Name, StringComparer.CurrentCultureIgnoreCase)).ToArray();
             if (devices.SequenceEqual(Devices))
                 return;
 
@@ -98,7 +103,7 @@ namespace PurplePen.ViewModels
         /// <inheritdoc/>
         protected override IEnumerable<TextReference> DescribeChoices()
         {
-            if (Device != null && Device != Devices[0])
+            if (Device != null && Device.Id != DeviceProfiles.DefaultId)
                 yield return TextReference.Literal(Device.Name);
         }
     }
