@@ -13,8 +13,8 @@ namespace PurplePen.MapModel
     // row above it, and makes a dot where about half of the paper that the dot would newly cover is asked for and not covered yet. What is asked
     // for less what the dots cover is the error. Along the row, half of it goes on past each device pixel, and the rest goes to the next row. The
     // error goes only to samples of the method, so a thin line gets all its colorant. The half varies a little from sample to sample, as if by
-    // chance, so that the dots of a flat tone do not settle into columns. The smallest dot is as wide as a device pixel. A wide area of the full
-    // tone is solid, and the colorant spreads over its edges.
+    // chance, so that the dots of a flat tone do not settle into columns. The smallest dot is as wide as a device pixel. The full tone is solid, and
+    // the colorant spreads over its edges.
     //
     // A page is reduced in blocks, each on its own, so that a part of a page has the dots of the whole page. A block knows the ink of the blocks
     // beside it at their borders. The first row of a block depends on the samples of that row alone, and in a tone that goes on over the border
@@ -40,9 +40,6 @@ namespace PurplePen.MapModel
 
         // The device pixels of a seam on each side of the border, and those in which the tone goes on in a block that has the seam.
         private const int PixelsOfSeam = 3, PixelsBesideSeam = 13;
-
-        // The full tone is solid where it is at least this many device pixels wide and high, or half as many up to the border of the block.
-        private const int PixelsOfSolid = 12;
 
         // The most samples of a dot. The ink around it is in a word.
         private const int LargestDot = 16;
@@ -229,7 +226,6 @@ namespace PurplePen.MapModel
             private readonly byte[] dots;
             private readonly Size size;
             private readonly Point place;
-            private readonly InkOfRow[] solidAreas;             // The ink of the rows in them, or null for a block without the full tone.
             private readonly Func<int, FlatTone> getFlatTone;   // Of a target.
             private readonly int left, right, samplesOfDot;     // The first sample of the block in a row, and the sample after its last.
             private readonly Row[] rows;                        // The next row, the row and those above it, by the remainder of their number.
@@ -257,7 +253,6 @@ namespace PurplePen.MapModel
                 errorsFromBelow = new int[width];
                 rowsAround = new Row[2 * diffusion.areas.ReachDown + 1];
                 inkAround = new ulong[rowsAround.Length];
-                solidAreas = FindSolidAreas();
             }
 
             // Reduce the block.
@@ -279,38 +274,6 @@ namespace PurplePen.MapModel
                 }
             }
 
-            // Find where the full tone is solid. Returns the ink of each row there, or null for a block without the full tone.
-            private InkOfRow[] FindSolidAreas()
-            {
-                int full = diffusion.FullTarget, width = size.Width, least = PixelsOfSolid * diffusion.model.RowsOfPixel, leastAcross = PixelsOfSolid * samplesOfDot;
-                if (targets.AsSpan(0, width * size.Height).IndexOf(full) < 0)
-                    return null;
-
-                // The heights of the full tone at the samples of a row, and the row after its last one.
-                InkOfRow[] found = new InkOfRow[size.Height];
-                int[] heights = new int[width], ends = new int[width];
-                for (int row = 0; row < size.Height; ++row) {
-                    for (int x = 0; x < width; ++x) {
-                        if (targets[row * width + x] != full) {
-                            heights[x] = 0;
-                        }
-                        else if (row >= ends[x]) {
-                            for (ends[x] = row + 1; ends[x] < size.Height && targets[ends[x] * width + x] == full; )
-                                ++ends[x];
-                            heights[x] = ends[x] - row + ((row == 0) ? least / 2 : 0) + ((ends[x] == size.Height) ? least / 2 : 0);
-                        }
-                    }
-                    found[row] = new InkOfRow(width);
-                    for (int start = 0, end; start < width; start = end + 1) {
-                        for (end = start; end < width && heights[end] >= least; )
-                            ++end;
-                        if (end - start + ((start == 0) ? leastAcross / 2 : 0) + ((end == width) ? leastAcross / 2 : 0) >= leastAcross)
-                            found[row].Add(start, end - start);
-                    }
-                }
-                return found;
-            }
-
             private Row GetRow(int number)
             {
                 return (number == size.Height) ? below : rows[number % rows.Length];
@@ -321,17 +284,16 @@ namespace PurplePen.MapModel
                 return number == 0 || number == size.Height;
             }
 
-            // Load a row. The first row of the block below is taken to have the samples of the last row of the block. The samples of solid areas have
-            // ink and ask for nothing, as those of another method.
+            // Load a row. The first row of the block below is taken to have the samples of the last row of the block. The samples of the full tone have ink
+            // and ask for nothing, as the inked samples of another method.
             private void Load(int number)
             {
                 Row row = GetRow(number);
                 Array.Clear(row.Errors);
                 row.Ink.Clear();
-                int rowOfTargets = Math.Min(number, size.Height - 1), start = rowOfTargets * size.Width;
-                InkOfRow solid = solidAreas?[rowOfTargets];
+                int start = Math.Min(number, size.Height - 1) * size.Width;
                 for (int x = 0; x < size.Width; ++x) {
-                    bool hasInk = solid != null && solid.IsInked(x) || dots[start + x] != 0;
+                    bool hasInk = targets[start + x] == diffusion.FullTarget || dots[start + x] != 0;
                     row.Targets[left + x] = hasInk ? 0 : targets[start + x];
                     if (hasInk)
                         row.Ink.Add(left + x, 1);

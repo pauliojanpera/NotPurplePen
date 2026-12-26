@@ -65,8 +65,8 @@ namespace PurplePen.MapModel.Tests
         }
 
         // A brown contour of 0.14 mm, with 56 % of magenta, all the yellow and 18 % of black, asks 71 %, 100 % and 28 % of the paper. In each
-        // direction it has as much of each colorant as its samples ask for, all along it, without gaps that the eye can see, and in its middle.
-        // It crosses borders of blocks.
+        // direction it has as much of each colorant as its samples ask for, all along it, without gaps that the eye can see, and in its middle. The
+        // full tone spreads over its edges. The contour crosses borders of blocks.
         [TestCase('M', 0.71)]
         [TestCase('Y', 1)]
         [TestCase('K', 0.28)]
@@ -114,7 +114,8 @@ namespace PurplePen.MapModel.Tests
                         gap = (part < 0.1 * parts.Average()) ? gap + 1 : 0;
                         longestGap = Math.Max(longestGap, gap);
                     }
-                    if (Math.Abs(ink - 1) > 0.05 || millimeters.Any(inkOfPart => Math.Abs(inkOfPart - 1) > 0.25) || longestGap * bin > 200)
+                    double mostInk = (tone < 1) ? 1.05 : 1.05 + 2 * spreads[colorant].Down / width;
+                    if (ink < 0.95 || ink > mostInk || millimeters.Any(inkOfPart => Math.Abs(inkOfPart - 1) > 0.25) || longestGap * bin > 200)
                         faults[i] += $" place {place}: ink {ink:0.00}, in each millimeter {string.Join(" ", millimeters.Select(inkOfPart => inkOfPart.ToString("0.00")))}, a gap of {longestGap * bin:0} micrometers";
                 }
                 if (Math.Abs(offsets.Average()) > 12)
@@ -161,9 +162,9 @@ namespace PurplePen.MapModel.Tests
             }
         }
 
-        // A wide area of the full tone is solid up to its edges, also where blocks meet in it, and the colorant spreads over its edges.
+        // The full tone is solid up to its edges, also where blocks meet in it, and the colorant spreads over its edges.
         [Test]
-        public void WideAreaOfTheFullToneIsSolid([Values('C', 'M', 'Y', 'K')] char colorant)
+        public void FullToneIsSolid([Values('C', 'M', 'Y', 'K')] char colorant)
         {
             Page page = new Page(spreads[colorant], 1200, new Size(640, 384), new Size(256, 128));
             Rectangle area = new Rectangle(30, 40, 580, 320);
