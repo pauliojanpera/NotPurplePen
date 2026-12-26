@@ -92,11 +92,18 @@ namespace PurplePen.MapModel.Tests
         }
 
 
+        // The full name that the import gives to a template whose name in the map has a drive. Only Windows takes such a name for
+        // an absolute path. Elsewhere it is a name in the folder of the map.
+        private static string GetFullNameOfTemplate(string nameWithDrive)
+        {
+            return Path.Combine(TestUtil.GetTestFile("io"), nameWithDrive);
+        }
+
         [Test]
         // Make sure that we can read the template information from a file.
         public void ReadTemplateInfo()
         {
-            CheckReadTemplateInfo(TestUtil.GetTestFile(@"io\template6.ocd"), new TemplateInfo(@"C:\Documents and Settings\Peter\My Documents\CourseScribe\TestFiles\io\lp3.bmp", new PointF(-22.91F, -0.38F), 300F, (float)(-0.103743531740861 * 180.0 / Math.PI), true));
+            CheckReadTemplateInfo(TestUtil.GetTestFile(@"io\template6.ocd"), new TemplateInfo(GetFullNameOfTemplate(@"C:\Documents and Settings\Peter\My Documents\CourseScribe\TestFiles\io\lp3.bmp"), new PointF(-22.91F, -0.38F), 300F, (float)(-0.103743531740861 * 180.0 / Math.PI), true));
         }
 
         [Test]
@@ -114,7 +121,7 @@ namespace PurplePen.MapModel.Tests
                 new TemplateInfo[] {
                     new TemplateInfo(TestUtil.GetTestFile(@"io\Winter.jpg"), new PointF(-44.7609367F, 16.1286335F), 997.831848F, -40.1391335F, 1.0F, 1.88852251F, -30.0885315F, true),
                     new TemplateInfo(TestUtil.GetTestFile(@"io\Water lilies.jpg"), new PointF(-7.543477F, 7.235508F), 348.324F, -40.81563F, 1.0F, 1.04275668F, -26.53024F, true),
-                    new TemplateInfo(TestUtil.GetTestFile(@"C:\Users\Peter\Documents\temp\Lincoln-CMYK.bmp"), new PointF(-27.7163277F, 5.712031F), 401.0379F, 13.3253765F, 1.0F, 1.19724464F, 3.447377F, true)
+                    new TemplateInfo(GetFullNameOfTemplate(@"C:\Users\Peter\Documents\temp\Lincoln-CMYK.bmp"), new PointF(-27.7163277F, 5.712031F), 401.0379F, 13.3253765F, 1.0F, 1.19724464F, 3.447377F, true)
                 });
         }
 
@@ -321,7 +328,7 @@ namespace PurplePen.MapModel.Tests
                 RealWorldLocalOffsetY = -7.22,
             };
 
-            CheckReadRealWorldCoords(TestUtil.GetTestFile(@"io\realworldcoord11.ocd"), expected, MapProjectionType.Known, @"+proj=utm +zone=3 +south +datum=WGS84 +units=m +no_defs");
+            CheckReadRealWorldCoords(TestUtil.GetTestFile(@"io\RealWorldCoord11.ocd"), expected, MapProjectionType.Known, @"+proj=utm +zone=3 +south +datum=WGS84 +units=m +no_defs");
         }
 
         [Test]
@@ -339,7 +346,7 @@ namespace PurplePen.MapModel.Tests
                 RealWorldLocalOffsetY = 0,
             };
 
-            CheckReadRealWorldCoords(TestUtil.GetTestFile(@"io\realworldcoord7.ocd"), expected, MapProjectionType.None, null);
+            CheckReadRealWorldCoords(TestUtil.GetTestFile(@"io\RealWorldCoord7.ocd"), expected, MapProjectionType.None, null);
         }
 
         [Test]
