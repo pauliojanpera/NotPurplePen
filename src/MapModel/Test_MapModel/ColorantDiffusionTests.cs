@@ -137,13 +137,14 @@ namespace PurplePen.MapModel.Tests
                 double GetCoverageOfRow(int fromBorder) => Enumerable.Range(1, 11).Average(i => page.GetCoverage(new Rectangle(16, i * block.Height + fromBorder, page.Size.Width - 32, 1)));
                 AssertShowsNoLine(Enumerable.Range(-32, 64).Select(GetCoverageOfColumn).ToArray(), 1200, "the columns");
                 AssertShowsNoLine(Enumerable.Range(-16, 32).Select(GetCoverageOfRow).ToArray(), 600, "the rows");
+                Assert.AreEqual(tone, Enumerable.Range(-6, 12).Average(GetCoverageOfColumn), 0.01, $"{tone}: the seam");
 
                 void AssertShowsNoLine(double[] coverages, int samplesPerInch, string name)
                 {
                     double blur = 0.1 / 25.4 * samplesPerInch;
                     for (int middle = coverages.Length / 4; middle < coverages.Length * 3 / 4; ++middle) {
                         double[] weights = coverages.Select((coverage, i) => Math.Exp(-Math.Pow((i - middle) / blur, 2) / 2)).ToArray();
-                        Assert.AreEqual(tone, coverages.Zip(weights, (coverage, weight) => coverage * weight).Sum() / weights.Sum(), 0.03, $"{tone}: {name} near {middle - coverages.Length / 2} from the borders");
+                        Assert.AreEqual(tone, coverages.Zip(weights, (coverage, weight) => coverage * weight).Sum() / weights.Sum(), 0.025, $"{tone}: {name} near {middle - coverages.Length / 2} from the borders");
                     }
                 }
             }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -44,8 +45,8 @@ namespace PurplePen.MapModel
         // The most samples of a dot. The ink around it is in a word.
         private const int LargestDot = 16;
 
-        // The tones that the diffusion makes for itself, in parts of the full target. A tone has the seam and the errors of the nearest of them.
-        private static readonly double[] madeTones = { 0.01, 0.02, 0.04, 0.07, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.84, 0.88, 0.91, 0.94, 0.97, 0.99, 1 };
+        // The tones that the row above a block is taken to have, in parts of the full target: above each sample, the one nearest to its own.
+        private static readonly double[] tonesAboveBlock = { 0.01, 0.02, 0.04, 0.07, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.84, 0.88, 0.91, 0.94, 0.97, 0.99, 1 };
 
         private readonly SpreadModel model;
         private readonly NewlyCoveredAreas areas;
@@ -56,8 +57,8 @@ namespace PurplePen.MapModel
         private readonly int errorAlong;            // The part of an error that goes to the next sample of the row.
         private readonly int[] targetsOfShares;
         private readonly int[] leads;               // For each target, how much before the half a dot is made, twice.
-        private readonly byte[] tonesOfTargets;     // For each target, the nearest of the tones that the diffusion makes for itself.
-        private readonly Lazy<FlatTone>[] flatTones;
+        private readonly int[] targetsAboveBlock;   // For each target, that of the tone above it.
+        private readonly ConcurrentDictionary<int, Lazy<FlatTone>> flatTones = new ConcurrentDictionary<int, Lazy<FlatTone>>();     // By their targets.
         private readonly uint phase;                // Of the places of the flat tones that the seams have.
 
         // Make the diffusion.
@@ -69,7 +70,7 @@ namespace PurplePen.MapModel
             this.model = model;
             this.phase = (uint)(phase * uint.MaxValue);
             samplesOfDot = Math.Min(model.SamplesOfPixel, LargestDot);
-            samplesOfSeam = Math.Min(PixelsOfSeam * samplesOfDot, (64 - samplesOfDot) / 2);
+            samplesOfSeam = Math.Min(PixelsOfSeam * samplesOfDot, 33 - samplesOfDot);
             samplesBesideSeam = PixelsBesideSeam * samplesOfDot;
             areas = new NewlyCoveredAreas(model, 2 * samplesOfDot);
             margin = samplesOfSeam + samplesOfDot + 2 * areas.ReachAcross;
@@ -85,9 +86,8 @@ namespace PurplePen.MapModel
             double leak = areaOfDot * (1 - Math.Pow(0.5, 1.0 / samplesOfDot));
             leads = Enumerable.Range(0, FullTarget + 1).Select(target => (int)Math.Round(areaOfDot * leak / (6.0 * target + leak))).ToArray();
 
-            tonesOfTargets = Enumerable.Range(0, FullTarget + 1)
-                .Select(target => (byte)Enumerable.Range(0, madeTones.Length).MinBy(tone => Math.Abs(madeTones[tone] - (double)target / FullTarget))).ToArray();
-            flatTones = Array.ConvertAll(madeTones, tone => new Lazy<FlatTone>(() => MakeFlatTone(Math.Max(1, (int)Math.Round(tone * FullTarget)))));
+            int[] above = Array.ConvertAll(tonesAboveBlock, tone => Math.Max(1, (int)Math.Round(tone * FullTarget)));
+            targetsAboveBlock = Enumerable.Range(0, FullTarget + 1).Select(target => above.MinBy(other => Math.Abs(other - target))).ToArray();
         }
 
         // The area that a sample asks for when the colorant is to cover all of it.
@@ -107,7 +107,7 @@ namespace PurplePen.MapModel
         public void Reduce(int[] targets, Size size, Point place, byte[] dots)
         {
             if (targets.AsSpan(0, size.Width * size.Height).IndexOfAnyExcept(0) >= 0)
-                new Block(this, targets, size, place, dots, target => flatTones[tonesOfTargets[target]].Value).Reduce();
+                new Block(this, targets, size, place, dots, target => flatTones.GetOrAdd(target, key => new Lazy<FlatTone>(() => MakeFlatTone(key))).Value).Reduce();
         }
 
         // Find the area that new ink covers of the paper that the other ink leaves blank. ink, samples, from, to: as in NewlyCoveredAreas.Find.
@@ -120,19 +120,20 @@ namespace PurplePen.MapModel
         // MeanError, LargestDifference: of the errors that the samples get from the row above, and how much an error differs from the mean at the most.
         // Overlap: the part of what the ink of a row covers alone that the ink of the other rows covers too. It is below 0 when the rows make each
         //   other cover more.
-        // Seam: the ink of a seam in some rows, from its first sample, in the lowest bit, to the last sample of a dot that begins in the seam.
+        // Seam: the ink of a seam in some rows, from the first sample of a dot that ends in the seam, in the lowest bit, to the last sample of a dot
+        //   that begins in it.
         private sealed record FlatTone(int MeanError, int LargestDifference, double Overlap, ulong[] Seam);
 
         // Make a flat tone far from any border.
         private FlatTone MakeFlatTone(int target)
         {
-            const int pixels = 200, height = 72, firstRow = 24, endRow = 68;
+            const int pixels = 64, height = 224, firstRow = 24, endRow = 220;
             Size size = new Size(pixels * samplesOfDot, height);
             int[] targets = new int[size.Width * height];
             byte[] dots = new byte[targets.Length];
             Array.Fill(targets, target);
             List<double> errors = new List<double>();
-            new Block(this, targets, size, new Point(), dots, nearest => new FlatTone(0, 0, 0, null)).Reduce((row, errorsOfRow) => {
+            new Block(this, targets, size, new Point(), dots, any => new FlatTone(0, 0, 0, null)).Reduce((row, errorsOfRow) => {
                 if (row >= firstRow && row < endRow)
                     errors.AddRange(errorsOfRow.Select(error => (double)error));
             });
@@ -180,20 +181,17 @@ namespace PurplePen.MapModel
             return count;
         }
 
-        // Find the ink in the middle of a row, as the ink of a seam. It has whole dots only, each with its first sample in the seam.
+        // Find the ink in the middle of a row, as the ink of a seam. The ink that reaches out of the seam goes on by a sample less than a dot at the
+        // most, so the seam has whole dots only.
         private ulong FindSeam(ReadOnlySpan<byte> dotsOfRow)
         {
             ulong seam = 0;
-            int first = dotsOfRow.Length / 2 - samplesOfSeam, end = first + 2 * samplesOfSeam;
-            for (int x = 0; x < end; ++x) {
-                int startOfInk = x;
-                while (x < dotsOfRow.Length && dotsOfRow[x] != 0)
-                    ++x;
-                int from = Math.Max(startOfInk, first), to = Math.Min(x, end);
-                if (startOfInk >= first && startOfInk < x)
-                    to = Math.Max(to, from + samplesOfDot);
-                if (to - from >= samplesOfDot)
-                    seam |= ((1UL << (to - from)) - 1) << (from - first);
+            int besides = samplesOfDot - 1, first = dotsOfRow.Length / 2 - samplesOfSeam - besides, samples = 2 * (samplesOfSeam + besides);
+            for (int i = 0; i < samples; ++i)
+                seam |= (ulong)dotsOfRow[first + i] << i;
+            for (int i = besides - 1; i >= 0; --i) {
+                seam &= ~(1UL << i) | seam >> 1;
+                seam &= ~(1UL << (samples - 1 - i)) | seam << 1;
             }
             return seam;
         }
@@ -368,7 +366,7 @@ namespace PurplePen.MapModel
                     int error = target + errors[x] + ahead, meanError = 0;
                     if (isFirst) {
                         // The errors vary, so that the dots along the row are not all in the same rows from there on.
-                        FlatTone tone = getFlatTone(target);
+                        FlatTone tone = getFlatTone(diffusion.targetsAboveBlock[target]);
                         meanError = tone.MeanError;
                         int errorFromAbove = meanError + diffusion.FindVariation(tone.LargestDifference, place.X + x - left, place.Y + number, 0);
                         error += errorFromAbove;
@@ -489,7 +487,7 @@ namespace PurplePen.MapModel
             // target: what the samples ask for.
             private int FindOverlap(int number, int covered, int target)
             {
-                return IsFirstOfItsBlock(number) ? (int)(covered * getFlatTone(target).Overlap) : 0;
+                return IsFirstOfItsBlock(number) ? (int)(covered * getFlatTone(diffusion.targetsAboveBlock[target]).Overlap) : 0;
             }
 
             // Ink a seam of a row, and take what it covers on the side of the block from the errors of the samples there.
@@ -499,7 +497,7 @@ namespace PurplePen.MapModel
             {
                 if (seam == null)
                     return;
-                int first = border - diffusion.samplesOfSeam, samples = 2 * diffusion.samplesOfSeam + samplesOfDot - 1;
+                int samplesOnSide = diffusion.samplesOfSeam + samplesOfDot - 1, first = border - samplesOnSide, samples = 2 * samplesOnSide;
                 for (int i = 0; i < samples; ++i) {
                     int offset = (border == left) ? i : samples - 1 - i, nearest = Math.Clamp(first + offset, left, right - 1);
                     if ((seam.Value >> offset & 1) == 0)
