@@ -474,6 +474,7 @@ namespace TestingUtils
         // a differing baseline line matches an exceptionMap key regex whose value regex matches the
         // corresponding new line, or the lines differ only in decimal numbers, each by less than
         // numberTolerance. Returns false for any other difference, including unequal line counts.
+        // The path of a test file can have the separators of either platform.
         public static bool CompareTextFiles(string newFile, string baseline, Dictionary<string, string> exceptionMap, double numberTolerance = 0)
         {
             bool equal = true;
@@ -482,8 +483,8 @@ namespace TestingUtils
             using (TextReader reader1 = new StreamReader(baseline))
             using (TextReader reader2 = new StreamReader(newFile)) {
                 do {
-                    line1 = reader1.ReadLine();
-                    line2 = reader2.ReadLine();
+                    line1 = UseBackslashesInTestFilePath(reader1.ReadLine());
+                    line2 = UseBackslashesInTestFilePath(reader2.ReadLine());
                     if (line1 != line2) {
                         bool matched = false;
                         foreach (KeyValuePair<string, string> pair in exceptionMap) {
@@ -502,6 +503,12 @@ namespace TestingUtils
             }
 
             return equal;
+        }
+
+        // Returns line with backslashes as the separators of the path of a test file, which begins with [[TESTDIR]] in an OcadDump.
+        private static string UseBackslashesInTestFilePath(string line)
+        {
+            return line == null ? null : Regex.Replace(line, @"(?<=\[\[TESTDIR\]\].*)/", @"\");
         }
 
         // Returns true when line1 and line2 are the same apart from their decimal numbers, and each number that differs

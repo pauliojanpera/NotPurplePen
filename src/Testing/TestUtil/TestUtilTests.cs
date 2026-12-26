@@ -105,6 +105,27 @@ namespace TestingUtils.Tests
             }
         }
 
+        // The path of a test file can have the separators of either platform. A slash and a backslash differ in all else.
+        [TestMethod]
+        [DataRow("TemplateFileName=[[TESTDIR]]/io/a.ocd", @"TemplateFileName=[[TESTDIR]]\io\a.ocd", true)]
+        [DataRow("TemplateFileName=[[TESTDIR]]/io/a.ocd", @"TemplateFileName=[[TESTDIR]]\io\b.ocd", false)]
+        [DataRow("Text=1/2 [[TESTDIR]]/a.ocd", @"Text=1\2 [[TESTDIR]]\a.ocd", false)]
+        [DataRow("Text=1/2", @"Text=1\2", false)]
+        public void CompareTextFilesWithTestFilePaths(string line, string baselineLine, bool isSame)
+        {
+            string newFile = Path.GetTempFileName(), baseline = Path.GetTempFileName();
+            try {
+                File.WriteAllText(newFile, line);
+                File.WriteAllText(baseline, baselineLine);
+                Assert.AreEqual(isSame, TestUtil.CompareTextFiles(newFile, baseline));
+                Assert.AreEqual(isSame, TestUtil.CompareTextFiles(baseline, newFile));
+            }
+            finally {
+                File.Delete(newFile);
+                File.Delete(baseline);
+            }
+        }
+
 #if false
         [TestMethod]
         public void CompareBitmaps()

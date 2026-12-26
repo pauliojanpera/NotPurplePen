@@ -144,8 +144,8 @@ namespace PurplePen.MapModel.Tests
         {
             string directory = Path.GetDirectoryName(expectedDumpFile);
             string basename = Path.GetFileNameWithoutExtension(expectedDumpFile);
-            string mapNewFileName = directory + @"\" + basename + @"_new_temp.ocd";
-            string dumpNewFileName = directory + @"\" + basename + @"_new_dump_temp.txt";
+            string mapNewFileName = Path.Combine(directory, basename + "_new_temp.ocd");
+            string dumpNewFileName = Path.Combine(directory, basename + "_new_dump_temp.txt");
 
             DumpMap(map, version, mapNewFileName, dumpNewFileName);
 

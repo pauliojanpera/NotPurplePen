@@ -36,7 +36,6 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using System.Text.RegularExpressions;
 using System.IO;
 using System.Diagnostics;
 using System.Globalization;
@@ -1850,15 +1849,12 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
         }
 	
 
-        // Check an OCAD file against an expected dump, which has the paths of the test files with backslashes on every platform.
+        // Check an OCAD file against an expected dump.
         void CheckDump(string ocadFile, string expectedDumpFile)
         {
-            StringWriter writer = new StringWriter();
-            new PurplePen.MapModel.DebugCode.OcadDump(TestUtil.GetTestFileDirectory()).DumpFile(ocadFile, writer);
-            string dump = Regex.Replace(writer.ToString(), @"(?<=\[\[TESTDIR\]\]).*", path => path.Value.Replace('/', '\\'));
-
             string dumpNewFileName = Path.Combine(Path.GetDirectoryName(ocadFile), Path.GetFileNameWithoutExtension(ocadFile) + "_newdump.txt");
-            File.WriteAllText(dumpNewFileName, dump, Encoding.UTF8);
+            using (TextWriter writer = new StreamWriter(dumpNewFileName, false, Encoding.UTF8))
+                new PurplePen.MapModel.DebugCode.OcadDump(TestUtil.GetTestFileDirectory()).DumpFile(ocadFile, writer);
             TextFileTestUtil.CompareTextFileBaseline(dumpNewFileName, expectedDumpFile);
             File.Delete(dumpNewFileName);
         }
