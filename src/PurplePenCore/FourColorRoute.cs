@@ -37,7 +37,6 @@ namespace PurplePen
         private readonly Matrix mapToPixels;
         private readonly Func<PaletteColorUse, DepthReductionMethod[]> getMethodsOfUse;
         private readonly DepthReductionMethod[] methodsWithoutPaletteColor;
-        private readonly ColorantDiffusion[] diffusions;    // In the order of the process colorants.
         private readonly SubsampleGrid gridOfDevice;        // Of the bits that the device gets.
         private readonly BlocksOfPage tiles;
 
@@ -66,12 +65,6 @@ namespace PurplePen
                     .Select(method => method.OnGrid(device.SamplesPerInchAcross, device.SamplesPerInchDown)).ToArray();
             methodsWithoutPaletteColor = selectMethods(null);
             getMethodsOfUse = use => selectMethods(WithMethodOfUse(inkSource.GetInk(use.Color), use, methods));
-
-            // The lower of the resolutions divides the other, so it is that of the device pixels.
-            int samplesOfDevicePixel = device.SamplesPerInchAcross / Math.Min(device.SamplesPerInchAcross, device.SamplesPerInchDown);
-            diffusions = Colorant.ProcessColorants.Select((colorant, k) => new ColorantDiffusion(
-                new SpreadModel(device.Paper.GetSpread(colorant), device.SamplesPerInchAcross, device.SamplesPerInchDown), samplesOfDevicePixel,
-                PaperColorConverter.Instance.GetCoverages(colorant), (double)k / Colorant.ProcessColorants.Count)).ToArray();
         }
 
         // The transformation from the map to the result pixels, from the top left corner of the page.
@@ -141,7 +134,7 @@ namespace PurplePen
         private void Reduce(Rectangle pixels, SubsampleGrid grid, int bandHeight, Func<Rectangle, List<Rectangle>> getPieces, Action<Rectangle, byte[][][]> receiveBand,
                             Action throwOnCancel)
         {
-            CompositeDepthReduction reduction = new CompositeDepthReduction(pixels.Location, pixels.Width, grid, getMethodsOfUse, methodsWithoutPaletteColor, diffusions, tiles);
+            CompositeDepthReduction reduction = new CompositeDepthReduction(pixels.Location, pixels.Width, grid, getMethodsOfUse, methodsWithoutPaletteColor, device.Diffusions, tiles);
             while (reduction.NextRow < pixels.Bottom) {
                 int top = reduction.NextRow;
                 Rectangle band = Rectangle.FromLTRB(pixels.Left, top, pixels.Right, Math.Min(pixels.Bottom, BlocksOfPage.FloorToMultiple(top, bandHeight) + bandHeight));

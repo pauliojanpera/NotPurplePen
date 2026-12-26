@@ -10,77 +10,87 @@ namespace PurplePen.MapModel
     // (SpreadModel).
     //
     // Each sample asks for an area of the paper. The diffusion goes through the rows from the top, each in the direction opposite to that of the
-    // row above it, and makes a dot where about half of the paper that the dot would cover with its spread is asked for and not covered yet.
-    // What is asked for less what the dots cover is the error. Along the row, half of it goes on past each device pixel, and the rest goes to the
-    // next row. The error goes only to samples of the method, so a thin line gets all its colorant. The smallest dot is as wide as a device pixel.
+    // row above it, and makes a dot where about half of the paper that the dot would newly cover is asked for and not covered yet. What is asked
+    // for less what the dots cover is the error. Along the row, half of it goes on past each device pixel, and the rest goes to the next row. The
+    // error goes only to samples of the method, so a thin line gets all its colorant. The half varies a little from sample to sample, as if by
+    // chance, so that the dots of a flat tone do not settle into columns. The smallest dot is as wide as a device pixel. A wide area of the full
+    // tone is solid, and the colorant spreads over its edges.
     //
-    // A page is reduced in blocks, each on its own, so that a part of a page has the dots of the whole page. In a tone that goes on over the
-    // border of two blocks, each of them knows the dots of the other at the border: in each row the two share a dot near the border, whose place
-    // follows from the tone and the row, and the first row of a block depends on the samples of that row alone.
+    // A page is reduced in blocks, each on its own, so that a part of a page has the dots of the whole page. A block knows the ink of the blocks
+    // beside it at their borders. The first row of a block depends on the samples of that row alone, and in a tone that goes on over the border
+    // of two blocks beside each other, both have the same ink in the seam, the samples near the border: that of a flat tone, which the diffusion
+    // makes for itself far from any border.
     public sealed class ColorantDiffusion
     {
-        // The height of a row, and an error, are divided into this many parts. An area is in cells of the spread model times parts of a row.
-        private const int Parts = 256;
+        // An area is in parts of a cell. A part of an error is in parts of 1, whose number has this many bits.
+        private const int PartsOfCell = 32, BitsOfPart = 10;
 
         // How the error that goes to the next row is divided between the sample below and those beside it, against and along the direction of the row.
         private const int WeightBelow = 5, WeightAgainst = 3, WeightAlong = 1;
 
-        // The dots that blocks share lie at most this many device pixels from their border. A tone whose dots are farther from each other in a row
-        // has none.
-        private const int FarthestSharedDot = 12;
+        // The parts that the samples beside the one below get, by the samples that take the error: 1 for the one against the direction, 2 for the one
+        // below and 4 for the one along it.
+        private static readonly (int Against, int Along)[] partsOfNextRow = Enumerable.Range(0, 8).Select(takers => {
+            int against = (takers & 1) * WeightAgainst, below = (takers >> 1 & 1) * WeightBelow, along = (takers >> 2) * WeightAlong, all = Math.Max(1, against + below + along);
+            return ((against << BitsOfPart) / all, (along << BitsOfPart) / all);
+        }).ToArray();
 
-        // From a row to the next, the place of the shared dot moves by this part of the ways that it can go, as a part of 2^32. As in a flat tone,
-        // the dots of a row are then about at the middle of the gaps of the row above it, and they do not stay in the same columns.
-        private const uint StepOfSharedDots = 2319282340;       // 0.54
+        // How much the area at which a dot is made varies, in parts of the area of a dot.
+        private const double VariationOfThreshold = 0.25;
 
-        // The mean error in the darkest tones, in areas of a dot.
-        private const double MeanErrorOfDarkestTone = -0.18;
+        // The device pixels of a seam on each side of the border, and those in which the tone goes on in a block that has the seam.
+        private const int PixelsOfSeam = 3, PixelsBesideSeam = 13;
+
+        // The full tone is solid where it is at least this many device pixels wide and high, or half as many up to the border of the block.
+        private const int PixelsOfSolid = 12;
+
+        // The most samples of a dot. The ink around it is in a word.
+        private const int LargestDot = 16;
+
+        // The tones that the diffusion makes for itself, in parts of the full target. A tone has the seam and the errors of the nearest of them.
+        private static readonly double[] madeTones = { 0.01, 0.02, 0.04, 0.07, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.84, 0.88, 0.91, 0.94, 0.97, 0.99, 1 };
 
         private readonly SpreadModel model;
-        private readonly int samplesOfDot;
-        private readonly int reachOfSharedDots;     // The samples on each side of a border among which the shared dots are.
-        private readonly int margin;                // The samples beside a block that tell what its dots cover.
+        private readonly NewlyCoveredAreas areas;
+        private readonly int samplesOfDot, samplesOfSeam, samplesBesideSeam;
+        private readonly int margin;                // The samples beside a block that its seams and the ink around its dots reach.
+        private readonly int areaOfDot;             // Away from other ink.
+        private readonly int largestVariation;      // Of the area at which a dot is made.
+        private readonly int errorAlong;            // The part of an error that goes to the next sample of the row.
         private readonly int[] targetsOfShares;
-        private readonly int[] heights;         // The height that ink covers, and, from 1, how much of it ink that many rows away covers too.
-        private readonly int areaOfDot;         // With its spread, away from other dots.
-        private readonly int errorAlong;        // The part of an error that goes to the next sample of the row.
-        private readonly int[] leads;           // For each target, how much before the half a dot is made, twice.
-        private readonly int[] overlaps;        // For each target, how much of the height that ink covers the ink of the row above covers too, in a flat tone.
-        private readonly int[] flows;           // For each target, the mean error that a sample gives to the next row in a flat tone.
-        private readonly int[] variations;      // For each target, how much the errors that the first row of a block is taken to get vary.
-        private readonly uint phase;            // Of the places of the shared dots.
+        private readonly int[] leads;               // For each target, how much before the half a dot is made, twice.
+        private readonly byte[] tonesOfTargets;     // For each target, the nearest of the tones that the diffusion makes for itself.
+        private readonly Lazy<FlatTone>[] flatTones;
+        private readonly uint phase;                // Of the places of the flat tones that the seams have.
 
         // Make the diffusion.
         // model: the spread model of the colorant on the grid of the device.
-        // samplesOfDot: the samples across of a device pixel.
         // coverages: for each share of the colorant, from 0 to 255, the part of the paper that is to be covered, from 0 to 1.
-        // phase: a part of 1, a different one for each colorant of a device, so that their shared dots do not lie on each other.
-        public ColorantDiffusion(SpreadModel model, int samplesOfDot, IReadOnlyList<double> coverages, double phase)
+        // phase: a part of 1, a different one for each colorant of a device, so that the ink of their seams does not lie on each other.
+        public ColorantDiffusion(SpreadModel model, IReadOnlyList<double> coverages, double phase)
         {
             this.model = model;
-            this.samplesOfDot = samplesOfDot;
             this.phase = (uint)(phase * uint.MaxValue);
-            reachOfSharedDots = (FarthestSharedDot + 1) * samplesOfDot;
-            margin = reachOfSharedDots + model.ReachAcross;
-            FullTarget = model.CellsOfSample * Parts;
-            targetsOfShares = coverages.Select((coverage, share) => (share > 0) ? Math.Max(1, (int)Math.Round(coverage * FullTarget)) : 0).ToArray();
+            samplesOfDot = Math.Min(model.SamplesOfPixel, LargestDot);
+            samplesOfSeam = Math.Min(PixelsOfSeam * samplesOfDot, (64 - samplesOfDot) / 2);
+            samplesBesideSeam = PixelsBesideSeam * samplesOfDot;
+            areas = new NewlyCoveredAreas(model, 2 * samplesOfDot);
+            margin = samplesOfSeam + samplesOfDot + 2 * areas.ReachAcross;
 
-            double height = 1 + 2 * model.SpreadDown;
-            heights = Enumerable.Range(0, (int)Math.Ceiling(height)).Select(rows => (int)Math.Round((height - rows) * Parts)).ToArray();
-            areaOfDot = (samplesOfDot * model.CellsOfSample + 2 * model.SpreadAcross) * heights[0];
-            errorAlong = (int)Math.Round(Math.Pow(0.5, 1.0 / samplesOfDot) * Parts);
+            FullTarget = model.CellsOfSample * model.StripsOfRow * PartsOfCell;
+            targetsOfShares = coverages.Select((coverage, share) => (share > 0) ? Math.Max(1, (int)Math.Round(coverage * FullTarget)) : 0).ToArray();
+            areaOfDot = FindNewlyCoveredArea(new ulong[2 * areas.ReachDown + 1], samplesOfDot, -areas.ReachAcross, samplesOfDot + areas.ReachAcross);
+            largestVariation = (int)Math.Round(VariationOfThreshold * areaOfDot);
+            errorAlong = (int)Math.Round(Math.Pow(0.5, 1.0 / samplesOfDot) * (1 << BitsOfPart));
 
             // The error leaks from a row to the next one between two dots, the more the lighter the tone is. A dot that is made this much
             // earlier leaves no error on the average, so the first row of a shape has as much colorant as the others.
-            double leak = (double)areaOfDot * (Parts - errorAlong) / Parts;
+            double leak = areaOfDot * (1 - Math.Pow(0.5, 1.0 / samplesOfDot));
             leads = Enumerable.Range(0, FullTarget + 1).Select(target => (int)Math.Round(areaOfDot * leak / (6.0 * target + leak))).ToArray();
 
-            // In a flat tone, both grow about with the third power of the tone. In a dark one, the error is below 0 on the average, as a gap is
-            // made when the dots cover more than what is asked for. The full tone has no gaps.
-            double[] cubes = Enumerable.Range(0, FullTarget + 1).Select(target => Math.Pow((double)target / FullTarget, 3)).ToArray();
-            overlaps = Array.ConvertAll(cubes, cube => (int)Math.Round((heights[0] - Parts) * cube));
-            flows = Array.ConvertAll(cubes, cube => (cube < 1) ? (int)Math.Round(MeanErrorOfDarkestTone * leak * cube) : 0);
-            variations = Enumerable.Range(0, FullTarget + 1).Select(target => (int)Math.Round(areaOfDot * Math.Min(0.1, (double)target / FullTarget) * (FullTarget - target) / FullTarget)).ToArray();
+            tonesOfTargets = Enumerable.Range(0, FullTarget + 1)
+                .Select(target => (byte)Enumerable.Range(0, madeTones.Length).MinBy(tone => Math.Abs(madeTones[tone] - (double)target / FullTarget))).ToArray();
+            flatTones = Array.ConvertAll(madeTones, tone => new Lazy<FlatTone>(() => MakeFlatTone(Math.Max(1, (int)Math.Round(tone * FullTarget)))));
         }
 
         // The area that a sample asks for when the colorant is to cover all of it.
@@ -100,188 +110,249 @@ namespace PurplePen.MapModel
         public void Reduce(int[] targets, Size size, Point place, byte[] dots)
         {
             if (targets.AsSpan(0, size.Width * size.Height).IndexOfAnyExcept(0) >= 0)
-                new Block(this, targets, size, place, dots).Reduce();
+                new Block(this, targets, size, place, dots, target => flatTones[tonesOfTargets[target]].Value).Reduce();
         }
 
-        // Find the shared dot of a row at a border of blocks. Returns its first sample, from the first sample to the right of the border, or null when
-        // the tone is too light for one. It is at most as far from the border as the dots of a row are from each other, the more often the nearer. In
-        // the darkest tones, whose gaps are narrow, it is at the border.
-        // target: the area that the samples at the border ask for.
-        // row: the row of the page.
-        private int? FindSharedDot(int target, int row)
+        // Find the area that new ink covers of the paper that the other ink leaves blank. ink, samples, from, to: as in NewlyCoveredAreas.Find.
+        private int FindNewlyCoveredArea(ReadOnlySpan<ulong> ink, int samples, int from, int to)
         {
-            double distance = (double)areaOfDot / target;
-            if (distance > FarthestSharedDot * samplesOfDot)
-                return null;
-            double part = ((uint)row * StepOfSharedDots + phase) / (uint.MaxValue + 1.0);
-            double place = (part < 0.5) ? Math.Sqrt(2 * part) - 1 : 1 - Math.Sqrt(2 * (1 - part));
-            return (int)Math.Floor(place * distance * FindFreedomOfSharedDot(target) - samplesOfDot / 2.0 + 0.5);
+            return PartsOfCell * areas.Find(ink, samples, from, to);
         }
 
-        // Find the error that a sample in the first row of a block is taken to get from the row above it, which another block has: that of a flat tone
-        // on the average. It varies from sample to sample, so that the dots along the row are not all in the same rows from there on.
-        // target: the area that the sample asks for.
+        // What a block takes for the ink and the errors of a flat tone in the blocks beside it.
+        // MeanError, LargestDifference: of the errors that the samples get from the row above, and how much an error differs from the mean at the most.
+        // Overlap: the part of what the ink of a row covers alone that the ink of the other rows covers too. It is below 0 when the rows make each
+        //   other cover more.
+        // Seam: the ink of a seam in some rows, from its first sample, in the lowest bit, to the last sample of a dot that begins in the seam.
+        private sealed record FlatTone(int MeanError, int LargestDifference, double Overlap, ulong[] Seam);
+
+        // Make a flat tone far from any border.
+        private FlatTone MakeFlatTone(int target)
+        {
+            const int pixels = 200, height = 72, firstRow = 24, endRow = 68;
+            Size size = new Size(pixels * samplesOfDot, height);
+            int[] targets = new int[size.Width * height];
+            byte[] dots = new byte[targets.Length];
+            Array.Fill(targets, target);
+            List<double> errors = new List<double>();
+            new Block(this, targets, size, new Point(), dots, nearest => new FlatTone(0, 0, 0, null)).Reduce((row, errorsOfRow) => {
+                if (row >= firstRow && row < endRow)
+                    errors.AddRange(errorsOfRow.Select(error => (double)error));
+            });
+
+            // The rows cover together what they are asked for.
+            long coveredAlone = Enumerable.Range(firstRow, endRow - firstRow).Sum(row => CountCellsCoveredAlone(dots.AsSpan(row * size.Width, size.Width)));
+            double overlap = 1 - (double)target / PartsOfCell * size.Width * (endRow - firstRow) / coveredAlone;
+            ulong[] seam = Enumerable.Range(firstRow, endRow - firstRow).Select(row => FindSeam(dots.AsSpan(row * size.Width, size.Width))).ToArray();
+
+            // Errors between two bounds, each as often as the others, have this distance from their mean to the bounds.
+            double mean = errors.Average(), largestDifference = Math.Sqrt(3 * errors.Average(error => (error - mean) * (error - mean)));
+            return new FlatTone((int)Math.Round(mean), (int)Math.Round(largestDifference), overlap, seam);
+        }
+
+        // Find a number that varies from sample to sample of the page as if by chance.
+        // largest: the largest number. The least one is below 0 by as much.
         // column, row: the place of the sample in the page.
-        private int FindErrorFromAbove(int target, int column, int row)
+        // series: another number for numbers that do not depend on each other.
+        private int FindVariation(int largest, int column, int row, uint series)
         {
-            uint hash = (uint)column * 2654435769 ^ (uint)row * 2246822519 ^ phase;
+            uint hash = (uint)column * 2654435769 ^ (uint)row * 2246822519 ^ phase ^ series;
             hash = (hash ^ hash >> 15) * 2654435761;
             hash = (hash ^ hash >> 13) * 3266489917;
             hash ^= hash >> 16;
-            return flows[target] + (int)((hash - 0x80000000L) * variations[target] >> 31);
+            return (int)((hash - 0x80000000L) * largest >> 31);
         }
 
-        // Find how freely the shared dots of a tone move, from 0 at the border to 1.
-        // target: what the samples ask for.
-        private double FindFreedomOfSharedDot(int target)
+        // Count the cells that the ink of a row covers without other rows.
+        private long CountCellsCoveredAlone(ReadOnlySpan<byte> dotsOfRow)
         {
-            return Math.Min(1, 10.0 * (FullTarget - target) / FullTarget);
+            InkOfRow ink = new InkOfRow(dotsOfRow.Length);
+            for (int x = 0; x < dotsOfRow.Length; ++x) {
+                if (dotsOfRow[x] != 0)
+                    ink.Add(x, 1);
+            }
+
+            ulong[] covered = new ulong[dotsOfRow.Length];
+            long count = 0;
+            for (int place = 0; place <= 2 * model.RowsAround; ++place) {
+                InkOfRow[] rows = new InkOfRow[2 * model.RowsAround + 1];
+                rows[place] = ink;
+                model.Cover(rows, covered);
+                count += covered.Sum(cells => (long)BitOperations.PopCount(cells));
+            }
+            return count;
+        }
+
+        // Find the ink in the middle of a row, as the ink of a seam. It has whole dots only, each with its first sample in the seam.
+        private ulong FindSeam(ReadOnlySpan<byte> dotsOfRow)
+        {
+            ulong seam = 0;
+            int first = dotsOfRow.Length / 2 - samplesOfSeam, end = first + 2 * samplesOfSeam;
+            for (int x = 0; x < end; ++x) {
+                int startOfInk = x;
+                while (x < dotsOfRow.Length && dotsOfRow[x] != 0)
+                    ++x;
+                int from = Math.Max(startOfInk, first), to = Math.Min(x, end);
+                if (startOfInk >= first && startOfInk < x)
+                    to = Math.Max(to, from + samplesOfDot);
+                if (to - from >= samplesOfDot)
+                    seam |= ((1UL << (to - from)) - 1) << (from - first);
+            }
+            return seam;
         }
 
         // A row of samples of a block, with the margins beside them.
         private sealed class Row
         {
-            public readonly int[] Targets;      // As of the block. The samples of the margins up to the shared dots have those of the block near the border.
-            public readonly int[] Errors;       // What the rows above left to the samples.
-            public readonly byte[] Dots;        // As of the block.
-            public readonly ulong[] Cells;      // Those that the ink of the row covers.
-            public int LeftShared, RightShared; // The first samples of the shared dots, or -1.
+            public readonly int[] Targets;          // As of the block.
+            public readonly int[] Errors;           // What the rows above left to the samples.
+            public readonly InkOfRow Ink;
             public bool HasTargets;
+            public ulong? LeftSeam, RightSeam;      // As of the flat tone, or null for a border without a seam.
+            public int FirstFree, EndOfFree;        // The samples of the block that are not in a seam.
 
-            public Row(int width, int cells)
+            public Row(int width)
             {
                 Targets = new int[width];
                 Errors = new int[width];
-                Dots = new byte[width];
-                Cells = new ulong[(cells + 63) / 64];
+                Ink = new InkOfRow(width);
             }
         }
 
-        // The reduction of a block.
+        // The reduction of a block. The rows have the numbers of the rows of the block, and the first row of the block below it has the next one.
         private sealed class Block
         {
-            private const int NoDot = int.MinValue / 2;
-
-            // A full tone is solid farther than this many rows from its upper edge. Nearer to it, gaps make up for the ink that goes over the edge.
-            private const int RowsOfEdge = 6;
+            private const int NoInk = int.MinValue / 2;
 
             private readonly ColorantDiffusion diffusion;
-            private readonly SpreadModel model;
             private readonly int[] targets;
             private readonly byte[] dots;
             private readonly Size size;
             private readonly Point place;
+            private readonly InkOfRow[] solidAreas;             // The ink of the rows in them, or null for a block without the full tone.
+            private readonly Func<int, FlatTone> getFlatTone;   // Of a target.
             private readonly int left, right, samplesOfDot;     // The first sample of the block in a row, and the sample after its last.
             private readonly Row[] rows;                        // The next row, the row and those above it, by the remainder of their number.
             private readonly Row below, nothing;                // The first row of the block below, and a row without samples.
             private readonly int[] errorsFromBelow;
-            private readonly byte[] bits;
-            private readonly ulong[][] covers;                  // The cells that rows above cover, each in the nearest of them, and those that the row below covers.
-            private readonly int[] heightsOfCovers;             // How much of the height that ink covers they cover.
+            private readonly Row[] rowsAround;                  // Those around a row whose ink its dots count in, or null for another one.
+            private readonly ulong[] inkAround;                 // Of these rows near a dot.
 
-            public Block(ColorantDiffusion diffusion, int[] targets, Size size, Point place, byte[] dots)
+            public Block(ColorantDiffusion diffusion, int[] targets, Size size, Point place, byte[] dots, Func<int, FlatTone> getFlatTone)
             {
                 this.diffusion = diffusion;
                 this.targets = targets;
                 this.size = size;
                 this.place = place;
                 this.dots = dots;
-                model = diffusion.model;
+                this.getFlatTone = getFlatTone;
                 samplesOfDot = diffusion.samplesOfDot;
                 left = diffusion.margin;
                 right = left + size.Width;
 
-                int width = right + diffusion.margin, cells = width * model.CellsOfSample, rowsAbove = diffusion.heights.Length - 1;
-                rows = Enumerable.Range(0, rowsAbove + 3).Select(i => new Row(width, cells)).ToArray();
-                below = new Row(width, cells);
-                nothing = new Row(width, cells);
+                int width = right + diffusion.margin;
+                rows = Enumerable.Range(0, diffusion.areas.ReachDown + 2).Select(i => new Row(width)).ToArray();
+                below = new Row(width);
+                nothing = new Row(width);
                 errorsFromBelow = new int[width];
-                bits = new byte[(width + 7) / 8];
-                covers = Enumerable.Range(0, rowsAbove + 1).Select(i => new ulong[below.Cells.Length]).ToArray();
-                heightsOfCovers = diffusion.heights.Skip(1).Append(0).ToArray();
+                rowsAround = new Row[2 * diffusion.areas.ReachDown + 1];
+                inkAround = new ulong[rowsAround.Length];
+                solidAreas = FindSolidAreas();
             }
 
-            public void Reduce()
+            // Reduce the block.
+            // receiveErrors: gets for each row its number and the errors that its samples got from the row above, or null.
+            public void Reduce(Action<int, ArraySegment<int>> receiveErrors = null)
             {
-                Load(below, size.Height);
-                FindCovers(-1);
-                MakeDots(below, nothing, 1, true, errorsFromBelow);
-                FindCells(below);
+                Load(size.Height);
+                MakeDots(size.Height);
 
-                Load(rows[0], 0);
+                Load(0);
+                for (int number = 0; number < size.Height; ++number) {
+                    if (number < size.Height - 1)
+                        Load(number + 1);
+                    Row row = GetRow(number);
+                    receiveErrors?.Invoke(number, new ArraySegment<int>(row.Errors, left, size.Width));
+                    MakeDots(number);
+                    for (int x = 0; x < size.Width; ++x)
+                        dots[number * size.Width + x] = row.Ink.IsInked(left + x) ? (byte)1 : (byte)0;
+                }
+            }
+
+            // Find where the full tone is solid. Returns the ink of each row there, or null for a block without the full tone.
+            private InkOfRow[] FindSolidAreas()
+            {
+                int full = diffusion.FullTarget, width = size.Width, least = PixelsOfSolid * diffusion.model.RowsOfPixel, leastAcross = PixelsOfSolid * samplesOfDot;
+                if (targets.AsSpan(0, width * size.Height).IndexOf(full) < 0)
+                    return null;
+
+                // The heights of the full tone at the samples of a row, and the row after its last one.
+                InkOfRow[] found = new InkOfRow[size.Height];
+                int[] heights = new int[width], ends = new int[width];
                 for (int row = 0; row < size.Height; ++row) {
-                    Row current = rows[row % rows.Length], next = rows[(row + 1) % rows.Length];
-                    bool isLast = row == size.Height - 1;
-                    if (isLast)
-                        next = nothing;
-                    else
-                        Load(next, row + 1);
-
-                    if (current.HasTargets) {
-                        FindCovers(row);
-                        if (isLast) {
-                            for (int x = 0; x < errorsFromBelow.Length; ++x)
-                                current.Errors[x] += errorsFromBelow[x];
+                    for (int x = 0; x < width; ++x) {
+                        if (targets[row * width + x] != full) {
+                            heights[x] = 0;
                         }
-                        MakeDots(current, next, (row % 2 == 0) ? 1 : -1, row == 0, null);
-                        InkFilledGaps(current);
-                        WriteDots(current, row);
+                        else if (row >= ends[x]) {
+                            for (ends[x] = row + 1; ends[x] < size.Height && targets[ends[x] * width + x] == full; )
+                                ++ends[x];
+                            heights[x] = ends[x] - row + ((row == 0) ? least / 2 : 0) + ((ends[x] == size.Height) ? least / 2 : 0);
+                        }
                     }
-                    FindCells(current);
-                    if (row > 1)
-                        InkCoveredSamples(row - 1, rows[(row - 2) % rows.Length], current);
+                    found[row] = new InkOfRow(width);
+                    for (int start = 0, end; start < width; start = end + 1) {
+                        for (end = start; end < width && heights[end] >= least; )
+                            ++end;
+                        if (end - start + ((start == 0) ? leastAcross / 2 : 0) + ((end == width) ? leastAcross / 2 : 0) >= leastAcross)
+                            found[row].Add(start, end - start);
+                    }
                 }
-                if (size.Height > 1)
-                    InkCoveredSamples(size.Height - 1, rows[(size.Height - 2) % rows.Length], below);
+                return found;
             }
 
-            // Load a row of the block. The first row of the block below is taken to have the samples of the last row of the block.
-            private void Load(Row row, int number)
+            private Row GetRow(int number)
             {
-                int start = Math.Min(number, size.Height - 1) * size.Width;
-                Array.Clear(row.Targets);
+                return (number == size.Height) ? below : rows[number % rows.Length];
+            }
+
+            private bool IsFirstOfItsBlock(int number)
+            {
+                return number == 0 || number == size.Height;
+            }
+
+            // Load a row. The first row of the block below is taken to have the samples of the last row of the block. The samples of solid areas have
+            // ink and ask for nothing, as those of another method.
+            private void Load(int number)
+            {
+                Row row = GetRow(number);
                 Array.Clear(row.Errors);
-                Array.Clear(row.Dots);
-                targets.AsSpan(start, size.Width).CopyTo(row.Targets.AsSpan(left));
-                dots.AsSpan(start, size.Width).CopyTo(row.Dots.AsSpan(left));
-                row.LeftShared = row.RightShared = -1;
-                row.HasTargets = row.Targets.AsSpan(left, size.Width).IndexOfAnyExcept(0) >= 0;
-                if (!row.HasTargets || size.Width < 2 * diffusion.margin)
-                    return;
-
-                // The row goes from one shared dot to the other, or to the border. Each of the two blocks takes a half of a shared dot.
-                row.LeftShared = FindSharedDot(row.Targets, left, left, place.Y + number);
-                row.RightShared = FindSharedDot(row.Targets, right, right - diffusion.reachOfSharedDots, place.Y + number);
-                if (row.LeftShared >= 0)
-                    Array.Clear(row.Targets, 0, row.LeftShared);
-                if (row.RightShared >= 0)
-                    Array.Clear(row.Targets, row.RightShared + samplesOfDot, row.Targets.Length - row.RightShared - samplesOfDot);
-                foreach (int shared in new[] { row.LeftShared, row.RightShared }) {
-                    for (int x = shared; shared >= 0 && x < shared + samplesOfDot; ++x) {
-                        row.Targets[x] = (row.Targets[x] + 1) / 2;
-                        row.Dots[x] = 1;
-                    }
+                row.Ink.Clear();
+                int rowOfTargets = Math.Min(number, size.Height - 1), start = rowOfTargets * size.Width;
+                InkOfRow solid = solidAreas?[rowOfTargets];
+                for (int x = 0; x < size.Width; ++x) {
+                    bool hasInk = solid != null && solid.IsInked(x) || dots[start + x] != 0;
+                    row.Targets[left + x] = hasInk ? 0 : targets[start + x];
+                    if (hasInk)
+                        row.Ink.Add(left + x, 1);
                 }
+                row.HasTargets = row.Targets.AsSpan(left, size.Width).IndexOfAnyExcept(0) >= 0;
+                row.LeftSeam = FindSeam(row, number, left, left);
+                row.RightSeam = FindSeam(row, number, right, right - diffusion.samplesBesideSeam);
+                row.FirstFree = (row.LeftSeam != null) ? left + diffusion.samplesOfSeam : left;
+                row.EndOfFree = (row.RightSeam != null) ? right - diffusion.samplesOfSeam : right;
             }
 
-            // Find the shared dot of a row at a border of the block. Returns its first sample, or -1 when the tone does not go on in the block as far
-            // from the border as the shared dots can be. So a thin line along the border has none, and each block makes its part of the line.
-            // The samples beyond the border get the targets of the block, as its mirror image.
+            // Find the seam of a row at a border, or null when the tone does not go on beside the border.
             // border: the first sample to the right of the border.
-            // nearest: the first of the samples of the block that are nearest to the border.
-            private int FindSharedDot(int[] targetsOfRow, int border, int nearest, int rowOfPage)
+            // nearest: the first of the samples whose tone is that of the seam.
+            private ulong? FindSeam(Row row, int number, int border, int nearest)
             {
-                int reach = diffusion.reachOfSharedDots;
-                if (targetsOfRow.AsSpan(nearest, reach).Contains(0))
-                    return -1;
-                int? shared = diffusion.FindSharedDot(targetsOfRow[(nearest == border) ? border : border - 1], rowOfPage);
-                if (shared == null)
-                    return -1;
-
-                Span<int> beyond = targetsOfRow.AsSpan((nearest == border) ? border - reach : border, reach);
-                targetsOfRow.AsSpan(nearest, reach).CopyTo(beyond);
-                beyond.Reverse();
-                return border + shared.Value;
+                int target = row.Targets[nearest];
+                if (target == 0 || size.Width < 2 * diffusion.samplesBesideSeam || row.Targets.AsSpan(nearest, diffusion.samplesBesideSeam).IndexOfAnyExcept(target) >= 0)
+                    return null;
+                ulong[] seam = getFlatTone(target).Seam;
+                return seam?[(uint)(place.Y + number + 7 * (place.X + border - left) + (int)(diffusion.phase >> 20)) % (uint)seam.Length];
             }
 
             private bool IsInBlock(int x)
@@ -289,296 +360,194 @@ namespace PurplePen.MapModel
                 return x >= left && x < right;
             }
 
-            // Find what the ink of the rows around a row covers of the paper that the ink of the row would cover.
-            // number: the row of the block, or -1 for one of which only itself is known.
-            private void FindCovers(int number)
+            // Does the method decide about the ink of a sample? The samples of the seams have the ink of a flat tone.
+            private static bool IsFree(Row row, int x)
             {
-                for (int i = 0; i < covers.Length; ++i)
-                    Array.Clear(covers[i]);
-                for (int above = 1; above < covers.Length && above <= number; ++above) {
-                    ulong[] cells = rows[(number - above) % rows.Length].Cells, cover = covers[above - 1];
-                    for (int i = 0; i < cells.Length; ++i) {
-                        ulong nearer = 0;
-                        for (int j = 0; j < above - 1; ++j)
-                            nearer |= covers[j][i];
-                        cover[i] = cells[i] & ~nearer;
-                    }
-                }
-
-                int rowsToBelow = (number >= 0) ? size.Height - number : diffusion.heights.Length;
-                heightsOfCovers[covers.Length - 1] = (rowsToBelow < diffusion.heights.Length) ? diffusion.heights[rowsToBelow] : 0;
-                if (rowsToBelow < diffusion.heights.Length)
-                    below.Cells.CopyTo(covers[covers.Length - 1], 0);
+                return x >= row.FirstFree && x < row.EndOfFree && row.Targets[x] > 0 && !row.Ink.IsInked(x);
             }
 
             // Make the dots of a row, and give its errors on.
-            // row, next: the row and the one below it.
-            // step: 1 for a row that goes to the right, or -1 for one that goes to the left.
-            // isFirst: whether the row is the first of its block. Its dots depend on the row alone. The row above it, of another block, is taken to
-            // overlap them and to give errors as in a flat tone. The block above takes what is different: the overlap that it has, and half of
-            // the errors that leave the row.
-            // errorsAbove: gets what the block above takes when the row belongs to the block below, or null for a row of the block.
-            private void MakeDots(Row row, Row next, int step, bool isFirst, int[] errorsAbove)
+            //
+            // The dots of the first row of a block depend on the row alone. The row above it, of another block, is taken to cover a part of them and to
+            // give errors as in a flat tone. The block above takes what is different: that part, and half of the errors that leave the row.
+            private void MakeDots(int number)
             {
-                int[] targetsOfRow = row.Targets, errors = row.Errors, targetsBelow = next.Targets, errorsBelow = next.Errors;
-                byte[] dotsOfRow = row.Dots;
-                int start = (step > 0) ? row.LeftShared : row.RightShared, finish = (step > 0) ? row.RightShared : row.LeftShared, toEnd = step * (samplesOfDot - 1);
-                if (step < 0) {
-                    start = (start >= 0) ? start - toEnd : -1;
-                    finish = (finish >= 0) ? finish - toEnd : -1;
+                Row row = GetRow(number);
+                if (!row.HasTargets)
+                    return;
+
+                bool isFirst = IsFirstOfItsBlock(number), isBelow = number == size.Height;
+                for (int i = 0; i < rowsAround.Length; ++i) {
+                    int other = number - diffusion.areas.ReachDown + i;
+                    rowsAround[i] = (other == number || !isFirst && (other >= 0 && other < number || other == size.Height)) ? GetRow(other) : null;
                 }
-                int leastArea = model.CellsOfSample * Math.Max(0, diffusion.heights[0] - heightsOfCovers.Sum());
-                int last = NoDot, ahead = 0, startOfRun = -1, samplesToEndOfDot = 0, takenInAdvance = TakeInAdvance(row, finish, step, isFirst);
-                for (int x = (step > 0) ? 0 : targetsOfRow.Length - 1; x >= 0 && x < targetsOfRow.Length; x += step) {
-                    if (targetsOfRow[x] == 0) {
-                        if (dotsOfRow[x] != 0)
-                            last = x;
+                int[] targetsOfRow = row.Targets, errors = row.Errors;
+                Row next = (number < size.Height - 1) ? GetRow(number + 1) : nothing;
+                if (number == size.Height - 1) {
+                    for (int x = left; x < right; ++x)
+                        errors[x] += errorsFromBelow[x];
+                }
+                InkSeam(row, number, row.LeftSeam, left);
+                InkSeam(row, number, row.RightSeam, right);
+
+                int step = (number % 2 == 0 || isBelow) ? 1 : -1, last = NoInk, ahead = 0, startOfRun = NoInk;
+                for (int x = (step > 0) ? left : right - 1; IsInBlock(x); x += step) {
+                    int target = targetsOfRow[x];
+                    if (row.Ink.IsInked(x))
+                        last = x;
+                    if (target == 0) {
                         ahead = 0;
-                        startOfRun = -1;
+                        startOfRun = NoInk;
                         continue;
                     }
-                    if (startOfRun < 0)
+                    if (startOfRun == NoInk)
                         startOfRun = x;
 
-                    int target = targetsOfRow[x], error = target + errors[x] + ahead;
+                    int error = target + errors[x] + ahead, meanError = 0;
                     if (isFirst) {
-                        int errorFromAbove = diffusion.FindErrorFromAbove(target, place.X + x - left, (errorsAbove != null) ? place.Y + size.Height : place.Y);
+                        // The errors vary, so that the dots along the row are not all in the same rows from there on.
+                        FlatTone tone = getFlatTone(target);
+                        meanError = tone.MeanError;
+                        int errorFromAbove = meanError + diffusion.FindVariation(tone.LargestDifference, place.X + x - left, place.Y + number, 0);
                         error += errorFromAbove;
-                        if (errorsAbove != null)
-                            errorsAbove[x] -= errorFromAbove;
+                        if (isBelow)
+                            errorsFromBelow[x] -= errorFromAbove;
                     }
-                    if (x == start || x == finish) {
-                        // The half of the shared dot on the side of the block, with the closing of the gap before it when the row ends in it. No dot lies
-                        // between it and the border, so in a dark tone the ink is to make up for the gaps beside it.
-                        int first = x, end = x + toEnd;
-                        while (x != end) {
-                            x += step;
-                            error += targetsOfRow[x] + errors[x];
-                        }
-                        int outer = MeasureFrom((first + end + 1) * model.CellsOfSample / 2, end, step), half = (first == start) ? outer : MeasureDot(first, end, last, step) - outer;
-                        int tone = Math.Min(2 * targetsOfRow[x], diffusion.FullTarget);
-                        error -= isFirst ? LeaveOverlap(half, tone, errorsAbove, x) : half;
-                        error -= (int)(diffusion.flows[tone] * diffusion.FindFreedomOfSharedDot(tone));
-                        if (first != start)
-                            error += takenInAdvance;
-                        last = x;
-                    }
-                    else if (samplesToEndOfDot > 0) {
-                        --samplesToEndOfDot;
-                    }
-                    else if (IsInBlock(x)) {
-                        // A new dot has all its samples. At the end of a run, it goes back over blank samples.
-                        int first = x, end = x, sum = targetsOfRow[x], samples = 1;
-                        if (last != x - step) {
-                            for (; samples < samplesOfDot && IsBlank(row, end + step); ++samples)
-                                sum += targetsOfRow[end += step];
-                            for (; samples < samplesOfDot && IsBlank(row, first - step); ++samples)
-                                sum += targetsOfRow[first -= step];
-                        }
-                        if (last == x - step || samples == samplesOfDot) {
-                            int asked = 2 * error + sum - targetsOfRow[x] + diffusion.leads[(samples > 1) ? sum / samples : sum];
-                            if (asked >= samples * leastArea) {
-                                int area = MeasureDot(first, end, last, step), covered = isFirst ? LeaveOverlap(area, sum / samples, null, x) : area;
-                                if (asked >= covered) {
-                                    if (isFirst)
-                                        LeaveOverlap(area, sum / samples, errorsAbove, x);
-                                    dotsOfRow.AsSpan(Math.Min(first, end), samples).Fill(1);
-                                    error -= covered;
-                                    samplesToEndOfDot = Math.Abs(end - x);
-                                    last = end;
-                                }
-                            }
-                        }
-                    }
+                    if (IsFree(row, x))
+                        error -= MakeDot(row, number, x, step, error, ref last);
 
-                    // The errors go on.
+                    // The error goes on.
                     bool goesOn = targetsOfRow[x + step] > 0;
-                    ahead = goesOn ? error * diffusion.errorAlong >> 8 : 0;
+                    ahead = goesOn ? error * diffusion.errorAlong >> BitsOfPart : 0;
                     int rest = error - ahead;
                     if (isFirst) {
-                        int toBlockAbove = (rest - diffusion.flows[target]) / 2;
-                        if (errorsAbove != null) {
-                            errorsAbove[x] += toBlockAbove;
+                        int toBlockAbove = (rest - meanError) / 2;
+                        rest -= toBlockAbove;
+                        if (isBelow) {
+                            errorsFromBelow[x] += toBlockAbove;
                             continue;
                         }
-                        rest -= toBlockAbove;
                     }
-                    int weightAgainst = (targetsBelow[x - step] > 0) ? WeightAgainst : 0, weightBelow = (targetsBelow[x] > 0) ? WeightBelow : 0,
-                        weightAlong = (targetsBelow[x + step] > 0) ? WeightAlong : 0, weights = weightAgainst + weightBelow + weightAlong;
-                    if (weights > 0) {
-                        bool goesToAll = weights == WeightAgainst + WeightBelow + WeightAlong;
-                        int against = goesToAll ? rest * WeightAgainst / (WeightAgainst + WeightBelow + WeightAlong) : rest * weightAgainst / weights;
-                        int along = goesToAll ? rest * WeightAlong / (WeightAgainst + WeightBelow + WeightAlong) : rest * weightAlong / weights;
-                        errorsBelow[x - step] += against;
-                        errorsBelow[x + step] += along;
-                        errorsBelow[x] += rest - against - along;
-                    }
-                    else if (goesOn) {
-                        if (!IsSolidInLastRows(x))
+                    if (!GiveToNextRow(next, x, step, rest)) {
+                        // Below the row, nothing takes the error: it stays in the row.
+                        if (goesOn)
                             ahead += rest;
-                    }
-                    else {
-                        // The nearest sample below the run.
-                        for (int back = x; back != startOfRun - step; back -= step) {
-                            if (targetsBelow[back] > 0) {
-                                errorsBelow[back] += rest;
-                                break;
-                            }
-                        }
+                        else
+                            GiveBack(next, x, startOfRun, step, rest);
                     }
                 }
             }
 
-            // Take a half of what the shared dot at the end of a row covers from the samples before it, the more the nearer they are to it. So the dots
-            // of the row keep their distance to it, as they do to a dot behind them. Returns what is taken.
-            // finish: the first sample of the shared dot in the direction of the row, or -1.
-            private int TakeInAdvance(Row row, int finish, int step, bool isFirst)
+            // Give an error to the samples of the next row near a sample. Returns false when none of them takes it.
+            private static bool GiveToNextRow(Row next, int x, int step, int error)
             {
-                if (finish < 0)
-                    return 0;
-                int middle = (2 * finish + step * (samplesOfDot - 1) + 1) * model.CellsOfSample / 2, near = MeasureFrom(middle, finish, -step);
-                int tone = Math.Min(2 * row.Targets[finish], diffusion.FullTarget);
-                if (isFirst)
-                    near = LeaveOverlap(near, tone, null, finish);
-                int toTake = (int)(near / 2 * diffusion.FindFreedomOfSharedDot(tone)), taken = 0;
-                for (int x = finish - step; taken < toTake && row.Targets[x] > 0; x -= step) {
-                    int part = Math.Max(1, (toTake - taken) * (Parts - diffusion.errorAlong) / Parts);
-                    row.Errors[x] -= part;
-                    taken += part;
-                }
-                return taken;
-            }
-
-            // Leave the part of the area of a dot in the first row of a block that the row above it covers to the block above. Returns the rest.
-            // target: what the samples of the dot ask for.
-            // errorsAbove: the errors of the block above, or null when another block calculates them.
-            private int LeaveOverlap(int area, int target, int[] errorsAbove, int x)
-            {
-                int overlap = (int)((long)area * diffusion.overlaps[target] / diffusion.heights[0]);
-                if (errorsAbove != null)
-                    errorsAbove[x] -= overlap;
-                return area - overlap;
-            }
-
-            // Whether a sample is of the block and the method, and has no dot.
-            private bool IsBlank(Row row, int x)
-            {
-                return IsInBlock(x) && row.Targets[x] > 0 && row.Dots[x] == 0;
-            }
-
-            // Whether the last rows of the block ask for all of a sample.
-            private bool IsSolidInLastRows(int x)
-            {
-                if (!IsInBlock(x) || size.Height < RowsOfEdge)
+                int takers = ((next.Targets[x - step] > 0) ? 1 : 0) | ((next.Targets[x] > 0) ? 2 : 0) | ((next.Targets[x + step] > 0) ? 4 : 0);
+                if (takers == 0)
                     return false;
-                for (int row = size.Height - RowsOfEdge; row < size.Height; ++row) {
-                    if (targets[row * size.Width + x - left] != diffusion.FullTarget)
-                        return false;
-                }
+
+                (int partAgainst, int partAlong) = partsOfNextRow[takers];
+                int against = error * partAgainst >> BitsOfPart, along = error * partAlong >> BitsOfPart;
+                next.Errors[x - step] += against;
+                next.Errors[x + step] += along;
+                next.Errors[x] += error - against - along;
                 return true;
             }
 
-            // Measure the area that a dot covers and that nothing covers yet, with the closing of the gap before it.
-            // first, end: its first and last sample in the direction of the row.
-            // last: the last dot before it.
-            // step: the direction of the row.
-            private int MeasureDot(int first, int end, int last, int step)
+            // Give the error at the end of a run of samples to the nearest sample below the run. An error at the end of a shape is lost.
+            private static void GiveBack(Row next, int end, int start, int step, int error)
             {
-                int from = Math.Min(first, end) * model.CellsOfSample - model.SpreadAcross, to = (Math.Max(first, end) + 1) * model.CellsOfSample + model.SpreadAcross;
-                int gap = Math.Abs(first - last) - 1;
-                if (gap > model.ReachAcross)
-                    return MeasureArea(from, to);
-
-                int closing = model.GetClosing(gap), edge = (step > 0) ? (last + 1) * model.CellsOfSample + model.SpreadAcross : last * model.CellsOfSample - model.SpreadAcross;
-                int blank = (step > 0) ? from - edge - closing : edge - to - closing;
-                if (gap == 0 || blank <= 0)
-                    return (step > 0) ? MeasureArea(edge, to) : MeasureArea(from, edge);
-
-                int closingOfLeft = closing / 2;        // As in the spread model: the ink to the left of a gap covers this much of the closing.
-                return (step > 0) ? MeasureArea(edge, edge + closingOfLeft) + MeasureArea(edge + closingOfLeft + blank, to)
-                                  : MeasureArea(from, to + closingOfLeft) + MeasureArea(to + closingOfLeft + blank, edge);
-            }
-
-            // Measure the area that the part of a dot from a cell on covers and that nothing covers yet.
-            // cell: the first cell in the direction of the row, or the one after it when the row goes to the left.
-            // end: the last sample of the dot.
-            private int MeasureFrom(int cell, int end, int step)
-            {
-                return (step > 0) ? MeasureArea(cell, (end + 1) * model.CellsOfSample + model.SpreadAcross) : MeasureArea(end * model.CellsOfSample - model.SpreadAcross, cell);
-            }
-
-            // Measure the area that ink in cells of the row covers and that nothing covers yet.
-            // from, to: the first cell and the cell after the last.
-            private int MeasureArea(int from, int to)
-            {
-                from = Math.Max(from, 0);
-                to = Math.Min(to, covers[0].Length * 64);
-                if (from >= to)
-                    return 0;
-                int area = (to - from) * diffusion.heights[0];
-                for (int i = 0; i < covers.Length; ++i) {
-                    if (heightsOfCovers[i] > 0)
-                        area -= CountCells(covers[i], from, to) * heightsOfCovers[i];
-                }
-                return Math.Max(area, 0);
-            }
-
-            private static int CountCells(ulong[] cells, int from, int to)
-            {
-                int first = from >> 6, last = (to - 1) >> 6;
-                ulong inFirst = ulong.MaxValue << (from & 63), inLast = ulong.MaxValue >> (63 - ((to - 1) & 63));
-                if (first == last)
-                    return BitOperations.PopCount(cells[first] & inFirst & inLast);
-                int count = BitOperations.PopCount(cells[first] & inFirst) + BitOperations.PopCount(cells[last] & inLast);
-                for (int i = first + 1; i < last; ++i)
-                    count += BitOperations.PopCount(cells[i]);
-                return count;
-            }
-
-            // Ink the samples of the method in the gaps that the spread fills, so that a full tone is solid.
-            private void InkFilledGaps(Row row)
-            {
-                int last = NoDot;
-                for (int x = 0; x < row.Dots.Length; ++x) {
-                    if (row.Dots[x] == 0)
-                        continue;
-                    int gap = x - last - 1;
-                    if (gap > 0 && gap <= model.ReachAcross && gap * model.CellsOfSample <= 2 * model.SpreadAcross + model.GetClosing(gap)) {
-                        for (int i = Math.Max(last + 1, left); i < Math.Min(x, right); ++i) {
-                            if (row.Targets[i] > 0)
-                                row.Dots[i] = 1;
-                        }
+                for (int x = end; x != start - step; x -= step) {
+                    if (next.Targets[x] > 0) {
+                        next.Errors[x] += error;
+                        return;
                     }
-                    last = x;
                 }
             }
 
-            // Ink the blank samples of the full tone in a row of the block that the rows above and below it cover together.
-            private void InkCoveredSamples(int number, Row above, Row row)
+            // Make a dot when enough is asked for at a sample, or go on with the ink before it. Returns the area that is taken from the error.
+            // row, number: the row and its number.
+            // step: the direction of the row, 1 to the right or -1 to the left.
+            // error: what the sample and those before it ask for beyond what they got.
+            // last: the last inked sample before the sample, or NoInk. Gets that of the dot.
+            private int MakeDot(Row row, int number, int x, int step, int error, ref int last)
             {
-                if (diffusion.heights.Length < 2 || 2 * diffusion.heights[1] < diffusion.heights[0])
+                // A new dot has all its samples. At the end of a run, it goes back over blank samples. Ink goes on by one sample.
+                int first = x, end = x, sum = row.Targets[x], samples = 1;
+                if (last != x - step) {
+                    for (; samples < samplesOfDot && IsFree(row, end + step); ++samples)
+                        sum += row.Targets[end += step];
+                    for (; samples < samplesOfDot && IsFree(row, first - step); ++samples)
+                        sum += row.Targets[first -= step];
+                    if (samples < samplesOfDot)
+                        return 0;
+                }
+                int target = sum / samples, asked = 2 * error + sum - row.Targets[x] + diffusion.leads[target];
+                if (asked <= 0)
+                    return 0;
+
+                // The ink goes on over a gap that is not wider than a dot.
+                int startOfGap = last + step;
+                if (Math.Abs(first - startOfGap) <= samplesOfDot) {
+                    while (startOfGap != first && IsFree(row, startOfGap))
+                        startOfGap += step;
+                    if (startOfGap == first)
+                        first = last + step;
+                }
+
+                int leftmost = Math.Min(first, end), covered = FindNewlyCoveredArea(row, leftmost, Math.Abs(end - first) + 1), overlap = FindOverlap(number, covered, target);
+                int least = covered - overlap, largestVariation = diffusion.largestVariation;
+                if (asked < least - largestVariation || asked < least + diffusion.FindVariation(largestVariation, place.X + x - left, place.Y + number, 1))
+                    return 0;
+                row.Ink.Add(leftmost, Math.Abs(end - first) + 1);
+                last = end;
+                if (number == size.Height)
+                    errorsFromBelow[x] -= overlap;
+                return covered - overlap;
+            }
+
+            // Find the area that new ink in the row that gets its dots covers on the side of the block. In the first row of a block it is what the ink of
+            // the row covers alone.
+            // first, samples: the new ink.
+            private int FindNewlyCoveredArea(Row row, int first, int samples)
+            {
+                int reachAcross = diffusion.areas.ReachAcross;
+                for (int i = 0; i < rowsAround.Length; ++i)
+                    inkAround[i] = (rowsAround[i] != null) ? rowsAround[i].Ink.Get(first - reachAcross, samples + 2 * reachAcross) : 0;
+                inkAround[diffusion.areas.ReachDown] &= ~(((1UL << samples) - 1) << reachAcross);
+
+                // At a seam, the other block takes what the ink covers on its side.
+                int from = (row.LeftSeam != null) ? Math.Max(left - first, -reachAcross) : -reachAcross;
+                int to = (row.RightSeam != null) ? Math.Min(right - first, samples + reachAcross) : samples + reachAcross;
+                return diffusion.FindNewlyCoveredArea(inkAround, samples, from, to);
+            }
+
+            // Find the part of what the ink of a row covers alone that the block above the row covers too, or 0 for a row that is not the first of its
+            // block.
+            // covered: what the ink covers.
+            // target: what the samples ask for.
+            private int FindOverlap(int number, int covered, int target)
+            {
+                return IsFirstOfItsBlock(number) ? (int)(covered * getFlatTone(target).Overlap) : 0;
+            }
+
+            // Ink a seam of a row, and take what it covers on the side of the block from the errors of the samples there.
+            // seam: the seam, or null for none.
+            // border: the first sample to the right of the border.
+            private void InkSeam(Row row, int number, ulong? seam, int border)
+            {
+                if (seam == null)
                     return;
-                for (int x = 0; x < size.Width; ++x) {
-                    int at = number * size.Width + x;
-                    if (targets[at] != diffusion.FullTarget || dots[at] != 0)
+                int first = border - diffusion.samplesOfSeam, samples = 2 * diffusion.samplesOfSeam + samplesOfDot - 1;
+                for (int i = 0; i < samples; ++i) {
+                    int offset = (border == left) ? i : samples - 1 - i, nearest = Math.Clamp(first + offset, left, right - 1);
+                    if ((seam.Value >> offset & 1) == 0)
                         continue;
-                    int from = (left + x) * model.CellsOfSample - model.SpreadAcross, to = from + model.CellsOfSample + 2 * model.SpreadAcross;
-                    if (CountCells(above.Cells, from, to) == to - from && CountCells(row.Cells, from, to) == to - from)
-                        dots[at] = 1;
+                    int covered = FindNewlyCoveredArea(row, first + offset, 1), overlap = FindOverlap(number, covered, row.Targets[nearest]);
+                    row.Errors[nearest] -= covered - overlap;
+                    if (number == size.Height)
+                        errorsFromBelow[nearest] -= overlap;
+                    row.Ink.Add(first + offset, 1);
                 }
-            }
-
-            private void WriteDots(Row row, int number)
-            {
-                row.Dots.AsSpan(left, size.Width).CopyTo(dots.AsSpan(number * size.Width));
-            }
-
-            // Find the cells that the ink of a row covers.
-            private void FindCells(Row row)
-            {
-                Array.Clear(bits);
-                BitRows.Ink(row.Dots, bits, 0);
-                model.CoverRow(bits, row.Dots.Length, row.Cells);
             }
         }
     }

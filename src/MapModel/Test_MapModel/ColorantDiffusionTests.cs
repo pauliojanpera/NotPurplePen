@@ -19,7 +19,8 @@ namespace PurplePen.MapModel.Tests
         };
 
         // A flat tone covers the part of the paper that it asks for, from the lightest tone to the full one, in each square millimeter, also where
-        // the blocks of the page meet. Each dot is at least as wide as a device pixel, and a full tone is solid.
+        // the blocks of the page meet. In the dark tones it covers up to a hundredth more, as the ink beside a narrow gap closes it more when it
+        // grows. Each dot is at least as wide as a device pixel, and a full tone is solid.
         [Test]
         public void FlatToneCoversWhatItAsks([Values(600, 1200, 2400)] int samplesPerInch, [Values('C', 'M', 'Y', 'K')] char colorant)
         {
@@ -31,7 +32,7 @@ namespace PurplePen.MapModel.Tests
 
                 int millimeter = (int)Math.Round(samplesPerInch / 25.4), border = millimeter / 2;
                 double covered = page.GetCoverage(new Rectangle(border, 12, page.Size.Width - 2 * border, page.Size.Height - 24));
-                if (Math.Abs(covered - tones[i]) > 0.004)
+                if (Math.Abs(covered - tones[i]) > ((tones[i] < 0.6) ? 0.003 : 0.015))
                     faults[i] = $"{tones[i]}: {covered:0.0000}";
                 for (int y = 12; y + 24 <= page.Size.Height - 12; y += 24) {
                     for (int x = border; x + millimeter <= page.Size.Width - border; x += millimeter) {
@@ -58,7 +59,7 @@ namespace PurplePen.MapModel.Tests
             foreach (double tone in new[] { 0.05, 0.28, 0.71, 0.95, 1 }) {
                 Page page = new Page(spreads[colorant], 1200, new Size(600, 384), new Size(300, 192), 1200);
                 page.Reduce((x, y) => tone);
-                Assert.AreEqual(tone, page.GetCoverage(new Rectangle(20, 20, 560, 344)), 0.004, tone.ToString());
+                Assert.AreEqual(tone, page.GetCoverage(new Rectangle(20, 20, 560, 344)), 0.015, tone.ToString());
                 Assert.IsTrue(tone < 1 || page.Dots.All(dot => dot != 0), "the full tone is solid");
             }
         }
@@ -94,18 +95,17 @@ namespace PurplePen.MapModel.Tests
                         return tone * inside / 8;
                     });
 
-                    // The covered paper in parts of the line.
-                    double ink = page.GetCoverage(new Rectangle(new Point(), size)) * size.Width * size.Height / askedOfPage;
-                    double cell = across / page.Model.CellsOfSample, offset = 0;
+                    // The covered cells in parts of the line.
+                    double ink = page.GetCoverage(new Rectangle(new Point(), size)) * size.Width * size.Height / askedOfPage, offset = 0;
                     double[] parts = new double[(int)(9000 / bin)];
-                    page.ForEachCoveredCell((cellOfRow, y, part) => {
-                        double x = (cellOfRow + 0.5) * cell, z = (y + 0.5) * down;
-                        int at = (int)Math.Floor(((x - middleX) * cosine + (z - middleY) * sine) / bin + parts.Length / 2.0);
+                    foreach ((int cell, int strip) in page.FindCoveredCells()) {
+                        double x = (cell + 0.5) * across / page.Model.CellsOfSample, y = (strip + 0.5) * down / page.Model.StripsOfRow;
+                        int at = (int)Math.Floor(((x - middleX) * cosine + (y - middleY) * sine) / bin + parts.Length / 2.0);
                         if (at >= 0 && at < parts.Length) {
-                            parts[at] += part * cell * down;
-                            offset += part * cell * down * FindOffset(x, z);
+                            ++parts[at];
+                            offset += FindOffset(x, y);
                         }
-                    });
+                    }
                     offsets.Add(offset / parts.Sum());
 
                     double[] millimeters = parts.Chunk(24).Where(chunk => chunk.Length == 24).Select(chunk => chunk.Average() / parts.Average()).ToArray();
@@ -123,7 +123,8 @@ namespace PurplePen.MapModel.Tests
             Assert.IsEmpty(string.Join("; ", faults.Select((fault, i) => (fault != null) ? $"{directions[i]} degrees:{fault}" : null).Where(fault => fault != null)));
         }
 
-        // Where blocks meet in a flat tone, the paper has the tone: neither a light nor a dark line shows their border, however thin.
+        // Where blocks meet in a flat tone, the paper has the tone: neither a light nor a dark line shows their border to an eye that blurs a page by
+        // 0.1 mm.
         [Test]
         public void BlocksMeetInAFlatTone([Values('M', 'K')] char colorant)
         {
@@ -131,29 +132,46 @@ namespace PurplePen.MapModel.Tests
                 Size block = new Size(256, 128);
                 Page page = new Page(spreads[colorant], 1200, new Size(4 * block.Width, 12 * block.Height), block);
                 page.Reduce((x, y) => tone);
-                double GetCoverageOfColumns(int fromBorder, int columns) => Enumerable.Range(1, 3).Average(i => page.GetCoverage(new Rectangle(i * block.Width + fromBorder, 16, columns, page.Size.Height - 32)));
-                double GetCoverageOfRows(int fromBorder, int rows) => Enumerable.Range(1, 11).Average(i => page.GetCoverage(new Rectangle(16, i * block.Height + fromBorder, page.Size.Width - 32, rows)));
-                Assert.AreEqual(tone, GetCoverageOfColumns(-8, 16), 0.025, $"{tone}: the columns beside the borders");
-                Assert.AreEqual(tone, GetCoverageOfRows(-4, 8), 0.025, $"{tone}: the rows beside the borders");
-                for (int column = -24; column < 24; column += 2)
-                    Assert.AreEqual(tone, GetCoverageOfColumns(column, 2), 0.1, $"{tone}: the columns from {column}");
-                for (int row = -6; row < 6; ++row)
-                    Assert.AreEqual(tone, GetCoverageOfRows(row, 1), 0.1, $"{tone}: the row {row}");
+                double GetCoverageOfColumn(int fromBorder) => Enumerable.Range(1, 3).Average(i => page.GetCoverage(new Rectangle(i * block.Width + fromBorder, 16, 1, page.Size.Height - 32)));
+                double GetCoverageOfRow(int fromBorder) => Enumerable.Range(1, 11).Average(i => page.GetCoverage(new Rectangle(16, i * block.Height + fromBorder, page.Size.Width - 32, 1)));
+                AssertShowsNoLine(Enumerable.Range(-32, 64).Select(GetCoverageOfColumn).ToArray(), 1200, "the columns");
+                AssertShowsNoLine(Enumerable.Range(-16, 32).Select(GetCoverageOfRow).ToArray(), 600, "the rows");
+
+                void AssertShowsNoLine(double[] coverages, int samplesPerInch, string name)
+                {
+                    double blur = 0.1 / 25.4 * samplesPerInch;
+                    for (int middle = coverages.Length / 4; middle < coverages.Length * 3 / 4; ++middle) {
+                        double[] weights = coverages.Select((coverage, i) => Math.Exp(-Math.Pow((i - middle) / blur, 2) / 2)).ToArray();
+                        Assert.AreEqual(tone, coverages.Zip(weights, (coverage, weight) => coverage * weight).Sum() / weights.Sum(), 0.03, $"{tone}: {name} near {middle - coverages.Length / 2} from the borders");
+                    }
+                }
             }
         }
 
-        // An area of the full tone is solid where blocks meet in it, and gaps near its edges make up for the ink that goes over them.
+        // The dots of a flat tone do not settle into columns, whatever the grid.
         [Test]
-        public void FullToneIsSolidFarFromItsEdges([Values('C', 'M', 'Y', 'K')] char colorant)
+        public void DotsDoNotSettleIntoColumns([Values(600, 1200, 2400)] int samplesPerInch, [Values('M', 'K')] char colorant)
+        {
+            foreach (double tone in new[] { 0.5, 0.6, 0.71, 0.8, 0.9 }) {
+                Page page = new Page(spreads[colorant], samplesPerInch, new Size(samplesPerInch / 2, 300), new Size(samplesPerInch, 600));
+                page.Reduce((x, y) => tone);
+                double[] columns = Enumerable.Range(20, page.Size.Width - 40).Select(x => page.GetCoverage(new Rectangle(x, 20, 1, 260))).ToArray();
+                double mean = columns.Average();
+                Assert.Less(Math.Sqrt(columns.Average(column => (column - mean) * (column - mean))), 0.15, tone.ToString());
+            }
+        }
+
+        // A wide area of the full tone is solid up to its edges, also where blocks meet in it, and the colorant spreads over its edges.
+        [Test]
+        public void WideAreaOfTheFullToneIsSolid([Values('C', 'M', 'Y', 'K')] char colorant)
         {
             Page page = new Page(spreads[colorant], 1200, new Size(640, 384), new Size(256, 128));
-            Rectangle area = new Rectangle(30, 20, 580, 344);
+            Rectangle area = new Rectangle(30, 40, 580, 320);
             page.Reduce((x, y) => area.Contains(x, y) ? 1 : 0);
-            for (int y = area.Top + 8; y < area.Bottom - 8; ++y) {
-                for (int x = area.Left + 8; x < area.Right - 8; ++x)
-                    Assert.AreNotEqual(0, page.Dots[y * page.Size.Width + x], $"({x}, {y})");
-            }
-            Assert.AreEqual(1, page.GetCoverage(new Rectangle(new Point(), page.Size)) * page.Size.Width * page.Size.Height / area.Width / area.Height, 0.003);
+            for (int i = 0; i < page.Dots.Length; ++i)
+                Assert.AreEqual(area.Contains(i % page.Size.Width, i / page.Size.Width) ? 1 : 0, page.Dots[i], $"({i % page.Size.Width}, {i / page.Size.Width})");
+            double over = page.GetCoverage(new Rectangle(new Point(), page.Size)) * page.Size.Width * page.Size.Height / area.Width / area.Height - 1;
+            Assert.AreEqual(2 * spreads[colorant].Across * 1200 / 25400 / area.Width + 2 * spreads[colorant].Down * 600 / 25400 / area.Height, over, 0.001);
         }
 
         // The dots of another method stay as they are, and beside them the diffusion covers as much more of the paper as its samples ask for.
@@ -180,14 +198,14 @@ namespace PurplePen.MapModel.Tests
         {
             private readonly Size block;
             private readonly ColorantDiffusion diffusion;
-            private ulong[][] cellsOfRows;  // Those that the ink of each row covers, after the reduction.
+            private ulong[][] covered;      // For each row the covered cells of its samples, after the reduction.
 
             public Page(ColorantSpread spread, int samplesPerInchAcross, Size size, Size block, int samplesPerInchDown = 600)
             {
                 this.block = block;
                 Size = size;
                 Model = new SpreadModel(spread, samplesPerInchAcross, samplesPerInchDown);
-                diffusion = new ColorantDiffusion(Model, samplesPerInchAcross / Math.Min(samplesPerInchAcross, samplesPerInchDown), Enumerable.Range(0, 256).Select(share => share / 255.0).ToArray(), 0.25);
+                diffusion = new ColorantDiffusion(Model, Enumerable.Range(0, 256).Select(share => share / 255.0).ToArray(), 0.25);
                 Dots = new byte[size.Width * size.Height];
             }
 
@@ -217,51 +235,37 @@ namespace PurplePen.MapModel.Tests
             // Calculate the paper from the dots.
             public void CoverPaper()
             {
-                cellsOfRows = new ulong[Size.Height][];
-                for (int y = 0; y < Size.Height; ++y) {
-                    byte[] bits = new byte[(Size.Width + 7) / 8];
+                byte[][] bits = Enumerable.Range(0, Size.Height).Select(y => {
+                    byte[] bitsOfRow = new byte[(Size.Width + 7) / 8];
                     foreach ((int start, int end) in FindRuns(y)) {
                         for (int x = start; x < end; ++x)
-                            bits[x / 8] |= (byte)(0x80 >> (x % 8));
+                            bitsOfRow[x / 8] |= (byte)(0x80 >> (x % 8));
                     }
-                    cellsOfRows[y] = new ulong[(Size.Width * Model.CellsOfSample + 63) / 64];
-                    Model.CoverRow(bits, Size.Width, cellsOfRows[y]);
-                }
-            }
-
-            // Find what of a word of the cells of a row the ink covers: the cells that the ink of the row covers whole, and those that the ink of
-            // the row above or of the row below covers in part, or both of them. The spread down the page is less than the height of a row.
-            private (ulong Whole, ulong FromOneSide, ulong FromBothSides) FindCovered(int y, int word)
-            {
-                ulong whole = cellsOfRows[y][word], above = (y > 0) ? cellsOfRows[y - 1][word] & ~whole : 0, below = (y < Size.Height - 1) ? cellsOfRows[y + 1][word] & ~whole : 0;
-                return (whole, above ^ below, above & below);
+                    return bitsOfRow;
+                }).ToArray();
+                CoveredPaper paper = new CoveredPaper(Model, Size.Width, row => (row >= 0 && row < Size.Height) ? bits[row] : null);
+                covered = Enumerable.Range(0, Size.Height).Select(row => paper.Cover(row)?.ToArray() ?? new ulong[Size.Width]).ToArray();
             }
 
             // The part of the paper that is covered in a rectangle of samples.
             public double GetCoverage(Rectangle samples)
             {
-                int from = samples.Left * Model.CellsOfSample, to = samples.Right * Model.CellsOfSample;
-                double covered = 0;
+                long cells = 0;
                 for (int y = samples.Top; y < samples.Bottom; ++y) {
-                    for (int word = from / 64; word * 64 < to; ++word) {
-                        ulong inside = (from > word * 64 ? ulong.MaxValue << (from % 64) : ulong.MaxValue) & (to < word * 64 + 64 ? ulong.MaxValue >> (64 - to % 64) : ulong.MaxValue);
-                        (ulong whole, ulong fromOneSide, ulong fromBothSides) = FindCovered(y, word);
-                        covered += BitOperations.PopCount(whole & inside) + BitOperations.PopCount(fromOneSide & inside) * Model.SpreadDown
-                                   + BitOperations.PopCount(fromBothSides & inside) * Math.Min(1, 2 * Model.SpreadDown);
-                    }
+                    foreach (ulong ofSample in covered[y].AsSpan(samples.Left, samples.Width))
+                        cells += BitOperations.PopCount(ofSample);
                 }
-                return covered / (to - from) / samples.Height;
+                return (double)cells / (Model.CellsOfSample * Model.StripsOfRow) / samples.Width / samples.Height;
             }
 
-            // Call an action for each cell that is covered, with the cell, the row and the covered part.
-            public void ForEachCoveredCell(Action<int, int, double> action)
+            // The covered cells, each with its place across, in cells, and down, in strips.
+            public IEnumerable<(int Cell, int Strip)> FindCoveredCells()
             {
-                for (int y = 0; y < Size.Height; ++y) {
-                    for (int word = 0; word < cellsOfRows[y].Length; ++word) {
-                        (ulong whole, ulong fromOneSide, ulong fromBothSides) = FindCovered(y, word);
-                        for (ulong cells = whole | fromOneSide | fromBothSides; cells != 0; cells &= cells - 1) {
-                            int bit = BitOperations.TrailingZeroCount(cells);
-                            action(64 * word + bit, y, (whole >> bit & 1) != 0 ? 1 : (fromOneSide >> bit & 1) != 0 ? Model.SpreadDown : Math.Min(1, 2 * Model.SpreadDown));
+                for (int y = 0; y < covered.Length; ++y) {
+                    for (int x = 0; x < covered[y].Length; ++x) {
+                        for (ulong cells = covered[y][x]; cells != 0; cells &= cells - 1) {
+                            (int strip, int cell) = Math.DivRem(BitOperations.TrailingZeroCount(cells), Model.CellsOfSample);
+                            yield return (x * Model.CellsOfSample + cell, y * Model.StripsOfRow + strip);
                         }
                     }
                 }

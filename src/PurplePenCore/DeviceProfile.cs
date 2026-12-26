@@ -29,6 +29,8 @@ namespace PurplePen
         };
 
         private readonly string name;       // Null for the generic laser printer.
+        private readonly Lazy<SpreadModel[]> spreadModels;
+        private readonly Lazy<ColorantDiffusion[]> diffusions;
 
         // Make a device profile.
         // name: the name of the device.
@@ -56,6 +58,10 @@ namespace PurplePen
             SamplesPerInchDown = samplesPerInchDown;
             Colorants = Colorant.ProcessColorants.Where(colorants.Contains).ToList().AsReadOnly();
             Paper = paper;
+
+            spreadModels = new Lazy<SpreadModel[]>(() => Colorant.ProcessColorants.Select(colorant => new SpreadModel(paper.GetSpread(colorant), samplesPerInchAcross, samplesPerInchDown)).ToArray());
+            diffusions = new Lazy<ColorantDiffusion[]>(() => Colorant.ProcessColorants.Select((colorant, k) =>
+                new ColorantDiffusion(SpreadModels[k], PaperColorConverter.Instance.GetCoverages(colorant), (double)k / Colorant.ProcessColorants.Count)).ToArray());
         }
 
         // The name of the device. The generic laser printer has its name in the language of the user interface.
@@ -73,6 +79,18 @@ namespace PurplePen
 
         // The paper, with the spread of the process colorants on it.
         public DevicePaper Paper { get; }
+
+        // The spread models and the model-based error diffusions of all the process colorants on the paper, in the order of the process colorants.
+        // The diffusions keep what they calculate, so those of a device profile are used for all its pages.
+        internal IReadOnlyList<SpreadModel> SpreadModels
+        {
+            get { return spreadModels.Value; }
+        }
+
+        internal IReadOnlyList<ColorantDiffusion> Diffusions
+        {
+            get { return diffusions.Value; }
+        }
 
         // Is the spread of the device measured? The spread of the generic laser printer on plain paper stands in for one that is not.
         public bool IsMeasured
