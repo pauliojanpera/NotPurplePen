@@ -60,6 +60,7 @@ namespace PurplePen
 
         // Print the rasters of the pages on the printer of the operating system. A printing that takes a PDF gets them in one, from
         // a temporary folder of its own, so that the file can have the title of the document, which may be the name of the print job.
+        // The title keeps each character that this operating system allows in the name of a file.
         private async Task PrintOnSystemPrinterAsync()
         {
             if (!DocumentPrinting.PrintUsingPdf) {
@@ -70,7 +71,7 @@ namespace PurplePen
             string folder = Path.Combine(Path.GetTempPath(), "NotPurplePen-" + Guid.NewGuid().ToString("N"));
             try {
                 Directory.CreateDirectory(folder);
-                string title = Util.FilterInvalidPathChars(DocumentTitle).Trim();
+                string title = string.Join('_', DocumentTitle.Split(Path.GetInvalidFileNameChars())).Trim();
                 string pdfFile = Path.Combine(folder, ((title.Length > 0) ? title : Path.GetFileNameWithoutExtension(Controller.FileName)) + ".pdf");
                 WriteRasters(pdfFile);
                 await DocumentPrinting.PrintPdfAsync(pdfFile);

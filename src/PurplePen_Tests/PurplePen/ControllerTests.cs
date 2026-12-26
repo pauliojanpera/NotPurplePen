@@ -1983,11 +1983,6 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             File.Delete(outputFile);
         }
 
-        // The OCAD file of the course "A&B/C&D\E?F" of create_ocad5.ppen with the prefix "MyEvent/Coolthing". Windows allows none
-        // of the characters /, \ and ? in a file name. The other platforms allow all of them but the slash.
-        private static readonly string ocadFileOfInvalidName = Path.Combine(TestUtil.GetTestFile("controller\\ocad_create5"),
-            OperatingSystem.IsWindows() ? "MyEvent_Coolthing-A&B_C&D_E_F.ocd" : @"MyEvent_Coolthing-A&B_C&D\E?F.ocd");
-
         // Test invalid paths and prefix
         [TestMethod]
         public async Task OcadCreation5()
@@ -2005,7 +2000,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             Directory.CreateDirectory(settings.outputDirectory);
 
             await CreateOcadFiles(TestUtil.GetTestFile("controller\\create_ocad5.ppen"), settings, new CourseAppearance(),
-                new string[1] { ocadFileOfInvalidName },
+                new string[1] { TestUtil.GetTestFile("controller\\ocad_create5\\MyEvent_Coolthing-A&B_C&D_E_F.ocd") },
                 new string[1] { TestUtil.GetTestFile("controller\\ocad_create5\\MyEvent_Coolthing_A&B_C&D_E_F_expected.txt") });
         }
 
@@ -2261,7 +2256,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
 
             List<string> result = ui.MakeOcadCreation(settings).OverwrittenFiles();
             CollectionAssert.AreEquivalent(new string[] {
-                        ocadFileOfInvalidName,
+                        TestUtil.GetTestFile("controller\\ocad_create5\\MyEvent_Coolthing-A&B_C&D_E_F.ocd"),
                         TestUtil.GetTestFile("controller\\ocad_create5\\MyEvent_Coolthing-Course 5.ocd")
                     }, result);
         }

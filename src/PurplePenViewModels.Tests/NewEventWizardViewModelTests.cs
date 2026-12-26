@@ -158,7 +158,9 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>
         /// A successful Finish assembles CreateEventInfo from all the page values,
-        /// creates the event file, and requests the dialog to close with true.
+        /// creates the event file, and requests the dialog to close with true. The
+        /// name of the file is the title, with underscores in the place of the
+        /// characters that Windows does not allow in it.
         /// </summary>
         [Test]
         public void Finish_AssemblesCreateEventInfoAndCreatesFile()
@@ -166,7 +168,7 @@ namespace PurplePenViewModels.Tests
             string tempDir = Path.Combine(Path.GetTempPath(), "PPenWizardTest_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(tempDir);
             try {
-                vm.TitleText = "Sample Event";
+                vm.TitleText = "Sample: Event?";
                 vm.MapType = MapType.OCAD;
                 vm.MapFileName = Path.Combine(tempDir, "map.ocd");
                 vm.ScaleText = "15000";
@@ -196,7 +198,7 @@ namespace PurplePenViewModels.Tests
                 Assert.That(vm.HasFinalError, Is.False);
 
                 Controller.CreateEventInfo info = vm.CreateEventInfo;
-                Assert.That(info.title, Is.EqualTo("Sample Event"));
+                Assert.That(info.title, Is.EqualTo("Sample: Event?"));
                 Assert.That(info.mapType, Is.EqualTo(MapType.OCAD));
                 Assert.That(info.scale, Is.EqualTo(15000f));
                 Assert.That(info.allControlsPrintScale, Is.EqualTo(10000f));
@@ -209,6 +211,7 @@ namespace PurplePenViewModels.Tests
                 Assert.That(info.printArea.pageHeight, Is.EqualTo(1100));
                 Assert.That(info.printArea.pageMargins, Is.EqualTo(50));
                 Assert.That(info.printArea.pageLandscape, Is.False);
+                Assert.That(info.eventFileName, Is.EqualTo(Path.Combine(tempDir, "Sample_ Event_.ppen")));
                 Assert.That(File.Exists(info.eventFileName), Is.True);
             }
             finally {

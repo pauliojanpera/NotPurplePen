@@ -109,6 +109,24 @@ namespace PurplePenViewModels.Tests
             Assert.That(userInterface.Calls, Is.Empty);
         }
 
+        /// <summary>The PDF of a print job has the title of the event as its name, with the characters that the platform allows there.</summary>
+        [Test]
+        public async Task PdfOfAPrintJobHasTheTitleOfTheEvent()
+        {
+            UndoMgr undoMgr = controller.GetUndoMgr();
+            undoMgr.BeginCommand(1, "title");
+            ChangeEvent.ChangeEventTitle(controller.GetEventDB(), "Iltarasti: 1/2?");
+            undoMgr.EndCommand(1);
+            try {
+                PrintAndExportResult result = await runner.RunAsync(CreateRequest(PrintContent.Courses));
+                Assert.That(result.Error, Is.Null);
+                Assert.That(printing.Jobs.Single(), Does.StartWith(OperatingSystem.IsWindows() ? "Iltarasti_ 1_2_.pdf\n" : "Iltarasti: 1_2?.pdf\n"));
+            }
+            finally {
+                controller.Undo();
+            }
+        }
+
         /// <summary>A printing that takes a PDF shows its progress before each page, when the request asks for it.</summary>
         [Test]
         public async Task PrintingShowsItsProgress()
