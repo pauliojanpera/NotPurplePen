@@ -224,7 +224,7 @@ namespace PurplePen
                 imageFormat = GraphicsBitmapFormat.PNG;
             }
 
-            string basePdfName = Path.GetFileName(controller.MapFileName);
+            string basePdfName = Util.FilterInvalidPathChars(Path.GetFileName(controller.MapFileName));
             return Path.GetFullPath(Path.Combine(creationSettings.outputDirectory, Path.ChangeExtension(basePdfName, extension)));
         }
 
@@ -319,8 +319,8 @@ namespace PurplePen
 
             foreach (Special special in eventDB.AllSpecials) {
                 if (special.kind == SpecialKind.Image) {
-                    string name = special.text;
-                    string path = Path.GetFullPath(Path.Combine(creationSettings.outputDirectory, special.text));
+                    string name = Util.FilterInvalidPathChars(special.text);
+                    string path = Path.GetFullPath(Path.Combine(creationSettings.outputDirectory, name));
 
                     GraphicsBitmapFormat originalFormat = special.imageBitmap.GetOriginalFormat();
                     GraphicsBitmapFormat imageFormat = originalFormat;
