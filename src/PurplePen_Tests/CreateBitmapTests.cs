@@ -132,13 +132,13 @@ namespace PurplePen.Tests
             Directory.CreateDirectory(settings.outputDirectory);
 
             await CreateBitmapFiles(TestUtil.GetTestFile("bitmapcreate\\GRC.ppen"), settings, new CourseAppearance(),
-                new string[3] { TestUtil.GetTestFile("bitmapcreate\\create2\\BM-All Controls.png"),
+                new string[3] { TestUtil.GetTestFile("bitmapcreate\\create2\\BM-All controls.png"),
                                 TestUtil.GetTestFile("bitmapcreate\\create2\\BM-Course 1.png"),
                                 TestUtil.GetTestFile("bitmapcreate\\create2\\BM-Course 2.png")},
                 new string[3] { TestUtil.GetTestFile("bitmapcreate\\create2\\BM_All Controls_baseline.png"),
                                 TestUtil.GetTestFile("bitmapcreate\\create2\\BM_Course 1_baseline.png"),
                                 TestUtil.GetTestFile("bitmapcreate\\create2\\BM_Course 2_baseline.png")},
-                new string[] { TestUtil.GetTestFile("bitmapcreate\\create2\\BM-All Controls.pgw"),
+                new string[] { TestUtil.GetTestFile("bitmapcreate\\create2\\BM-All controls.pgw"),
                                TestUtil.GetTestFile("bitmapcreate\\create2\\BM-Course 1.pgw"),
                                TestUtil.GetTestFile("bitmapcreate\\create2\\BM-Course 2.pgw")},
                 new string[] { TestUtil.GetTestFile("bitmapcreate\\create2\\BM_All Controls_baseline.pgw"),
@@ -162,13 +162,13 @@ namespace PurplePen.Tests
             Directory.CreateDirectory(settings.outputDirectory);
 
             await CreateBitmapFiles(TestUtil.GetTestFile("bitmapcreate\\GRC.ppen"), settings, new CourseAppearance(),
-                new string[3] { TestUtil.GetTestFile("bitmapcreate\\create2_nobasemap\\BM-All Controls.png"),
+                new string[3] { TestUtil.GetTestFile("bitmapcreate\\create2_nobasemap\\BM-All controls.png"),
                                 TestUtil.GetTestFile("bitmapcreate\\create2_nobasemap\\BM-Course 1.png"),
                                 TestUtil.GetTestFile("bitmapcreate\\create2_nobasemap\\BM-Course 2.png")},
                 new string[3] { TestUtil.GetTestFile("bitmapcreate\\create2_nobasemap\\BM_All Controls_baseline.png"),
                                 TestUtil.GetTestFile("bitmapcreate\\create2_nobasemap\\BM_Course 1_baseline.png"),
                                 TestUtil.GetTestFile("bitmapcreate\\create2_nobasemap\\BM_Course 2_baseline.png")},
-                new string[] { TestUtil.GetTestFile("bitmapcreate\\create2_nobasemap\\BM-All Controls.pgw"),
+                new string[] { TestUtil.GetTestFile("bitmapcreate\\create2_nobasemap\\BM-All controls.pgw"),
                                TestUtil.GetTestFile("bitmapcreate\\create2_nobasemap\\BM-Course 1.pgw"),
                                TestUtil.GetTestFile("bitmapcreate\\create2_nobasemap\\BM-Course 2.pgw")},
                 new string[] { TestUtil.GetTestFile("bitmapcreate\\create2_nobasemap\\BM_All Controls_baseline.pgw"),

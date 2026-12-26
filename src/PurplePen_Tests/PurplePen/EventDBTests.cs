@@ -451,7 +451,7 @@ namespace PurplePen.Tests
             e.title = "Hello";
             e.notes = "These are my notes";
             e.mapType = MapType.OCAD;
-            e.mapFileName = "C:\\hello.ocad";
+            e.mapFileName = TestUtil.GetPlatformPath(@"C:\hello.ocad");
             e.mapScale = 14000;
             e.allControlsPrintScale = 10000;
             e.allControlsDescKind = DescriptionKind.SymbolsAndText;
@@ -787,8 +787,8 @@ namespace PurplePen.Tests
             sp7.color = SpecialColor.UpperPurple;
             sp8 = new Special(SpecialKind.WhiteOut, new PointF[4] { new PointF(13, 17), new PointF(21, 12), new PointF(10, -1), new PointF(-2, 7) });
             sp9 = new Special(SpecialKind.Image, new PointF[2] { new PointF(18, 17), new PointF(28, 15) });
-            sp9.imageBitmap = PurplePenTestUtils.LoadBitmap(TestUtil.GetTestFile("eventDB\\testimage.jpg"));
-            sp9.imageData = File.ReadAllBytes(TestUtil.GetTestFile("eventDB\\testimage.jpg"));
+            sp9.imageBitmap = PurplePenTestUtils.LoadBitmap(TestUtil.GetTestFile("eventdb\\testimage.jpg"));
+            sp9.imageData = File.ReadAllBytes(TestUtil.GetTestFile("eventdb\\testimage.jpg"));
             sp9.text = "testimage.jpg";
             sp10 = new Special(SpecialKind.Line, new PointF[3] { new PointF(8, 7), new PointF(1, 2), new PointF(5, 12) });
             sp10.color = SpecialColor.Black;
@@ -833,7 +833,7 @@ namespace PurplePen.Tests
 
             undomgr.EndCommand(88);
 
-            eventDB.Save(TestUtil.GetTestFile("eventDB\\testoutput_temp.xml"));
+            eventDB.Save(TestUtil.GetTestFile("eventdb\\testoutput_temp.xml"));
 
             undomgr.Clear();
             eventDB = new EventDB(undomgr);
@@ -956,6 +956,7 @@ namespace PurplePen.Tests
         [TestMethod]
         public void MigratePrintArea()
         {
+            UseLetterPaper();
             UndoMgr undomgr = new UndoMgr(5);
             EventDB eventDB = new EventDB(undomgr);
 

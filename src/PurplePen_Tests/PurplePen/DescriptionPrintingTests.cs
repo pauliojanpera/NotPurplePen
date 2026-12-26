@@ -442,7 +442,7 @@ namespace PurplePen.Tests
             Assert.AreEqual(1, positioner.PageCount);
             Assert.AreEqual(6, count);
             positioner.DrawPage((IGraphicsTarget)null, 1);
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"@ (0,0) description 'desc1'
 @ (0,185) description 'desc1'
 @ (95,0) description 'desc1'
@@ -467,7 +467,7 @@ namespace PurplePen.Tests
             Assert.AreEqual(1, positioner.PageCount);
             Assert.AreEqual(3, count);
             positioner.DrawPage((IGraphicsTarget)null, 1);
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"@ (0,0) description 'desc1'
 @ (95,0) description 'desc1'
 @ (190,0) description 'desc1'
@@ -489,7 +489,7 @@ namespace PurplePen.Tests
             Assert.AreEqual(1, positioner.PageCount);
             Assert.AreEqual(4, count);
             positioner.DrawPage((IGraphicsTarget)null, 1);
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"@ (0,0) description 'desc1'
 @ (0,185) description 'desc1'
 @ (0,370) description 'desc1'
@@ -513,7 +513,7 @@ namespace PurplePen.Tests
             Assert.AreEqual(1, count);
             positioner.DrawPage((IGraphicsTarget)null, 1);
             positioner.DrawPage((IGraphicsTarget)null, 2);
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"@ (0,0) partial description 'desc1' [start:0 count:10]
 @ (95,0) partial description 'desc1' [start:10 count:10]
 @ (190,0) partial description 'desc1' [start:20 count:10]
@@ -584,7 +584,7 @@ namespace PurplePen.Tests
             positioner.LayoutMultipleDescriptions(new MockDescription[] { desc1, desc2, desc3, desc4, desc5, desc6, desc7 });
             //Assert.AreEqual(1, positioner.PageCount);
             positioner.DrawPage((IGraphicsTarget)null, 1);
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"@ (0,0) description 'desc4'
 @ (0,255) description 'desc3'
 @ (135,0) description 'desc1'
@@ -612,7 +612,7 @@ namespace PurplePen.Tests
             positioner.LayoutMultipleDescriptions(new MockDescription[] { desc1, desc2, desc3 });
             //Assert.AreEqual(1, positioner.PageCount);
             positioner.DrawPage((IGraphicsTarget)null, 1);
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"@ (0,0) description 'desc1'
 @ (135,0) partial description 'desc2' [start:0 count:25]
 @ (230,0) partial description 'desc2' [start:25 count:11]

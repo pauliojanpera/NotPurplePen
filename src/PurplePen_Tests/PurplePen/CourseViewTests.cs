@@ -159,7 +159,7 @@ Special 1 (FirstAid)
 Special 4 (OOB)
 Description 6 (Course 4)
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
         }
 
 
@@ -202,7 +202,7 @@ Special 1 (FirstAid)
 Special 4 (OOB)
 Description 6 (Course 4)
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
         }
 
         [TestMethod]
@@ -242,7 +242,7 @@ Total Length=4667.3  Part Length=4667.3  Total Climb=173  ScoreColumn=-1  Total 
  8: [-1] Ids:  6, 19
 Description 6 (Course 4)
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
         }
 
         [TestMethod]
@@ -285,7 +285,7 @@ Special 4 (OOB)
 ";
 
             
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
 
 
         }
@@ -327,7 +327,7 @@ Special 1 (FirstAid)
 Special 3 (Boundary)
 Special 4 (OOB)
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
         }
 
         [TestMethod]
@@ -368,7 +368,7 @@ Special 1 (FirstAid)
 Special 3 (Boundary)
 Special 4 (OOB)
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
         }
 
         [TestMethod]
@@ -409,7 +409,7 @@ Special 1 (FirstAid)
 Special 3 (Boundary)
 Special 4 (OOB)
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
         }
 
 
@@ -448,7 +448,7 @@ Total Length=0  Part Length=0  Total Climb=-1  ScoreColumn=0  Total Score=155  T
 14: [-1] Ids: 15,106
 15: [-1] Ids: 22,103
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
         }
 
         [TestMethod]
@@ -497,7 +497,7 @@ Special 1 (FirstAid)
 Special 2 (OptCrossing)
 Special 4 (OOB)
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
         }
 
         [TestMethod]
@@ -532,7 +532,7 @@ Total Length=0  Part Length=0  Total Climb=-1  ScoreColumn=-1  Total Score=0  To
 10: [-1] Ids: 20,  0
 11: [-1] Ids: 21,  0
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
         }
 
 
@@ -545,7 +545,7 @@ Total Length=0  Part Length=0  Total Climb=-1  ScoreColumn=-1  Total Score=0  To
             StringWriter writer = new StringWriter();
             string actual, expected;
 
-            eventDB.Load(TestUtil.GetTestFile("courseview\\speciallegs.coursescribe"));
+            eventDB.Load(TestUtil.GetTestFile("courseview\\SpecialLegs.coursescribe"));
             eventDB.Validate();
 
             CourseView courseView = CourseView.CreateViewingCourseView(eventDB, new CourseDesignator(CourseId(1)));
@@ -566,7 +566,7 @@ Total Length=2242.8  Part Length=2242.8  Total Climb=-1  ScoreColumn=-1  Total S
     Legs: (Next:5,Id:0,length:410.45)  
  5: [-1] Ids:  6,  6
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
         }
 
         [TestMethod]
@@ -610,7 +610,7 @@ Total Length=5002.4  Part Length=2643.7  Total Climb=-1  ScoreColumn=-1  Total S
     Legs: (Next:10,Id:1,length:208.28)  
 10: [ 0] Ids: 35,611 hidden
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
 
             writer = new StringWriter();
             courseView = CourseView.CreateViewingCourseView(eventDB, new CourseDesignator(CourseId(6), 1));
@@ -629,7 +629,7 @@ Total Length=5002.4  Part Length=1195.6  Total Climb=-1  ScoreColumn=-1  Total S
     Legs: (Next:4,Id:0,length:453.13)  
  4: [13] Ids: 43,615
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
 
             writer = new StringWriter();
             courseView = CourseView.CreateViewingCourseView(eventDB, new CourseDesignator(CourseId(6), 2));
@@ -643,7 +643,7 @@ Total Length=5002.4  Part Length=401.22  Total Climb=-1  ScoreColumn=-1  Total S
  1: [14] Ids: 54,616
 Extra course control 620
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
 
             writer = new StringWriter();
             courseView = CourseView.CreateViewingCourseView(eventDB, new CourseDesignator(CourseId(6), 3));
@@ -662,7 +662,7 @@ Total Length=5002.4  Part Length=761.76  Total Climb=-1  ScoreColumn=-1  Total S
     Legs: (Next:4,Id:0,length:76.097)  
  4: [-1] Ids:  2,620
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
         }
 
         [TestMethod]
@@ -811,7 +811,7 @@ Total Length=4732.2  Part Length=4732.2  Total Climb=-1  ScoreColumn=-1  Total S
     Legs: (Next:22,Id:0,length:196.93)  
 22: [-1] Ids: 11, 11
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
         }
 
 

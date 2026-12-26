@@ -112,7 +112,7 @@ namespace PurplePen.Tests
             DescriptionFormatter.DumpDescription(symbolDB, description, writer);
             actual = writer.ToString();
 
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
         }
 
 
@@ -202,7 +202,7 @@ namespace PurplePen.Tests
 ( 18) |   10|   20|     |  1.3|     |    4|     |     |   [Reentrant, 4m deep]
 ( 19) |   11|   30| 0.1S|     |  8.5|     |     |     |   [S ]
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
         }
 
         [TestMethod]
@@ -238,7 +238,7 @@ namespace PurplePen.Tests
 ( 18) |   10|  303|     |  1.3|     |    4|     |   20|   [Reentrant, 4m deep]
 ( 19) |   11|  304| 0.1S|     |  8.5|     |     |   30|   [S ]
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
         }
 
 
@@ -275,7 +275,7 @@ namespace PurplePen.Tests
 ( 18) |   10|  303|     |  1.3|     |    4|     |     |   [Reentrant, 4m deep]
 ( 19) |   11|  304| 0.1S|     |  8.5|     |     |     |   [S ]
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
         }
 
         [TestMethod]
@@ -323,7 +323,7 @@ namespace PurplePen.Tests
         [TestMethod]
         public void SpecialLegsFormatter()
         {
-            TestCourseFormatter("descformatter\\speciallegs.coursescribe", CourseId(1), false, 
+            TestCourseFormatter("descformatter\\SpecialLegs.coursescribe", CourseId(1), false, 
 @"      | SpecialLegs                                   |   [SpecialLegs]
       |Leggy            |2.3 km           |           |   [Length 2.3 km]
 (  1) |start|     |     |     |     |     |     |     |   [Start: ]
@@ -340,7 +340,7 @@ namespace PurplePen.Tests
         [TestMethod]
         public void SpecialLegsCrossingFormatter()
         {
-            TestCourseFormatter("descformatter\\speciallegs.coursescribe", CourseId(2), false,
+            TestCourseFormatter("descformatter\\SpecialLegs.coursescribe", CourseId(2), false,
 @"      | SpecialLegs                                   |   [SpecialLegs]
       |Crossings        |2.5 km           |           |   [Length 2.5 km]
 (  1) |start|     |     |     |     |     |     |     |   [Start: ]
@@ -387,7 +387,7 @@ namespace PurplePen.Tests
 ( 18) |     |     |     |     |     |     |     |     |
 (  6) |                     :                         |
 ";
-            Assert.AreEqual(expected, actual);
+            TestUtil.AssertEqualText(expected, actual);
         }
 
         [TestMethod]

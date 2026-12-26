@@ -9,16 +9,17 @@
 # that windows-fonts.sh wrote, by default ~/windows-fonts-linux/fonts.conf. The filter selects the tests, as the option
 # --filter of dotnet test does. Without a filter, all the tests of the project run but those that the run leaves out.
 #
-# Each test of Map_Skia.Tests passes in the run. A test that fails is a fault, and the script lists it and exits with 1.
-# Some tests of Test_MapModel and of PurplePen_Tests need Windows: they compare paths of Windows or texts with CRLF line
-# endings, or name a file in another letter case. The script lists them too.
+# Each test of Map_Skia.Tests and of PurplePen_Tests passes in the run. A test that fails is a fault, and the script
+# lists it and exits with 1. Some tests of Test_MapModel need Windows: they compare paths of Windows or texts with CRLF
+# line endings, or name a file in another letter case. The script lists them too.
 #
 # The image comparisons compare with the baselines of the Windows machine, which the texts on Linux do not match
 # ("Local tests" in project-coordination@main:notpurplepen/archive/PaletteStack/Handover.md). So the run sets TEST_COLLECT_DIFFERENCES, and an image comparison does not fail:
 # it writes its rendering beside the baseline as <baseline>_actual.png, and the differences as <baseline>_diff.png, when
 # they differ. The script moves these files into <results folder>/images, at their paths below src/, and keeps the trx
 # of the run in the results folder. It stops before the run if such files are already below src/, as they would mix
-# with the renderings of the run. The run sets TEST_SILENTRUN too.
+# with the renderings of the run. The run sets TEST_SILENTRUN too, and the locale en_US.UTF-8, as the expected texts are in
+# English with decimal points.
 #
 # The run leaves out the cases of FontFallbackTests.FallbackFindsAFontFor: they need fonts for scripts that the fonts of
 # the branch linux of data-archives do not have, for example Han and Devanagari, and they fail on Linux.
@@ -59,7 +60,8 @@ fi
 
 options=(--logger "trx;LogFileName=renderings.trx" --results-directory "$results" --verbosity quiet --nologo
          --filter "$filter")
-FONTCONFIG_FILE=$fonts TEST_SILENTRUN=True TEST_COLLECT_DIFFERENCES=True "${DOTNET:-$HOME/.dotnet/dotnet}" test \
+env LC_ALL=en_US.UTF-8 FONTCONFIG_FILE="$fonts" TEST_SILENTRUN=True TEST_COLLECT_DIFFERENCES=True \
+    "${DOTNET:-$HOME/.dotnet/dotnet}" test \
     "${build[@]}" "$worktree/src/$project/${project##*/}.csproj" "${options[@]}" \
     > "$results/renderings.log" 2>&1 || true
 grep -E "error|Passed!|Failed!" "$results/renderings.log" | grep -v "warning CS" | tail -5 || true

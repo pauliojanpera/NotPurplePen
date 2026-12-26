@@ -2,7 +2,7 @@
   <event id="1">
     <title>Marymoor WIOL 2</title>
     <notes>This is a sample event for testing.</notes>
-    <map kind="OCAD" scale="10000" ignore-missing-fonts="false" absolute-path="D:\Repos\Main\PurplePen\src\TestFiles\courseprinting\Marymoor.ocd">Marymoor.ocd</map>
+    <map kind="OCAD" scale="10000" ignore-missing-fonts="false" absolute-path="D:\Repos\Main\PurplePen\src\TestFiles\courseprinting\Marymoor.ocd">marymoor.ocd</map>
     <standards map="2000" description="2004" />
     <all-controls print-scale="10000" description-kind="symbols" />
     <print-area automatic="false" restrict-to-page-size="false" left="-31.36" top="88.19501" right="235.340012" bottom="-115.005005" page-width="850" page-height="1100" page-margins="25" page-landscape="true" />

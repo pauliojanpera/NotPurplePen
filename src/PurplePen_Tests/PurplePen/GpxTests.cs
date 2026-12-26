@@ -71,6 +71,13 @@ namespace PurplePen.Tests
             new GpxFile(controller.GetEventDB(), controller.MapDisplay.CoordinateMapper, settings).WriteGpx(outputFile);
         }
 
+        // Compare a GPX file with the expected one. The mathematics library of the platform decides the last digits of a
+        // coordinate, and the tolerance of 1E-12 degrees is 0.1 micrometers on the ground.
+        private static void CompareGpx(string outputFile, string expectedFile)
+        {
+            TextFileTestUtil.CompareTextFileBaseline(outputFile, expectedFile, GpxFile.TestFileExceptionMap(), numberTolerance: 1E-12);
+        }
+
 
         [TestMethod]
         public async Task ExportGpx()
@@ -85,7 +92,7 @@ namespace PurplePen.Tests
                 CodePrefix = "PR"
             });
 
-            TextFileTestUtil.CompareTextFileBaseline(outputFile, expectedFile, GpxFile.TestFileExceptionMap());
+            CompareGpx(outputFile, expectedFile);
             Assert.AreEqual("", ui.output.ToString());
         }
 
@@ -102,7 +109,7 @@ namespace PurplePen.Tests
                 CodePrefix = "S"
             });
 
-            TextFileTestUtil.CompareTextFileBaseline(outputFile, expectedFile, GpxFile.TestFileExceptionMap());
+            CompareGpx(outputFile, expectedFile);
             Assert.AreEqual("", ui.output.ToString());
         }
 
@@ -119,7 +126,7 @@ namespace PurplePen.Tests
                 CodePrefix = ""
             });
 
-            TextFileTestUtil.CompareTextFileBaseline(outputFile, expectedFile, GpxFile.TestFileExceptionMap());
+            CompareGpx(outputFile, expectedFile);
             Assert.AreEqual("", ui.output.ToString());
         }
 
@@ -137,7 +144,7 @@ namespace PurplePen.Tests
                 CodePrefix = ""
             });
 
-            TextFileTestUtil.CompareTextFileBaseline(outputFile, expectedFile, GpxFile.TestFileExceptionMap());
+            CompareGpx(outputFile, expectedFile);
             Assert.AreEqual("", ui.output.ToString());
         }
 
@@ -154,7 +161,7 @@ namespace PurplePen.Tests
                 CodePrefix = ""
             });
 
-            TextFileTestUtil.CompareTextFileBaseline(outputFile, expectedFile, GpxFile.TestFileExceptionMap());
+            CompareGpx(outputFile, expectedFile);
             Assert.AreEqual("", ui.output.ToString());
         }
 
@@ -171,7 +178,7 @@ namespace PurplePen.Tests
                 CodePrefix = ""
             });
 
-            TextFileTestUtil.CompareTextFileBaseline(outputFile, expectedFile, GpxFile.TestFileExceptionMap());
+            CompareGpx(outputFile, expectedFile);
             Assert.AreEqual("", ui.output.ToString());
         }
 

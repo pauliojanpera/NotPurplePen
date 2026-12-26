@@ -67,7 +67,7 @@ namespace PurplePen.Tests
         [TestMethod]
         public async Task AddControlGap1()
         {
-            await Setup("modes\\speciallegs.ppen");
+            await Setup("modes\\SpecialLegs.ppen");
 
             // Select course 1.
             controller.SelectTab(1);       // Course 1.
@@ -124,7 +124,7 @@ namespace PurplePen.Tests
         [TestMethod]
         public async Task AddControlGap2()
         {
-            await Setup("modes\\speciallegs.ppen");
+            await Setup("modes\\SpecialLegs.ppen");
 
             // Select course 1.
             controller.SelectTab(1);       // Course 1.
@@ -181,7 +181,7 @@ namespace PurplePen.Tests
         [TestMethod]
         public async Task RemoveControlGap()
         {
-            await Setup("modes\\speciallegs.ppen");
+            await Setup("modes\\SpecialLegs.ppen");
 
             // Select course 1.
             controller.SelectTab(1);       // Course 1.
@@ -238,7 +238,7 @@ namespace PurplePen.Tests
         [TestMethod]
         public async Task RemoveLegGap()
         {
-            await Setup("modes\\gappedlegs.coursescribe");
+            await Setup("modes\\GappedLegs.coursescribe");
 
             // Select course 1.
             controller.SelectTab(1);       // Course 1.
@@ -293,7 +293,7 @@ namespace PurplePen.Tests
         [TestMethod]
         public async Task AddLegGap1()
         {
-            await Setup("modes\\gappedlegs.coursescribe");
+            await Setup("modes\\GappedLegs.coursescribe");
 
             // Select course 1.
             controller.SelectTab(1);       // Course 1.
@@ -350,7 +350,7 @@ namespace PurplePen.Tests
         [TestMethod]
         public async Task AddLegGap2()
         {
-            await Setup("modes\\gappedlegs.coursescribe");
+            await Setup("modes\\GappedLegs.coursescribe");
 
             // Select course 1.
             controller.SelectTab(1);       // Course 1.
@@ -407,7 +407,7 @@ namespace PurplePen.Tests
         [TestMethod]
         public async Task AddLegGap3()
         {
-            await Setup("modes\\gappedlegs.coursescribe");
+            await Setup("modes\\GappedLegs.coursescribe");
 
             // Select course 1.
             controller.SelectTab(1);       // Course 1.
