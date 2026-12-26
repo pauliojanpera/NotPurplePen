@@ -307,9 +307,34 @@ namespace PurplePenViewModels.Tests
         [TestCase("2026-12-05 Iltarasti (2).ppen", "2026-12-05 Iltarasti")]
         [TestCase("Iltarasti (Espoo) (2).ppen", "Iltarasti (Espoo)")]
         [TestCase(" (2).ppen", " (2)")]
+        [TestCase("Iltarasti: Espoo? (2).ppen", "Iltarasti_ Espoo_")]
         public void EventSubfolderHasTheNameOfTheEventFile(string eventFile, string name)
         {
             Assert.That(RequestExecutor.NameEventSubfolder(Path.Combine("folder (1)", eventFile)), Is.EqualTo(name));
+        }
+
+        /// <summary>
+        /// The files and the event subfolder have names that Windows allows, also when their names come from the event file. On Windows, the
+        /// event file has such a name already.
+        /// </summary>
+        /// <param name="fileName">The name of the file in the request.</param>
+        /// <param name="expected">The name of the file that the request writes.</param>
+        [TestCase("A/B: 1?", "A_B_ 1_.xml")]
+        [TestCase("", "Iltarasti_ Espoo_.xml")]
+        [TestCase(null, "Iltarasti_ Espoo_.xml")]
+        public async Task FileNamesAreValidOnWindows(string? fileName, string expected)
+        {
+            string eventFile = Path.Combine(openEvent.Folder, OperatingSystem.IsWindows() ? "Iltarasti_ Espoo_.ppen" : "Iltarasti: Espoo?.ppen");
+            File.Copy(Path.Combine(openEvent.Folder, "GRC.ppen"), eventFile);
+            using Controller controllerOfCopy = new Controller(DispatchProxy.Create<IUserInterface, RecordingUserInterface>());
+            Assert.That(await controllerOfCopy.LoadInitialFile(eventFile, false), Is.True);
+
+            PrintAndExportRequest request = CreateRequest(PrintContent.Courses, PrintFormat.IofXml);
+            request.RouteSettings = new RouteSettings { FileName = fileName, HasEventSubfolder = true };
+            PrintAndExportResult result = await CreateRunner(controllerOfCopy).RunAsync(request);
+            Assert.That(result.Error, Is.Null);
+            Assert.That(result.Files, Is.EqualTo(new[] { Path.Combine(openEvent.Folder, "Iltarasti_ Espoo_", expected) }));
+            Assert.That(result.Files, Has.All.Exist);
         }
 
         /// <summary>A subfolder that is not a path from the selected folder is an obstacle.</summary>
@@ -474,7 +499,12 @@ namespace PurplePenViewModels.Tests
         private void UsePrinting(bool printUsingPdf)
         {
             printing = new StandInPrinting(printUsingPdf);
-            runner = new PrintAndExportRunner(controller, new SymbolDB(Util.GetFileInAppDirectory("symbols.xml")), printing);
+            runner = CreateRunner(controller);
+        }
+
+        private PrintAndExportRunner CreateRunner(Controller controller)
+        {
+            return new PrintAndExportRunner(controller, new SymbolDB(Util.GetFileInAppDirectory("symbols.xml")), printing);
         }
 
         // Creates a request of the course Course 1 with the default settings of its route, and with a presentation that the route can draw.

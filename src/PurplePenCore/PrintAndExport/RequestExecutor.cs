@@ -134,7 +134,7 @@ namespace PurplePen
         // eventFile: the event file.
         internal static string NameEventSubfolder(string eventFile)
         {
-            string name = Path.GetFileNameWithoutExtension(eventFile);
+            string name = Util.FilterInvalidPathChars(Path.GetFileNameWithoutExtension(eventFile));
             int suffix = name.LastIndexOf(" (", StringComparison.Ordinal);
             return (suffix > 0) ? name.Substring(0, suffix) : name;
         }
@@ -149,8 +149,8 @@ namespace PurplePen
         // The name of the file of a route that writes one, without its extension. An empty name gives the default of the route.
         protected string FileName {
             get {
-                return string.IsNullOrWhiteSpace(Settings.FileName) ? Route.Template.CreateDefaultSettings(Controller).FileName
-                                                                     : Util.FilterInvalidPathChars(Settings.FileName.Trim());
+                return Util.FilterInvalidPathChars(string.IsNullOrWhiteSpace(Settings.FileName) ? Route.Template.CreateDefaultSettings(Controller).FileName
+                                                                                                : Settings.FileName.Trim());
             }
         }
 
