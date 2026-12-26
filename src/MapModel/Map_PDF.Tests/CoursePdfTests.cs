@@ -61,6 +61,52 @@ namespace Map_PDF.Tests
             CollectionAssert.AreEqual(new[] { "1 2", "1 3" }, structure.Pages.Select(page => string.Join(" ", page.Select(group => group.References['m']).Distinct())), "the maps of each page");
         }
 
+        // A PDF and an SVG keep the model-based error diffusion that a presentation gives to each use of the inks and to each process colorant,
+        // and that which it gives to the uses of the IOF colors, of which the event tells the purples of the courses.
+        [Test]
+        public void FilesKeepTheErrorDiffusionOfTheirPresentation()
+        {
+            DepthReductionMethod diffusion = ModelBasedErrorDiffusion.Instance, screen = ThresholdMethod.AmScreen("Screen", 150, 45, SpotFunction.Euclidean);
+            const string nameOfDiffusion = "model-based-error-diffusion", nameOfScreen = "threshold";
+            foreach ((string name, XElement document) in ExportDocuments("diffusion-of-uses", new DepthReductionMethods(InkUses.All.ToDictionary(use => use, use => diffusion), Colorant.ProcessColorants.ToDictionary(colorant => colorant, colorant => diffusion)))) {
+                (string Color, string Use, string Kind)[] ofUses = ReadMethodsOfUses(document);
+                CollectionAssert.AreEquivalent(new[] { "points", "lines", "areas" }, ofUses.Select(method => method.Use).Distinct(), name);
+                CollectionAssert.AreEquivalent(new[] { nameOfDiffusion }, ofUses.Select(method => method.Kind).Distinct(), name);
+                foreach (XElement map in document.Elements(PdfPageStructure.Npp + "map"))
+                    CollectionAssert.AreEquivalent(Colorant.ProcessColorants.Select(colorant => colorant.Name), map.Elements(PdfPageStructure.Npp + "colorant")
+                        .Where(colorant => (string)colorant.Element(PdfPageStructure.Npp + "depth-reduction-method")?.Attribute("kind") == nameOfDiffusion).Select(colorant => (string)colorant.Attribute("name")), name);
+            }
+
+            DepthReductionMethods ofIofColors = new DepthReductionMethods(InkUses.All.ToDictionary(use => use, use => screen), null,
+                IofColor.StandardColors.SelectMany(iofColor => InkUses.All, (iofColor, use) => new IofColorUse(iofColor, use)).ToDictionary(use => use, use => diffusion));
+            foreach ((string name, XElement document) in ExportDocuments("diffusion-of-iof-colors", ofIofColors)) {
+                ILookup<string, string> kinds = ReadMethodsOfUses(document).ToLookup(method => method.Color, method => method.Kind);
+                Assert.IsNotEmpty(kinds["Purple"], name);
+                Assert.IsTrue(kinds["Purple"].Concat(kinds["Lower purple"]).All(kind => kind == nameOfDiffusion), name);
+                Assert.IsTrue(kinds.SelectMany(kind => kind).Contains(nameOfScreen), name + ": the palette colors that are not identified");
+            }
+        }
+
+        // The documents of the maps in a PDF and in an SVG of a presentation with depth reduction methods, with the names of the formats.
+        // name: a part of the names of the folders of the files.
+        private IEnumerable<(string Name, XElement Document)> ExportDocuments(string name, DepthReductionMethods methods)
+        {
+            MapPresentation presentation = MapPresentation.ScreenedLaserPrinting with { DepthReductionMethods = methods };
+            yield return ("PDF", new PdfPageStructure(Export("pdf-" + name, new CoursePdfSettings { Presentation = presentation })).ReadMapDocument().Root);
+
+            new CourseSvg(loadedEvent.Controller.GetEventDB(), loadedEvent.SymbolDB, loadedEvent.Controller, loadedEvent.Controller.MapDisplay, new CourseSvgSettings {
+                CourseIds = courseIds, AllCourses = false, ShowProgressDialog = false, FileCreation = CoursePdfSettings.PdfFileCreation.SingleFile, outputDirectory = CreateFolder("svg-" + name), Presentation = presentation,
+            }, loadedEvent.Controller.GetCourseAppearance()).CreateSvgs();
+            yield return ("SVG", XDocument.Load(Directory.GetFiles(Path.Combine(folder, "svg-" + name)).Single()).Descendants(PdfPageStructure.Npp + "document").Single());
+        }
+
+        // The depth reduction methods of the uses of the inks of laser printing in a document of maps: the palette color, the use and the kind.
+        private static (string Color, string Use, string Kind)[] ReadMethodsOfUses(XElement document)
+        {
+            return document.Descendants(PdfPageStructure.Npp + "ink").SelectMany(ink => ink.Elements(PdfPageStructure.Npp + "depth-reduction-method"),
+                (ink, method) => ((string)ink.Parent.Attribute("name"), (string)method.Attribute("use"), (string)method.Attribute("kind"))).ToArray();
+        }
+
         [Test]
         public void ExportLeavesTheContentOutWhenTheSettingsSaySo()
         {
