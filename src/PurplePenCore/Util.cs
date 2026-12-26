@@ -10,6 +10,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
@@ -436,22 +437,12 @@ namespace PurplePen
 #endif
         }
 
-        // Filters out invalid path characters in a string, replacing them with underscores.
-        public static string FilterInvalidPathChars(string path)
+        // Replaces the characters that Windows does not allow in the name of a file or a folder with underscores. The result is the same
+        // on every platform.
+        // name: the name, without the folder that it is in.
+        public static string FilterInvalidPathChars(string name)
         {
-            List<char> invalidChars = new List<char>();
-            invalidChars.AddRange(Path.GetInvalidFileNameChars());
-            invalidChars.AddRange(Path.GetInvalidPathChars());
-
-            StringBuilder builder = new StringBuilder();
-            foreach (char c in path) {
-                if (invalidChars.Contains(c))
-                    builder.Append('_');
-                else
-                    builder.Append(c);
-            }
-
-            return builder.ToString();
+            return Regex.Replace(name, @"[\x00-\x1F""*/:<>?\\|]", "_");
         }
 
 

@@ -1983,11 +1983,6 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             File.Delete(outputFile);
         }
 
-        // The OCAD file of the course "A&B/C&D\E?F" of create_ocad5.ppen with the prefix "MyEvent/Coolthing". Windows allows none
-        // of the characters /, \ and ? in a file name. The other platforms allow all of them but the slash.
-        private static readonly string ocadFileOfInvalidName = Path.Combine(TestUtil.GetTestFile("controller\\ocad_create5"),
-            OperatingSystem.IsWindows() ? "MyEvent_Coolthing-A&B_C&D_E_F.ocd" : @"MyEvent_Coolthing-A&B_C&D\E?F.ocd");
-
         // Test invalid paths and prefix
         [TestMethod]
         public async Task OcadCreation5()
@@ -2005,7 +2000,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             Directory.CreateDirectory(settings.outputDirectory);
 
             await CreateOcadFiles(TestUtil.GetTestFile("controller\\create_ocad5.ppen"), settings, new CourseAppearance(),
-                new string[1] { ocadFileOfInvalidName },
+                new string[1] { TestUtil.GetTestFile("controller\\ocad_create5\\MyEvent_Coolthing-A&B_C&D_E_F.ocd") },
                 new string[1] { TestUtil.GetTestFile("controller\\ocad_create5\\MyEvent_Coolthing_A&B_C&D_E_F_expected.txt") });
         }
 
@@ -2232,6 +2227,66 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
                 new string[1] { TestUtil.GetTestFile("controller\\ocad_create14\\Course 2_expected.txt") });
         }
 
+        // The files of the images have names that Windows allows, and the exported map refers to the images by those names.
+        [TestMethod]
+        [DataRow(8, "flower.gif", DisplayName = "The images are templates")]
+        [DataRow(12, "flower.png", DisplayName = "The images are in the layout layer")]
+        public async Task ExportedImagesHaveValidFileNames(int ocadVersion, string otherImage)
+        {
+            const int renameCommand = 198;
+            string outputDirectory = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "exported-images-" + Guid.NewGuid().ToString("N"))).FullName;
+            try {
+                Assert.IsTrue(await controller.LoadInitialFile(TestUtil.GetTestFile("controller\\marymoor6.ppen"), true));
+                EventDB eventDB = controller.GetEventDB();
+                Special image = (Special)eventDB.GetSpecial(SpecialId(4)).Clone();
+                image.text = "mr:sneeze?.jpg";
+                controller.GetUndoMgr().BeginCommand(renameCommand, "Rename Image");
+                eventDB.ReplaceSpecial(SpecialId(4), image);
+                controller.GetUndoMgr().EndCommand(renameCommand);
+
+                ui.MakeOcadCreation(new OcadCreationSettings {
+                    outputDirectory = outputDirectory, CourseIds = new[] { CourseId(2) }, fileFormat = new MapFileFormat(MapFileFormatKind.OCAD, ocadVersion),
+                }).CreateOcadFiles();
+
+                string mapFile = Path.Combine(outputDirectory, "Course 2.ocd");
+                string[] images = { otherImage, "mr_sneeze_.jpg" };
+                CollectionAssert.AreEquivalent(images.Select(name => Path.Combine(outputDirectory, name)).Append(mapFile).ToArray(), Directory.GetFiles(outputDirectory));
+
+                Map map = new Map(Services.TextMetricsProvider, null);
+                using (map.Write())
+                    InputOutput.ReadFile(mapFile, map);
+                using (map.Read()) {
+                    IEnumerable<string> references = map.Templates.Select(template => template.absoluteFileName)
+                        .Concat(map.AllSymbols.OfType<ImageBitmapSymbol>().Select(symbol => symbol.FileName));
+                    CollectionAssert.IsSubsetOf(images, references.Select(Path.GetFileName).ToArray());
+                }
+            }
+            finally {
+                Directory.Delete(outputDirectory, true);
+            }
+        }
+
+        // The bitmap of the map has a name that Windows allows. The name comes from the map file, which has such a name on Windows already.
+        [TestMethod]
+        public async Task ExportedBitmapOfMapHasValidFileName()
+        {
+            string folder = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "exported-bitmap-" + Guid.NewGuid().ToString("N"))).FullName;
+            try {
+                string mapFile = Path.Combine(folder, OperatingSystem.IsWindows() ? "Map_ 1_.gif" : "Map: 1?.gif");
+                File.Copy(TestUtil.GetTestFile("controller\\LincolnNov12.gif"), mapFile);
+                Assert.IsTrue(await controller.LoadInitialFile(TestUtil.GetTestFile("controller\\Lincoln Park.ppen"), true));
+                controller.ChangeMapFile(MapType.Bitmap, mapFile, 5000, 300);
+
+                ui.MakeOcadCreation(new OcadCreationSettings {
+                    outputDirectory = folder, CourseIds = new[] { CourseId(1) }, fileFormat = new MapFileFormat(MapFileFormatKind.OCAD, 7),
+                }).CreateOcadFiles();
+
+                CollectionAssert.AreEquivalent(new[] { mapFile, Path.Combine(folder, "Map_ 1_.bmp"), Path.Combine(folder, "Short.ocd") }, Directory.GetFiles(folder));
+            }
+            finally {
+                Directory.Delete(folder, true);
+            }
+        }
 
 
         // Test overwritting files
@@ -2261,7 +2316,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
 
             List<string> result = ui.MakeOcadCreation(settings).OverwrittenFiles();
             CollectionAssert.AreEquivalent(new string[] {
-                        ocadFileOfInvalidName,
+                        TestUtil.GetTestFile("controller\\ocad_create5\\MyEvent_Coolthing-A&B_C&D_E_F.ocd"),
                         TestUtil.GetTestFile("controller\\ocad_create5\\MyEvent_Coolthing-Course 5.ocd")
                     }, result);
         }
