@@ -109,7 +109,8 @@ The toner covers more of the paper than the samples that it inks ([The spread on
 ![The same part of the map of Lord Hill on the page of the Brother MFC-L9550CDW, magnified: on the left with the default screens, and on the right with the model-based error diffusion.](Presentations/error-diffusion.png)
 
 - **The tone.** The CMYK value of the map is the name of a color, and FOGRA51 tells which part of the paper a flat area of this color covers: for example 28 % for K 18, and 71 % for M 56. The method covers this part of the paper, with the spread counted in.
-- **The dots.** The method goes through the samples of a colorant row by row, and compares what the map asks for with what the dots cover. Where colorant is missing, it makes a dot. The difference, the error, goes on to the next samples. The smallest dot is one device pixel.
+- **The dots.** The method goes through the samples of a colorant row by row, and compares what the map asks for with what the dots cover. Where colorant is missing, it makes a dot. The difference, the error, goes on to the next samples. The smallest dot is one device pixel. The limit at which a dot comes varies a little from sample to sample, so that the dots of a tone do not settle into columns.
+- **The full tone** is solid, as with the other methods, so a black symbol has straight edges. The toner goes over them by the spread.
 - **The thin lines.** The error stays in the samples of the method, and half of it goes on along the row at each device pixel. So a contour has all of its colorants all along it, in each direction and in the middle of the line.
 - **The use.** The method suits points, lines and areas, and above all thin lines and small symbols. It is for a printer that prints the dots as they are. The device must not reduce the depth again, and nothing must change the edges of the dots after NotPurplePen has made them.
 - **The spread** is that of the target device of the recipe and its paper. The dialog shows the printer and the paper, and tells whether the spread is measured or a default. With a default, the tones and the widths of the lines are only as right as the default is for the printer.
@@ -166,17 +167,19 @@ The toner of a laser printer covers more of the paper than the samples that it i
 
 ![The same part of the map of Lord Hill, magnified: on the left the samples, as the map view shows them, and on the right the paper of the Brother MFC-L9550CDW, as the page view shows it.](Recipes/spread.png)
 
-- **The edges.** Each edge of the ink moves outward by the spread of its colorant. The vertical edges have one value and the horizontal edges another one. The values are distances on the paper, in micrometers, so they do not depend on the resolution of the device.
-- **The narrow gaps.** A gap across the page that is narrower than 254 µm (1/100 in) closes by more than the spread of its edges. A gap of the width w closes by 54 µm × (1 − w / 254 µm)² more, with any colorant. So a gap of 1/600 in fills, and one of 2/600 in stays open.
+- **The edges.** Each straight edge of the ink moves outward by the spread of its colorant. The vertical edges have one value and the horizontal edges another one. The values are distances on the paper, in micrometers, so they do not depend on the resolution of the device.
+- **The small dots.** The light of the laser is blurred, so a small dot gets less of it than a wide area. A dot of one device pixel covers less than the spread of its edges tells, and its corners are round. Dots near each other make each other larger. The blur is a Gaussian with a standard deviation of 0.4 device pixels, which agrees with the measured dots, lines and gaps of each colorant.
+- **The narrow gaps.** A gap across the page that is narrower than 254 µm (1/100 in) closes by more than the spread of its edges. Between wide ink, a gap of the width w closes by 54 µm × (1 − w / 254 µm)² more, with any colorant. So a gap of 1/600 in fills, and one of 2/600 in stays open. Beside ink that is narrower than ten device pixels, the gap closes by less, and beside a line of one device pixel by the spread only.
 - **The colors.** Each place of the paper has the color of the colorants that cover it, at full tone, as a sample has it in the map view. A pixel of the view shows the mean light of the paper that it covers.
 - **The values** belong to a printer and its paper. Those of the Brother MFC-L9550CDW are measured from its prints on MultiCopy 100 g/m², as the mean of lines and gaps of 1/200 in to 1/75 in. A printer that is not measured has the values of the generic laser printer on plain paper. They are for now the same values, because the Brother is the only printer that is measured.
 
-| Edges (µm) | Cyan | Magenta | Yellow | Black |
+| | Cyan | Magenta | Yellow | Black |
 | --- | --- | --- | --- | --- |
-| Vertical | 10 | 11 | 3 | 6 |
-| Horizontal | 12 | 14 | 7 | 10 |
+| Vertical edges (µm) | 10 | 11 | 3 | 6 |
+| Horizontal edges (µm) | 12 | 14 | 7 | 10 |
+| What a dot of one device pixel covers (device pixels) | 1.5 | 1.7 | 0.8 | 1.2 |
 
-The spread model (`SpreadModel`) calculates from a row of samples which part of the row a colorant covers, and how far the ink reaches above and below the row. `LightOfPaper` gives the light of the paper to the screened view (`ScreenedView.ShowsPaper`), and `DevicePaper` has the spread of a device on its paper. The model knows only the printer and the paper. The model-based error diffusion makes its dots with the same model ([The model-based error diffusion](#the-model-based-error-diffusion)). The spread fitting, by which the printer host of the print queue moves the edges in before it prints a TIFF, is not in the page.
+The spread model (`SpreadModel`) calculates from the ink of the samples in a window around a sample which part of the sample a colorant covers. It divides a device pixel into 16 cells across the page and 8 strips down it. The same ink is at many places of a page, so the model keeps what it has calculated for a window. `CoveredPaper` gives the covered cells of a page row by row, and `LightOfPaper` makes the light of the paper from them for the screened view (`ScreenedView.ShowsPaper`). `DevicePaper` has the spread of a device on its paper. The model knows only the printer and the paper. The model-based error diffusion makes its dots with the same model ([The model-based error diffusion](#the-model-based-error-diffusion)). The spread fitting, by which the printer host of the print queue moves the edges in before it prints a TIFF, is not in the page.
 
 ## The recipes
 
