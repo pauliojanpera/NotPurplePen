@@ -123,7 +123,7 @@ namespace PurplePen.MapModel.Tests
             Assert.IsEmpty(string.Join("; ", faults.Select((fault, i) => (fault != null) ? $"{directions[i]} degrees:{fault}" : null).Where(fault => fault != null)));
         }
 
-        // Where blocks meet in a flat tone, the paper has the tone: neither a light nor a dark line shows their border.
+        // Where blocks meet in a flat tone, the paper has the tone: neither a light nor a dark line shows their border, however thin.
         [Test]
         public void BlocksMeetInAFlatTone([Values('M', 'K')] char colorant)
         {
@@ -131,10 +131,14 @@ namespace PurplePen.MapModel.Tests
                 Size block = new Size(256, 128);
                 Page page = new Page(spreads[colorant], 1200, new Size(4 * block.Width, 12 * block.Height), block);
                 page.Reduce((x, y) => tone);
-                double besideColumns = Enumerable.Range(1, 3).Average(i => page.GetCoverage(new Rectangle(i * block.Width - 8, 16, 16, page.Size.Height - 32)));
-                double besideRows = Enumerable.Range(1, 11).Average(i => page.GetCoverage(new Rectangle(16, i * block.Height - 4, page.Size.Width - 32, 8)));
-                Assert.AreEqual(tone, besideColumns, 0.025, $"{tone}: the columns beside the borders");
-                Assert.AreEqual(tone, besideRows, 0.025, $"{tone}: the rows beside the borders");
+                double GetCoverageOfColumns(int fromBorder, int columns) => Enumerable.Range(1, 3).Average(i => page.GetCoverage(new Rectangle(i * block.Width + fromBorder, 16, columns, page.Size.Height - 32)));
+                double GetCoverageOfRows(int fromBorder, int rows) => Enumerable.Range(1, 11).Average(i => page.GetCoverage(new Rectangle(16, i * block.Height + fromBorder, page.Size.Width - 32, rows)));
+                Assert.AreEqual(tone, GetCoverageOfColumns(-8, 16), 0.025, $"{tone}: the columns beside the borders");
+                Assert.AreEqual(tone, GetCoverageOfRows(-4, 8), 0.025, $"{tone}: the rows beside the borders");
+                for (int column = -24; column < 24; column += 2)
+                    Assert.AreEqual(tone, GetCoverageOfColumns(column, 2), 0.1, $"{tone}: the columns from {column}");
+                for (int row = -6; row < 6; ++row)
+                    Assert.AreEqual(tone, GetCoverageOfRows(row, 1), 0.1, $"{tone}: the row {row}");
             }
         }
 

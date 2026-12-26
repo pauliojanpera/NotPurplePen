@@ -25,14 +25,16 @@ namespace PurplePen.MapModel
         // How the error that goes to the next row is divided between the sample below and those beside it, against and along the direction of the row.
         private const int WeightBelow = 5, WeightAgainst = 3, WeightAlong = 1;
 
-        // The place of a shared dot varies in a window that is at most this many device pixels wide. A lighter tone has no shared dots.
-        private const int WidestWindow = 12;
+        // The dots that blocks share lie at most this many device pixels from their border. A tone whose dots are farther from each other in a row
+        // has none.
+        private const int FarthestSharedDot = 12;
+
+        // From a row to the next, the place of the shared dot moves by this part of the ways that it can go, as a part of 2^32. As in a flat tone,
+        // the dots of a row are then about at the middle of the gaps of the row above it, and they do not stay in the same columns.
+        private const uint StepOfSharedDots = 2319282340;       // 0.54
 
         // The mean error in the darkest tones, in areas of a dot.
         private const double MeanErrorOfDarkestTone = -0.18;
-
-        // The golden ratio as a part of 2^32. Its multiples spread the shared dots of consecutive rows evenly over the window.
-        private const uint GoldenRatio = 2654435769;
 
         private readonly SpreadModel model;
         private readonly int samplesOfDot;
@@ -45,6 +47,7 @@ namespace PurplePen.MapModel
         private readonly int[] leads;           // For each target, how much before the half a dot is made, twice.
         private readonly int[] overlaps;        // For each target, how much of the height that ink covers the ink of the row above covers too, in a flat tone.
         private readonly int[] flows;           // For each target, the mean error that a sample gives to the next row in a flat tone.
+        private readonly int[] variations;      // For each target, how much the errors that the first row of a block is taken to get vary.
         private readonly uint phase;            // Of the places of the shared dots.
 
         // Make the diffusion.
@@ -57,7 +60,7 @@ namespace PurplePen.MapModel
             this.model = model;
             this.samplesOfDot = samplesOfDot;
             this.phase = (uint)(phase * uint.MaxValue);
-            reachOfSharedDots = (WidestWindow / 2 + 1) * samplesOfDot;
+            reachOfSharedDots = (FarthestSharedDot + 1) * samplesOfDot;
             margin = reachOfSharedDots + model.ReachAcross;
             FullTarget = model.CellsOfSample * Parts;
             targetsOfShares = coverages.Select((coverage, share) => (share > 0) ? Math.Max(1, (int)Math.Round(coverage * FullTarget)) : 0).ToArray();
@@ -73,10 +76,11 @@ namespace PurplePen.MapModel
             leads = Enumerable.Range(0, FullTarget + 1).Select(target => (int)Math.Round(areaOfDot * leak / (6.0 * target + leak))).ToArray();
 
             // In a flat tone, both grow about with the third power of the tone. In a dark one, the error is below 0 on the average, as a gap is
-            // made when the dots cover more than what is asked for.
+            // made when the dots cover more than what is asked for. The full tone has no gaps.
             double[] cubes = Enumerable.Range(0, FullTarget + 1).Select(target => Math.Pow((double)target / FullTarget, 3)).ToArray();
             overlaps = Array.ConvertAll(cubes, cube => (int)Math.Round((heights[0] - Parts) * cube));
-            flows = Array.ConvertAll(cubes, cube => (int)Math.Round(MeanErrorOfDarkestTone * leak * cube));
+            flows = Array.ConvertAll(cubes, cube => (cube < 1) ? (int)Math.Round(MeanErrorOfDarkestTone * leak * cube) : 0);
+            variations = Enumerable.Range(0, FullTarget + 1).Select(target => (int)Math.Round(areaOfDot * Math.Min(0.1, (double)target / FullTarget) * (FullTarget - target) / FullTarget)).ToArray();
         }
 
         // The area that a sample asks for when the colorant is to cover all of it.
@@ -100,16 +104,38 @@ namespace PurplePen.MapModel
         }
 
         // Find the shared dot of a row at a border of blocks. Returns its first sample, from the first sample to the right of the border, or null when
-        // the tone is too light for one.
+        // the tone is too light for one. It is at most as far from the border as the dots of a row are from each other, the more often the nearer. In
+        // the darkest tones, whose gaps are narrow, it is at the border.
         // target: the area that the samples at the border ask for.
         // row: the row of the page.
         private int? FindSharedDot(int target, int row)
         {
-            double window = 2.0 * areaOfDot / target * (FullTarget - target) / FullTarget;
-            if (window > WidestWindow * samplesOfDot)
+            double distance = (double)areaOfDot / target;
+            if (distance > FarthestSharedDot * samplesOfDot)
                 return null;
-            double place = ((uint)row * GoldenRatio + phase) / (uint.MaxValue + 1.0) - 0.5;
-            return (int)Math.Floor(place * window - samplesOfDot / 2.0 + 0.5);
+            double part = ((uint)row * StepOfSharedDots + phase) / (uint.MaxValue + 1.0);
+            double place = (part < 0.5) ? Math.Sqrt(2 * part) - 1 : 1 - Math.Sqrt(2 * (1 - part));
+            return (int)Math.Floor(place * distance * FindFreedomOfSharedDot(target) - samplesOfDot / 2.0 + 0.5);
+        }
+
+        // Find the error that a sample in the first row of a block is taken to get from the row above it, which another block has: that of a flat tone
+        // on the average. It varies from sample to sample, so that the dots along the row are not all in the same rows from there on.
+        // target: the area that the sample asks for.
+        // column, row: the place of the sample in the page.
+        private int FindErrorFromAbove(int target, int column, int row)
+        {
+            uint hash = (uint)column * 2654435769 ^ (uint)row * 2246822519 ^ phase;
+            hash = (hash ^ hash >> 15) * 2654435761;
+            hash = (hash ^ hash >> 13) * 3266489917;
+            hash ^= hash >> 16;
+            return flows[target] + (int)((hash - 0x80000000L) * variations[target] >> 31);
+        }
+
+        // Find how freely the shared dots of a tone move, from 0 at the border to 1.
+        // target: what the samples ask for.
+        private double FindFreedomOfSharedDot(int target)
+        {
+            return Math.Min(1, 10.0 * (FullTarget - target) / FullTarget);
         }
 
         // A row of samples of a block, with the margins beside them.
@@ -299,7 +325,7 @@ namespace PurplePen.MapModel
                     finish = (finish >= 0) ? finish - toEnd : -1;
                 }
                 int leastArea = model.CellsOfSample * Math.Max(0, diffusion.heights[0] - heightsOfCovers.Sum());
-                int last = NoDot, ahead = 0, startOfRun = -1, samplesToEndOfDot = 0;
+                int last = NoDot, ahead = 0, startOfRun = -1, samplesToEndOfDot = 0, takenInAdvance = TakeInAdvance(row, finish, step, isFirst);
                 for (int x = (step > 0) ? 0 : targetsOfRow.Length - 1; x >= 0 && x < targetsOfRow.Length; x += step) {
                     if (targetsOfRow[x] == 0) {
                         if (dotsOfRow[x] != 0)
@@ -313,19 +339,25 @@ namespace PurplePen.MapModel
 
                     int target = targetsOfRow[x], error = target + errors[x] + ahead;
                     if (isFirst) {
-                        error += diffusion.flows[target];
+                        int errorFromAbove = diffusion.FindErrorFromAbove(target, place.X + x - left, (errorsAbove != null) ? place.Y + size.Height : place.Y);
+                        error += errorFromAbove;
                         if (errorsAbove != null)
-                            errorsAbove[x] -= diffusion.flows[target];
+                            errorsAbove[x] -= errorFromAbove;
                     }
                     if (x == start || x == finish) {
-                        // The half of the shared dot on the side of the block, with the closing of the gap before it when the row ends in it.
+                        // The half of the shared dot on the side of the block, with the closing of the gap before it when the row ends in it. No dot lies
+                        // between it and the border, so in a dark tone the ink is to make up for the gaps beside it.
                         int first = x, end = x + toEnd;
                         while (x != end) {
                             x += step;
                             error += targetsOfRow[x] + errors[x];
                         }
                         int outer = MeasureFrom((first + end + 1) * model.CellsOfSample / 2, end, step), half = (first == start) ? outer : MeasureDot(first, end, last, step) - outer;
-                        error -= isFirst ? LeaveOverlap(half, 2 * targetsOfRow[x], errorsAbove, x) : half;
+                        int tone = Math.Min(2 * targetsOfRow[x], diffusion.FullTarget);
+                        error -= isFirst ? LeaveOverlap(half, tone, errorsAbove, x) : half;
+                        error -= (int)(diffusion.flows[tone] * diffusion.FindFreedomOfSharedDot(tone));
+                        if (first != start)
+                            error += takenInAdvance;
                         last = x;
                     }
                     else if (samplesToEndOfDot > 0) {
@@ -393,12 +425,32 @@ namespace PurplePen.MapModel
                 }
             }
 
+            // Take a half of what the shared dot at the end of a row covers from the samples before it, the more the nearer they are to it. So the dots
+            // of the row keep their distance to it, as they do to a dot behind them. Returns what is taken.
+            // finish: the first sample of the shared dot in the direction of the row, or -1.
+            private int TakeInAdvance(Row row, int finish, int step, bool isFirst)
+            {
+                if (finish < 0)
+                    return 0;
+                int middle = (2 * finish + step * (samplesOfDot - 1) + 1) * model.CellsOfSample / 2, near = MeasureFrom(middle, finish, -step);
+                int tone = Math.Min(2 * row.Targets[finish], diffusion.FullTarget);
+                if (isFirst)
+                    near = LeaveOverlap(near, tone, null, finish);
+                int toTake = (int)(near / 2 * diffusion.FindFreedomOfSharedDot(tone)), taken = 0;
+                for (int x = finish - step; taken < toTake && row.Targets[x] > 0; x -= step) {
+                    int part = Math.Max(1, (toTake - taken) * (Parts - diffusion.errorAlong) / Parts);
+                    row.Errors[x] -= part;
+                    taken += part;
+                }
+                return taken;
+            }
+
             // Leave the part of the area of a dot in the first row of a block that the row above it covers to the block above. Returns the rest.
             // target: what the samples of the dot ask for.
             // errorsAbove: the errors of the block above, or null when another block calculates them.
             private int LeaveOverlap(int area, int target, int[] errorsAbove, int x)
             {
-                int overlap = (int)((long)area * diffusion.overlaps[Math.Min(target, diffusion.FullTarget)] / diffusion.heights[0]);
+                int overlap = (int)((long)area * diffusion.overlaps[target] / diffusion.heights[0]);
                 if (errorsAbove != null)
                     errorsAbove[x] -= overlap;
                 return area - overlap;
