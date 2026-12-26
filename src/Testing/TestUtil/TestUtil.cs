@@ -37,7 +37,9 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace TestingUtils
@@ -468,10 +470,11 @@ namespace TestingUtils
             return CompareTextFiles(filename1, filename2, new Dictionary<string, string>());
         }
 
-        // Compares baseline and newFile line by line and returns true when every line matches exactly
-        // or a differing baseline line matches an exceptionMap key regex whose value regex matches the
-        // corresponding new line. Returns false for any other difference, including unequal line counts.
-        public static bool CompareTextFiles(string newFile, string baseline, Dictionary<string, string> exceptionMap)
+        // Compares baseline and newFile line by line and returns true when every line matches exactly,
+        // a differing baseline line matches an exceptionMap key regex whose value regex matches the
+        // corresponding new line, or the lines differ only in decimal numbers, each by less than
+        // numberTolerance. Returns false for any other difference, including unequal line counts.
+        public static bool CompareTextFiles(string newFile, string baseline, Dictionary<string, string> exceptionMap, double numberTolerance = 0)
         {
             bool equal = true;
             string line1, line2;
@@ -492,13 +495,30 @@ namespace TestingUtils
                             }
                         }
 
-                        if (!matched)
+                        if (!matched && !DifferOnlyInNumbers(line1, line2, numberTolerance))
                             equal = false;
                     }
                 } while (line1 != null && line2 != null);
             }
 
             return equal;
+        }
+
+        // Returns true when line1 and line2 are the same apart from their decimal numbers, and each number that differs
+        // from the one at its place in the other line does so by less than tolerance.
+        private static bool DifferOnlyInNumbers(string line1, string line2, double tolerance)
+        {
+            if (line1 == null || line2 == null)
+                return false;
+
+            // The parts at the odd indexes are the numbers.
+            string[] parts1 = Regex.Split(line1, @"(-?\d+\.\d+)");
+            string[] parts2 = Regex.Split(line2, @"(-?\d+\.\d+)");
+            return parts1.Length == parts2.Length &&
+                   Enumerable.Range(0, parts1.Length).All(i => parts1[i] == parts2[i] ||
+                                                               i % 2 == 1 && Math.Abs(ParseNumber(parts1[i]) - ParseNumber(parts2[i])) < tolerance);
+
+            static double ParseNumber(string text) => double.Parse(text, CultureInfo.InvariantCulture);
         }
 
 
