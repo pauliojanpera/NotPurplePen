@@ -162,6 +162,9 @@ namespace PurplePen.MapModel
         {
             private const int NoDot = int.MinValue / 2;
 
+            // A full tone is solid farther than this many rows from its upper edge. Nearer to it, gaps make up for the ink that goes over the edge.
+            private const int RowsOfEdge = 6;
+
             private readonly ColorantDiffusion diffusion;
             private readonly SpreadModel model;
             private readonly int[] targets;
@@ -411,7 +414,8 @@ namespace PurplePen.MapModel
                         errorsBelow[x] += rest - against - along;
                     }
                     else if (goesOn) {
-                        ahead += rest;
+                        if (!IsSolidInLastRows(x))
+                            ahead += rest;
                     }
                     else {
                         // The nearest sample below the run.
@@ -460,6 +464,18 @@ namespace PurplePen.MapModel
             private bool IsBlank(Row row, int x)
             {
                 return IsInBlock(x) && row.Targets[x] > 0 && row.Dots[x] == 0;
+            }
+
+            // Whether the last rows of the block ask for all of a sample.
+            private bool IsSolidInLastRows(int x)
+            {
+                if (!IsInBlock(x) || size.Height < RowsOfEdge)
+                    return false;
+                for (int row = size.Height - RowsOfEdge; row < size.Height; ++row) {
+                    if (targets[row * size.Width + x - left] != diffusion.FullTarget)
+                        return false;
+                }
+                return true;
             }
 
             // Measure the area that a dot covers and that nothing covers yet, with the closing of the gap before it.

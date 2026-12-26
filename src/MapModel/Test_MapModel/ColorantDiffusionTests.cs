@@ -142,6 +142,20 @@ namespace PurplePen.MapModel.Tests
             }
         }
 
+        // An area of the full tone is solid where blocks meet in it, and gaps near its edges make up for the ink that goes over them.
+        [Test]
+        public void FullToneIsSolidFarFromItsEdges([Values('C', 'M', 'Y', 'K')] char colorant)
+        {
+            Page page = new Page(spreads[colorant], 1200, new Size(640, 384), new Size(256, 128));
+            Rectangle area = new Rectangle(30, 20, 580, 344);
+            page.Reduce((x, y) => area.Contains(x, y) ? 1 : 0);
+            for (int y = area.Top + 8; y < area.Bottom - 8; ++y) {
+                for (int x = area.Left + 8; x < area.Right - 8; ++x)
+                    Assert.AreNotEqual(0, page.Dots[y * page.Size.Width + x], $"({x}, {y})");
+            }
+            Assert.AreEqual(1, page.GetCoverage(new Rectangle(new Point(), page.Size)) * page.Size.Width * page.Size.Height / area.Width / area.Height, 0.003);
+        }
+
         // The dots of another method stay as they are, and beside them the diffusion covers as much more of the paper as its samples ask for.
         [Test]
         public void DotsOfAnotherMethodAreCountedIn()
