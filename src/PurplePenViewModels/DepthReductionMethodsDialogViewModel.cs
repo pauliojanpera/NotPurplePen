@@ -27,6 +27,8 @@ namespace PurplePen.ViewModels
         AmScreen,
         /// <summary>An array of thresholds, read from a gray image.</summary>
         ThresholdArray,
+        /// <summary>The model-based error diffusion.</summary>
+        ErrorDiffusion,
     }
 
     /// <summary>
@@ -68,7 +70,7 @@ namespace PurplePen.ViewModels
 
         /// <summary>The kind of the method of the row.</summary>
         [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(HasNoMethod), nameof(IsAmScreen), nameof(IsThresholdArray), nameof(MethodSummary))]
+        [NotifyPropertyChangedFor(nameof(HasNoMethod), nameof(IsAmScreen), nameof(IsThresholdArray), nameof(IsErrorDiffusion), nameof(CanHaveName), nameof(MethodSummary))]
         private DepthReductionMethodKind kind;
 
         /// <summary>The frequency of the AM screen, in lines to an inch.</summary>
@@ -116,14 +118,33 @@ namespace PurplePen.ViewModels
             set { if (value) Kind = DepthReductionMethodKind.ThresholdArray; }
         }
 
+        /// <summary>Whether the method of the row is the model-based error diffusion. Setting true selects it.</summary>
+        public bool IsErrorDiffusion
+        {
+            get => Kind == DepthReductionMethodKind.ErrorDiffusion;
+            set { if (value) Kind = DepthReductionMethodKind.ErrorDiffusion; }
+        }
+
+        /// <summary>Whether the user can name the method. The error diffusion has its name only.</summary>
+        public bool CanHaveName => !IsErrorDiffusion;
+
         /// <summary>The size of the array of thresholds, across and down, or empty without one.</summary>
         public string ThresholdArraySizeText => (ThresholdArray == null) ? "" : string.Format(CultureInfo.InvariantCulture, "{0} × {1}", ThresholdArray.TileWidth, ThresholdArray.TileHeight);
 
         /// <summary>The name of the method of the row, which the list shows, or empty without one.</summary>
-        public string MethodSummary => NameOfMethod() ?? "";
+        public TextReference MethodSummary => IsErrorDiffusion ? NameOf(ModelBasedErrorDiffusion.Instance) : TextReference.Literal(NameOfMethod() ?? "");
 
         /// <summary>Whether the row has a method. An array of thresholds that is not read is none.</summary>
-        public bool HasMethod => NameOfMethod() != null;
+        public bool HasMethod => IsErrorDiffusion || NameOfMethod() != null;
+
+        /// <summary>
+        /// Names a method. The model-based error diffusion has its name in the language of the user interface.
+        /// </summary>
+        /// <param name="method">The method.</param>
+        public static TextReference NameOf(DepthReductionMethod method)
+        {
+            return (method is ModelBasedErrorDiffusion) ? new TextReference("DepthReductionMethodsDialog_errorDiffusion") : TextReference.Literal(method.Name);
+        }
 
         /// <summary>
         /// The method of the row, or null for none, and for an array of thresholds that is not read. An AM screen
@@ -131,6 +152,8 @@ namespace PurplePen.ViewModels
         /// </summary>
         public DepthReductionMethod? ToMethod()
         {
+            if (IsErrorDiffusion)
+                return ModelBasedErrorDiffusion.Instance;
             string? name = NameOfMethod();
             if (name == null)
                 return null;
@@ -139,8 +162,8 @@ namespace PurplePen.ViewModels
             return new ThresholdMethod(name, ThresholdArray!.TileWidth, ThresholdArray.TileHeight, ThresholdArray.GetThresholds());
         }
 
-        // The name of the method of the row: its own name, or the name that it gets from its parameters. Null when the
-        // row has no method.
+        // The name of the threshold method of the row: its own name, or the name that it gets from its parameters. Null when
+        // the row has none.
         private string? NameOfMethod()
         {
             string name = MethodName.Trim();
@@ -165,7 +188,7 @@ namespace PurplePen.ViewModels
         {
             ThresholdMethod? thresholdMethod = method as ThresholdMethod;
             if (thresholdMethod == null) {
-                Kind = DepthReductionMethodKind.None;
+                Kind = (method is ModelBasedErrorDiffusion) ? DepthReductionMethodKind.ErrorDiffusion : DepthReductionMethodKind.None;
                 return;
             }
 
@@ -240,8 +263,10 @@ namespace PurplePen.ViewModels
         /// Creates the dialog.
         /// </summary>
         /// <param name="methods">The methods with which the dialog opens.</param>
-        public DepthReductionMethodsDialogViewModel(DepthReductionMethods methods)
+        /// <param name="targetDevice">The target device, or null while none is chosen, when the generic laser printer stands in for it.</param>
+        public DepthReductionMethodsDialogViewModel(DepthReductionMethods methods, DeviceProfile? targetDevice = null)
         {
+            Printer = RecipeNames.DescribePrinter(targetDevice ?? DeviceProfile.Default);
             rowsOfUses = InkUses.All.ToDictionary(use => use, use => new DepthReductionMethodRow(
                 use, ReferToText(use.ToString()), ReferToText(use + "Description"), ReferToText("useWithoutMethod"), methods.GetMethodOfUse(use)));
             rowsOfProcessColorants = Colorant.ProcessColorants.ToDictionary(colorant => colorant, colorant => new DepthReductionMethodRow(
@@ -258,6 +283,9 @@ namespace PurplePen.ViewModels
         /// colorants C, M, Y and K.
         /// </summary>
         public ObservableCollection<DepthReductionMethodRow> Rows { get; }
+
+        /// <summary>The printer and the paper for whose spread the error diffusion makes the dots, and whether the spread is measured.</summary>
+        public TextReference Printer { get; }
 
         /// <summary>The row whose method the dialog shows.</summary>
         [ObservableProperty]

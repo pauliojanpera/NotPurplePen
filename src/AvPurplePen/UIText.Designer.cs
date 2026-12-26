@@ -3571,6 +3571,24 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Model-Based Error Diffusion.
+        /// </summary>
+        public static string DepthReductionMethodsDialog_errorDiffusion {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_errorDiffusion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The dots are made for the spread of the toner on the paper, so thin lines and tones are right:.
+        /// </summary>
+        public static string DepthReductionMethodsDialog_errorDiffusionDescription {
+            get {
+                return ResourceManager.GetString("DepthReductionMethodsDialog_errorDiffusionDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Frequency (lines/inch):.
         /// </summary>
         public static string DepthReductionMethodsDialog_frequencyLabel_Text {
