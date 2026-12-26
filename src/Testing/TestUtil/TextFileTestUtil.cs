@@ -19,11 +19,12 @@ namespace TestingUtils
         // newFile: the file to compare.
         // baseline: the path of the baseline, without the suffixes that a variation of it can have.
         // exceptionMap: the lines that can differ, as TestUtil.CompareTextFiles takes them.
-        public static void CompareTextFileBaseline(string newFile, string baseline, Dictionary<string, string> exceptionMap)
+        // numberTolerance: a decimal number can differ from that of the baseline by less than this.
+        public static void CompareTextFileBaseline(string newFile, string baseline, Dictionary<string, string> exceptionMap, double numberTolerance = 0)
         {
             baseline = TestUtil.GetSpecificFileName(baseline);
 
-            if (!TestUtil.CompareTextFiles(newFile, baseline, exceptionMap))
+            if (!TestUtil.CompareTextFiles(newFile, baseline, exceptionMap, numberTolerance))
                 Assert.Fail(string.Format("{0} and {1} do not compare", newFile, baseline));
         }
     }

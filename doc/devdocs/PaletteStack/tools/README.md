@@ -16,8 +16,8 @@ Python 3 with Pillow, git, the GitHub CLI signed in to the repository, and the .
   tests set `FONTCONFIG_FILE` to it.
 - `linux-renderings.sh` is the local run of the tests that draw with Skia: it runs `Map_Skia.Tests`, or the test project
   that `--project` names, for example `MapModel/Test_MapModel` or `PurplePen_Tests`, with these fonts, without judging an
-  image comparison by its baseline. Each test of `Map_Skia.Tests` passes in it. It keeps each rendering that differs from
-  its baseline, and the trx of the run.
+  image comparison by its baseline. Each test of `Map_Skia.Tests` and of `PurplePen_Tests` passes in it. It keeps each
+  rendering that differs from its baseline, and the trx of the run.
 - `compare-renderings.py` compares two runs of `linux-renderings.sh`: it lists the images whose renderings differ
   and the tests whose outcome differs.
 - `crlf.py` gives files CRLF line endings again after a tool wrote them with LF.

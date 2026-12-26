@@ -843,7 +843,7 @@ namespace PurplePen.Tests
         {
             LegGap[] legGaps;
 
-            Setup(@"changeevent\gappedlegs.coursescribe");
+            Setup(@"changeevent\GappedLegs.coursescribe");
 
             legGaps = QueryEvent.GetLegGaps(eventDB, ControlId(1), ControlId(2));
             Assert.AreEqual(2, legGaps.Length);
@@ -869,7 +869,7 @@ namespace PurplePen.Tests
         {
             LegGap[] legGaps;
 
-            Setup(@"changeevent\gappedlegs.coursescribe");
+            Setup(@"changeevent\GappedLegs.coursescribe");
 
             legGaps = QueryEvent.GetLegGaps(eventDB, ControlId(1), ControlId(2));
             Assert.AreEqual(2, legGaps.Length);
@@ -895,7 +895,7 @@ namespace PurplePen.Tests
         {
             LegGap[] legGaps;
 
-            Setup(@"changeevent\gappedlegs.coursescribe");
+            Setup(@"changeevent\GappedLegs.coursescribe");
 
             legGaps = QueryEvent.GetLegGaps(eventDB, ControlId(1), ControlId(2));
             Assert.AreEqual(2, legGaps.Length);
@@ -921,7 +921,7 @@ namespace PurplePen.Tests
         {
             LegGap[] legGaps;
 
-            Setup(@"changeevent\gappedlegs.coursescribe");
+            Setup(@"changeevent\GappedLegs.coursescribe");
 
             legGaps = QueryEvent.GetLegGaps(eventDB, ControlId(1), ControlId(2));
             Assert.AreEqual(2, legGaps.Length);
@@ -945,7 +945,7 @@ namespace PurplePen.Tests
         {
             LegGap[] legGaps;
 
-            Setup(@"changeevent\gappedlegs.coursescribe");
+            Setup(@"changeevent\GappedLegs.coursescribe");
 
             legGaps = QueryEvent.GetLegGaps(eventDB, ControlId(1), ControlId(2));
             Assert.AreEqual(2, legGaps.Length);
@@ -971,7 +971,7 @@ namespace PurplePen.Tests
         {
             LegGap[] legGaps;
 
-            Setup(@"changeevent\gappedlegs.coursescribe");
+            Setup(@"changeevent\GappedLegs.coursescribe");
 
             undomgr.BeginCommand(999, "remove gap");
             ChangeEvent.RemoveLegGap(eventDB, ControlId(1), ControlId(2), new PointF(70, -13));
@@ -2399,7 +2399,7 @@ namespace PurplePen.Tests
             Id<Leg> legId;
             Leg leg;
 
-            Setup("changeevent\\speciallegs.coursescribe");
+            Setup("changeevent\\SpecialLegs.coursescribe");
 
             undomgr.BeginCommand(4112, "Change flagging");
             ChangeEvent.ChangeFlagging(eventDB, ControlId(5), ControlId(6), FlaggingKind.All);
@@ -2571,7 +2571,7 @@ namespace PurplePen.Tests
             Id<Leg> legId;
             Leg leg;
 
-            Setup("changeevent\\speciallegs2.coursescribe");
+            Setup("changeevent\\SpecialLegs2.coursescribe");
 
             undomgr.BeginCommand(4116, "Change legs");
             ChangeEvent.MoveLegBend(eventDB, ControlId(4), ControlId(5), new PointF(35, 41), new PointF(54, 13));
@@ -2614,7 +2614,7 @@ namespace PurplePen.Tests
             Id<Leg> legId;
             Leg leg;
 
-            Setup("changeevent\\speciallegs2.coursescribe");
+            Setup("changeevent\\SpecialLegs2.coursescribe");
 
             undomgr.BeginCommand(4129, "Change legs");
             ChangeEvent.AddLegBend(eventDB, ControlId(4), ControlId(5), new PointF(31, 41));
@@ -2651,7 +2651,7 @@ namespace PurplePen.Tests
         {
             Id<Leg> legId;
 
-            Setup("changeevent\\gappedlegs.coursescribe");
+            Setup("changeevent\\GappedLegs.coursescribe");
 
             undomgr.BeginCommand(1129, "Change bends");
             ChangeEvent.ChangeLegGaps(eventDB, ControlId(1), ControlId(2), null);
@@ -2774,7 +2774,7 @@ namespace PurplePen.Tests
         {
             Id<Leg> legId;
 
-            Setup("changeevent\\speciallegs3.coursescribe");
+            Setup("changeevent\\SpecialLegs3.coursescribe");
 
             undomgr.BeginCommand(4129, "Remove bends");
             ChangeEvent.RemoveLegBend(eventDB, ControlId(2), ControlId(3), new PointF(20, 0));
@@ -2793,7 +2793,7 @@ namespace PurplePen.Tests
             Id<Leg> legId;
             Leg leg;
 
-            Setup("changeevent\\speciallegs3.coursescribe");
+            Setup("changeevent\\SpecialLegs3.coursescribe");
 
             undomgr.BeginCommand(4129, "Remove bends");
             ChangeEvent.RemoveLegBend(eventDB, ControlId(2), ControlId(3), new PointF(20, 0));
@@ -2813,7 +2813,7 @@ namespace PurplePen.Tests
             Id<Leg> legId;
             Leg leg;
 
-            Setup("changeevent\\speciallegs3.coursescribe");
+            Setup("changeevent\\SpecialLegs3.coursescribe");
 
             undomgr.BeginCommand(4129, "Remove bends");
             ChangeEvent.RemoveLegBend(eventDB, ControlId(3), ControlId(4), new PointF(12, 20));
@@ -2834,7 +2834,7 @@ namespace PurplePen.Tests
             Id<Leg> legId;
             Leg leg;
 
-            Setup("changeevent\\speciallegs3.coursescribe");
+            Setup("changeevent\\SpecialLegs3.coursescribe");
 
             undomgr.BeginCommand(4129, "Remove bends");
             ChangeEvent.RemoveLegBend(eventDB, ControlId(4), ControlId(5), new PointF(55, 35));
@@ -2857,7 +2857,7 @@ namespace PurplePen.Tests
             Id<Leg> legId;
             Leg leg;
 
-            Setup("changeevent\\speciallegs3.coursescribe");
+            Setup("changeevent\\SpecialLegs3.coursescribe");
 
             undomgr.BeginCommand(4129, "Remove bends");
             ChangeEvent.RemoveLegBend(eventDB, ControlId(5), ControlId(6), new PointF(83, 43));
@@ -2976,7 +2976,7 @@ namespace PurplePen.Tests
         [TestMethod]
         public void SetAllPunchPatterns()
         {
-            Setup("changeevent\\speciallegs3.coursescribe");
+            Setup("changeevent\\SpecialLegs3.coursescribe");
 
             Dictionary<string, PunchPattern> dict = new Dictionary<string, PunchPattern>();
             PunchPattern pattern;
@@ -3048,7 +3048,7 @@ namespace PurplePen.Tests
         [TestMethod]
         public void ChangePunchcardFormat()
         {
-            Setup("changeevent\\speciallegs3.coursescribe");
+            Setup("changeevent\\SpecialLegs3.coursescribe");
 
             PunchcardFormat format = new PunchcardFormat();
             format.boxesAcross = 6;

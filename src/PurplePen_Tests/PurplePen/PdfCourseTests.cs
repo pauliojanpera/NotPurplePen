@@ -28,6 +28,7 @@ namespace PurplePen.Tests
         [TestInitialize]
         public void Setup()
         {
+            UseLetterPaper();
             ui = TestUI.Create();
             controller = ui.controller;
         }
@@ -509,7 +510,7 @@ namespace PurplePen.Tests
 
             await CreatePdfFiles(TestUtil.GetTestFile("courseprinting\\Lord Hill Feb 2024 - Final.ppen"), settings, appearance,
                 new string[1] { TestUtil.GetTestFile("controller\\pdf_create_blend\\none\\Course 5.pdf") },
-                new string[1] { TestUtil.GetTestFile("controller\\pdf_create_blend\\none\\Course 5_expected.png") });
+                new string[1] { TestUtil.GetTestFile("controller\\pdf_create_blend\\none\\Course 5_Expected.png") });
         }
 
         [TestMethod]
@@ -530,7 +531,7 @@ namespace PurplePen.Tests
 
             await CreatePdfFiles(TestUtil.GetTestFile("courseprinting\\Lord Hill Feb 2024 - Final.ppen"), settings, appearance,
                 new string[1] { TestUtil.GetTestFile("controller\\pdf_create_blend\\blend\\Course 5.pdf") },
-                new string[1] { TestUtil.GetTestFile("controller\\pdf_create_blend\\blend\\Course 5_expected.png") });
+                new string[1] { TestUtil.GetTestFile("controller\\pdf_create_blend\\blend\\Course 5_Expected.png") });
         }
 
         [TestMethod]
@@ -552,7 +553,7 @@ namespace PurplePen.Tests
 
             await CreatePdfFiles(TestUtil.GetTestFile("courseprinting\\Lord Hill Feb 2024 - Final.ppen"), settings, appearance,
                 new string[1] { TestUtil.GetTestFile("controller\\pdf_create_blend\\layer\\Course 5.pdf") },
-                new string[1] { TestUtil.GetTestFile("controller\\pdf_create_blend\\layer\\Course 5_expected.png") });
+                new string[1] { TestUtil.GetTestFile("controller\\pdf_create_blend\\layer\\Course 5_Expected.png") });
         }
 
         [TestMethod]
@@ -574,7 +575,7 @@ namespace PurplePen.Tests
 
             await CreatePdfFiles(TestUtil.GetTestFile("courseprinting\\Lord Hill Feb 2024 - Final.ppen"), settings, appearance,
                 new string[1] { TestUtil.GetTestFile("controller\\pdf_create_blend\\layersprint\\Course 5.pdf") },
-                new string[1] { TestUtil.GetTestFile("controller\\pdf_create_blend\\layersprint\\Course 5_expected.png") });
+                new string[1] { TestUtil.GetTestFile("controller\\pdf_create_blend\\layersprint\\Course 5_Expected.png") });
         }
 
 
@@ -653,7 +654,7 @@ namespace PurplePen.Tests
             appearance.purpleColorBlend = PurpleColorBlend.Blend;
 
             await CreatePdfFiles(TestUtil.GetTestFile("pdfcourse\\St Pauls Week 4.ppen"), settings, appearance,
-                new string[] { TestUtil.GetTestFile("pdfcourse\\pdf_create9\\All Controls.pdf"),
+                new string[] { TestUtil.GetTestFile("pdfcourse\\pdf_create9\\All controls.pdf"),
                                TestUtil.GetTestFile("pdfcourse\\pdf_create9\\Short.pdf"),
                                TestUtil.GetTestFile("pdfcourse\\pdf_create9\\Medium.pdf"),
                                TestUtil.GetTestFile("pdfcourse\\pdf_create9\\Long.pdf")},

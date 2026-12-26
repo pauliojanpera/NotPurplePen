@@ -313,7 +313,7 @@ namespace PurplePen.Tests
             xmloutput.WriteEndDocument();
             xmloutput.Close();
 
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"<?xml version=""1.0"" encoding=""utf-16""?>
 <testobjects>
   <testobject id=""2"" x=""8"" f=""9.4"">goodbye</testobject>
@@ -401,7 +401,7 @@ namespace PurplePen.Tests
             xmloutput.WriteEndDocument();
             xmloutput.Close();
 
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"<?xml version=""1.0"" encoding=""utf-16""?>
 <testobjects>
   <testobject id=""2"" x=""-9"" f=""9.1"">elvis</testobject>

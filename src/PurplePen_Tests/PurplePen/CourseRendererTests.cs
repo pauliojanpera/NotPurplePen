@@ -268,13 +268,13 @@ namespace PurplePen.Tests
         [TestMethod]
         public void SpecialLegs()
         {
-            CheckCourseBothAppearances("courserenderer\\speciallegs.coursescribe", Designator(1), false, "speciallegs", new RectangleF(0, -35, 110, 110));
+            CheckCourseBothAppearances("courserenderer\\SpecialLegs.coursescribe", Designator(1), false, "speciallegs", new RectangleF(0, -35, 110, 110));
         }
 
         [TestMethod]
         public void GappedLegs()
         {
-            CheckCourseBothAppearances("courserenderer\\gappedlegs.coursescribe", Designator(1), false, "gappedlegs", new RectangleF(0, -35, 110, 110));
+            CheckCourseBothAppearances("courserenderer\\GappedLegs.coursescribe", Designator(1), false, "gappedlegs", new RectangleF(0, -35, 110, 110));
         }
 
         [TestMethod]

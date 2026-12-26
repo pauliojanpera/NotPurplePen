@@ -56,6 +56,7 @@ namespace PurplePen.Tests
         [TestInitialize]
         public void Setup()
         {
+            UseLetterPaper();
             ui = TestUI.Create();
             controller = ui.controller;
         }

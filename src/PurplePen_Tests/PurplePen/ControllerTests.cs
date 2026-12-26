@@ -36,6 +36,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.IO;
 using System.Diagnostics;
 using System.Globalization;
@@ -70,6 +71,7 @@ namespace PurplePen.Tests
         [TestInitialize]
         public void Setup()
         {
+            UseLetterPaper();
             ui = TestUI.Create();
             controller = ui.controller;
         }
@@ -94,7 +96,9 @@ namespace PurplePen.Tests
         {
             string fileName = TestUtil.GetTestFile("controller\\missingmap2.ppen");
 
-            ui.expectedMissingMapFile = @"c:\users\Peter\Documents\Orienteering\Goofy.ocd";
+            // Only Windows takes the name of the map in the event for an absolute path. Elsewhere it is below the folder of the event.
+            const string mapFileInEvent = @"c:\users\Peter\Documents\Orienteering\Goofy.ocd";
+            ui.expectedMissingMapFile = OperatingSystem.IsWindows() ? mapFileInEvent : TestUtil.GetTestFile(@"controller\" + mapFileInEvent);
             ui.newMapFile = TestUtil.GetTestFile("controller\\Lake Sammamish.ocd");
             ui.newMapScale = 15000;
             ui.newMapType = MapType.OCAD;
@@ -104,7 +108,7 @@ namespace PurplePen.Tests
             Assert.IsTrue(success);
 
             string expected = "ERROR: '" + String.Format(MiscText.MissingMapFile, Path.GetFileName(ui.expectedMissingMapFile)) + "'\r\n";
-            Assert.AreEqual(expected, ui.output.ToString());
+            TestUtil.AssertEqualText(expected, ui.output.ToString());
 
             // The new map file should be set.
             Assert.AreEqual(ui.newMapFile, controller.MapFileName);
@@ -147,7 +151,7 @@ at line 45, column 3:
 Invalid control point kind 'norfmal''
 ";
 
-            Assert.AreEqual(expected, ui.output.ToString());
+            TestUtil.AssertEqualText(expected, ui.output.ToString());
         }
 
         [TestMethod]
@@ -238,7 +242,7 @@ Invalid control point kind 'norfmal''
             success = await controller.NewEvent(info);
             Assert.IsTrue(success);
             Assert.IsFalse(File.Exists(TestUtil.GetTestFile("file_temp.coursescribe")));  // make sure it was NOT saved.
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO/CANCEL QUESTION: 'Do you want to save the changes you made to 'file_temp.coursescribe'?' (default yes)
   (returned no)
 ",
@@ -300,7 +304,7 @@ Invalid control point kind 'norfmal''
 @"ERROR: 'Cannot save '" + info.eventFileName + @"' for the following reason:
 
 Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
-            Assert.AreEqual(expected, ui.output.ToString());
+            TestUtil.AssertEqualText(expected, ui.output.ToString());
         }
 	
 
@@ -386,7 +390,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             success = await controller.TryCloseFile();
             Assert.IsTrue(success);
             Assert.IsTrue(File.Exists(TestUtil.GetTestFile("file_temp.coursescribe")));  // make sure it was saved.
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO/CANCEL QUESTION: 'Do you want to save the changes you made to 'file_temp.coursescribe'?' (default yes)
   (returned yes)
 ",
@@ -406,7 +410,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             success = await controller.TryCloseFile();
             Assert.IsTrue(success);
             Assert.IsFalse(File.Exists(TestUtil.GetTestFile("file_temp.coursescribe")));  // make sure it was NOT saved.
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO/CANCEL QUESTION: 'Do you want to save the changes you made to 'file_temp.coursescribe'?' (default yes)
   (returned no)
 ",
@@ -427,7 +431,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             success = await controller.TryCloseFile();
             Assert.IsFalse(success);
             Assert.IsFalse(File.Exists(TestUtil.GetTestFile("file_temp.coursescribe")));  // make sure it was NOT saved.
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO/CANCEL QUESTION: 'Do you want to save the changes you made to 'file_temp.coursescribe'?' (default yes)
   (returned cancel)
 ",
@@ -450,7 +454,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             await controller.LoadNewFile(TestUtil.GetTestFile("marymoor.ppen"));
             Assert.IsTrue(success);
             Assert.IsFalse(File.Exists(TestUtil.GetTestFile("controller\\file_temp.coursescribe")));  // make sure it was NOT saved.
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO/CANCEL QUESTION: 'Do you want to save the changes you made to 'file_temp.coursescribe'?' (default yes)
   (returned no)
 ",
@@ -604,7 +608,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             control = eventDB.GetControl(ControlId(7));
             Assert.AreEqual("189", control.code);
 
-            Assert.AreEqual("ERROR: 'The control code '302' is already used by another control.'\r\n", ui.output.ToString());
+            TestUtil.AssertEqualText("ERROR: 'The control code '302' is already used by another control.'\r\n", ui.output.ToString());
 
             eventDB.Validate();
         }
@@ -625,7 +629,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             control = eventDB.GetControl(ControlId(7));
             Assert.AreEqual("666", control.code);   // Change did commit.
 
-            Assert.AreEqual("WARNING: 'A control code should not look like another number when upside-down.'\r\n", ui.output.ToString());
+            TestUtil.AssertEqualText("WARNING: 'A control code should not look like another number when upside-down.'\r\n", ui.output.ToString());
 
             eventDB.Validate();
         }
@@ -779,7 +783,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             courseControl = eventDB.GetCourseControl(CourseControlId(102));
             Assert.AreEqual(10, courseControl.points);
 
-            Assert.AreEqual("ERROR: 'The points for a control must be an integer 1-999.'\r\n", ui.output.ToString());
+            TestUtil.AssertEqualText("ERROR: 'The points for a control must be an integer 1-999.'\r\n", ui.output.ToString());
 
             eventDB.Validate();
         }
@@ -796,7 +800,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             await controller.DescriptionChange(DescriptionChangeKind.Climb, 1, 2, "-1");
 
             Assert.AreEqual(66F, eventDB.GetCourse(CourseId(1)).climb);
-            Assert.AreEqual("ERROR: 'The climb for a course must be a number 0-9999, or blank.'\r\n", ui.output.ToString());
+            TestUtil.AssertEqualText("ERROR: 'The climb for a course must be a number 0-9999, or blank.'\r\n", ui.output.ToString());
 
             eventDB.Validate();
         }
@@ -1020,7 +1024,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             Assert.IsFalse(eventDB.IsCourseControlPresent(CourseControlId(111)));
             Assert.AreEqual(112, eventDB.GetCourseControl(CourseControlId(110)).nextCourseControl.id);
             Assert.IsFalse(eventDB.IsControlPresent(ControlId(19)));
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO QUESTION: 'Control ""304"" is no longer used by any course. Do you want to delete this control from the control collection?' (default no)
   (returned yes)
 ",
@@ -1050,7 +1054,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             Assert.IsFalse(eventDB.IsCourseControlPresent(CourseControlId(111)));
             Assert.AreEqual(112, eventDB.GetCourseControl(CourseControlId(110)).nextCourseControl.id);
             Assert.IsTrue(eventDB.IsControlPresent(ControlId(19)));
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO QUESTION: 'Control ""304"" is no longer used by any course. Do you want to delete this control from the control collection?' (default no)
   (returned no)
 ",
@@ -1104,7 +1108,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             Assert.AreEqual(203, eventDB.GetCourseControl(CourseControlId(201)).nextCourseControl.id);
             Assert.IsFalse(eventDB.IsCourseControlPresent(CourseControlId(112)));
             Assert.AreEqual(113, eventDB.GetCourseControl(CourseControlId(111)).nextCourseControl.id);
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO QUESTION: 'Control ""305"" is currently used by the following courses: Green Y, Score 4. Do you want to delete this control anyway?' (default no)
   (returned yes)
 ",
@@ -1138,7 +1142,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             Assert.AreEqual(202, eventDB.GetCourseControl(CourseControlId(201)).nextCourseControl.id);
             Assert.IsTrue(eventDB.IsCourseControlPresent(CourseControlId(112)));
             Assert.AreEqual(112, eventDB.GetCourseControl(CourseControlId(111)).nextCourseControl.id);
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO QUESTION: 'Control ""305"" is currently used by the following courses: Green Y, Score 4. Do you want to delete this control anyway?' (default no)
   (returned no)
 ",
@@ -1167,7 +1171,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
 
             Assert.IsFalse(eventDB.IsCourseControlPresent(courseControlId));
             Assert.IsFalse(eventDB.IsControlPresent(ControlId(23)));
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO QUESTION: 'Control ""Start"" is no longer used by any course. Do you want to delete this control from the control collection?' (default no)
   (returned yes)
 ",
@@ -1307,7 +1311,7 @@ Could not find a part of the path '" + info.eventFileName + "'.'\r\n";
             course = controller.GetCourseLayout();
             writer = new StringWriter();
             course.Dump(writer);
-            Assert.AreEqual(mainCourseText +
+            TestUtil.AssertEqualText(mainCourseText +
 @"Control:        layer:12  control:3  scale:1  location:(20,-10.5)  gaps:56.25:67.5
 Control:        layer:12  control:4  scale:1  location:(35.4,-22.5)  gaps:
 Code:           layer:12  control:3  scale:1  text:32  top-left:(12.79,-10.93)
@@ -1320,7 +1324,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             course = controller.GetCourseLayout();
             writer = new StringWriter();
             course.Dump(writer);
-            Assert.AreEqual(mainCourseText + 
+            TestUtil.AssertEqualText(mainCourseText + 
 @"Start:          layer:12  control:7  scale:1  location:(0,5)  orientation:0
 ", writer.ToString());
 
@@ -1328,7 +1332,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             course = controller.GetCourseLayout();
             writer = new StringWriter();
             course.Dump(writer);
-            Assert.AreEqual(mainCourseText + 
+            TestUtil.AssertEqualText(mainCourseText + 
 @"Start:          layer:12  control:7  scale:1  location:(0,5)  orientation:0
 ", writer.ToString());
 
@@ -1336,7 +1340,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             course = controller.GetCourseLayout();
             writer = new StringWriter();
             course.Dump(writer);
-            Assert.AreEqual(mainCourseText +
+            TestUtil.AssertEqualText(mainCourseText +
 @"Start:          layer:12  control:7  scale:1  location:(0,5)  orientation:0
 Control:        layer:12  control:3  scale:1  location:(20,-10.5)  gaps:56.25:67.5
 Control:        layer:12  control:4  scale:1  location:(35.4,-22.5)  gaps:
@@ -1393,7 +1397,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             Assert.IsFalse(eventDB.IsCourseControlPresent(CourseControlId(608)));
             Assert.IsTrue(eventDB.IsControlPresent(ControlId(35)));
             Assert.IsTrue(eventDB.IsControlPresent(ControlId(37)));
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO QUESTION: 'Controls ""35"", ""37"" are no longer used by any course. Do you want to delete these controls from the control collection?' (default no)
   (returned no)
 ",
@@ -1432,7 +1436,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             Assert.IsFalse(eventDB.IsCourseControlPresent(CourseControlId(608)));
             Assert.IsFalse(eventDB.IsControlPresent(ControlId(35)));
             Assert.IsFalse(eventDB.IsControlPresent(ControlId(37)));
-            Assert.AreEqual(
+            TestUtil.AssertEqualText(
 @"YES/NO QUESTION: 'Controls ""35"", ""37"" are no longer used by any course. Do you want to delete these controls from the control collection?' (default no)
   (returned yes)
 ",
@@ -1580,7 +1584,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
         {
             EventDB eventDB = controller.GetEventDB();
 
-            bool success = await controller.LoadInitialFile(TestUtil.GetTestFile("controller\\speciallegs.coursescribe"), true);
+            bool success = await controller.LoadInitialFile(TestUtil.GetTestFile("controller\\SpecialLegs.coursescribe"), true);
             Assert.IsTrue(success);
 
             FlaggingKind flagging;
@@ -1600,7 +1604,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             EventDB eventDB = controller.GetEventDB();
             UndoMgr undoMgr = controller.GetUndoMgr();
 
-            bool success = await controller.LoadInitialFile(TestUtil.GetTestFile("controller\\speciallegs.coursescribe"), true);
+            bool success = await controller.LoadInitialFile(TestUtil.GetTestFile("controller\\SpecialLegs.coursescribe"), true);
             Assert.IsTrue(success);
 
             FlaggingKind flagging;
@@ -1846,21 +1850,15 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
         }
 	
 
-        void DumpMapFile(string mapFileName, string outputDump)
-        {
-            using (TextWriter writer = new StreamWriter(outputDump, false, System.Text.Encoding.UTF8)) {
-                PurplePen.MapModel.DebugCode.OcadDump dump = new PurplePen.MapModel.DebugCode.OcadDump(TestUtil.GetTestFileDirectory());
-                dump.DumpFile(mapFileName, writer);
-            }
-        }
-
+        // Check an OCAD file against an expected dump, which has the paths of the test files with backslashes on every platform.
         void CheckDump(string ocadFile, string expectedDumpFile)
         {
-            string directory = Path.GetDirectoryName(ocadFile);
-            string basename = Path.GetFileNameWithoutExtension(ocadFile);
-            string dumpNewFileName = directory + @"\" + basename + @"_newdump.txt";
+            StringWriter writer = new StringWriter();
+            new PurplePen.MapModel.DebugCode.OcadDump(TestUtil.GetTestFileDirectory()).DumpFile(ocadFile, writer);
+            string dump = Regex.Replace(writer.ToString(), @"(?<=\[\[TESTDIR\]\]).*", path => path.Value.Replace('/', '\\'));
 
-            DumpMapFile(ocadFile, dumpNewFileName);
+            string dumpNewFileName = Path.Combine(Path.GetDirectoryName(ocadFile), Path.GetFileNameWithoutExtension(ocadFile) + "_newdump.txt");
+            File.WriteAllText(dumpNewFileName, dump, Encoding.UTF8);
             TextFileTestUtil.CompareTextFileBaseline(dumpNewFileName, expectedDumpFile);
             File.Delete(dumpNewFileName);
         }
@@ -1985,6 +1983,11 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             File.Delete(outputFile);
         }
 
+        // The OCAD file of the course "A&B/C&D\E?F" of create_ocad5.ppen with the prefix "MyEvent/Coolthing". Windows allows none
+        // of the characters /, \ and ? in a file name. The other platforms allow all of them but the slash.
+        private static readonly string ocadFileOfInvalidName = Path.Combine(TestUtil.GetTestFile("controller\\ocad_create5"),
+            OperatingSystem.IsWindows() ? "MyEvent_Coolthing-A&B_C&D_E_F.ocd" : @"MyEvent_Coolthing-A&B_C&D\E?F.ocd");
+
         // Test invalid paths and prefix
         [TestMethod]
         public async Task OcadCreation5()
@@ -2002,7 +2005,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             Directory.CreateDirectory(settings.outputDirectory);
 
             await CreateOcadFiles(TestUtil.GetTestFile("controller\\create_ocad5.ppen"), settings, new CourseAppearance(),
-                new string[1] { TestUtil.GetTestFile("controller\\ocad_create5\\MyEvent_Coolthing-A&B_C&D_E_F.ocd") },
+                new string[1] { ocadFileOfInvalidName },
                 new string[1] { TestUtil.GetTestFile("controller\\ocad_create5\\MyEvent_Coolthing_A&B_C&D_E_F_expected.txt") });
         }
 
@@ -2074,7 +2077,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             Directory.CreateDirectory(settings.outputDirectory);
 
             await CreateOcadFiles(TestUtil.GetTestFile("controller\\Madrona Permanent11.ppen"), settings, new CourseAppearance(),
-                new string[1] { TestUtil.GetTestFile("controller\\ocad_create8\\All Controls.ocd") },
+                new string[1] { TestUtil.GetTestFile("controller\\ocad_create8\\All controls.ocd") },
                 new string[1] { TestUtil.GetTestFile("controller\\ocad_create8\\All Controls_expected.txt") });
         }
 
@@ -2258,7 +2261,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
 
             List<string> result = ui.MakeOcadCreation(settings).OverwrittenFiles();
             CollectionAssert.AreEquivalent(new string[] {
-                        TestUtil.GetTestFile("controller\\ocad_create5\\MyEvent_Coolthing-A&B_C&D_E_F.ocd"),
+                        ocadFileOfInvalidName,
                         TestUtil.GetTestFile("controller\\ocad_create5\\MyEvent_Coolthing-Course 5.ocd")
                     }, result);
         }

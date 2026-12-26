@@ -61,6 +61,50 @@ namespace TestingUtils.Tests
 
         }
 
+        [TestMethod]
+        public void GetPlatformPath()
+        {
+            Assert.AreEqual(OperatingSystem.IsWindows() ? @"c:\maps\a.ocd" : "/c/maps/a.ocd", TestUtil.GetPlatformPath(@"c:\maps\a.ocd"));
+            Assert.AreEqual(OperatingSystem.IsWindows() ? @"..\maps\a.ocd" : "../maps/a.ocd", TestUtil.GetPlatformPath(@"..\maps\a.ocd"));
+            Assert.AreEqual("a.ocd", TestUtil.GetPlatformPath("a.ocd"));
+        }
+
+        [TestMethod]
+        public void AssertEqualText()
+        {
+            TestUtil.AssertEqualText("one\r\ntwo\r\n", "one\ntwo\n");
+            TestUtil.AssertEqualText("one\ntwo", "one\r\ntwo");
+            Assert.ThrowsExactly<AssertFailedException>(() => TestUtil.AssertEqualText("one\r\ntwo", "one two"));
+            Assert.ThrowsExactly<AssertFailedException>(() => TestUtil.AssertEqualText("one\r\ntwo", "one\r\n\r\ntwo"));
+            Assert.ThrowsExactly<AssertFailedException>(() => TestUtil.AssertEqualText("one\r\ntwo", "one\rtwo"));
+            Assert.ThrowsExactly<AssertFailedException>(() => TestUtil.AssertEqualText("one", null));
+        }
+
+        // The numbers of two text files can differ by less than the tolerance, and all else has to be the same.
+        [TestMethod]
+        [DataRow("lat=\"31.25\" lon=\"-90.5\"", 0.0, true)]
+        [DataRow("lat=\"31.2501\" lon=\"-90.5\"", 0.001, true)]
+        [DataRow("lat=\"31.2501\" lon=\"-90.5\"", 0.0, false)]
+        [DataRow("lat=\"31.26\" lon=\"-90.5\"", 0.001, false)]
+        [DataRow("lat=\"31.250\" lon=\"-90.5\"", 0.0, false)]
+        [DataRow("lat=\"31.25\" lon=\"90.5\"", 0.001, false)]
+        [DataRow("lat=\"31.25\" lon=\"\"", 0.001, false)]
+        [DataRow("lat=\"31.25\" LON=\"-90.5\"", 0.001, false)]
+        [DataRow("", 0.001, false)]
+        public void CompareTextFilesWithNumberTolerance(string line, double numberTolerance, bool isSame)
+        {
+            string newFile = Path.GetTempFileName(), baseline = Path.GetTempFileName();
+            try {
+                File.WriteAllText(newFile, "first\n" + line);
+                File.WriteAllText(baseline, "first\r\nlat=\"31.25\" lon=\"-90.5\"");
+                Assert.AreEqual(isSame, TestUtil.CompareTextFiles(newFile, baseline, new Dictionary<string, string>(), numberTolerance));
+            }
+            finally {
+                File.Delete(newFile);
+                File.Delete(baseline);
+            }
+        }
+
 #if false
         [TestMethod]
         public void CompareBitmaps()

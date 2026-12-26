@@ -2,7 +2,7 @@
   <event id="1">
     <title>Marymoor WIOL 2</title>
     <notes>This is a sample event for testing.</notes>
-    <map kind="OCAD" scale="10000">Marymoor.ocd</map>
+    <map kind="OCAD" scale="10000">marymoor.ocd</map>
   </event>
   <control id="1" kind="start">
     <location x="56.8" y="-8.7" />

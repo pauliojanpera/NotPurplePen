@@ -291,7 +291,7 @@ namespace PurplePen.Tests
             result = controller.GetToolTip(Pane.Map, new PointF(84.8F, 23.7F), 0.3F, out tipText, out titleText);
             Assert.IsTrue(result);
             Assert.AreEqual("Control 77 \u2013 Control 78", titleText);
-            Assert.AreEqual("Length: 212 m\r\nUsed in: Course 3", tipText);
+            TestUtil.AssertEqualText("Length: 212 m\r\nUsed in: Course 3", tipText);
 
             result = controller.GetToolTip(Pane.Map, new PointF(-7.2F, 5.4F), 0.3F, out tipText, out titleText);
             Assert.IsTrue(result);
@@ -713,7 +713,7 @@ namespace PurplePen.Tests
         // Move a leg bend with the mouse.
         public async Task MoveLegBend()
         {
-            await Setup("modes\\speciallegs.ppen");
+            await Setup("modes\\SpecialLegs.ppen");
 
             // Select course 1.
             controller.SelectTab(1);       // Course 1.
@@ -778,7 +778,7 @@ namespace PurplePen.Tests
         // Move a leg gap with the mouse.
         public async Task MoveLegGap()
         {
-            await Setup("modes\\gappedlegs.coursescribe");
+            await Setup("modes\\GappedLegs.coursescribe");
 
             // Select course 1.
             controller.SelectTab(1);       // Course 1.
@@ -844,7 +844,7 @@ namespace PurplePen.Tests
         // Move a leg gap with the mouse.
         public async Task MoveLegGap2()
         {
-            await Setup("modes\\gappedlegs2.coursescribe");
+            await Setup("modes\\GappedLegs2.coursescribe");
 
             // Select course 1.
             controller.SelectTab(1);       // Course 1.

@@ -1247,7 +1247,7 @@ namespace PurplePen.Tests
         [TestMethod]
         public void GetLegFlagging()
         {
-            Setup("queryevent\\speciallegs.coursescribe");
+            Setup("queryevent\\SpecialLegs.coursescribe");
 
             FlaggingKind flagging;
 
@@ -1266,7 +1266,7 @@ namespace PurplePen.Tests
         [TestMethod]
         public void GetLegGaps()
         {
-            Setup("queryevent\\gappedlegs.coursescribe");
+            Setup("queryevent\\GappedLegs.coursescribe");
 
             LegGap[] gaps;
 
@@ -1304,14 +1304,14 @@ namespace PurplePen.Tests
         [TestMethod]
         public void CountCourses()
         {
-            Setup("queryEvent\\specials.ppen");
+            Setup("queryevent\\specials.ppen");
             Assert.AreEqual(10, QueryEvent.CountCourses(eventDB));
         }
 
         [TestMethod]
         public void GetAllPunchPatterns()
         {
-            Setup("queryEvent\\sampleevent4.coursescribe");
+            Setup("queryevent\\sampleevent4.coursescribe");
             Dictionary<string, PunchPattern> allPatterns = QueryEvent.GetAllPunchPatterns(eventDB);
 
             Assert.AreEqual(5, allPatterns.Count);
@@ -1400,7 +1400,7 @@ namespace PurplePen.Tests
         [TestMethod]
         public void GetPartOptions()
         {
-            Setup("queryEvent\\mapexchange1.ppen");
+            Setup("queryevent\\mapexchange1.ppen");
 
             PartOptions result;
 

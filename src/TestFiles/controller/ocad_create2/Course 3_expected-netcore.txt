@@ -2528,7 +2528,7 @@ String of type 1030
 
 String of type 8
   ObjIndex=0
-  firstField=[[TESTDIR]]\controller\Marymoor.ocd
+  firstField=[[TESTDIR]]\controller\marymoor.ocd
   code=r, value=1
   code=s, value=1
   code=x, value=0

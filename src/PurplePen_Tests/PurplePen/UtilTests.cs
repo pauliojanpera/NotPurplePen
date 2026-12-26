@@ -60,11 +60,21 @@ namespace PurplePen.Tests
         [TestMethod]
         public void GetRelativeFileName()
         {
-            Assert.AreEqual("foo.xml", Util.GetRelativeFileName(@"c:\hello there\hi\bar.xml", @"c:\hello there\hi\foo.xml"));
-            Assert.AreEqual(@"map files\foo.xml", Util.GetRelativeFileName(@"c:\hello there\hi\bar.xml", @"c:\hello there\hi\map files\foo.xml"));
-            Assert.AreEqual(@"..\..\hello there\hi\map files\foo.xml", Util.GetRelativeFileName(@"c:\glop\hi\bar.xml", @"c:\hello there\hi\map files\foo.xml"));
-            Assert.AreEqual(@"d:\hello there\hi\map files\foo.xml", Util.GetRelativeFileName(@"c:\glop\hi\bar.xml", @"d:\hello there\hi\map files\foo.xml"));
-            Assert.AreEqual(@"map files\foo.xml", Util.GetRelativeFileName(@"c:\hello there\hi\foo.xml", @"c:\hello there\hi\map files\foo.xml"));
+            CheckRelativeFileName("foo.xml", @"c:\hello there\hi\bar.xml", @"c:\hello there\hi\foo.xml");
+            CheckRelativeFileName(@"map files\foo.xml", @"c:\hello there\hi\bar.xml", @"c:\hello there\hi\map files\foo.xml");
+            CheckRelativeFileName(@"..\..\hello there\hi\map files\foo.xml", @"c:\glop\hi\bar.xml", @"c:\hello there\hi\map files\foo.xml");
+            CheckRelativeFileName(@"map files\foo.xml", @"c:\hello there\hi\foo.xml", @"c:\hello there\hi\map files\foo.xml");
+
+            // Only a file on another drive of Windows has no relative name.
+            CheckRelativeFileName(OperatingSystem.IsWindows() ? @"d:\hello there\hi\map files\foo.xml" : @"..\..\..\d\hello there\hi\map files\foo.xml",
+                                  @"c:\glop\hi\bar.xml", @"d:\hello there\hi\map files\foo.xml");
+        }
+
+        // Check the relative name of a file. The names are paths of Windows, and the check takes them as paths of the platform.
+        private static void CheckRelativeFileName(string expected, string relativeTo, string file)
+        {
+            Assert.AreEqual(TestUtil.GetPlatformPath(expected),
+                            Util.GetRelativeFileName(TestUtil.GetPlatformPath(relativeTo), TestUtil.GetPlatformPath(file)));
         }
 
         [TestMethod]
@@ -72,10 +82,12 @@ namespace PurplePen.Tests
         {
             string xmlName = TestUtil.GetTestFile("output_test.xml");
             XmlTextWriter writer = new XmlTextWriter(xmlName, Encoding.UTF8);
+            string fileOfOtherDrive = TestUtil.GetPlatformPath(@"x:\hello there\hi\map files\foo.xml");
 
             Assert.AreEqual("foo.ocad", Util.GetRelativeFileName(writer, TestUtil.GetTestFile("foo.ocad")));
-            Assert.AreEqual(@"map files\foo.ocad", Util.GetRelativeFileName(writer, TestUtil.GetTestFile(@"map files\foo.ocad")));
-            Assert.AreEqual(@"x:\hello there\hi\map files\foo.xml", Util.GetRelativeFileName(writer, @"x:\hello there\hi\map files\foo.xml"));
+            Assert.AreEqual(TestUtil.GetPlatformPath(@"map files\foo.ocad"), Util.GetRelativeFileName(writer, TestUtil.GetTestFile(@"map files\foo.ocad")));
+            Assert.AreEqual(OperatingSystem.IsWindows() ? fileOfOtherDrive : Path.GetRelativePath(TestUtil.GetTestFileDirectory(), fileOfOtherDrive),
+                            Util.GetRelativeFileName(writer, fileOfOtherDrive));
 
             writer.Close();
 
@@ -83,7 +95,7 @@ namespace PurplePen.Tests
 
             Assert.AreEqual(TestUtil.GetTestFile("foo.ocad"), Util.GetRelativeFileName(writer, TestUtil.GetTestFile("foo.ocad")));
             Assert.AreEqual(TestUtil.GetTestFile(@"map files\foo.ocad"), Util.GetRelativeFileName(writer, TestUtil.GetTestFile(@"map files\foo.ocad")));
-            Assert.AreEqual(@"x:\hello there\hi\map files\foo.xml", Util.GetRelativeFileName(writer, @"x:\hello there\hi\map files\foo.xml"));
+            Assert.AreEqual(fileOfOtherDrive, Util.GetRelativeFileName(writer, fileOfOtherDrive));
 
             writer.Close();
         }
@@ -283,11 +295,12 @@ namespace PurplePen.Tests
             result = Util.FilterInvalidPathChars(@"foo&bar");
             Assert.AreEqual(@"foo&bar", result);
 
+            // Windows allows none of the characters /, \, <, | and > in a file name. The other platforms allow all of them but the slash.
             result = Util.FilterInvalidPathChars(@"foo/bar\baz");
-            Assert.AreEqual(@"foo_bar_baz", result);
+            Assert.AreEqual(OperatingSystem.IsWindows() ? @"foo_bar_baz" : @"foo_bar\baz", result);
 
             result = Util.FilterInvalidPathChars(@"foo<bar|baz>");
-            Assert.AreEqual(@"foo_bar_baz_", result);
+            Assert.AreEqual(OperatingSystem.IsWindows() ? @"foo_bar_baz_" : @"foo<bar|baz>", result);
         }
 
         [TestMethod]
