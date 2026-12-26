@@ -9,9 +9,9 @@
 # that windows-fonts.sh wrote, by default ~/windows-fonts-linux/fonts.conf. The filter selects the tests, as the option
 # --filter of dotnet test does. Without a filter, all the tests of the project run but those that the run leaves out.
 #
-# Each test of Map_Skia.Tests passes in the run. A test that fails is a fault, and the script lists it and exits with 1.
-# Some tests of Test_MapModel and of PurplePen_Tests need Windows: they compare paths of Windows or texts with CRLF line
-# endings, or name a file in another letter case. The script lists them too.
+# Each test of Map_Skia.Tests and of PurplePen_Tests passes in the run. A test that fails is a fault, and the script
+# lists it and exits with 1. Some tests of Test_MapModel need Windows: they compare paths of Windows or texts with CRLF
+# line endings, or name a file in another letter case. The script lists them too.
 #
 # The image comparisons compare with the baselines of the Windows machine, which the texts on Linux do not match
 # ("Local tests" in project-coordination@main:notpurplepen/archive/PaletteStack/Handover.md). So the run sets TEST_COLLECT_DIFFERENCES, and an image comparison does not fail:
