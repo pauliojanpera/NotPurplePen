@@ -62,6 +62,20 @@ namespace PurplePen.Tests
 
 
 
+        // Give the test the measurement system of the United States, so that an event without paper of its own prints on
+        // Letter, as in the expected values and files. Without it, the paper is that of the region of the machine.
+        protected static void UseLetterPaper()
+        {
+            Util.MetricOverrideForTesting = false;
+        }
+
+        // Give the measurement system back to the machine after the test.
+        [TestCleanup]
+        public void ResetMeasurementSystem()
+        {
+            Util.MetricOverrideForTesting = null;
+        }
+
         internal CourseDesignator Designator(int id)
         {
             return new CourseDesignator(CourseId(id));

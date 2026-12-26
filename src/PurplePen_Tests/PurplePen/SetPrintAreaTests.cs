@@ -56,6 +56,7 @@ namespace PurplePen.Tests
 
         public async Task Setup(string filename)
         {
+            UseLetterPaper();
             ui = TestUI.Create();
             controller = ui.controller;
             eventDB = controller.GetEventDB();

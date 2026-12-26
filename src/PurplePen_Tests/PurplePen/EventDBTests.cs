@@ -956,6 +956,7 @@ namespace PurplePen.Tests
         [TestMethod]
         public void MigratePrintArea()
         {
+            UseLetterPaper();
             UndoMgr undomgr = new UndoMgr(5);
             EventDB eventDB = new EventDB(undomgr);
 
