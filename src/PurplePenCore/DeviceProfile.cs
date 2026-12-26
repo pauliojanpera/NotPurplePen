@@ -105,7 +105,7 @@ namespace PurplePen
             try {
                 Content content = JsonSerializer.Deserialize<Content>(File.ReadAllText(fileName), jsonOptions);
                 return new DeviceProfile(content.Name, content.SamplesPerInchAcross, content.SamplesPerInchDown, content.Colorants.Select(entry => FindColorant(entry.Name)),
-                                         (content.Paper != null) ? new DevicePaper(content.Paper.Name, content.Paper.Spread.ToDictionary(entry => FindColorant(entry.Colorant), entry => new ColorantSpread(entry.Across, entry.Down))) : null);
+                                         (content.Paper != null) ? new DevicePaper(content.Paper.Name, content.Paper.Spread.ToDictionary(entry => FindColorant(entry.Colorant), entry => new ColorantSpread(entry.Across, entry.Down, entry.Blur, entry.GapClosing ?? default))) : null);
             }
             catch (Exception e) when (e is JsonException || e is ArgumentException || e is InvalidOperationException || e is NullReferenceException) {
                 throw new InvalidDataException(string.Format("'{0}' is not a device profile.", fileName), e);
@@ -128,7 +128,9 @@ namespace PurplePen
                 Colorants = Colorants.Select(colorant => new ColorantContent { Name = colorant.Name }).ToList(),
                 Paper = !IsMeasured ? null : new PaperContent {
                     Name = Paper.Name,
-                    Spread = Colorants.Select(colorant => new SpreadContent { Colorant = colorant.Name, Across = Paper.GetSpread(colorant).Across, Down = Paper.GetSpread(colorant).Down }).ToList()
+                    Spread = Colorants.Select(colorant => (Name: colorant.Name, Spread: Paper.GetSpread(colorant))).Select(entry => new SpreadContent {
+                        Colorant = entry.Name, Across = entry.Spread.Across, Down = entry.Spread.Down, Blur = entry.Spread.Blur, GapClosing = (entry.Spread.GapClosing != default) ? entry.Spread.GapClosing : null
+                    }).ToList()
                 }
             };
             Directory.CreateDirectory(Path.GetDirectoryName(fileName));
@@ -179,6 +181,8 @@ namespace PurplePen
             public string Colorant { get; set; }
             public float Across { get; set; }
             public float Down { get; set; }
+            public float? Blur { get; set; }                // Null for the usual blur.
+            public GapClosing? GapClosing { get; set; }     // Null when the gaps close by the spread of their edges only.
         }
     }
 }

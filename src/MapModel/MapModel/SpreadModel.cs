@@ -5,18 +5,26 @@ using System.Threading;
 
 namespace PurplePen.MapModel
 {
-    // How far a colorant spreads past the straight edges of wide ink on the paper, in micrometers: across the page at the edges that go down
-    // it, and down the page at the edges that go across it. They are distances on the paper, so they do not depend on the resolution of a device.
-    public readonly record struct ColorantSpread(float Across, float Down);
+    // How a colorant spreads on the paper of a device. All are distances on the paper, in micrometers.
+    // Across, Down: how far the straight edges of wide ink move outward, across the page at the edges that go down it, and down the page at the
+    //   edges that go across it.
+    // Blur: the standard deviation of the Gaussian with which the device blurs the ink. Null, when it is not known, is the usual blur of a laser
+    //   printer of the resolution.
+    // GapClosing: how the narrow gaps close beside that.
+    public readonly record struct ColorantSpread(float Across, float Down, float? Blur = null, GapClosing GapClosing = default);
+
+    // By how much more than the spread of its edges a narrow gap across the page closes between wide ink, in micrometers: a gap of the width w by
+    // Largest × (1 - w / WidestGap)², and one that is not narrower than WidestGap by nothing. Beside ink of one device pixel the closing is 0, and it
+    // grows with the width of the ink up to its full measure beside ink of WideInk.
+    public readonly record struct GapClosing(float Largest, float WidestGap, float WideInk);
 
     // The spread model of a colorant on the grid of a device: it calculates from the samples that the device inks which part of the paper the
     // colorant covers (CoveredPaper).
     //
     // The device exposes the ink of its samples with a blur, and the colorant covers the paper where the exposure is above a threshold. The
     // threshold moves each straight edge of wide ink outward by the spread. No place of a single dot gets the full exposure, so the dot is smaller
-    // than the spread of its edges tells, and dots near each other make each other larger. A narrow gap across the page between wide ink closes by
-    // more than the spread of its edges, the more the narrower it is, so one of 1/600 in fills. The measured lines, gaps, dots and parts of dots
-    // show the same laws for each colorant.
+    // than the spread of its edges tells, and dots near each other make each other larger. On some devices, a narrow gap across the page closes by
+    // more than the spread of its edges (GapClosing).
     //
     // The model divides a sample into cells across the page and into strips down it. A colorant covers a cell of a strip or leaves it blank. The
     // ink of the samples in a window around a sample tells which of its cells are covered. Most windows are at many places of a page, so the model
@@ -29,24 +37,22 @@ namespace PurplePen.MapModel
         // direction, so that its cells are in a word.
         private const int CellsOfPixel = 16, StripsOfPixel = 8, MostOfSample = 8;
 
-        // The blur is a Gaussian with this standard deviation, and a window reaches at least this far past its sample, both in device pixels. The ink
-        // at the border of a window is taken to go on, and the ink beside it gives about a hundredth of the full exposure at the most.
-        private const double Blur = 0.4, ReachOfBlur = 0.9;
+        // The usual blur of a laser printer, in device pixels: at the half of its peak, the spot of the laser is about as wide as a device pixel. A
+        // blur that is less than LeastBlur changes hardly a cell.
+        private const double UsualBlur = 0.4, LeastBlur = 0.05;
 
-        // The largest spread that the threshold gives, in device pixels.
-        private const double LargestSpreadOfThreshold = 0.8;
+        // A window reaches at least this far past its sample, and at least a device pixel, and the threshold gives a spread up to this large, in standard
+        // deviations of the blur. The ink at the border of a window is taken to go on, and the ink beside it gives a few hundredths of the full exposure
+        // at the most.
+        private const double ReachOfBlur = 1.65, LargestSpreadOfThreshold = 2;
 
-        // The law of the narrow gaps, in micrometers: a gap of the width w closes by LargestClosing × (1 - w / ClosingGap)² beside the spread of
-        // its edges, and one that is wider than ClosingGap by the spread only. Beside ink of one device pixel the closing is 0, and it grows
-        // with the width of the ink up to its full measure beside ink that is this many device pixels wider.
-        private const double ClosingGap = 254, LargestClosing = 54;
-        private const int PixelsOfWideInk = 9;
-
+        private readonly double blur;               // In device pixels.
         private readonly double widerAcross;        // How much wider than its samples the ink is at each edge, in device pixels.
         private readonly double threshold;
         private readonly int samplesOfWindow, rowsOfWindow;
         private readonly int cellsOfEdge;           // The cells that a straight edge down the page moves.
         private readonly int[] closings;            // For each number of samples in a gap, the cells by which it closes beside the spread of its edges.
+        private readonly int samplesOfFullClosing;  // How much wider than a device pixel the ink beside such a gap is.
         private readonly ulong everyStrip;          // The first cell of each strip of a sample.
 
         // For each cell across of a sample, the parts of the blur on the right side of the edges at the borders of the samples of a window, for the
@@ -67,8 +73,9 @@ namespace PurplePen.MapModel
         // samplesPerInchAcross, samplesPerInchDown: the samples of the device to an inch.
         public SpreadModel(ColorantSpread spread, int samplesPerInchAcross, int samplesPerInchDown)
         {
-            if (!(spread.Across >= 0 && spread.Down >= 0) || float.IsInfinity(spread.Across) || float.IsInfinity(spread.Down))
-                throw new ArgumentOutOfRangeException(nameof(spread), spread, "The spread is a distance.");
+            GapClosing gapClosing = spread.GapClosing;
+            if (!new[] { spread.Across, spread.Down, spread.Blur ?? 0, gapClosing.Largest, gapClosing.WidestGap, gapClosing.WideInk }.All(distance => distance >= 0 && !float.IsInfinity(distance)))
+                throw new ArgumentOutOfRangeException(nameof(spread), spread, "The spread is made of distances.");
             if (samplesPerInchAcross <= 0 || samplesPerInchDown <= 0)
                 throw new ArgumentException("The grid of a device has samples across and down.");
 
@@ -81,16 +88,17 @@ namespace PurplePen.MapModel
 
             // The threshold gives the edges the smaller of the two spreads, and the ink is wider or higher by the rest of the larger one.
             double pixel = MicrometersPerInch / pixelsPerInch, across = spread.Across / pixel, down = spread.Down / pixel;
-            double spreadOfThreshold = Math.Min(Math.Min(across, down), LargestSpreadOfThreshold);
-            threshold = IntegrateGaussian(-spreadOfThreshold / Blur);
+            blur = Math.Max(LeastBlur, spread.Blur / pixel ?? UsualBlur);
+            double spreadOfThreshold = Math.Min(Math.Min(across, down), LargestSpreadOfThreshold * blur);
+            threshold = IntegrateGaussian(-spreadOfThreshold / blur);
             widerAcross = across - spreadOfThreshold;
             double higherDown = down - spreadOfThreshold;
 
             // The ink of a window is in a word. A window that would be larger gets smaller in the direction in which it then still has the larger part of
             // its reach.
-            double reachAcross = (ReachOfBlur + widerAcross) * SamplesOfPixel, reachDown = (ReachOfBlur + higherDown) * RowsOfPixel;
-            SamplesAround = (int)Math.Ceiling(reachAcross);
-            RowsAround = (int)Math.Ceiling(reachDown);
+            double reachAcross = (ReachOfBlur * blur + widerAcross) * SamplesOfPixel, reachDown = (ReachOfBlur * blur + higherDown) * RowsOfPixel;
+            SamplesAround = Math.Max(SamplesOfPixel, (int)Math.Ceiling(reachAcross));
+            RowsAround = Math.Max(RowsOfPixel, (int)Math.Ceiling(reachDown));
             while ((2 * SamplesAround + 1) * (2 * RowsAround + 1) > 64) {
                 if ((SamplesAround - 1) / reachAcross >= (RowsAround - 1) / reachDown)
                     --SamplesAround;
@@ -105,7 +113,7 @@ namespace PurplePen.MapModel
             double[] placesOfStrips = Enumerable.Range(0, StripsOfRow).Select(strip => (RowsAround + (strip + 0.5) / StripsOfRow) / RowsOfPixel).ToArray();
             double[][] FindParts(double[] places, int count, Func<double, int, double> findPart) => Array.ConvertAll(places, place => Enumerable.Range(0, count).Select(i => findPart(place, i)).ToArray());
             double PassEdge(double place, int border, int borders, int ofBorder, double moved) =>
-                (border == 0) ? 1 : (border == borders) ? 0 : IntegrateGaussian((place - (double)border / ofBorder - moved) / Blur);
+                (border == 0) ? 1 : (border == borders) ? 0 : IntegrateGaussian((place - (double)border / ofBorder - moved) / blur);
             fromLeftEdge = FindParts(placesOfCells, samplesOfWindow + 1, (place, border) => PassEdge(place, border, samplesOfWindow, SamplesOfPixel, -widerAcross));
             fromRightEdge = FindParts(placesOfCells, samplesOfWindow + 1, (place, border) => PassEdge(place, border, samplesOfWindow, SamplesOfPixel, widerAcross));
             inRow = FindParts(placesOfStrips, rowsOfWindow, (place, row) => PassEdge(place, row, rowsOfWindow, RowsOfPixel, 0) - PassEdge(place, row + 1, rowsOfWindow, RowsOfPixel, 0));
@@ -114,9 +122,10 @@ namespace PurplePen.MapModel
 
             int cellsOfPixel = CellsOfSample * SamplesOfPixel;
             cellsOfEdge = (int)Math.Ceiling(across * cellsOfPixel - 0.5);
-            closings = new int[(int)Math.Ceiling(ClosingGap / pixel * SamplesOfPixel)];
+            closings = new int[(gapClosing.Largest > 0) ? (int)Math.Ceiling(gapClosing.WidestGap / pixel * SamplesOfPixel) : 0];
             for (int gap = 1; gap < closings.Length; ++gap)
-                closings[gap] = (int)Math.Round(LargestClosing * Math.Pow(1 - gap * pixel / SamplesOfPixel / ClosingGap, 2) / pixel * cellsOfPixel);
+                closings[gap] = (int)Math.Round(gapClosing.Largest * Math.Pow(1 - gap * pixel / SamplesOfPixel / gapClosing.WidestGap, 2) / pixel * cellsOfPixel);
+            samplesOfFullClosing = Math.Max(1, (int)Math.Round((gapClosing.WideInk / pixel - 1) * SamplesOfPixel));
         }
 
         // The cells across of a sample, and the strips down.
@@ -126,7 +135,7 @@ namespace PurplePen.MapModel
         // The samples beside a place, and the rows above and below it, that tell whether the place is covered.
         public int ReachAcross
         {
-            get { return Math.Max(SamplesAround, closings.Length + (1 + PixelsOfWideInk) * SamplesOfPixel); }
+            get { return (closings.Length > 0) ? Math.Max(SamplesAround, closings.Length + SamplesOfPixel + samplesOfFullClosing) : SamplesAround; }
         }
 
         public int ReachDown
@@ -187,7 +196,8 @@ namespace PurplePen.MapModel
                     }
                 }
             }
-            CloseGaps(rows, covered);
+            if (closings.Length > 0)
+                CloseGaps(rows, covered);
         }
 
         // Find the cells that the colorant covers in the sample in the middle of a window.
@@ -252,12 +262,11 @@ namespace PurplePen.MapModel
             if (row == null)
                 return;
 
-            int wideInk = PixelsOfWideInk * SamplesOfPixel;
             for (int startOfInk = row.FindInk(0), end = row.FindBlank(startOfInk), next = row.FindInk(end); next < covered.Length; end = row.FindBlank(next), next = row.FindInk(end)) {
                 bool isFilled = false;
                 if (next - end < closings.Length && end - startOfInk > SamplesOfPixel && IsBlankInTheMiddle(above, end, next) && IsBlankInTheMiddle(below, end, next)) {
                     int narrowerInk = Math.Min(end - startOfInk, row.FindBlank(next) - next);
-                    int closing = closings[next - end] * Math.Clamp(narrowerInk - SamplesOfPixel, 0, wideInk) / wideInk;
+                    int closing = closings[next - end] * Math.Clamp(narrowerInk - SamplesOfPixel, 0, samplesOfFullClosing) / samplesOfFullClosing;
                     isFilled = (next - end) * CellsOfSample <= 2 * cellsOfEdge + closing;
                     if (isFilled) {
                         Cover(covered, end * CellsOfSample, next * CellsOfSample);

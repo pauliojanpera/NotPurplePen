@@ -42,7 +42,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void FileGivesTheDeviceProfileThatWasWritten()
         {
-            DevicePaper paper = new DevicePaper("Paperi \"A\"", new Dictionary<Colorant, ColorantSpread> { { Colorant.Cyan, new ColorantSpread(12.5F, 0) }, { Colorant.Black, new ColorantSpread(0, 100) } });
+            DevicePaper paper = new DevicePaper("Paperi \"A\"", new Dictionary<Colorant, ColorantSpread> { { Colorant.Cyan, new ColorantSpread(12.5F, 0, 21.5F, new GapClosing(30, 300, 400)) }, { Colorant.Black, new ColorantSpread(0, 100) } });
             DeviceProfile profile = new DeviceProfile("Kirjuri \"4\" × 1", 2400, 600, new[] { Colorant.Black, Colorant.Cyan }, paper);
             string fileName = Path.Combine(settings.Folder, "new folder", "profile.json");
             profile.Write(fileName);
@@ -53,7 +53,8 @@ namespace PurplePenViewModels.Tests
             Assert.That(read.Name, Is.EqualTo("Kirjuri \"4\" × 1"));
             Assert.That((read.SamplesPerInchAcross, read.SamplesPerInchDown), Is.EqualTo((2400, 600)));
             Assert.That(read.Colorants, Is.EqualTo(new[] { Colorant.Cyan, Colorant.Black }), "in the order of the process colorants");
-            Assert.That((read.IsMeasured, read.Paper.Name, read.Paper.GetSpread(Colorant.Cyan)), Is.EqualTo((true, "Paperi \"A\"", new ColorantSpread(12.5F, 0))));
+            Assert.That((read.IsMeasured, read.Paper.Name, read.Paper.GetSpread(Colorant.Cyan)), Is.EqualTo((true, "Paperi \"A\"", new ColorantSpread(12.5F, 0, 21.5F, new GapClosing(30, 300, 400)))));
+            Assert.That(read.Paper.GetSpread(Colorant.Black), Is.EqualTo(new ColorantSpread(0, 100)), "the usual blur, and no closing of the gaps");
         }
 
         /// <summary>
@@ -83,10 +84,10 @@ namespace PurplePenViewModels.Tests
                 "  \"samplesPerInchAcross\": 600,\n" +
                 "  \"samplesPerInchDown\": 1200,\n" +
                 "  \"colorants\": [ { \"name\": \"Black\", \"transferCurve\": [ 0, 1 ] } ],\n" +
-                "  \"paper\": { \"name\": \"Paper\", \"spread\": [ { \"colorant\": \"Black\", \"across\": 6.5, \"down\": 10 } ], \"whiteness\": 168 },\n" +
+                "  \"paper\": { \"name\": \"Paper\", \"spread\": [ { \"colorant\": \"Black\", \"across\": 6.5, \"down\": 10, \"blur\": 17, \"gapClosing\": { \"largest\": 54, \"widestGap\": 254, \"wideInk\": 423 } } ], \"whiteness\": 168 },\n" +
                 "  \"margins\": 4.2\n" +
                 "}\n");
-            DevicePaper paper = new DevicePaper("Paper", new Dictionary<Colorant, ColorantSpread> { { Colorant.Black, new ColorantSpread(6.5F, 10) } });
+            DevicePaper paper = new DevicePaper("Paper", new Dictionary<Colorant, ColorantSpread> { { Colorant.Black, new ColorantSpread(6.5F, 10, 17, new GapClosing(54, 254, 423)) } });
             Assert.That(DeviceProfile.Read(fileName), Is.EqualTo(new DeviceProfile("Device", 600, 1200, new[] { Colorant.Black }, paper)));
         }
 
@@ -102,6 +103,8 @@ namespace PurplePenViewModels.Tests
         [TestCase("{ \"name\": \"Device\", \"samplesPerInchAcross\": 600, \"samplesPerInchDown\": 600, \"colorants\": [ { \"name\": \"Purple\" } ] }", TestName = "InvalidFile(unknown colorant)")]
         [TestCase("{ \"name\": \"Device\", \"samplesPerInchAcross\": 1200, \"samplesPerInchDown\": 700, \"colorants\": [ { \"name\": \"Black\" } ] }", TestName = "InvalidFile(resolutions)")]
         [TestCase("{ \"name\": \"Device\", \"samplesPerInchAcross\": 600, \"samplesPerInchDown\": 600, \"colorants\": [ { \"name\": \"Black\" } ], \"paper\": { \"spread\": [] } }", TestName = "InvalidFile(paper without a name)")]
+        [TestCase("{ \"name\": \"Device\", \"samplesPerInchAcross\": 600, \"samplesPerInchDown\": 600, \"colorants\": [ { \"name\": \"Black\" } ], \"paper\": { \"name\": \"Paper\", \"spread\": [ { \"colorant\": \"Black\", \"across\": 5, \"down\": 5, \"blur\": -1 } ] } }", TestName = "InvalidFile(blur)")]
+        [TestCase("{ \"name\": \"Device\", \"samplesPerInchAcross\": 600, \"samplesPerInchDown\": 600, \"colorants\": [ { \"name\": \"Black\" } ], \"paper\": { \"name\": \"Paper\", \"spread\": [ { \"colorant\": \"Black\", \"across\": 5, \"down\": 5, \"gapClosing\": { \"largest\": 54, \"widestGap\": 5000, \"wideInk\": 423 } } ] } }", TestName = "InvalidFile(gap)")]
         [TestCase("{ \"name\": \"Device\", \"samplesPerInchAcross\": 600, \"samplesPerInchDown\": 600, \"colorants\": [ { \"name\": \"Black\" } ], \"paper\": { \"name\": \"Paper\", \"spread\": [ { \"colorant\": \"Black\", \"across\": -1, \"down\": 10 } ] } }", TestName = "InvalidFile(spread)")]
         public void InvalidFile(string content)
         {
@@ -149,7 +152,8 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>
         /// The application has a generic laser printer, whose name and paper are in the language of the user interface, and the printer that is
-        /// measured. The first is the default device, and has for now the spread of the second.
+        /// measured. The first is the default device. Each has numbers of its own: the generic one the usual blur, and the same edges for each
+        /// colorant, and only the measured one a closing of the gaps.
         /// </summary>
         [Test]
         public void ApplicationHasAGenericPrinterAndTheMeasuredOne()
@@ -157,7 +161,8 @@ namespace PurplePenViewModels.Tests
             Assert.That((DeviceProfile.Default.SamplesPerInchAcross, DeviceProfile.Default.SamplesPerInchDown, DeviceProfile.Default.IsMeasured), Is.EqualTo((600, 600, false)));
             Assert.That((DeviceProfile.BrotherMfcL9550Cdw.SamplesPerInchAcross, DeviceProfile.BrotherMfcL9550Cdw.SamplesPerInchDown, DeviceProfile.BrotherMfcL9550Cdw.IsMeasured), Is.EqualTo((1200, 600, true)));
             Assert.That((DeviceProfile.BrotherMfcL9550Cdw.Name, DeviceProfile.BrotherMfcL9550Cdw.Paper.Name), Is.EqualTo(("Brother MFC-L9550CDW", "MultiCopy 100 g/m²")));
-            Assert.That(Colorant.ProcessColorants.Select(DeviceProfile.Default.Paper.GetSpread), Is.EqualTo(Colorant.ProcessColorants.Select(DeviceProfile.BrotherMfcL9550Cdw.Paper.GetSpread)));
+            Assert.That(Colorant.ProcessColorants.Select(DeviceProfile.Default.Paper.GetSpread), Is.All.EqualTo(new ColorantSpread(10, 10)));
+            Assert.That(Colorant.ProcessColorants.Select(DeviceProfile.BrotherMfcL9550Cdw.Paper.GetSpread).Select(spread => (spread.Blur, spread.GapClosing)), Is.All.EqualTo((17F, new GapClosing(54, 254, 423))));
 
             CultureInfo language = CultureInfo.CurrentUICulture;
             try {

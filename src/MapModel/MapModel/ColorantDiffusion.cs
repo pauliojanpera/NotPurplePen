@@ -14,8 +14,8 @@ namespace PurplePen.MapModel
     // row above it, and makes a dot where about half of the paper that the dot would newly cover is asked for and not covered yet. What is asked
     // for less what the dots cover is the error. Along the row, half of it goes on past each device pixel, and the rest goes to the next row. The
     // error goes only to samples of the method, so a thin line gets all its colorant. The half varies a little from sample to sample, as if by
-    // chance, so that the dots of a flat tone do not settle into columns. The smallest dot is as wide as a device pixel. The full tone is solid, and
-    // the colorant spreads over its edges.
+    // chance, so that the dots of a flat tone do not settle into columns. The smallest dot is as wide as a device pixel, or wider on a device that
+    // hardly prints such a dot alone. The full tone is solid, and the colorant spreads over its edges.
     //
     // A page is reduced in blocks, each on its own, so that a part of a page has the dots of the whole page. A block knows the ink of the blocks
     // beside it at their borders. The first row of a block depends on the samples of that row alone, and in a tone that goes on over the border
@@ -69,7 +69,7 @@ namespace PurplePen.MapModel
         {
             this.model = model;
             this.phase = (uint)(phase * uint.MaxValue);
-            samplesOfDot = Math.Min(model.SamplesOfPixel, LargestDot);
+            samplesOfDot = FindSamplesOfDot();
             samplesOfSeam = Math.Min(PixelsOfSeam * samplesOfDot, 33 - samplesOfDot);
             samplesBesideSeam = PixelsBesideSeam * samplesOfDot;
             areas = new NewlyCoveredAreas(model, 2 * samplesOfDot);
@@ -127,21 +127,44 @@ namespace PurplePen.MapModel
         // Make a flat tone far from any border.
         private FlatTone MakeFlatTone(int target)
         {
-            const int pixels = 64, height = 224, firstRow = 24, endRow = 220;
-            Size size = new Size(pixels * samplesOfDot, height);
-            int[] targets = new int[size.Width * height];
+            const int height = 232, firstRow = 24, endRow = 220;
+            int width = 64 * samplesOfDot;
+            int[] targets = new int[width * height];
             byte[] dots = new byte[targets.Length];
             Array.Fill(targets, target);
             List<double> errors = new List<double>();
-            new Block(this, targets, size, new Point(), dots, any => new FlatTone(0, 0, 0, null)).Reduce((row, errorsOfRow) => {
+            new Block(this, targets, new Size(width, height), new Point(), dots, any => new FlatTone(0, 0, 0, null)).Reduce((row, errorsOfRow) => {
                 if (row >= firstRow && row < endRow)
                     errors.AddRange(errorsOfRow.Select(error => (double)error));
             });
+            InkOfRow[] rows = Enumerable.Range(0, height).Select(row => {
+                InkOfRow ink = new InkOfRow(width);
+                for (int x = 0; x < width; ++x) {
+                    if (dots[row * width + x] != 0)
+                        ink.Add(x, 1);
+                }
+                return ink;
+            }).ToArray();
 
             // The rows cover together what they are asked for.
-            long coveredAlone = Enumerable.Range(firstRow, endRow - firstRow).Sum(row => CountCellsCoveredAlone(dots.AsSpan(row * size.Width, size.Width)));
-            double overlap = 1 - (double)target / PartsOfCell * size.Width * (endRow - firstRow) / coveredAlone;
-            ulong[] seam = Enumerable.Range(firstRow, endRow - firstRow).Select(row => FindSeam(dots.AsSpan(row * size.Width, size.Width))).ToArray();
+            double askedOfColumn = (double)target / PartsOfCell * (endRow - firstRow);
+            double overlap = 1 - askedOfColumn * width / rows[firstRow..endRow].Sum(row => CountCellsCoveredAlone(row, width));
+
+            // The seam comes from the place where the columns of the tone cover the paper the most evenly: where what they cover beyond the tone
+            // together, up to each of them, stays the nearest to 0.
+            double[] beyondTone = Enumerable.Repeat(-askedOfColumn, width).ToArray();
+            ulong[] covered = new ulong[width];
+            for (int row = firstRow; row < endRow; ++row) {
+                model.Cover(rows.AsSpan(row - model.RowsAround, 2 * model.RowsAround + 1), covered);
+                for (int x = 0; x < width; ++x)
+                    beyondTone[x] += BitOperations.PopCount(covered[x]);
+            }
+            int border = Enumerable.Range(samplesBesideSeam, width - 2 * samplesBesideSeam).MinBy(place => {
+                double sum = 0;
+                double[] sums = beyondTone[(place - samplesOfSeam)..(place + samplesOfSeam)].Select(beyond => sum += beyond).Append(0).ToArray();
+                return sums.Max() - sums.Min();
+            });
+            ulong[] seam = Array.ConvertAll(rows[firstRow..endRow], row => FindSeam(row, border));
 
             // Errors between two bounds, each as often as the others, have this distance from their mean to the bounds.
             double mean = errors.Average(), largestDifference = Math.Sqrt(3 * errors.Average(error => (error - mean) * (error - mean)));
@@ -161,16 +184,22 @@ namespace PurplePen.MapModel
             return (int)((hash - 0x80000000L) * largest >> 31);
         }
 
-        // Count the cells that the ink of a row covers without other rows.
-        private long CountCellsCoveredAlone(ReadOnlySpan<byte> dotsOfRow)
+        // Find the samples of the smallest dot: those of a device pixel, or as many as cover alone at least half of the paper that they are on.
+        private int FindSamplesOfDot()
         {
-            InkOfRow ink = new InkOfRow(dotsOfRow.Length);
-            for (int x = 0; x < dotsOfRow.Length; ++x) {
-                if (dotsOfRow[x] != 0)
-                    ink.Add(x, 1);
-            }
+            int least = Math.Min(model.SamplesOfPixel, LargestDot);
+            return Enumerable.Range(least, LargestDot - least).FirstOrDefault(samples => {
+                InkOfRow dot = new InkOfRow(samples + 2 * model.SamplesAround);
+                dot.Add(model.SamplesAround, samples);
+                return 2 * CountCellsCoveredAlone(dot, samples + 2 * model.SamplesAround) >= samples * model.CellsOfSample * model.StripsOfRow;
+            }, LargestDot);
+        }
 
-            ulong[] covered = new ulong[dotsOfRow.Length];
+        // Count the cells that the ink of a row covers without other rows.
+        // width: the samples of the row.
+        private long CountCellsCoveredAlone(InkOfRow ink, int width)
+        {
+            ulong[] covered = new ulong[width];
             long count = 0;
             for (int place = 0; place <= 2 * model.RowsAround; ++place) {
                 InkOfRow[] rows = new InkOfRow[2 * model.RowsAround + 1];
@@ -181,14 +210,13 @@ namespace PurplePen.MapModel
             return count;
         }
 
-        // Find the ink in the middle of a row, as the ink of a seam. The ink that reaches out of the seam goes on by a sample less than a dot at the
+        // Find the ink of a row of a flat tone as that of a seam. The ink that reaches out of the seam goes on by a sample less than a dot at the
         // most, so the seam has whole dots only.
-        private ulong FindSeam(ReadOnlySpan<byte> dotsOfRow)
+        // border: the first sample to the right of the border in the seam.
+        private ulong FindSeam(InkOfRow ink, int border)
         {
-            ulong seam = 0;
-            int besides = samplesOfDot - 1, first = dotsOfRow.Length / 2 - samplesOfSeam - besides, samples = 2 * (samplesOfSeam + besides);
-            for (int i = 0; i < samples; ++i)
-                seam |= (ulong)dotsOfRow[first + i] << i;
+            int besides = samplesOfDot - 1, samples = 2 * (samplesOfSeam + besides);
+            ulong seam = ink.Get(border - samplesOfSeam - besides, samples);
             for (int i = besides - 1; i >= 0; --i) {
                 seam &= ~(1UL << i) | seam >> 1;
                 seam &= ~(1UL << (samples - 1 - i)) | seam << 1;
@@ -303,13 +331,15 @@ namespace PurplePen.MapModel
                 row.EndOfFree = (row.RightSeam != null) ? right - diffusion.samplesOfSeam : right;
             }
 
-            // Find the seam of a row at a border, or null when the tone does not go on beside the border.
+            // Find the seam of a row at a border, or null when the tone does not go on beside the border or the block is narrow.
             // border: the first sample to the right of the border.
             // nearest: the first of the samples whose tone is that of the seam.
             private ulong? FindSeam(Row row, int number, int border, int nearest)
             {
+                if (size.Width < 2 * diffusion.samplesBesideSeam)
+                    return null;
                 int target = row.Targets[nearest];
-                if (target == 0 || size.Width < 2 * diffusion.samplesBesideSeam || row.Targets.AsSpan(nearest, diffusion.samplesBesideSeam).IndexOfAnyExcept(target) >= 0)
+                if (target == 0 || row.Targets.AsSpan(nearest, diffusion.samplesBesideSeam).IndexOfAnyExcept(target) >= 0)
                     return null;
                 ulong[] seam = getFlatTone(target).Seam;
                 return seam?[(uint)(place.Y + number + 7 * (place.X + border - left) + (int)(diffusion.phase >> 20)) % (uint)seam.Length];

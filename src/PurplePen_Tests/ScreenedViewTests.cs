@@ -68,7 +68,7 @@ namespace PurplePen.Tests
                     new[] { Colorant.Magenta, Colorant.Black }.ToDictionary(colorant => colorant, colorant => (DepthReductionMethod)ModelBasedErrorDiffusion.Instance));
             CreateTiffTests.ReadTiff tiff = ExportTiffOfPage();
             foreach (Colorant colorant in Colorant.ProcessColorants)
-                AssertViewShowsTheBits(tiff, new DeviceProfile("Device", 1200, 600, new[] { colorant }), colorant);
+                AssertViewShowsTheBits(tiff, new DeviceProfile("Device", 1200, 600, new[] { colorant }, DeviceProfile.BrotherMfcL9550Cdw.Paper), colorant);
             AssertViewShowsTheBits(tiff, DeviceProfile.BrotherMfcL9550Cdw, Colorant.ProcessColorants.ToArray());
         }
 

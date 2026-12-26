@@ -12,17 +12,21 @@ namespace PurplePen.MapModel.Tests
     [TestFixture]
     public class SpreadModelTests
     {
-        private const double Blur = 0.4;       // In device pixels.
+        private const double UsualBlur = 0.4;       // In device pixels.
+
+        // The closing of the gaps of a measured printer, and another law.
+        private static readonly GapClosing measuredClosing = new GapClosing(54, 254, 423), otherClosing = new GapClosing(25, 400, 200);
 
         private static readonly (int Across, int Down)[] grids = { (600, 600), (1200, 600), (2400, 600), (1200, 1200), (600, 1200) };
 
-        // Each edge of wide ink moves by the spread, across the page and down it, to the nearest cell or strip.
+        // Each edge of wide ink moves by the spread, across the page and down it, to the nearest cell or strip, however much the device blurs it.
         [Test]
-        public void EdgesOfWideInkMoveByTheSpread()
+        public void EdgesOfWideInkMoveByTheSpread([Values(null, 0F, 5F, 12F)] float? blur)
         {
             foreach ((int across, int down) in grids) {
                 int side = across / 60, sideDown = down / 60;       // 1/60 in
-                foreach (ColorantSpread spread in new[] { new ColorantSpread(0, 0), new ColorantSpread(5, 12), new ColorantSpread(12, 5), new ColorantSpread(40, 7), new ColorantSpread(7, 40), new ColorantSpread(50, 50) }) {
+                foreach ((float edgeAcross, float edgeDown) in new[] { (0F, 0F), (5F, 12F), (12F, 5F), (40F, 7F), (7F, 40F), (50F, 50F) }) {
+                    ColorantSpread spread = new ColorantSpread(edgeAcross, edgeDown, blur);
                     Paper paper = new Paper(spread, across, down, 3 * side, 3 * sideDown, (x, y) => x >= side && x < 2 * side && y >= sideDown && y < 2 * sideDown);
                     string name = $"{across} x {down}, {spread}";
                     (double left, double right) = paper.FindRunsAcross(3 * sideDown / 2 * paper.Model.StripsOfRow).Single();
@@ -35,19 +39,21 @@ namespace PurplePen.MapModel.Tests
             }
         }
 
-        // A narrow gap between wide ink closes by more than the spread of its edges, the more the narrower it is, and from both of its sides alike. The
-        // law is that of the distances on the paper, so it does not depend on the resolution. A gap of 1/600 in fills.
+        // On a device whose narrow gaps close by more than the spread of their edges, a gap between wide ink does it the more the narrower it is, and from
+        // both of its sides alike. The law is that of the distances on the paper, so it does not depend on the resolution. With the law of the measured
+        // printer, a gap of 1/600 in fills. On another device, the gaps close by the spread only.
         [Test]
-        public void NarrowGapsBetweenWideInkCloseMore()
+        public void NarrowGapsBetweenWideInkCloseByTheirLaw()
         {
+            foreach (GapClosing law in new[] { measuredClosing, otherClosing, default })
             foreach (int samplesPerInch in new[] { 600, 1200, 2400 }) {
                 int side = samplesPerInch / 60;
-                for (int gap = 1; gap < side; ++gap) {
-                    Paper paper = new Paper(new ColorantSpread(8, 8), samplesPerInch, 600, 2 * side + gap, 5, (x, y) => x < side || x >= side + gap);
-                    double width = gap * 25400.0 / samplesPerInch, open = width - 54 * Math.Pow(Math.Max(0, 1 - width / 254), 2);
-                    string name = $"{samplesPerInch} samples to an inch, a gap of {gap}";
+                for (int gap = 1; gap < 2 * side; ++gap) {
+                    Paper paper = new Paper(new ColorantSpread(8, 8, null, law), samplesPerInch, 600, 2 * side + gap, 5, (x, y) => x < side || x >= side + gap);
+                    double width = gap * 25400.0 / samplesPerInch, open = width - ((width < law.WidestGap) ? law.Largest * Math.Pow(1 - width / law.WidestGap, 2) : 0);
+                    string name = $"{law}, {samplesPerInch} samples to an inch, a gap of {gap}";
                     List<(double From, double To)> covered = paper.FindRunsAcross(2 * paper.Model.StripsOfRow).ToList();
-                    if (gap <= samplesPerInch / 600)
+                    if (law == measuredClosing && gap <= samplesPerInch / 600)
                         Assert.AreEqual(1, covered.Count, name);
                     else if (open > 1.25 * 25400 / 600) {
                         // The blur of one side does not reach the edge of the other.
@@ -59,12 +65,13 @@ namespace PurplePen.MapModel.Tests
             }
         }
 
-        // Beside a line of one device pixel, a gap does not close by more than the spread. It closes more beside wider ink, up to ink of ten device pixels.
+        // Beside a line of one device pixel, a gap does not close by more than the spread. It closes more beside wider ink, up to ink of the width that the
+        // law tells, which is that of ten device pixels here.
         [Test]
         public void GapsCloseMoreBesideWiderInk()
         {
             double[] open = Enumerable.Range(1, 14).Select(pixels => {
-                Paper paper = new Paper(new ColorantSpread(8, 8), 1200, 600, 4 * pixels + 4, 5, (x, y) => x < 2 * pixels || x >= 2 * pixels + 4);
+                Paper paper = new Paper(new ColorantSpread(8, 8, null, measuredClosing), 1200, 600, 4 * pixels + 4, 5, (x, y) => x < 2 * pixels || x >= 2 * pixels + 4);
                 (double From, double To)[] covered = paper.FindRunsAcross(2 * paper.Model.StripsOfRow).ToArray();
                 return covered[1].From - covered[0].To;
             }).ToArray();
@@ -95,6 +102,20 @@ namespace PurplePen.MapModel.Tests
             }
         }
 
+        // The lines of 1 to 4 device pixels of another printer than the measured one, of 600 samples to an inch (US patent 8,773,718, column 9), have widths
+        // of 0.55, 2.4, 3.65 and 4.6 device pixels. The model gives them with a blur of its own: such a printer makes the thinnest line narrower than its
+        // samples, and the wider ones wider.
+        [Test]
+        public void LinesOfAnotherPrinterFollowTheSameLaws()
+        {
+            double[] measured = { 0.55, 2.4, 3.65, 4.6 };
+            for (int pixels = 1; pixels <= measured.Length; ++pixels) {
+                Paper paper = new Paper(new ColorantSpread(13, 13, 42), 600, 600, 20, 9, (x, y) => x >= 8 && x < 8 + pixels);
+                (double from, double to) = paper.FindRunsAcross(4 * paper.Model.StripsOfRow).Single();
+                Assert.AreEqual(measured[pixels - 1], (to - from) * 600 / 25400, 0.2, $"a line of {pixels}");
+            }
+        }
+
         // Rows of any ink cover the cells whose exposure is above the threshold, by a calculation in floating point: the ink, as much wider and higher at its
         // edges as the larger spread is larger than the smaller one, is blurred by a Gaussian. Beside that, they cover the parts of the narrow gaps
         // between wide ink by which these close.
@@ -106,8 +127,9 @@ namespace PurplePen.MapModel.Tests
             for (int round = 0; round < 40; ++round) {
                 (int across, int down) = grids[round % grids.Length];
                 int pixelsPerInch = Math.Min(across, down), samplesOfPixel = across / pixelsPerInch, rowsOfPixel = down / pixelsPerInch, width = 24 * samplesOfPixel, height = 6 * rowsOfPixel;
-                ColorantSpread spread = new ColorantSpread(random.Next(0, 30), random.Next(0, 30));
-                double pixel = 25400.0 / pixelsPerInch, share = random.NextDouble();
+                double pixel = 25400.0 / pixelsPerInch, share = random.NextDouble(), blur = (round % 3 == 0) ? UsualBlur : 0.2 + 0.3 * random.NextDouble();
+                GapClosing law = (round % 4 == 0) ? default : (round % 4 == 1) ? otherClosing : measuredClosing;
+                ColorantSpread spread = new ColorantSpread(random.Next(0, 30), random.Next(0, 30), (round % 3 == 0) ? null : (float)(blur * pixel), law);
                 bool[,] ink = new bool[height, width];
                 for (int y = 0; y < height; ++y) {
                     for (int x = 0; x < width; ++x)
@@ -116,11 +138,12 @@ namespace PurplePen.MapModel.Tests
 
                 // Places and distances are in device pixels.
                 double smaller = Math.Min(spread.Across, spread.Down) / pixel, widerAcross = spread.Across / pixel - smaller, higherDown = spread.Down / pixel - smaller;
-                double threshold = Integrate(-smaller / Blur), size = 1.0 / rowsOfPixel;
-                double Expose(double place, double from, double to) => Integrate((place - from) / Blur) - Integrate((place - to) / Blur);
+                double threshold = Integrate(-smaller / blur), size = 1.0 / rowsOfPixel, wideInk = Math.Max(1.001, law.WideInk / pixel);
+                double Expose(double place, double from, double to) => Integrate((place - from) / blur) - Integrate((place - to) / blur);
                 Paper paper = new Paper(spread, across, down, width, height, (x, y) => ink[y, x]);
                 double cellSize = 1.0 / samplesOfPixel / paper.Model.CellsOfSample;
-                List<(double From, double To)>[] runsOfRows = Enumerable.Range(0, height).Select(FindRuns).ToArray(), closedOfRows = Enumerable.Range(0, height).Select(FindClosed).ToArray();
+                List<(double From, double To)>[] runsOfRows = Enumerable.Range(0, height).Select(FindRuns).ToArray();
+                List<(double From, double To, bool IsSure)>[] closedOfRows = Enumerable.Range(0, height).Select(FindClosed).ToArray();
                 for (int cell = 0; cell < width * paper.Model.CellsOfSample; ++cell) {
                     double x = (cell + 0.5) * cellSize;
                     double[] exposuresOfRows = Array.ConvertAll(runsOfRows, runs => runs.Sum(run => Expose(x, run.From - widerAcross, run.To + widerAcross)));
@@ -131,8 +154,8 @@ namespace PurplePen.MapModel.Tests
                             exposure += below * Expose(y, border * size, (border + 1) * size);
                             exposure += (below > above) ? (below - above) * Expose(y, border * size - higherDown, border * size) : (above - below) * Expose(y, border * size, border * size + higherDown);
                         }
-                        List<(double From, double To)> closed = closedOfRows[strip / paper.Model.StripsOfRow];
-                        bool isClosed = closed.Any(part => x > part.From - 2 * cellSize && x < part.To + 2 * cellSize), isSurelyClosed = closed.Any(part => x > part.From + 2 * cellSize && x < part.To - 2 * cellSize);
+                        List<(double From, double To, bool IsSure)> closed = closedOfRows[strip / paper.Model.StripsOfRow];
+                        bool isClosed = closed.Any(part => x > part.From - 2 * cellSize && x < part.To + 2 * cellSize), isSurelyClosed = closed.Any(part => part.IsSure && x > part.From + 2 * cellSize && x < part.To - 2 * cellSize);
                         ++compared;
                         if (isClosed != isSurelyClosed || !isClosed && Math.Abs(exposure - threshold) < 0.04)
                             ++near;
@@ -155,10 +178,11 @@ namespace PurplePen.MapModel.Tests
                 }
 
                 // The parts of the narrow gaps of a row that their closing covers, with the spread of the edges. A gap closes the less, the narrower the ink
-                // beside it is, and not at all when ink in the row above or below ends the gap.
-                List<(double From, double To)> FindClosed(int row)
+                // beside it is, and not at all when ink in the row above or below ends the gap. The model closes a gap by whole cells, so it is not sure whether
+                // it closes one by less than two.
+                List<(double From, double To, bool IsSure)> FindClosed(int row)
                 {
-                    List<(double From, double To)> closed = new List<(double From, double To)>();
+                    List<(double From, double To, bool IsSure)> closed = new List<(double From, double To, bool IsSure)>();
                     int startOfInk = -1, end = -1;
                     for (int x = 0; x < width; ++x) {
                         if (!ink[row, x])
@@ -169,12 +193,13 @@ namespace PurplePen.MapModel.Tests
                                 ++endAfter;
                             double gap = (double)(next - end) / samplesOfPixel, narrower = (double)Math.Min(end - startOfInk, endAfter - next) / samplesOfPixel, spreadAcross = spread.Across / pixel;
                             bool goesOn = new[] { row - 1, row + 1 }.All(beside => beside < 0 || beside >= height || !ink[beside, (end + next - 1) / 2] && !ink[beside, (end + next) / 2]);
-                            double closing = (goesOn && gap * pixel < 254) ? 54 * Math.Pow(1 - gap * pixel / 254, 2) / pixel * Math.Clamp((narrower - 1) / 9, 0, 1) : 0;
-                            bool isFilled = goesOn && narrower > 1 && 2 * spreadAcross + closing >= gap;
+                            double closing = (goesOn && gap * pixel < law.WidestGap) ? law.Largest * Math.Pow(1 - gap * pixel / law.WidestGap, 2) / pixel * Math.Clamp((narrower - 1) / (wideInk - 1), 0, 1) : 0;
+                            bool isFilled = law != default && goesOn && narrower > 1 && 2 * spreadAcross + closing >= gap;
                             double ofGap = isFilled ? gap : closing / 2 + spreadAcross;
                             if (closing > 0 || isFilled) {
-                                closed.Add(((double)end / samplesOfPixel, (double)end / samplesOfPixel + ofGap));
-                                closed.Add(((double)next / samplesOfPixel - ofGap, (double)next / samplesOfPixel));
+                                bool isSure = closing >= 2 * cellSize;
+                                closed.Add(((double)end / samplesOfPixel, (double)end / samplesOfPixel + ofGap, isSure));
+                                closed.Add(((double)next / samplesOfPixel - ofGap, (double)next / samplesOfPixel, isSure));
                             }
                             startOfInk = isFilled ? startOfInk : next;
                         }
@@ -194,7 +219,7 @@ namespace PurplePen.MapModel.Tests
             Random random = new Random(95);
             for (int round = 0; round < 30; ++round) {
                 (int across, int down) = grids[round % grids.Length];
-                ColorantSpread spread = new ColorantSpread(random.Next(0, 100), random.Next(0, 100));
+                ColorantSpread spread = new ColorantSpread(random.Next(0, 100), random.Next(0, 100), (round % 2 == 0) ? null : random.Next(0, 40), (round % 3 == 0) ? default : (round % 3 == 1) ? otherClosing : measuredClosing);
                 SpreadModel model = new SpreadModel(spread, across, down);
                 int width = 2 * model.ReachAcross + 21, height = 2 * model.ReachDown + 5;
                 double share = random.NextDouble();
@@ -218,7 +243,10 @@ namespace PurplePen.MapModel.Tests
         [Test]
         public void SpreadIsADistance()
         {
-            foreach (ColorantSpread spread in new[] { new ColorantSpread(-1, 5), new ColorantSpread(5, -1), new ColorantSpread(float.NaN, 5), new ColorantSpread(5, float.PositiveInfinity) })
+            foreach (ColorantSpread spread in new[] {
+                new ColorantSpread(-1, 5), new ColorantSpread(5, -1), new ColorantSpread(float.NaN, 5), new ColorantSpread(5, float.PositiveInfinity), new ColorantSpread(5, 5, -1), new ColorantSpread(5, 5, float.NaN),
+                new ColorantSpread(5, 5, null, new GapClosing(-1, 254, 423)), new ColorantSpread(5, 5, null, new GapClosing(54, float.PositiveInfinity, 423)), new ColorantSpread(5, 5, null, new GapClosing(54, 254, float.NaN)),
+            })
                 Assert.Throws<ArgumentOutOfRangeException>(() => new SpreadModel(spread, 1200, 600), spread.ToString());
         }
 
