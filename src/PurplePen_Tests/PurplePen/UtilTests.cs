@@ -37,6 +37,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.IO;
+using System.Linq;
 using System.Xml;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
@@ -295,12 +296,25 @@ namespace PurplePen.Tests
             result = Util.FilterInvalidPathChars(@"foo&bar");
             Assert.AreEqual(@"foo&bar", result);
 
-            // Windows allows none of the characters /, \, <, | and > in a file name. The other platforms allow all of them but the slash.
             result = Util.FilterInvalidPathChars(@"foo/bar\baz");
-            Assert.AreEqual(OperatingSystem.IsWindows() ? @"foo_bar_baz" : @"foo_bar\baz", result);
+            Assert.AreEqual(@"foo_bar_baz", result);
 
             result = Util.FilterInvalidPathChars(@"foo<bar|baz>");
-            Assert.AreEqual(OperatingSystem.IsWindows() ? @"foo_bar_baz_" : @"foo<bar|baz>", result);
+            Assert.AreEqual(@"foo_bar_baz_", result);
+        }
+
+        // The filter replaces the control characters and nine others on every platform, and nothing else. They are those that .NET names on Windows.
+        [TestMethod]
+        public void FilteredCharsAreThoseOfWindows()
+        {
+            char[] filteredChars = (from code in Enumerable.Range(char.MinValue, char.MaxValue + 1)
+                                    let text = ((char)code).ToString()
+                                    where Util.FilterInvalidPathChars(text) != text
+                                    select (char)code).ToArray();
+
+            CollectionAssert.AreEquivalent(Enumerable.Range(0, 32).Select(code => (char)code).Concat("\"*/:<>?\\|").ToArray(), filteredChars);
+            if (OperatingSystem.IsWindows())
+                CollectionAssert.AreEquivalent(Path.GetInvalidFileNameChars(), filteredChars);
         }
 
         [TestMethod]

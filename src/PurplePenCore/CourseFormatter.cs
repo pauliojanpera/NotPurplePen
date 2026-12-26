@@ -590,8 +590,9 @@ namespace PurplePen
                 courseObj = new WhiteOutCourseObj(specialId, courseObjRatio, appearance, special.locations); break;
 
             case SpecialKind.Image:
-                Special imageSpecial = eventDB.GetSpecial(specialId);
-                courseObj = new ImageCourseObj(specialId, courseObjRatio, appearance, special.locations, imageSpecial.text, imageSpecial.imageBitmap); 
+                // An exported map refers to the image by this name, which is that of the file that OcadCreation writes.
+                string imageName = Util.FilterInvalidPathChars(special.text);
+                courseObj = new ImageCourseObj(specialId, courseObjRatio, appearance, special.locations, imageName, special.imageBitmap);
                 break;
 
             case SpecialKind.Text:
