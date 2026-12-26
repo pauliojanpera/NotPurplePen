@@ -1,4 +1,4 @@
-/* Copyright (c) 2006-2008, Peter Golde
+Ôªø/* Copyright (c) 2006-2008, Peter Golde
  * All rights reserved.
  * 
  * Redistribution and use in source and binary forms, with or without 
@@ -122,7 +122,7 @@ namespace PurplePen.MapModel.Tests
         // Make sure we can read template info with accented chararacters in it.
         public void ReadAccentedTemplateInfo()
         {
-            CheckReadTemplateInfo(TestUtil.GetTestFile(@"io\accenttemplate9.ocd"), new TemplateInfo(TestUtil.GetTestFile(@"io\r‰hr‰h.jpg"), new PointF(0, 0), 300, 0, true));
+            CheckReadTemplateInfo(TestUtil.GetTestFile(@"io\accenttemplate9.ocd"), new TemplateInfo(TestUtil.GetTestFile(@"io\r√§hr√§h.jpg"), new PointF(0, 0), 300, 0, true));
         }
 
         void DumpMapFile(string mapFileName, string outputDump)
