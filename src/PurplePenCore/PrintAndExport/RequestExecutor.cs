@@ -172,7 +172,7 @@ namespace PurplePen
         protected IEnumerable<PrintAndExportFinding> CheckGeoreference()
         {
             if (!Controller.CanExportGpxOrKml(out string message))
-                yield return new PrintAndExportFinding(message, isObstacle: true);
+                yield return new PrintAndExportFinding(message, isObstacle: true) { Question = RecipeQuestion.Format };
         }
 
         // The finding that the pages of some courses crop their print areas, which are larger than a page, or none.

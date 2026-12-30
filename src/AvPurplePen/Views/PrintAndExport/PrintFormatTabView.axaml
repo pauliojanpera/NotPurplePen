@@ -1,8 +1,8 @@
 <!--
     PrintFormatTabView.axaml
 
-    The step Format of the recipe panel: the formats of the content at the destination, and below them the settings of the selected one. When
-    there are formats of pages and of images, each group has a heading.
+    The step Format of the recipe panel. Its questions are in which of its formats the content goes to the destination, and below the formats
+    the settings of the selected one. When there are formats of pages and of images, each group has a heading.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -23,134 +23,152 @@
     <StackPanel>
 
         <!-- === The formats === -->
-        <ItemsControl ItemsSource="{Binding Groups}">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:PrintFormatGroup">
-                    <StackPanel Spacing="6" Margin="0,0,0,12">
-                        <StackPanel IsVisible="{Binding Title, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <TextBlock Classes="heading" Text="{Binding Title, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
-                            <TextBlock Classes="small" Opacity="0.7" Text="{Binding Description, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+        <views:RecipeQuestionView Question="{Binding FormatQuestion}">
+            <ItemsControl ItemsSource="{Binding Groups}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PrintFormatGroup">
+                        <StackPanel Spacing="6" Margin="0,0,0,12">
+                            <StackPanel IsVisible="{Binding Title, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <TextBlock Classes="heading" Text="{Binding Title, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+                                <TextBlock Classes="small" Opacity="0.7" Text="{Binding Description, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+                            </StackPanel>
+                            <ItemsControl ItemsSource="{Binding Options}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="6"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PrintAndExportOption">
+                                        <views:PrintAndExportOptionView/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
-                        <ItemsControl ItemsSource="{Binding Options}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Spacing="6"/>
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:PrintAndExportOption">
-                                    <views:PrintAndExportOptionView/>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </views:RecipeQuestionView>
 
         <!-- === The settings of the selected format === -->
-        <Border Classes="settings" IsVisible="{Binding HasSettings}">
+        <Border Classes="settings" IsVisible="{Binding HasShownSettings}">
             <StackPanel Spacing="8">
 
                 <!-- The images -->
-                <Grid ColumnDefinitions="Auto,8,*"
-                      RowDefinitions="Auto,Auto"
-                      IsVisible="{Binding HasImageChoices}">
-                    <TextBlock Grid.Row="0" Grid.Column="0"
-                               Text="{resx:Localize CreateImageFiles_dpiLabel_Text}"
-                               VerticalAlignment="Center"/>
-                    <ComboBox x:Name="imageResolutionComboBox"
-                              Grid.Row="0" Grid.Column="2"
-                              HorizontalAlignment="Stretch"
-                              IsEditable="True"
-                              ItemsSource="{Binding ImageResolutions}"
-                              Text="{Binding ImageResolutionText, Mode=TwoWay}"/>
-                    <TextBlock Grid.Row="1" Grid.Column="0"
-                               Margin="0,6,0,0"
-                               Text="{resx:Localize CreateImageFiles_labelImageQuality_Text}"
-                               IsVisible="{Binding HasImageQualityChoice}"
-                               VerticalAlignment="Center"/>
-                    <NumericUpDown x:Name="imageQualityUpDown"
-                                   Grid.Row="1" Grid.Column="2"
-                                   Margin="0,6,0,0"
-                                   Minimum="1" Maximum="100" Increment="1" FormatString="0"
-                                   IsVisible="{Binding HasImageQualityChoice}"
-                                   Value="{Binding ImageQuality, Mode=TwoWay}"/>
-                </Grid>
-                <CheckBox x:Name="worldFileCheckBox"
-                          Content="{resx:Localize PrintAndExport_worldFileCheckBox}"
-                          IsChecked="{Binding WorldFile, Mode=TwoWay}"
-                          IsVisible="{Binding HasWorldFileChoice}"/>
+                <views:RecipeQuestionView Question="{Binding ImageResolutionQuestion}">
+                    <Grid ColumnDefinitions="Auto,8,*">
+                        <TextBlock Text="{resx:Localize CreateImageFiles_dpiLabel_Text}"
+                                   VerticalAlignment="Center"/>
+                        <ComboBox x:Name="imageResolutionComboBox"
+                                  Grid.Column="2"
+                                  HorizontalAlignment="Stretch"
+                                  IsEditable="True"
+                                  ItemsSource="{Binding ImageResolutions}"
+                                  Text="{Binding ImageResolutionText, Mode=TwoWay}"/>
+                    </Grid>
+                </views:RecipeQuestionView>
+                <views:RecipeQuestionView Question="{Binding ImageQualityQuestion}">
+                    <Grid ColumnDefinitions="Auto,8,*">
+                        <TextBlock Text="{resx:Localize CreateImageFiles_labelImageQuality_Text}"
+                                   VerticalAlignment="Center"/>
+                        <NumericUpDown x:Name="imageQualityUpDown"
+                                       Grid.Column="2"
+                                       Minimum="1" Maximum="100" Increment="1" FormatString="0"
+                                       Value="{Binding ImageQuality, Mode=TwoWay}"/>
+                    </Grid>
+                </views:RecipeQuestionView>
+                <views:RecipeQuestionView Question="{Binding WorldFileQuestion}">
+                    <CheckBox x:Name="worldFileCheckBox"
+                              IsChecked="{Binding WorldFile, Mode=TwoWay}">
+                        <TextBlock Text="{resx:Localize PrintAndExport_worldFileCheckBox}" TextWrapping="Wrap"/>
+                    </CheckBox>
+                </views:RecipeQuestionView>
 
                 <!-- The SVG files -->
-                <StackPanel Spacing="8" IsVisible="{Binding HasSvgChoices}">
-                    <StackPanel Spacing="4">
-                        <TextBlock Text="{resx:Localize CreateSvgCourses_bitmapsLabel_Text}"/>
-                        <ComboBox x:Name="svgBitmapsComboBox"
-                                  HorizontalAlignment="Stretch"
-                                  SelectedIndex="{Binding SvgBitmapsIndex, Mode=TwoWay}">
-                            <ComboBoxItem Content="{resx:Localize CreateSvgCourses_comboBoxBitmaps_Items}"/>
-                            <ComboBoxItem Content="{resx:Localize CreateSvgCourses_comboBoxBitmaps_Items1}"/>
-                            <ComboBoxItem Content="{resx:Localize CreateSvgCourses_comboBoxBitmaps_Items2}"/>
-                        </ComboBox>
+                <views:RecipeQuestionView Question="{Binding SvgBitmapsQuestion}">
+                    <StackPanel Spacing="8">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{resx:Localize CreateSvgCourses_bitmapsLabel_Text}"/>
+                            <ComboBox x:Name="svgBitmapsComboBox"
+                                      HorizontalAlignment="Stretch"
+                                      SelectedIndex="{Binding SvgBitmapsIndex, Mode=TwoWay}">
+                                <ComboBoxItem Content="{resx:Localize CreateSvgCourses_comboBoxBitmaps_Items}"/>
+                                <ComboBoxItem Content="{resx:Localize CreateSvgCourses_comboBoxBitmaps_Items1}"/>
+                                <ComboBoxItem Content="{resx:Localize CreateSvgCourses_comboBoxBitmaps_Items2}"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{resx:Localize CreateSvgCourses_jpegQualityLabel_Text}"
+                                       VerticalAlignment="Center"/>
+                            <NumericUpDown x:Name="svgJpegQualityUpDown"
+                                           Width="100"
+                                           Minimum="1" Maximum="100" Increment="5" FormatString="0"
+                                           Value="{Binding SvgJpegQuality, Mode=TwoWay}"/>
+                        </StackPanel>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="{resx:Localize CreateSvgCourses_jpegQualityLabel_Text}"
-                                   VerticalAlignment="Center"/>
-                        <NumericUpDown x:Name="svgJpegQualityUpDown"
-                                       Width="100"
-                                       Minimum="1" Maximum="100" Increment="5" FormatString="0"
-                                       Value="{Binding SvgJpegQuality, Mode=TwoWay}"/>
-                    </StackPanel>
+                </views:RecipeQuestionView>
+                <views:RecipeQuestionView Question="{Binding SvgCompressionQuestion}">
                     <CheckBox x:Name="svgCompressionCheckBox"
-                              Content="{resx:Localize CreateSvgCourses_checkBoxCompress_Text}"
-                              IsChecked="{Binding SvgIsCompressed, Mode=TwoWay}"/>
+                              IsChecked="{Binding SvgIsCompressed, Mode=TwoWay}">
+                        <TextBlock Text="{resx:Localize CreateSvgCourses_checkBoxCompress_Text}" TextWrapping="Wrap"/>
+                    </CheckBox>
+                </views:RecipeQuestionView>
+                <views:RecipeQuestionView Question="{Binding SvgPatternsQuestion}">
                     <CheckBox x:Name="svgPatternsAsShapesCheckBox"
-                              Content="{resx:Localize CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text}"
-                              IsChecked="{Binding SvgPatternsAsShapes, Mode=TwoWay}"/>
+                              IsChecked="{Binding SvgPatternsAsShapes, Mode=TwoWay}">
+                        <TextBlock Text="{resx:Localize CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text}" TextWrapping="Wrap"/>
+                    </CheckBox>
+                </views:RecipeQuestionView>
+                <views:RecipeQuestionView Question="{Binding SvgUnionFormQuestion}">
                     <CheckBox x:Name="svgUnionFormCheckBox"
-                              Content="{resx:Localize CreateSvgCourses_checkBoxUnionForm_Text}"
-                              IsChecked="{Binding SvgUnionForm, Mode=TwoWay}"/>
-                </StackPanel>
+                              IsChecked="{Binding SvgUnionForm, Mode=TwoWay}">
+                        <TextBlock Text="{resx:Localize CreateSvgCourses_checkBoxUnionForm_Text}" TextWrapping="Wrap"/>
+                    </CheckBox>
+                </views:RecipeQuestionView>
 
                 <!-- The SVG and PDF files -->
-                <CheckBox x:Name="mapContentCheckBox"
-                          Content="{resx:Localize CreateSvgCourses_checkBoxWriteMapContent_Text}"
-                          IsChecked="{Binding MapContent, Mode=TwoWay}"
-                          IsVisible="{Binding HasMapContentChoice}"/>
+                <views:RecipeQuestionView Question="{Binding MapContentQuestion}">
+                    <CheckBox x:Name="mapContentCheckBox"
+                              IsChecked="{Binding MapContent, Mode=TwoWay}">
+                        <TextBlock Text="{resx:Localize CreateSvgCourses_checkBoxWriteMapContent_Text}" TextWrapping="Wrap"/>
+                    </CheckBox>
+                </views:RecipeQuestionView>
 
                 <!-- The map files -->
-                <StackPanel Spacing="8" IsVisible="{Binding HasMapFileChoices}">
-                    <DockPanel>
-                        <TextBlock DockPanel.Dock="Left"
-                                   Text="{resx:Localize PrintAndExport_mapFileVersionLabel}"
-                                   VerticalAlignment="Center"
-                                   Margin="0,0,8,0"/>
-                        <ComboBox x:Name="mapFileFormatComboBox"
-                                  MaxWidth="240"
-                                  HorizontalAlignment="Stretch"
-                                  ItemsSource="{Binding MapFileFormats}"
-                                  SelectedItem="{Binding MapFileFormat, Mode=TwoWay}"/>
-                    </DockPanel>
-                    <TextBlock Text="{resx:Localize PrintAndExport_mapFileInfo}"
-                               TextWrapping="Wrap"/>
-                </StackPanel>
+                <views:RecipeQuestionView Question="{Binding MapFileVersionQuestion}">
+                    <StackPanel Spacing="8">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Left"
+                                       Text="{resx:Localize PrintAndExport_mapFileVersionLabel}"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,8,0"/>
+                            <ComboBox x:Name="mapFileFormatComboBox"
+                                      MaxWidth="240"
+                                      HorizontalAlignment="Stretch"
+                                      ItemsSource="{Binding MapFileFormats}"
+                                      SelectedItem="{Binding MapFileFormat, Mode=TwoWay}"/>
+                        </DockPanel>
+                        <TextBlock Text="{resx:Localize PrintAndExport_mapFileInfo}"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </views:RecipeQuestionView>
 
                 <!-- The IOF XML files -->
-                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasXmlChoices}">
-                    <TextBlock Text="{resx:Localize CreateRouteGadget_labelIofXml_Text}"
-                               VerticalAlignment="Center"/>
-                    <ComboBox x:Name="xmlVersionComboBox"
-                              MinWidth="100"
-                              SelectedIndex="{Binding XmlVersionIndex, Mode=TwoWay}">
-                        <ComboBoxItem Content="{resx:Localize CreateRouteGadget_comboBoxIofXml_Items}"/>
-                        <ComboBoxItem Content="{resx:Localize CreateRouteGadget_comboBoxIofXml_Items1}"/>
-                    </ComboBox>
-                </StackPanel>
+                <views:RecipeQuestionView Question="{Binding XmlVersionQuestion}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{resx:Localize CreateRouteGadget_labelIofXml_Text}"
+                                   VerticalAlignment="Center"/>
+                        <ComboBox x:Name="xmlVersionComboBox"
+                                  MinWidth="100"
+                                  SelectedIndex="{Binding XmlVersionIndex, Mode=TwoWay}">
+                            <ComboBoxItem Content="{resx:Localize CreateRouteGadget_comboBoxIofXml_Items}"/>
+                            <ComboBoxItem Content="{resx:Localize CreateRouteGadget_comboBoxIofXml_Items1}"/>
+                        </ComboBox>
+                    </StackPanel>
+                </views:RecipeQuestionView>
 
                 <!-- The GPX files -->
-                <StackPanel Spacing="4" IsVisible="{Binding HasGpxChoices}">
-                    <TextBlock Classes="heading" Text="{resx:Localize CreateGpx_waypointGroupBox_Text}"/>
+                <views:RecipeQuestionView Question="{Binding WaypointPrefixQuestion}">
                     <Grid ColumnDefinitions="Auto,8,*">
                         <TextBlock Grid.Column="0"
                                    Text="{resx:Localize CreateGpx_namePrefixLabel_Text}"
@@ -159,7 +177,7 @@
                                  Grid.Column="2"
                                  Text="{Binding WaypointPrefix, Mode=TwoWay}"/>
                     </Grid>
-                </StackPanel>
+                </views:RecipeQuestionView>
             </StackPanel>
         </Border>
     </StackPanel>

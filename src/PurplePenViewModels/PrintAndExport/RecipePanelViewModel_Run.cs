@@ -20,17 +20,17 @@ namespace PurplePen.ViewModels
 
         // ===== The steps that the panel shows =====
 
-        // The decided steps that are among the questions: those that prevent the run or made it fail, and those that the user has decided
-        // while the panel asks them.
-        private readonly HashSet<RecipeStepViewModel> decidedStepsAmongQuestions = new HashSet<RecipeStepViewModel>();
+        // The questions that are among those of the run although the application does not ask them: those whose answers prevent the run or made it
+        // fail, those whose values in a command of the menu do not go with the look, and those that the user has decided while the panel asks them.
+        private readonly HashSet<RecipeQuestion> questionsKeptInSight = new HashSet<RecipeQuestion>();
 
         // Where the user was when the questions were hidden, or null when the panel begins with the first question.
-        private (RecipePanelStepViewModel Step, bool ShowsAllSteps)? hiddenQuestions;
+        private (RecipePanelStepViewModel Step, bool ShowsAllSteps, RecipeQuestion[] KeptInSight)? hiddenQuestions;
 
         /// <summary>The confirmation, which is after the questions of a recipe that asks for it.</summary>
         public RecipeConfirmationStepViewModel ConfirmationStep { get; }
 
-        /// <summary>The steps that the user can open, in their order: all the steps, or the questions.</summary>
+        /// <summary>The steps that the user can open, in their order: all the steps, or those that have a question of the run.</summary>
         public ObservableCollection<RecipePanelStepViewModel> ShownSteps { get; }
 
         /// <summary>Whether the panel asks the user before a run, so that it has the button that runs. If not, the user changes the recipe.</summary>
@@ -54,7 +54,8 @@ namespace PurplePen.ViewModels
         private void ToggleAllSteps()
         {
             ShowsAllSteps = !ShowsAllSteps;
-            decidedStepsAmongQuestions.RemoveWhere(step => step.Obstacle == null);
+            questionsKeptInSight.Clear();
+            questionsKeptInSight.UnionWith(questionsWithObstacles);
             ListSteps();
         }
 
@@ -114,11 +115,36 @@ namespace PurplePen.ViewModels
         // showsAllSteps: whether it shows all the steps.
         private IEnumerable<RecipePanelStepViewModel> FindShownSteps(bool showsAllSteps)
         {
-            IEnumerable<RecipePanelStepViewModel> steps = Steps.Where(step => showsAllSteps || step.IsAsked || (step.IsConcerned && decidedStepsAmongQuestions.Contains(step)));
+            IEnumerable<RecipePanelStepViewModel> steps = Steps.Where(step => showsAllSteps || step.Questions.Any(IsAmongQuestions));
             return (IsAsking && Recipe.AsksConfirmation) ? steps.Append(ConfirmationStep) : steps;
         }
 
-        // Brings the list of the steps up to date. When the selected step leaves it, the next one is selected.
+        // Is a question among those of the run?
+        private bool IsAmongQuestions(RecipeQuestionViewModel question)
+        {
+            return question.State == RecipeQuestionState.Asked || (question.IsConcerned && questionsKeptInSight.Contains(question.Question));
+        }
+
+        /// <summary>
+        /// Whether the panel shows a question in its step. Among all the steps, the questions that refine the answer to a main question of a new
+        /// recipe come with the answer.
+        /// </summary>
+        /// <param name="question">The question.</param>
+        internal bool IsShowing(RecipeQuestionViewModel question)
+        {
+            if (!ShowsAllSteps)
+                return IsAmongQuestions(question);
+            return question.IsConcerned && (question.IsMain || !IsWaitingForAnswer(FindMainQuestion(RecipeSteps.StepOf(question.Question))));
+        }
+
+        // Has nobody answered a main question in a new recipe yet whose answer limits other questions, although it can have several?
+        // question: the main question, or null.
+        private bool IsWaitingForAnswer(RecipeQuestion? question)
+        {
+            return question is RecipeQuestion main && Recipe.GetValue(main) != null && IsUntouched(main) && GetState(main) == RecipeQuestionState.Asked;
+        }
+
+        // Brings the list of the steps and their questions up to date. When the selected step leaves it, the next one is selected.
         private void ListSteps()
         {
             RecipePanelStepViewModel[] steps = FindShownSteps(ShowsAllSteps).ToArray();
@@ -136,6 +162,8 @@ namespace PurplePen.ViewModels
                 SelectedStep = steps.FirstOrDefault(step => FindPlace(step) > FindPlace(SelectedStep)) ?? steps.Last();
             foreach (RecipePanelStepViewModel step in ShownSteps.Except(steps).ToArray())
                 ShownSteps.Remove(step);
+            foreach (RecipeStepViewModel step in Steps)
+                step.ShowQuestions();
 
             OnPropertyChanged(nameof(CanShowQuestions));
             OnPropertyChanged(nameof(ShowStepsName));
@@ -143,13 +171,12 @@ namespace PurplePen.ViewModels
             ShowPlaceOfStep();
         }
 
-        /// <summary>Whether the user tells if the application asks the selected step each time. A recipe for one run has no next time, unless the user saves it.</summary>
-        public bool HasAskChoice => SelectedRecipeStep?.IsConcerned == true && (ShowsAllSteps || !Recipe.IsForOneRun);
+        /// <summary>Whether the questions have their flags. A recipe for one run has no next time, unless the user saves it.</summary>
+        public bool HasFlags => ShowsAllSteps || !Recipe.IsForOneRun;
 
         // Shows what is beside the selected step.
         private void ShowPlaceOfStep()
         {
-            OnPropertyChanged(nameof(HasAskChoice));
             OnPropertyChanged(nameof(HasStepColumn));
             OnPropertyChanged(nameof(CanHideStepColumn));
             OnPropertyChanged(nameof(StepColumnName));
@@ -166,20 +193,24 @@ namespace PurplePen.ViewModels
         // Does something prevent the run?
         private bool hasObstacle;
 
+        // The questions whose answers prevent the run.
+        private RecipeQuestion[] questionsWithObstacles = Array.Empty<RecipeQuestion>();
+
         /// <summary>What prevents the run, or what the user may want to know of its result. After a failed run, the first one tells why it failed.</summary>
         [ObservableProperty]
         private IReadOnlyList<OutputFinding> findings = Array.Empty<OutputFinding>();
 
-        // Checks the request, and shows what the check found. A step that prevents the run is among the questions.
+        // Checks the request, and shows what the check found. A question whose answer prevents the run is among those of the run.
         private void ShowFindings()
         {
             IReadOnlyList<PrintAndExportFinding> found = HasEvent ? runner.Check(CreateRequest()) : Array.Empty<PrintAndExportFinding>();
             hasObstacle = found.Any(finding => finding.IsObstacle);
+            questionsWithObstacles = found.Where(finding => finding.IsObstacle).Select(finding => finding.Question).OfType<RecipeQuestion>().ToArray();
+            questionsKeptInSight.UnionWith(questionsWithObstacles);
             foreach (RecipeStepViewModel step in Steps) {
-                PrintAndExportFinding? obstacle = found.FirstOrDefault(finding => finding.IsObstacle && finding.Step == step.Step);
+                PrintAndExportFinding? obstacle = found.FirstOrDefault(finding => finding.IsObstacle && step.Questions.Any(question => question.Question == finding.Question));
                 step.Obstacle = (obstacle != null) ? TextReference.Literal(obstacle.Message) : null;
             }
-            decidedStepsAmongQuestions.UnionWith(Steps.Where(step => step.Obstacle != null));
 
             IEnumerable<OutputFinding> shown = found.Select(finding => new OutputFinding(TextReference.Literal(finding.Message), finding.IsObstacle, finding.IsOfMapColorIdentification));
             Findings = ((failure != null) ? shown.Prepend(new OutputFinding(TextReference.Literal(failure), IsObstacle: true, IsOfMapColorIdentification: false)) : shown).ToArray();
@@ -226,7 +257,7 @@ namespace PurplePen.ViewModels
             if (IsAsking)
                 IsShown = false;
             else if (RecipeNames.AsksSomething(Recipe, selection.Steps) || runner.Check(CreateRequest()).Any(finding => finding.IsObstacle))
-                Open(isAsking: true, hiddenQuestions?.ShowsAllSteps == true, hiddenQuestions?.Step);
+                Open(isAsking: true, hiddenQuestions?.ShowsAllSteps == true, hiddenQuestions?.Step, hiddenQuestions?.KeptInSight ?? Array.Empty<RecipeQuestion>());
             else
                 await RunRecipeAsync();
         }
@@ -235,19 +266,20 @@ namespace PurplePen.ViewModels
         /// Asks the choices of a command of the menu before one run. After the run, or when the user hides the panel, what is selected now is
         /// selected again.
         /// </summary>
-        /// <param name="recipe">The recipe of the command, with its content, its look, its destination and its format, and with the steps that it asks.</param>
+        /// <param name="recipe">The recipe of the command, with its content, its look, its destination and its format, and with the questions that it asks.</param>
         internal void AskForOneRun(Recipe recipe)
         {
             IsShown = false;
             recipe = recipe with { IsForOneRun = true };
             selection.SelectForOneRun(getEventChoices()?.Begin(recipe) ?? recipe, PrintAndExportMemory.ReadFrom(UserSettings.Current));
 
-            // The panel opens in the step whose value did not go with the look.
-            Open(isAsking: true, showsAllSteps: false, Steps.FirstOrDefault(step => !Equals(Recipe.GetValue(step.Step), recipe.GetValue(step.Step))));
+            // The panel opens with the first question whose value does not go with the look, and tells why.
+            RecipeQuestion[] moved = RecipeSteps.AllQuestions.Where(question => !Equals(Recipe.GetValue(question), recipe.GetValue(question))).ToArray();
+            Open(isAsking: true, showsAllSteps: false, Steps.FirstOrDefault(step => step.Questions.Any(question => moved.Contains(question.Question))), moved);
         }
 
         // Runs the recipe. After a completed run, the panel is hidden, and the main window tells what came of the run. After a failed one, the
-        // panel tells the reason. A hidden panel opens for it in the step that has the printer or the files. When the user cancels the run, the
+        // panel tells the reason. A hidden panel opens for it with the question of the printer or of the folder. When the user cancels the run, the
         // panel stays as it was.
         private async Task RunRecipeAsync()
         {
@@ -274,7 +306,7 @@ namespace PurplePen.ViewModels
                     if (IsShown)
                         ShowFindings();
                     else
-                        Open(isAsking: true, showsAllSteps: false, Steps.Single(step => step.Step == ((route.Destination.Kind == PrintDestinationKind.Printer) ? RecipeStep.Destination : RecipeStep.JobAndFiles)));
+                        Open(isAsking: true, showsAllSteps: false, step: null, (route.Destination.Kind == PrintDestinationKind.Printer) ? RecipeQuestion.Destination : RecipeQuestion.Folder);
                 }
             }
             finally {

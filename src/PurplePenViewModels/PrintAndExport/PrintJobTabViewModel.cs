@@ -2,7 +2,7 @@
 //
 // The choices of the print job in the step Job and Files of the recipe panel: the copies and the pauses.
 
-using System.Collections.Generic;
+using System.Linq;
 
 namespace PurplePen.ViewModels
 {
@@ -24,10 +24,14 @@ namespace PurplePen.ViewModels
         /// <param name="choices">The panel.</param>
         internal PrintJobTabViewModel(RecipePanelViewModel choices) : base(choices)
         {
+            Questions = new[] {
+                CopiesQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.Copies, () => (Settings.Copies == 1) ? ReferToText("oneCopy") : ReferToText("copyCount", Copies)),
+                PausesQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.Pauses, Enumerable.Empty<TextReference>),
+            };
         }
 
-        /// <inheritdoc/>
-        public override bool HasChoices => Settings.Copies != null;
+        /// <summary>How many copies the printer makes.</summary>
+        public RecipeQuestionViewModel CopiesQuestion { get; }
 
         /// <summary>The number of copies of each course.</summary>
         public decimal Copies
@@ -36,17 +40,14 @@ namespace PurplePen.ViewModels
             set => ChangeChoice(Copies, value, newValue => Settings.Copies = (int)newValue);
         }
 
+        /// <summary>The pauses of the printing.</summary>
+        public RecipeQuestionViewModel PausesQuestion { get; }
+
         /// <summary>Whether the printing pauses after each course, or after each part of a course.</summary>
         public bool PauseAfterCourse
         {
             get => Settings.PauseAfterCourse == true;
             set => ChangeChoice(PauseAfterCourse, value, newValue => Settings.PauseAfterCourse = newValue);
-        }
-
-        /// <inheritdoc/>
-        protected override IEnumerable<TextReference> DescribeChoices()
-        {
-            yield return (Settings.Copies == 1) ? ReferToText("oneCopy") : ReferToText("copyCount", Copies);
         }
     }
 }

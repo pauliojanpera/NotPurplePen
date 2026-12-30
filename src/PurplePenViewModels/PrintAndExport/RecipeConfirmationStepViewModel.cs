@@ -19,7 +19,7 @@ namespace PurplePen.ViewModels
         /// <param name="panel">The panel.</param>
         internal RecipeConfirmationStepViewModel(RecipePanelViewModel panel) : base(panel)
         {
-            State = RecipeStepState.Asked;
+            State = RecipeQuestionState.Asked;
             Summary = new[] { RecipeNames.Of("checkBeforeTheRun") };
         }
 

@@ -10599,15 +10599,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Ask This Every Time.
-        /// </summary>
-        public static string Recipe_askEachTime {
-            get {
-                return ResourceManager.GetString("Recipe_askEachTime", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Base map.
         /// </summary>
         public static string Recipe_baseMap {
@@ -10667,15 +10658,6 @@ namespace AvPurplePen {
         public static string Recipe_courseDataIsNotPrinted {
             get {
                 return ResourceManager.GetString("Recipe_courseDataIsNotPrinted", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The courses belong to the event and not to the recipe..
-        /// </summary>
-        public static string Recipe_coursesAreAsked {
-            get {
-                return ResourceManager.GetString("Recipe_coursesAreAsked", resourceCulture);
             }
         }
         
@@ -10806,11 +10788,74 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Names.
+        /// </summary>
+        public static string Recipe_fileNamesLabel {
+            get {
+                return ResourceManager.GetString("Recipe_fileNamesLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Exported {0} files into {1}.
         /// </summary>
         public static string Recipe_filesAreWritten {
             get {
                 return ResourceManager.GetString("Recipe_filesAreWritten", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: asked every time.
+        /// </summary>
+        public static string Recipe_flag {
+            get {
+                return ResourceManager.GetString("Recipe_flag", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Asked every time. Press to keep the answer in the recipe..
+        /// </summary>
+        public static string Recipe_flag_Asked {
+            get {
+                return ResourceManager.GetString("Recipe_flag_Asked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Single courses belong to the event and not to the recipe, so they are always asked..
+        /// </summary>
+        public static string Recipe_flag_Courses {
+            get {
+                return ResourceManager.GetString("Recipe_flag_Courses", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Decided. Press to ask this every time..
+        /// </summary>
+        public static string Recipe_flag_Decided {
+            get {
+                return ResourceManager.GetString("Recipe_flag_Decided", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A name that you write belongs to the event and not to the recipe, so it is always asked..
+        /// </summary>
+        public static string Recipe_flag_FileNames {
+            get {
+                return ResourceManager.GetString("Recipe_flag_FileNames", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Follows from the other choices, so this is not asked. Press to decide this in the recipe..
+        /// </summary>
+        public static string Recipe_flag_Follows {
+            get {
+                return ResourceManager.GetString("Recipe_flag_Follows", resourceCulture);
             }
         }
         
@@ -10901,6 +10946,15 @@ namespace AvPurplePen {
         public static string Recipe_isSentForPrinting {
             get {
                 return ResourceManager.GetString("Recipe_isSentForPrinting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1}.
+        /// </summary>
+        public static string Recipe_list {
+            get {
+                return ResourceManager.GetString("Recipe_list", resourceCulture);
             }
         }
         
@@ -11121,6 +11175,24 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The other choices leave one alternative, so this is not asked..
+        /// </summary>
+        public static string Recipe_questionFollows {
+            get {
+                return ResourceManager.GetString("Recipe_questionFollows", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Asked: {0}.
+        /// </summary>
+        public static string Recipe_questionsAreAsked {
+            get {
+                return ResourceManager.GetString("Recipe_questionsAreAsked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to My Recipes.
         /// </summary>
         public static string Recipe_recipesOfTheUser {
@@ -11274,15 +11346,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The other choices leave one alternative, so this is not asked..
-        /// </summary>
-        public static string Recipe_stepFollows {
-            get {
-                return ResourceManager.GetString("Recipe_stepFollows", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to This does not apply to the selected content or destination..
         /// </summary>
         public static string Recipe_stepIsNotConcerned {
@@ -11342,6 +11405,492 @@ namespace AvPurplePen {
         public static string Recipe_withDots {
             get {
                 return ResourceManager.GetString("Recipe_withDots", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Which colorants make the colors?.
+        /// </summary>
+        public static string RecipeMainQuestion_Colorants {
+            get {
+                return ResourceManager.GetString("RecipeMainQuestion_Colorants", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What is exported or printed?.
+        /// </summary>
+        public static string RecipeMainQuestion_Content {
+            get {
+                return ResourceManager.GetString("RecipeMainQuestion_Content", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to How many copies are printed?.
+        /// </summary>
+        public static string RecipeMainQuestion_Copies {
+            get {
+                return ResourceManager.GetString("RecipeMainQuestion_Copies", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to By which methods does NotPurplePen make the screen dots?.
+        /// </summary>
+        public static string RecipeMainQuestion_DepthReduction {
+            get {
+                return ResourceManager.GetString("RecipeMainQuestion_DepthReduction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Where does the output go?.
+        /// </summary>
+        public static string RecipeMainQuestion_Destination {
+            get {
+                return ResourceManager.GetString("RecipeMainQuestion_Destination", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to How many files are made?.
+        /// </summary>
+        public static string RecipeMainQuestion_FileDivision {
+            get {
+                return ResourceManager.GetString("RecipeMainQuestion_FileDivision", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What is the name of the file?.
+        /// </summary>
+        public static string RecipeMainQuestion_FileName {
+            get {
+                return ResourceManager.GetString("RecipeMainQuestion_FileName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What are the names of the files?.
+        /// </summary>
+        public static string RecipeMainQuestion_FileNames {
+            get {
+                return ResourceManager.GetString("RecipeMainQuestion_FileNames", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Which format does the output have?.
+        /// </summary>
+        public static string RecipeMainQuestion_Format {
+            get {
+                return ResourceManager.GetString("RecipeMainQuestion_Format", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to How does the map go onto the paper?.
+        /// </summary>
+        public static string RecipeMainQuestion_LargePrintArea {
+            get {
+                return ResourceManager.GetString("RecipeMainQuestion_LargePrintArea", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Where do the colors of the map come from?.
+        /// </summary>
+        public static string RecipeMainQuestion_MapColors {
+            get {
+                return ResourceManager.GetString("RecipeMainQuestion_MapColors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Where is the result viewed?.
+        /// </summary>
+        public static string RecipeMainQuestion_Medium {
+            get {
+                return ResourceManager.GetString("RecipeMainQuestion_Medium", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to On which paper are the sheets printed?.
+        /// </summary>
+        public static string RecipeMainQuestion_Paper {
+            get {
+                return ResourceManager.GetString("RecipeMainQuestion_Paper", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What makes the screen dots of the tones?.
+        /// </summary>
+        public static string RecipeMainQuestion_Rasterizing {
+            get {
+                return ResourceManager.GetString("RecipeMainQuestion_Rasterizing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Which way up is the image?.
+        /// </summary>
+        public static string RecipeMainQuestion_WidePage {
+            get {
+                return ResourceManager.GetString("RecipeMainQuestion_WidePage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to colorants.
+        /// </summary>
+        public static string RecipeQuestion_Colorants {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_Colorants", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to content.
+        /// </summary>
+        public static string RecipeQuestion_Content {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_Content", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to copies.
+        /// </summary>
+        public static string RecipeQuestion_Copies {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_Copies", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to courses.
+        /// </summary>
+        public static string RecipeQuestion_Courses {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_Courses", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to methods.
+        /// </summary>
+        public static string RecipeQuestion_DepthReduction {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_DepthReduction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to appearance.
+        /// </summary>
+        public static string RecipeQuestion_DescriptionAppearance {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_DescriptionAppearance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to copies.
+        /// </summary>
+        public static string RecipeQuestion_DescriptionCopies {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_DescriptionCopies", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to destination.
+        /// </summary>
+        public static string RecipeQuestion_Destination {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_Destination", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to number of files.
+        /// </summary>
+        public static string RecipeQuestion_FileDivision {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_FileDivision", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to names.
+        /// </summary>
+        public static string RecipeQuestion_FileNames {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_FileNames", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to folder.
+        /// </summary>
+        public static string RecipeQuestion_Folder {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_Folder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to format.
+        /// </summary>
+        public static string RecipeQuestion_Format {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_Format", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to quality.
+        /// </summary>
+        public static string RecipeQuestion_ImageQuality {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_ImageQuality", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to resolution.
+        /// </summary>
+        public static string RecipeQuestion_ImageResolution {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_ImageResolution", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to cropping.
+        /// </summary>
+        public static string RecipeQuestion_LargePrintArea {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_LargePrintArea", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to map colors.
+        /// </summary>
+        public static string RecipeQuestion_MapColors {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_MapColors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to map content.
+        /// </summary>
+        public static string RecipeQuestion_MapContent {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_MapContent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to version.
+        /// </summary>
+        public static string RecipeQuestion_MapFileVersion {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_MapFileVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to medium.
+        /// </summary>
+        public static string RecipeQuestion_Medium {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_Medium", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to paper.
+        /// </summary>
+        public static string RecipeQuestion_Paper {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_Paper", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to parts of the map.
+        /// </summary>
+        public static string RecipeQuestion_PartsOfMap {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_PartsOfMap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to pauses.
+        /// </summary>
+        public static string RecipeQuestion_Pauses {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_Pauses", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to appearance.
+        /// </summary>
+        public static string RecipeQuestion_PunchCardAppearance {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_PunchCardAppearance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to copies.
+        /// </summary>
+        public static string RecipeQuestion_PunchCardCopies {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_PunchCardCopies", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to rasterizing.
+        /// </summary>
+        public static string RecipeQuestion_Rasterizing {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_Rasterizing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to shades.
+        /// </summary>
+        public static string RecipeQuestion_Shades {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_Shades", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to bitmaps.
+        /// </summary>
+        public static string RecipeQuestion_SvgBitmaps {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_SvgBitmaps", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to compression.
+        /// </summary>
+        public static string RecipeQuestion_SvgCompression {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_SvgCompression", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to patterns.
+        /// </summary>
+        public static string RecipeQuestion_SvgPatterns {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_SvgPatterns", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to union form.
+        /// </summary>
+        public static string RecipeQuestion_SvgUnionForm {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_SvgUnionForm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to device.
+        /// </summary>
+        public static string RecipeQuestion_TargetDevice {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_TargetDevice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to name prefix.
+        /// </summary>
+        public static string RecipeQuestion_WaypointPrefix {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_WaypointPrefix", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to turning.
+        /// </summary>
+        public static string RecipeQuestion_WidePage {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_WidePage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to world file.
+        /// </summary>
+        public static string RecipeQuestion_WorldFile {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_WorldFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to version.
+        /// </summary>
+        public static string RecipeQuestion_XmlVersion {
+            get {
+                return ResourceManager.GetString("RecipeQuestion_XmlVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to asked.
+        /// </summary>
+        public static string RecipeQuestionState_Asked {
+            get {
+                return ResourceManager.GetString("RecipeQuestionState_Asked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to decided.
+        /// </summary>
+        public static string RecipeQuestionState_Decided {
+            get {
+                return ResourceManager.GetString("RecipeQuestionState_Decided", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to follows from the other choices.
+        /// </summary>
+        public static string RecipeQuestionState_Follows {
+            get {
+                return ResourceManager.GetString("RecipeQuestionState_Follows", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to does not apply.
+        /// </summary>
+        public static string RecipeQuestionState_NotConcerned {
+            get {
+                return ResourceManager.GetString("RecipeQuestionState_NotConcerned", resourceCulture);
             }
         }
         
@@ -11432,42 +11981,6 @@ namespace AvPurplePen {
         public static string RecipeStep_Rasterizing {
             get {
                 return ResourceManager.GetString("RecipeStep_Rasterizing", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to asked.
-        /// </summary>
-        public static string RecipeStepState_Asked {
-            get {
-                return ResourceManager.GetString("RecipeStepState_Asked", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to decided.
-        /// </summary>
-        public static string RecipeStepState_Decided {
-            get {
-                return ResourceManager.GetString("RecipeStepState_Decided", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to follows from the other choices.
-        /// </summary>
-        public static string RecipeStepState_Follows {
-            get {
-                return ResourceManager.GetString("RecipeStepState_Follows", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to does not apply.
-        /// </summary>
-        public static string RecipeStepState_NotConcerned {
-            get {
-                return ResourceManager.GetString("RecipeStepState_NotConcerned", resourceCulture);
             }
         }
         

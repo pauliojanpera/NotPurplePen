@@ -86,7 +86,7 @@ namespace PurplePenViewModels.Tests
             Recipe recipe = new Recipe {
                 Name = "Web", Look = MapPresentation.ScreenedLaserPrinting, Destination = PrintDestination.File.Id, Format = PrintFormat.SeparatedTiff,
                 RouteSettings = new RouteSettings { Folder = OutputFolder.MapFile, FileName = "Iltarastit" },
-                AskedSteps = new[] { RecipeStep.JobAndFiles, RecipeStep.MapColors, RecipeStep.MapColors },
+                AskedQuestions = new[] { RecipeQuestion.FileNames, RecipeQuestion.MapColors, RecipeQuestion.MapColors },
             };
             SaveAndRestart(recipe);
 
@@ -102,7 +102,7 @@ namespace PurplePenViewModels.Tests
             Assert.That(node["Format"]!.GetValue<string>(), Is.EqualTo("separated-tiff"));
             Assert.That(node["RouteSettings"]!["Folder"]!.GetValue<string>(), Is.EqualTo("map-file"));
             Assert.That(node["RouteSettings"]!["FileName"], Is.Null, "the name of the file belongs to an event");
-            Assert.That(node["AskedSteps"]!.AsArray().Select(step => step!.GetValue<string>()), Is.EqualTo(new[] { "map-colors", "job-and-files" }));
+            Assert.That(node["AskedQuestions"]!.AsArray().Select(question => question!.GetValue<string>()), Is.EqualTo(new[] { "map-colors", "file-names" }));
         }
 
         /// <summary>A preset recipe that the user changes survives a restart, and can be made again as the application has it.</summary>
@@ -110,7 +110,7 @@ namespace PurplePenViewModels.Tests
         public void PresetRecipeCanBeChangedAndRestored()
         {
             Recipe original = OpenEvent.Recipes.Find("application:plate-printing");
-            Recipe changed = original.WithValue(RecipeStep.Colorants, PresentationColorants.Cmyk).Ask(RecipeStep.Page, false) with { AsksConfirmation = true };
+            Recipe changed = original.WithValue(RecipeQuestion.Colorants, PresentationColorants.Cmyk).Ask(RecipeQuestion.WidePage, false) with { AsksConfirmation = true };
             Recipes recipes = SaveAndRestart(changed);
             Assert.That(recipes.All.Select(recipe => recipe.Key), Is.EqualTo(keysOfPresets));
             Assert.That(recipes.All[0], Is.EqualTo(changed).And.Not.EqualTo(original));
@@ -133,8 +133,8 @@ namespace PurplePenViewModels.Tests
         [TestCase("{ \"RouteSettings\": null }")]
         [TestCase("{ \"RouteSettings\": { \"MapFileFormat\": \"ocad\" } }")]
         [TestCase("{ \"ContentSettings\": null }")]
-        [TestCase("{ \"AskedSteps\": null }")]
-        [TestCase("{ \"AskedSteps\": [ \"folding\" ] }")]
+        [TestCase("{ \"AskedQuestions\": null }")]
+        [TestCase("{ \"AskedQuestions\": [ \"folding\" ] }")]
         [TestCase("{ \"DepthReductionMethods\": null }")]
         [TestCase("{ \"DepthReductionMethods\": { \"Uses\": { \"lines\": { \"Name\": \"Without a frequency\" } } } }")]
         [TestCase("{ \"Look\": null }")]
@@ -174,8 +174,8 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The file of the settings of an earlier version has presets, presentations and the preset of the last run, which the application does not
-        /// read. The recipes and the last choices beside them are there.
+        /// The file of the settings of an earlier version has presets, presentations and the preset of the last run, and recipes that tell the steps
+        /// that they ask, and not the questions. The application does not read them. The recipes and the last choices beside them are there.
         /// </summary>
         [Test]
         public void SettingsOfAnEarlierVersionAreIgnored()
@@ -190,6 +190,10 @@ namespace PurplePenViewModels.Tests
             settings["PresentationPresets"] = new JsonArray(JsonNode.Parse("{ \"Id\": \"publish\", \"Outputs\": [] }"));
             settings["MapPresentations"] = new JsonArray(JsonNode.Parse("{ \"Name\": \"Evening map\", \"Colorants\": \"cmyk\" }"));
             settings["PrintAndExportMemory"]!["LastPreset"] = "application:publish";
+            JsonNode asksSteps = settings["Recipes"]![0]!.DeepClone();
+            (asksSteps["Name"], asksSteps["AskedSteps"]) = ("Asks its steps", new JsonArray("content"));
+            asksSteps.AsObject().Remove("AskedQuestions");
+            settings["Recipes"]!.AsArray().Add(asksSteps);
             File.WriteAllText(UserSettings.SettingsPath, settings.ToJsonString());
             openEvent.RestartUserSettings();
 
@@ -221,10 +225,10 @@ namespace PurplePenViewModels.Tests
             };
             Assert.That(recipe.Look, Is.EqualTo(MapPresentation.ScreenedLaserPrinting with { DepthReductionMethods = methods }));
 
-            Recipe byDevice = SaveAndRestart(recipe.WithValue(RecipeStep.Rasterizing, PresentationRasterizer.Device)).Find(recipe.Key);
+            Recipe byDevice = SaveAndRestart(recipe.WithValue(RecipeQuestion.Rasterizing, PresentationRasterizer.Device)).Find(recipe.Key);
             Assert.That(byDevice.Look, Is.EqualTo(MapPresentation.ProcessTones));
             Assert.That(byDevice.Look.IsPossible, Is.True);
-            Assert.That(byDevice.WithValue(RecipeStep.Rasterizing, PresentationRasterizer.NotPurplePen), Is.EqualTo(recipe));
+            Assert.That(byDevice.WithValue(RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen), Is.EqualTo(recipe));
         }
 
         /// <summary>A preset recipe makes the request that a command of the menu makes when the map view shows its look and the user changes nothing.</summary>
@@ -263,7 +267,7 @@ namespace PurplePenViewModels.Tests
                 Content = route.Template.Content,
                 ContentSettings = new ContentSettings { HasMapExchangesOnOneMap = true, DescriptionLayout = CorePrintingCountKind.DescriptionCount, DescriptionCount = 7, DescriptionKind = DescriptionKind.SymbolsAndText, PunchCardCopies = 2 },
                 HasAllControls = true, Destination = route.Destination.Id, Format = route.Format, RouteSettings = settings,
-                AskedSteps = new[] { RecipeStep.Content, RecipeStep.JobAndFiles }, AsksConfirmation = true,
+                AskedQuestions = new[] { RecipeQuestion.Courses, RecipeQuestion.FileNames }, AsksConfirmation = true,
             };
         }
 

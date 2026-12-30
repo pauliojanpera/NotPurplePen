@@ -9,7 +9,7 @@ using System.Linq;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// A step that shows its parts one below the other: those that have choices on the route.
+    /// A step that shows its parts one below the other: those that have a question that the user sees.
     /// </summary>
     public sealed class RecipeTabsStepViewModel : RecipeStepViewModel
     {
@@ -22,15 +22,18 @@ namespace PurplePen.ViewModels
         internal RecipeTabsStepViewModel(RecipePanelViewModel panel, RecipeStep step, params PrintAndExportTabViewModel[] tabs) : base(panel, step)
         {
             Tabs = tabs;
+            Questions = tabs.SelectMany(tab => tab.Questions).ToArray();
         }
 
         /// <summary>The parts, also those that have no choices on the route.</summary>
         public IReadOnlyList<PrintAndExportTabViewModel> Tabs { get; }
 
         /// <inheritdoc/>
-        protected override IEnumerable<TextReference> DescribeValues()
+        internal override void ShowQuestions()
         {
-            return Tabs.SelectMany(tab => tab.Summary);
+            base.ShowQuestions();
+            foreach (PrintAndExportTabViewModel tab in Tabs)
+                tab.ShowQuestions();
         }
     }
 }

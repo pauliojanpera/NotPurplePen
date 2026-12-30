@@ -42,13 +42,11 @@ namespace PurplePen.ViewModels
         /// <param name="choices">The panel.</param>
         internal TargetDeviceTabViewModel(RecipePanelViewModel choices) : base(choices)
         {
+            Questions = new[] { DeviceQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.TargetDevice, DescribeDevice) };
         }
 
-        /// <inheritdoc/>
-        internal override RecipeStep Step => RecipeStep.Destination;
-
-        /// <inheritdoc/>
-        public override bool HasChoices => Settings.TargetDevice != null;
+        /// <summary>For which device NotPurplePen rasterizes.</summary>
+        public RecipeQuestionViewModel DeviceQuestion { get; }
 
         /// <summary>The devices: those of the application, the default device first, and then those of the user by name.</summary>
         public ObservableCollection<TargetDeviceOption> Devices { get; } = new(DeviceProfiles.OfApplication.Select(CreateOption));
@@ -78,7 +76,7 @@ namespace PurplePen.ViewModels
         /// <inheritdoc/>
         internal override void ShowRoute()
         {
-            if (HasChoices)
+            if (Settings.TargetDevice != null)
                 ListDevices();
             base.ShowRoute();
         }
@@ -101,11 +99,9 @@ namespace PurplePen.ViewModels
                 Devices.Add(device);
         }
 
-        /// <inheritdoc/>
-        protected override IEnumerable<TextReference> DescribeChoices()
+        private TextReference? DescribeDevice()
         {
-            if (Device != null && Device.Id != DeviceProfiles.DefaultId)
-                yield return TextReference.Literal(Device.Name);
+            return (Device != null && Device.Id != DeviceProfiles.DefaultId) ? TextReference.Literal(Device.Name) : null;
         }
     }
 }

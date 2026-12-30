@@ -4257,16 +4257,166 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="RecipeStep_JobAndFiles" xml:space="preserve">
     <value>Työ ja tiedostot</value>
   </data>
-  <data name="RecipeStepState_Decided" xml:space="preserve">
+  <data name="RecipeMainQuestion_Content" xml:space="preserve">
+    <value>Mitä viedään tai tulostetaan?</value>
+  </data>
+  <data name="RecipeMainQuestion_Medium" xml:space="preserve">
+    <value>Mistä lopputulosta katsotaan?</value>
+  </data>
+  <data name="RecipeMainQuestion_MapColors" xml:space="preserve">
+    <value>Mistä kartan värit tulevat?</value>
+  </data>
+  <data name="RecipeMainQuestion_Colorants" xml:space="preserve">
+    <value>Millä väriaineilla värit tehdään?</value>
+  </data>
+  <data name="RecipeMainQuestion_Rasterizing" xml:space="preserve">
+    <value>Kuka tekee sävyistä rasteripisteet?</value>
+  </data>
+  <data name="RecipeMainQuestion_DepthReduction" xml:space="preserve">
+    <value>Millä menetelmillä NotPurplePen tekee rasteripisteet?</value>
+  </data>
+  <data name="RecipeMainQuestion_Paper" xml:space="preserve">
+    <value>Mille paperille arkit tulostetaan?</value>
+  </data>
+  <data name="RecipeMainQuestion_LargePrintArea" xml:space="preserve">
+    <value>Miten kartta asettuu paperille?</value>
+  </data>
+  <data name="RecipeMainQuestion_WidePage" xml:space="preserve">
+    <value>Miten päin kuva on?</value>
+  </data>
+  <data name="RecipeMainQuestion_Destination" xml:space="preserve">
+    <value>Mihin tuloste menee?</value>
+  </data>
+  <data name="RecipeMainQuestion_Format" xml:space="preserve">
+    <value>Missä muodossa tuloste lähtee?</value>
+  </data>
+  <data name="RecipeMainQuestion_Copies" xml:space="preserve">
+    <value>Montako kappaletta tulostetaan?</value>
+  </data>
+  <data name="RecipeMainQuestion_FileDivision" xml:space="preserve">
+    <value>Montako tiedostoa tehdään?</value>
+  </data>
+  <data name="RecipeMainQuestion_FileNames" xml:space="preserve">
+    <value>Minkä nimisiä tiedostot ovat?</value>
+  </data>
+  <data name="RecipeMainQuestion_FileName" xml:space="preserve">
+    <value>Minkä niminen tiedosto on?</value>
+  </data>
+  <data name="RecipeQuestion_Content" xml:space="preserve">
+    <value>sisältö</value>
+  </data>
+  <data name="RecipeQuestion_Courses" xml:space="preserve">
+    <value>radat</value>
+  </data>
+  <data name="RecipeQuestion_PartsOfMap" xml:space="preserve">
+    <value>kartan osat</value>
+  </data>
+  <data name="RecipeQuestion_DescriptionCopies" xml:space="preserve">
+    <value>kopiot</value>
+  </data>
+  <data name="RecipeQuestion_DescriptionAppearance" xml:space="preserve">
+    <value>ulkoasu</value>
+  </data>
+  <data name="RecipeQuestion_PunchCardCopies" xml:space="preserve">
+    <value>kopiot</value>
+  </data>
+  <data name="RecipeQuestion_PunchCardAppearance" xml:space="preserve">
+    <value>ulkoasu</value>
+  </data>
+  <data name="RecipeQuestion_Medium" xml:space="preserve">
+    <value>esitysmuoto</value>
+  </data>
+  <data name="RecipeQuestion_MapColors" xml:space="preserve">
+    <value>karttavärit</value>
+  </data>
+  <data name="RecipeQuestion_Shades" xml:space="preserve">
+    <value>sävyt</value>
+  </data>
+  <data name="RecipeQuestion_Colorants" xml:space="preserve">
+    <value>väriaineet</value>
+  </data>
+  <data name="RecipeQuestion_Rasterizing" xml:space="preserve">
+    <value>rasterointi</value>
+  </data>
+  <data name="RecipeQuestion_DepthReduction" xml:space="preserve">
+    <value>menetelmät</value>
+  </data>
+  <data name="RecipeQuestion_Paper" xml:space="preserve">
+    <value>paperi</value>
+  </data>
+  <data name="RecipeQuestion_LargePrintArea" xml:space="preserve">
+    <value>rajaus</value>
+  </data>
+  <data name="RecipeQuestion_WidePage" xml:space="preserve">
+    <value>kääntö</value>
+  </data>
+  <data name="RecipeQuestion_Destination" xml:space="preserve">
+    <value>kohde</value>
+  </data>
+  <data name="RecipeQuestion_TargetDevice" xml:space="preserve">
+    <value>laite</value>
+  </data>
+  <data name="RecipeQuestion_Format" xml:space="preserve">
+    <value>muoto</value>
+  </data>
+  <data name="RecipeQuestion_ImageResolution" xml:space="preserve">
+    <value>tarkkuus</value>
+  </data>
+  <data name="RecipeQuestion_ImageQuality" xml:space="preserve">
+    <value>laatu</value>
+  </data>
+  <data name="RecipeQuestion_WorldFile" xml:space="preserve">
+    <value>world-tiedosto</value>
+  </data>
+  <data name="RecipeQuestion_SvgBitmaps" xml:space="preserve">
+    <value>bittikartat</value>
+  </data>
+  <data name="RecipeQuestion_SvgCompression" xml:space="preserve">
+    <value>pakkaus</value>
+  </data>
+  <data name="RecipeQuestion_SvgPatterns" xml:space="preserve">
+    <value>kuviot</value>
+  </data>
+  <data name="RecipeQuestion_SvgUnionForm" xml:space="preserve">
+    <value>unionimuoto</value>
+  </data>
+  <data name="RecipeQuestion_MapContent" xml:space="preserve">
+    <value>karttojen sisältö</value>
+  </data>
+  <data name="RecipeQuestion_MapFileVersion" xml:space="preserve">
+    <value>versio</value>
+  </data>
+  <data name="RecipeQuestion_XmlVersion" xml:space="preserve">
+    <value>versio</value>
+  </data>
+  <data name="RecipeQuestion_WaypointPrefix" xml:space="preserve">
+    <value>nimen etuliite</value>
+  </data>
+  <data name="RecipeQuestion_Copies" xml:space="preserve">
+    <value>kappaleet</value>
+  </data>
+  <data name="RecipeQuestion_Pauses" xml:space="preserve">
+    <value>tauot</value>
+  </data>
+  <data name="RecipeQuestion_FileDivision" xml:space="preserve">
+    <value>tiedostojen määrä</value>
+  </data>
+  <data name="RecipeQuestion_FileNames" xml:space="preserve">
+    <value>nimet</value>
+  </data>
+  <data name="RecipeQuestion_Folder" xml:space="preserve">
+    <value>kansio</value>
+  </data>
+  <data name="RecipeQuestionState_Decided" xml:space="preserve">
     <value>päätetty</value>
   </data>
-  <data name="RecipeStepState_Asked" xml:space="preserve">
+  <data name="RecipeQuestionState_Asked" xml:space="preserve">
     <value>kysytään</value>
   </data>
-  <data name="RecipeStepState_Follows" xml:space="preserve">
+  <data name="RecipeQuestionState_Follows" xml:space="preserve">
     <value>seuraa muista valinnoista</value>
   </data>
-  <data name="RecipeStepState_NotConcerned" xml:space="preserve">
+  <data name="RecipeQuestionState_NotConcerned" xml:space="preserve">
     <value>ei koske</value>
   </data>
   <data name="Recipe_Paper" xml:space="preserve">
@@ -4350,6 +4500,9 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="Recipe_onTheMapLabel" xml:space="preserve">
     <value>Kartalla</value>
   </data>
+  <data name="Recipe_fileNamesLabel" xml:space="preserve">
+    <value>Nimet</value>
+  </data>
   <data name="Recipe_baseMap" xml:space="preserve">
     <value>Pohjakartta</value>
   </data>
@@ -4371,17 +4524,35 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="Recipe_notPurplePenRasterizes" xml:space="preserve">
     <value>NotPurplePen rasteroi</value>
   </data>
-  <data name="Recipe_askEachTime" xml:space="preserve">
-    <value>Kysy tämä joka kerta</value>
-  </data>
-  <data name="Recipe_coursesAreAsked" xml:space="preserve">
-    <value>Radat kuuluvat tapahtumaan eivätkä kaavaan.</value>
-  </data>
   <data name="Recipe_askConfirmation" xml:space="preserve">
     <value>Kysy vahvistus aina</value>
   </data>
+  <data name="Recipe_flag" xml:space="preserve">
+    <value>{0}: kysytään joka kerta</value>
+  </data>
+  <data name="Recipe_flag_Decided" xml:space="preserve">
+    <value>Päätetty. Paina, jos tämä pitää kysyä joka kerta.</value>
+  </data>
+  <data name="Recipe_flag_Asked" xml:space="preserve">
+    <value>Kysytään joka kerta. Paina, jos kaavan pitää muistaa vastaus.</value>
+  </data>
+  <data name="Recipe_flag_Follows" xml:space="preserve">
+    <value>Seuraa muista valinnoista, joten tätä ei kysytä. Paina, jos kaavan pitää päättää tämä.</value>
+  </data>
+  <data name="Recipe_flag_Courses" xml:space="preserve">
+    <value>Yksittäiset radat kuuluvat tapahtumaan eivätkä kaavaan, joten ne kysytään aina.</value>
+  </data>
+  <data name="Recipe_flag_FileNames" xml:space="preserve">
+    <value>Kirjoitettu nimi kuuluu tapahtumaan eikä kaavaan, joten se kysytään aina.</value>
+  </data>
   <data name="Recipe_isAskedEachTime" xml:space="preserve">
     <value>Kysytään joka kerta</value>
+  </data>
+  <data name="Recipe_questionsAreAsked" xml:space="preserve">
+    <value>{0} kysytään</value>
+  </data>
+  <data name="Recipe_list" xml:space="preserve">
+    <value>{0}, {1}</value>
   </data>
   <data name="Recipe_doesNotApply" xml:space="preserve">
     <value>Ei koske</value>
@@ -4389,7 +4560,7 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="Recipe_stepIsNotConcerned" xml:space="preserve">
     <value>Tämä ei koske valittua sisältöä tai kohdetta.</value>
   </data>
-  <data name="Recipe_stepFollows" xml:space="preserve">
+  <data name="Recipe_questionFollows" xml:space="preserve">
     <value>Muut valinnat jättävät yhden vaihtoehdon, joten tätä ei kysytä.</value>
   </data>
   <data name="Recipe_whenTheDeviceRasterizes" xml:space="preserve">

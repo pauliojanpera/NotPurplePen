@@ -120,7 +120,7 @@ namespace PurplePenViewModels.Tests
             RequestPreviewTests.SetSmallPage(openEvent, openEvent.FindCourse("Course 2"));
             DeviceProfiles.Write(new DeviceProfile("Kirjuri", 600, 600, Colorant.ProcessColorants));
             ShowPageOf(Recipe.ScreenedLaserPrintingId);
-            Assert.That(Panel.Recipe.Asks(RecipeStep.Destination), Is.True);
+            Assert.That(Panel.Recipe.Asks(RecipeQuestion.TargetDevice), Is.True);
             Assert.That(Window.PrinterOfPage, Is.EqualTo(new TextReference("MainFrame_genericPrinter", "Generic Laser Printer", "Plain Paper")));
             using SKBitmap ofGenericPrinter = DrawThePage();
 
@@ -178,6 +178,8 @@ namespace PurplePenViewModels.Tests
         {
             OpenCourse("Course 1");
             ShowPageOf(Recipe.ProcessTonesId);
+            Panel.ContentStep.HasSelectedCourses = true;
+            Window.UpdateStateOnIdle();
             PreviewPage page = Page;
             Window.UpdateStateOnIdle();
             openEvent.Controller.SelectDescriptionLine(4);

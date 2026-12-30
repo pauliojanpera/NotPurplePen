@@ -1,12 +1,14 @@
 <!--
     ExportFilesTabView.axaml
 
-    The files in the step Job and Files of the recipe panel: the division of the courses into files, their names and their folder, and
-    the files that the export overwrites. The folder is the selected one or a subfolder of it, and the view shows its whole path.
+    The questions of the files in the step Job and Files of the recipe panel: the division of the courses into files, their names and their
+    folder. Below them are the files that the export overwrites. The folder is the selected one or a subfolder of it, and the view shows its
+    whole path.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PurplePen.ViewModels"
+             xmlns:views="using:AvPurplePen.Views"
              xmlns:resx="using:AvPurplePen"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -19,26 +21,23 @@
         <vm:ExportFilesTabViewModel/>
     </Design.DataContext>
 
-    <StackPanel Spacing="8">
+    <StackPanel Spacing="12">
 
-        <!-- The files and their names -->
-        <HeaderedContentControl Header="{resx:Localize CreatePdfCourses_outputGroupBox_Text}"
-                                Padding="8,10,8,8">
+        <!-- The files -->
+        <views:RecipeQuestionView Question="{Binding FileDivisionQuestion}">
+            <ComboBox x:Name="fileDivisionComboBox"
+                      HorizontalAlignment="Stretch"
+                      SelectedIndex="{Binding FileDivisionIndex, Mode=TwoWay}">
+                <ComboBoxItem Content="{resx:Localize CreatePdfCourses_comboBoxFileFormat_Items}"/>
+                <ComboBoxItem Content="{resx:Localize CreatePdfCourses_comboBoxFileFormat_Items1}"/>
+                <ComboBoxItem Content="{resx:Localize CreatePdfCourses_comboBoxFileFormat_Items2}"
+                              IsVisible="{Binding HasFilePerPart}"/>
+            </ComboBox>
+        </views:RecipeQuestionView>
+
+        <!-- Their names -->
+        <views:RecipeQuestionView Question="{Binding FileNamesQuestion}">
             <StackPanel Spacing="6">
-                <Grid ColumnDefinitions="Auto,8,*" IsVisible="{Binding HasFileDivisionChoice}">
-                    <TextBlock Grid.Column="0"
-                               Text="{resx:Localize CreatePdfCourses_filesLabel_Text}"
-                               VerticalAlignment="Center"/>
-                    <ComboBox x:Name="fileDivisionComboBox"
-                              Grid.Column="2"
-                              HorizontalAlignment="Stretch"
-                              SelectedIndex="{Binding FileDivisionIndex, Mode=TwoWay}">
-                        <ComboBoxItem Content="{resx:Localize CreatePdfCourses_comboBoxFileFormat_Items}"/>
-                        <ComboBoxItem Content="{resx:Localize CreatePdfCourses_comboBoxFileFormat_Items1}"/>
-                        <ComboBoxItem Content="{resx:Localize CreatePdfCourses_comboBoxFileFormat_Items2}"
-                                      IsVisible="{Binding HasFilePerPart}"/>
-                    </ComboBox>
-                </Grid>
                 <Grid ColumnDefinitions="Auto,8,*" IsVisible="{Binding HasPrefixChoice}">
                     <TextBlock Grid.Column="0"
                                Text="{resx:Localize CreateImageFiles_fileNamePrefixLabel_Text}"
@@ -58,14 +57,14 @@
                                VerticalAlignment="Center"/>
                     <TextBox x:Name="fileNameTextBox"
                              Grid.Column="2"
+                             PlaceholderText="{Binding DefaultFileName}"
                              Text="{Binding FileName, Mode=TwoWay}"/>
                 </Grid>
             </StackPanel>
-        </HeaderedContentControl>
+        </views:RecipeQuestionView>
 
         <!-- The folder -->
-        <HeaderedContentControl Header="{resx:Localize CreatePdfCourses_folderGroupBox_Text}"
-                                Padding="8,10,8,8">
+        <views:RecipeQuestionView Question="{Binding FolderQuestion}">
             <StackPanel Spacing="4">
                 <RadioButton x:Name="eventFileFolderRadioButton"
                              GroupName="OutputFolder"
@@ -105,7 +104,7 @@
                            TextWrapping="Wrap"
                            Margin="0,4,0,0"/>
             </StackPanel>
-        </HeaderedContentControl>
+        </views:RecipeQuestionView>
 
         <!-- The files that exist -->
         <StackPanel Spacing="4" IsVisible="{Binding HasExistingFiles}">

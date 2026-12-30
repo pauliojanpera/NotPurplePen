@@ -12,14 +12,15 @@
       * The steps at the left as tabs, each with an icon of its state and with its values in short. A dot marks a step whose values a
         choice in another step changed, and a warning sign one that prevents the run. The arrow keys go from step to step. Below the
         questions, a row of dots has all the steps, and a link shows them.
-      * The choices of the open step at the right, and whether the application asks the step each time. Without the column, the name of
-        the step is above them.
+      * The questions of the open step at the right (RecipeQuestionView), each with its choices and its flag, which tells whether the
+        application asks the question each time. Without the column, the name of the step is above them.
       * The bottom row, which all the steps share: what the route does, what prevents the run, whether the application always asks for a
         confirmation, and the buttons Next and Export or Print.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PurplePen.ViewModels"
+             xmlns:core="using:PurplePen"
              xmlns:views="using:AvPurplePen.Views"
              xmlns:resx="using:AvPurplePen"
              xmlns:controls="using:AvPurplePen.Controls"
@@ -51,11 +52,18 @@
         <Style Selector="TextBlock.heading">
             <Setter Property="FontWeight" Value="Bold"/>
         </Style>
+        <Style Selector="TextBlock.mainQuestion">
+            <Setter Property="FontSize" Value="15"/>
+        </Style>
         <Style Selector="TextBlock.obstacle">
             <Setter Property="Foreground" Value="{DynamicResource SemiColorDanger}"/>
         </Style>
 
-        <!-- The settings that belong to the selected value of a step -->
+        <!-- The frame of a flag reaches over the edge of the choices, where its symbol ends -->
+        <Style Selector="ScrollViewer#stepScrollViewer :is(UserControl), ScrollViewer#stepScrollViewer ContentControl, ScrollViewer#stepScrollViewer ItemsControl">
+            <Setter Property="ClipToBounds" Value="False"/>
+        </Style>
+        <!-- The questions that belong to the selected value of a step -->
         <Style Selector="Border.settings">
             <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}"/>
             <Setter Property="CornerRadius" Value="4"/>
@@ -71,7 +79,7 @@
             <Setter Property="Opacity" Value="0.3"/>
         </Style>
 
-        <!-- The icons of the states of a step, on 18 x 18 pixels -->
+        <!-- The icons of the states of a step and of a question, on 18 x 18 pixels -->
         <Style Selector="Path.state">
             <Setter Property="Stroke" Value="{DynamicResource SemiColorText2}"/>
             <Setter Property="StrokeThickness" Value="1.7"/>
@@ -103,28 +111,125 @@
     </UserControl.Styles>
 
     <UserControl.Resources>
-        <!-- The icon of the state of a step -->
-        <DataTemplate x:Key="StateTemplate" x:DataType="vm:RecipePanelStepViewModel">
-            <Panel Width="18" Height="18" VerticalAlignment="Top"
-                   ToolTip.Tip="{Binding StateName, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                   Background="Transparent">
-                <Panel IsVisible="{Binding IsDecided}">
+        <!-- The icon of the state of a step or of a question: a lock when it is decided, and a question mark when it is asked -->
+        <DataTemplate x:Key="StateTemplate" x:DataType="core:RecipeQuestionState">
+            <Panel Width="18" Height="18" VerticalAlignment="Top" Background="Transparent">
+                <Panel IsVisible="{Binding Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static core:RecipeQuestionState.Decided}}">
                     <Path Classes="state" Data="M 5.5,8 V 5.8 A 3.5,3.5 0 0 1 12.5,5.8 V 8"/>
                     <Rectangle Width="10.4" Height="7.2" RadiusX="1.4" RadiusY="1.4" Margin="3.8,8,0,0"
                                HorizontalAlignment="Left" VerticalAlignment="Top"
                                Fill="{DynamicResource SemiColorText2}"/>
                 </Panel>
-                <Panel IsVisible="{Binding IsAsked}">
+                <Panel IsVisible="{Binding Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static core:RecipeQuestionState.Asked}}">
                     <Ellipse Width="16" Height="16" Stroke="{DynamicResource SemiColorPrimary}" StrokeThickness="2"/>
                     <Path Data="M 7,7.3 A 2,2 0 1 1 9.9,9.1 C 9.2,9.5 9,9.8 9,10.4" Stroke="{DynamicResource SemiColorPrimary}" StrokeThickness="1.6"/>
                     <Ellipse Width="2" Height="2" Margin="8,11.6,0,0"
                              HorizontalAlignment="Left" VerticalAlignment="Top"
                              Fill="{DynamicResource SemiColorPrimary}"/>
                 </Panel>
-                <Path Classes="state" Data="M 4,4 V 9 H 13 M 10,6 L 13,9 L 10,12" IsVisible="{Binding IsFollowing}"/>
-                <Path Classes="state" Data="M 5,9 H 13" IsVisible="{Binding !IsConcerned}"/>
+                <Path Classes="state" Data="M 4,4 V 9 H 13 M 10,6 L 13,9 L 10,12"
+                      IsVisible="{Binding Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static core:RecipeQuestionState.Follows}}"/>
+                <Path Classes="state" Data="M 5,9 H 13"
+                      IsVisible="{Binding Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static core:RecipeQuestionState.NotConcerned}}"/>
             </Panel>
         </DataTemplate>
+
+        <!-- The flag of a question: a button that shows the state, and changes it between asked and decided. A flag that follows that of the main
+             question is pale, so that one of its own stands out. -->
+        <ControlTheme x:Key="FlagTheme" TargetType="ToggleButton">
+            <Setter Property="Width" Value="24"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FocusAdorner" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="PART_Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="Transparent" BorderThickness="1"
+                            CornerRadius="4">
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="{DynamicResource MenuItemPointeroverBackground}"/>
+            </Style>
+            <Style Selector="^:focus-visible /template/ Border#PART_Border">
+                <Setter Property="BorderBrush" Value="{DynamicResource SemiColorFocusBorder}"/>
+            </Style>
+            <Style Selector="^.follows /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Opacity" Value="0.36"/>
+            </Style>
+            <Style Selector="^.follows:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Opacity" Value="1"/>
+            </Style>
+            <Style Selector="^.follows:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Opacity" Value="1"/>
+            </Style>
+        </ControlTheme>
+
+        <!-- A question of a step: the main question in words or the heading, with the flag at the right, and the choices below them. The choices of a
+             question without a heading are beside the flag, and Tab goes to them first. -->
+        <ControlTheme x:Key="{x:Type views:RecipeQuestionView}" TargetType="views:RecipeQuestionView">
+            <Setter Property="IsVisible" Value="{Binding $self.Question.IsShown}"/>
+            <Setter Property="ClipToBounds" Value="False"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"
+                          KeyboardNavigation.TabNavigation="Local">
+                        <StackPanel Margin="0,2,0,6"
+                                    x:DataType="vm:RecipeQuestionViewModel"
+                                    DataContext="{TemplateBinding Question}"
+                                    IsVisible="{Binding Title, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <TextBlock Classes="heading"
+                                       Classes.mainQuestion="{Binding IsMain}"
+                                       Text="{Binding Title, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                       TextWrapping="Wrap"/>
+                            <TextBlock Classes="small" Opacity="0.7"
+                                       Text="{Binding Note, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                       IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                        </StackPanel>
+                        <ToggleButton Name="PART_Flag"
+                                      Grid.Column="1"
+                                      x:DataType="vm:RecipeQuestionViewModel"
+                                      DataContext="{TemplateBinding Question}"
+                                      KeyboardNavigation.TabIndex="1"
+                                      Theme="{StaticResource FlagTheme}"
+                                      Margin="8,0,-4,0"
+                                      VerticalAlignment="Top"
+                                      Classes.follows="{Binding FollowsMainQuestion}"
+                                      IsVisible="{Binding HasFlag}"
+                                      IsEnabled="{Binding CanChangeFlag}"
+                                      IsChecked="{Binding IsAsked, Mode=TwoWay}"
+                                      Content="{Binding State}"
+                                      ContentTemplate="{StaticResource StateTemplate}"
+                                      ToolTip.Tip="{Binding FlagTip, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                      ToolTip.ShowOnDisabled="True"
+                                      AutomationProperties.Name="{Binding FlagName, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                      AutomationProperties.HelpText="{Binding FlagTip, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          KeyboardNavigation.TabNavigation="Local"
+                                          Classes.isBesideFlag="{Binding $parent[views:RecipeQuestionView].Question.Title, Converter={x:Static ObjectConverters.IsNull}}"
+                                          Content="{TemplateBinding Content}"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Grid.Row" Value="1"/>
+                <Setter Property="Grid.ColumnSpan" Value="2"/>
+                <Setter Property="KeyboardNavigation.TabIndex" Value="2"/>
+            </Style>
+            <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter.isBesideFlag">
+                <Setter Property="Grid.Row" Value="0"/>
+                <Setter Property="Grid.ColumnSpan" Value="1"/>
+                <Setter Property="KeyboardNavigation.TabIndex" Value="0"/>
+            </Style>
+        </ControlTheme>
 
         <!-- The mark of a step that prevents the run. The bottom row tells the reason. -->
         <DataTemplate x:Key="ObstacleTemplate" x:DataType="vm:RecipePanelStepViewModel">
@@ -324,11 +429,13 @@
                                 <ListBox.ItemTemplate>
                                     <DataTemplate x:DataType="vm:RecipePanelStepViewModel">
                                         <Grid ColumnDefinitions="18,8,*,Auto,Auto"
-                                              ToolTip.Tip="{Binding Summary, Converter={x:Static resx:LocalizedTextConverter.Instance}}">
-                                            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource StateTemplate}"/>
+                                              ToolTip.Tip="{Binding Summary, Converter={x:Static resx:LocalizedTextConverter.WithCapital}}">
+                                            <ContentControl Content="{Binding State}" ContentTemplate="{StaticResource StateTemplate}"
+                                                            VerticalAlignment="Top"
+                                                            ToolTip.Tip="{Binding StateName, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
                                             <StackPanel Grid.Column="2">
                                                 <TextBlock Classes="heading" Text="{Binding Title, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
-                                                <TextBlock Text="{Binding Summary, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                                <TextBlock Text="{Binding Summary, Converter={x:Static resx:LocalizedTextConverter.WithCapital}}"
                                                            FontSize="12"
                                                            TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>
@@ -370,14 +477,16 @@
                                 </Button>
                                 <ContentControl DockPanel.Dock="Left"
                                                 Margin="0,0,8,0"
-                                                Content="{Binding SelectedStep}" ContentTemplate="{StaticResource StateTemplate}"
+                                                VerticalAlignment="Top"
+                                                Content="{Binding SelectedStep.State}" ContentTemplate="{StaticResource StateTemplate}"
+                                                ToolTip.Tip="{Binding SelectedStep.StateName, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
                                                 IsVisible="{Binding !CanHideStepColumn}"/>
                                 <ContentControl DockPanel.Dock="Right" Content="{Binding SelectedStep}" ContentTemplate="{StaticResource ObstacleTemplate}"/>
                                 <StackPanel>
                                     <TextBlock x:Name="stepLabel"
                                                Classes="heading"
                                                Text="{Binding SelectedStep.Title, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
-                                    <TextBlock Text="{Binding SelectedStep.Summary, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                    <TextBlock Text="{Binding SelectedStep.Summary, Converter={x:Static resx:LocalizedTextConverter.WithCapital}}"
                                                FontSize="12"
                                                TextWrapping="Wrap"/>
                                 </StackPanel>
@@ -402,7 +511,7 @@
                                                                    TextWrapping="Wrap" Opacity="0.7"/>
                                                         <TextBlock Grid.Column="1"
                                                                    Classes="heading"
-                                                                   Text="{Binding Summary, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                                                   Text="{Binding Answers, Converter={x:Static resx:LocalizedTextConverter.WithCapital}}"
                                                                    TextWrapping="Wrap"/>
                                                     </Grid>
                                                 </DataTemplate>
@@ -415,54 +524,61 @@
                                     </DataTemplate>
 
                                     <DataTemplate x:DataType="vm:RecipeMapColorsStepViewModel">
-                                        <StackPanel>
-                                            <ItemsControl ItemsSource="{Binding Options}" ItemTemplate="{StaticResource OptionTemplate}"/>
-                                            <StackPanel Spacing="6" Margin="0,4,0,0" IsVisible="{Binding UsesIdentification}">
-                                                <TextBlock Text="{Binding MapColorCounts, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                                                           TextWrapping="Wrap"/>
-                                                <Button Classes="Small"
-                                                        HorizontalAlignment="Left"
-                                                        Content="{resx:Localize Recipe_identifyMapColorsButton}"
-                                                        Command="{Binding IdentifyMapColorsCommand}"/>
-                                            </StackPanel>
-                                            <StackPanel Spacing="6" Margin="0,12,0,0" IsVisible="{Binding HasIofColors}">
-                                                <TextBlock Classes="heading" Text="{resx:Localize Recipe_shadesLabel}"/>
+                                        <StackPanel Spacing="12">
+                                            <views:RecipeQuestionView Question="{Binding OptionsQuestion}">
+                                                <StackPanel>
+                                                    <ItemsControl ItemsSource="{Binding Options}" ItemTemplate="{StaticResource OptionTemplate}"/>
+                                                    <StackPanel Spacing="6" Margin="0,4,0,0" IsVisible="{Binding UsesIdentification}">
+                                                        <TextBlock Text="{Binding MapColorCounts, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                                                   TextWrapping="Wrap"/>
+                                                        <Button Classes="Small"
+                                                                HorizontalAlignment="Left"
+                                                                Content="{resx:Localize Recipe_identifyMapColorsButton}"
+                                                                Command="{Binding IdentifyMapColorsCommand}"/>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </views:RecipeQuestionView>
+                                            <views:RecipeQuestionView Question="{Binding ShadesQuestion}">
                                                 <ItemsControl ItemsSource="{Binding ShadeTables}" ItemTemplate="{StaticResource OptionTemplate}"/>
-                                            </StackPanel>
+                                            </views:RecipeQuestionView>
                                         </StackPanel>
                                     </DataTemplate>
 
                                     <DataTemplate x:DataType="vm:RecipeOptionsStepViewModel">
-                                        <StackPanel>
-                                            <ItemsControl ItemsSource="{Binding Options}" ItemTemplate="{StaticResource OptionTemplate}"/>
-                                            <TextBlock Text="{Binding Remark, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                                                       TextWrapping="Wrap"
-                                                       IsVisible="{Binding Remark, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                                        </StackPanel>
+                                        <views:RecipeQuestionView Question="{Binding OptionsQuestion}">
+                                            <StackPanel>
+                                                <ItemsControl ItemsSource="{Binding Options}" ItemTemplate="{StaticResource OptionTemplate}"/>
+                                                <TextBlock Text="{Binding Remark, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                                           TextWrapping="Wrap"
+                                                           IsVisible="{Binding Remark, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                            </StackPanel>
+                                        </views:RecipeQuestionView>
                                     </DataTemplate>
 
                                     <DataTemplate x:DataType="vm:RecipeDepthReductionStepViewModel">
-                                        <StackPanel Spacing="8">
-                                            <ItemsControl ItemsSource="{Binding Methods}">
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate x:DataType="vm:TextReference">
-                                                        <TextBlock Text="{Binding Converter={x:Static resx:LocalizedTextConverter.Instance}}" TextWrapping="Wrap"/>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-                                            <Button Classes="Small"
-                                                    HorizontalAlignment="Left"
-                                                    Content="{resx:Localize Recipe_methodsButton}"
-                                                    Command="{Binding EditMethodsCommand}"/>
-                                        </StackPanel>
+                                        <views:RecipeQuestionView Question="{Binding MethodsQuestion}">
+                                            <StackPanel Spacing="8">
+                                                <ItemsControl ItemsSource="{Binding Methods}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:TextReference">
+                                                            <TextBlock Text="{Binding Converter={x:Static resx:LocalizedTextConverter.Instance}}" TextWrapping="Wrap"/>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <Button Classes="Small"
+                                                        HorizontalAlignment="Left"
+                                                        Content="{resx:Localize Recipe_methodsButton}"
+                                                        Command="{Binding EditMethodsCommand}"/>
+                                            </StackPanel>
+                                        </views:RecipeQuestionView>
                                     </DataTemplate>
 
-                                    <!-- The parts of a step that have choices, one below the other -->
+                                    <!-- The parts of a step that have a question, one below the other -->
                                     <DataTemplate x:DataType="vm:RecipeTabsStepViewModel">
                                         <ItemsControl ItemsSource="{Binding Tabs}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate x:DataType="vm:PrintAndExportTabViewModel">
-                                                    <ContentControl Content="{Binding}" Margin="0,0,0,10" IsVisible="{Binding HasChoices}"/>
+                                                    <ContentControl Content="{Binding}" Margin="0,0,0,10" IsVisible="{Binding IsShown}"/>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
@@ -470,20 +586,6 @@
 
                                 </ContentControl.DataTemplates>
                             </ContentControl>
-
-                            <!-- Whether the application asks the step. Single courses belong to an event, so they are always asked. -->
-                            <Border BorderBrush="{DynamicResource SemiGrey2}" BorderThickness="0,1,0,0" Padding="0,8,0,0"
-                                    IsVisible="{Binding HasAskChoice}">
-                                <StackPanel>
-                                    <CheckBox x:Name="askEachTimeCheckBox"
-                                              Content="{resx:Localize Recipe_askEachTime}"
-                                              IsEnabled="{Binding SelectedRecipeStep.CanDecide, FallbackValue=False}"
-                                              IsChecked="{Binding SelectedRecipeStep.AsksEachTime, Mode=TwoWay, FallbackValue=False}"/>
-                                    <TextBlock Classes="small" Margin="24,0,0,0"
-                                               Text="{resx:Localize Recipe_coursesAreAsked}"
-                                               IsVisible="{Binding !SelectedRecipeStep.CanDecide, FallbackValue=False}"/>
-                                </StackPanel>
-                            </Border>
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>

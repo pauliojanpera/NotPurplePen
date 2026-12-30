@@ -2,7 +2,6 @@
 //
 // The base class of the parts of the steps Page, Destination, Format, and Job and Files of the recipe panel (RecipePanelViewModel).
 
-using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,10 +10,10 @@ using System.Runtime.CompilerServices;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// A part of a step (RecipeTabsStepViewModel), which shows some of the choices of the recipe panel and changes them in place. It holds no
+    /// A part of a step (RecipeTabsStepViewModel), which has some of its questions, shows their choices and changes them in place. It holds no
     /// choices of its own.
     /// </summary>
-    public abstract partial class PrintAndExportTabViewModel : ViewModelBase
+    public abstract class PrintAndExportTabViewModel : ViewModelBase
     {
         /// <summary>
         /// Creates a part of a step.
@@ -28,26 +27,20 @@ namespace PurplePen.ViewModels
         /// <summary>The panel, which has the choices.</summary>
         protected RecipePanelViewModel Choices { get; }
 
-        /// <summary>The step to which the settings of the part belong.</summary>
-        internal virtual RecipeStep Step => RecipeStep.JobAndFiles;
+        /// <summary>The questions of the part, in the order in which the user sees them.</summary>
+        public IReadOnlyList<RecipeQuestionViewModel> Questions { get; protected init; } = Array.Empty<RecipeQuestionViewModel>();
 
-        /// <summary>Whether the route has choices for the part. The user sees only the parts that have some.</summary>
-        public virtual bool HasChoices => true;
+        /// <summary>Whether the route has choices for the part.</summary>
+        public bool HasChoices => Questions.Any(question => question.IsConcerned);
 
-        /// <summary>The current choices of the part in short.</summary>
-        [ObservableProperty]
-        private IReadOnlyList<TextReference> summary = Array.Empty<TextReference>();
+        /// <summary>Whether the user sees a question of the part.</summary>
+        public bool IsShown => Questions.Any(question => question.IsShown);
 
         /// <summary>The settings of the route.</summary>
         protected RouteSettings Settings => Choices.Settings;
 
         /// <summary>The template of the route, which tells its choices.</summary>
         protected RouteTemplate Template => Choices.Route.Template;
-
-        /// <summary>
-        /// Describes the current choices of the part, when it has some.
-        /// </summary>
-        protected abstract IEnumerable<TextReference> DescribeChoices();
 
         /// <summary>
         /// Shows the choices of the route, after the route or the event changed.
@@ -58,13 +51,12 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Shows the summary of the choices, after a choice changed.
+        /// Shows the questions that the panel has now, after a choice or a flag changed.
         /// </summary>
-        internal virtual void ShowSummary()
+        internal virtual void ShowQuestions()
         {
-            TextReference[] newSummary = HasChoices ? DescribeChoices().ToArray() : Array.Empty<TextReference>();
-            if (!newSummary.SequenceEqual(Summary))
-                Summary = newSummary;
+            OnPropertyChanged(nameof(HasChoices));
+            OnPropertyChanged(nameof(IsShown));
         }
 
         /// <summary>

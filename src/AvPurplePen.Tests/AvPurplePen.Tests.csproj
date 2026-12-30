@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The target framework follows that of AvPurplePen on Windows and on Linux. A test project cannot have that of macOS. -->
+  <PropertyGroup>
+    <TargetWindowsFramework Condition="'$(TargetWindowsFramework)' == ''">$([MSBuild]::IsOSPlatform('Windows'))</TargetWindowsFramework>
+    <TargetFramework Condition="'$(TargetWindowsFramework)' == 'true'">net10.0-windows</TargetFramework>
+    <TargetFramework Condition="'$(TargetWindowsFramework)' != 'true'">net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AvPurplePen\AvPurplePen.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="NUnit" />
+    <PackageReference Include="NUnit3TestAdapter" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+</Project>

@@ -68,6 +68,9 @@
     <Project Path="AvPurplePen/AvPurplePen.csproj" Id="e36ee026-b338-4927-8e6b-8cfca9007148">
       <BuildType Solution="StorePkg|*" Project="Release" />
     </Project>
+    <Project Path="AvPurplePen.Tests/AvPurplePen.Tests.csproj">
+      <BuildType Solution="StorePkg|*" Project="Release" />
+    </Project>
     <Project Path="PdfConverter.Tests/PdfConverter.Tests.csproj">
       <BuildType Solution="StorePkg|*" Project="Release" />
     </Project>
