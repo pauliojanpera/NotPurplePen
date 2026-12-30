@@ -20,6 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="AvPurplePen.Tests" />
     <InternalsVisibleTo Include="PurplePenViewModels.Tests" />
   </ItemGroup>
 
