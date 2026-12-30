@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Text.Json.Serialization;
 
 namespace PurplePen
 {
@@ -47,7 +46,6 @@ namespace PurplePen
 
         // The target device, for which NotPurplePen makes the dots: the identifier of a device of the application, or the file of the device
         // profile of one of the user (DeviceProfiles).
-        [JsonConverter(typeof(TargetDeviceConverter))]
         public string TargetDevice { get; set; }
 
         // The print job.
@@ -65,7 +63,6 @@ namespace PurplePen
         public string FileName { get; set; }                        // Of one file, without its extension. Empty is the default of the route.
 
         // The images.
-        public BitmapCreationSettings.BitmapKind? ImageFormat { get; set; }
         public float? ImageResolution { get; set; }                 // In pixels to an inch.
         public int? ImageQuality { get; set; }                      // From 1 to 100, of a JPEG file.
         public bool? WorldFile { get; set; }

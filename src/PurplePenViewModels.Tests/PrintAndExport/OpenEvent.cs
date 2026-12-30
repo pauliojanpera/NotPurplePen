@@ -132,7 +132,7 @@ namespace PurplePenViewModels.Tests
         /// <param name="targetDevice">The file of the target device, or null for the default device.</param>
         public void SelectRecipeOf(MapPresentation look, string? targetDevice = null)
         {
-            ViewModel.SelectRecipeCommand.Execute(new Recipe { Name = "Look", Look = look, Destination = "file:pdf", Route = "pdf-file", RouteSettings = new RouteSettings { TargetDevice = targetDevice } });
+            ViewModel.SelectRecipeCommand.Execute(new Recipe { Name = "Look", Look = look, Destination = PrintDestination.File.Id, Format = PrintFormat.Pdf, RouteSettings = new RouteSettings { TargetDevice = targetDevice } });
             ViewModel.UpdateStateOnIdle();
         }
 
@@ -158,7 +158,7 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>Opens the recipe panel by a command of the File menu that prints or exports.</summary>
-        /// <param name="start">The content and the destination of the command.</param>
+        /// <param name="start">The content and the formats of the command.</param>
         public RecipePanelViewModel OpenPanel(PrintAndExportStart start)
         {
             ViewModel.PrintAndExportCommand.Execute(start);
@@ -205,21 +205,21 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>Creates a request of one course.</summary>
-        /// <param name="route">The identifier of the route.</param>
+        /// <param name="format">The format.</param>
         /// <param name="presentation">The presentation, which a route that draws none leaves out.</param>
         /// <param name="settings">The settings of the route that are not its defaults, or null.</param>
         /// <param name="course">The name of the course.</param>
         /// <param name="content">The content.</param>
-        public PrintAndExportRequest CreateRequest(string route, MapPresentation presentation, RouteSettings? settings = null, string course = "Course 1", PrintContent content = PrintContent.Courses, ContentSettings? contentSettings = null)
+        /// <param name="contentSettings">The settings of the content that are not its defaults, or null.</param>
+        public PrintAndExportRequest CreateRequest(PrintFormat format, MapPresentation presentation, RouteSettings? settings = null, string course = "Course 1", PrintContent content = PrintContent.CourseMaps, ContentSettings? contentSettings = null)
         {
-            PrintRoute printRoute = CreateRunner().FindRoutes(content).Single(candidate => candidate.Id == route);
             return new PrintAndExportRequest {
                 Content = content,
                 ContentSettings = contentSettings ?? new ContentSettings(),
                 Courses = CourseSelection.Of(Controller.GetEventDB(), new[] { FindCourse(course) }),
-                Presentation = printRoute.Template.DrawsPresentation ? presentation : null,
-                Destination = printRoute.Destination.Id,
-                Route = route,
+                Presentation = (content == PrintContent.CourseMaps) ? presentation : null,
+                Destination = RecipePanelOptions.DestinationOf(format).Id,
+                Format = format,
                 RouteSettings = settings ?? new RouteSettings(),
                 CanOverwriteFiles = true,
             };

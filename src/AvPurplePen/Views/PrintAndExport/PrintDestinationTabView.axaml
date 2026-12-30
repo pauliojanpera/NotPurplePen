@@ -1,17 +1,18 @@
 <!--
     PrintDestinationTabView.axaml
 
-    The step Destination of the recipe panel: the printer, the files with pages and the files with course data that take the
-    content. Below a destination that the user cannot select is the reason.
+    The step Destination of the recipe panel: the printer, and files with the formats in which the content can go into them. Below them is the
+    device for which NotPurplePen rasterizes, while it does so.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PurplePen.ViewModels"
+             xmlns:views="using:AvPurplePen.Views"
              xmlns:resx="using:AvPurplePen"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
-             d:DesignWidth="600" d:DesignHeight="420"
+             d:DesignWidth="290" d:DesignHeight="420"
              x:Class="AvPurplePen.Views.PrintDestinationTabView"
              x:DataType="vm:PrintDestinationTabViewModel">
 
@@ -19,61 +20,29 @@
         <vm:PrintDestinationTabViewModel/>
     </Design.DataContext>
 
-    <UserControl.Resources>
-        <DataTemplate x:Key="DestinationTemplate" x:DataType="vm:PrintAndExportOption">
-            <StackPanel>
-                <RadioButton GroupName="PrintDestination"
-                             Content="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                             IsEnabled="{Binding IsAvailable}"
-                             IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
-                <TextBlock Text="{Binding Obstacle, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                           FontSize="12"
-                           TextWrapping="Wrap"
-                           Margin="24,0,0,0"
-                           IsVisible="{Binding !IsAvailable}"/>
-                <ContentControl Content="{Binding Details}" Margin="24,2,0,4" IsVisible="{Binding HasShownDetails}"/>
-            </StackPanel>
-        </DataTemplate>
-    </UserControl.Resources>
+    <StackPanel Spacing="6">
+        <ItemsControl ItemsSource="{Binding Printers}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PrintAndExportOption">
+                    <views:PrintAndExportOptionView/>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <DockPanel Margin="24,0,0,4" IsVisible="{Binding CanChangePrinter}">
+            <Button x:Name="changePrinterButton"
+                    DockPanel.Dock="Right"
+                    Classes="Small"
+                    Content="{resx:Localize PrintCourses_printerChange_Text}"
+                    Command="{Binding ChangePrinterCommand}"/>
+            <TextBlock Text="{Binding PrinterName}"
+                       VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+        <views:PrintAndExportOptionView DataContext="{Binding File}"/>
 
-    <StackPanel Spacing="8">
-
-        <HeaderedContentControl Header="{resx:Localize PrintAndExport_printerGroup}"
-                                Padding="8,10,8,8"
-                                IsVisible="{Binding Printers.Count}">
-            <StackPanel Spacing="4">
-                <ItemsControl ItemsSource="{Binding Printers}" ItemTemplate="{StaticResource DestinationTemplate}"/>
-                <TextBlock Text="{resx:Localize PrintAndExport_asksPrinterLater}"
-                           TextWrapping="Wrap"
-                           Margin="24,0,0,0"
-                           IsVisible="{Binding AsksPrinterLater}"/>
-                <DockPanel Margin="24,0,0,0" IsVisible="{Binding CanChangePrinter}">
-                    <Button x:Name="changePrinterButton"
-                            DockPanel.Dock="Right"
-                            Classes="Small"
-                            Content="{resx:Localize PrintCourses_printerChange_Text}"
-                            Command="{Binding ChangePrinterCommand}"/>
-                    <TextBlock Text="{Binding PrinterName}"
-                               VerticalAlignment="Center"
-                               TextTrimming="CharacterEllipsis"/>
-                </DockPanel>
-            </StackPanel>
-        </HeaderedContentControl>
-        <HeaderedContentControl Header="{resx:Localize PrintAndExport_pageFileGroup}"
-                                Padding="8,10,8,8"
-                                IsVisible="{Binding PageFiles.Count}">
-            <StackPanel Spacing="4">
-                <ItemsControl ItemsSource="{Binding PageFiles}" ItemTemplate="{StaticResource DestinationTemplate}"/>
-            </StackPanel>
-        </HeaderedContentControl>
-        <HeaderedContentControl Header="{resx:Localize PrintAndExport_dataFileGroup}"
-                                Padding="8,10,8,8"
-                                IsVisible="{Binding DataFiles.Count}">
-            <StackPanel Spacing="4">
-                <ItemsControl ItemsSource="{Binding DataFiles}" ItemTemplate="{StaticResource DestinationTemplate}"/>
-            </StackPanel>
-        </HeaderedContentControl>
-
+        <Border Classes="settings" Margin="0,8,0,0" IsVisible="{Binding TargetDevice.HasChoices}">
+            <views:TargetDeviceTabView DataContext="{Binding TargetDevice}"/>
+        </Border>
     </StackPanel>
 
 </UserControl>

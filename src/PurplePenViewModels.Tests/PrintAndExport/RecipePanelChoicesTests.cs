@@ -1,6 +1,6 @@
 // RecipePanelChoicesTests.cs
 //
-// Tests of the choices that the steps of the recipe panel have for each content and each destination.
+// Tests of the choices that the steps of the recipe panel have for each content, each destination and each format.
 
 using System;
 using System.Collections.Generic;
@@ -16,74 +16,140 @@ using PurplePen.ViewModels;
 namespace PurplePenViewModels.Tests
 {
     /// <summary>
-    /// Selects the contents and the destinations in the steps of a recipe, and reads the choices that the panel then has.
+    /// Selects the contents, the destinations and the formats in the steps of a recipe, and reads the choices that the panel then has.
     /// </summary>
     [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
     public class RecipePanelChoicesTests : RecipePanelTestBase
     {
-        // ===== The content and the destination =====
+        // ===== The content, the destination and the format =====
 
         /// <summary>
-        /// The steps of the page, and of the job and the files, have only the choices that the route takes. The steps of the look, the page and
-        /// the route do not concern course data, and those of the look do not concern the control descriptions and the punch cards.
+        /// The steps of the page, of the format, and of the job and the files have only the choices that the route takes. The settings of a format are
+        /// below the formats. The steps of the look and the page do not concern course data, and those of the look do not concern the control
+        /// descriptions and the punch cards.
         /// </summary>
         /// <param name="content">The content.</param>
-        /// <param name="destination">The destination.</param>
-        /// <param name="parts">The parts of the steps that have choices.</param>
-        [TestCase(PrintContent.Courses, "printer", "Page Job")]
-        [TestCase(PrintContent.Courses, "file:pdf", "Page Files Format")]
-        [TestCase(PrintContent.Courses, "file:svg", "Page Files Format")]
-        [TestCase(PrintContent.Courses, "file:separated-tiff", "Page Files Format")]
-        [TestCase(PrintContent.Courses, "file:image", "Page Files Format")]
-        [TestCase(PrintContent.Courses, "file:map-file", "Files Format")]
-        [TestCase(PrintContent.Courses, "file:iof-xml", "Files Format")]
-        [TestCase(PrintContent.Courses, "file:gpx", "Files Format")]
-        [TestCase(PrintContent.Courses, "file:kml", "Files")]
-        [TestCase(PrintContent.Courses, "file:route-gadget", "Files Format")]
-        [TestCase(PrintContent.Descriptions, "printer", "Page")]
-        [TestCase(PrintContent.Descriptions, "file:pdf", "Page Files")]
-        [TestCase(PrintContent.PunchCards, "printer", "Page")]
-        [TestCase(PrintContent.PunchCards, "file:pdf", "Page Files")]
-        public void StepsHaveTheChoicesOfTheRoute(PrintContent content, string destination, string parts)
+        /// <param name="format">The format.</param>
+        /// <param name="parts">The parts of the steps that have choices, and the settings of the format.</param>
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Raster, "Page Job")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Pdf, "Page Files Format:MapContent")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Svg, "Page Files Format:Svg,MapContent")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Png, "Page Files Format:Image,WorldFile")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Jpeg, "Page Files Format:Image,ImageQuality,WorldFile")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Gif, "Page Files Format:Image,WorldFile")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.SeparatedTiff, "Page Files Format:WorldFile")]
+        [TestCase(PrintContent.CourseData, PrintFormat.MapFile, "Files Format:MapFile")]
+        [TestCase(PrintContent.CourseData, PrintFormat.IofXml, "Files Format:Xml")]
+        [TestCase(PrintContent.CourseData, PrintFormat.Gpx, "Files Format:Gpx")]
+        [TestCase(PrintContent.CourseData, PrintFormat.Kml, "Files")]
+        [TestCase(PrintContent.CourseData, PrintFormat.RouteGadget, "Files Format:Xml")]
+        [TestCase(PrintContent.Descriptions, PrintFormat.Raster, "Page")]
+        [TestCase(PrintContent.Descriptions, PrintFormat.Pdf, "Page Files")]
+        [TestCase(PrintContent.PunchCards, PrintFormat.Raster, "Page")]
+        [TestCase(PrintContent.PunchCards, PrintFormat.Pdf, "Page Files")]
+        public void StepsHaveTheChoicesOfTheRoute(PrintContent content, PrintFormat format, string parts)
         {
-            Edit((destination == "file:separated-tiff") ? Recipe.ScreenedLaserPrintingId : Recipe.ProcessTonesId);
-            Content(content).IsSelected = true;
-            Destination(destination).IsSelected = true;
-            Assert.That((Panel.Recipe.Content, Panel.Recipe.Destination, Panel.Route.Template.Content), Is.EqualTo((content, destination, content)));
+            Edit((format == PrintFormat.SeparatedTiff) ? Recipe.ScreenedLaserPrintingId : Recipe.ProcessTonesId);
+            Panel.Select(content, format);
+            Assert.That((Panel.Recipe.Content, Panel.Recipe.Destination, Panel.Recipe.Format, Panel.Route.Template.Content), Is.EqualTo((content, RecipePanelOptions.DestinationOf(format).Id, format, content)));
 
-            (string Name, PrintAndExportTabViewModel Part)[] all = { ("Page", Panel.PageTab), ("Job", Panel.JobTab), ("Files", Panel.FilesTab), ("Format", Panel.FormatTab) };
-            Assert.That(string.Join(" ", all.Where(part => part.Part.HasChoices).Select(part => part.Name)), Is.EqualTo(parts));
+            PrintFormatTabViewModel tab = Panel.FormatTab;
+            string settings = ListNames(",", ("Image", tab.HasImageChoices), ("ImageQuality", tab.HasImageQualityChoice), ("WorldFile", tab.HasWorldFileChoice), ("Svg", tab.HasSvgChoices), ("MapContent", tab.HasMapContentChoice),
+                                        ("MapFile", tab.HasMapFileChoices), ("Xml", tab.HasXmlChoices), ("Gpx", tab.HasGpxChoices));
+            Assert.That(ListNames(" ", ("Page", Panel.PageTab.HasChoices), ("Job", Panel.JobTab.HasChoices), ("Files", Panel.FilesTab.HasChoices), ("Format:" + settings, tab.HasSettings)), Is.EqualTo(parts));
             foreach (RecipeStep step in new[] { RecipeStep.Page, RecipeStep.JobAndFiles })
                 Assert.That(Step(step).IsConcerned, Is.EqualTo(((RecipeTabsStepViewModel)Step(step)).Tabs.Any(part => part.HasChoices)), step.ToString());
 
-            bool drawsMap = Panel.Route.Template.DrawsPresentation, isData = Panel.Route.Template.Handoff == PrintHandoff.Data;
+            bool drawsMap = content == PrintContent.CourseMaps;
             foreach (RecipeStep step in new[] { RecipeStep.Medium, RecipeStep.MapColors, RecipeStep.Colorants, RecipeStep.Rasterizing })
                 Assert.That(Step(step).IsConcerned, Is.EqualTo(drawsMap), step.ToString());
-            Assert.That(Step(RecipeStep.Route).IsConcerned, Is.EqualTo(!isData));
+            Assert.That((Step(RecipeStep.Page).IsConcerned, Step(RecipeStep.Format).IsConcerned), Is.EqualTo((content != PrintContent.CourseData, true)));
             Assert.That((Panel.ContentStep.HasMap, Panel.ContentStep.HasMapExchangeChoice, Panel.ContentStep.IsDescriptions, Panel.ContentStep.IsPunchCards), Is.EqualTo((drawsMap, drawsMap, content == PrintContent.Descriptions, content == PrintContent.PunchCards)));
             Assert.That(Panel.Steps.Where(step => step.IsConcerned), Has.All.Matches<RecipeStepViewModel>(step => step.Summary.Count > 0));
+
+            static string ListNames(string separator, params (string Name, bool IsShown)[] all) => string.Join(separator, all.Where(one => one.IsShown).Select(one => one.Name));
+        }
+
+        /// <summary>
+        /// The destinations are the same with each content: the printer and a file. Course data cannot be printed, which the printer tells. The formats
+        /// are those of the content at the destination. When there are pages and images, each group has a heading, and when not, each format tells
+        /// what it is, unless its name tells it.
+        /// </summary>
+        /// <param name="content">The content.</param>
+        /// <param name="ofPrinter">The formats at the printer, or null when the content cannot go there.</param>
+        /// <param name="ofFiles">The formats of the files.</param>
+        [TestCase(PrintContent.CourseMaps, "Raster", "asPages: Pdf Svg, asImages: Png Jpeg Gif SeparatedTiff")]
+        [TestCase(PrintContent.CourseData, null, "MapFile IofXml Gpx Kml RouteGadget")]
+        [TestCase(PrintContent.Descriptions, "Raster", "Pdf")]
+        [TestCase(PrintContent.PunchCards, "Raster", "Pdf")]
+        public void DestinationsHaveTheFormatsOfTheContent(PrintContent content, string? ofPrinter, string ofFiles)
+        {
+            Edit(Recipe.ProcessTonesId);
+            Panel.Find(content).Select();
+            Assert.That(Panel.FindDestinations().Select(option => option.Name.Key), Is.EqualTo(new[] { "PrintAndExport_destination_Printer", "PrintAndExport_destination_File" }));
+            Assert.That(DescribeFormats(), Is.EqualTo(ofFiles));
+            Assert.That(Panel.FormatTab.Groups.All(group => (group.Description == null) == (group.Title == null)), Is.True);
+            Assert.That(Panel.FindFormats().Where(option => option.Description != null).Select(option => option.Description!.Key), Is.EqualTo((content == PrintContent.CourseData) ? Panel.FindFormats().Select(option => option.Name.Key + "_Description") : Array.Empty<string>()));
+
+            PrintAndExportOption printer = Panel.Find(PrintDestinationKind.Printer);
+            Assert.That(printer.Obstacle?.Key, Is.EqualTo((ofPrinter == null) ? "Recipe_courseDataIsNotPrinted" : null));
+            if (ofPrinter != null) {
+                printer.Select();
+                Assert.That(DescribeFormats(), Is.EqualTo(ofPrinter));
+                Assert.That(Panel.FindFormats().Single().Description!.Key, Is.EqualTo("PrintAndExport_format_Raster_Description"));
+            }
+
+            string DescribeFormats() => string.Join(", ", Panel.FormatTab.Groups.Select(group => ((group.Title != null) ? group.Title.Key!.Replace("PrintAndExport_", "") + ": " : "") + string.Join(" ", group.Options.Select(option => option.Name.Key!.Replace("PrintAndExport_format_", "")))));
+        }
+
+        /// <summary>
+        /// The file tells in which formats the content can go into it with the other choices. A format that the other choices prevent tells when it is
+        /// available, and formats one below the other with the same reason tell it once, below the last of them.
+        /// </summary>
+        [Test]
+        public void FileAndFormatsFollowTheOtherChoices()
+        {
+            Edit(Recipe.ProcessTonesId);
+            AssertFormats("Pdf Svg Png Jpeg Gif", ("SeparatedTiff", "whenNotPurplePenRasterizes", true));
+            Choose(Panel.ColorantsStep, PresentationColorants.SpotColors);
+            AssertFormats("Pdf Png Jpeg Gif", ("Svg", "svgHasNoSpotColors", true), ("SeparatedTiff", "whenNotPurplePenRasterizes", true));
+            Choose(Panel.ColorantsStep, PresentationColorants.Cmyk);
+            Choose(Panel.RasterizingStep, PresentationRasterizer.NotPurplePen);
+            AssertFormats("SeparatedTiff", new[] { "Pdf", "Svg", "Png", "Jpeg", "Gif" }.Select(format => (format, "whenTheDeviceRasterizes", format is "Svg" or "Gif")).ToArray());
+            Assert.That(Panel.Find(PrintDestinationKind.Printer).Obstacle!.Key, Is.EqualTo("Recipe_whenTheDeviceRasterizes"));
+            Panel.Find(PrintContent.Descriptions).Select();
+            AssertFormats("Pdf");
+            Panel.Find(PrintContent.CourseData).Select();
+            AssertFormats("MapFile IofXml Gpx Kml RouteGadget");
+
+            // Checks the description of the file, and the formats that the user cannot select, each with its reason and whether it shows there.
+            void AssertFormats(string possible, params (string Format, string Reason, bool IsShown)[] others)
+            {
+                TextReference OfFormat(string format) => new TextReference("PrintAndExport_format_" + format);
+                Assert.That(Panel.DestinationTab.File.Description, Is.EqualTo(TextReference.Line(possible.Split(' ').Select(OfFormat))));
+                Assert.That(Panel.FindFormats().Where(option => option.IsAvailable).Select(option => option.Name), Is.EqualTo(possible.Split(' ').Select(OfFormat)));
+                Assert.That(Panel.FindFormats().Where(option => !option.IsAvailable).Select(option => (option.Name, option.Obstacle!.Key, option.HasShownObstacle)), Is.EqualTo(others.Select(other => (OfFormat(other.Format), "Recipe_" + other.Reason, other.IsShown))));
+            }
         }
 
         /// <summary>
         /// The control descriptions and the punch cards go to the printer or into a PDF, on a paper that the user selects. They have no map, so
-        /// the map view stays as it was, and the courses then get their look back.
+        /// the map view stays as it was, and the course maps then get their look back.
         /// </summary>
         [Test]
         public void ContentWithoutTheMapLeavesTheMapViewAsItIs()
         {
             Edit(Recipe.PlatePrintingId);
-            Destination("file:image").IsSelected = true;
-            Assert.That(Destinations.Count(), Is.EqualTo(10));
+            Panel.Find(PrintFormat.Png).Select();
 
             foreach (PrintContent content in new[] { PrintContent.Descriptions, PrintContent.PunchCards }) {
-                Content(content).IsSelected = true;
-                Assert.That(Destinations.Select(option => option.Name.Key), Is.EqualTo(new[] { "PrintAndExport_destination_Printer", "PrintAndExport_destination_Pdf" }));
-                Assert.That(Step(RecipeStep.Destination).HasMoved, Is.True);
+                Panel.Find(content).Select();
+                Assert.That((Step(RecipeStep.Destination).HasMoved, Step(RecipeStep.Format).HasMoved, Panel.Recipe.Format), Is.EqualTo((false, true, PrintFormat.Pdf)));
                 Assert.That((Panel.PageTab.HasPaperChoice, Panel.CreateRequest().Presentation), Is.EqualTo((true, (MapPresentation?)null)));
                 Assert.That(Shown.Drawing.Presentation, Is.EqualTo(MapPresentation.PlatePrinting));
             }
 
-            Content(PrintContent.Courses).IsSelected = true;
+            Panel.Find(PrintContent.CourseMaps).Select();
             Assert.That((Panel.PageTab.HasPaperChoice, Panel.CreateRequest().Presentation), Is.EqualTo((false, MapPresentation.PlatePrinting)));
         }
 
@@ -92,7 +158,7 @@ namespace PurplePenViewModels.Tests
         public void DescriptionsAndPunchCardsHaveTheirOwnSettings()
         {
             Edit(Recipe.ProcessTonesId);
-            Content(PrintContent.Descriptions).IsSelected = true;
+            Panel.Find(PrintContent.Descriptions).Select();
             Assert.That(Panel.ContentStep.IsDescriptionCountEnabled, Is.False);
             Panel.ContentStep.DescriptionLayoutIndex = (int)CorePrintingCountKind.DescriptionCount;
             Assert.That(Panel.ContentStep.IsDescriptionCountEnabled, Is.True);
@@ -101,7 +167,7 @@ namespace PurplePenViewModels.Tests
             Panel.ContentStep.DescriptionLineSize = 5.5m;
             Panel.ContentStep.DescriptionKindIndex = -1;    // The list has no selected item while the view loads.
 
-            Content(PrintContent.PunchCards).IsSelected = true;
+            Panel.Find(PrintContent.PunchCards).Select();
             Panel.ContentStep.PunchCardCopies = 2;
             Panel.ContentStep.PunchBoxSize = 15.5m;
             ContentSettings settings = Panel.CreateRequest().ContentSettings;
@@ -116,7 +182,7 @@ namespace PurplePenViewModels.Tests
         public async Task LayoutOfThePunchCardsBelongsToTheEvent()
         {
             Edit(Recipe.ProcessTonesId);
-            Content(PrintContent.PunchCards).IsSelected = true;
+            Panel.Find(PrintContent.PunchCards).Select();
             foreach (bool isAccepted in new[] { false, true }) {
                 openEvent.Answer = dialog => {
                     PunchCardLayoutDialogViewModel layout = (PunchCardLayoutDialogViewModel)dialog;
@@ -130,41 +196,47 @@ namespace PurplePenViewModels.Tests
             }
         }
 
-        /// <summary>A recipe keeps the settings that its route does not take, for the time when the user selects their destination again.</summary>
+        /// <summary>A recipe keeps the settings that its route does not take, for the time when the user selects their destination or their format again.</summary>
         [Test]
         public void SettingsStayWhileAnotherDestinationIsSelected()
         {
             Edit(Recipe.ProcessTonesId);
-            Destination("printer").IsSelected = true;
+            Panel.Find(PrintDestinationKind.Printer).Select();
             Panel.JobTab.Copies = 3;
-            Destination("file:pdf").IsSelected = true;
+            Panel.Find(PrintDestinationKind.File).Select();
             Assert.That(Panel.JobTab.HasChoices, Is.False);
-            Destination("printer").IsSelected = true;
+            Panel.Find(PrintFormat.Jpeg).Select();
+            Panel.FormatTab.ImageQuality = 60;
+            Panel.FormatTab.ImageResolutionText = "150";
+            Panel.Find(PrintFormat.Png).Select();
+            Assert.That((Panel.FormatTab.HasImageQualityChoice, Panel.FormatTab.ImageResolutionText), Is.EqualTo((false, "150")), "the images have the same resolution");
+            Panel.Find(PrintFormat.Jpeg).Select();
+            Assert.That((Panel.FormatTab.HasImageQualityChoice, Panel.FormatTab.ImageQuality), Is.EqualTo((true, 60m)));
+            Panel.Find(PrintDestinationKind.Printer).Select();
             Assert.That(Panel.JobTab.Copies, Is.EqualTo(3));
         }
 
-        /// <summary>The bottom row tells who draws the pages and makes the dots, and the colors and the samples that the destination gets.</summary>
-        /// <param name="route">The route.</param>
+        /// <summary>The bottom row tells who draws the pages or the images and who rasterizes them, and the colors and the samples that the destination gets.</summary>
+        /// <param name="format">The format.</param>
         /// <param name="content">The content.</param>
         /// <param name="look">The identifier of the preset recipe that has the look, or "display".</param>
         /// <param name="effects">The texts of the bottom row.</param>
-        [TestCase("system-raster", PrintContent.Courses, "display", "ApplicationDraws DriverReducesDepth Rgb")]
-        [TestCase("system-raster", PrintContent.Courses, "plate-printing", "ApplicationDraws DriverReducesDepth PrintInRgb")]
-        [TestCase("image-file", PrintContent.Courses, "display", "ApplicationDraws Rgb 200×200")]
-        [TestCase("image-file", PrintContent.Courses, "plate-printing", "ApplicationDraws PrintInRgb 200×200")]
-        [TestCase("pdf-file", PrintContent.Courses, "display", "ReaderDraws Rgb")]
-        [TestCase("pdf-file", PrintContent.Courses, "process-tones", "ReaderDraws Cmyk")]
-        [TestCase("pdf-file", PrintContent.Courses, "plate-printing", "ReaderDraws SpotColors")]
-        [TestCase("svg-file", PrintContent.Courses, "display", "ReaderDraws Rgb")]
-        [TestCase("svg-file", PrintContent.Courses, "process-tones", "ReaderDraws CmykAndRgb")]
-        [TestCase("separated-tiff-file", PrintContent.Courses, "screened-laser-printing", "ApplicationDraws MethodsApply Cmyk 600×600")]
-        [TestCase("kml-file", PrintContent.Courses, "display", "Data")]
-        [TestCase("system-raster", PrintContent.Descriptions, "display", "ApplicationDraws DriverReducesDepth PrintInRgb")]
-        [TestCase("pdf-file", PrintContent.Descriptions, "process-tones", "ReaderDraws Rgb")]
-        public void BottomRowTellsWhatTheRouteDoes(string route, PrintContent content, string look, string effects)
+        [TestCase(PrintFormat.Raster, PrintContent.CourseMaps, "display", "ApplicationDrawsPages DriverRasterizes Rgb")]
+        [TestCase(PrintFormat.Raster, PrintContent.CourseMaps, "plate-printing", "ApplicationDrawsPages DriverRasterizes PrintInRgb")]
+        [TestCase(PrintFormat.Png, PrintContent.CourseMaps, "display", "ApplicationDrawsImages Rgb 200×200")]
+        [TestCase(PrintFormat.Jpeg, PrintContent.CourseMaps, "plate-printing", "ApplicationDrawsImages PrintInRgb 200×200")]
+        [TestCase(PrintFormat.Pdf, PrintContent.CourseMaps, "display", "ReaderDraws Rgb")]
+        [TestCase(PrintFormat.Pdf, PrintContent.CourseMaps, "process-tones", "ReaderDraws Cmyk")]
+        [TestCase(PrintFormat.Pdf, PrintContent.CourseMaps, "plate-printing", "ReaderDraws SpotColors")]
+        [TestCase(PrintFormat.Svg, PrintContent.CourseMaps, "display", "ReaderDraws Rgb")]
+        [TestCase(PrintFormat.Svg, PrintContent.CourseMaps, "process-tones", "ReaderDraws CmykAndRgb")]
+        [TestCase(PrintFormat.SeparatedTiff, PrintContent.CourseMaps, "screened-laser-printing", "ApplicationRasterizesImages Cmyk 600×600")]
+        [TestCase(PrintFormat.Kml, PrintContent.CourseData, "display", "Data")]
+        [TestCase(PrintFormat.Raster, PrintContent.Descriptions, "display", "ApplicationDrawsPages DriverRasterizes PrintInRgb")]
+        [TestCase(PrintFormat.Pdf, PrintContent.Descriptions, "process-tones", "ReaderDraws Rgb")]
+        public void BottomRowTellsWhatTheRouteDoes(PrintFormat format, PrintContent content, string look, string effects)
         {
-            PrintRoute printRoute = openEvent.CreateRunner().FindRoutes(content).Single(candidate => candidate.Id == route);
-            Window.SelectRecipeCommand.Execute(new Recipe { Name = "Evening", Content = content, Look = OpenEvent.FindLook(look), Destination = printRoute.Destination.Id, Route = route });
+            Window.SelectRecipeCommand.Execute(new Recipe { Name = "Evening", Content = content, Look = OpenEvent.FindLook(look), Destination = RecipePanelOptions.DestinationOf(format).Id, Format = format });
             Panel.EditCommand.Execute(null);
             Assert.That(string.Join(" ", Panel.Effects.Select(effect => (effect.Key == "PrintAndExport_samples") ? string.Join("×", effect.Arguments) : effect.Key!.Replace("PrintAndExport_effect_", ""))), Is.EqualTo(effects));
         }
@@ -176,13 +248,14 @@ namespace PurplePenViewModels.Tests
         public async Task DestinationShowsThePrinter()
         {
             Edit(Recipe.ProcessTonesId);
-            Destination("printer").IsSelected = true;
-            Assert.That((Panel.DestinationTab.ChangePrinterCommand.CanExecute(null), Panel.DestinationTab.AsksPrinterLater), Is.EqualTo((false, true)));
+            PrintAndExportOption printer = Panel.Find(PrintDestinationKind.Printer);
+            printer.Select();
+            Assert.That((Panel.DestinationTab.ChangePrinterCommand.CanExecute(null), Panel.DestinationTab.AsksPrinterLater, printer.Description?.Key), Is.EqualTo((false, true, "PrintAndExport_asksPrinterLater")));
 
             openEvent.Printing!.PrintUsingPdf = false;
-            Destination("file:pdf").IsSelected = true;
-            Destination("printer").IsSelected = true;
-            Assert.That((Panel.DestinationTab.ChangePrinterCommand.CanExecute(null), Panel.DestinationTab.AsksPrinterLater), Is.EqualTo((true, false)));
+            Panel.Find(PrintDestinationKind.File).Select();
+            printer.Select();
+            Assert.That((Panel.DestinationTab.ChangePrinterCommand.CanExecute(null), Panel.DestinationTab.AsksPrinterLater, printer.Description), Is.EqualTo((true, false, (TextReference?)null)));
             Assert.That(Step(RecipeStep.Destination).Summary.Single().ToString(), Is.EqualTo("Printer 1"));
             await Panel.DestinationTab.ChangePrinterCommand.ExecuteAsync(null);
             Assert.That(Step(RecipeStep.Destination).Summary.Single().ToString(), Is.EqualTo("Printer 2"));
@@ -248,7 +321,7 @@ namespace PurplePenViewModels.Tests
         public void MapFilesAreOfTheProgramOfTheMap()
         {
             MapFileFormat ofMapper = new MapFileFormat(MapFileFormatKind.OpenMapper, OpenMapperSubKind.OMap, 9), ofMap = openEvent.Controller.MapDisplay.MapVersion;
-            Window.SelectRecipeCommand.Execute(new Recipe { Name = "Values", Destination = "file:map-file", Route = "map-file", RouteSettings = new RouteSettings { MapFileFormat = ofMapper } });
+            Window.SelectRecipeCommand.Execute(new Recipe { Name = "Values", Content = PrintContent.CourseData, Destination = PrintDestination.File.Id, Format = PrintFormat.MapFile, RouteSettings = new RouteSettings { MapFileFormat = ofMapper } });
             Panel.EditCommand.Execute(null);
             Panel.Name = "Mapper";
             Panel.SaveCommand.Execute(null);
@@ -272,7 +345,7 @@ namespace PurplePenViewModels.Tests
         {
             RecipePanelViewModel panel = new RecipePanelViewModel();
             object[] parts = panel.Steps.OfType<RecipeTabsStepViewModel>().SelectMany(step => step.Tabs).Select(part => Activator.CreateInstance(part.GetType())!).ToArray();
-            Assert.That(parts, Has.Length.EqualTo(6));
+            Assert.That(parts, Has.Length.EqualTo(5));
             foreach (object shown in parts.Concat(panel.Steps).Append(panel.ConfirmationStep).Append(panel)) {
                 foreach (PropertyInfo property in shown.GetType().GetProperties().Where(property => property.GetIndexParameters().Length == 0))
                     Assert.DoesNotThrow(() => property.GetValue(shown), shown.GetType().Name + "." + property.Name);

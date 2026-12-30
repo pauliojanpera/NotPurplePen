@@ -13,8 +13,8 @@ using PurplePen.ViewModels;
 namespace PurplePenViewModels.Tests
 {
     /// <summary>
-    /// Selects the device for which NotPurplePen makes the dots, and adds and removes devices in the settings window. PresentationExportTests has
-    /// the dots and the TIFFs of two devices.
+    /// Selects the device for which NotPurplePen rasterizes, and adds and removes devices in the settings window. PresentationExportTests has the
+    /// dots and the TIFFs of two devices.
     /// </summary>
     [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
     public class RecipeTargetDeviceTests : RecipePanelTestBase
@@ -34,31 +34,30 @@ namespace PurplePenViewModels.Tests
         private DeviceProfile ShownDevice => Shown.Drawing.ScreenedView!.TargetDevice;
 
         /// <summary>
-        /// The depth-reduced TIFF has the devices below it while it is selected: those of the application, and then those of the user by name.
-        /// The step names a device that is not the default one, and the map view shows its dots. The recipe keeps its device while the printer
-        /// makes the dots. The preset recipe asks its destination, so the device is an answer, which it suggests at the next run.
+        /// The step has the devices while NotPurplePen rasterizes: those of the application, and then those of the user by name. The step names a
+        /// device that is not the default one, and the map view shows its dots. The recipe keeps its device while the device rasterizes. The preset
+        /// recipe asks its destination, so the device is an answer, which it suggests at the next run.
         /// </summary>
         [Test]
-        public void TiffHasTheDevicesBelowIt()
+        public void StepHasTheDevicesWhileNotPurplePenRasterizes()
         {
             DeviceProfiles.Write(office);
             DeviceProfiles.Write(kirjuri);
             Edit(Recipe.ScreenedLaserPrintingId);
-            PrintAndExportOption tiff = Destination("file:separated-tiff");
-            Assert.That(Destinations.Where(option => option.Details != null), Is.EqualTo(new[] { tiff }));
-            Assert.That((tiff.Details, tiff.HasShownDetails, Choice.HasChoices, SelectedDevice), Is.EqualTo(((ViewModelBase?)Choice, true, true, DeviceProfile.Default.Name)));
+            TextReference file = Panel.DestinationTab.File.Name;
+            Assert.That((Choice.HasChoices, SelectedDevice), Is.EqualTo((true, DeviceProfile.Default.Name)));
             Assert.That(DeviceNames, Is.EqualTo(new[] { DeviceProfile.Default.Name, "Brother MFC-L9550CDW", "Kirjuri", "Office" }));
-            Assert.That(DestinationStep.Summary, Is.EqualTo(new[] { tiff.Name }));
+            Assert.That(DestinationStep.Summary, Is.EqualTo(new[] { file }));
 
             SelectDevice("Kirjuri");
             Choice.Device = null;       // The list has no selected item while the view loads.
             Assert.That((SelectedDevice, ShownDevice, Panel.CreateRequest().RouteSettings.TargetDevice), Is.EqualTo(("Kirjuri", kirjuri, "Kirjuri.json")));
-            Assert.That(DestinationStep.Summary, Is.EqualTo(new[] { TextReference.Literal("Kirjuri"), tiff.Name }));
+            Assert.That(DestinationStep.Summary, Is.EqualTo(new[] { TextReference.Literal("Kirjuri"), file }));
 
             Choose(Panel.RasterizingStep, PresentationRasterizer.Device);
-            Assert.That((tiff.HasShownDetails, Choice.HasChoices, DestinationStep.Summary.Count), Is.EqualTo((false, false, 1)));
+            Assert.That((Choice.HasChoices, DestinationStep.Summary.Count), Is.EqualTo((false, 1)));
             Choose(Panel.RasterizingStep, PresentationRasterizer.NotPurplePen);
-            Assert.That((tiff.HasShownDetails, SelectedDevice, ShownDevice), Is.EqualTo((true, "Kirjuri", kirjuri)));
+            Assert.That((Choice.HasChoices, SelectedDevice, ShownDevice), Is.EqualTo((true, "Kirjuri", kirjuri)));
 
             Panel.HideCommand.Execute(null);
             Assert.That((IsChanged, Saved(Panel.Recipe.Key).RouteSettings.TargetDevice), Is.EqualTo((false, "Kirjuri.json")));

@@ -1,0 +1,83 @@
+// RecipePanelOptions.cs
+//
+// The options of the steps Content, Destination and Format of the recipe panel, as the tests find and select them.
+
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using PurplePen;
+using PurplePen.ViewModels;
+
+namespace PurplePenViewModels.Tests
+{
+    /// <summary>
+    /// Finds and selects the options of the recipe panel by their values.
+    /// </summary>
+    internal static class RecipePanelOptions
+    {
+        /// <summary>Finds the options of the destinations, in the order in which the user sees them.</summary>
+        /// <param name="panel">The panel.</param>
+        public static IEnumerable<PrintAndExportOption> FindDestinations(this RecipePanelViewModel panel)
+        {
+            return panel.DestinationTab.Printers.Append(panel.DestinationTab.File);
+        }
+
+        /// <summary>Finds the options of the formats that the content has at the selected destination, in the order in which the user sees them.</summary>
+        /// <param name="panel">The panel.</param>
+        public static IEnumerable<PrintAndExportOption> FindFormats(this RecipePanelViewModel panel)
+        {
+            return panel.FormatTab.Groups.SelectMany(group => group.Options);
+        }
+
+        /// <summary>Finds the option of a content.</summary>
+        /// <param name="panel">The panel.</param>
+        /// <param name="content">The content.</param>
+        public static PrintAndExportOption Find(this RecipePanelViewModel panel, PrintContent content)
+        {
+            return panel.ContentStep.Contents.Single(option => option.Name.Key == "PrintAndExport_content_" + content);
+        }
+
+        /// <summary>Finds the option of a destination.</summary>
+        /// <param name="panel">The panel.</param>
+        /// <param name="kind">The kind of the destination.</param>
+        public static PrintAndExportOption Find(this RecipePanelViewModel panel, PrintDestinationKind kind)
+        {
+            return panel.FindDestinations().Single(option => option.Name.Key == "PrintAndExport_destination_" + kind);
+        }
+
+        /// <summary>Finds the option of a format that the content has at the selected destination.</summary>
+        /// <param name="panel">The panel.</param>
+        /// <param name="format">The format.</param>
+        public static PrintAndExportOption Find(this RecipePanelViewModel panel, PrintFormat format)
+        {
+            return panel.FindFormats().Single(option => option.Name.Key == "PrintAndExport_format_" + format);
+        }
+
+        /// <summary>Selects an option, which the user can select.</summary>
+        /// <param name="option">The option.</param>
+        public static void Select(this PrintAndExportOption option)
+        {
+            Assert.That(option.Obstacle, Is.Null, option.Name.ToString());
+            option.IsSelected = true;
+            Assert.That(option.IsSelected, Is.True, option.Name.ToString());
+        }
+
+        /// <summary>Selects a content, the destination of a format, and the format.</summary>
+        /// <param name="panel">The panel.</param>
+        /// <param name="content">The content.</param>
+        /// <param name="format">The format.</param>
+        public static void Select(this RecipePanelViewModel panel, PrintContent content, PrintFormat format)
+        {
+            panel.Find(content).Select();
+            panel.Find(DestinationOf(format).Kind).Select();
+            panel.Find(format).Select();
+        }
+
+        /// <summary>The destination to which a content goes in a format.</summary>
+        /// <param name="format">The format.</param>
+        public static PrintDestination DestinationOf(PrintFormat format)
+        {
+            return (format == PrintFormat.Raster) ? PrintDestination.Printer : PrintDestination.File;
+        }
+    }
+}

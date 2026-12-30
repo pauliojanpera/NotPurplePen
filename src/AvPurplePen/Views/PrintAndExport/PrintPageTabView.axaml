@@ -1,7 +1,7 @@
 <!--
     PrintPageTabView.axaml
 
-    The step Page of the recipe panel: what becomes of a large print area and of a wide page of the courses, and the paper of
+    The step Page of the recipe panel: what becomes of a large print area and of a wide page or image of the courses, and the paper of
     the control descriptions and of the punch cards.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
@@ -36,9 +36,10 @@
         </StackPanel>
 
         <CheckBox x:Name="turnWidePageCheckBox"
-                  Content="{resx:Localize PrintAndExport_turnWidePageCheckBox}"
                   IsChecked="{Binding TurnsWidePage, Mode=TwoWay}"
-                  IsVisible="{Binding HasTurnChoice}"/>
+                  IsVisible="{Binding HasTurnChoice}">
+            <TextBlock Text="{Binding TurnName, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+        </CheckBox>
 
         <views:PaperSizeControl x:Name="paperSizeControl"
                                 HorizontalAlignment="Left"

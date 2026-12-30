@@ -1,8 +1,8 @@
 <!--
     TargetDeviceTabView.axaml
 
-    The choice of the target device, for which NotPurplePen makes the dots, below the destination that takes them in the step
-    Destination of the recipe panel. The button opens the settings window, in which the user adds and changes the devices.
+    The choice of the target device, for which NotPurplePen rasterizes, below the destinations in the step Destination of the recipe panel. The
+    button opens the settings window, in which the user adds and changes the devices.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -35,6 +35,8 @@
                   ItemsSource="{Binding Devices}"
                   SelectedItem="{Binding Device, Mode=TwoWay}"
                   HorizontalAlignment="Stretch"/>
+        <TextBlock Classes="small" Opacity="0.7"
+                   Text="{resx:Localize PrintAndExport_targetDevice_Description}"/>
     </StackPanel>
 
 </UserControl>

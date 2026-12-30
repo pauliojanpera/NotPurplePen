@@ -2,7 +2,7 @@ namespace PurplePen
 {
     // The steps of a recipe, which are the groups of its choices. A step limits the ones after it, so their order here is the order in
     // which the user sees them.
-    public enum RecipeStep { Content, Medium, MapColors, Colorants, Rasterizing, DepthReduction, Page, Destination, Route, JobAndFiles }
+    public enum RecipeStep { Content, Medium, MapColors, Colorants, Rasterizing, DepthReduction, Page, Destination, Format, JobAndFiles }
 
     // What the application does with a step of a recipe at the run.
     public enum RecipeStepState
@@ -13,23 +13,23 @@ namespace PurplePen
         NotConcerned    // The step has nothing to do with the content or the destination.
     }
 
-    // A value that a step can have, and why it does not go with the steps that limit the step.
+    // A value that a step can have, and what prevents it.
     public sealed class RecipeStepValue
     {
-        internal RecipeStepValue(object value, string obstacle, PrintDestination obstacleDestination)
+        internal RecipeStepValue(object value, RecipeStep? preventingStep)
         {
             Value = value;
-            Obstacle = obstacle;
-            ObstacleDestination = obstacleDestination;
+            PreventingStep = preventingStep;
         }
 
         // The value (Recipe.GetValue).
         public object Value { get; }
 
-        // Why the recipe cannot have the value, or null when it can.
-        public string Obstacle { get; }
+        // The step whose value does not go with this one, or null when the recipe can have this one.
+        public RecipeStep? PreventingStep { get; }
 
-        // The destination that does not take the value of a step of the look, or null when the obstacle is another one.
-        public PrintDestination ObstacleDestination { get; }
+        public bool IsPossible {
+            get { return PreventingStep == null; }
+        }
     }
 }

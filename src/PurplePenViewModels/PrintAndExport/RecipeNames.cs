@@ -46,7 +46,34 @@ namespace PurplePen.ViewModels
         /// <param name="destination">The destination.</param>
         public static TextReference OfDestination(PrintDestination destination)
         {
-            return new TextReference("PrintAndExport_destination_" + ((destination.Kind == PrintDestinationKind.Printer) ? "Printer" : destination.Format));
+            return new TextReference("PrintAndExport_destination_" + destination.Kind);
+        }
+
+        /// <summary>
+        /// Names a format.
+        /// </summary>
+        /// <param name="format">The format.</param>
+        public static TextReference OfFormat(PrintFormat format)
+        {
+            return new TextReference("PrintAndExport_format_" + format);
+        }
+
+        /// <summary>
+        /// Tells what a format has, or gives null when the name of the format tells it.
+        /// </summary>
+        /// <param name="format">The format.</param>
+        public static TextReference? DescribeFormat(PrintFormat format)
+        {
+            return (format == PrintFormat.Pdf) ? null : new TextReference("PrintAndExport_format_" + format + "_Description");
+        }
+
+        /// <summary>
+        /// Names what comes of a route: the format of the files, or the printer.
+        /// </summary>
+        /// <param name="route">The route.</param>
+        public static TextReference OfOutput(PrintRoute route)
+        {
+            return (route.Destination.Kind == PrintDestinationKind.File) ? OfFormat(route.Format) : OfDestination(route.Destination);
         }
 
         /// <summary>
@@ -56,6 +83,15 @@ namespace PurplePen.ViewModels
         public static TextReference OfContent(PrintContent content)
         {
             return new TextReference("PrintAndExport_content_" + content);
+        }
+
+        /// <summary>
+        /// Tells what a content is, or gives null when the name of the content tells it.
+        /// </summary>
+        /// <param name="content">The content.</param>
+        public static TextReference? DescribeContent(PrintContent content)
+        {
+            return (content is PrintContent.CourseMaps or PrintContent.CourseData) ? new TextReference("PrintAndExport_content_" + content + "_Description") : null;
         }
 
         /// <summary>
@@ -69,7 +105,7 @@ namespace PurplePen.ViewModels
                 yield return text;
             yield return Of(look.Colorants);
             if (look.Rasterizer == PresentationRasterizer.NotPurplePen)
-                yield return Of("dotsOfNotPurplePen");
+                yield return Of("notPurplePenRasterizes");
             foreach (TextReference text in DescribeMissingContent(look))
                 yield return text;
         }
@@ -110,8 +146,32 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Describes the choices of a recipe that the application does not ask, in short: a content other than the courses, the look and the
-        /// destination.
+        /// Tells why a step of a recipe cannot have a value: when the value is available, or which other choice prevents it. Gives null for a
+        /// value that the recipe can have.
+        /// </summary>
+        /// <param name="step">The step.</param>
+        /// <param name="value">The value.</param>
+        /// <param name="route">The route of the recipe.</param>
+        public static TextReference? OfObstacle(RecipeStep step, RecipeStepValue value, PrintRoute route)
+        {
+            return (value.PreventingStep, step) switch {
+                (null, _) => null,
+                (RecipeStep.Content, _) => Of("courseDataIsNotPrinted"),
+                (RecipeStep.Destination, _) => Of("destinationIsDecided", OfDestination(route.Destination)),
+                (RecipeStep.MapColors, _) or (_, RecipeStep.MapColors) => Of("iofColorsHaveNoSpotColors"),
+                (RecipeStep.Medium, RecipeStep.Colorants) or (RecipeStep.Colorants, RecipeStep.Medium) => Of("displayHasOnlyRgb"),
+                (RecipeStep.Medium, RecipeStep.Rasterizing) or (RecipeStep.Rasterizing, RecipeStep.Medium) => Of("notPurplePenRasterizesOnlyForPaper"),
+                (RecipeStep.Colorants, RecipeStep.Rasterizing) or (RecipeStep.Rasterizing, RecipeStep.Colorants) => Of("notPurplePenRasterizesOnlyCmyk"),
+                (RecipeStep.Rasterizing, _) => Of((value.Value is PrintFormat.SeparatedTiff) ? "whenNotPurplePenRasterizes" : "whenTheDeviceRasterizes"),
+                (RecipeStep.Colorants, _) => Of("svgHasNoSpotColors"),
+                (RecipeStep.Format, RecipeStep.Colorants) when route.Format == PrintFormat.Svg => Of("svgHasNoSpotColors"),
+                _ => Of("formatIsDecided", OfFormat(route.Format)),
+            };
+        }
+
+        /// <summary>
+        /// Describes the choices of a recipe that the application does not ask, in short: a content other than the course maps, the look, and
+        /// the destination or the format of the files.
         /// </summary>
         /// <param name="recipe">The recipe, whose route there is here.</param>
         /// <param name="steps">How the steps of the recipe limit each other.</param>
@@ -119,7 +179,7 @@ namespace PurplePen.ViewModels
         {
             bool IsDecided(RecipeStep step) => steps.GetState(recipe, step) == RecipeStepState.Decided;
 
-            if (recipe.Content != PrintContent.Courses)
+            if (recipe.Content != PrintContent.CourseMaps)
                 yield return OfContent(recipe.Content);
             if (IsDecided(RecipeStep.Medium))
                 yield return Of(recipe.Look.Medium);
@@ -130,9 +190,12 @@ namespace PurplePen.ViewModels
             if (IsDecided(RecipeStep.Colorants))
                 yield return Of(recipe.Look.Colorants);
             if (IsDecided(RecipeStep.Rasterizing) && recipe.Look.Rasterizer == PresentationRasterizer.NotPurplePen)
-                yield return Of("dotsOfNotPurplePen");
-            if (IsDecided(RecipeStep.Destination))
-                yield return OfDestination(steps.FindRoute(recipe).Destination);
+                yield return Of("notPurplePenRasterizes");
+            PrintRoute route = steps.FindRoute(recipe);
+            if (IsDecided(RecipeStep.Format))
+                yield return OfOutput(route);
+            else if (IsDecided(RecipeStep.Destination))
+                yield return OfDestination(route.Destination);
         }
 
         /// <summary>
@@ -142,7 +205,7 @@ namespace PurplePen.ViewModels
         /// <param name="steps">How the steps of the recipe limit each other.</param>
         public static TextReference OfAction(Recipe recipe, RecipeSteps steps)
         {
-            return (steps.GetState(recipe, RecipeStep.Destination) == RecipeStepState.Asked) ? Of("printOrExport") : OfAction(steps.FindRoute(recipe).Destination);
+            return (recipe.Asks(RecipeStep.Destination) && steps.HasSeveralValues(recipe, RecipeStep.Destination)) ? Of("printOrExport") : OfAction(steps.FindRoute(recipe).Destination);
         }
 
         /// <summary>

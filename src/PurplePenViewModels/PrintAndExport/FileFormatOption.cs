@@ -1,6 +1,6 @@
-// ExportFormatOptions.cs
+// FileFormatOption.cs
 //
-// The formats of the images and of the map files that the step Job and Files of the recipe panel offers.
+// The formats of the map files that the step Format of the recipe panel offers.
 
 using System.Collections.Generic;
 using System.Linq;
@@ -8,24 +8,6 @@ using PurplePen.MapModel;
 
 namespace PurplePen.ViewModels
 {
-    /// <summary>
-    /// A format of the images.
-    /// </summary>
-    /// <param name="DisplayName">Its name.</param>
-    /// <param name="Kind">The format.</param>
-    public sealed record BitmapKindOption(string DisplayName, BitmapCreationSettings.BitmapKind Kind)
-    {
-        /// <summary>The formats.</summary>
-        public static IReadOnlyList<BitmapKindOption> All { get; } = new[] {
-            new BitmapKindOption("PNG", BitmapCreationSettings.BitmapKind.Png),
-            new BitmapKindOption("JPEG", BitmapCreationSettings.BitmapKind.Jpeg),
-            new BitmapKindOption("GIF", BitmapCreationSettings.BitmapKind.Gif),
-        };
-
-        /// <summary>The name, which a list shows.</summary>
-        public override string ToString() => DisplayName;
-    }
-
     /// <summary>
     /// A format of the map files.
     /// </summary>

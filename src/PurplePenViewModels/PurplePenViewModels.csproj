@@ -19,4 +19,8 @@
     <ProjectReference Include="..\PurplePenCore\PurplePenCore.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="PurplePenViewModels.Tests" />
+  </ItemGroup>
+
 </Project>

@@ -1,6 +1,7 @@
 // TargetDeviceTabViewModel.cs
 //
-// The choice of the target device below the depth-reduced TIFF, among the destinations: the printer for which NotPurplePen makes the dots.
+// The choice of the target device in the step Destination of the recipe panel, below the destinations: the printer for which NotPurplePen
+// rasterizes.
 
 using CommunityToolkit.Mvvm.Input;
 using System;
@@ -23,8 +24,8 @@ namespace PurplePen.ViewModels
     }
 
     /// <summary>
-    /// The devices for which NotPurplePen can make the dots: those of the application, and those that the user has added in the settings window.
-    /// The destination that takes the dots shows them (PrintAndExportOption.Details).
+    /// The devices for which NotPurplePen can rasterize: those of the application, and those that the user has added in the settings window. The
+    /// device is a choice while NotPurplePen rasterizes, whatever the destination is.
     /// </summary>
     public partial class TargetDeviceTabViewModel : PrintAndExportTabViewModel
     {

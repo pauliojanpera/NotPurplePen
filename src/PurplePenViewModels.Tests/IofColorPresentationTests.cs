@@ -86,24 +86,24 @@ namespace PurplePenViewModels.Tests
 
                 openEvent.Controller.SetMapColorIdentification(new MapColorIdentification(identification.Answers.Append(KeyValuePair.Create(KeyOf(ColorWithoutAnswer), MapColorAnswer.OwnColor))));
                 Shade purple = ShadeTable.Find(presentation.ShadeTableId).GetShade(IofColor.Purple);
-                string pdf = await ExportAsync("pdf-file");
+                string pdf = await ExportAsync(PrintFormat.Pdf);
                 if (presentation.Colorants == PresentationColorants.Cmyk)
                     Assert.That(OutputColors.ReadCmykOfPdf(pdf), Is.SupersetOf(values.Append(purple.Cmyk).Select(OutputColors.FormatCmyk)), "the PDF");
                 else
                     Assert.That(OutputColors.ReadRgbOfPdf(pdf), Is.SupersetOf(shown.Append(ToSkia(purple.Rgb))), "the PDF");
 
-                List<(SKColor Rgb, string? Cmyk)> paints = OutputColors.ReadSvg(File.ReadAllText(await ExportAsync("svg-file")));
+                List<(SKColor Rgb, string? Cmyk)> paints = OutputColors.ReadSvg(File.ReadAllText(await ExportAsync(PrintFormat.Svg)));
                 if (presentation.Colorants == PresentationColorants.Cmyk)
                     Assert.That(paints, Is.SupersetOf(values.Append(purple.Cmyk).Select(value => (ToSkia(PaperColorConverter.Instance.ToColor(value)), (string?)OutputColors.FormatCmyk(value)))), "the SVG");
                 else
                     Assert.That(paints, Is.SupersetOf(shown.Append(ToSkia(purple.Rgb)).Select(color => (color, (string?)null))), "the SVG");
 
-                using SKBitmap image = SKBitmap.Decode(await ExportAsync("image-file", new RouteSettings { ImageResolution = 50 }));
+                using SKBitmap image = SKBitmap.Decode(await ExportAsync(PrintFormat.Png, new RouteSettings { ImageResolution = 50 }));
                 HashSet<SKColor> colorsOfImage = image.Pixels.ToHashSet();
                 Assert.That(shown.Where(color => !colorsOfImage.Any(other => OutputColors.IsWithin(2, color, other))), Is.Empty, "the image");
             }
 
-            async Task<string> ExportAsync(string route, RouteSettings? settings = null) => (await openEvent.RunAsync(openEvent.CreateRequest(route, presentation, settings))).Single();
+            async Task<string> ExportAsync(PrintFormat format, RouteSettings? settings = null) => (await openEvent.RunAsync(openEvent.CreateRequest(format, presentation, settings))).Single();
         }
 
         /// <summary>

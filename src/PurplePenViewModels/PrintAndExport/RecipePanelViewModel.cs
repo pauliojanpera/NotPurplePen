@@ -64,8 +64,8 @@ namespace PurplePen.ViewModels
                 DepthReductionStep = new RecipeDepthReductionStepViewModel(this),
                 new RecipeTabsStepViewModel(this, RecipeStep.Page, PageTab = new PrintPageTabViewModel(this)),
                 new RecipeTabsStepViewModel(this, RecipeStep.Destination, DestinationTab = new PrintDestinationTabViewModel(this)),
-                new RecipeTabsStepViewModel(this, RecipeStep.Route, RouteTab = new PrintRouteTabViewModel(this)),
-                new RecipeTabsStepViewModel(this, RecipeStep.JobAndFiles, JobTab = new PrintJobTabViewModel(this), FilesTab = new ExportFilesTabViewModel(this), FormatTab = new ExportFormatTabViewModel(this)),
+                new RecipeTabsStepViewModel(this, RecipeStep.Format, FormatTab = new PrintFormatTabViewModel(this)),
+                new RecipeTabsStepViewModel(this, RecipeStep.JobAndFiles, JobTab = new PrintJobTabViewModel(this), FilesTab = new ExportFilesTabViewModel(this)),
             }.OrderBy(step => step.Step).ToArray();
             ConfirmationStep = new RecipeConfirmationStepViewModel(this);
             ShownSteps = new ObservableCollection<RecipePanelStepViewModel>(Steps);
@@ -118,29 +118,31 @@ namespace PurplePen.ViewModels
         /// <summary>The selected recipe with its changes. With the default view, it is the recipe that was selected last, and the panel is hidden.</summary>
         public Recipe Recipe { get; private set; }
 
-        /// <summary>The name of the recipe, or that it has none. That of a command of the menu has the content and the destination in place of a name.</summary>
+        /// <summary>
+        /// The name of the recipe, or that it has none. That of a command of the menu has the content, and the printer or the format of the files, in
+        /// place of a name.
+        /// </summary>
         public TextReference RecipeName {
             get {
                 if (Recipe.IsForOneRun)
-                    return TextReference.Line(new[] { RecipeNames.OfContent(Recipe.Content), RecipeNames.OfDestination(Route.Destination) });
+                    return TextReference.Line(new[] { RecipeNames.OfContent(Recipe.Content), RecipeNames.OfOutput(Route) });
                 return (Recipe.DisplayName != null) ? TextReference.Literal(Recipe.DisplayName) : RecipeNames.Of("unnamed");
             }
         }
 
-        /// <summary>The help topic of the content and the destination, or null when there is none.</summary>
-        public string? HelpTopic => (Recipe.Content, Route.Destination.Kind, Route.Destination.Format) switch {
-            (PrintContent.Descriptions, PrintDestinationKind.Printer, _) => "FilePrintDescriptions.htm",
-            (PrintContent.Descriptions, _, _) => "FileCreatePdfDescriptions.htm",
-            (PrintContent.PunchCards, PrintDestinationKind.Printer, _) => "FilePrintPunchCards.htm",
-            (PrintContent.PunchCards, _, _) => "FileCreatePdfPunchCards.htm",
-            (_, PrintDestinationKind.Printer, _) => "FilePrintCourses.htm",
-            (_, _, PrintFormat.Pdf) => "FileCreatePdfCourses.htm",
-            (_, _, PrintFormat.Image or PrintFormat.SeparatedTiff) => "FileCreateImageFiles.htm",
-            (_, _, PrintFormat.MapFile) => "FileCreateOcadFiles.htm",
-            (_, _, PrintFormat.Gpx) => "GpsCreateGpxFile.htm",
-            (_, _, PrintFormat.Kml) => "FileCreateKmlFiles.htm",
-            (_, _, PrintFormat.RouteGadget) => "FileCreateRouteGadget.htm",
-            _ => null,
+        /// <summary>The help topic of the content and the format, or null when there is none.</summary>
+        public string? HelpTopic => (Recipe.Content, Recipe.Format) switch {
+            (PrintContent.Descriptions, PrintFormat.Raster) => "FilePrintDescriptions.htm",
+            (PrintContent.Descriptions, _) => "FileCreatePdfDescriptions.htm",
+            (PrintContent.PunchCards, PrintFormat.Raster) => "FilePrintPunchCards.htm",
+            (PrintContent.PunchCards, _) => "FileCreatePdfPunchCards.htm",
+            (_, PrintFormat.Raster) => "FilePrintCourses.htm",
+            (_, PrintFormat.Pdf) => "FileCreatePdfCourses.htm",
+            (_, PrintFormat.MapFile) => "FileCreateOcadFiles.htm",
+            (_, PrintFormat.Gpx) => "GpsCreateGpxFile.htm",
+            (_, PrintFormat.Kml) => "FileCreateKmlFiles.htm",
+            (_, PrintFormat.RouteGadget) => "FileCreateRouteGadget.htm",
+            _ => Route.Template.MakesImages ? "FileCreateImageFiles.htm" : null,
         };
 
         /// <summary>
@@ -162,17 +164,18 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Tells why the recipe cannot have a value, with the destination that does not take it. When it can, null.
+        /// Creates the option that gives a step a value. When the recipe cannot have the value, the option tells why.
         /// </summary>
         /// <param name="step">The step.</param>
-        /// <param name="value">The value.</param>
-        internal TextReference? DescribeObstacle(RecipeStep step, object value)
+        /// <param name="value">The value (Recipe.GetValue).</param>
+        /// <param name="name">The name of the value.</param>
+        /// <param name="describe">Tells what the value does, or null for a value that needs no description.</param>
+        internal PrintAndExportOption CreateOption(RecipeStep step, object value, TextReference name, Func<TextReference?>? describe = null)
         {
-            RecipeStepValue? found = selection.Steps.FindValues(Recipe, step).FirstOrDefault(candidate => Equals(candidate.Value, value));
-            if (found?.Obstacle == null)
-                return null;
-            TextReference obstacle = TextReference.Literal(found.Obstacle);
-            return (found.ObstacleDestination != null) ? new TextReference("PrintAndExport_nameOf", RecipeNames.OfDestination(found.ObstacleDestination), obstacle) : obstacle;
+            return new PrintAndExportOption("RecipeStep" + step, name, () => Equals(Recipe.GetValue(step), value) && !IsUntouched(step), () => Choose(step, Recipe.WithValue(step, value)), describe, () => {
+                RecipeStepValue? found = selection.Steps.FindValues(Recipe, step).FirstOrDefault(candidate => Equals(candidate.Value, value));
+                return (found != null) ? RecipeNames.OfObstacle(step, found, Route) : null;
+            });
         }
 
         /// <summary>
@@ -303,17 +306,14 @@ namespace PurplePen.ViewModels
         /// <summary>The destinations.</summary>
         public PrintDestinationTabViewModel DestinationTab { get; }
 
-        /// <summary>The routes to the destination.</summary>
-        public PrintRouteTabViewModel RouteTab { get; }
+        /// <summary>The formats, with the settings of the selected one.</summary>
+        public PrintFormatTabViewModel FormatTab { get; }
 
         /// <summary>The print job.</summary>
         public PrintJobTabViewModel JobTab { get; }
 
         /// <summary>The files.</summary>
         public ExportFilesTabViewModel FilesTab { get; }
-
-        /// <summary>The format of the files.</summary>
-        public ExportFormatTabViewModel FormatTab { get; }
 
         // ===== The choices that the parts of the steps show =====
 
@@ -326,8 +326,11 @@ namespace PurplePen.ViewModels
         /// <summary>The name of the folder named after the event file.</summary>
         internal string EventSubfolderName => HasEvent ? runner.EventSubfolderName : "";
 
+        /// <summary>The destinations, in the order in which the user sees them.</summary>
+        internal IReadOnlyList<PrintDestination> Destinations => runner.Destinations;
+
         /// <summary>
-        /// Finds the routes of the content to each destination.
+        /// Finds the routes of the content to each destination in each format.
         /// </summary>
         internal IReadOnlyList<PrintRoute> FindRoutes()
         {
@@ -335,48 +338,12 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Tells why the user cannot select a route. When the user can, null.
-        /// </summary>
-        /// <param name="route">The route.</param>
-        internal TextReference? DescribeObstacle(PrintRoute route)
-        {
-            return DescribeObstacle(RecipeStep.Destination, route.Destination.Id) ?? DescribeObstacle(RecipeStep.Route, route.Id);
-        }
-
-        /// <summary>
-        /// Tells whether a destination is selected.
+        /// Finds the formats in which the content can go to a destination with the other choices.
         /// </summary>
         /// <param name="destination">The destination.</param>
-        internal bool IsSelected(PrintDestination destination)
+        internal IReadOnlyList<PrintFormat> FindFormats(PrintDestination destination)
         {
-            return Recipe.Destination == destination.Id && !IsUntouched(RecipeStep.Destination);
-        }
-
-        /// <summary>
-        /// Tells whether a route is selected.
-        /// </summary>
-        /// <param name="route">The route.</param>
-        internal bool IsSelected(PrintRoute route)
-        {
-            return Recipe.Route == route.Id && !IsUntouched(RecipeStep.Route);
-        }
-
-        /// <summary>
-        /// Selects a destination of the content.
-        /// </summary>
-        /// <param name="destination">The destination, which the user can select.</param>
-        internal void SelectDestination(PrintDestination destination)
-        {
-            Choose(RecipeStep.Destination, Recipe.WithValue(RecipeStep.Destination, destination.Id));
-        }
-
-        /// <summary>
-        /// Selects a route.
-        /// </summary>
-        /// <param name="route">The route.</param>
-        internal void SelectRoute(PrintRoute route)
-        {
-            Choose(RecipeStep.Route, Recipe.WithValue(RecipeStep.Route, route.Id));
+            return selection.Steps.FindFormats(Recipe, destination);
         }
 
         /// <summary>

@@ -109,7 +109,7 @@ namespace PurplePenViewModels.Tests
         // settings: the settings of the route.
         private async Task<PdfDocument> PrintAsync(RouteSettings settings)
         {
-            await openEvent.RunAsync(openEvent.CreateRequest("system-raster", MapPresentation.PlatePrinting, settings));
+            await openEvent.RunAsync(openEvent.CreateRequest(PrintFormat.Raster, MapPresentation.PlatePrinting, settings));
             return PdfReader.Open(new MemoryStream(openEvent.Printing!.Pdf!), PdfDocumentOpenMode.Import);
         }
 
@@ -131,7 +131,7 @@ namespace PurplePenViewModels.Tests
         // info: the size and the format of the image.
         private SKBitmap DrawShownPage(SKImageInfo info)
         {
-            openEvent.ViewModel.SelectRecipeCommand.Execute(new Recipe { Name = "Print", Look = MapPresentation.PlatePrinting, Destination = "printer", Route = "system-raster" });
+            openEvent.ViewModel.SelectRecipeCommand.Execute(new Recipe { Name = "Print", Look = MapPresentation.PlatePrinting, Destination = PrintDestination.Printer.Id, Format = PrintFormat.Raster });
             openEvent.Controller.SelectTab(Array.IndexOf(openEvent.Controller.GetTabNames(), "Course 1"));
             openEvent.ViewModel.ShowPageCommand.Execute(null);
             return DrawPage(openEvent.ViewModel.Page.Pages.Single(), info, openEvent.ViewModel.Page.ColorConverter);

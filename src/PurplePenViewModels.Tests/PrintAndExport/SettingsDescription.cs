@@ -39,7 +39,7 @@ namespace PurplePenViewModels.Tests
         public static string Of(OpenEvent openEvent, PrintAndExportRequest request)
         {
             PrintAndExportRunner runner = openEvent.CreateRunner();
-            PrintRoute route = runner.FindRoutes(request.Content).Single(candidate => candidate.IsNamed(request.Content, request.Destination, request.Route));
+            PrintRoute route = runner.FindRoutes(request.Content).Single(candidate => candidate.IsOf(request.Content, request.Destination, request.Format));
             return Of(runner.CreateExecutor(request).ClassSettings, runner.CompleteSettings(route, request.RouteSettings).Paper);
         }
 

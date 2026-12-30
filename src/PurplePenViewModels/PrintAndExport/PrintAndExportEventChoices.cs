@@ -15,9 +15,9 @@ namespace PurplePen.ViewModels
     public sealed class PrintAndExportEventChoices
     {
         private readonly EventDB eventDB;
-        private readonly Dictionary<(PrintContent Content, string Destination, string Route), PrintAndExportRequest> lastRequests = new();
+        private readonly Dictionary<(PrintContent Content, string Destination, PrintFormat Format), PrintAndExportRequest> lastRequests = new();
         private readonly Dictionary<string, CourseSelection?> coursesOfRecipes = new();
-        private readonly Dictionary<(string Recipe, PrintContent Content, string Destination, string Route), string?> fileNamesOfRecipes = new();
+        private readonly Dictionary<(string Recipe, PrintContent Content, string Destination, PrintFormat Format), string?> fileNamesOfRecipes = new();
 
         /// <summary>
         /// Creates the choices of an event, which has none yet.
@@ -43,7 +43,7 @@ namespace PurplePen.ViewModels
         /// <param name="request">The request.</param>
         public void Remember(PrintAndExportRequest request)
         {
-            lastRequests[(request.Content, request.Destination, request.Route)] = request;
+            lastRequests[(request.Content, request.Destination, request.Format)] = request;
         }
 
         /// <summary>
@@ -63,7 +63,7 @@ namespace PurplePen.ViewModels
         /// <param name="fileName">The name, without its extension.</param>
         public void Remember(Recipe recipe, string? fileName)
         {
-            fileNamesOfRecipes[(recipe.Key, recipe.Content, recipe.Destination, recipe.Route)] = fileName;
+            fileNamesOfRecipes[(recipe.Key, recipe.Content, recipe.Destination, recipe.Format)] = fileName;
         }
 
         /// <summary>
@@ -74,7 +74,7 @@ namespace PurplePen.ViewModels
         public void Copy(Recipe former, Recipe saved)
         {
             coursesOfRecipes[saved.Key] = coursesOfRecipes.GetValueOrDefault(former.Key);
-            foreach (KeyValuePair<(string Recipe, PrintContent Content, string Destination, string Route), string?> fileName in fileNamesOfRecipes.Where(fileName => fileName.Key.Recipe == former.Key).ToArray())
+            foreach (KeyValuePair<(string Recipe, PrintContent Content, string Destination, PrintFormat Format), string?> fileName in fileNamesOfRecipes.Where(fileName => fileName.Key.Recipe == former.Key).ToArray())
                 fileNamesOfRecipes[fileName.Key with { Recipe = saved.Key }] = fileName.Value;
         }
 
@@ -86,10 +86,10 @@ namespace PurplePen.ViewModels
         /// <returns>The recipe, which has all the controls when the last request on its route had them.</returns>
         public Recipe Begin(Recipe recipe)
         {
-            CourseSelection? courses = lastRequests.GetValueOrDefault((recipe.Content, recipe.Destination, recipe.Route))?.Courses;
+            CourseSelection? courses = lastRequests.GetValueOrDefault((recipe.Content, recipe.Destination, recipe.Format))?.Courses;
             Remember(recipe, (courses?.IsAllCourses == false || courses?.VariationChoicesPerCourse.Count > 0) ? courses.WithAllControls(false) : null);
             foreach (PrintAndExportRequest request in lastRequests.Values)
-                fileNamesOfRecipes[(recipe.Key, request.Content, request.Destination, request.Route)] = request.RouteSettings.FileName;
+                fileNamesOfRecipes[(recipe.Key, request.Content, request.Destination, request.Format)] = request.RouteSettings.FileName;
             return recipe with { HasAllControls = courses?.HasAllControls ?? recipe.HasAllControls };
         }
 
@@ -114,7 +114,7 @@ namespace PurplePen.ViewModels
         /// <returns>The name, or null when there is none.</returns>
         public string? FindFileName(Recipe recipe)
         {
-            return fileNamesOfRecipes.GetValueOrDefault((recipe.Key, recipe.Content, recipe.Destination, recipe.Route));
+            return fileNamesOfRecipes.GetValueOrDefault((recipe.Key, recipe.Content, recipe.Destination, recipe.Format));
         }
     }
 }

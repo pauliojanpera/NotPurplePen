@@ -65,7 +65,7 @@ namespace PurplePenViewModels.Tests
                 case "crop": Panel.PageTab.PrintAreaIndex = 1; break;
                 case "colorants": Choose(Panel.ColorantsStep, PresentationColorants.Rgb); break;
                 case "dots": Choose(Panel.RasterizingStep, PresentationRasterizer.NotPurplePen); break;
-                case "destination": ChooseDestination(PrintFormat.Image); break;
+                case "destination": Panel.Select(PrintContent.CourseMaps, PrintFormat.Png); break;
                 case "course": OpenCourse("Course 1"); break;
                 case "event": MoveAControl(); break;
             }
@@ -291,7 +291,7 @@ namespace PurplePenViewModels.Tests
                 PressPage();
             }
 
-            ChooseDestination(PrintFormat.Gpx);
+            Panel.Select(PrintContent.CourseData, PrintFormat.Gpx);
             Window.UpdateStateOnIdle();
             Assert.That((Window.IsPageShown, Window.ShowPageCommand.CanExecute(null)), Is.EqualTo((false, false)));
 
@@ -382,12 +382,6 @@ namespace PurplePenViewModels.Tests
             TargetDeviceTabViewModel choice = Panel.DestinationTab.TargetDevice;
             choice.Device = choice.Devices.Single(device => device.Name == name);
             Window.UpdateStateOnIdle();
-        }
-
-        // Chooses files as the destination.
-        private void ChooseDestination(PrintFormat format)
-        {
-            Panel.DestinationTab.PageFiles.Concat(Panel.DestinationTab.DataFiles).Single(option => option.Name.Key == "PrintAndExport_destination_" + format).IsSelected = true;
         }
 
         // Moves the first control of the open course.

@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using NUnit.Framework;
 using PurplePen;
 using PurplePen.MapModel;
 using PurplePen.ViewModels;
@@ -15,7 +16,7 @@ namespace PurplePenViewModels.Tests
 {
     /// <summary>
     /// A route, with a presentation that it draws, the choices that a test makes in the panel, the settings that the class of the
-    /// route gets with these choices and without them, and the files that it writes with them.
+    /// route gets with these choices and without them, and the files that it writes with them. The content and the format tell the route.
     /// </summary>
     public sealed class RouteCase
     {
@@ -27,14 +28,14 @@ namespace PurplePenViewModels.Tests
         public static readonly RouteCase[] All = {
             PrintingOfCourses(printUsingPdf: false),
             PrintingOfCourses(printUsingPdf: true),
-            Descriptions("system-raster", PrintAndExportStart.PrintDescriptions, printUsingPdf: false),
-            Descriptions("system-raster", PrintAndExportStart.PrintDescriptions, printUsingPdf: true),
-            Descriptions("pdf-file", PrintAndExportStart.DescriptionPdf, printUsingPdf: true, "chosen.pdf"),
-            PunchCards("system-raster", PrintAndExportStart.PrintPunchCards, printUsingPdf: false),
-            PunchCards("system-raster", PrintAndExportStart.PrintPunchCards, printUsingPdf: true),
-            PunchCards("pdf-file", PrintAndExportStart.PunchCardPdf, printUsingPdf: true, "chosen.pdf"),
+            Descriptions(PrintFormat.Raster, PrintAndExportStart.PrintDescriptions, printUsingPdf: false),
+            Descriptions(PrintFormat.Raster, PrintAndExportStart.PrintDescriptions, printUsingPdf: true),
+            Descriptions(PrintFormat.Pdf, PrintAndExportStart.DescriptionPdf, printUsingPdf: true, "chosen.pdf"),
+            PunchCards(PrintFormat.Raster, PrintAndExportStart.PrintPunchCards, printUsingPdf: false),
+            PunchCards(PrintFormat.Raster, PrintAndExportStart.PrintPunchCards, printUsingPdf: true),
+            PunchCards(PrintFormat.Pdf, PrintAndExportStart.PunchCardPdf, printUsingPdf: true, "chosen.pdf"),
 
-            new RouteCase("pdf-file", PrintAndExportStart.CoursePdf, MapPresentation.ProcessTones, "p-Exchg-1.pdf", "p-Exchg-2.pdf") {
+            new RouteCase(PrintFormat.Pdf, PrintAndExportStart.CoursePdf, MapPresentation.ProcessTones, "p-Exchg-1.pdf", "p-Exchg-2.pdf") {
                 CreateSettings = (openEvent, isChosen) => new CoursePdfSettings {
                     FileCreation = isChosen ? CoursePdfSettings.PdfFileCreation.FilePerCoursePart : CoursePdfSettings.PdfFileCreation.FilePerCourse, WriteMapContent = !isChosen,
                 },
@@ -44,7 +45,7 @@ namespace PurplePenViewModels.Tests
                 },
             },
 
-            new RouteCase("svg-file", PrintAndExportStart.CourseSvg, MapPresentation.Display, "p-Exchg-1.svgz", "p-Exchg-2.svgz") {
+            new RouteCase(PrintFormat.Svg, PrintAndExportStart.CourseSvg, MapPresentation.Display, "p-Exchg-1.svgz", "p-Exchg-2.svgz") {
                 CreateSettings = (openEvent, isChosen) => new CourseSvgSettings {
                     FileCreation = isChosen ? CoursePdfSettings.PdfFileCreation.FilePerCoursePart : CoursePdfSettings.PdfFileCreation.FilePerCourse, WriteMapContent = !isChosen,
                     BitmapHandling = isChosen ? (SvgBitmapHandling)1 : SvgBitmapHandling.Embedded, JpegQuality = isChosen ? 55 : 90, Compress = isChosen,
@@ -61,20 +62,10 @@ namespace PurplePenViewModels.Tests
                 },
             },
 
-            new RouteCase("image-file", PrintAndExportStart.CourseImages, MapPresentation.PlatePrinting, "GRC - Exchg-1.jgw", "GRC - Exchg-1.jpg", "GRC - Exchg-2.jgw", "GRC - Exchg-2.jpg") {
-                CreateSettings = (openEvent, isChosen) => new BitmapCreationSettings {
-                    ExportedBitmapKind = isChosen ? BitmapCreationSettings.BitmapKind.Jpeg : BitmapCreationSettings.BitmapKind.Png, Dpi = isChosen ? 40 : 200, Quality = isChosen ? 60 : 80,
-                    WorldFile = isChosen, PrefixIsEventFileName = isChosen,
-                },
-                Choose = panel => {
-                    panel.FormatTab.ImageFormat = panel.FormatTab.ImageFormats.Single(format => format.Kind == BitmapCreationSettings.BitmapKind.Jpeg);
-                    panel.FormatTab.ImageResolutionText = "40";
-                    panel.FormatTab.ImageQuality = 60;
-                    panel.FormatTab.WorldFile = true;
-                    panel.FilesTab.PrefixIsEventFileName = true;
-                },
-            },
-            new RouteCase("separated-tiff-file", PrintAndExportStart.CourseImages, MapPresentation.ScreenedLaserPrinting, "GRC - Exchg-1.tfw", "GRC - Exchg-1.tif", "GRC - Exchg-2.tfw", "GRC - Exchg-2.tif") {
+            CourseImages(PrintFormat.Png, BitmapCreationSettings.BitmapKind.Png, "GRC - Exchg-1.pgw", "GRC - Exchg-1.png", "GRC - Exchg-2.pgw", "GRC - Exchg-2.png"),
+            CourseImages(PrintFormat.Jpeg, BitmapCreationSettings.BitmapKind.Jpeg, "GRC - Exchg-1.jgw", "GRC - Exchg-1.jpg", "GRC - Exchg-2.jgw", "GRC - Exchg-2.jpg"),
+            CourseImages(PrintFormat.Gif, BitmapCreationSettings.BitmapKind.Gif, "GRC - Exchg-1.gfw", "GRC - Exchg-1.gif", "GRC - Exchg-2.gfw", "GRC - Exchg-2.gif"),
+            new RouteCase(PrintFormat.SeparatedTiff, PrintAndExportStart.CourseImages, MapPresentation.ScreenedLaserPrinting, "GRC - Exchg-1.tfw", "GRC - Exchg-1.tif", "GRC - Exchg-2.tfw", "GRC - Exchg-2.tif") {
                 CreateSettings = (openEvent, isChosen) => new BitmapCreationSettings {
                     ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Tiff, TargetDevice = DeviceProfile.Default, WorldFile = isChosen, PrefixIsEventFileName = isChosen,
                 },
@@ -84,40 +75,40 @@ namespace PurplePenViewModels.Tests
                 },
             },
 
-            new RouteCase("map-file", PrintAndExportStart.CourseMapFiles, MapPresentation.Display, "p-Exchg-1.ocd", "p-Exchg-2.ocd") {
+            new RouteCase(PrintFormat.MapFile, PrintAndExportStart.CourseMapFiles, MapPresentation.Display, "p-Exchg-1.ocd", "p-Exchg-2.ocd") {
                 CreateSettings = CreateMapFileSettings,
                 Choose = panel => panel.FormatTab.MapFileFormat = panel.FormatTab.MapFileFormats.Single(format => format.Format.version == 9),
             },
-            new RouteCase("iof-xml-file", PrintAndExportStart.IofXml, MapPresentation.Display, "chosen.xml") {
+            new RouteCase(PrintFormat.IofXml, PrintAndExportStart.IofXml, MapPresentation.Display, "chosen.xml") {
                 CreateSettings = (openEvent, isChosen) => isChosen ? 2 : 3,
                 Choose = panel => panel.FormatTab.XmlVersionIndex = 0,
             },
-            new RouteCase("gpx-file", PrintAndExportStart.Gpx, MapPresentation.Display, "chosen.gpx") {
+            new RouteCase(PrintFormat.Gpx, PrintAndExportStart.Gpx, MapPresentation.Display, "chosen.gpx") {
                 CreateSettings = (openEvent, isChosen) => new GpxCreationSettings { CodePrefix = isChosen ? "W" : "" },
                 Choose = panel => panel.FormatTab.WaypointPrefix = "W",
             },
-            new RouteCase("kml-file", PrintAndExportStart.Kml, MapPresentation.Display, "p-GRC.kml") {
+            new RouteCase(PrintFormat.Kml, PrintAndExportStart.Kml, MapPresentation.Display, "p-GRC.kml") {
                 CreateSettings = (openEvent, isChosen) => new ExportKmlSettings { FileCreation = isChosen ? ExportKmlSettings.KmlFileCreation.SingleFile : ExportKmlSettings.KmlFileCreation.FilePerCourse },
                 Choose = panel => panel.FilesTab.FileDivisionIndex = 0,
             },
-            new RouteCase("route-gadget-files", PrintAndExportStart.RouteGadget, MapPresentation.Display, "chosen.gfw", "chosen.gif", "chosen.xml") {
+            new RouteCase(PrintFormat.RouteGadget, PrintAndExportStart.RouteGadget, MapPresentation.Display, "chosen.gfw", "chosen.gif", "chosen.xml") {
                 CreateSettings = (openEvent, isChosen) => isChosen ? 2 : 3,
                 Choose = panel => panel.FormatTab.XmlVersionIndex = 0,
             },
         };
 
-        private RouteCase(string route, PrintAndExportStart start, MapPresentation presentation, params string[] files)
+        private RouteCase(PrintFormat format, PrintAndExportStart start, MapPresentation presentation, params string[] files)
         {
-            Route = route;
+            Format = format;
             Start = start;
             Presentation = presentation;
             Files = files;
         }
 
-        /// <summary>The identifier of the route.</summary>
-        public string Route { get; }
+        /// <summary>The format.</summary>
+        public PrintFormat Format { get; }
 
-        /// <summary>The content and the destination of the command that opens the panel.</summary>
+        /// <summary>The content and the formats of the command that opens the panel.</summary>
         public PrintAndExportStart Start { get; }
 
         /// <summary>Whether the platform takes the pages as a PDF.</summary>
@@ -130,7 +121,10 @@ namespace PurplePenViewModels.Tests
         public IReadOnlyList<string> Files { get; }
 
         // Whether the content has paper.
-        private bool HasPaper => Start.Content != PrintContent.Courses;
+        private bool HasPaper => Start.Content is PrintContent.Descriptions or PrintContent.PunchCards;
+
+        // Whether the route draws the print area alone.
+        private bool MakesImages => Format is PrintFormat.Png or PrintFormat.Jpeg or PrintFormat.Gif or PrintFormat.SeparatedTiff;
 
         // Creates the settings of the class with the choices or without them, apart from the settings that several classes have.
         private Func<OpenEvent, bool, object> CreateSettings { get; init; } = null!;
@@ -139,7 +133,8 @@ namespace PurplePenViewModels.Tests
         private Action<RecipePanelViewModel> Choose { get; init; } = null!;
 
         /// <summary>
-        /// Shows the presentation in the map view, opens the panel by the command of the menu, and makes the choices.
+        /// Shows the presentation in the map view, opens the panel by the command of the menu, selects the format when the command has several, and
+        /// makes the choices.
         /// </summary>
         /// <param name="openEvent">The event, on a platform that prints.</param>
         /// <param name="choices">The choices, or null when the user changes nothing.</param>
@@ -148,6 +143,7 @@ namespace PurplePenViewModels.Tests
             openEvent.Printing!.PrintUsingPdf = PrintUsingPdf;
             openEvent.SelectRecipeOf(Presentation);
             RecipePanelViewModel panel = openEvent.OpenPanel(Start);
+            panel.Find(Format).Select();
             if (choices != null)
                 MakeChoices(panel, choices);
             return panel;
@@ -191,14 +187,14 @@ namespace PurplePenViewModels.Tests
         /// <param name="choices">The choices, or null when the user changes nothing.</param>
         internal string DescribeSettings(OpenEvent openEvent, PanelChoices? choices)
         {
-            bool isChosen = choices != null, hasAllControls = Route == "gpx-file";
+            bool isChosen = choices != null, hasAllControls = Format == PrintFormat.Gpx;
             object settings = CreateSettings(openEvent, isChosen);
             foreach ((string name, object value) in new (string, object)[] {
                 ("CourseIds", choices?.CourseIds ?? CourseSelection.AllOf(openEvent.Controller.GetEventDB(), hasAllControls).CourseIds),
                 ("AllCourses", !isChosen),
                 ("VariationChoicesPerCourse", choices?.Variations ?? new Dictionary<Id<Course>, VariationChoices>()),
                 ("Presentation", Presentation),
-                ("PageChoices", new CoursePageChoices { HasMapExchangesOnOneMap = choices?.HasMapExchangesOnOneMap == true, CropsLargePrintArea = !isChosen || Route is "image-file" or "separated-tiff-file", TurnsWidePage = isChosen }),
+                ("PageChoices", new CoursePageChoices { HasMapExchangesOnOneMap = choices?.HasMapExchangesOnOneMap == true, CropsLargePrintArea = !isChosen || MakesImages, TurnsWidePage = isChosen }),
                 ("outputDirectory", choices?.Folder ?? openEvent.Folder),
                 ("filePrefix", isChosen ? FileNamePrefix : ""),
             })
@@ -212,14 +208,14 @@ namespace PurplePenViewModels.Tests
         /// <summary>The name of the case, which NUnit shows.</summary>
         public override string ToString()
         {
-            return Start.Content + " " + Route + (PrintUsingPdf ? "" : " without a PDF");
+            return Start.Content + " " + Format + (PrintUsingPdf ? "" : " without a PDF");
         }
 
         // ===== The routes that are here several times =====
 
         private static RouteCase PrintingOfCourses(bool printUsingPdf)
         {
-            return new RouteCase("system-raster", PrintAndExportStart.PrintCourses, MapPresentation.PlatePrinting) {
+            return new RouteCase(PrintFormat.Raster, PrintAndExportStart.PrintCourses, MapPresentation.PlatePrinting) {
                 PrintUsingPdf = printUsingPdf,
                 CreateSettings = (openEvent, isChosen) => new CoursePrintSettings { Count = isChosen ? 2 : 1, PauseAfterCourseOrPart = isChosen },
                 Choose = panel => {
@@ -229,9 +225,27 @@ namespace PurplePenViewModels.Tests
             };
         }
 
-        private static RouteCase Descriptions(string route, PrintAndExportStart start, bool printUsingPdf, params string[] files)
+        private static RouteCase CourseImages(PrintFormat format, BitmapCreationSettings.BitmapKind kind, params string[] files)
         {
-            return new RouteCase(route, start, MapPresentation.Display, files) {
+            bool hasQuality = format == PrintFormat.Jpeg;
+            return new RouteCase(format, PrintAndExportStart.CourseImages, MapPresentation.PlatePrinting, files) {
+                CreateSettings = (openEvent, isChosen) => new BitmapCreationSettings {
+                    ExportedBitmapKind = kind, Dpi = isChosen ? 40 : 200, Quality = (isChosen && hasQuality) ? 60 : 80, WorldFile = isChosen, PrefixIsEventFileName = isChosen,
+                },
+                Choose = panel => {
+                    panel.FormatTab.ImageResolutionText = "40";
+                    Assert.That(panel.FormatTab.HasImageQualityChoice, Is.EqualTo(hasQuality));
+                    if (hasQuality)
+                        panel.FormatTab.ImageQuality = 60;
+                    panel.FormatTab.WorldFile = true;
+                    panel.FilesTab.PrefixIsEventFileName = true;
+                },
+            };
+        }
+
+        private static RouteCase Descriptions(PrintFormat format, PrintAndExportStart start, bool printUsingPdf, params string[] files)
+        {
+            return new RouteCase(format, start, MapPresentation.Display, files) {
                 PrintUsingPdf = printUsingPdf,
                 CreateSettings = (openEvent, isChosen) => isChosen ? new DescriptionPrintSettings {
                     CountKind = CorePrintingCountKind.DescriptionCount, Count = 4, BoxSize = 5.5F, UseCourseDefault = false, DescKind = DescriptionKind.SymbolsAndText,
@@ -245,9 +259,9 @@ namespace PurplePenViewModels.Tests
             };
         }
 
-        private static RouteCase PunchCards(string route, PrintAndExportStart start, bool printUsingPdf, params string[] files)
+        private static RouteCase PunchCards(PrintFormat format, PrintAndExportStart start, bool printUsingPdf, params string[] files)
         {
-            return new RouteCase(route, start, MapPresentation.Display, files) {
+            return new RouteCase(format, start, MapPresentation.Display, files) {
                 PrintUsingPdf = printUsingPdf,
                 CreateSettings = (openEvent, isChosen) => isChosen ? new CorePunchPrintSettings { Count = 2, BoxSize = 15.5F } : new CorePunchPrintSettings(),
                 Choose = panel => {

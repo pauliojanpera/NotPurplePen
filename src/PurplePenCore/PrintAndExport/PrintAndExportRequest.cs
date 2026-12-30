@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 namespace PurplePen
 {
-    // A request to print or export a content of the open event. It names its destination and its route by their identifiers
-    // (PrintDestination.Id, RouteTemplate.Id), and PrintAndExportRunner runs it.
+    // A request to print or export a content of the open event. It names its destination by the identifier (PrintDestination.Id). The route
+    // follows from the content, the destination and the format, and PrintAndExportRunner runs the request on it.
     public sealed class PrintAndExportRequest
     {
         public PrintContent Content { get; set; }
@@ -15,7 +15,7 @@ namespace PurplePen
         public MapPresentation Presentation { get; set; }
 
         public string Destination { get; set; }
-        public string Route { get; set; }
+        public PrintFormat Format { get; set; }
         public RouteSettings RouteSettings { get; set; } = new RouteSettings();
 
         // May the request overwrite files? If not, a request that would do so ends with their names and writes nothing.

@@ -113,15 +113,22 @@ namespace PurplePen
         }
     }
 
-    // Writes the courses into image files, or into TIFF files of the colorant separations.
+    // Writes the courses into image files, of which a TIFF has the colorant separations.
     internal sealed class CourseImageExecutor : RequestExecutor<BitmapCreationSettings>
     {
         public CourseImageExecutor(RequestContext context) : base(context)
         {
         }
 
-        private bool IsSeparatedTiff {
-            get { return Route.Template.Format == PrintFormat.SeparatedTiff; }
+        private BitmapCreationSettings.BitmapKind BitmapKind {
+            get {
+                return Route.Format switch {
+                    PrintFormat.Png => BitmapCreationSettings.BitmapKind.Png,
+                    PrintFormat.Jpeg => BitmapCreationSettings.BitmapKind.Jpeg,
+                    PrintFormat.Gif => BitmapCreationSettings.BitmapKind.Gif,
+                    _ => BitmapCreationSettings.BitmapKind.Tiff,
+                };
+            }
         }
 
         // The target device of the settings, for which the map view shows the presentation too, or null when its device profile is missing.
@@ -141,18 +148,15 @@ namespace PurplePen
                 VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
                 Presentation = Presentation,
                 PageChoices = PageChoices,
-                ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Tiff,
+                ExportedBitmapKind = BitmapKind,
                 TargetDevice = TargetDevice ?? throw new InvalidOperationException(MissingTargetDevice),
-                WorldFile = Settings.WorldFile.Value,
+                WorldFile = Settings.WorldFile == true,
                 outputDirectory = OutputDirectory,
                 filePrefix = Settings.FileNamePrefix,
                 PrefixIsEventFileName = Settings.PrefixIsEventFileName.Value,
             };
-            if (!IsSeparatedTiff) {
-                settings.ExportedBitmapKind = Settings.ImageFormat.Value;
-                settings.Dpi = Settings.ImageResolution.Value;
-                settings.Quality = Settings.ImageQuality.Value;
-            }
+            settings.Dpi = Settings.ImageResolution ?? settings.Dpi;
+            settings.Quality = Settings.ImageQuality ?? settings.Quality;
             return settings;
         }
 
@@ -170,7 +174,7 @@ namespace PurplePen
         // is larger than it takes.
         public override IEnumerable<PrintAndExportFinding> Check()
         {
-            if (!IsSeparatedTiff)
+            if (BitmapKind != BitmapCreationSettings.BitmapKind.Tiff)
                 return base.Check();
 
             DeviceProfile targetDevice = TargetDevice;
