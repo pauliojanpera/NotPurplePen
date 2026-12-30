@@ -763,6 +763,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The drive "{0}" is not available..
+        /// </summary>
+        public static string DriveIsNotAvailable {
+            get {
+                return ResourceManager.GetString("DriveIsNotAvailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The code &quot;{0}&quot; is used more than once..
         /// </summary>
         public static string DuplicateCode {
@@ -923,11 +932,11 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The folder "{0}" does not exist..
+        ///   Looks up a localized string similar to Write the whole path of the folder, for example "{0}"..
         /// </summary>
-        public static string FolderDoesNotExist {
+        public static string FolderPathIsNotAbsolute {
             get {
-                return ResourceManager.GetString("FolderDoesNotExist", resourceCulture);
+                return ResourceManager.GetString("FolderPathIsNotAbsolute", resourceCulture);
             }
         }
         
@@ -1654,15 +1663,6 @@ namespace PurplePen {
         public static string Start_Short {
             get {
                 return ResourceManager.GetString("Start_Short", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The subfolder "{0}" is not a path from the selected folder..
-        /// </summary>
-        public static string SubfolderIsNotRelative {
-            get {
-                return ResourceManager.GetString("SubfolderIsNotRelative", resourceCulture);
             }
         }
         

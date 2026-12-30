@@ -183,8 +183,8 @@ namespace PurplePenViewModels.Tests
             Assert.That(selection.Recipe.Asks(RecipeQuestion.MapColors), Is.False, "the choice of the suggested value");
             Assert.That(Choose(RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen), Is.EqualTo(new[] { RecipeQuestion.Format }));
             Assert.That(selection.Recipe.AskedQuestions, Is.EqualTo(RecipeSteps.AllQuestions.Except(QuestionsOf(RecipeStep.MapColors, RecipeStep.Rasterizing))));
-            ChooseSettings(RecipeQuestion.Folder, settings => settings.Subfolder = "maps");
-            Assert.That(QuestionsOf(RecipeStep.JobAndFiles).Where(selection.Recipe.Asks), Is.EqualTo(QuestionsOf(RecipeStep.JobAndFiles).Except(new[] { RecipeQuestion.Folder })), "a question that refines another decides itself alone");
+            ChooseSettings(RecipeQuestion.Folder, settings => settings.OutputFolder = new OutputFolder(BaseFolder.EventFile, "maps"));
+            Assert.That(QuestionsOf(RecipeStep.Destination).Where(selection.Recipe.Asks), Is.EqualTo(QuestionsOf(RecipeStep.Destination).Except(new[] { RecipeQuestion.Folder })), "a question that refines another decides itself alone");
 
             Recipe unsaved = selection.Recipe;
             selection.Select(null);

@@ -224,9 +224,9 @@ The choices are the answers to questions. The questions are in ten steps, which 
 | Rasterizing | whether the device or NotPurplePen rasterizes | – |
 | Depth Reduction | the methods by which NotPurplePen rasterizes | – |
 | Page | whether a large print area is cropped to one page or divided into pages; or the paper of the control descriptions and of the punch cards | whether a wide page is turned to portrait, which is the main question of an image |
-| Destination | the printer or a file | the device for which NotPurplePen rasterizes |
+| Destination | the printer or a file | the folder of the files; the device for which NotPurplePen rasterizes |
 | Format | the format in which the content goes to the destination, for example PDF, PNG or IOF XML | each setting of the format |
-| Job and Files | the number of the copies, the number of the files, or the names of the files | the pauses of the printing, or the names and the folder of the files |
+| Job and Files | the number of the copies, the number of the files, or the names of the files | the pauses of the printing, or the names of the files |
 
 - **The questions.** Each step begins with its main question in words, for example "Where does the output go?". The other questions refine the answer, and are below it. Choices that belong together are one question, for example what the map has beside the courses. Only the answers to the main questions limit other steps.
 - **The flags.** A button beside each question shows the flag of the question. A lock tells that the recipe has decided the answer, and a question mark tells that the application asks the question at each run. A press changes the flag, and the tip tells what the symbol means. Tab goes to the flags too, Space and Enter change them, and a screen reader tells the question and whether the application asks it. The answer to a question is no change of the recipe, which keeps it as the suggestion of the next run. A change of a flag is a change of the recipe.
@@ -266,11 +266,24 @@ The step Page asks the paper of the control descriptions and of the punch cards.
 The step Destination selects the place to which the content goes:
 
 - **Printer.** On Windows, NotPurplePen selects the printer. On Linux and macOS, the operating system asks for the printer when the user prints. The printer gets the pixels of the pages ([The raster of the printing](#the-raster-of-the-printing)), and its driver rasterizes them. Course data cannot be printed.
-- **File.** Below it are the formats in which the content can go into a file with the other choices of the recipe.
+- **File.** Below it are the formats in which the content can go into a file with the other choices of the recipe, and the folder of the files.
 
 While NotPurplePen rasterizes, the device for which it does so is below the destinations ([The screened view](#the-screened-view)).
 
 ![The step Destination while the device rasterizes, and while NotPurplePen does.](Recipes/destination.png)
+
+The files go to a path from a base folder (`OutputFolder`). So a recipe can write the files of each event beside that event, or the files of all the events into the same folder.
+
+- **The base folder** is the folder of the event file, that of the map file or another one. An event without a map has the folder of the event in place of that of the map.
+- **The path** can begin with `..`, and an empty path is the base folder itself. It goes with the event: with the path `../Print Shop`, the files of each event go to a folder beside its own. The path of another folder is absolute, so it is the same for all the events.
+- **The folder picker.** The button beside the path opens the folder picker of the operating system in the base folder, or in the present path of another folder. An absolute path that the user selects or writes becomes one from the base folder (`EventFolders.ChangePath`). When it is on another drive, there is no such path, and the base folder becomes another folder.
+- **A change of the base folder.** Between the folders of the event and of the map, the path stays the same. To another folder and from it, the path changes so that the files go where they went. When there is no such path, it becomes empty.
+- **Where the files go.** Below the path is the absolute path of the folder, when the field does not show it whole. The export makes a folder that does not exist, and the panel tells it before the run. A missing path, a path of another folder that is not absolute, and a drive that is not available prevent the run.
+- **The flag.** The base folder and the path are one question, so they have one flag. A recipe can ask the folder at each run without the destination.
+
+![The folder of the files: a path from the folder of the event, an absolute path that the field does not show whole, and the question of the folder at a run.](Recipes/folder.png)
+
+![The folder picker of Linux, which has opened in the folder of the event.](Recipes/folder-picker.png)
 
 The step Format selects the form in which the content goes there:
 
@@ -302,8 +315,7 @@ NotPurplePen can rasterize only what it draws itself. So a map that it rasterize
 The route is the way of the content to the destination: who draws the pages or the images, and which class prints or writes them. It follows from the content, the destination and the format, so the panel does not ask it.
 
 - **The pages.** Each route follows the look, the choice of the map exchanges and the choices of the page (`CoursePageChoices`). The print area of each course has its paper. An image is the print area itself, so only the printer, the PDF files and the SVG files crop or divide a large print area. A wide page or image turns a quarter turn clockwise to portrait, and the drawing turns, not the pixels. The pages of a background map that is a PDF file have the size of the map, so they are not divided.
-- **The files.** The user selects the folder of the event file, that of the map file or another one. The files can go to a subfolder, which is a path from that folder and can begin with `..`, and to a folder in it that has the name of the event file, without its extension and without a suffix " (...)". The export makes a subfolder that does not exist. The step Job and Files shows the whole path, and the files that the export overwrites.
-- **The names of the files.** The names are the same on each operating system. An underscore replaces each character that Windows does not allow in the name of a file: `\ / : * ? " < > |` and the control characters (`Util.FilterInvalidPathChars`). So a file that NotPurplePen makes on Linux or macOS keeps its name on Windows. The folder that has the name of the event file and the file of a new event follow the same rule.
+- **The names of the files.** The step Job and Files asks the name of one file, or the prefix of the names of several, and shows the files that the export overwrites. The names are the same on each operating system. An underscore replaces each character that Windows does not allow in the name of a file: `\ / : * ? " < > |` and the control characters (`Util.FilterInvalidPathChars`). So a file that NotPurplePen makes on Linux or macOS keeps its name on Windows. The file of a new event follows the same rule.
 - **The map colors.** A look in IOF colors needs an answer of the user for each palette color that the symbols of the map use ([The map color identification](#the-map-color-identification)). While answers are missing, nothing goes out, and the panel and the page view tell how many are missing. A look without the base map needs no answers (`MapPresentation.NeedsMapColorAnswers`).
 
 ### The run of a recipe
@@ -316,13 +328,13 @@ When a recipe asks something, or when something prevents its run, the button of 
 - **All the choices.** Show All Choices opens all the steps, and Show Only Open Choices goes back to the questions. The dots above the link are the steps in small: a full dot is a decided step, and an open one is asked. A step that follows from the others is pale, and one that does not apply is grey. When the user changes a decided answer or a flag, the recipe has changes, and the name with the commands that save it shows above the steps.
 - **The column of the steps.** The button at the left of the heading hides the column, so that more of the map shows. The name of the step is then above its choices, with an arrow to the step before it. The user settings remember it (`UserSettings.ShowsRecipeSteps`). When the application asks one step, the panel has no column.
 - **The confirmation.** When the recipe asks for a confirmation, it is the last page, and has all the choices. Export and Print open it before they run the recipe.
-- **What prevents the run.** Map colors that are not identified, a folder that does not exist, and an empty selection of the courses prevent the run. The bottom row tells the reason, and the step of the question that is the cause has a warning sign. That question is in the panel also when the recipe has decided it, and stays there after the user has corrected it.
+- **What prevents the run.** Map colors that are not identified, a missing path of the folder, a drive that is not available, and an empty selection of the courses prevent the run. The bottom row tells the reason, and the step of the question that is the cause has a warning sign. That question is in the panel also when the recipe has decided it, and stays there after the user has corrected it.
 - **The run.** The application asks before it exports a map with objects that it does not draw, and before it overwrites files. It shows the progress. After the run, the panel closes, and a notice on the map tells for a short time which file the run made, or how many files and into which folder. After an error, the panel tells the reason and stays open. When the recipe asked nothing, the panel opens for the reason, with the question of the printer or of the folder. When the user cancels the run, the panel stays as it was.
 - **The memory.** The recipe keeps the answers. The courses and the name of the file stay with the event, until it closes. The user settings keep the settings of the last run on each route, except the number of the copies, for the next new recipe and for the next command of the File menu (`UserSettings.PrintAndExportMemory`).
 
 ### The commands of the File menu
 
-A command of the File menu that prints, or that creates files, opens the recipe panel with a recipe of its own for one run (`Recipe.IsForOneRun`). The recipe has the content, the destination and the format of the command, and the look that the map view shows, with the target device whose dots it shows. The panel asks only what the command does not tell: the courses, what the content has of its own, the page, the settings of the format, and the job and the files. It asks the format for the command Create Image Files, which has several. It suggests the choices of the last run on the route. After the run, and when the user hides the panel, the main window has again the recipe or the default view that was selected before the command.
+A command of the File menu that prints, or that creates files, opens the recipe panel with a recipe of its own for one run (`Recipe.IsForOneRun`). The recipe has the content, the destination and the format of the command, and the look that the map view shows, with the target device whose dots it shows. The panel asks only what the command does not tell: the courses, what the content has of its own, the page, the folder of the files, the settings of the format, and the job and the files. It asks the format for the command Create Image Files, which has several. It suggests the choices of the last run on the route. After the run, and when the user hides the panel, the main window has again the recipe or the default view that was selected before the command.
 
 - **The look.** When the destination or the format of the command cannot have the look of the map view, the recipe has another one, and the panel opens with that question and tells when the others are available. The command Create Image Files makes the TIFF when NotPurplePen rasterizes the look, and otherwise the images in the format that the user used last. When the platform has no printing, the commands that print make a PDF file.
 - **To keep the choices.** Show All Choices also shows the name and the button that saves, so the user can save the choices of the command as a recipe.
@@ -344,7 +356,7 @@ The button Page shows the pages of the open course in place of the map, as they 
 - **The changes.** The page follows each choice of the recipe, the open course and each change of the event. The application draws the new page in the background, and the old one shows until the new one is ready. So the user can make the next choice at once, and only the last page is drawn to the end. The page keeps its place and its zoom.
 - **The zoom.** The view shows the whole page at first, and again when the user presses Fit Page. The user magnifies the page with the wheel of the mouse, and moves it with the left mouse button or with the arrow keys. The zoom of the status bar and that of the View menu are those of the view that shows, the map or the page.
 - **The tools.** The user does not edit on the page. When the user selects a tool that works on the map, for example the one that adds a control, the map comes back. The commands Entire Course and Entire Map of the View menu show the map too.
-- **What prevents the pages.** When the pages cannot be drawn, for example because palette colors of the map are not identified as IOF colors, the view tells the reason in their place. What prevents only the files, as a folder that does not exist, does not prevent the pages.
+- **What prevents the pages.** When the pages cannot be drawn, for example because palette colors of the map are not identified as IOF colors, the view tells the reason in their place. What prevents only the files, as a missing path of their folder, does not prevent the pages.
 
 ![A part of the page of an image and of a TIFF, magnified. The pixels of the image show, and the dots of the TIFF with their spread on the paper.](Previews/magnified.png)
 
@@ -420,7 +432,7 @@ When the export turns a wide page to portrait, the world file follows the turn.
 
 ## Publish courses
 
-There is no command that publishes the courses, because the print queue of orienteering-tools makes it unnecessary. Two recipes of the user make the files that the command made: an image of each course in the look of Plate Printing, and a PDF file of each course in that of Process Tones. The step Job and Files can put the files into a folder beside that of the event file, for example `../Print/System`, and into a folder in it that has the name of the event file.
+There is no command that publishes the courses, because the print queue of orienteering-tools makes it unnecessary. Two recipes of the user make the files that the command made: an image of each course in the look of Plate Printing, and a PDF file of each course in that of Process Tones. Their folder can be one beside that of the event file, for example with the path `../Print/System` ([The contents and the destinations](#the-contents-and-the-destinations)).
 
 ## The control descriptions
 

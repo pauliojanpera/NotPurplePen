@@ -79,12 +79,12 @@ namespace PurplePenViewModels.Tests
             Panel.AsksConfirmation = false;
 
             Panel.Select(PrintContent.CourseMaps, PrintFormat.Png);
-            Panel.FilesTab.Subfolder = "web";
+            Panel.DestinationTab.Folder.FolderPath = "web";
             Panel.FormatTab.ImageResolutionText = "150";
             AssertRequest(look, PrintFormat.Png, "Recipe_withDots(Recipe_export)");
             Ask(RecipeStep.Format, false);
             request = AssertRequest(look, PrintFormat.Png, "Recipe_export");
-            Assert.That((request.RouteSettings.Subfolder, request.RouteSettings.ImageResolution, request.RouteSettings.TurnsWidePage), Is.EqualTo(("web", 150F, true)));
+            Assert.That((request.RouteSettings.OutputFolder.Path, request.RouteSettings.ImageResolution, request.RouteSettings.TurnsWidePage), Is.EqualTo(("web", 150F, true)));
 
             Assert.That(openEvent.Controller.GetUndoStatus().CanUndo, Is.False);
             Assert.That(openEvent.Controller.IsDirty, Is.False);
@@ -291,7 +291,7 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>
         /// A name that the user writes for the file belongs to the event, so the application always asks it, and the user cannot change its flag. An empty
-        /// field and the default name give the flag of the recipe back. The folder can be decided meanwhile.
+        /// field and the default name give the flag of the recipe back.
         /// </summary>
         [Test]
         public void WrittenFileNameIsAlwaysAsked()
@@ -305,7 +305,7 @@ namespace PurplePenViewModels.Tests
             foreach (string otherName in new[] { "", "  ", "GRC" }) {
                 files.FileName = "waypoints";
                 Assert.That((files.FileNamesQuestion.IsAsked, files.FileNamesQuestion.CanChangeFlag, files.FileNamesQuestion.FlagTip.Key), Is.EqualTo((true, false, "Recipe_flag_FileNames")));
-                Assert.That((files.FolderQuestion.IsAsked, files.FolderQuestion.CanChangeFlag, Step(RecipeStep.JobAndFiles).IsAsked, IsChanged), Is.EqualTo((false, true, true, true)));
+                Assert.That((Step(RecipeStep.JobAndFiles).IsAsked, IsChanged), Is.EqualTo((true, true)));
                 files.FileName = otherName;
                 Assert.That((files.FileNamesQuestion.IsAsked, files.FileNamesQuestion.CanChangeFlag, Step(RecipeStep.JobAndFiles).IsDecided, IsChanged), Is.EqualTo((false, true, true, false)), "\"" + otherName + "\"");
                 Assert.That(Panel.CreateRequest().RouteSettings.FileName, Is.Null);
@@ -548,7 +548,7 @@ namespace PurplePenViewModels.Tests
             Assert.That(Panel.Steps.Where(step => step.IsConcerned).All(step => step.IsUntouched && step.Questions.All(question => question.IsAsked)), Is.True);
             Assert.That(ShownQuestions, Is.EqualTo(new[] {
                 RecipeQuestion.Content, RecipeQuestion.Medium, RecipeQuestion.MapColors, RecipeQuestion.Colorants, RecipeQuestion.Rasterizing, RecipeQuestion.LargePrintArea, RecipeQuestion.WidePage,
-                RecipeQuestion.Destination, RecipeQuestion.Format, RecipeQuestion.FileDivision, RecipeQuestion.FileNames, RecipeQuestion.Folder,
+                RecipeQuestion.Destination, RecipeQuestion.Format, RecipeQuestion.FileDivision, RecipeQuestion.FileNames,
             }));
             Assert.That(Panel.MediumStep.Options.Any(option => option.IsSelected), Is.False);
             Assert.That(Panel.MediumStep.Summary.Single().Key, Is.EqualTo("Recipe_isAskedEachTime"));
@@ -679,9 +679,9 @@ namespace PurplePenViewModels.Tests
                     Panel.PageTab.TurnsWidePage = true;
                 if (Panel.JobTab.HasChoices)
                     Panel.JobTab.Copies = 2;
-                if (Panel.FilesTab.HasChoices) {
-                    Panel.FilesTab.IsMapFileFolder = true;
-                    Panel.FilesTab.Subfolder = "new";
+                if (Panel.DestinationTab.Folder.HasChoices) {
+                    Panel.DestinationTab.Folder.BaseFolderIndex = (int)BaseFolder.MapFile;
+                    Panel.DestinationTab.Folder.FolderPath = "new";
                 }
                 if (Panel.FormatTab.WorldFileQuestion.IsConcerned)
                     Panel.FormatTab.WorldFile = true;
@@ -709,7 +709,7 @@ namespace PurplePenViewModels.Tests
             foreach (PrintAndExportOption option in Panel.Steps.OfType<RecipeOptionsStepViewModel>().SelectMany(step => step.Options).Concat(Panel.MapColorsStep.ShadeTables).Concat(Panel.ContentStep.Contents).Concat(Panel.FindDestinations()).Concat(Panel.FindFormats()))
                 texts.UnionWith(new[] { option.Name, option.Description ?? option.Name, option.Obstacle ?? option.Name });
             texts.UnionWith(Panel.FormatTab.Groups.SelectMany(group => new[] { group.Title, group.Description }).OfType<TextReference>());
-            texts.UnionWith(new[] { Panel.PageTab.TurnName, Panel.FilesTab.EventSubfolderChoice, Panel.FilesTab.FolderPath, Panel.ColorantsStep.Remark ?? Panel.RecipeName });
+            texts.UnionWith(new[] { Panel.PageTab.TurnName, Panel.DestinationTab.Folder.PathPlaceholder ?? Panel.RecipeName, Panel.ColorantsStep.Remark ?? Panel.RecipeName });
         }
 
         /// <summary>

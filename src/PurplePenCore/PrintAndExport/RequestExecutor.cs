@@ -16,6 +16,7 @@ namespace PurplePen
         public PrintRoute Route { get; init; }
         public RouteSettings Settings { get; init; }            // The settings of the request, complete for the route.
         public Controller Controller { get; init; }
+        public EventFolders Folders { get; init; }
         public SymbolDB SymbolDB { get; init; }
         public IDocumentPrinting DocumentPrinting { get; init; }
     }
@@ -111,38 +112,15 @@ namespace PurplePen
             throw new NotSupportedException("The format " + Route.Format + " writes no files.");
         }
 
-        // The folder that the user selects. An event without a map file has the folder of the event file in place of that of the map file.
-        private string SelectedFolder {
-            get {
-                switch (Settings.Folder) {
-                    case OutputFolder.MapFile: return Path.GetDirectoryName(Controller.MapFileName ?? Controller.FileName);
-                    case OutputFolder.Other: return Settings.OtherFolder;
-                    default: return Path.GetDirectoryName(Controller.FileName);
-                }
-            }
+        // The absolute path of the folder of the files.
+        protected string OutputDirectory {
+            get { return context.Folders.Find(Settings.OutputFolder); }
         }
 
-        // The folder of the files: the selected folder, or a subfolder of it.
-        public string OutputDirectory {
-            get {
-                string subfolder = Path.Combine(Settings.Subfolder, Settings.HasEventSubfolder.Value ? NameEventSubfolder(Controller.FileName) : "");
-                return (subfolder.Length > 0) ? Path.GetFullPath(Path.Combine(SelectedFolder, subfolder)) : SelectedFolder;
-            }
-        }
-
-        // The name of the subfolder of an event: the name of its file, without the extension and without a suffix " (...)".
-        // eventFile: the event file.
-        internal static string NameEventSubfolder(string eventFile)
+        // Create the folder of the files when it does not exist.
+        public void CreateOutputDirectory()
         {
-            string name = Util.FilterInvalidPathChars(Path.GetFileNameWithoutExtension(eventFile));
-            int suffix = name.LastIndexOf(" (", StringComparison.Ordinal);
-            return (suffix > 0) ? name.Substring(0, suffix) : name;
-        }
-
-        // Create the subfolder of the files in the selected folder, which has to exist.
-        public void CreateSubfolder()
-        {
-            if (Route.Destination.Kind == PrintDestinationKind.File && Directory.Exists(SelectedFolder))
+            if (Settings.OutputFolder != null)
                 Directory.CreateDirectory(OutputDirectory);
         }
 

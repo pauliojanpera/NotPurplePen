@@ -19,13 +19,13 @@ namespace PurplePen
         Paper, LargePrintArea, WidePage,
 
         // The step Destination
-        Destination, TargetDevice,
+        Destination, Folder, TargetDevice,
 
         // The step Format
         Format, ImageResolution, ImageQuality, WorldFile, SvgBitmaps, SvgCompression, SvgPatterns, SvgUnionForm, MapContent, MapFileVersion, XmlVersion, WaypointPrefix,
 
         // The step JobAndFiles
-        Copies, Pauses, FileDivision, FileNames, Folder,
+        Copies, Pauses, FileDivision, FileNames,
     }
 
     // What the application does with a question of a recipe at the run. The state of a step is the first one here that one of its questions has.

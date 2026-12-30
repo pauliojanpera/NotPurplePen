@@ -706,8 +706,11 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
   <data name="NoFolderSelected" xml:space="preserve">
     <value>Select a folder for the files.</value>
   </data>
-  <data name="FolderDoesNotExist" xml:space="preserve">
-    <value>The folder "{0}" does not exist.</value>
+  <data name="FolderPathIsNotAbsolute" xml:space="preserve">
+    <value>Write the whole path of the folder, for example "{0}".</value>
+  </data>
+  <data name="DriveIsNotAvailable" xml:space="preserve">
+    <value>The drive "{0}" is not available.</value>
   </data>
   <data name="DescriptionsFileName" xml:space="preserve">
     <value>{0} - Control descriptions</value>
@@ -717,9 +720,6 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
   </data>
   <data name="CannotExport" xml:space="preserve">
     <value>Cannot export for the following reason:</value>
-  </data>
-  <data name="SubfolderIsNotRelative" xml:space="preserve">
-    <value>The subfolder "{0}" is not a path from the selected folder.</value>
   </data>
   <data name="TiffHasOtherResolution" xml:space="preserve">
     <value>The print queue takes a TIFF of {3} × {4} samples to an inch, and the target device {0} has {1} × {2}.</value>

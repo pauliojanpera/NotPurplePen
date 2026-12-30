@@ -21,7 +21,7 @@ namespace AvPurplePen
     {
         private readonly bool beginsWithCapital;
 
-        // beginsWithCapital: whether the text begins with a capital letter also when its first word does not.
+        // beginsWithCapital: whether a text of the user interface begins with a capital letter also when its first word does not.
         private LocalizedTextConverter(bool beginsWithCapital)
         {
             this.beginsWithCapital = beginsWithCapital;
@@ -30,7 +30,10 @@ namespace AvPurplePen
         /// <summary>The converter that gives the texts as they are.</summary>
         public static readonly LocalizedTextConverter Instance = new LocalizedTextConverter(beginsWithCapital: false);
 
-        /// <summary>The converter that gives a text that begins with a capital letter, for a line whose first text can be any of several.</summary>
+        /// <summary>
+        /// The converter that gives a text that begins with a capital letter, for a line whose first text can be any of several. A text that needs no
+        /// translation, as the path of a folder, stays as it is.
+        /// </summary>
         public static readonly LocalizedTextConverter WithCapital = new LocalizedTextConverter(beginsWithCapital: true);
 
         /// <summary>
@@ -49,7 +52,17 @@ namespace AvPurplePen
                 IEnumerable<TextReference> references => GetText(TextReference.Line(references)),
                 _ => null,
             };
-            return (beginsWithCapital && !string.IsNullOrEmpty(text)) ? char.ToUpper(text[0], CultureInfo.CurrentUICulture) + text[1..] : text;
+            return (beginsWithCapital && !string.IsNullOrEmpty(text) && (value is string || BeginsWithKey(value))) ? char.ToUpper(text[0], CultureInfo.CurrentUICulture) + text[1..] : text;
+        }
+
+        // Is the first text of a reference or of a list of references one of UIText?
+        private static bool BeginsWithKey(object? value)
+        {
+            return value switch {
+                TextReference reference => reference.Key != null || BeginsWithKey(reference.Arguments.FirstOrDefault()),
+                IEnumerable<TextReference> references => BeginsWithKey(references.FirstOrDefault()),
+                _ => false,
+            };
         }
 
         /// <summary>
