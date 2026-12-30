@@ -7,7 +7,7 @@ namespace PurplePen
 
     // The folder into which a request writes its files: a base folder, and the path from it to the files. The path may begin with "..", and an
     // empty one is the base folder itself. It goes with the event, as another event has other folders. With BaseFolder.Other, the path is
-    // absolute.
+    // absolute. An absolute path that EventFolders.ChangePath has not changed leads to the same place with each base folder.
     public sealed record OutputFolder(BaseFolder BaseFolder, string Path)
     {
         // User settings that another version or a person wrote may lack the path.

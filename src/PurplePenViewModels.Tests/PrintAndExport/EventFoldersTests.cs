@@ -40,6 +40,7 @@ namespace PurplePenViewModels.Tests
         {
             OutputFolder folder = folders.ChangePath(new OutputFolder(BaseFolder.EventFile, "former"), Native(written));
             Assert.That((folder.BaseFolder, folder.Path, folders.Find(folder)), Is.EqualTo((BaseFolder.EventFile, Native(path), Native(place))));
+            Assert.That(folders.Find(new OutputFolder(BaseFolder.EventFile, Native(written.Trim()))), Is.EqualTo(Native(place)), "the change of the path does not move the files");
         }
 
         /// <summary>

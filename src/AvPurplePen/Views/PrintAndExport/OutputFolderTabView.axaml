@@ -55,7 +55,7 @@
                      Grid.Column="1"
                      AutomationProperties.Name="{resx:Localize PrintAndExport_folderPathLabel}"
                      PlaceholderText="{Binding PathPlaceholder, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                     Text="{Binding FolderPath, Mode=TwoWay, UpdateSourceTrigger=Explicit}"
+                     Text="{Binding FolderPath, Mode=TwoWay}"
                      KeyDown="FolderPathTextBox_KeyDown"
                      LostFocus="FolderPathTextBox_LostFocus"/>
             <Button x:Name="selectFolderButton"

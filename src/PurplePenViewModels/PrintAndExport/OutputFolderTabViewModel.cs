@@ -44,11 +44,22 @@ namespace PurplePen.ViewModels
             set => ChangeIndex(BaseFolderIndex, value, newIndex => Settings.OutputFolder = Choices.Folders.ChangeBaseFolder(Folder, (BaseFolder)newIndex));
         }
 
-        /// <summary>The path from the base folder to the files, or an absolute path with BaseFolder.Other.</summary>
+        /// <summary>
+        /// The path from the base folder to the files, or an absolute path with BaseFolder.Other. While the user writes it, it is as it is written, and the
+        /// files go there already.
+        /// </summary>
         public string FolderPath
         {
             get => Folder.Path;
-            set => ChangeChoice(Folder, Choices.Folders.ChangePath(Folder, value ?? ""), newFolder => Settings.OutputFolder = newFolder);
+            set => ChangeChoice(FolderPath, value ?? "", newPath => Settings.OutputFolder = Folder with { Path = newPath });
+        }
+
+        /// <summary>
+        /// Makes the path one from the base folder, after the user has written it or selected a folder. The files go where they went.
+        /// </summary>
+        public void SettlePath()
+        {
+            ChangeChoice(Folder, Choices.Folders.ChangePath(Folder, FolderPath), newFolder => Settings.OutputFolder = newFolder);
         }
 
         // Is the path one from the folder of the event or of the map? It can be empty, as the files then go to that folder itself.

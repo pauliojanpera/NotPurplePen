@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -56,28 +55,20 @@ namespace AvPurplePen.Views
         }
 
         /// <summary>
-        /// Takes the path when the user presses Enter.
+        /// Settles the path when the user presses Enter.
         /// </summary>
         private void FolderPathTextBox_KeyDown(object? sender, KeyEventArgs e)
         {
             if (e.Key == Key.Enter)
-                TakePath();
+                (DataContext as OutputFolderTabViewModel)?.SettlePath();
         }
 
         /// <summary>
-        /// Takes the path when the user leaves the field.
+        /// Settles the path when the user leaves the field.
         /// </summary>
         private void FolderPathTextBox_LostFocus(object? sender, RoutedEventArgs e)
         {
-            TakePath();
-        }
-
-        // Gives the path of the field to the view model, and shows the path that comes of it.
-        private void TakePath()
-        {
-            BindingExpressionBase? binding = BindingOperations.GetBindingExpressionBase(folderPathTextBox, TextBox.TextProperty);
-            binding?.UpdateSource();
-            binding?.UpdateTarget();
+            (DataContext as OutputFolderTabViewModel)?.SettlePath();
         }
 
         /// <summary>
@@ -93,8 +84,10 @@ namespace AvPurplePen.Views
                 AllowMultiple = false,
                 SuggestedStartLocation = (tab.FindFolderToOpen() is string folder) ? await storage.TryGetFolderFromPathAsync(folder) : null,
             });
-            if (folders.Count > 0 && folders[0].TryGetLocalPath() is string path)
+            if (folders.Count > 0 && folders[0].TryGetLocalPath() is string path) {
                 tab.FolderPath = path;
+                tab.SettlePath();
+            }
         }
     }
 }

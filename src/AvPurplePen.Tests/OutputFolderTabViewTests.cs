@@ -25,8 +25,8 @@ namespace AvPurplePen.Tests
         private static readonly string folderOfEvent = Directory.GetCurrentDirectory();
 
         /// <summary>
-        /// The field gives the path when the user presses Enter and when the user leaves it, and not at each letter. It then shows the path from the base folder,
-        /// also when the user has written the absolute path of the present folder.
+        /// The field keeps what the user writes, until the user presses Enter or leaves the field. It then shows the path from the base folder, also when the user has
+        /// written the absolute path of the present folder.
         /// </summary>
         [Test]
         public Task FieldShowsThePathFromTheBaseFolder()
@@ -35,8 +35,10 @@ namespace AvPurplePen.Tests
                 Open(panel, window, RecipeStep.Destination);
                 TextBox field = Find<TextBox>(window, "folderPathTextBox");
                 PressUntil(window, PhysicalKey.Tab, field);
-                window.KeyTextInput(Path.Combine(folderOfEvent, "Exported"));
-                Assert.That(panel.DestinationTab.Folder.FolderPath, Is.Empty, "the user has not written the whole path yet");
+                window.KeyTextInput(folderOfEvent);
+                AssertPath(folderOfEvent);
+                window.KeyTextInput(Path.DirectorySeparatorChar + "Exported ");
+                AssertPath(Path.Combine(folderOfEvent, "Exported "));
                 Press(window, PhysicalKey.Enter);
                 AssertPath("Exported");
                 Assert.That(FindFocus(window), Is.SameAs(field));

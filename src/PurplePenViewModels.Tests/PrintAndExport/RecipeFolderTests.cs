@@ -103,6 +103,7 @@ namespace PurplePenViewModels.Tests
             if (!OperatingSystem.IsWindows())
                 Folder.BaseFolderIndex = (int)BaseFolder.Other;     // The folders of Linux and macOS have one root.
             Folder.FolderPath = onAnotherDrive;
+            Folder.SettlePath();
             Assert.That((Folder.BaseFolderIndex, Folder.FolderPath), Is.EqualTo(((int)BaseFolder.Other, onAnotherDrive)));
             Assert.That(Panel.Recipe.RouteSettings.OutputFolder, Is.EqualTo(new OutputFolder(BaseFolder.Other, onAnotherDrive)));
 
@@ -118,6 +119,7 @@ namespace PurplePenViewModels.Tests
             async Task SelectAsync(string selected, BaseFolder baseFolder, string path, string file)
             {
                 Folder.FolderPath = selected;
+                Folder.SettlePath();
                 Assert.That((Folder.BaseFolderIndex, Folder.FolderPath), Is.EqualTo(((int)baseFolder, path)));
                 await RunAsync();
                 Assert.That(ExportedFiles, Is.EqualTo(new[] { file }));
@@ -161,6 +163,32 @@ namespace PurplePenViewModels.Tests
             Folder.FolderPath = "";
             Assert.That(Folder.FolderQuestion.DescribeAnswer().Select(text => text.ToString()), Is.EqualTo(new[] { "PrintAndExport_noFolder" }));
             UserInterfaceTexts.AssertExist(Folder.FolderQuestion.DescribeAnswer());
+        }
+
+        /// <summary>
+        /// The panel follows the path while the user writes it. An obstacle goes away as soon as the path is absolute, and the files go to the absolute path also
+        /// before it becomes one from the base folder.
+        /// </summary>
+        [Test]
+        public async Task PanelFollowsThePathThatTheUserWrites()
+        {
+            SelectRecipe(PrintContent.CourseData, PrintFormat.Gpx, new[] { RecipeQuestion.Folder });
+            await RunAsync();
+            Folder.BaseFolderIndex = (int)BaseFolder.Other;
+            string folder = Path.Combine(FolderAbove, "Print");
+            foreach ((string written, bool canRun) in new[] { ("", false), ("P", false), (folder, true) }) {
+                Folder.FolderPath = written;
+                Assert.That((Panel.RunCommand.CanExecute(null), Folder.IsNew, Step(RecipeStep.Destination).Obstacle == null), Is.EqualTo((canRun, canRun, canRun)), written);
+            }
+
+            Folder.FolderPath = "";
+            Folder.BaseFolderIndex = (int)BaseFolder.EventFile;
+            Folder.FolderPath = folder;
+            Assert.That((Folder.FolderPath, Folder.WholePath), Is.EqualTo((folder, folder)));
+            await Panel.RunCommand.ExecuteAsync(null);
+            Assert.That(ExportedFiles, Is.EqualTo(new[] { "Print/GRC.gpx" }));
+            Folder.SettlePath();
+            Assert.That(Folder.FolderPath, Is.EqualTo(Path.Combine("..", "Print")));
         }
 
         /// <summary>
