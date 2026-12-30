@@ -54,7 +54,7 @@ namespace AvPurplePen
         }
 
         // Initialize all the services that PurplePenCore (and the application as a whole) uses.
-        private static void RegisterServices()
+        internal static void RegisterServices()
         {
             ServiceProvider serviceProvider;
 

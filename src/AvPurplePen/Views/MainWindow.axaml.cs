@@ -103,14 +103,14 @@ namespace AvPurplePen.Views
             foreach (Control part in new Control[] { toolbar, recipeTools, editingTools })
                 part.SizeChanged += (sender, e) => FitToolbar();
 
-            // The recipe panel takes its place from the map, which stays where it is.
+            // The recipe panel takes its place from the map or from the page, which stays where it is.
             recipePanelPlace.PropertyChanged += (sender, e) => {
                 if (e.Property == IsVisibleProperty)
-                    mapViewer.KeepPlaceAtNextResize();
+                    KeepPlaceAtNextResize();
             };
             recipePanel.PropertyChanged += (sender, e) => {
                 if (e.Property == WidthProperty)
-                    mapViewer.KeepPlaceAtNextResize();
+                    KeepPlaceAtNextResize();
             };
 
             DoubleClicks.TakeAsOnePress(runRecipeButton);
@@ -173,6 +173,15 @@ namespace AvPurplePen.Views
                 part.ClearValue(DataContextProperty);
             }
             editingTools.Classes.Remove("iconsOnly");
+        }
+
+        // Keep the view that shows, the map or the page, in its place on the display when its right edge moves next.
+        private void KeepPlaceAtNextResize()
+        {
+            if (pageViewPlace.IsVisible)
+                pageView.KeepPlaceAtNextResize();
+            else
+                mapViewer.KeepPlaceAtNextResize();
         }
 
         // Hide what came of the last run.

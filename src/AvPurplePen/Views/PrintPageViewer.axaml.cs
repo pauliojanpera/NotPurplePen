@@ -81,6 +81,11 @@ namespace AvPurplePen.Views
 
         private PointF center;
 
+        // The point that the ViewModel has asked to the center of the window, and the center that the window got, in world coordinates. The two differ
+        // when the window is larger than the page. The window can get another size when it shows, so the point comes to the center again when the size
+        // changes, if nothing else has moved the page.
+        private (Point Asked, Point Got)? askedCenter;
+
         /// <summary>Create the control.</summary>
         public PrintPageViewer()
         {
@@ -160,6 +165,12 @@ namespace AvPurplePen.Views
             SetZoom(panAndZoom.ZoomFactor / ZoomStep);
         }
 
+        /// <summary>Keep the page in its place on the display when the right or the bottom edge of the control moves next.</summary>
+        public void KeepPlaceAtNextResize()
+        {
+            panAndZoom.KeepPlaceAtNextResize();
+        }
+
         /// <summary>Scroll by the same steps as a click of an arrow of a scroll bar.</summary>
         /// <param name="horizontalSteps">The number of steps to the right.</param>
         /// <param name="verticalSteps">The number of steps down.</param>
@@ -176,6 +187,7 @@ namespace AvPurplePen.Views
 
             if (change.Property == PageProperty) {
                 PreviewPage? page = Page;
+                askedCenter = null;
                 (Point Center, float ZoomFactor)? samePlace = FindSamePlace(lastPage, page);
                 UpdateDrawing(showTop: page?.PageNumber != lastPage?.PageNumber || page?.PaperSize.SizeInHundreths != lastPage?.PaperSize.SizeInHundreths);
                 lastPage = page ?? lastPage;
@@ -216,7 +228,9 @@ namespace AvPurplePen.Views
             }
 
             fitMode = FitMode.None;
-            MapViewer.ShowArea(panAndZoom, mode, new Rect(ToWorld(new PointF(area.Left, area.Bottom)), ToWorld(new PointF(area.Right, area.Top))));
+            Rect worldRect = new Rect(ToWorld(new PointF(area.Left, area.Bottom)), ToWorld(new PointF(area.Right, area.Top)));
+            MapViewer.ShowArea(panAndZoom, mode, worldRect);
+            askedCenter = (mode == MapAreaShowMode.FitRectangle) ? (worldRect.Center, panAndZoom.CenterPoint) : null;
         }
 
         // Convert a point of the page, in hundredths of an inch with Y down, to world coordinates, and back.
@@ -322,9 +336,13 @@ namespace AvPurplePen.Views
             }
         }
 
-        // Re-apply the fit mode when the control is resized.
+        // Bring the asked point to the center again, or re-apply the fit mode, when the control is resized.
         private void PanAndZoom_SizeChanged(object? sender, SizeChangedEventArgs e)
         {
+            if (askedCenter is (Point asked, Point got) && panAndZoom.CenterPoint == got) {
+                panAndZoom.CenterPoint = asked;
+                askedCenter = (asked, panAndZoom.CenterPoint);
+            }
             ApplyFitMode(showTop: false);
         }
 
