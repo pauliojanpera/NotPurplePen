@@ -14,7 +14,7 @@ The work uses no subagents.
 
 Every build and every test run happens in GitHub Actions. A change that has not run there has not been checked, and saying it "should work" is not a result. `AGENTS.md` opens with Visual Studio 2022, `msbuild` and a local `dotnet test`: the work does not use them, and its "Build and Test Commands" section describes a machine that this project does not use.
 
-The developer has a Windows machine for a trial by hand that GitHub Actions cannot do, for example to open an exported file in OCAD. It is not in daily use for development, and nothing is built or tested on it as a routine. There is no Mac: the package that GitHub Actions builds is the only check of the macOS version, and a ticket does not plan a trial on a Mac.
+The developer has a Windows machine for a trial by hand that GitHub Actions cannot do, for example to open an exported file in OCAD. It is not in daily use for development, and nothing is built or tested on it as a routine. There is no Mac: the package that GitHub Actions builds from `dev` is the only check of the macOS version, and a ticket does not plan a trial on a Mac. When GitHub has no Mac free, `dev` gets no macOS package, and its job is not started again.
 
 ## Branches
 
@@ -39,16 +39,16 @@ A merge into `dev` that brings a change of a file that `dev` does not have, for 
 ```
 git checkout -b feature/<name> upstream/master     # or: dev
 ...
-git checkout -b wip/<name> base                    # or: dev
+git checkout -b wip/win+linux/<name> base          # or: dev
 git merge feature/<name>
-git push origin wip/<name>
+git push origin wip/win+linux/<name>
 ```
 
-The work stays on the feature branch, rooted at what it is meant for, carrying nothing else. The `wip/**` branch is where it is run: rooted at `base` for what could go upstream, at `dev` for what could not, with the feature merged into it. The push runs the tests and publishes an installable package for Windows, Linux and macOS to <https://pauliojanpera.github.io/NotPurplePen/> under `trial/`. The package does not wait for the tests: it says the branch builds, and the test run says the rest.
+The work stays on the feature branch, rooted at what it is meant for, carrying nothing else. The `wip/**` branch is where it is run: rooted at `base` for what could go upstream, at `dev` for what could not, with the feature merged into it. The push runs the tests and publishes an installable package for each platform that the branch names to <https://pauliojanpera.github.io/NotPurplePen/> under `trial/`. The package does not wait for the tests: it says the branch builds, and the test run says the rest.
 
-A wip branch named `wip/<platforms>/<name>` is packaged only for the platforms it names: `win`, `linux` or `mac`, or several joined with `+`, as in `wip/linux+mac/<name>`. The name picks the packages and nothing else; the tests run the same for every wip branch.
+A wip branch names its platforms: `wip/win/<name>`, `wip/linux/<name>` or `wip/win+linux/<name>`. The macOS packages come only from `dev`, so a wip branch does not name `mac`, and it does not leave the platforms out, because `wip/<name>` is packaged for macOS too. The name picks the packages and nothing else; the tests run the same for every wip branch.
 
-The trial is named after `<name>` alone and keeps the newest build of each platform; each file's name says which platform it is for. Pushing a commit that is up as `wip/linux/<name>` to `wip/mac/<name>` as well adds macOS packages beside the Linux ones without running the tests again, since a commit is tested once whichever branches it reaches.
+The trial is named after `<name>` alone and keeps the newest build of each platform; each file's name says which platform it is for. Pushing a commit that is up as `wip/linux/<name>` to `wip/win/<name>` as well adds Windows packages beside the Linux ones without running the tests again, since a commit is tested once whichever branches it reaches.
 
 It has to be that way round. A push runs only the workflows that are in the branch pushed, and a branch rooted at `upstream/master` has none, so pushing the feature branch itself runs nothing.
 

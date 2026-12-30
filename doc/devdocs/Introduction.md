@@ -56,7 +56,7 @@ its WinForms project, which `dev` does not have, with its TranslateTool.
   | `fix/<name>` | A fix of upstream's code, rooted where `base` meets upstream, so that it can be offered as it stands. |
   | `feature/<name>` | A feature, rooted at upstream or at `dev`. |
   | `ci/<name>` | A change of the workflows, rooted at `base`. |
-  | `wip/<platforms>/<name>` | Where a change runs in full: a push runs the tests and publishes a trial package for the platforms named (`win`, `linux`, `mac`, joined with `+`). |
+  | `wip/<platforms>/<name>` | Where a change runs in full: a push runs the tests and publishes a trial package for the platforms named (`win`, `linux`, or both as `win+linux`). The macOS packages come only from `dev`. |
   | `experiment/<name>` | A push runs the tests and makes no package. |
   | `svg/<name>` | The SVG loop of the SVG work. |
 
