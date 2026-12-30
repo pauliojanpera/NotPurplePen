@@ -22,6 +22,9 @@ namespace PurplePen
             }
         }
 
+        // The formats of images that have their settings together. What the user selects for one of them, for example the resolution, is for all.
+        private static readonly PrintFormat[] formatsOfImages = { PrintFormat.Png, PrintFormat.Jpeg, PrintFormat.Gif };
+
         public ContentSettings ContentSettings { get; set; } = new ContentSettings();
 
         // The last use of each route, the latest first.
@@ -68,11 +71,18 @@ namespace PurplePen
             return Uses.Select(use => routes.FirstOrDefault(use.IsOf)).FirstOrDefault(route => route != null);
         }
 
-        // The settings of the last use of a route, or null when it was not used.
+        // The settings of the last use of a route, or null when it was not used. The images have those of the last use of any of their formats,
+        // and from their own last use what that format does not take, as the quality of JPEG.
         // route: the route.
         public RouteSettings FindSettings(PrintRoute route)
         {
-            return Uses.FirstOrDefault(use => use.IsOf(route))?.Settings;
+            RouteSettings FindLast(params PrintFormat[] formats) => Uses.FirstOrDefault(use => formats.Contains(use.Format) && route.IsOf(use.Content, use.Destination, route.Format))?.Settings;
+
+            RouteSettings ofRoute = FindLast(route.Format);
+            if (!formatsOfImages.Contains(route.Format))
+                return ofRoute;
+            RouteSettings ofImages = FindLast(formatsOfImages);
+            return ofRoute?.TakeUnchangedFrom(ofRoute, ofImages) ?? ofImages;
         }
     }
 }

@@ -256,6 +256,28 @@ namespace PurplePenViewModels.Tests
             Assert.That((Panel.FilesTab.FileNamePrefix, Panel.FormatTab.SvgIsCompressed, Panel.ContentStep.HasAllCourses, Panel.CreateRequest().Courses.CourseCount), Is.EqualTo(("p", true, true, 4)));
         }
 
+        /// <summary>The images have the last resolution and quality of the user also after a change of the format.</summary>
+        [Test]
+        public void ImagesHaveTheLastResolutionInEachFormat()
+        {
+            openEvent.OpenPanel(PrintAndExportStart.CourseImages);
+            Panel.Find(PrintFormat.Jpeg).Select();
+            Panel.FormatTab.ImageResolutionText = "300";
+            Panel.FormatTab.ImageQuality = 60;
+            Remember(Panel.CreateRequest());
+
+            openEvent.OpenPanel(PrintAndExportStart.CourseImages);
+            Assert.That(Panel.Recipe.Format, Is.EqualTo(PrintFormat.Jpeg));
+            Panel.Find(PrintFormat.Png).Select();
+            Assert.That(Panel.FormatTab.ImageResolutionText, Is.EqualTo("300"));
+            Remember(Panel.CreateRequest());
+
+            openEvent.OpenPanel(PrintAndExportStart.CourseImages);
+            Assert.That(Panel.Recipe.Format, Is.EqualTo(PrintFormat.Png));
+            Panel.Find(PrintFormat.Jpeg).Select();
+            Assert.That((Panel.FormatTab.ImageResolutionText, Panel.FormatTab.ImageQuality), Is.EqualTo(("300", 60m)));
+        }
+
         /// <summary>
         /// The user divides a large print area into pages, turns a wide page and puts the map exchanges on one map, on each route that draws the
         /// courses. The command has the same choices after a restart. An image is the print area itself.

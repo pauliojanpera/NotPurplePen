@@ -117,6 +117,22 @@ namespace PurplePenViewModels.Tests
             Assert.That(memory.Uses, Has.Count.EqualTo(3));
         }
 
+        /// <summary>PNG, JPEG and GIF have the settings of the one that was used last. The TIFF, whose resolution is that of its device, has its own.</summary>
+        [Test]
+        public void ImagesHaveTheirSettingsTogether()
+        {
+            PrintAndExportMemory memory = new PrintAndExportMemory();
+            PrintRoute[] images = new[] { PrintFormat.Png, PrintFormat.Jpeg, PrintFormat.Gif }.Select(format => FindRoute(PrintContent.CourseMaps, format)).ToArray();
+            memory.Remember(CreateRequest(images[0], new RouteSettings { ImageResolution = 100 }));
+            memory.Remember(CreateRequest(images[1], new RouteSettings { ImageResolution = 300, ImageQuality = 60 }));
+            Assert.That(images.Select(image => memory.FindSettings(image).ImageResolution), Is.All.EqualTo(300F));
+            Assert.That(memory.FindLastUsed(images), Is.EqualTo(images[1]));
+            Assert.That(memory.FindSettings(FindRoute(PrintContent.CourseMaps, PrintFormat.SeparatedTiff)), Is.Null);
+
+            memory.Remember(CreateRequest(images[0], new RouteSettings { ImageResolution = 150 }));
+            Assert.That((memory.FindSettings(images[1]).ImageResolution, memory.FindSettings(images[1]).ImageQuality), Is.EqualTo((150F, 60)), "the quality of the last JPEG");
+        }
+
         /// <summary>User settings with a memory that cannot be read give an empty memory, and keep the other settings.</summary>
         /// <param name="memory">The memory in the file.</param>
         [TestCase("\"text\"")]
