@@ -58,13 +58,18 @@ namespace PurplePen
             return completed;
         }
 
-        // Does a route take settings that belong to a step of a recipe, for the open event?
+        // Does a route take settings that belong to a question of a recipe, for the open event?
         // route: the route.
-        // step: Page, Destination, Format or JobAndFiles.
-        public bool TakesSettings(PrintRoute route, RecipeStep step)
+        // question: the question.
+        public bool TakesSettings(PrintRoute route, RecipeQuestion question)
         {
             RouteSettings defaults = route.Template.CreateDefaultSettings(controller);
-            return Recipe.FindSettings(step).Any(setting => setting.GetValue(defaults) != null);
+            return Recipe.FindSettings(question).Any(setting => setting.GetValue(defaults) != null);
+        }
+
+        // Can a print area that is larger than a page be divided into pages? The pages of a PDF map have the size of the map.
+        public bool CanDividePrintAreas {
+            get { return controller?.MapType != MapType.PDF; }
         }
 
         // Check a request before it runs.
@@ -74,23 +79,23 @@ namespace PurplePen
             List<PrintAndExportFinding> findings = new List<PrintAndExportFinding>();
             RequestExecutor executor = CreateExecutor(request, out PrintRoute route, out RouteSettings settings);
             if (!route.Template.CanDraw(request.Presentation)) {
-                findings.Add(new PrintAndExportFinding(MiscText.FormatCannotHaveTheLook, isObstacle: true) { Step = RecipeStep.Format });
+                findings.Add(new PrintAndExportFinding(MiscText.FormatCannotHaveTheLook, isObstacle: true) { Question = RecipeQuestion.Format });
                 return findings;
             }
             if (DescribeMissingMapColorAnswers(request) is string missingAnswers)
-                findings.Add(new PrintAndExportFinding(missingAnswers, isObstacle: true) { Step = RecipeStep.MapColors });
+                findings.Add(new PrintAndExportFinding(missingAnswers, isObstacle: true) { Question = RecipeQuestion.MapColors });
             if (route.Template.CourseChoices.HasFlag(CourseChoices.Selection) && request.Courses.CourseIds.Length == 0) {
-                findings.Add(new PrintAndExportFinding(MiscText.NoCoursesSelected, isObstacle: true) { Step = RecipeStep.Content });
+                findings.Add(new PrintAndExportFinding(MiscText.NoCoursesSelected, isObstacle: true) { Question = RecipeQuestion.Courses });
                 return findings;
             }
 
             if (settings.Folder == OutputFolder.Other && !Directory.Exists(settings.OtherFolder)) {
                 findings.Add(new PrintAndExportFinding(string.IsNullOrWhiteSpace(settings.OtherFolder) ? MiscText.NoFolderSelected
                                                                                                        : string.Format(MiscText.FolderDoesNotExist, settings.OtherFolder),
-                                                       isObstacle: true) { Step = RecipeStep.JobAndFiles });
+                                                       isObstacle: true) { Question = RecipeQuestion.Folder });
             }
             if (Path.IsPathRooted(settings.Subfolder ?? ""))
-                findings.Add(new PrintAndExportFinding(string.Format(MiscText.SubfolderIsNotRelative, settings.Subfolder), isObstacle: true) { Step = RecipeStep.JobAndFiles });
+                findings.Add(new PrintAndExportFinding(string.Format(MiscText.SubfolderIsNotRelative, settings.Subfolder), isObstacle: true) { Question = RecipeQuestion.Folder });
             findings.AddRange(executor.Check());
             return findings;
         }

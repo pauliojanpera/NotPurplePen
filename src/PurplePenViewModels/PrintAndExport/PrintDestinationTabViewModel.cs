@@ -31,7 +31,12 @@ namespace PurplePen.ViewModels
                 .Select(printer => CreateOption(printer, () => AsksPrinterLater ? ReferToText("asksPrinterLater") : null)).ToArray();
             File = CreateOption(PrintDestination.File, () => TextReference.Line(Choices.FindFormats(PrintDestination.File).Select(RecipeNames.OfFormat)));
             TargetDevice = new TargetDeviceTabViewModel(choices);
+            DestinationQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.Destination, DescribeDestination);
+            Questions = TargetDevice.Questions.Prepend(DestinationQuestion).ToArray();
         }
+
+        /// <summary>Where the content goes.</summary>
+        public RecipeQuestionViewModel DestinationQuestion { get; }
 
         /// <summary>The printer of the operating system, or none when the platform has no printing.</summary>
         public IReadOnlyList<PrintAndExportOption> Printers { get; }
@@ -77,24 +82,21 @@ namespace PurplePen.ViewModels
         }
 
         /// <inheritdoc/>
-        internal override void ShowSummary()
+        internal override void ShowQuestions()
         {
-            TargetDevice.ShowSummary();
-            base.ShowSummary();
+            base.ShowQuestions();
+            TargetDevice.ShowQuestions();
         }
 
         private PrintAndExportOption CreateOption(PrintDestination destination, System.Func<TextReference?> describe)
         {
-            return Choices.CreateOption(RecipeStep.Destination, destination.Id, RecipeNames.OfDestination(destination), describe);
+            return Choices.CreateOption(RecipeQuestion.Destination, destination.Id, RecipeNames.OfDestination(destination), describe);
         }
 
-        /// <inheritdoc/>
-        protected override IEnumerable<TextReference> DescribeChoices()
+        private TextReference DescribeDestination()
         {
-            foreach (TextReference targetDevice in TargetDevice.Summary)
-                yield return targetDevice;
             bool hasPrinterName = Choices.Route.Destination.Kind == PrintDestinationKind.Printer && PrinterName.Length > 0;
-            yield return hasPrinterName ? TextReference.Literal(PrinterName) : RecipeNames.OfDestination(Choices.Route.Destination);
+            return hasPrinterName ? TextReference.Literal(PrinterName) : RecipeNames.OfDestination(Choices.Route.Destination);
         }
     }
 }

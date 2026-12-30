@@ -21,7 +21,11 @@ namespace PurplePen.ViewModels
         /// <param name="panel">The panel.</param>
         internal RecipeDepthReductionStepViewModel(RecipePanelViewModel panel) : base(panel, RecipeStep.DepthReduction)
         {
+            Questions = new[] { MethodsQuestion = new RecipeQuestionViewModel(panel, RecipeQuestion.DepthReduction, DescribeMethods) };
         }
+
+        /// <summary>By which methods NotPurplePen makes the dots.</summary>
+        public RecipeQuestionViewModel MethodsQuestion { get; }
 
         /// <inheritdoc/>
         public override TextReference? Note => IsConcerned ? base.Note : RecipeNames.Of((Recipe.Content == PrintContent.CourseMaps) ? "deviceRasterizes" : "stepIsNotConcerned");
@@ -38,7 +42,7 @@ namespace PurplePen.ViewModels
             Recipe edited = Recipe;
             DepthReductionMethodsDialogViewModel dialog = new DepthReductionMethodsDialogViewModel(edited.DepthReductionMethods, DeviceProfiles.Find(edited.RouteSettings.TargetDevice));
             if (await Services.DialogService.ShowDialogAsync(dialog))
-                Choose(edited with { DepthReductionMethods = dialog.Methods });
+                Choose(RecipeQuestion.DepthReduction, edited with { DepthReductionMethods = dialog.Methods });
         }
 
         private IEnumerable<TextReference> DescribeMethods()
@@ -67,15 +71,9 @@ namespace PurplePen.ViewModels
         }
 
         /// <inheritdoc/>
-        protected override IEnumerable<TextReference> DescribeValues()
+        internal override void ShowQuestions()
         {
-            return DescribeMethods();
-        }
-
-        /// <inheritdoc/>
-        internal override void Refresh()
-        {
-            base.Refresh();
+            base.ShowQuestions();
             OnPropertyChanged(nameof(Note));
             OnPropertyChanged(nameof(Methods));
         }

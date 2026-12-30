@@ -29,25 +29,25 @@ namespace PurplePen.ViewModels
         /// <summary>The name.</summary>
         public abstract TextReference Title { get; }
 
-        /// <summary>What the application does with the step at the run.</summary>
+        /// <summary>What the application does with the step at the run: whether it asks a question of the step.</summary>
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(StateName), nameof(IsDecided), nameof(IsAsked), nameof(IsFollowing), nameof(IsConcerned), nameof(Note))]
-        private RecipeStepState state;
+        private RecipeQuestionState state;
 
         /// <summary>The name of the state.</summary>
-        public TextReference StateName => new TextReference("RecipeStepState_" + State);
+        public TextReference StateName => new TextReference("RecipeQuestionState_" + State);
 
         /// <summary>Whether the recipe has decided the step.</summary>
-        public bool IsDecided => State == RecipeStepState.Decided;
+        public bool IsDecided => State == RecipeQuestionState.Decided;
 
-        /// <summary>Whether the application asks the step.</summary>
-        public bool IsAsked => State == RecipeStepState.Asked;
+        /// <summary>Whether the application asks a question of the step.</summary>
+        public bool IsAsked => State == RecipeQuestionState.Asked;
 
-        /// <summary>Whether the other steps leave the step one value.</summary>
-        public bool IsFollowing => State == RecipeStepState.Follows;
+        /// <summary>Whether the other choices leave the step one answer.</summary>
+        public bool IsFollowing => State == RecipeQuestionState.Follows;
 
         /// <summary>Whether the step has to do with the content and the destination.</summary>
-        public bool IsConcerned => State != RecipeStepState.NotConcerned;
+        public bool IsConcerned => State != RecipeQuestionState.NotConcerned;
 
         /// <summary>Why the user has nothing to choose in the step, or null when the user has.</summary>
         public virtual TextReference? Note => null;
@@ -69,7 +69,7 @@ namespace PurplePen.ViewModels
         private bool isSelected;
 
         /// <summary>
-        /// Shows the values of the recipe, after something in it or another recipe was selected.
+        /// Takes the recipe, after something in it or another recipe was selected.
         /// </summary>
         internal abstract void Refresh();
     }

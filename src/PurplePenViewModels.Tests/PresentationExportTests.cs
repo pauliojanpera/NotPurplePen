@@ -191,7 +191,7 @@ namespace PurplePenViewModels.Tests
                 new Recipe { Name = "Printer", Look = MapPresentation.ProcessTones, Destination = PrintDestination.File.Id, Format = PrintFormat.Pdf,
                              RouteSettings = new RouteSettings { Subfolder = "../Print/System", HasEventSubfolder = true } },
             }) {
-                openEvent.ViewModel.SelectRecipeCommand.Execute(recipe with { AskedSteps = new[] { RecipeStep.Content } });
+                openEvent.ViewModel.SelectRecipeCommand.Execute(recipe with { AskedQuestions = new[] { RecipeQuestion.Courses } });
                 await openEvent.ViewModel.RunRecipeCommand.ExecuteAsync(null);
                 RecipePanelViewModel panel = openEvent.ViewModel.RecipePanel;
                 panel.ContentStep.HasSelectedCourses = true;

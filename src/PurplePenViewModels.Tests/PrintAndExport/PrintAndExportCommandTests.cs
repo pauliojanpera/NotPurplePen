@@ -22,21 +22,21 @@ namespace PurplePenViewModels.Tests
     {
         // ===== What the commands ask =====
 
-        /// <summary>The commands, with the content and the format of each, and the questions of the panel. The format tells the destination.</summary>
+        /// <summary>The commands, with the content and the format of each, and the questions of the panel, step by step. The format tells the destination.</summary>
         public static readonly TestCaseData[] Commands = {
-            Command(nameof(PrintAndExportStart.PrintCourses), PrintContent.CourseMaps, PrintFormat.Raster, "Content Page JobAndFiles"),
-            Command(nameof(PrintAndExportStart.PrintDescriptions), PrintContent.Descriptions, PrintFormat.Raster, "Content Page"),
-            Command(nameof(PrintAndExportStart.PrintPunchCards), PrintContent.PunchCards, PrintFormat.Raster, "Content Page"),
-            Command(nameof(PrintAndExportStart.CoursePdf), PrintContent.CourseMaps, PrintFormat.Pdf, "Content Page Format JobAndFiles"),
-            Command(nameof(PrintAndExportStart.DescriptionPdf), PrintContent.Descriptions, PrintFormat.Pdf, "Content Page JobAndFiles"),
-            Command(nameof(PrintAndExportStart.PunchCardPdf), PrintContent.PunchCards, PrintFormat.Pdf, "Content Page JobAndFiles"),
-            Command(nameof(PrintAndExportStart.CourseSvg), PrintContent.CourseMaps, PrintFormat.Svg, "Content Page Format JobAndFiles"),
-            Command(nameof(PrintAndExportStart.CourseImages), PrintContent.CourseMaps, PrintFormat.Png, "Content Page Format JobAndFiles"),
-            Command(nameof(PrintAndExportStart.CourseMapFiles), PrintContent.CourseData, PrintFormat.MapFile, "Content Format JobAndFiles"),
-            Command(nameof(PrintAndExportStart.IofXml), PrintContent.CourseData, PrintFormat.IofXml, "Content Format JobAndFiles"),
-            Command(nameof(PrintAndExportStart.Gpx), PrintContent.CourseData, PrintFormat.Gpx, "Content Format JobAndFiles"),
-            Command(nameof(PrintAndExportStart.Kml), PrintContent.CourseData, PrintFormat.Kml, "Content Format JobAndFiles"),
-            Command(nameof(PrintAndExportStart.RouteGadget), PrintContent.CourseData, PrintFormat.RouteGadget, "Content Format JobAndFiles"),
+            Command(nameof(PrintAndExportStart.PrintCourses), PrintContent.CourseMaps, PrintFormat.Raster, "Courses PartsOfMap, LargePrintArea WidePage, Copies Pauses"),
+            Command(nameof(PrintAndExportStart.PrintDescriptions), PrintContent.Descriptions, PrintFormat.Raster, "Courses DescriptionCopies DescriptionAppearance, Paper"),
+            Command(nameof(PrintAndExportStart.PrintPunchCards), PrintContent.PunchCards, PrintFormat.Raster, "Courses PunchCardCopies PunchCardAppearance, Paper"),
+            Command(nameof(PrintAndExportStart.CoursePdf), PrintContent.CourseMaps, PrintFormat.Pdf, "Courses PartsOfMap, LargePrintArea WidePage, MapContent, FileDivision FileNames Folder"),
+            Command(nameof(PrintAndExportStart.DescriptionPdf), PrintContent.Descriptions, PrintFormat.Pdf, "Courses DescriptionCopies DescriptionAppearance, Paper, FileNames Folder"),
+            Command(nameof(PrintAndExportStart.PunchCardPdf), PrintContent.PunchCards, PrintFormat.Pdf, "Courses PunchCardCopies PunchCardAppearance, Paper, FileNames Folder"),
+            Command(nameof(PrintAndExportStart.CourseSvg), PrintContent.CourseMaps, PrintFormat.Svg, "Courses PartsOfMap, LargePrintArea WidePage, SvgBitmaps SvgCompression SvgPatterns SvgUnionForm MapContent, FileDivision FileNames Folder"),
+            Command(nameof(PrintAndExportStart.CourseImages), PrintContent.CourseMaps, PrintFormat.Png, "Courses PartsOfMap, WidePage, Format ImageResolution WorldFile, FileNames Folder"),
+            Command(nameof(PrintAndExportStart.CourseMapFiles), PrintContent.CourseData, PrintFormat.MapFile, "Courses, MapFileVersion, FileNames Folder"),
+            Command(nameof(PrintAndExportStart.IofXml), PrintContent.CourseData, PrintFormat.IofXml, "XmlVersion, FileNames Folder"),
+            Command(nameof(PrintAndExportStart.Gpx), PrintContent.CourseData, PrintFormat.Gpx, "Courses, WaypointPrefix, FileNames Folder"),
+            Command(nameof(PrintAndExportStart.Kml), PrintContent.CourseData, PrintFormat.Kml, "Courses, FileDivision FileNames Folder"),
+            Command(nameof(PrintAndExportStart.RouteGadget), PrintContent.CourseData, PrintFormat.RouteGadget, "XmlVersion, FileNames Folder"),
         };
 
         private static TestCaseData Command(string name, PrintContent content, PrintFormat format, string questions)
@@ -54,15 +54,16 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// Each command opens the panel with its content, its destination and its format, and asks the choices of the run that concern them. The map
-        /// view shows what it showed. The default view is there again when the user closes the panel.
+        /// Each command opens the panel with its content, its destination and its format, and asks only what it does not tell: the content and the
+        /// destination are not among the questions, and the format is one when the command has several. The map view shows what it showed. The default
+        /// view is there again when the user closes the panel.
         /// </summary>
         /// <param name="command">The command.</param>
         /// <param name="content">Its content.</param>
         /// <param name="format">Its format.</param>
-        /// <param name="questions">The steps that the panel asks.</param>
+        /// <param name="questions">The questions of the panel, step by step.</param>
         [TestCaseSource(nameof(Commands))]
-        public void CommandAsksTheChoicesOfItsRun(PrintAndExportStart command, PrintContent content, PrintFormat format, string questions)
+        public void CommandAsksWhatItDoesNotTell(PrintAndExportStart command, PrintContent content, PrintFormat format, string questions)
         {
             // The last run of the user had another content and another destination.
             Remember(openEvent.CreateRequest(PrintFormat.Pdf, MapPresentation.ProcessTones, content: (content == PrintContent.Descriptions) ? PrintContent.CourseMaps : PrintContent.Descriptions));
@@ -70,9 +71,9 @@ namespace PurplePenViewModels.Tests
             openEvent.OpenPanel(command);
             Assert.That((Panel.Recipe.Content, Panel.Recipe.Destination, Panel.Recipe.Format, Panel.IsShown, Panel.IsAsking), Is.EqualTo((content, RecipePanelOptions.DestinationOf(format).Id, format, true, true)));
             Assert.That((Panel.Find(content).IsSelected, Panel.Find(RecipePanelOptions.DestinationOf(format).Kind).IsSelected, Panel.Find(format).IsSelected), Is.EqualTo((true, true, true)));
-            Assert.That(string.Join(" ", Panel.ShownSteps.Cast<RecipeStepViewModel>().Select(step => step.Step)), Is.EqualTo(questions));
-            Assert.That((Panel.SelectedStep, Panel.Steps.Any(step => step.HasMoved)), Is.EqualTo(((RecipePanelStepViewModel)Panel.ContentStep, false)));
-            Assert.That((Panel.HasNameRow, Panel.HasAskChoice), Is.EqualTo((false, false)), "the recipe has no name and no next time");
+            Assert.That(string.Join(", ", ShownQuestions.GroupBy(RecipeSteps.StepOf).Select(ofStep => string.Join(" ", ofStep))), Is.EqualTo(questions));
+            Assert.That((Panel.ShownSteps.Count, Panel.SelectedStep, Panel.Steps.Any(step => step.HasMoved)), Is.EqualTo((questions.Split(", ").Length, Panel.ShownSteps[0], false)));
+            Assert.That((Panel.HasNameRow, ShownQuestions.Any(question => Question(question).HasFlag)), Is.EqualTo((false, false)), "the recipe has no name and no next time");
             Assert.That(Panel.RecipeName.ToString(), Is.EqualTo("PrintAndExport_content_" + content + " · PrintAndExport_" + ((format == PrintFormat.Raster) ? "destination_Printer" : "format_" + format)));
             Assert.That(Window.RunName.ToString(), Is.EqualTo((format == PrintFormat.Raster) ? "Recipe_withDots(Recipe_print)" : "Recipe_withDots(Recipe_export)"));
             Assert.That(Shown.Drawing.Presentation, Is.EqualTo(MapPresentation.Display));
@@ -118,16 +119,17 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// When the destination or the format of a command cannot have the look that the map view shows, the panel opens in the first step that has
-        /// another value, and tells when the others are available. The control descriptions have no look.
+        /// When the destination or the format of a command cannot have the look that the map view shows, the panel opens with the first question that has
+        /// another answer, and tells when the others are available. The control descriptions have no look.
         /// </summary>
         [Test]
         public void ValueThatCannotHaveTheLookIsAsked()
         {
             Select(Recipe.ScreenedLaserPrintingId);
-            foreach ((PrintAndExportStart command, RecipeStep first) in new[] { (PrintAndExportStart.CoursePdf, RecipeStep.Format), (PrintAndExportStart.CourseSvg, RecipeStep.Format), (PrintAndExportStart.PrintCourses, RecipeStep.Destination) }) {
+            foreach ((PrintAndExportStart command, RecipeQuestion[] moved) in new[] { (PrintAndExportStart.CoursePdf, new[] { RecipeQuestion.Format }), (PrintAndExportStart.CourseSvg, new[] { RecipeQuestion.Format }), (PrintAndExportStart.PrintCourses, new[] { RecipeQuestion.Destination, RecipeQuestion.Format }) }) {
                 openEvent.OpenPanel(command);
-                Assert.That((Panel.Recipe.Destination, Panel.Recipe.Format, Panel.SelectedStep), Is.EqualTo(("file", PrintFormat.SeparatedTiff, (RecipePanelStepViewModel)Step(first))));
+                Assert.That((Panel.Recipe.Destination, Panel.Recipe.Format, Panel.SelectedStep), Is.EqualTo(("file", PrintFormat.SeparatedTiff, (RecipePanelStepViewModel)Step(RecipeSteps.StepOf(moved[0])))));
+                Assert.That(ShownQuestions.Intersect(new[] { RecipeQuestion.Content, RecipeQuestion.Destination, RecipeQuestion.Format }), Is.EqualTo(moved));
                 Assert.That(Shown.Drawing.Presentation, Is.EqualTo(MapPresentation.ScreenedLaserPrinting));
                 Assert.That(Panel.FindDestinations().Concat(Panel.FindFormats()).Where(option => option.IsAvailable), Is.EqualTo(new[] { Panel.DestinationTab.File, Panel.Find(PrintFormat.SeparatedTiff) }));
                 Assert.That(Panel.FindDestinations().Concat(Panel.FindFormats()).Where(option => !option.IsAvailable).Select(option => option.Obstacle!.Key), Is.All.EqualTo("Recipe_whenTheDeviceRasterizes"));
@@ -290,7 +292,7 @@ namespace PurplePenViewModels.Tests
             PrintAndExportStart command = format switch { PrintFormat.Raster => PrintAndExportStart.PrintCourses, PrintFormat.Pdf => PrintAndExportStart.CoursePdf, PrintFormat.Svg => PrintAndExportStart.CourseSvg, _ => PrintAndExportStart.CourseImages };
             Select((format == PrintFormat.SeparatedTiff) ? Recipe.ScreenedLaserPrintingId : Recipe.ProcessTonesId);
             openEvent.OpenPanel(command);
-            Assert.That((Panel.Recipe.Format, Panel.PageTab.HasPrintAreaChoice, Panel.PageTab.HasTurnChoice, Panel.PageTab.HasPaperChoice), Is.EqualTo((format, !isImage, true, false)));
+            Assert.That((Panel.Recipe.Format, Panel.PageTab.LargePrintAreaQuestion.IsShown, Panel.PageTab.WidePageQuestion.IsShown, Panel.PageTab.PaperQuestion.IsShown), Is.EqualTo((format, !isImage, true, false)));
             Assert.That(Panel.PageTab.TurnName.Key, Is.EqualTo(isImage ? "PrintAndExport_turnWideImageCheckBox" : "PrintAndExport_turnWidePageCheckBox"));
             AssertPages(new CoursePageChoices(), isImage ? "PrintAndExport_imageOfPrintArea" : "PrintCourses_comboBoxMultiPage_Items");
 

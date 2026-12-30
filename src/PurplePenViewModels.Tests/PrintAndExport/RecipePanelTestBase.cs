@@ -16,6 +16,9 @@ namespace PurplePenViewModels.Tests
     /// </summary>
     public abstract class RecipePanelTestBase
     {
+        // The name of the recipe of the user that SelectRecipe saves.
+        private protected const string Name = "Evening";
+
         private protected OpenEvent openEvent = null!;
         private protected Queue<MessageBoxButton> answers = null!;
 
@@ -59,6 +62,22 @@ namespace PurplePenViewModels.Tests
             return Panel.Steps.Single(candidate => candidate.Step == step);
         }
 
+        // A question of the panel, with its flag.
+        private protected RecipeQuestionViewModel Question(RecipeQuestion question)
+        {
+            return Panel.Steps.SelectMany(step => step.Questions).Single(candidate => candidate.Question == question);
+        }
+
+        // The questions that the user sees in the steps that the panel has now, when the user opens each of them.
+        private protected IEnumerable<RecipeQuestion> ShownQuestions => Panel.ShownSteps.OfType<RecipeStepViewModel>().SelectMany(step => step.Questions).Where(question => question.IsShown).Select(question => question.Question);
+
+        // Presses the flag of the main question of a step, which the other questions of the step follow, unless it is so already.
+        // isAsked: whether the application then asks the step.
+        private protected void Ask(RecipeStep step, bool isAsked)
+        {
+            Step(step).Questions.Single(question => question.IsMain).IsAsked = isAsked;
+        }
+
         // Selects a preset recipe, which hides the panel.
         private protected void Select(string id)
         {
@@ -81,6 +100,26 @@ namespace PurplePenViewModels.Tests
             Panel.Name = name;
             Panel.SaveCommand.Execute(null);
             Assert.That(Saved("user:" + name), Is.Not.Null);
+        }
+
+        // Saves a recipe of the user and selects it. The panel is hidden. The look is that of the process tones, or that of the screened laser printing
+        // for a separated TIFF.
+        // content: the content.
+        // format: the format, which tells the destination.
+        // askedQuestions: the questions that it asks.
+        // asksConfirmation: whether it asks for a confirmation.
+        private protected void SelectRecipe(PrintContent content, PrintFormat format, IEnumerable<RecipeQuestion> askedQuestions, bool asksConfirmation = false)
+        {
+            Window.SelectRecipeCommand.Execute(null);
+            Window.SelectRecipeCommand.Execute(new Recipe {
+                Name = "Values", Look = (format == PrintFormat.SeparatedTiff) ? MapPresentation.ScreenedLaserPrinting : MapPresentation.ProcessTones,
+                Content = content, Destination = RecipePanelOptions.DestinationOf(format).Id, Format = format, AskedQuestions = askedQuestions.ToArray(), AsksConfirmation = asksConfirmation,
+            });
+            Panel.EditCommand.Execute(null);
+            Panel.Name = Name;
+            Panel.SaveCommand.Execute(null);
+            Panel.HideCommand.Execute(null);
+            Assert.That((Panel.Recipe.Name, IsChanged, Panel.IsShown), Is.EqualTo((Name, false, false)));
         }
 
         // Selects a value in a step of the look.

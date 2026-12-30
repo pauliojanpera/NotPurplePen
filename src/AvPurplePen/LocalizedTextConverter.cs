@@ -19,8 +19,19 @@ namespace AvPurplePen
     /// </summary>
     public class LocalizedTextConverter : IValueConverter
     {
-        /// <summary>The converter, which has no state.</summary>
-        public static readonly LocalizedTextConverter Instance = new LocalizedTextConverter();
+        private readonly bool beginsWithCapital;
+
+        // beginsWithCapital: whether the text begins with a capital letter also when its first word does not.
+        private LocalizedTextConverter(bool beginsWithCapital)
+        {
+            this.beginsWithCapital = beginsWithCapital;
+        }
+
+        /// <summary>The converter that gives the texts as they are.</summary>
+        public static readonly LocalizedTextConverter Instance = new LocalizedTextConverter(beginsWithCapital: false);
+
+        /// <summary>The converter that gives a text that begins with a capital letter, for a line whose first text can be any of several.</summary>
+        public static readonly LocalizedTextConverter WithCapital = new LocalizedTextConverter(beginsWithCapital: true);
 
         /// <summary>
         /// Gives the text of a key or of a reference, or the texts of a list of references in one line.
@@ -32,12 +43,13 @@ namespace AvPurplePen
         /// <returns>The text, or null if the value names no text.</returns>
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
-            return value switch {
+            string? text = value switch {
                 string key => GetText(key),
                 TextReference reference => GetText(reference),
                 IEnumerable<TextReference> references => GetText(TextReference.Line(references)),
                 _ => null,
             };
+            return (beginsWithCapital && !string.IsNullOrEmpty(text)) ? char.ToUpper(text[0], CultureInfo.CurrentUICulture) + text[1..] : text;
         }
 
         /// <summary>

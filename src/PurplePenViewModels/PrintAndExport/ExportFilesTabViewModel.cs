@@ -28,18 +28,20 @@ namespace PurplePen.ViewModels
         /// <param name="choices">The panel.</param>
         internal ExportFilesTabViewModel(RecipePanelViewModel choices) : base(choices)
         {
+            Questions = new[] {
+                FileDivisionQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.FileDivision, () => ReferToItem("CreatePdfCourses_comboBoxFileFormat", FileDivisionIndex)),
+                FileNamesQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.FileNames, () => HasFileNameChoice ? TextReference.Literal(FileName) : null),
+                FolderQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.Folder, () => DescribeFolder(Settings, Choices.EventSubfolderName)),
+            };
         }
 
-        /// <inheritdoc/>
-        public override bool HasChoices => Settings.Folder != null;
+        // ===== The division =====
 
-        // ===== The names =====
-
-        /// <summary>Whether the route divides the courses into files.</summary>
-        public bool HasFileDivisionChoice => Settings.FileDivision != null;
+        /// <summary>How many files the courses go into.</summary>
+        public RecipeQuestionViewModel FileDivisionQuestion { get; }
 
         /// <summary>Whether each part and each variation of a course can have a file of its own.</summary>
-        public bool HasFilePerPart => HasFileDivisionChoice && Template.Handoff != PrintHandoff.Data;
+        public bool HasFilePerPart => Template.Handoff != PrintHandoff.Data;
 
         /// <summary>The division of the courses into files, an index of CoursePdfSettings.PdfFileCreation.</summary>
         public int FileDivisionIndex
@@ -47,6 +49,11 @@ namespace PurplePen.ViewModels
             get => (int)(Settings.FileDivision ?? default);
             set => ChangeIndex(FileDivisionIndex, value, newIndex => Settings.FileDivision = (CoursePdfSettings.PdfFileCreation)newIndex);
         }
+
+        // ===== The names =====
+
+        /// <summary>The names of the files.</summary>
+        public RecipeQuestionViewModel FileNamesQuestion { get; }
 
         /// <summary>Whether the names of the files have a prefix before the names of the courses.</summary>
         public bool HasPrefixChoice => Settings.FileNamePrefix != null;
@@ -77,7 +84,10 @@ namespace PurplePen.ViewModels
         /// <summary>Whether the route writes one file, or files with one name, which the user gives.</summary>
         public bool HasFileNameChoice => Settings.FileName != null;
 
-        /// <summary>The name of the file, without its extension.</summary>
+        /// <summary>The name that the file has when the user writes none.</summary>
+        public string DefaultFileName => Choices.CreateDefaultSettings().FileName ?? "";
+
+        /// <summary>The name of the file, without its extension. A name that the user writes belongs to the event, and an empty one takes it away.</summary>
         public string FileName
         {
             get => Settings.FileName ?? "";
@@ -85,6 +95,9 @@ namespace PurplePen.ViewModels
         }
 
         // ===== The folder =====
+
+        /// <summary>The folder of the files.</summary>
+        public RecipeQuestionViewModel FolderQuestion { get; }
 
         /// <summary>Whether the folder is the one of the event file. Setting true selects it.</summary>
         public bool IsEventFileFolder
@@ -197,21 +210,10 @@ namespace PurplePen.ViewModels
         }
 
         /// <inheritdoc/>
-        internal override void ShowSummary()
+        internal override void ShowQuestions()
         {
-            base.ShowSummary();
+            base.ShowQuestions();
             OnPropertyChanged(nameof(FolderPath));
-        }
-
-        /// <inheritdoc/>
-        protected override IEnumerable<TextReference> DescribeChoices()
-        {
-            if (HasFileDivisionChoice)
-                yield return ReferToItem("CreatePdfCourses_comboBoxFileFormat", FileDivisionIndex);
-            if (HasFileNameChoice)
-                yield return TextReference.Literal(FileName);
-            foreach (TextReference text in DescribeFolder(Settings, Choices.EventSubfolderName))
-                yield return text;
         }
     }
 }

@@ -24,47 +24,54 @@ namespace PurplePenViewModels.Tests
         // ===== The content, the destination and the format =====
 
         /// <summary>
-        /// The steps of the page, of the format, and of the job and the files have only the choices that the route takes. The settings of a format are
-        /// below the formats. The steps of the look and the page do not concern course data, and those of the look do not concern the control
-        /// descriptions and the punch cards.
+        /// Among all the steps, the panel has exactly the questions that the core has for the content and the format, each in its step. A step shows
+        /// only its parts that have a question, and the settings of a format are below the formats. The first question of a step is in words, and so
+        /// is the heading of one with several choices. The steps of the look and the page do not concern course data, and those of the look do not
+        /// concern the control descriptions and the punch cards.
         /// </summary>
         /// <param name="content">The content.</param>
         /// <param name="format">The format.</param>
-        /// <param name="parts">The parts of the steps that have choices, and the settings of the format.</param>
+        /// <param name="parts">The parts of the steps that have questions, and the settings of the format.</param>
         [TestCase(PrintContent.CourseMaps, PrintFormat.Raster, "Page Job")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Pdf, "Page Files Format:MapContent")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Svg, "Page Files Format:Svg,MapContent")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Png, "Page Files Format:Image,WorldFile")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Jpeg, "Page Files Format:Image,ImageQuality,WorldFile")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Gif, "Page Files Format:Image,WorldFile")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.SeparatedTiff, "Page Files Format:WorldFile")]
-        [TestCase(PrintContent.CourseData, PrintFormat.MapFile, "Files Format:MapFile")]
-        [TestCase(PrintContent.CourseData, PrintFormat.IofXml, "Files Format:Xml")]
-        [TestCase(PrintContent.CourseData, PrintFormat.Gpx, "Files Format:Gpx")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Pdf, "Page Files Settings:MapContent")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Svg, "Page Files Settings:SvgBitmaps,SvgCompression,SvgPatterns,SvgUnionForm,MapContent")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Png, "Page Files Settings:ImageResolution,WorldFile")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Jpeg, "Page Files Settings:ImageResolution,ImageQuality,WorldFile")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Gif, "Page Files Settings:ImageResolution,WorldFile")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.SeparatedTiff, "Page Files Settings:WorldFile")]
+        [TestCase(PrintContent.CourseData, PrintFormat.MapFile, "Files Settings:MapFileVersion")]
+        [TestCase(PrintContent.CourseData, PrintFormat.IofXml, "Files Settings:XmlVersion")]
+        [TestCase(PrintContent.CourseData, PrintFormat.Gpx, "Files Settings:WaypointPrefix")]
         [TestCase(PrintContent.CourseData, PrintFormat.Kml, "Files")]
-        [TestCase(PrintContent.CourseData, PrintFormat.RouteGadget, "Files Format:Xml")]
+        [TestCase(PrintContent.CourseData, PrintFormat.RouteGadget, "Files Settings:XmlVersion")]
         [TestCase(PrintContent.Descriptions, PrintFormat.Raster, "Page")]
         [TestCase(PrintContent.Descriptions, PrintFormat.Pdf, "Page Files")]
         [TestCase(PrintContent.PunchCards, PrintFormat.Raster, "Page")]
         [TestCase(PrintContent.PunchCards, PrintFormat.Pdf, "Page Files")]
-        public void StepsHaveTheChoicesOfTheRoute(PrintContent content, PrintFormat format, string parts)
+        public void PanelHasTheQuestionsOfTheRoute(PrintContent content, PrintFormat format, string parts)
         {
             Edit((format == PrintFormat.SeparatedTiff) ? Recipe.ScreenedLaserPrintingId : Recipe.ProcessTonesId);
             Panel.Select(content, format);
             Assert.That((Panel.Recipe.Content, Panel.Recipe.Destination, Panel.Recipe.Format, Panel.Route.Template.Content), Is.EqualTo((content, RecipePanelOptions.DestinationOf(format).Id, format, content)));
 
-            PrintFormatTabViewModel tab = Panel.FormatTab;
-            string settings = ListNames(",", ("Image", tab.HasImageChoices), ("ImageQuality", tab.HasImageQualityChoice), ("WorldFile", tab.HasWorldFileChoice), ("Svg", tab.HasSvgChoices), ("MapContent", tab.HasMapContentChoice),
-                                        ("MapFile", tab.HasMapFileChoices), ("Xml", tab.HasXmlChoices), ("Gpx", tab.HasGpxChoices));
-            Assert.That(ListNames(" ", ("Page", Panel.PageTab.HasChoices), ("Job", Panel.JobTab.HasChoices), ("Files", Panel.FilesTab.HasChoices), ("Format:" + settings, tab.HasSettings)), Is.EqualTo(parts));
-            foreach (RecipeStep step in new[] { RecipeStep.Page, RecipeStep.JobAndFiles })
-                Assert.That(Step(step).IsConcerned, Is.EqualTo(((RecipeTabsStepViewModel)Step(step)).Tabs.Any(part => part.HasChoices)), step.ToString());
+            RecipeSteps steps = new RecipeSteps(openEvent.CreateRunner());
+            Assert.That(ShownQuestions, Is.EqualTo(RecipeSteps.AllQuestions.Where(question => steps.Concerns(Panel.Recipe, question))));
+            foreach (RecipeStepViewModel step in Panel.Steps) {
+                RecipeQuestionViewModel[] shown = step.Questions.Where(question => question.IsShown).ToArray();
+                Assert.That((step.IsConcerned, shown.FirstOrDefault()?.Question), Is.EqualTo((shown.Length > 0, steps.FindMainQuestion(Panel.Recipe, step.Step))), step.Step.ToString());
+                Assert.That(shown.Select(question => (question.IsMain, question.Title?.Key?.StartsWith("RecipeMainQuestion_") == true)), Is.EqualTo(shown.Select((question, index) => (index == 0, index == 0))), step.Step.ToString());
+            }
+
+            string settings = string.Join(",", Panel.FormatTab.Questions.Skip(1).Where(question => question.IsShown).Select(question => question.Question));
+            Assert.That(ListNames(" ", ("Page", Panel.PageTab.IsShown), ("Job", Panel.JobTab.IsShown), ("Files", Panel.FilesTab.IsShown), ("Settings:" + settings, Panel.FormatTab.HasShownSettings)), Is.EqualTo(parts));
+            foreach (PrintAndExportTabViewModel part in Panel.Steps.OfType<RecipeTabsStepViewModel>().SelectMany(step => step.Tabs))
+                Assert.That(part.IsShown, Is.EqualTo(part.HasChoices), part.GetType().Name);
 
             bool drawsMap = content == PrintContent.CourseMaps;
             foreach (RecipeStep step in new[] { RecipeStep.Medium, RecipeStep.MapColors, RecipeStep.Colorants, RecipeStep.Rasterizing })
                 Assert.That(Step(step).IsConcerned, Is.EqualTo(drawsMap), step.ToString());
             Assert.That((Step(RecipeStep.Page).IsConcerned, Step(RecipeStep.Format).IsConcerned), Is.EqualTo((content != PrintContent.CourseData, true)));
-            Assert.That((Panel.ContentStep.HasMap, Panel.ContentStep.HasMapExchangeChoice, Panel.ContentStep.IsDescriptions, Panel.ContentStep.IsPunchCards), Is.EqualTo((drawsMap, drawsMap, content == PrintContent.Descriptions, content == PrintContent.PunchCards)));
+            Assert.That((Panel.ContentStep.HasMapExchangeChoice, Panel.ContentStep.TakesWholeEvent), Is.EqualTo((drawsMap, format is PrintFormat.IofXml or PrintFormat.RouteGadget)));
             Assert.That(Panel.Steps.Where(step => step.IsConcerned), Has.All.Matches<RecipeStepViewModel>(step => step.Summary.Count > 0));
 
             static string ListNames(string separator, params (string Name, bool IsShown)[] all) => string.Join(separator, all.Where(one => one.IsShown).Select(one => one.Name));
@@ -145,12 +152,12 @@ namespace PurplePenViewModels.Tests
             foreach (PrintContent content in new[] { PrintContent.Descriptions, PrintContent.PunchCards }) {
                 Panel.Find(content).Select();
                 Assert.That((Step(RecipeStep.Destination).HasMoved, Step(RecipeStep.Format).HasMoved, Panel.Recipe.Format), Is.EqualTo((false, true, PrintFormat.Pdf)));
-                Assert.That((Panel.PageTab.HasPaperChoice, Panel.CreateRequest().Presentation), Is.EqualTo((true, (MapPresentation?)null)));
+                Assert.That((Panel.PageTab.PaperQuestion.IsMain, Panel.CreateRequest().Presentation), Is.EqualTo((true, (MapPresentation?)null)));
                 Assert.That(Shown.Drawing.Presentation, Is.EqualTo(MapPresentation.PlatePrinting));
             }
 
             Panel.Find(PrintContent.CourseMaps).Select();
-            Assert.That((Panel.PageTab.HasPaperChoice, Panel.CreateRequest().Presentation), Is.EqualTo((false, MapPresentation.PlatePrinting)));
+            Assert.That((Panel.PageTab.PaperQuestion.IsShown, Panel.CreateRequest().Presentation), Is.EqualTo((false, MapPresentation.PlatePrinting)));
         }
 
         /// <summary>The control descriptions and the punch cards have their own settings, which the request gets. The recipe keeps them for its next run.</summary>
@@ -209,9 +216,9 @@ namespace PurplePenViewModels.Tests
             Panel.FormatTab.ImageQuality = 60;
             Panel.FormatTab.ImageResolutionText = "150";
             Panel.Find(PrintFormat.Png).Select();
-            Assert.That((Panel.FormatTab.HasImageQualityChoice, Panel.FormatTab.ImageResolutionText), Is.EqualTo((false, "150")), "the images have the same resolution");
+            Assert.That((Panel.FormatTab.ImageQualityQuestion.IsShown, Panel.FormatTab.ImageResolutionText), Is.EqualTo((false, "150")), "the images have the same resolution");
             Panel.Find(PrintFormat.Jpeg).Select();
-            Assert.That((Panel.FormatTab.HasImageQualityChoice, Panel.FormatTab.ImageQuality), Is.EqualTo((true, 60m)));
+            Assert.That((Panel.FormatTab.ImageQualityQuestion.IsShown, Panel.FormatTab.ImageQuality), Is.EqualTo((true, 60m)));
             Panel.Find(PrintDestinationKind.Printer).Select();
             Assert.That(Panel.JobTab.Copies, Is.EqualTo(3));
         }
@@ -289,13 +296,13 @@ namespace PurplePenViewModels.Tests
             Assert.That(changes, Does.Contain(nameof(Panel.FilesTab.FolderPath)));
             string folder = Path.Combine(Path.GetDirectoryName(openEvent.Folder)!, "maps");
             Assert.That(Panel.FilesTab.FolderPath, Is.EqualTo(new TextReference("PrintAndExport_newFolderPath", folder)));
-            Assert.That(Panel.FilesTab.Summary.Skip(1).Select(text => text.ToString()), Is.EqualTo(new[] { "PrintAndExport_eventFileFolder", "../maps" }));
+            Assert.That(Panel.FilesTab.FolderQuestion.DescribeAnswer().Select(text => text.ToString()), Is.EqualTo(new[] { "PrintAndExport_eventFileFolder", "../maps" }));
 
             Panel.FilesTab.HasEventSubfolder = true;
             Assert.That(Panel.FilesTab.FolderPath, Is.EqualTo(new TextReference("PrintAndExport_newFolderPath", Path.Combine(folder, "GRC"))));
 
             Panel.FilesTab.IsOtherFolder = true;
-            Assert.That(Panel.FilesTab.Summary.Last().ToString(), Is.EqualTo(Path.Combine(openEvent.Folder, "../maps", "GRC")));
+            Assert.That(Step(RecipeStep.JobAndFiles).Summary.Last().ToString(), Is.EqualTo(Path.Combine(openEvent.Folder, "../maps", "GRC")));
             Panel.FilesTab.OtherFolder = "";
             Assert.That(Panel.FilesTab.FolderPath, Is.EqualTo(TextReference.Literal("")));
         }
@@ -318,11 +325,11 @@ namespace PurplePenViewModels.Tests
         public void WorldFileNeedsRealWorldCoordinates()
         {
             Edit(Recipe.ScreenedLaserPrintingId);
-            Assert.That((Panel.FormatTab.HasWorldFileChoice, Panel.FormatTab.HasSettings, Step(RecipeStep.Format).IsAsked), Is.EqualTo((true, true, true)));
+            Assert.That((Panel.FormatTab.WorldFileQuestion.IsShown, Panel.FormatTab.HasShownSettings, Step(RecipeStep.Format).IsAsked), Is.EqualTo((true, true, true)));
 
             openEvent.Controller.ChangeMapFile(MapType.OCAD, Path.Combine(OpenEvent.FindSources(), "TestFiles", "findpurple", "isom_blank.omap"), 10000, 0);
             Window.UpdateStateOnIdle();
-            Assert.That((Panel.FormatTab.HasWorldFileChoice, Panel.FormatTab.HasSettings, Step(RecipeStep.Format).IsFollowing), Is.EqualTo((false, false, true)));
+            Assert.That((Panel.FormatTab.WorldFileQuestion.IsShown, Panel.FormatTab.HasShownSettings, Step(RecipeStep.Format).IsFollowing), Is.EqualTo((false, false, true)));
             Assert.That(Panel.Find(PrintFormat.SeparatedTiff).IsSelected, Is.True);
         }
 

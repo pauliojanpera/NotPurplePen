@@ -1,8 +1,8 @@
 <!--
     PrintDestinationTabView.axaml
 
-    The step Destination of the recipe panel: the printer, and files with the formats in which the content can go into them. Below them is the
-    device for which NotPurplePen rasterizes, while it does so.
+    The step Destination of the recipe panel. Its questions are where the content goes: to the printer, or into files with the formats in which
+    it can go into them; and for which device NotPurplePen rasterizes, while it does so.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -20,27 +20,31 @@
         <vm:PrintDestinationTabViewModel/>
     </Design.DataContext>
 
-    <StackPanel Spacing="6">
-        <ItemsControl ItemsSource="{Binding Printers}">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:PrintAndExportOption">
-                    <views:PrintAndExportOptionView/>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
-        <DockPanel Margin="24,0,0,4" IsVisible="{Binding CanChangePrinter}">
-            <Button x:Name="changePrinterButton"
-                    DockPanel.Dock="Right"
-                    Classes="Small"
-                    Content="{resx:Localize PrintCourses_printerChange_Text}"
-                    Command="{Binding ChangePrinterCommand}"/>
-            <TextBlock Text="{Binding PrinterName}"
-                       VerticalAlignment="Center"
-                       TextTrimming="CharacterEllipsis"/>
-        </DockPanel>
-        <views:PrintAndExportOptionView DataContext="{Binding File}"/>
+    <StackPanel Spacing="12">
+        <views:RecipeQuestionView Question="{Binding DestinationQuestion}">
+            <StackPanel Spacing="6">
+                <ItemsControl ItemsSource="{Binding Printers}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PrintAndExportOption">
+                            <views:PrintAndExportOptionView/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <DockPanel Margin="24,0,0,4" IsVisible="{Binding CanChangePrinter}">
+                    <Button x:Name="changePrinterButton"
+                            DockPanel.Dock="Right"
+                            Classes="Small"
+                            Content="{resx:Localize PrintCourses_printerChange_Text}"
+                            Command="{Binding ChangePrinterCommand}"/>
+                    <TextBlock Text="{Binding PrinterName}"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+                <views:PrintAndExportOptionView DataContext="{Binding File}"/>
+            </StackPanel>
+        </views:RecipeQuestionView>
 
-        <Border Classes="settings" Margin="0,8,0,0" IsVisible="{Binding TargetDevice.HasChoices}">
+        <Border Classes="settings" IsVisible="{Binding TargetDevice.IsShown}">
             <views:TargetDeviceTabView DataContext="{Binding TargetDevice}"/>
         </Border>
     </StackPanel>

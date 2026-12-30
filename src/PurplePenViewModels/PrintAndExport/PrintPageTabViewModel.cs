@@ -29,20 +29,21 @@ namespace PurplePen.ViewModels
         /// <param name="choices">The panel.</param>
         internal PrintPageTabViewModel(RecipePanelViewModel choices) : base(choices)
         {
+            Questions = new[] {
+                PaperQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.Paper, DescribePaper),
+                LargePrintAreaQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.LargePrintArea, () => ReferToItem("PrintCourses_comboBoxMultiPage", PrintAreaIndex)),
+                WidePageQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.WidePage, DescribeTurn),
+            };
             Paper.PropertyChanged += Paper_PropertyChanged;
         }
 
-        /// <inheritdoc/>
-        internal override RecipeStep Step => RecipeStep.Page;
+        // ===== The pages and the images of the courses =====
 
-        /// <inheritdoc/>
-        public override bool HasChoices => HasPrintAreaChoice || HasTurnChoice || HasPaperChoice;
+        /// <summary>What becomes of a print area that is larger than a page. An image is the print area itself.</summary>
+        public RecipeQuestionViewModel LargePrintAreaQuestion { get; }
 
-        /// <summary>Whether the route can divide a large print area into pages. The page of an image is the print area itself.</summary>
-        public bool HasPrintAreaChoice => Settings.CropsLargePrintArea != null;
-
-        /// <summary>Whether the map lets a large print area be divided. The pages of a PDF map have the size of the map.</summary>
-        public bool IsPrintAreaChoiceEnabled => Choices.Controller?.MapType != MapType.PDF;
+        /// <summary>Whether the map lets a large print area be divided.</summary>
+        public bool IsPrintAreaChoiceEnabled => Choices.CanDividePrintAreas;
 
         /// <summary>What becomes of a print area that is larger than a page: 0 when it is cropped to one, and 1 when it is divided into several.</summary>
         public int PrintAreaIndex
@@ -51,8 +52,8 @@ namespace PurplePen.ViewModels
             set => ChangeIndex(PrintAreaIndex, value, newIndex => Settings.CropsLargePrintArea = (newIndex == 0));
         }
 
-        /// <summary>Whether the route can turn a page or an image.</summary>
-        public bool HasTurnChoice => Settings.TurnsWidePage != null;
+        /// <summary>What becomes of a page or an image that is wider than it is tall.</summary>
+        public RecipeQuestionViewModel WidePageQuestion { get; }
 
         /// <summary>The name of the choice that turns a page or an image.</summary>
         public TextReference TurnName => ReferToText(Template.MakesImages ? "turnWideImageCheckBox" : "turnWidePageCheckBox");
@@ -64,8 +65,20 @@ namespace PurplePen.ViewModels
             set => ChangeChoice(TurnsWidePage, value, newValue => Settings.TurnsWidePage = newValue);
         }
 
-        /// <summary>Whether the route takes a paper.</summary>
-        public bool HasPaperChoice => Settings.Paper != null;
+        private TextReference? DescribeTurn()
+        {
+            if (TurnsWidePage)
+                return ReferToText(Template.MakesImages ? "turnedImage" : "turnedPage");
+            return Template.MakesImages ? ReferToText("imageOfPrintArea") : null;
+        }
+
+        // ===== The paper of the control descriptions and of the punch cards =====
+
+        /// <summary>The paper.</summary>
+        public RecipeQuestionViewModel PaperQuestion { get; }
+
+        // Does the route take a paper?
+        private bool HasPaper => Settings.Paper != null;
 
         /// <summary>The paper and the margins, in the parts that the paper size control shows.</summary>
         public PageSetupDialogViewModel Paper { get; } = new PageSetupDialogViewModel();
@@ -73,7 +86,7 @@ namespace PurplePen.ViewModels
         /// <inheritdoc/>
         internal override void ShowRoute()
         {
-            if (HasPaperChoice) {
+            if (HasPaper) {
                 isShowingPaper = true;
                 Paper.PaperSizeWithMargins = Settings.Paper;
                 isShowingPaper = false;
@@ -83,25 +96,16 @@ namespace PurplePen.ViewModels
 
         private void Paper_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (HasPaperChoice && !isShowingPaper) {
+            if (HasPaper && !isShowingPaper) {
                 Settings.Paper = Paper.PaperSizeWithMargins;
                 Choices.Update(this);
             }
         }
 
-        /// <inheritdoc/>
-        protected override IEnumerable<TextReference> DescribeChoices()
+        private IEnumerable<TextReference> DescribePaper()
         {
-            if (HasPaperChoice) {
-                yield return TextReference.Literal(Settings.Paper.PaperSize.Name);
-                yield return TextReference.Literal(Settings.Paper.PaperSize.Landscape ? MiscText.Landscape : MiscText.Portrait);
-            }
-            if (HasPrintAreaChoice)
-                yield return ReferToItem("PrintCourses_comboBoxMultiPage", PrintAreaIndex);
-            if (TurnsWidePage)
-                yield return ReferToText(Template.MakesImages ? "turnedImage" : "turnedPage");
-            else if (Template.MakesImages)
-                yield return ReferToText("imageOfPrintArea");
+            yield return TextReference.Literal(Settings.Paper.PaperSize.Name);
+            yield return TextReference.Literal(Settings.Paper.PaperSize.Landscape ? MiscText.Landscape : MiscText.Portrait);
         }
     }
 }

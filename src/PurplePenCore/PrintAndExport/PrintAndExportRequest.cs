@@ -79,12 +79,12 @@ namespace PurplePen
         public string Message { get; }
         public bool IsObstacle { get; }
 
-        // The step of a recipe whose values are the cause, or null when the check does not tell it. It tells it of each obstacle.
-        public RecipeStep? Step { get; init; }
+        // The question of a recipe whose answer is the cause, or null when the check does not tell it. It tells it of each obstacle.
+        public RecipeQuestion? Question { get; init; }
 
         // Does the user take the obstacle away by the identification of the map colors?
         public bool IsOfMapColorIdentification {
-            get { return Step == RecipeStep.MapColors; }
+            get { return Question == RecipeQuestion.MapColors; }
         }
     }
 }

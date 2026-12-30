@@ -69,10 +69,10 @@ namespace PurplePenViewModels.Tests
             request = AssertRequest(look, PrintFormat.Raster, "Recipe_withDots(Recipe_printOrExport)");
             Assert.That((request.RouteSettings.TurnsWidePage, request.RouteSettings.CropsLargePrintArea, request.RouteSettings.Copies), Is.EqualTo((true, false, 3)));
 
-            Step(RecipeStep.Destination).AsksEachTime = false;
+            Ask(RecipeStep.Destination, false);
             AssertRequest(look, PrintFormat.Raster, "Recipe_withDots(Recipe_print)");
             foreach (RecipeStepViewModel step in Panel.Steps.Where(step => step.IsAsked).ToArray())
-                step.AsksEachTime = false;
+                Ask(step.Step, false);
             AssertRequest(look, PrintFormat.Raster, "Recipe_print");
             Panel.AsksConfirmation = true;
             AssertRequest(look, PrintFormat.Raster, "Recipe_withDots(Recipe_print)");
@@ -82,7 +82,7 @@ namespace PurplePenViewModels.Tests
             Panel.FilesTab.Subfolder = "web";
             Panel.FormatTab.ImageResolutionText = "150";
             AssertRequest(look, PrintFormat.Png, "Recipe_withDots(Recipe_export)");
-            Step(RecipeStep.Format).AsksEachTime = false;
+            Ask(RecipeStep.Format, false);
             request = AssertRequest(look, PrintFormat.Png, "Recipe_export");
             Assert.That((request.RouteSettings.Subfolder, request.RouteSettings.ImageResolution, request.RouteSettings.TurnsWidePage), Is.EqualTo(("web", 150F, true)));
 
@@ -217,11 +217,11 @@ namespace PurplePenViewModels.Tests
             Window.UpdateStateOnIdle();
             int confirmed = openEvent.Controller.GetMapColorIdentification().Answers.Count;
             Assert.That(Panel.MapColorsStep.MapColorCounts, Is.EqualTo(new TextReference("Recipe_mapColorCounts", confirmed - 1, 1, count - confirmed)));
-            Assert.That((Panel.MapColorsStep.HasIofColors, Panel.ColorantsStep.Remark), Is.EqualTo((false, (TextReference?)null)), "the own numbers of the map have no shades");
+            Assert.That((Panel.MapColorsStep.ShadesQuestion.IsShown, Panel.ColorantsStep.Remark), Is.EqualTo((false, (TextReference?)null)), "the own numbers of the map have no shades");
 
             Choose(Panel.MapColorsStep, PresentationMapColors.IofColors);
             TextReference purple = MapColorAnswerOption.NameOf(IofColor.Purple);
-            Assert.That(Panel.MapColorsStep.HasIofColors, Is.True);
+            Assert.That(Panel.MapColorsStep.ShadesQuestion.IsShown, Is.True);
             Assert.That(((TextReference)Panel.ColorantsStep.Remark!.Arguments[0]).Arguments, Is.EqualTo(new object[] { purple, TextReference.Literal(ownColor) }));
             Panel.MapColorsStep.ShadeTables[1].IsSelected = true;
             Assert.That(((TextReference)Panel.ColorantsStep.Remark!.Arguments[0]).Arguments, Is.EqualTo(new object[] { TextReference.Literal(ownColor) }));
@@ -230,26 +230,41 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// A recipe can decide to take all the courses. Single courses belong to the event, so the application always asks them, and the panel
-        /// remembers the last ones for each recipe.
+        /// A recipe can decide to take all the courses. Single courses belong to the event, so the application always asks them, and the user cannot change
+        /// their flag, which tells why. The other questions of the step can be decided. The panel remembers the last courses for each recipe, and the flag
+        /// of the recipe is there again when the user takes all the courses.
         /// </summary>
         [Test]
         public void SingleCoursesAreAlwaysAsked()
         {
             Edit(Recipe.ProcessTonesId);
             RecipeContentStepViewModel step = Panel.ContentStep;
-            step.AsksEachTime = false;
-            Assert.That((step.HasAllCourses, step.CanDecide, step.IsDecided), Is.EqualTo((true, true, true)));
+            Ask(RecipeStep.Content, false);
+            Assert.That((step.HasAllCourses, step.CoursesQuestion.CanChangeFlag, step.IsDecided), Is.EqualTo((true, true, true)));
             Panel.SaveCommand.Execute(null);
 
             step.HasSelectedCourses = true;
-            Assert.That((step.HasAllCourses, step.CanDecide, step.IsAsked), Is.EqualTo((false, false, true)));
+            AssertFixed();
+            step.CoursesQuestion.IsAsked = false;
+            Ask(RecipeStep.Content, true);
+            Ask(RecipeStep.Content, false);
+            AssertFixed();
             step.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
             Assert.That(Panel.CreateRequest().Courses.CourseIds, Is.EqualTo(new[] { openEvent.FindCourse("Course 1") }));
-            Assert.That(step.Summary[1].Key, Is.EqualTo("PrintAndExport_oneCourse"));
-            Assert.That(IsChanged, Is.True, "the saved recipe does not ask the courses");
-            Panel.SaveCommand.Execute(null);
+            Assert.That(step.Answers.ElementAt(1).Key, Is.EqualTo("PrintAndExport_oneCourse"));
+            Assert.That(step.Summary.Select(text => text.ToString()), Is.EqualTo(new[] { "Recipe_questionsAreAsked(RecipeQuestion_Courses)", "PrintAndExport_content_CourseMaps" }));
 
+            // The flag of the recipe comes back with all the courses, and with the revert.
+            step.HasAllCourses = true;
+            AssertDecided();
+            step.HasSelectedCourses = true;
+            Panel.RevertCommand.Execute(null);
+            AssertDecided();
+
+            step.HasSelectedCourses = true;
+            step.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
+            Panel.SaveCommand.Execute(null);
+            Assert.That((IsChanged, Panel.Recipe.AskedQuestions.Contains(RecipeQuestion.Courses)), Is.EqualTo((false, true)), "the saved recipe asks the courses");
             Select(Recipe.PlatePrintingId);
             Assert.That(Panel.CreateRequest().Courses.IsAllCourses, Is.True);
             Edit(Recipe.ProcessTonesId);
@@ -257,9 +272,44 @@ namespace PurplePenViewModels.Tests
             Assert.That(UserSettings.Current.Recipes.ToJsonString(), Does.Not.Contain("Course 1"));
 
             step.HasAllCourses = true;
-            Assert.That((step.CanDecide, Panel.CreateRequest().Courses.IsAllCourses), Is.EqualTo((true, true)));
-            step.AsksEachTime = false;
+            Assert.That((step.CoursesQuestion.CanChangeFlag, step.CoursesQuestion.IsAsked, Panel.CreateRequest().Courses.IsAllCourses), Is.EqualTo((true, true, true)));
+            step.CoursesQuestion.IsAsked = false;
             Assert.That(step.IsDecided, Is.True);
+
+            void AssertFixed()
+            {
+                Assert.That((step.CoursesQuestion.IsAsked, step.CoursesQuestion.CanChangeFlag, step.CoursesQuestion.FollowsMainQuestion, step.CoursesQuestion.FlagTip.Key), Is.EqualTo((true, false, false, "Recipe_flag_Courses")));
+                Assert.That((step.ContentQuestion.IsAsked, step.ContentQuestion.CanChangeFlag, step.PartsOfMapQuestion.IsAsked, step.PartsOfMapQuestion.CanChangeFlag), Is.EqualTo((false, true, false, true)));
+                Assert.That((step.IsAsked, IsChanged), Is.EqualTo((true, true)), "the saved recipe does not ask the courses");
+            }
+
+            void AssertDecided()
+            {
+                Assert.That((step.HasAllCourses, step.CoursesQuestion.IsAsked, step.CoursesQuestion.CanChangeFlag, step.IsDecided, IsChanged), Is.EqualTo((true, false, true, true, false)));
+            }
+        }
+
+        /// <summary>
+        /// A name that the user writes for the file belongs to the event, so the application always asks it, and the user cannot change its flag. An empty
+        /// field and the default name give the flag of the recipe back. The folder can be decided meanwhile.
+        /// </summary>
+        [Test]
+        public void WrittenFileNameIsAlwaysAsked()
+        {
+            Edit(Recipe.ProcessTonesId);
+            Panel.Select(PrintContent.CourseData, PrintFormat.Gpx);
+            Ask(RecipeStep.JobAndFiles, false);
+            Panel.SaveCommand.Execute(null);
+            ExportFilesTabViewModel files = Panel.FilesTab;
+            Assert.That((files.FileName, files.DefaultFileName, files.FileNamesQuestion.Title!.Key), Is.EqualTo(("GRC", "GRC", "RecipeMainQuestion_FileName")));
+            foreach (string otherName in new[] { "", "  ", "GRC" }) {
+                files.FileName = "waypoints";
+                Assert.That((files.FileNamesQuestion.IsAsked, files.FileNamesQuestion.CanChangeFlag, files.FileNamesQuestion.FlagTip.Key), Is.EqualTo((true, false, "Recipe_flag_FileNames")));
+                Assert.That((files.FolderQuestion.IsAsked, files.FolderQuestion.CanChangeFlag, Step(RecipeStep.JobAndFiles).IsAsked, IsChanged), Is.EqualTo((false, true, true, true)));
+                files.FileName = otherName;
+                Assert.That((files.FileNamesQuestion.IsAsked, files.FileNamesQuestion.CanChangeFlag, Step(RecipeStep.JobAndFiles).IsDecided, IsChanged), Is.EqualTo((false, true, true, false)), "\"" + otherName + "\"");
+                Assert.That(Panel.CreateRequest().RouteSettings.FileName, Is.Null);
+            }
         }
 
         /// <summary>The name of the file belongs to the event, so the recipe does not have it.</summary>
@@ -291,13 +341,14 @@ namespace PurplePenViewModels.Tests
             Assert.That(Panel.ContentStep.AllCoursesChoice.Arguments[0], Is.EqualTo((int)courses.Arguments[0] - 1));
             Assert.That(Panel.ContentStep.Summary.Take(2), Is.EqualTo(new[] { new TextReference("PrintAndExport_content_CourseMaps"), Panel.ContentStep.AllCoursesChoice }));
             Panel.ContentStep.HasSelectedCourses = true;
+            Assert.That(Panel.ContentStep.CoursesQuestion.CanChangeFlag, Is.False);
 
             string copy = Path.Combine(openEvent.Folder, "copy.ppen");
             File.Copy(Path.Combine(openEvent.Folder, "GRC.ppen"), copy);
             Assert.That(await openEvent.Controller.LoadNewFile(copy), Is.True);
             Window.UpdateStateOnIdle();
             Assert.That(Shown.Drawing.Presentation, Is.EqualTo(MapPresentation.PlatePrinting with { Colorants = PresentationColorants.Rgb }));
-            Assert.That((Panel.IsShown, Panel.ContentStep.HasAllCourses, Panel.ContentStep.AllCoursesChoice), Is.EqualTo((true, true, courses)));
+            Assert.That((Panel.IsShown, Panel.ContentStep.HasAllCourses, Panel.ContentStep.AllCoursesChoice, Panel.ContentStep.CoursesQuestion.CanChangeFlag), Is.EqualTo((true, true, courses, true)));
         }
 
         /// <summary>The map view draws the map again once for a choice that shows in it, and not for the others or for a name.</summary>
@@ -485,15 +536,20 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// A new recipe has nothing chosen and asks each step. A choice decides its step, and shows in the map. The recipe has no name before the
-        /// user saves it, and it stays while another recipe is selected.
+        /// A new recipe has nothing chosen and asks each question. A step whose questions depend on the first answer begins with its first question alone,
+        /// and the answer decides the step and brings the others. A choice shows in the map. The recipe has no name before the user saves it, and it stays
+        /// while another recipe is selected.
         /// </summary>
         [Test]
         public void NewRecipeAsksWhatTheUserHasNotDecided()
         {
             Window.NewRecipeCommand.Execute(null);
             Assert.That((Panel.IsShown, Panel.Name, Panel.RecipeName.Key, Window.RunName.ToString()), Is.EqualTo((true, "", "Recipe_unnamed", "Recipe_withDots(Recipe_printOrExport)")));
-            Assert.That(Panel.Steps.Where(step => step.IsConcerned).All(step => step.AsksEachTime && step.IsUntouched), Is.True);
+            Assert.That(Panel.Steps.Where(step => step.IsConcerned).All(step => step.IsUntouched && step.Questions.All(question => question.IsAsked)), Is.True);
+            Assert.That(ShownQuestions, Is.EqualTo(new[] {
+                RecipeQuestion.Content, RecipeQuestion.Medium, RecipeQuestion.MapColors, RecipeQuestion.Colorants, RecipeQuestion.Rasterizing, RecipeQuestion.LargePrintArea, RecipeQuestion.WidePage,
+                RecipeQuestion.Destination, RecipeQuestion.Format, RecipeQuestion.FileDivision, RecipeQuestion.FileNames, RecipeQuestion.Folder,
+            }));
             Assert.That(Panel.MediumStep.Options.Any(option => option.IsSelected), Is.False);
             Assert.That(Panel.MediumStep.Summary.Single().Key, Is.EqualTo("Recipe_isAskedEachTime"));
             AssertSaving("Recipe_saveButton", canSave: false);
@@ -501,11 +557,14 @@ namespace PurplePenViewModels.Tests
             Choose(Panel.MediumStep, PresentationMedium.Display);
             Assert.That((Panel.MediumStep.IsDecided, Panel.MediumStep.IsUntouched), Is.EqualTo((true, false)));
             Assert.That(Shown.Drawing.Presentation.Medium, Is.EqualTo(PresentationMedium.Display));
+            Panel.Find(PrintContent.CourseMaps).Select();
+            Assert.That((Step(RecipeStep.Content).IsDecided, Panel.ContentStep.CoursesQuestion.IsShown, Panel.ContentStep.PartsOfMapQuestion.IsShown), Is.EqualTo((true, true, true)));
             Panel.Find(PrintDestinationKind.File).Select();
             Assert.That(Window.RunName.ToString(), Is.EqualTo("Recipe_withDots(Recipe_export)"));
-            Assert.That((Panel.FindFormats().Any(option => option.IsSelected), Panel.FormatTab.HasSettings), Is.EqualTo((false, false)));
+            Assert.That((Panel.FindFormats().Any(option => option.IsSelected), Panel.FormatTab.HasShownSettings), Is.EqualTo((false, false)));
             Panel.Find(PrintFormat.Png).Select();
-            Assert.That(Panel.FormatTab.HasSettings, Is.True);
+            Assert.That((Panel.FormatTab.HasShownSettings, Step(RecipeStep.Format).IsDecided), Is.EqualTo((true, true)));
+            Panel.FormatTab.WorldFileQuestion.IsAsked = true;
 
             Select(Recipe.PlatePrintingId);
             Window.UpdateStateOnIdle();
@@ -517,7 +576,7 @@ namespace PurplePenViewModels.Tests
             Panel.Name = "Web";
             AssertSaving("Recipe_saveButton", canSave: true);
             Panel.SaveCommand.Execute(null);
-            Assert.That(Saved("user:Web").AskedSteps, Is.EqualTo(RecipeSteps.All.Except(new[] { RecipeStep.Medium, RecipeStep.Destination, RecipeStep.Format })));
+            Assert.That(Saved("user:Web").AskedQuestions, Is.EqualTo(RecipeSteps.AllQuestions.Where(question => RecipeSteps.StepOf(question) is not (RecipeStep.Content or RecipeStep.Medium or RecipeStep.Destination or RecipeStep.Format) || question == RecipeQuestion.WorldFile)));
         }
 
         /// <summary>Changes that the user has not saved stay while another recipe is selected, and go when the application closes.</summary>
@@ -585,10 +644,14 @@ namespace PurplePenViewModels.Tests
             foreach ((PrintContent content, PrintFormat format) in new[] { (PrintContent.CourseData, PrintFormat.Gpx), (PrintContent.CourseMaps, PrintFormat.Pdf), (PrintContent.CourseMaps, PrintFormat.Raster) }) {
                 Panel.Select(content, format);
                 AddTexts(texts);
-                Step(RecipeStep.Destination).AsksEachTime = Step(RecipeStep.Format).AsksEachTime = false;
-                AddTexts(texts);
-                Step(RecipeStep.Destination).AsksEachTime = Step(RecipeStep.Format).AsksEachTime = true;
+                foreach (bool isAsked in new[] { false, true }) {
+                    foreach (RecipeStepViewModel step in Panel.Steps.Where(step => step.IsConcerned))
+                        Ask(step.Step, isAsked);
+                    AddTexts(texts);
+                }
             }
+            Panel.FilesTab.FileName = "waypoints";
+            AddTexts(texts);
             Panel.Name = "Web";
             AddTexts(texts);
             Panel.Name = "Export for Plate Printing";
@@ -610,9 +673,9 @@ namespace PurplePenViewModels.Tests
             foreach (RouteCase route in RouteCase.All) {
                 route.OpenPanel(openEvent, null);
                 AddTexts(texts);
-                if (Panel.PageTab.HasPrintAreaChoice)
+                if (Panel.PageTab.LargePrintAreaQuestion.IsConcerned)
                     Panel.PageTab.PrintAreaIndex = 1;
-                if (Panel.PageTab.HasTurnChoice)
+                if (Panel.PageTab.WidePageQuestion.IsConcerned)
                     Panel.PageTab.TurnsWidePage = true;
                 if (Panel.JobTab.HasChoices)
                     Panel.JobTab.Copies = 2;
@@ -620,7 +683,7 @@ namespace PurplePenViewModels.Tests
                     Panel.FilesTab.IsMapFileFolder = true;
                     Panel.FilesTab.Subfolder = "new";
                 }
-                if (Panel.FormatTab.HasWorldFileChoice)
+                if (Panel.FormatTab.WorldFileQuestion.IsConcerned)
                     Panel.FormatTab.WorldFile = true;
                 Panel.ToggleAllStepsCommand.Execute(null);
                 AddTexts(texts);
@@ -641,6 +704,8 @@ namespace PurplePenViewModels.Tests
                 texts.UnionWith(entry.Description.Append(entry.Name).Append(entry.Mark ?? entry.Name));
             foreach (RecipePanelStepViewModel step in Panel.Steps.Append<RecipePanelStepViewModel>(Panel.ConfirmationStep))
                 texts.UnionWith(step.Summary.Append(step.Title).Append(step.StateName).Append(step.Note ?? step.Title));
+            foreach (RecipeQuestionViewModel question in Panel.Steps.SelectMany(step => step.Questions).Where(question => question.IsConcerned))
+                texts.UnionWith(question.DescribeAnswer().Concat(new[] { question.FlagName, question.FlagTip, question.Title ?? question.FlagName, question.Note ?? question.FlagName }));
             foreach (PrintAndExportOption option in Panel.Steps.OfType<RecipeOptionsStepViewModel>().SelectMany(step => step.Options).Concat(Panel.MapColorsStep.ShadeTables).Concat(Panel.ContentStep.Contents).Concat(Panel.FindDestinations()).Concat(Panel.FindFormats()))
                 texts.UnionWith(new[] { option.Name, option.Description ?? option.Name, option.Obstacle ?? option.Name });
             texts.UnionWith(Panel.FormatTab.Groups.SelectMany(group => new[] { group.Title, group.Description }).OfType<TextReference>());
@@ -649,7 +714,8 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>
         /// The texts of the panel have no word for a route, and tell by what an option is available and not what a destination takes. A drawing makes
-        /// pixels and a rasterizing makes screen dots, so no text tells of dots alone. The depth reduction methods have a dialog of their own.
+        /// pixels and a rasterizing makes screen dots, so no text tells of dots alone. The depth reduction methods have a dialog of their own. The panel
+        /// has no check box that asks a step.
         /// </summary>
         /// <param name="file">The file of the language.</param>
         /// <param name="otherWords">The words that the panel does not have.</param>
@@ -660,8 +726,8 @@ namespace PurplePenViewModels.Tests
             string views = Path.Combine(OpenEvent.FindSources(), "AvPurplePen", "Views");
             HashSet<string> keysOfViews = Directory.GetFiles(Path.Combine(views, "PrintAndExport"), "*.axaml").Concat(Directory.GetFiles(views, "Recipe*.axaml"))
                 .SelectMany(view => Regex.Matches(File.ReadAllText(view), @"resx:Localize (\w+)")).Select(match => match.Groups[1].Value).ToHashSet();
-            KeyValuePair<string, string>[] texts = UserInterfaceTexts.Read(file).Where(text => keysOfViews.Contains(text.Key) || Regex.IsMatch(text.Key, "^(PrintAndExport|Recipe|RecipeStep)_")).ToArray();
-            Assert.That(texts, Has.Length.GreaterThan(200));
+            KeyValuePair<string, string>[] texts = UserInterfaceTexts.Read(file).Where(text => keysOfViews.Contains(text.Key) || Regex.IsMatch(text.Key, "^(PrintAndExport|Recipe(Step|Question|MainQuestion|QuestionState)?)_")).ToArray();
+            Assert.That(texts, Has.Length.GreaterThan(250));
             Assert.That(texts.Where(text => Regex.IsMatch(text.Value, otherWords, RegexOptions.IgnoreCase)), Is.Empty);
         }
 
@@ -673,7 +739,7 @@ namespace PurplePenViewModels.Tests
             foreach (RouteCase route in RouteCase.All.Where(route => route.Start.Content == PrintContent.CourseMaps)) {
                 route.OpenPanel(openEvent, null);
                 Panel.PageTab.TurnsWidePage = true;
-                string[] texts = Panel.Effects.Concat(Step(RecipeStep.Page).Summary).Append(Panel.PageTab.TurnName).SelectMany(text => languages.Select(language => language.GetValueOrDefault(text.Key!, ""))).ToArray();
+                string[] texts = Panel.Effects.Concat(Step(RecipeStep.Page).Summary).Append(Panel.PageTab.TurnName).Append(Panel.PageTab.Questions.Single(question => question.IsMain).Title!).SelectMany(text => languages.Select(language => language.GetValueOrDefault(text.Key!, ""))).ToArray();
                 bool isImage = route.Format is PrintFormat.Png or PrintFormat.Jpeg or PrintFormat.Gif or PrintFormat.SeparatedTiff;
                 string own = isImage ? "^(images?|kuva.*)$" : "^(pages?|sivu.*)$", other = isImage ? "^(pages?|sivu.*)$" : "^(images?|kuva.*)$";
                 string[] words = texts.SelectMany(text => Regex.Split(text.ToLowerInvariant(), @"\W+")).ToArray();

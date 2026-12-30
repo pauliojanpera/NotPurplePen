@@ -1,6 +1,6 @@
 // RecipePanelViewModel.cs
 //
-// The panel beside the map that has the steps of the selected recipe as tabs, with the choices of one step at a time, and the name of the
+// The panel beside the map that has the steps of the selected recipe as tabs, with the questions of one step at a time, and the name of the
 // recipe with the commands that save it. The map view and the button that runs the recipe follow each choice. The other part of the class,
 // RecipePanelViewModel_Run.cs, has the questions before a run and the run.
 
@@ -51,7 +51,7 @@ namespace PurplePen.ViewModels
             DocumentPrinting = documentPrinting;
             this.runner = runner;
             this.getEventChoices = getEventChoices;
-            selection = new RecipeSelection(recipes, runner);
+            selection = new RecipeSelection(recipes, runner, recipe => getEventChoices()?.FindQuestions(recipe) ?? Enumerable.Empty<RecipeQuestion>());
             Recipe = selection.Steps.Adapt(recipes.All[0]);
             shownRoute = Route;
 
@@ -82,6 +82,9 @@ namespace PurplePen.ViewModels
         // Is an event open? The controller has none before the application has opened one.
         private bool HasEvent => Controller?.FileName != null;
 
+        /// <summary>Whether the map of the event lets a large print area be divided into pages.</summary>
+        internal bool CanDividePrintAreas => runner.CanDividePrintAreas;
+
         /// <summary>The printing of the platform, or null when it has none.</summary>
         public IDocumentPrinting? DocumentPrinting { get; }
 
@@ -106,8 +109,6 @@ namespace PurplePen.ViewModels
         partial void OnMapColorsChanged(IReadOnlyList<KeyValuePair<PaletteColorKey, MapColorAnswer?>> value)
         {
             if (IsShown) {
-                MapColorsStep.Refresh();
-                ColorantsStep.Refresh();
                 ShowFindings();
                 ListSteps();
             }
@@ -149,57 +150,79 @@ namespace PurplePen.ViewModels
         /// What the application does with a step at the run.
         /// </summary>
         /// <param name="step">The step.</param>
-        internal RecipeStepState GetState(RecipeStep step)
+        internal RecipeQuestionState GetState(RecipeStep step)
         {
             return selection.Steps.GetState(Recipe, step);
         }
 
         /// <summary>
-        /// Whether the user has chosen nothing in a step of a new recipe yet. The questions before a run show the values with which it runs.
+        /// What the application does with a question at the run.
         /// </summary>
-        /// <param name="step">The step.</param>
-        internal bool IsUntouched(RecipeStep step)
+        /// <param name="question">The question.</param>
+        internal RecipeQuestionState GetState(RecipeQuestion question)
         {
-            return !IsAsking && selection.IsUntouched(step);
+            return selection.Steps.GetState(Recipe, question);
         }
 
         /// <summary>
-        /// Creates the option that gives a step a value. When the recipe cannot have the value, the option tells why.
+        /// Finds the main question of a step.
         /// </summary>
         /// <param name="step">The step.</param>
+        /// <returns>The question, or null when the step does not concern the recipe.</returns>
+        internal RecipeQuestion? FindMainQuestion(RecipeStep step)
+        {
+            return selection.Steps.FindMainQuestion(Recipe, step);
+        }
+
+        /// <summary>
+        /// Whether the user has not answered a question in a new recipe yet. The questions before a run show the answers with which it runs.
+        /// </summary>
+        /// <param name="question">The question.</param>
+        internal bool IsUntouched(RecipeQuestion question)
+        {
+            return !IsAsking && selection.IsUntouched(question);
+        }
+
+        /// <summary>
+        /// Creates the option that gives a question a value as its answer. When the recipe cannot have the value, the option tells why.
+        /// </summary>
+        /// <param name="question">The question.</param>
         /// <param name="value">The value (Recipe.GetValue).</param>
         /// <param name="name">The name of the value.</param>
         /// <param name="describe">Tells what the value does, or null for a value that needs no description.</param>
-        internal PrintAndExportOption CreateOption(RecipeStep step, object value, TextReference name, Func<TextReference?>? describe = null)
+        internal PrintAndExportOption CreateOption(RecipeQuestion question, object value, TextReference name, Func<TextReference?>? describe = null)
         {
-            return new PrintAndExportOption("RecipeStep" + step, name, () => Equals(Recipe.GetValue(step), value) && !IsUntouched(step), () => Choose(step, Recipe.WithValue(step, value)), describe, () => {
-                RecipeStepValue? found = selection.Steps.FindValues(Recipe, step).FirstOrDefault(candidate => Equals(candidate.Value, value));
-                return (found != null) ? RecipeNames.OfObstacle(step, found, Route) : null;
+            return new PrintAndExportOption("RecipeQuestion" + question, name, () => Equals(Recipe.GetValue(question), value) && !IsUntouched(question), () => Choose(question, Recipe.WithValue(question, value)), describe, () => {
+                RecipeQuestionValue? found = selection.Steps.FindValues(Recipe, question).FirstOrDefault(candidate => Equals(candidate.Value, value));
+                return (found != null) ? RecipeNames.OfObstacle(question, found, Route) : null;
             });
         }
 
         /// <summary>
-        /// Makes a choice in a step, or answers its question, and marks the steps whose values did not go with it.
+        /// Makes a choice, or answers a question before a run, and marks the steps whose values did not go with it.
         /// </summary>
-        /// <param name="step">The step.</param>
+        /// <param name="question">The question to which the choice is the answer.</param>
         /// <param name="chosen">The recipe with the choice.</param>
-        internal void Choose(RecipeStep step, Recipe chosen)
+        /// <param name="belongsToEvent">Whether the answer belongs to the event, so that it decides nothing in the recipe.</param>
+        internal void Choose(RecipeQuestion question, Recipe chosen, bool belongsToEvent = false)
         {
-            IReadOnlyList<RecipeStep> movedSteps = selection.Choose(step, chosen, isAnswer: IsAsking);
+            RecipeStep[] movedSteps = selection.Choose(question, chosen, isAnswer: IsAsking || belongsToEvent).Select(RecipeSteps.StepOf).ToArray();
             foreach (RecipeStepViewModel other in Steps.Where(other => other != SelectedStep && movedSteps.Contains(other.Step)))
                 other.HasMoved = true;
         }
 
         /// <summary>
-        /// Tells whether the application asks a step each time. A question that the user decides stays among the questions of the run.
+        /// Tells whether the application asks a question each time. A question that the user decides stays among the questions of the run.
         /// </summary>
-        /// <param name="step">The step.</param>
-        /// <param name="isAsked">Whether it asks the step.</param>
-        internal void Ask(RecipeStepViewModel step, bool isAsked)
+        /// <param name="question">The question.</param>
+        /// <param name="isAsked">Whether it asks the question.</param>
+        internal void Ask(RecipeQuestion question, bool isAsked)
         {
-            if (!isAsked)
-                decidedStepsAmongQuestions.Add(step);
-            selection.Ask(step.Step, isAsked);
+            if (!isAsked) {
+                RecipeQuestion[] decided = selection.Steps.FindFollowers(Recipe, question).Append(question).ToArray();
+                questionsKeptInSight.UnionWith(Steps.SelectMany(step => step.Questions).Where(IsAmongQuestions).Select(among => among.Question).Intersect(decided));
+            }
+            selection.Ask(question, isAsked);
         }
 
         /// <summary>Whether the application always asks for a confirmation before the run.</summary>
@@ -214,8 +237,8 @@ namespace PurplePen.ViewModels
 
         // ===== The courses, which belong to the event =====
 
-        // The courses that the user has selected for the recipe, or null for all the courses. A recipe that has decided its content takes all.
-        private CourseSelection? SelectedCourses => Recipe.Asks(RecipeStep.Content) ? getEventChoices()?.FindCourses(Recipe) : null;
+        // The courses that the user has selected for the recipe, or null for all the courses.
+        private CourseSelection? SelectedCourses => getEventChoices()?.FindCourses(Recipe);
 
         /// <summary>Whether the user has selected the courses. If not, all the courses go out.</summary>
         internal bool HasSelectedCourses => SelectedCourses != null;
@@ -231,16 +254,13 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Selects the courses for the recipe. Single courses are always asked.
+        /// Selects the courses for the recipe. Single courses belong to the event.
         /// </summary>
         /// <param name="courses">The courses, or null for all the courses.</param>
         internal void SelectCourses(CourseSelection? courses)
         {
             getEventChoices()?.Remember(Recipe, courses?.WithAllControls(false));
-            if (courses != null)
-                selection.Ask(RecipeStep.Content, true);
-            else
-                Choose(RecipeStep.Content, Recipe);
+            Choose(RecipeQuestion.Courses, Recipe, belongsToEvent: courses != null);
         }
 
         /// <summary>
@@ -357,15 +377,26 @@ namespace PurplePen.ViewModels
                 return;
             }
 
-            if (Settings.FileName != loadedSettings.FileName)
-                getEventChoices()?.Remember(Recipe, Settings.FileName);
+            // The settings that a part changes at a time belong to one question.
+            RouteSettings changed = Settings, former = loadedSettings;
             isTabChanging = true;
             try {
-                Choose(tab.Step, Recipe with { RouteSettings = Settings.TakeUnchangedFrom(loadedSettings, Recipe.RouteSettings) });
+                foreach (RecipeQuestion question in RecipeSteps.AllQuestions.Where(question => !Recipe.HaveSameSettings(changed, former, question)))
+                    Choose(question, Recipe with { RouteSettings = changed.TakeUnchangedFrom(former, Recipe.RouteSettings) }, belongsToEvent: changed.FileName != former.FileName && RememberFileName(changed.FileName));
             }
             finally {
                 isTabChanging = false;
             }
+        }
+
+        // Remembers the name of the file with the event. The default name and an empty one are no names of the user.
+        // fileName: the name in the field.
+        // returns: whether the user has written a name.
+        private bool RememberFileName(string fileName)
+        {
+            bool isWritten = !string.IsNullOrWhiteSpace(fileName) && fileName != CreateDefaultSettings().FileName;
+            getEventChoices()?.Remember(Recipe, isWritten ? fileName : null);
+            return isWritten;
         }
 
         /// <summary>
@@ -421,7 +452,7 @@ namespace PurplePen.ViewModels
                 return;
             }
 
-            hiddenQuestions = IsAsking ? (SelectedStep, ShowsAllSteps) : null;
+            hiddenQuestions = IsAsking ? (SelectedStep, ShowsAllSteps, questionsKeptInSight.ToArray()) : null;
             IsAsking = false;
             failure = null;
             KeepRecipes();
@@ -432,12 +463,12 @@ namespace PurplePen.ViewModels
         // isAsking: whether it asks the user before a run.
         // showsAllSteps: whether it shows all the steps, and not only the questions.
         // step: the step with which it opens, or null for the first one.
-        private void Open(bool isAsking, bool showsAllSteps, RecipePanelStepViewModel? step)
+        // keptInSight: the questions that are among those of the run although the application does not ask them.
+        private void Open(bool isAsking, bool showsAllSteps, RecipePanelStepViewModel? step, params RecipeQuestion[] keptInSight)
         {
             (IsAsking, ShowsAllSteps) = (isAsking, showsAllSteps);
-            decidedStepsAmongQuestions.Clear();
-            if (step is RecipeStepViewModel stepOfRecipe)
-                decidedStepsAmongQuestions.Add(stepOfRecipe);
+            questionsKeptInSight.Clear();
+            questionsKeptInSight.UnionWith(keptInSight);
             if (IsShown)
                 ShowSteps(isShownByTab: false);
             else
@@ -473,6 +504,7 @@ namespace PurplePen.ViewModels
         private string? shownKey;               // The key of the recipe that the panel shows, or null for the default view.
         private string shownName = "";          // The name of the recipe. The field of the name follows it until the user edits the field.
         private (EventDB, long)? shownEvent;    // The state of the event that the panel shows.
+        private EventDB? followedEvent;         // The event whose courses and file names the recipes have.
         private bool isGettingAnotherName;      // Does the recipe get another name, so that the panel goes on with it?
 
         // Shows the selected recipe, after something in it has changed or another one is selected. The panel is hidden when another recipe
@@ -514,10 +546,9 @@ namespace PurplePen.ViewModels
             Settings = CompleteSettings(settings);
             loadedSettings = Settings.Clone();
 
-            foreach (PrintAndExportTabViewModel tab in tabs) {
-                if (!isShownByTab)
+            if (!isShownByTab) {
+                foreach (PrintAndExportTabViewModel tab in tabs)
                     tab.ShowRoute();
-                tab.ShowSummary();
             }
             foreach (RecipeStepViewModel step in Steps)
                 step.Refresh();
@@ -551,6 +582,10 @@ namespace PurplePen.ViewModels
         /// </summary>
         internal void ShowEvent()
         {
+            if (followedEvent != Controller?.GetEventDB()) {
+                followedEvent = Controller?.GetEventDB();
+                selection.FollowEvent();
+            }
             if (IsShown && shownEvent != FindEventState())
                 ShowSteps(isShownByTab: false);
         }
@@ -619,6 +654,7 @@ namespace PurplePen.ViewModels
         // save: saves the recipe.
         private void GiveName(Action save)
         {
+            Recipe? former = selection.SavedRecipe;
             isGettingAnotherName = true;
             try {
                 save();
@@ -626,6 +662,8 @@ namespace PurplePen.ViewModels
             finally {
                 isGettingAnotherName = false;
             }
+            if (former != null && former.Key != Recipe.Key)
+                getEventChoices()?.ForgetChanges(former);
             KeepRecipes();
         }
 
@@ -638,6 +676,7 @@ namespace PurplePen.ViewModels
         [RelayCommand(CanExecute = nameof(CanRevert))]
         private void Revert()
         {
+            getEventChoices()?.ForgetChanges(selection.SavedRecipe!);
             selection.Revert();
             ShowNames(replacesEdits: true);
         }

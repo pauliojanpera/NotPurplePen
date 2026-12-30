@@ -25,9 +25,14 @@ namespace PurplePen.ViewModels
         /// <param name="describedValues">The values that have a description.</param>
         internal RecipeOptionsStepViewModel(RecipePanelViewModel panel, RecipeStep step, Array values, params object[] describedValues) : base(panel, step)
         {
+            RecipeQuestion question = RecipeSteps.QuestionsOf(step).First();
             Options = PrintAndExportOption.List(values.Cast<object>().Select(value =>
-                Panel.CreateOption(Step, value, RecipeNames.Of(value), () => describedValues.Contains(value) ? RecipeNames.Of(value + "_Description") : null)));
+                Panel.CreateOption(question, value, RecipeNames.Of(value), () => describedValues.Contains(value) ? RecipeNames.Of(value + "_Description") : null)));
+            Questions = new[] { OptionsQuestion = new RecipeQuestionViewModel(panel, question, () => RecipeNames.Of(Recipe.GetValue(question))) };
         }
+
+        /// <summary>The question whose answer is one of the values.</summary>
+        public RecipeQuestionViewModel OptionsQuestion { get; }
 
         /// <summary>The values.</summary>
         public IReadOnlyList<PrintAndExportOption> Options { get; }
@@ -36,15 +41,9 @@ namespace PurplePen.ViewModels
         public virtual TextReference? Remark => null;
 
         /// <inheritdoc/>
-        protected override IEnumerable<TextReference> DescribeValues()
+        internal override void ShowQuestions()
         {
-            yield return RecipeNames.Of(Recipe.GetValue(Step));
-        }
-
-        /// <inheritdoc/>
-        internal override void Refresh()
-        {
-            base.Refresh();
+            base.ShowQuestions();
             foreach (PrintAndExportOption option in Options)
                 option.Refresh();
             OnPropertyChanged(nameof(Remark));
@@ -103,17 +102,18 @@ namespace PurplePen.ViewModels
         {
             ShadeTables = ShadeTable.All.Select(shadeTable => new PrintAndExportOption(
                 "RecipeShadeTable", RecipeNames.OfShadeTable(shadeTable.Id), () => Recipe.Look.ShadeTableId == shadeTable.Id,
-                () => Choose(Recipe with { Look = Recipe.Look with { ShadeTableId = shadeTable.Id } }))).ToArray();
+                () => Choose(RecipeQuestion.Shades, Recipe with { Look = Recipe.Look with { ShadeTableId = shadeTable.Id } }))).ToArray();
+            Questions = new[] { OptionsQuestion, ShadesQuestion = new RecipeQuestionViewModel(panel, RecipeQuestion.Shades, () => RecipeNames.OfShadeTable(Recipe.Look.ShadeTableId)) };
         }
+
+        /// <summary>Which shades the IOF colors have.</summary>
+        public RecipeQuestionViewModel ShadesQuestion { get; }
 
         /// <summary>The shade tables, of which one gives the shades of the IOF colors.</summary>
         public IReadOnlyList<PrintAndExportOption> ShadeTables { get; }
 
-        /// <summary>Whether the map has the shades of the IOF colors that the user has identified in it.</summary>
-        public bool HasIofColors => !IsUntouched && Recipe.Look.MapColors == PresentationMapColors.IofColors;
-
         /// <summary>Whether the look uses the answers of the user about the palette colors of the map: for the shades, or for the depth reduction methods of IOF colors.</summary>
-        public bool UsesIdentification => HasIofColors || Recipe.Look.UsesMapColorAnswers;
+        public bool UsesIdentification => (ShadesQuestion.IsConcerned && !OptionsQuestion.IsUntouched) || Recipe.Look.UsesMapColorAnswers;
 
         /// <summary>How many of the palette colors of the map are IOF colors, own colors, and not identified.</summary>
         public TextReference MapColorCounts
@@ -135,18 +135,11 @@ namespace PurplePen.ViewModels
         }
 
         /// <inheritdoc/>
-        protected override IEnumerable<TextReference> DescribeValues()
+        internal override void ShowQuestions()
         {
-            return RecipeNames.DescribeMapColors(Recipe.Look);
-        }
-
-        /// <inheritdoc/>
-        internal override void Refresh()
-        {
-            base.Refresh();
+            base.ShowQuestions();
             foreach (PrintAndExportOption shadeTable in ShadeTables)
                 shadeTable.Refresh();
-            OnPropertyChanged(nameof(HasIofColors));
             OnPropertyChanged(nameof(UsesIdentification));
             OnPropertyChanged(nameof(MapColorCounts));
         }

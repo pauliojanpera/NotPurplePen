@@ -7,6 +7,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PurplePen.ViewModels"
+             xmlns:views="using:AvPurplePen.Views"
              xmlns:resx="using:AvPurplePen"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -20,16 +21,18 @@
     </Design.DataContext>
 
     <StackPanel Spacing="4">
-        <DockPanel>
-            <Button x:Name="editDevicesButton"
-                    DockPanel.Dock="Right"
-                    Margin="6,0,0,0"
-                    Classes="Small"
-                    Content="{resx:Localize PrintAndExport_editDevices}"
-                    Command="{Binding EditDevicesCommand}"/>
-            <TextBlock VerticalAlignment="Center"
-                       Text="{resx:Localize PrintAndExport_targetDevice}"/>
-        </DockPanel>
+        <views:RecipeQuestionView Question="{Binding DeviceQuestion}">
+            <DockPanel>
+                <Button x:Name="editDevicesButton"
+                        DockPanel.Dock="Right"
+                        Margin="6,0,0,0"
+                        Classes="Small"
+                        Content="{resx:Localize PrintAndExport_editDevices}"
+                        Command="{Binding EditDevicesCommand}"/>
+                <TextBlock VerticalAlignment="Center"
+                           Text="{resx:Localize PrintAndExport_targetDevice}"/>
+            </DockPanel>
+        </views:RecipeQuestionView>
         <ComboBox x:Name="devicesComboBox"
                   Classes="Small"
                   ItemsSource="{Binding Devices}"
