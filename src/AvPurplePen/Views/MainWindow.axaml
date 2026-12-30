@@ -1005,12 +1005,12 @@
                        ToolTip.Tip="{resx:Localize MainFrame_look_ToolTipText}"
                        Text="{Binding LookDescription, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
 
-            <!-- The printer and the paper whose result the page view shows -->
-            <TextBlock x:Name="printerOfPage" Grid.Column="2"
+            <!-- What the proof simulates, and how well it is known -->
+            <TextBlock x:Name="proofSummary" Grid.Column="2"
                        VerticalAlignment="Center" Margin="12,0,4,0"
-                       ToolTip.Tip="{resx:Localize MainFrame_printerOfPage_ToolTipText}"
-                       Text="{Binding PrinterOfPage, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                       IsVisible="{Binding PrinterOfPage, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                       ToolTip.Tip="{resx:Localize MainFrame_proof_ToolTipText}"
+                       Text="{Binding Page.Proof?.Summary, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                       IsVisible="{Binding IsPageShown}"/>
 
             <!-- The palette colors of the map that a look in IOF colors shows with their own numbers -->
             <HyperlinkButton x:Name="unidentifiedMapColors" Grid.Column="3"
@@ -1192,6 +1192,7 @@
                     FancyMouseActivity="MapViewer_MouseActivity"
                     MouseLocation="{Binding MouseLocationInMap, Mode=OneWayToSource}"
                     PixelSize="{Binding MapViewerPixelSize, Mode=OneWayToSource}"
+                    Center="{Binding MapCenter, Mode=OneWayToSource}"
                     ZoomFactor="{Binding MapZoomFactor, Mode=TwoWay}"
                     ViewportController="{Binding MapViewport}"
                     HorizontalScrollBarVisibility="Visible"

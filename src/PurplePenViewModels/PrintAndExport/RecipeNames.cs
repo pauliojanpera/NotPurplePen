@@ -160,7 +160,7 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Describes the printer and the paper whose result the page view shows, and tells whether their spread is measured.
+        /// Describes a printer and its paper, and tells whether their spread is measured.
         /// </summary>
         /// <param name="device">The printer.</param>
         public static TextReference DescribePrinter(DeviceProfile device)

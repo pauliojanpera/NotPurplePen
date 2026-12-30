@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using PurplePen.Graphics2D;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 
 namespace PurplePen.ViewModels
 {
@@ -21,6 +22,17 @@ namespace PurplePen.ViewModels
         /// <summary>The zoom factor of the page. With 1, the page has its own size on the display.</summary>
         [ObservableProperty]
         private float zoomFactor = 1;
+
+        /// <summary>The point of the page in the middle of the view, in the coordinates of the page. The view tells it.</summary>
+        [ObservableProperty]
+        private PointF center;
+
+        /// <summary>Asks the view to show an area of the page, in the coordinates of the page.</summary>
+        public MapViewportController Viewport { get; } = new MapViewportController();
+
+        /// <summary>What the pages simulate and how well it is known, or null while the view does not show.</summary>
+        [ObservableProperty]
+        private ProofDescription? proof;
 
         // ===== The pages =====
 

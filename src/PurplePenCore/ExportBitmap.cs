@@ -86,12 +86,25 @@ namespace PurplePen
             }
         }
 
-        // Create the page of a preview that has the bitmap of a rectangle of the map, as CreateBitmap draws it.
+        // Create the page of a preview that has the bitmap of a rectangle of the map, as CreateBitmap draws it. The bitmap of a presentation that a
+        // target device prints is on its paper.
         // pageNumber, courseDesignator: as every page of a preview has them.
-        internal PreviewPage CreatePreviewPage(int pageNumber, CourseDesignator courseDesignator, RectangleF rect, float dpi, float scaleRatio, bool isTurned)
+        // targetDevice: the target device.
+        internal PreviewPage CreatePreviewPage(int pageNumber, CourseDesignator courseDesignator, RectangleF rect, float dpi, DeviceProfile targetDevice, float scaleRatio, bool isTurned)
         {
             Matrix transform = CreateMapToBitmap(rect, dpi, scaleRatio, isTurned, out _, out Size size);
-            return new ImagePreviewPage(pageNumber, courseDesignator, mapDisplay, size, dpi, transform);
+            MapDisplay proof = CreateProof(new ScreenedView(targetDevice, rect, scaleRatio) { IsTurned = isTurned, ImageResolution = dpi });
+            return (proof.Drawing.ScreenedView != null) ? new MapPreviewPage(pageNumber, courseDesignator, proof, size, new SizeF(dpi, dpi), transform)
+                                                         : new ImagePreviewPage(pageNumber, courseDesignator, proof, size, dpi, transform);
+        }
+
+        // Create the map display of the proof of a page.
+        // page: the page (PresentationDrawing.OfProof).
+        private MapDisplay CreateProof(ScreenedView page)
+        {
+            MapDisplay proof = mapDisplay.Clone();
+            proof.Drawing = PresentationDrawing.OfProof(mapDisplay.Drawing.Presentation, DrawingTarget.Raster, page);
+            return proof;
         }
 
         // Create the transformation from the map to the pixels of the bitmap of a rectangle of the map. The bitmap is turned by
@@ -165,10 +178,9 @@ namespace PurplePen
         // pageNumber, courseDesignator: as every page of a preview has them.
         internal PreviewPage CreatePreviewPageOfTiff(int pageNumber, CourseDesignator courseDesignator, RectangleF rect, DeviceProfile targetDevice, float scaleRatio, bool isTurned)
         {
-            MapDisplay screenedMapDisplay = mapDisplay.Clone();
-            screenedMapDisplay.Drawing = new PresentationDrawing(mapDisplay.Drawing.Presentation, DrawingTarget.Raster, new ScreenedView(targetDevice, rect, scaleRatio, isTurned, showsPaper: true));
-            return new MapPreviewPage(pageNumber, courseDesignator, screenedMapDisplay, FourColorRoute.GetPageSize(targetDevice, rect, scaleRatio, isTurned),
-                                      new SizeF(targetDevice.SamplesPerInchAcross, targetDevice.SamplesPerInchDown), FourColorRoute.CreateMapToPixels(targetDevice, rect, scaleRatio, isTurned));
+            return new MapPreviewPage(pageNumber, courseDesignator, CreateProof(new ScreenedView(targetDevice, rect, scaleRatio) { IsTurned = isTurned }),
+                                      FourColorRoute.GetPageSize(targetDevice, rect, scaleRatio, isTurned), new SizeF(targetDevice.SamplesPerInchAcross, targetDevice.SamplesPerInchDown),
+                                      FourColorRoute.CreateMapToPixels(targetDevice, rect, scaleRatio, isTurned));
         }
 
         // Tell why the reader of the print queue does not take the TIFFs of a target device, or null when it takes those that are not

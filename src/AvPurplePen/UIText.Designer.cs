@@ -5753,7 +5753,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Page.
+        ///   Looks up a localized string similar to Proof.
         /// </summary>
         public static string MainFrame_pageButton_Text {
             get {
@@ -5762,7 +5762,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Preview of the page.
+        ///   Looks up a localized string similar to Shows what the end product will look like.
         /// </summary>
         public static string MainFrame_pageButton_ToolTipText {
             get {
@@ -5834,15 +5834,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The printer and the paper whose result the page shows. The toner spreads on the paper past the edges of the dots and the lines..
-        /// </summary>
-        public static string MainFrame_printerOfPage_ToolTipText {
-            get {
-                return ResourceManager.GetString("MainFrame_printerOfPage_ToolTipText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Print Pu_nch Cards....
         /// </summary>
         public static string MainFrame_printPunchCardsMenu_Text {
@@ -5857,6 +5848,15 @@ namespace AvPurplePen {
         public static string MainFrame_programLanguageMenu_Text {
             get {
                 return ResourceManager.GetString("MainFrame_programLanguageMenu_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What the proof simulates, and how well it is known.
+        /// </summary>
+        public static string MainFrame_proof_ToolTipText {
+            get {
+                return ResourceManager.GetString("MainFrame_proof_ToolTipText", resourceCulture);
             }
         }
         
@@ -9123,6 +9123,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Course data is not printed..
+        /// </summary>
+        public static string PrintAndExport_courseDataIsNotPrinted {
+            get {
+                return ResourceManager.GetString("PrintAndExport_courseDataIsNotPrinted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to File.
         /// </summary>
         public static string PrintAndExport_destination_File {
@@ -9137,6 +9146,42 @@ namespace AvPurplePen {
         public static string PrintAndExport_destination_Printer {
             get {
                 return ResourceManager.GetString("PrintAndExport_destination_Printer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The device changes only the proof..
+        /// </summary>
+        public static string PrintAndExport_deviceChangesOnlyProof {
+            get {
+                return ResourceManager.GetString("PrintAndExport_deviceChangesOnlyProof", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The device follows from the destination..
+        /// </summary>
+        public static string PrintAndExport_deviceFollowsFromDestination {
+            get {
+                return ResourceManager.GetString("PrintAndExport_deviceFollowsFromDestination", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The file does not tell what prints it..
+        /// </summary>
+        public static string PrintAndExport_deviceOfFileIsNotKnown {
+            get {
+                return ResourceManager.GetString("PrintAndExport_deviceOfFileIsNotKnown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NotPurplePen does not know the model of the printer..
+        /// </summary>
+        public static string PrintAndExport_deviceOfPrinterIsNotKnown {
+            get {
+                return ResourceManager.GetString("PrintAndExport_deviceOfPrinterIsNotKnown", resourceCulture);
             }
         }
         
@@ -9519,6 +9564,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to No device is necessary.
+        /// </summary>
+        public static string PrintAndExport_noDevice {
+            get {
+                return ResourceManager.GetString("PrintAndExport_noDevice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to no folder.
         /// </summary>
         public static string PrintAndExport_noFolder {
@@ -9542,6 +9596,15 @@ namespace AvPurplePen {
         public static string PrintAndExport_noPrefix {
             get {
                 return ResourceManager.GetString("PrintAndExport_noPrefix", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NotPurplePen rasterizes for this device..
+        /// </summary>
+        public static string PrintAndExport_notPurplePenRasterizesForDevice {
+            get {
+                return ResourceManager.GetString("PrintAndExport_notPurplePenRasterizesForDevice", resourceCulture);
             }
         }
         
@@ -9582,6 +9645,24 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The end product is seen on a display..
+        /// </summary>
+        public static string PrintAndExport_outputIsSeenOnDisplay {
+            get {
+                return ResourceManager.GetString("PrintAndExport_outputIsSeenOnDisplay", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Plate printing uses none of these devices..
+        /// </summary>
+        public static string PrintAndExport_platePrintingHasNoDevice {
+            get {
+                return ResourceManager.GetString("PrintAndExport_platePrintingHasNoDevice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to quality {0}.
         /// </summary>
         public static string PrintAndExport_quality {
@@ -9609,20 +9690,20 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The sheets have no map..
+        /// </summary>
+        public static string PrintAndExport_sheetsHaveNoMap {
+            get {
+                return ResourceManager.GetString("PrintAndExport_sheetsHaveNoMap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Device:.
         /// </summary>
         public static string PrintAndExport_targetDevice {
             get {
                 return ResourceManager.GetString("PrintAndExport_targetDevice", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to NotPurplePen rasterizes for this device..
-        /// </summary>
-        public static string PrintAndExport_targetDevice_Description {
-            get {
-                return ResourceManager.GetString("PrintAndExport_targetDevice_Description", resourceCulture);
             }
         }
         
@@ -10644,6 +10725,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to As on offset paper (FOGRA51).
+        /// </summary>
+        public static string Recipe_colorsOfOffsetPaper {
+            get {
+                return ResourceManager.GetString("Recipe_colorsOfOffsetPaper", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to CMYK has only the nearest color: {0}.
         /// </summary>
         public static string Recipe_colorsOutsideCmyk {
@@ -10725,7 +10815,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The printer, or the program that prints the file, makes the screen dots of the tones..
+        ///   Looks up a localized string similar to The printer, or the program that prints the file, makes the screen dots of the tones. The proof shows an estimate of them..
         /// </summary>
         public static string Recipe_Device_Description {
             get {
@@ -10887,6 +10977,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to guessed.
+        /// </summary>
+        public static string Recipe_Guessed {
+            get {
+                return ResourceManager.GetString("Recipe_Guessed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Hide Choices.
         /// </summary>
         public static string Recipe_hideChoices {
@@ -10910,6 +11009,15 @@ namespace AvPurplePen {
         public static string Recipe_identifyMapColorsButton {
             get {
                 return ResourceManager.GetString("Recipe_identifyMapColorsButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to inferred.
+        /// </summary>
+        public static string Recipe_Inferred {
+            get {
+                return ResourceManager.GetString("Recipe_Inferred", resourceCulture);
             }
         }
         
@@ -10968,6 +11076,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to known.
+        /// </summary>
+        public static string Recipe_Known {
+            get {
+                return ResourceManager.GetString("Recipe_Known", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0}, {1}.
         /// </summary>
         public static string Recipe_list {
@@ -11000,6 +11117,15 @@ namespace AvPurplePen {
         public static string Recipe_mapExchangesOnOneMap {
             get {
                 return ResourceManager.GetString("Recipe_mapExchangesOnOneMap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to measured.
+        /// </summary>
+        public static string Recipe_Measured {
+            get {
+                return ResourceManager.GetString("Recipe_Measured", resourceCulture);
             }
         }
         
@@ -11085,7 +11211,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The screen dots are made for the device of the destination, and the map shows them..
+        ///   Looks up a localized string similar to The screen dots are made for the device of the destination, and the map shows them too..
         /// </summary>
         public static string Recipe_NotPurplePen_Description {
             get {
@@ -11189,6 +11315,114 @@ namespace AvPurplePen {
         public static string Recipe_printOrExport {
             get {
                 return ResourceManager.GetString("Recipe_printOrExport", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Colors.
+        /// </summary>
+        public static string Recipe_proofColors {
+            get {
+                return ResourceManager.GetString("Recipe_proofColors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to colors {0}.
+        /// </summary>
+        public static string Recipe_proofColorsInSummary {
+            get {
+                return ResourceManager.GetString("Recipe_proofColorsInSummary", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The end product is seen on a display, so the proof is the image itself..
+        /// </summary>
+        public static string Recipe_proofOfDisplay {
+            get {
+                return ResourceManager.GetString("Recipe_proofOfDisplay", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to no screen dots.
+        /// </summary>
+        public static string Recipe_proofOfDisplayInSummary {
+            get {
+                return ResourceManager.GetString("Recipe_proofOfDisplayInSummary", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The lines are printed at full tone. The proof does not show the screens of the areas..
+        /// </summary>
+        public static string Recipe_proofOfPlatePrinting {
+            get {
+                return ResourceManager.GetString("Recipe_proofOfPlatePrinting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to flat tones.
+        /// </summary>
+        public static string Recipe_proofOfPlatePrintingInSummary {
+            get {
+                return ResourceManager.GetString("Recipe_proofOfPlatePrintingInSummary", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sheets without a map..
+        /// </summary>
+        public static string Recipe_proofOfSheets {
+            get {
+                return ResourceManager.GetString("Recipe_proofOfSheets", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to no map.
+        /// </summary>
+        public static string Recipe_proofOfSheetsInSummary {
+            get {
+                return ResourceManager.GetString("Recipe_proofOfSheetsInSummary", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Screen.
+        /// </summary>
+        public static string Recipe_proofScreen {
+            get {
+                return ResourceManager.GetString("Recipe_proofScreen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to screen {0}.
+        /// </summary>
+        public static string Recipe_proofScreenInSummary {
+            get {
+                return ResourceManager.GetString("Recipe_proofScreenInSummary", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Spread.
+        /// </summary>
+        public static string Recipe_proofSpread {
+            get {
+                return ResourceManager.GetString("Recipe_proofSpread", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to spread {0}.
+        /// </summary>
+        public static string Recipe_proofSpreadInSummary {
+            get {
+                return ResourceManager.GetString("Recipe_proofSpreadInSummary", resourceCulture);
             }
         }
         
@@ -11301,6 +11535,33 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to NotPurplePen makes the screen dots.
+        /// </summary>
+        public static string Recipe_screenOfNotPurplePen {
+            get {
+                return ResourceManager.GetString("Recipe_screenOfNotPurplePen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The device's own screens, {0}–{1} lines to an inch.
+        /// </summary>
+        public static string Recipe_screensOfDevice {
+            get {
+                return ResourceManager.GetString("Recipe_screensOfDevice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The usual screens of a laser printer, {0}–{1} lines to an inch.
+        /// </summary>
+        public static string Recipe_screensOfLaserPrinters {
+            get {
+                return ResourceManager.GetString("Recipe_screensOfLaserPrinters", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Selected courses.
         /// </summary>
         public static string Recipe_selectedCourses {
@@ -11360,6 +11621,24 @@ namespace AvPurplePen {
         public static string Recipe_SpotColors_Description {
             get {
                 return ResourceManager.GetString("Recipe_SpotColors_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to About {0} µm at an edge.
+        /// </summary>
+        public static string Recipe_spreadAtEdges {
+            get {
+                return ResourceManager.GetString("Recipe_spreadAtEdges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}–{1} µm at an edge.
+        /// </summary>
+        public static string Recipe_spreadBetween {
+            get {
+                return ResourceManager.GetString("Recipe_spreadBetween", resourceCulture);
             }
         }
         
@@ -13965,7 +14244,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The devices for which NotPurplePen can rasterize. Select the device of a recipe in its step Destination..
+        ///   Looks up a localized string similar to The devices that print the maps. NotPurplePen can rasterize for them. Select the device of a recipe in its step Destination..
         /// </summary>
         public static string TargetDeviceSettings_deviceLabel_Text {
             get {
@@ -14028,7 +14307,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The toner spreads on the paper past the edges of the dots and the lines. The page view shows it. A printer that is not measured has the values of the generic laser printer on plain paper..
+        ///   Looks up a localized string similar to The toner spreads on the paper past the edges of the dots and the lines. The proof shows it. A printer that is not measured has the values of the generic laser printer on plain paper..
         /// </summary>
         public static string TargetDeviceSettings_spreadLabel_Text {
             get {

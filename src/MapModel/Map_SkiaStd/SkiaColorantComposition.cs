@@ -2,6 +2,7 @@ using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 
@@ -21,7 +22,7 @@ namespace PurplePen.MapModel
     // of the product of the complements, 1 − (1 − s)(1 − S). A palette color with the knockout erases the colorants
     // that it has no component for: it moves their shares toward 0. What is drawn beside the palette stack is drawn
     // offscreen, erases the colorants below it with its alpha and is drawn on the canvas; for a receiver of the colorant
-    // separations, it gives the shares of cyan, magenta and yellow as the complements of its red, green and blue
+    // separations, it gives the shares of the process colorants that the receiver separates from its red, green and blue
     // instead, and is not drawn on the canvas. When the composition ends, the shares of the process colorants in each
     // pixel are converted together, as one CMYK color, with the color converter of the target, so that a palette color
     // of the process colorants looks as in the rendering mode PaletteColorOrder, and each spot colorant gives the tint
@@ -59,7 +60,7 @@ namespace PurplePen.MapModel
 
         // Open the colorant composition of a drawing on the canvas of a graphics target, over the clip of the canvas.
         // For a receiver, the visible process colorants get their colorant separations at once, so that what is drawn beside
-        // the palette stack before the first palette color gives them its complements.
+        // the palette stack before the first palette color gives them its shares.
         // target: the graphics target.
         // encoding: the encoding of the target, which writes the content of the groups.
         // settings: the settings of the composition.
@@ -146,7 +147,7 @@ namespace PurplePen.MapModel
 
         // Draw what the drawing draws beside the palette stack, offscreen, and give it to the colorant separations in
         // its place: it erases the colorants below it with its alpha, and is then drawn on the canvas. For a receiver, it
-        // gives cyan, magenta and yellow the complements of its red, green and blue instead.
+        // gives the process colorants the shares of its red, green and blue instead.
         // draw: the drawing, which draws on the graphics target.
         public void DrawBeside(Action draw)
         {
@@ -403,37 +404,39 @@ namespace PurplePen.MapModel
         }
 
         // Give the colorant separations what is drawn beside the palette stack, within a part of the planes: by the
-        // alpha a of the drawing, the share of each colorant moves toward 0, and for a receiver, the shares of cyan,
-        // magenta and yellow move toward the complements of the red, green and blue of the drawing. A
-        // pixel of the drawing has no palette color in the context layer.
+        // alpha a of the drawing, the share of each colorant moves toward 0, and for a receiver, the shares of the process
+        // colorants move toward those that the receiver separates from the red, green and blue of the drawing. A pixel of the
+        // drawing has no palette color in the context layer.
         // capture: the drawing, of the size of the planes, with premultiplied alpha.
         // part: the part of the planes that the drawing covers.
         private void CoverColorants(SKBitmap capture, SKRectI part)
         {
             int width = bounds.Width, captureRowBytes = capture.RowBytes;
-            ColorantSeparation[] covered = separations.ToArray();
-            int[] channelsOfComplements = new int[covered.Length];
-            for (int i = 0; i < covered.Length; ++i) {
-                int index = Colorant.ProcessColorants.IndexOf(covered[i].Colorant);
-                channelsOfComplements[i] = (settings.Receiver != null && index >= 0 && index < 3) ? index : -1;
-            }
+            (byte[] Plane, int Index)[] covered = separations.ConvertAll(separation => (separation.Plane, Colorant.ProcessColorants.IndexOf(separation.Colorant))).ToArray();
+            Func<Vector3, Vector4> separate = settings.Receiver?.RgbSeparation;
 
             ForEachBand(part, (top, bottom) => {
-                ReadOnlySpan<byte> pixels = capture.GetPixelSpan();
+                ReadOnlySpan<uint> pixels = MemoryMarshal.Cast<byte, uint>(capture.GetPixelSpan());
+                uint separated = 0;
+                Vector4 shares = Vector4.Zero;
                 for (int y = top; y < bottom; ++y) {
-                    ReadOnlySpan<byte> row = pixels.Slice(y * captureRowBytes, width * 4);
+                    ReadOnlySpan<uint> row = pixels.Slice(y * captureRowBytes / sizeof(uint), width);
                     for (int x = part.Left; x < part.Right; ++x) {
-                        int alpha = row[x * 4 + 3];
+                        uint pixel = row[x];
+                        int alpha = (int)(pixel >> 24);
                         if (alpha == 0)
                             continue;
                         if (context != null)
                             context[y * width + x] = 0;
 
-                        for (int i = 0; i < covered.Length; ++i) {
-                            int channel = channelsOfComplements[i];
-                            int complement = (channel >= 0) ? alpha - row[x * 4 + channel] : 0;
-                            ref byte share = ref covered[i].Plane[y * width + x];
-                            share = (byte)Math.Min(255, (share * (255 - alpha) + 127) / 255 + complement);
+                        // An image repeats its pixels where the drawing is finer than the image.
+                        if (separate != null && pixel != separated) {
+                            separated = pixel;
+                            shares = separate(new Vector3((byte)pixel, (byte)(pixel >> 8), (byte)(pixel >> 16)) * (255F / alpha)) * (alpha / 255F);
+                        }
+                        foreach ((byte[] plane, int index) in covered) {
+                            ref byte share = ref plane[y * width + x];
+                            share = (byte)Math.Min(255, (share * (255 - alpha) + 127) / 255 + ((index >= 0) ? (int)(shares[index] + 0.5F) : 0));
                         }
                     }
                 }

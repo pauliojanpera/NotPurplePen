@@ -96,7 +96,7 @@ namespace PurplePen
         public CoursePageChoices PageChoices = new CoursePageChoices();     // How the courses go onto the images.
         public BitmapKind ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Png;
         public float Dpi;
-        public DeviceProfile TargetDevice = DeviceProfile.Default;       // The device of a TIFF, which gives its samples to an inch and its colorants.
+        public DeviceProfile TargetDevice = DeviceProfile.Default;       // The device that prints the images. It gives a TIFF its samples to an inch and its colorants.
         public int Quality = 80;                    // Compression quality, for the formats that have one.
         public bool WorldFile;                      // Create a world file?
 

@@ -35,6 +35,15 @@ namespace PurplePen
         public DrawingTarget Target { get; }
         public ScreenedView ScreenedView { get; }
 
+        // The drawing of the proof of a page. It shows the paper on which the target device has printed the page, with the dots that NotPurplePen or the
+        // device has made. A presentation without a target device has no dots, and its proof is the drawing into the target.
+        // target: what the output draws into.
+        // page: the page on the map, as the bits of the target device show it (ScreenedView). It names the target device, also for a presentation without one.
+        public static PresentationDrawing OfProof(MapPresentation presentation, DrawingTarget target, ScreenedView page)
+        {
+            return new PresentationDrawing(presentation, target, presentation.HasTargetDevice ? page with { ShowsPaper = true, Rasterizer = presentation.Rasterizer } : null);
+        }
+
         // The palette colors of a presentation in RGB are drawn as one color each, and those of a print by its colorants. A vector
         // file has the CMYK values as they are, one color each, and its reader composes them by the process colorants.
         public RenderingMode RenderingMode

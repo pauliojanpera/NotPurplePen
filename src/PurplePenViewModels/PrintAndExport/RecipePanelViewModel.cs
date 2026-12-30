@@ -96,7 +96,7 @@ namespace PurplePen.ViewModels
         /// <summary>Shows the dialog in which the user identifies the palette colors of the map.</summary>
         public Func<Task> IdentifyMapColorsAsync { get; init; } = () => Task.CompletedTask;
 
-        /// <summary>Shows the settings window, in which the user edits the devices for which NotPurplePen makes the dots.</summary>
+        /// <summary>Shows the settings window, in which the user edits the devices that print the output.</summary>
         public Func<Task> EditDevicesAsync { get; init; } = () => Task.CompletedTask;
 
         /// <summary>

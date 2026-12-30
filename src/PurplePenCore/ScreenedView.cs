@@ -10,11 +10,15 @@ namespace PurplePen
     // The screened view of a map display (PresentationDrawing.ScreenedView): it shows the bits that a target device gets when it
     // prints a page, or what the device makes of them on its paper, where the colorants spread (SpreadModel). The view draws its
     // area at the resolution of the device on the four-color route (FourColorRoute), so its bits are those that the route gives
-    // to the device. Where a pixel of the view covers several result pixels, it shows the mean of their light, as the eye joins
-    // the dots of a print into a tone. The map view shows the bits of the page as it is on the map, and a preview shows the paper,
-    // with a turned page as it goes out. A screened view does not change after it is made, and two are equal when they show the
-    // same.
-    public sealed class ScreenedView : IEquatable<ScreenedView>
+    // to the device. When the device makes the dots itself, the bits are those of its own dots. Where a pixel of the view covers
+    // several result pixels, it shows the mean of their light, as the eye joins the dots of a print into a tone. The map view shows
+    // the bits of the page as it is on the map, and the proof shows the paper, with a turned page as it goes out. A screened view
+    // does not change after it is made, and two are equal when they show the same.
+    //
+    // TargetDevice: the device.
+    // Page: the page on the map.
+    // ScaleRatio: the ratio of the print scale to the map scale (CourseView.ScaleRatio).
+    public sealed record ScreenedView(DeviceProfile TargetDevice, RectangleF Page, float ScaleRatio)
     {
         // The most result pixels that a pixel of the view covers when the view shows the exact bits: one, with room for the
         // rounding of the area. Beyond it, they cannot be told apart, and the input of the reduction follows the resolution of
@@ -25,26 +29,23 @@ namespace PurplePen
         // map that fills only a part of the view is drawn finer.
         private const int CoarseSubsamplesOfPixel = 16;
 
-        // Make a screened view.
-        // targetDevice: the device.
-        // page: the page on the map.
-        // scaleRatio: the ratio of the print scale to the map scale (CourseView.ScaleRatio).
-        // isTurned: whether the device gets the page turned a quarter turn clockwise.
-        // showsPaper: whether the view shows the paper, and not the bits.
-        public ScreenedView(DeviceProfile targetDevice, RectangleF page, float scaleRatio, bool isTurned = false, bool showsPaper = false)
-        {
-            TargetDevice = targetDevice;
-            Page = page;
-            ScaleRatio = scaleRatio;
-            IsTurned = isTurned;
-            ShowsPaper = showsPaper;
-        }
+        // Does the device get the page turned a quarter turn clockwise?
+        public bool IsTurned { get; init; }
 
-        public DeviceProfile TargetDevice { get; }
-        public RectangleF Page { get; }
-        public float ScaleRatio { get; }
-        public bool IsTurned { get; }
-        public bool ShowsPaper { get; }
+        // Does the view show the paper, and not the bits?
+        public bool ShowsPaper { get; init; }
+
+        // Who makes the dots: NotPurplePen for the device, or the device itself with its own screens (DeviceProfile.OwnScreens).
+        public PresentationRasterizer Rasterizer { get; init; } = PresentationRasterizer.NotPurplePen;
+
+        // The pixels to an inch of the image that the device prints, or null for a page whose edges the device draws itself.
+        public float? ImageResolution { get; init; }
+
+        // The device with the samples of the dots.
+        private DeviceProfile DeviceOfDots
+        {
+            get { return (Rasterizer == PresentationRasterizer.Device) ? TargetDevice.OwnRasterizer : TargetDevice; }
+        }
 
         // Draw an area of the map onto a graphics target.
         // mapDisplay: the map display.
@@ -56,7 +57,7 @@ namespace PurplePen
         public void Draw(MapDisplay mapDisplay, IGraphicsTarget target, RectangleF area, float pixelSize, IColorConverter colorConverter, Action throwOnCancel)
         {
             using (DrawingTurn turn = new DrawingTurn(GetOrder(area, mapDisplay.Bounds, pixelSize), throwOnCancel)) {
-                FourColorRoute route = new FourColorRoute(mapDisplay, TargetDevice, Page, ScaleRatio, IsTurned);
+                FourColorRoute route = new FourColorRoute(mapDisplay, DeviceOfDots, Page, ScaleRatio, IsTurned, ImageResolution);
                 Matrix pixelsToMap = route.MapToPixels;
                 RectangleF areaInPixels = Geometry.TransformRectangle(pixelsToMap, area);
                 pixelsToMap.Invert();
@@ -91,7 +92,7 @@ namespace PurplePen
         // turn: the turn of the drawing, which gives way after each band.
         private IGraphicsBitmap DrawBitmap(MapDisplay mapDisplay, FourColorRoute route, RectangleF areaInPixels, Size size, IColorConverter colorConverter, DrawingTurn turn, Action throwOnCancel)
         {
-            LightOfPixels light = ShowsPaper ? new LightOfPaper(size, areaInPixels, colorConverter, TargetDevice) : new LightOfBits(size, areaInPixels, colorConverter);
+            LightOfPixels light = ShowsPaper ? new LightOfPaper(size, areaInPixels, colorConverter, DeviceOfDots) : new LightOfBits(size, areaInPixels, colorConverter);
             Action<Rectangle, byte[][][]> receiveBand = (band, bits) => {
                 light.Add(band, bits);
                 turn.GiveWay();
@@ -100,7 +101,7 @@ namespace PurplePen
             // Outside the map and the course, the page is blank. The paper has what the device gets, which is the page alone.
             RectangleF drawn = Geometry.TransformRectangle(route.MapToPixels, RectangleF.Inflate(mapDisplay.Bounds, 5, 5));
             if (ShowsPaper)
-                drawn.Intersect(new RectangleF(new PointF(), FourColorRoute.GetPageSize(TargetDevice, Page, ScaleRatio, IsTurned)));
+                drawn.Intersect(new RectangleF(new PointF(), FourColorRoute.GetPageSize(DeviceOfDots, Page, ScaleRatio, IsTurned)));
             RectangleF shown = RectangleF.Intersect(drawn, areaInPixels);
             if (!shown.IsEmpty) {
                 Rectangle pixels = FindPixels(RectangleF.Intersect(drawn, RectangleF.Inflate(areaInPixels, light.Reach.Width, light.Reach.Height))), shownPixels = FindPixels(shown);
@@ -118,22 +119,6 @@ namespace PurplePen
         private static Rectangle FindPixels(RectangleF area)
         {
             return Rectangle.FromLTRB((int)Math.Floor(area.Left), (int)Math.Floor(area.Top), (int)Math.Ceiling(area.Right), (int)Math.Ceiling(area.Bottom));
-        }
-
-        public bool Equals(ScreenedView other)
-        {
-            return other != null && TargetDevice.Equals(other.TargetDevice) && Page == other.Page && ScaleRatio == other.ScaleRatio && IsTurned == other.IsTurned
-                && ShowsPaper == other.ShowsPaper;
-        }
-
-        public override bool Equals(object obj)
-        {
-            return Equals(obj as ScreenedView);
-        }
-
-        public override int GetHashCode()
-        {
-            return HashCode.Combine(TargetDevice, Page, ScaleRatio, IsTurned, ShowsPaper);
         }
     }
 }

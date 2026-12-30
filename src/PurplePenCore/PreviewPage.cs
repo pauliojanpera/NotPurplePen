@@ -29,6 +29,11 @@ namespace PurplePen
         // The course that the page shows, with its variation and its part, or null for a page of the control descriptions or of the punch cards.
         public CourseDesignator CourseDesignator { get; }
 
+        // Where the map is on the page, or null for a page without a map.
+        public virtual PlaceOfMap PlaceOfMap {
+            get { return null; }
+        }
+
         // Draw an area of the page onto a graphics target, whose coordinates are those of the page. The paper is not drawn, so the caller
         // makes the area white first.
         // target: the graphics target.

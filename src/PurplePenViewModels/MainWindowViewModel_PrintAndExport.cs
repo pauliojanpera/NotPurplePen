@@ -45,7 +45,7 @@ namespace PurplePen.ViewModels
         }
 
         // Make the recipe of a command, on the route that the user used last among those of the command that can have the look of the map view. Its
-        // dots are for the device whose dots the map view shows.
+        // device is that of the recipe whose look the map view shows.
         // start: the content and the format.
         private Recipe CreateRecipe(PrintAndExportStart start)
         {

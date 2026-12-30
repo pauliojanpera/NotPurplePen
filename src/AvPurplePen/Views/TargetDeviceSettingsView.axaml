@@ -1,7 +1,7 @@
 <!--
     TargetDeviceSettingsView.axaml
 
-    The section Target Device of the settings window: the devices for which NotPurplePen can make the dots, with buttons that
+    The section Target Device of the settings window: the devices that print the maps, with buttons that
     add and remove a device, and the name, the resolution and the spread of the device that shows. The DataContext is a
     TargetDeviceSettingsViewModel.
 -->

@@ -261,6 +261,7 @@ namespace PurplePen.ViewModels
             }
 
             UpdatePage();
+            RememberFirstViewOfPage();
 
             if (checkForUpdatedMapFile && controller != null) {
                 checkForUpdatedMapFile = false;

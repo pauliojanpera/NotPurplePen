@@ -57,6 +57,10 @@ public partial class MapViewer : UserControl
     public static readonly StyledProperty<ScrollBarVisibility> VerticalScrollBarVisibilityProperty =
         PanAndZoom.VerticalScrollBarVisibilityProperty.AddOwner<MapViewer>();
 
+    // The point of the map in the middle of the view.
+    public static readonly DirectProperty<MapViewer, PointF> CenterProperty =
+        AvaloniaProperty.RegisterDirect<MapViewer, PointF>(nameof(Center), o => o.Center);
+
     // Controls what the mouse wheel does in the inner PanAndZoom. Forwarded to that control.
     public static readonly StyledProperty<WheelAction> MouseWheelActionProperty =
         PanAndZoom.MouseWheelActionProperty.AddOwner<MapViewer>();
@@ -192,6 +196,15 @@ public partial class MapViewer : UserControl
         private set {
             SetAndRaise(PixelSizeProperty, ref _pixelSize, value);
         }
+    }
+
+    PointF _center;  // Backing field for Center property. Only change via property setting to ensure change notifications.
+
+    // The point of the map in the middle of the view, in world coordinates. Read-only from outside; updated internally in response to the
+    // inner PanAndZoom's ViewportChanged event.
+    public PointF Center {
+        get => _center;
+        private set => SetAndRaise(CenterProperty, ref _center, value);
     }
 
     // Expose the inner PanAndZoom control's ZoomFactor as a property of MapViewer, so it can be data-bound.
@@ -349,7 +362,15 @@ public partial class MapViewer : UserControl
     // and the ConstrainedScrolling setting.
     private void ViewportController_ShowAreaRequested(MapAreaShowMode mode, RectangleF area)
     {
-        Rect worldRect = new Rect(area.Left, area.Top, area.Width, area.Height);
+        ShowArea(panAndZoom, mode, new Rect(area.Left, area.Top, area.Width, area.Height));
+    }
+
+    // Shows an area in a pan and zoom control, as a ViewportController requests it.
+    //   panAndZoom: the control.
+    //   mode: how it adjusts its view.
+    //   worldRect: the area, in world coordinates.
+    internal static void ShowArea(PanAndZoom panAndZoom, MapAreaShowMode mode, Rect worldRect)
+    {
         switch (mode) {
         case MapAreaShowMode.FitRectangle:
             panAndZoom.FitRectangle(worldRect);
@@ -448,8 +469,9 @@ public partial class MapViewer : UserControl
 
     private void panAndZoom_ViewportChanged(object? sender, ViewportChangedEventArgs e)
     {
-        // The viewport has changed (settled). Update the PixelSize property to reflect the new pixel size.
+        // The viewport has changed (settled). Update the PixelSize property to reflect the new pixel size, and the center.
         PixelSize = (float)e.PixelSize;
+        Center = new PointF((float)e.CenterPoint.X, (float)e.CenterPoint.Y);
     }
 
     #region Fancy mouse event conversion
