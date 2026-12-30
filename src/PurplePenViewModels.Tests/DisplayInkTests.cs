@@ -66,9 +66,9 @@ namespace PurplePenViewModels.Tests
             Color onPaper = PaperColorConverter.Instance.ToColor(StripedMap.CmykValueOfInks);
             string? cmyk = isPaper ? OutputColors.FormatCmyk(StripedMap.CmykValueOfInks) : null;
             SKColor[] shown = isPaper ? Enumerable.Repeat(new SKColor(onPaper.R, onPaper.G, onPaper.B), inksOfDisplay.Length).ToArray() : inksOfDisplay;
-            Assert.That(StripedMap.ReadInksOfSvg(XElement.Load((await openEvent.RunAsync(openEvent.CreateRequest("svg-file", presentation))).Single()), MapFile), Is.EqualTo(shown.Select(color => (color, cmyk))), "the SVG");
+            Assert.That(StripedMap.ReadInksOfSvg(XElement.Load((await openEvent.RunAsync(openEvent.CreateRequest(PrintFormat.Svg, presentation))).Single()), MapFile), Is.EqualTo(shown.Select(color => (color, cmyk))), "the SVG");
 
-            PrintAndExportRequest pdfRequest = openEvent.CreateRequest("pdf-file", presentation);
+            PrintAndExportRequest pdfRequest = openEvent.CreateRequest(PrintFormat.Pdf, presentation);
             string pdf = (await openEvent.RunAsync(pdfRequest)).Single();
             if (isPaper)
                 Assert.That(OutputColors.ReadCmykOfPdf(pdf).First(), Is.EqualTo(cmyk), "the PDF, whose first paints are those of the map");

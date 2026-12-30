@@ -25,16 +25,12 @@ namespace PurplePen.ViewModels
         /// <param name="describedValues">The values that have a description.</param>
         internal RecipeOptionsStepViewModel(RecipePanelViewModel panel, RecipeStep step, Array values, params object[] describedValues) : base(panel, step)
         {
-            Options = values.Cast<object>().Select(value => new PrintAndExportOption(
-                RecipeNames.Of(value), describedValues.Contains(value) ? RecipeNames.Of(value + "_Description") : null, () => !IsUntouched && Equals(Recipe.GetValue(Step), value),
-                () => Choose(Recipe.WithValue(Step, value)), () => Panel.DescribeObstacle(Step, value))).ToArray();
+            Options = PrintAndExportOption.List(values.Cast<object>().Select(value =>
+                Panel.CreateOption(Step, value, RecipeNames.Of(value), () => describedValues.Contains(value) ? RecipeNames.Of(value + "_Description") : null)));
         }
 
         /// <summary>The values.</summary>
         public IReadOnlyList<PrintAndExportOption> Options { get; }
-
-        /// <summary>The name of the group of the options, which exclude each other.</summary>
-        public string GroupName => "RecipeStep" + Step;
 
         /// <summary>What the user should know of the selected value, or null.</summary>
         public virtual TextReference? Remark => null;
@@ -106,7 +102,7 @@ namespace PurplePen.ViewModels
         internal RecipeMapColorsStepViewModel(RecipePanelViewModel panel) : base(panel, RecipeStep.MapColors, Enum.GetValues<PresentationMapColors>())
         {
             ShadeTables = ShadeTable.All.Select(shadeTable => new PrintAndExportOption(
-                RecipeNames.OfShadeTable(shadeTable.Id), null, () => Recipe.Look.ShadeTableId == shadeTable.Id,
+                "RecipeShadeTable", RecipeNames.OfShadeTable(shadeTable.Id), () => Recipe.Look.ShadeTableId == shadeTable.Id,
                 () => Choose(Recipe with { Look = Recipe.Look with { ShadeTableId = shadeTable.Id } }))).ToArray();
         }
 

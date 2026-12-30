@@ -763,24 +763,6 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The destination does not take this content..
-        /// </summary>
-        public static string DestinationDoesNotTakeContent {
-            get {
-                return ResourceManager.GetString("DestinationDoesNotTakeContent", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to A display has only RGB..
-        /// </summary>
-        public static string DisplayHasOnlyRgb {
-            get {
-                return ResourceManager.GetString("DisplayHasOnlyRgb", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to The code &quot;{0}&quot; is used more than once..
         /// </summary>
         public static string DuplicateCode {
@@ -959,6 +941,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The format cannot have this look of the map..
+        /// </summary>
+        public static string FormatCannotHaveTheLook {
+            get {
+                return ResourceManager.GetString("FormatCannotHaveTheLook", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Generic Laser Printer.
         /// </summary>
         public static string GenericLaserPrinter {
@@ -1045,15 +1036,6 @@ namespace PurplePen {
         public static string ImagesMayAppearBadlyLayeredInOcad10Below {
             get {
                 return ResourceManager.GetString("ImagesMayAppearBadlyLayeredInOcad10Below", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to IOF colors have no spot colors..
-        /// </summary>
-        public static string IofColorsHaveNoSpotColors {
-            get {
-                return ResourceManager.GetString("IofColorsHaveNoSpotColors", resourceCulture);
             }
         }
         
@@ -1312,15 +1294,6 @@ namespace PurplePen {
         public static string NoSymbol {
             get {
                 return ResourceManager.GetString("NoSymbol", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to NotPurplePen makes the dots of CMYK only..
-        /// </summary>
-        public static string NotPurplePenRasterizesOnlyCmyk {
-            get {
-                return ResourceManager.GetString("NotPurplePenRasterizesOnlyCmyk", resourceCulture);
             }
         }
         
@@ -1595,33 +1568,6 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Does not take the dots of NotPurplePen..
-        /// </summary>
-        public static string RouteTakesNoReducedPresentation {
-            get {
-                return ResourceManager.GetString("RouteTakesNoReducedPresentation", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Does not take spot colors yet..
-        /// </summary>
-        public static string RouteTakesNoSpotColors {
-            get {
-                return ResourceManager.GetString("RouteTakesNoSpotColors", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Takes only the dots of NotPurplePen..
-        /// </summary>
-        public static string RouteTakesOnlyReducedPresentation {
-            get {
-                return ResourceManager.GetString("RouteTakesOnlyReducedPresentation", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Do you want to save the changes you made to &apos;{0}&apos;?.
         /// </summary>
         public static string SaveChanges {
@@ -1775,7 +1721,7 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to A TIFF for the print queue holds at most {2} × {3} samples, and this page needs {0} × {1}. Make the print area smaller..
+        ///   Looks up a localized string similar to A TIFF for the print queue holds at most {2} × {3} samples, and this image needs {0} × {1}. Make the print area smaller..
         /// </summary>
         public static string TiffTooLarge {
             get {
@@ -1784,7 +1730,7 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to A TIFF for the print queue holds at most {2} × {3} samples, and this page needs {0} × {1}. Turn it to portrait, or make the print area smaller..
+        ///   Looks up a localized string similar to A TIFF for the print queue holds at most {2} × {3} samples, and this image needs {0} × {1}. Turn it to portrait, or make the print area smaller..
         /// </summary>
         public static string TiffTooLargeUnlessTurned {
             get {

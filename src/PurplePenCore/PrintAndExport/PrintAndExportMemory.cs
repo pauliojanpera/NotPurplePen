@@ -8,23 +8,26 @@ namespace PurplePen
     // of each route. The courses belong to an event, so the memory does not have them.
     public sealed class PrintAndExportMemory
     {
-        // The last use of a route for a content. It names its destination and its route by their identifiers, as a request does.
+        // The last use of a route: of a content, a destination and a format, as in a request.
         public sealed class LastUse
         {
             public PrintContent Content { get; set; }
             public string Destination { get; set; }
-            public string Route { get; set; }
+            public PrintFormat Format { get; set; }
             public RouteSettings Settings { get; set; }
 
             internal bool IsOf(PrintRoute route)
             {
-                return route.IsNamed(Content, Destination, Route);
+                return route.IsOf(Content, Destination, Format);
             }
         }
 
+        // The formats of images that have their settings together. What the user selects for one of them, for example the resolution, is for all.
+        private static readonly PrintFormat[] formatsOfImages = { PrintFormat.Png, PrintFormat.Jpeg, PrintFormat.Gif };
+
         public ContentSettings ContentSettings { get; set; } = new ContentSettings();
 
-        // The last use of each route for each content, the latest first.
+        // The last use of each route, the latest first.
         public List<LastUse> Uses { get; set; } = new List<LastUse>();
 
         // Read the memory from user settings. Settings without a memory, or with one that cannot be read, give an empty one.
@@ -57,8 +60,8 @@ namespace PurplePen
             RouteSettings settings = request.RouteSettings.Clone();
             settings.Copies = null;
             settings.FileName = null;
-            Uses.RemoveAll(use => use.Content == request.Content && use.Destination == request.Destination && use.Route == request.Route);
-            Uses.Insert(0, new LastUse { Content = request.Content, Destination = request.Destination, Route = request.Route, Settings = settings });
+            Uses.RemoveAll(use => use.Content == request.Content && use.Destination == request.Destination && use.Format == request.Format);
+            Uses.Insert(0, new LastUse { Content = request.Content, Destination = request.Destination, Format = request.Format, Settings = settings });
         }
 
         // The route that was used last among some routes, or null when none of them was used.
@@ -68,11 +71,18 @@ namespace PurplePen
             return Uses.Select(use => routes.FirstOrDefault(use.IsOf)).FirstOrDefault(route => route != null);
         }
 
-        // The settings of the last use of a route, or null when it was not used.
+        // The settings of the last use of a route, or null when it was not used. The images have those of the last use of any of their formats,
+        // and from their own last use what that format does not take, as the quality of JPEG.
         // route: the route.
         public RouteSettings FindSettings(PrintRoute route)
         {
-            return Uses.FirstOrDefault(use => use.IsOf(route))?.Settings;
+            RouteSettings FindLast(params PrintFormat[] formats) => Uses.FirstOrDefault(use => formats.Contains(use.Format) && route.IsOf(use.Content, use.Destination, route.Format))?.Settings;
+
+            RouteSettings ofRoute = FindLast(route.Format);
+            if (!formatsOfImages.Contains(route.Format))
+                return ofRoute;
+            RouteSettings ofImages = FindLast(formatsOfImages);
+            return ofRoute?.TakeUnchangedFrom(ofRoute, ofImages) ?? ofImages;
         }
     }
 }

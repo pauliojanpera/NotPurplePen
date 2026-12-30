@@ -21,7 +21,7 @@ namespace PurplePenViewModels.Tests
 {
     /// <summary>
     /// Draws the pages of previews, as a view shows them. Course 1 has a tall page and Course 2 a wide one, Exchg has a map exchange, and the
-    /// relay has variations. ScreenedViewTests compares the bits of the page of a depth-reduced TIFF with those of the TIFF.
+    /// relay has variations. ScreenedViewTests compares the bits of the page of a TIFF with those of the TIFF.
     /// </summary>
     [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
     public class RequestPreviewTests
@@ -48,7 +48,7 @@ namespace PurplePenViewModels.Tests
         private static IEnumerable<TestCaseData> SelectRoutes(bool hasPreview) =>
             from template in RouteTemplate.All
             where template.HasPreview == hasPreview
-            select new TestCaseData(template.Content, template.Id, template.DestinationKind).SetArgDisplayNames(template.Content.ToString(), template.Id, template.DestinationKind.ToString());
+            select new TestCaseData(template.Content, template.Format).SetArgDisplayNames(template.Content.ToString(), template.Format.ToString());
 
         private static IEnumerable<TestCaseData> RoutesWithPages => SelectRoutes(hasPreview: true);
         private static IEnumerable<TestCaseData> RoutesWithoutPages => SelectRoutes(hasPreview: false);
@@ -58,14 +58,13 @@ namespace PurplePenViewModels.Tests
         /// order of the courses.
         /// </summary>
         /// <param name="content">The content.</param>
-        /// <param name="route">The identifier of the route.</param>
-        /// <param name="destination">The kind of the destination.</param>
+        /// <param name="format">The format.</param>
         [TestCaseSource(nameof(RoutesWithPages))]
-        public void PagesOfTheRouteNameTheirCourses(PrintContent content, string route, PrintDestinationKind destination)
+        public void PagesOfTheRouteNameTheirCourses(PrintContent content, PrintFormat format)
         {
             EventDB eventDB = openEvent.Controller.GetEventDB();
             Id<Course>[] courses = { openEvent.FindCourse("Course 1"), openEvent.FindCourse("Exchg"), FindRelay() };
-            PrintAndExportRequest request = CreateRequest(route, content: content);
+            PrintAndExportRequest request = CreateRequest(format, content: content);
             request.Courses = CourseSelection.Of(eventDB, courses);
 
             using RequestPreview preview = CreatePreview(request);
@@ -76,7 +75,7 @@ namespace PurplePenViewModels.Tests
             }
 
             CourseDesignator?[] shown = preview.Pages.Select(page => page.CourseDesignator).ToArray();
-            if (content != PrintContent.Courses) {
+            if (content != PrintContent.CourseMaps) {
                 Assert.That(shown, Is.Not.Empty.And.All.Null);
                 return;
             }
@@ -87,12 +86,11 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>A route that writes the data of the courses has no preview, and tells it.</summary>
         /// <param name="content">The content.</param>
-        /// <param name="route">The identifier of the route.</param>
-        /// <param name="destination">The kind of the destination.</param>
+        /// <param name="format">The format.</param>
         [TestCaseSource(nameof(RoutesWithoutPages))]
-        public void RouteOfDataHasNoPreview(PrintContent content, string route, PrintDestinationKind destination)
+        public void RouteOfDataHasNoPreview(PrintContent content, PrintFormat format)
         {
-            using RequestPreview preview = openEvent.CreateRunner().CreatePreview(CreateRequest(route, content: content));
+            using RequestPreview preview = openEvent.CreateRunner().CreatePreview(CreateRequest(format, content: content));
             Assert.That(preview.Error, Is.InstanceOf<NotSupportedException>());
             Assert.That(preview.Pages, Is.Empty);
         }
@@ -110,7 +108,7 @@ namespace PurplePenViewModels.Tests
         [TestCase("Course 2", true, true)]
         public async Task PageOfAnImageHasItsPixels(string course, bool turnsWidePage, bool isOnDisplay)
         {
-            PrintAndExportRequest request = CreateRequest("image-file", new RouteSettings { ImageResolution = Dpi, TurnsWidePage = turnsWidePage }, course);
+            PrintAndExportRequest request = CreateRequest(PrintFormat.Png, new RouteSettings { ImageResolution = Dpi, TurnsWidePage = turnsWidePage }, course);
             if (isOnDisplay)
                 request.Presentation = MapPresentation.Display;
             using SKBitmap file = SKBitmap.Decode((await openEvent.RunAsync(request)).Single());
@@ -145,7 +143,7 @@ namespace PurplePenViewModels.Tests
             RouteSettings settings = new RouteSettings { FileDivision = division, CropsLargePrintArea = cropsLargePrintArea, TurnsWidePage = turnsWidePage };
             Id<Course>[] courses = { openEvent.FindCourse("Course 2"), openEvent.FindCourse("Exchg") };
             SetSmallPage(openEvent, courses[0]);
-            PrintAndExportRequest request = CreateRequest("svg-file", settings), ofPdf = CreateRequest("pdf-file", settings);
+            PrintAndExportRequest request = CreateRequest(PrintFormat.Svg, settings), ofPdf = CreateRequest(PrintFormat.Pdf, settings);
             request.Courses = ofPdf.Courses = CourseSelection.Of(openEvent.Controller.GetEventDB(), courses);
 
             openEvent.DeleteWrittenFiles();
@@ -168,12 +166,12 @@ namespace PurplePenViewModels.Tests
         /// A view that shows a part of a page draws that part as the whole page has it, on each route of the courses. A view can show more than
         /// the page, and it can end the drawing.
         /// </summary>
-        /// <param name="route">The identifier of the route.</param>
+        /// <param name="format">The format of the route.</param>
         [Test]
-        public void ViewShowsAPartOfThePage([Values("system-raster", "pdf-file", "svg-file", "image-file", "separated-tiff-file")] string route)
+        public void ViewShowsAPartOfThePage([Values(PrintFormat.Raster, PrintFormat.Pdf, PrintFormat.Svg, PrintFormat.Png, PrintFormat.SeparatedTiff)] PrintFormat format)
         {
             const float viewDpi = 60;       // An image has finer pixels.
-            using RequestPreview preview = CreatePreview(CreateRequest(route));
+            using RequestPreview preview = CreatePreview(CreateRequest(format));
             PreviewPage page = preview.Pages.Single();
             using SKBitmap whole = DrawPage(page, preview.ColorConverter, viewDpi);
             SKPointI corner = new SKPointI(-20, -30), size = new SKPointI(whole.Width / 2, whole.Height / 2);
@@ -193,7 +191,7 @@ namespace PurplePenViewModels.Tests
         public void PreviewTellsWhyTheRequestCannotBeDrawn()
         {
             PrintAndExportRunner runner = openEvent.CreateRunner();
-            PrintAndExportRequest request = CreateRequest("pdf-file", new RouteSettings { Folder = OutputFolder.Other, OtherFolder = "there is no such folder" });
+            PrintAndExportRequest request = CreateRequest(PrintFormat.Pdf, new RouteSettings { Folder = OutputFolder.Other, OtherFolder = "there is no such folder" });
             Assert.That(runner.Check(request).Single().IsObstacle, Is.True);
             CreatePreview(request).Dispose();
 
@@ -212,9 +210,9 @@ namespace PurplePenViewModels.Tests
         }
 
         // Creates a request, whose presentation the route can draw.
-        private PrintAndExportRequest CreateRequest(string route, RouteSettings? settings = null, string course = "Course 1", PrintContent content = PrintContent.Courses)
+        private PrintAndExportRequest CreateRequest(PrintFormat format, RouteSettings? settings = null, string course = "Course 1", PrintContent content = PrintContent.CourseMaps)
         {
-            return openEvent.CreateRequest(route, (route == "separated-tiff-file") ? MapPresentation.ScreenedLaserPrinting : MapPresentation.ProcessTones, settings, course, content);
+            return openEvent.CreateRequest(format, (format == PrintFormat.SeparatedTiff) ? MapPresentation.ScreenedLaserPrinting : MapPresentation.ProcessTones, settings, course, content);
         }
 
         private RequestPreview CreatePreview(PrintAndExportRequest request)

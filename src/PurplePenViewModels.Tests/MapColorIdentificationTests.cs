@@ -272,8 +272,8 @@ namespace PurplePenViewModels.Tests
             Assert.That(Controller.GetMapColorsToIdentify().Select(color => color.Key.Name), Is.EqualTo(new[] { "Line", "Water", "Shallow water" }));
 
             SKColor[] view = DrawView();
-            byte[] image = File.ReadAllBytes(await ExportAsync("image-file")), tiff = File.ReadAllBytes(await ExportAsync("separated-tiff-file", MapPresentation.ScreenedLaserPrinting));
-            string pdf = PdfFileContent.ReadDrawing(await ExportAsync("pdf-file")), svg = File.ReadAllText(await ExportAsync("svg-file"));
+            byte[] image = File.ReadAllBytes(await ExportAsync(PrintFormat.Png)), tiff = File.ReadAllBytes(await ExportAsync(PrintFormat.SeparatedTiff, MapPresentation.ScreenedLaserPrinting));
+            string pdf = PdfFileContent.ReadDrawing(await ExportAsync(PrintFormat.Pdf)), svg = File.ReadAllText(await ExportAsync(PrintFormat.Svg));
             string[] ownColors = { "Black: Black 1", "Lower purple: Purple 1", "Purple: Purple 1", "White: " + string.Join(" + ", Colorant.IofBaseColors.Select(baseColor => baseColor.Name + " 0")) };
             Assert.That(ReadIofInks(svg), Is.EquivalentTo(ownColors));
 
@@ -282,11 +282,11 @@ namespace PurplePenViewModels.Tests
                 { new PaletteColorKey("Shallow water", 5), new MapColorAnswer(IofColor.FromName("Yellow 50% + Blue 30%")) },
             }));
             Assert.That(DrawView(), Is.EqualTo(view));
-            Assert.That(File.ReadAllBytes(await ExportAsync("image-file")), Is.EqualTo(image));
-            Assert.That(File.ReadAllBytes(await ExportAsync("separated-tiff-file", MapPresentation.ScreenedLaserPrinting)), Is.EqualTo(tiff));
-            string identifiedPdf = await ExportAsync("pdf-file");
+            Assert.That(File.ReadAllBytes(await ExportAsync(PrintFormat.Png)), Is.EqualTo(image));
+            Assert.That(File.ReadAllBytes(await ExportAsync(PrintFormat.SeparatedTiff, MapPresentation.ScreenedLaserPrinting)), Is.EqualTo(tiff));
+            string identifiedPdf = await ExportAsync(PrintFormat.Pdf);
             Assert.That(PdfFileContent.ReadDrawing(identifiedPdf), Is.EqualTo(pdf));
-            string identified = File.ReadAllText(await ExportAsync("svg-file"));
+            string identified = File.ReadAllText(await ExportAsync(PrintFormat.Svg));
             Assert.That(RemoveMetadata(identified), Is.EqualTo(RemoveMetadata(svg)));
             Assert.That(ReadIofInks(identified), Is.EquivalentTo(ownColors.Concat(new[] { "Water: Blue 1", "Shallow water: Yellow 0.5 + Blue 0.3" })));
             Assert.That(ReadIofInks(PdfFileContent.ReadMapDocument(identifiedPdf)), Is.EquivalentTo(ReadIofInks(identified)));
@@ -307,12 +307,12 @@ namespace PurplePenViewModels.Tests
             return bitmap.Pixels;
         }
 
-        // Exports the course Course 1 into a folder of the route, and returns the path of the file.
-        // route: the identifier of the route.
+        // Exports the course Course 1 into a folder of the format, and returns the path of the file.
+        // format: the format.
         // presentation: the presentation, or null for ProcessTones.
-        private async Task<string> ExportAsync(string route, MapPresentation? presentation = null)
+        private async Task<string> ExportAsync(PrintFormat format, MapPresentation? presentation = null)
         {
-            return (await openEvent.RunAsync(openEvent.CreateRequest(route, presentation ?? MapPresentation.ProcessTones, new RouteSettings { Subfolder = route }))).Single();
+            return (await openEvent.RunAsync(openEvent.CreateRequest(format, presentation ?? MapPresentation.ProcessTones, new RouteSettings { Subfolder = format.ToString() }))).Single();
         }
 
         private static string RemoveMetadata(string svg)

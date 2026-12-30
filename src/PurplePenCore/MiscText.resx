@@ -686,10 +686,10 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
     <value>Patch</value>
   </data>
   <data name="TiffTooLarge" xml:space="preserve">
-    <value>A TIFF for the print queue holds at most {2} × {3} samples, and this page needs {0} × {1}. Make the print area smaller.</value>
+    <value>A TIFF for the print queue holds at most {2} × {3} samples, and this image needs {0} × {1}. Make the print area smaller.</value>
   </data>
   <data name="TiffTooLargeUnlessTurned" xml:space="preserve">
-    <value>A TIFF for the print queue holds at most {2} × {3} samples, and this page needs {0} × {1}. Turn it to portrait, or make the print area smaller.</value>
+    <value>A TIFF for the print queue holds at most {2} × {3} samples, and this image needs {0} × {1}. Turn it to portrait, or make the print area smaller.</value>
   </data>
   <data name="ThresholdArrayImageCannotBeRead" xml:space="preserve">
     <value>The image '{0}' cannot be read. {1}</value>
@@ -724,32 +724,14 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
   <data name="TiffHasOtherResolution" xml:space="preserve">
     <value>The print queue takes a TIFF of {3} × {4} samples to an inch, and the target device {0} has {1} × {2}.</value>
   </data>
-  <data name="RouteTakesNoReducedPresentation" xml:space="preserve">
-    <value>Does not take the dots of NotPurplePen.</value>
-  </data>
-  <data name="RouteTakesOnlyReducedPresentation" xml:space="preserve">
-    <value>Takes only the dots of NotPurplePen.</value>
-  </data>
-  <data name="RouteTakesNoSpotColors" xml:space="preserve">
-    <value>Does not take spot colors yet.</value>
+  <data name="FormatCannotHaveTheLook" xml:space="preserve">
+    <value>The format cannot have this look of the map.</value>
   </data>
   <data name="MapColorsAreNotIdentified" xml:space="preserve">
     <value>Map colors that are not identified: {0}. The IOF colors need an answer for each one.</value>
   </data>
-  <data name="DisplayHasOnlyRgb" xml:space="preserve">
-    <value>A display has only RGB.</value>
-  </data>
-  <data name="IofColorsHaveNoSpotColors" xml:space="preserve">
-    <value>IOF colors have no spot colors.</value>
-  </data>
-  <data name="NotPurplePenRasterizesOnlyCmyk" xml:space="preserve">
-    <value>NotPurplePen makes the dots of CMYK only.</value>
-  </data>
   <data name="TargetDeviceIsMissing" xml:space="preserve">
     <value>There is no target device {0}.</value>
-  </data>
-  <data name="DestinationDoesNotTakeContent" xml:space="preserve">
-    <value>The destination does not take this content.</value>
   </data>
   <data name="DefaultViewName" xml:space="preserve">
     <value>Default View</value>

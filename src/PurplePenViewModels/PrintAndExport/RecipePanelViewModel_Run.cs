@@ -235,13 +235,15 @@ namespace PurplePen.ViewModels
         /// Asks the choices of a command of the menu before one run. After the run, or when the user hides the panel, what is selected now is
         /// selected again.
         /// </summary>
-        /// <param name="recipe">The recipe of the command, with its content, its destination and its look, and with the steps that it asks.</param>
+        /// <param name="recipe">The recipe of the command, with its content, its look, its destination and its format, and with the steps that it asks.</param>
         internal void AskForOneRun(Recipe recipe)
         {
             IsShown = false;
             recipe = recipe with { IsForOneRun = true };
             selection.SelectForOneRun(getEventChoices()?.Begin(recipe) ?? recipe, PrintAndExportMemory.ReadFrom(UserSettings.Current));
-            Open(isAsking: true, showsAllSteps: false, (Recipe.Destination != recipe.Destination) ? Steps.Single(step => step.Step == RecipeStep.Destination) : null);
+
+            // The panel opens in the step whose value did not go with the look.
+            Open(isAsking: true, showsAllSteps: false, Steps.FirstOrDefault(step => !Equals(Recipe.GetValue(step.Step), recipe.GetValue(step.Step))));
         }
 
         // Runs the recipe. After a completed run, the panel is hidden, and the main window tells what came of the run. After a failed one, the

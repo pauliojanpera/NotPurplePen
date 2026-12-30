@@ -24,7 +24,7 @@ namespace PurplePen.ViewModels
         }
 
         /// <inheritdoc/>
-        public override TextReference? Note => IsConcerned ? base.Note : RecipeNames.Of((Recipe.Look.Rasterizer == PresentationRasterizer.Device) ? "deviceMakesTheDots" : "stepIsNotConcerned");
+        public override TextReference? Note => IsConcerned ? base.Note : RecipeNames.Of((Recipe.Content == PrintContent.CourseMaps) ? "deviceRasterizes" : "stepIsNotConcerned");
 
         /// <summary>The methods of the uses, of the IOF colors and of the process colorants, each in a line, or the default screens.</summary>
         public IReadOnlyList<TextReference> Methods => DescribeMethods().ToArray();

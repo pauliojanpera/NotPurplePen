@@ -11,7 +11,7 @@ The map view shows a presentation, which is a way to present the map (`MapPresen
 - **Medium.** Paper or a display. The medium selects the conversion of the CMYK values ([The colors of the paper and of the display](#the-colors-of-the-paper-and-of-the-display)).
 - **Map colors.** The own numbers of the map, or IOF colors in the shades of a shade table ([The shades of the IOF colors](#the-shades-of-the-iof-colors)).
 - **Colorants.** RGB, CMYK, or the spot colors of the map. A display has only RGB, and IOF colors have no spot colors.
-- **Rasterizing.** Who makes the dots of the print: the device, or NotPurplePen for the device ([The screened view](#the-screened-view)), with the depth reduction methods of the presentation ([The depth reduction methods](#the-depth-reduction-methods)). NotPurplePen makes the dots of CMYK only.
+- **Rasterizing.** Who makes the screen dots of the tones: the device, or NotPurplePen for the device ([The screened view](#the-screened-view)), with the depth reduction methods of the presentation ([The depth reduction methods](#the-depth-reduction-methods)). NotPurplePen rasterizes CMYK only.
 - **Content.** The base map, and the control descriptions that the courses have on the map.
 
 When no recipe is selected, the map view shows the default view: the map as OCAD shows it on a display. The application starts in it. The default view is no recipe. It has nothing to print or to export, nothing to change and no page.
@@ -73,7 +73,7 @@ An export to an OCAD or a Mapper file has the own numbers of the map, also when 
 
 ### The depth reduction methods
 
-The button Depth Reduction Methods in the step Depth Reduction of the recipe panel opens a dialog with the methods by which NotPurplePen makes the dots of the recipe, in the screened view ([The screened view](#the-screened-view)) and in the depth-reduced TIFF ([The image export](#the-image-export)). The button can be used when NotPurplePen makes the dots. The dialog gives a method to each use of the inks, to the uses of single IOF colors, and to each of the process colorants C, M, Y and K.
+The button Depth Reduction Methods in the step Depth Reduction of the recipe panel opens a dialog with the methods by which NotPurplePen makes the dots of the recipe, in the screened view ([The screened view](#the-screened-view)) and in the TIFF ([The image export](#the-image-export)). The button can be used when NotPurplePen makes the dots. The dialog gives a method to each use of the inks, to the uses of single IOF colors, and to each of the process colorants C, M, Y and K.
 
 ![The dialog Depth Reduction Methods with an AM screen for the lines, the model-based error diffusion for the lines in brown 100 %, and another AM screen for the areas.](Presentations/depth-reduction-methods.png)
 
@@ -117,7 +117,7 @@ The toner covers more of the paper than the samples that it inks ([The spread on
 - **The map view** shows the dots alone. They leave room for the spread, so the map is lighter than with the default screens. The page view shows the paper, with the right tones.
 - **The same dots everywhere.** The method reduces the page in blocks, which are the tiles in which the page is drawn, for example 1024 × 128 samples at 1200 × 600 samples to an inch. A block depends on nothing outside it, so the map view, the page view and the TIFF have the same dots, whatever part of the page is drawn. The dots of two blocks meet in a tone without a visible border.
 
-The printer host of the print queue fits a depth-reduced TIFF to the spread before it prints it ([The image export](#the-image-export)). This would narrow the dots of the method, and the print would be too light. The host prints a TIFF of 4 bits as it is, but NotPurplePen does not write one yet.
+The printer host of the print queue fits a TIFF of 1 bit to the spread before it prints it ([The image export](#the-image-export)). This would narrow the dots of the method, and the print would be too light. The host prints a TIFF of 4 bits as it is, but NotPurplePen does not write one yet.
 
 **The test sheet.** `TestSheet/test-sheet.ppen` is an event with a map for the comparison of the methods and of the printers: an A4 page with tones in steps and in ramps, lines of 0.10 to 0.35 mm in all directions, and contours and a course on the colors of a map. `TestSheet/make-test-sheet.py` writes the map and the event.
 
@@ -155,7 +155,7 @@ The map view of a presentation whose dots NotPurplePen makes, for example Screen
 
 The target device is a printer that takes samples of 1 bit. Its device profile (`DeviceProfile`) has the name, the resolution and the process colorants of the device, and its paper with the spread of the colorants on it ([The spread on the paper](#the-spread-on-the-paper)). The profile belongs to the device and not to the map or the event. Each recipe has its own target device (`RouteSettings.TargetDevice`), which the user selects in the step Destination ([The recipe panel](#the-recipe-panel)). So the map view, the page and the TIFF of a recipe always have the samples of the same device.
 
-The application has two devices. The default device is the generic laser printer, with 600 × 600 samples to an inch. The other one is the Brother MFC-L9550CDW, with 1200 × 600, whose TIFFs the print queue of orienteering-tools takes. The user adds other devices in the settings window ([The settings](#the-settings)). In earlier versions, the default device was CMYK 1200 × 600. A saved recipe that had it has the Brother MFC-L9550CDW now, so its TIFF stays the same.
+The application has two devices. The default device is the generic laser printer, with 600 × 600 samples to an inch. The other one is the Brother MFC-L9550CDW, with 1200 × 600, whose TIFFs the print queue of orienteering-tools takes. The user adds other devices in the settings window ([The settings](#the-settings)).
 
 ![The dots of the map for a printer with 600 × 600 samples to an inch, which the step Destination of the recipe selects.](Recipes/target-device.png)
 
@@ -193,15 +193,15 @@ The spread model (`SpreadModel`) calculates from the ink of the samples in a win
 
 ## The recipes
 
-A recipe (`Recipe`) is a named set of choices that makes one output of the event: the courses on the map, the control descriptions or the punch cards, as pages for a printer or in files, or files with course data. Its name is a command, for example Export for Plate Printing. The recipes belong to the user, and the courses belong to the event. Each of these prints and exports is a run of a recipe, also when [a command of the File menu](#the-commands-of-the-file-menu) starts it.
+A recipe (`Recipe`) is a named set of choices that makes one output of the event: the course maps, the course data, the control descriptions or the punch cards, for a printer or in files. Its name is a command, for example Export for Plate Printing. The recipes belong to the user, and the courses belong to the event. Each of these prints and exports is a run of a recipe, also when [a command of the File menu](#the-commands-of-the-file-menu) starts it.
 
 ### The tools of the toolbar
 
 The tools of the selected recipe are at the right end of the toolbar. In the default view ([The drawing of the map](#the-drawing-of-the-map)), there is only the menu that selects a recipe, and the button Page is disabled.
 
-- **The button that runs the recipe** has the name of the recipe. Three dots after the name tell that the application asks something before the run. When the recipe has changes that are not saved, or no name yet, the button tells what the recipe does to its destination: Export, Print, or Print or Export while the destination is a question. The tip of the button has the name. A press runs the recipe when it has decided everything and nothing prevents the run. If not, the button opens [the questions](#the-run-of-a-recipe) and stays pressed, and the next press hides them. A double click is one press.
+- **The button that runs the recipe** has the name of the recipe. Three dots after the name tell that the application asks something before the run. When the recipe has changes that are not saved, or no name yet, the button tells what the recipe does to its destination: Export, Print, or Print or Export while the application asks the destination and the other choices leave both of them. The tip of the button has the name. A press runs the recipe when it has decided everything and nothing prevents the run. If not, the button opens [the questions](#the-run-of-a-recipe) and stays pressed, and the next press hides them. A double click is one press.
 - **The menu** opens with the arrow beside the button, and only selects. It has the default view, the preset recipes and the recipes of the user, each with its decisions in short. A recipe with changes has the mark "changed", and a new one "not saved". At the end are Edit and New, and Rename and Delete for a recipe of the user, or Restore Defaults for a preset recipe.
-- **Page** shows [the pages](#the-page-view) that the recipe makes of the open course, in place of the map, and stays pressed while they show. It is disabled for a recipe that makes files with course data, which have no pages.
+- **Page** shows [the pages](#the-page-view) that the recipe makes of the open course, in place of the map, and stays pressed while they show. It is disabled for a recipe of course data, which has no pages.
 
 In a narrow window, the other tools of the toolbar lose their texts before these ones, and their tips tell what they are.
 
@@ -217,61 +217,83 @@ The choices are in ten steps, which are tabs at the left of the panel:
 
 | Step | Choices |
 | --- | --- |
-| Content | the courses, the control descriptions or the punch cards; all the courses or the selected ones, and all the controls; and what the content has of its own ([The contents and the destinations](#the-contents-and-the-destinations)) |
+| Content | the course maps, the course data, the control descriptions or the punch cards; all the courses or the selected ones, and all the controls; and what the content has of its own ([The contents and the destinations](#the-contents-and-the-destinations)) |
 | Medium | paper or a display |
 | Map Colors | the own numbers of the map, or IOF colors and their shade table |
 | Colorants | RGB, CMYK or spot colors |
-| Rasterizing | whether the device or NotPurplePen makes the dots |
-| Depth Reduction | the methods by which NotPurplePen makes the dots |
-| Page | whether a large print area is cropped to one page or divided into pages, and whether a wide page is turned to portrait; or the paper of the control descriptions and of the punch cards |
-| Destination | the printer, or the format of the files with pages or with course data; for the depth-reduced TIFF also the target device |
-| Route | who draws the pages, and in which form they go |
-| Job and Files | the copies and the pauses, or the folder, the names and the format of the files |
+| Rasterizing | whether the device or NotPurplePen rasterizes |
+| Depth Reduction | the methods by which NotPurplePen rasterizes |
+| Page | whether a large print area is cropped to one page or divided into pages, and whether a wide page or image is turned to portrait; or the paper of the control descriptions and of the punch cards |
+| Destination | the printer or a file; and the device for which NotPurplePen rasterizes |
+| Format | the format in which the content goes to the destination, for example PDF, PNG or IOF XML, and the settings of the format |
+| Job and Files | the copies and the pauses, or the folder and the names of the files |
 
-- **The states.** The icon of a step tells whether the recipe has decided the step, whether the application asks it at each run, whether it follows from the other steps, or whether it does not apply, for example the look of a file with course data. Ask This Every Time in each step changes a decision to a question, and Always Ask for Confirmation below the steps makes the application ask before each run. The answer to a question is no change of the recipe. The recipe keeps it as the suggestion of the next run.
-- **The limits.** A choice limits the steps after it, and a decided step limits also the asked steps before it. A value that the recipe cannot have is in the list with the reason, and the user cannot select it. When a choice makes the value of another step impossible, that step gets its first possible value, and a dot marks it until the user opens it.
+- **The states.** The icon of a step tells whether the recipe has decided the step, whether the application asks it at each run, whether it follows from the other steps, or whether it does not apply, for example the look of course data. Ask This Every Time in each step changes a decision to a question, and Always Ask for Confirmation below the steps makes the application ask before each run. The answer to a question is no change of the recipe. The recipe keeps it as the suggestion of the next run.
+- **The limits.** A choice limits the steps after it, and a decided step limits also the asked steps before it. A value that the recipe cannot have is in the list, and the user cannot select it. Below it is the reason: when the value is available, for example when the device rasterizes, or which decided choice prevents it. Values one below the other with the same reason tell it once. When a choice makes the value of another step impossible, that step gets its first possible value, and a dot marks it until the user opens it.
 - **The courses.** A recipe can decide to take all the courses. Single courses belong to an event, so the application always asks them, and it keeps the last selection of each recipe while the event is open. The same applies to the name of a file.
 - **The map colors.** With IOF colors, or with depth reduction methods of IOF colors, the step tells how many of the palette colors that the symbols of the map use are identified as IOF colors, are own colors, and are not identified, and a button opens [the identification](#the-map-color-identification).
-- **The target device.** Below the depth-reduced TIFF is the list of the devices for which NotPurplePen can make the dots ([The screened view](#the-screened-view)). Devices opens the settings window, in which the user adds, changes and removes the devices of the user. The summary of the step names a device that is not the default one. When the user removes the device of a recipe, the recipe gets the default device, and asks its destination at the run.
+- **The target device.** While NotPurplePen rasterizes, the list of the devices for which it can do so is below the destinations ([The screened view](#the-screened-view)). Devices opens the settings window, in which the user adds, changes and removes the devices of the user. The summary of the step names a device that is not the default one. When the user removes the device of a recipe, the recipe gets the default device, and asks its destination at the run.
 - **The name and the saving.** The field at the top has the name of the recipe. The button below it tells what it does with the name: Save saves the recipe, Save as New makes a new recipe, and Replace gives the choices to the other recipe that has the name. Two recipes cannot have the same name, and no recipe has the name of the default view. Rename gives a recipe of the user without changes the name in the field. Revert Changes takes the changes back, and Restore Defaults makes a preset recipe again as the application has it. The application asks before it deletes a recipe, and before a restoration that removes saved changes.
 - **The changes** that are not saved stay until the application closes, also when the user selects another recipe meanwhile.
 
-A new recipe asks all the steps, and each choice of the user decides its step. It suggests the settings that the user last had on each route.
+A new recipe asks all the steps, and each choice of the user decides its step. It suggests the settings of the last run of the same content in the same format at the destination, until the user has changed a setting of the step.
 
-The bottom row is the same for all the steps. It tells what the route does: who draws the pages and who reduces the depth of the colors, in which colors, and with how many samples to an inch. It also tells what prevents the run, and what is worth knowing before it, for example that a page is too large for the print queue, or that the page crops the print area. Next opens the next step.
+The bottom row is the same for all the steps. It tells what the route does: who draws the pages or the images, who rasterizes them, in which colors, and with how many samples to an inch. It also tells what prevents the run, and what is worth knowing before it, for example that a page is too large for the print queue, or that the page crops the print area. Next opens the next step.
 
 ### The contents and the destinations
 
 The step Content selects what goes out, and has its choices:
 
-- **Courses.** The courses with their variations, on the map in the look of the recipe. The step asks whether the base map and the control descriptions are on the map, and whether the parts of a course with map exchanges are on one map when the event has such a course.
-- **Control descriptions.** The number of the copies, the kind of the descriptions, and the height of a line.
-- **Punch cards.** The number of the copies and the size of a box. A button opens the dialog of the layout of the cards, which belongs to the event.
+- **Course Maps.** The map with the courses drawn on it, with their variations, in the look of the recipe. The step asks whether the base map and the control descriptions are on the map, and whether the parts of a course with map exchanges are on one map when the event has such a course.
+- **Course Data.** The controls and the courses for another program. The steps of the look and the page leave the recipe as soon as the user selects this content, and the map view stays as it was.
+- **Control Descriptions.** The number of the copies, the kind of the descriptions, and the height of a line.
+- **Punch Cards.** The number of the copies and the size of a box. A button opens the dialog of the layout of the cards, which belongs to the event.
 
-The control descriptions and the punch cards go to the printer and into a PDF file, on the paper that the step Page asks. They have no map, so the steps of the look do not apply to them, and the map view stays as it was.
+![The step Content with the course maps and with the course data, which has no look and no page.](Recipes/content.png)
+
+The step Page asks the paper of the control descriptions and of the punch cards. They have no map, so the steps of the look do not apply to them, and the map view stays as it was.
 
 ![The steps Content and Page of a recipe that prints the control descriptions.](Recipes/control-descriptions.png)
 
-The step Destination has the destinations in three groups:
+The step Destination selects the place to which the content goes:
 
-- **Printer.** On Windows, NotPurplePen selects the printer. On Linux and macOS, the operating system asks for the printer when the user prints. The pages go to the printer as rasters ([The raster of the printing](#the-raster-of-the-printing)).
-- **Files with pages.** PDF, SVG, the depth-reduced TIFF and the images. Below the TIFF is its target device ([The screened view](#the-screened-view)).
-- **Files with course data.** OCAD or OpenOrienteering Mapper, IOF XML, GPX, KML and RouteGadget. The steps of the look, the page and the route do not apply to them, and the map view stays as it was. The map files are of the program of the map of the event. IOF XML and RouteGadget take the whole event.
+- **Printer.** On Windows, NotPurplePen selects the printer. On Linux and macOS, the operating system asks for the printer when the user prints. The printer gets the pixels of the pages ([The raster of the printing](#the-raster-of-the-printing)), and its driver rasterizes them. Course data cannot be printed.
+- **File.** Below it are the formats in which the content can go into a file with the other choices of the recipe.
+
+While NotPurplePen rasterizes, the device for which it does so is below the destinations ([The screened view](#the-screened-view)).
+
+![The step Destination while the device rasterizes, and while NotPurplePen does.](Recipes/destination.png)
+
+The step Format selects the form in which the content goes there:
+
+| Content | To the printer | Into a file |
+| --- | --- | --- |
+| Course Maps | the pixels of the pages, which go to the driver | as pages: PDF, SVG; as images: PNG, JPEG, GIF, TIFF |
+| Course Data | – | OCAD or OpenOrienteering Mapper, IOF XML, GPX, KML, RouteGadget |
+| Control Descriptions, Punch Cards | the pixels of the pages, which go to the driver | PDF |
+
+- **Pages and images.** A page is the paper with the print area on it, and a file has one or more of them. An image is the print area alone, and a file has one.
+- **The settings.** The settings of the selected format are below the formats, for example the resolution of the images, the quality of JPEG and the content of the maps in a PDF file.
+- **The course data.** The map files are of the program of the map of the event. IOF XML and RouteGadget take the whole event.
+
+![The step Format while the device rasterizes, and while NotPurplePen does.](Recipes/format.png)
 
 ![A recipe that exports course data, with all its steps.](Recipes/course-data.png)
 
-The courses can have these looks at each destination (`RouteTemplate.DescribeObstacle`):
+The course maps can have these looks in each format (`RouteTemplate.CanDraw`):
 
-| Destination | RGB | CMYK | Spot colors | Dots by NotPurplePen |
+| Format | RGB | CMYK | Spot colors | Rasterized by NotPurplePen |
 | --- | --- | --- | --- | --- |
-| Printer, image | yes | yes, as in print, in RGB | yes, as in print, in RGB | no |
+| Pixels to the driver, PNG, JPEG, GIF | yes | yes, as in print, in RGB | yes, as in print, in RGB | no |
 | PDF | yes | yes | yes | no |
 | SVG | yes | yes, with RGB beside it | not yet | no |
-| Depth-reduced TIFF | no | no | no | yes |
+| TIFF | no | no | no | yes |
 
-The route is the way of the content to the destination: who draws the pages, and in which form they go. Each destination has one route now.
+NotPurplePen can rasterize only what it draws itself. So a map that it rasterizes goes into a file only as a TIFF.
 
-- **The pages.** Each route follows the look, the choice of the map exchanges and the choices of the page (`CoursePageChoices`). The print area of each course has its paper. The page of an image and that of the TIFF are the print area itself, so only the printer, the PDF files and the SVG files crop or divide a large print area. A wide page turns a quarter turn clockwise to portrait, and the drawing turns, not the pixels. The pages of a background map that is a PDF file have the size of the map, so they are not divided.
+The route is the way of the content to the destination: who draws the pages or the images, and which class prints or writes them. It follows from the content, the destination and the format, so the panel does not ask it.
+
+- **The pages.** Each route follows the look, the choice of the map exchanges and the choices of the page (`CoursePageChoices`). The print area of each course has its paper. An image is the print area itself, so only the printer, the PDF files and the SVG files crop or divide a large print area. A wide page or image turns a quarter turn clockwise to portrait, and the drawing turns, not the pixels. The pages of a background map that is a PDF file have the size of the map, so they are not divided.
 - **The files.** The user selects the folder of the event file, that of the map file or another one. The files can go to a subfolder, which is a path from that folder and can begin with `..`, and to a folder in it that has the name of the event file, without its extension and without a suffix " (...)". The export makes a subfolder that does not exist. The step Job and Files shows the whole path, and the files that the export overwrites.
 - **The names of the files.** The names are the same on each operating system. An underscore replaces each character that Windows does not allow in the name of a file: `\ / : * ? " < > |` and the control characters (`Util.FilterInvalidPathChars`). So a file that NotPurplePen makes on Linux or macOS keeps its name on Windows. The folder that has the name of the event file and the file of a new event follow the same rule.
 - **The map colors.** A look in IOF colors needs an answer of the user for each palette color that the symbols of the map use ([The map color identification](#the-map-color-identification)). While answers are missing, nothing goes out, and the panel and the page view tell how many are missing. A look without the base map needs no answers (`MapPresentation.NeedsMapColorAnswers`).
@@ -292,13 +314,13 @@ When a recipe asks something, or when something prevents its run, the button of 
 
 ### The commands of the File menu
 
-A command of the File menu that prints, or that creates files, opens the recipe panel with a recipe of its own for one run (`Recipe.IsForOneRun`). The recipe has the content and the destination of the command, and the look that the map view shows, with the target device whose dots it shows. The panel asks the content, the page, and the job and the files, and suggests the choices of the last run on the route. After the run, and when the user hides the panel, the main window has again the recipe or the default view that was selected before the command.
+A command of the File menu that prints, or that creates files, opens the recipe panel with a recipe of its own for one run (`Recipe.IsForOneRun`). The recipe has the content, the destination and the format of the command, and the look that the map view shows, with the target device whose dots it shows. The panel asks the content, the page, the format with its settings, and the job and the files, and suggests the choices of the last run on the route. The format of a content that has one without settings is not asked. After the run, and when the user hides the panel, the main window has again the recipe or the default view that was selected before the command.
 
-- **The destination.** When the destination of the command cannot have the look of the map view, the panel opens in the step Destination with another one, and tells why the user cannot select the others. The command Create Image Files makes the depth-reduced TIFF when NotPurplePen makes the dots of the look, and other images when not. When the platform has no printing, the commands that print make a PDF file.
+- **The look.** When the destination or the format of the command cannot have the look of the map view, the recipe has another one, and the panel opens in the step of it and tells when the others are available. The command Create Image Files makes the TIFF when NotPurplePen rasterizes the look, and otherwise the images in the format that the user used last. When the platform has no printing, the commands that print make a PDF file.
 - **To keep the choices.** Show All Choices also shows the name and the button that saves, so the user can save the choices of the command as a recipe.
 - **Print and Export** does the same as the button of the toolbar: it runs the selected recipe, or opens its questions. In the default view, it begins a new recipe.
 
-![The command that creates PDF files of the courses, while the map view shows the dots of NotPurplePen.](Recipes/destinations.png)
+![The command that creates PDF files of the courses, while the map view shows the dots of NotPurplePen.](Recipes/command.png)
 
 ### The page view
 
@@ -309,14 +331,14 @@ The button Page shows the pages of the open course in place of the map, as they 
 ![The same page, magnified, so the dots show with their spread on the paper.](Recipes/page-dots.png)
 
 - **The pages** are those of the course or of the variation that is open in the main window. A course has several pages, for example, when it has map exchanges, when all its variations are open, or when its large print area is divided. A bar above the page then has the buttons that go to the other pages, and tells the variation and the part of the course that the page shows. Page Up and Page Down go to the other pages too. When the user opens a part of the course in the main window, the view goes to its page.
-- **The kinds of the pages.** A page for the printer, and that of a PDF or an SVG file, is the paper with the print area on it. The page of an image is the print area without paper around it, and shows the pixels of the image when the user magnifies it until such a pixel is larger than a pixel of the display. The page of the depth-reduced TIFF is the print area too, and shows the paper on which the target device has printed the samples ([The spread on the paper](#the-spread-on-the-paper)). When it is magnified until a sample is as large as a pixel of the display, it shows exactly what the spread model calculates from the bits of the TIFF, also when the page is turned.
+- **The kinds of the pages.** A page for the printer, and that of a PDF or an SVG file, is the paper with the print area on it. The page of an image is the print area without paper around it, and shows the pixels of the image when the user magnifies it until such a pixel is larger than a pixel of the display. The page of the TIFF is the print area too, and shows the paper on which the target device has printed the samples ([The spread on the paper](#the-spread-on-the-paper)). When it is magnified until a sample is as large as a pixel of the display, it shows exactly what the spread model calculates from the bits of the TIFF, also when the page is turned.
 - **The printer.** When NotPurplePen makes the dots, the status bar tells the printer and the paper whose result the page shows, and whether their spread is measured or has the default values. While the recipe has no other target device, they are the generic laser printer and plain paper.
 - **The changes.** The page follows each choice of the recipe, the open course and each change of the event. The application draws the new page in the background, and the old one shows until the new one is ready. So the user can make the next choice at once, and only the last page is drawn to the end. The page keeps its place and its zoom.
 - **The zoom.** The view shows the whole page at first, and again when the user presses Fit Page. The user magnifies the page with the wheel of the mouse, and moves it with the left mouse button or with the arrow keys. The zoom of the status bar and that of the View menu are those of the view that shows, the map or the page.
 - **The tools.** The user does not edit on the page. When the user selects a tool that works on the map, for example the one that adds a control, the map comes back. The commands Entire Course and Entire Map of the View menu show the map too.
 - **What prevents the pages.** When the pages cannot be drawn, for example because palette colors of the map are not identified as IOF colors, the view tells the reason in their place. What prevents only the files, as a folder that does not exist, does not prevent the pages.
 
-![A part of the page of an image and of a depth-reduced TIFF, magnified. The pixels of the image show, and the dots of the TIFF with their spread on the paper.](Previews/magnified.png)
+![A part of the page of an image and of a TIFF, magnified. The pixels of the image show, and the dots of the TIFF with their spread on the paper.](Previews/magnified.png)
 
 The page view (`PageView`, `PageViewModel`) shows the preview of the request that the recipe makes. The main window makes the preview again when the recipe, the open course, the event or the map has changed (`MainWindowViewModel_Page.cs`). While the page shows, the map is not drawn (`CachedDrawing.IsShown`).
 
@@ -324,20 +346,21 @@ The page view (`PageView`, `PageViewModel`) shows the preview of the request tha
 
 ### The preset recipes
 
-There are three preset recipes: Export for Plate Printing, Export in Process Tones, and Export Screened. They have decided the look, which [the drawing of the map](#the-drawing-of-the-map) lists, and ask the other steps. The first two suggest PDF as the destination, and the third the depth-reduced TIFF. The user can change a preset recipe and restore it, but not rename or delete it.
+There are three preset recipes: Export for Plate Printing, Export in Process Tones, and Export Screened. They have decided the look, which [the drawing of the map](#the-drawing-of-the-map) lists, and ask the other steps. They suggest the course maps into a file, the first two as PDF and the third as TIFF. The user can change a preset recipe and restore it, but not rename or delete it.
 
 ### The recipes in the code
 
 The classes of the core are in `src/PurplePenCore/PrintAndExport/`:
 
-- **`Recipe`** has the look (`MapPresentation`), the content, the destination, the route and its settings, the values of the ten steps (`RecipeStep`), and which steps the application asks. It names the destination and the route by identifiers. It has nothing of an event, so `Recipe.CreateRequest` makes its request for the courses that it gets.
+- **`Recipe`** has the look (`MapPresentation`), the content, the destination, the format, the settings of the routes, the values of the ten steps (`RecipeStep`), and which steps the application asks. It names the destination by its identifier. It has nothing of an event, so `Recipe.CreateRequest` makes its request for the courses that it gets.
 - **`Recipes`** keeps the recipes of the user in the user settings file (`UserSettings.Recipes`). The application reads each by itself, and one that it cannot read stays in the file as it is.
-- **`RecipeSteps`** has the order of the steps and their limits. The rules are those of the presentations and of the routes (`MapPresentation.DescribeObstacle`, `RouteTemplate.DescribeObstacle`).
+- **`RecipeSteps`** has the order of the steps and their limits. It holds the combinations of the values that the presentations and the routes allow (`MapPresentation.IsPossible`, `RouteTemplate.CanDraw`), and tells which step prevents a value. `RecipeNames.OfObstacle` of the view models puts the reason into words.
+- **`RouteTemplate`** is the way of a content to a kind of destination in a format (`PrintContent`, `PrintDestinationKind`, `PrintFormat`): the class that prints or exports, and the settings that it takes. There is one for each content in each of its formats, and `PrintAndExportRunner.FindRoutes` gives those of a content.
 - **`RecipeSelection`** is the selected recipe with its changes, the recipe of a command of the File menu, or the default view. The map view, the page view, the toolbar and the panel read it.
-- **`PrintAndExportRequest`** is what a run makes. It names the content, the destination and the route by identifiers, and has the courses, the presentation and the settings.
+- **`PrintAndExportRequest`** is what a run makes. It has the content, the identifier of the destination, the format, the courses, the presentation and the settings.
 - **`PrintAndExportRunner`** checks a request, tells the step of each obstacle (`PrintAndExportFinding.Step`), and runs the request with the classes that print and export. It shows nothing to the user, and an error comes back in the result, so it also works without the panel.
 
-`RecipePanelViewModel` has the selection and the steps of the panel, the questions and the run. The steps Page, Destination, Route, and Job and Files have parts (`PrintAndExportTabViewModel`), which show the choices that the route takes. `PrintAndExportEventChoices` has the courses and the names of the files, which belong to the open event.
+`RecipePanelViewModel` has the selection and the steps of the panel, the questions and the run. The steps Page, Destination, Format, and Job and Files have parts (`PrintAndExportTabViewModel`), which show the choices that the route takes. Each value that the user can select is an option (`PrintAndExportOption`), with what it does or why the recipe cannot have it. `PrintAndExportEventChoices` has the courses and the names of the files, which belong to the open event.
 
 ## The print and export dialog
 
@@ -359,27 +382,27 @@ NotPurplePen draws each page that goes to the printer into a raster, with Skia a
 
 ## The PDF export
 
-A recipe whose destination is PDF writes the courses into PDF files, and the command Courses in the submenu Create PDFs of [the File menu](#the-commands-of-the-file-menu) does the same. The export writes the palette stack of the map and the courses, as the presentation that the map view shows:
+A recipe of the course maps in the format PDF writes the courses into PDF files, and the command Courses in the submenu Create PDFs of [the File menu](#the-commands-of-the-file-menu) does the same. The export writes the palette stack of the map and the courses, as the presentation that the map view shows:
 
 - **The palette colors.** Each palette color is one transparency group in the order of the palette stack. The page paints it once, with its opacity and with the blend mode that the overprint effect of the event gives it. So the overlaps of the objects of one color do not get darker, and each choice of the overprint effect works. With the choice "By the blend mode of each color", a color that is marked "overprint" leaves the process colors that it does not have, as in the PDF files of OCAD.
 - **The colors.** A file of a presentation in CMYK has the CMYK values as they are. One in spot colors has the spot colors of the map as spot colors of the file, and the CMYK value of a palette color that has none. One in RGB has the colors of its medium, the paper or the display. The output intent names the condition of the colors ([The colors of the paper and of the display](#the-colors-of-the-paper-and-of-the-display)).
 - **The patterns.** The hatchings and the regular area patterns are pattern fills, which stay sharp at each magnification. The parts of a point symbol are in the file once, and so is a map that several pages show.
-- **The content of the maps.** The file carries the content of the maps that it draws, as the SVG files do, and what is drawn refers to it ([PaletteStack/VectorFiles.md](PaletteStack/VectorFiles.md)). A check box in the step Job and Files leaves the content out.
+- **The content of the maps.** The file carries the content of the maps that it draws, as the SVG files do, and what is drawn refers to it ([PaletteStack/VectorFiles.md](PaletteStack/VectorFiles.md)). A check box in the step Format leaves the content out.
 
 A background map that is a PDF file is copied into the file, below the courses, and turns with a page that is turned.
 
-The printing of the courses to a PDF file (`PdfPrintTarget`) has the presentation of its settings too. No destination uses it yet.
+The printing of the courses to a PDF file (`PdfPrintTarget`) has the presentation of its settings too. No route uses it yet.
 
 ## The SVG export
 
-A recipe whose destination is SVG writes the courses as SVG files, and the command Create SVG Files of [the File menu](#the-commands-of-the-file-menu) does the same. The files have the presentation that the map view shows. A file of a presentation in CMYK has the CMYK values with the profile of FOGRA51, and beside each value the color of the paper in sRGB, which the browsers show. One in RGB has the colors of its medium, the paper or the display ([The colors of the paper and of the display](#the-colors-of-the-paper-and-of-the-display)). The export does not take a presentation in spot colors yet. [SvgExportDesign.md](SvgExportDesign.md) gives its design.
+A recipe of the course maps in the format SVG writes the courses as SVG files, and the command Create SVG Files of [the File menu](#the-commands-of-the-file-menu) does the same. The files have the presentation that the map view shows. A file of a presentation in CMYK has the CMYK values with the profile of FOGRA51, and beside each value the color of the paper in sRGB, which the browsers show. One in RGB has the colors of its medium, the paper or the display ([The colors of the paper and of the display](#the-colors-of-the-paper-and-of-the-display)). The export does not take a presentation in spot colors yet. [SvgExportDesign.md](SvgExportDesign.md) gives its design.
 
 ## The image export
 
-The image export draws the presentation that the map view shows into an image in RGB, as the map view draws it ([The drawing of the map](#the-drawing-of-the-map)). The command Create Image Files of [the File menu](#the-commands-of-the-file-menu) makes images, or the TIFF when NotPurplePen makes the dots of the presentation. The export has a format and two settings that upstream does not have:
+The image export draws the presentation that the map view shows into an image in RGB, as the map view draws it ([The drawing of the map](#the-drawing-of-the-map)). The command Create Image Files of [the File menu](#the-commands-of-the-file-menu) makes images in the format PNG, JPEG or GIF, or the TIFF when NotPurplePen rasterizes the presentation. The export has a format and two settings that upstream does not have:
 
-- **TIFF.** The destination Depth-reduced TIFF: a TIFF of the colorant separations of the process colorants C, M, Y and K, 1 bit to a sample, with the samples that the target device gets ([The screened view](#the-screened-view)). The target device gives the resolution, so the recipe has no other resolution for the TIFF. Each colorant has a plane of its own (PlanarConfiguration 2), in strips of 64 rows compressed with Deflate, and the plane of a colorant that the device does not have is empty. The print queue of orienteering-tools, whose printer host fits the edges of the TIFF to the spread of the toner and prints it, takes 1200 × 600 samples to an inch and at most 9984 × 9472 samples. The recipe panel tells when the print queue does not take the TIFF, and tells to turn the page where the turn would make it fit. The user can export the TIFF also then. The export draws the colorant separations as laser printing prints, with only the process colorants: each palette color is its ink of laser printing, the process colorants of its CMYK value, so a palette color of spot colorants takes part with its CMYK value. The export draws the page on the four-color route: supersampled and without antialiasing, with subsamples that are squares of 1/2400 in, for example 2 × 4 to a sample of 1200 × 600 to an inch. It draws the page in tiles, which are at the same places of the page also when the screened view draws a part of it, so the two have the same samples. The drawing gives the colorant separations of the subsamples and a context layer, the topmost palette color of each subsample and its topmost use, to the composite depth reduction function, which reduces each sample once with the method of the topmost use in its subsamples ([The depth reduction methods](#the-depth-reduction-methods)). The methods are those of the presentation. A threshold method compares the mean share of each colorant in the subsamples with its threshold, and the model-based error diffusion takes the shares of the samples of a tile together. A use has the method of the IOF color that the palette color is, and without one the method of the use. A use without a method uses the methods of the process colorants, and a process colorant without a method the default: a clustered-dot screen of round dots, C at 18.4°, M at 71.6°, Y at 0° and K at 45°, with 95 to 106 lines to an inch. A bitmap of the map gives C, M and Y as the complements of its red, green and blue, and no K, and its samples have the methods of the process colorants.
-- **Image quality.** The compression quality of a JPEG file, from 1 to 100. The default is 80. PNG, GIF and TIFF have no quality, so the setting is disabled for them.
+- **TIFF.** The format TIFF, 1 bit: a TIFF of the colorant separations of the process colorants C, M, Y and K, 1 bit to a sample, with the samples that the target device gets ([The screened view](#the-screened-view)). The target device gives the resolution, so the recipe has no other resolution for the TIFF. Each colorant has a plane of its own (PlanarConfiguration 2), in strips of 64 rows compressed with Deflate, and the plane of a colorant that the device does not have is empty. The print queue of orienteering-tools, whose printer host fits the edges of the TIFF to the spread of the toner and prints it, takes 1200 × 600 samples to an inch and at most 9984 × 9472 samples. The recipe panel tells when the print queue does not take the TIFF, and tells to turn the page where the turn would make it fit. The user can export the TIFF also then. The export draws the colorant separations as laser printing prints, with only the process colorants: each palette color is its ink of laser printing, the process colorants of its CMYK value, so a palette color of spot colorants takes part with its CMYK value. The export draws the page on the four-color route: supersampled and without antialiasing, with subsamples that are squares of 1/2400 in, for example 2 × 4 to a sample of 1200 × 600 to an inch. It draws the page in tiles, which are at the same places of the page also when the screened view draws a part of it, so the two have the same samples. The drawing gives the colorant separations of the subsamples and a context layer, the topmost palette color of each subsample and its topmost use, to the composite depth reduction function, which reduces each sample once with the method of the topmost use in its subsamples ([The depth reduction methods](#the-depth-reduction-methods)). The methods are those of the presentation. A threshold method compares the mean share of each colorant in the subsamples with its threshold, and the model-based error diffusion takes the shares of the samples of a tile together. A use has the method of the IOF color that the palette color is, and without one the method of the use. A use without a method uses the methods of the process colorants, and a process colorant without a method the default: a clustered-dot screen of round dots, C at 18.4°, M at 71.6°, Y at 0° and K at 45°, with 95 to 106 lines to an inch. A bitmap of the map gives C, M and Y as the complements of its red, green and blue, and no K, and its samples have the methods of the process colorants.
+- **Image quality.** The compression quality of a JPEG file, from 1 to 100. The default is 80. PNG, GIF and TIFF have no quality, so the step Format does not show the setting for them.
 - **The name of the NotPurplePen file.** A check box below the file name prefix, in the step Job and Files. When it is on, the prefix is the name of the event file without its extension, and " - " comes between it and the name of the course, as in `2026-12-05 Iltarasti - A-rata.tif`. The print queue groups its files by the words of their names, split at spaces, and " - " keeps the name of the course apart from the last word of the prefix.
 
 When the export turns a wide page to portrait, the world file follows the turn.
@@ -426,7 +449,7 @@ The first section is New Events:
 - **The language of the textual control descriptions** that a new event gets, from the languages of the description symbols. When the user settings have no language, the window shows the language of the user interface, or English if the symbols do not have that language. Then the window writes the language only if the user selects another one.
 - **The map standard** and **the description standard** that the New Event wizard selects first.
 
-The second section is Target Device. It has the devices for which NotPurplePen can make the dots ([The screened view](#the-screened-view)). It does not select the device of a recipe, which the recipe has in its step Destination ([The recipe panel](#the-recipe-panel)).
+The second section is Target Device. It has the devices for which NotPurplePen can rasterize ([The screened view](#the-screened-view)). It does not select the device of a recipe, which the recipe has in its step Destination ([The recipe panel](#the-recipe-panel)).
 
 ![The section Target Device with a device that the user has added.](Recipes/devices.png)
 

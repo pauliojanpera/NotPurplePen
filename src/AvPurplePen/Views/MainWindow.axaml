@@ -129,7 +129,7 @@
                                     Icon="/Assets/Toolbar/noIcon.png"/>
                     <NativeMenuItemSeparator/>
                     <!-- The first command runs the selected recipe. The commands below open the recipe panel for one run with their content
-                         and destination (PrintAndExportStart). -->
+                         and format (PrintAndExportStart). -->
                     <NativeMenuItem Header="{resx:Localize MainFrame_printAndExportMenu_Text}" Command="{Binding PrintAndExportCommand}"/>
                     <NativeMenuItemSeparator/>
                     <NativeMenuItem Header="{Binding CreateOcadFilesCommandName}" Command="{Binding PrintAndExportCommand}" CommandParameter="{x:Static vm:PrintAndExportStart.CourseMapFiles}"/>

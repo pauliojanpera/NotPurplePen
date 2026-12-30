@@ -67,8 +67,8 @@ namespace PurplePenViewModels.Tests
             from template in RouteTemplate.All
             where template.DrawsPresentation && template.Handoff != PrintHandoff.ReducedRaster
             from presentation in Presentations
-            where presentation.HasBaseMap && presentation.HasControlDescriptions && template.DescribeObstacle(presentation) == null
-            select new TestCaseData(template.Id, presentation);
+            where presentation.HasBaseMap && presentation.HasControlDescriptions && template.CanDraw(presentation)
+            select new TestCaseData(template.Format, presentation);
 
         /// <summary>
         /// An image has the pixels that the map view draws of the same area at the same resolution, also when the export turns the wide page to
@@ -81,7 +81,7 @@ namespace PurplePenViewModels.Tests
         public async Task ImageHasThePixelsOfTheView([ValueSource(nameof(Presentations))] MapPresentation presentation, [Values("Course 1", "Course 2")] string course, [Values] bool turnsWidePage)
         {
             Show(presentation, course);
-            using SKBitmap image = SKBitmap.Decode((await RunAsync("image-file", course, new RouteSettings { ImageResolution = Dpi, TurnsWidePage = turnsWidePage })).Single());
+            using SKBitmap image = SKBitmap.Decode((await RunAsync(PrintFormat.Png, course, new RouteSettings { ImageResolution = Dpi, TurnsWidePage = turnsWidePage })).Single());
 
             RectangleF page = GetPage(course);
             bool isWide = course == "Course 2";
@@ -110,7 +110,7 @@ namespace PurplePenViewModels.Tests
             const int rasterDpi = 600, width = 2, height = 3, side = 12;
             SetPage("Course 1", width, height);
             Show(presentation, "Course 1");
-            await RunAsync("system-raster", "Course 1");
+            await RunAsync(PrintFormat.Raster, "Course 1");
             Size size = new Size(width * rasterDpi, height * rasterDpi);
             SKColor[] printed = GetMeanColors(ReadPrintedRaster(), size, side);
             Matrix mapToPixels = CreateMapToPixels("Course 1", rasterDpi, isTurned: false);
@@ -126,31 +126,34 @@ namespace PurplePenViewModels.Tests
         /// The raster of a print, an image, the preview of a PDF and an SVG have each palette color as the map view shows it, within the level
         /// that the rounding of the shares of the colorants moves. The PDF of a presentation in spot colors has the spot colorants of the map.
         /// </summary>
-        /// <param name="route">The route.</param>
+        /// <param name="format">The format of the route.</param>
         /// <param name="presentation">The presentation.</param>
         [TestCaseSource(nameof(PresentationsOfRoutes))]
-        public async Task PaletteColorHasTheColorOfTheView(string route, MapPresentation presentation)
+        public async Task PaletteColorHasTheColorOfTheView(PrintFormat format, MapPresentation presentation)
         {
             UseMapWithInks();
             SKColor[] inks = StripedMap.DrawInks(Show(presentation, "Course 1"));
-            IReadOnlyList<string> files = await RunAsync(route, "Course 1");
-            switch (route) {
-                case "system-raster":
+            IReadOnlyList<string> files = await RunAsync(format, "Course 1", new RouteSettings { ImageQuality = 95 });
+            switch (format) {
+                case PrintFormat.Raster:
                     AssertHasInks(ReadPrintedRaster(), inks);
                     break;
-                case "image-file":
+                case PrintFormat.Png:
+                case PrintFormat.Jpeg:
+                case PrintFormat.Gif:
+                    // JPEG and the palette of GIF move the colors by a few levels.
                     using (SKBitmap image = SKBitmap.Decode(files.Single()))
-                        AssertHasInks(image.Pixels, inks);
+                        AssertHasInks(image.Pixels, inks, tolerance: (format == PrintFormat.Png) ? 1 : 3);
                     break;
-                case "pdf-file":
-                    AssertHasInks(openEvent.DrawPreview(openEvent.CreateRequest(route, presentation)), inks);
+                case PrintFormat.Pdf:
+                    AssertHasInks(openEvent.DrawPreview(openEvent.CreateRequest(format, presentation)), inks);
                     Assert.That(PdfFileContent.ReadSpotColorants(files.Single()), Is.EqualTo((presentation.Colorants == PresentationColorants.SpotColors) ? StripedMap.SpotColorantNames : Array.Empty<string>()));
                     break;
-                case "svg-file":
+                case PrintFormat.Svg:
                     Assert.That(StripedMap.ReadInksOfSvg(XElement.Load(files.Single()), MapWithInks).Zip(inks).All(pair => OutputColors.IsWithinALevel(pair.First.Rgb, pair.Second)), Is.True);
                     break;
                 default:
-                    Assert.Fail("no way to read the colors of " + route);
+                    Assert.Fail("no way to read the colors of " + format);
                     break;
             }
         }
@@ -167,9 +170,9 @@ namespace PurplePenViewModels.Tests
             SKColor[] inks = { new SKColor(color.R, color.G, color.B) };
 
             AssertHasInks(Draw(Shown, CreateMapToPixels("Course 1", dpiOfView, isTurned: false), new SKSizeI(850 * dpiOfView / 100, 11 * dpiOfView)), inks, tolerance: 0);
-            Assert.That(openEvent.DrawPreview(openEvent.CreateRequest("pdf-file", presentation)).Contains(inks[0]), Is.True, "the preview has the purple");
-            Assert.That(OutputColors.ReadCmykOfPdf((await RunAsync("pdf-file", "Course 1")).Single()), Is.EqualTo(new[] { OutputColors.FormatCmyk(purple) }));
-            Assert.That(OutputColors.ReadSvg(File.ReadAllText((await RunAsync("svg-file", "Course 1")).Single())), Is.EqualTo(new[] { (inks[0], OutputColors.FormatCmyk(purple)) }));
+            Assert.That(openEvent.DrawPreview(openEvent.CreateRequest(PrintFormat.Pdf, presentation)).Contains(inks[0]), Is.True, "the preview has the purple");
+            Assert.That(OutputColors.ReadCmykOfPdf((await RunAsync(PrintFormat.Pdf, "Course 1")).Single()), Is.EqualTo(new[] { OutputColors.FormatCmyk(purple) }));
+            Assert.That(OutputColors.ReadSvg(File.ReadAllText((await RunAsync(PrintFormat.Svg, "Course 1")).Single())), Is.EqualTo(new[] { (inks[0], OutputColors.FormatCmyk(purple)) }));
         }
 
         /// <summary>
@@ -183,9 +186,9 @@ namespace PurplePenViewModels.Tests
             SKColor[] inksOfImage = StripedMap.DrawInks(Show(MapPresentation.PlatePrinting, "Course 1"));
             Show(MapPresentation.Display, "Course 1");
             foreach (Recipe recipe in new[] {
-                new Recipe { Name = "Web", Look = MapPresentation.PlatePrinting, Destination = "file:image", Route = "image-file",
-                             RouteSettings = new RouteSettings { Subfolder = "../Print/System", ImageFormat = BitmapCreationSettings.BitmapKind.Jpeg, ImageResolution = 600, ImageQuality = 95 } },
-                new Recipe { Name = "Printer", Look = MapPresentation.ProcessTones, Destination = "file:pdf", Route = "pdf-file",
+                new Recipe { Name = "Web", Look = MapPresentation.PlatePrinting, Destination = PrintDestination.File.Id, Format = PrintFormat.Jpeg,
+                             RouteSettings = new RouteSettings { Subfolder = "../Print/System", ImageResolution = 600, ImageQuality = 95 } },
+                new Recipe { Name = "Printer", Look = MapPresentation.ProcessTones, Destination = PrintDestination.File.Id, Format = PrintFormat.Pdf,
                              RouteSettings = new RouteSettings { Subfolder = "../Print/System", HasEventSubfolder = true } },
             }) {
                 openEvent.ViewModel.SelectRecipeCommand.Execute(recipe with { AskedSteps = new[] { RecipeStep.Content } });
@@ -207,17 +210,17 @@ namespace PurplePenViewModels.Tests
         /// <summary>
         /// The parts of a course with a map exchange go out on one page when the user selects one map for them, and otherwise each on its own.
         /// </summary>
-        /// <param name="route">The route.</param>
+        /// <param name="format">The format of the route.</param>
         /// <param name="isOnOneMap">Whether the parts are on one map.</param>
         [Test]
-        public async Task MapExchangesAreOnOneMapWhenTheUserSelectsIt([Values("system-raster", "pdf-file", "svg-file", "image-file", "separated-tiff-file")] string route, [Values] bool isOnOneMap)
+        public async Task MapExchangesAreOnOneMapWhenTheUserSelectsIt([Values(PrintFormat.Raster, PrintFormat.Pdf, PrintFormat.Svg, PrintFormat.Png, PrintFormat.SeparatedTiff)] PrintFormat format, [Values] bool isOnOneMap)
         {
-            Show((route == "separated-tiff-file") ? MapPresentation.ScreenedLaserPrinting : MapPresentation.ProcessTones, "Exchg");
-            IReadOnlyList<string> files = await RunAsync(route, "Exchg", new RouteSettings { ImageResolution = 40 }, new ContentSettings { HasMapExchangesOnOneMap = isOnOneMap });
-            int pages = route switch {
-                "system-raster" => CountPages(openEvent.Printing!.Pdf!),
-                "pdf-file" => CountPages(File.ReadAllBytes(files.Single())),
-                "svg-file" => Regex.Matches(File.ReadAllText(files.Single()), "<inkscape:page ").Count,
+            Show((format == PrintFormat.SeparatedTiff) ? MapPresentation.ScreenedLaserPrinting : MapPresentation.ProcessTones, "Exchg");
+            IReadOnlyList<string> files = await RunAsync(format, "Exchg", new RouteSettings { ImageResolution = 40 }, new ContentSettings { HasMapExchangesOnOneMap = isOnOneMap });
+            int pages = format switch {
+                PrintFormat.Raster => CountPages(openEvent.Printing!.Pdf!),
+                PrintFormat.Pdf => CountPages(File.ReadAllBytes(files.Single())),
+                PrintFormat.Svg => Regex.Matches(File.ReadAllText(files.Single()), "<inkscape:page ").Count,
                 _ => files.Count,
             };
             Assert.That(pages, Is.EqualTo(isOnOneMap ? 1 : 2));
@@ -242,9 +245,9 @@ namespace PurplePenViewModels.Tests
             Show(MapPresentation.ProcessTones, "Course 1");
 
             // The raster of the print. The edges of the shapes can move by a part of a pixel.
-            await RunAsync("system-raster", "Course 1");
+            await RunAsync(PrintFormat.Raster, "Course 1");
             SKColor[] wide = ReadPrintedRaster();
-            await RunAsync("system-raster", "Course 1", turning);
+            await RunAsync(PrintFormat.Raster, "Course 1", turning);
             Size size = new Size(width * 600, height * 600);
             Assert.That(ReadPageSize(openEvent.Printing!.Pdf!), Is.EqualTo((height, width)));
             SKColor[] turnedBack = new SKColor[wide.Length], portrait = ReadPrintedRaster();
@@ -262,17 +265,17 @@ namespace PurplePenViewModels.Tests
 
             // The size of the SVG. CourseSvgPageTests draws a turned page.
             foreach ((RouteSettings? settings, string sizeOfSvg) in new[] { (null, "76.2mm 50.8mm"), (turning, "50.8mm 76.2mm") }) {
-                XElement svg = XElement.Load((await RunAsync("svg-file", "Course 1", settings)).Single());
+                XElement svg = XElement.Load((await RunAsync(PrintFormat.Svg, "Course 1", settings)).Single());
                 Assert.That((string?)svg.Attribute("width") + " " + (string?)svg.Attribute("height"), Is.EqualTo(sizeOfSvg));
             }
 
             SetPage("Course 1", height, width);
-            await RunAsync("system-raster", "Course 1", turning);
+            await RunAsync(PrintFormat.Raster, "Course 1", turning);
             Assert.That(ReadPageSize(openEvent.Printing.Pdf!), Is.EqualTo((height, width)), "a tall page");
 
             async Task<PointF[]> ExportPointsOfPdfAsync(RouteSettings? settings)
             {
-                string file = (await RunAsync("pdf-file", "Course 1", settings)).Single();
+                string file = (await RunAsync(PrintFormat.Pdf, "Course 1", settings)).Single();
                 Assert.That(ReadPageSize(File.ReadAllBytes(file)), Is.EqualTo((settings == turning) ? (height, width) : (width, height)));
                 const int cornersOfTheClip = 4;     // The first path is the clip of the page, which begins at the top left corner of each page.
                 return PdfFileContent.ReadPathPoints(file).Skip(cornersOfTheClip).ToArray();
@@ -293,7 +296,7 @@ namespace PurplePenViewModels.Tests
                 DepthReductionMethods = new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> { { InkUse.Lines, ThresholdMethod.AmScreen("Fine", 150, 45, SpotFunction.Euclidean) } }, null)
             }, "Course 1");
 
-            BitmapCreationSettings settings = (BitmapCreationSettings)openEvent.CreateRunner().CreateExecutor(openEvent.CreateRequest("separated-tiff-file", openEvent.Controller.Presentation)).ClassSettings;
+            BitmapCreationSettings settings = (BitmapCreationSettings)openEvent.CreateRunner().CreateExecutor(openEvent.CreateRequest(PrintFormat.SeparatedTiff, openEvent.Controller.Presentation)).ClassSettings;
             Assert.That(settings.Presentation, Is.EqualTo(Shown.Drawing.Presentation));
         }
 
@@ -333,35 +336,6 @@ namespace PurplePenViewModels.Tests
             }
         }
 
-        /// <summary>
-        /// A recipe that an earlier version saved makes the TIFF that it made then: that of a device of 1200 × 600 samples to an inch with all the
-        /// process colorants, which was the default device of that version.
-        /// </summary>
-        [Test]
-        public async Task RecipeOfAnEarlierVersionMakesTheSameTiff()
-        {
-            SetPage("Course 1", 2, 3);
-            RecipePanelViewModel panel = openEvent.ViewModel.RecipePanel;
-            Recipes recipes = OpenEvent.Recipes;
-            recipes.Save(new Recipe { Name = "Evening", Look = MapPresentation.ScreenedLaserPrinting, Destination = "file:separated-tiff", Route = "separated-tiff-file", RouteSettings = new RouteSettings { TargetDevice = "Device.json" } });
-            recipes.WriteTo(UserSettings.Current);
-            UserSettings.Current.Recipes[0]!["RouteSettings"]!["TargetDevice"] = "";
-            UserSettings.Current.Save();
-            openEvent.RestartUserSettings();
-
-            Select(OpenEvent.Recipes.Find("user:Evening"), "Course 1");
-            panel.EditCommand.Execute(null);
-            PrintAndExportRequest request = panel.CreateRequest();
-            request.Courses = CourseSelection.Of(openEvent.Controller.GetEventDB(), new[] { openEvent.FindCourse("Course 1") });
-            request.CanOverwriteFiles = true;
-            byte[] tiff = File.ReadAllBytes((await openEvent.RunAsync(request)).Single());
-
-            string device = DeviceProfiles.Write(new DeviceProfile("Device", 1200, 600, Colorant.ProcessColorants));
-            Show(MapPresentation.ScreenedLaserPrinting, "Course 1");
-            byte[] expected = File.ReadAllBytes((await RunAsync("separated-tiff-file", "Course 1", new RouteSettings { TargetDevice = device })).Single());
-            Assert.That(tiff.AsSpan().SequenceEqual(expected), Is.True);
-        }
-
         private MapDisplay Shown => openEvent.ViewModel.MapDisplay!;
 
         // Shows a presentation of a course in the map view, at full intensity, in high quality and without the outline of the print
@@ -370,7 +344,7 @@ namespace PurplePenViewModels.Tests
         // course: the name of the course.
         private MapDisplay Show(MapPresentation presentation, string course)
         {
-            return Select(new Recipe { Name = "Look", Look = presentation, Destination = "file:pdf", Route = "pdf-file" }, course);
+            return Select(new Recipe { Name = "Look", Look = presentation, Destination = PrintDestination.File.Id, Format = PrintFormat.Pdf }, course);
         }
 
         // Selects a recipe, whose look the map view then shows of a course, as Show does.
@@ -436,12 +410,12 @@ namespace PurplePenViewModels.Tests
         }
 
         // Prints or exports the presentation that the map view shows of a course, and returns the files.
-        // route: the identifier of the route.
+        // format: the format of the route.
         // settings: the settings of the route that are not its defaults, or null.
         // contentSettings: the choices of the content, or null for those that it has at first.
-        private Task<IReadOnlyList<string>> RunAsync(string route, string course, RouteSettings? settings = null, ContentSettings? contentSettings = null)
+        private Task<IReadOnlyList<string>> RunAsync(PrintFormat format, string course, RouteSettings? settings = null, ContentSettings? contentSettings = null)
         {
-            return openEvent.RunAsync(openEvent.CreateRequest(route, openEvent.Controller.Presentation, settings, course, contentSettings: contentSettings));
+            return openEvent.RunAsync(openEvent.CreateRequest(format, openEvent.Controller.Presentation, settings, course, contentSettings: contentSettings));
         }
 
         // Draws a map display into an image, and returns the pixels.

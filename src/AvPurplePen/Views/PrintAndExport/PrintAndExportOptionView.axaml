@@ -1,0 +1,35 @@
+<!--
+    PrintAndExportOptionView.axaml
+
+    One of the values that a step of the recipe panel shows. Below it is what the value does, or why the recipe cannot have it.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PurplePen.ViewModels"
+             xmlns:resx="using:AvPurplePen"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="290" d:DesignHeight="60"
+             x:Class="AvPurplePen.Views.PrintAndExportOptionView"
+             x:DataType="vm:PrintAndExportOption">
+
+    <!-- The names are in text blocks, as a button would take an underscore in them for the mark of an access key. -->
+    <StackPanel Background="Transparent"
+                ToolTip.Tip="{Binding Obstacle, Converter={x:Static resx:LocalizedTextConverter.Instance}}">
+        <RadioButton GroupName="{Binding GroupName}"
+                     IsEnabled="{Binding IsAvailable}"
+                     IsChecked="{Binding IsSelected, Mode=TwoWay}">
+            <TextBlock Text="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+        </RadioButton>
+        <TextBlock Classes="small" Opacity="0.7"
+                   Margin="24,0,0,0"
+                   Text="{Binding Description, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                   IsVisible="{Binding HasShownDescription}"/>
+        <TextBlock Classes="small"
+                   Margin="24,0,0,0"
+                   Text="{Binding Obstacle, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                   IsVisible="{Binding HasShownObstacle}"/>
+    </StackPanel>
+
+</UserControl>

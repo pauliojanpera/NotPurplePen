@@ -62,13 +62,13 @@ namespace PurplePenViewModels.Tests
         /// <param name="content">The content.</param>
         /// <param name="format">The format of the files.</param>
         /// <param name="files">The names of the files.</param>
-        [TestCase(PrintContent.Courses, PrintFormat.Pdf, "Course 1.pdf")]
-        [TestCase(PrintContent.Courses, PrintFormat.Svg, "Course 1.svg")]
-        [TestCase(PrintContent.Courses, PrintFormat.MapFile, "Course 1.ocd")]
-        [TestCase(PrintContent.Courses, PrintFormat.IofXml, "GRC.xml")]
-        [TestCase(PrintContent.Courses, PrintFormat.Gpx, "GRC.gpx")]
-        [TestCase(PrintContent.Courses, PrintFormat.Kml, "Course 1.kml")]
-        [TestCase(PrintContent.Courses, PrintFormat.RouteGadget, "GRC.xml", "GRC.gif")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Pdf, "Course 1.pdf")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Svg, "Course 1.svg")]
+        [TestCase(PrintContent.CourseData, PrintFormat.MapFile, "Course 1.ocd")]
+        [TestCase(PrintContent.CourseData, PrintFormat.IofXml, "GRC.xml")]
+        [TestCase(PrintContent.CourseData, PrintFormat.Gpx, "GRC.gpx")]
+        [TestCase(PrintContent.CourseData, PrintFormat.Kml, "Course 1.kml")]
+        [TestCase(PrintContent.CourseData, PrintFormat.RouteGadget, "GRC.xml", "GRC.gif")]
         [TestCase(PrintContent.Descriptions, PrintFormat.Pdf, "GRC - Control descriptions.pdf")]
         [TestCase(PrintContent.PunchCards, PrintFormat.Pdf, "GRC - Punch cards.pdf")]
         public async Task RequestWritesItsFilesWithoutAUserInterface(PrintContent content, PrintFormat format, params string[] files)
@@ -89,7 +89,7 @@ namespace PurplePenViewModels.Tests
         [TestCase(false, "without map content")]
         public async Task PdfCarriesTheMapContentThatTheRequestChooses(bool mapContent, string expected)
         {
-            PrintAndExportRequest request = CreateRequest(PrintContent.Courses, PrintFormat.Pdf);
+            PrintAndExportRequest request = CreateRequest(PrintContent.CourseMaps, PrintFormat.Pdf);
             request.RouteSettings.MapContent = mapContent;
             PrintAndExportResult result = await runner.RunAsync(request);
 
@@ -101,7 +101,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task RequestPrintsWithoutAUserInterface()
         {
-            PrintAndExportResult result = await runner.RunAsync(CreateRequest(PrintContent.Courses));
+            PrintAndExportResult result = await runner.RunAsync(CreateRequest(PrintContent.CourseMaps));
 
             Assert.That(result.Status, Is.EqualTo(PrintAndExportStatus.Completed));
             Assert.That(result.Files, Is.Empty);
@@ -118,7 +118,7 @@ namespace PurplePenViewModels.Tests
             ChangeEvent.ChangeEventTitle(controller.GetEventDB(), "Iltarasti: 1/2?");
             undoMgr.EndCommand(1);
             try {
-                PrintAndExportResult result = await runner.RunAsync(CreateRequest(PrintContent.Courses));
+                PrintAndExportResult result = await runner.RunAsync(CreateRequest(PrintContent.CourseMaps));
                 Assert.That(result.Error, Is.Null);
                 Assert.That(printing.Jobs.Single(), Does.StartWith(OperatingSystem.IsWindows() ? "Iltarasti_ 1_2_.pdf\n" : "Iltarasti: 1_2?.pdf\n"));
             }
@@ -131,7 +131,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task PrintingShowsItsProgress()
         {
-            PrintAndExportRequest request = CreateRequest(PrintContent.Courses);
+            PrintAndExportRequest request = CreateRequest(PrintContent.CourseMaps);
             request.RouteSettings.Copies = 2;
             request.ShowsProgress = true;
             PrintAndExportResult result = await runner.RunAsync(request);
@@ -146,7 +146,7 @@ namespace PurplePenViewModels.Tests
         public async Task CancelledPrintingPrintsNothing()
         {
             userInterface.Answers.Add(nameof(IUserInterface.UpdateProgressDialog), true);
-            PrintAndExportRequest request = CreateRequest(PrintContent.Courses);
+            PrintAndExportRequest request = CreateRequest(PrintContent.CourseMaps);
             request.ShowsProgress = true;
             PrintAndExportResult result = await runner.RunAsync(request);
 
@@ -160,14 +160,14 @@ namespace PurplePenViewModels.Tests
         /// <param name="format">The format of the files.</param>
         [TestCase(PrintFormat.Pdf)]
         [TestCase(PrintFormat.Svg)]
-        [TestCase(PrintFormat.Image)]
+        [TestCase(PrintFormat.Png)]
         [TestCase(PrintFormat.MapFile)]
         [TestCase(PrintFormat.IofXml)]
         [TestCase(PrintFormat.Gpx)]
         [TestCase(PrintFormat.RouteGadget)]
         public async Task ErrorOfAnExportComesBackInTheResult(PrintFormat format)
         {
-            PrintAndExportRequest request = CreateRequest(PrintContent.Courses, format);
+            PrintAndExportRequest request = CreateRequest((format is PrintFormat.Pdf or PrintFormat.Svg or PrintFormat.Png) ? PrintContent.CourseMaps : PrintContent.CourseData, format);
             request.RouteSettings.Folder = OutputFolder.Other;
             request.RouteSettings.OtherFolder = Path.Combine(openEvent.Folder, "GRC.ppen", "no folder");
             PrintAndExportResult result = await runner.RunAsync(request);
@@ -186,7 +186,7 @@ namespace PurplePenViewModels.Tests
             UsePrinting(printUsingPdf);
             printing.Error = new IOException("no paper");
             string[] temporaryFolders = Directory.GetDirectories(Path.GetTempPath(), "NotPurplePen-*");
-            PrintAndExportResult result = await runner.RunAsync(CreateRequest(PrintContent.Courses));
+            PrintAndExportResult result = await runner.RunAsync(CreateRequest(PrintContent.CourseMaps));
 
             Assert.That(result.Status, Is.EqualTo(PrintAndExportStatus.Failed));
             Assert.That(result.Error.Message, Is.EqualTo("no paper"));
@@ -199,7 +199,7 @@ namespace PurplePenViewModels.Tests
         public async Task RequestWithoutARouteFails()
         {
             PrintAndExportRequest request = CreateRequest(PrintContent.Descriptions, PrintFormat.Pdf);
-            request.Route = "svg-file";
+            request.Format = PrintFormat.Svg;
 
             Assert.That((await runner.RunAsync(request)).Status, Is.EqualTo(PrintAndExportStatus.Failed));
         }
@@ -210,7 +210,7 @@ namespace PurplePenViewModels.Tests
         {
             string file = Path.Combine(openEvent.Folder, "GRC.xml");
             File.WriteAllText(file, "old");
-            PrintAndExportRequest request = CreateRequest(PrintContent.Courses, PrintFormat.IofXml);
+            PrintAndExportRequest request = CreateRequest(PrintContent.CourseData, PrintFormat.IofXml);
 
             PrintAndExportResult result = await runner.RunAsync(request);
             Assert.That(result.Status, Is.EqualTo(PrintAndExportStatus.FilesExist));
@@ -227,7 +227,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task UserCancelsTheRequest()
         {
-            PrintAndExportRequest request = CreateRequest(PrintContent.Courses, PrintFormat.Pdf);
+            PrintAndExportRequest request = CreateRequest(PrintContent.CourseMaps, PrintFormat.Pdf);
             request.ShowsProgress = true;
             userInterface.Answers.Add(nameof(IUserInterface.UpdateProgressDialog), true);
             PrintAndExportResult result = await runner.RunAsync(request);
@@ -240,7 +240,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void PreviewDrawsThePagesOfOneCopy()
         {
-            PrintAndExportRequest request = CreateRequest(PrintContent.Courses);
+            PrintAndExportRequest request = CreateRequest(PrintContent.CourseMaps);
             request.RouteSettings.Copies = 3;
             using RequestPreview preview = runner.CreatePreview(request);
 
@@ -253,7 +253,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void RequestWithoutCoursesHasAnObstacle()
         {
-            PrintAndExportRequest request = CreateRequest(PrintContent.Courses);
+            PrintAndExportRequest request = CreateRequest(PrintContent.CourseMaps);
             request.Courses = CourseSelection.Of(controller.GetEventDB(), Array.Empty<Id<Course>>());
 
             Assert.That(DescribeFindings(request), Is.EqualTo(new[] { "obstacle: " + MiscText.NoCoursesSelected }));
@@ -263,7 +263,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void MissingFolderIsAnObstacle()
         {
-            PrintAndExportRequest request = CreateRequest(PrintContent.Courses, PrintFormat.Pdf);
+            PrintAndExportRequest request = CreateRequest(PrintContent.CourseMaps, PrintFormat.Pdf);
             request.RouteSettings.Folder = OutputFolder.Other;
             Assert.That(DescribeFindings(request), Is.EqualTo(new[] { "obstacle: " + MiscText.NoFolderSelected }));
 
@@ -286,7 +286,7 @@ namespace PurplePenViewModels.Tests
         [TestCase(OutputFolder.Other, "../c", true, "c/GRC")]
         public async Task FilesGoToTheSubfolder(OutputFolder folder, string subfolder, bool hasEventSubfolder, string expectedFolder)
         {
-            PrintAndExportRequest request = CreateRequest(PrintContent.Courses, PrintFormat.Pdf);
+            PrintAndExportRequest request = CreateRequest(PrintContent.CourseMaps, PrintFormat.Pdf);
             request.RouteSettings = new RouteSettings {
                 Folder = folder, OtherFolder = Directory.CreateDirectory(Path.Combine(openEvent.Folder, "other")).FullName, Subfolder = subfolder, HasEventSubfolder = hasEventSubfolder,
             };
@@ -329,7 +329,7 @@ namespace PurplePenViewModels.Tests
             using Controller controllerOfCopy = new Controller(DispatchProxy.Create<IUserInterface, RecordingUserInterface>());
             Assert.That(await controllerOfCopy.LoadInitialFile(eventFile, false), Is.True);
 
-            PrintAndExportRequest request = CreateRequest(PrintContent.Courses, PrintFormat.IofXml);
+            PrintAndExportRequest request = CreateRequest(PrintContent.CourseData, PrintFormat.IofXml);
             request.RouteSettings = new RouteSettings { FileName = fileName, HasEventSubfolder = true };
             PrintAndExportResult result = await CreateRunner(controllerOfCopy).RunAsync(request);
             Assert.That(result.Error, Is.Null);
@@ -341,7 +341,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void RootedSubfolderIsAnObstacle()
         {
-            PrintAndExportRequest request = CreateRequest(PrintContent.Courses, PrintFormat.Pdf);
+            PrintAndExportRequest request = CreateRequest(PrintContent.CourseMaps, PrintFormat.Pdf);
             request.RouteSettings.Subfolder = openEvent.Folder;
             Assert.That(DescribeFindings(request), Is.EqualTo(new[] { "obstacle: " + string.Format(MiscText.SubfolderIsNotRelative, openEvent.Folder) }));
         }
@@ -350,28 +350,27 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task SelectedFolderIsNotMade()
         {
-            PrintAndExportRequest request = CreateRequest(PrintContent.Courses, PrintFormat.Pdf);
+            PrintAndExportRequest request = CreateRequest(PrintContent.CourseMaps, PrintFormat.Pdf);
             request.RouteSettings = new RouteSettings { Folder = OutputFolder.Other, OtherFolder = Path.Combine(openEvent.Folder, "missing"), Subfolder = "maps" };
             Assert.That((await runner.RunAsync(request)).Status, Is.EqualTo(PrintAndExportStatus.Failed));
             Assert.That(request.RouteSettings.OtherFolder, Does.Not.Exist);
         }
 
         /// <summary>
-        /// A request of a route that cannot draw its presentation has only that obstacle, whatever the request lacks beside it, and fails with it.
-        /// The TIFF has the dots that NotPurplePen makes, and the others do not. An SVG has no spot colorants yet.
+        /// A request whose format cannot have its presentation has only that obstacle, whatever the request lacks beside it, and fails with it. The
+        /// TIFF has what NotPurplePen rasterizes, and the others do not. An SVG has no spot colorants yet.
         /// </summary>
-        /// <param name="route">The route.</param>
+        /// <param name="format">The format.</param>
         /// <param name="look">The identifier of the preset recipe whose look is the presentation, or "display".</param>
         [Test]
-        public async Task RouteTellsWhyItCannotDrawAPresentation([Values("system-raster", "pdf-file", "svg-file", "image-file", "separated-tiff-file")] string route,
-                                                                 [Values("display", "plate-printing", "process-tones", "screened-laser-printing")] string look)
+        public async Task FormatThatCannotHaveThePresentationIsAnObstacle([Values(PrintFormat.Raster, PrintFormat.Pdf, PrintFormat.Svg, PrintFormat.Png, PrintFormat.Jpeg, PrintFormat.Gif, PrintFormat.SeparatedTiff)] PrintFormat format,
+                                                                          [Values("display", "plate-printing", "process-tones", "screened-laser-printing")] string look)
         {
-            string? obstacle = (route == "separated-tiff-file") ? (look == "screened-laser-printing") ? null : MiscText.RouteTakesOnlyReducedPresentation
-                                                                : (look == "screened-laser-printing") ? MiscText.RouteTakesNoReducedPresentation
-                                                                : (route == "svg-file" && look == "plate-printing") ? MiscText.RouteTakesNoSpotColors : null;
-            PrintRoute printRoute = runner.FindRoutes(PrintContent.Courses).Single(candidate => candidate.Id == route);
+            bool canDraw = (format == PrintFormat.SeparatedTiff) == (look == "screened-laser-printing") && !(format == PrintFormat.Svg && look == "plate-printing");
+            string? obstacle = canDraw ? null : MiscText.FormatCannotHaveTheLook;
+            PrintRoute printRoute = runner.FindRoutes(PrintContent.CourseMaps).Single(candidate => candidate.Format == format);
             PrintAndExportRequest request = CreateRequest(printRoute, OpenEvent.FindLook(look));
-            Assert.That(printRoute.Template.DescribeObstacle(request.Presentation), Is.EqualTo(obstacle));
+            Assert.That(printRoute.Template.CanDraw(request.Presentation), Is.EqualTo(canDraw));
 
             request.Courses = CourseSelection.Of(controller.GetEventDB(), Array.Empty<Id<Course>>());
             Assert.That(DescribeFindings(request), Is.EqualTo(new[] { "obstacle: " + (obstacle ?? MiscText.NoCoursesSelected) }));
@@ -384,15 +383,15 @@ namespace PurplePenViewModels.Tests
         /// many are missing, and runs after the user has given them. A presentation without the base map, or with the own numbers of the map,
         /// also when the brown lines have a depth reduction method of their own, and a route that draws no presentation need none.
         /// </summary>
-        /// <param name="route">The route.</param>
+        /// <param name="format">The format of the route.</param>
         [Test]
-        public async Task PresentationInIofColorsNeedsTheAnswerOfEachMapColor([Values("system-raster", "pdf-file", "svg-file", "image-file", "separated-tiff-file")] string route)
+        public async Task PresentationInIofColorsNeedsTheAnswerOfEachMapColor([Values(PrintFormat.Raster, PrintFormat.Pdf, PrintFormat.Svg, PrintFormat.Png, PrintFormat.SeparatedTiff)] PrintFormat format)
         {
-            PrintRoute printRoute = runner.FindRoutes(PrintContent.Courses).Single(candidate => candidate.Id == route);
+            PrintRoute printRoute = runner.FindRoutes(PrintContent.CourseMaps).Single(candidate => candidate.Format == format);
             MapPresentation withMethodOfBrownLines = MapPresentation.ScreenedLaserPrinting with {
                 DepthReductionMethods = new DepthReductionMethods(null, null, new Dictionary<IofColorUse, DepthReductionMethod> { { new IofColorUse(IofColor.FromName("Brown 100%"), InkUse.Lines), ThresholdMethod.AmScreen("Fine", 200, 45, SpotFunction.Euclidean) } })
             };
-            MapPresentation inNumbers = (route == "separated-tiff-file") ? withMethodOfBrownLines : MapPresentation.ProcessTones, inIofColors = inNumbers with { MapColors = PresentationMapColors.IofColors };
+            MapPresentation inNumbers = (format == PrintFormat.SeparatedTiff) ? withMethodOfBrownLines : MapPresentation.ProcessTones, inIofColors = inNumbers with { MapColors = PresentationMapColors.IofColors };
             PrintAndExportRequest request = CreateRequest(printRoute, inIofColors);
             request.CanOverwriteFiles = true;
             request.RouteSettings = new RouteSettings { TargetDevice = DeviceProfiles.BrotherMfcL9550CdwId };
@@ -422,7 +421,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task RequestWithoutItsPresentationFails()
         {
-            PrintAndExportRequest request = CreateRequest(PrintContent.Courses, PrintFormat.Pdf);
+            PrintAndExportRequest request = CreateRequest(PrintContent.CourseMaps, PrintFormat.Pdf);
             request.Presentation = null;
             Assert.That((await runner.RunAsync(request)).Error, Is.InstanceOf<ArgumentException>());
         }
@@ -435,7 +434,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task TiffThatThePrintQueueDoesNotTakeIsANote()
         {
-            PrintAndExportRequest request = CreateRequest(PrintContent.Courses, PrintFormat.SeparatedTiff);
+            PrintAndExportRequest request = CreateRequest(PrintContent.CourseMaps, PrintFormat.SeparatedTiff);
             Assert.That(DescribeFindings(request), Is.EqualTo(new[] { "note: " + string.Format(MiscText.TiffHasOtherResolution, "Generic Laser Printer", 600, 600, 1200, 600) }));
             request.RouteSettings = new RouteSettings { TargetDevice = DeviceProfiles.BrotherMfcL9550CdwId };
             Assert.That(DescribeFindings(request), Is.Empty);
@@ -460,7 +459,7 @@ namespace PurplePenViewModels.Tests
         public void CroppedPrintAreaIsANote()
         {
             ChangePrintArea("Course 1", width: 500, height: 500);
-            PrintAndExportRequest request = CreateRequest(PrintContent.Courses);
+            PrintAndExportRequest request = CreateRequest(PrintContent.CourseMaps);
             Assert.That(DescribeFindings(request), Is.EqualTo(new[] { "note: " + string.Format(MiscText.PrintAreaIsCropped, "Course 1") }));
 
             request.RouteSettings = new RouteSettings { CropsLargePrintArea = false };
@@ -472,7 +471,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void MapFileIsOfTheProgramOfTheMap()
         {
-            PrintRoute route = runner.FindRoutes(PrintContent.Courses).Single(candidate => candidate.Id == "map-file");
+            PrintRoute route = runner.FindRoutes(PrintContent.CourseData).Single(candidate => candidate.Format == PrintFormat.MapFile);
             MapFileFormat ocad = new MapFileFormat(MapFileFormatKind.OCAD, 9);
             MapFileFormat mapper = new MapFileFormat(MapFileFormatKind.OpenMapper, OpenMapperSubKind.OMap, 9);
 
@@ -481,15 +480,18 @@ namespace PurplePenViewModels.Tests
             Assert.That(runner.CompleteSettings(route, new RouteSettings { MapFileFormat = mapper }).MapFileFormat, Is.EqualTo(controller.MapDisplay.MapVersion));
         }
 
-        /// <summary>The content limits the destinations, and a platform without printing has no printer.</summary>
+        /// <summary>The content tells the destinations and the formats there, and a platform without printing has no printer.</summary>
         [Test]
-        public void ContentLimitsTheDestinations()
+        public void ContentHasItsDestinationsAndFormats()
         {
-            string[] files = { "file:pdf", "file:svg", "file:separated-tiff", "file:image", "file:map-file", "file:iof-xml", "file:gpx", "file:kml", "file:route-gadget" };
-            Assert.That(FindDestinations(runner, PrintContent.Courses), Is.EqualTo(files.Prepend("printer")));
-            Assert.That(FindDestinations(runner, PrintContent.Descriptions), Is.EqualTo(new[] { "printer", "file:pdf" }));
-            Assert.That(FindDestinations(runner, PrintContent.PunchCards), Is.EqualTo(new[] { "printer", "file:pdf" }));
-            Assert.That(FindDestinations(new PrintAndExportRunner(controller, null, null), PrintContent.Courses), Is.EqualTo(files));
+            const string maps = "file: Pdf Svg Png Jpeg Gif SeparatedTiff", printer = "printer: Raster, ";
+            Assert.That(DescribeRoutes(runner, PrintContent.CourseMaps), Is.EqualTo(printer + maps));
+            Assert.That(DescribeRoutes(runner, PrintContent.CourseData), Is.EqualTo("file: MapFile IofXml Gpx Kml RouteGadget"));
+            Assert.That(DescribeRoutes(runner, PrintContent.Descriptions), Is.EqualTo(printer + "file: Pdf"));
+            Assert.That(DescribeRoutes(runner, PrintContent.PunchCards), Is.EqualTo(printer + "file: Pdf"));
+
+            PrintAndExportRunner withoutPrinting = new PrintAndExportRunner(controller, null, null);
+            Assert.That((runner.Destinations.Count, withoutPrinting.Destinations.Single(), DescribeRoutes(withoutPrinting, PrintContent.CourseMaps)), Is.EqualTo((2, PrintDestination.File, maps)));
         }
 
         // ===== Helpers =====
@@ -512,8 +514,7 @@ namespace PurplePenViewModels.Tests
         // format: the format of the files, or null for the printer.
         private PrintAndExportRequest CreateRequest(PrintContent content, PrintFormat? format = null)
         {
-            PrintRoute route = runner.FindRoutes(content).First(candidate =>
-                format == null ? candidate.Destination.Kind == PrintDestinationKind.Printer : candidate.Destination == PrintDestination.OfFiles(format.Value));
+            PrintRoute route = runner.FindRoutes(content).Single(candidate => candidate.Format == (format ?? PrintFormat.Raster));
             return CreateRequest(route, (format == PrintFormat.SeparatedTiff) ? MapPresentation.ScreenedLaserPrinting : MapPresentation.ProcessTones);
         }
 
@@ -527,7 +528,7 @@ namespace PurplePenViewModels.Tests
                 Courses = CourseSelection.Of(controller.GetEventDB(), new[] { openEvent.FindCourse("Course 1") }),
                 Presentation = route.Template.DrawsPresentation ? presentation : null,
                 Destination = route.Destination.Id,
-                Route = route.Id,
+                Format = route.Format,
             };
         }
 
@@ -538,9 +539,10 @@ namespace PurplePenViewModels.Tests
             return findings.Select(finding => (finding.IsObstacle ? "obstacle: " : "note: ") + finding.Message).ToArray();
         }
 
-        private static IEnumerable<string> FindDestinations(PrintAndExportRunner runner, PrintContent content)
+        // Describes the destinations of a content, each with its formats.
+        private static string DescribeRoutes(PrintAndExportRunner runner, PrintContent content)
         {
-            return runner.FindRoutes(content).Select(route => route.Destination.Id).Distinct();
+            return string.Join(", ", runner.FindRoutes(content).GroupBy(route => route.Destination).Select(group => group.Key.Id + ": " + string.Join(" ", group.Select(route => route.Format))));
         }
 
         // Gives a course a print area whose size the user has set, on Letter paper. The undo of the controller takes it back.

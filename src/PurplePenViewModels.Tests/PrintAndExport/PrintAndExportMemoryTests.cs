@@ -60,7 +60,7 @@ namespace PurplePenViewModels.Tests
                 RouteSettings expected = runner.CompleteSettings(route, new RouteSettings());
                 expected.Copies = null;
                 expected.FileName = null;
-                Assert.That(Describe(memory.FindSettings(route)), Is.EqualTo(Describe(expected)), route.Template.Content + " " + route.Id);
+                Assert.That(Describe(memory.FindSettings(route)), Is.EqualTo(Describe(expected)), route.Template.Content + " " + route.Format);
             }
         }
 
@@ -69,14 +69,14 @@ namespace PurplePenViewModels.Tests
         public void SettingsFileHasIdentifiers()
         {
             PrintAndExportMemory memory = new PrintAndExportMemory();
-            PrintRoute route = FindRoute(PrintContent.Courses, "map-file");
+            PrintRoute route = FindRoute(PrintContent.CourseData, PrintFormat.MapFile);
             memory.Remember(CreateRequest(route, new RouteSettings { MapFileFormat = new MapFileFormat(MapFileFormatKind.OpenMapper, OpenMapperSubKind.XMap, 9), Folder = OutputFolder.MapFile }));
             Assert.That(SaveAndRestart(memory).FindSettings(route).MapFileFormat, Is.EqualTo(new MapFileFormat(MapFileFormatKind.OpenMapper, OpenMapperSubKind.XMap, 9)));
 
             JsonNode use = UserSettings.Current.PrintAndExportMemory["Uses"]![0]!;
-            Assert.That(use["Content"]!.GetValue<string>(), Is.EqualTo("courses"));
-            Assert.That(use["Destination"]!.GetValue<string>(), Is.EqualTo("file:map-file"));
-            Assert.That(use["Route"]!.GetValue<string>(), Is.EqualTo("map-file"));
+            Assert.That(use["Content"]!.GetValue<string>(), Is.EqualTo("course-data"));
+            Assert.That(use["Destination"]!.GetValue<string>(), Is.EqualTo("file"));
+            Assert.That(use["Format"]!.GetValue<string>(), Is.EqualTo("map-file"));
             Assert.That(use["Settings"]!["MapFileFormat"]!.GetValue<string>(), Is.EqualTo("xmap-9"));
             Assert.That(use["Settings"]!["Folder"]!.GetValue<string>(), Is.EqualTo("map-file"));
             Assert.That(use["Settings"]!["XmlVersion"], Is.Null);
@@ -87,7 +87,7 @@ namespace PurplePenViewModels.Tests
         public void CopiesAreNotRemembered()
         {
             PrintAndExportMemory memory = new PrintAndExportMemory();
-            PrintRoute route = FindRoute(PrintContent.Courses, "system-raster");
+            PrintRoute route = FindRoute(PrintContent.CourseMaps, PrintFormat.Raster);
             PrintAndExportRequest request = CreateRequest(route, new RouteSettings { Copies = 4 }, new ContentSettings { PunchCardCopies = 4 });
             memory.Remember(request);
 
@@ -102,7 +102,7 @@ namespace PurplePenViewModels.Tests
         public void LastUsedRouteIsFound()
         {
             PrintAndExportMemory memory = new PrintAndExportMemory();
-            PrintRoute pdf = FindRoute(PrintContent.Courses, "pdf-file"), svg = FindRoute(PrintContent.Courses, "svg-file"), descriptions = FindRoute(PrintContent.Descriptions, "pdf-file");
+            PrintRoute pdf = FindRoute(PrintContent.CourseMaps, PrintFormat.Pdf), svg = FindRoute(PrintContent.CourseMaps, PrintFormat.Svg), descriptions = FindRoute(PrintContent.Descriptions, PrintFormat.Pdf);
             Assert.That(memory.FindLastUsed(new[] { pdf, svg }), Is.Null);
 
             memory.Remember(CreateRequest(pdf, new RouteSettings { FileNamePrefix = "first" }));
@@ -117,11 +117,27 @@ namespace PurplePenViewModels.Tests
             Assert.That(memory.Uses, Has.Count.EqualTo(3));
         }
 
+        /// <summary>PNG, JPEG and GIF have the settings of the one that was used last. The TIFF, whose resolution is that of its device, has its own.</summary>
+        [Test]
+        public void ImagesHaveTheirSettingsTogether()
+        {
+            PrintAndExportMemory memory = new PrintAndExportMemory();
+            PrintRoute[] images = new[] { PrintFormat.Png, PrintFormat.Jpeg, PrintFormat.Gif }.Select(format => FindRoute(PrintContent.CourseMaps, format)).ToArray();
+            memory.Remember(CreateRequest(images[0], new RouteSettings { ImageResolution = 100 }));
+            memory.Remember(CreateRequest(images[1], new RouteSettings { ImageResolution = 300, ImageQuality = 60 }));
+            Assert.That(images.Select(image => memory.FindSettings(image).ImageResolution), Is.All.EqualTo(300F));
+            Assert.That(memory.FindLastUsed(images), Is.EqualTo(images[1]));
+            Assert.That(memory.FindSettings(FindRoute(PrintContent.CourseMaps, PrintFormat.SeparatedTiff)), Is.Null);
+
+            memory.Remember(CreateRequest(images[0], new RouteSettings { ImageResolution = 150 }));
+            Assert.That((memory.FindSettings(images[1]).ImageResolution, memory.FindSettings(images[1]).ImageQuality), Is.EqualTo((150F, 60)), "the quality of the last JPEG");
+        }
+
         /// <summary>User settings with a memory that cannot be read give an empty memory, and keep the other settings.</summary>
         /// <param name="memory">The memory in the file.</param>
         [TestCase("\"text\"")]
         [TestCase("{ \"Uses\": [ { \"Content\": \"stickers\" } ] }")]
-        [TestCase("{ \"Uses\": [ { \"Content\": \"courses\", \"Settings\": { \"MapFileFormat\": \"ocad\" } } ] }")]
+        [TestCase("{ \"Uses\": [ { \"Content\": \"course-data\", \"Settings\": { \"MapFileFormat\": \"ocad\" } } ] }")]
         [TestCase("null")]
         public void UnreadableMemoryIsEmpty(string memory)
         {
@@ -134,16 +150,16 @@ namespace PurplePenViewModels.Tests
             Assert.That(UserSettings.Current.LiveloxSettings, Is.EqualTo("livelox"));
         }
 
-        private PrintRoute FindRoute(PrintContent content, string id)
+        private PrintRoute FindRoute(PrintContent content, PrintFormat format)
         {
-            return runner.FindRoutes(content).Single(route => route.Id == id);
+            return runner.FindRoutes(content).Single(route => route.Format == format);
         }
 
         private static PrintAndExportRequest CreateRequest(PrintRoute route, RouteSettings settings, ContentSettings? contentSettings = null)
         {
             return new PrintAndExportRequest {
                 Content = route.Template.Content, ContentSettings = contentSettings ?? new ContentSettings(),
-                Destination = route.Destination.Id, Route = route.Id, RouteSettings = settings,
+                Destination = route.Destination.Id, Format = route.Format, RouteSettings = settings,
             };
         }
 

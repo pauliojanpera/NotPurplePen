@@ -11,13 +11,13 @@ namespace PurplePen
     public sealed class Recipes
     {
         // The steps that the preset recipes ask at the run: all but those of the look.
-        private static readonly RecipeStep[] askedStepsOfPresets = { RecipeStep.Content, RecipeStep.Page, RecipeStep.Destination, RecipeStep.Route, RecipeStep.JobAndFiles };
+        private static readonly RecipeStep[] askedStepsOfPresets = { RecipeStep.Content, RecipeStep.Page, RecipeStep.Destination, RecipeStep.Format, RecipeStep.JobAndFiles };
 
         // The preset recipes as the application has them.
         private static readonly Recipe[] presets = {
-            CreatePreset(Recipe.PlatePrintingId, MapPresentation.PlatePrinting, PrintFormat.Pdf, "pdf-file"),
-            CreatePreset(Recipe.ProcessTonesId, MapPresentation.ProcessTones, PrintFormat.Pdf, "pdf-file"),
-            CreatePreset(Recipe.ScreenedLaserPrintingId, MapPresentation.ScreenedLaserPrinting, PrintFormat.SeparatedTiff, "separated-tiff-file"),
+            CreatePreset(Recipe.PlatePrintingId, MapPresentation.PlatePrinting, PrintFormat.Pdf),
+            CreatePreset(Recipe.ProcessTonesId, MapPresentation.ProcessTones, PrintFormat.Pdf),
+            CreatePreset(Recipe.ScreenedLaserPrintingId, MapPresentation.ScreenedLaserPrinting, PrintFormat.SeparatedTiff),
         };
 
         // What the user settings have, each with the recipe that it is, or null for one that cannot be read.
@@ -26,7 +26,7 @@ namespace PurplePen
         private Recipes(JsonNode settings)
         {
             if (settings is JsonArray nodes)
-                saved.AddRange(nodes.Select(node => (node?.DeepClone(), CompleteTargetDevice(Read(node)))));
+                saved.AddRange(nodes.Select(node => (node?.DeepClone(), Read(node))));
         }
 
         // Read the recipes from user settings.
@@ -112,26 +112,13 @@ namespace PurplePen
             }
         }
 
-        // Give a recipe that has decided to make depth-reduced TIFFs its target device, if it was saved before the recipes had one: the default
-        // device of that time.
-        // recipe: the recipe, or null for one that cannot be read.
-        private static Recipe CompleteTargetDevice(Recipe recipe)
-        {
-            RouteSettings settings = recipe?.RouteSettings;
-            if (settings == null || settings.TargetDevice != null || recipe.Destination != PrintDestination.OfFiles(PrintFormat.SeparatedTiff).Id || recipe.Asks(RecipeStep.Destination))
-                return recipe;
-            settings.TargetDevice = DeviceProfiles.BrotherMfcL9550CdwId;
-            return recipe with { RouteSettings = settings };
-        }
-
-        // Creates a preset recipe, which exports the courses.
+        // Creates a preset recipe, which exports the course maps.
         // id: the identifier of the recipe.
         // look: the look.
         // format: the format of the files that it suggests.
-        // route: the identifier of the route that it suggests.
-        private static Recipe CreatePreset(string id, MapPresentation look, PrintFormat format, string route)
+        private static Recipe CreatePreset(string id, MapPresentation look, PrintFormat format)
         {
-            return new Recipe { Id = id, Look = look, Destination = PrintDestination.OfFiles(format).Id, Route = route, AskedSteps = askedStepsOfPresets };
+            return new Recipe { Id = id, Look = look, Destination = PrintDestination.File.Id, Format = format, AskedSteps = askedStepsOfPresets };
         }
     }
 }

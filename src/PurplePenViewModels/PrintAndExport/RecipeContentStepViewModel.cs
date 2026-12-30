@@ -1,6 +1,7 @@
 // RecipeContentStepViewModel.cs
 //
-// The step of the content of a recipe: the courses with what the map has beside them, the control descriptions or the punch cards.
+// The step of the content of a recipe: the course maps with what the map has beside the courses, the course data, the control descriptions or
+// the punch cards.
 
 using CommunityToolkit.Mvvm.Input;
 using System;
@@ -22,8 +23,8 @@ namespace PurplePen.ViewModels
         /// <param name="panel">The panel.</param>
         internal RecipeContentStepViewModel(RecipePanelViewModel panel) : base(panel, RecipeStep.Content)
         {
-            Contents = Enum.GetValues<PrintContent>().Select(content =>
-                new PrintAndExportOption(RecipeNames.OfContent(content), null, () => Recipe.Content == content && !IsUntouched, () => Choose(Recipe.WithValue(RecipeStep.Content, content)))).ToArray();
+            Contents = PrintAndExportOption.List(Enum.GetValues<PrintContent>().Select(content =>
+                Panel.CreateOption(RecipeStep.Content, content, RecipeNames.OfContent(content), () => RecipeNames.DescribeContent(content))));
         }
 
         /// <summary>The contents.</summary>
@@ -226,8 +227,7 @@ namespace PurplePen.ViewModels
         /// <inheritdoc/>
         protected override IEnumerable<TextReference> DescribeValues()
         {
-            if (Recipe.Content != PrintContent.Courses)
-                yield return RecipeNames.OfContent(Recipe.Content);
+            yield return RecipeNames.OfContent(Recipe.Content);
             if (!HasCourseSelection) {
                 yield return new TextReference("PrintAndExport_wholeEvent");
                 yield break;
