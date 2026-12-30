@@ -1,6 +1,6 @@
 // PrintAndExportTabViewModel.cs
 //
-// The base class of the parts of the steps Page, Destination, Route, and Job and Files of the recipe panel (RecipePanelViewModel).
+// The base class of the parts of the steps Page, Destination, Format, and Job and Files of the recipe panel (RecipePanelViewModel).
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using System;

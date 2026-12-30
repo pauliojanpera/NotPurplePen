@@ -51,10 +51,13 @@ namespace PurplePen.ViewModels
             set => ChangeIndex(PrintAreaIndex, value, newIndex => Settings.CropsLargePrintArea = (newIndex == 0));
         }
 
-        /// <summary>Whether the route can turn a page.</summary>
+        /// <summary>Whether the route can turn a page or an image.</summary>
         public bool HasTurnChoice => Settings.TurnsWidePage != null;
 
-        /// <summary>Whether a page that is wider than it is tall is turned to portrait.</summary>
+        /// <summary>The name of the choice that turns a page or an image.</summary>
+        public TextReference TurnName => ReferToText(Template.MakesImages ? "turnWideImageCheckBox" : "turnWidePageCheckBox");
+
+        /// <summary>Whether a page or an image that is wider than it is tall is turned to portrait.</summary>
         public bool TurnsWidePage
         {
             get => Settings.TurnsWidePage == true;
@@ -96,9 +99,9 @@ namespace PurplePen.ViewModels
             if (HasPrintAreaChoice)
                 yield return ReferToItem("PrintCourses_comboBoxMultiPage", PrintAreaIndex);
             if (TurnsWidePage)
-                yield return ReferToText("turnedPage");
-            else if (HasTurnChoice && !HasPrintAreaChoice)
-                yield return ReferToText("pageOfPrintArea");
+                yield return ReferToText(Template.MakesImages ? "turnedImage" : "turnedPage");
+            else if (Template.MakesImages)
+                yield return ReferToText("imageOfPrintArea");
         }
     }
 }

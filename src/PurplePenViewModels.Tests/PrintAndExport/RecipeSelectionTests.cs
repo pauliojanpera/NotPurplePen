@@ -81,7 +81,7 @@ namespace PurplePenViewModels.Tests
 
             Assert.That(request.Courses, Is.SameAs(courses));
             Assert.That(request.Presentation, Is.EqualTo(MapPresentation.ProcessTones));
-            Assert.That(request.Route, Is.EqualTo("pdf-file"));
+            Assert.That((request.Destination, request.Format), Is.EqualTo(("file", PrintFormat.Pdf)));
         }
 
         /// <summary>The changes of a recipe stay while another recipe is selected, and the saved recipe stays as it is.</summary>
@@ -157,7 +157,7 @@ namespace PurplePenViewModels.Tests
             Recipe saved = PlatePrinting;
             selection.Select(saved);
             Choose(RecipeStep.Colorants, PresentationColorants.Cmyk);
-            Assert.That(Choose(RecipeStep.Rasterizing, PresentationRasterizer.NotPurplePen), Is.EqualTo(new[] { RecipeStep.Destination, RecipeStep.Route }));
+            Assert.That(Choose(RecipeStep.Rasterizing, PresentationRasterizer.NotPurplePen), Is.EqualTo(new[] { RecipeStep.Format }));
             Assert.That(PlatePrinting, Is.EqualTo(saved));
             selection.Revert();
             Assert.That(selection.Recipe, Is.EqualTo(saved));
@@ -176,7 +176,7 @@ namespace PurplePenViewModels.Tests
 
             Choose(RecipeStep.MapColors, PresentationMapColors.NumbersOfMap);
             Assert.That(selection.Recipe.Asks(RecipeStep.MapColors), Is.False, "the choice of the suggested value");
-            Assert.That(Choose(RecipeStep.Rasterizing, PresentationRasterizer.NotPurplePen), Is.EqualTo(new[] { RecipeStep.Destination, RecipeStep.Route }));
+            Assert.That(Choose(RecipeStep.Rasterizing, PresentationRasterizer.NotPurplePen), Is.EqualTo(new[] { RecipeStep.Format }));
             Assert.That(selection.Recipe.AskedSteps, Is.EqualTo(RecipeSteps.All.Except(new[] { RecipeStep.MapColors, RecipeStep.Rasterizing })));
 
             Recipe unsaved = selection.Recipe;
@@ -193,15 +193,15 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void MissingDestinationIsNoChange()
         {
-            Recipe saved = Evening with { Name = "Queue", Destination = "queue:maps", Route = "queue-pdf" };
+            Recipe saved = Evening with { Name = "Queue", Destination = "queue:maps" };
             recipes.Save(saved);
             selection.Select(saved);
             Assert.That(selection.Recipe.Destination, Is.EqualTo("printer"));
             Assert.That(selection.Recipe.Asks(RecipeStep.Destination), Is.True);
             Assert.That(selection.IsChanged, Is.False);
 
-            Choose(RecipeStep.Destination, "file:pdf");
-            Assert.That(selection.Recipe.Destination, Is.EqualTo("file:pdf"));
+            Choose(RecipeStep.Destination, "file");
+            Assert.That(selection.Recipe.Destination, Is.EqualTo("file"));
             Assert.That(selection.IsChanged, Is.False);
             Assert.That(recipes.Find(saved.Key).Destination, Is.EqualTo("queue:maps"));
         }

@@ -48,7 +48,7 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Tells who draws the pages, who reduces the depth of their colors, in which colors, and how finely.
+        /// Tells who draws the pages or the images, who rasterizes them, in which colors, and how finely.
         /// </summary>
         /// <param name="route">The route.</param>
         /// <param name="settings">Its settings.</param>
@@ -61,11 +61,13 @@ namespace PurplePen.ViewModels
                 yield break;
             }
 
-            yield return new TextReference((effects.Handoff == PrintHandoff.Vector) ? "PrintAndExport_effect_ReaderDraws" : "PrintAndExport_effect_ApplicationDraws");
-            if (effects.Handoff == PrintHandoff.ReducedRaster)
-                yield return new TextReference("PrintAndExport_effect_MethodsApply");
-            else if (effects.Handoff == PrintHandoff.Raster && route.Destination.Kind == PrintDestinationKind.Printer)
-                yield return new TextReference("PrintAndExport_effect_DriverReducesDepth");
+            yield return new TextReference("PrintAndExport_effect_" + effects.Handoff switch {
+                PrintHandoff.Vector => "ReaderDraws",
+                PrintHandoff.ReducedRaster => "ApplicationRasterizesImages",
+                _ => route.Template.MakesImages ? "ApplicationDrawsImages" : "ApplicationDrawsPages",
+            });
+            if (route.Destination.Kind == PrintDestinationKind.Printer)
+                yield return new TextReference("PrintAndExport_effect_DriverRasterizes");
             yield return new TextReference("PrintAndExport_effect_" + effects.Colors);
             if (!effects.SamplesPerInch.IsEmpty)
                 yield return new TextReference("PrintAndExport_samples", effects.SamplesPerInch.Width, effects.SamplesPerInch.Height);

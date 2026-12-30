@@ -79,7 +79,7 @@ namespace PurplePen
         // The preview of the request.
         public virtual RequestPreview CreatePreview()
         {
-            throw new NotSupportedException("The route " + Route.Id + " has no preview.");
+            throw new NotSupportedException("The format " + Route.Format + " has no preview.");
         }
 
         // The preview of a request that lays the courses out on paper. It draws the map and the courses as a view shows them, so it
@@ -108,7 +108,7 @@ namespace PurplePen
         // Write the files of the request.
         protected virtual void WriteFiles()
         {
-            throw new NotSupportedException("The route " + Route.Id + " writes no files.");
+            throw new NotSupportedException("The format " + Route.Format + " writes no files.");
         }
 
         // The folder that the user selects. An event without a map file has the folder of the event file in place of that of the map file.

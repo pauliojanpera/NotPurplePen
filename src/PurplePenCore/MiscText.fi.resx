@@ -653,10 +653,10 @@ Paina OK ja yritä etsiä karttatiedoston kopio tietokoneeltasi.</value>
     <value>GPL Ghostscriptiä ei ole asennettu</value>
   </data>
   <data name="TiffTooLarge" xml:space="preserve">
-    <value>Tulostusjonon TIFFissä on enintään {2} × {3} näytettä, ja tämä sivu tarvitsee {0} × {1}. Pienennä tulostusaluetta.</value>
+    <value>Tulostusjonon TIFFissä on enintään {2} × {3} näytettä, ja tämä kuva tarvitsee {0} × {1}. Pienennä tulostusaluetta.</value>
   </data>
   <data name="TiffTooLargeUnlessTurned" xml:space="preserve">
-    <value>Tulostusjonon TIFFissä on enintään {2} × {3} näytettä, ja tämä sivu tarvitsee {0} × {1}. Käännä sivu pystyyn tai pienennä tulostusaluetta.</value>
+    <value>Tulostusjonon TIFFissä on enintään {2} × {3} näytettä, ja tämä kuva tarvitsee {0} × {1}. Käännä kuva pystyyn tai pienennä tulostusaluetta.</value>
   </data>
   <data name="ThresholdArrayImageCannotBeRead" xml:space="preserve">
     <value>Kuvaa '{0}' ei voi lukea. {1}</value>
@@ -691,32 +691,14 @@ Paina OK ja yritä etsiä karttatiedoston kopio tietokoneeltasi.</value>
   <data name="TiffHasOtherResolution" xml:space="preserve">
     <value>Tulostusjono ottaa TIFFin, jossa on {3} × {4} näytettä tuumalle, ja kohdelaitteella {0} niitä on {1} × {2}.</value>
   </data>
-  <data name="RouteTakesNoReducedPresentation" xml:space="preserve">
-    <value>Ei ota NotPurplePenin pisteitä.</value>
-  </data>
-  <data name="RouteTakesOnlyReducedPresentation" xml:space="preserve">
-    <value>Ottaa vain NotPurplePenin pisteet.</value>
-  </data>
-  <data name="RouteTakesNoSpotColors" xml:space="preserve">
-    <value>Ei ota vielä spottivärejä.</value>
+  <data name="FormatCannotHaveTheLook" xml:space="preserve">
+    <value>Muodossa ei voi olla tätä kartan ulkoasua.</value>
   </data>
   <data name="MapColorsAreNotIdentified" xml:space="preserve">
     <value>Tunnistamattomia karttavärejä: {0}. IOF-värit tarvitsevat vastauksen jokaisesta.</value>
   </data>
-  <data name="DisplayHasOnlyRgb" xml:space="preserve">
-    <value>Näytöllä on vain RGB.</value>
-  </data>
-  <data name="IofColorsHaveNoSpotColors" xml:space="preserve">
-    <value>IOF-väreillä ei ole spottivärejä.</value>
-  </data>
-  <data name="NotPurplePenRasterizesOnlyCmyk" xml:space="preserve">
-    <value>NotPurplePen tekee vain CMYK:n pisteet.</value>
-  </data>
   <data name="TargetDeviceIsMissing" xml:space="preserve">
     <value>Kohdelaitetta {0} ei ole.</value>
-  </data>
-  <data name="DestinationDoesNotTakeContent" xml:space="preserve">
-    <value>Kohde ei ota tätä sisältöä.</value>
   </data>
   <data name="DefaultViewName" xml:space="preserve">
     <value>Oletusnäkymä</value>

@@ -1,9 +1,9 @@
 <!--
     RecipeContentStepView.axaml
 
-    The step Content of the recipe panel: the courses, the control descriptions or the punch cards; all the courses or those that
-    the user selects, and whether all the controls go out too; and what the map has beside the courses, or the settings of the
-    descriptions and of the punch cards. The DataContext is a RecipeContentStepViewModel.
+    The step Content of the recipe panel: the course maps, the course data, the control descriptions or the punch cards; all the courses
+    or those that the user selects, and whether all the controls go out too; and what the map has beside the courses, or the settings of
+    the descriptions and of the punch cards. The DataContext is a RecipeContentStepViewModel.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -26,9 +26,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:PrintAndExportOption">
-                    <RadioButton GroupName="RecipeContent"
-                                 Content="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                                 IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
+                    <views:PrintAndExportOptionView/>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>

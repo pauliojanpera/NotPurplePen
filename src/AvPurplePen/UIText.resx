@@ -3923,7 +3923,7 @@ NotPurplePen cannot install this kind of file for you. Open it yourself to insta
     <value>Compress the files (.svgz)</value>
   </data>
   <data name="CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text" xml:space="preserve">
-    <value>Draw area patterns and dashed lines as separate shapes</value>
+    <value>Write area patterns and dashed lines as separate shapes</value>
   </data>
   <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
     <value>Write the union form for transparency flattening</value>
@@ -3990,7 +3990,7 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
     <value>Target Device</value>
   </data>
   <data name="TargetDeviceSettings_deviceLabel_Text" xml:space="preserve">
-    <value>The printers for which NotPurplePen can make the dots. Select the printer of a recipe in its step Destination.</value>
+    <value>The devices for which NotPurplePen can rasterize. Select the device of a recipe in its step Destination.</value>
   </data>
   <data name="TargetDeviceSettings_addButton_Text" xml:space="preserve">
     <value>New</value>
@@ -4115,14 +4115,23 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="PrintAndExport_unseenChange" xml:space="preserve">
     <value>Another choice changed this.</value>
   </data>
-  <data name="PrintAndExport_content_Courses" xml:space="preserve">
-    <value>Courses</value>
+  <data name="PrintAndExport_content_CourseMaps" xml:space="preserve">
+    <value>Course Maps</value>
+  </data>
+  <data name="PrintAndExport_content_CourseMaps_Description" xml:space="preserve">
+    <value>The map with the courses drawn on it.</value>
+  </data>
+  <data name="PrintAndExport_content_CourseData" xml:space="preserve">
+    <value>Course Data</value>
+  </data>
+  <data name="PrintAndExport_content_CourseData_Description" xml:space="preserve">
+    <value>The controls and the courses for another program.</value>
   </data>
   <data name="PrintAndExport_content_Descriptions" xml:space="preserve">
-    <value>Control descriptions</value>
+    <value>Control Descriptions</value>
   </data>
   <data name="PrintAndExport_content_PunchCards" xml:space="preserve">
-    <value>Punch cards</value>
+    <value>Punch Cards</value>
   </data>
   <data name="PrintAndExport_oneCourse" xml:space="preserve">
     <value>1 course</value>
@@ -4136,47 +4145,83 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="PrintAndExport_wholeEventInfo" xml:space="preserve">
     <value>The files have all the courses of the event.</value>
   </data>
-  <data name="PrintAndExport_printerGroup" xml:space="preserve">
+  <data name="PrintAndExport_destination_Printer" xml:space="preserve">
     <value>Printer</value>
   </data>
-  <data name="PrintAndExport_pageFileGroup" xml:space="preserve">
-    <value>Files with pages</value>
+  <data name="PrintAndExport_destination_File" xml:space="preserve">
+    <value>File</value>
   </data>
-  <data name="PrintAndExport_dataFileGroup" xml:space="preserve">
-    <value>Files with course data</value>
+  <data name="PrintAndExport_asPages" xml:space="preserve">
+    <value>As pages</value>
   </data>
-  <data name="PrintAndExport_destination_Printer" xml:space="preserve">
-    <value>Printer of the operating system</value>
+  <data name="PrintAndExport_asPages_Description" xml:space="preserve">
+    <value>Map pages, one or more in a file.</value>
   </data>
-  <data name="PrintAndExport_destination_Pdf" xml:space="preserve">
+  <data name="PrintAndExport_asImages" xml:space="preserve">
+    <value>As images</value>
+  </data>
+  <data name="PrintAndExport_asImages_Description" xml:space="preserve">
+    <value>The print area alone, one image in a file.</value>
+  </data>
+  <data name="PrintAndExport_format_Raster" xml:space="preserve">
+    <value>As pixels to the driver</value>
+  </data>
+  <data name="PrintAndExport_format_Raster_Description" xml:space="preserve">
+    <value>NotPurplePen draws the pages, and the driver rasterizes them.</value>
+  </data>
+  <data name="PrintAndExport_format_Pdf" xml:space="preserve">
     <value>PDF</value>
   </data>
-  <data name="PrintAndExport_destination_Svg" xml:space="preserve">
+  <data name="PrintAndExport_format_Svg" xml:space="preserve">
     <value>SVG</value>
   </data>
-  <data name="PrintAndExport_destination_SeparatedTiff" xml:space="preserve">
-    <value>Depth-reduced TIFF (CMYK, 1 bit)</value>
+  <data name="PrintAndExport_format_Png" xml:space="preserve">
+    <value>PNG</value>
   </data>
-  <data name="PrintAndExport_destination_Image" xml:space="preserve">
-    <value>Image (PNG, JPEG, GIF)</value>
+  <data name="PrintAndExport_format_Jpeg" xml:space="preserve">
+    <value>JPEG</value>
   </data>
-  <data name="PrintAndExport_destination_MapFile" xml:space="preserve">
+  <data name="PrintAndExport_format_Gif" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="PrintAndExport_format_SeparatedTiff" xml:space="preserve">
+    <value>TIFF, 1 bit</value>
+  </data>
+  <data name="PrintAndExport_format_MapFile" xml:space="preserve">
     <value>OCAD or OpenOrienteering Mapper</value>
   </data>
-  <data name="PrintAndExport_destination_IofXml" xml:space="preserve">
+  <data name="PrintAndExport_format_MapFile_Description" xml:space="preserve">
+    <value>The courses are objects of a map.</value>
+  </data>
+  <data name="PrintAndExport_format_IofXml" xml:space="preserve">
     <value>IOF XML</value>
   </data>
-  <data name="PrintAndExport_destination_Gpx" xml:space="preserve">
+  <data name="PrintAndExport_format_IofXml_Description" xml:space="preserve">
+    <value>The controls and the courses for the programs of the event, in the format of the International Orienteering Federation.</value>
+  </data>
+  <data name="PrintAndExport_format_Gpx" xml:space="preserve">
     <value>GPX</value>
   </data>
-  <data name="PrintAndExport_destination_Kml" xml:space="preserve">
+  <data name="PrintAndExport_format_Gpx_Description" xml:space="preserve">
+    <value>The controls are waypoints for a GPS device or a phone.</value>
+  </data>
+  <data name="PrintAndExport_format_Kml" xml:space="preserve">
     <value>KML</value>
   </data>
-  <data name="PrintAndExport_destination_RouteGadget" xml:space="preserve">
+  <data name="PrintAndExport_format_Kml_Description" xml:space="preserve">
+    <value>The controls and the courses for a map program such as Google Earth.</value>
+  </data>
+  <data name="PrintAndExport_format_RouteGadget" xml:space="preserve">
     <value>RouteGadget</value>
   </data>
+  <data name="PrintAndExport_format_RouteGadget_Description" xml:space="preserve">
+    <value>An image of the map (.gif) and the courses as IOF XML (.xml), with the same name.</value>
+  </data>
   <data name="PrintAndExport_targetDevice" xml:space="preserve">
-    <value>Target device:</value>
+    <value>Device:</value>
+  </data>
+  <data name="PrintAndExport_targetDevice_Description" xml:space="preserve">
+    <value>NotPurplePen rasterizes for this device.</value>
   </data>
   <data name="PrintAndExport_editDevices" xml:space="preserve">
     <value>Devices...</value>
@@ -4184,77 +4229,23 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="PrintAndExport_asksPrinterLater" xml:space="preserve">
     <value>The operating system asks for the printer and its settings when you print.</value>
   </data>
-  <data name="PrintAndExport_route_SystemRaster_Name" xml:space="preserve">
-    <value>Raster to the printer driver</value>
-  </data>
-  <data name="PrintAndExport_route_SystemRaster_Description" xml:space="preserve">
-    <value>NotPurplePen draws the pages, and the driver of the printer converts them for the printer.</value>
-  </data>
-  <data name="PrintAndExport_route_PdfFile_Name" xml:space="preserve">
-    <value>PDF file</value>
-  </data>
-  <data name="PrintAndExport_route_PdfFile_Description" xml:space="preserve">
-    <value>The pages are vectors, which the reader of the file draws.</value>
-  </data>
-  <data name="PrintAndExport_route_SvgFile_Name" xml:space="preserve">
-    <value>SVG file</value>
-  </data>
-  <data name="PrintAndExport_route_SvgFile_Description" xml:space="preserve">
-    <value>The pages are vectors, which the reader of the file draws.</value>
-  </data>
-  <data name="PrintAndExport_route_SeparatedTiffFile_Name" xml:space="preserve">
-    <value>TIFF of the colorant separations</value>
-  </data>
-  <data name="PrintAndExport_route_SeparatedTiffFile_Description" xml:space="preserve">
-    <value>NotPurplePen draws the print area of each course into the process colorants and reduces their depth to one bit. The print queue takes the file as it is.</value>
-  </data>
-  <data name="PrintAndExport_route_ImageFile_Name" xml:space="preserve">
-    <value>Image file</value>
-  </data>
-  <data name="PrintAndExport_route_ImageFile_Description" xml:space="preserve">
-    <value>NotPurplePen draws the print area of each course into an image.</value>
-  </data>
-  <data name="PrintAndExport_route_MapFile_Name" xml:space="preserve">
-    <value>Map file</value>
-  </data>
-  <data name="PrintAndExport_route_MapFile_Description" xml:space="preserve">
-    <value>The courses are objects of a map for OCAD or OpenOrienteering Mapper.</value>
-  </data>
-  <data name="PrintAndExport_route_IofXmlFile_Name" xml:space="preserve">
-    <value>IOF XML file</value>
-  </data>
-  <data name="PrintAndExport_route_IofXmlFile_Description" xml:space="preserve">
-    <value>The controls and the courses for the programs of the event, in the format of the International Orienteering Federation.</value>
-  </data>
-  <data name="PrintAndExport_route_GpxFile_Name" xml:space="preserve">
-    <value>GPX file</value>
-  </data>
-  <data name="PrintAndExport_route_GpxFile_Description" xml:space="preserve">
-    <value>The controls are waypoints for a GPS device or a phone.</value>
-  </data>
-  <data name="PrintAndExport_route_KmlFile_Name" xml:space="preserve">
-    <value>KML file</value>
-  </data>
-  <data name="PrintAndExport_route_KmlFile_Description" xml:space="preserve">
-    <value>The controls and the courses for a map program such as Google Earth.</value>
-  </data>
-  <data name="PrintAndExport_route_RouteGadgetFiles_Name" xml:space="preserve">
-    <value>RouteGadget files</value>
-  </data>
-  <data name="PrintAndExport_route_RouteGadgetFiles_Description" xml:space="preserve">
-    <value>An image of the map (.gif) and the courses as IOF XML (.xml), with the same name.</value>
-  </data>
   <data name="PrintAndExport_samples" xml:space="preserve">
     <value>{0} × {1} samples to an inch</value>
   </data>
   <data name="PrintAndExport_turnedPage" xml:space="preserve">
     <value>Wide pages turned</value>
   </data>
+  <data name="PrintAndExport_turnedImage" xml:space="preserve">
+    <value>Wide images turned</value>
+  </data>
   <data name="PrintAndExport_turnWidePageCheckBox" xml:space="preserve">
     <value>Turn a wide page to portrait</value>
   </data>
-  <data name="PrintAndExport_pageOfPrintArea" xml:space="preserve">
-    <value>As the print area</value>
+  <data name="PrintAndExport_turnWideImageCheckBox" xml:space="preserve">
+    <value>Turn a wide image to portrait</value>
+  </data>
+  <data name="PrintAndExport_imageOfPrintArea" xml:space="preserve">
+    <value>The print area as it is</value>
   </data>
   <data name="PrintAndExport_oneCopy" xml:space="preserve">
     <value>1 copy</value>
@@ -4280,6 +4271,9 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="PrintAndExport_resolution" xml:space="preserve">
     <value>{0} dpi</value>
   </data>
+  <data name="PrintAndExport_quality" xml:space="preserve">
+    <value>quality {0}</value>
+  </data>
   <data name="PrintAndExport_worldFileCheckBox" xml:space="preserve">
     <value>World file beside each image</value>
   </data>
@@ -4298,23 +4292,29 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="PrintAndExport_mapFileInfo" xml:space="preserve">
     <value>The courses get the purple that the appearance of the event gives.</value>
   </data>
+  <data name="PrintAndExport_mapFileVersionLabel" xml:space="preserve">
+    <value>Version:</value>
+  </data>
   <data name="PrintAndExport_noPrefix" xml:space="preserve">
     <value>No prefix</value>
   </data>
-  <data name="PrintAndExport_effect_ApplicationDraws" xml:space="preserve">
+  <data name="PrintAndExport_effect_ApplicationDrawsPages" xml:space="preserve">
     <value>NotPurplePen draws the pages</value>
+  </data>
+  <data name="PrintAndExport_effect_ApplicationDrawsImages" xml:space="preserve">
+    <value>NotPurplePen draws the images</value>
+  </data>
+  <data name="PrintAndExport_effect_ApplicationRasterizesImages" xml:space="preserve">
+    <value>NotPurplePen draws and rasterizes the images</value>
   </data>
   <data name="PrintAndExport_effect_ReaderDraws" xml:space="preserve">
     <value>The reader of the file draws the pages</value>
   </data>
   <data name="PrintAndExport_effect_Data" xml:space="preserve">
-    <value>Data without pages</value>
+    <value>The controls and the courses as data</value>
   </data>
-  <data name="PrintAndExport_effect_MethodsApply" xml:space="preserve">
-    <value>the depth reduction methods apply</value>
-  </data>
-  <data name="PrintAndExport_effect_DriverReducesDepth" xml:space="preserve">
-    <value>the driver reduces the depth of the colors</value>
+  <data name="PrintAndExport_effect_DriverRasterizes" xml:space="preserve">
+    <value>the driver rasterizes them</value>
   </data>
   <data name="PrintAndExport_effect_Cmyk" xml:space="preserve">
     <value>CMYK as it is</value>
@@ -4336,9 +4336,6 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   </data>
   <data name="PrintAndExport_newFolderPath" xml:space="preserve">
     <value>The files go to a new folder {0}</value>
-  </data>
-  <data name="PrintAndExport_nameOf" xml:space="preserve">
-    <value>{0}: {1}</value>
   </data>
   <data name="PrintAndExport_effect_PrintInRgb" xml:space="preserve">
     <value>colors as in print, in RGB</value>
@@ -4469,8 +4466,8 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="RecipeStep_Destination" xml:space="preserve">
     <value>Destination</value>
   </data>
-  <data name="RecipeStep_Route" xml:space="preserve">
-    <value>Route</value>
+  <data name="RecipeStep_Format" xml:space="preserve">
+    <value>Format</value>
   </data>
   <data name="RecipeStep_JobAndFiles" xml:space="preserve">
     <value>Job and Files</value>
@@ -4536,16 +4533,16 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
     <value>Device</value>
   </data>
   <data name="Recipe_Device_Description" xml:space="preserve">
-    <value>The printer or the reader makes the dots.</value>
+    <value>The printer, or the program that prints the file, makes the screen dots of the tones.</value>
   </data>
   <data name="Recipe_NotPurplePen" xml:space="preserve">
     <value>NotPurplePen</value>
   </data>
   <data name="Recipe_NotPurplePen_Description" xml:space="preserve">
-    <value>The dots are made for the selected destination, and the map shows them.</value>
+    <value>The screen dots are made for the device of the destination, and the map shows them.</value>
   </data>
-  <data name="Recipe_deviceMakesTheDots" xml:space="preserve">
-    <value>The device makes the dots, so no methods are necessary.</value>
+  <data name="Recipe_deviceRasterizes" xml:space="preserve">
+    <value>The device rasterizes, so no methods are necessary.</value>
   </data>
   <data name="Recipe_defaultScreens" xml:space="preserve">
     <value>Default screens</value>
@@ -4586,8 +4583,8 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="Recipe_mapExchangesOnOneMap" xml:space="preserve">
     <value>map exchanges on one map</value>
   </data>
-  <data name="Recipe_dotsOfNotPurplePen" xml:space="preserve">
-    <value>dots of NotPurplePen</value>
+  <data name="Recipe_notPurplePenRasterizes" xml:space="preserve">
+    <value>rasterized by NotPurplePen</value>
   </data>
   <data name="Recipe_askEachTime" xml:space="preserve">
     <value>Ask This Every Time</value>
@@ -4609,6 +4606,36 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   </data>
   <data name="Recipe_stepFollows" xml:space="preserve">
     <value>The other choices leave one alternative, so this is not asked.</value>
+  </data>
+  <data name="Recipe_whenTheDeviceRasterizes" xml:space="preserve">
+    <value>Available when the device rasterizes.</value>
+  </data>
+  <data name="Recipe_whenNotPurplePenRasterizes" xml:space="preserve">
+    <value>Available when NotPurplePen rasterizes.</value>
+  </data>
+  <data name="Recipe_destinationIsDecided" xml:space="preserve">
+    <value>The destination is decided: {0}.</value>
+  </data>
+  <data name="Recipe_formatIsDecided" xml:space="preserve">
+    <value>The format is decided: {0}.</value>
+  </data>
+  <data name="Recipe_courseDataIsNotPrinted" xml:space="preserve">
+    <value>Course data cannot be printed.</value>
+  </data>
+  <data name="Recipe_displayHasOnlyRgb" xml:space="preserve">
+    <value>A display has only RGB.</value>
+  </data>
+  <data name="Recipe_iofColorsHaveNoSpotColors" xml:space="preserve">
+    <value>IOF colors have no spot colors.</value>
+  </data>
+  <data name="Recipe_svgHasNoSpotColors" xml:space="preserve">
+    <value>SVG cannot have spot colors yet.</value>
+  </data>
+  <data name="Recipe_notPurplePenRasterizesOnlyCmyk" xml:space="preserve">
+    <value>NotPurplePen rasterizes only the CMYK colorants.</value>
+  </data>
+  <data name="Recipe_notPurplePenRasterizesOnlyForPaper" xml:space="preserve">
+    <value>NotPurplePen rasterizes only for paper.</value>
   </data>
   <data name="Recipe_print" xml:space="preserve">
     <value>Print</value>

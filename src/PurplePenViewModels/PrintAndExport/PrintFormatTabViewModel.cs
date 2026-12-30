@@ -1,7 +1,8 @@
-// ExportFormatTabViewModel.cs
+// PrintFormatTabViewModel.cs
 //
-// The choices of the format of the files in the step Job and Files of the recipe panel.
+// The choices of the step Format of the recipe panel: the formats of the content at the destination, and the settings of the selected one.
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -10,17 +11,25 @@ using PurplePen.MapModel;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// The choices of the format of the files: the settings of the images, the SVG files, the map files, the IOF XML files and the
-    /// GPX files. The view shows the ones that the route takes.
+    /// Formats that the view shows one below the other.
     /// </summary>
-    public partial class ExportFormatTabViewModel : PrintAndExportTabViewModel
+    /// <param name="Title">What the formats have in common, or null when all the formats are in one group.</param>
+    /// <param name="Description">What it means, or null.</param>
+    /// <param name="Options">The formats.</param>
+    public sealed record PrintFormatGroup(TextReference? Title, TextReference? Description, IReadOnlyList<PrintAndExportOption> Options);
+
+    /// <summary>
+    /// The formats, of which those of pages are apart from those of images. The view shows the settings that the selected format has.
+    /// </summary>
+    public partial class PrintFormatTabViewModel : PrintAndExportTabViewModel
     {
+        private (PrintContent, PrintDestination)? shownContentAndDestination;      // Those whose formats the groups have.
         private string imageResolutionText = "";
 
         /// <summary>
         /// Creates the choices of an empty panel, for the designer.
         /// </summary>
-        public ExportFormatTabViewModel() : this(new RecipePanelViewModel())
+        public PrintFormatTabViewModel() : this(new RecipePanelViewModel())
         {
         }
 
@@ -28,31 +37,38 @@ namespace PurplePen.ViewModels
         /// Creates the choices.
         /// </summary>
         /// <param name="choices">The panel.</param>
-        internal ExportFormatTabViewModel(RecipePanelViewModel choices) : base(choices)
+        internal PrintFormatTabViewModel(RecipePanelViewModel choices) : base(choices)
         {
         }
 
         /// <inheritdoc/>
-        public override bool HasChoices => HasImageChoices || HasWorldFileChoice || HasSvgChoices || HasMapContentChoice || HasMapFileChoices || HasXmlChoices || HasGpxChoices;
+        internal override RecipeStep Step => RecipeStep.Format;
+
+        // ===== The formats =====
+
+        /// <summary>The formats of the content at the destination.</summary>
+        public IReadOnlyList<PrintFormatGroup> Groups { get; private set; } = Array.Empty<PrintFormatGroup>();
+
+        // Creates the groups of the formats. When there is one group, each format tells what it is.
+        private PrintFormatGroup[] CreateGroups()
+        {
+            ILookup<bool, PrintRoute> routes = Choices.FindRoutes().Where(route => route.Destination == Choices.Route.Destination).ToLookup(route => route.Template.MakesImages);
+            return routes.Select(group => (routes.Count == 1) ? new PrintFormatGroup(null, null, CreateOptions(group, isDescribed: true))
+                : new PrintFormatGroup(ReferToText(group.Key ? "asImages" : "asPages"), ReferToText(group.Key ? "asImages_Description" : "asPages_Description"), CreateOptions(group, isDescribed: false))).ToArray();
+        }
+
+        private IReadOnlyList<PrintAndExportOption> CreateOptions(IEnumerable<PrintRoute> routes, bool isDescribed)
+        {
+            return PrintAndExportOption.List(routes.Select(route => Choices.CreateOption(RecipeStep.Format, route.Format, RecipeNames.OfFormat(route.Format), () => isDescribed ? RecipeNames.DescribeFormat(route.Format) : null)));
+        }
+
+        /// <summary>Whether the selected format has settings.</summary>
+        public bool HasSettings => !Choices.IsUntouched(RecipeStep.Format) && (HasImageChoices || HasWorldFileChoice || HasSvgChoices || HasMapContentChoice || HasMapFileChoices || HasXmlChoices || HasGpxChoices);
 
         // ===== The images =====
 
-        /// <summary>Whether the route writes images.</summary>
-        public bool HasImageChoices => Settings.ImageFormat != null;
-
-        /// <summary>The formats of the images.</summary>
-        public IReadOnlyList<BitmapKindOption> ImageFormats => BitmapKindOption.All;
-
-        /// <summary>The format of the images.</summary>
-        public BitmapKindOption? ImageFormat
-        {
-            get => ImageFormats.FirstOrDefault(option => option.Kind == Settings.ImageFormat);
-            set {
-                if (value != null)
-                    ChangeChoice(ImageFormat, value, newValue => Settings.ImageFormat = newValue!.Kind);
-                OnPropertyChanged(nameof(IsImageQualityEnabled));
-            }
-        }
+        /// <summary>Whether the route draws images whose resolution the user selects.</summary>
+        public bool HasImageChoices => Settings.ImageResolution != null;
 
         /// <summary>Some resolutions, in pixels to an inch.</summary>
         public IReadOnlyList<string> ImageResolutions { get; } = new[] { "100", "150", "200", "300", "400", "500", "600" };
@@ -69,7 +85,7 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>Whether the format of the images has a quality.</summary>
-        public bool IsImageQualityEnabled => Settings.ImageFormat == BitmapCreationSettings.BitmapKind.Jpeg;
+        public bool HasImageQualityChoice => Settings.ImageQuality != null;
 
         /// <summary>The quality of the images, from 1 to 100.</summary>
         public decimal ImageQuality
@@ -78,8 +94,8 @@ namespace PurplePen.ViewModels
             set => ChangeChoice(ImageQuality, value, newValue => Settings.ImageQuality = (int)newValue);
         }
 
-        /// <summary>Whether the route can write a world file beside each image. The map needs real world coordinates for it.</summary>
-        public bool HasWorldFileChoice => Settings.WorldFile != null && Choices.Controller?.BitmapFilesCanCreateWorldFile() == true;
+        /// <summary>Whether the route can write a world file beside each image.</summary>
+        public bool HasWorldFileChoice => Settings.WorldFile != null;
 
         /// <summary>Whether a world file is written beside each image.</summary>
         public bool WorldFile
@@ -188,24 +204,31 @@ namespace PurplePen.ViewModels
             IReadOnlyList<FileFormatOption> formats = FileFormatOption.CreateAll((mapDisplay?.MapType == MapType.OCAD) ? mapDisplay.MapVersion.kind : MapFileFormatKind.None);
             if (!formats.SequenceEqual(MapFileFormats))
                 MapFileFormats = formats;
+
+            (PrintContent, PrintDestination) contentAndDestination = (Template.Content, Choices.Route.Destination);
+            if (shownContentAndDestination != contentAndDestination) {
+                shownContentAndDestination = contentAndDestination;
+                Groups = CreateGroups();
+            }
+            foreach (PrintAndExportOption format in Groups.SelectMany(group => group.Options))
+                format.Refresh();
             base.ShowRoute();
         }
 
         /// <inheritdoc/>
         protected override IEnumerable<TextReference> DescribeChoices()
         {
-            if (HasImageChoices) {
-                yield return TextReference.Literal(ImageFormat!.DisplayName);
+            yield return HasMapFileChoices ? TextReference.Literal(MapFileFormat?.DisplayName ?? "") : RecipeNames.OfFormat(Template.Format);
+            if (HasImageChoices)
                 yield return ReferToText("resolution", Settings.ImageResolution!);
-            }
+            if (HasImageQualityChoice)
+                yield return ReferToText("quality", Settings.ImageQuality!);
             if (HasWorldFileChoice)
                 yield return ReferToText(WorldFile ? "worldFile" : "noWorldFile");
-            if (HasSvgChoices)
-                yield return TextReference.Literal(SvgIsCompressed ? ".svgz" : ".svg");
+            if (HasSvgChoices && SvgIsCompressed)
+                yield return TextReference.Literal(".svgz");
             if (HasMapContentChoice)
                 yield return ReferToText(MapContent ? "mapContent" : "noMapContent");
-            if (HasMapFileChoices)
-                yield return TextReference.Literal(MapFileFormat?.DisplayName ?? "");
             if (HasXmlChoices)
                 yield return ReferToItem("CreateRouteGadget_comboBoxIofXml", XmlVersionIndex);
             if (HasGpxChoices)

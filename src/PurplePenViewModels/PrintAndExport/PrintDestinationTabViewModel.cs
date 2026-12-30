@@ -1,9 +1,8 @@
 // PrintDestinationTabViewModel.cs
 //
-// The choices of the step Destination of the recipe panel: the printer, the files with pages and the files with course data.
+// The choices of the step Destination of the recipe panel: the printer or files, and the device for which NotPurplePen rasterizes.
 
 using CommunityToolkit.Mvvm.Input;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -11,12 +10,10 @@ using System.Threading.Tasks;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// The destinations that take the content.
+    /// The places to which the content can go, with the device below them.
     /// </summary>
     public partial class PrintDestinationTabViewModel : PrintAndExportTabViewModel
     {
-        private PrintContent? contentOfOptions;     // The content whose destinations the options are.
-
         /// <summary>
         /// Creates the choices of an empty panel, for the designer.
         /// </summary>
@@ -30,20 +27,20 @@ namespace PurplePen.ViewModels
         /// <param name="choices">The panel.</param>
         internal PrintDestinationTabViewModel(RecipePanelViewModel choices) : base(choices)
         {
+            Printers = choices.Destinations.Where(destination => destination.Kind == PrintDestinationKind.Printer)
+                .Select(printer => CreateOption(printer, () => AsksPrinterLater ? ReferToText("asksPrinterLater") : null)).ToArray();
+            File = CreateOption(PrintDestination.File, () => TextReference.Line(Choices.FindFormats(PrintDestination.File).Select(RecipeNames.OfFormat)));
             TargetDevice = new TargetDeviceTabViewModel(choices);
         }
 
-        /// <summary>The choice of the target device, below the depth-reduced TIFF.</summary>
-        public TargetDeviceTabViewModel TargetDevice { get; }
-
         /// <summary>The printer of the operating system, or none when the platform has no printing.</summary>
-        public IReadOnlyList<PrintAndExportOption> Printers { get; private set; } = Array.Empty<PrintAndExportOption>();
+        public IReadOnlyList<PrintAndExportOption> Printers { get; }
 
-        /// <summary>The files with pages.</summary>
-        public IReadOnlyList<PrintAndExportOption> PageFiles { get; private set; } = Array.Empty<PrintAndExportOption>();
+        /// <summary>The files, with the formats in which the other choices let the content go into them.</summary>
+        public PrintAndExportOption File { get; }
 
-        /// <summary>The files with course data.</summary>
-        public IReadOnlyList<PrintAndExportOption> DataFiles { get; private set; } = Array.Empty<PrintAndExportOption>();
+        /// <summary>The choice of the target device.</summary>
+        public TargetDeviceTabViewModel TargetDevice { get; }
 
         // Can the user select the printer of the operating system as the destination?
         private bool IsPrinterAvailable => Printers.Any(printer => printer.IsAvailable);
@@ -72,14 +69,7 @@ namespace PurplePen.ViewModels
         /// <inheritdoc/>
         internal override void ShowRoute()
         {
-            if (contentOfOptions != Template.Content) {
-                contentOfOptions = Template.Content;
-                IReadOnlyList<PrintRoute> routes = Choices.FindRoutes();
-                Printers = CreateOptions(routes.Where(route => route.Destination.Kind == PrintDestinationKind.Printer));
-                PageFiles = CreateOptions(routes.Where(route => route.Destination.Kind == PrintDestinationKind.File && route.Template.Handoff != PrintHandoff.Data));
-                DataFiles = CreateOptions(routes.Where(route => route.Template.Handoff == PrintHandoff.Data));
-            }
-            foreach (PrintAndExportOption option in Printers.Concat(PageFiles).Concat(DataFiles))
+            foreach (PrintAndExportOption option in Printers.Append(File))
                 option.Refresh();
             ChangePrinterCommand.NotifyCanExecuteChanged();
             TargetDevice.ShowRoute();
@@ -93,15 +83,9 @@ namespace PurplePen.ViewModels
             base.ShowSummary();
         }
 
-        // The destinations of some routes as options. The user cannot select a destination when the user can select none of its routes.
-        // routes: the routes.
-        private PrintAndExportOption[] CreateOptions(IEnumerable<PrintRoute> routes)
+        private PrintAndExportOption CreateOption(PrintDestination destination, System.Func<TextReference?> describe)
         {
-            return routes.GroupBy(route => route.Destination).Select(ofDestination =>
-                new PrintAndExportOption(RecipeNames.OfDestination(ofDestination.Key), null, () => Choices.IsSelected(ofDestination.Key), () => Choices.SelectDestination(ofDestination.Key),
-                                         () => ofDestination.Select(Choices.DescribeObstacle).Aggregate((first, second) => (first == null || second == null) ? null : first)) {
-                    Details = (ofDestination.Key.Format == PrintFormat.SeparatedTiff) ? TargetDevice : null,
-                }).ToArray();
+            return Choices.CreateOption(RecipeStep.Destination, destination.Id, RecipeNames.OfDestination(destination), describe);
         }
 
         /// <inheritdoc/>

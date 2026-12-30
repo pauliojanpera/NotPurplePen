@@ -3685,7 +3685,7 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
     <value>Lu_o SVG-tiedostoja...</value>
   </data>
   <data name="CreateSvgCourses_bitmapsLabel_Text" xml:space="preserve">
-    <value>Kartan kuvat:</value>
+    <value>Kartan bittikartat:</value>
   </data>
   <data name="CreateSvgCourses_comboBoxBitmaps_Items" xml:space="preserve">
     <value>Upota jokaiseen tiedostoon</value>
@@ -3703,7 +3703,7 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
     <value>Pakkaa tiedostot (.svgz)</value>
   </data>
   <data name="CreateSvgCourses_checkBoxDrawAreaPatternsAsSeparateShapes_Text" xml:space="preserve">
-    <value>Piirrä alueiden kuviot ja katkoviivat erillisinä muotoina</value>
+    <value>Kirjoita alueiden kuviot ja katkoviivat erillisinä osina</value>
   </data>
   <data name="CreateSvgCourses_checkBoxUnionForm_Text" xml:space="preserve">
     <value>Kirjoita unionimuoto läpinäkyvyyden litistystä varten</value>
@@ -3727,7 +3727,7 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
     <value>Kohdelaite</value>
   </data>
   <data name="TargetDeviceSettings_deviceLabel_Text" xml:space="preserve">
-    <value>Tulostimet, joille NotPurplePen voi tehdä rasteripisteet. Valmistuskaavan tulostin valitaan sen vaiheessa Kohde.</value>
+    <value>Laitteet, joille NotPurplePen voi rasteroida. Valmistuskaavan laite valitaan sen vaiheessa Kohde.</value>
   </data>
   <data name="TargetDeviceSettings_addButton_Text" xml:space="preserve">
     <value>Uusi</value>
@@ -3841,7 +3841,7 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
     <value>Mallipohjainen virheenhajotus</value>
   </data>
   <data name="DepthReductionMethodsDialog_errorDiffusionDescription" xml:space="preserve">
-    <value>Pisteet tehdään väriaineen leviämisen mukaan, joten ohuet viivat ja sävyt ovat paperilla oikein:</value>
+    <value>Rasteripisteet tehdään väriaineen leviämisen mukaan, joten ohuet viivat ja sävyt ovat paperilla oikein:</value>
   </data>
   <data name="DepthReductionMethodsDialog_nameLabel_Text" xml:space="preserve">
     <value>Menetelmän nimi:</value>
@@ -3852,8 +3852,17 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_unseenChange" xml:space="preserve">
     <value>Toinen valinta muutti tätä.</value>
   </data>
-  <data name="PrintAndExport_content_Courses" xml:space="preserve">
-    <value>Radat</value>
+  <data name="PrintAndExport_content_CourseMaps" xml:space="preserve">
+    <value>Ratapiirrokset</value>
+  </data>
+  <data name="PrintAndExport_content_CourseMaps_Description" xml:space="preserve">
+    <value>Kartta, johon radat on piirretty.</value>
+  </data>
+  <data name="PrintAndExport_content_CourseData" xml:space="preserve">
+    <value>Ratatiedot</value>
+  </data>
+  <data name="PrintAndExport_content_CourseData_Description" xml:space="preserve">
+    <value>Rastit ja radat toiselle ohjelmalle.</value>
   </data>
   <data name="PrintAndExport_content_Descriptions" xml:space="preserve">
     <value>Rastinmääritteet</value>
@@ -3873,47 +3882,83 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_wholeEventInfo" xml:space="preserve">
     <value>Tiedostoissa ovat kaikki tapahtuman radat.</value>
   </data>
-  <data name="PrintAndExport_printerGroup" xml:space="preserve">
+  <data name="PrintAndExport_destination_Printer" xml:space="preserve">
     <value>Tulostin</value>
   </data>
-  <data name="PrintAndExport_pageFileGroup" xml:space="preserve">
-    <value>Tiedostot, joissa on sivuja</value>
+  <data name="PrintAndExport_destination_File" xml:space="preserve">
+    <value>Tiedosto</value>
   </data>
-  <data name="PrintAndExport_dataFileGroup" xml:space="preserve">
-    <value>Tiedostot, joissa on ratadataa</value>
+  <data name="PrintAndExport_asPages" xml:space="preserve">
+    <value>Sivuina</value>
   </data>
-  <data name="PrintAndExport_destination_Printer" xml:space="preserve">
-    <value>Käyttöjärjestelmän tulostin</value>
+  <data name="PrintAndExport_asPages_Description" xml:space="preserve">
+    <value>Karttasivuja, yksi tai useita tiedostossa.</value>
   </data>
-  <data name="PrintAndExport_destination_Pdf" xml:space="preserve">
+  <data name="PrintAndExport_asImages" xml:space="preserve">
+    <value>Kuvina</value>
+  </data>
+  <data name="PrintAndExport_asImages_Description" xml:space="preserve">
+    <value>Pelkkä tulostusalue, yksi kuva tiedostossa.</value>
+  </data>
+  <data name="PrintAndExport_format_Raster" xml:space="preserve">
+    <value>Kuvapisteinä ajurille</value>
+  </data>
+  <data name="PrintAndExport_format_Raster_Description" xml:space="preserve">
+    <value>NotPurplePen piirtää sivut, ja ajuri rasteroi ne.</value>
+  </data>
+  <data name="PrintAndExport_format_Pdf" xml:space="preserve">
     <value>PDF</value>
   </data>
-  <data name="PrintAndExport_destination_Svg" xml:space="preserve">
+  <data name="PrintAndExport_format_Svg" xml:space="preserve">
     <value>SVG</value>
   </data>
-  <data name="PrintAndExport_destination_SeparatedTiff" xml:space="preserve">
-    <value>Typistetty TIFF (CMYK, 1 bitti)</value>
+  <data name="PrintAndExport_format_Png" xml:space="preserve">
+    <value>PNG</value>
   </data>
-  <data name="PrintAndExport_destination_Image" xml:space="preserve">
-    <value>Kuva (PNG, JPEG, GIF)</value>
+  <data name="PrintAndExport_format_Jpeg" xml:space="preserve">
+    <value>JPEG</value>
   </data>
-  <data name="PrintAndExport_destination_MapFile" xml:space="preserve">
+  <data name="PrintAndExport_format_Gif" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="PrintAndExport_format_SeparatedTiff" xml:space="preserve">
+    <value>TIFF, 1 bitti</value>
+  </data>
+  <data name="PrintAndExport_format_MapFile" xml:space="preserve">
     <value>OCAD tai OpenOrienteering Mapper</value>
   </data>
-  <data name="PrintAndExport_destination_IofXml" xml:space="preserve">
+  <data name="PrintAndExport_format_MapFile_Description" xml:space="preserve">
+    <value>Radat ovat kartan kohteita.</value>
+  </data>
+  <data name="PrintAndExport_format_IofXml" xml:space="preserve">
     <value>IOF XML</value>
   </data>
-  <data name="PrintAndExport_destination_Gpx" xml:space="preserve">
+  <data name="PrintAndExport_format_IofXml_Description" xml:space="preserve">
+    <value>Rastit ja radat tapahtuman ohjelmille Kansainvälisen suunnistusliiton muodossa.</value>
+  </data>
+  <data name="PrintAndExport_format_Gpx" xml:space="preserve">
     <value>GPX</value>
   </data>
-  <data name="PrintAndExport_destination_Kml" xml:space="preserve">
+  <data name="PrintAndExport_format_Gpx_Description" xml:space="preserve">
+    <value>Rastit ovat reittipisteitä GPS-laitteelle tai puhelimelle.</value>
+  </data>
+  <data name="PrintAndExport_format_Kml" xml:space="preserve">
     <value>KML</value>
   </data>
-  <data name="PrintAndExport_destination_RouteGadget" xml:space="preserve">
+  <data name="PrintAndExport_format_Kml_Description" xml:space="preserve">
+    <value>Rastit ja radat karttaohjelmalle, kuten Google Earthille.</value>
+  </data>
+  <data name="PrintAndExport_format_RouteGadget" xml:space="preserve">
     <value>Reittihärveli</value>
   </data>
+  <data name="PrintAndExport_format_RouteGadget_Description" xml:space="preserve">
+    <value>Kartan kuva (.gif) ja radat IOF XML:nä (.xml) samalla nimellä.</value>
+  </data>
   <data name="PrintAndExport_targetDevice" xml:space="preserve">
-    <value>Kohdelaite:</value>
+    <value>Laite:</value>
+  </data>
+  <data name="PrintAndExport_targetDevice_Description" xml:space="preserve">
+    <value>NotPurplePen rasteroi tälle laitteelle.</value>
   </data>
   <data name="PrintAndExport_editDevices" xml:space="preserve">
     <value>Laitteet...</value>
@@ -3921,77 +3966,23 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_asksPrinterLater" xml:space="preserve">
     <value>Käyttöjärjestelmä kysyy tulostimen ja sen asetukset, kun tulostat.</value>
   </data>
-  <data name="PrintAndExport_route_SystemRaster_Name" xml:space="preserve">
-    <value>Rasteri tulostimen ajurille</value>
-  </data>
-  <data name="PrintAndExport_route_SystemRaster_Description" xml:space="preserve">
-    <value>NotPurplePen piirtää sivut, ja tulostimen ajuri muuntaa ne tulostimelle.</value>
-  </data>
-  <data name="PrintAndExport_route_PdfFile_Name" xml:space="preserve">
-    <value>PDF-tiedosto</value>
-  </data>
-  <data name="PrintAndExport_route_PdfFile_Description" xml:space="preserve">
-    <value>Sivut ovat vektoreita, jotka tiedoston lukija piirtää.</value>
-  </data>
-  <data name="PrintAndExport_route_SvgFile_Name" xml:space="preserve">
-    <value>SVG-tiedosto</value>
-  </data>
-  <data name="PrintAndExport_route_SvgFile_Description" xml:space="preserve">
-    <value>Sivut ovat vektoreita, jotka tiedoston lukija piirtää.</value>
-  </data>
-  <data name="PrintAndExport_route_SeparatedTiffFile_Name" xml:space="preserve">
-    <value>Väriaineiden separaatioiden TIFF</value>
-  </data>
-  <data name="PrintAndExport_route_SeparatedTiffFile_Description" xml:space="preserve">
-    <value>NotPurplePen piirtää kunkin radan tulostusalueen prosessiväreiksi ja typistää ne yhteen bittiin. Tulostusjono ottaa tiedoston sellaisenaan.</value>
-  </data>
-  <data name="PrintAndExport_route_ImageFile_Name" xml:space="preserve">
-    <value>Kuvatiedosto</value>
-  </data>
-  <data name="PrintAndExport_route_ImageFile_Description" xml:space="preserve">
-    <value>NotPurplePen piirtää kunkin radan tulostusalueen kuvaksi.</value>
-  </data>
-  <data name="PrintAndExport_route_MapFile_Name" xml:space="preserve">
-    <value>Karttatiedosto</value>
-  </data>
-  <data name="PrintAndExport_route_MapFile_Description" xml:space="preserve">
-    <value>Radat ovat kartan kohteita OCADille tai OpenOrienteering Mapperille.</value>
-  </data>
-  <data name="PrintAndExport_route_IofXmlFile_Name" xml:space="preserve">
-    <value>IOF XML -tiedosto</value>
-  </data>
-  <data name="PrintAndExport_route_IofXmlFile_Description" xml:space="preserve">
-    <value>Rastit ja radat tapahtuman ohjelmille Kansainvälisen suunnistusliiton muodossa.</value>
-  </data>
-  <data name="PrintAndExport_route_GpxFile_Name" xml:space="preserve">
-    <value>GPX-tiedosto</value>
-  </data>
-  <data name="PrintAndExport_route_GpxFile_Description" xml:space="preserve">
-    <value>Rastit ovat reittipisteitä GPS-laitteelle tai puhelimelle.</value>
-  </data>
-  <data name="PrintAndExport_route_KmlFile_Name" xml:space="preserve">
-    <value>KML-tiedosto</value>
-  </data>
-  <data name="PrintAndExport_route_KmlFile_Description" xml:space="preserve">
-    <value>Rastit ja radat karttaohjelmalle, kuten Google Earthille.</value>
-  </data>
-  <data name="PrintAndExport_route_RouteGadgetFiles_Name" xml:space="preserve">
-    <value>Reittihärvelin tiedostot</value>
-  </data>
-  <data name="PrintAndExport_route_RouteGadgetFiles_Description" xml:space="preserve">
-    <value>Kartan kuva (.gif) ja radat IOF XML:nä (.xml) samalla nimellä.</value>
-  </data>
   <data name="PrintAndExport_samples" xml:space="preserve">
     <value>{0} × {1} näytettä tuumalle</value>
   </data>
   <data name="PrintAndExport_turnedPage" xml:space="preserve">
     <value>Leveät sivut pystyyn</value>
   </data>
+  <data name="PrintAndExport_turnedImage" xml:space="preserve">
+    <value>Leveät kuvat pystyyn</value>
+  </data>
   <data name="PrintAndExport_turnWidePageCheckBox" xml:space="preserve">
     <value>Käännä leveä sivu pystyyn</value>
   </data>
-  <data name="PrintAndExport_pageOfPrintArea" xml:space="preserve">
-    <value>Tulostusalueen mukaan</value>
+  <data name="PrintAndExport_turnWideImageCheckBox" xml:space="preserve">
+    <value>Käännä leveä kuva pystyyn</value>
+  </data>
+  <data name="PrintAndExport_imageOfPrintArea" xml:space="preserve">
+    <value>Tulostusalue sellaisenaan</value>
   </data>
   <data name="PrintAndExport_oneCopy" xml:space="preserve">
     <value>1 kappale</value>
@@ -4017,6 +4008,9 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_resolution" xml:space="preserve">
     <value>{0} dpi</value>
   </data>
+  <data name="PrintAndExport_quality" xml:space="preserve">
+    <value>laatu {0}</value>
+  </data>
   <data name="PrintAndExport_worldFileCheckBox" xml:space="preserve">
     <value>World-tiedosto kunkin kuvan viereen</value>
   </data>
@@ -4035,23 +4029,29 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_mapFileInfo" xml:space="preserve">
     <value>Radat saavat sen purppuran, jonka tapahtuman ulkoasu antaa.</value>
   </data>
+  <data name="PrintAndExport_mapFileVersionLabel" xml:space="preserve">
+    <value>Versio:</value>
+  </data>
   <data name="PrintAndExport_noPrefix" xml:space="preserve">
     <value>Ei etuliitettä</value>
   </data>
-  <data name="PrintAndExport_effect_ApplicationDraws" xml:space="preserve">
+  <data name="PrintAndExport_effect_ApplicationDrawsPages" xml:space="preserve">
     <value>NotPurplePen piirtää sivut</value>
+  </data>
+  <data name="PrintAndExport_effect_ApplicationDrawsImages" xml:space="preserve">
+    <value>NotPurplePen piirtää kuvat</value>
+  </data>
+  <data name="PrintAndExport_effect_ApplicationRasterizesImages" xml:space="preserve">
+    <value>NotPurplePen piirtää ja rasteroi kuvat</value>
   </data>
   <data name="PrintAndExport_effect_ReaderDraws" xml:space="preserve">
     <value>Tiedoston lukija piirtää sivut</value>
   </data>
   <data name="PrintAndExport_effect_Data" xml:space="preserve">
-    <value>Dataa ilman sivuja</value>
+    <value>Rastit ja radat tietoina</value>
   </data>
-  <data name="PrintAndExport_effect_MethodsApply" xml:space="preserve">
-    <value>typistysmenetelmät vaikuttavat</value>
-  </data>
-  <data name="PrintAndExport_effect_DriverReducesDepth" xml:space="preserve">
-    <value>ajuri typistää värit</value>
+  <data name="PrintAndExport_effect_DriverRasterizes" xml:space="preserve">
+    <value>ajuri rasteroi ne</value>
   </data>
   <data name="PrintAndExport_effect_Cmyk" xml:space="preserve">
     <value>CMYK sellaisenaan</value>
@@ -4088,9 +4088,6 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="PrintAndExport_newFolderPath" xml:space="preserve">
     <value>Tiedostot menevät uuteen kansioon {0}</value>
-  </data>
-  <data name="PrintAndExport_nameOf" xml:space="preserve">
-    <value>{0}: {1}</value>
   </data>
   <data name="PrintAndExport_effect_PrintInRgb" xml:space="preserve">
     <value>painetun näköiset värit RGB:nä</value>
@@ -4254,8 +4251,8 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="RecipeStep_Destination" xml:space="preserve">
     <value>Kohde</value>
   </data>
-  <data name="RecipeStep_Route" xml:space="preserve">
-    <value>Reitti</value>
+  <data name="RecipeStep_Format" xml:space="preserve">
+    <value>Muoto</value>
   </data>
   <data name="RecipeStep_JobAndFiles" xml:space="preserve">
     <value>Työ ja tiedostot</value>
@@ -4321,16 +4318,16 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
     <value>Laite</value>
   </data>
   <data name="Recipe_Device_Description" xml:space="preserve">
-    <value>Tulostin tai lukija tekee pisteet.</value>
+    <value>Tulostin tai tiedoston tulostava ohjelma tekee sävyistä rasteripisteet.</value>
   </data>
   <data name="Recipe_NotPurplePen" xml:space="preserve">
     <value>NotPurplePen</value>
   </data>
   <data name="Recipe_NotPurplePen_Description" xml:space="preserve">
-    <value>Pisteet tehdään valitulle kohteelle ja näkyvät kartassa.</value>
+    <value>Rasteripisteet tehdään kohteen laitteelle, ja ne näkyvät myös kartassa.</value>
   </data>
-  <data name="Recipe_deviceMakesTheDots" xml:space="preserve">
-    <value>Laite tekee pisteet, joten menetelmiä ei tarvita.</value>
+  <data name="Recipe_deviceRasterizes" xml:space="preserve">
+    <value>Laite rasteroi, joten menetelmiä ei tarvita.</value>
   </data>
   <data name="Recipe_defaultScreens" xml:space="preserve">
     <value>Oletusrasterit</value>
@@ -4371,8 +4368,8 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="Recipe_mapExchangesOnOneMap" xml:space="preserve">
     <value>kartanvaihdot yhdellä kartalla</value>
   </data>
-  <data name="Recipe_dotsOfNotPurplePen" xml:space="preserve">
-    <value>NotPurplePenin pisteet</value>
+  <data name="Recipe_notPurplePenRasterizes" xml:space="preserve">
+    <value>NotPurplePen rasteroi</value>
   </data>
   <data name="Recipe_askEachTime" xml:space="preserve">
     <value>Kysy tämä joka kerta</value>
@@ -4394,6 +4391,36 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="Recipe_stepFollows" xml:space="preserve">
     <value>Muut valinnat jättävät yhden vaihtoehdon, joten tätä ei kysytä.</value>
+  </data>
+  <data name="Recipe_whenTheDeviceRasterizes" xml:space="preserve">
+    <value>Käytettävissä, kun rasteroinnin tekee laite.</value>
+  </data>
+  <data name="Recipe_whenNotPurplePenRasterizes" xml:space="preserve">
+    <value>Käytettävissä, kun rasteroinnin tekee NotPurplePen.</value>
+  </data>
+  <data name="Recipe_destinationIsDecided" xml:space="preserve">
+    <value>Kohteeksi on päätetty {0}.</value>
+  </data>
+  <data name="Recipe_formatIsDecided" xml:space="preserve">
+    <value>Muodoksi on päätetty {0}.</value>
+  </data>
+  <data name="Recipe_courseDataIsNotPrinted" xml:space="preserve">
+    <value>Ratatietoja ei voi tulostaa.</value>
+  </data>
+  <data name="Recipe_displayHasOnlyRgb" xml:space="preserve">
+    <value>Näytöllä on vain RGB.</value>
+  </data>
+  <data name="Recipe_iofColorsHaveNoSpotColors" xml:space="preserve">
+    <value>IOF-väreillä ei ole spottivärejä.</value>
+  </data>
+  <data name="Recipe_svgHasNoSpotColors" xml:space="preserve">
+    <value>SVG:ssä ei vielä voi käyttää spottivärejä.</value>
+  </data>
+  <data name="Recipe_notPurplePenRasterizesOnlyCmyk" xml:space="preserve">
+    <value>NotPurplePen rasteroi vain CMYK-väriaineet.</value>
+  </data>
+  <data name="Recipe_notPurplePenRasterizesOnlyForPaper" xml:space="preserve">
+    <value>NotPurplePen rasteroi vain paperille.</value>
   </data>
   <data name="Recipe_print" xml:space="preserve">
     <value>Tulosta</value>

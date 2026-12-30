@@ -63,24 +63,14 @@ namespace PurplePen
         public bool HasBaseMap { get; init; } = true;
         public bool HasControlDescriptions { get; init; } = true;
 
-        // Tell why there is no such combination of choices, or null when there is. A display shows RGB, the shades have RGB and CMYK values,
-        // and NotPurplePen makes the dots of the process colorants only.
-        public string DescribeObstacle()
-        {
-            if (Medium == PresentationMedium.Display && Colorants != PresentationColorants.Rgb)
-                return MiscText.DisplayHasOnlyRgb;
-            if (MapColors == PresentationMapColors.IofColors && Colorants == PresentationColorants.SpotColors)
-                return MiscText.IofColorsHaveNoSpotColors;
-            if (Rasterizer == PresentationRasterizer.NotPurplePen && Colorants != PresentationColorants.Cmyk)
-                return MiscText.NotPurplePenRasterizesOnlyCmyk;
-            return null;
-        }
-
-        // Is there such a presentation? The depth reduction methods are for the dots that NotPurplePen makes.
+        // Is there such a presentation? A display shows RGB, the shades have RGB and CMYK values, and NotPurplePen rasterizes the process
+        // colorants only, with the depth reduction methods.
         [JsonIgnore]
         public bool IsPossible {
             get {
-                return DescribeObstacle() == null && (Rasterizer == PresentationRasterizer.NotPurplePen || DepthReductionMethods.IsEmpty)
+                return (Medium == PresentationMedium.Paper || Colorants == PresentationColorants.Rgb)
+                       && (MapColors == PresentationMapColors.NumbersOfMap || Colorants != PresentationColorants.SpotColors)
+                       && ((Rasterizer == PresentationRasterizer.NotPurplePen) ? Colorants == PresentationColorants.Cmyk : DepthReductionMethods.IsEmpty)
                        && ShadeTable.Find(ShadeTableId) != null;
             }
         }

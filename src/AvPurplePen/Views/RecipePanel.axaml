@@ -55,6 +55,13 @@
             <Setter Property="Foreground" Value="{DynamicResource SemiColorDanger}"/>
         </Style>
 
+        <!-- The settings that belong to the selected value of a step -->
+        <Style Selector="Border.settings">
+            <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="10,8"/>
+        </Style>
+
         <!-- The button that runs the recipe has the border of a default button, but Enter does not press it. -->
         <Style Selector="Button.run:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="BorderBrush" Value="{DynamicResource SemiColorFocusBorder}"/>
@@ -156,30 +163,9 @@
             </StackPanel>
         </DataTemplate>
 
-        <!-- A value that the user selects, with what it does, or with the reason why the recipe cannot have it. The names are in text
-             blocks, as a button would take an underscore in them for the mark of an access key. -->
-        <DataTemplate x:Key="ShadeTableTemplate" x:DataType="vm:PrintAndExportOption">
-            <RadioButton GroupName="RecipeShadeTable"
-                         IsChecked="{Binding IsSelected, Mode=TwoWay}">
-                <TextBlock Text="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
-            </RadioButton>
-        </DataTemplate>
+        <!-- A value that the user selects -->
         <DataTemplate x:Key="OptionTemplate" x:DataType="vm:PrintAndExportOption">
-            <StackPanel Margin="0,0,0,6">
-                <RadioButton GroupName="{Binding $parent[ItemsControl].((vm:RecipeOptionsStepViewModel)DataContext).GroupName}"
-                             IsEnabled="{Binding IsAvailable}"
-                             IsChecked="{Binding IsSelected, Mode=TwoWay}">
-                    <TextBlock Text="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
-                </RadioButton>
-                <Panel Margin="24,0,0,0">
-                    <TextBlock Classes="small" Opacity="0.7"
-                               Text="{Binding Description, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                               IsVisible="{Binding HasShownDescription}"/>
-                    <TextBlock Classes="small"
-                               Text="{Binding Obstacle, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                               IsVisible="{Binding !IsAvailable}"/>
-                </Panel>
-            </StackPanel>
+            <views:PrintAndExportOptionView Margin="0,0,0,6"/>
         </DataTemplate>
     </UserControl.Resources>
 
@@ -441,7 +427,7 @@
                                             </StackPanel>
                                             <StackPanel Spacing="6" Margin="0,12,0,0" IsVisible="{Binding HasIofColors}">
                                                 <TextBlock Classes="heading" Text="{resx:Localize Recipe_shadesLabel}"/>
-                                                <ItemsControl ItemsSource="{Binding ShadeTables}" ItemTemplate="{StaticResource ShadeTableTemplate}"/>
+                                                <ItemsControl ItemsSource="{Binding ShadeTables}" ItemTemplate="{StaticResource OptionTemplate}"/>
                                             </StackPanel>
                                         </StackPanel>
                                     </DataTemplate>
@@ -471,7 +457,7 @@
                                         </StackPanel>
                                     </DataTemplate>
 
-                                    <!-- The parts of a step that have choices on the route, one below the other -->
+                                    <!-- The parts of a step that have choices, one below the other -->
                                     <DataTemplate x:DataType="vm:RecipeTabsStepViewModel">
                                         <ItemsControl ItemsSource="{Binding Tabs}">
                                             <ItemsControl.ItemTemplate>

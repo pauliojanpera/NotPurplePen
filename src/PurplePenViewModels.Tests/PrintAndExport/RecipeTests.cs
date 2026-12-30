@@ -72,7 +72,7 @@ namespace PurplePenViewModels.Tests
                 Recipe after = read.Find(before.Key);
                 Assert.That(after, Is.EqualTo(before), before.Name);
                 PrintAndExportRequest request = after.CreateRequest(courses);
-                Assert.That((request.Content, request.Destination, request.Route), Is.EqualTo((route.Template.Content, route.Destination.Id, route.Id)));
+                Assert.That((request.Content, request.Destination, request.Format), Is.EqualTo((route.Template.Content, route.Destination.Id, route.Format)));
                 Assert.That(request.Presentation, Is.EqualTo(route.Template.DrawsPresentation ? before.Look : null), before.Name);
                 Assert.That(SettingsDescription.Of(openEvent, request), Is.EqualTo(SettingsDescription.Of(openEvent, before.CreateRequest(courses))), before.Name);
                 Assert.That(SettingsDescription.Of(request.RouteSettings), Is.EqualTo(SettingsDescription.Of(before.RouteSettings)), before.Name);
@@ -84,21 +84,22 @@ namespace PurplePenViewModels.Tests
         public void SettingsFileHasIdentifiers()
         {
             Recipe recipe = new Recipe {
-                Name = "Web", Look = MapPresentation.ScreenedLaserPrinting, Destination = "file:image", Route = "image-file",
-                RouteSettings = new RouteSettings { ImageFormat = BitmapCreationSettings.BitmapKind.Jpeg, Folder = OutputFolder.MapFile, FileName = "Iltarastit" },
+                Name = "Web", Look = MapPresentation.ScreenedLaserPrinting, Destination = PrintDestination.File.Id, Format = PrintFormat.SeparatedTiff,
+                RouteSettings = new RouteSettings { Folder = OutputFolder.MapFile, FileName = "Iltarastit" },
                 AskedSteps = new[] { RecipeStep.JobAndFiles, RecipeStep.MapColors, RecipeStep.MapColors },
             };
-            SaveAndRestart(recipe with { Destination = "file:separated-tiff", Route = "separated-tiff-file" });
+            SaveAndRestart(recipe);
 
             JsonNode node = UserSettings.Current.Recipes[0]!;
             Assert.That(node["Name"]!.GetValue<string>(), Is.EqualTo("Web"));
             Assert.That(node["Id"], Is.Null);
-            Assert.That(node["Content"]!.GetValue<string>(), Is.EqualTo("courses"));
+            Assert.That(node["Content"]!.GetValue<string>(), Is.EqualTo("course-maps"));
             Assert.That(node["Look"]!["Rasterizer"]!.GetValue<string>(), Is.EqualTo("not-purple-pen"));
             Assert.That(node["Look"]!["MapColors"]!.GetValue<string>(), Is.EqualTo("numbers-of-map"));
             Assert.That(node["Look"]!["ShadeTableId"]!.GetValue<string>(), Is.EqualTo("pms"));
             Assert.That(node["Look"]!["Colorants"]!.GetValue<string>(), Is.EqualTo("cmyk"));
-            Assert.That(node["Destination"]!.GetValue<string>(), Is.EqualTo("file:separated-tiff"));
+            Assert.That(node["Destination"]!.GetValue<string>(), Is.EqualTo("file"));
+            Assert.That(node["Format"]!.GetValue<string>(), Is.EqualTo("separated-tiff"));
             Assert.That(node["RouteSettings"]!["Folder"]!.GetValue<string>(), Is.EqualTo("map-file"));
             Assert.That(node["RouteSettings"]!["FileName"], Is.Null, "the name of the file belongs to an event");
             Assert.That(node["AskedSteps"]!.AsArray().Select(step => step!.GetValue<string>()), Is.EqualTo(new[] { "map-colors", "job-and-files" }));
@@ -127,7 +128,8 @@ namespace PurplePenViewModels.Tests
         [TestCase("{ \"Id\": \"plate-printing\" }")]
         [TestCase("{ \"Content\": \"stickers\" }")]
         [TestCase("{ \"Destination\": null }")]
-        [TestCase("{ \"Route\": null }")]
+        [TestCase("{ \"Format\": null }")]
+        [TestCase("{ \"Format\": \"parchment\" }")]
         [TestCase("{ \"RouteSettings\": null }")]
         [TestCase("{ \"RouteSettings\": { \"MapFileFormat\": \"ocad\" } }")]
         [TestCase("{ \"ContentSettings\": null }")]
@@ -144,7 +146,7 @@ namespace PurplePenViewModels.Tests
         [TestCase("{ \"Look\": { \"MapColors\": \"iof-colors\", \"ShadeTableId\": \"iof-2030\" } }")]
         public void UnreadableRecipeStaysInTheSettings(string unreadable)
         {
-            Recipe readable = CreateRecipe(runner.FindRoutes(PrintContent.Courses).Single(route => route.Id == "pdf-file"));
+            Recipe readable = CreateRecipe(runner.FindRoutes(PrintContent.CourseMaps).Single(route => route.Format == PrintFormat.Pdf));
             SaveAndRestart(readable);
             JsonArray settings = UserSettings.Current.Recipes.AsArray();
             JsonNode? node = JsonNode.Parse(unreadable);
@@ -164,42 +166,11 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void UnknownSettingStaysInTheSettings()
         {
-            Recipe recipe = CreateRecipe(runner.FindRoutes(PrintContent.Courses)[0]);
+            Recipe recipe = CreateRecipe(runner.FindRoutes(PrintContent.CourseMaps)[0]);
             SaveAndRestart(recipe);
             UserSettings.Current.Recipes[0]!["RouteSettings"]!["Folding"] = "half";
             SaveAndRestart(recipe with { Name = "Later" });
             Assert.That(UserSettings.Current.Recipes[0]!["RouteSettings"]!["Folding"]!.GetValue<string>(), Is.EqualTo("half"));
-        }
-
-        /// <summary>
-        /// A recipe that an earlier version saved has the target device that it had then. That version wrote its default device, the printer of the
-        /// print queue, as an empty text, and a still earlier one wrote no device. A recipe that asks the destination at the run, or that makes no
-        /// dots, gets no device.
-        /// </summary>
-        [Test]
-        public void RecipeOfAnEarlierVersionHasItsTargetDevice()
-        {
-            Recipe toTiff = new Recipe { Name = "Named", Look = MapPresentation.ScreenedLaserPrinting, Destination = "file:separated-tiff", Route = "separated-tiff-file", RouteSettings = new RouteSettings { TargetDevice = "Kirjuri.json" } };
-            Recipe[] withoutDevice = {
-                toTiff with { Name = "Decided", RouteSettings = new RouteSettings() }, toTiff with { Name = "Asks", RouteSettings = new RouteSettings(), AskedSteps = new[] { RecipeStep.Destination } },
-                new Recipe { Name = "PDF", Look = MapPresentation.ProcessTones, Destination = "file:pdf", Route = "pdf-file" },
-            };
-            PrintAndExportMemory memory = new PrintAndExportMemory();
-            memory.Remember(toTiff.CreateRequest(null));
-            memory.WriteTo(UserSettings.Current);
-            SaveAndRestart(withoutDevice.Prepend(toTiff).ToArray());
-            Assert.That(ReadDevices(), Is.EqualTo(new[] { "Kirjuri.json", "brother-mfc-l9550cdw", null, null, "Kirjuri.json" }));
-
-            string settings = File.ReadAllText(UserSettings.SettingsPath);
-            Assert.That(settings, Does.Contain("Kirjuri.json"));
-            File.WriteAllText(UserSettings.SettingsPath, settings.Replace("Kirjuri.json", ""));
-            openEvent.RestartUserSettings();
-            Assert.That(ReadDevices(), Is.EqualTo(new[] { "brother-mfc-l9550cdw", "brother-mfc-l9550cdw", null, null, "brother-mfc-l9550cdw" }));
-            Assert.That(DeviceProfiles.Find("brother-mfc-l9550cdw"), Is.EqualTo(DeviceProfile.BrotherMfcL9550Cdw));
-
-            // The devices of the recipes, and that of the last use of the route.
-            static IEnumerable<string?> ReadDevices() => OpenEvent.Recipes.All.Where(recipe => recipe.Id == null).Select(recipe => recipe.RouteSettings)
-                .Append(PrintAndExportMemory.ReadFrom(UserSettings.Current).Uses.Single().Settings).Select(settings => (string?)settings.TargetDevice);
         }
 
         /// <summary>
@@ -209,7 +180,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void SettingsOfAnEarlierVersionAreIgnored()
         {
-            Recipe recipe = CreateRecipe(runner.FindRoutes(PrintContent.Courses).Single(route => route.Id == "gpx-file"));
+            Recipe recipe = CreateRecipe(runner.FindRoutes(PrintContent.CourseData).Single(route => route.Format == PrintFormat.Gpx));
             PrintAndExportMemory memory = new PrintAndExportMemory();
             memory.Remember(recipe.CreateRequest(null));
             memory.WriteTo(UserSettings.Current);
@@ -223,7 +194,7 @@ namespace PurplePenViewModels.Tests
             openEvent.RestartUserSettings();
 
             Assert.That(OpenEvent.Recipes.All.Select(read => read.Key), Is.EqualTo(keysOfPresets.Append(recipe.Key)));
-            Assert.That(PrintAndExportMemory.ReadFrom(UserSettings.Current).Uses.Select(use => use.Route), Is.EqualTo(new[] { "gpx-file" }));
+            Assert.That(PrintAndExportMemory.ReadFrom(UserSettings.Current).Uses.Select(use => use.Format), Is.EqualTo(new[] { PrintFormat.Gpx }));
         }
 
         /// <summary>A recipe does not change when the settings that it was made of, or those that it gives, change.</summary>
@@ -232,7 +203,7 @@ namespace PurplePenViewModels.Tests
         {
             RouteSettings settings = new RouteSettings { Copies = 2 };
             ContentSettings contentSettings = new ContentSettings { DescriptionCount = 2 };
-            Recipe recipe = new Recipe { Name = "Evening", Destination = "printer", Route = "system-raster", RouteSettings = settings, ContentSettings = contentSettings };
+            Recipe recipe = new Recipe { Name = "Evening", Destination = PrintDestination.Printer.Id, Format = PrintFormat.Raster, RouteSettings = settings, ContentSettings = contentSettings };
             settings.Copies = recipe.RouteSettings.Copies = 3;
             contentSettings.DescriptionCount = recipe.ContentSettings.DescriptionCount = 3;
             recipe.CreateRequest(null).RouteSettings.Copies = 3;
@@ -245,7 +216,7 @@ namespace PurplePenViewModels.Tests
         public void MethodsStayWhileTheDeviceMakesTheDots()
         {
             Recipe recipe = new Recipe {
-                Name = "Evening", Look = MapPresentation.ScreenedLaserPrinting with { DepthReductionMethods = methods }, Destination = "file:separated-tiff", Route = "separated-tiff-file",
+                Name = "Evening", Look = MapPresentation.ScreenedLaserPrinting with { DepthReductionMethods = methods }, Destination = PrintDestination.File.Id, Format = PrintFormat.SeparatedTiff,
                 RouteSettings = new RouteSettings { TargetDevice = DeviceProfiles.DefaultId },
             };
             Assert.That(recipe.Look, Is.EqualTo(MapPresentation.ScreenedLaserPrinting with { DepthReductionMethods = methods }));
@@ -269,7 +240,7 @@ namespace PurplePenViewModels.Tests
             ofCommand.ShowsProgress = false;    // The user interface tells it.
             PrintAndExportRequest ofRecipe = recipe.CreateRequest(CourseSelection.AllOf(openEvent.Controller.GetEventDB(), recipe.HasAllControls));
 
-            Assert.That((ofRecipe.Content, ofRecipe.Destination, ofRecipe.Route), Is.EqualTo((ofCommand.Content, ofCommand.Destination, ofCommand.Route)));
+            Assert.That((ofRecipe.Content, ofRecipe.Destination, ofRecipe.Format), Is.EqualTo((ofCommand.Content, ofCommand.Destination, ofCommand.Format)));
             Assert.That(ofRecipe.Presentation, Is.EqualTo(ofCommand.Presentation));
             Assert.That(SettingsDescription.Of(openEvent, ofRecipe), Is.EqualTo(SettingsDescription.Of(openEvent, ofCommand)));
         }
@@ -282,16 +253,16 @@ namespace PurplePenViewModels.Tests
         {
             RouteSettings settings = runner.CompleteSettings(route, new RouteSettings {
                 TurnsWidePage = true, CropsLargePrintArea = false, Copies = 3, Folder = OutputFolder.MapFile, Subfolder = Path.Combine("..", "Print"), HasEventSubfolder = true, FileNamePrefix = "p",
-                ImageFormat = BitmapCreationSettings.BitmapKind.Jpeg, ImageResolution = 150, SvgBitmaps = SvgBitmapHandling.LeftOut, MapContent = false, XmlVersion = 2, WaypointPrefix = "W",
+                ImageResolution = 150, ImageQuality = 60, SvgBitmaps = SvgBitmapHandling.LeftOut, MapContent = false, XmlVersion = 2, WaypointPrefix = "W",
                 MapFileFormat = new MapFileFormat(MapFileFormatKind.OCAD, 9), Paper = PanelChoices.Paper,
             });
             return new Recipe {
-                Name = route.Template.Content + " " + route.Id,
+                Name = route.Template.Content + " " + route.Format,
                 Look = (route.Template.Handoff == PrintHandoff.ReducedRaster) ? MapPresentation.ScreenedLaserPrinting with { DepthReductionMethods = methods, HasBaseMap = false }
                                                                               : MapPresentation.ProcessTones with { MapColors = PresentationMapColors.IofColors, ShadeTableId = "iof-2024", HasControlDescriptions = false },
                 Content = route.Template.Content,
                 ContentSettings = new ContentSettings { HasMapExchangesOnOneMap = true, DescriptionLayout = CorePrintingCountKind.DescriptionCount, DescriptionCount = 7, DescriptionKind = DescriptionKind.SymbolsAndText, PunchCardCopies = 2 },
-                HasAllControls = true, Destination = route.Destination.Id, Route = route.Id, RouteSettings = settings,
+                HasAllControls = true, Destination = route.Destination.Id, Format = route.Format, RouteSettings = settings,
                 AskedSteps = new[] { RecipeStep.Content, RecipeStep.JobAndFiles }, AsksConfirmation = true,
             };
         }

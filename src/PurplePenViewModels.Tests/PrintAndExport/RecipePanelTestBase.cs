@@ -48,8 +48,6 @@ namespace PurplePenViewModels.Tests
         // Has the selected recipe changes that are not saved? The button that saves by the name of the recipe tells it.
         private protected bool IsChanged => Window.SelectedName.Arguments.Count > 1;
 
-        private protected IEnumerable<PrintAndExportOption> Destinations => Panel.DestinationTab.Printers.Concat(Panel.DestinationTab.PageFiles).Concat(Panel.DestinationTab.DataFiles);
-
         // A recipe of the user settings, by its key.
         private protected static Recipe Saved(string key)
         {
@@ -88,23 +86,7 @@ namespace PurplePenViewModels.Tests
         // Selects a value in a step of the look.
         private protected static void Choose(RecipeOptionsStepViewModel step, object value)
         {
-            PrintAndExportOption option = step.Options.Single(candidate => candidate.Name.Key == "Recipe_" + value);
-            Assert.That(option.Obstacle, Is.Null, value.ToString());
-            option.IsSelected = true;
-            Assert.That(option.IsSelected, Is.True, value.ToString());
-        }
-
-        private protected PrintAndExportOption Content(PrintContent content)
-        {
-            return Panel.ContentStep.Contents.Single(option => option.Name.Key == "PrintAndExport_content_" + content);
-        }
-
-        // The option of a destination, by the identifier of the destination.
-        private protected PrintAndExportOption Destination(string id)
-        {
-            PrintDestination destination = openEvent.CreateRunner().FindRoutes(PrintContent.Courses).Select(route => route.Destination).First(candidate => candidate.Id == id);
-            string name = (destination.Kind == PrintDestinationKind.Printer) ? "Printer" : destination.Format.ToString()!;
-            return Destinations.Single(option => option.Name.Key == "PrintAndExport_destination_" + name);
+            step.Options.Single(candidate => candidate.Name.Key == "Recipe_" + value).Select();
         }
     }
 }

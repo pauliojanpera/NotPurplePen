@@ -23,7 +23,7 @@ namespace PurplePenViewModels.Tests
     {
         private static readonly string[] presetIds = { Recipe.PlatePrintingId, Recipe.ProcessTonesId, Recipe.ScreenedLaserPrintingId };
         private static readonly Recipe eveningMap = new Recipe {
-            Name = "Evening map", Look = MapPresentation.ProcessTones with { HasBaseMap = false }, Destination = "file:image", Route = "image-file",
+            Name = "Evening map", Look = MapPresentation.ProcessTones with { HasBaseMap = false }, Destination = PrintDestination.File.Id, Format = PrintFormat.Png,
         };
 
         private UserSettingsOfTest settings = null!;
@@ -87,7 +87,7 @@ namespace PurplePenViewModels.Tests
                 "Recipe_presetRecipes",
                 "Export for Plate Printing...: Recipe_Paper · Recipe_NumbersOfMap · Recipe_SpotColors",
                 "Export in Process Tones...: Recipe_Paper · Recipe_NumbersOfMap · Recipe_Cmyk",
-                "Export Screened...: Recipe_Paper · Recipe_NumbersOfMap · Recipe_Cmyk · Recipe_dotsOfNotPurplePen",
+                "Export Screened...: Recipe_Paper · Recipe_NumbersOfMap · Recipe_Cmyk · Recipe_notPurplePenRasterizes",
                 "-", "(Recipe_editMenu)", "Recipe_newMenu",
             }));
 
@@ -95,7 +95,7 @@ namespace PurplePenViewModels.Tests
             await RestartAsync();
             Select("Evening map");
             Assert.That(DescribeMenu().Skip(5), Is.EqualTo(new[] {
-                "Recipe_recipesOfTheUser", "* Evening map: Recipe_Paper · Recipe_NumbersOfMap · Recipe_Cmyk · PrintAndExport_destination_Image",
+                "Recipe_recipesOfTheUser", "* Evening map: Recipe_Paper · Recipe_NumbersOfMap · Recipe_Cmyk · PrintAndExport_format_Png",
                 "-", "Recipe_editMenu", "Recipe_newMenu", "Recipe_renameMenu", "Recipe_deleteMenu",
             }));
 
@@ -103,7 +103,7 @@ namespace PurplePenViewModels.Tests
             viewModel.RecipePanel.ContentStep.HasBaseMap = true;
             Select("Export for Plate Printing...");
             Assert.That(DescribeMenu().Skip(5), Is.EqualTo(new[] {
-                "Recipe_recipesOfTheUser", "Evening map: Recipe_Paper · Recipe_NumbersOfMap · Recipe_Cmyk · PrintAndExport_destination_Image [Recipe_isChanged]",
+                "Recipe_recipesOfTheUser", "Evening map: Recipe_Paper · Recipe_NumbersOfMap · Recipe_Cmyk · PrintAndExport_format_Png [Recipe_isChanged]",
                 "-", "Recipe_editMenu", "Recipe_newMenu", "(Recipe_restoreButton)",
             }));
 
@@ -144,7 +144,7 @@ namespace PurplePenViewModels.Tests
             Assert.That((viewModel.HasRecipe, viewModel.RunRecipeCommand.CanExecute(null), viewModel.ShowPageCommand.CanExecute(null)), Is.EqualTo((false, false, false)));
 
             Select("Export Screened...");
-            Assert.That(viewModel.LookDescription.Select(text => text.Key), Is.EqualTo(new[] { "Recipe_Paper", "Recipe_NumbersOfMap", "Recipe_Cmyk", "Recipe_dotsOfNotPurplePen" }));
+            Assert.That(viewModel.LookDescription.Select(text => text.Key), Is.EqualTo(new[] { "Recipe_Paper", "Recipe_NumbersOfMap", "Recipe_Cmyk", "Recipe_notPurplePenRasterizes" }));
             Assert.That((viewModel.HasRecipe, viewModel.RunRecipeCommand.CanExecute(null)), Is.EqualTo((true, true)));
 
             viewModel.SelectRecipeCommand.Execute(eveningMap with { Look = MapPresentation.ProcessTones with { MapColors = PresentationMapColors.IofColors, HasBaseMap = false, HasControlDescriptions = false } });
@@ -248,7 +248,7 @@ namespace PurplePenViewModels.Tests
         {
             DeviceProfile device = new DeviceProfile("Kirjuri", 600, 600, Colorant.ProcessColorants);
             Save(new Recipe {
-                Name = device.Name, Look = MapPresentation.ScreenedLaserPrinting, Destination = "file:separated-tiff", Route = "separated-tiff-file",
+                Name = device.Name, Look = MapPresentation.ScreenedLaserPrinting, Destination = PrintDestination.File.Id, Format = PrintFormat.SeparatedTiff,
                 RouteSettings = new RouteSettings { TargetDevice = DeviceProfiles.Write(device) },
             });
             await RestartAsync();

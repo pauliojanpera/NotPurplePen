@@ -4,6 +4,8 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace PurplePen.ViewModels
 {
@@ -14,36 +16,51 @@ namespace PurplePen.ViewModels
     {
         private readonly Func<bool> isSelected;
         private readonly Action select;
+        private readonly Func<TextReference?> describe;
         private readonly Func<TextReference?> describeObstacle;
+
+        // The option below this one, or null for the last one of a list.
+        private PrintAndExportOption? next;
 
         /// <summary>
         /// Creates an option.
         /// </summary>
+        /// <param name="groupName">The name of the group of the options that exclude each other.</param>
         /// <param name="name">Its name.</param>
-        /// <param name="description">What it does, or null for an option that needs no description.</param>
         /// <param name="isSelected">Tells whether the option is selected.</param>
         /// <param name="select">Selects the option.</param>
+        /// <param name="describe">Tells what the option does, or gives null for one that needs no description.</param>
         /// <param name="describeObstacle">Tells why the user cannot select the option, or gives null when the user can.</param>
-        public PrintAndExportOption(TextReference name, TextReference? description, Func<bool> isSelected, Action select, Func<TextReference?>? describeObstacle = null)
+        public PrintAndExportOption(string groupName, TextReference name, Func<bool> isSelected, Action select, Func<TextReference?>? describe = null, Func<TextReference?>? describeObstacle = null)
         {
+            GroupName = groupName;
             Name = name;
-            Description = description;
             this.isSelected = isSelected;
             this.select = select;
+            this.describe = describe ?? (() => null);
             this.describeObstacle = describeObstacle ?? (() => null);
         }
+
+        /// <summary>
+        /// Makes a list of options, which the view shows one below the other.
+        /// </summary>
+        /// <param name="options">The options.</param>
+        public static IReadOnlyList<PrintAndExportOption> List(IEnumerable<PrintAndExportOption> options)
+        {
+            PrintAndExportOption[] list = options.ToArray();
+            for (int i = 1; i < list.Length; ++i)
+                list[i - 1].next = list[i];
+            return list;
+        }
+
+        /// <summary>The name of the group of the options that exclude each other.</summary>
+        public string GroupName { get; }
 
         /// <summary>The name of the option.</summary>
         public TextReference Name { get; }
 
         /// <summary>What the option does, or null.</summary>
-        public TextReference? Description { get; }
-
-        /// <summary>The further choices of the option, which show below it while it is selected, or null.</summary>
-        public ViewModelBase? Details { get; init; }
-
-        /// <summary>Whether the view shows the further choices.</summary>
-        public bool HasShownDetails => Details != null && IsSelected;
+        public TextReference? Description => describe();
 
         /// <summary>Why the user cannot select the option, or null when the user can.</summary>
         public TextReference? Obstacle => describeObstacle();
@@ -52,7 +69,10 @@ namespace PurplePen.ViewModels
         public bool IsAvailable => Obstacle == null;
 
         /// <summary>Whether the view shows what the option does. The obstacle comes in place of it.</summary>
-        public bool HasShownDescription => Description != null && IsAvailable;
+        public bool HasShownDescription => IsAvailable && Description != null;
+
+        /// <summary>Whether the view shows the obstacle. Options one below the other with the same obstacle show it once, below the last one.</summary>
+        public bool HasShownObstacle => Obstacle is TextReference obstacle && !obstacle.Equals(next?.Obstacle);
 
         /// <summary>Whether the option is selected. Setting true selects it, and another option takes the selection away.</summary>
         public bool IsSelected
@@ -65,14 +85,15 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Shows whether the option is selected, and whether the user can select it, after the choices changed.
+        /// Shows what the option does, whether it is selected and whether the user can select it, after the choices changed.
         /// </summary>
         public virtual void Refresh()
         {
             OnPropertyChanged(nameof(IsAvailable));
+            OnPropertyChanged(nameof(Description));
             OnPropertyChanged(nameof(HasShownDescription));
-            OnPropertyChanged(nameof(HasShownDetails));
             OnPropertyChanged(nameof(Obstacle));
+            OnPropertyChanged(nameof(HasShownObstacle));
             OnPropertyChanged(nameof(IsSelected));
         }
     }

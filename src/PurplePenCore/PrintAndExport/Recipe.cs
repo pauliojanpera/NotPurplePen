@@ -12,7 +12,7 @@ namespace PurplePen
     // A recipe: a named set of choices that makes one output of the map and the courses, pages for a printer or files. It has the values
     // of each step (RecipeStep), and tells which steps the application asks at the run. The values of an asked step are the last answer,
     // which the application suggests. A recipe has nothing of an event: a request gets the courses and the name of the file from the
-    // event. It names its destination and its route by their identifiers, as a request does. It does not change after it is made.
+    // event. It names its destination by the identifier, as a request does. It does not change after it is made.
     public sealed record Recipe
     {
         // The identifiers of the preset recipes.
@@ -20,11 +20,15 @@ namespace PurplePen
         public const string ProcessTonesId = "process-tones";
         public const string ScreenedLaserPrintingId = "screened-laser-printing";
 
-        // The steps of the settings of the routes. The other settings belong to the job and the files.
-        private static readonly Dictionary<string, RecipeStep> stepsOfSettings = new Dictionary<string, RecipeStep> {
-            { nameof(RouteSettings.Paper), RecipeStep.Page }, { nameof(RouteSettings.CropsLargePrintArea), RecipeStep.Page }, { nameof(RouteSettings.TurnsWidePage), RecipeStep.Page },
-            { nameof(RouteSettings.TargetDevice), RecipeStep.Destination },
-        };
+        // The settings of the routes by the steps to which they belong.
+        private static readonly ILookup<RecipeStep, PropertyInfo> settingsOfSteps = typeof(RouteSettings).GetProperties().ToLookup(setting => setting.Name switch {
+            nameof(RouteSettings.Paper) or nameof(RouteSettings.CropsLargePrintArea) or nameof(RouteSettings.TurnsWidePage) => RecipeStep.Page,
+            nameof(RouteSettings.TargetDevice) => RecipeStep.Destination,
+            nameof(RouteSettings.Copies) or nameof(RouteSettings.PauseAfterCourse) or nameof(RouteSettings.FileDivision)
+                or nameof(RouteSettings.Folder) or nameof(RouteSettings.OtherFolder) or nameof(RouteSettings.Subfolder) or nameof(RouteSettings.HasEventSubfolder)
+                or nameof(RouteSettings.FileNamePrefix) or nameof(RouteSettings.PrefixIsEventFileName) or nameof(RouteSettings.FileName) => RecipeStep.JobAndFiles,
+            _ => RecipeStep.Format,
+        });
 
         private readonly ContentSettings contentSettings = new ContentSettings();
         private readonly RouteSettings routeSettings = new RouteSettings();
@@ -95,13 +99,13 @@ namespace PurplePen
         // Are all the controls among the courses? A recipe that does not ask its content takes all the courses.
         public bool HasAllControls { get; init; }
 
-        // ===== The destination and the route =====
+        // ===== The destination and the format =====
 
         public string Destination { get; init; }
-        public string Route { get; init; }
+        public PrintFormat Format { get; init; }
 
         // The settings of the routes. The recipe keeps also those that its route does not take, as the user can answer with another
-        // destination. A route has its default for a setting that is null.
+        // destination or format. A route has its default for a setting that is null.
         public RouteSettings RouteSettings {
             get { return routeSettings.Clone(); }
             init {
@@ -139,8 +143,8 @@ namespace PurplePen
 
         // ===== The values of the steps =====
 
-        // The value of a step that limits the values of other steps: a value of an enumeration, or the identifier of the destination or of
-        // the route. The choices of the other steps limit nothing, and they have null.
+        // The value of a step that limits the values of other steps: a value of an enumeration, or the identifier of the destination. The
+        // choices of the other steps limit nothing, and they have null.
         // step: the step.
         public object GetValue(RecipeStep step)
         {
@@ -151,7 +155,7 @@ namespace PurplePen
                 case RecipeStep.Colorants: return Look.Colorants;
                 case RecipeStep.Rasterizing: return Look.Rasterizer;
                 case RecipeStep.Destination: return Destination;
-                case RecipeStep.Route: return Route;
+                case RecipeStep.Format: return Format;
                 default: return null;
             }
         }
@@ -168,7 +172,7 @@ namespace PurplePen
                 case RecipeStep.Colorants: return this with { Look = Look with { Colorants = (PresentationColorants)value } };
                 case RecipeStep.Rasterizing: return this with { Look = Look with { Rasterizer = (PresentationRasterizer)value } };
                 case RecipeStep.Destination: return this with { Destination = (string)value };
-                case RecipeStep.Route: return this with { Route = (string)value };
+                case RecipeStep.Format: return this with { Format = (PrintFormat)value };
                 default: return this;
             }
         }
@@ -191,6 +195,7 @@ namespace PurplePen
                     return changed with { DepthReductionMethods = other.DepthReductionMethods };
                 case RecipeStep.Page:
                 case RecipeStep.Destination:
+                case RecipeStep.Format:
                 case RecipeStep.JobAndFiles:
                     RouteSettings settings = RouteSettings;
                     foreach (PropertyInfo setting in FindSettings(step))
@@ -209,11 +214,19 @@ namespace PurplePen
             return WithValuesOf(other, step).Ask(step, other.Asks(step));
         }
 
-        // The settings of the routes that belong to a step.
-        // step: Page, Destination or JobAndFiles.
+        // Has the recipe the same settings of a step as another recipe?
+        // other: the other recipe.
+        // step: the step.
+        public bool HasSettingsOf(Recipe other, RecipeStep step)
+        {
+            return FindSettings(step).All(setting => Equals(setting.GetValue(routeSettings), setting.GetValue(other.routeSettings)));
+        }
+
+        // The settings of the routes that belong to a step: Page, Destination, Format or JobAndFiles. The others have none.
+        // step: the step.
         internal static IEnumerable<PropertyInfo> FindSettings(RecipeStep step)
         {
-            return typeof(RouteSettings).GetProperties().Where(setting => stepsOfSettings.GetValueOrDefault(setting.Name, RecipeStep.JobAndFiles) == step);
+            return settingsOfSteps[step];
         }
 
         // ===== The request =====
@@ -222,10 +235,9 @@ namespace PurplePen
         // courses: the courses of the request.
         public PrintAndExportRequest CreateRequest(CourseSelection courses)
         {
-            bool drawsPresentation = RouteTemplate.All.Any(template => template.Content == Content && template.Id == Route && template.DrawsPresentation);
             return new PrintAndExportRequest {
-                Content = Content, ContentSettings = ContentSettings, Courses = courses, Presentation = drawsPresentation ? Look : null,
-                Destination = Destination, Route = Route, RouteSettings = RouteSettings,
+                Content = Content, ContentSettings = ContentSettings, Courses = courses, Presentation = (Content == PrintContent.CourseMaps) ? Look : null,
+                Destination = Destination, Format = Format, RouteSettings = RouteSettings,
             };
         }
 
@@ -233,7 +245,7 @@ namespace PurplePen
         public bool IsComplete()
         {
             return (Id == null) != string.IsNullOrWhiteSpace(Name) && LookWithoutMethods?.DepthReductionMethods != null && LookWithoutMethods.IsPossible && DepthReductionMethods != null
-                   && contentSettings != null && Destination != null && Route != null && routeSettings != null && askedSteps != null;
+                   && contentSettings != null && Destination != null && routeSettings != null && askedSteps != null;
         }
 
         // Two recipes are equal when they have the same identifier and name, the same values and the same questions. The methods can have large
