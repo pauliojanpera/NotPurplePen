@@ -313,6 +313,19 @@ namespace PurplePenViewModels.Tests
             }
         }
 
+        /// <summary>A map without real world coordinates gives no world files. The TIFF has then no settings, so its format follows from the rasterizing.</summary>
+        [Test]
+        public void WorldFileNeedsRealWorldCoordinates()
+        {
+            Edit(Recipe.ScreenedLaserPrintingId);
+            Assert.That((Panel.FormatTab.HasWorldFileChoice, Panel.FormatTab.HasSettings, Step(RecipeStep.Format).IsAsked), Is.EqualTo((true, true, true)));
+
+            openEvent.Controller.ChangeMapFile(MapType.OCAD, Path.Combine(OpenEvent.FindSources(), "TestFiles", "findpurple", "isom_blank.omap"), 10000, 0);
+            Window.UpdateStateOnIdle();
+            Assert.That((Panel.FormatTab.HasWorldFileChoice, Panel.FormatTab.HasSettings, Step(RecipeStep.Format).IsFollowing), Is.EqualTo((false, false, true)));
+            Assert.That(Panel.Find(PrintFormat.SeparatedTiff).IsSelected, Is.True);
+        }
+
         /// <summary>
         /// The map files are of the program of the map. A recipe with a format of another program makes them in the format of the map, and keeps its
         /// own format when the user saves another change.
