@@ -1,9 +1,9 @@
 <!--
     RecipeContentStepView.axaml
 
-    The step Content of the recipe panel: the course maps, the course data, the control descriptions or the punch cards; all the courses
-    or those that the user selects, and whether all the controls go out too; and what the map has beside the courses, or the settings of
-    the descriptions and of the punch cards. The DataContext is a RecipeContentStepViewModel.
+    The step Content of the recipe panel. Its questions are what goes out: the course maps, the course data, the control descriptions or the
+    punch cards; which courses go out, all or those that the user selects, and whether all the controls do; and what the map has beside the
+    courses, or the number and the appearance of the descriptions and of the punch cards. The DataContext is a RecipeContentStepViewModel.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -17,109 +17,117 @@
              x:Class="AvPurplePen.Views.RecipeContentStepView"
              x:DataType="vm:RecipeContentStepViewModel">
 
-    <StackPanel Spacing="6">
-        <ItemsControl ItemsSource="{Binding Contents}">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <StackPanel Spacing="6"/>
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:PrintAndExportOption">
-                    <views:PrintAndExportOptionView/>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+    <StackPanel Spacing="12">
+        <views:RecipeQuestionView Question="{Binding ContentQuestion}">
+            <StackPanel Spacing="6">
+                <ItemsControl ItemsSource="{Binding Contents}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="6"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PrintAndExportOption">
+                            <views:PrintAndExportOptionView/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{resx:Localize PrintAndExport_wholeEventInfo}"
+                           TextWrapping="Wrap"
+                           IsVisible="{Binding TakesWholeEvent}"/>
+            </StackPanel>
+        </views:RecipeQuestionView>
 
         <!-- === The courses === -->
-        <TextBlock Classes="heading" Text="{resx:Localize PrintCourses_coursesGroupBox_Text}" Margin="0,8,0,0"/>
-        <TextBlock Text="{resx:Localize PrintAndExport_wholeEventInfo}"
-                   TextWrapping="Wrap"
-                   IsVisible="{Binding !HasCourseSelection}"/>
-        <RadioButton x:Name="allCoursesRadioButton"
-                     GroupName="RecipeCourses"
-                     IsVisible="{Binding HasCourseSelection}"
-                     IsChecked="{Binding HasAllCourses, Mode=TwoWay}">
-            <TextBlock Text="{Binding AllCoursesChoice, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
-        </RadioButton>
-        <RadioButton x:Name="selectedCoursesRadioButton"
-                     GroupName="RecipeCourses"
-                     Content="{resx:Localize Recipe_selectedCourses}"
-                     IsVisible="{Binding HasCourseSelection}"
-                     IsChecked="{Binding HasSelectedCourses, Mode=TwoWay}"/>
-        <views:CourseSelector x:Name="courseSelector"
-                              Height="220"
-                              ShowAllControls="False"
-                              ShowCourseParts="False"
-                              ShowVariationChooser="{Binding HasVariationSelection}"
-                              IsVisible="{Binding ShowsCourseSelector}"/>
-        <CheckBox x:Name="allControlsCheckBox"
-                  Content="{resx:Localize MiscText_AllControls}"
-                  IsVisible="{Binding HasCourseSelection}"
-                  IsChecked="{Binding HasAllControls, Mode=TwoWay}"/>
+        <views:RecipeQuestionView Question="{Binding CoursesQuestion}">
+            <StackPanel Spacing="6">
+                <RadioButton x:Name="allCoursesRadioButton"
+                             GroupName="RecipeCourses"
+                             IsChecked="{Binding HasAllCourses, Mode=TwoWay}">
+                    <TextBlock Text="{Binding AllCoursesChoice, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+                </RadioButton>
+                <RadioButton x:Name="selectedCoursesRadioButton"
+                             GroupName="RecipeCourses"
+                             Content="{resx:Localize Recipe_selectedCourses}"
+                             IsChecked="{Binding HasSelectedCourses, Mode=TwoWay}"/>
+                <views:CourseSelector x:Name="courseSelector"
+                                      Height="220"
+                                      ShowAllControls="False"
+                                      ShowCourseParts="False"
+                                      ShowVariationChooser="{Binding HasVariationSelection}"
+                                      IsVisible="{Binding HasSelectedCourses}"/>
+                <CheckBox x:Name="allControlsCheckBox"
+                          Content="{resx:Localize MiscText_AllControls}"
+                          IsChecked="{Binding HasAllControls, Mode=TwoWay}"/>
+            </StackPanel>
+        </views:RecipeQuestionView>
 
         <!-- === The map === -->
-        <StackPanel Spacing="6" Margin="0,8,0,0" IsVisible="{Binding HasMap}">
-            <TextBlock Classes="heading" Text="{resx:Localize Recipe_onTheMapLabel}"/>
-            <CheckBox x:Name="baseMapCheckBox"
-                      Content="{resx:Localize Recipe_baseMap}"
-                      IsChecked="{Binding HasBaseMap, Mode=TwoWay}"/>
-            <CheckBox x:Name="controlDescriptionsCheckBox"
-                      Content="{resx:Localize Recipe_controlDescriptions}"
-                      IsChecked="{Binding HasControlDescriptions, Mode=TwoWay}"/>
-            <CheckBox x:Name="mapExchangesCheckBox"
-                      Content="{resx:Localize Recipe_mapExchanges}"
-                      IsChecked="{Binding HasMapExchangesOnOneMap, Mode=TwoWay}"
-                      IsVisible="{Binding HasMapExchangeChoice}"/>
-        </StackPanel>
+        <views:RecipeQuestionView Question="{Binding PartsOfMapQuestion}">
+            <StackPanel Spacing="6">
+                <CheckBox x:Name="baseMapCheckBox"
+                          Content="{resx:Localize Recipe_baseMap}"
+                          IsChecked="{Binding HasBaseMap, Mode=TwoWay}"/>
+                <CheckBox x:Name="controlDescriptionsCheckBox"
+                          Content="{resx:Localize Recipe_controlDescriptions}"
+                          IsChecked="{Binding HasControlDescriptions, Mode=TwoWay}"/>
+                <CheckBox x:Name="mapExchangesCheckBox"
+                          Content="{resx:Localize Recipe_mapExchanges}"
+                          IsChecked="{Binding HasMapExchangesOnOneMap, Mode=TwoWay}"
+                          IsVisible="{Binding HasMapExchangeChoice}"/>
+            </StackPanel>
+        </views:RecipeQuestionView>
 
         <!-- === The control descriptions === -->
-        <StackPanel Spacing="6" Margin="0,8,0,0" IsVisible="{Binding IsDescriptions}">
-            <TextBlock Classes="heading" Text="{resx:Localize PrintDescriptions_copiesGroupBox_Text}"/>
-            <ComboBox x:Name="descriptionLayoutComboBox"
-                      HorizontalAlignment="Stretch"
-                      SelectedIndex="{Binding DescriptionLayoutIndex, Mode=TwoWay}">
-                <ComboBoxItem Content="{resx:Localize PrintDescriptions_copiesCombo_Items}"/>
-                <ComboBoxItem Content="{resx:Localize PrintDescriptions_copiesCombo_Items1}"/>
-                <ComboBoxItem Content="{resx:Localize PrintDescriptions_copiesCombo_Items2}"/>
-            </ComboBox>
-            <DockPanel IsEnabled="{Binding IsDescriptionCountEnabled}">
-                <NumericUpDown x:Name="descriptionCountUpDown"
-                               DockPanel.Dock="Left"
-                               Width="70"
-                               Minimum="1" Maximum="999" FormatString="0"
-                               VerticalAlignment="Top"
-                               Value="{Binding DescriptionCount, Mode=TwoWay}"/>
-                <TextBlock Text="{resx:Localize PrintDescriptions_descriptionsLabel_Text}"
-                           TextWrapping="Wrap"
-                           VerticalAlignment="Center"
-                           Margin="6,0,0,0"/>
-            </DockPanel>
-            <TextBlock Classes="heading" Text="{resx:Localize PrintDescriptions_layoutGroup_Text}" Margin="0,8,0,0"/>
-            <TextBlock Text="{resx:Localize PrintDescriptions_descriptionTypeLabel_Text}"/>
-            <ComboBox x:Name="descriptionKindComboBox"
-                      HorizontalAlignment="Stretch"
-                      SelectedIndex="{Binding DescriptionKindIndex, Mode=TwoWay}">
-                <ComboBoxItem Content="{resx:Localize PrintDescriptions_descriptionKindCombo_Items}"/>
-                <ComboBoxItem Content="{resx:Localize PrintDescriptions_descriptionKindCombo_Items1}"/>
-                <ComboBoxItem Content="{resx:Localize PrintDescriptions_descriptionKindCombo_Items2}"/>
-                <ComboBoxItem Content="{resx:Localize PrintDescriptions_descriptionKindCombo_Items3}"/>
-            </ComboBox>
-            <StackPanel Orientation="Horizontal" Spacing="6">
-                <TextBlock Text="{resx:Localize PrintDescriptions_lineSizeLabel_Text}"
-                           VerticalAlignment="Center"/>
-                <NumericUpDown x:Name="descriptionLineSizeUpDown"
-                               Width="80"
-                               Minimum="1" Maximum="50" Increment="0.1" FormatString="0.0"
-                               Value="{Binding DescriptionLineSize, Mode=TwoWay}"/>
-                <TextBlock Text="{resx:Localize PrintDescriptions_mmSuffixLabel_Text}"
-                           VerticalAlignment="Center"/>
+        <views:RecipeQuestionView Question="{Binding DescriptionCopiesQuestion}">
+            <StackPanel Spacing="6">
+                <ComboBox x:Name="descriptionLayoutComboBox"
+                          HorizontalAlignment="Stretch"
+                          SelectedIndex="{Binding DescriptionLayoutIndex, Mode=TwoWay}">
+                    <ComboBoxItem Content="{resx:Localize PrintDescriptions_copiesCombo_Items}"/>
+                    <ComboBoxItem Content="{resx:Localize PrintDescriptions_copiesCombo_Items1}"/>
+                    <ComboBoxItem Content="{resx:Localize PrintDescriptions_copiesCombo_Items2}"/>
+                </ComboBox>
+                <DockPanel IsEnabled="{Binding IsDescriptionCountEnabled}">
+                    <NumericUpDown x:Name="descriptionCountUpDown"
+                                   DockPanel.Dock="Left"
+                                   Width="70"
+                                   Minimum="1" Maximum="999" FormatString="0"
+                                   VerticalAlignment="Top"
+                                   Value="{Binding DescriptionCount, Mode=TwoWay}"/>
+                    <TextBlock Text="{resx:Localize PrintDescriptions_descriptionsLabel_Text}"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center"
+                               Margin="6,0,0,0"/>
+                </DockPanel>
             </StackPanel>
-        </StackPanel>
+        </views:RecipeQuestionView>
+        <views:RecipeQuestionView Question="{Binding DescriptionAppearanceQuestion}">
+            <StackPanel Spacing="6">
+                <TextBlock Text="{resx:Localize PrintDescriptions_descriptionTypeLabel_Text}"/>
+                <ComboBox x:Name="descriptionKindComboBox"
+                          HorizontalAlignment="Stretch"
+                          SelectedIndex="{Binding DescriptionKindIndex, Mode=TwoWay}">
+                    <ComboBoxItem Content="{resx:Localize PrintDescriptions_descriptionKindCombo_Items}"/>
+                    <ComboBoxItem Content="{resx:Localize PrintDescriptions_descriptionKindCombo_Items1}"/>
+                    <ComboBoxItem Content="{resx:Localize PrintDescriptions_descriptionKindCombo_Items2}"/>
+                    <ComboBoxItem Content="{resx:Localize PrintDescriptions_descriptionKindCombo_Items3}"/>
+                </ComboBox>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="{resx:Localize PrintDescriptions_lineSizeLabel_Text}"
+                               VerticalAlignment="Center"/>
+                    <NumericUpDown x:Name="descriptionLineSizeUpDown"
+                                   Width="80"
+                                   Minimum="1" Maximum="50" Increment="0.1" FormatString="0.0"
+                                   Value="{Binding DescriptionLineSize, Mode=TwoWay}"/>
+                    <TextBlock Text="{resx:Localize PrintDescriptions_mmSuffixLabel_Text}"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+            </StackPanel>
+        </views:RecipeQuestionView>
 
         <!-- === The punch cards === -->
-        <StackPanel Spacing="6" Margin="0,8,0,0" IsVisible="{Binding IsPunchCards}">
-            <TextBlock Classes="heading" Text="{resx:Localize PrintPunches_copiesGroupBox_Text}"/>
+        <views:RecipeQuestionView Question="{Binding PunchCardCopiesQuestion}">
             <StackPanel Orientation="Horizontal" Spacing="6">
                 <TextBlock Text="{resx:Localize PrintPunches_descriptionsLabel_Text}"
                            VerticalAlignment="Center"/>
@@ -128,23 +136,26 @@
                                Minimum="1" Maximum="999" FormatString="0"
                                Value="{Binding PunchCardCopies, Mode=TwoWay}"/>
             </StackPanel>
-            <TextBlock Classes="heading" Text="{resx:Localize PrintPunches_layoutGroup_Text}" Margin="0,8,0,0"/>
-            <StackPanel Orientation="Horizontal" Spacing="6">
-                <TextBlock Text="{resx:Localize PrintPunches_punchBoxSizeLabel_Text}"
-                           VerticalAlignment="Center"/>
-                <NumericUpDown x:Name="punchBoxSizeUpDown"
-                               Width="80"
-                               Minimum="1" Maximum="100" Increment="0.5" FormatString="0.#"
-                               Value="{Binding PunchBoxSize, Mode=TwoWay}"/>
-                <TextBlock Text="{resx:Localize PrintPunches_mmSuffixLabel_Text}"
-                           VerticalAlignment="Center"/>
+        </views:RecipeQuestionView>
+        <views:RecipeQuestionView Question="{Binding PunchCardAppearanceQuestion}">
+            <StackPanel Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="{resx:Localize PrintPunches_punchBoxSizeLabel_Text}"
+                               VerticalAlignment="Center"/>
+                    <NumericUpDown x:Name="punchBoxSizeUpDown"
+                                   Width="80"
+                                   Minimum="1" Maximum="100" Increment="0.5" FormatString="0.#"
+                                   Value="{Binding PunchBoxSize, Mode=TwoWay}"/>
+                    <TextBlock Text="{resx:Localize PrintPunches_mmSuffixLabel_Text}"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+                <Button x:Name="punchCardLayoutButton"
+                        Classes="Small"
+                        HorizontalAlignment="Left"
+                        Content="{resx:Localize PrintPunches_punchCardLayoutButton_Text}"
+                        Command="{Binding ShowPunchCardLayoutCommand}"/>
             </StackPanel>
-            <Button x:Name="punchCardLayoutButton"
-                    Classes="Small"
-                    HorizontalAlignment="Left"
-                    Content="{resx:Localize PrintPunches_punchCardLayoutButton_Text}"
-                    Command="{Binding ShowPunchCardLayoutCommand}"/>
-        </StackPanel>
+        </views:RecipeQuestionView>
     </StackPanel>
 
 </UserControl>

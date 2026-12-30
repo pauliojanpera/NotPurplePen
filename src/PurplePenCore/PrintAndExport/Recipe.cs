@@ -9,9 +9,9 @@ namespace PurplePen
 {
     using PurplePen.MapModel;
 
-    // A recipe: a named set of choices that makes one output of the map and the courses, pages for a printer or files. It has the values
-    // of each step (RecipeStep), and tells which steps the application asks at the run. The values of an asked step are the last answer,
-    // which the application suggests. A recipe has nothing of an event: a request gets the courses and the name of the file from the
+    // A recipe: a named set of choices that makes one output of the map and the courses, pages for a printer or files. It has an answer to
+    // each question (RecipeQuestion), and tells which questions the application asks at the run. The answer to an asked question is the last
+    // one, which the application suggests. A recipe has nothing of an event: a request gets the courses and the name of the file from the
     // event. It names its destination by the identifier, as a request does. It does not change after it is made.
     public sealed record Recipe
     {
@@ -20,19 +20,33 @@ namespace PurplePen
         public const string ProcessTonesId = "process-tones";
         public const string ScreenedLaserPrintingId = "screened-laser-printing";
 
-        // The settings of the routes by the steps to which they belong.
-        private static readonly ILookup<RecipeStep, PropertyInfo> settingsOfSteps = typeof(RouteSettings).GetProperties().ToLookup(setting => setting.Name switch {
-            nameof(RouteSettings.Paper) or nameof(RouteSettings.CropsLargePrintArea) or nameof(RouteSettings.TurnsWidePage) => RecipeStep.Page,
-            nameof(RouteSettings.TargetDevice) => RecipeStep.Destination,
-            nameof(RouteSettings.Copies) or nameof(RouteSettings.PauseAfterCourse) or nameof(RouteSettings.FileDivision)
-                or nameof(RouteSettings.Folder) or nameof(RouteSettings.OtherFolder) or nameof(RouteSettings.Subfolder) or nameof(RouteSettings.HasEventSubfolder)
-                or nameof(RouteSettings.FileNamePrefix) or nameof(RouteSettings.PrefixIsEventFileName) or nameof(RouteSettings.FileName) => RecipeStep.JobAndFiles,
-            _ => RecipeStep.Format,
-        });
+        // The settings of the contents and those of the routes, by the questions to which they belong.
+        private static readonly ILookup<RecipeQuestion, PropertyInfo> settingsOfContents = GroupByQuestions(typeof(ContentSettings)), settingsOfRoutes = GroupByQuestions(typeof(RouteSettings));
 
         private readonly ContentSettings contentSettings = new ContentSettings();
         private readonly RouteSettings routeSettings = new RouteSettings();
-        private readonly IReadOnlyList<RecipeStep> askedSteps = Array.Empty<RecipeStep>();
+        private readonly IReadOnlyList<RecipeQuestion> askedQuestions = Array.Empty<RecipeQuestion>();
+
+        // Group the settings by their questions. A setting that is not here has the name of its question.
+        private static ILookup<RecipeQuestion, PropertyInfo> GroupByQuestions(Type settings)
+        {
+            return settings.GetProperties().ToLookup(setting => setting.Name switch {
+                nameof(ContentSettings.HasMapExchangesOnOneMap) => RecipeQuestion.PartsOfMap,
+                nameof(ContentSettings.DescriptionLayout) or nameof(ContentSettings.DescriptionCount) => RecipeQuestion.DescriptionCopies,
+                nameof(ContentSettings.DescriptionKind) or nameof(ContentSettings.DescriptionLineSize) => RecipeQuestion.DescriptionAppearance,
+                nameof(ContentSettings.PunchBoxSize) => RecipeQuestion.PunchCardAppearance,
+                nameof(RouteSettings.CropsLargePrintArea) => RecipeQuestion.LargePrintArea,
+                nameof(RouteSettings.TurnsWidePage) => RecipeQuestion.WidePage,
+                nameof(RouteSettings.SvgJpegQuality) => RecipeQuestion.SvgBitmaps,
+                nameof(RouteSettings.SvgIsCompressed) => RecipeQuestion.SvgCompression,
+                nameof(RouteSettings.SvgPatternsAsShapes) => RecipeQuestion.SvgPatterns,
+                nameof(RouteSettings.MapFileFormat) => RecipeQuestion.MapFileVersion,
+                nameof(RouteSettings.PauseAfterCourse) => RecipeQuestion.Pauses,
+                nameof(RouteSettings.FileNamePrefix) or nameof(RouteSettings.PrefixIsEventFileName) or nameof(RouteSettings.FileName) => RecipeQuestion.FileNames,
+                nameof(RouteSettings.OtherFolder) or nameof(RouteSettings.Subfolder) or nameof(RouteSettings.HasEventSubfolder) => RecipeQuestion.Folder,
+                _ => Enum.Parse<RecipeQuestion>(setting.Name),
+            });
+        }
 
         // The identifier of a preset recipe, which the application has, or null for a recipe of the user.
         public string Id { get; init; }
@@ -96,7 +110,7 @@ namespace PurplePen
             init { contentSettings = value?.Clone(); }
         }
 
-        // Are all the controls among the courses? A recipe that does not ask its content takes all the courses.
+        // Are all the controls among the courses? A recipe that does not ask the courses takes all of them.
         public bool HasAllControls { get; init; }
 
         // ===== The destination and the format =====
@@ -117,116 +131,138 @@ namespace PurplePen
 
         // ===== The questions =====
 
-        // The steps that the application asks at the run, in their order.
-        public IReadOnlyList<RecipeStep> AskedSteps {
-            get { return askedSteps; }
-            init { askedSteps = value?.Distinct().Order().ToArray(); }
+        // The questions that the application asks at the run, in their order. A recipe in the user settings always tells them.
+        [JsonRequired]
+        public IReadOnlyList<RecipeQuestion> AskedQuestions {
+            get { return askedQuestions; }
+            init { askedQuestions = value?.Distinct().Order().ToArray(); }
         }
+
+        // The questions whose answers belong to the open event, as single courses do. A recipe cannot decide them, so the application asks them,
+        // also when they are not among the asked questions. RecipeSelection tells them.
+        [JsonIgnore]
+        public IReadOnlyCollection<RecipeQuestion> QuestionsOfEvent { get; init; } = Array.Empty<RecipeQuestion>();
 
         // Does the application always ask for a confirmation before the run?
         public bool AsksConfirmation { get; init; }
 
-        // Does the application ask a step at the run?
-        // step: the step.
-        public bool Asks(RecipeStep step)
+        // Does the application ask a question at the run?
+        // question: the question.
+        public bool Asks(RecipeQuestion question)
         {
-            return askedSteps.Contains(step);
+            return askedQuestions.Contains(question) || QuestionsOfEvent.Contains(question);
         }
 
-        // The recipe that asks a step at the run, or has decided it.
-        // step: the step.
-        // isAsked: whether the application asks the step.
-        public Recipe Ask(RecipeStep step, bool isAsked)
+        // The recipe that asks a question at the run, or has decided it.
+        // question: the question.
+        // isAsked: whether the application asks the question.
+        public Recipe Ask(RecipeQuestion question, bool isAsked)
         {
-            return this with { AskedSteps = isAsked ? askedSteps.Append(step).ToArray() : askedSteps.Where(asked => asked != step).ToArray() };
+            return this with { AskedQuestions = isAsked ? askedQuestions.Append(question).ToArray() : askedQuestions.Where(asked => asked != question).ToArray() };
         }
 
-        // ===== The values of the steps =====
-
-        // The value of a step that limits the values of other steps: a value of an enumeration, or the identifier of the destination. The
-        // choices of the other steps limit nothing, and they have null.
-        // step: the step.
-        public object GetValue(RecipeStep step)
+        // The recipe without the open event. It asks the questions whose answers belong to the event.
+        public Recipe WithoutEvent()
         {
-            switch (step) {
-                case RecipeStep.Content: return Content;
-                case RecipeStep.Medium: return Look.Medium;
-                case RecipeStep.MapColors: return Look.MapColors;
-                case RecipeStep.Colorants: return Look.Colorants;
-                case RecipeStep.Rasterizing: return Look.Rasterizer;
-                case RecipeStep.Destination: return Destination;
-                case RecipeStep.Format: return Format;
+            return this with { AskedQuestions = askedQuestions.Concat(QuestionsOfEvent).ToArray(), QuestionsOfEvent = Array.Empty<RecipeQuestion>() };
+        }
+
+        // ===== The answers =====
+
+        // The answer to a question that limits the answers to other questions: a value of an enumeration, or the identifier of the destination.
+        // The answers to the others limit nothing, and they have null.
+        // question: the question.
+        public object GetValue(RecipeQuestion question)
+        {
+            switch (question) {
+                case RecipeQuestion.Content: return Content;
+                case RecipeQuestion.Medium: return Look.Medium;
+                case RecipeQuestion.MapColors: return Look.MapColors;
+                case RecipeQuestion.Colorants: return Look.Colorants;
+                case RecipeQuestion.Rasterizing: return Look.Rasterizer;
+                case RecipeQuestion.Destination: return Destination;
+                case RecipeQuestion.Format: return Format;
                 default: return null;
             }
         }
 
-        // The recipe with another value of a step (GetValue).
-        // step: the step.
-        // value: the value.
-        public Recipe WithValue(RecipeStep step, object value)
+        // The recipe with another answer to a question that limits other questions (GetValue).
+        // question: the question.
+        // value: the answer.
+        public Recipe WithValue(RecipeQuestion question, object value)
         {
-            switch (step) {
-                case RecipeStep.Content: return this with { Content = (PrintContent)value };
-                case RecipeStep.Medium: return this with { Look = Look with { Medium = (PresentationMedium)value } };
-                case RecipeStep.MapColors: return this with { Look = Look with { MapColors = (PresentationMapColors)value } };
-                case RecipeStep.Colorants: return this with { Look = Look with { Colorants = (PresentationColorants)value } };
-                case RecipeStep.Rasterizing: return this with { Look = Look with { Rasterizer = (PresentationRasterizer)value } };
-                case RecipeStep.Destination: return this with { Destination = (string)value };
-                case RecipeStep.Format: return this with { Format = (PrintFormat)value };
+            switch (question) {
+                case RecipeQuestion.Content: return this with { Content = (PrintContent)value };
+                case RecipeQuestion.Medium: return this with { Look = Look with { Medium = (PresentationMedium)value } };
+                case RecipeQuestion.MapColors: return this with { Look = Look with { MapColors = (PresentationMapColors)value } };
+                case RecipeQuestion.Colorants: return this with { Look = Look with { Colorants = (PresentationColorants)value } };
+                case RecipeQuestion.Rasterizing: return this with { Look = Look with { Rasterizer = (PresentationRasterizer)value } };
+                case RecipeQuestion.Destination: return this with { Destination = (string)value };
+                case RecipeQuestion.Format: return this with { Format = (PrintFormat)value };
                 default: return this;
             }
         }
 
-        // The recipe with all the values that a step has in another recipe.
+        // The recipe with the answer of another recipe to a question.
         // other: the other recipe.
-        // step: the step.
-        public Recipe WithValuesOf(Recipe other, RecipeStep step)
+        // question: the question.
+        public Recipe WithAnswerOf(Recipe other, RecipeQuestion question)
         {
-            Recipe changed = WithValue(step, other.GetValue(step));
-            switch (step) {
-                case RecipeStep.Content:
-                    return changed with {
-                        ContentSettings = other.ContentSettings, HasAllControls = other.HasAllControls,
-                        Look = changed.Look with { HasBaseMap = other.Look.HasBaseMap, HasControlDescriptions = other.Look.HasControlDescriptions },
-                    };
-                case RecipeStep.MapColors:
-                    return changed with { Look = changed.Look with { ShadeTableId = other.Look.ShadeTableId } };
-                case RecipeStep.DepthReduction:
-                    return changed with { DepthReductionMethods = other.DepthReductionMethods };
-                case RecipeStep.Page:
-                case RecipeStep.Destination:
-                case RecipeStep.Format:
-                case RecipeStep.JobAndFiles:
-                    RouteSettings settings = RouteSettings;
-                    foreach (PropertyInfo setting in FindSettings(step))
-                        setting.SetValue(settings, setting.GetValue(other.routeSettings));
-                    return changed with { RouteSettings = settings };
+            switch (question) {
+                case RecipeQuestion.Courses:
+                    return this with { HasAllControls = other.HasAllControls };
+                case RecipeQuestion.PartsOfMap:
+                    return WithSettingsOf(other, question) with { Look = Look with { HasBaseMap = other.Look.HasBaseMap, HasControlDescriptions = other.Look.HasControlDescriptions } };
+                case RecipeQuestion.Shades:
+                    return this with { Look = Look with { ShadeTableId = other.Look.ShadeTableId } };
+                case RecipeQuestion.DepthReduction:
+                    return this with { DepthReductionMethods = other.DepthReductionMethods };
                 default:
-                    return changed;
+                    return WithValue(question, other.GetValue(question)).WithSettingsOf(other, question);
             }
         }
 
-        // The recipe with a step of another recipe: the values, and whether the application asks them.
-        // other: the other recipe.
-        // step: the step.
-        public Recipe WithStepOf(Recipe other, RecipeStep step)
+        // The recipe with the settings of another recipe that belong to a question.
+        private Recipe WithSettingsOf(Recipe other, RecipeQuestion question)
         {
-            return WithValuesOf(other, step).Ask(step, other.Asks(step));
+            ContentSettings settingsOfContent = ContentSettings;
+            foreach (PropertyInfo setting in settingsOfContents[question])
+                setting.SetValue(settingsOfContent, setting.GetValue(other.contentSettings));
+            RouteSettings settingsOfRoute = RouteSettings;
+            foreach (PropertyInfo setting in FindSettings(question))
+                setting.SetValue(settingsOfRoute, setting.GetValue(other.routeSettings));
+            return this with { ContentSettings = settingsOfContent, RouteSettings = settingsOfRoute };
         }
 
-        // Has the recipe the same settings of a step as another recipe?
+        // The recipe with a question of another recipe: the answer, and whether the application asks it.
         // other: the other recipe.
-        // step: the step.
-        public bool HasSettingsOf(Recipe other, RecipeStep step)
+        // question: the question.
+        public Recipe WithQuestionOf(Recipe other, RecipeQuestion question)
         {
-            return FindSettings(step).All(setting => Equals(setting.GetValue(routeSettings), setting.GetValue(other.routeSettings)));
+            return WithAnswerOf(other, question).Ask(question, other.Asks(question));
         }
 
-        // The settings of the routes that belong to a step: Page, Destination, Format or JobAndFiles. The others have none.
-        // step: the step.
-        internal static IEnumerable<PropertyInfo> FindSettings(RecipeStep step)
+        // Has the recipe the same settings of the routes that belong to a question as another recipe?
+        // other: the other recipe.
+        // question: the question.
+        public bool HasSettingsOf(Recipe other, RecipeQuestion question)
         {
-            return settingsOfSteps[step];
+            return HaveSameSettings(routeSettings, other.routeSettings, question);
+        }
+
+        // Have two settings of a route the same ones that belong to a question?
+        // settings, others: the settings.
+        // question: the question.
+        public static bool HaveSameSettings(RouteSettings settings, RouteSettings others, RecipeQuestion question)
+        {
+            return FindSettings(question).All(setting => Equals(setting.GetValue(settings), setting.GetValue(others)));
+        }
+
+        // The settings of the routes that belong to a question. Some questions have none.
+        // question: the question.
+        internal static IEnumerable<PropertyInfo> FindSettings(RecipeQuestion question)
+        {
+            return settingsOfRoutes[question];
         }
 
         // ===== The request =====
@@ -245,7 +281,7 @@ namespace PurplePen
         public bool IsComplete()
         {
             return (Id == null) != string.IsNullOrWhiteSpace(Name) && LookWithoutMethods?.DepthReductionMethods != null && LookWithoutMethods.IsPossible && DepthReductionMethods != null
-                   && contentSettings != null && Destination != null && routeSettings != null && askedSteps != null;
+                   && contentSettings != null && Destination != null && routeSettings != null && askedQuestions != null;
         }
 
         // Two recipes are equal when they have the same identifier and name, the same values and the same questions. The methods can have large

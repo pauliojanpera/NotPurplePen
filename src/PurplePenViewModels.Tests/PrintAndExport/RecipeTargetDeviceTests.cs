@@ -34,9 +34,9 @@ namespace PurplePenViewModels.Tests
         private DeviceProfile ShownDevice => Shown.Drawing.ScreenedView!.TargetDevice;
 
         /// <summary>
-        /// The step has the devices while NotPurplePen rasterizes: those of the application, and then those of the user by name. The step names a
-        /// device that is not the default one, and the map view shows its dots. The recipe keeps its device while the device rasterizes. The preset
-        /// recipe asks its destination, so the device is an answer, which it suggests at the next run.
+        /// The step has the devices while NotPurplePen rasterizes: those of the application, and then those of the user by name. The step names a device
+        /// that is not the default one, and the map view shows its dots. The recipe keeps its device while the device rasterizes. The preset recipe asks
+        /// the device, and not the destination, which is a file. So the device is an answer, which it suggests at the next run.
         /// </summary>
         [Test]
         public void StepHasTheDevicesWhileNotPurplePenRasterizes()
@@ -47,15 +47,16 @@ namespace PurplePenViewModels.Tests
             TextReference file = Panel.DestinationTab.File.Name;
             Assert.That((Choice.HasChoices, SelectedDevice), Is.EqualTo((true, DeviceProfile.Default.Name)));
             Assert.That(DeviceNames, Is.EqualTo(new[] { DeviceProfile.Default.Name, "Brother MFC-L9550CDW", "Kirjuri", "Office" }));
-            Assert.That(DestinationStep.Summary, Is.EqualTo(new[] { file }));
+            TextReference asked = new TextReference("Recipe_questionsAreAsked", new TextReference("RecipeQuestion_TargetDevice"));
+            Assert.That((DestinationStep.Summary, DestinationStep.Answers), Is.EqualTo((new[] { asked, file }, new[] { file })));
 
             SelectDevice("Kirjuri");
             Choice.Device = null;       // The list has no selected item while the view loads.
             Assert.That((SelectedDevice, ShownDevice, Panel.CreateRequest().RouteSettings.TargetDevice), Is.EqualTo(("Kirjuri", kirjuri, "Kirjuri.json")));
-            Assert.That(DestinationStep.Summary, Is.EqualTo(new[] { TextReference.Literal("Kirjuri"), file }));
+            Assert.That((DestinationStep.Summary, DestinationStep.Answers), Is.EqualTo((new[] { asked, file }, new[] { file, TextReference.Literal("Kirjuri") })));
 
             Choose(Panel.RasterizingStep, PresentationRasterizer.Device);
-            Assert.That((Choice.HasChoices, DestinationStep.Summary.Count), Is.EqualTo((false, 1)));
+            Assert.That((Choice.HasChoices, DestinationStep.Summary), Is.EqualTo((false, new[] { file })));
             Choose(Panel.RasterizingStep, PresentationRasterizer.NotPurplePen);
             Assert.That((Choice.HasChoices, SelectedDevice, ShownDevice), Is.EqualTo((true, "Kirjuri", kirjuri)));
 
@@ -78,17 +79,17 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// A recipe whose device the user removes has the default device, whose dots the map view shows, and asks its destination at the run. That
-        /// is no change, as with a destination that there is no more.
+        /// A recipe whose device the user removes has the default device, whose dots the map view shows, and asks the device at the run. That is no
+        /// change, as with a destination that there is no more.
         /// </summary>
         [Test]
-        public async Task RecipeAsksItsDestinationWithoutItsDevice()
+        public async Task RecipeAsksADeviceInPlaceOfAMissingOne()
         {
             DeviceProfiles.Write(kirjuri);
             SaveAs("Kirjuri", Recipe.ScreenedLaserPrintingId);
             SelectDevice("Kirjuri");
             foreach (RecipeStepViewModel step in Panel.Steps.Where(step => step.IsAsked).ToArray())
-                step.AsksEachTime = false;
+                Ask(step.Step, false);
             Panel.SaveCommand.Execute(null);
             Assert.That((DestinationStep.IsDecided, ShownDevice, Window.RunName.ToString()), Is.EqualTo((true, kirjuri, "Kirjuri")));
             SelectDevice(DeviceProfile.Default.Name);
@@ -102,7 +103,7 @@ namespace PurplePenViewModels.Tests
             Panel.HideCommand.Execute(null);
             await Window.RunRecipeCommand.ExecuteAsync(null);
             Assert.That((Panel.IsAsking, Panel.SelectedStep), Is.EqualTo((true, (RecipePanelStepViewModel)DestinationStep)));
-            Assert.That(Panel.ShownSteps, Is.EqualTo(new[] { DestinationStep }));
+            Assert.That(ShownQuestions, Is.EqualTo(new[] { RecipeQuestion.TargetDevice }));
             Assert.That(openEvent.ListWrittenFiles(), Is.Empty);
         }
 

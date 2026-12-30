@@ -13,7 +13,7 @@ namespace PurplePen.ViewModels
 {
     /// <summary>
     /// The content that goes out, with its courses and its settings. The courses are all of them or those that the user selects for the open
-    /// event. A recipe can decide to take all the courses, but single courses belong to the event, so they are always asked.
+    /// event. A recipe can decide to take all the courses, but single courses belong to the event, so the application always asks them.
     /// </summary>
     public sealed partial class RecipeContentStepViewModel : RecipeStepViewModel
     {
@@ -24,11 +24,35 @@ namespace PurplePen.ViewModels
         internal RecipeContentStepViewModel(RecipePanelViewModel panel) : base(panel, RecipeStep.Content)
         {
             Contents = PrintAndExportOption.List(Enum.GetValues<PrintContent>().Select(content =>
-                Panel.CreateOption(RecipeStep.Content, content, RecipeNames.OfContent(content), () => RecipeNames.DescribeContent(content))));
+                Panel.CreateOption(RecipeQuestion.Content, content, RecipeNames.OfContent(content), () => RecipeNames.DescribeContent(content))));
+            Questions = new[] {
+                ContentQuestion = new RecipeQuestionViewModel(panel, RecipeQuestion.Content, DescribeContent),
+                CoursesQuestion = new RecipeQuestionViewModel(panel, RecipeQuestion.Courses, DescribeCourses),
+                PartsOfMapQuestion = new RecipeQuestionViewModel(panel, RecipeQuestion.PartsOfMap, DescribePartsOfMap),
+                DescriptionCopiesQuestion = new RecipeQuestionViewModel(panel, RecipeQuestion.DescriptionCopies, Enumerable.Empty<TextReference>),
+                DescriptionAppearanceQuestion = new RecipeQuestionViewModel(panel, RecipeQuestion.DescriptionAppearance, Enumerable.Empty<TextReference>),
+                PunchCardCopiesQuestion = new RecipeQuestionViewModel(panel, RecipeQuestion.PunchCardCopies, Enumerable.Empty<TextReference>),
+                PunchCardAppearanceQuestion = new RecipeQuestionViewModel(panel, RecipeQuestion.PunchCardAppearance, Enumerable.Empty<TextReference>),
+            };
         }
+
+        // ===== The content =====
+
+        /// <summary>What goes out.</summary>
+        public RecipeQuestionViewModel ContentQuestion { get; }
 
         /// <summary>The contents.</summary>
         public IReadOnlyList<PrintAndExportOption> Contents { get; }
+
+        /// <summary>Whether the route takes the whole event, so that the user selects no courses.</summary>
+        public bool TakesWholeEvent => !Template.CourseChoices.HasFlag(CourseChoices.Selection);
+
+        private IEnumerable<TextReference> DescribeContent()
+        {
+            yield return RecipeNames.OfContent(Recipe.Content);
+            if (TakesWholeEvent)
+                yield return new TextReference("PrintAndExport_wholeEvent");
+        }
 
         private RouteTemplate Template => Panel.Route.Template;
 
@@ -36,14 +60,14 @@ namespace PurplePen.ViewModels
 
         // ===== The courses =====
 
+        /// <summary>Which courses go out.</summary>
+        public RecipeQuestionViewModel CoursesQuestion { get; }
+
         /// <summary>The event, or null in the designer.</summary>
         public EventDB? EventDB => Panel.Controller?.GetEventDB();
 
         /// <summary>The courses that go out.</summary>
         public CourseSelection Courses => Panel.Courses;
-
-        /// <summary>Whether the route takes some of the courses. If not, it takes the whole event.</summary>
-        public bool HasCourseSelection => Template.CourseChoices.HasFlag(CourseChoices.Selection);
 
         /// <summary>Whether the route takes some of the variations of a course.</summary>
         public bool HasVariationSelection => Template.CourseChoices.HasFlag(CourseChoices.Variations);
@@ -71,9 +95,6 @@ namespace PurplePen.ViewModels
             }
         }
 
-        /// <summary>Whether the user sees the selection of the courses.</summary>
-        public bool ShowsCourseSelector => HasCourseSelection && HasSelectedCourses;
-
         /// <summary>
         /// Selects the courses, after the user has changed the selection or the variations.
         /// </summary>
@@ -89,51 +110,63 @@ namespace PurplePen.ViewModels
         public bool HasAllControls
         {
             get => Recipe.HasAllControls;
-            set => Change(HasAllControls, value, () => Recipe with { HasAllControls = value });
+            set => Change(RecipeQuestion.Courses, HasAllControls, value, () => Recipe with { HasAllControls = value });
         }
 
-        /// <inheritdoc/>
-        public override bool CanDecide => HasAllCourses;
+        private IEnumerable<TextReference> DescribeCourses()
+        {
+            yield return HasAllCourses ? AllCoursesChoice : RecipeNames.OfCourseCount(Courses.CourseCount);
+            if (HasAllControls)
+                yield return new TextReference("MiscText_AllControls");
+        }
 
         // ===== What the map has beside the courses =====
 
-        /// <summary>Whether the route draws the map.</summary>
-        public bool HasMap => Template.DrawsPresentation;
+        /// <summary>What the map has beside the courses.</summary>
+        public RecipeQuestionViewModel PartsOfMapQuestion { get; }
 
         /// <summary>Whether the map has the base map.</summary>
         public bool HasBaseMap
         {
             get => Recipe.Look.HasBaseMap;
-            set => Change(HasBaseMap, value, () => Recipe with { Look = Recipe.Look with { HasBaseMap = value } });
+            set => Change(RecipeQuestion.PartsOfMap, HasBaseMap, value, () => Recipe with { Look = Recipe.Look with { HasBaseMap = value } });
         }
 
         /// <summary>Whether the map has the control descriptions that the courses place on it.</summary>
         public bool HasControlDescriptions
         {
             get => Recipe.Look.HasControlDescriptions;
-            set => Change(HasControlDescriptions, value, () => Recipe with { Look = Recipe.Look with { HasControlDescriptions = value } });
+            set => Change(RecipeQuestion.PartsOfMap, HasControlDescriptions, value, () => Recipe with { Look = Recipe.Look with { HasControlDescriptions = value } });
         }
 
         /// <summary>Whether the event has a course with several maps, which the route draws.</summary>
-        public bool HasMapExchangeChoice => HasMap && Panel.Controller?.AnyMultipart() == true;
+        public bool HasMapExchangeChoice => Template.DrawsPresentation && Panel.Controller?.AnyMultipart() == true;
 
         /// <summary>Whether the parts of a course with map exchanges are on one map.</summary>
         public bool HasMapExchangesOnOneMap
         {
             get => Settings.HasMapExchangesOnOneMap;
-            set => ChangeSetting(HasMapExchangesOnOneMap, value, settings => settings.HasMapExchangesOnOneMap = value);
+            set => ChangeSetting(RecipeQuestion.PartsOfMap, HasMapExchangesOnOneMap, value, settings => settings.HasMapExchangesOnOneMap = value);
+        }
+
+        private IEnumerable<TextReference> DescribePartsOfMap()
+        {
+            foreach (TextReference text in RecipeNames.DescribeMissingContent(Recipe.Look))
+                yield return text;
+            if (HasMapExchangeChoice && HasMapExchangesOnOneMap)
+                yield return RecipeNames.Of("mapExchangesOnOneMap");
         }
 
         // ===== The control descriptions =====
 
-        /// <summary>Whether the content is the control descriptions.</summary>
-        public bool IsDescriptions => Recipe.Content == PrintContent.Descriptions;
+        /// <summary>The number of the control descriptions.</summary>
+        public RecipeQuestionViewModel DescriptionCopiesQuestion { get; }
 
         /// <summary>The layout of the descriptions, an index of CorePrintingCountKind.</summary>
         public int DescriptionLayoutIndex
         {
             get => (int)Settings.DescriptionLayout;
-            set => ChangeIndex(DescriptionLayoutIndex, value, settings => settings.DescriptionLayout = (CorePrintingCountKind)value);
+            set => ChangeIndex(RecipeQuestion.DescriptionCopies, DescriptionLayoutIndex, value, settings => settings.DescriptionLayout = (CorePrintingCountKind)value);
         }
 
         /// <summary>Whether the layout takes the number of descriptions for each course.</summary>
@@ -143,40 +176,46 @@ namespace PurplePen.ViewModels
         public decimal DescriptionCount
         {
             get => Settings.DescriptionCount;
-            set => ChangeSetting(DescriptionCount, value, settings => settings.DescriptionCount = (int)value);
+            set => ChangeSetting(RecipeQuestion.DescriptionCopies, DescriptionCount, value, settings => settings.DescriptionCount = (int)value);
         }
+
+        /// <summary>The kind and the size of the control descriptions.</summary>
+        public RecipeQuestionViewModel DescriptionAppearanceQuestion { get; }
 
         /// <summary>The kind of the descriptions: 0 for the kind of each course, and then an index of DescriptionKind + 1.</summary>
         public int DescriptionKindIndex
         {
             get => (Settings.DescriptionKind is DescriptionKind kind) ? (int)kind + 1 : 0;
-            set => ChangeIndex(DescriptionKindIndex, value, settings => settings.DescriptionKind = (value == 0) ? null : (DescriptionKind)(value - 1));
+            set => ChangeIndex(RecipeQuestion.DescriptionAppearance, DescriptionKindIndex, value, settings => settings.DescriptionKind = (value == 0) ? null : (DescriptionKind)(value - 1));
         }
 
         /// <summary>The height of a line of the descriptions, in millimeters.</summary>
         public decimal DescriptionLineSize
         {
             get => (decimal)Settings.DescriptionLineSize;
-            set => ChangeSetting(DescriptionLineSize, value, settings => settings.DescriptionLineSize = (float)value);
+            set => ChangeSetting(RecipeQuestion.DescriptionAppearance, DescriptionLineSize, value, settings => settings.DescriptionLineSize = (float)value);
         }
 
         // ===== The punch cards =====
 
-        /// <summary>Whether the content is the punch cards.</summary>
-        public bool IsPunchCards => Recipe.Content == PrintContent.PunchCards;
+        /// <summary>The number of the punch cards.</summary>
+        public RecipeQuestionViewModel PunchCardCopiesQuestion { get; }
 
         /// <summary>The number of copies of the punch cards.</summary>
         public decimal PunchCardCopies
         {
             get => Settings.PunchCardCopies;
-            set => ChangeSetting(PunchCardCopies, value, settings => settings.PunchCardCopies = (int)value);
+            set => ChangeSetting(RecipeQuestion.PunchCardCopies, PunchCardCopies, value, settings => settings.PunchCardCopies = (int)value);
         }
+
+        /// <summary>The size and the layout of the punch cards.</summary>
+        public RecipeQuestionViewModel PunchCardAppearanceQuestion { get; }
 
         /// <summary>The size of a box of a punch card, in millimeters.</summary>
         public decimal PunchBoxSize
         {
             get => (decimal)Settings.PunchBoxSize;
-            set => ChangeSetting(PunchBoxSize, value, settings => settings.PunchBoxSize = (float)value);
+            set => ChangeSetting(RecipeQuestion.PunchCardAppearance, PunchBoxSize, value, settings => settings.PunchBoxSize = (float)value);
         }
 
         /// <summary>
@@ -197,20 +236,21 @@ namespace PurplePen.ViewModels
         // ===== The changes =====
 
         // Makes a choice when the view gives another value than the present one.
+        // question: the question to which the value is the answer.
         // oldValue: the present value.
         // newValue: the value of the view.
         // choose: makes the recipe with the value of the view.
-        private void Change<T>(T oldValue, T newValue, Func<Recipe> choose)
+        private void Change<T>(RecipeQuestion question, T oldValue, T newValue, Func<Recipe> choose)
         {
             if (!EqualityComparer<T>.Default.Equals(oldValue, newValue))
-                Choose(choose());
+                Choose(question, choose());
         }
 
         // Changes a setting of the content when the view gives another value than the present one.
         // change: changes the settings.
-        private void ChangeSetting<T>(T oldValue, T newValue, Action<ContentSettings> change)
+        private void ChangeSetting<T>(RecipeQuestion question, T oldValue, T newValue, Action<ContentSettings> change)
         {
-            Change(oldValue, newValue, () => {
+            Change(question, oldValue, newValue, () => {
                 ContentSettings settings = Settings;
                 change(settings);
                 return Recipe with { ContentSettings = settings };
@@ -218,36 +258,16 @@ namespace PurplePen.ViewModels
         }
 
         // Changes a setting by the index of an item of a list. The view has no selected item while it loads, which changes nothing.
-        private void ChangeIndex(int oldIndex, int newIndex, Action<ContentSettings> change)
+        private void ChangeIndex(RecipeQuestion question, int oldIndex, int newIndex, Action<ContentSettings> change)
         {
             if (newIndex >= 0)
-                ChangeSetting(oldIndex, newIndex, change);
+                ChangeSetting(question, oldIndex, newIndex, change);
         }
 
         /// <inheritdoc/>
-        protected override IEnumerable<TextReference> DescribeValues()
+        internal override void ShowQuestions()
         {
-            yield return RecipeNames.OfContent(Recipe.Content);
-            if (!HasCourseSelection) {
-                yield return new TextReference("PrintAndExport_wholeEvent");
-                yield break;
-            }
-
-            yield return HasAllCourses ? AllCoursesChoice : RecipeNames.OfCourseCount(Courses.CourseCount);
-            if (HasAllControls)
-                yield return new TextReference("MiscText_AllControls");
-            if (HasMap) {
-                foreach (TextReference text in RecipeNames.DescribeMissingContent(Recipe.Look))
-                    yield return text;
-            }
-            if (HasMapExchangeChoice && HasMapExchangesOnOneMap)
-                yield return RecipeNames.Of("mapExchangesOnOneMap");
-        }
-
-        /// <inheritdoc/>
-        internal override void Refresh()
-        {
-            base.Refresh();
+            base.ShowQuestions();
             foreach (PrintAndExportOption content in Contents)
                 content.Refresh();
             OnPropertyChanged(string.Empty);

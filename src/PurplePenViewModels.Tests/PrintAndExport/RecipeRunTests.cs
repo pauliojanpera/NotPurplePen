@@ -24,9 +24,6 @@ namespace PurplePenViewModels.Tests
     [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
     public class RecipeRunTests : RecipePanelTestBase
     {
-        // The name of the recipe of the user.
-        private const string Name = "Evening";
-
         // ===== The button of the toolbar =====
 
         /// <summary>
@@ -141,8 +138,8 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The user can see all the steps among the questions and change a decided one, which changes the recipe. A question that the user
-        /// decides stays in the panel until the user leaves it. A question that another choice answers leaves the panel.
+        /// The user can see all the steps among the questions and change a decided one, which changes the recipe. A question that the user decides, with
+        /// its flag, stays in sight until the user has seen all the steps. A question that another choice answers leaves the panel.
         /// </summary>
         [Test]
         public async Task QuestionsFollowTheChoices()
@@ -165,7 +162,7 @@ namespace PurplePenViewModels.Tests
             AssertQuestions(Step(RecipeStep.Format), Panel.ContentStep, Panel.ColorantsStep, Step(RecipeStep.Format));
             Panel.SelectedStep = Panel.ColorantsStep;
 
-            Panel.ColorantsStep.AsksEachTime = false;
+            Panel.ColorantsStep.OptionsQuestion.IsAsked = false;
             AssertQuestions(Panel.ColorantsStep, Panel.ContentStep, Panel.ColorantsStep, Step(RecipeStep.Format));
             Assert.That(Panel.ColorantsStep.IsDecided, Is.True);
             Panel.ToggleAllStepsCommand.Execute(null);
@@ -205,11 +202,11 @@ namespace PurplePenViewModels.Tests
         // ===== What prevents the run =====
 
         /// <summary>
-        /// A recipe that has decided everything opens the panel in the step that prevents its run. The step and the bottom of the panel tell the
-        /// reason. The step stays there when the user has taken the obstacle away.
+        /// A recipe that has decided everything opens the panel with the decided question that prevents its run, and with nothing else. The step and the
+        /// bottom of the panel tell the reason. The question stays there, decided, when the user has taken the obstacle away.
         /// </summary>
         [Test]
-        public async Task ObstacleOpensItsStep()
+        public async Task ObstacleBringsItsDecidedQuestion()
         {
             // The map colors, which the user identifies from the panel
             SelectRecipe(PrintFormat.Pdf);
@@ -220,6 +217,7 @@ namespace PurplePenViewModels.Tests
             await PressAsync(Window.RunRecipeCommand);
             TextReference missingAnswers = TextReference.Literal(string.Format(MiscText.MapColorsAreNotIdentified, openEvent.Controller.GetMapColorsToIdentify().Count));
             AssertQuestions(Panel.MapColorsStep, Panel.MapColorsStep);
+            AssertDecidedQuestion(RecipeQuestion.MapColors);
             Assert.That(Panel.Findings, Is.EqualTo(new[] { new OutputFinding(missingAnswers, IsObstacle: true, IsOfMapColorIdentification: true) }));
             Assert.That((Panel.MapColorsStep.Obstacle, Panel.RunCommand.CanExecute(null)), Is.EqualTo((missingAnswers, false)));
             openEvent.Answer = dialog => {
@@ -231,6 +229,7 @@ namespace PurplePenViewModels.Tests
             Window.UpdateStateOnIdle();
             Assert.That((Panel.Findings.Count, Panel.MapColorsStep.Obstacle, Panel.RunCommand.CanExecute(null)), Is.EqualTo((0, (TextReference?)null, true)));
             AssertQuestions(Panel.MapColorsStep, Panel.MapColorsStep);
+            AssertDecidedQuestion(RecipeQuestion.MapColors);
 
             // A folder that there is not
             SelectRecipe(PrintFormat.Gpx);
@@ -239,6 +238,7 @@ namespace PurplePenViewModels.Tests
             Panel.FilesTab.OtherFolder = Path.Combine(openEvent.Folder, "missing");
             await PressAsync(Window.RunRecipeCommand);
             AssertQuestions(Step(RecipeStep.JobAndFiles), Step(RecipeStep.JobAndFiles));
+            AssertDecidedQuestion(RecipeQuestion.Folder);
             Assert.That(Step(RecipeStep.JobAndFiles).Obstacle, Is.EqualTo(TextReference.Literal(string.Format(MiscText.FolderDoesNotExist, Panel.FilesTab.OtherFolder))));
             Directory.CreateDirectory(Panel.FilesTab.OtherFolder);
             Panel.FilesTab.FileName = "waypoints";
@@ -251,6 +251,12 @@ namespace PurplePenViewModels.Tests
             Panel.ContentStep.HasSelectedCourses = true;
             Panel.ContentStep.SelectCourses(Array.Empty<Id<Course>>(), new Dictionary<Id<Course>, VariationChoices>());
             Assert.That((Panel.ContentStep.Obstacle, Panel.RunCommand.CanExecute(null)), Is.EqualTo((TextReference.Literal(MiscText.NoCoursesSelected), false)));
+
+            void AssertDecidedQuestion(RecipeQuestion question)
+            {
+                Assert.That(ShownQuestions, Is.EqualTo(new[] { question }));
+                Assert.That((Question(question).IsAsked, Question(question).State), Is.EqualTo((false, RecipeQuestionState.Decided)));
+            }
         }
 
         // ===== The questions of the run and its end =====
@@ -287,8 +293,8 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// After an error, the panel tells the reason and stays open, and the user can try again. A recipe that asks nothing opens the panel for
-        /// the reason, in the step that has the printer or the files.
+        /// After an error, the panel tells the reason and stays open, and the user can try again. A recipe that asks nothing opens the panel for the reason,
+        /// with the question of the printer or of the folder.
         /// </summary>
         [Test]
         public async Task ErrorLeavesThePanelOpen()
@@ -296,13 +302,17 @@ namespace PurplePenViewModels.Tests
             openEvent.Printing!.Error = new IOException("no paper");
             SelectRecipe(PrintFormat.Raster);
             await PressAsync(Window.RunRecipeCommand);
-            AssertQuestions(Step(RecipeStep.Destination), Step(RecipeStep.Destination));
+            Assert.That(ShownQuestions, Is.EqualTo(new[] { RecipeQuestion.Destination }));
             AssertFailure("GRC", "no paper");
             openEvent.Printing.Error = null;
             await PressAsync(Panel.RunCommand);
             Assert.That((Panel.IsShown, Panel.Findings.Count, openEvent.Printing.Jobs.Count), Is.EqualTo((false, 0, 1)));
 
             string folderInTheWay = Directory.CreateDirectory(Path.Combine(openEvent.Folder, "GRC.gpx")).FullName;
+            SelectRecipe(PrintFormat.Gpx);
+            await PressAsync(Window.RunRecipeCommand);
+            Assert.That(ShownQuestions, Is.EqualTo(new[] { RecipeQuestion.Folder }));
+            AssertFailure(MiscText.CannotExport, "GRC.gpx");
             SelectRecipe(PrintFormat.Gpx, asksConfirmation: false, RecipeStep.Content);
             await PressAsync(Window.RunRecipeCommand);
             await PressAsync(Panel.RunCommand);
@@ -386,12 +396,12 @@ namespace PurplePenViewModels.Tests
             openEvent.RestartUserSettings();
             Recipe saved = Saved("user:" + Name);
             Assert.That((saved.HasAllControls, saved.RouteSettings.WaypointPrefix, saved.RouteSettings.FileName), Is.EqualTo((true, "W", (string?)null)));
-            Assert.That(saved.AskedSteps, Is.EqualTo(new[] { RecipeStep.Content, RecipeStep.Format, RecipeStep.JobAndFiles }));
+            Assert.That(saved.AskedQuestions, Is.EqualTo(new[] { RecipeStep.Content, RecipeStep.Format, RecipeStep.JobAndFiles }.SelectMany(RecipeSteps.QuestionsOf)));
         }
 
         /// <summary>
-        /// A new recipe suggests the settings of the last run on each route, until the user has made a choice in their step. In the questions
-        /// before its run, the suggestions show, and an answer decides nothing.
+        /// A new recipe suggests the settings of the last run on each route, until the user has made a choice in their question. In the questions before
+        /// its run, the suggestions show, and an answer decides nothing.
         /// </summary>
         [Test]
         public async Task NewRecipeSuggestsTheLastSettings()
@@ -412,13 +422,15 @@ namespace PurplePenViewModels.Tests
             Panel.Find(PrintFormat.Gpx).Select();
             Assert.That((Panel.FormatTab.WaypointPrefix, Panel.FilesTab.Subfolder), Is.EqualTo(("X", "gps")), "the user has chosen the settings of the format");
             Panel.FilesTab.Subfolder = "";
-            Assert.That((Step(RecipeStep.Destination).IsDecided, Step(RecipeStep.Format).IsDecided, Step(RecipeStep.JobAndFiles).IsDecided), Is.EqualTo((true, true, true)));
+            Assert.That((Step(RecipeStep.Destination).IsDecided, Step(RecipeStep.Format).IsDecided, Panel.FilesTab.FolderQuestion.IsAsked, Panel.FilesTab.FileNamesQuestion.IsAsked), Is.EqualTo((true, true, false, true)));
 
-            Panel.ContentStep.AsksEachTime = true;
+            Ask(RecipeStep.Content, true);
             await PressAsync(Window.RunRecipeCommand);
-            AssertQuestions(Panel.ContentStep, Panel.ContentStep);
-            Panel.ContentStep.HasAllControls = true;
-            AssertQuestions(Panel.ContentStep, Panel.ContentStep);
+            foreach (bool hasAllControls in new[] { false, true }) {
+                Panel.ContentStep.HasAllControls = hasAllControls;
+                AssertQuestions(Panel.ContentStep, Panel.ContentStep, Step(RecipeStep.JobAndFiles));
+                Assert.That(ShownQuestions, Is.EqualTo(new[] { RecipeQuestion.Courses, RecipeQuestion.FileNames }), "the decided format leaves one content");
+            }
             Assert.That((Panel.ContentStep.IsAsked, Panel.ContentStep.IsUntouched), Is.EqualTo((true, false)));
         }
 
@@ -475,24 +487,14 @@ namespace PurplePenViewModels.Tests
                 await command.ExecuteAsync(null);
         }
 
-        // Saves a recipe of the user with the look of the process tones, and selects it. The panel is hidden. The printer gets punch cards, as
-        // the rasters of the maps take a long time.
+        // Saves a recipe of the user and selects it. The printer gets punch cards, as the rasters of the maps take a long time.
         // format: its format, which tells the content and the destination.
         // asksConfirmation: whether it asks for a confirmation.
-        // askedSteps: the steps that it asks.
+        // askedSteps: the steps whose questions it asks.
         private void SelectRecipe(PrintFormat format, bool asksConfirmation = false, params RecipeStep[] askedSteps)
         {
             PrintContent content = format switch { PrintFormat.Raster => PrintContent.PunchCards, PrintFormat.Pdf or PrintFormat.Svg => PrintContent.CourseMaps, _ => PrintContent.CourseData };
-            Window.SelectRecipeCommand.Execute(null);
-            Window.SelectRecipeCommand.Execute(new Recipe {
-                Name = "Values", Look = MapPresentation.ProcessTones, Content = content, Destination = RecipePanelOptions.DestinationOf(format).Id, Format = format,
-                AskedSteps = askedSteps, AsksConfirmation = asksConfirmation,
-            });
-            Panel.EditCommand.Execute(null);
-            Panel.Name = Name;
-            Panel.SaveCommand.Execute(null);
-            Panel.HideCommand.Execute(null);
-            Assert.That((Panel.Recipe.Name, IsChanged, Panel.IsShown), Is.EqualTo((Name, false, false)));
+            SelectRecipe(content, format, askedSteps.SelectMany(RecipeSteps.QuestionsOf), asksConfirmation);
         }
 
         // Checks the pages of the panel while it asks, and which one is open.

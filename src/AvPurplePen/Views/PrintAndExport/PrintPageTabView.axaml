@@ -1,8 +1,8 @@
 <!--
     PrintPageTabView.axaml
 
-    The step Page of the recipe panel: what becomes of a large print area and of a wide page or image of the courses, and the paper of
-    the control descriptions and of the punch cards.
+    The step Page of the recipe panel. Its questions are the paper of the control descriptions and of the punch cards, and what becomes of a
+    large print area and of a wide page or image of the courses.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -22,36 +22,40 @@
 
     <StackPanel Spacing="12">
 
+        <views:RecipeQuestionView Question="{Binding PaperQuestion}">
+            <views:PaperSizeControl x:Name="paperSizeControl"
+                                    HorizontalAlignment="Left"
+                                    SeparateMargins="True"
+                                    PaperWidth="{Binding Paper.PaperWidth, Mode=TwoWay}"
+                                    PaperHeight="{Binding Paper.PaperHeight, Mode=TwoWay}"
+                                    PaperMarginTop="{Binding Paper.PaperMarginTop, Mode=TwoWay}"
+                                    PaperMarginBottom="{Binding Paper.PaperMarginBottom, Mode=TwoWay}"
+                                    PaperMarginLeft="{Binding Paper.PaperMarginLeft, Mode=TwoWay}"
+                                    PaperMarginRight="{Binding Paper.PaperMarginRight, Mode=TwoWay}"
+                                    Landscape="{Binding Paper.Landscape, Mode=TwoWay}"/>
+        </views:RecipeQuestionView>
+
         <!-- "If the print area is too large to fit on one page:" -->
-        <StackPanel Spacing="6" IsVisible="{Binding HasPrintAreaChoice}">
-            <TextBlock Text="{resx:Localize PrintCourses_labelAppearanceInfo_Text}"
-                       TextWrapping="Wrap"/>
-            <ComboBox x:Name="printAreaComboBox"
-                      MinWidth="240"
-                      IsEnabled="{Binding IsPrintAreaChoiceEnabled}"
-                      SelectedIndex="{Binding PrintAreaIndex, Mode=TwoWay}">
-                <ComboBoxItem Content="{resx:Localize PrintCourses_comboBoxMultiPage_Items}"/>
-                <ComboBoxItem Content="{resx:Localize PrintCourses_comboBoxMultiPage_Items1}"/>
-            </ComboBox>
-        </StackPanel>
+        <views:RecipeQuestionView Question="{Binding LargePrintAreaQuestion}">
+            <StackPanel Spacing="6">
+                <TextBlock Text="{resx:Localize PrintCourses_labelAppearanceInfo_Text}"
+                           TextWrapping="Wrap"/>
+                <ComboBox x:Name="printAreaComboBox"
+                          MinWidth="240"
+                          IsEnabled="{Binding IsPrintAreaChoiceEnabled}"
+                          SelectedIndex="{Binding PrintAreaIndex, Mode=TwoWay}">
+                    <ComboBoxItem Content="{resx:Localize PrintCourses_comboBoxMultiPage_Items}"/>
+                    <ComboBoxItem Content="{resx:Localize PrintCourses_comboBoxMultiPage_Items1}"/>
+                </ComboBox>
+            </StackPanel>
+        </views:RecipeQuestionView>
 
-        <CheckBox x:Name="turnWidePageCheckBox"
-                  IsChecked="{Binding TurnsWidePage, Mode=TwoWay}"
-                  IsVisible="{Binding HasTurnChoice}">
-            <TextBlock Text="{Binding TurnName, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
-        </CheckBox>
-
-        <views:PaperSizeControl x:Name="paperSizeControl"
-                                HorizontalAlignment="Left"
-                                IsVisible="{Binding HasPaperChoice}"
-                                SeparateMargins="True"
-                                PaperWidth="{Binding Paper.PaperWidth, Mode=TwoWay}"
-                                PaperHeight="{Binding Paper.PaperHeight, Mode=TwoWay}"
-                                PaperMarginTop="{Binding Paper.PaperMarginTop, Mode=TwoWay}"
-                                PaperMarginBottom="{Binding Paper.PaperMarginBottom, Mode=TwoWay}"
-                                PaperMarginLeft="{Binding Paper.PaperMarginLeft, Mode=TwoWay}"
-                                PaperMarginRight="{Binding Paper.PaperMarginRight, Mode=TwoWay}"
-                                Landscape="{Binding Paper.Landscape, Mode=TwoWay}"/>
+        <views:RecipeQuestionView Question="{Binding WidePageQuestion}">
+            <CheckBox x:Name="turnWidePageCheckBox"
+                      IsChecked="{Binding TurnsWidePage, Mode=TwoWay}">
+                <TextBlock Text="{Binding TurnName, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+            </CheckBox>
+        </views:RecipeQuestionView>
     </StackPanel>
 
 </UserControl>

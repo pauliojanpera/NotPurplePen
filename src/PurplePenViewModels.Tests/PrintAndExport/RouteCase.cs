@@ -157,7 +157,7 @@ namespace PurplePenViewModels.Tests
         internal void MakeChoices(RecipePanelViewModel panel, PanelChoices choices)
         {
             Choose(panel);
-            if (panel.ContentStep.HasCourseSelection) {
+            if (panel.ContentStep.CoursesQuestion.IsConcerned) {
                 panel.ContentStep.HasSelectedCourses = true;
                 panel.ContentStep.SelectCourses(choices.CourseIds.Where(id => id.IsNotNone).ToArray(), choices.Variations);
                 panel.ContentStep.HasAllControls = choices.CourseIds.Any(id => id.IsNone);
@@ -166,9 +166,9 @@ namespace PurplePenViewModels.Tests
                 panel.FilesTab.FileName = PanelChoices.FileName;
             if (panel.ContentStep.HasMapExchangeChoice)
                 panel.ContentStep.HasMapExchangesOnOneMap = choices.HasMapExchangesOnOneMap;
-            if (panel.PageTab.HasPrintAreaChoice)
+            if (panel.PageTab.LargePrintAreaQuestion.IsConcerned)
                 panel.PageTab.PrintAreaIndex = 1;
-            if (panel.PageTab.HasTurnChoice)
+            if (panel.PageTab.WidePageQuestion.IsConcerned)
                 panel.PageTab.TurnsWidePage = true;
             if (panel.FilesTab.HasPrefixChoice)
                 panel.FilesTab.FileNamePrefix = FileNamePrefix;
@@ -234,7 +234,7 @@ namespace PurplePenViewModels.Tests
                 },
                 Choose = panel => {
                     panel.FormatTab.ImageResolutionText = "40";
-                    Assert.That(panel.FormatTab.HasImageQualityChoice, Is.EqualTo(hasQuality));
+                    Assert.That(panel.FormatTab.ImageQualityQuestion.IsConcerned, Is.EqualTo(hasQuality));
                     if (hasQuality)
                         panel.FormatTab.ImageQuality = 60;
                     panel.FormatTab.WorldFile = true;

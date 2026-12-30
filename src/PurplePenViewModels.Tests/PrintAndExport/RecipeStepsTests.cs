@@ -1,9 +1,10 @@
 // RecipeStepsTests.cs
 //
-// Tests of how the steps of a recipe limit each other.
+// Tests of the questions of a recipe in their steps, and of how the answers limit each other.
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using NUnit.Framework;
@@ -13,18 +14,21 @@ using PurplePen.ViewModels;
 namespace PurplePenViewModels.Tests
 {
     /// <summary>
-    /// Tries the combinations of the values of the steps, and the choices and the answers of the user.
+    /// Tries the combinations of the answers, and the choices and the answers of the user.
     /// </summary>
     [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
     public class RecipeStepsTests
     {
         private static readonly RecipeStep[] stepsOfLook = { RecipeStep.Medium, RecipeStep.MapColors, RecipeStep.Colorants, RecipeStep.Rasterizing, RecipeStep.DepthReduction };
 
+        // The questions whose answers limit each other.
+        private static readonly RecipeQuestion[] limitingQuestions = { RecipeQuestion.Content, RecipeQuestion.Medium, RecipeQuestion.MapColors, RecipeQuestion.Colorants, RecipeQuestion.Rasterizing, RecipeQuestion.Destination, RecipeQuestion.Format };
+
         private OpenEvent openEvent = null!;
         private PrintAndExportRunner runner = null!;
         private RecipeSteps steps = null!;
 
-        // A recipe that has decided all its steps: a PDF of the process tones.
+        // A recipe that has decided all its questions: a PDF of the process tones.
         private Recipe decided = null!;
 
         /// <summary>Opens the event, and identifies the colors of its map.</summary>
@@ -35,7 +39,7 @@ namespace PurplePenViewModels.Tests
             openEvent.IdentifyMapColors();
             runner = openEvent.CreateRunner();
             steps = new RecipeSteps(runner);
-            decided = OpenEvent.Recipes.Find("application:process-tones") with { AskedSteps = Array.Empty<RecipeStep>() };
+            decided = OpenEvent.Recipes.Find("application:process-tones") with { AskedQuestions = Array.Empty<RecipeQuestion>() };
         }
 
         /// <summary>Closes the event.</summary>
@@ -45,19 +49,103 @@ namespace PurplePenViewModels.Tests
             openEvent.Dispose();
         }
 
+        // ===== The questions and their flags =====
+
         /// <summary>
-        /// The steps refuse exactly the combinations of a look, a content, a destination and a format that the presentation or the route refuses.
+        /// The steps have their questions in the order in which the user sees them. The answers to seven questions limit others, and each is the
+        /// main question of its step in each recipe.
+        /// </summary>
+        [Test]
+        public void EachQuestionBelongsToAStep()
+        {
+            Assert.That(RecipeSteps.All.SelectMany(RecipeSteps.QuestionsOf), Is.EqualTo(RecipeSteps.AllQuestions));
+            Assert.That(RecipeSteps.All.Select(step => RecipeSteps.QuestionsOf(step).Count()), Is.EqualTo(new[] { 7, 1, 2, 1, 1, 1, 3, 2, 12, 5 }));
+            Assert.That(RecipeSteps.AllQuestions.Where(question => decided.GetValue(question) != null), Is.EqualTo(limitingQuestions));
+            Assert.That(limitingQuestions.Select(question => RecipeSteps.QuestionsOf(RecipeSteps.StepOf(question)).First()), Is.EqualTo(limitingQuestions));
+        }
+
+        /// <summary>
+        /// The questions of a recipe are those that have to do with its content, its destination and its format. The first one of each step is its
+        /// main question.
+        /// </summary>
+        /// <param name="content">The content.</param>
+        /// <param name="format">The format, which tells the destination.</param>
+        /// <param name="questions">The questions, step by step.</param>
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Raster, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage, Destination, Format, Copies Pauses")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Pdf, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage, Destination, Format MapContent, FileDivision FileNames Folder")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Svg, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage, Destination, Format SvgBitmaps SvgCompression SvgPatterns SvgUnionForm MapContent, FileDivision FileNames Folder")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Png, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, WidePage, Destination, Format ImageResolution WorldFile, FileNames Folder")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Jpeg, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, WidePage, Destination, Format ImageResolution ImageQuality WorldFile, FileNames Folder")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.SeparatedTiff, "Content Courses PartsOfMap, Medium, MapColors Shades, Colorants, Rasterizing, DepthReduction, WidePage, Destination TargetDevice, Format WorldFile, FileNames Folder")]
+        [TestCase(PrintContent.CourseData, PrintFormat.MapFile, "Content Courses, Destination, Format MapFileVersion, FileNames Folder")]
+        [TestCase(PrintContent.CourseData, PrintFormat.IofXml, "Content, Destination, Format XmlVersion, FileNames Folder")]
+        [TestCase(PrintContent.CourseData, PrintFormat.Gpx, "Content Courses, Destination, Format WaypointPrefix, FileNames Folder")]
+        [TestCase(PrintContent.CourseData, PrintFormat.Kml, "Content Courses, Destination, Format, FileDivision FileNames Folder")]
+        [TestCase(PrintContent.CourseData, PrintFormat.RouteGadget, "Content, Destination, Format XmlVersion, FileNames Folder")]
+        [TestCase(PrintContent.Descriptions, PrintFormat.Raster, "Content Courses DescriptionCopies DescriptionAppearance, Paper, Destination, Format")]
+        [TestCase(PrintContent.Descriptions, PrintFormat.Pdf, "Content Courses DescriptionCopies DescriptionAppearance, Paper, Destination, Format, FileNames Folder")]
+        [TestCase(PrintContent.PunchCards, PrintFormat.Raster, "Content Courses PunchCardCopies PunchCardAppearance, Paper, Destination, Format")]
+        [TestCase(PrintContent.PunchCards, PrintFormat.Pdf, "Content Courses PunchCardCopies PunchCardAppearance, Paper, Destination, Format, FileNames Folder")]
+        public void RecipeHasTheQuestionsOfItsRoute(PrintContent content, PrintFormat format, string questions)
+        {
+            MapPresentation look = (format == PrintFormat.SeparatedTiff) ? MapPresentation.ScreenedLaserPrinting with { MapColors = PresentationMapColors.IofColors } : MapPresentation.ProcessTones;
+            Recipe recipe = CreateRecipe(look, runner.FindRoutes(content).Single(route => route.Format == format));
+            RecipeQuestion[][] ofSteps = RecipeSteps.All.Select(step => RecipeSteps.QuestionsOf(step).Where(question => steps.Concerns(recipe, question)).ToArray()).ToArray();
+            Assert.That(string.Join(", ", ofSteps.Where(ofStep => ofStep.Length > 0).Select(ofStep => string.Join(" ", ofStep))), Is.EqualTo(questions));
+            Assert.That(RecipeSteps.All.Select(step => steps.FindMainQuestion(recipe, step)), Is.EqualTo(ofSteps.Select(ofStep => (ofStep.Length > 0) ? ofStep[0] : (RecipeQuestion?)null)));
+        }
+
+        /// <summary>
+        /// The questions that refine the answer to a main question have its flag, until the user gives one a flag of its own. The next change of the
+        /// main question takes them all along. Those of the choices that the recipe has not now follow too.
+        /// </summary>
+        [Test]
+        public void RefiningQuestionFollowsTheMainQuestion()
+        {
+            Recipe asking = steps.Ask(decided, RecipeQuestion.Format, true);
+            Assert.That(asking.AskedQuestions, Is.EqualTo(RecipeSteps.QuestionsOf(RecipeStep.Format)));
+            Recipe own = steps.Ask(asking, RecipeQuestion.MapContent, false);
+            Assert.That(own.AskedQuestions, Is.EqualTo(asking.AskedQuestions.Except(new[] { RecipeQuestion.MapContent })));
+            Assert.That(steps.Ask(own, RecipeQuestion.Format, false).AskedQuestions, Is.Empty);
+            Assert.That(steps.Ask(steps.Ask(own, RecipeQuestion.Format, false), RecipeQuestion.Format, true).AskedQuestions, Is.EqualTo(asking.AskedQuestions));
+
+            // The large print area is the main question of the page of a PDF, and the wide page is that of an image.
+            Recipe ofPage = steps.Ask(decided, RecipeQuestion.WidePage, true), ofImage = ofPage.WithValue(RecipeQuestion.Format, PrintFormat.Png);
+            Assert.That(ofPage.AskedQuestions, Is.EqualTo(new[] { RecipeQuestion.WidePage }));
+            Assert.That((steps.GetState(ofPage, RecipeStep.Page), steps.GetState(ofImage, RecipeStep.Page)), Is.EqualTo((RecipeQuestionState.Asked, RecipeQuestionState.Asked)));
+            Assert.That(steps.Ask(steps.Ask(ofImage, RecipeQuestion.WidePage, false), RecipeQuestion.WidePage, true).AskedQuestions, Is.EqualTo(RecipeSteps.QuestionsOf(RecipeStep.Page)));
+        }
+
+        /// <summary>The state of a step is that of the question that the application has to ask, or of one that follows, or else it is decided.</summary>
+        [Test]
+        public void StepHasTheFirstStateOfItsQuestions()
+        {
+            Assert.That(steps.GetState(decided, RecipeStep.Content), Is.EqualTo(RecipeQuestionState.Decided));
+            Recipe asksCourses = decided.Ask(RecipeQuestion.Courses, true);
+            Assert.That((steps.GetState(asksCourses, RecipeStep.Content), steps.GetState(asksCourses, RecipeQuestion.Content), steps.GetState(asksCourses, RecipeQuestion.PartsOfMap)),
+                        Is.EqualTo((RecipeQuestionState.Asked, RecipeQuestionState.Decided, RecipeQuestionState.Decided)));
+
+            // The decided format leaves the content one value.
+            Recipe asksContent = decided.WithValue(RecipeQuestion.Format, PrintFormat.Svg).Ask(RecipeQuestion.Content, true);
+            Assert.That((steps.GetState(asksContent, RecipeStep.Content), steps.GetState(asksContent, RecipeQuestion.Content)), Is.EqualTo((RecipeQuestionState.Follows, RecipeQuestionState.Follows)));
+            Assert.That(steps.GetState(asksContent.Ask(RecipeQuestion.Courses, true), RecipeStep.Content), Is.EqualTo(RecipeQuestionState.Asked));
+            Assert.That(steps.GetState(asksContent, RecipeStep.DepthReduction), Is.EqualTo(RecipeQuestionState.NotConcerned));
+        }
+
+        // ===== The limits =====
+
+        /// <summary>
+        /// The questions refuse exactly the combinations of a look, a content, a destination and a format that the presentation or the route refuses.
         /// Each of the others makes a request in which the check finds no obstacle.
         /// </summary>
         [Test]
-        public void StepsRefuseWhatThePresentationAndTheRouteRefuse()
+        public void QuestionsRefuseWhatThePresentationAndTheRouteRefuse()
         {
             CourseSelection courses = CourseSelection.AllOf(openEvent.Controller.GetEventDB(), hasAllControls: false);
             foreach (MapPresentation look in EnumerateLooks()) {
                 foreach (PrintRoute route in Enum.GetValues<PrintContent>().SelectMany(runner.FindRoutes)) {
                     Recipe recipe = CreateRecipe(look, route);
-                    bool isRefused = RecipeSteps.All.Where(step => recipe.GetValue(step) != null)
-                        .Any(step => !steps.FindValues(recipe, step).Single(value => Equals(value.Value, recipe.GetValue(step))).IsPossible);
+                    bool isRefused = limitingQuestions.Any(question => !steps.FindValues(recipe, question).Single(value => Equals(value.Value, recipe.GetValue(question))).IsPossible);
                     Assert.That(isRefused, Is.EqualTo(!look.IsPossible || !route.Template.CanDraw(look)), Describe(recipe));
                     if (!isRefused)
                         Assert.That(runner.Check(recipe.CreateRequest(courses)).Where(finding => finding.IsObstacle).Select(finding => finding.Message), Is.Empty, Describe(recipe));
@@ -66,36 +154,35 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// With each combination of the choices, and whichever steps the recipe asks, each step has a value that is possible. Each of the others
-        /// tells why it is not, and the reason is true. A choice of a possible value gives a combination that is possible too.
+        /// With each combination of the choices, and whichever questions the recipe asks, each question has a value that is possible. Each of the
+        /// others tells why it is not, and the reason is true. A choice of a possible value gives a combination that is possible too.
         /// </summary>
         [Test]
-        public void EachStepHasAPossibleValueAndEachOtherTellsWhy()
+        public void EachQuestionHasAPossibleValueAndEachOtherTellsWhy()
         {
-            RecipeStep[] stepsWithValues = RecipeSteps.All.Where(step => decided.GetValue(step) != null).ToArray();
             Recipe[] combinations = (from look in EnumerateLooks()
                                      from route in Enum.GetValues<PrintContent>().SelectMany(runner.FindRoutes)
                                      where look.IsPossible && route.Template.CanDraw(look)
                                      select CreateRecipe(look, route)).ToArray();
-            HashSet<object> CombinationsOf(IEnumerable<Recipe> recipes) => recipes.Select(recipe => (object)string.Join(" ", stepsWithValues.Select(recipe.GetValue))).ToHashSet();
+            HashSet<object> CombinationsOf(IEnumerable<Recipe> recipes) => recipes.Select(recipe => (object)string.Join(" ", limitingQuestions.Select(recipe.GetValue))).ToHashSet();
             HashSet<object> possible = CombinationsOf(combinations);
             HashSet<TextReference> reasons = new HashSet<TextReference>();
 
             foreach (Recipe combination in combinations) {
-                for (int asked = 0; asked < 1 << stepsWithValues.Length; ++asked) {
-                    Recipe recipe = combination with { AskedSteps = stepsWithValues.Where((step, index) => (asked & 1 << index) != 0).ToArray() };
-                    foreach (RecipeStep step in stepsWithValues) {
-                        IReadOnlyList<RecipeStepValue> values = steps.FindValues(recipe, step);
+                for (int asked = 0; asked < 1 << limitingQuestions.Length; ++asked) {
+                    Recipe recipe = combination with { AskedQuestions = limitingQuestions.Where((question, index) => (asked & 1 << index) != 0).ToArray() };
+                    foreach (RecipeQuestion question in limitingQuestions) {
+                        IReadOnlyList<RecipeQuestionValue> values = steps.FindValues(recipe, question);
                         if (!values.Any(value => value.IsPossible))
-                            Assert.Fail(step + " has no possible value: " + Describe(recipe));
-                        foreach (RecipeStepValue value in values) {
-                            TextReference? reason = RecipeNames.OfObstacle(step, value, steps.FindRoute(recipe));
-                            if (value.IsPossible != (reason == null) || (reason != null && !IsTrue(reason, recipe, step, value.Value)))
-                                Assert.Fail(step + " " + value.Value + " tells " + reason + ": " + Describe(recipe));
+                            Assert.Fail(question + " has no possible value: " + Describe(recipe));
+                        foreach (RecipeQuestionValue value in values) {
+                            TextReference? reason = RecipeNames.OfObstacle(question, value, steps.FindRoute(recipe));
+                            if (value.IsPossible != (reason == null) || (reason != null && !IsTrue(reason, recipe, question, value.Value)))
+                                Assert.Fail(question + " " + value.Value + " tells " + reason + ": " + Describe(recipe));
                             if (reason != null)
                                 reasons.Add(reason);
-                            else if (steps.Choose(recipe, step, recipe.WithValue(step, value.Value)).Recipe is Recipe chosen && (!Equals(chosen.GetValue(step), value.Value) || !possible.IsSupersetOf(CombinationsOf(new[] { chosen }))))
-                                Assert.Fail(step + " " + value.Value + " gives " + Describe(chosen) + ": " + Describe(recipe));
+                            else if (steps.Choose(recipe, question, recipe.WithValue(question, value.Value)).Recipe is Recipe chosen && (!Equals(chosen.GetValue(question), value.Value) || !possible.IsSupersetOf(CombinationsOf(new[] { chosen }))))
+                                Assert.Fail(question + " " + value.Value + " gives " + Describe(chosen) + ": " + Describe(recipe));
                         }
                     }
                 }
@@ -105,16 +192,16 @@ namespace PurplePenViewModels.Tests
             UserInterfaceTexts.AssertExist(reasons);
         }
 
-        // Is the reason true with which a value of a step of a recipe is not possible?
-        private static bool IsTrue(TextReference reason, Recipe recipe, RecipeStep step, object value)
+        // Is the reason true with which a value of a question of a recipe is not possible?
+        private static bool IsTrue(TextReference reason, Recipe recipe, RecipeQuestion question, object value)
         {
-            MapPresentation look = recipe.Look, withValue = recipe.WithValue(step, value).Look;
-            PrintFormat format = (step == RecipeStep.Format) ? (PrintFormat)value : recipe.Format;
+            MapPresentation look = recipe.Look, withValue = recipe.WithValue(question, value).Look;
+            PrintFormat format = (question == RecipeQuestion.Format) ? (PrintFormat)value : recipe.Format;
             bool hasSpotColors = withValue.Colorants == PresentationColorants.SpotColors;
             switch (reason.Key) {
                 case "Recipe_courseDataIsNotPrinted": return recipe.Content == PrintContent.CourseData && Equals(value, "printer");
-                case "Recipe_destinationIsDecided": return !recipe.Asks(RecipeStep.Destination) && ((TextReference)reason.Arguments[0]).Key == "PrintAndExport_destination_" + ((recipe.Destination == "printer") ? "Printer" : "File");
-                case "Recipe_formatIsDecided": return !recipe.Asks(RecipeStep.Format) && ((TextReference)reason.Arguments[0]).Key == "PrintAndExport_format_" + recipe.Format;
+                case "Recipe_destinationIsDecided": return !recipe.Asks(RecipeQuestion.Destination) && ((TextReference)reason.Arguments[0]).Key == "PrintAndExport_destination_" + ((recipe.Destination == "printer") ? "Printer" : "File");
+                case "Recipe_formatIsDecided": return !recipe.Asks(RecipeQuestion.Format) && ((TextReference)reason.Arguments[0]).Key == "PrintAndExport_format_" + recipe.Format;
                 case "Recipe_displayHasOnlyRgb": return withValue.Medium == PresentationMedium.Display && withValue.Colorants != PresentationColorants.Rgb;
                 case "Recipe_iofColorsHaveNoSpotColors": return withValue.MapColors == PresentationMapColors.IofColors && hasSpotColors;
                 case "Recipe_svgHasNoSpotColors": return format == PrintFormat.Svg && hasSpotColors;
@@ -126,43 +213,43 @@ namespace PurplePenViewModels.Tests
             }
         }
 
-        /// <summary>A value that a decided step limits tells when it is available, or which decided choice prevents it.</summary>
-        /// <param name="step">The step, which the recipe asks as all the others.</param>
+        /// <summary>A value that a decided question limits tells when it is available, or which decided choice prevents it.</summary>
+        /// <param name="question">The question, which the recipe asks as all the others.</param>
         /// <param name="value">The value.</param>
-        /// <param name="limiting">The step that limits it, the only decided one.</param>
-        /// <param name="limitingValue">The value of that step.</param>
+        /// <param name="limiting">The question that limits it, the only decided one.</param>
+        /// <param name="limitingValue">The value of that question.</param>
         /// <param name="obstacle">The text that tells why.</param>
-        [TestCase(RecipeStep.Colorants, PresentationColorants.Cmyk, RecipeStep.Medium, PresentationMedium.Display, "Recipe_displayHasOnlyRgb")]
-        [TestCase(RecipeStep.Colorants, PresentationColorants.SpotColors, RecipeStep.Medium, PresentationMedium.Display, "Recipe_displayHasOnlyRgb")]
-        [TestCase(RecipeStep.Medium, PresentationMedium.Display, RecipeStep.Colorants, PresentationColorants.Cmyk, "Recipe_displayHasOnlyRgb")]
-        [TestCase(RecipeStep.Colorants, PresentationColorants.SpotColors, RecipeStep.MapColors, PresentationMapColors.IofColors, "Recipe_iofColorsHaveNoSpotColors")]
-        [TestCase(RecipeStep.MapColors, PresentationMapColors.IofColors, RecipeStep.Colorants, PresentationColorants.SpotColors, "Recipe_iofColorsHaveNoSpotColors")]
-        [TestCase(RecipeStep.Rasterizing, PresentationRasterizer.NotPurplePen, RecipeStep.Colorants, PresentationColorants.Rgb, "Recipe_notPurplePenRasterizesOnlyCmyk")]
-        [TestCase(RecipeStep.Colorants, PresentationColorants.Rgb, RecipeStep.Rasterizing, PresentationRasterizer.NotPurplePen, "Recipe_notPurplePenRasterizesOnlyCmyk")]
-        [TestCase(RecipeStep.Medium, PresentationMedium.Display, RecipeStep.Rasterizing, PresentationRasterizer.NotPurplePen, "Recipe_notPurplePenRasterizesOnlyForPaper")]
-        [TestCase(RecipeStep.Rasterizing, PresentationRasterizer.NotPurplePen, RecipeStep.Medium, PresentationMedium.Display, "Recipe_notPurplePenRasterizesOnlyForPaper")]
-        [TestCase(RecipeStep.Destination, "printer", RecipeStep.Rasterizing, PresentationRasterizer.NotPurplePen, "Recipe_whenTheDeviceRasterizes")]
-        [TestCase(RecipeStep.Format, PrintFormat.Pdf, RecipeStep.Rasterizing, PresentationRasterizer.NotPurplePen, "Recipe_whenTheDeviceRasterizes")]
-        [TestCase(RecipeStep.Format, PrintFormat.Gif, RecipeStep.Rasterizing, PresentationRasterizer.NotPurplePen, "Recipe_whenTheDeviceRasterizes")]
-        [TestCase(RecipeStep.Format, PrintFormat.SeparatedTiff, RecipeStep.Rasterizing, PresentationRasterizer.Device, "Recipe_whenNotPurplePenRasterizes")]
-        [TestCase(RecipeStep.Format, PrintFormat.Svg, RecipeStep.Colorants, PresentationColorants.SpotColors, "Recipe_svgHasNoSpotColors")]
-        [TestCase(RecipeStep.Colorants, PresentationColorants.SpotColors, RecipeStep.Format, PrintFormat.Svg, "Recipe_svgHasNoSpotColors")]
-        [TestCase(RecipeStep.Rasterizing, PresentationRasterizer.NotPurplePen, RecipeStep.Format, PrintFormat.Pdf, "Recipe_formatIsDecided(PrintAndExport_format_Pdf)")]
-        [TestCase(RecipeStep.Rasterizing, PresentationRasterizer.Device, RecipeStep.Format, PrintFormat.SeparatedTiff, "Recipe_formatIsDecided(PrintAndExport_format_SeparatedTiff)")]
-        [TestCase(RecipeStep.Colorants, PresentationColorants.Rgb, RecipeStep.Format, PrintFormat.SeparatedTiff, "Recipe_formatIsDecided(PrintAndExport_format_SeparatedTiff)")]
-        [TestCase(RecipeStep.Content, PrintContent.Descriptions, RecipeStep.Format, PrintFormat.Svg, "Recipe_formatIsDecided(PrintAndExport_format_Svg)")]
-        [TestCase(RecipeStep.Content, PrintContent.CourseMaps, RecipeStep.Format, PrintFormat.Gpx, "Recipe_formatIsDecided(PrintAndExport_format_Gpx)")]
-        [TestCase(RecipeStep.Content, PrintContent.CourseData, RecipeStep.Destination, "printer", "Recipe_destinationIsDecided(PrintAndExport_destination_Printer)")]
-        [TestCase(RecipeStep.Rasterizing, PresentationRasterizer.NotPurplePen, RecipeStep.Destination, "printer", "Recipe_destinationIsDecided(PrintAndExport_destination_Printer)")]
-        [TestCase(RecipeStep.Destination, "printer", RecipeStep.Content, PrintContent.CourseData, "Recipe_courseDataIsNotPrinted")]
-        public void ObstacleOfAValueTellsWhy(RecipeStep step, object value, RecipeStep limiting, object limitingValue, string obstacle)
+        [TestCase(RecipeQuestion.Colorants, PresentationColorants.Cmyk, RecipeQuestion.Medium, PresentationMedium.Display, "Recipe_displayHasOnlyRgb")]
+        [TestCase(RecipeQuestion.Colorants, PresentationColorants.SpotColors, RecipeQuestion.Medium, PresentationMedium.Display, "Recipe_displayHasOnlyRgb")]
+        [TestCase(RecipeQuestion.Medium, PresentationMedium.Display, RecipeQuestion.Colorants, PresentationColorants.Cmyk, "Recipe_displayHasOnlyRgb")]
+        [TestCase(RecipeQuestion.Colorants, PresentationColorants.SpotColors, RecipeQuestion.MapColors, PresentationMapColors.IofColors, "Recipe_iofColorsHaveNoSpotColors")]
+        [TestCase(RecipeQuestion.MapColors, PresentationMapColors.IofColors, RecipeQuestion.Colorants, PresentationColorants.SpotColors, "Recipe_iofColorsHaveNoSpotColors")]
+        [TestCase(RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen, RecipeQuestion.Colorants, PresentationColorants.Rgb, "Recipe_notPurplePenRasterizesOnlyCmyk")]
+        [TestCase(RecipeQuestion.Colorants, PresentationColorants.Rgb, RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen, "Recipe_notPurplePenRasterizesOnlyCmyk")]
+        [TestCase(RecipeQuestion.Medium, PresentationMedium.Display, RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen, "Recipe_notPurplePenRasterizesOnlyForPaper")]
+        [TestCase(RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen, RecipeQuestion.Medium, PresentationMedium.Display, "Recipe_notPurplePenRasterizesOnlyForPaper")]
+        [TestCase(RecipeQuestion.Destination, "printer", RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen, "Recipe_whenTheDeviceRasterizes")]
+        [TestCase(RecipeQuestion.Format, PrintFormat.Pdf, RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen, "Recipe_whenTheDeviceRasterizes")]
+        [TestCase(RecipeQuestion.Format, PrintFormat.Gif, RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen, "Recipe_whenTheDeviceRasterizes")]
+        [TestCase(RecipeQuestion.Format, PrintFormat.SeparatedTiff, RecipeQuestion.Rasterizing, PresentationRasterizer.Device, "Recipe_whenNotPurplePenRasterizes")]
+        [TestCase(RecipeQuestion.Format, PrintFormat.Svg, RecipeQuestion.Colorants, PresentationColorants.SpotColors, "Recipe_svgHasNoSpotColors")]
+        [TestCase(RecipeQuestion.Colorants, PresentationColorants.SpotColors, RecipeQuestion.Format, PrintFormat.Svg, "Recipe_svgHasNoSpotColors")]
+        [TestCase(RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen, RecipeQuestion.Format, PrintFormat.Pdf, "Recipe_formatIsDecided(PrintAndExport_format_Pdf)")]
+        [TestCase(RecipeQuestion.Rasterizing, PresentationRasterizer.Device, RecipeQuestion.Format, PrintFormat.SeparatedTiff, "Recipe_formatIsDecided(PrintAndExport_format_SeparatedTiff)")]
+        [TestCase(RecipeQuestion.Colorants, PresentationColorants.Rgb, RecipeQuestion.Format, PrintFormat.SeparatedTiff, "Recipe_formatIsDecided(PrintAndExport_format_SeparatedTiff)")]
+        [TestCase(RecipeQuestion.Content, PrintContent.Descriptions, RecipeQuestion.Format, PrintFormat.Svg, "Recipe_formatIsDecided(PrintAndExport_format_Svg)")]
+        [TestCase(RecipeQuestion.Content, PrintContent.CourseMaps, RecipeQuestion.Format, PrintFormat.Gpx, "Recipe_formatIsDecided(PrintAndExport_format_Gpx)")]
+        [TestCase(RecipeQuestion.Content, PrintContent.CourseData, RecipeQuestion.Destination, "printer", "Recipe_destinationIsDecided(PrintAndExport_destination_Printer)")]
+        [TestCase(RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen, RecipeQuestion.Destination, "printer", "Recipe_destinationIsDecided(PrintAndExport_destination_Printer)")]
+        [TestCase(RecipeQuestion.Destination, "printer", RecipeQuestion.Content, PrintContent.CourseData, "Recipe_courseDataIsNotPrinted")]
+        public void ObstacleOfAValueTellsWhy(RecipeQuestion question, object value, RecipeQuestion limiting, object limitingValue, string obstacle)
         {
             Recipe recipe = (from look in EnumerateLooks().Where(look => look.IsPossible).OrderBy(look => look.Colorants != PresentationColorants.Cmyk)
                              from route in Enum.GetValues<PrintContent>().SelectMany(runner.FindRoutes).OrderBy(route => route.Destination.Kind != PrintDestinationKind.File)
                              where route.Template.CanDraw(look)
-                             select CreateRecipe(look, route) with { AskedSteps = RecipeSteps.All.Where(other => other != limiting).ToArray() }).First(candidate => Equals(candidate.GetValue(limiting), limitingValue));
-            RecipeStepValue found = steps.FindValues(recipe, step).Single(candidate => Equals(candidate.Value, value));
-            Assert.That(RecipeNames.OfObstacle(step, found, steps.FindRoute(recipe))?.ToString(), Is.EqualTo(obstacle));
+                             select CreateRecipe(look, route) with { AskedQuestions = RecipeSteps.AllQuestions.Where(other => other != limiting).ToArray() }).First(candidate => Equals(candidate.GetValue(limiting), limitingValue));
+            RecipeQuestionValue found = steps.FindValues(recipe, question).Single(candidate => Equals(candidate.Value, value));
+            Assert.That(RecipeNames.OfObstacle(question, found, steps.FindRoute(recipe))?.ToString(), Is.EqualTo(obstacle));
         }
 
         /// <summary>
@@ -175,8 +262,8 @@ namespace PurplePenViewModels.Tests
             foreach (string destination in new[] { "file", "printer" }) {
                 Recipe toDestination = decided with { Destination = destination, Format = (destination == "file") ? PrintFormat.Pdf : PrintFormat.Raster };
                 AssertFormats(toDestination, PrintFormat.Pdf, PrintFormat.Svg, PrintFormat.Png, PrintFormat.Jpeg, PrintFormat.Gif);
-                AssertFormats(toDestination.WithValue(RecipeStep.Colorants, PresentationColorants.SpotColors), ofSpotColors);
-                AssertFormats(toDestination.WithValue(RecipeStep.Content, PrintContent.Descriptions), PrintFormat.Pdf);
+                AssertFormats(toDestination.WithValue(RecipeQuestion.Colorants, PresentationColorants.SpotColors), ofSpotColors);
+                AssertFormats(toDestination.WithValue(RecipeQuestion.Content, PrintContent.Descriptions), PrintFormat.Pdf);
             }
             AssertFormats(decided with { Look = MapPresentation.ScreenedLaserPrinting, Format = PrintFormat.SeparatedTiff }, PrintFormat.SeparatedTiff);
             AssertFormats(decided with { Look = MapPresentation.ScreenedLaserPrinting, Content = PrintContent.CourseData, Format = PrintFormat.Gpx }, ofData);
@@ -199,112 +286,107 @@ namespace PurplePenViewModels.Tests
         public void StepsDoNotConcernEachContentAndDestination(PrintContent content, PrintFormat format, params RecipeStep[] notConcerned)
         {
             Recipe recipe = CreateRecipe(MapPresentation.ScreenedLaserPrinting, runner.FindRoutes(content).Single(route => route.Format == format));
-            Assert.That(RecipeSteps.All.Where(step => steps.GetState(recipe, step) == RecipeStepState.NotConcerned), Is.EqualTo(stepsOfLook.Concat(notConcerned).Order()));
+            Assert.That(FindSteps(recipe, RecipeQuestionState.NotConcerned), Is.EqualTo(stepsOfLook.Concat(notConcerned).Order()));
 
-            Recipe asking = decided with { AskedSteps = RecipeSteps.All };
-            Recipe chosen = steps.Choose(asking, RecipeStep.Content, asking.WithValue(RecipeStep.Content, content)).Recipe;
-            Assert.That(FindSteps(chosen, RecipeStepState.NotConcerned), Is.EqualTo(stepsOfLook.Concat(notConcerned.Where(step => step == RecipeStep.Page)).Order()));
+            Recipe asking = decided with { AskedQuestions = RecipeSteps.AllQuestions };
+            Recipe chosen = steps.Choose(asking, RecipeQuestion.Content, asking.WithValue(RecipeQuestion.Content, content)).Recipe;
+            Assert.That(FindSteps(chosen, RecipeQuestionState.NotConcerned), Is.EqualTo(stepsOfLook.Concat(notConcerned.Where(step => step == RecipeStep.Page)).Order()));
         }
 
-        /// <summary>The page, and the job and the files, concern exactly the routes that take settings of the step.</summary>
+        /// <summary>The depth reduction concerns a recipe whose dots NotPurplePen makes, and the shades one that has IOF colors.</summary>
         [Test]
-        public void StepsOfTheSettingsConcernTheRoutesThatTakeThem()
+        public void MethodsAndShadesConcernTheirLooks()
         {
-            foreach (PrintRoute route in Enum.GetValues<PrintContent>().SelectMany(runner.FindRoutes)) {
-                RouteSettings defaults = runner.CompleteSettings(route, new RouteSettings());
-                foreach (RecipeStep step in new[] { RecipeStep.Page, RecipeStep.JobAndFiles })
-                    Assert.That(steps.Concerns(CreateRecipe(MapPresentation.ProcessTones, route), step), Is.EqualTo(Recipe.FindSettings(step).Any(setting => setting.GetValue(defaults) != null)), step + " of " + route.Template.Content + " as " + route.Format);
-            }
-        }
-
-        /// <summary>The depth reduction concerns a recipe whose dots NotPurplePen makes.</summary>
-        [Test]
-        public void DepthReductionConcernsTheDotsOfNotPurplePen()
-        {
-            Assert.That(steps.GetState(decided.Ask(RecipeStep.DepthReduction, true), RecipeStep.DepthReduction), Is.EqualTo(RecipeStepState.NotConcerned));
+            Assert.That(steps.GetState(decided.Ask(RecipeQuestion.DepthReduction, true), RecipeQuestion.DepthReduction), Is.EqualTo(RecipeQuestionState.NotConcerned));
             Recipe screened = OpenEvent.Recipes.Find("application:screened-laser-printing");
-            Assert.That(steps.GetState(screened, RecipeStep.DepthReduction), Is.EqualTo(RecipeStepState.Decided));
-            Assert.That(steps.GetState(screened.Ask(RecipeStep.DepthReduction, true), RecipeStep.DepthReduction), Is.EqualTo(RecipeStepState.Asked));
+            Assert.That(steps.GetState(screened, RecipeQuestion.DepthReduction), Is.EqualTo(RecipeQuestionState.Decided));
+            Assert.That(steps.GetState(screened.Ask(RecipeQuestion.DepthReduction, true), RecipeQuestion.DepthReduction), Is.EqualTo(RecipeQuestionState.Asked));
+
+            Recipe asksShades = decided.Ask(RecipeQuestion.Shades, true);
+            Assert.That(steps.GetState(asksShades, RecipeQuestion.Shades), Is.EqualTo(RecipeQuestionState.NotConcerned));
+            Assert.That(steps.GetState(asksShades.WithValue(RecipeQuestion.MapColors, PresentationMapColors.IofColors), RecipeQuestion.Shades), Is.EqualTo(RecipeQuestionState.Asked));
         }
 
-        /// <summary>The preset recipes ask their content, page, destination, format, and job and files.</summary>
+        /// <summary>The preset recipes ask all the questions of the content, the page, the destination, the format, and the job and the files.</summary>
         [Test]
         public void PresetRecipesAskWhatIsNotTheirLook()
         {
             RecipeStep[] asked = { RecipeStep.Content, RecipeStep.Page, RecipeStep.Destination, RecipeStep.Format, RecipeStep.JobAndFiles };
             foreach (Recipe recipe in OpenEvent.Recipes.All) {
-                Assert.That(FindSteps(recipe, RecipeStepState.Asked), Is.EqualTo(asked), recipe.Id);
-                Assert.That(FindSteps(recipe, RecipeStepState.Follows), Is.Empty, recipe.Id);
+                Assert.That(FindSteps(recipe, RecipeQuestionState.Asked), Is.EqualTo(asked), recipe.Id);
+                Assert.That(FindSteps(recipe, RecipeQuestionState.Follows), Is.Empty, recipe.Id);
+                Assert.That(recipe.AskedQuestions, Is.EqualTo(asked.SelectMany(RecipeSteps.QuestionsOf)), recipe.Id);
             }
         }
 
         /// <summary>
-        /// The format follows when the content has one format without settings at the destination, as the pages to the printer and a PDF of the control
-        /// descriptions. It is asked when its settings are open, also with one format.
+        /// The format follows when the content has one format at the destination, as the pages to the printer and a PDF of the control descriptions. The
+        /// application asks its settings also then.
         /// </summary>
         [Test]
         public void FormatFollowsWhenThereIsNothingToSelect()
         {
-            Recipe asking = decided.Ask(RecipeStep.Format, true), withoutMap = asking.WithValue(RecipeStep.Content, PrintContent.Descriptions), screened = OpenEvent.Recipes.Find("application:screened-laser-printing");
-            Assert.That(steps.GetState(asking, RecipeStep.Format), Is.EqualTo(RecipeStepState.Asked));
-            Assert.That(steps.GetState(asking with { Destination = "printer", Format = PrintFormat.Raster }, RecipeStep.Format), Is.EqualTo(RecipeStepState.Follows));
-            Assert.That(steps.GetState(withoutMap, RecipeStep.Format), Is.EqualTo(RecipeStepState.Follows));
-            Assert.That((steps.HasSeveralValues(screened, RecipeStep.Format), steps.GetState(screened, RecipeStep.Format)), Is.EqualTo((false, RecipeStepState.Asked)), "a world file beside each image");
+            Recipe asking = steps.Ask(decided, RecipeQuestion.Format, true), withoutMap = asking.WithValue(RecipeQuestion.Content, PrintContent.Descriptions), screened = OpenEvent.Recipes.Find("application:screened-laser-printing");
+            Assert.That(steps.GetState(asking, RecipeStep.Format), Is.EqualTo(RecipeQuestionState.Asked));
+            Assert.That(steps.GetState(asking with { Destination = "printer", Format = PrintFormat.Raster }, RecipeStep.Format), Is.EqualTo(RecipeQuestionState.Follows));
+            Assert.That(steps.GetState(withoutMap, RecipeStep.Format), Is.EqualTo(RecipeQuestionState.Follows));
+            Assert.That((steps.GetState(screened, RecipeQuestion.Format), steps.GetState(screened, RecipeQuestion.WorldFile), steps.GetState(screened, RecipeStep.Format)),
+                        Is.EqualTo((RecipeQuestionState.Follows, RecipeQuestionState.Asked, RecipeQuestionState.Asked)), "a world file beside each image");
         }
 
-        /// <summary>An asked step follows when the steps before it, or the decided steps after it, leave it one value.</summary>
+        /// <summary>An asked question follows when the answers before it, or the decided ones after it, leave it one value.</summary>
         [Test]
-        public void AskedStepFollowsWhenOneValueIsLeft()
+        public void AskedQuestionFollowsWhenOneValueIsLeft()
         {
-            Recipe recipe = decided.WithValue(RecipeStep.Medium, PresentationMedium.Display).WithValue(RecipeStep.Colorants, PresentationColorants.Rgb) with { AskedSteps = new[] { RecipeStep.Colorants, RecipeStep.Rasterizing } };
-            Assert.That(FindSteps(recipe, RecipeStepState.Follows), Is.EqualTo(new[] { RecipeStep.Colorants, RecipeStep.Rasterizing }), "a display has RGB");
+            Recipe recipe = decided.WithValue(RecipeQuestion.Medium, PresentationMedium.Display).WithValue(RecipeQuestion.Colorants, PresentationColorants.Rgb) with { AskedQuestions = new[] { RecipeQuestion.Colorants, RecipeQuestion.Rasterizing } };
+            Assert.That(FindSteps(recipe, RecipeQuestionState.Follows), Is.EqualTo(new[] { RecipeStep.Colorants, RecipeStep.Rasterizing }), "a display has RGB");
 
-            recipe = OpenEvent.Recipes.Find("application:screened-laser-printing") with { AskedSteps = new[] { RecipeStep.Medium, RecipeStep.MapColors, RecipeStep.Colorants } };
-            Assert.That(FindSteps(recipe, RecipeStepState.Follows), Is.EqualTo(new[] { RecipeStep.Medium, RecipeStep.Colorants }), "NotPurplePen makes the dots");
-            Assert.That(FindSteps(recipe, RecipeStepState.Asked), Is.EqualTo(new[] { RecipeStep.MapColors }));
+            recipe = OpenEvent.Recipes.Find("application:screened-laser-printing") with { AskedQuestions = new[] { RecipeQuestion.Medium, RecipeQuestion.MapColors, RecipeQuestion.Colorants } };
+            Assert.That(FindSteps(recipe, RecipeQuestionState.Follows), Is.EqualTo(new[] { RecipeStep.Medium, RecipeStep.Colorants }), "NotPurplePen makes the dots");
+            Assert.That(FindSteps(recipe, RecipeQuestionState.Asked), Is.EqualTo(new[] { RecipeStep.MapColors }));
         }
 
-        /// <summary>A choice moves the values that do not go with it to the first possible ones, and tells which steps moved.</summary>
+        /// <summary>A choice moves the values that do not go with it to the first possible ones, and tells which questions moved.</summary>
         [Test]
         public void ChoiceMovesTheValuesThatDoNotGoWithIt()
         {
-            RecipeChange toDots = steps.Choose(decided, RecipeStep.Rasterizing, decided.WithValue(RecipeStep.Rasterizing, PresentationRasterizer.NotPurplePen));
-            Assert.That(toDots.MovedSteps, Is.EqualTo(new[] { RecipeStep.Format }));
+            RecipeChange toDots = steps.Choose(decided, RecipeQuestion.Rasterizing, decided.WithValue(RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen));
+            Assert.That(toDots.MovedQuestions, Is.EqualTo(new[] { RecipeQuestion.Format }));
             Assert.That((toDots.Recipe.Destination, toDots.Recipe.Format), Is.EqualTo(("file", PrintFormat.SeparatedTiff)));
 
-            RecipeChange toDisplay = steps.Choose(toDots.Recipe, RecipeStep.Medium, toDots.Recipe.WithValue(RecipeStep.Medium, PresentationMedium.Display));
-            Assert.That(toDisplay.MovedSteps, Is.EqualTo(new[] { RecipeStep.Colorants, RecipeStep.Rasterizing, RecipeStep.Format }));
+            RecipeChange toDisplay = steps.Choose(toDots.Recipe, RecipeQuestion.Medium, toDots.Recipe.WithValue(RecipeQuestion.Medium, PresentationMedium.Display));
+            Assert.That(toDisplay.MovedQuestions, Is.EqualTo(new[] { RecipeQuestion.Colorants, RecipeQuestion.Rasterizing, RecipeQuestion.Format }));
             Assert.That(toDisplay.Recipe.Look, Is.EqualTo(MapPresentation.Display));
             Assert.That((toDisplay.Recipe.Destination, toDisplay.Recipe.Format), Is.EqualTo(("file", PrintFormat.Pdf)), "the first format of the files");
 
-            RecipeChange toCmyk = steps.Choose(toDisplay.Recipe, RecipeStep.Medium, toDisplay.Recipe.WithValue(RecipeStep.Medium, PresentationMedium.Paper));
-            Assert.That(toCmyk.MovedSteps, Is.Empty, "the paper goes with everything");
+            RecipeChange toCmyk = steps.Choose(toDisplay.Recipe, RecipeQuestion.Medium, toDisplay.Recipe.WithValue(RecipeQuestion.Medium, PresentationMedium.Paper));
+            Assert.That(toCmyk.MovedQuestions, Is.Empty, "the paper goes with everything");
 
-            RecipeChange toData = steps.Choose(decided, RecipeStep.Content, decided.WithValue(RecipeStep.Content, PrintContent.CourseData));
-            Assert.That((toData.Recipe.Format, toData.MovedSteps.Single()), Is.EqualTo((PrintFormat.MapFile, RecipeStep.Format)));
-            RecipeChange toPrinter = steps.Choose(decided, RecipeStep.Destination, decided.WithValue(RecipeStep.Destination, "printer"));
-            Assert.That((toPrinter.Recipe.Format, toPrinter.MovedSteps.Single()), Is.EqualTo((PrintFormat.Raster, RecipeStep.Format)));
+            RecipeChange toData = steps.Choose(decided, RecipeQuestion.Content, decided.WithValue(RecipeQuestion.Content, PrintContent.CourseData));
+            Assert.That((toData.Recipe.Format, toData.MovedQuestions.Single()), Is.EqualTo((PrintFormat.MapFile, RecipeQuestion.Format)));
+            RecipeChange toPrinter = steps.Choose(decided, RecipeQuestion.Destination, decided.WithValue(RecipeQuestion.Destination, "printer"));
+            Assert.That((toPrinter.Recipe.Format, toPrinter.MovedQuestions.Single()), Is.EqualTo((PrintFormat.Raster, RecipeQuestion.Format)));
         }
 
-        /// <summary>A choice that the steps before it do not allow is not made.</summary>
+        /// <summary>A choice that the answers before it do not allow is not made.</summary>
         [Test]
         public void ImpossibleChoiceIsNotMade()
         {
-            Recipe recipe = decided.WithValue(RecipeStep.Rasterizing, PresentationRasterizer.NotPurplePen).WithValue(RecipeStep.Format, PrintFormat.SeparatedTiff);
-            Assert.That(steps.Choose(recipe, RecipeStep.Destination, recipe.WithValue(RecipeStep.Destination, "printer")).Recipe, Is.EqualTo(recipe));
-            Assert.That(steps.Choose(recipe, RecipeStep.Format, recipe.WithValue(RecipeStep.Format, PrintFormat.Pdf)).Recipe, Is.EqualTo(recipe));
+            Recipe recipe = decided.WithValue(RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen).WithValue(RecipeQuestion.Format, PrintFormat.SeparatedTiff);
+            Assert.That(steps.Choose(recipe, RecipeQuestion.Destination, recipe.WithValue(RecipeQuestion.Destination, "printer")).Recipe, Is.EqualTo(recipe));
+            Assert.That(steps.Choose(recipe, RecipeQuestion.Format, recipe.WithValue(RecipeQuestion.Format, PrintFormat.Pdf)).Recipe, Is.EqualTo(recipe));
         }
 
-        /// <summary>An answer to an asked step moves no decided step, also when the decided step is after it.</summary>
+        /// <summary>An answer to an asked question moves no decided one, also when the decided one is after it.</summary>
         [Test]
-        public void AnswerMovesNoDecidedStep()
+        public void AnswerMovesNoDecidedQuestion()
         {
-            Recipe recipe = decided.Ask(RecipeStep.Medium, true);
-            Assert.That(steps.Choose(recipe, RecipeStep.Medium, recipe.WithValue(RecipeStep.Medium, PresentationMedium.Display)).Recipe, Is.EqualTo(recipe), "the decided CMYK needs paper");
+            Recipe recipe = decided.Ask(RecipeQuestion.Medium, true);
+            Assert.That(steps.Choose(recipe, RecipeQuestion.Medium, recipe.WithValue(RecipeQuestion.Medium, PresentationMedium.Display)).Recipe, Is.EqualTo(recipe), "the decided CMYK needs paper");
 
-            recipe = recipe.Ask(RecipeStep.Colorants, true);
-            RecipeChange change = steps.Choose(recipe, RecipeStep.Medium, recipe.WithValue(RecipeStep.Medium, PresentationMedium.Display));
-            Assert.That(change.MovedSteps, Is.EqualTo(new[] { RecipeStep.Colorants }));
+            recipe = recipe.Ask(RecipeQuestion.Colorants, true);
+            RecipeChange change = steps.Choose(recipe, RecipeQuestion.Medium, recipe.WithValue(RecipeQuestion.Medium, PresentationMedium.Display));
+            Assert.That(change.MovedQuestions, Is.EqualTo(new[] { RecipeQuestion.Colorants }));
             Assert.That(change.Recipe.Look, Is.EqualTo(MapPresentation.Display));
         }
 
@@ -313,24 +395,37 @@ namespace PurplePenViewModels.Tests
         public void LookOfDataDoesNotLimitTheContent()
         {
             Recipe data = CreateRecipe(MapPresentation.ScreenedLaserPrinting, runner.FindRoutes(PrintContent.CourseData).Single(route => route.Format == PrintFormat.Gpx));
-            RecipeChange change = steps.Choose(data, RecipeStep.Content, data.WithValue(RecipeStep.Content, PrintContent.CourseMaps));
+            RecipeChange change = steps.Choose(data, RecipeQuestion.Content, data.WithValue(RecipeQuestion.Content, PrintContent.CourseMaps));
             Assert.That((change.Recipe.Content, change.Recipe.Format), Is.EqualTo((PrintContent.CourseMaps, PrintFormat.SeparatedTiff)));
-            Assert.That(change.MovedSteps, Is.EqualTo(new[] { RecipeStep.Format }));
+            Assert.That(change.MovedQuestions, Is.EqualTo(new[] { RecipeQuestion.Format }));
         }
 
-        /// <summary>A recipe whose destination or format there is not here has the first possible one, and asks it.</summary>
+        /// <summary>A recipe whose destination or format there is not here has the first possible one, and asks its step.</summary>
         [Test]
         public void MissingDestinationIsAsked()
         {
-            Recipe adapted = steps.Adapt(decided.WithValue(RecipeStep.Destination, "queue:maps"));
+            Recipe adapted = steps.Adapt(decided.WithValue(RecipeQuestion.Destination, "queue:maps"));
             Assert.That((adapted.Destination, adapted.Format), Is.EqualTo(("printer", PrintFormat.Raster)));
-            Assert.That(adapted.AskedSteps, Is.EqualTo(new[] { RecipeStep.Destination, RecipeStep.Format }));
-            Assert.That(steps.GetState(adapted, RecipeStep.Destination), Is.EqualTo(RecipeStepState.Asked));
+            Assert.That(adapted.AskedQuestions, Is.EqualTo(new[] { RecipeStep.Destination, RecipeStep.Format }.SelectMany(RecipeSteps.QuestionsOf)));
+            Assert.That(steps.GetState(adapted, RecipeStep.Destination), Is.EqualTo(RecipeQuestionState.Asked));
 
-            adapted = steps.Adapt(decided.WithValue(RecipeStep.Format, PrintFormat.Gpx));
+            adapted = steps.Adapt(decided.WithValue(RecipeQuestion.Format, PrintFormat.Gpx));
             Assert.That((adapted.Destination, adapted.Format), Is.EqualTo(("file", PrintFormat.Pdf)));
-            Assert.That(adapted.AskedSteps, Is.EqualTo(new[] { RecipeStep.Format }));
+            Assert.That(adapted.AskedQuestions, Is.EqualTo(RecipeSteps.QuestionsOf(RecipeStep.Format)));
             Assert.That(steps.Adapt(decided), Is.EqualTo(decided));
+        }
+
+        /// <summary>The pages of a map that is a PDF file have the size of the map, so what becomes of a large print area has one answer, which the application does not ask.</summary>
+        [Test]
+        public async Task PagesOfAPdfMapAreNotDivided()
+        {
+            using OpenEvent withPdfMap = await OpenEvent.OpenAsync(new StandInPrinting(printUsingPdf: true));
+            PrintAndExportRunner runnerOfPdfMap = withPdfMap.CreateRunner();
+            RecipeSteps stepsOfPdfMap = new RecipeSteps(runnerOfPdfMap);
+            Recipe asking = steps.Ask(decided, RecipeQuestion.LargePrintArea, true);
+            Assert.That((runnerOfPdfMap.CanDividePrintAreas, stepsOfPdfMap.GetState(asking, RecipeQuestion.LargePrintArea)), Is.EqualTo((true, RecipeQuestionState.Asked)));
+            withPdfMap.Controller.ChangeMapFile(MapType.PDF, Path.Combine(OpenEvent.FindSources(), "TestFiles", "controller", "marymoor.pdf"), 10000, 0);
+            Assert.That((runnerOfPdfMap.CanDividePrintAreas, stepsOfPdfMap.GetState(asking, RecipeQuestion.LargePrintArea), stepsOfPdfMap.GetState(asking, RecipeQuestion.WidePage)), Is.EqualTo((false, RecipeQuestionState.Follows, RecipeQuestionState.Asked)));
         }
 
         /// <summary>Without the printing of the platform, there is no printer among the destinations.</summary>
@@ -340,10 +435,10 @@ namespace PurplePenViewModels.Tests
             openEvent.Printing = null;
             try {
                 RecipeSteps withoutPrinter = new RecipeSteps(openEvent.CreateRunner());
-                Recipe asking = decided.Ask(RecipeStep.Destination, true);
-                Assert.That(withoutPrinter.FindValues(asking, RecipeStep.Destination).Select(value => value.Value), Is.EqualTo(new[] { "file" }));
-                Assert.That(withoutPrinter.GetState(asking, RecipeStep.Destination), Is.EqualTo(RecipeStepState.Follows), "a file is the only destination");
-                Assert.That(withoutPrinter.GetState(asking with { Look = MapPresentation.ScreenedLaserPrinting, Format = PrintFormat.SeparatedTiff }, RecipeStep.Destination), Is.EqualTo(RecipeStepState.Asked), "the TIFF has a device");
+                Recipe asking = steps.Ask(decided, RecipeQuestion.Destination, true), screened = asking with { Look = MapPresentation.ScreenedLaserPrinting, Format = PrintFormat.SeparatedTiff };
+                Assert.That(withoutPrinter.FindValues(asking, RecipeQuestion.Destination).Select(value => value.Value), Is.EqualTo(new[] { "file" }));
+                Assert.That(withoutPrinter.GetState(asking, RecipeStep.Destination), Is.EqualTo(RecipeQuestionState.Follows), "a file is the only destination");
+                Assert.That((withoutPrinter.GetState(screened, RecipeQuestion.Destination), withoutPrinter.GetState(screened, RecipeQuestion.TargetDevice)), Is.EqualTo((RecipeQuestionState.Follows, RecipeQuestionState.Asked)), "the TIFF has a device");
             }
             finally {
                 openEvent.Printing = new StandInPrinting(printUsingPdf: true);
@@ -362,20 +457,20 @@ namespace PurplePenViewModels.Tests
                    select new MapPresentation { Medium = medium, MapColors = mapColors, Colorants = colorants, Rasterizer = rasterizer };
         }
 
-        // Creates a recipe that has decided all its steps.
+        // Creates a recipe that has decided all its questions.
         private static Recipe CreateRecipe(MapPresentation look, PrintRoute route)
         {
             return new Recipe { Name = "Evening", Look = look, Content = route.Template.Content, Destination = route.Destination.Id, Format = route.Format };
         }
 
-        // Describes the choices of a recipe and which steps it asks.
+        // Describes the choices of a recipe that limit each other, and which of them it asks.
         private static string Describe(Recipe recipe)
         {
-            return string.Join(" ", RecipeSteps.All.Select(step => recipe.GetValue(step) + (recipe.Asks(step) ? "?" : "")).Where(text => text.Length > 0));
+            return string.Join(" ", limitingQuestions.Select(question => recipe.GetValue(question) + (recipe.Asks(question) ? "?" : "")));
         }
 
         // The steps of a recipe that have a state.
-        private IEnumerable<RecipeStep> FindSteps(Recipe recipe, RecipeStepState state)
+        private IEnumerable<RecipeStep> FindSteps(Recipe recipe, RecipeQuestionState state)
         {
             return RecipeSteps.All.Where(step => steps.GetState(recipe, step) == state);
         }

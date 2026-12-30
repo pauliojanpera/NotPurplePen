@@ -10,9 +10,10 @@ namespace PurplePen.ViewModels
 {
     public partial class MainWindowViewModel
     {
-        // The steps that the recipe of a command of the menu asks: those that do not show in the map view, except for the destination, which the
-        // command tells. The step of the format has its settings.
-        private static readonly RecipeStep[] askedStepsOfCommands = { RecipeStep.Content, RecipeStep.Page, RecipeStep.Format, RecipeStep.JobAndFiles };
+        // The questions that the recipe of a command of the menu asks: those of the steps that do not show in the map view, except for the main
+        // questions Content and Format, which the command tells. It tells the destination too.
+        private static readonly RecipeQuestion[] askedQuestionsOfCommands = new[] { RecipeStep.Content, RecipeStep.Page, RecipeStep.Format, RecipeStep.JobAndFiles }
+            .SelectMany(RecipeSteps.QuestionsOf).Except(new[] { RecipeQuestion.Content, RecipeQuestion.Format }).ToArray();
 
         // The last choices of the prints and the exports for the open event.
         private PrintAndExportEventChoices? printAndExportEventChoices;
@@ -54,7 +55,7 @@ namespace PurplePen.ViewModels
             return new Recipe {
                 Content = start.Content, HasAllControls = route.Template.CourseChoices.HasFlag(CourseChoices.AllControlsAtFirst), Look = RecipeSelection.Look,
                 Destination = route.Destination.Id, Format = route.Format, RouteSettings = new RouteSettings { TargetDevice = RecipeSelection.ShownRecipe?.RouteSettings.TargetDevice ?? DeviceProfiles.DefaultId },
-                AskedSteps = askedStepsOfCommands,
+                AskedQuestions = (ofStart.Length > 1) ? askedQuestionsOfCommands.Append(RecipeQuestion.Format).ToArray() : askedQuestionsOfCommands,
             };
         }
     }

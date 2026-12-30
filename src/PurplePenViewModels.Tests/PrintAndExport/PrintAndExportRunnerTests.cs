@@ -535,7 +535,7 @@ namespace PurplePenViewModels.Tests
         private string[] DescribeFindings(PrintAndExportRequest request)
         {
             IReadOnlyList<PrintAndExportFinding> findings = runner.Check(request);
-            Assert.That(findings.Where(finding => finding.IsObstacle).Select(finding => finding.Step), Has.None.Null, "the user corrects an obstacle in its step");
+            Assert.That(findings.Where(finding => finding.IsObstacle).Select(finding => finding.Question), Has.None.Null, "the user corrects an obstacle in the question that it is in");
             return findings.Select(finding => (finding.IsObstacle ? "obstacle: " : "note: ") + finding.Message).ToArray();
         }
 

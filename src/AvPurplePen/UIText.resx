@@ -4472,16 +4472,166 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="RecipeStep_JobAndFiles" xml:space="preserve">
     <value>Job and Files</value>
   </data>
-  <data name="RecipeStepState_Decided" xml:space="preserve">
+  <data name="RecipeMainQuestion_Content" xml:space="preserve">
+    <value>What is exported or printed?</value>
+  </data>
+  <data name="RecipeMainQuestion_Medium" xml:space="preserve">
+    <value>Where is the result viewed?</value>
+  </data>
+  <data name="RecipeMainQuestion_MapColors" xml:space="preserve">
+    <value>Where do the colors of the map come from?</value>
+  </data>
+  <data name="RecipeMainQuestion_Colorants" xml:space="preserve">
+    <value>Which colorants make the colors?</value>
+  </data>
+  <data name="RecipeMainQuestion_Rasterizing" xml:space="preserve">
+    <value>What makes the screen dots of the tones?</value>
+  </data>
+  <data name="RecipeMainQuestion_DepthReduction" xml:space="preserve">
+    <value>By which methods does NotPurplePen make the screen dots?</value>
+  </data>
+  <data name="RecipeMainQuestion_Paper" xml:space="preserve">
+    <value>On which paper are the sheets printed?</value>
+  </data>
+  <data name="RecipeMainQuestion_LargePrintArea" xml:space="preserve">
+    <value>How does the map go onto the paper?</value>
+  </data>
+  <data name="RecipeMainQuestion_WidePage" xml:space="preserve">
+    <value>Which way up is the image?</value>
+  </data>
+  <data name="RecipeMainQuestion_Destination" xml:space="preserve">
+    <value>Where does the output go?</value>
+  </data>
+  <data name="RecipeMainQuestion_Format" xml:space="preserve">
+    <value>Which format does the output have?</value>
+  </data>
+  <data name="RecipeMainQuestion_Copies" xml:space="preserve">
+    <value>How many copies are printed?</value>
+  </data>
+  <data name="RecipeMainQuestion_FileDivision" xml:space="preserve">
+    <value>How many files are made?</value>
+  </data>
+  <data name="RecipeMainQuestion_FileNames" xml:space="preserve">
+    <value>What are the names of the files?</value>
+  </data>
+  <data name="RecipeMainQuestion_FileName" xml:space="preserve">
+    <value>What is the name of the file?</value>
+  </data>
+  <data name="RecipeQuestion_Content" xml:space="preserve">
+    <value>content</value>
+  </data>
+  <data name="RecipeQuestion_Courses" xml:space="preserve">
+    <value>courses</value>
+  </data>
+  <data name="RecipeQuestion_PartsOfMap" xml:space="preserve">
+    <value>parts of the map</value>
+  </data>
+  <data name="RecipeQuestion_DescriptionCopies" xml:space="preserve">
+    <value>copies</value>
+  </data>
+  <data name="RecipeQuestion_DescriptionAppearance" xml:space="preserve">
+    <value>appearance</value>
+  </data>
+  <data name="RecipeQuestion_PunchCardCopies" xml:space="preserve">
+    <value>copies</value>
+  </data>
+  <data name="RecipeQuestion_PunchCardAppearance" xml:space="preserve">
+    <value>appearance</value>
+  </data>
+  <data name="RecipeQuestion_Medium" xml:space="preserve">
+    <value>medium</value>
+  </data>
+  <data name="RecipeQuestion_MapColors" xml:space="preserve">
+    <value>map colors</value>
+  </data>
+  <data name="RecipeQuestion_Shades" xml:space="preserve">
+    <value>shades</value>
+  </data>
+  <data name="RecipeQuestion_Colorants" xml:space="preserve">
+    <value>colorants</value>
+  </data>
+  <data name="RecipeQuestion_Rasterizing" xml:space="preserve">
+    <value>rasterizing</value>
+  </data>
+  <data name="RecipeQuestion_DepthReduction" xml:space="preserve">
+    <value>methods</value>
+  </data>
+  <data name="RecipeQuestion_Paper" xml:space="preserve">
+    <value>paper</value>
+  </data>
+  <data name="RecipeQuestion_LargePrintArea" xml:space="preserve">
+    <value>cropping</value>
+  </data>
+  <data name="RecipeQuestion_WidePage" xml:space="preserve">
+    <value>turning</value>
+  </data>
+  <data name="RecipeQuestion_Destination" xml:space="preserve">
+    <value>destination</value>
+  </data>
+  <data name="RecipeQuestion_TargetDevice" xml:space="preserve">
+    <value>device</value>
+  </data>
+  <data name="RecipeQuestion_Format" xml:space="preserve">
+    <value>format</value>
+  </data>
+  <data name="RecipeQuestion_ImageResolution" xml:space="preserve">
+    <value>resolution</value>
+  </data>
+  <data name="RecipeQuestion_ImageQuality" xml:space="preserve">
+    <value>quality</value>
+  </data>
+  <data name="RecipeQuestion_WorldFile" xml:space="preserve">
+    <value>world file</value>
+  </data>
+  <data name="RecipeQuestion_SvgBitmaps" xml:space="preserve">
+    <value>bitmaps</value>
+  </data>
+  <data name="RecipeQuestion_SvgCompression" xml:space="preserve">
+    <value>compression</value>
+  </data>
+  <data name="RecipeQuestion_SvgPatterns" xml:space="preserve">
+    <value>patterns</value>
+  </data>
+  <data name="RecipeQuestion_SvgUnionForm" xml:space="preserve">
+    <value>union form</value>
+  </data>
+  <data name="RecipeQuestion_MapContent" xml:space="preserve">
+    <value>map content</value>
+  </data>
+  <data name="RecipeQuestion_MapFileVersion" xml:space="preserve">
+    <value>version</value>
+  </data>
+  <data name="RecipeQuestion_XmlVersion" xml:space="preserve">
+    <value>version</value>
+  </data>
+  <data name="RecipeQuestion_WaypointPrefix" xml:space="preserve">
+    <value>name prefix</value>
+  </data>
+  <data name="RecipeQuestion_Copies" xml:space="preserve">
+    <value>copies</value>
+  </data>
+  <data name="RecipeQuestion_Pauses" xml:space="preserve">
+    <value>pauses</value>
+  </data>
+  <data name="RecipeQuestion_FileDivision" xml:space="preserve">
+    <value>number of files</value>
+  </data>
+  <data name="RecipeQuestion_FileNames" xml:space="preserve">
+    <value>names</value>
+  </data>
+  <data name="RecipeQuestion_Folder" xml:space="preserve">
+    <value>folder</value>
+  </data>
+  <data name="RecipeQuestionState_Decided" xml:space="preserve">
     <value>decided</value>
   </data>
-  <data name="RecipeStepState_Asked" xml:space="preserve">
+  <data name="RecipeQuestionState_Asked" xml:space="preserve">
     <value>asked</value>
   </data>
-  <data name="RecipeStepState_Follows" xml:space="preserve">
+  <data name="RecipeQuestionState_Follows" xml:space="preserve">
     <value>follows from the other choices</value>
   </data>
-  <data name="RecipeStepState_NotConcerned" xml:space="preserve">
+  <data name="RecipeQuestionState_NotConcerned" xml:space="preserve">
     <value>does not apply</value>
   </data>
   <data name="Recipe_Paper" xml:space="preserve">
@@ -4565,6 +4715,9 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="Recipe_onTheMapLabel" xml:space="preserve">
     <value>On the map</value>
   </data>
+  <data name="Recipe_fileNamesLabel" xml:space="preserve">
+    <value>Names</value>
+  </data>
   <data name="Recipe_baseMap" xml:space="preserve">
     <value>Base map</value>
   </data>
@@ -4586,17 +4739,35 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="Recipe_notPurplePenRasterizes" xml:space="preserve">
     <value>rasterized by NotPurplePen</value>
   </data>
-  <data name="Recipe_askEachTime" xml:space="preserve">
-    <value>Ask This Every Time</value>
-  </data>
-  <data name="Recipe_coursesAreAsked" xml:space="preserve">
-    <value>The courses belong to the event and not to the recipe.</value>
-  </data>
   <data name="Recipe_askConfirmation" xml:space="preserve">
     <value>Always Ask for Confirmation</value>
   </data>
+  <data name="Recipe_flag" xml:space="preserve">
+    <value>{0}: asked every time</value>
+  </data>
+  <data name="Recipe_flag_Decided" xml:space="preserve">
+    <value>Decided. Press to ask this every time.</value>
+  </data>
+  <data name="Recipe_flag_Asked" xml:space="preserve">
+    <value>Asked every time. Press to keep the answer in the recipe.</value>
+  </data>
+  <data name="Recipe_flag_Follows" xml:space="preserve">
+    <value>Follows from the other choices, so this is not asked. Press to decide this in the recipe.</value>
+  </data>
+  <data name="Recipe_flag_Courses" xml:space="preserve">
+    <value>Single courses belong to the event and not to the recipe, so they are always asked.</value>
+  </data>
+  <data name="Recipe_flag_FileNames" xml:space="preserve">
+    <value>A name that you write belongs to the event and not to the recipe, so it is always asked.</value>
+  </data>
   <data name="Recipe_isAskedEachTime" xml:space="preserve">
     <value>Asked every time</value>
+  </data>
+  <data name="Recipe_questionsAreAsked" xml:space="preserve">
+    <value>Asked: {0}</value>
+  </data>
+  <data name="Recipe_list" xml:space="preserve">
+    <value>{0}, {1}</value>
   </data>
   <data name="Recipe_doesNotApply" xml:space="preserve">
     <value>Does not apply</value>
@@ -4604,7 +4775,7 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="Recipe_stepIsNotConcerned" xml:space="preserve">
     <value>This does not apply to the selected content or destination.</value>
   </data>
-  <data name="Recipe_stepFollows" xml:space="preserve">
+  <data name="Recipe_questionFollows" xml:space="preserve">
     <value>The other choices leave one alternative, so this is not asked.</value>
   </data>
   <data name="Recipe_whenTheDeviceRasterizes" xml:space="preserve">

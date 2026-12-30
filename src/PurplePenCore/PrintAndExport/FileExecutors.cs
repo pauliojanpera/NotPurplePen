@@ -179,7 +179,7 @@ namespace PurplePen
 
             DeviceProfile targetDevice = TargetDevice;
             if (targetDevice == null)
-                return new[] { new PrintAndExportFinding(MissingTargetDevice, isObstacle: true) { Step = RecipeStep.Destination } };
+                return new[] { new PrintAndExportFinding(MissingTargetDevice, isObstacle: true) { Question = RecipeQuestion.TargetDevice } };
 
             CoursePageChoices pageChoices = PageChoices;
             IEnumerable<string> tooLarge = from designator in EnumeratePrintAreas()

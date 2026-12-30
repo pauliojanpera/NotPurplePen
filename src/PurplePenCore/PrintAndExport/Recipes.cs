@@ -10,8 +10,9 @@ namespace PurplePen
     // preset recipes that the user has changed. Each is read by itself, and one that cannot be read stays in the settings as it is.
     public sealed class Recipes
     {
-        // The steps that the preset recipes ask at the run: all but those of the look.
-        private static readonly RecipeStep[] askedStepsOfPresets = { RecipeStep.Content, RecipeStep.Page, RecipeStep.Destination, RecipeStep.Format, RecipeStep.JobAndFiles };
+        // The questions that the preset recipes ask at the run: all but those of the steps of the look.
+        private static readonly RecipeQuestion[] askedQuestionsOfPresets =
+            new[] { RecipeStep.Content, RecipeStep.Page, RecipeStep.Destination, RecipeStep.Format, RecipeStep.JobAndFiles }.SelectMany(RecipeSteps.QuestionsOf).ToArray();
 
         // The preset recipes as the application has them.
         private static readonly Recipe[] presets = {
@@ -118,7 +119,7 @@ namespace PurplePen
         // format: the format of the files that it suggests.
         private static Recipe CreatePreset(string id, MapPresentation look, PrintFormat format)
         {
-            return new Recipe { Id = id, Look = look, Destination = PrintDestination.File.Id, Format = format, AskedSteps = askedStepsOfPresets };
+            return new Recipe { Id = id, Look = look, Destination = PrintDestination.File.Id, Format = format, AskedQuestions = askedQuestionsOfPresets };
         }
     }
 }

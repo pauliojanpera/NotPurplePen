@@ -1,8 +1,9 @@
 // RecipeSelectionTests.cs
 //
-// Tests of the selected recipe: its changes, its answers and its request.
+// Tests of the selected recipe: its changes, its answers, its flags and its request.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using NUnit.Framework;
@@ -20,6 +21,7 @@ namespace PurplePenViewModels.Tests
         private PrintAndExportRunner runner = null!;
         private Recipes recipes = null!;
         private RecipeSelection selection = null!;
+        private IEnumerable<RecipeQuestion> questionsOfEvent = null!;     // The questions whose answers belong to the event.
         private int changeCount;
 
         /// <summary>Opens the event.</summary>
@@ -42,8 +44,9 @@ namespace PurplePenViewModels.Tests
         public void Initialize()
         {
             recipes = Recipes.ReadFrom(new UserSettings());
-            recipes.Save(PlatePrinting with { Id = null, Name = "Evening", AskedSteps = new[] { RecipeStep.MapColors, RecipeStep.Page } });
-            selection = new RecipeSelection(recipes, runner);
+            recipes.Save(PlatePrinting with { Id = null, Name = "Evening", AskedQuestions = QuestionsOf(RecipeStep.MapColors, RecipeStep.Page) });
+            questionsOfEvent = Array.Empty<RecipeQuestion>();
+            selection = new RecipeSelection(recipes, runner, recipe => questionsOfEvent);
             changeCount = 0;
             selection.Changed += () => ++changeCount;
         }
@@ -75,7 +78,7 @@ namespace PurplePenViewModels.Tests
         public void RequestHasTheChanges()
         {
             selection.Select(Evening);
-            selection.Choose(RecipeStep.Colorants, selection.Recipe.WithValue(RecipeStep.Colorants, PresentationColorants.Cmyk));
+            Choose(RecipeQuestion.Colorants, PresentationColorants.Cmyk);
             CourseSelection courses = SelectCourse();
             PrintAndExportRequest request = selection.CreateRequest(courses);
 
@@ -91,7 +94,7 @@ namespace PurplePenViewModels.Tests
             Recipe saved = Evening;
             selection.Select(saved);
             Assert.That(selection.IsChanged, Is.False);
-            Choose(RecipeStep.Colorants, PresentationColorants.Cmyk);
+            Choose(RecipeQuestion.Colorants, PresentationColorants.Cmyk);
             Recipe changed = selection.Recipe;
             Assert.That(selection.IsChanged, Is.True);
 
@@ -110,9 +113,9 @@ namespace PurplePenViewModels.Tests
         public void RevertGivesTheSavedRecipeBack()
         {
             selection.Select(Evening);
-            Choose(RecipeStep.Rasterizing, PresentationRasterizer.Device);
-            Choose(RecipeStep.Colorants, PresentationColorants.Cmyk);
-            selection.Ask(RecipeStep.Page, false);
+            Choose(RecipeQuestion.Rasterizing, PresentationRasterizer.Device);
+            Choose(RecipeQuestion.Colorants, PresentationColorants.Cmyk);
+            selection.Ask(RecipeQuestion.LargePrintArea, false);
             selection.AskConfirmation(true);
             selection.Revert();
 
@@ -120,30 +123,29 @@ namespace PurplePenViewModels.Tests
             Assert.That(selection.IsChanged || selection.HasChanges(Evening), Is.False);
         }
 
-        /// <summary>Each decided value, each question and the confirmation is a change, and the same value again is none.</summary>
+        /// <summary>Each decided value, each flag and the confirmation is a change, and the same value again is none.</summary>
         [Test]
         public void SameValueAgainIsNoChange()
         {
             selection.Select(Evening);
-            Assert.That(ChangesAndBack(() => Choose(RecipeStep.Medium, PresentationMedium.Display), () => Choose(RecipeStep.Medium, PresentationMedium.Paper), () => Choose(RecipeStep.Colorants, PresentationColorants.SpotColors)));
-            Assert.That(ChangesAndBack(() => ChooseSettings(settings => settings.FileNamePrefix = "p"), () => ChooseSettings(settings => settings.FileNamePrefix = "")), "the default, which the saved recipe lacks");
-            Assert.That(ChangesAndBack(() => selection.Choose(RecipeStep.Content, selection.Recipe with { HasAllControls = true }), () => selection.Choose(RecipeStep.Content, selection.Recipe with { HasAllControls = false })));
-            Assert.That(ChangesAndBack(() => selection.Ask(RecipeStep.Destination, true), () => selection.Ask(RecipeStep.Destination, false)));
+            Assert.That(ChangesAndBack(() => Choose(RecipeQuestion.Medium, PresentationMedium.Display), () => Choose(RecipeQuestion.Medium, PresentationMedium.Paper), () => Choose(RecipeQuestion.Colorants, PresentationColorants.SpotColors)));
+            Assert.That(ChangesAndBack(() => ChooseSettings(RecipeQuestion.FileNames, settings => settings.FileNamePrefix = "p"), () => ChooseSettings(RecipeQuestion.FileNames, settings => settings.FileNamePrefix = "")), "the default, which the saved recipe lacks");
+            Assert.That(ChangesAndBack(() => selection.Choose(RecipeQuestion.Courses, selection.Recipe with { HasAllControls = true }), () => selection.Choose(RecipeQuestion.Courses, selection.Recipe with { HasAllControls = false })));
+            foreach (RecipeQuestion question in RecipeSteps.AllQuestions.Except(Evening.AskedQuestions))
+                Assert.That(ChangesAndBack(() => selection.Ask(question, true), () => selection.Ask(question, false)), question.ToString());
             Assert.That(ChangesAndBack(() => selection.AskConfirmation(true), () => selection.AskConfirmation(false)));
 
-            Choose(RecipeStep.Colorants, PresentationColorants.SpotColors);
+            Choose(RecipeQuestion.Colorants, PresentationColorants.SpotColors);
             Assert.That(selection.IsChanged, Is.False);
         }
 
-        /// <summary>An answer to an asked step is no change. The recipe keeps it for the next run.</summary>
+        /// <summary>An answer to an asked question is no change. The recipe keeps it for the next run.</summary>
         [Test]
         public void AnswerIsNoChange()
         {
             selection.Select(Evening);
-            selection.Choose(RecipeStep.MapColors, selection.Recipe with { Look = selection.Recipe.Look with { ShadeTableId = "iof-2024" } });
-            RouteSettings settings = selection.Recipe.RouteSettings;
-            settings.TurnsWidePage = true;
-            selection.Choose(RecipeStep.Page, selection.Recipe with { RouteSettings = settings });
+            selection.Choose(RecipeQuestion.Shades, selection.Recipe with { Look = selection.Recipe.Look with { ShadeTableId = "iof-2024" } });
+            ChooseSettings(RecipeQuestion.WidePage, settings => settings.TurnsWidePage = true);
 
             Assert.That(selection.IsChanged, Is.False);
             Assert.That((Evening.Look.ShadeTableId, Evening.RouteSettings.TurnsWidePage), Is.EqualTo(("iof-2024", (bool?)true)));
@@ -156,28 +158,33 @@ namespace PurplePenViewModels.Tests
         {
             Recipe saved = PlatePrinting;
             selection.Select(saved);
-            Choose(RecipeStep.Colorants, PresentationColorants.Cmyk);
-            Assert.That(Choose(RecipeStep.Rasterizing, PresentationRasterizer.NotPurplePen), Is.EqualTo(new[] { RecipeStep.Format }));
+            Choose(RecipeQuestion.Colorants, PresentationColorants.Cmyk);
+            Assert.That(Choose(RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen), Is.EqualTo(new[] { RecipeQuestion.Format }));
             Assert.That(PlatePrinting, Is.EqualTo(saved));
             selection.Revert();
             Assert.That(selection.Recipe, Is.EqualTo(saved));
         }
 
-        /// <summary>A new recipe asks all its steps. A choice of the user decides its step, and the recipe stays while another one is selected.</summary>
+        /// <summary>
+        /// A new recipe asks all its questions. A choice of the user decides its question, with the ones that refine it, and the recipe stays while
+        /// another one is selected.
+        /// </summary>
         [Test]
-        public void ChoiceDecidesAStepOfANewRecipe()
+        public void ChoiceDecidesAQuestionOfANewRecipe()
         {
             Assert.That(selection.NewRecipe, Is.Null);
             Recipe processTones = recipes.Find("application:process-tones");
             selection.SelectNew(processTones, new PrintAndExportMemory());
-            Assert.That(selection.Recipe.AskedSteps, Is.EqualTo(RecipeSteps.All));
+            Assert.That(selection.Recipe.AskedQuestions, Is.EqualTo(RecipeSteps.AllQuestions));
             Assert.That((selection.Recipe.Id, selection.Recipe.Name, selection.SavedRecipe), Is.EqualTo(((string?)null, (string?)null, (Recipe?)null)));
             Assert.That(selection.IsChanged, Is.True);
 
-            Choose(RecipeStep.MapColors, PresentationMapColors.NumbersOfMap);
-            Assert.That(selection.Recipe.Asks(RecipeStep.MapColors), Is.False, "the choice of the suggested value");
-            Assert.That(Choose(RecipeStep.Rasterizing, PresentationRasterizer.NotPurplePen), Is.EqualTo(new[] { RecipeStep.Format }));
-            Assert.That(selection.Recipe.AskedSteps, Is.EqualTo(RecipeSteps.All.Except(new[] { RecipeStep.MapColors, RecipeStep.Rasterizing })));
+            Choose(RecipeQuestion.MapColors, PresentationMapColors.NumbersOfMap);
+            Assert.That(selection.Recipe.Asks(RecipeQuestion.MapColors), Is.False, "the choice of the suggested value");
+            Assert.That(Choose(RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen), Is.EqualTo(new[] { RecipeQuestion.Format }));
+            Assert.That(selection.Recipe.AskedQuestions, Is.EqualTo(RecipeSteps.AllQuestions.Except(QuestionsOf(RecipeStep.MapColors, RecipeStep.Rasterizing))));
+            ChooseSettings(RecipeQuestion.Folder, settings => settings.Subfolder = "maps");
+            Assert.That(QuestionsOf(RecipeStep.JobAndFiles).Where(selection.Recipe.Asks), Is.EqualTo(QuestionsOf(RecipeStep.JobAndFiles).Except(new[] { RecipeQuestion.Folder })), "a question that refines another decides itself alone");
 
             Recipe unsaved = selection.Recipe;
             selection.Select(null);
@@ -189,6 +196,57 @@ namespace PurplePenViewModels.Tests
             Assert.That(selection.NewRecipe, Is.Not.EqualTo(unsaved), "another new recipe takes its place");
         }
 
+        /// <summary>
+        /// The user has the last word on the flags of a new recipe: a choice does not decide a question whose flag the user has pressed, and neither does
+        /// an answer before a run.
+        /// </summary>
+        [Test]
+        public void FlagOfTheUserStaysInANewRecipe()
+        {
+            selection.SelectNew(recipes.Find("application:process-tones"), new PrintAndExportMemory());
+            Assert.That((selection.IsUntouched(RecipeQuestion.Medium), selection.IsUntouched(RecipeQuestion.Shades)), Is.EqualTo((true, true)));
+            selection.Ask(RecipeQuestion.Medium, false);
+            selection.Ask(RecipeQuestion.Medium, true);
+            Choose(RecipeQuestion.Medium, PresentationMedium.Display);
+            Assert.That((selection.Recipe.Asks(RecipeQuestion.Medium), selection.IsUntouched(RecipeQuestion.Medium)), Is.EqualTo((true, false)));
+
+            selection.Choose(RecipeQuestion.MapColors, selection.Recipe.WithValue(RecipeQuestion.MapColors, PresentationMapColors.IofColors), isAnswer: true);
+            Assert.That((selection.Recipe.Asks(RecipeQuestion.MapColors), selection.IsUntouched(RecipeQuestion.MapColors), selection.IsUntouched(RecipeQuestion.Shades)), Is.EqualTo((true, false, true)));
+            selection.Ask(RecipeQuestion.MapColors, false);
+            Assert.That((selection.Recipe.Asks(RecipeQuestion.Shades), selection.IsUntouched(RecipeQuestion.Shades)), Is.EqualTo((false, false)), "the shades have followed the map colors");
+        }
+
+        /// <summary>
+        /// A question whose answer belongs to the event is asked, also when the recipe has decided it, and that is a change. The flag of the recipe is there
+        /// again when the event has no answer any more. A saved recipe asks the question.
+        /// </summary>
+        [Test]
+        public void QuestionOfTheEventIsAsked()
+        {
+            selection.Select(Evening);
+            GiveAnswerOfTheEvent();
+            Assert.That((selection.Recipe.Asks(RecipeQuestion.Courses), selection.IsChanged, Evening.Asks(RecipeQuestion.Courses)), Is.EqualTo((true, true, false)));
+            selection.Ask(RecipeQuestion.Courses, false);
+            Assert.That(selection.Recipe.Asks(RecipeQuestion.Courses), Is.True, "a recipe cannot decide it");
+
+            questionsOfEvent = Array.Empty<RecipeQuestion>();
+            selection.FollowEvent();
+            Assert.That((selection.Recipe, selection.IsChanged, selection.HasChanges(Evening)), Is.EqualTo((Evening, false, false)));
+
+            GiveAnswerOfTheEvent();
+            selection.Save("Evening");
+            Assert.That((Evening.Asks(RecipeQuestion.Courses), Evening.AskedQuestions.Count, selection.IsChanged), Is.EqualTo((true, QuestionsOf(RecipeStep.MapColors, RecipeStep.Page).Length + 1, false)));
+            questionsOfEvent = Array.Empty<RecipeQuestion>();
+            selection.FollowEvent();
+            Assert.That((selection.Recipe.Asks(RecipeQuestion.Courses), selection.IsChanged), Is.EqualTo((true, false)));
+
+            void GiveAnswerOfTheEvent()
+            {
+                questionsOfEvent = new[] { RecipeQuestion.Courses };
+                selection.Choose(RecipeQuestion.Courses, selection.Recipe, isAnswer: true);
+            }
+        }
+
         /// <summary>A recipe whose destination there is not here asks it, and that is no change. The saved recipe keeps its destination, also when the user answers.</summary>
         [Test]
         public void MissingDestinationIsNoChange()
@@ -197,10 +255,10 @@ namespace PurplePenViewModels.Tests
             recipes.Save(saved);
             selection.Select(saved);
             Assert.That(selection.Recipe.Destination, Is.EqualTo("printer"));
-            Assert.That(selection.Recipe.Asks(RecipeStep.Destination), Is.True);
+            Assert.That(selection.Recipe.Asks(RecipeQuestion.Destination), Is.True);
             Assert.That(selection.IsChanged, Is.False);
 
-            Choose(RecipeStep.Destination, "file");
+            Choose(RecipeQuestion.Destination, "file");
             Assert.That(selection.Recipe.Destination, Is.EqualTo("file"));
             Assert.That(selection.IsChanged, Is.False);
             Assert.That(recipes.Find(saved.Key).Destination, Is.EqualTo("queue:maps"));
@@ -213,17 +271,23 @@ namespace PurplePenViewModels.Tests
             return CourseSelection.Of(openEvent.Controller.GetEventDB(), new[] { openEvent.FindCourse("Course 1") });
         }
 
-        // Chooses a value of a step of the selected recipe, and returns the steps that moved.
-        private RecipeStep[] Choose(RecipeStep step, object value)
+        private static RecipeQuestion[] QuestionsOf(params RecipeStep[] steps)
         {
-            return selection.Choose(step, selection.Recipe.WithValue(step, value)).ToArray();
+            return steps.SelectMany(RecipeSteps.QuestionsOf).ToArray();
         }
 
-        private void ChooseSettings(Action<RouteSettings> change)
+        // Chooses the answer to a question of the selected recipe, and returns the questions that moved.
+        private RecipeQuestion[] Choose(RecipeQuestion question, object value)
+        {
+            return selection.Choose(question, selection.Recipe.WithValue(question, value)).ToArray();
+        }
+
+        // Chooses settings of the route as the answer to a question of the selected recipe.
+        private void ChooseSettings(RecipeQuestion question, Action<RouteSettings> change)
         {
             RouteSettings settings = selection.Recipe.RouteSettings;
             change(settings);
-            selection.Choose(RecipeStep.JobAndFiles, selection.Recipe with { RouteSettings = settings });
+            selection.Choose(question, selection.Recipe with { RouteSettings = settings });
         }
 
         // Tells whether the recipe is changed after an action, and as it is saved after the actions that take it back.

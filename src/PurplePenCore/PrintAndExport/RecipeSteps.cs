@@ -4,15 +4,19 @@ using System.Linq;
 
 namespace PurplePen
 {
-    // How the steps of a recipe limit each other. The rules are those of the presentations (MapPresentation.IsPossible) and of the routes
-    // (RouteTemplate.CanDraw), and this class tries the combinations of the values with them. A step limits the steps after it. A step that
-    // is asked is limited also by the decided steps after it, as an answer changes no decided value.
+    // The questions of a recipe in their steps, and how their answers limit each other. The rules are those of the presentations
+    // (MapPresentation.IsPossible) and of the routes (RouteTemplate.CanDraw), and this class tries the combinations of the values with them.
+    // The answer to a main question limits the main questions of the steps after it. A question that is asked is limited also by the decided
+    // ones after it, as an answer changes no decided value.
     public sealed class RecipeSteps
     {
-        // The steps in the order in which one is found that prevents a value. The first ones prevent the most values.
-        private static readonly RecipeStep[] preventingSteps = {
-            RecipeStep.Content, RecipeStep.Destination, RecipeStep.Rasterizing, RecipeStep.Medium, RecipeStep.MapColors, RecipeStep.Colorants, RecipeStep.Format,
+        // The questions in the order in which one is found that prevents a value. The first ones prevent the most values.
+        private static readonly RecipeQuestion[] preventingQuestions = {
+            RecipeQuestion.Content, RecipeQuestion.Destination, RecipeQuestion.Rasterizing, RecipeQuestion.Medium, RecipeQuestion.MapColors, RecipeQuestion.Colorants, RecipeQuestion.Format,
         };
+
+        // The same questions in their order: those whose answers limit each other (Recipe.GetValue).
+        private static readonly RecipeQuestion[] limitingQuestions = preventingQuestions.Order().ToArray();
 
         private readonly PrintAndExportRunner runner;
 
@@ -38,6 +42,34 @@ namespace PurplePen
         // The steps in their order.
         public static IReadOnlyList<RecipeStep> All { get; } = Enum.GetValues<RecipeStep>();
 
+        // The questions in their order.
+        public static IReadOnlyList<RecipeQuestion> AllQuestions { get; } = Enum.GetValues<RecipeQuestion>();
+
+        // The step to which a question belongs.
+        // question: the question.
+        public static RecipeStep StepOf(RecipeQuestion question)
+        {
+            return question switch {
+                < RecipeQuestion.Medium => RecipeStep.Content,
+                RecipeQuestion.Medium => RecipeStep.Medium,
+                RecipeQuestion.MapColors or RecipeQuestion.Shades => RecipeStep.MapColors,
+                RecipeQuestion.Colorants => RecipeStep.Colorants,
+                RecipeQuestion.Rasterizing => RecipeStep.Rasterizing,
+                RecipeQuestion.DepthReduction => RecipeStep.DepthReduction,
+                < RecipeQuestion.Destination => RecipeStep.Page,
+                < RecipeQuestion.Format => RecipeStep.Destination,
+                < RecipeQuestion.Copies => RecipeStep.Format,
+                _ => RecipeStep.JobAndFiles,
+            };
+        }
+
+        // The questions of a step, in their order.
+        // step: the step.
+        public static IEnumerable<RecipeQuestion> QuestionsOf(RecipeStep step)
+        {
+            return AllQuestions.Where(question => StepOf(question) == step);
+        }
+
         // The route of a recipe, or null when there is no such route here.
         // recipe: the recipe.
         public PrintRoute FindRoute(Recipe recipe)
@@ -45,95 +77,141 @@ namespace PurplePen
             return Array.Find(combinations, combination => combination.Route.IsOf(recipe.Content, recipe.Destination, recipe.Format))?.Route;
         }
 
-        // Has a step to do with the content and the destination of a recipe?
+        // Has a question to do with the content, the destination and the format of a recipe?
         // recipe: the recipe, whose route there is here.
-        // step: the step.
-        public bool Concerns(Recipe recipe, RecipeStep step)
+        // question: the question.
+        public bool Concerns(Recipe recipe, RecipeQuestion question)
         {
-            switch (step) {
-                case RecipeStep.Content:
-                case RecipeStep.Destination:
-                case RecipeStep.Format:
+            switch (question) {
+                case RecipeQuestion.Content:
+                case RecipeQuestion.Destination:
+                case RecipeQuestion.Format:
                     return true;
-                case RecipeStep.Page:
-                    return recipe.Content != PrintContent.CourseData;
-                case RecipeStep.JobAndFiles:
-                    // The control descriptions and the punch cards have their numbers in the content.
-                    return recipe.Content == PrintContent.CourseMaps || FindRoute(recipe).Destination.Kind == PrintDestinationKind.File;
-                case RecipeStep.DepthReduction:
+                case RecipeQuestion.Courses:
+                    return FindRoute(recipe).Template.CourseChoices.HasFlag(CourseChoices.Selection);
+                case RecipeQuestion.DescriptionCopies:
+                case RecipeQuestion.DescriptionAppearance:
+                    return recipe.Content == PrintContent.Descriptions;
+                case RecipeQuestion.PunchCardCopies:
+                case RecipeQuestion.PunchCardAppearance:
+                    return recipe.Content == PrintContent.PunchCards;
+                case RecipeQuestion.PartsOfMap:
+                case RecipeQuestion.Medium:
+                case RecipeQuestion.MapColors:
+                case RecipeQuestion.Colorants:
+                case RecipeQuestion.Rasterizing:
+                    return recipe.Content == PrintContent.CourseMaps;
+                case RecipeQuestion.Shades:
+                    return recipe.Content == PrintContent.CourseMaps && recipe.Look.MapColors == PresentationMapColors.IofColors;
+                case RecipeQuestion.DepthReduction:
                     return recipe.Content == PrintContent.CourseMaps && recipe.Look.Rasterizer == PresentationRasterizer.NotPurplePen;
                 default:
-                    return recipe.Content == PrintContent.CourseMaps;
+                    return runner.TakesSettings(FindRoute(recipe), question);
             }
         }
 
-        // What the application does with a step of a recipe at the run.
+        // The main question of a step of a recipe, or null when the step does not concern the recipe.
         // recipe: the recipe, whose route there is here.
         // step: the step.
-        public RecipeStepState GetState(Recipe recipe, RecipeStep step)
+        public RecipeQuestion? FindMainQuestion(Recipe recipe, RecipeStep step)
         {
-            if (!Concerns(recipe, step))
-                return RecipeStepState.NotConcerned;
-            if (!recipe.Asks(step))
-                return RecipeStepState.Decided;
-
-            // Nothing limits the courses, the depth reduction methods and the settings of the route.
-            bool hasOtherChoices = step == RecipeStep.Content || step == RecipeStep.DepthReduction || runner.TakesSettings(FindRoute(recipe), step);
-            return (hasOtherChoices || HasSeveralValues(recipe, step)) ? RecipeStepState.Asked : RecipeStepState.Follows;
+            return QuestionsOf(step).Where(question => Concerns(recipe, question)).Select(question => (RecipeQuestion?)question).FirstOrDefault();
         }
 
-        // Do the other steps leave a step several values?
+        // The recipe after the user has told whether the application asks a question at the run. The other questions of the step follow its main
+        // question.
         // recipe: the recipe, whose route there is here.
-        // step: a step whose value limits other steps (Recipe.GetValue).
-        public bool HasSeveralValues(Recipe recipe, RecipeStep step)
+        // question: the question.
+        // isAsked: whether the application asks the question.
+        public Recipe Ask(Recipe recipe, RecipeQuestion question, bool isAsked)
         {
-            return FindValues(recipe, step).Count(value => value.IsPossible) > 1;
+            return FindFollowers(recipe, question).Aggregate(recipe.Ask(question, isAsked), (asking, follower) => asking.Ask(follower, isAsked));
         }
 
-        // The values that a step can have in a recipe, in the order in which the user sees them, each with the step that prevents it. The
-        // formats are those of the content at the destination.
+        // The questions that follow a question when the user tells whether the application asks it: the others of its step for a main question.
         // recipe: the recipe, whose route there is here.
-        // step: a step whose value limits other steps (Recipe.GetValue).
-        public IReadOnlyList<RecipeStepValue> FindValues(Recipe recipe, RecipeStep step)
+        // question: the question.
+        public IEnumerable<RecipeQuestion> FindFollowers(Recipe recipe, RecipeQuestion question)
         {
-            Combination[] all = (step == RecipeStep.Format) ? Select(Select(combinations, RecipeStep.Content, recipe), RecipeStep.Destination, recipe) : combinations;
-            RecipeStep[] limitingSteps = preventingSteps.Intersect(FindLimitingSteps(recipe, step)).ToArray();
-            return all.Select(combination => combination.Recipe).DistinctBy(candidate => candidate.GetValue(step))
-                .Select(candidate => new RecipeStepValue(candidate.GetValue(step), FindPreventingStep(Select(all, step, candidate), limitingSteps, recipe))).ToArray();
+            RecipeStep step = StepOf(question);
+            return (question == FindMainQuestion(recipe, step)) ? QuestionsOf(step).Where(other => other != question) : Enumerable.Empty<RecipeQuestion>();
         }
 
-        // The formats in which the content of a recipe can go to a destination, as the steps that limit the destination leave them.
+        // What the application does with a question of a recipe at the run.
+        // recipe: the recipe, whose route there is here.
+        // question: the question.
+        public RecipeQuestionState GetState(Recipe recipe, RecipeQuestion question)
+        {
+            if (!Concerns(recipe, question))
+                return RecipeQuestionState.NotConcerned;
+            if (!recipe.Asks(question))
+                return RecipeQuestionState.Decided;
+
+            // Nothing limits the answers to the refining questions, but the pages of some maps cannot be divided.
+            bool hasSeveralAnswers = (question == RecipeQuestion.LargePrintArea) ? runner.CanDividePrintAreas : (recipe.GetValue(question) == null || HasSeveralValues(recipe, question));
+            return hasSeveralAnswers ? RecipeQuestionState.Asked : RecipeQuestionState.Follows;
+        }
+
+        // What the application does with a step of a recipe at the run: the first of the states of its questions.
+        // recipe: the recipe, whose route there is here.
+        // step: the step.
+        public RecipeQuestionState GetState(Recipe recipe, RecipeStep step)
+        {
+            return QuestionsOf(step).Min(question => GetState(recipe, question));
+        }
+
+        // Do the other answers leave a question several values?
+        // recipe: the recipe, whose route there is here.
+        // question: a question whose answer limits others (Recipe.GetValue).
+        public bool HasSeveralValues(Recipe recipe, RecipeQuestion question)
+        {
+            return FindValues(recipe, question).Count(value => value.IsPossible) > 1;
+        }
+
+        // The values that the answer to a question can have in a recipe, in the order in which the user sees them, each with the question that
+        // prevents it. The formats are those of the content at the destination.
+        // recipe: the recipe, whose route there is here.
+        // question: a question whose answer limits others (Recipe.GetValue).
+        public IReadOnlyList<RecipeQuestionValue> FindValues(Recipe recipe, RecipeQuestion question)
+        {
+            Combination[] all = (question == RecipeQuestion.Format) ? Select(Select(combinations, RecipeQuestion.Content, recipe), RecipeQuestion.Destination, recipe) : combinations;
+            RecipeQuestion[] limiting = preventingQuestions.Intersect(FindLimitingQuestions(recipe, question)).ToArray();
+            return all.Select(combination => combination.Recipe).DistinctBy(candidate => candidate.GetValue(question))
+                .Select(candidate => new RecipeQuestionValue(candidate.GetValue(question), FindPreventingQuestion(Select(all, question, candidate), limiting, recipe))).ToArray();
+        }
+
+        // The formats in which the content of a recipe can go to a destination, as the answers that limit the destination leave them.
         // recipe: the recipe, whose route there is here.
         // destination: the destination.
         public IReadOnlyList<PrintFormat> FindFormats(Recipe recipe, PrintDestination destination)
         {
-            Recipe atDestination = recipe.WithValue(RecipeStep.Destination, destination.Id);
-            return FindLimitingSteps(recipe, RecipeStep.Destination).Append(RecipeStep.Destination).Aggregate(combinations, (left, step) => Select(left, step, atDestination))
+            Recipe atDestination = recipe.WithValue(RecipeQuestion.Destination, destination.Id);
+            return FindLimitingQuestions(recipe, RecipeQuestion.Destination).Append(RecipeQuestion.Destination).Aggregate(combinations, (left, question) => Select(left, question, atDestination))
                 .Select(combination => combination.Route.Format).Distinct().ToArray();
         }
 
-        // Find the step that prevents a value: the first one after which no combination is left. Returns null when the recipe can have the value.
+        // Find the question that prevents a value: the first one after which no combination is left. Returns null when the recipe can have the value.
         // withValue: the combinations that have the value.
-        // limitingSteps: the steps that limit that of the value.
-        // recipe: the recipe, which has their values.
-        private static RecipeStep? FindPreventingStep(Combination[] withValue, IEnumerable<RecipeStep> limitingSteps, Recipe recipe)
+        // limiting: the questions that limit that of the value.
+        // recipe: the recipe, which has their answers.
+        private static RecipeQuestion? FindPreventingQuestion(Combination[] withValue, IEnumerable<RecipeQuestion> limiting, Recipe recipe)
         {
-            foreach (RecipeStep step in limitingSteps) {
-                withValue = Select(withValue, step, recipe);
+            foreach (RecipeQuestion question in limiting) {
+                withValue = Select(withValue, question, recipe);
                 if (withValue.Length == 0)
-                    return step;
+                    return question;
             }
             return null;
         }
 
-        // The recipe after a choice of the user. A value that does not go with the choice becomes the first possible one of its step. The
-        // steps that limit the step keep their values.
+        // The recipe after a choice of the user. A value that does not go with the choice becomes the first possible one of its question. The
+        // questions that limit the one of the choice keep their values.
         // recipe: the recipe before the choice, whose route there is here.
-        // step: the step in which the user makes the choice.
+        // question: the question to which the choice is an answer.
         // chosen: the recipe with the choice.
-        public RecipeChange Choose(Recipe recipe, RecipeStep step, Recipe chosen)
+        public RecipeChange Choose(Recipe recipe, RecipeQuestion question, Recipe chosen)
         {
-            return Settle(chosen, FindLimitingSteps(recipe, step).Append(step).Union(All));
+            return Settle(chosen, FindLimitingQuestions(recipe, question).Append(question).Union(limitingQuestions));
         }
 
         // The recipe as it can run here. A destination or a format that there is not here becomes the first possible one, and the application
@@ -141,48 +219,49 @@ namespace PurplePen
         // recipe: the recipe.
         public Recipe Adapt(Recipe recipe)
         {
-            RecipeChange change = Settle(recipe, All);
-            Recipe adapted = change.MovedSteps.Aggregate(change.Recipe, (moved, step) => moved.Ask(step, true));
+            RecipeChange change = Settle(recipe, limitingQuestions);
+            Recipe adapted = change.MovedQuestions.Aggregate(change.Recipe, (moved, question) => Ask(moved, question, true));
             RouteSettings settings = adapted.RouteSettings;
             if (DeviceProfiles.Find(settings.TargetDevice) != null)
                 return adapted;
 
             settings.TargetDevice = DeviceProfiles.DefaultId;
             adapted = adapted with { RouteSettings = settings };
-            return (FindRoute(adapted).Template.Handoff == PrintHandoff.ReducedRaster) ? adapted.Ask(RecipeStep.Destination, true) : adapted;
+            return Concerns(adapted, RecipeQuestion.TargetDevice) ? adapted.Ask(RecipeQuestion.TargetDevice, true) : adapted;
         }
 
-        // Make the values of a recipe go together. Each step in turn keeps its value when it goes with those of the steps before it, and has
-        // otherwise the first possible one.
+        // Make the values of a recipe go together. Each question in turn keeps its value when it goes with those of the questions before it, and
+        // has otherwise the first possible one.
         // recipe: the recipe.
-        // steps: all the steps, first those that keep their values.
-        private RecipeChange Settle(Recipe recipe, IEnumerable<RecipeStep> steps)
+        // questions: all the questions that limit each other, first those that keep their values.
+        private RecipeChange Settle(Recipe recipe, IEnumerable<RecipeQuestion> questions)
         {
             Combination[] left = combinations;
-            foreach (RecipeStep step in steps) {
-                Combination[] withValue = Select(left, step, recipe);
-                left = (withValue.Length > 0) ? withValue : Select(left, step, left[0].Recipe);
+            foreach (RecipeQuestion question in questions) {
+                Combination[] withValue = Select(left, question, recipe);
+                left = (withValue.Length > 0) ? withValue : Select(left, question, left[0].Recipe);
             }
 
             Recipe values = left[0].Recipe;
-            return new RecipeChange(All.Aggregate(recipe, (settled, step) => settled.WithValue(step, values.GetValue(step))),
-                                    All.Where(step => !Equals(values.GetValue(step), recipe.GetValue(step))).ToArray());
+            return new RecipeChange(limitingQuestions.Aggregate(recipe, (settled, question) => settled.WithValue(question, values.GetValue(question))),
+                                    limitingQuestions.Where(question => !Equals(values.GetValue(question), recipe.GetValue(question))).ToArray());
         }
 
-        // The steps whose values limit those of a step. The choices that have nothing to do with the content and the destination limit only each other.
+        // The questions whose answers limit that to a question. The choices that have nothing to do with the content and the destination limit only
+        // each other.
         // recipe: the recipe.
-        // step: the step.
-        private IEnumerable<RecipeStep> FindLimitingSteps(Recipe recipe, RecipeStep step)
+        // question: the question.
+        private IEnumerable<RecipeQuestion> FindLimitingQuestions(Recipe recipe, RecipeQuestion question)
         {
-            bool isConcerned = Concerns(recipe, step);
-            return All.Where(other => other != step && ((recipe.Asks(step) && !recipe.Asks(other)) || (other < step && Concerns(recipe, other) == isConcerned)));
+            bool isConcerned = Concerns(recipe, question);
+            return limitingQuestions.Where(other => other != question && ((recipe.Asks(question) && !recipe.Asks(other)) || (other < question && Concerns(recipe, other) == isConcerned)));
         }
 
-        // Select the combinations in which a step has the same value as in a recipe.
-        private static Combination[] Select(Combination[] combinations, RecipeStep step, Recipe recipe)
+        // Select the combinations in which a question has the same value as in a recipe.
+        private static Combination[] Select(Combination[] combinations, RecipeQuestion question, Recipe recipe)
         {
-            object value = recipe.GetValue(step);
-            return combinations.Where(combination => Equals(combination.Recipe.GetValue(step), value)).ToArray();
+            object value = recipe.GetValue(question);
+            return combinations.Where(combination => Equals(combination.Recipe.GetValue(question), value)).ToArray();
         }
 
         // A look on a route, as the recipe that has their values.
@@ -192,15 +271,15 @@ namespace PurplePen
     // What comes of a choice of the user in a recipe.
     public sealed class RecipeChange
     {
-        internal RecipeChange(Recipe recipe, IReadOnlyList<RecipeStep> movedSteps)
+        internal RecipeChange(Recipe recipe, IReadOnlyList<RecipeQuestion> movedQuestions)
         {
             Recipe = recipe;
-            MovedSteps = movedSteps;
+            MovedQuestions = movedQuestions;
         }
 
         public Recipe Recipe { get; }
 
-        // The steps whose values did not go with the choice, and which now have other ones.
-        public IReadOnlyList<RecipeStep> MovedSteps { get; }
+        // The questions whose values did not go with the choice, and which now have other ones.
+        public IReadOnlyList<RecipeQuestion> MovedQuestions { get; }
     }
 }

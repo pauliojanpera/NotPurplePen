@@ -1,6 +1,6 @@
 // RecipeNames.cs
 //
-// The names of the steps of the recipes and of their values, and short descriptions of what a recipe and the map view show.
+// The names of the steps and the questions of the recipes and of their values, and short descriptions of what a recipe and the map view show.
 
 using System.Collections.Generic;
 using System.Linq;
@@ -8,7 +8,7 @@ using System.Linq;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// Refers to the texts of the view that name the steps and the values of the recipes.
+    /// Refers to the texts of the view that name the steps, the questions and the values of the recipes.
     /// </summary>
     internal static class RecipeNames
     {
@@ -22,9 +22,59 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Names a value of a step of the look, or another text of the recipes.
+        /// Names a question in short, inside a text.
         /// </summary>
-        /// <param name="value">The value of the enumeration of the step, or the name of the text in its key.</param>
+        /// <param name="question">The question.</param>
+        public static TextReference OfQuestion(RecipeQuestion question)
+        {
+            return new TextReference("RecipeQuestion_" + question);
+        }
+
+        /// <summary>
+        /// Names some questions in a list.
+        /// </summary>
+        /// <param name="questions">The questions, of which there is at least one.</param>
+        public static TextReference OfQuestions(IEnumerable<RecipeQuestion> questions)
+        {
+            return questions.Select(OfQuestion).Aggregate((list, question) => Of("list", list, question));
+        }
+
+        /// <summary>
+        /// Gives the main question of a step in words.
+        /// </summary>
+        /// <param name="question">The question.</param>
+        /// <param name="hasOneFile">Whether the user gives the name of one file, and not the names of several.</param>
+        public static TextReference OfMainQuestion(RecipeQuestion question, bool hasOneFile)
+        {
+            return new TextReference("RecipeMainQuestion_" + ((question == RecipeQuestion.FileNames && hasOneFile) ? "FileName" : question));
+        }
+
+        /// <summary>
+        /// Gives the heading of a question that refines the answer to a main question, or null for a question whose control tells what it asks.
+        /// </summary>
+        /// <param name="question">The question.</param>
+        public static TextReference? OfHeading(RecipeQuestion question)
+        {
+            string? key = question switch {
+                RecipeQuestion.Courses => "PrintCourses_coursesGroupBox_Text",
+                RecipeQuestion.PartsOfMap => "Recipe_onTheMapLabel",
+                RecipeQuestion.DescriptionCopies => "PrintDescriptions_copiesGroupBox_Text",
+                RecipeQuestion.DescriptionAppearance => "PrintDescriptions_layoutGroup_Text",
+                RecipeQuestion.PunchCardCopies => "PrintPunches_copiesGroupBox_Text",
+                RecipeQuestion.PunchCardAppearance => "PrintPunches_layoutGroup_Text",
+                RecipeQuestion.Shades => "Recipe_shadesLabel",
+                RecipeQuestion.WaypointPrefix => "CreateGpx_waypointGroupBox_Text",
+                RecipeQuestion.FileNames => "Recipe_fileNamesLabel",
+                RecipeQuestion.Folder => "CreatePdfCourses_folderGroupBox_Text",
+                _ => null,
+            };
+            return (key != null) ? new TextReference(key) : null;
+        }
+
+        /// <summary>
+        /// Names a value of a question of the look, or another text of the recipes.
+        /// </summary>
+        /// <param name="value">The value of the enumeration of the question, or the name of the text in its key.</param>
         /// <param name="arguments">The values of the placeholders of the text.</param>
         public static TextReference Of(object value, params object[] arguments)
         {
@@ -146,25 +196,25 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Tells why a step of a recipe cannot have a value: when the value is available, or which other choice prevents it. Gives null for a
+        /// Tells why the answer to a question cannot have a value: when the value is available, or which other choice prevents it. Gives null for a
         /// value that the recipe can have.
         /// </summary>
-        /// <param name="step">The step.</param>
+        /// <param name="question">The question.</param>
         /// <param name="value">The value.</param>
         /// <param name="route">The route of the recipe.</param>
-        public static TextReference? OfObstacle(RecipeStep step, RecipeStepValue value, PrintRoute route)
+        public static TextReference? OfObstacle(RecipeQuestion question, RecipeQuestionValue value, PrintRoute route)
         {
-            return (value.PreventingStep, step) switch {
+            return (value.PreventingQuestion, question) switch {
                 (null, _) => null,
-                (RecipeStep.Content, _) => Of("courseDataIsNotPrinted"),
-                (RecipeStep.Destination, _) => Of("destinationIsDecided", OfDestination(route.Destination)),
-                (RecipeStep.MapColors, _) or (_, RecipeStep.MapColors) => Of("iofColorsHaveNoSpotColors"),
-                (RecipeStep.Medium, RecipeStep.Colorants) or (RecipeStep.Colorants, RecipeStep.Medium) => Of("displayHasOnlyRgb"),
-                (RecipeStep.Medium, RecipeStep.Rasterizing) or (RecipeStep.Rasterizing, RecipeStep.Medium) => Of("notPurplePenRasterizesOnlyForPaper"),
-                (RecipeStep.Colorants, RecipeStep.Rasterizing) or (RecipeStep.Rasterizing, RecipeStep.Colorants) => Of("notPurplePenRasterizesOnlyCmyk"),
-                (RecipeStep.Rasterizing, _) => Of((value.Value is PrintFormat.SeparatedTiff) ? "whenNotPurplePenRasterizes" : "whenTheDeviceRasterizes"),
-                (RecipeStep.Colorants, _) => Of("svgHasNoSpotColors"),
-                (RecipeStep.Format, RecipeStep.Colorants) when route.Format == PrintFormat.Svg => Of("svgHasNoSpotColors"),
+                (RecipeQuestion.Content, _) => Of("courseDataIsNotPrinted"),
+                (RecipeQuestion.Destination, _) => Of("destinationIsDecided", OfDestination(route.Destination)),
+                (RecipeQuestion.MapColors, _) or (_, RecipeQuestion.MapColors) => Of("iofColorsHaveNoSpotColors"),
+                (RecipeQuestion.Medium, RecipeQuestion.Colorants) or (RecipeQuestion.Colorants, RecipeQuestion.Medium) => Of("displayHasOnlyRgb"),
+                (RecipeQuestion.Medium, RecipeQuestion.Rasterizing) or (RecipeQuestion.Rasterizing, RecipeQuestion.Medium) => Of("notPurplePenRasterizesOnlyForPaper"),
+                (RecipeQuestion.Colorants, RecipeQuestion.Rasterizing) or (RecipeQuestion.Rasterizing, RecipeQuestion.Colorants) => Of("notPurplePenRasterizesOnlyCmyk"),
+                (RecipeQuestion.Rasterizing, _) => Of((value.Value is PrintFormat.SeparatedTiff) ? "whenNotPurplePenRasterizes" : "whenTheDeviceRasterizes"),
+                (RecipeQuestion.Colorants, _) => Of("svgHasNoSpotColors"),
+                (RecipeQuestion.Format, RecipeQuestion.Colorants) when route.Format == PrintFormat.Svg => Of("svgHasNoSpotColors"),
                 _ => Of("formatIsDecided", OfFormat(route.Format)),
             };
         }
@@ -174,27 +224,28 @@ namespace PurplePen.ViewModels
         /// the destination or the format of the files.
         /// </summary>
         /// <param name="recipe">The recipe, whose route there is here.</param>
-        /// <param name="steps">How the steps of the recipe limit each other.</param>
+        /// <param name="steps">The questions of the recipe, and how their answers limit each other.</param>
         public static IEnumerable<TextReference> DescribeDecisions(Recipe recipe, RecipeSteps steps)
         {
-            bool IsDecided(RecipeStep step) => steps.GetState(recipe, step) == RecipeStepState.Decided;
+            bool IsDecided(RecipeQuestion question) => steps.GetState(recipe, question) == RecipeQuestionState.Decided;
 
             if (recipe.Content != PrintContent.CourseMaps)
                 yield return OfContent(recipe.Content);
-            if (IsDecided(RecipeStep.Medium))
+            if (IsDecided(RecipeQuestion.Medium))
                 yield return Of(recipe.Look.Medium);
-            if (IsDecided(RecipeStep.MapColors)) {
-                foreach (TextReference text in DescribeMapColors(recipe.Look))
-                    yield return text;
+            if (IsDecided(RecipeQuestion.MapColors)) {
+                yield return Of(recipe.Look.MapColors);
+                if (IsDecided(RecipeQuestion.Shades))
+                    yield return OfShadeTable(recipe.Look.ShadeTableId);
             }
-            if (IsDecided(RecipeStep.Colorants))
+            if (IsDecided(RecipeQuestion.Colorants))
                 yield return Of(recipe.Look.Colorants);
-            if (IsDecided(RecipeStep.Rasterizing) && recipe.Look.Rasterizer == PresentationRasterizer.NotPurplePen)
+            if (IsDecided(RecipeQuestion.Rasterizing) && recipe.Look.Rasterizer == PresentationRasterizer.NotPurplePen)
                 yield return Of("notPurplePenRasterizes");
             PrintRoute route = steps.FindRoute(recipe);
-            if (IsDecided(RecipeStep.Format))
+            if (IsDecided(RecipeQuestion.Format))
                 yield return OfOutput(route);
-            else if (IsDecided(RecipeStep.Destination))
+            else if (IsDecided(RecipeQuestion.Destination))
                 yield return OfDestination(route.Destination);
         }
 
@@ -202,10 +253,10 @@ namespace PurplePen.ViewModels
         /// Tells what a recipe does to its destination, as the button does that runs a recipe without a name of its own.
         /// </summary>
         /// <param name="recipe">The recipe, whose route there is here.</param>
-        /// <param name="steps">How the steps of the recipe limit each other.</param>
+        /// <param name="steps">The questions of the recipe, and how their answers limit each other.</param>
         public static TextReference OfAction(Recipe recipe, RecipeSteps steps)
         {
-            return (recipe.Asks(RecipeStep.Destination) && steps.HasSeveralValues(recipe, RecipeStep.Destination)) ? Of("printOrExport") : OfAction(steps.FindRoute(recipe).Destination);
+            return (steps.GetState(recipe, RecipeQuestion.Destination) == RecipeQuestionState.Asked) ? Of("printOrExport") : OfAction(steps.FindRoute(recipe).Destination);
         }
 
         /// <summary>
@@ -230,10 +281,10 @@ namespace PurplePen.ViewModels
         /// Tells whether the application asks something before the run of a recipe.
         /// </summary>
         /// <param name="recipe">The recipe, whose route there is here.</param>
-        /// <param name="steps">How the steps of the recipe limit each other.</param>
+        /// <param name="steps">The questions of the recipe, and how their answers limit each other.</param>
         public static bool AsksSomething(Recipe recipe, RecipeSteps steps)
         {
-            return recipe.AsksConfirmation || RecipeSteps.All.Any(step => steps.GetState(recipe, step) == RecipeStepState.Asked);
+            return recipe.AsksConfirmation || RecipeSteps.AllQuestions.Any(question => steps.GetState(recipe, question) == RecipeQuestionState.Asked);
         }
 
         /// <summary>
@@ -241,7 +292,7 @@ namespace PurplePen.ViewModels
         /// </summary>
         /// <param name="name">The name.</param>
         /// <param name="recipe">The recipe, whose route there is here.</param>
-        /// <param name="steps">How the steps of the recipe limit each other.</param>
+        /// <param name="steps">The questions of the recipe, and how their answers limit each other.</param>
         public static TextReference WithDots(TextReference name, Recipe recipe, RecipeSteps steps)
         {
             return AsksSomething(recipe, steps) ? Of("withDots", name) : name;
