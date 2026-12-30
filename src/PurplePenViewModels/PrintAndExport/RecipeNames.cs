@@ -65,7 +65,6 @@ namespace PurplePen.ViewModels
                 RecipeQuestion.Shades => "Recipe_shadesLabel",
                 RecipeQuestion.WaypointPrefix => "CreateGpx_waypointGroupBox_Text",
                 RecipeQuestion.FileNames => "Recipe_fileNamesLabel",
-                RecipeQuestion.Folder => "CreatePdfCourses_folderGroupBox_Text",
                 _ => null,
             };
             return (key != null) ? new TextReference(key) : null;

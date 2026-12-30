@@ -70,7 +70,7 @@ namespace PurplePenViewModels.Tests
         {
             PrintAndExportMemory memory = new PrintAndExportMemory();
             PrintRoute route = FindRoute(PrintContent.CourseData, PrintFormat.MapFile);
-            memory.Remember(CreateRequest(route, new RouteSettings { MapFileFormat = new MapFileFormat(MapFileFormatKind.OpenMapper, OpenMapperSubKind.XMap, 9), Folder = OutputFolder.MapFile }));
+            memory.Remember(CreateRequest(route, new RouteSettings { MapFileFormat = new MapFileFormat(MapFileFormatKind.OpenMapper, OpenMapperSubKind.XMap, 9), OutputFolder = new OutputFolder(BaseFolder.MapFile, "../Print") }));
             Assert.That(SaveAndRestart(memory).FindSettings(route).MapFileFormat, Is.EqualTo(new MapFileFormat(MapFileFormatKind.OpenMapper, OpenMapperSubKind.XMap, 9)));
 
             JsonNode use = UserSettings.Current.PrintAndExportMemory["Uses"]![0]!;
@@ -78,7 +78,7 @@ namespace PurplePenViewModels.Tests
             Assert.That(use["Destination"]!.GetValue<string>(), Is.EqualTo("file"));
             Assert.That(use["Format"]!.GetValue<string>(), Is.EqualTo("map-file"));
             Assert.That(use["Settings"]!["MapFileFormat"]!.GetValue<string>(), Is.EqualTo("xmap-9"));
-            Assert.That(use["Settings"]!["Folder"]!.GetValue<string>(), Is.EqualTo("map-file"));
+            Assert.That(use["Settings"]!["OutputFolder"]!.ToJsonString(), Is.EqualTo("""{"BaseFolder":"map-file","Path":"../Print"}"""));
             Assert.That(use["Settings"]!["XmlVersion"], Is.Null);
         }
 

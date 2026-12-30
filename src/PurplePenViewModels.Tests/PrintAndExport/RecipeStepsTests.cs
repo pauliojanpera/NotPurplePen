@@ -59,7 +59,7 @@ namespace PurplePenViewModels.Tests
         public void EachQuestionBelongsToAStep()
         {
             Assert.That(RecipeSteps.All.SelectMany(RecipeSteps.QuestionsOf), Is.EqualTo(RecipeSteps.AllQuestions));
-            Assert.That(RecipeSteps.All.Select(step => RecipeSteps.QuestionsOf(step).Count()), Is.EqualTo(new[] { 7, 1, 2, 1, 1, 1, 3, 2, 12, 5 }));
+            Assert.That(RecipeSteps.All.Select(step => RecipeSteps.QuestionsOf(step).Count()), Is.EqualTo(new[] { 7, 1, 2, 1, 1, 1, 3, 3, 12, 4 }));
             Assert.That(RecipeSteps.AllQuestions.Where(question => decided.GetValue(question) != null), Is.EqualTo(limitingQuestions));
             Assert.That(limitingQuestions.Select(question => RecipeSteps.QuestionsOf(RecipeSteps.StepOf(question)).First()), Is.EqualTo(limitingQuestions));
         }
@@ -72,20 +72,20 @@ namespace PurplePenViewModels.Tests
         /// <param name="format">The format, which tells the destination.</param>
         /// <param name="questions">The questions, step by step.</param>
         [TestCase(PrintContent.CourseMaps, PrintFormat.Raster, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage, Destination, Format, Copies Pauses")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Pdf, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage, Destination, Format MapContent, FileDivision FileNames Folder")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Svg, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage, Destination, Format SvgBitmaps SvgCompression SvgPatterns SvgUnionForm MapContent, FileDivision FileNames Folder")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Png, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, WidePage, Destination, Format ImageResolution WorldFile, FileNames Folder")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Jpeg, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, WidePage, Destination, Format ImageResolution ImageQuality WorldFile, FileNames Folder")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.SeparatedTiff, "Content Courses PartsOfMap, Medium, MapColors Shades, Colorants, Rasterizing, DepthReduction, WidePage, Destination TargetDevice, Format WorldFile, FileNames Folder")]
-        [TestCase(PrintContent.CourseData, PrintFormat.MapFile, "Content Courses, Destination, Format MapFileVersion, FileNames Folder")]
-        [TestCase(PrintContent.CourseData, PrintFormat.IofXml, "Content, Destination, Format XmlVersion, FileNames Folder")]
-        [TestCase(PrintContent.CourseData, PrintFormat.Gpx, "Content Courses, Destination, Format WaypointPrefix, FileNames Folder")]
-        [TestCase(PrintContent.CourseData, PrintFormat.Kml, "Content Courses, Destination, Format, FileDivision FileNames Folder")]
-        [TestCase(PrintContent.CourseData, PrintFormat.RouteGadget, "Content, Destination, Format XmlVersion, FileNames Folder")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Pdf, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage, Destination Folder, Format MapContent, FileDivision FileNames")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Svg, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage, Destination Folder, Format SvgBitmaps SvgCompression SvgPatterns SvgUnionForm MapContent, FileDivision FileNames")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Png, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, WidePage, Destination Folder, Format ImageResolution WorldFile, FileNames")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Jpeg, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, WidePage, Destination Folder, Format ImageResolution ImageQuality WorldFile, FileNames")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.SeparatedTiff, "Content Courses PartsOfMap, Medium, MapColors Shades, Colorants, Rasterizing, DepthReduction, WidePage, Destination Folder TargetDevice, Format WorldFile, FileNames")]
+        [TestCase(PrintContent.CourseData, PrintFormat.MapFile, "Content Courses, Destination Folder, Format MapFileVersion, FileNames")]
+        [TestCase(PrintContent.CourseData, PrintFormat.IofXml, "Content, Destination Folder, Format XmlVersion, FileNames")]
+        [TestCase(PrintContent.CourseData, PrintFormat.Gpx, "Content Courses, Destination Folder, Format WaypointPrefix, FileNames")]
+        [TestCase(PrintContent.CourseData, PrintFormat.Kml, "Content Courses, Destination Folder, Format, FileDivision FileNames")]
+        [TestCase(PrintContent.CourseData, PrintFormat.RouteGadget, "Content, Destination Folder, Format XmlVersion, FileNames")]
         [TestCase(PrintContent.Descriptions, PrintFormat.Raster, "Content Courses DescriptionCopies DescriptionAppearance, Paper, Destination, Format")]
-        [TestCase(PrintContent.Descriptions, PrintFormat.Pdf, "Content Courses DescriptionCopies DescriptionAppearance, Paper, Destination, Format, FileNames Folder")]
+        [TestCase(PrintContent.Descriptions, PrintFormat.Pdf, "Content Courses DescriptionCopies DescriptionAppearance, Paper, Destination Folder, Format, FileNames")]
         [TestCase(PrintContent.PunchCards, PrintFormat.Raster, "Content Courses PunchCardCopies PunchCardAppearance, Paper, Destination, Format")]
-        [TestCase(PrintContent.PunchCards, PrintFormat.Pdf, "Content Courses PunchCardCopies PunchCardAppearance, Paper, Destination, Format, FileNames Folder")]
+        [TestCase(PrintContent.PunchCards, PrintFormat.Pdf, "Content Courses PunchCardCopies PunchCardAppearance, Paper, Destination Folder, Format, FileNames")]
         public void RecipeHasTheQuestionsOfItsRoute(PrintContent content, PrintFormat format, string questions)
         {
             MapPresentation look = (format == PrintFormat.SeparatedTiff) ? MapPresentation.ScreenedLaserPrinting with { MapColors = PresentationMapColors.IofColors } : MapPresentation.ProcessTones;
@@ -437,7 +437,7 @@ namespace PurplePenViewModels.Tests
                 RecipeSteps withoutPrinter = new RecipeSteps(openEvent.CreateRunner());
                 Recipe asking = steps.Ask(decided, RecipeQuestion.Destination, true), screened = asking with { Look = MapPresentation.ScreenedLaserPrinting, Format = PrintFormat.SeparatedTiff };
                 Assert.That(withoutPrinter.FindValues(asking, RecipeQuestion.Destination).Select(value => value.Value), Is.EqualTo(new[] { "file" }));
-                Assert.That(withoutPrinter.GetState(asking, RecipeStep.Destination), Is.EqualTo(RecipeQuestionState.Follows), "a file is the only destination");
+                Assert.That((withoutPrinter.GetState(asking, RecipeQuestion.Destination), withoutPrinter.GetState(asking, RecipeQuestion.Folder)), Is.EqualTo((RecipeQuestionState.Follows, RecipeQuestionState.Asked)), "a file is the only destination");
                 Assert.That((withoutPrinter.GetState(screened, RecipeQuestion.Destination), withoutPrinter.GetState(screened, RecipeQuestion.TargetDevice)), Is.EqualTo((RecipeQuestionState.Follows, RecipeQuestionState.Asked)), "the TIFF has a device");
             }
             finally {

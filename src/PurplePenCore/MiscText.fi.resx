@@ -673,8 +673,11 @@ Paina OK ja yritä etsiä karttatiedoston kopio tietokoneeltasi.</value>
   <data name="NoFolderSelected" xml:space="preserve">
     <value>Valitse tiedostoille kansio.</value>
   </data>
-  <data name="FolderDoesNotExist" xml:space="preserve">
-    <value>Kansiota "{0}" ei ole.</value>
+  <data name="FolderPathIsNotAbsolute" xml:space="preserve">
+    <value>Kirjoita kansion koko polku, esimerkiksi "{0}".</value>
+  </data>
+  <data name="DriveIsNotAvailable" xml:space="preserve">
+    <value>Levy "{0}" ei ole käytettävissä.</value>
   </data>
   <data name="DescriptionsFileName" xml:space="preserve">
     <value>{0} - Rastinmääritteet</value>
@@ -684,9 +687,6 @@ Paina OK ja yritä etsiä karttatiedoston kopio tietokoneeltasi.</value>
   </data>
   <data name="CannotExport" xml:space="preserve">
     <value>Vienti ei onnistu seuraavasta syystä:</value>
-  </data>
-  <data name="SubfolderIsNotRelative" xml:space="preserve">
-    <value>Alikansio "{0}" ei ole polku valitusta kansiosta.</value>
   </data>
   <data name="TiffHasOtherResolution" xml:space="preserve">
     <value>Tulostusjono ottaa TIFFin, jossa on {3} × {4} näytettä tuumalle, ja kohdelaitteella {0} niitä on {1} × {2}.</value>

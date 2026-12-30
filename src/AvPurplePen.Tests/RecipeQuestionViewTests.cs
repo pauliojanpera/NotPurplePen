@@ -21,27 +21,11 @@ using PurplePen.ViewModels;
 namespace AvPurplePen.Tests
 {
     /// <summary>
-    /// Shows the recipe panel in a window with the styles of the application, and uses the flags as the user does.
+    /// Uses the flags as the user does.
     /// </summary>
     [TestFixture]
-    public class RecipeQuestionViewTests
+    public class RecipeQuestionViewTests : RecipePanelViewTestBase
     {
-        private HeadlessUnitTestSession session = null!;
-
-        /// <summary>Starts the application.</summary>
-        [OneTimeSetUp]
-        public void StartTheApplication()
-        {
-            session = HeadlessUnitTestSession.StartNew(typeof(TestApplication), AvaloniaTestIsolationLevel.PerAssembly);
-        }
-
-        /// <summary>Ends the application.</summary>
-        [OneTimeTearDown]
-        public void EndTheApplication()
-        {
-            session.Dispose();
-        }
-
         /// <summary>
         /// The user goes to the flag of the courses with Tab, and changes it with Space and with Enter. The focus stays at the flag. A screen reader reads
         /// the name of the question, whether the application asks it, and what the symbol means and a press does.
@@ -91,7 +75,7 @@ namespace AvPurplePen.Tests
                     }
                     if (step == panel.ContentStep) {
                         Assert.That(window.GetVisualDescendants().OfType<PrintAndExportOptionView>().Count(), Is.EqualTo(panel.ContentStep.Contents.Count));
-                        Assert.That(new[] { "allCoursesRadioButton", "allControlsCheckBox", "baseMapCheckBox" }.Select(name => window.GetVisualDescendants().OfType<ToggleButton>().Single(button => button.Name == name).IsChecked), Is.EqualTo(new bool?[] { true, false, true }));
+                        Assert.That(new[] { "allCoursesRadioButton", "allControlsCheckBox", "baseMapCheckBox" }.Select(name => Find<ToggleButton>(window, name).IsChecked), Is.EqualTo(new bool?[] { true, false, true }));
                     }
                 }
                 Assert.That(shown, Is.EqualTo(panel.Steps.SelectMany(step => step.Questions).Where(question => question.IsShown).Select(question => question.Question)));
@@ -110,9 +94,8 @@ namespace AvPurplePen.Tests
                 Press(window, PhysicalKey.Tab);
                 Assert.That(FindFocus(window)?.Name, Is.EqualTo("baseMapCheckBox"));
 
-                panel.SelectedStep = panel.Steps.Single(step => step.Step == RecipeStep.Format);
-                window.UpdateLayout();
-                CheckBox mapContent = window.GetVisualDescendants().OfType<CheckBox>().Single(checkBox => checkBox.Name == "mapContentCheckBox");
+                Open(panel, window, RecipeStep.Format);
+                CheckBox mapContent = Find<CheckBox>(window, "mapContentCheckBox");
                 PressUntil(window, PhysicalKey.Tab, mapContent);
                 Press(window, PhysicalKey.Tab);
                 Assert.That(FindFocus(window), Is.SameAs(FindFlag(window, RecipeQuestion.MapContent)));
@@ -161,29 +144,6 @@ namespace AvPurplePen.Tests
 
         // ===== Helpers =====
 
-        // Shows the panel with all the steps of a recipe that has decided all its questions, and runs a test.
-        // language: the language of the user interface.
-        // test: the test.
-        private Task RunAsync(string language, Action<RecipePanelViewModel, Window> test)
-        {
-            return session.Dispatch(() => {
-                CultureInfo.CurrentUICulture = new CultureInfo(language);
-                LocalizedStringManager.Instance.NotifyLanguageChanged();
-                PrintAndExportEventChoices eventChoices = new PrintAndExportEventChoices(new EventDB(new UndoMgr(5)));
-                RecipePanelViewModel panel = new RecipePanelViewModel(null, null, new PrintAndExportRunner(null, null, null), Recipes.ReadFrom(new UserSettings()), () => eventChoices);
-                panel.Selection.Select(new Recipe { Name = "Maps", Look = MapPresentation.ProcessTones, Destination = PrintDestination.File.Id, Format = PrintFormat.Pdf });
-                panel.EditCommand.Execute(null);
-                Window window = new Window { Width = 620, Height = 1000, Content = new RecipePanel { DataContext = panel } };
-                window.Show();
-                try {
-                    test(panel, window);
-                }
-                finally {
-                    window.Close();
-                }
-            }, CancellationToken.None);
-        }
-
         // Finds the flag of a question that the user sees.
         private static ToggleButton FindFlag(Window window, RecipeQuestion question)
         {
@@ -195,27 +155,6 @@ namespace AvPurplePen.Tests
         private static ContentPresenter FindSymbol(Window window, RecipeQuestion question)
         {
             return FindFlag(window, question).GetVisualDescendants().OfType<ContentPresenter>().First();
-        }
-
-        private static Control? FindFocus(Window window)
-        {
-            return window.FocusManager!.GetFocusedElement() as Control;
-        }
-
-        // Presses a key and lets it go.
-        private static void Press(Window window, PhysicalKey key)
-        {
-            window.KeyPressQwerty(key, RawInputModifiers.None);
-            window.KeyReleaseQwerty(key, RawInputModifiers.None);
-        }
-
-        // Presses a key until a control has the focus.
-        private static void PressUntil(Window window, PhysicalKey key, Control target)
-        {
-            for (int presses = 0; FindFocus(window) != target; ++presses) {
-                Assert.That(presses, Is.LessThan(100), key + " does not go to " + target.Name);
-                Press(window, key);
-            }
         }
     }
 }

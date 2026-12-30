@@ -1,6 +1,7 @@
 // PrintDestinationTabViewModel.cs
 //
-// The choices of the step Destination of the recipe panel: the printer or files, and the device for which NotPurplePen rasterizes.
+// The choices of the step Destination of the recipe panel: the printer or files, the folder of the files, and the device for which NotPurplePen
+// rasterizes.
 
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.Generic;
@@ -10,7 +11,7 @@ using System.Threading.Tasks;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// The places to which the content can go, with the device below them.
+    /// The places to which the content can go, with the folder of the files and the device below them.
     /// </summary>
     public partial class PrintDestinationTabViewModel : PrintAndExportTabViewModel
     {
@@ -30,9 +31,10 @@ namespace PurplePen.ViewModels
             Printers = choices.Destinations.Where(destination => destination.Kind == PrintDestinationKind.Printer)
                 .Select(printer => CreateOption(printer, () => AsksPrinterLater ? ReferToText("asksPrinterLater") : null)).ToArray();
             File = CreateOption(PrintDestination.File, () => TextReference.Line(Choices.FindFormats(PrintDestination.File).Select(RecipeNames.OfFormat)));
+            Folder = new OutputFolderTabViewModel(choices);
             TargetDevice = new TargetDeviceTabViewModel(choices);
             DestinationQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.Destination, DescribeDestination);
-            Questions = TargetDevice.Questions.Prepend(DestinationQuestion).ToArray();
+            Questions = Folder.Questions.Concat(TargetDevice.Questions).Prepend(DestinationQuestion).ToArray();
         }
 
         /// <summary>Where the content goes.</summary>
@@ -43,6 +45,9 @@ namespace PurplePen.ViewModels
 
         /// <summary>The files, with the formats in which the other choices let the content go into them.</summary>
         public PrintAndExportOption File { get; }
+
+        /// <summary>The choice of the folder of the files.</summary>
+        public OutputFolderTabViewModel Folder { get; }
 
         /// <summary>The choice of the target device.</summary>
         public TargetDeviceTabViewModel TargetDevice { get; }
@@ -77,6 +82,7 @@ namespace PurplePen.ViewModels
             foreach (PrintAndExportOption option in Printers.Append(File))
                 option.Refresh();
             ChangePrinterCommand.NotifyCanExecuteChanged();
+            Folder.ShowRoute();
             TargetDevice.ShowRoute();
             base.ShowRoute();
         }
@@ -85,6 +91,7 @@ namespace PurplePen.ViewModels
         internal override void ShowQuestions()
         {
             base.ShowQuestions();
+            Folder.ShowQuestions();
             TargetDevice.ShowQuestions();
         }
 

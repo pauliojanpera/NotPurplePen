@@ -196,6 +196,15 @@ namespace PurplePen.ViewModels
         // The questions whose answers prevent the run.
         private RecipeQuestion[] questionsWithObstacles = Array.Empty<RecipeQuestion>();
 
+        /// <summary>
+        /// Whether the answer to a question prevents the run.
+        /// </summary>
+        /// <param name="question">The question.</param>
+        internal bool HasObstacle(RecipeQuestion question)
+        {
+            return questionsWithObstacles.Contains(question);
+        }
+
         /// <summary>What prevents the run, or what the user may want to know of its result. After a failed run, the first one tells why it failed.</summary>
         [ObservableProperty]
         private IReadOnlyList<OutputFinding> findings = Array.Empty<OutputFinding>();
@@ -304,7 +313,7 @@ namespace PurplePen.ViewModels
                 else if (!result.IsCancelled) {
                     failure = RequestDialogs.DescribeFailure(Controller!, request) + " " + result.Error.Message;
                     if (IsShown)
-                        ShowFindings();
+                        ShowSteps(isShownByTab: false);     // The run may have made the folder and some of the files.
                     else
                         Open(isAsking: true, showsAllSteps: false, step: null, (route.Destination.Kind == PrintDestinationKind.Printer) ? RecipeQuestion.Destination : RecipeQuestion.Folder);
                 }

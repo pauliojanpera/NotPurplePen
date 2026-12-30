@@ -4262,8 +4262,26 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="PrintAndExport_mapFileFolder" xml:space="preserve">
     <value>Folder of the map</value>
   </data>
+  <data name="PrintAndExport_baseFolderLabel" xml:space="preserve">
+    <value>Base folder:</value>
+  </data>
+  <data name="PrintAndExport_baseFolderTip" xml:space="preserve">
+    <value>The folder from which the path starts.</value>
+  </data>
+  <data name="PrintAndExport_folderPathLabel" xml:space="preserve">
+    <value>Path:</value>
+  </data>
+  <data name="PrintAndExport_optionalPath" xml:space="preserve">
+    <value>optional</value>
+  </data>
   <data name="PrintAndExport_folderPicker" xml:space="preserve">
     <value>Select a folder for the files</value>
+  </data>
+  <data name="PrintAndExport_newFolder" xml:space="preserve">
+    <value>This folder does not exist yet. The export makes it.</value>
+  </data>
+  <data name="PrintAndExport_noFolder" xml:space="preserve">
+    <value>no folder</value>
   </data>
   <data name="PrintAndExport_existingFilesLabel" xml:space="preserve">
     <value>The export overwrites these files:</value>
@@ -4324,18 +4342,6 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   </data>
   <data name="PrintAndExport_nextButton" xml:space="preserve">
     <value>Next</value>
-  </data>
-  <data name="PrintAndExport_subfolderLabel" xml:space="preserve">
-    <value>Subfolder:</value>
-  </data>
-  <data name="PrintAndExport_eventSubfolder" xml:space="preserve">
-    <value>In a folder of its own for the event: {0}</value>
-  </data>
-  <data name="PrintAndExport_folderPath" xml:space="preserve">
-    <value>The files go to {0}</value>
-  </data>
-  <data name="PrintAndExport_newFolderPath" xml:space="preserve">
-    <value>The files go to a new folder {0}</value>
   </data>
   <data name="PrintAndExport_effect_PrintInRgb" xml:space="preserve">
     <value>colors as in print, in RGB</value>

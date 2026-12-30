@@ -85,7 +85,7 @@ namespace PurplePenViewModels.Tests
         {
             Recipe recipe = new Recipe {
                 Name = "Web", Look = MapPresentation.ScreenedLaserPrinting, Destination = PrintDestination.File.Id, Format = PrintFormat.SeparatedTiff,
-                RouteSettings = new RouteSettings { Folder = OutputFolder.MapFile, FileName = "Iltarastit" },
+                RouteSettings = new RouteSettings { OutputFolder = new OutputFolder(BaseFolder.MapFile, "../Print"), FileName = "Iltarastit" },
                 AskedQuestions = new[] { RecipeQuestion.FileNames, RecipeQuestion.MapColors, RecipeQuestion.MapColors },
             };
             SaveAndRestart(recipe);
@@ -100,7 +100,7 @@ namespace PurplePenViewModels.Tests
             Assert.That(node["Look"]!["Colorants"]!.GetValue<string>(), Is.EqualTo("cmyk"));
             Assert.That(node["Destination"]!.GetValue<string>(), Is.EqualTo("file"));
             Assert.That(node["Format"]!.GetValue<string>(), Is.EqualTo("separated-tiff"));
-            Assert.That(node["RouteSettings"]!["Folder"]!.GetValue<string>(), Is.EqualTo("map-file"));
+            Assert.That(node["RouteSettings"]!["OutputFolder"]!.ToJsonString(), Is.EqualTo("""{"BaseFolder":"map-file","Path":"../Print"}"""));
             Assert.That(node["RouteSettings"]!["FileName"], Is.Null, "the name of the file belongs to an event");
             Assert.That(node["AskedQuestions"]!.AsArray().Select(question => question!.GetValue<string>()), Is.EqualTo(new[] { "map-colors", "file-names" }));
         }
@@ -256,7 +256,7 @@ namespace PurplePenViewModels.Tests
         private Recipe CreateRecipe(PrintRoute route)
         {
             RouteSettings settings = runner.CompleteSettings(route, new RouteSettings {
-                TurnsWidePage = true, CropsLargePrintArea = false, Copies = 3, Folder = OutputFolder.MapFile, Subfolder = Path.Combine("..", "Print"), HasEventSubfolder = true, FileNamePrefix = "p",
+                TurnsWidePage = true, CropsLargePrintArea = false, Copies = 3, OutputFolder = new OutputFolder(BaseFolder.MapFile, "../Print"), FileNamePrefix = "p",
                 ImageResolution = 150, ImageQuality = 60, SvgBitmaps = SvgBitmapHandling.LeftOut, MapContent = false, XmlVersion = 2, WaypointPrefix = "W",
                 MapFileFormat = new MapFileFormat(MapFileFormatKind.OCAD, 9), Paper = PanelChoices.Paper,
             });

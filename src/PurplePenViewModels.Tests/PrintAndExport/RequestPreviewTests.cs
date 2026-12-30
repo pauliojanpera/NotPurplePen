@@ -191,7 +191,7 @@ namespace PurplePenViewModels.Tests
         public void PreviewTellsWhyTheRequestCannotBeDrawn()
         {
             PrintAndExportRunner runner = openEvent.CreateRunner();
-            PrintAndExportRequest request = CreateRequest(PrintFormat.Pdf, new RouteSettings { Folder = OutputFolder.Other, OtherFolder = "there is no such folder" });
+            PrintAndExportRequest request = CreateRequest(PrintFormat.Pdf, new RouteSettings { OutputFolder = new OutputFolder(BaseFolder.Other, "no absolute path") });
             Assert.That(runner.Check(request).Single().IsObstacle, Is.True);
             CreatePreview(request).Dispose();
 

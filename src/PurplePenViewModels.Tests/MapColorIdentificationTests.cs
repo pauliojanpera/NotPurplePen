@@ -312,7 +312,7 @@ namespace PurplePenViewModels.Tests
         // presentation: the presentation, or null for ProcessTones.
         private async Task<string> ExportAsync(PrintFormat format, MapPresentation? presentation = null)
         {
-            return (await openEvent.RunAsync(openEvent.CreateRequest(format, presentation ?? MapPresentation.ProcessTones, new RouteSettings { Subfolder = format.ToString() }))).Single();
+            return (await openEvent.RunAsync(openEvent.CreateRequest(format, presentation ?? MapPresentation.ProcessTones, new RouteSettings { OutputFolder = new OutputFolder(BaseFolder.EventFile, format.ToString()) }))).Single();
         }
 
         private static string RemoveMetadata(string svg)

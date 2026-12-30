@@ -3999,8 +3999,26 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_mapFileFolder" xml:space="preserve">
     <value>Kartan kansio</value>
   </data>
+  <data name="PrintAndExport_baseFolderLabel" xml:space="preserve">
+    <value>Viitekansio:</value>
+  </data>
+  <data name="PrintAndExport_baseFolderTip" xml:space="preserve">
+    <value>Kansio, josta polku lasketaan.</value>
+  </data>
+  <data name="PrintAndExport_folderPathLabel" xml:space="preserve">
+    <value>Polku:</value>
+  </data>
+  <data name="PrintAndExport_optionalPath" xml:space="preserve">
+    <value>valinnainen</value>
+  </data>
   <data name="PrintAndExport_folderPicker" xml:space="preserve">
     <value>Valitse kansio tiedostoille</value>
+  </data>
+  <data name="PrintAndExport_newFolder" xml:space="preserve">
+    <value>Kansiota ei vielä ole. Vienti luo sen.</value>
+  </data>
+  <data name="PrintAndExport_noFolder" xml:space="preserve">
+    <value>kansio puuttuu</value>
   </data>
   <data name="PrintAndExport_existingFilesLabel" xml:space="preserve">
     <value>Vienti korvaa nämä tiedostot:</value>
@@ -4076,18 +4094,6 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="CourseAppearanceDialog_comboBoxOverprintMode_Items3" xml:space="preserve">
     <value>Sekoita kertomalla "overprint"-merkityt värit</value>
-  </data>
-  <data name="PrintAndExport_subfolderLabel" xml:space="preserve">
-    <value>Alikansio:</value>
-  </data>
-  <data name="PrintAndExport_eventSubfolder" xml:space="preserve">
-    <value>Tapahtuman omaan kansioon: {0}</value>
-  </data>
-  <data name="PrintAndExport_folderPath" xml:space="preserve">
-    <value>Tiedostot menevät kansioon {0}</value>
-  </data>
-  <data name="PrintAndExport_newFolderPath" xml:space="preserve">
-    <value>Tiedostot menevät uuteen kansioon {0}</value>
   </data>
   <data name="PrintAndExport_effect_PrintInRgb" xml:space="preserve">
     <value>painetun näköiset värit RGB:nä</value>

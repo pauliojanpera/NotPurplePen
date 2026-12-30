@@ -174,9 +174,9 @@ namespace PurplePenViewModels.Tests
                 panel.FilesTab.FileNamePrefix = FileNamePrefix;
             if (HasPaper)
                 panel.PageTab.Paper.PaperSizeWithMargins = PanelChoices.Paper;
-            if (panel.FilesTab.HasChoices) {
-                panel.FilesTab.IsOtherFolder = true;
-                panel.FilesTab.OtherFolder = choices.Folder;
+            if (panel.DestinationTab.Folder.HasChoices) {
+                panel.DestinationTab.Folder.BaseFolderIndex = (int)BaseFolder.Other;
+                panel.DestinationTab.Folder.FolderPath = choices.Folder;
             }
         }
 

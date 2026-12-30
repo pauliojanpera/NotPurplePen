@@ -10,10 +10,10 @@ namespace PurplePen.ViewModels
 {
     public partial class MainWindowViewModel
     {
-        // The questions that the recipe of a command of the menu asks: those of the steps that do not show in the map view, except for the main
-        // questions Content and Format, which the command tells. It tells the destination too.
-        private static readonly RecipeQuestion[] askedQuestionsOfCommands = new[] { RecipeStep.Content, RecipeStep.Page, RecipeStep.Format, RecipeStep.JobAndFiles }
-            .SelectMany(RecipeSteps.QuestionsOf).Except(new[] { RecipeQuestion.Content, RecipeQuestion.Format }).ToArray();
+        // The questions that the recipe of a command of the menu asks: those whose answers do not show in the map view, except for the content, the
+        // destination and the format, which the command tells.
+        private static readonly RecipeQuestion[] askedQuestionsOfCommands = new[] { RecipeStep.Content, RecipeStep.Page, RecipeStep.Destination, RecipeStep.Format, RecipeStep.JobAndFiles }
+            .SelectMany(RecipeSteps.QuestionsOf).Except(new[] { RecipeQuestion.Content, RecipeQuestion.Destination, RecipeQuestion.TargetDevice, RecipeQuestion.Format }).ToArray();
 
         // The last choices of the prints and the exports for the open event.
         private PrintAndExportEventChoices? printAndExportEventChoices;

@@ -1,6 +1,6 @@
 // ExportFilesTabViewModel.cs
 //
-// The choices of the files in the step Job and Files of the recipe panel: the division of the courses into files, their names and their folder.
+// The choices of the files in the step Job and Files of the recipe panel: the division of the courses into files, and their names.
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using System;
@@ -30,8 +30,7 @@ namespace PurplePen.ViewModels
         {
             Questions = new[] {
                 FileDivisionQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.FileDivision, () => ReferToItem("CreatePdfCourses_comboBoxFileFormat", FileDivisionIndex)),
-                FileNamesQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.FileNames, () => HasFileNameChoice ? TextReference.Literal(FileName) : null),
-                FolderQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.Folder, () => DescribeFolder(Settings, Choices.EventSubfolderName)),
+                FileNamesQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.FileNames, DescribeFileNames),
             };
         }
 
@@ -94,101 +93,14 @@ namespace PurplePen.ViewModels
             set => ChangeChoice(FileName, value ?? "", newValue => Settings.FileName = newValue);
         }
 
-        // ===== The folder =====
-
-        /// <summary>The folder of the files.</summary>
-        public RecipeQuestionViewModel FolderQuestion { get; }
-
-        /// <summary>Whether the folder is the one of the event file. Setting true selects it.</summary>
-        public bool IsEventFileFolder
+        // Describes the name of the file, or the prefix of the names.
+        private TextReference DescribeFileNames()
         {
-            get => Settings.Folder == OutputFolder.EventFile;
-            set => SelectFolder(OutputFolder.EventFile, value);
-        }
-
-        /// <summary>Whether the folder is the one of the map file. Setting true selects it.</summary>
-        public bool IsMapFileFolder
-        {
-            get => Settings.Folder == OutputFolder.MapFile;
-            set => SelectFolder(OutputFolder.MapFile, value);
-        }
-
-        /// <summary>Whether the folder is another one. Setting true selects it, at first the one of the event file.</summary>
-        public bool IsOtherFolder
-        {
-            get => Settings.Folder == OutputFolder.Other;
-            set {
-                if (value && string.IsNullOrEmpty(Settings.OtherFolder))
-                    Settings.OtherFolder = Path.GetDirectoryName(Choices.Controller?.FileName) ?? "";
-                SelectFolder(OutputFolder.Other, value);
-            }
-        }
-
-        /// <summary>The other folder.</summary>
-        public string OtherFolder
-        {
-            get => Settings.OtherFolder ?? "";
-            set => ChangeChoice(OtherFolder, value ?? "", newValue => Settings.OtherFolder = newValue);
-        }
-
-        // Selects a folder, when the view sets its button.
-        // folder: the folder.
-        // isSelected: whether the button is on. A button goes off when another one goes on.
-        private void SelectFolder(OutputFolder folder, bool isSelected)
-        {
-            if (!isSelected || Settings.Folder == folder)
-                return;
-
-            Settings.Folder = folder;
-            OnPropertyChanged(nameof(IsEventFileFolder));
-            OnPropertyChanged(nameof(IsMapFileFolder));
-            OnPropertyChanged(nameof(IsOtherFolder));
-            OnPropertyChanged(nameof(OtherFolder));
-            Choices.Update(this);
-        }
-
-        /// <summary>The path from the selected folder to the files, or empty.</summary>
-        public string Subfolder
-        {
-            get => Settings.Subfolder ?? "";
-            set => ChangeChoice(Subfolder, value?.Trim() ?? "", newValue => Settings.Subfolder = newValue);
-        }
-
-        /// <summary>Whether the files are in a folder named after the event file, in the selected folder or in its subfolder.</summary>
-        public bool HasEventSubfolder
-        {
-            get => Settings.HasEventSubfolder == true;
-            set => ChangeChoice(HasEventSubfolder, value, newValue => Settings.HasEventSubfolder = newValue);
-        }
-
-        /// <summary>The choice of the folder named after the event file, with its name.</summary>
-        public TextReference EventSubfolderChoice => ReferToText("eventSubfolder", Choices.EventSubfolderName);
-
-        /// <summary>The whole path of the folder of the files, or nothing when the user has not selected a folder.</summary>
-        public TextReference FolderPath
-        {
-            get {
-                string folder = (IsOtherFolder && string.IsNullOrWhiteSpace(OtherFolder)) ? "" : Choices.FindOutputFolder();
-                return (folder.Length == 0) ? TextReference.Literal("") : ReferToText(Directory.Exists(folder) ? "folderPath" : "newFolderPath", folder);
-            }
-        }
-
-        /// <summary>
-        /// Describes the folder of the files of a route.
-        /// </summary>
-        /// <param name="settings">The settings of the route.</param>
-        /// <param name="eventSubfolderName">The name of the folder named after the event file.</param>
-        internal static IEnumerable<TextReference> DescribeFolder(RouteSettings settings, string eventSubfolderName)
-        {
-            string subfolder = Path.Combine(settings.Subfolder ?? "", (settings.HasEventSubfolder == true) ? eventSubfolderName : "");
-            if (settings.Folder == OutputFolder.Other) {
-                yield return TextReference.Literal(Path.Combine(settings.OtherFolder ?? "", subfolder));
-                yield break;
-            }
-
-            yield return ReferToText((settings.Folder == OutputFolder.MapFile) ? "mapFileFolder" : "eventFileFolder");
-            if (subfolder.Length > 0)
-                yield return TextReference.Literal(subfolder);
+            if (HasFileNameChoice)
+                return TextReference.Literal(FileName);
+            if (PrefixIsEventFileName)
+                return new TextReference("CreateImageFiles_prefixIsEventFileName_Text");
+            return (FileNamePrefix.Length > 0) ? TextReference.Literal(FileNamePrefix) : ReferToText("noPrefix");
         }
 
         // ===== The files that exist =====
@@ -207,13 +119,6 @@ namespace PurplePen.ViewModels
         internal void ShowExistingFiles()
         {
             ExistingFiles = (Choices.IsOpen(this)) ? Choices.FindExistingFiles().Select(file => Path.GetFileName(file)).ToArray() : Array.Empty<string>();
-        }
-
-        /// <inheritdoc/>
-        internal override void ShowQuestions()
-        {
-            base.ShowQuestions();
-            OnPropertyChanged(nameof(FolderPath));
         }
     }
 }
