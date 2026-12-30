@@ -11,7 +11,7 @@ The map view shows a presentation, which is a way to present the map (`MapPresen
 - **Medium.** Paper or a display. The medium selects the conversion of the CMYK values ([The colors of the paper and of the display](#the-colors-of-the-paper-and-of-the-display)).
 - **Map colors.** The own numbers of the map, or IOF colors in the shades of a shade table ([The shades of the IOF colors](#the-shades-of-the-iof-colors)).
 - **Colorants.** RGB, CMYK, or the spot colors of the map. A display has only RGB, and IOF colors have no spot colors.
-- **Rasterizing.** Who makes the screen dots of the tones: the device, or NotPurplePen for the device ([The screened view](#the-screened-view)), with the depth reduction methods of the presentation ([The depth reduction methods](#the-depth-reduction-methods)). NotPurplePen rasterizes CMYK only.
+- **Rasterizing.** Who makes the screen dots of the tones: the device, or NotPurplePen for the device ([The screened view](#the-screened-view)), with the depth reduction methods of the presentation ([The depth reduction methods](#the-depth-reduction-methods)). NotPurplePen rasterizes CMYK only. The map view shows only the dots that NotPurplePen makes, and [the proof](#the-page-view) shows also those of the device.
 - **Content.** The base map, and the control descriptions that the courses have on the map.
 
 When no recipe is selected, the map view shows the default view: the map as OCAD shows it on a display. The application starts in it. The default view is no recipe. It has nothing to print or to export, nothing to change and no page.
@@ -42,7 +42,7 @@ The medium and the colorants tell how the palette colors show with the own numbe
 
 The submenu Colorants of the View menu has a check box for each colorant of the look. A colorant that is not checked is not shown. In RGB, the submenu has red, green and blue. They mix additively, so white paper without red is cyan, and a colorant that is not checked is out of the whole view, also out of the paper and of a background map that is an image. In CMYK, it has the process colorants, and in spot colors also the spot colorants of the palette stack. When NotPurplePen makes the dots, it has the process colorants of the target device. The choices stay when another recipe is selected. The hidden colorants, the map intensity and the map quality are aids of the view: they do not belong to a recipe, and the prints and the files do not have them.
 
-One class prepares the drawing of a presentation, for the map view and for each print and export (`PresentationDrawing`), whose pages [the page view](#the-page-view) shows in place of the map. The courses are printed and exported in the look that the map view shows ([The recipes](#the-recipes)), so the prints and the files show what the map view shows. The printing draws each page into a raster ([The raster of the printing](#the-raster-of-the-printing)). The PDF export writes the palette stack into the file ([The PDF export](#the-pdf-export)), and its preview draws the pages with Skia. The readers of a PDF in CMYK blend the colors by C, M, Y and K, and so does the preview. The image for RouteGadget always shows the map as Plate Printing.
+One class prepares the drawing of a presentation, for the map view, for each print and export, and for the proof of its pages, which [the page view](#the-page-view) shows in place of the map (`PresentationDrawing`). The courses are printed and exported in the look that the map view shows ([The recipes](#the-recipes)), so the prints and the files show what the map view shows. The printing draws each page into a raster ([The raster of the printing](#the-raster-of-the-printing)). The PDF export writes the palette stack into the file ([The PDF export](#the-pdf-export)), and its preview draws the pages with Skia. The readers of a PDF in CMYK blend the colors by C, M, Y and K, and so does the preview. The image for RouteGadget always shows the map as Plate Printing.
 
 A background map that is an image, the templates that are images, and the image and layout layers of a map cover the colorants below them. The colors of the courses that do not overprint erase the colorants below them: the white of the descriptions and of the white-outs, the black of the descriptions, and the purple when the course appearance does not blend it. When the purple of the courses comes from the map, the inks of plate printing of the purple of the courses and of the lower purple have the spot colorants of the map purple, so they print as the map purple. The courses have the same purple in a presentation without the base map. The export to a Mapper file keeps the RGB values of a Mapper map, and which of its values are given and which are derived.
 
@@ -114,7 +114,7 @@ The toner covers more of the paper than the samples that it inks ([The spread on
 - **The thin lines.** The error stays in the samples of the method, and half of it goes on along the row at each device pixel. So a contour has all of its colorants all along it, in each direction and in the middle of the line.
 - **The use.** The method suits points, lines and areas, and above all thin lines and small symbols. It is for a printer that prints the dots as they are. The device must not reduce the depth again, and nothing must change the edges of the dots after NotPurplePen has made them.
 - **The spread** is that of the target device of the recipe and its paper, from its device profile. The method has no values of a printer of its own. The dialog shows the printer and the paper, and tells whether the spread is measured or a default. With a default, the tones and the widths of the lines are only as right as the default is for the printer.
-- **The map view** shows the dots alone. They leave room for the spread, so the map is lighter than with the default screens. The page view shows the paper, with the right tones.
+- **The map view** shows the dots alone. They leave room for the spread, so the map is lighter than with the default screens. The proof shows the paper, with the right tones.
 - **The same dots everywhere.** The method reduces the page in blocks, which are the tiles in which the page is drawn, for example 1024 × 128 samples at 1200 × 600 samples to an inch. A block depends on nothing outside it, so the map view, the page view and the TIFF have the same dots, whatever part of the page is drawn. The dots of two blocks meet in a tone without a visible border.
 
 The printer host of the print queue fits a TIFF of 1 bit to the spread before it prints it ([The image export](#the-image-export)). This would narrow the dots of the method, and the print would be too light. The host prints a TIFF of 4 bits as it is, but NotPurplePen does not write one yet.
@@ -153,19 +153,19 @@ The map view of a presentation whose dots NotPurplePen makes, for example Screen
 - **Magnified.** Each sample has the color of its colorants, so the dots of the screens show. While a sample is as large as a pixel of the view or larger, the view shows exactly the samples that the device gets, which are those of the TIFF.
 - **Zoomed out.** A pixel of the view shows the mean light of the samples that it covers, as the eye joins the dots of a print into a tone. The route then reduces a coarser drawing, with 16 subsamples to a pixel of the view, so the edges can differ from the print.
 
-The target device is a printer that takes samples of 1 bit. Its device profile (`DeviceProfile`) has the name, the resolution and the process colorants of the device, and its paper with the spread of the colorants on it ([The spread on the paper](#the-spread-on-the-paper)). The profile belongs to the device and not to the map or the event. Each recipe has its own target device (`RouteSettings.TargetDevice`), which the user selects in the step Destination ([The recipe panel](#the-recipe-panel)). So the map view, the page and the TIFF of a recipe always have the samples of the same device.
+The target device is the printer that prints a presentation on paper. Its device profile (`DeviceProfile`) has the name, the resolution and the process colorants of the device, its paper with the spread of the colorants on it ([The spread on the paper](#the-spread-on-the-paper)), and the screens with which it makes dots itself ([The own dots of a device](#the-own-dots-of-a-device)). The profile belongs to the device and not to the map or the event. Each recipe has its own target device (`RouteSettings.TargetDevice`), which follows from the destination ([The contents and the destinations](#the-contents-and-the-destinations)). So the map view, the proof and the TIFF of a recipe always have the same device. The device changes the output only when NotPurplePen makes the dots.
 
 The application has two devices. The default device is the generic laser printer, with 600 × 600 samples to an inch. The other one is the Brother MFC-L9550CDW, with 1200 × 600, whose TIFFs the print queue of orienteering-tools takes. The user adds other devices in the settings window ([The settings](#the-settings)).
 
 ![The dots of the map for a printer with 600 × 600 samples to an inch, which the step Destination of the recipe selects.](Recipes/target-device.png)
 
-The map view shows what NotPurplePen makes, which is the samples alone. The dots do not grow as they do on paper, so a tint is lighter than in print. [The page view](#the-page-view) shows what the device makes of the samples on its paper. The map view always shows the page as it is on the map. When the export turns a wide page to portrait, the samples and the screens of the target device do not turn with the map, so the TIFF then has other samples of the map than the map view. The page view shows the page as the device gets it: it draws the turned page with the screened view (`ScreenedView.IsTurned`). The submenu Colorants can hide process colorants, for example to show the dots of black alone, and the samples of the other colorants stay the same. The map intensity and the map quality do not apply to the screened view.
+The map view shows what NotPurplePen makes, which is the samples alone. The dots do not grow as they do on paper, so a tint is lighter than in print. [The proof](#the-page-view) shows what the device makes of the samples on its paper. The map view always shows the page as it is on the map. When the export turns a wide page to portrait, the samples and the screens of the target device do not turn with the map, so the TIFF then has other samples of the map than the map view. The proof shows the page as the device gets it: it draws the turned page with the screened view (`ScreenedView.IsTurned`). The submenu Colorants can hide process colorants, for example to show the dots of black alone, and the samples of the other colorants stay the same. The map intensity and the map quality do not apply to the screened view.
 
 ### The spread on the paper
 
-The toner of a laser printer covers more of the paper than the samples that it inks. When NotPurplePen makes the dots, [the page view](#the-page-view) shows the paper on which the target device has printed them, with any depth reduction method.
+The toner of a laser printer covers more of the paper than the samples that it inks. [The proof](#the-page-view) shows the paper on which the target device has printed the dots: those of NotPurplePen, with any depth reduction method, or its own.
 
-![The same part of the map of Lord Hill, magnified: on the left the samples, as the map view shows them, and on the right the paper of the Brother MFC-L9550CDW, as the page view shows it.](Recipes/spread.png)
+![The same part of the map of Lord Hill, magnified: on the left the samples, as the map view shows them, and on the right the paper of the Brother MFC-L9550CDW, as the proof shows it.](Recipes/spread.png)
 
 - **The edges.** Each straight edge of the ink moves outward by the spread of its colorant. The vertical edges have one value and the horizontal edges another one. The values are distances on the paper, in micrometers, so they do not depend on the resolution of the device.
 - **The small dots.** The light of the laser is blurred, so a small dot gets less of it than a wide area. A dot of one device pixel covers less than the spread of its edges tells, and its corners are round. Dots near each other make each other larger. A device that blurs much makes a line of one device pixel narrower than its samples, or does not print it at all. The blur is a Gaussian, and its value is the standard deviation.
@@ -189,7 +189,28 @@ The values of the generic laser printer are for a printer that is not measured, 
 - **The edges** of wide lines move by up to 14 µm on two other printers with 600 samples to an inch (US patents [7,773,898](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7773898) and [8,773,718](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8773718)), as on the Brother. The tones of an HP LaserJet 4M agree with edges of about 20 µm, in which the light that spreads in the paper has its part ([Baqai and Allebach 2003](https://doi.org/10.1109/tip.2002.806244)). The value of 10 µm is about the middle, and a printer can have 10 µm more or less.
 - **The closing of the gaps** is known of the Brother only, so the generic printer has none.
 
-The spread model (`SpreadModel`) calculates from the ink of the samples in a window around a sample which part of the sample a colorant covers. It has the laws of a laser printer and no values of a printer: `ColorantSpread` has the values of a colorant on the paper of a device. With a blur of 42 µm and edges of 13 µm, the model gives also the lines of the printer of US patent 8,773,718 their widths, among them a line of one device pixel that is about half as wide as its samples. The model divides a device pixel into 16 cells across the page and 8 strips down it. The same ink is at many places of a page, so the model keeps what it has calculated for a window. `CoveredPaper` gives the covered cells of a page row by row, and `LightOfPaper` makes the light of the paper from them for the screened view (`ScreenedView.ShowsPaper`). `DevicePaper` has the spread of a device on its paper. The model knows only the printer and the paper. The model-based error diffusion makes its dots with the same model ([The model-based error diffusion](#the-model-based-error-diffusion)). The spread fitting, by which the printer host of the print queue moves the edges in before it prints a TIFF, is not in the page.
+The spread model (`SpreadModel`) calculates from the ink of the samples in a window around a sample which part of the sample a colorant covers. It has the laws of a laser printer and no values of a printer: `ColorantSpread` has the values of a colorant on the paper of a device. With a blur of 42 µm and edges of 13 µm, the model gives also the lines of the printer of US patent 8,773,718 their widths, among them a line of one device pixel that is about half as wide as its samples. The model divides a device pixel into 16 cells across the page and 8 strips down it. The same ink is at many places of a page, so the model keeps what it has calculated for a window. `CoveredPaper` gives the covered cells of a page row by row, and `LightOfPaper` makes the light of the paper from them for the screened view (`ScreenedView.ShowsPaper`). `DevicePaper` has the spread of a device on its paper. The model knows only the printer and the paper. The model-based error diffusion makes its dots with the same model ([The model-based error diffusion](#the-model-based-error-diffusion)). The spread fitting, by which the printer host of the print queue moves the edges in before it prints a TIFF, is not in the proof.
+
+### The own dots of a device
+
+When the printer, or the program that prints a file, makes the dots, NotPurplePen does not get them. [The proof](#the-page-view) then shows dots that NotPurplePen makes with the own screens of the target device, one for each process colorant (`DeviceScreens`). They tell the character of the print, for example how ragged a thin line of a light color is, and not the places of single dots.
+
+| Lines to an inch, and the angle | Generic laser printer | Brother MFC-L9550CDW |
+| --- | --- | --- |
+| Cyan | 145.5, 76° | 145.5, 76° |
+| Magenta | 145.5, 14° | 145.5, 14° |
+| Yellow | 150, 0° | 189.7, 71.6° |
+| Black | 141.4, 45° | 106.1, 45° |
+| How well they are known | guessed | inferred |
+
+- **The Brother.** The screens are those of its PostScript interpreter. The repository `brother-revisited` read them from the firmware and found them in the prints (ticket BR-0024). A page that comes to the printer in another language, for example from a driver, can have others. So the proof tells that they are inferred.
+- **The other devices.** The generic laser printer has the usual screens of a color laser printer with 600 samples to an inch, and a device that the user adds has them too.
+- **The tones.** The maker of a printer adjusts it to its own screens, so a tone has its color on the paper although the toner spreads. The proof does the same: a tone asks for the part of the paper that gives its color in FOGRA51 (`PaperColorConverter.GetCoverages`), and the dots have the size with which they cover this part after the spread. With each colorant, from the lightest tone to the darkest one, they cover it within 3 % of the paper. The dots of NotPurplePen have no such adjustment, and the proof shows them as they print.
+- **The grid.** A laser printer moves the edges of its own dots by less than a device pixel. The proof makes them on a grid of four samples to a device pixel across the page (`DeviceProfile.OwnRasterizer`).
+- **The images.** The device makes the dots of an image from its pixels. So the proof of a PNG, JPEG or GIF file changes with the resolution of the image: the edges of a coarse image are steps, and its thin lines break up.
+- **The colors in RGB.** A device separates the colors that it gets in RGB into its colorants (`RgbSeparation`). Grey has black alone, and another color has the CMYK value whose color on the paper is the nearest one. The proof separates in this way the images that a map or a course has, and the colors of a presentation in RGB. In the latter, a palette color has its own CMYK value.
+
+The TIFF for a target device, whose dots NotPurplePen makes, does not change with these.
 
 ## The recipes
 
@@ -197,11 +218,11 @@ A recipe (`Recipe`) is a named set of choices that makes one output of the event
 
 ### The tools of the toolbar
 
-The tools of the selected recipe are at the right end of the toolbar. In the default view ([The drawing of the map](#the-drawing-of-the-map)), there is only the menu that selects a recipe, and the button Page is disabled.
+The tools of the selected recipe are at the right end of the toolbar. In the default view ([The drawing of the map](#the-drawing-of-the-map)), there is only the menu that selects a recipe, and the button Proof is disabled.
 
 - **The button that runs the recipe** has the name of the recipe. Three dots after the name tell that the application asks something before the run. When the recipe has changes that are not saved, or no name yet, the button tells what the recipe does to its destination: Export, Print, or Print or Export while the application asks the destination and the other choices leave both of them. The tip of the button has the name. A press runs the recipe when it has decided everything and nothing prevents the run. If not, the button opens [the questions](#the-run-of-a-recipe) and stays pressed, and the next press hides them. A double click is one press.
 - **The menu** opens with the arrow beside the button, and only selects. It has the default view, the preset recipes and the recipes of the user, each with its decisions in short. A recipe with changes has the mark "changed", and a new one "not saved". At the end are Edit and New, and Rename and Delete for a recipe of the user, or Restore Defaults for a preset recipe.
-- **Page** shows [the pages](#the-page-view) that the recipe makes of the open course, in place of the map, and stays pressed while they show. It is disabled for a recipe of course data, which has no pages.
+- **Proof** shows what the end product of the recipe will look like for the open course ([The page view](#the-page-view)), in place of the map, and stays pressed while the proof shows. It is disabled for a recipe of course data, which has no pages.
 
 In a narrow window, the other tools of the toolbar lose their texts before these ones, and their tips tell what they are.
 
@@ -224,7 +245,7 @@ The choices are the answers to questions. The questions are in ten steps, which 
 | Rasterizing | whether the device or NotPurplePen rasterizes | – |
 | Depth Reduction | the methods by which NotPurplePen rasterizes | – |
 | Page | whether a large print area is cropped to one page or divided into pages; or the paper of the control descriptions and of the punch cards | whether a wide page is turned to portrait, which is the main question of an image |
-| Destination | the printer or a file | the folder of the files; the device for which NotPurplePen rasterizes |
+| Destination | the printer or a file | the folder of the files; the device that prints the output |
 | Format | the format in which the content goes to the destination, for example PDF, PNG or IOF XML | each setting of the format |
 | Job and Files | the number of the copies, the number of the files, or the names of the files | the pauses of the printing, or the names of the files |
 
@@ -236,7 +257,7 @@ The choices are the answers to questions. The questions are in ten steps, which 
 - **The limits.** The answer to a main question limits the steps after it, and a decided answer limits also the asked questions before it. A value that the recipe cannot have is in the list, and the user cannot select it. Below it is the reason: when the value is available, for example when the device rasterizes, or which decided choice prevents it. Values one below the other with the same reason tell it once. When a choice makes the value of another step impossible, that step gets its first possible value, and a dot marks it until the user opens it.
 - **The confirmation.** Always Ask for Confirmation below the steps makes the application ask before each run.
 - **The map colors.** With IOF colors, or with depth reduction methods of IOF colors, the step tells how many of the palette colors that the symbols of the map use are identified as IOF colors, are own colors, and are not identified, and a button opens [the identification](#the-map-color-identification).
-- **The target device.** While NotPurplePen rasterizes, the list of the devices for which it can do so is below the destinations ([The screened view](#the-screened-view)). Devices opens the settings window, in which the user adds, changes and removes the devices of the user. When the recipe has decided the device, the list of the steps names one that is not the default one. When the user removes the device of a recipe, the recipe gets the default device, and asks the device at the run.
+- **The target device.** The device is always at the same place below the destinations ([The contents and the destinations](#the-contents-and-the-destinations)). Devices opens the settings window, in which the user adds, changes and removes the devices of the user. When the recipe has decided the device, the list of the steps names one that is not the default one. When the user removes the device of a recipe, the recipe gets the default device, and asks the device at the run.
 - **The name and the saving.** The field at the top has the name of the recipe. The button below it tells what it does with the name: Save saves the recipe, Save as New makes a new recipe, and Replace gives the choices to the other recipe that has the name. Two recipes cannot have the same name, and no recipe has the name of the default view. Rename gives a recipe of the user without changes the name in the field. Revert Changes takes the changes back, and Restore Defaults makes a preset recipe again as the application has it. The application asks before it deletes a recipe, and before a restoration that removes saved changes.
 - **The changes** that are not saved stay until the application closes, also when the user selects another recipe meanwhile.
 
@@ -268,9 +289,13 @@ The step Destination selects the place to which the content goes:
 - **Printer.** On Windows, NotPurplePen selects the printer. On Linux and macOS, the operating system asks for the printer when the user prints. The printer gets the pixels of the pages ([The raster of the printing](#the-raster-of-the-printing)), and its driver rasterizes them. Course data cannot be printed.
 - **File.** Below it are the formats in which the content can go into a file with the other choices of the recipe, and the folder of the files.
 
-While NotPurplePen rasterizes, the device for which it does so is below the destinations ([The screened view](#the-screened-view)).
+Below the destinations is always the device that prints the output, or why there is none:
 
-![The step Destination while the device rasterizes, and while NotPurplePen does.](Recipes/destination.png)
+- **A question.** Paper always has a device. No destination tells its device yet: a file does not tell what prints it, and NotPurplePen does not know the model of a printer. So the device is a question of each recipe that makes maps on paper in RGB or CMYK. The generic laser printer stands for a device that is not known.
+- **What it changes.** The step tells whether NotPurplePen rasterizes for the device, or the device changes only [the proof](#the-page-view). When the device makes the dots, the print and the files are the same with each device.
+- **No device.** Course data, sheets without a map, a look for a display, and plate printing need none of these devices, and the step tells it in the same place.
+
+![The step Destination while the device rasterizes, while NotPurplePen does, and with a look for a display.](Recipes/destination.png)
 
 The files go to a path from a base folder (`OutputFolder`). So a recipe can write the files of each event beside that event, or the files of all the events into the same folder.
 
@@ -334,7 +359,7 @@ When a recipe asks something, or when something prevents its run, the button of 
 
 ### The commands of the File menu
 
-A command of the File menu that prints, or that creates files, opens the recipe panel with a recipe of its own for one run (`Recipe.IsForOneRun`). The recipe has the content, the destination and the format of the command, and the look that the map view shows, with the target device whose dots it shows. The panel asks only what the command does not tell: the courses, what the content has of its own, the page, the folder of the files, the settings of the format, and the job and the files. It asks the format for the command Create Image Files, which has several. It suggests the choices of the last run on the route. After the run, and when the user hides the panel, the main window has again the recipe or the default view that was selected before the command.
+A command of the File menu that prints, or that creates files, opens the recipe panel with a recipe of its own for one run (`Recipe.IsForOneRun`). The recipe has the content, the destination and the format of the command, and the look that the map view shows, with the target device whose dots it shows. The panel asks only what the command does not tell: the courses, what the content has of its own, the page, the folder of the files, the settings of the format, and the job and the files. It does not ask the device, which is that of the recipe whose look the map view shows. It asks the format for the command Create Image Files, which has several. It suggests the choices of the last run on the route. After the run, and when the user hides the panel, the main window has again the recipe or the default view that was selected before the command.
 
 - **The look.** When the destination or the format of the command cannot have the look of the map view, the recipe has another one, and the panel opens with that question and tells when the others are available. The command Create Image Files makes the TIFF when NotPurplePen rasterizes the look, and otherwise the images in the format that the user used last. When the platform has no printing, the commands that print make a PDF file.
 - **To keep the choices.** Show All Choices also shows the name and the button that saves, so the user can save the choices of the command as a recipe.
@@ -344,25 +369,39 @@ A command of the File menu that prints, or that creates files, opens the recipe 
 
 ### The page view
 
-The button Page shows the pages of the open course in place of the map, as they go out with the recipe: cropped or divided, turned when a wide page is turned to portrait, in the colors of the print or of the file, and with the dots on the paper when NotPurplePen makes them. The next press shows the map again, at the same place and with the same zoom as before.
+The button Proof shows the proof of the open course in place of the map: a simulation of the end product that the selected recipe makes. The end product is what a person looks at after the run, for example the printed paper. The map view shows what NotPurplePen makes, and the proof shows what comes of it. In the graphic arts, such a view is a soft proof. The proof changes nothing in the prints and the files.
 
-![The page of a course beside the recipe panel, turned to portrait, with the dots of NotPurplePen.](Recipes/page.png)
+![The proof of a course beside the recipe panel, turned to portrait, with the dots of NotPurplePen.](Recipes/page.png)
 
-![The same page, magnified, so the dots show with their spread on the paper.](Recipes/page-dots.png)
+- **What it shows.** The proof shows the pages as they go out: cropped or divided, turned when a wide page is turned to portrait, and in the colors of the print or of the file. The end product tells what else shows:
 
+| End product | Proof |
+| --- | --- |
+| Paper, NotPurplePen makes the dots (TIFF) | exactly these dots, with their spread on the paper of the device |
+| Paper, the device makes the dots (printer, PDF, SVG, PNG, JPEG, GIF) | [the own dots of the device](#the-own-dots-of-a-device), with their spread. The dots of an image come from its pixels. |
+| Paper of plate printing | flat tones. The lines of the spot colors print at full tone, and the proof does not show the screens of the areas yet. |
+| Display | the image itself |
+| Sheets of the control descriptions and of the punch cards | the sheets |
+
+![The same place on the map, on the proof with the own dots of the Brother MFC-L9550CDW, and on the proof with the dots of NotPurplePen.](Recipes/proof-dots.png)
+
+- **The legend** in the corner of the proof names the device and its paper. It tells how well the three parts of the simulation are known: the screen, the spread and the colors. A part is known when NotPurplePen makes it, measured when it was measured from the prints of the device, inferred when it follows from what is known of the device, or guessed when it is usual for a laser printer (`Certainty`). The circle of a part is the fuller, the better the part is known, and that of a guess is empty with a dashed line. The colors are always guessed: they are those of offset paper. The status bar tells the same in short. For an end product without a device, the legend tells why it has none. Beside a narrow page, the legend leaves out what the parts are.
+
+![The legend for the own dots of the Brother MFC-L9550CDW, for the dots of NotPurplePen, and for the generic laser printer.](Recipes/proof-legend.png)
+
+- **The same place.** The button changes between the map and the proof so that the same place of the map shows at the same size, also when the page is turned and when its scale is not that of the map. When a course has several pages, the page that has the place shows. The zoom of the status bar is that of the paper on the proof and that of the map on the map, so its percentage changes with the scale. When the user moves or zooms the proof, the map comes back to the place that the proof showed. If not, the map comes back as it was.
 - **The pages** are those of the course or of the variation that is open in the main window. A course has several pages, for example, when it has map exchanges, when all its variations are open, or when its large print area is divided. A bar above the page then has the buttons that go to the other pages, and tells the variation and the part of the course that the page shows. Page Up and Page Down go to the other pages too. When the user opens a part of the course in the main window, the view goes to its page.
-- **The kinds of the pages.** A page for the printer, and that of a PDF or an SVG file, is the paper with the print area on it. The page of an image is the print area without paper around it, and shows the pixels of the image when the user magnifies it until such a pixel is larger than a pixel of the display. The page of the TIFF is the print area too, and shows the paper on which the target device has printed the samples ([The spread on the paper](#the-spread-on-the-paper)). When it is magnified until a sample is as large as a pixel of the display, it shows exactly what the spread model calculates from the bits of the TIFF, also when the page is turned.
-- **The printer.** When NotPurplePen makes the dots, the status bar tells the printer and the paper whose result the page shows, and whether their spread is measured or has the default values. While the recipe has no other target device, they are the generic laser printer and plain paper.
+- **The kinds of the pages.** A page for the printer, and that of a PDF or an SVG file, is the paper with the print area on it. The page of an image is the print area without paper around it. The page of an image for a display or for plate printing shows the pixels of the image when the user magnifies it until such a pixel is larger than a pixel of the display. The page of the TIFF is the print area too. When it is magnified until a sample is as large as a pixel of the display, it shows exactly what the spread model calculates from the bits of the TIFF, also when the page is turned.
 - **The changes.** The page follows each choice of the recipe, the open course and each change of the event. The application draws the new page in the background, and the old one shows until the new one is ready. So the user can make the next choice at once, and only the last page is drawn to the end. The page keeps its place and its zoom.
-- **The zoom.** The view shows the whole page at first, and again when the user presses Fit Page. The user magnifies the page with the wheel of the mouse, and moves it with the left mouse button or with the arrow keys. The zoom of the status bar and that of the View menu are those of the view that shows, the map or the page.
+- **The zoom.** Fit Page shows the whole page. The user magnifies the page with the wheel of the mouse, and moves it with the left mouse button or with the arrow keys. The middle of the view stays on the page. The zoom of the status bar and that of the View menu are those of the view that shows, the map or the page.
 - **The tools.** The user does not edit on the page. When the user selects a tool that works on the map, for example the one that adds a control, the map comes back. The commands Entire Course and Entire Map of the View menu show the map too.
 - **What prevents the pages.** When the pages cannot be drawn, for example because palette colors of the map are not identified as IOF colors, the view tells the reason in their place. What prevents only the files, as a missing path of their folder, does not prevent the pages.
 
-![A part of the page of an image and of a TIFF, magnified. The pixels of the image show, and the dots of the TIFF with their spread on the paper.](Previews/magnified.png)
+![The same part of the proofs of three images, magnified: an image of 100 pixels to an inch for a display, one of 100 pixels to an inch on the paper of the Brother MFC-L9550CDW, which makes the dots itself, and one of 600 pixels to an inch on the same paper.](Previews/magnified.png)
 
-The page view (`PageView`, `PageViewModel`) shows the preview of the request that the recipe makes. The main window makes the preview again when the recipe, the open course, the event or the map has changed (`MainWindowViewModel_Page.cs`). While the page shows, the map is not drawn (`CachedDrawing.IsShown`).
+The page view (`PageView`, `PageViewModel`) shows the preview of the request that the recipe makes. `ProofDescription` tells what the legend and the status bar have. The main window makes the preview again when the recipe, the open course, the event or the map has changed (`MainWindowViewModel_Page.cs`). While the page shows, the map is not drawn (`CachedDrawing.IsShown`).
 
-`PrintAndExportRunner.CreatePreview` gives the preview of a request (`RequestPreview`), or the error that prevents it. A page of a preview (`PreviewPage`) has the size of the page and names its course and the part of the course, and a view gives it the area to draw, the size of the pixels of the view and a cancellation. A page of a course draws the map display that has the course (`MapPreviewPage`, `ImagePreviewPage`), and a page of the control descriptions or of the punch cards plays back its recording (`RecordedPrintPage`).
+`PrintAndExportRunner.CreatePreview` gives the preview of a request (`RequestPreview`), or the error that prevents it. A page of a preview (`PreviewPage`) has the size of the page and names its course and the part of the course, and a view gives it the area to draw, the size of the pixels of the view and a cancellation. A page of a course draws the map display that has the course (`MapPreviewPage`, `ImagePreviewPage`), with the drawing of its proof (`PresentationDrawing.OfProof`), and tells where the map is on the page (`PlaceOfMap`). A page of the control descriptions or of the punch cards plays back its recording (`RecordedPrintPage`).
 
 ### The preset recipes
 
@@ -393,7 +432,7 @@ The recipes replaced the presets too. A recipe makes one output, so several reci
 
 ## The raster of the printing
 
-NotPurplePen draws each page that goes to the printer into a raster, with Skia and as the page view draws it (`PageRasterizer`). The route is the same on each platform, and the platform only carries the rasters to its printing system.
+NotPurplePen draws each page that goes to the printer into a raster, with Skia and as the map view draws the presentation (`PageRasterizer`). The route is the same on each platform, and the platform only carries the rasters to its printing system.
 
 - **The resolution** is that of the printer, divided by the smallest whole number that brings it to at most 720 dpi, so each pixel covers a whole number of printer dots. When the resolution of the printer is not known, it is 600 dpi.
 - **The colors** are those of the presentation, in RGB, because the driver of a printer takes only RGB: a presentation on paper has the colors of the paper, and one on a display those of the display. The control descriptions and the punch cards have the colors of the paper ([The colors of the paper and of the display](#the-colors-of-the-paper-and-of-the-display)).
@@ -428,7 +467,7 @@ The image export draws the presentation that the map view shows into an image in
 
 When the export turns a wide page to portrait, the world file follows the turn.
 
-[The page view](#the-page-view) shows the page of an image and that of a TIFF with the geometry of the file (`ExportBitmap.CreateMapToBitmap`), so its pixels are at the places of the pixels of the file. The page of a TIFF shows the paper, and not the bits of the file.
+[The page view](#the-page-view) shows the page of an image and that of a TIFF with the geometry of the file (`ExportBitmap.CreateMapToBitmap`), so its pixels are at the places of the pixels of the file. The proof of a TIFF, and that of an image that a device prints, shows the paper, and not the pixels of the file.
 
 ## Publish courses
 
@@ -470,11 +509,11 @@ The first section is New Events:
 - **The language of the textual control descriptions** that a new event gets, from the languages of the description symbols. When the user settings have no language, the window shows the language of the user interface, or English if the symbols do not have that language. Then the window writes the language only if the user selects another one.
 - **The map standard** and **the description standard** that the New Event wizard selects first.
 
-The second section is Target Device. It has the devices for which NotPurplePen can rasterize ([The screened view](#the-screened-view)). It does not select the device of a recipe, which the recipe has in its step Destination ([The recipe panel](#the-recipe-panel)).
+The second section is Target Device. It has the devices that print the maps, for which NotPurplePen can also rasterize ([The screened view](#the-screened-view)). It does not select the device of a recipe, which the recipe has in its step Destination ([The recipe panel](#the-recipe-panel)).
 
 ![The section Target Device with a device that the user has added.](Recipes/devices.png)
 
-- **The devices.** The first two are those of the application, the generic laser printer and the Brother MFC-L9550CDW, which the user cannot change. New adds a device with the resolution and the colorants of the one that shows, and Remove removes the one that shows.
+- **The devices.** The first two are those of the application, the generic laser printer and the Brother MFC-L9550CDW, which the user cannot change. New adds a device with the resolution and the colorants of the one that shows, and Remove removes the one that shows. A device that the user adds has the own screens of the generic laser printer ([The own dots of a device](#the-own-dots-of-a-device)).
 - **The name** and **the resolution** of a device that the user added. The resolution is in samples to an inch, across and down.
 - **The spread** of the device on its paper ([The spread on the paper](#the-spread-on-the-paper)). A check box tells that the spread of the printer is measured. The user then gives the name of the paper, and for each colorant how far its vertical and its horizontal edges move, from 0 to 100 µm. Without the check, the device has the values of the generic laser printer on plain paper. The blur is the usual one for the resolution. The file of a device can have another blur, and the closing of the narrow gaps, for each colorant (`blur` and `gapClosing` in its `spread`), and the settings window keeps them.
 
