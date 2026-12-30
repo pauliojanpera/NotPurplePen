@@ -627,7 +627,7 @@ namespace PurplePen.Tests
 
             float scaleRatio = CourseView.CreatePrintingCourseView(controller.GetEventDB(), Designator(2)).ScaleRatio;
             string note = ExportBitmap.DescribeTooLargeTiff(controller.GetCurrentPrintAreaRectangle(Designator(2)), DeviceProfile.BrotherMfcL9550Cdw, scaleRatio, true);
-            StringAssert.Contains(note, "at most 9984 × 9472 samples, and this page needs 1020");
+            StringAssert.Contains(note, "at most 9984 × 9472 samples, and this image needs 1020");
             StringAssert.Contains(note, "Make the print area smaller.");
             Assert.IsFalse(note.Contains("Turn it to portrait"));
 
@@ -645,7 +645,7 @@ namespace PurplePen.Tests
         {
             // An A4 page across is 14032 × 4961 samples, and turned to portrait 9922 × 7016.
             RectangleF page = new RectangleF(0, 100, 297, 210);
-            StringAssert.Contains(ExportBitmap.DescribeTooLargeTiff(page, DeviceProfile.BrotherMfcL9550Cdw, 1, false), "this page needs 14032 × 4961. Turn it to portrait, or make the print area smaller.");
+            StringAssert.Contains(ExportBitmap.DescribeTooLargeTiff(page, DeviceProfile.BrotherMfcL9550Cdw, 1, false), "this image needs 14032 × 4961. Turn it to portrait, or make the print area smaller.");
             Assert.IsNull(ExportBitmap.DescribeTooLargeTiff(page, DeviceProfile.BrotherMfcL9550Cdw, 1, true));
         }
 
