@@ -29,7 +29,7 @@ The code is in `src`. `PPen.slnx` is the solution.
 | `PurplePenViewModels` | The view models of the Avalonia application. They do not depend on the UI. |
 | `PurplePenCore` | The logic of the application: `Controller`, `EventDB` (the course data, with undo), `CourseView`, `CourseLayout`, `MapDisplay`, printing and export, and the texts in `MiscText`, `CommandNameText`, `StatusBarText`, `SelectionDescriptionText` and `ReportText`. `AGENTS.md` still names `src/PurplePen` for these files; they are in `PurplePenCore` now. |
 | `MapModel` | The map model, which reads OCAD and OpenOrienteering Mapper files, and the drawing targets behind `IGraphicsTarget`: Skia (`Map_SkiaStd`), PDF (`Map_PDF`) and the fork's SVG target (`Map_Svg`). |
-| `PurplePen_Tests`, `PurplePenViewModels.Tests`, `PdfConverter.Tests`, `MapModel/*Tests*`, `Testing`, `TestFiles` | The tests and their files. |
+| `PurplePen_Tests`, `PurplePenViewModels.Tests`, `AvPurplePen.Tests`, `PdfConverter.Tests`, `MapModel/*Tests*`, `Testing`, `TestFiles` | The tests and their files. |
 | `Installer`, `Innosetup` | The packaging. |
 
 The languages of the application are the satellites of its six resources: `UIText` of AvPurplePen, and the five
