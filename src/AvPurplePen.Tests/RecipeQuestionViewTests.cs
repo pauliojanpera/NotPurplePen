@@ -74,6 +74,31 @@ namespace AvPurplePen.Tests
         }
 
         /// <summary>
+        /// Each question that the panel shows has its choices with their values. The choices of a question are those of the step around it, and not of the
+        /// question.
+        /// </summary>
+        [Test]
+        public Task QuestionsHaveTheirChoices()
+        {
+            return RunAsync("en", (panel, window) => {
+                List<RecipeQuestion> shown = new List<RecipeQuestion>();
+                foreach (RecipePanelStepViewModel step in panel.ShownSteps) {
+                    panel.SelectedStep = step;
+                    window.UpdateLayout();
+                    foreach (RecipeQuestionView view in window.GetVisualDescendants().OfType<RecipeQuestionView>().Where(view => view.IsEffectivelyVisible)) {
+                        shown.Add(view.Question!.Question);
+                        Assert.That(((Control)view.Content!).DataContext, Is.SameAs(view.DataContext).And.Not.SameAs(view.Question), view.Question.Question.ToString());
+                    }
+                    if (step == panel.ContentStep) {
+                        Assert.That(window.GetVisualDescendants().OfType<PrintAndExportOptionView>().Count(), Is.EqualTo(panel.ContentStep.Contents.Count));
+                        Assert.That(new[] { "allCoursesRadioButton", "allControlsCheckBox", "baseMapCheckBox" }.Select(name => window.GetVisualDescendants().OfType<ToggleButton>().Single(button => button.Name == name).IsChecked), Is.EqualTo(new bool?[] { true, false, true }));
+                    }
+                }
+                Assert.That(shown, Is.EqualTo(panel.Steps.SelectMany(step => step.Questions).Where(question => question.IsShown).Select(question => question.Question)));
+            });
+        }
+
+        /// <summary>
         /// Tab goes through a question as the user reads it: from the heading to the flag at its right and then to the choices below them, and from a
         /// control without a heading to the flag at its right.
         /// </summary>
