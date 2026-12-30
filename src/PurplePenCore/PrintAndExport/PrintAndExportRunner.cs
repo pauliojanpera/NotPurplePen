@@ -127,9 +127,11 @@ namespace PurplePen
         {
             if (folder == null)
                 return null;
-            if (Folders.Find(folder) is not string path)
+
+            // A network path is absolute when it has the server and the share. The search for a server can take seconds, also while the user writes its name.
+            string path = Folders.Find(folder), drive = Path.GetPathRoot(path);
+            if (path == null || (drive.StartsWith(@"\\") && drive.Split('\\', StringSplitOptions.RemoveEmptyEntries).Length < 2))
                 return (folder.Path.Length == 0) ? MiscText.NoFolderSelected : string.Format(MiscText.FolderPathIsNotAbsolute, Folders.Find(BaseFolder.EventFile));
-            string drive = Path.GetPathRoot(path);
             return Directory.Exists(drive) ? null : string.Format(MiscText.DriveIsNotAvailable, drive);
         }
 

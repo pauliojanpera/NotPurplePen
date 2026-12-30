@@ -63,6 +63,7 @@
         <Style Selector="ScrollViewer#stepScrollViewer :is(UserControl), ScrollViewer#stepScrollViewer ContentControl, ScrollViewer#stepScrollViewer ItemsControl">
             <Setter Property="ClipToBounds" Value="False"/>
         </Style>
+
         <!-- The questions that belong to the selected value of a step -->
         <Style Selector="Border.settings">
             <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}"/>

@@ -77,7 +77,7 @@ namespace PurplePen.ViewModels
         public string WholePath => (HasRelativePath || IsPathCut) ? Choices.Folders.Find(Folder) ?? "" : "";
 
         /// <summary>Whether the folder does not exist, so that the export makes it.</summary>
-        public bool IsNew => Choices.Folders.Find(Folder) is string path && !Directory.Exists(path) && !Choices.HasObstacle(RecipeQuestion.Folder);
+        public bool IsNew => !Choices.HasObstacle(RecipeQuestion.Folder) && Choices.Folders.Find(Folder) is string path && !Directory.Exists(path);
 
         /// <summary>
         /// Finds the folder in which the folder picker opens: the base folder, or the path with BaseFolder.Other. The nearest folder above it takes

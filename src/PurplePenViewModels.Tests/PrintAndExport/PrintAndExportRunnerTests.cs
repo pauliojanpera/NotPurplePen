@@ -296,7 +296,8 @@ namespace PurplePenViewModels.Tests
             await AssertObstacleAsync("../maps", pathIsNotAbsolute);
             if (OperatingSystem.IsWindows()) {
                 string missingDrive = Enumerable.Range('A', 26).Select(letter => (char)letter + @":\").Last(drive => !Directory.Exists(drive));
-                await AssertObstacleAsync(@"\maps", pathIsNotAbsolute);
+                foreach (string path in new[] { @"\maps", @"C:maps", @"\\", @"\\server", @"\\server\" })
+                    await AssertObstacleAsync(path, pathIsNotAbsolute);
                 await AssertObstacleAsync(missingDrive + "maps", string.Format(MiscText.DriveIsNotAvailable, missingDrive));
             }
 
