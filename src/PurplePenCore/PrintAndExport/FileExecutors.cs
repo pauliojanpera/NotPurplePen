@@ -131,11 +131,6 @@ namespace PurplePen
             }
         }
 
-        // The target device of the settings, for which the map view shows the presentation too, or null when its device profile is missing.
-        private DeviceProfile TargetDevice {
-            get { return DeviceProfiles.Find(Settings.TargetDevice); }
-        }
-
         private string MissingTargetDevice {
             get { return string.Format(MiscText.TargetDeviceIsMissing, Path.GetFileNameWithoutExtension(Settings.TargetDevice)); }
         }
@@ -149,7 +144,7 @@ namespace PurplePen
                 Presentation = Presentation,
                 PageChoices = PageChoices,
                 ExportedBitmapKind = BitmapKind,
-                TargetDevice = TargetDevice ?? throw new InvalidOperationException(MissingTargetDevice),
+                TargetDevice = TargetDevice ?? ((BitmapKind != BitmapCreationSettings.BitmapKind.Tiff) ? DeviceProfile.Default : throw new InvalidOperationException(MissingTargetDevice)),
                 WorldFile = Settings.WorldFile == true,
                 outputDirectory = OutputDirectory,
                 filePrefix = Settings.FileNamePrefix,

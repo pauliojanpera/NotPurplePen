@@ -34,7 +34,7 @@ namespace PurplePen.ViewModels
         public bool HasChoices => Questions.Any(question => question.IsConcerned);
 
         /// <summary>Whether the user sees a question of the part.</summary>
-        public bool IsShown => Questions.Any(question => question.IsShown);
+        public virtual bool IsShown => Questions.Any(question => question.IsShown);
 
         /// <summary>The settings of the route.</summary>
         protected RouteSettings Settings => Choices.Settings;

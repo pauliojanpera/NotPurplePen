@@ -209,17 +209,71 @@ namespace PurplePenViewModels.Tests
                     byte[] dots = new byte[targets.Length];
                     device.Diffusions[k].Reduce(targets, size, new Point(), dots);
 
-                    CoveredPaper paper = new CoveredPaper(model, size.Width, row => (row >= 0 && row < size.Height) ? PackBits(dots.AsSpan(row * size.Width, size.Width)) : null);
-                    long covered = 0;
-                    for (int row = beside; row < size.Height - beside; ++row)
-                        covered += paper.Cover(row)?.Skip(beside).Take(size.Width - 2 * beside).Sum(BitOperations.PopCount) ?? 0;
-                    double coverage = (double)covered / ((size.Width - 2 * beside) * model.CellsOfSample * (size.Height - 2 * beside) * model.StripsOfRow);
-
+                    double coverage = FindCoverage(model, size, beside, row => PackBits(dots.AsSpan(row * size.Width, size.Width)));
                     Assert.That(1 - coverage * (1 - GetLight(1)), Is.EqualTo(GetLight(percent / 100F)).Within(0.006), $"{colorant} {percent} %");
                     if (percent == 50)
                         Assert.That(coverage, Is.EqualTo(0.66).Within(0.03), $"{colorant} 50 %");
                 }
             }
+        }
+
+        private static readonly TestCaseData[] devicesWithTheirOwnDots = devicesOfTheApplication.Append(new TestCaseData(new DeviceProfile("Device", 1200, 1200, Colorant.ProcessColorants,
+            new DevicePaper("Paper", new Dictionary<Colorant, ColorantSpread> { { Colorant.Cyan, new ColorantSpread(0, 0) }, { Colorant.Magenta, new ColorantSpread(5, 20) } }))).SetArgDisplayNames("measured")).ToArray();
+
+        /// <summary>
+        /// The own dots of a device cover with their spread the part of the paper that a tone means, from the lightest tone to the darkest one: that whose color on
+        /// the paper is the one that FOGRA51 gives the tone. The smallest step between two sizes of the dots is one sample of a cell of the screen, so a tone can be
+        /// a few percents beside.
+        /// </summary>
+        /// <param name="device">The device.</param>
+        [TestCaseSource(nameof(devicesWithTheirOwnDots))]
+        public void OwnDotsOfTheDeviceCoverThePartThatTheToneMeans(DeviceProfile device)
+        {
+            const int beside = 32;
+            Size size = new Size(1024, 256);
+            foreach ((Colorant colorant, int k) in Colorant.ProcessColorants.Select((colorant, k) => (colorant, k))) {
+                ThresholdMethod dots = (ThresholdMethod)device.OwnRasterizer.GetDefaultMethod(colorant);
+                foreach (int percent in new[] { 0, 2, 5, 10, 18, 30, 40, 50, 60, 70, 80, 90, 95, 98, 100 }) {
+                    byte share = (byte)Math.Round(percent * 2.55);
+                    byte[] shares = Enumerable.Repeat(share, size.Width).ToArray();
+                    double coverage = FindCoverage(device.OwnRasterizer.SpreadModels[k], size, beside, row => {
+                        byte[] bits = new byte[size.Width / 8];
+                        dots.ReduceRow(row, shares, size.Width, bits);
+                        return bits;
+                    });
+                    Assert.That(coverage, Is.EqualTo(PaperColorConverter.Instance.GetCoverages(colorant)[share]).Within(0.03), $"{colorant} {percent} %");
+                }
+            }
+        }
+
+        /// <summary>
+        /// The printer whose screens are known has its own, and each other device has the usual ones. The own dots have the resolution of the pixels of the device
+        /// down the page, and finer samples across it.
+        /// </summary>
+        [Test]
+        public void DeviceHasItsOwnScreens()
+        {
+            DeviceProfile added = new DeviceProfile("Device", 1200, 600, Colorant.ProcessColorants, DeviceProfile.BrotherMfcL9550Cdw.Paper);
+            Assert.That((DeviceProfile.BrotherMfcL9550Cdw.OwnScreens.Certainty, DeviceProfile.Default.OwnScreens.Certainty, added.OwnScreens), Is.EqualTo((Certainty.Inferred, Certainty.Guessed, DeviceProfile.Default.OwnScreens)));
+            Assert.That(Colorant.ProcessColorants.Select(DeviceProfile.BrotherMfcL9550Cdw.OwnScreens.GetScreen),
+                        Is.EqualTo(new[] { new ColorantScreen(145.5F, 76), new ColorantScreen(145.5F, 14), new ColorantScreen(189.7F, 71.6F), new ColorantScreen(106.1F, 45) }));
+            Assert.That(new[] { DeviceProfile.BrotherMfcL9550Cdw, DeviceProfile.Default, added }.Select(device => (device.OwnRasterizer.SamplesPerInchAcross, device.OwnRasterizer.SamplesPerInchDown, device.OwnRasterizer.HasOwnDots, device.HasOwnDots)),
+                        Is.All.EqualTo((2400, 600, true, false)));
+            Assert.That((DeviceProfile.BrotherMfcL9550Cdw.CertaintyOfSpread, DeviceProfile.Default.CertaintyOfSpread, added.CertaintyOfSpread), Is.EqualTo((Certainty.Measured, Certainty.Guessed, Certainty.Measured)));
+        }
+
+        // The part of the paper that a colorant covers in the middle of an area.
+        // model: the spread of the colorant.
+        // size: the samples of the area.
+        // beside: the samples at each border that only spread to the middle.
+        // getBits: gives the bits of a row.
+        private static double FindCoverage(SpreadModel model, Size size, int beside, Func<int, byte[]> getBits)
+        {
+            CoveredPaper paper = new CoveredPaper(model, size.Width, row => (row >= 0 && row < size.Height) ? getBits(row) : null);
+            long covered = 0;
+            for (int row = beside; row < size.Height - beside; ++row)
+                covered += paper.Cover(row)?.Skip(beside).Take(size.Width - 2 * beside).Sum(BitOperations.PopCount) ?? 0;
+            return (double)covered / ((size.Width - 2 * beside) * model.CellsOfSample * (size.Height - 2 * beside) * model.StripsOfRow);
         }
 
         // Pack the dots of a row into bits, the first in the high bit of the first byte.

@@ -23,6 +23,8 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyVersion(PurplePen.MapModel.VersionNumber.Current)]
 [assembly: AssemblyFileVersion(PurplePen.MapModel.VersionNumber.Current)]
 
+[assembly: InternalsVisibleTo("AvPurplePen.Tests")]
+
 #if WINDOWS
 // The Windows build (net10.0-windows) only runs on Windows. The SDK normally generates this
 // attribute for -windows target frameworks, but not with GenerateAssemblyInfo turned off.

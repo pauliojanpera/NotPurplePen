@@ -15,12 +15,17 @@ namespace PurplePen
     // made, and two are equal when they tell the same.
     public sealed class DeviceProfile : IEquatable<DeviceProfile>
     {
+        // The samples across in a device pixel of the dots that a device makes itself. A laser printer moves the edges of its own dots by less than a
+        // device pixel.
+        private const int OwnSamplesOfPixel = 4;
+
         // The generic laser printer, which is the target device until the user selects another one.
-        public static readonly DeviceProfile Default = new DeviceProfile(null, 600, 600, DevicePaper.Plain, Colorant.ProcessColorants);
+        public static readonly DeviceProfile Default = new DeviceProfile(null, 600, 600, DevicePaper.Plain, Colorant.ProcessColorants, DeviceScreens.Typical);
 
         // The printer of the print queue of orienteering-tools, whose TIFFs the queue takes (ExportBitmap).
         public static readonly DeviceProfile BrotherMfcL9550Cdw =
-            new DeviceProfile("Brother MFC-L9550CDW", ExportBitmap.QueueSamplesPerInchAcross, ExportBitmap.QueueSamplesPerInchDown, Colorant.ProcessColorants, DevicePaper.MultiCopy);
+            new DeviceProfile("Brother MFC-L9550CDW", ExportBitmap.QueueSamplesPerInchAcross, ExportBitmap.QueueSamplesPerInchDown, DevicePaper.MultiCopy, Colorant.ProcessColorants,
+                              DeviceScreens.OfBrotherMfcL9550Cdw);
 
         private static readonly JsonSerializerOptions jsonOptions = new JsonSerializerOptions {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -31,6 +36,8 @@ namespace PurplePen
         private readonly string name;       // Null for the generic laser printer.
         private readonly Lazy<SpreadModel[]> spreadModels;
         private readonly Lazy<ColorantDiffusion[]> diffusions;
+        private readonly Lazy<DeviceProfile> ownRasterizer;
+        private readonly Lazy<DepthReductionMethod[]> defaultMethods;
 
         // Make a device profile.
         // name: the name of the device.
@@ -40,13 +47,15 @@ namespace PurplePen
         // paper: the paper on which the spread of the device was measured, or null for a device that is not measured, which has the spread of
         //   the generic laser printer on plain paper.
         public DeviceProfile(string name, int samplesPerInchAcross, int samplesPerInchDown, IEnumerable<Colorant> colorants, DevicePaper paper = null)
-            : this(name, samplesPerInchAcross, samplesPerInchDown, paper ?? DevicePaper.Plain, colorants.ToList())
+            : this(name, samplesPerInchAcross, samplesPerInchDown, paper ?? DevicePaper.Plain, colorants.ToList(), DeviceScreens.Typical)
         {
             if (string.IsNullOrWhiteSpace(name))
                 throw new ArgumentException("A device has a name.", nameof(name));
         }
 
-        private DeviceProfile(string name, int samplesPerInchAcross, int samplesPerInchDown, DevicePaper paper, IReadOnlyCollection<Colorant> colorants)
+        // ownScreens: the screens with which the device makes the dots of a page itself.
+        // hasOwnDots: whether the samples are those of the own dots of the device, and not those that NotPurplePen makes for it.
+        private DeviceProfile(string name, int samplesPerInchAcross, int samplesPerInchDown, DevicePaper paper, IReadOnlyCollection<Colorant> colorants, DeviceScreens ownScreens, bool hasOwnDots = false)
         {
             if (samplesPerInchAcross <= 0 || samplesPerInchDown <= 0 || (samplesPerInchAcross % samplesPerInchDown != 0 && samplesPerInchDown % samplesPerInchAcross != 0))
                 throw new ArgumentException("The higher of the resolutions across and down is a multiple of the other.");
@@ -58,7 +67,13 @@ namespace PurplePen
             SamplesPerInchDown = samplesPerInchDown;
             Colorants = Colorant.ProcessColorants.Where(colorants.Contains).ToList().AsReadOnly();
             Paper = paper;
+            OwnScreens = ownScreens;
+            HasOwnDots = hasOwnDots;
 
+            int pixelsPerInch = Math.Min(samplesPerInchAcross, samplesPerInchDown);
+            ownRasterizer = new Lazy<DeviceProfile>(() => new DeviceProfile(name, OwnSamplesOfPixel * pixelsPerInch, pixelsPerInch, paper, Colorants, ownScreens, hasOwnDots: true));
+            defaultMethods = new Lazy<DepthReductionMethod[]>(() => Colorant.ProcessColorants.Select((colorant, k) =>
+                hasOwnDots ? ownScreens.CreateMethod(colorant, SpreadModels[k], samplesPerInchAcross, samplesPerInchDown) : DepthReductionMethod.OfProcessColorant(colorant)).ToArray());
             spreadModels = new Lazy<SpreadModel[]>(() => Colorant.ProcessColorants.Select(colorant => new SpreadModel(paper.GetSpread(colorant), samplesPerInchAcross, samplesPerInchDown)).ToArray());
             diffusions = new Lazy<ColorantDiffusion[]>(() => Colorant.ProcessColorants.Select((colorant, k) =>
                 new ColorantDiffusion(SpreadModels[k], PaperColorConverter.Instance.GetCoverages(colorant), (double)k / Colorant.ProcessColorants.Count)).ToArray());
@@ -80,6 +95,26 @@ namespace PurplePen
         // The paper, with the spread of the process colorants on it.
         public DevicePaper Paper { get; }
 
+        // The screens with which the device makes the dots of a page itself.
+        public DeviceScreens OwnScreens { get; }
+
+        // The device as it makes the dots of a page itself: its samples are those of its own dots.
+        internal DeviceProfile OwnRasterizer
+        {
+            get { return ownRasterizer.Value; }
+        }
+
+        // Are the samples those of the own dots of the device, and not those that NotPurplePen makes for it?
+        internal bool HasOwnDots { get; }
+
+        // The method of a process colorant to which the presentation and the ink give none: the default screen of the export, or, for the own dots of
+        // the device, its own screen.
+        // colorant: the process colorant.
+        internal DepthReductionMethod GetDefaultMethod(Colorant colorant)
+        {
+            return defaultMethods.Value[Colorant.ProcessColorants.IndexOf(colorant)];
+        }
+
         // The spread models and the model-based error diffusions of all the process colorants on the paper, in the order of the process colorants.
         // The diffusions keep what they calculate, so those of a device profile are used for all its pages.
         internal IReadOnlyList<SpreadModel> SpreadModels
@@ -96,6 +131,12 @@ namespace PurplePen
         public bool IsMeasured
         {
             get { return Paper != DevicePaper.Plain; }
+        }
+
+        // How well the spread of the device is known.
+        public Certainty CertaintyOfSpread
+        {
+            get { return IsMeasured ? Certainty.Measured : Certainty.Guessed; }
         }
 
         // Read a device profile from its file. Throws InvalidDataException for a file that holds none.
@@ -140,7 +181,7 @@ namespace PurplePen
         public bool Equals(DeviceProfile other)
         {
             return other != null && name == other.name && SamplesPerInchAcross == other.SamplesPerInchAcross && SamplesPerInchDown == other.SamplesPerInchDown
-                && Colorants.SequenceEqual(other.Colorants) && Paper.Equals(other.Paper);
+                && Colorants.SequenceEqual(other.Colorants) && Paper.Equals(other.Paper) && OwnScreens == other.OwnScreens && HasOwnDots == other.HasOwnDots;
         }
 
         public override bool Equals(object obj)

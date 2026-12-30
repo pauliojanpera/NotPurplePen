@@ -72,6 +72,12 @@ namespace PurplePen
             return Enumerable.Empty<PrintAndExportFinding>();
         }
 
+        // The target device of the settings, which prints the presentation, or null when its device profile is missing. NotPurplePen makes dots for it, or
+        // the proof has the dots that it makes itself.
+        protected DeviceProfile TargetDevice {
+            get { return DeviceProfiles.Find(Settings.TargetDevice); }
+        }
+
         // Gives the RGB values of the colors in the output, and in its preview.
         protected virtual IColorConverter ColorConverter {
             get { return new PresentationDrawing(Presentation, DrawingTarget.Raster).ColorConverter; }
@@ -84,17 +90,21 @@ namespace PurplePen
         }
 
         // The preview of a request that lays the courses out on paper. It draws the map and the courses as a view shows them, so it
-        // needs no more of the event after it is made.
+        // needs no more of the event after it is made. The dots of the target device are only in the preview.
         // target: what the output draws into, which tells how the preview draws.
         protected RequestPreview CreatePreviewOfPaper(DrawingTarget target)
         {
             List<PreviewPage> pages = new List<PreviewPage>();
             CoursePageLayout pageLayout = new CoursePageLayout(EventDB, SymbolDB, Controller, CourseAppearance, PageChoices);
             MapDisplay mapDisplay = Controller.MapDisplay.CloneForOutput(Presentation, target);
+            DeviceProfile targetDevice = TargetDevice ?? DeviceProfile.Default;
             foreach (CourseDesignator designator in EnumerateCourses()) {
                 MapDisplay mapDisplayOfCourse = CourseOutputPages.CloneWithCourse(EventDB, SymbolDB, mapDisplay, CourseAppearance, designator);
-                foreach (CoursePage page in pageLayout.LayoutPages(new[] { designator }))
-                    pages.Add(new MapPreviewPage(pages.Count + 1, page.PrintedSize, designator, mapDisplayOfCourse, page.PrintedRectangle, page.CreateMapToPageTransform(), PdfPrintTarget.PdfDpi));
+                foreach (CoursePage page in pageLayout.LayoutPages(new[] { designator })) {
+                    MapDisplay proof = mapDisplayOfCourse.Clone();
+                    proof.Drawing = PresentationDrawing.OfProof(Presentation, target, new ScreenedView(targetDevice, page.mapRectangle, page.scaleRatio) { IsTurned = page.isTurned });
+                    pages.Add(new MapPreviewPage(pages.Count + 1, page.PrintedSize, designator, proof, page.PrintedRectangle, page.CreateMapToPageTransform(), PdfPrintTarget.PdfDpi));
+                }
             }
             return new RequestPreview(pages, ColorConverter);
         }

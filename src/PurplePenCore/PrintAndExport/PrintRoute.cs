@@ -118,7 +118,7 @@ namespace PurplePen
         private static IEnumerable<RouteTemplate> CreatePrinterRoutes()
         {
             yield return new RouteTemplate(PrintContent.CourseMaps, PrintDestinationKind.Printer, PrintFormat.Raster, PrintHandoff.Raster,
-                controller => new RouteSettings { CropsLargePrintArea = true, TurnsWidePage = false, Copies = 1, PauseAfterCourse = false },
+                controller => new RouteSettings { CropsLargePrintArea = true, TurnsWidePage = false, TargetDevice = DeviceProfiles.DefaultId, Copies = 1, PauseAfterCourse = false },
                 context => new CoursePrintingExecutor(context));
             yield return new RouteTemplate(PrintContent.Descriptions, PrintDestinationKind.Printer, PrintFormat.Raster, PrintHandoff.Raster,
                 controller => new RouteSettings { Paper = CreateDefaultPaper() },
@@ -133,13 +133,13 @@ namespace PurplePen
         {
             yield return new RouteTemplate(PrintContent.CourseMaps, PrintDestinationKind.File, PrintFormat.Pdf, PrintHandoff.Vector,
                 controller => new RouteSettings {
-                    CropsLargePrintArea = true, TurnsWidePage = false,
+                    CropsLargePrintArea = true, TurnsWidePage = false, TargetDevice = DeviceProfiles.DefaultId,
                     FileDivision = CoursePdfSettings.PdfFileCreation.FilePerCourse, FileNamePrefix = "", MapContent = true,
                 },
                 context => new CoursePdfExecutor(context));
             yield return new RouteTemplate(PrintContent.CourseMaps, PrintDestinationKind.File, PrintFormat.Svg, PrintHandoff.Vector,
                 controller => new RouteSettings {
-                    CropsLargePrintArea = true, TurnsWidePage = false,
+                    CropsLargePrintArea = true, TurnsWidePage = false, TargetDevice = DeviceProfiles.DefaultId,
                     FileDivision = CoursePdfSettings.PdfFileCreation.FilePerCourse, FileNamePrefix = "",
                     SvgBitmaps = SvgBitmapHandling.Embedded, SvgJpegQuality = 90, SvgIsCompressed = false,
                     SvgPatternsAsShapes = false, SvgUnionForm = false, MapContent = true,
@@ -159,7 +159,7 @@ namespace PurplePen
             foreach (PrintFormat format in new[] { PrintFormat.Png, PrintFormat.Jpeg, PrintFormat.Gif }) {
                 yield return new RouteTemplate(PrintContent.CourseMaps, PrintDestinationKind.File, format, PrintHandoff.Raster,
                     controller => new RouteSettings {
-                        TurnsWidePage = false, FileNamePrefix = "", PrefixIsEventFileName = false,
+                        TurnsWidePage = false, TargetDevice = DeviceProfiles.DefaultId, FileNamePrefix = "", PrefixIsEventFileName = false,
                         ImageResolution = 200, ImageQuality = (format == PrintFormat.Jpeg) ? 80 : null, WorldFile = FindDefaultWorldFile(controller),
                     },
                     context => new CourseImageExecutor(context));

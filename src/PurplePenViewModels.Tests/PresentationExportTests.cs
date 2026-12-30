@@ -124,7 +124,8 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>
         /// The raster of a print, an image, the preview of a PDF and an SVG have each palette color as the map view shows it, within the level
-        /// that the rounding of the shares of the colorants moves. The PDF of a presentation in spot colors has the spot colorants of the map.
+        /// that the rounding of the shares of the colorants moves. The PDF of a presentation in spot colors has the spot colorants of the map. The preview
+        /// of a PDF that a target device prints has the dots of the device (ProofTests), and the PDF has the CMYK value of the map.
         /// </summary>
         /// <param name="format">The format of the route.</param>
         /// <param name="presentation">The presentation.</param>
@@ -146,7 +147,10 @@ namespace PurplePenViewModels.Tests
                         AssertHasInks(image.Pixels, inks, tolerance: (format == PrintFormat.Png) ? 1 : 3);
                     break;
                 case PrintFormat.Pdf:
-                    AssertHasInks(openEvent.DrawPreview(openEvent.CreateRequest(format, presentation)), inks);
+                    if (!presentation.HasTargetDevice)
+                        AssertHasInks(openEvent.DrawPreview(openEvent.CreateRequest(format, presentation)), inks);
+                    else if (presentation.MapColors == PresentationMapColors.NumbersOfMap)
+                        Assert.That(OutputColors.ReadCmykOfPdf(files.Single()), Does.Contain(OutputColors.FormatCmyk(StripedMap.CmykValueOfInks)));
                     Assert.That(PdfFileContent.ReadSpotColorants(files.Single()), Is.EqualTo((presentation.Colorants == PresentationColorants.SpotColors) ? StripedMap.SpotColorantNames : Array.Empty<string>()));
                     break;
                 case PrintFormat.Svg:
@@ -170,7 +174,6 @@ namespace PurplePenViewModels.Tests
             SKColor[] inks = { new SKColor(color.R, color.G, color.B) };
 
             AssertHasInks(Draw(Shown, CreateMapToPixels("Course 1", dpiOfView, isTurned: false), new SKSizeI(850 * dpiOfView / 100, 11 * dpiOfView)), inks, tolerance: 0);
-            Assert.That(openEvent.DrawPreview(openEvent.CreateRequest(PrintFormat.Pdf, presentation)).Contains(inks[0]), Is.True, "the preview has the purple");
             Assert.That(OutputColors.ReadCmykOfPdf((await RunAsync(PrintFormat.Pdf, "Course 1")).Single()), Is.EqualTo(new[] { OutputColors.FormatCmyk(purple) }));
             Assert.That(OutputColors.ReadSvg(File.ReadAllText((await RunAsync(PrintFormat.Svg, "Course 1")).Single())), Is.EqualTo(new[] { (inks[0], OutputColors.FormatCmyk(purple)) }));
         }

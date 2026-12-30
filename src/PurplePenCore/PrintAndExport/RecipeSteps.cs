@@ -105,6 +105,8 @@ namespace PurplePen
                     return recipe.Content == PrintContent.CourseMaps && recipe.Look.MapColors == PresentationMapColors.IofColors;
                 case RecipeQuestion.DepthReduction:
                     return recipe.Content == PrintContent.CourseMaps && recipe.Look.Rasterizer == PresentationRasterizer.NotPurplePen;
+                case RecipeQuestion.TargetDevice:
+                    return recipe.Content == PrintContent.CourseMaps && recipe.Look.HasTargetDevice;
                 default:
                     return runner.TakesSettings(FindRoute(recipe), question);
             }

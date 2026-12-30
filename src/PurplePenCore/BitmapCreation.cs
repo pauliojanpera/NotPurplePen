@@ -96,7 +96,7 @@ namespace PurplePen
                 ExportBitmap exportBitmap = new ExportBitmap(CourseOutputPages.CloneWithCourse(eventDB, symbolDB, mapDisplay, appearance, courseDesignator));
                 RectangleF mapRectangle = GetPage(courseDesignator, out float scaleRatio, out bool isTurned);
                 pages.Add(IsSeparatedTiff ? exportBitmap.CreatePreviewPageOfTiff(pages.Count + 1, courseDesignator, mapRectangle, bitmapCreationSettings.TargetDevice, scaleRatio, isTurned)
-                                          : exportBitmap.CreatePreviewPage(pages.Count + 1, courseDesignator, mapRectangle, bitmapCreationSettings.Dpi, scaleRatio, isTurned));
+                                          : exportBitmap.CreatePreviewPage(pages.Count + 1, courseDesignator, mapRectangle, bitmapCreationSettings.Dpi, bitmapCreationSettings.TargetDevice, scaleRatio, isTurned));
             }
             return pages;
         }

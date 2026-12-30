@@ -1,13 +1,16 @@
 <!--
     PageView.axaml
-    The page view: it shows the pages of the open course as they go out with
-    the selected recipe, in place of the map of the main window. The user goes
-    from a page to another, and zooms and scrolls the page.
+    The page view: it shows the proof, which is the pages of the open course as
+    the selected recipe and the device that prints them make them, in place of
+    the map of the main window. The user goes from a page to another, and zooms
+    and scrolls the page. The legend in the corner tells what the proof
+    simulates, and how well it is known.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PurplePen.ViewModels"
              xmlns:views="using:AvPurplePen.Views"
+             xmlns:controls="using:AvPurplePen.Controls"
              xmlns:resx="using:AvPurplePen"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -40,6 +43,19 @@
             <Setter Property="Height" Value="10"/>
             <Setter Property="Stretch" Value="None"/>
         </Style>
+        <Style Selector="Border#legend TextBlock.detail">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Opacity" Value="0.75"/>
+            <Setter Property="MaxWidth" Value="240"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <!-- Beside a narrow page, the legend tells only how well the parts are known. -->
+        <ContainerQuery Name="proof" Query="max-width:620">
+            <Style Selector="Border#legend ItemsControl TextBlock.detail">
+                <Setter Property="IsVisible" Value="False"/>
+            </Style>
+        </ContainerQuery>
     </UserControl.Styles>
 
     <DockPanel>
@@ -96,12 +112,69 @@
             </Grid>
         </Border>
 
-        <Panel Background="#C8C8C8">
+        <Panel Background="#C8C8C8" Container.Name="proof" Container.Sizing="Width">
             <views:PrintPageViewer x:Name="pageViewer"
                                    Page="{Binding CurrentPage}"
                                    ColorConverter="{Binding ColorConverter}"
                                    ZoomFactor="{Binding ZoomFactor, Mode=TwoWay}"
+                                   Center="{Binding Center, Mode=OneWayToSource}"
+                                   ViewportController="{Binding Viewport}"
                                    IsVisible="{Binding HasPages}"/>
+            <!-- The legend lets the pointer through to the page below it. -->
+            <Border x:Name="legend"
+                    IsVisible="{Binding HasPages}"
+                    IsHitTestVisible="False"
+                    HorizontalAlignment="Left" VerticalAlignment="Top"
+                    Margin="10" Padding="12,9"
+                    Background="#F2FBFBFB"
+                    BorderBrush="{DynamicResource DarkGreyBorder}"
+                    BorderThickness="1"
+                    CornerRadius="3">
+                <ContentControl Content="{Binding Proof}">
+                    <ContentControl.ContentTemplate>
+                        <DataTemplate x:DataType="vm:ProofDescription">
+                            <StackPanel Spacing="6">
+                                <StackPanel>
+                                    <TextBlock FontWeight="SemiBold"
+                                               Text="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+                                    <TextBlock Text="{Binding Paper, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                               IsVisible="{Binding Paper, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                </StackPanel>
+                                <TextBlock Classes="detail"
+                                           Text="{Binding Explanation, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                                           IsVisible="{Binding Explanation, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                <ItemsControl ItemsSource="{Binding Parts}" IsVisible="{Binding Parts.Count}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Spacing="4"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ProofPart">
+                                            <Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto">
+                                                <TextBlock MinWidth="82"
+                                                           Text="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+                                                <controls:CertaintyMark Grid.Column="1"
+                                                                        Width="12" Height="12"
+                                                                        VerticalAlignment="Center"
+                                                                        Margin="0,0,6,0"
+                                                                        Foreground="{DynamicResource SemiColorPrimary}"
+                                                                        Certainty="{Binding Certainty}"/>
+                                                <TextBlock Grid.Column="2"
+                                                           FontWeight="SemiBold"
+                                                           Text="{Binding CertaintyName, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+                                                <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                                                           Classes="detail"
+                                                           Text="{Binding Description, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ContentControl.ContentTemplate>
+                </ContentControl>
+            </Border>
             <!-- What prevents the pages -->
             <Border IsVisible="{Binding Obstacle, Converter={x:Static ObjectConverters.IsNotNull}}"
                     HorizontalAlignment="Center" VerticalAlignment="Center"
