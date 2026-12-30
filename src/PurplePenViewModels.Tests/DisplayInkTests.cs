@@ -53,8 +53,8 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>
         /// A palette color has the RGB value of its ink of the display in the map view of a presentation on a display, and in its SVG and its
-        /// PDF with the preview. The files of a print in CMYK have its CMYK value, which shows as the paper, also when the map gives an ink of
-        /// the display.
+        /// PDF with the preview. The files of a print in CMYK have its CMYK value, which the SVG shows as the paper, also when the map gives an ink
+        /// of the display.
         /// </summary>
         /// <param name="isPaper">Whether the presentation of the exports is a print in CMYK.</param>
         [Test]
@@ -70,14 +70,13 @@ namespace PurplePenViewModels.Tests
 
             PrintAndExportRequest pdfRequest = openEvent.CreateRequest(PrintFormat.Pdf, presentation);
             string pdf = (await openEvent.RunAsync(pdfRequest)).Single();
-            if (isPaper)
+            if (isPaper) {
                 Assert.That(OutputColors.ReadCmykOfPdf(pdf).First(), Is.EqualTo(cmyk), "the PDF, whose first paints are those of the map");
-            else
+            }
+            else {
                 Assert.That(OutputColors.ReadRgbOfPdf(pdf).Take(shown.Length), Is.EqualTo(shown), "the PDF, whose first paints are those of the map");
-
-            HashSet<SKColor> preview = openEvent.DrawPreview(pdfRequest).ToHashSet();
-            Assert.That(shown.Where(color => !preview.Any(pixel => OutputColors.IsWithinALevel(pixel, color))), Is.Empty, "the preview of the PDF, which rounds the shares of the colorants");
-            Assert.That(preview.Contains(inksOfDisplay[0]), Is.EqualTo(!isPaper), "the ink that the map gives in the preview of the PDF");
+                Assert.That(openEvent.DrawPreview(pdfRequest).ToHashSet(), Is.SupersetOf(shown), "the preview of the PDF");
+            }
         }
 
         /// <summary>

@@ -84,7 +84,7 @@ namespace PurplePenViewModels.Tests
             AssertHasColors(OutputColors.DrawView(view, GetPrintArea()), isPaper: medium == PresentationMedium.Paper);
         }
 
-        /// <summary>The raster that a printer gets and the preview of the print have the colors of the medium of the presentation.</summary>
+        /// <summary>The raster that a printer gets and the preview of a print have the colors of the medium of the presentation.</summary>
         /// <param name="isPaper">Whether the presentation is on paper.</param>
         [Test]
         public async Task PrintHasTheColorsOfTheMediumOfThePresentation([Values] bool isPaper)
@@ -96,7 +96,7 @@ namespace PurplePenViewModels.Tests
             AssertHasColors(Enumerable.Range(0, rgb.Length / 3).Select(pixel => new SKColor(rgb[3 * pixel], rgb[3 * pixel + 1], rgb[3 * pixel + 2])), isPaper);
             Assert.That(ReadOutputIntent(pdf), Is.Null, "the PDF only carries the raster to the printing of the operating system");
 
-            AssertHasColors(openEvent.DrawPreview(request), isPaper);
+            AssertPreviewHasColors(PrintFormat.Raster, isPaper);
         }
 
         /// <summary>An image has the colors of the medium of the presentation, and it declares them sRGB.</summary>
@@ -132,8 +132,8 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// A PDF of a presentation on a display has the colors of the display in RGB, and one of a print in CMYK has the CMYK values, which its
-        /// preview shows in the colors of the paper. The output intent names the condition of the colors.
+        /// A PDF of a presentation on a display has the colors of the display in RGB, and one of a print in CMYK has the CMYK values. The preview has
+        /// the colors of the medium. The output intent names the condition of the colors.
         /// </summary>
         /// <param name="isPaper">Whether the presentation is a print in CMYK.</param>
         [Test]
@@ -144,7 +144,7 @@ namespace PurplePenViewModels.Tests
                 Assert.That(OutputColors.ReadCmykOfPdf(path), Is.SupersetOf(cmykValues.Select(OutputColors.FormatCmyk)));
             else
                 AssertHasColors(OutputColors.ReadRgbOfPdf(path), isPaper: false);
-            AssertHasColors(openEvent.DrawPreview(CreateRequest(PrintFormat.Pdf, isPaper)), isPaper);
+            AssertPreviewHasColors(PrintFormat.Pdf, isPaper);
 
             using PdfDocument pdf = PdfReader.Open(path, PdfDocumentOpenMode.Import);
             PdfDictionary outputIntent = ReadOutputIntent(pdf)!;
@@ -242,6 +242,15 @@ namespace PurplePenViewModels.Tests
         private async Task<string> ExportAsync(PrintFormat format, bool isPaper, RouteSettings? settings = null)
         {
             return (await openEvent.RunAsync(CreateRequest(format, isPaper, settings))).First();
+        }
+
+        // Checks the colors of the preview of the course. The proof of a print that a target device screens has them in its dots, so plate printing stands for
+        // the paper.
+        // format: the format.
+        // isPaper: whether the presentation is on paper.
+        private void AssertPreviewHasColors(PrintFormat format, bool isPaper)
+        {
+            AssertHasColors(openEvent.DrawPreview(openEvent.CreateRequest(format, isPaper ? MapPresentation.PlatePrinting : MapPresentation.Display)), isPaper);
         }
 
         // Checks that an output has the green and the brown as the paper or the display shows them, within two levels, and not as the

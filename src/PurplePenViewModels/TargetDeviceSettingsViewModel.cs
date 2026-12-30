@@ -1,6 +1,6 @@
 // TargetDeviceSettingsViewModel.cs
 //
-// The section Target Device of the settings window: the printers for which NotPurplePen can make the dots.
+// The section Target Device of the settings window: the printers that print the maps.
 
 using System.Collections.Generic;
 using System.Collections.ObjectModel;

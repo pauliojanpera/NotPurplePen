@@ -2,7 +2,8 @@
     PrintDestinationTabView.axaml
 
     The step Destination of the recipe panel. Its questions are where the content goes: to the printer, or into files with the formats in which
-    it can go into them; into which folder the files go, below them; and for which device NotPurplePen rasterizes, while it does so.
+    it can go into them; into which folder the files go, below them; and which device prints the output, which is always in its place at the
+    bottom.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"

@@ -63,6 +63,13 @@ namespace PurplePen
         public bool HasBaseMap { get; init; } = true;
         public bool HasControlDescriptions { get; init; } = true;
 
+        // Does a target device print the presentation on paper, with the dots that it or NotPurplePen makes of the process colorants? Plate printing
+        // prints its spot colorants without such a device, and a display has no paper.
+        [JsonIgnore]
+        public bool HasTargetDevice {
+            get { return Medium == PresentationMedium.Paper && Colorants != PresentationColorants.SpotColors; }
+        }
+
         // Is there such a presentation? A display shows RGB, the shades have RGB and CMYK values, and NotPurplePen rasterizes the process
         // colorants only, with the depth reduction methods.
         [JsonIgnore]

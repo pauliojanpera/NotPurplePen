@@ -9,6 +9,7 @@ using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Numerics;
 using System.Text;
 using NUnit.Framework;
 using PurplePen;
@@ -22,6 +23,28 @@ namespace PurplePenViewModels.Tests
     [TestFixture]
     public class ColorConverterTests
     {
+        /// <summary>
+        /// A device that gets RGB colors separates them into the process colorants with which the paper has the colors. The colors between the steps of the
+        /// separation differ a little. A grey has black alone.
+        /// </summary>
+        [Test]
+        public void SeparatedRgbColorIsOnThePaper()
+        {
+            foreach (byte level in new byte[] { 0, 1, 60, 128, 200, 254, 255 }) {
+                Vector4 shares = RgbSeparation.Separate(new Vector3(level));
+                Assert.That((shares.X, shares.Y, shares.Z), Is.EqualTo((0F, 0F, 0F)));
+                Assert.That(shares.W, (level < 2) ? Is.EqualTo(255F) : (level == 255) ? Is.EqualTo(0F) : Is.InRange(0.5F, 254F));
+            }
+
+            float[] parts = { 0, 0.3F, 0.75F };
+            double[] differences = (from cyan in parts from magenta in parts from yellow in parts from black in new[] { 0, 0.2F } select CmykColor.FromCmyk(cyan, magenta, yellow, black)).Select(value => {
+                Color color = PaperColorConverter.Instance.ToColor(value);
+                Vector4 shares = RgbSeparation.Separate(new Vector3(color.R, color.G, color.B)) / 255;
+                return CielabColor.FromRgb(color).GetDifference(PaperColorConverter.Instance.ToCielab(CmykColor.FromCmyk(shares.X, shares.Y, shares.Z, shares.W)));
+            }).ToArray();
+            Assert.That((differences.Average(), differences.Max()), Is.LessThan((2.0, 6.0)));
+        }
+
         /// <summary>
         /// The paper has the measured colors of the characterization data FOGRA51 within 1 ΔE2000, in this sample of its patches. The
         /// measured colors are relative to a white that reflects all the light, and those of the paper to its own white.

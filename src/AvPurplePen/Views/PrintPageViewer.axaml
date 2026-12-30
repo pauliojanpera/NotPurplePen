@@ -21,10 +21,11 @@
                        VerticalScrollBarVisibility="Visible"
                        MouseWheelAction="Zoom"
                        MinZoom="0.05"
-                       MaxZoom="20"
+                       MaxZoom="200"
                        BasicMouseActivity="PanAndZoom_MouseActivity"
                        PropertyChanged="PanAndZoom_PropertyChanged"
                        ViewportChanging="PanAndZoom_ViewportChanging"
+                       ViewportChanged="PanAndZoom_ViewportChanged"
                        SizeChanged="PanAndZoom_SizeChanged"/>
 
 </UserControl>

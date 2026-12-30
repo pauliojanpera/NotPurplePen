@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Numerics;
 
 namespace PurplePen.MapModel
 {
@@ -77,9 +78,19 @@ namespace PurplePen.MapModel
     // composition of the drawing ends, in place of their composition into the surface (RenderOptions.colorantSeparationReceiver).
     public interface IColorantSeparationReceiver
     {
+        // The separation of a color, whose red, green and blue are from 0 to 255, into their complements, without black. The shares
+        // of cyan, magenta, yellow and black are from 0 to 255.
+        static readonly Func<Vector3, Vector4> ComplementsOfRgb = rgb => new Vector4(new Vector3(255) - rgb, 0);
+
         // Receive the colorant separations of a drawing. The receiver uses them during the call only.
         // separations: the colorant separations, with the context layer.
         void Receive(ColorantSeparations separations);
+
+        // The separation of the colors that the drawing draws beside the palette stack.
+        Func<Vector3, Vector4> RgbSeparation
+        {
+            get { return ComplementsOfRgb; }
+        }
     }
 
     // The colorant separations of a drawing, which a receiver gets (IColorantSeparationReceiver): the share of each
@@ -160,7 +171,8 @@ namespace PurplePen.MapModel
 
         // The receiver of the colorant separations, which gets them with the context layer in place of their composition
         // into the surface, or null. For a receiver, what the drawing draws beside the palette stack gives the shares of
-        // cyan, magenta and yellow as the complements of its red, green and blue, and no black.
+        // the process colorants that the receiver separates from its red, green and blue
+        // (IColorantSeparationReceiver.RgbSeparation).
         public IColorantSeparationReceiver Receiver
         {
             get { return receiver; }

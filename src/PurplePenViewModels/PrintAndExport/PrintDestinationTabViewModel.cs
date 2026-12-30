@@ -1,7 +1,6 @@
 // PrintDestinationTabViewModel.cs
 //
-// The choices of the step Destination of the recipe panel: the printer or files, the folder of the files, and the device for which NotPurplePen
-// rasterizes.
+// The choices of the step Destination of the recipe panel: the printer or files, the folder of the files, and the device that prints the output.
 
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.Generic;
@@ -49,7 +48,7 @@ namespace PurplePen.ViewModels
         /// <summary>The choice of the folder of the files.</summary>
         public OutputFolderTabViewModel Folder { get; }
 
-        /// <summary>The choice of the target device.</summary>
+        /// <summary>The target device, which follows from the destination.</summary>
         public TargetDeviceTabViewModel TargetDevice { get; }
 
         // Can the user select the printer of the operating system as the destination?

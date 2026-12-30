@@ -71,11 +71,11 @@ namespace PurplePenViewModels.Tests
         /// <param name="content">The content.</param>
         /// <param name="format">The format, which tells the destination.</param>
         /// <param name="questions">The questions, step by step.</param>
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Raster, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage, Destination, Format, Copies Pauses")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Pdf, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage, Destination Folder, Format MapContent, FileDivision FileNames")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Svg, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage, Destination Folder, Format SvgBitmaps SvgCompression SvgPatterns SvgUnionForm MapContent, FileDivision FileNames")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Png, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, WidePage, Destination Folder, Format ImageResolution WorldFile, FileNames")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Jpeg, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, WidePage, Destination Folder, Format ImageResolution ImageQuality WorldFile, FileNames")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Raster, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage, Destination TargetDevice, Format, Copies Pauses")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Pdf, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage, Destination Folder TargetDevice, Format MapContent, FileDivision FileNames")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Svg, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage, Destination Folder TargetDevice, Format SvgBitmaps SvgCompression SvgPatterns SvgUnionForm MapContent, FileDivision FileNames")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Png, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, WidePage, Destination Folder TargetDevice, Format ImageResolution WorldFile, FileNames")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Jpeg, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, WidePage, Destination Folder TargetDevice, Format ImageResolution ImageQuality WorldFile, FileNames")]
         [TestCase(PrintContent.CourseMaps, PrintFormat.SeparatedTiff, "Content Courses PartsOfMap, Medium, MapColors Shades, Colorants, Rasterizing, DepthReduction, WidePage, Destination Folder TargetDevice, Format WorldFile, FileNames")]
         [TestCase(PrintContent.CourseData, PrintFormat.MapFile, "Content Courses, Destination Folder, Format MapFileVersion, FileNames")]
         [TestCase(PrintContent.CourseData, PrintFormat.IofXml, "Content, Destination Folder, Format XmlVersion, FileNames")]

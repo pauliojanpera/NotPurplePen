@@ -97,11 +97,11 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>
         /// The page of an image has the size and the pixels of the exported image, turned when the export turns it: at the resolution of the
-        /// image, and magnified, where the view shows the pixels of the image.
+        /// image, and magnified, where the view shows the pixels of the image. ProofTests has the images that a target device prints.
         /// </summary>
         /// <param name="course">The name of the course.</param>
         /// <param name="turnsWidePage">Whether the export turns a wide page.</param>
-        /// <param name="isOnDisplay">Whether the presentation is that of the display, whose colors differ from those of the paper.</param>
+        /// <param name="isOnDisplay">Whether the presentation is that of the display, whose colors differ from those of the plate printing.</param>
         [TestCase("Course 1", true, false)]
         [TestCase("Course 2", false, false)]
         [TestCase("Course 2", true, false)]
@@ -109,8 +109,7 @@ namespace PurplePenViewModels.Tests
         public async Task PageOfAnImageHasItsPixels(string course, bool turnsWidePage, bool isOnDisplay)
         {
             PrintAndExportRequest request = CreateRequest(PrintFormat.Png, new RouteSettings { ImageResolution = Dpi, TurnsWidePage = turnsWidePage }, course);
-            if (isOnDisplay)
-                request.Presentation = MapPresentation.Display;
+            request.Presentation = isOnDisplay ? MapPresentation.Display : MapPresentation.PlatePrinting;
             using SKBitmap file = SKBitmap.Decode((await openEvent.RunAsync(request)).Single());
             using RequestPreview preview = CreatePreview(request);
             PreviewPage page = preview.Pages.Single();
@@ -163,15 +162,23 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// A view that shows a part of a page draws that part as the whole page has it, on each route of the courses. A view can show more than
-        /// the page, and it can end the drawing.
+        /// A view that shows a part of a page draws that part as the whole page has it, on each route of the courses, also with the dots of the
+        /// device and those of NotPurplePen. A view can show more than the page, and it can end the drawing.
         /// </summary>
         /// <param name="format">The format of the route.</param>
-        [Test]
-        public void ViewShowsAPartOfThePage([Values(PrintFormat.Raster, PrintFormat.Pdf, PrintFormat.Svg, PrintFormat.Png, PrintFormat.SeparatedTiff)] PrintFormat format)
+        /// <param name="look">The preset recipe that has the look, or "display".</param>
+        [TestCase(PrintFormat.Raster, "display")]
+        [TestCase(PrintFormat.Pdf, "display")]
+        [TestCase(PrintFormat.Svg, "display")]
+        [TestCase(PrintFormat.Png, "display")]
+        [TestCase(PrintFormat.Png, Recipe.ProcessTonesId)]
+        [TestCase(PrintFormat.SeparatedTiff, Recipe.ScreenedLaserPrintingId)]
+        public void ViewShowsAPartOfThePage(PrintFormat format, string look)
         {
             const float viewDpi = 60;       // An image has finer pixels.
-            using RequestPreview preview = CreatePreview(CreateRequest(format));
+            PrintAndExportRequest request = CreateRequest(format);
+            request.Presentation = OpenEvent.FindLook(look);
+            using RequestPreview preview = CreatePreview(request);
             PreviewPage page = preview.Pages.Single();
             using SKBitmap whole = DrawPage(page, preview.ColorConverter, viewDpi);
             SKPointI corner = new SKPointI(-20, -30), size = new SKPointI(whole.Width / 2, whole.Height / 2);
@@ -209,10 +216,10 @@ namespace PurplePenViewModels.Tests
             return eventDB.AllCourseIds.First(id => QueryEvent.HasVariations(eventDB, id));
         }
 
-        // Creates a request, whose presentation the route can draw.
+        // Creates a request, whose presentation the route can draw. That of a display has no dots, so its pages are soon drawn.
         private PrintAndExportRequest CreateRequest(PrintFormat format, RouteSettings? settings = null, string course = "Course 1", PrintContent content = PrintContent.CourseMaps)
         {
-            return openEvent.CreateRequest(format, (format == PrintFormat.SeparatedTiff) ? MapPresentation.ScreenedLaserPrinting : MapPresentation.ProcessTones, settings, course, content);
+            return openEvent.CreateRequest(format, (format == PrintFormat.SeparatedTiff) ? MapPresentation.ScreenedLaserPrinting : MapPresentation.Display, settings, course, content);
         }
 
         private RequestPreview CreatePreview(PrintAndExportRequest request)
@@ -225,10 +232,17 @@ namespace PurplePenViewModels.Tests
         // Gives a course a wide page of A5 without margins. Its print area stays, and is larger than the page.
         internal static void SetSmallPage(OpenEvent openEvent, Id<Course> course)
         {
-            CourseDesignator designator = new CourseDesignator(course);
+            SetWidePage(openEvent, course, 827, 583, openEvent.Controller.GetCurrentPrintAreaRectangle(new CourseDesignator(course)));
+        }
+
+        // Gives a course a wide page without margins, and a print area.
+        // width, height: the size of the page, in hundredths of an inch.
+        // printArea: the print area, on the map.
+        internal static void SetWidePage(OpenEvent openEvent, Id<Course> course, int width, int height, RectangleF printArea)
+        {
             openEvent.Controller.GetUndoMgr().BeginCommand(1, "Set the page");
-            ChangeEvent.ChangePrintArea(openEvent.Controller.GetEventDB(), designator, false, new PrintArea(false, false, openEvent.Controller.GetCurrentPrintAreaRectangle(designator)) {
-                pageWidth = 583, pageHeight = 827, pageMargins = 0, pageLandscape = true,
+            ChangeEvent.ChangePrintArea(openEvent.Controller.GetEventDB(), new CourseDesignator(course), false, new PrintArea(false, false, printArea) {
+                pageWidth = height, pageHeight = width, pageMargins = 0, pageLandscape = true,
             });
             openEvent.Controller.GetUndoMgr().EndCommand(1);
         }
@@ -254,7 +268,7 @@ namespace PurplePenViewModels.Tests
         // Draws an area of a page as a view shows it.
         // area: the area, in hundredths of an inch.
         // dpi: the pixels of the view to an inch.
-        private static SKBitmap Draw(PreviewPage page, IColorConverter colorConverter, RectangleF area, float dpi, CancellationToken cancellationToken = default)
+        internal static SKBitmap Draw(PreviewPage page, IColorConverter colorConverter, RectangleF area, float dpi, CancellationToken cancellationToken = default)
         {
             SKBitmap image = new SKBitmap((int)Math.Round(area.Width * dpi / 100), (int)Math.Round(area.Height * dpi / 100));
             using SKCanvas canvas = new SKCanvas(image);

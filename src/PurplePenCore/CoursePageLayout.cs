@@ -50,6 +50,7 @@ namespace PurplePen
         public CourseDesignator courseDesignator;             // course to print
         public string description;           // description of course
         public RectangleF mapRectangle;      // rectangle to print in map coordinates
+        public float scaleRatio;             // ratio of the print scale to the map scale (CourseView.ScaleRatio)
         public RectangleF printRectangle;     // rectangle to print to on page, in hundredth of inch, before the turn.
         public bool landscape;                       // true if page should be printed in landscape orientation
         public PrintingPaperSize paperSize;            // the paper size for that page.
@@ -205,6 +206,7 @@ namespace PurplePen
                     page.paperSize = paperSize;
                     page.isTurned = choices.IsTurned(new RectangleF(new PointF(), page.UnturnedSize.SizeInInches));
                     page.mapRectangle = new RectangleF(horizontalLayout.startMap, verticalLayout.startMap, horizontalLayout.lengthMap, verticalLayout.lengthMap);
+                    page.scaleRatio = scaleRatio;
                     page.printRectangle = new RectangleF(horizontalLayout.startPage, verticalLayout.startPage, horizontalLayout.lengthPage, verticalLayout.lengthPage);
                     pageList.Add(page);
                 }

@@ -26,6 +26,12 @@ namespace AvPurplePen.Views
             pageViewer.ScrollBySmallIncrements(horizontalSteps, verticalSteps);
         }
 
+        /// <summary>Keeps the page in its place on the display when the right or the bottom edge of the view moves next.</summary>
+        public void KeepPlaceAtNextResize()
+        {
+            pageViewer.KeepPlaceAtNextResize();
+        }
+
         // Show the whole page.
         private void FitPageButton_Click(object? sender, RoutedEventArgs e)
         {

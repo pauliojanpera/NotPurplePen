@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 
 namespace PurplePen
@@ -39,11 +40,14 @@ namespace PurplePen
         // Why there are no pages, or null.
         public Exception Error { get; }
 
-        // Find the first page of a part of a course. Returns its index, or 0 when no page has the part apart from the others.
+        // Find the page of a part of a course that has a place of the map. Returns its index, that of the first page of the part when none of them has the
+        // place, or 0 when no page has the part apart from the others.
         // course: the course with its part, or with all its parts.
-        public int FindPageOfPart(CourseDesignator course)
+        // place: the place, in map coordinates.
+        public int FindPage(CourseDesignator course, PointF place)
         {
-            return course.AllParts ? 0 : Math.Max(0, Pages.ToList().FindIndex(page => page.CourseDesignator?.AllParts == false && page.CourseDesignator.Part == course.Part));
+            List<int> pagesOfPart = Enumerable.Range(0, Pages.Count).Where(index => course.AllParts || (Pages[index].CourseDesignator?.AllParts == false && Pages[index].CourseDesignator.Part == course.Part)).ToList();
+            return pagesOfPart.Where(index => Pages[index].PlaceOfMap?.Has(place) == true).Concat(pagesOfPart).FirstOrDefault();
         }
 
         public void Dispose()

@@ -1,8 +1,8 @@
 <!--
     TargetDeviceTabView.axaml
 
-    The choice of the target device, for which NotPurplePen rasterizes, below the destinations in the step Destination of the recipe panel. The
-    button opens the settings window, in which the user adds and changes the devices.
+    The target device, which prints the output, below the destinations in the step Destination of the recipe panel: its question, or why the
+    recipe has no device. The button opens the settings window, in which the user adds and changes the devices.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -37,9 +37,18 @@
                   Classes="Small"
                   ItemsSource="{Binding Devices}"
                   SelectedItem="{Binding Device, Mode=TwoWay}"
+                  IsVisible="{Binding DeviceQuestion.IsShown}"
                   HorizontalAlignment="Stretch"/>
-        <TextBlock Classes="small" Opacity="0.7"
-                   Text="{resx:Localize PrintAndExport_targetDevice_Description}"/>
+        <TextBlock Text="{Binding Title, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                   TextWrapping="Wrap"
+                   IsVisible="{Binding Title, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+        <TextBlock x:Name="deviceReason"
+                   Classes="small" Opacity="0.7"
+                   Text="{Binding Reason, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+        <TextBlock x:Name="deviceEffect"
+                   Classes="small" Opacity="0.7"
+                   Text="{Binding Effect, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                   IsVisible="{Binding Effect, Converter={x:Static ObjectConverters.IsNotNull}}"/>
     </StackPanel>
 
 </UserControl>

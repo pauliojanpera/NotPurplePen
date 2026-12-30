@@ -3727,7 +3727,7 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
     <value>Kohdelaite</value>
   </data>
   <data name="TargetDeviceSettings_deviceLabel_Text" xml:space="preserve">
-    <value>Laitteet, joille NotPurplePen voi rasteroida. Valmistuskaavan laite valitaan sen vaiheessa Kohde.</value>
+    <value>Laitteet, jotka tulostavat kartat. NotPurplePen voi rasteroida niille. Valmistuskaavan laite valitaan sen vaiheessa Kohde.</value>
   </data>
   <data name="TargetDeviceSettings_addButton_Text" xml:space="preserve">
     <value>Uusi</value>
@@ -3742,7 +3742,7 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
     <value>Tarkkuus (näytettä/tuuma):</value>
   </data>
   <data name="TargetDeviceSettings_spreadLabel_Text" xml:space="preserve">
-    <value>Väriaine leviää paperilla pisteiden ja viivojen reunojen yli. Sivunäkymä näyttää sen. Mittaamattomalla tulostimella on tavallisen lasertulostimen ja tavallisen paperin arvot.</value>
+    <value>Väriaine leviää paperilla pisteiden ja viivojen reunojen yli. Vedos näyttää sen. Mittaamattomalla tulostimella on tavallisen lasertulostimen ja tavallisen paperin arvot.</value>
   </data>
   <data name="TargetDeviceSettings_measuredCheckBox_Text" xml:space="preserve">
     <value>Tämän tulostimen leviäminen on mitattu</value>
@@ -3957,8 +3957,35 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_targetDevice" xml:space="preserve">
     <value>Laite:</value>
   </data>
-  <data name="PrintAndExport_targetDevice_Description" xml:space="preserve">
+  <data name="PrintAndExport_notPurplePenRasterizesForDevice" xml:space="preserve">
     <value>NotPurplePen rasteroi tälle laitteelle.</value>
+  </data>
+  <data name="PrintAndExport_deviceChangesOnlyProof" xml:space="preserve">
+    <value>Laite vaikuttaa vain vedokseen.</value>
+  </data>
+  <data name="PrintAndExport_deviceOfFileIsNotKnown" xml:space="preserve">
+    <value>Tiedosto ei kerro, millä se tulostetaan.</value>
+  </data>
+  <data name="PrintAndExport_deviceOfPrinterIsNotKnown" xml:space="preserve">
+    <value>NotPurplePen ei tunne tulostimen mallia.</value>
+  </data>
+  <data name="PrintAndExport_deviceFollowsFromDestination" xml:space="preserve">
+    <value>Laite selviää kohteesta.</value>
+  </data>
+  <data name="PrintAndExport_noDevice" xml:space="preserve">
+    <value>Laitetta ei tarvita</value>
+  </data>
+  <data name="PrintAndExport_courseDataIsNotPrinted" xml:space="preserve">
+    <value>Ratatietoja ei tulosteta.</value>
+  </data>
+  <data name="PrintAndExport_sheetsHaveNoMap" xml:space="preserve">
+    <value>Arkeilla ei ole karttaa.</value>
+  </data>
+  <data name="PrintAndExport_outputIsSeenOnDisplay" xml:space="preserve">
+    <value>Lopputuote katsotaan näytöltä.</value>
+  </data>
+  <data name="PrintAndExport_platePrintingHasNoDevice" xml:space="preserve">
+    <value>Levypaino ei ole mikään näistä laitteista.</value>
   </data>
   <data name="PrintAndExport_editDevices" xml:space="preserve">
     <value>Laitteet...</value>
@@ -4225,10 +4252,10 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
     <value>Näytettäviä sivuja ei ole.</value>
   </data>
   <data name="MainFrame_pageButton_Text" xml:space="preserve">
-    <value>Sivu</value>
+    <value>Vedos</value>
   </data>
   <data name="MainFrame_pageButton_ToolTipText" xml:space="preserve">
-    <value>Sivun esikatselu</value>
+    <value>Näyttää, millainen lopputuotteesta tulee</value>
   </data>
   <data name="MainFrame_recipeMenu_ToolTipText" xml:space="preserve">
     <value>Valitse valmistuskaava</value>
@@ -4474,7 +4501,7 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
     <value>Laite</value>
   </data>
   <data name="Recipe_Device_Description" xml:space="preserve">
-    <value>Tulostin tai tiedoston tulostava ohjelma tekee sävyistä rasteripisteet.</value>
+    <value>Tulostin tai tiedoston tulostava ohjelma tekee sävyistä rasteripisteet. Vedos näyttää niistä arvion.</value>
   </data>
   <data name="Recipe_NotPurplePen" xml:space="preserve">
     <value>NotPurplePen</value>
@@ -4671,8 +4698,8 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="MainFrame_look_ToolTipText" xml:space="preserve">
     <value>Kartan ulkoasu</value>
   </data>
-  <data name="MainFrame_printerOfPage_ToolTipText" xml:space="preserve">
-    <value>Tulostin ja paperi, joiden tuloksen sivu näyttää. Väriaine leviää paperilla pisteiden ja viivojen reunojen yli.</value>
+  <data name="MainFrame_proof_ToolTipText" xml:space="preserve">
+    <value>Mitä vedos simuloi, ja miten hyvin se tunnetaan</value>
   </data>
   <data name="MainFrame_measuredPrinter" xml:space="preserve">
     <value>{0} · {1} · mitattu leviäminen</value>
@@ -4682,6 +4709,72 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="MainFrame_unmeasuredPrinter" xml:space="preserve">
     <value>{0} · leviämisen oletusarvot: {1}, {2}</value>
+  </data>
+  <data name="Recipe_Known" xml:space="preserve">
+    <value>tiedetään</value>
+  </data>
+  <data name="Recipe_Measured" xml:space="preserve">
+    <value>mitattu</value>
+  </data>
+  <data name="Recipe_Inferred" xml:space="preserve">
+    <value>päätelty</value>
+  </data>
+  <data name="Recipe_Guessed" xml:space="preserve">
+    <value>arvattu</value>
+  </data>
+  <data name="Recipe_proofScreen" xml:space="preserve">
+    <value>Rasteri</value>
+  </data>
+  <data name="Recipe_proofScreenInSummary" xml:space="preserve">
+    <value>rasteri {0}</value>
+  </data>
+  <data name="Recipe_screenOfNotPurplePen" xml:space="preserve">
+    <value>NotPurplePen tekee rasteripisteet</value>
+  </data>
+  <data name="Recipe_screensOfDevice" xml:space="preserve">
+    <value>Laitteen omat rasterit, {0}–{1} linjaa tuumalle</value>
+  </data>
+  <data name="Recipe_screensOfLaserPrinters" xml:space="preserve">
+    <value>Lasertulostimen tavalliset rasterit, {0}–{1} linjaa tuumalle</value>
+  </data>
+  <data name="Recipe_proofSpread" xml:space="preserve">
+    <value>Leviäminen</value>
+  </data>
+  <data name="Recipe_proofSpreadInSummary" xml:space="preserve">
+    <value>leviäminen {0}</value>
+  </data>
+  <data name="Recipe_spreadAtEdges" xml:space="preserve">
+    <value>Noin {0} µm reunassa</value>
+  </data>
+  <data name="Recipe_spreadBetween" xml:space="preserve">
+    <value>{0}–{1} µm reunassa</value>
+  </data>
+  <data name="Recipe_proofColors" xml:space="preserve">
+    <value>Värit</value>
+  </data>
+  <data name="Recipe_proofColorsInSummary" xml:space="preserve">
+    <value>värit {0}</value>
+  </data>
+  <data name="Recipe_colorsOfOffsetPaper" xml:space="preserve">
+    <value>Kuin offsetpaperilla (FOGRA51)</value>
+  </data>
+  <data name="Recipe_proofOfDisplay" xml:space="preserve">
+    <value>Lopputuote katsotaan näytöltä, joten vedos on kuva itse.</value>
+  </data>
+  <data name="Recipe_proofOfDisplayInSummary" xml:space="preserve">
+    <value>ei rasteripisteitä</value>
+  </data>
+  <data name="Recipe_proofOfPlatePrinting" xml:space="preserve">
+    <value>Viivat painetaan täytenä värinä. Pintojen rasteria vedos ei näytä.</value>
+  </data>
+  <data name="Recipe_proofOfPlatePrintingInSummary" xml:space="preserve">
+    <value>tasaiset sävyt</value>
+  </data>
+  <data name="Recipe_proofOfSheets" xml:space="preserve">
+    <value>Arkit ilman karttaa.</value>
+  </data>
+  <data name="Recipe_proofOfSheetsInSummary" xml:space="preserve">
+    <value>ei karttaa</value>
   </data>
   <data name="Recipe_confirmation" xml:space="preserve">
     <value>Vahvistus</value>

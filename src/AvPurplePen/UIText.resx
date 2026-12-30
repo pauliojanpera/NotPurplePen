@@ -3990,7 +3990,7 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
     <value>Target Device</value>
   </data>
   <data name="TargetDeviceSettings_deviceLabel_Text" xml:space="preserve">
-    <value>The devices for which NotPurplePen can rasterize. Select the device of a recipe in its step Destination.</value>
+    <value>The devices that print the maps. NotPurplePen can rasterize for them. Select the device of a recipe in its step Destination.</value>
   </data>
   <data name="TargetDeviceSettings_addButton_Text" xml:space="preserve">
     <value>New</value>
@@ -4005,7 +4005,7 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
     <value>Resolution (samples/inch):</value>
   </data>
   <data name="TargetDeviceSettings_spreadLabel_Text" xml:space="preserve">
-    <value>The toner spreads on the paper past the edges of the dots and the lines. The page view shows it. A printer that is not measured has the values of the generic laser printer on plain paper.</value>
+    <value>The toner spreads on the paper past the edges of the dots and the lines. The proof shows it. A printer that is not measured has the values of the generic laser printer on plain paper.</value>
   </data>
   <data name="TargetDeviceSettings_measuredCheckBox_Text" xml:space="preserve">
     <value>The spread of this printer is measured</value>
@@ -4220,8 +4220,35 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="PrintAndExport_targetDevice" xml:space="preserve">
     <value>Device:</value>
   </data>
-  <data name="PrintAndExport_targetDevice_Description" xml:space="preserve">
+  <data name="PrintAndExport_notPurplePenRasterizesForDevice" xml:space="preserve">
     <value>NotPurplePen rasterizes for this device.</value>
+  </data>
+  <data name="PrintAndExport_deviceChangesOnlyProof" xml:space="preserve">
+    <value>The device changes only the proof.</value>
+  </data>
+  <data name="PrintAndExport_deviceOfFileIsNotKnown" xml:space="preserve">
+    <value>The file does not tell what prints it.</value>
+  </data>
+  <data name="PrintAndExport_deviceOfPrinterIsNotKnown" xml:space="preserve">
+    <value>NotPurplePen does not know the model of the printer.</value>
+  </data>
+  <data name="PrintAndExport_deviceFollowsFromDestination" xml:space="preserve">
+    <value>The device follows from the destination.</value>
+  </data>
+  <data name="PrintAndExport_noDevice" xml:space="preserve">
+    <value>No device is necessary</value>
+  </data>
+  <data name="PrintAndExport_courseDataIsNotPrinted" xml:space="preserve">
+    <value>Course data is not printed.</value>
+  </data>
+  <data name="PrintAndExport_sheetsHaveNoMap" xml:space="preserve">
+    <value>The sheets have no map.</value>
+  </data>
+  <data name="PrintAndExport_outputIsSeenOnDisplay" xml:space="preserve">
+    <value>The end product is seen on a display.</value>
+  </data>
+  <data name="PrintAndExport_platePrintingHasNoDevice" xml:space="preserve">
+    <value>Plate printing uses none of these devices.</value>
   </data>
   <data name="PrintAndExport_editDevices" xml:space="preserve">
     <value>Devices...</value>
@@ -4440,10 +4467,10 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
     <value>Default View</value>
   </data>
   <data name="MainFrame_pageButton_Text" xml:space="preserve">
-    <value>Page</value>
+    <value>Proof</value>
   </data>
   <data name="MainFrame_pageButton_ToolTipText" xml:space="preserve">
-    <value>Preview of the page</value>
+    <value>Shows what the end product will look like</value>
   </data>
   <data name="MainFrame_recipeMenu_ToolTipText" xml:space="preserve">
     <value>Select a recipe</value>
@@ -4689,13 +4716,13 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
     <value>Device</value>
   </data>
   <data name="Recipe_Device_Description" xml:space="preserve">
-    <value>The printer, or the program that prints the file, makes the screen dots of the tones.</value>
+    <value>The printer, or the program that prints the file, makes the screen dots of the tones. The proof shows an estimate of them.</value>
   </data>
   <data name="Recipe_NotPurplePen" xml:space="preserve">
     <value>NotPurplePen</value>
   </data>
   <data name="Recipe_NotPurplePen_Description" xml:space="preserve">
-    <value>The screen dots are made for the device of the destination, and the map shows them.</value>
+    <value>The screen dots are made for the device of the destination, and the map shows them too.</value>
   </data>
   <data name="Recipe_deviceRasterizes" xml:space="preserve">
     <value>The device rasterizes, so no methods are necessary.</value>
@@ -4886,8 +4913,8 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="MainFrame_look_ToolTipText" xml:space="preserve">
     <value>The look of the map</value>
   </data>
-  <data name="MainFrame_printerOfPage_ToolTipText" xml:space="preserve">
-    <value>The printer and the paper whose result the page shows. The toner spreads on the paper past the edges of the dots and the lines.</value>
+  <data name="MainFrame_proof_ToolTipText" xml:space="preserve">
+    <value>What the proof simulates, and how well it is known</value>
   </data>
   <data name="MainFrame_measuredPrinter" xml:space="preserve">
     <value>{0} · {1} · measured spread</value>
@@ -4897,6 +4924,72 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   </data>
   <data name="MainFrame_unmeasuredPrinter" xml:space="preserve">
     <value>{0} · default spread: {1}, {2}</value>
+  </data>
+  <data name="Recipe_Known" xml:space="preserve">
+    <value>known</value>
+  </data>
+  <data name="Recipe_Measured" xml:space="preserve">
+    <value>measured</value>
+  </data>
+  <data name="Recipe_Inferred" xml:space="preserve">
+    <value>inferred</value>
+  </data>
+  <data name="Recipe_Guessed" xml:space="preserve">
+    <value>guessed</value>
+  </data>
+  <data name="Recipe_proofScreen" xml:space="preserve">
+    <value>Screen</value>
+  </data>
+  <data name="Recipe_proofScreenInSummary" xml:space="preserve">
+    <value>screen {0}</value>
+  </data>
+  <data name="Recipe_screenOfNotPurplePen" xml:space="preserve">
+    <value>NotPurplePen makes the screen dots</value>
+  </data>
+  <data name="Recipe_screensOfDevice" xml:space="preserve">
+    <value>The device's own screens, {0}–{1} lines to an inch</value>
+  </data>
+  <data name="Recipe_screensOfLaserPrinters" xml:space="preserve">
+    <value>The usual screens of a laser printer, {0}–{1} lines to an inch</value>
+  </data>
+  <data name="Recipe_proofSpread" xml:space="preserve">
+    <value>Spread</value>
+  </data>
+  <data name="Recipe_proofSpreadInSummary" xml:space="preserve">
+    <value>spread {0}</value>
+  </data>
+  <data name="Recipe_spreadAtEdges" xml:space="preserve">
+    <value>About {0} µm at an edge</value>
+  </data>
+  <data name="Recipe_spreadBetween" xml:space="preserve">
+    <value>{0}–{1} µm at an edge</value>
+  </data>
+  <data name="Recipe_proofColors" xml:space="preserve">
+    <value>Colors</value>
+  </data>
+  <data name="Recipe_proofColorsInSummary" xml:space="preserve">
+    <value>colors {0}</value>
+  </data>
+  <data name="Recipe_colorsOfOffsetPaper" xml:space="preserve">
+    <value>As on offset paper (FOGRA51)</value>
+  </data>
+  <data name="Recipe_proofOfDisplay" xml:space="preserve">
+    <value>The end product is seen on a display, so the proof is the image itself.</value>
+  </data>
+  <data name="Recipe_proofOfDisplayInSummary" xml:space="preserve">
+    <value>no screen dots</value>
+  </data>
+  <data name="Recipe_proofOfPlatePrinting" xml:space="preserve">
+    <value>The lines are printed at full tone. The proof does not show the screens of the areas.</value>
+  </data>
+  <data name="Recipe_proofOfPlatePrintingInSummary" xml:space="preserve">
+    <value>flat tones</value>
+  </data>
+  <data name="Recipe_proofOfSheets" xml:space="preserve">
+    <value>Sheets without a map.</value>
+  </data>
+  <data name="Recipe_proofOfSheetsInSummary" xml:space="preserve">
+    <value>no map</value>
   </data>
   <data name="Recipe_confirmation" xml:space="preserve">
     <value>Confirmation</value>

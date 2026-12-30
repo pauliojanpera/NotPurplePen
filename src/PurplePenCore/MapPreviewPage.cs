@@ -29,6 +29,7 @@ namespace PurplePen
             this.dpi = dpi;
             pageToMap = mapToPage.Clone();
             pageToMap.Invert();
+            PlaceOfMap = new PlaceOfMap(printedRectangle, mapToPage);
         }
 
         // Make a page that is an image, whose pixels fill the page.
@@ -50,6 +51,8 @@ namespace PurplePen
         }
 
         protected MapDisplay MapDisplay { get; }
+
+        public override PlaceOfMap PlaceOfMap { get; }
 
         public override void Draw(IGraphicsTarget target, RectangleF area, float pixelSize, CancellationToken cancellationToken)
         {

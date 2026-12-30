@@ -426,7 +426,7 @@ namespace PurplePen.Tests
         // showsPaper: whether the view shows the paper of the device, and not the bits.
         private PresentationDrawing MakeDrawing(DeviceProfile device, bool showsPaper = false)
         {
-            return new PresentationDrawing(MakePresentation(), DrawingTarget.Raster, new ScreenedView(device, page, scaleRatio, showsPaper: showsPaper));
+            return new PresentationDrawing(MakePresentation(), DrawingTarget.Raster, new ScreenedView(device, page, scaleRatio) { ShowsPaper = showsPaper });
         }
 
         // Export the TIFF of the page, and read it.
