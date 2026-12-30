@@ -231,19 +231,20 @@ namespace PurplePenViewModels.Tests
             AssertQuestions(Panel.MapColorsStep, Panel.MapColorsStep);
             AssertDecidedQuestion(RecipeQuestion.MapColors);
 
-            // A folder that there is not
+            // Another folder without a path
             SelectRecipe(PrintFormat.Gpx);
             Panel.EditCommand.Execute(null);
-            Panel.FilesTab.IsOtherFolder = true;
-            Panel.FilesTab.OtherFolder = Path.Combine(openEvent.Folder, "missing");
+            Panel.DestinationTab.Folder.BaseFolderIndex = (int)BaseFolder.Other;
+            Panel.DestinationTab.Folder.FolderPath = "";
             await PressAsync(Window.RunRecipeCommand);
-            AssertQuestions(Step(RecipeStep.JobAndFiles), Step(RecipeStep.JobAndFiles));
+            AssertQuestions(Step(RecipeStep.Destination), Step(RecipeStep.Destination));
             AssertDecidedQuestion(RecipeQuestion.Folder);
-            Assert.That(Step(RecipeStep.JobAndFiles).Obstacle, Is.EqualTo(TextReference.Literal(string.Format(MiscText.FolderDoesNotExist, Panel.FilesTab.OtherFolder))));
-            Directory.CreateDirectory(Panel.FilesTab.OtherFolder);
-            Panel.FilesTab.FileName = "waypoints";
+            Assert.That((Step(RecipeStep.Destination).Obstacle, Panel.RunCommand.CanExecute(null)), Is.EqualTo((TextReference.Literal(MiscText.NoFolderSelected), false)));
+            Panel.DestinationTab.Folder.FolderPath = Path.Combine(openEvent.Folder, "waypoints");
+            Assert.That((Step(RecipeStep.Destination).Obstacle, Panel.RunCommand.CanExecute(null)), Is.EqualTo(((TextReference?)null, true)));
+            AssertDecidedQuestion(RecipeQuestion.Folder);
             await PressAsync(Panel.RunCommand);
-            Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "missing/waypoints.gpx" }));
+            Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "waypoints/GRC.gpx" }));
 
             // No courses
             SelectRecipe(PrintFormat.Pdf, asksConfirmation: false, RecipeStep.Content);
@@ -409,20 +410,19 @@ namespace PurplePenViewModels.Tests
             SelectRecipe(PrintFormat.Gpx);
             Panel.EditCommand.Execute(null);
             Panel.FormatTab.WaypointPrefix = "W";
-            Panel.FilesTab.Subfolder = "gps";
+            Panel.DestinationTab.Folder.FolderPath = "gps";
             await PressAsync(Window.RunRecipeCommand);
             Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "gps/GRC.gpx" }));
 
             Window.NewRecipeCommand.Execute(null);
             Assert.That((Step(RecipeStep.Destination).IsUntouched, Step(RecipeStep.Format).IsUntouched), Is.EqualTo((true, true)));
             Panel.Select(PrintContent.CourseData, PrintFormat.Gpx);
-            Assert.That((Panel.FormatTab.WaypointPrefix, Panel.FilesTab.Subfolder), Is.EqualTo(("W", "gps")), "the choice of the format is no choice of its settings");
+            Assert.That((Panel.FormatTab.WaypointPrefix, Panel.DestinationTab.Folder.FolderPath), Is.EqualTo(("W", "gps")), "the choice of the format is no choice of its settings");
             Panel.FormatTab.WaypointPrefix = "X";
             Panel.Find(PrintFormat.IofXml).Select();
             Panel.Find(PrintFormat.Gpx).Select();
-            Assert.That((Panel.FormatTab.WaypointPrefix, Panel.FilesTab.Subfolder), Is.EqualTo(("X", "gps")), "the user has chosen the settings of the format");
-            Panel.FilesTab.Subfolder = "";
-            Assert.That((Step(RecipeStep.Destination).IsDecided, Step(RecipeStep.Format).IsDecided, Panel.FilesTab.FolderQuestion.IsAsked, Panel.FilesTab.FileNamesQuestion.IsAsked), Is.EqualTo((true, true, false, true)));
+            Assert.That((Panel.FormatTab.WaypointPrefix, Panel.DestinationTab.Folder.FolderPath), Is.EqualTo(("X", "gps")), "the user has chosen the settings of the format");
+            Assert.That((Step(RecipeStep.Destination).IsDecided, Step(RecipeStep.Format).IsDecided, Panel.FilesTab.FileNamesQuestion.IsAsked), Is.EqualTo((true, true, true)));
 
             Ask(RecipeStep.Content, true);
             await PressAsync(Window.RunRecipeCommand);

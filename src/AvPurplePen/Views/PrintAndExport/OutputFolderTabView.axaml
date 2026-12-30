@@ -1,0 +1,81 @@
+<!--
+    OutputFolderTabView.axaml
+
+    The choice of the folder of the files, below the destination File in the step Destination of the recipe panel: the base folder, and the path
+    from it with the button that opens the folder picker of the operating system. Below the path is where the files go, when the field does not
+    show it whole, and whether the export makes the folder.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PurplePen.ViewModels"
+             xmlns:views="using:AvPurplePen.Views"
+             xmlns:resx="using:AvPurplePen"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="266" d:DesignHeight="100"
+             x:Class="AvPurplePen.Views.OutputFolderTabView"
+             x:DataType="vm:OutputFolderTabViewModel">
+
+    <Design.DataContext>
+        <vm:OutputFolderTabViewModel/>
+    </Design.DataContext>
+
+    <StackPanel Spacing="4" Grid.IsSharedSizeScope="True">
+        <views:RecipeQuestionView Question="{Binding FolderQuestion}">
+            <Grid ToolTip.Tip="{resx:Localize PrintAndExport_baseFolderTip}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Label"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{resx:Localize PrintAndExport_baseFolderLabel}"
+                           Margin="0,0,6,0"
+                           VerticalAlignment="Center"/>
+                <ComboBox x:Name="baseFolderComboBox"
+                          Grid.Column="1"
+                          HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="{resx:Localize PrintAndExport_baseFolderLabel}"
+                          SelectedIndex="{Binding BaseFolderIndex, Mode=TwoWay}">
+                    <ComboBoxItem Content="{resx:Localize PrintAndExport_eventFileFolder}"/>
+                    <ComboBoxItem Content="{resx:Localize PrintAndExport_mapFileFolder}"/>
+                    <ComboBoxItem Content="{resx:Localize CreatePdfCourses_otherDirectory_Text}"/>
+                </ComboBox>
+            </Grid>
+        </views:RecipeQuestionView>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" SharedSizeGroup="Label"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{resx:Localize PrintAndExport_folderPathLabel}"
+                       Margin="0,0,6,0"
+                       VerticalAlignment="Center"/>
+            <TextBox x:Name="folderPathTextBox"
+                     Grid.Column="1"
+                     AutomationProperties.Name="{resx:Localize PrintAndExport_folderPathLabel}"
+                     PlaceholderText="{Binding PathPlaceholder, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                     Text="{Binding FolderPath, Mode=TwoWay, UpdateSourceTrigger=Explicit}"
+                     KeyDown="FolderPathTextBox_KeyDown"
+                     LostFocus="FolderPathTextBox_LostFocus"/>
+            <Button x:Name="selectFolderButton"
+                    Grid.Column="2"
+                    Classes="Small"
+                    Margin="4,0,0,0"
+                    VerticalAlignment="Stretch"
+                    Content="..."
+                    ToolTip.Tip="{resx:Localize CreatePdfCourses_selectOtherDirectoryButton_Text}"
+                    AutomationProperties.Name="{resx:Localize CreatePdfCourses_selectOtherDirectoryButton_Text}"
+                    Click="SelectFolderButton_Click"/>
+        </Grid>
+        <TextBlock x:Name="wholePathLabel"
+                   Classes="small" Opacity="0.7"
+                   Text="{Binding WholePath}"
+                   IsVisible="{Binding WholePath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+        <TextBlock x:Name="newFolderLabel"
+                   Classes="small"
+                   Text="{resx:Localize PrintAndExport_newFolder}"
+                   IsVisible="{Binding IsNew}"/>
+    </StackPanel>
+
+</UserControl>

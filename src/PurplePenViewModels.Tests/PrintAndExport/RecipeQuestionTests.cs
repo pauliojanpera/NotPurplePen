@@ -147,16 +147,17 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task QuestionThatTheUserDecidesDuringARunStaysInSight()
         {
-            SelectRecipe(PrintContent.CourseData, PrintFormat.Gpx, new[] { RecipeQuestion.WaypointPrefix, RecipeQuestion.Folder });
+            RecipeQuestion[] asked = { RecipeQuestion.Folder, RecipeQuestion.WaypointPrefix };
+            SelectRecipe(PrintContent.CourseData, PrintFormat.Gpx, asked);
             await Window.RunRecipeCommand.ExecuteAsync(null);
-            Assert.That(ShownQuestions, Is.EqualTo(new[] { RecipeQuestion.WaypointPrefix, RecipeQuestion.Folder }));
+            Assert.That(ShownQuestions, Is.EqualTo(asked));
             Panel.FormatTab.WaypointPrefix = "W";
             Assert.That((Panel.HasNameRow, IsChanged), Is.EqualTo((false, false)), "an answer changes nothing");
             Panel.FormatTab.WaypointPrefixQuestion.IsAsked = false;
             Assert.That((Panel.HasNameRow, IsChanged, Panel.Recipe.Asks(RecipeQuestion.WaypointPrefix)), Is.EqualTo((true, true, false)));
-            Assert.That(ShownQuestions, Is.EqualTo(new[] { RecipeQuestion.WaypointPrefix, RecipeQuestion.Folder }));
+            Assert.That(ShownQuestions, Is.EqualTo(asked));
             Panel.SaveCommand.Execute(null);
-            Assert.That(ShownQuestions, Is.EqualTo(new[] { RecipeQuestion.WaypointPrefix, RecipeQuestion.Folder }));
+            Assert.That(ShownQuestions, Is.EqualTo(asked));
             await Panel.RunCommand.ExecuteAsync(null);
             Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "GRC.gpx" }));
 

@@ -343,8 +343,8 @@ namespace PurplePen.ViewModels
         /// <summary>The settings of the route for the open event, which a part changes in place before it calls Update.</summary>
         public RouteSettings Settings { get; private set; } = new RouteSettings();
 
-        /// <summary>The name of the folder named after the event file.</summary>
-        internal string EventSubfolderName => HasEvent ? runner.EventSubfolderName : "";
+        /// <summary>The folders of the open event. Without an event, as in the designer, the current folder is in their place.</summary>
+        internal EventFolders Folders => HasEvent ? runner.Folders : new EventFolders("Event", null);
 
         /// <summary>The destinations, in the order in which the user sees them.</summary>
         internal IReadOnlyList<PrintDestination> Destinations => runner.Destinations;
@@ -414,14 +414,6 @@ namespace PurplePen.ViewModels
         internal RouteSettings CreateDefaultSettings()
         {
             return CompleteSettings(new RouteSettings());
-        }
-
-        /// <summary>
-        /// Finds the folder in which the request writes its files.
-        /// </summary>
-        internal string FindOutputFolder()
-        {
-            return (HasEvent && Route.Destination.Kind == PrintDestinationKind.File) ? runner.FindOutputFolder(CreateRequest()) : "";
         }
 
         /// <summary>

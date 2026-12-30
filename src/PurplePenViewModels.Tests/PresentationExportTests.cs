@@ -176,8 +176,8 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// Two recipes give an image and a PDF of a course their own colors, whatever the map view shows before them, and their own folders: one
-        /// beside the folder of the event, and one in it that has the name of the event.
+        /// Two recipes give an image and a PDF of a course their own colors, whatever the map view shows before them, and their own folders beside the
+        /// folder of the event.
         /// </summary>
         [Test]
         public async Task RecipesHaveTheirOwnColorsAndFolders()
@@ -187,9 +187,9 @@ namespace PurplePenViewModels.Tests
             Show(MapPresentation.Display, "Course 1");
             foreach (Recipe recipe in new[] {
                 new Recipe { Name = "Web", Look = MapPresentation.PlatePrinting, Destination = PrintDestination.File.Id, Format = PrintFormat.Jpeg,
-                             RouteSettings = new RouteSettings { Subfolder = "../Print/System", ImageResolution = 600, ImageQuality = 95 } },
+                             RouteSettings = new RouteSettings { OutputFolder = new OutputFolder(BaseFolder.EventFile, "../Print/System"), ImageResolution = 600, ImageQuality = 95 } },
                 new Recipe { Name = "Printer", Look = MapPresentation.ProcessTones, Destination = PrintDestination.File.Id, Format = PrintFormat.Pdf,
-                             RouteSettings = new RouteSettings { Subfolder = "../Print/System", HasEventSubfolder = true } },
+                             RouteSettings = new RouteSettings { OutputFolder = new OutputFolder(BaseFolder.EventFile, "../Print/PDF") } },
             }) {
                 openEvent.ViewModel.SelectRecipeCommand.Execute(recipe with { AskedQuestions = new[] { RecipeQuestion.Courses } });
                 await openEvent.ViewModel.RunRecipeCommand.ExecuteAsync(null);
@@ -198,13 +198,13 @@ namespace PurplePenViewModels.Tests
                 panel.ContentStep.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
                 await panel.RunCommand.ExecuteAsync(null);
             }
-            Assert.That(openEvent.ListWrittenFiles().Where(file => file != MapWithInks), Is.EqualTo(new[] { "../Print/System/Course 1.jpg", "../Print/System/GRC/Course 1.pdf" }));
+            Assert.That(openEvent.ListWrittenFiles().Where(file => file != MapWithInks), Is.EqualTo(new[] { "../Print/PDF/Course 1.pdf", "../Print/System/Course 1.jpg" }));
 
             // JPEG moves the colors by a few levels.
             using SKBitmap image = SKBitmap.Decode(Path.Combine(openEvent.Folder, "..", "Print", "System", "Course 1.jpg"));
             Assert.That(image.Width, Is.EqualTo(1200).Within(1), "2 in at 600 dpi");
             AssertHasInks(image.Pixels, inksOfImage, tolerance: 3);
-            Assert.That(OutputColors.ReadCmykOfPdf(Path.Combine(openEvent.Folder, "..", "Print", "System", "GRC", "Course 1.pdf")), Does.Contain(OutputColors.FormatCmyk(StripedMap.CmykValueOfInks)));
+            Assert.That(OutputColors.ReadCmykOfPdf(Path.Combine(openEvent.Folder, "..", "Print", "PDF", "Course 1.pdf")), Does.Contain(OutputColors.FormatCmyk(StripedMap.CmykValueOfInks)));
         }
 
         /// <summary>

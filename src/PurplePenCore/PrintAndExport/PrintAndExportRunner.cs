@@ -89,13 +89,8 @@ namespace PurplePen
                 return findings;
             }
 
-            if (settings.Folder == OutputFolder.Other && !Directory.Exists(settings.OtherFolder)) {
-                findings.Add(new PrintAndExportFinding(string.IsNullOrWhiteSpace(settings.OtherFolder) ? MiscText.NoFolderSelected
-                                                                                                       : string.Format(MiscText.FolderDoesNotExist, settings.OtherFolder),
-                                                       isObstacle: true) { Question = RecipeQuestion.Folder });
-            }
-            if (Path.IsPathRooted(settings.Subfolder ?? ""))
-                findings.Add(new PrintAndExportFinding(string.Format(MiscText.SubfolderIsNotRelative, settings.Subfolder), isObstacle: true) { Question = RecipeQuestion.Folder });
+            if (DescribeObstacleOfFolder(settings.OutputFolder) is string folderObstacle)
+                findings.Add(new PrintAndExportFinding(folderObstacle, isObstacle: true) { Question = RecipeQuestion.Folder });
             findings.AddRange(executor.Check());
             return findings;
         }
@@ -121,16 +116,21 @@ namespace PurplePen
             return (missingCount > 0) ? string.Format(MiscText.MapColorsAreNotIdentified, missingCount) : null;
         }
 
-        // The name of the subfolder of the open event (RouteSettings.HasEventSubfolder).
-        public string EventSubfolderName {
-            get { return RequestExecutor.NameEventSubfolder(controller.FileName); }
+        // The folders of the open event, from which the paths of the files start.
+        public EventFolders Folders {
+            get { return new EventFolders(controller.FileName, controller.MapFileName); }
         }
 
-        // The folder in which a request writes its files.
-        // request: the request, whose destination is files.
-        public string FindOutputFolder(PrintAndExportRequest request)
+        // Tell what prevents the files from going into a folder, or null when nothing does. The run creates a folder that does not exist.
+        // folder: the folder, or null for a request that writes no files.
+        private string DescribeObstacleOfFolder(OutputFolder folder)
         {
-            return CreateExecutor(request).OutputDirectory;
+            if (folder == null)
+                return null;
+            if (Folders.Find(folder) is not string path)
+                return (folder.Path.Length == 0) ? MiscText.NoFolderSelected : string.Format(MiscText.FolderPathIsNotAbsolute, Folders.Find(BaseFolder.EventFile));
+            string drive = Path.GetPathRoot(path);
+            return Directory.Exists(drive) ? null : string.Format(MiscText.DriveIsNotAvailable, drive);
         }
 
         // The files that a request would overwrite.
@@ -155,18 +155,20 @@ namespace PurplePen
             }
         }
 
-        // Run a request. One that would overwrite files and may not (PrintAndExportRequest.CanOverwriteFiles) writes nothing, and the result has
-        // these files.
+        // Run a request, which creates the folder of its files. One that would overwrite files and may not
+        // (PrintAndExportRequest.CanOverwriteFiles) writes nothing, and the result has these files.
         // request: the request.
         public async Task<PrintAndExportResult> RunAsync(PrintAndExportRequest request)
         {
             try {
-                RequestExecutor executor = CreateExecutor(request, out PrintRoute route, out _);
+                RequestExecutor executor = CreateExecutor(request, out PrintRoute route, out RouteSettings settings);
                 ThrowIfItCannotBeDrawn(request, route);
+                if (DescribeObstacleOfFolder(settings.OutputFolder) is string folderObstacle)
+                    throw new InvalidOperationException(folderObstacle);
                 if (!request.CanOverwriteFiles && executor.FindExistingFiles() is { Count: > 0 } existingFiles)
                     return PrintAndExportResult.FilesExist(existingFiles);
 
-                executor.CreateSubfolder();
+                executor.CreateOutputDirectory();
                 await executor.RunAsync();
 
                 // The request has written each file that it would now overwrite.
@@ -194,7 +196,7 @@ namespace PurplePen
             settings = CompleteSettings(route, request.RouteSettings);
             return route.Template.CreateExecutor(new RequestContext {
                 Request = request, Route = route, Settings = settings,
-                Controller = controller, SymbolDB = symbolDB, DocumentPrinting = documentPrinting,
+                Controller = controller, Folders = Folders, SymbolDB = symbolDB, DocumentPrinting = documentPrinting,
             });
         }
     }

@@ -43,7 +43,7 @@ namespace PurplePen
                 nameof(RouteSettings.MapFileFormat) => RecipeQuestion.MapFileVersion,
                 nameof(RouteSettings.PauseAfterCourse) => RecipeQuestion.Pauses,
                 nameof(RouteSettings.FileNamePrefix) or nameof(RouteSettings.PrefixIsEventFileName) or nameof(RouteSettings.FileName) => RecipeQuestion.FileNames,
-                nameof(RouteSettings.OtherFolder) or nameof(RouteSettings.Subfolder) or nameof(RouteSettings.HasEventSubfolder) => RecipeQuestion.Folder,
+                nameof(RouteSettings.OutputFolder) => RecipeQuestion.Folder,
                 _ => Enum.Parse<RecipeQuestion>(setting.Name),
             });
         }

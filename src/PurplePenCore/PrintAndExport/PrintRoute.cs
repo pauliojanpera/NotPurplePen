@@ -108,12 +108,8 @@ namespace PurplePen
         internal RouteSettings CreateDefaultSettings(Controller controller)
         {
             RouteSettings settings = createDefaultSettings(controller);
-            if (DestinationKind == PrintDestinationKind.File) {
-                settings.Folder = OutputFolder.EventFile;
-                settings.OtherFolder = "";
-                settings.Subfolder = "";
-                settings.HasEventSubfolder = false;
-            }
+            if (DestinationKind == PrintDestinationKind.File)
+                settings.OutputFolder = new OutputFolder(BaseFolder.EventFile, "");
             return settings;
         }
 

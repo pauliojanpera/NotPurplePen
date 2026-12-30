@@ -168,8 +168,7 @@ namespace PurplePenViewModels.Tests
         public async Task ErrorOfAnExportComesBackInTheResult(PrintFormat format)
         {
             PrintAndExportRequest request = CreateRequest((format is PrintFormat.Pdf or PrintFormat.Svg or PrintFormat.Png) ? PrintContent.CourseMaps : PrintContent.CourseData, format);
-            request.RouteSettings.Folder = OutputFolder.Other;
-            request.RouteSettings.OtherFolder = Path.Combine(openEvent.Folder, "GRC.ppen", "no folder");
+            request.RouteSettings.OutputFolder = new OutputFolder(BaseFolder.Other, Path.Combine(openEvent.Folder, "GRC.ppen", "no folder"));
             PrintAndExportResult result = await runner.RunAsync(request);
 
             Assert.That(result.Status, Is.EqualTo(PrintAndExportStatus.Failed));
@@ -259,39 +258,23 @@ namespace PurplePenViewModels.Tests
             Assert.That(DescribeFindings(request), Is.EqualTo(new[] { "obstacle: " + MiscText.NoCoursesSelected }));
         }
 
-        /// <summary>A folder that does not exist is an obstacle.</summary>
-        [Test]
-        public void MissingFolderIsAnObstacle()
+        /// <summary>
+        /// The run makes the folder of the files, which is a path from the folder of the event or of the map, or an absolute path. A folder that does
+        /// not exist is no obstacle.
+        /// </summary>
+        /// <param name="baseFolder">The base folder.</param>
+        /// <param name="path">The path from it, or from the folder of the event for another folder.</param>
+        [TestCase(BaseFolder.EventFile, "")]
+        [TestCase(BaseFolder.EventFile, "a/../b/PDF")]
+        [TestCase(BaseFolder.MapFile, "maps/new")]
+        [TestCase(BaseFolder.MapFile, "../beside")]
+        [TestCase(BaseFolder.Other, "missing/PDF/")]
+        public async Task RunMakesTheFolderOfTheFiles(BaseFolder baseFolder, string path)
         {
+            string expected = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.Combine(openEvent.Folder, path)));
             PrintAndExportRequest request = CreateRequest(PrintContent.CourseMaps, PrintFormat.Pdf);
-            request.RouteSettings.Folder = OutputFolder.Other;
-            Assert.That(DescribeFindings(request), Is.EqualTo(new[] { "obstacle: " + MiscText.NoFolderSelected }));
-
-            request.RouteSettings.OtherFolder = Path.Combine(openEvent.Folder, "missing");
-            Assert.That(DescribeFindings(request), Is.EqualTo(new[] { "obstacle: " + string.Format(MiscText.FolderDoesNotExist, request.RouteSettings.OtherFolder) }));
-
-            Directory.CreateDirectory(request.RouteSettings.OtherFolder);
-            Assert.That(DescribeFindings(request), Is.Empty);
-        }
-
-        /// <summary>The files go to the subfolder of the folder that the user selects, and to a folder named after the event file in it.</summary>
-        /// <param name="folder">The folder.</param>
-        /// <param name="subfolder">The subfolder.</param>
-        /// <param name="hasEventSubfolder">Whether the files go to the folder named after the event file.</param>
-        /// <param name="expectedFolder">The path from the folder of the event to the files.</param>
-        [TestCase(OutputFolder.EventFile, "", false, "")]
-        [TestCase(OutputFolder.EventFile, "", true, "GRC")]
-        [TestCase(OutputFolder.MapFile, "maps/new", false, "maps/new")]
-        [TestCase(OutputFolder.EventFile, "a/../b", true, "b/GRC")]
-        [TestCase(OutputFolder.Other, "../c", true, "c/GRC")]
-        public async Task FilesGoToTheSubfolder(OutputFolder folder, string subfolder, bool hasEventSubfolder, string expectedFolder)
-        {
-            PrintAndExportRequest request = CreateRequest(PrintContent.CourseMaps, PrintFormat.Pdf);
-            request.RouteSettings = new RouteSettings {
-                Folder = folder, OtherFolder = Directory.CreateDirectory(Path.Combine(openEvent.Folder, "other")).FullName, Subfolder = subfolder, HasEventSubfolder = hasEventSubfolder,
-            };
-            string expected = Path.GetFullPath(Path.Combine(openEvent.Folder, expectedFolder));
-            Assert.That(Path.GetFullPath(runner.FindOutputFolder(request)), Is.EqualTo(expected));
+            request.RouteSettings.OutputFolder = new OutputFolder(baseFolder, (baseFolder == BaseFolder.Other) ? Path.Combine(openEvent.Folder, path) : path);
+            Assert.That(runner.Folders.Find(request.RouteSettings.OutputFolder), Is.EqualTo(expected));
             Assert.That(DescribeFindings(request), Is.Empty);
 
             PrintAndExportResult result = await runner.RunAsync(request);
@@ -300,22 +283,39 @@ namespace PurplePenViewModels.Tests
             Assert.That(result.Files, Has.All.Exist);
         }
 
-        /// <summary>The name of the subfolder of an event is that of its file, without the number that a copy of the file has.</summary>
-        /// <param name="eventFile">The event file.</param>
-        /// <param name="name">The name of the subfolder.</param>
-        [TestCase("2026-12-05 Iltarasti.ppen", "2026-12-05 Iltarasti")]
-        [TestCase("2026-12-05 Iltarasti (2).ppen", "2026-12-05 Iltarasti")]
-        [TestCase("Iltarasti (Espoo) (2).ppen", "Iltarasti (Espoo)")]
-        [TestCase(" (2).ppen", " (2)")]
-        [TestCase("Iltarasti: Espoo? (2).ppen", "Iltarasti_ Espoo_")]
-        public void EventSubfolderHasTheNameOfTheEventFile(string eventFile, string name)
+        /// <summary>
+        /// Another folder whose path is missing or not absolute, or whose drive there is not, is an obstacle, and the request fails with it. A print
+        /// has no folder.
+        /// </summary>
+        [Test]
+        public async Task FolderThatCannotBeMadeIsAnObstacle()
         {
-            Assert.That(RequestExecutor.NameEventSubfolder(Path.Combine("folder (1)", eventFile)), Is.EqualTo(name));
+            string pathIsNotAbsolute = string.Format(MiscText.FolderPathIsNotAbsolute, openEvent.Folder);
+            await AssertObstacleAsync("", MiscText.NoFolderSelected);
+            await AssertObstacleAsync("maps", pathIsNotAbsolute);
+            await AssertObstacleAsync("../maps", pathIsNotAbsolute);
+            if (OperatingSystem.IsWindows()) {
+                string missingDrive = Enumerable.Range('A', 26).Select(letter => (char)letter + @":\").Last(drive => !Directory.Exists(drive));
+                await AssertObstacleAsync(@"\maps", pathIsNotAbsolute);
+                await AssertObstacleAsync(missingDrive + "maps", string.Format(MiscText.DriveIsNotAvailable, missingDrive));
+            }
+
+            PrintAndExportRequest print = CreateRequest(PrintContent.CourseMaps);
+            print.RouteSettings.OutputFolder = new OutputFolder(BaseFolder.Other, "");
+            Assert.That(DescribeFindings(print), Is.Empty);
+
+            async Task AssertObstacleAsync(string path, string obstacle)
+            {
+                PrintAndExportRequest request = CreateRequest(PrintContent.CourseMaps, PrintFormat.Pdf);
+                request.RouteSettings.OutputFolder = new OutputFolder(BaseFolder.Other, path);
+                Assert.That(DescribeFindings(request), Is.EqualTo(new[] { "obstacle: " + obstacle }), path);
+                PrintAndExportResult result = await runner.RunAsync(request);
+                Assert.That((result.Status, result.Error?.Message), Is.EqualTo((PrintAndExportStatus.Failed, obstacle)), path);
+            }
         }
 
         /// <summary>
-        /// The files and the event subfolder have names that Windows allows, also when their names come from the event file. On Windows, the
-        /// event file has such a name already.
+        /// The files have names that Windows allows, also when their names come from the event file. On Windows, the event file has such a name already.
         /// </summary>
         /// <param name="fileName">The name of the file in the request.</param>
         /// <param name="expected">The name of the file that the request writes.</param>
@@ -330,30 +330,11 @@ namespace PurplePenViewModels.Tests
             Assert.That(await controllerOfCopy.LoadInitialFile(eventFile, false), Is.True);
 
             PrintAndExportRequest request = CreateRequest(PrintContent.CourseData, PrintFormat.IofXml);
-            request.RouteSettings = new RouteSettings { FileName = fileName, HasEventSubfolder = true };
+            request.RouteSettings.FileName = fileName;
             PrintAndExportResult result = await CreateRunner(controllerOfCopy).RunAsync(request);
             Assert.That(result.Error, Is.Null);
-            Assert.That(result.Files, Is.EqualTo(new[] { Path.Combine(openEvent.Folder, "Iltarasti_ Espoo_", expected) }));
+            Assert.That(result.Files, Is.EqualTo(new[] { Path.Combine(openEvent.Folder, expected) }));
             Assert.That(result.Files, Has.All.Exist);
-        }
-
-        /// <summary>A subfolder that is not a path from the selected folder is an obstacle.</summary>
-        [Test]
-        public void RootedSubfolderIsAnObstacle()
-        {
-            PrintAndExportRequest request = CreateRequest(PrintContent.CourseMaps, PrintFormat.Pdf);
-            request.RouteSettings.Subfolder = openEvent.Folder;
-            Assert.That(DescribeFindings(request), Is.EqualTo(new[] { "obstacle: " + string.Format(MiscText.SubfolderIsNotRelative, openEvent.Folder) }));
-        }
-
-        /// <summary>The export does not make the folder that the user selects, only its subfolder.</summary>
-        [Test]
-        public async Task SelectedFolderIsNotMade()
-        {
-            PrintAndExportRequest request = CreateRequest(PrintContent.CourseMaps, PrintFormat.Pdf);
-            request.RouteSettings = new RouteSettings { Folder = OutputFolder.Other, OtherFolder = Path.Combine(openEvent.Folder, "missing"), Subfolder = "maps" };
-            Assert.That((await runner.RunAsync(request)).Status, Is.EqualTo(PrintAndExportStatus.Failed));
-            Assert.That(request.RouteSettings.OtherFolder, Does.Not.Exist);
         }
 
         /// <summary>

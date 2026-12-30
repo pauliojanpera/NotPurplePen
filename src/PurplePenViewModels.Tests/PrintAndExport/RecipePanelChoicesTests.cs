@@ -283,28 +283,24 @@ namespace PurplePenViewModels.Tests
             Assert.That(Step(RecipeStep.Page).Summary.Select(text => text.ToString()), Is.EqualTo(new[] { "A3", MiscText.Landscape }));
         }
 
-        /// <summary>The files show the whole path of their folder, and whether the export makes the folder.</summary>
+        /// <summary>The step Job and Files tells the prefix of the names, or that there is none, and the name of one file.</summary>
         [Test]
-        public void FilesShowThePathOfTheirFolder()
+        public void StepTellsTheNamesOfTheFiles()
         {
-            openEvent.OpenPanel(PrintAndExportStart.CoursePdf);
-            Assert.That(Panel.FilesTab.FolderPath, Is.EqualTo(new TextReference("PrintAndExport_folderPath", openEvent.Folder)));
+            openEvent.OpenPanel(PrintAndExportStart.CourseImages);
+            AssertNames("PrintAndExport_noPrefix");
+            Panel.FilesTab.FileNamePrefix = "evening";
+            AssertNames("evening");
+            Panel.FilesTab.PrefixIsEventFileName = true;
+            AssertNames("CreateImageFiles_prefixIsEventFileName_Text");
+            openEvent.OpenPanel(PrintAndExportStart.Gpx);
+            AssertNames("GRC");
 
-            List<string?> changes = new List<string?>();
-            Panel.FilesTab.PropertyChanged += (sender, change) => changes.Add(change.PropertyName);
-            Panel.FilesTab.Subfolder = " ../maps ";
-            Assert.That(changes, Does.Contain(nameof(Panel.FilesTab.FolderPath)));
-            string folder = Path.Combine(Path.GetDirectoryName(openEvent.Folder)!, "maps");
-            Assert.That(Panel.FilesTab.FolderPath, Is.EqualTo(new TextReference("PrintAndExport_newFolderPath", folder)));
-            Assert.That(Panel.FilesTab.FolderQuestion.DescribeAnswer().Select(text => text.ToString()), Is.EqualTo(new[] { "PrintAndExport_eventFileFolder", "../maps" }));
-
-            Panel.FilesTab.HasEventSubfolder = true;
-            Assert.That(Panel.FilesTab.FolderPath, Is.EqualTo(new TextReference("PrintAndExport_newFolderPath", Path.Combine(folder, "GRC"))));
-
-            Panel.FilesTab.IsOtherFolder = true;
-            Assert.That(Step(RecipeStep.JobAndFiles).Summary.Last().ToString(), Is.EqualTo(Path.Combine(openEvent.Folder, "../maps", "GRC")));
-            Panel.FilesTab.OtherFolder = "";
-            Assert.That(Panel.FilesTab.FolderPath, Is.EqualTo(TextReference.Literal("")));
+            void AssertNames(string names)
+            {
+                Assert.That(Step(RecipeStep.JobAndFiles).Summary.Single().ToString(), Is.EqualTo(names));
+                UserInterfaceTexts.AssertExist(Step(RecipeStep.JobAndFiles).Summary);
+            }
         }
 
         /// <summary>A resolution that is no number gives the default resolution.</summary>

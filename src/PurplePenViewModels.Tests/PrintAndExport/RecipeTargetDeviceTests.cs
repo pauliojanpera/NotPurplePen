@@ -36,7 +36,7 @@ namespace PurplePenViewModels.Tests
         /// <summary>
         /// The step has the devices while NotPurplePen rasterizes: those of the application, and then those of the user by name. The step names a device
         /// that is not the default one, and the map view shows its dots. The recipe keeps its device while the device rasterizes. The preset recipe asks
-        /// the device, and not the destination, which is a file. So the device is an answer, which it suggests at the next run.
+        /// the folder and the device, and not the destination, which is a file. So the device is an answer, which it suggests at the next run.
         /// </summary>
         [Test]
         public void StepHasTheDevicesWhileNotPurplePenRasterizes()
@@ -44,19 +44,19 @@ namespace PurplePenViewModels.Tests
             DeviceProfiles.Write(office);
             DeviceProfiles.Write(kirjuri);
             Edit(Recipe.ScreenedLaserPrintingId);
-            TextReference file = Panel.DestinationTab.File.Name;
+            TextReference file = Panel.DestinationTab.File.Name, folder = new TextReference("PrintAndExport_eventFileFolder");
             Assert.That((Choice.HasChoices, SelectedDevice), Is.EqualTo((true, DeviceProfile.Default.Name)));
             Assert.That(DeviceNames, Is.EqualTo(new[] { DeviceProfile.Default.Name, "Brother MFC-L9550CDW", "Kirjuri", "Office" }));
-            TextReference asked = new TextReference("Recipe_questionsAreAsked", new TextReference("RecipeQuestion_TargetDevice"));
-            Assert.That((DestinationStep.Summary, DestinationStep.Answers), Is.EqualTo((new[] { asked, file }, new[] { file })));
+            TextReference asked = new TextReference("Recipe_questionsAreAsked", RecipeNames.OfQuestions(new[] { RecipeQuestion.Folder, RecipeQuestion.TargetDevice }));
+            Assert.That((DestinationStep.Summary, DestinationStep.Answers), Is.EqualTo((new[] { asked, file }, new[] { file, folder })));
 
             SelectDevice("Kirjuri");
             Choice.Device = null;       // The list has no selected item while the view loads.
             Assert.That((SelectedDevice, ShownDevice, Panel.CreateRequest().RouteSettings.TargetDevice), Is.EqualTo(("Kirjuri", kirjuri, "Kirjuri.json")));
-            Assert.That((DestinationStep.Summary, DestinationStep.Answers), Is.EqualTo((new[] { asked, file }, new[] { file, TextReference.Literal("Kirjuri") })));
+            Assert.That((DestinationStep.Summary, DestinationStep.Answers), Is.EqualTo((new[] { asked, file }, new[] { file, folder, TextReference.Literal("Kirjuri") })));
 
             Choose(Panel.RasterizingStep, PresentationRasterizer.Device);
-            Assert.That((Choice.HasChoices, DestinationStep.Summary), Is.EqualTo((false, new[] { file })));
+            Assert.That((Choice.HasChoices, DestinationStep.Summary), Is.EqualTo((false, new[] { file, folder })));
             Choose(Panel.RasterizingStep, PresentationRasterizer.NotPurplePen);
             Assert.That((Choice.HasChoices, SelectedDevice, ShownDevice), Is.EqualTo((true, "Kirjuri", kirjuri)));
 
