@@ -146,6 +146,36 @@ namespace AvPurplePen.Tests
             });
         }
 
+        /// <summary>An option that the recipe cannot have is gray, and the sentence that tells what it needs is below it, indented as the name of the option.</summary>
+        /// <param name="language">The language of the user interface.</param>
+        /// <param name="needOfTiff">What the TIFF needs in a look for a display.</param>
+        /// <param name="needOfCourses">What the selected courses need in a recipe that has decided IOF XML.</param>
+        [TestCase("en", "Available when the medium is paper, the colorants are CMYK and NotPurplePen rasterizes.", "The format is decided: IOF XML.")]
+        [TestCase("fi", "Käytettävissä, kun esitysmuoto on paperi, väriaineina on CMYK ja rasteroinnin tekee NotPurplePen.", "Muodoksi on päätetty IOF XML.")]
+        public Task GrayOptionTellsWhatItNeeds(string language, string needOfTiff, string needOfCourses)
+        {
+            return RunAsync(language, (panel, window) => {
+                panel.MediumStep.Options.Single(option => option.Name.Key == "Recipe_Display").IsSelected = true;
+                Open(panel, window, RecipeStep.Format);
+                AssertGray(FindFormat("SeparatedTiff"), needOfTiff);
+
+                panel.ContentStep.Contents.Single(option => option.Name.Key == "PrintAndExport_content_CourseData").IsSelected = true;
+                FindFormat("IofXml").IsSelected = true;
+                Open(panel, window, RecipeStep.Content);
+                AssertGray(panel.ContentStep.SelectedCoursesOption, needOfCourses);
+                Assert.That(Find<CheckBox>(window, "allControlsCheckBox").IsEffectivelyVisible, Is.False, "IOF XML always has all the controls");
+
+                PrintAndExportOption FindFormat(string format) => panel.FormatTab.Groups.SelectMany(group => group.Options).Single(option => option.Name.Key == "PrintAndExport_format_" + format);
+
+                void AssertGray(PrintAndExportOption option, string need)
+                {
+                    PrintAndExportOptionView view = FindView(window, option);
+                    Assert.That(view.GetVisualDescendants().OfType<RadioButton>().Single().IsEffectivelyEnabled, Is.False, need);
+                    AssertBelowOption(window, view.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == need), option);
+                }
+            });
+        }
+
         /// <summary>When the application asks the folder and a setting of the format without the destination and the format, each is alone in its step.</summary>
         [Test]
         public Task PartIsAloneWithoutItsOption()

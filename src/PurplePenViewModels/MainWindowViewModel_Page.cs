@@ -15,9 +15,9 @@ namespace PurplePen.ViewModels
 {
     public partial class MainWindowViewModel
     {
-        // What the pages were made from: the selected recipe, the open course with its variation, the event and the map. When one of them
-        // changes, the pages are made again.
-        private (Recipe? Recipe, CourseDesignator? Course, long EventChangeNum, int MapLoadCount) sourceOfPages;
+        // What the pages were made from: the selected recipe, its device, the open course with its variation, the event and the map. When one of
+        // them changes, the pages are made again.
+        private (Recipe? Recipe, DeviceProfile? Device, CourseDesignator? Course, long EventChangeNum, int MapLoadCount) sourceOfPages;
 
         // The course and the part for which the page view went to a page.
         private CourseDesignator? openCourseOfPage;
@@ -113,9 +113,10 @@ namespace PurplePen.ViewModels
             openCourseOfPage = openCourse;
             PointF place = (firstViewOfPage != null && FindViewOfPage() is ViewOfMap viewOfPage) ? viewOfPage.Center : MapCenter;
 
-            (Recipe? Recipe, CourseDesignator Course, long EventChangeNum, int MapLoadCount) source = (RecipeSelection.Recipe, openCourse.WithAllParts(), controller.GetEventDB().ChangeNum, controller.MapDisplay.LoadCount);
-            if (!ReferenceEquals(source.Recipe, sourceOfPages.Recipe) || source.Course != sourceOfPages.Course || source.EventChangeNum != sourceOfPages.EventChangeNum
-                || source.MapLoadCount != sourceOfPages.MapLoadCount)
+            (Recipe? Recipe, DeviceProfile Device, CourseDesignator Course, long EventChangeNum, int MapLoadCount) source =
+                (RecipeSelection.Recipe, RecipeSelection.TargetDevice, openCourse.WithAllParts(), controller.GetEventDB().ChangeNum, controller.MapDisplay.LoadCount);
+            if (!ReferenceEquals(source.Recipe, sourceOfPages.Recipe) || !source.Device.Equals(sourceOfPages.Device) || source.Course != sourceOfPages.Course
+                || source.EventChangeNum != sourceOfPages.EventChangeNum || source.MapLoadCount != sourceOfPages.MapLoadCount)
             {
                 sourceOfPages = source;
                 RequestPreview? former = Page.Preview;

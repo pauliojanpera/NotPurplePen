@@ -74,7 +74,7 @@ namespace AvPurplePen.Tests
                         Assert.That(((Control)view.Content!).DataContext, Is.SameAs(view.DataContext).And.Not.SameAs(view.Question), view.Question.Question.ToString());
                     }
                     if (step == panel.ContentStep) {
-                        Assert.That(window.GetVisualDescendants().OfType<PrintAndExportOptionView>().Count(), Is.EqualTo(panel.ContentStep.Contents.Count));
+                        Assert.That(window.GetVisualDescendants().OfType<PrintAndExportOptionView>().Select(view => view.DataContext), Is.EqualTo(panel.ContentStep.Contents.Append(panel.ContentStep.SelectedCoursesOption)));
                         Assert.That(new[] { "allCoursesRadioButton", "allControlsCheckBox", "baseMapCheckBox" }.Select(name => Find<ToggleButton>(window, name).IsChecked), Is.EqualTo(new bool?[] { true, false, true }));
                     }
                 }

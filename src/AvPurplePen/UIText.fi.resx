@@ -3876,12 +3876,6 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_courseCount" xml:space="preserve">
     <value>{0} rataa</value>
   </data>
-  <data name="PrintAndExport_wholeEvent" xml:space="preserve">
-    <value>Koko tapahtuma</value>
-  </data>
-  <data name="PrintAndExport_wholeEventInfo" xml:space="preserve">
-    <value>Tiedostoissa ovat kaikki tapahtuman radat.</value>
-  </data>
   <data name="PrintAndExport_destination_Printer" xml:space="preserve">
     <value>Tulostin</value>
   </data>
@@ -4596,35 +4590,107 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="Recipe_questionFollows" xml:space="preserve">
     <value>Muut valinnat jättävät yhden vaihtoehdon, joten tätä ei kysytä.</value>
   </data>
-  <data name="Recipe_whenTheDeviceRasterizes" xml:space="preserve">
-    <value>Käytettävissä, kun rasteroinnin tekee laite.</value>
+  <data name="Recipe_availableWhen" xml:space="preserve">
+    <value>Käytettävissä, kun {0}.</value>
   </data>
-  <data name="Recipe_whenNotPurplePenRasterizes" xml:space="preserve">
-    <value>Käytettävissä, kun rasteroinnin tekee NotPurplePen.</value>
+  <data name="Recipe_and" xml:space="preserve">
+    <value>{0} ja {1}</value>
   </data>
-  <data name="Recipe_destinationIsDecided" xml:space="preserve">
+  <data name="Recipe_or" xml:space="preserve">
+    <value>{0} tai {1}</value>
+  </data>
+  <data name="Recipe_sentences" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="RecipeCondition_Content" xml:space="preserve">
+    <value>sisältönä ovat {0}</value>
+  </data>
+  <data name="RecipeCondition_Courses" xml:space="preserve">
+    <value>mukana ovat {0}</value>
+  </data>
+  <data name="RecipeCondition_Medium" xml:space="preserve">
+    <value>esitysmuoto on {0}</value>
+  </data>
+  <data name="RecipeCondition_MapColors" xml:space="preserve">
+    <value>karttaväreinä ovat {0}</value>
+  </data>
+  <data name="RecipeCondition_Colorants" xml:space="preserve">
+    <value>väriaineina on {0}</value>
+  </data>
+  <data name="RecipeCondition_Rasterizing" xml:space="preserve">
+    <value>rasteroinnin tekee {0}</value>
+  </data>
+  <data name="RecipeCondition_Destination" xml:space="preserve">
+    <value>kohde on {0}</value>
+  </data>
+  <data name="RecipeDecision_Medium" xml:space="preserve">
+    <value>Esitysmuodoksi on päätetty {0}.</value>
+  </data>
+  <data name="RecipeDecision_MapColors" xml:space="preserve">
+    <value>Karttaväreiksi on päätetty {0}.</value>
+  </data>
+  <data name="RecipeDecision_Colorants" xml:space="preserve">
+    <value>Väriaineiksi on päätetty {0}.</value>
+  </data>
+  <data name="RecipeDecision_Rasterizing" xml:space="preserve">
+    <value>Rasteroinnin tekijäksi on päätetty {0}.</value>
+  </data>
+  <data name="RecipeDecision_Destination" xml:space="preserve">
     <value>Kohteeksi on päätetty {0}.</value>
   </data>
-  <data name="Recipe_formatIsDecided" xml:space="preserve">
+  <data name="RecipeDecision_Format" xml:space="preserve">
     <value>Muodoksi on päätetty {0}.</value>
   </data>
-  <data name="Recipe_courseDataIsNotPrinted" xml:space="preserve">
-    <value>Ratatietoja ei voi tulostaa.</value>
+  <data name="RecipeValue_CourseMaps" xml:space="preserve">
+    <value>ratapiirrokset</value>
   </data>
-  <data name="Recipe_displayHasOnlyRgb" xml:space="preserve">
-    <value>Näytöllä on vain RGB.</value>
+  <data name="RecipeValue_CourseData" xml:space="preserve">
+    <value>ratatiedot</value>
   </data>
-  <data name="Recipe_iofColorsHaveNoSpotColors" xml:space="preserve">
-    <value>IOF-väreillä ei ole spottivärejä.</value>
+  <data name="RecipeValue_Descriptions" xml:space="preserve">
+    <value>rastinmääritteet</value>
   </data>
-  <data name="Recipe_svgHasNoSpotColors" xml:space="preserve">
-    <value>SVG:ssä ei vielä voi käyttää spottivärejä.</value>
+  <data name="RecipeValue_PunchCards" xml:space="preserve">
+    <value>leimauskuviot</value>
   </data>
-  <data name="Recipe_notPurplePenRasterizesOnlyCmyk" xml:space="preserve">
-    <value>NotPurplePen rasteroi vain CMYK-väriaineet.</value>
+  <data name="RecipeValue_AllCourses" xml:space="preserve">
+    <value>kaikki radat</value>
   </data>
-  <data name="Recipe_notPurplePenRasterizesOnlyForPaper" xml:space="preserve">
-    <value>NotPurplePen rasteroi vain paperille.</value>
+  <data name="RecipeValue_Paper" xml:space="preserve">
+    <value>paperi</value>
+  </data>
+  <data name="RecipeValue_Display" xml:space="preserve">
+    <value>näyttö</value>
+  </data>
+  <data name="RecipeValue_NumbersOfMap" xml:space="preserve">
+    <value>kartan omat luvut</value>
+  </data>
+  <data name="RecipeValue_IofColors" xml:space="preserve">
+    <value>IOF-värit</value>
+  </data>
+  <data name="RecipeValue_Rgb" xml:space="preserve">
+    <value>RGB</value>
+  </data>
+  <data name="RecipeValue_Cmyk" xml:space="preserve">
+    <value>CMYK</value>
+  </data>
+  <data name="RecipeValue_SpotColors" xml:space="preserve">
+    <value>spottivärit</value>
+  </data>
+  <data name="RecipeValue_Device" xml:space="preserve">
+    <value>laite</value>
+  </data>
+  <data name="RecipeValue_NotPurplePen" xml:space="preserve">
+    <value>NotPurplePen</value>
+  </data>
+  <data name="RecipeValue_printer" xml:space="preserve">
+    <value>tulostin</value>
+  </data>
+  <data name="RecipeValue_file" xml:space="preserve">
+    <value>tiedosto</value>
+  </data>
+  <data name="RecipeValue_Raster" xml:space="preserve">
+    <value>kuvapisteet ajurille</value>
   </data>
   <data name="Recipe_print" xml:space="preserve">
     <value>Tulosta</value>
