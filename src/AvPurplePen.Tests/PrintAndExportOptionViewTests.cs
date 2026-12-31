@@ -45,7 +45,7 @@ namespace AvPurplePen.Tests
                 window.UpdateLayout();
 
                 FormatSettingsTabView[] settings = window.GetVisualDescendants().OfType<FormatSettingsTabView>().ToArray();
-                Assert.That(settings.SelectMany(view => view.GetVisualDescendants()).OfType<Control>().Where(control => control.IsEffectivelyVisible && control.Name != null && control.TemplatedParent == null).Select(control => control.Name), Is.EqualTo(controls));
+                Assert.That(settings.SelectMany(FindSettings).Select(control => control.Name), Is.EqualTo(controls));
                 Assert.That(settings, Has.Length.EqualTo(Math.Sign(controls.Length)));
                 foreach (FormatSettingsTabView view in settings) {
                     AssertBelowOption(window, view, selected);
@@ -53,6 +53,64 @@ namespace AvPurplePen.Tests
                         Assert.That(FindTop(window, FindView(window, next)), Is.GreaterThanOrEqualTo(FindTop(window, view) + view.Bounds.Height));
                 }
             });
+        }
+
+        /// <summary>The user changes each setting of a format in its control, selects another format and comes back. The settings are those that the user gave.</summary>
+        /// <param name="content">The content.</param>
+        /// <param name="format">The format.</param>
+        /// <param name="other">The other format.</param>
+        /// <param name="expected">The settings, each by its control.</param>
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Svg, PrintFormat.Pdf, "svgBitmapsComboBox: 1, svgJpegQualityUpDown: 37, svgCompressionCheckBox: True, svgPatternsAsShapesCheckBox: True, svgUnionFormCheckBox: True, mapContentCheckBox: True")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Jpeg, PrintFormat.Png, "imageResolutionComboBox: 345, imageQualityUpDown: 37")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Jpeg, PrintFormat.Pdf, "imageResolutionComboBox: 345, imageQualityUpDown: 37")]
+        [TestCase(PrintContent.CourseData, PrintFormat.MapFile, PrintFormat.Kml, "mapFileFormatComboBox: 0")]
+        [TestCase(PrintContent.CourseData, PrintFormat.IofXml, PrintFormat.RouteGadget, "xmlVersionComboBox: 0")]
+        [TestCase(PrintContent.CourseData, PrintFormat.IofXml, PrintFormat.Kml, "xmlVersionComboBox: 0")]
+        [TestCase(PrintContent.CourseData, PrintFormat.Gpx, PrintFormat.IofXml, "waypointPrefixTextBox: XY")]
+        public Task SettingsStayWhileAnotherFormatIsSelected(PrintContent content, PrintFormat format, PrintFormat other, string expected)
+        {
+            return RunAsync("en", (panel, window) => {
+                panel.ContentStep.Contents.Single(option => option.Name.Key == "PrintAndExport_content_" + content).IsSelected = true;
+                Open(panel, window, RecipeStep.Format);
+                Select(format);
+                foreach (Control control in FindControls())
+                    Change(control);
+                Assert.That(string.Join(", ", FindControls().Select(Describe)), Is.EqualTo(expected));
+                Select(other);
+                Select(format);
+                Assert.That(string.Join(", ", FindControls().Select(Describe)), Is.EqualTo(expected));
+
+                void Select(PrintFormat selected)
+                {
+                    panel.FormatTab.Groups.SelectMany(group => group.Options).Single(option => option.Name.Key == "PrintAndExport_format_" + selected).IsSelected = true;
+                    window.UpdateLayout();
+                }
+
+                Control[] FindControls() => window.GetVisualDescendants().OfType<FormatSettingsTabView>().SelectMany(FindSettings).ToArray();
+            });
+
+            static void Change(Control control)
+            {
+                switch (control) {
+                    case ComboBox { IsEditable: true } editable: editable.Text = "345"; break;
+                    case ComboBox list: list.SelectedIndex = (list.SelectedIndex + 1) % list.ItemCount; break;
+                    case NumericUpDown number: number.Value = 37; break;
+                    case CheckBox checkBox: checkBox.IsChecked = !checkBox.IsChecked; break;
+                    case TextBox text: text.Text = "XY"; break;
+                }
+            }
+
+            static string Describe(Control control)
+            {
+                return control.Name + ": " + control switch {
+                    ComboBox { IsEditable: true } editable => editable.Text,
+                    ComboBox list => list.SelectedIndex,
+                    NumericUpDown number => number.Value,
+                    CheckBox checkBox => checkBox.IsChecked,
+                    TextBox text => text.Text,
+                    _ => null,
+                };
+            }
         }
 
         /// <summary>
@@ -110,6 +168,12 @@ namespace AvPurplePen.Tests
         }
 
         // ===== Helpers =====
+
+        // Finds the controls of the settings that the user sees.
+        private static IEnumerable<Control> FindSettings(FormatSettingsTabView view)
+        {
+            return view.GetVisualDescendants().OfType<Control>().Where(control => control.IsEffectivelyVisible && control.Name != null && control.TemplatedParent == null);
+        }
 
         private static PrintAndExportOptionView FindView(Window window, PrintAndExportOption option)
         {

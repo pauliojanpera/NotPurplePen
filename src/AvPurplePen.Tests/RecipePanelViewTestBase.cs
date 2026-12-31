@@ -13,11 +13,12 @@ using NUnit.Framework;
 using PurplePen;
 using PurplePen.MapModel;
 using PurplePen.ViewModels;
+using PurplePenViewModels.Tests;
 
 namespace AvPurplePen.Tests
 {
     /// <summary>
-    /// Shows the recipe panel in a window with the styles of the application. No event is open.
+    /// Shows the recipe panel in a window with the styles of the application. No event is open, and the platform has a printer.
     /// </summary>
     public abstract class RecipePanelViewTestBase
     {
@@ -30,7 +31,8 @@ namespace AvPurplePen.Tests
                 CultureInfo.CurrentUICulture = new CultureInfo(language);
                 LocalizedStringManager.Instance.NotifyLanguageChanged();
                 PrintAndExportEventChoices eventChoices = new PrintAndExportEventChoices(new EventDB(new UndoMgr(5)));
-                RecipePanelViewModel panel = new RecipePanelViewModel(null, null, new PrintAndExportRunner(null, null, null), Recipes.ReadFrom(new UserSettings()), () => eventChoices);
+                StandInPrinting printing = new StandInPrinting(printUsingPdf: true);
+                RecipePanelViewModel panel = new RecipePanelViewModel(null, printing, new PrintAndExportRunner(null, null, printing), Recipes.ReadFrom(new UserSettings()), () => eventChoices);
                 panel.Selection.Select(new Recipe { Name = "Maps", Look = MapPresentation.ProcessTones, Destination = PrintDestination.File.Id, Format = PrintFormat.Pdf });
                 panel.EditCommand.Execute(null);
                 Window window = new Window { Width = 620, Height = 1000, Content = new RecipePanel { DataContext = panel } };
