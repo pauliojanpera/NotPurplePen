@@ -70,6 +70,11 @@ namespace PurplePen
         public PrintHandoff Handoff { get; }
         public CourseChoices CourseChoices { get; private init; } = CourseChoices.Selection | CourseChoices.Variations;
 
+        // Can the user select some of the courses for the route? The others take the whole event.
+        public bool TakesSelectedCourses {
+            get { return CourseChoices.HasFlag(CourseChoices.Selection); }
+        }
+
         // Does the route draw a presentation? The others give the control descriptions, the punch cards or the data of the courses.
         public bool DrawsPresentation {
             get { return Content == PrintContent.CourseMaps; }

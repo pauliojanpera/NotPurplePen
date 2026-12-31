@@ -9735,24 +9735,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The whole event.
-        /// </summary>
-        public static string PrintAndExport_wholeEvent {
-            get {
-                return ResourceManager.GetString("PrintAndExport_wholeEvent", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The files have all the courses of the event..
-        /// </summary>
-        public static string PrintAndExport_wholeEventInfo {
-            get {
-                return ResourceManager.GetString("PrintAndExport_wholeEventInfo", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to World file.
         /// </summary>
         public static string PrintAndExport_worldFile {
@@ -10671,11 +10653,29 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} and {1}.
+        /// </summary>
+        public static string Recipe_and {
+            get {
+                return ResourceManager.GetString("Recipe_and", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Always Ask for Confirmation.
         /// </summary>
         public static string Recipe_askConfirmation {
             get {
                 return ResourceManager.GetString("Recipe_askConfirmation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Available when {0}..
+        /// </summary>
+        public static string Recipe_availableWhen {
+            get {
+                return ResourceManager.GetString("Recipe_availableWhen", resourceCulture);
             }
         }
         
@@ -10743,15 +10743,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Course data cannot be printed..
-        /// </summary>
-        public static string Recipe_courseDataIsNotPrinted {
-            get {
-                return ResourceManager.GetString("Recipe_courseDataIsNotPrinted", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Default screens.
         /// </summary>
         public static string Recipe_defaultScreens {
@@ -10775,15 +10766,6 @@ namespace AvPurplePen {
         public static string Recipe_deleteMenu {
             get {
                 return ResourceManager.GetString("Recipe_deleteMenu", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The destination is decided: {0}..
-        /// </summary>
-        public static string Recipe_destinationIsDecided {
-            get {
-                return ResourceManager.GetString("Recipe_destinationIsDecided", resourceCulture);
             }
         }
         
@@ -10829,15 +10811,6 @@ namespace AvPurplePen {
         public static string Recipe_Display_Description {
             get {
                 return ResourceManager.GetString("Recipe_Display_Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to A display has only RGB..
-        /// </summary>
-        public static string Recipe_displayHasOnlyRgb {
-            get {
-                return ResourceManager.GetString("Recipe_displayHasOnlyRgb", resourceCulture);
             }
         }
         
@@ -10950,15 +10923,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The format is decided: {0}..
-        /// </summary>
-        public static string Recipe_formatIsDecided {
-            get {
-                return ResourceManager.GetString("Recipe_formatIsDecided", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to guessed.
         /// </summary>
         public static string Recipe_Guessed {
@@ -11009,15 +10973,6 @@ namespace AvPurplePen {
         public static string Recipe_IofColors {
             get {
                 return ResourceManager.GetString("Recipe_IofColors", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to IOF colors have no spot colors..
-        /// </summary>
-        public static string Recipe_iofColorsHaveNoSpotColors {
-            get {
-                return ResourceManager.GetString("Recipe_iofColorsHaveNoSpotColors", resourceCulture);
             }
         }
         
@@ -11211,24 +11166,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to NotPurplePen rasterizes only the CMYK colorants..
-        /// </summary>
-        public static string Recipe_notPurplePenRasterizesOnlyCmyk {
-            get {
-                return ResourceManager.GetString("Recipe_notPurplePenRasterizesOnlyCmyk", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to NotPurplePen rasterizes only for paper..
-        /// </summary>
-        public static string Recipe_notPurplePenRasterizesOnlyForPaper {
-            get {
-                return ResourceManager.GetString("Recipe_notPurplePenRasterizesOnlyForPaper", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Own numbers of the map.
         /// </summary>
         public static string Recipe_NumbersOfMap {
@@ -11243,6 +11180,15 @@ namespace AvPurplePen {
         public static string Recipe_onTheMapLabel {
             get {
                 return ResourceManager.GetString("Recipe_onTheMapLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} or {1}.
+        /// </summary>
+        public static string Recipe_or {
+            get {
+                return ResourceManager.GetString("Recipe_or", resourceCulture);
             }
         }
         
@@ -11553,6 +11499,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} {1}.
+        /// </summary>
+        public static string Recipe_sentences {
+            get {
+                return ResourceManager.GetString("Recipe_sentences", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Shades.
         /// </summary>
         public static string Recipe_shadesLabel {
@@ -11634,15 +11589,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to SVG cannot have spot colors yet..
-        /// </summary>
-        public static string Recipe_svgHasNoSpotColors {
-            get {
-                return ResourceManager.GetString("Recipe_svgHasNoSpotColors", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Recipe without a Name.
         /// </summary>
         public static string Recipe_unnamed {
@@ -11661,29 +11607,128 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Available when NotPurplePen rasterizes..
-        /// </summary>
-        public static string Recipe_whenNotPurplePenRasterizes {
-            get {
-                return ResourceManager.GetString("Recipe_whenNotPurplePenRasterizes", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Available when the device rasterizes..
-        /// </summary>
-        public static string Recipe_whenTheDeviceRasterizes {
-            get {
-                return ResourceManager.GetString("Recipe_whenTheDeviceRasterizes", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to {0}....
         /// </summary>
         public static string Recipe_withDots {
             get {
                 return ResourceManager.GetString("Recipe_withDots", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the colorants are {0}.
+        /// </summary>
+        public static string RecipeCondition_Colorants {
+            get {
+                return ResourceManager.GetString("RecipeCondition_Colorants", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the content is {0}.
+        /// </summary>
+        public static string RecipeCondition_Content {
+            get {
+                return ResourceManager.GetString("RecipeCondition_Content", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} are included.
+        /// </summary>
+        public static string RecipeCondition_Courses {
+            get {
+                return ResourceManager.GetString("RecipeCondition_Courses", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the destination is {0}.
+        /// </summary>
+        public static string RecipeCondition_Destination {
+            get {
+                return ResourceManager.GetString("RecipeCondition_Destination", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the map colors are {0}.
+        /// </summary>
+        public static string RecipeCondition_MapColors {
+            get {
+                return ResourceManager.GetString("RecipeCondition_MapColors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the medium is {0}.
+        /// </summary>
+        public static string RecipeCondition_Medium {
+            get {
+                return ResourceManager.GetString("RecipeCondition_Medium", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} rasterizes.
+        /// </summary>
+        public static string RecipeCondition_Rasterizing {
+            get {
+                return ResourceManager.GetString("RecipeCondition_Rasterizing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The colorants are decided: {0}..
+        /// </summary>
+        public static string RecipeDecision_Colorants {
+            get {
+                return ResourceManager.GetString("RecipeDecision_Colorants", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The destination is decided: {0}..
+        /// </summary>
+        public static string RecipeDecision_Destination {
+            get {
+                return ResourceManager.GetString("RecipeDecision_Destination", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The format is decided: {0}..
+        /// </summary>
+        public static string RecipeDecision_Format {
+            get {
+                return ResourceManager.GetString("RecipeDecision_Format", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The map colors are decided: {0}..
+        /// </summary>
+        public static string RecipeDecision_MapColors {
+            get {
+                return ResourceManager.GetString("RecipeDecision_MapColors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The medium is decided: {0}..
+        /// </summary>
+        public static string RecipeDecision_Medium {
+            get {
+                return ResourceManager.GetString("RecipeDecision_Medium", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The rasterizer is decided: {0}..
+        /// </summary>
+        public static string RecipeDecision_Rasterizing {
+            get {
+                return ResourceManager.GetString("RecipeDecision_Rasterizing", resourceCulture);
             }
         }
         
@@ -12278,6 +12323,159 @@ namespace AvPurplePen {
         public static string RecipeStep_Rasterizing {
             get {
                 return ResourceManager.GetString("RecipeStep_Rasterizing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to all the courses.
+        /// </summary>
+        public static string RecipeValue_AllCourses {
+            get {
+                return ResourceManager.GetString("RecipeValue_AllCourses", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CMYK.
+        /// </summary>
+        public static string RecipeValue_Cmyk {
+            get {
+                return ResourceManager.GetString("RecipeValue_Cmyk", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to course data.
+        /// </summary>
+        public static string RecipeValue_CourseData {
+            get {
+                return ResourceManager.GetString("RecipeValue_CourseData", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to course maps.
+        /// </summary>
+        public static string RecipeValue_CourseMaps {
+            get {
+                return ResourceManager.GetString("RecipeValue_CourseMaps", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to control descriptions.
+        /// </summary>
+        public static string RecipeValue_Descriptions {
+            get {
+                return ResourceManager.GetString("RecipeValue_Descriptions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the device.
+        /// </summary>
+        public static string RecipeValue_Device {
+            get {
+                return ResourceManager.GetString("RecipeValue_Device", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to a display.
+        /// </summary>
+        public static string RecipeValue_Display {
+            get {
+                return ResourceManager.GetString("RecipeValue_Display", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to a file.
+        /// </summary>
+        public static string RecipeValue_file {
+            get {
+                return ResourceManager.GetString("RecipeValue_file", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to IOF colors.
+        /// </summary>
+        public static string RecipeValue_IofColors {
+            get {
+                return ResourceManager.GetString("RecipeValue_IofColors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NotPurplePen.
+        /// </summary>
+        public static string RecipeValue_NotPurplePen {
+            get {
+                return ResourceManager.GetString("RecipeValue_NotPurplePen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the own numbers of the map.
+        /// </summary>
+        public static string RecipeValue_NumbersOfMap {
+            get {
+                return ResourceManager.GetString("RecipeValue_NumbersOfMap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to paper.
+        /// </summary>
+        public static string RecipeValue_Paper {
+            get {
+                return ResourceManager.GetString("RecipeValue_Paper", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to a printer.
+        /// </summary>
+        public static string RecipeValue_printer {
+            get {
+                return ResourceManager.GetString("RecipeValue_printer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to punch cards.
+        /// </summary>
+        public static string RecipeValue_PunchCards {
+            get {
+                return ResourceManager.GetString("RecipeValue_PunchCards", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to pixels to the driver.
+        /// </summary>
+        public static string RecipeValue_Raster {
+            get {
+                return ResourceManager.GetString("RecipeValue_Raster", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to RGB.
+        /// </summary>
+        public static string RecipeValue_Rgb {
+            get {
+                return ResourceManager.GetString("RecipeValue_Rgb", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to spot colors.
+        /// </summary>
+        public static string RecipeValue_SpotColors {
+            get {
+                return ResourceManager.GetString("RecipeValue_SpotColors", resourceCulture);
             }
         }
         

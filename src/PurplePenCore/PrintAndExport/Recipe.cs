@@ -170,12 +170,13 @@ namespace PurplePen
         // ===== The answers =====
 
         // The answer to a question that limits the answers to other questions: a value of an enumeration, or the identifier of the destination.
-        // The answers to the others limit nothing, and they have null.
+        // The answers to the others limit nothing, and they have null. The selected courses are an answer of the event.
         // question: the question.
         public object GetValue(RecipeQuestion question)
         {
             switch (question) {
                 case RecipeQuestion.Content: return Content;
+                case RecipeQuestion.Courses: return QuestionsOfEvent.Contains(RecipeQuestion.Courses) ? CourseRange.SelectedCourses : CourseRange.AllCourses;
                 case RecipeQuestion.Medium: return Look.Medium;
                 case RecipeQuestion.MapColors: return Look.MapColors;
                 case RecipeQuestion.Colorants: return Look.Colorants;
@@ -193,6 +194,9 @@ namespace PurplePen
         {
             switch (question) {
                 case RecipeQuestion.Content: return this with { Content = (PrintContent)value };
+                case RecipeQuestion.Courses:
+                    IEnumerable<RecipeQuestion> others = QuestionsOfEvent.Where(other => other != RecipeQuestion.Courses);
+                    return this with { QuestionsOfEvent = (((CourseRange)value == CourseRange.SelectedCourses) ? others.Append(RecipeQuestion.Courses) : others).Order().ToArray() };
                 case RecipeQuestion.Medium: return this with { Look = Look with { Medium = (PresentationMedium)value } };
                 case RecipeQuestion.MapColors: return this with { Look = Look with { MapColors = (PresentationMapColors)value } };
                 case RecipeQuestion.Colorants: return this with { Look = Look with { Colorants = (PresentationColorants)value } };

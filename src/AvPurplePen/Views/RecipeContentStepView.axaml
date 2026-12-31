@@ -19,23 +19,18 @@
 
     <StackPanel Spacing="12">
         <views:RecipeQuestionView Question="{Binding ContentQuestion}">
-            <StackPanel Spacing="6">
-                <ItemsControl ItemsSource="{Binding Contents}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <StackPanel Spacing="6"/>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:PrintAndExportOption">
-                            <views:PrintAndExportOptionView/>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <TextBlock Text="{resx:Localize PrintAndExport_wholeEventInfo}"
-                           TextWrapping="Wrap"
-                           IsVisible="{Binding TakesWholeEvent}"/>
-            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Contents}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="6"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PrintAndExportOption">
+                        <views:PrintAndExportOptionView/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
         </views:RecipeQuestionView>
 
         <!-- === The courses === -->
@@ -46,10 +41,8 @@
                              IsChecked="{Binding HasAllCourses, Mode=TwoWay}">
                     <TextBlock Text="{Binding AllCoursesChoice, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
                 </RadioButton>
-                <RadioButton x:Name="selectedCoursesRadioButton"
-                             GroupName="RecipeCourses"
-                             Content="{resx:Localize Recipe_selectedCourses}"
-                             IsChecked="{Binding HasSelectedCourses, Mode=TwoWay}"/>
+                <views:PrintAndExportOptionView x:Name="selectedCoursesOption"
+                                                DataContext="{Binding SelectedCoursesOption}"/>
                 <views:CourseSelector x:Name="courseSelector"
                                       Height="220"
                                       ShowAllControls="False"
@@ -58,7 +51,8 @@
                                       IsVisible="{Binding HasSelectedCourses}"/>
                 <CheckBox x:Name="allControlsCheckBox"
                           Content="{resx:Localize MiscText_AllControls}"
-                          IsChecked="{Binding HasAllControls, Mode=TwoWay}"/>
+                          IsChecked="{Binding HasAllControls, Mode=TwoWay}"
+                          IsVisible="{Binding HasAllControlsChoice}"/>
             </StackPanel>
         </views:RecipeQuestionView>
 

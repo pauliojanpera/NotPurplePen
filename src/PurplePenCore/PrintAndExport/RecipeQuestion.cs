@@ -1,8 +1,11 @@
+using System.Collections.Generic;
+
 namespace PurplePen
 {
     // The questions of a recipe, step by step in the order in which the user sees them (RecipeSteps.StepOf). The choices of a question belong
     // together. The questions of a step are in one group or in several (RecipeSteps.GroupOf). The first question of a group that concerns a recipe
-    // is a main question of the step, and the others of the group refine its answer. Only the answers to main questions limit other questions.
+    // is a main question of the step, and the others of the group refine its answer. The answers to some questions limit those to others
+    // (Recipe.GetValue).
     public enum RecipeQuestion
     {
         // The step Content
@@ -38,23 +41,22 @@ namespace PurplePen
         NotConcerned    // The question has nothing to do with the content, the destination or the format.
     }
 
-    // A value that can be the answer to a question, and what prevents it.
-    public sealed class RecipeQuestionValue
+    // The courses of a recipe: all those of the event, or those that the user has selected.
+    public enum CourseRange { AllCourses, SelectedCourses }
+
+    // A value that can be the answer to a question.
+    // Value: the value (Recipe.GetValue).
+    // Conditions: what the recipe needs before it can have the value, in the order of the questions. There are none for a value that it can have.
+    public sealed record RecipeQuestionValue(object Value, IReadOnlyList<RecipeCondition> Conditions)
     {
-        internal RecipeQuestionValue(object value, RecipeQuestion? preventingQuestion)
-        {
-            Value = value;
-            PreventingQuestion = preventingQuestion;
-        }
-
-        // The value (Recipe.GetValue).
-        public object Value { get; }
-
-        // The question whose answer does not go with this value, or null when the recipe can have the value.
-        public RecipeQuestion? PreventingQuestion { get; }
-
         public bool IsPossible {
-            get { return PreventingQuestion == null; }
+            get { return Conditions.Count == 0; }
         }
     }
+
+    // A condition of a value: another question whose answer does not go with it.
+    // Question: the other question.
+    // Values: the answers with which the recipe can have the value (Recipe.GetValue).
+    // IsOfLaterQuestion: whether the other question is after that of the value. The recipe has then decided it.
+    public sealed record RecipeCondition(RecipeQuestion Question, IReadOnlyList<object> Values, bool IsOfLaterQuestion);
 }

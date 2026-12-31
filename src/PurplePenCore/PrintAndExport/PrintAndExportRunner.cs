@@ -84,7 +84,7 @@ namespace PurplePen
             }
             if (DescribeMissingMapColorAnswers(request) is string missingAnswers)
                 findings.Add(new PrintAndExportFinding(missingAnswers, isObstacle: true) { Question = RecipeQuestion.MapColors });
-            if (route.Template.CourseChoices.HasFlag(CourseChoices.Selection) && request.Courses.CourseIds.Length == 0) {
+            if (route.Template.TakesSelectedCourses && request.Courses.CourseIds.Length == 0) {
                 findings.Add(new PrintAndExportFinding(MiscText.NoCoursesSelected, isObstacle: true) { Question = RecipeQuestion.Courses });
                 return findings;
             }
