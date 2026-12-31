@@ -536,9 +536,9 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// A new recipe has nothing chosen and asks each question. A step whose questions depend on the first answer begins with its first question alone,
-        /// and the answer decides the step and brings the others. A choice shows in the map. The recipe has no name before the user saves it, and it stays
-        /// while another recipe is selected.
+        /// A new recipe has nothing chosen and asks each question. A step whose questions depend on the answer to a main question begins with its main
+        /// questions alone, and the answer decides its question and brings those that refine it. A choice shows in the map. The recipe has no name before
+        /// the user saves it, and it stays while another recipe is selected.
         /// </summary>
         [Test]
         public void NewRecipeAsksWhatTheUserHasNotDecided()

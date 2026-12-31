@@ -25,9 +25,9 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>
         /// Among all the steps, the panel has exactly the questions that the core has for the content and the format, each in its step. A step shows
-        /// only its parts that have a question, and the settings of a format are below the formats. The first question of a step is in words, and so
-        /// is the heading of one with several choices. The steps of the look and the page do not concern course data, and those of the look do not
-        /// concern the control descriptions and the punch cards.
+        /// only its parts that have a question, and the settings of a format are below it. Each step begins with a main question, and each main
+        /// question has a heading of its own. The steps of the look and the page do not concern course data, and those of the look do not concern the
+        /// control descriptions and the punch cards.
         /// </summary>
         /// <param name="content">The content.</param>
         /// <param name="format">The format.</param>
