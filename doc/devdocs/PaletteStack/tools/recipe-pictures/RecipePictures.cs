@@ -40,7 +40,7 @@ internal sealed class RecipePictures
     // The pictures by their names.
     private IReadOnlyDictionary<string, Func<Task>> All => new Dictionary<string, Func<Task>> {
         { "content", DrawContentAsync }, { "control-descriptions", DrawControlDescriptionsAsync }, { "format", DrawFormatAsync }, { "destination", DrawDestinationAsync },
-        { "folder", DrawFolderAsync }, { "command", DrawCommandAsync }, { "course-data", DrawCourseDataAsync }, { "steps", DrawStepsAsync }, { "flags", DrawFlagsAsync },
+        { "folder", DrawFolderAsync }, { "command", DrawCommandAsync }, { "course-data", DrawCourseDataAsync }, { "steps", DrawStepsAsync }, { "limits", DrawLimitsAsync }, { "flags", DrawFlagsAsync },
         { "questions", DrawQuestionsAsync }, { "panel", DrawPanelAsync }, { "target-device", DrawTargetDeviceAsync }, { "page", DrawPageAsync },
     };
 
@@ -141,6 +141,24 @@ internal sealed class RecipePictures
             steps.Add((await CutAsync(() => PlaceOfChoices(446)), 0));
         }
         Save("steps", steps.Chunk((steps.Count + 1) / 2).ToArray());
+    }
+
+    // A format that needs two other answers, a recipe whose decided format has the whole event, and that format with the courses that the user selects.
+    private async Task DrawLimitsAsync()
+    {
+        const int Height = 420;
+        EditPreset(Recipe.ProcessTonesId, RecipeStep.Format);
+        Select(Panel.ColorantsStep.Options, PresentationColorants.Rgb);
+        SKBitmap needsTwoAnswers = await CutAsync(() => PlaceOfChoices(Height));
+        Panel.RevertCommand.Execute(null);
+        EditOwn("Vie tulospalveluun", "Export for the Results", RecipeStep.Content, new Recipe {
+            Content = PrintContent.CourseData, Destination = PrintDestination.File.Id, Format = PrintFormat.IofXml, AskedQuestions = new[] { RecipeQuestion.Folder },
+        });
+        SKBitmap hasWholeEvent = await CutAsync(() => PlaceOfChoices(Height));
+        Panel.FormatTab.FormatQuestion.IsAsked = true;
+        Panel.ContentStep.HasSelectedCourses = true;
+        Open(RecipeStep.Format);
+        Save("limits", needsTwoAnswers, hasWholeEvent, await CutAsync(() => PlaceOfChoices(Height)));
     }
 
     private async Task DrawFlagsAsync()
