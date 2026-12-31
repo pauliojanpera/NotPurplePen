@@ -165,13 +165,13 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Finds the main question of a step.
+        /// Finds the main question whose answer a question refines.
         /// </summary>
-        /// <param name="step">The step.</param>
-        /// <returns>The question, or null when the step does not concern the recipe.</returns>
-        internal RecipeQuestion? FindMainQuestion(RecipeStep step)
+        /// <param name="question">The question.</param>
+        /// <returns>The main question, which can be the question itself, or null when neither concerns the recipe.</returns>
+        internal RecipeQuestion? FindMainQuestion(RecipeQuestion question)
         {
-            return selection.Steps.FindMainQuestion(Recipe, step);
+            return selection.Steps.FindMainQuestion(Recipe, question);
         }
 
         /// <summary>
@@ -190,12 +190,13 @@ namespace PurplePen.ViewModels
         /// <param name="value">The value (Recipe.GetValue).</param>
         /// <param name="name">The name of the value.</param>
         /// <param name="describe">Tells what the value does, or null for a value that needs no description.</param>
-        internal PrintAndExportOption CreateOption(RecipeQuestion question, object value, TextReference name, Func<TextReference?>? describe = null)
+        /// <param name="findPart">Finds the part of the step whose questions refine the value, or null for a value that nothing refines.</param>
+        internal PrintAndExportOption CreateOption(RecipeQuestion question, object value, TextReference name, Func<TextReference?>? describe = null, Func<PrintAndExportTabViewModel?>? findPart = null)
         {
             return new PrintAndExportOption("RecipeQuestion" + question, name, () => Equals(Recipe.GetValue(question), value) && !IsUntouched(question), () => Choose(question, Recipe.WithValue(question, value)), describe, () => {
                 RecipeQuestionValue? found = selection.Steps.FindValues(Recipe, question).FirstOrDefault(candidate => Equals(candidate.Value, value));
                 return (found != null) ? RecipeNames.OfObstacle(question, found, Route) : null;
-            });
+            }, findPart);
         }
 
         /// <summary>

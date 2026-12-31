@@ -18,6 +18,7 @@ namespace PurplePen.ViewModels
         private readonly Action select;
         private readonly Func<TextReference?> describe;
         private readonly Func<TextReference?> describeObstacle;
+        private readonly Func<PrintAndExportTabViewModel?> findPart;
 
         // The option below this one, or null for the last one of a list.
         private PrintAndExportOption? next;
@@ -31,7 +32,9 @@ namespace PurplePen.ViewModels
         /// <param name="select">Selects the option.</param>
         /// <param name="describe">Tells what the option does, or gives null for one that needs no description.</param>
         /// <param name="describeObstacle">Tells why the user cannot select the option, or gives null when the user can.</param>
-        public PrintAndExportOption(string groupName, TextReference name, Func<bool> isSelected, Action select, Func<TextReference?>? describe = null, Func<TextReference?>? describeObstacle = null)
+        /// <param name="findPart">Finds the part of the step whose questions refine the option, or gives null when the user sees none of them below it.</param>
+        public PrintAndExportOption(string groupName, TextReference name, Func<bool> isSelected, Action select, Func<TextReference?>? describe = null, Func<TextReference?>? describeObstacle = null,
+                                    Func<PrintAndExportTabViewModel?>? findPart = null)
         {
             GroupName = groupName;
             Name = name;
@@ -39,6 +42,7 @@ namespace PurplePen.ViewModels
             this.select = select;
             this.describe = describe ?? (() => null);
             this.describeObstacle = describeObstacle ?? (() => null);
+            this.findPart = findPart ?? (() => null);
         }
 
         /// <summary>
@@ -84,6 +88,9 @@ namespace PurplePen.ViewModels
             }
         }
 
+        /// <summary>The part of the step whose questions refine the option, which the view shows below it while it is selected, or null.</summary>
+        public PrintAndExportTabViewModel? ShownPart => IsSelected ? findPart() : null;
+
         /// <summary>
         /// Shows what the option does, whether it is selected and whether the user can select it, after the choices changed.
         /// </summary>
@@ -95,6 +102,7 @@ namespace PurplePen.ViewModels
             OnPropertyChanged(nameof(Obstacle));
             OnPropertyChanged(nameof(HasShownObstacle));
             OnPropertyChanged(nameof(IsSelected));
+            OnPropertyChanged(nameof(ShownPart));
         }
     }
 }

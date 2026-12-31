@@ -29,22 +29,21 @@
                         Classes="Small"
                         Content="{resx:Localize PrintAndExport_editDevices}"
                         Command="{Binding EditDevicesCommand}"/>
-                <TextBlock VerticalAlignment="Center"
-                           Text="{resx:Localize PrintAndExport_targetDevice}"/>
+                <ComboBox x:Name="devicesComboBox"
+                          Classes="Small"
+                          HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding Devices}"
+                          SelectedItem="{Binding Device, Mode=TwoWay}"/>
             </DockPanel>
         </views:RecipeQuestionView>
-        <ComboBox x:Name="devicesComboBox"
-                  Classes="Small"
-                  ItemsSource="{Binding Devices}"
-                  SelectedItem="{Binding Device, Mode=TwoWay}"
-                  IsVisible="{Binding DeviceQuestion.IsShown}"
-                  HorizontalAlignment="Stretch"/>
-        <TextBlock Text="{Binding Title, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+        <TextBlock Classes="heading mainQuestion"
+                   Text="{Binding Title, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
                    TextWrapping="Wrap"
                    IsVisible="{Binding Title, Converter={x:Static ObjectConverters.IsNotNull}}"/>
         <TextBlock x:Name="deviceReason"
                    Classes="small" Opacity="0.7"
-                   Text="{Binding Reason, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+                   Text="{Binding Reason, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                   IsVisible="{Binding Reason, Converter={x:Static ObjectConverters.IsNotNull}}"/>
         <TextBlock x:Name="deviceEffect"
                    Classes="small" Opacity="0.7"
                    Text="{Binding Effect, Converter={x:Static resx:LocalizedTextConverter.Instance}}"

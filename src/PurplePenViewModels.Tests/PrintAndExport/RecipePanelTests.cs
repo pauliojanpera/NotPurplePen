@@ -80,7 +80,7 @@ namespace PurplePenViewModels.Tests
 
             Panel.Select(PrintContent.CourseMaps, PrintFormat.Png);
             Panel.DestinationTab.Folder.FolderPath = "web";
-            Panel.FormatTab.ImageResolutionText = "150";
+            Panel.FormatTab.FormatSettings.ImageResolutionText = "150";
             AssertRequest(look, PrintFormat.Png, "Recipe_withDots(Recipe_export)");
             Ask(RecipeStep.Format, false);
             request = AssertRequest(look, PrintFormat.Png, "Recipe_export");
@@ -320,7 +320,7 @@ namespace PurplePenViewModels.Tests
             Panel.Select(PrintContent.CourseData, PrintFormat.Gpx);
             Assert.That(Panel.FilesTab.FileName, Is.EqualTo("GRC"));
             Panel.FilesTab.FileName = "waypoints";
-            Panel.FormatTab.WaypointPrefix = "W";
+            Panel.FormatTab.FormatSettings.WaypointPrefix = "W";
             PrintAndExportRequest request = Panel.CreateRequest();
             Assert.That((request.RouteSettings.FileName, request.RouteSettings.WaypointPrefix), Is.EqualTo(("waypoints", "W")));
             Assert.That(Panel.FilesTab.FileName, Is.EqualTo("waypoints"));
@@ -536,9 +536,9 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// A new recipe has nothing chosen and asks each question. A step whose questions depend on the first answer begins with its first question alone,
-        /// and the answer decides the step and brings the others. A choice shows in the map. The recipe has no name before the user saves it, and it stays
-        /// while another recipe is selected.
+        /// A new recipe has nothing chosen and asks each question. A step whose questions depend on the answer to a main question begins with its main
+        /// questions alone, and the answer decides its question and brings those that refine it. A choice shows in the map. The recipe has no name before
+        /// the user saves it, and it stays while another recipe is selected.
         /// </summary>
         [Test]
         public void NewRecipeAsksWhatTheUserHasNotDecided()
@@ -548,7 +548,7 @@ namespace PurplePenViewModels.Tests
             Assert.That(Panel.Steps.Where(step => step.IsConcerned).All(step => step.IsUntouched && step.Questions.All(question => question.IsAsked)), Is.True);
             Assert.That(ShownQuestions, Is.EqualTo(new[] {
                 RecipeQuestion.Content, RecipeQuestion.Medium, RecipeQuestion.MapColors, RecipeQuestion.Colorants, RecipeQuestion.Rasterizing, RecipeQuestion.LargePrintArea, RecipeQuestion.WidePage,
-                RecipeQuestion.Destination, RecipeQuestion.Format, RecipeQuestion.FileDivision, RecipeQuestion.FileNames,
+                RecipeQuestion.Destination, RecipeQuestion.TargetDevice, RecipeQuestion.Format, RecipeQuestion.FileDivision, RecipeQuestion.FileNames,
             }));
             Assert.That(Panel.MediumStep.Options.Any(option => option.IsSelected), Is.False);
             Assert.That(Panel.MediumStep.Summary.Single().Key, Is.EqualTo("Recipe_isAskedEachTime"));
@@ -561,10 +561,10 @@ namespace PurplePenViewModels.Tests
             Assert.That((Step(RecipeStep.Content).IsDecided, Panel.ContentStep.CoursesQuestion.IsShown, Panel.ContentStep.PartsOfMapQuestion.IsShown), Is.EqualTo((true, true, true)));
             Panel.Find(PrintDestinationKind.File).Select();
             Assert.That(Window.RunName.ToString(), Is.EqualTo("Recipe_withDots(Recipe_export)"));
-            Assert.That((Panel.FindFormats().Any(option => option.IsSelected), Panel.FormatTab.HasShownSettings), Is.EqualTo((false, false)));
+            Assert.That((Panel.FindFormats().Any(option => option.IsSelected), Panel.FormatTab.FormatSettings.IsShown), Is.EqualTo((false, false)));
             Panel.Find(PrintFormat.Png).Select();
-            Assert.That((Panel.FormatTab.HasShownSettings, Step(RecipeStep.Format).IsDecided), Is.EqualTo((true, true)));
-            Panel.FormatTab.WorldFileQuestion.IsAsked = true;
+            Assert.That((Panel.FormatTab.FormatSettings.IsShown, Step(RecipeStep.Format).IsDecided), Is.EqualTo((true, true)));
+            Panel.FormatTab.FormatSettings.WorldFileQuestion.IsAsked = true;
 
             Select(Recipe.PlatePrintingId);
             Window.UpdateStateOnIdle();
@@ -576,7 +576,7 @@ namespace PurplePenViewModels.Tests
             Panel.Name = "Web";
             AssertSaving("Recipe_saveButton", canSave: true);
             Panel.SaveCommand.Execute(null);
-            Assert.That(Saved("user:Web").AskedQuestions, Is.EqualTo(RecipeSteps.AllQuestions.Where(question => RecipeSteps.StepOf(question) is not (RecipeStep.Content or RecipeStep.Medium or RecipeStep.Destination or RecipeStep.Format) || question == RecipeQuestion.WorldFile)));
+            Assert.That(Saved("user:Web").AskedQuestions, Is.EqualTo(RecipeSteps.AllQuestions.Where(question => RecipeSteps.StepOf(question) is not (RecipeStep.Content or RecipeStep.Medium or RecipeStep.Destination or RecipeStep.Format) || question is RecipeQuestion.TargetDevice or RecipeQuestion.WorldFile)));
         }
 
         /// <summary>Changes that the user has not saved stay while another recipe is selected, and go when the application closes.</summary>
@@ -683,8 +683,8 @@ namespace PurplePenViewModels.Tests
                     Panel.DestinationTab.Folder.BaseFolderIndex = (int)BaseFolder.MapFile;
                     Panel.DestinationTab.Folder.FolderPath = "new";
                 }
-                if (Panel.FormatTab.WorldFileQuestion.IsConcerned)
-                    Panel.FormatTab.WorldFile = true;
+                if (Panel.FormatTab.FormatSettings.WorldFileQuestion.IsConcerned)
+                    Panel.FormatTab.FormatSettings.WorldFile = true;
                 Panel.ToggleAllStepsCommand.Execute(null);
                 AddTexts(texts);
             }
@@ -729,6 +729,31 @@ namespace PurplePenViewModels.Tests
             KeyValuePair<string, string>[] texts = UserInterfaceTexts.Read(file).Where(text => keysOfViews.Contains(text.Key) || Regex.IsMatch(text.Key, "^(PrintAndExport|Recipe(Step|Question|MainQuestion|QuestionState)?)_")).ToArray();
             Assert.That(texts, Has.Length.GreaterThan(250));
             Assert.That(texts.Where(text => Regex.IsMatch(text.Value, otherWords, RegexOptions.IgnoreCase)), Is.Empty);
+        }
+
+        /// <summary>
+        /// The heading of each question is a name, and not a question. A printer gets a job and not a file, and one file has one name.
+        /// </summary>
+        /// <param name="file">The file of the language.</param>
+        /// <param name="headings">The headings of the main questions, in the order in which the user sees them.</param>
+        [TestCase("UIText.resx", "Exported Content, Medium, Map Colors, Colorants, Rasterizing, Depth Reduction Methods, Sheet Size, Fit to the Page, Image Orientation, Destination, Device, File Format, Job Format, Copies, Number of Files, File Name, File Names")]
+        [TestCase("UIText.fi.resx", "Vietävä sisältö, Esitysmuoto, Karttavärit, Väriaineet, Rasterointi, Typistysmenetelmät, Arkin koko, Sovitus sivulle, Kuvan suunta, Kohde, Laite, Tiedostomuoto, Työn muoto, Kappaleet, Tiedostojen määrä, Tiedoston nimi, Tiedostojen nimet")]
+        public void HeadingsAreNames(string file, string headings)
+        {
+            Dictionary<string, string> texts = UserInterfaceTexts.Read(file);
+            SortedDictionary<(RecipeQuestion Question, string Key), string> ofMainQuestions = new SortedDictionary<(RecipeQuestion Question, string Key), string>();
+            foreach (RouteCase route in RouteCase.All) {
+                route.OpenPanel(openEvent, null);
+                foreach (RecipeQuestionViewModel question in Panel.Steps.SelectMany(step => step.Questions).Where(question => question.IsConcerned && question.Title != null)) {
+                    string heading = texts[question.Title!.Key!];
+                    Assert.That(heading, Does.Not.Contain("?"), route + ": " + question.Question);
+                    if (question.IsMain)
+                        ofMainQuestions[(question.Question, question.Title.Key!)] = heading;
+                }
+                if (Panel.FormatTab.FormatQuestion.IsConcerned)
+                    Assert.That(Panel.FormatTab.FormatQuestion.Title!.Key, Is.EqualTo((route.Format == PrintFormat.Raster) ? "RecipeMainQuestion_JobFormat" : "RecipeMainQuestion_Format"), route.ToString());
+            }
+            Assert.That(string.Join(", ", ofMainQuestions.Values), Is.EqualTo(headings));
         }
 
         /// <summary>A page is the paper with the print area on it, and an image is the print area alone. The texts of each format of the course maps have the word of the format.</summary>

@@ -9159,15 +9159,6 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The device follows from the destination..
-        /// </summary>
-        public static string PrintAndExport_deviceFollowsFromDestination {
-            get {
-                return ResourceManager.GetString("PrintAndExport_deviceFollowsFromDestination", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to The file does not tell what prints it..
         /// </summary>
         public static string PrintAndExport_deviceOfFileIsNotKnown {
@@ -9695,15 +9686,6 @@ namespace AvPurplePen {
         public static string PrintAndExport_sheetsHaveNoMap {
             get {
                 return ResourceManager.GetString("PrintAndExport_sheetsHaveNoMap", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Device:.
-        /// </summary>
-        public static string PrintAndExport_targetDevice {
-            get {
-                return ResourceManager.GetString("PrintAndExport_targetDevice", resourceCulture);
             }
         }
         
@@ -11706,7 +11688,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Which colorants make the colors?.
+        ///   Looks up a localized string similar to Colorants.
         /// </summary>
         public static string RecipeMainQuestion_Colorants {
             get {
@@ -11715,7 +11697,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to What is exported or printed?.
+        ///   Looks up a localized string similar to Exported Content.
         /// </summary>
         public static string RecipeMainQuestion_Content {
             get {
@@ -11724,7 +11706,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to How many copies are printed?.
+        ///   Looks up a localized string similar to Copies.
         /// </summary>
         public static string RecipeMainQuestion_Copies {
             get {
@@ -11733,7 +11715,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to By which methods does NotPurplePen make the screen dots?.
+        ///   Looks up a localized string similar to Depth Reduction Methods.
         /// </summary>
         public static string RecipeMainQuestion_DepthReduction {
             get {
@@ -11742,7 +11724,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Where does the output go?.
+        ///   Looks up a localized string similar to Destination.
         /// </summary>
         public static string RecipeMainQuestion_Destination {
             get {
@@ -11751,7 +11733,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to How many files are made?.
+        ///   Looks up a localized string similar to Number of Files.
         /// </summary>
         public static string RecipeMainQuestion_FileDivision {
             get {
@@ -11760,7 +11742,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to What is the name of the file?.
+        ///   Looks up a localized string similar to File Name.
         /// </summary>
         public static string RecipeMainQuestion_FileName {
             get {
@@ -11769,7 +11751,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to What are the names of the files?.
+        ///   Looks up a localized string similar to File Names.
         /// </summary>
         public static string RecipeMainQuestion_FileNames {
             get {
@@ -11778,7 +11760,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Which format does the output have?.
+        ///   Looks up a localized string similar to File Format.
         /// </summary>
         public static string RecipeMainQuestion_Format {
             get {
@@ -11787,7 +11769,16 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to How does the map go onto the paper?.
+        ///   Looks up a localized string similar to Job Format.
+        /// </summary>
+        public static string RecipeMainQuestion_JobFormat {
+            get {
+                return ResourceManager.GetString("RecipeMainQuestion_JobFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fit to the Page.
         /// </summary>
         public static string RecipeMainQuestion_LargePrintArea {
             get {
@@ -11796,7 +11787,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Where do the colors of the map come from?.
+        ///   Looks up a localized string similar to Map Colors.
         /// </summary>
         public static string RecipeMainQuestion_MapColors {
             get {
@@ -11805,7 +11796,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Where is the result viewed?.
+        ///   Looks up a localized string similar to Medium.
         /// </summary>
         public static string RecipeMainQuestion_Medium {
             get {
@@ -11814,7 +11805,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to On which paper are the sheets printed?.
+        ///   Looks up a localized string similar to Sheet Size.
         /// </summary>
         public static string RecipeMainQuestion_Paper {
             get {
@@ -11823,7 +11814,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to What makes the screen dots of the tones?.
+        ///   Looks up a localized string similar to Rasterizing.
         /// </summary>
         public static string RecipeMainQuestion_Rasterizing {
             get {
@@ -11832,7 +11823,16 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Which way up is the image?.
+        ///   Looks up a localized string similar to Device.
+        /// </summary>
+        public static string RecipeMainQuestion_TargetDevice {
+            get {
+                return ResourceManager.GetString("RecipeMainQuestion_TargetDevice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Image Orientation.
         /// </summary>
         public static string RecipeMainQuestion_WidePage {
             get {

@@ -244,7 +244,7 @@ namespace PurplePenViewModels.Tests
             Panel.ContentStep.HasSelectedCourses = true;
             Panel.ContentStep.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
             Panel.FilesTab.FileNamePrefix = "p";
-            Panel.FormatTab.SvgIsCompressed = true;
+            Panel.FormatTab.FormatSettings.SvgIsCompressed = true;
             await Panel.RunCommand.ExecuteAsync(null);
             Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "p-Course 1.svgz" }));
 
@@ -255,7 +255,7 @@ namespace PurplePenViewModels.Tests
             openEvent.RestartUserSettings();
             await OpenTheEventAgainAsync();
             openEvent.OpenPanel(PrintAndExportStart.CourseSvg);
-            Assert.That((Panel.FilesTab.FileNamePrefix, Panel.FormatTab.SvgIsCompressed, Panel.ContentStep.HasAllCourses, Panel.CreateRequest().Courses.CourseCount), Is.EqualTo(("p", true, true, 4)));
+            Assert.That((Panel.FilesTab.FileNamePrefix, Panel.FormatTab.FormatSettings.SvgIsCompressed, Panel.ContentStep.HasAllCourses, Panel.CreateRequest().Courses.CourseCount), Is.EqualTo(("p", true, true, 4)));
         }
 
         /// <summary>The images have the last resolution and quality of the user also after a change of the format.</summary>
@@ -264,20 +264,20 @@ namespace PurplePenViewModels.Tests
         {
             openEvent.OpenPanel(PrintAndExportStart.CourseImages);
             Panel.Find(PrintFormat.Jpeg).Select();
-            Panel.FormatTab.ImageResolutionText = "300";
-            Panel.FormatTab.ImageQuality = 60;
+            Panel.FormatTab.FormatSettings.ImageResolutionText = "300";
+            Panel.FormatTab.FormatSettings.ImageQuality = 60;
             Remember(Panel.CreateRequest());
 
             openEvent.OpenPanel(PrintAndExportStart.CourseImages);
             Assert.That(Panel.Recipe.Format, Is.EqualTo(PrintFormat.Jpeg));
             Panel.Find(PrintFormat.Png).Select();
-            Assert.That(Panel.FormatTab.ImageResolutionText, Is.EqualTo("300"));
+            Assert.That(Panel.FormatTab.FormatSettings.ImageResolutionText, Is.EqualTo("300"));
             Remember(Panel.CreateRequest());
 
             openEvent.OpenPanel(PrintAndExportStart.CourseImages);
             Assert.That(Panel.Recipe.Format, Is.EqualTo(PrintFormat.Png));
             Panel.Find(PrintFormat.Jpeg).Select();
-            Assert.That((Panel.FormatTab.ImageResolutionText, Panel.FormatTab.ImageQuality), Is.EqualTo(("300", 60m)));
+            Assert.That((Panel.FormatTab.FormatSettings.ImageResolutionText, Panel.FormatTab.FormatSettings.ImageQuality), Is.EqualTo(("300", 60m)));
         }
 
         /// <summary>

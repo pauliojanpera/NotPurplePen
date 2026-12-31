@@ -41,7 +41,7 @@ namespace PurplePenViewModels.Tests
                 },
                 Choose = panel => {
                     panel.FilesTab.FileDivisionIndex = 2;
-                    panel.FormatTab.MapContent = false;
+                    panel.FormatTab.FormatSettings.MapContent = false;
                 },
             },
 
@@ -53,12 +53,12 @@ namespace PurplePenViewModels.Tests
                 },
                 Choose = panel => {
                     panel.FilesTab.FileDivisionIndex = 2;
-                    panel.FormatTab.SvgBitmapsIndex = 1;
-                    panel.FormatTab.SvgJpegQuality = 55;
-                    panel.FormatTab.SvgIsCompressed = true;
-                    panel.FormatTab.SvgPatternsAsShapes = true;
-                    panel.FormatTab.SvgUnionForm = true;
-                    panel.FormatTab.MapContent = false;
+                    panel.FormatTab.FormatSettings.SvgBitmapsIndex = 1;
+                    panel.FormatTab.FormatSettings.SvgJpegQuality = 55;
+                    panel.FormatTab.FormatSettings.SvgIsCompressed = true;
+                    panel.FormatTab.FormatSettings.SvgPatternsAsShapes = true;
+                    panel.FormatTab.FormatSettings.SvgUnionForm = true;
+                    panel.FormatTab.FormatSettings.MapContent = false;
                 },
             },
 
@@ -70,22 +70,22 @@ namespace PurplePenViewModels.Tests
                     ExportedBitmapKind = BitmapCreationSettings.BitmapKind.Tiff, TargetDevice = DeviceProfile.Default, WorldFile = isChosen, PrefixIsEventFileName = isChosen,
                 },
                 Choose = panel => {
-                    panel.FormatTab.WorldFile = true;
+                    panel.FormatTab.FormatSettings.WorldFile = true;
                     panel.FilesTab.PrefixIsEventFileName = true;
                 },
             },
 
             new RouteCase(PrintFormat.MapFile, PrintAndExportStart.CourseMapFiles, MapPresentation.Display, "p-Exchg-1.ocd", "p-Exchg-2.ocd") {
                 CreateSettings = CreateMapFileSettings,
-                Choose = panel => panel.FormatTab.MapFileFormat = panel.FormatTab.MapFileFormats.Single(format => format.Format.version == 9),
+                Choose = panel => panel.FormatTab.FormatSettings.MapFileFormat = panel.FormatTab.FormatSettings.MapFileFormats.Single(format => format.Format.version == 9),
             },
             new RouteCase(PrintFormat.IofXml, PrintAndExportStart.IofXml, MapPresentation.Display, "chosen.xml") {
                 CreateSettings = (openEvent, isChosen) => isChosen ? 2 : 3,
-                Choose = panel => panel.FormatTab.XmlVersionIndex = 0,
+                Choose = panel => panel.FormatTab.FormatSettings.XmlVersionIndex = 0,
             },
             new RouteCase(PrintFormat.Gpx, PrintAndExportStart.Gpx, MapPresentation.Display, "chosen.gpx") {
                 CreateSettings = (openEvent, isChosen) => new GpxCreationSettings { CodePrefix = isChosen ? "W" : "" },
-                Choose = panel => panel.FormatTab.WaypointPrefix = "W",
+                Choose = panel => panel.FormatTab.FormatSettings.WaypointPrefix = "W",
             },
             new RouteCase(PrintFormat.Kml, PrintAndExportStart.Kml, MapPresentation.Display, "p-GRC.kml") {
                 CreateSettings = (openEvent, isChosen) => new ExportKmlSettings { FileCreation = isChosen ? ExportKmlSettings.KmlFileCreation.SingleFile : ExportKmlSettings.KmlFileCreation.FilePerCourse },
@@ -93,7 +93,7 @@ namespace PurplePenViewModels.Tests
             },
             new RouteCase(PrintFormat.RouteGadget, PrintAndExportStart.RouteGadget, MapPresentation.Display, "chosen.gfw", "chosen.gif", "chosen.xml") {
                 CreateSettings = (openEvent, isChosen) => isChosen ? 2 : 3,
-                Choose = panel => panel.FormatTab.XmlVersionIndex = 0,
+                Choose = panel => panel.FormatTab.FormatSettings.XmlVersionIndex = 0,
             },
         };
 
@@ -233,11 +233,11 @@ namespace PurplePenViewModels.Tests
                     ExportedBitmapKind = kind, Dpi = isChosen ? 40 : 200, Quality = (isChosen && hasQuality) ? 60 : 80, WorldFile = isChosen, PrefixIsEventFileName = isChosen,
                 },
                 Choose = panel => {
-                    panel.FormatTab.ImageResolutionText = "40";
-                    Assert.That(panel.FormatTab.ImageQualityQuestion.IsConcerned, Is.EqualTo(hasQuality));
+                    panel.FormatTab.FormatSettings.ImageResolutionText = "40";
+                    Assert.That(panel.FormatTab.FormatSettings.ImageQualityQuestion.IsConcerned, Is.EqualTo(hasQuality));
                     if (hasQuality)
-                        panel.FormatTab.ImageQuality = 60;
-                    panel.FormatTab.WorldFile = true;
+                        panel.FormatTab.FormatSettings.ImageQuality = 60;
+                    panel.FormatTab.FormatSettings.WorldFile = true;
                     panel.FilesTab.PrefixIsEventFileName = true;
                 },
             };

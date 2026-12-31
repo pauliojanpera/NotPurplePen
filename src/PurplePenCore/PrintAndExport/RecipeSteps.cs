@@ -18,6 +18,9 @@ namespace PurplePen
         // The same questions in their order: those whose answers limit each other (Recipe.GetValue).
         private static readonly RecipeQuestion[] limitingQuestions = preventingQuestions.Order().ToArray();
 
+        // The questions that begin another group in their step.
+        private static readonly RecipeQuestion[] beginningsOfGroups = { RecipeQuestion.TargetDevice };
+
         private readonly PrintAndExportRunner runner;
 
         // The combinations of the values that a recipe can have, in the order of the values.
@@ -70,6 +73,14 @@ namespace PurplePen
             return AllQuestions.Where(question => StepOf(question) == step);
         }
 
+        // The questions of the group of a question, in their order.
+        // question: the question.
+        public static IEnumerable<RecipeQuestion> GroupOf(RecipeQuestion question)
+        {
+            static int CountBeginnings(RecipeQuestion upTo) => beginningsOfGroups.Count(beginning => beginning <= upTo);
+            return QuestionsOf(StepOf(question)).Where(other => CountBeginnings(other) == CountBeginnings(question));
+        }
+
         // The route of a recipe, or null when there is no such route here.
         // recipe: the recipe.
         public PrintRoute FindRoute(Recipe recipe)
@@ -112,16 +123,17 @@ namespace PurplePen
             }
         }
 
-        // The main question of a step of a recipe, or null when the step does not concern the recipe.
+        // The main question whose answer a question refines in a recipe, or the question itself when it is a main question. Returns null when the
+        // group of the question does not concern the recipe.
         // recipe: the recipe, whose route there is here.
-        // step: the step.
-        public RecipeQuestion? FindMainQuestion(Recipe recipe, RecipeStep step)
+        // question: the question.
+        public RecipeQuestion? FindMainQuestion(Recipe recipe, RecipeQuestion question)
         {
-            return QuestionsOf(step).Where(question => Concerns(recipe, question)).Select(question => (RecipeQuestion?)question).FirstOrDefault();
+            return GroupOf(question).Where(other => Concerns(recipe, other)).Select(other => (RecipeQuestion?)other).FirstOrDefault();
         }
 
-        // The recipe after the user has told whether the application asks a question at the run. The other questions of the step follow its main
-        // question.
+        // The recipe after the user has told whether the application asks a question at the run. The questions that refine the answer to a main
+        // question follow it.
         // recipe: the recipe, whose route there is here.
         // question: the question.
         // isAsked: whether the application asks the question.
@@ -130,13 +142,12 @@ namespace PurplePen
             return FindFollowers(recipe, question).Aggregate(recipe.Ask(question, isAsked), (asking, follower) => asking.Ask(follower, isAsked));
         }
 
-        // The questions that follow a question when the user tells whether the application asks it: the others of its step for a main question.
+        // The questions that follow a question when the user tells whether the application asks it: the others of its group for a main question.
         // recipe: the recipe, whose route there is here.
         // question: the question.
         public IEnumerable<RecipeQuestion> FindFollowers(Recipe recipe, RecipeQuestion question)
         {
-            RecipeStep step = StepOf(question);
-            return (question == FindMainQuestion(recipe, step)) ? QuestionsOf(step).Where(other => other != question) : Enumerable.Empty<RecipeQuestion>();
+            return (question == FindMainQuestion(recipe, question)) ? GroupOf(question).Where(other => other != question) : Enumerable.Empty<RecipeQuestion>();
         }
 
         // What the application does with a question of a recipe at the run.
