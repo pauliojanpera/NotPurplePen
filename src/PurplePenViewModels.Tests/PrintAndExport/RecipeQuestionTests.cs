@@ -32,7 +32,7 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>
         /// The user presses the flag of each question in turn, in a recipe that has decided all its questions and in one that asks them all, and runs the
-        /// recipe. The panel then has exactly the questions with a question mark. The flag of a main question takes the others of its step along, and that
+        /// recipe. The panel then has exactly the questions with a question mark. The flag of a main question takes the others of its group along, and that
         /// of another question changes alone. The next press makes the recipe as it was.
         /// </summary>
         /// <param name="content">The content of the recipe.</param>
@@ -47,7 +47,7 @@ namespace PurplePenViewModels.Tests
                 RecipeQuestionViewModel[] all = Panel.Steps.SelectMany(step => step.Questions).Where(question => question.IsConcerned).ToArray();
                 foreach (RecipeQuestionViewModel question in all) {
                     question.IsAsked = !isAskedAtFirst;
-                    IEnumerable<RecipeQuestion> changed = question.IsMain ? RecipeSteps.QuestionsOf(RecipeSteps.StepOf(question.Question)) : new[] { question.Question };
+                    IEnumerable<RecipeQuestion> changed = question.IsMain ? RecipeSteps.GroupOf(question.Question) : new[] { question.Question };
                     Assert.That(RecipeSteps.AllQuestions.Where(other => Panel.Recipe.Asks(other) != isAskedAtFirst), Is.EqualTo(changed), question.Question.ToString());
                     await AssertRunAsksTheQuestionMarksAsync(question.Question.ToString());
 
@@ -103,15 +103,38 @@ namespace PurplePenViewModels.Tests
 
             void AssertFlags(string flags) => Assert.That(DescribeFlags(Panel.ContentStep), Is.EqualTo(flags));
 
-            // Describes the flags of a step: + for a decided question, ? for an asked one and ! for an answer of the event. A flag that follows the main
-            // question is in parentheses.
-            static string DescribeFlags(RecipeStepViewModel step)
+        }
+
+        /// <summary>
+        /// The step Destination has two main questions, each with its flag: where the content goes, and which device prints it. The flag of the folder
+        /// follows that of the destination, and that of the device changes alone.
+        /// </summary>
+        [Test]
+        public void DestinationAndDeviceHaveFlagsOfTheirOwn()
+        {
+            SelectRecipe(PrintContent.CourseMaps, PrintFormat.Pdf, Array.Empty<RecipeQuestion>());
+            Panel.EditCommand.Execute(null);
+            Assert.That(DescribeFlags(Step(RecipeStep.Destination)), Is.EqualTo("Destination+ (Folder+) TargetDevice+"));
+            Press(RecipeQuestion.Destination, "Destination? (Folder?) TargetDevice+");
+            Press(RecipeQuestion.TargetDevice, "Destination? (Folder?) TargetDevice?");
+            Press(RecipeQuestion.Folder, "Destination? Folder+ TargetDevice?");
+            Press(RecipeQuestion.Destination, "Destination+ (Folder+) TargetDevice?");
+
+            void Press(RecipeQuestion question, string flags)
             {
-                return string.Join(" ", step.Questions.Where(question => question.IsShown).Select(question => {
-                    string flag = question.Question + (!question.CanChangeFlag ? "!" : question.IsAsked ? "?" : "+");
-                    return question.FollowsMainQuestion ? "(" + flag + ")" : flag;
-                }));
+                Question(question).IsAsked = !Question(question).IsAsked;
+                Assert.That(DescribeFlags(Step(RecipeStep.Destination)), Is.EqualTo(flags));
             }
+        }
+
+        // Describes the flags of a step: + for a decided question, ? for an asked one and ! for an answer of the event. A flag that follows that of a
+        // main question is in parentheses.
+        private static string DescribeFlags(RecipeStepViewModel step)
+        {
+            return string.Join(" ", step.Questions.Where(question => question.IsShown).Select(question => {
+                string flag = question.Question + (!question.CanChangeFlag ? "!" : question.IsAsked ? "?" : "+");
+                return question.FollowsMainQuestion ? "(" + flag + ")" : flag;
+            }));
         }
 
         /// <summary>
@@ -151,9 +174,9 @@ namespace PurplePenViewModels.Tests
             SelectRecipe(PrintContent.CourseData, PrintFormat.Gpx, asked);
             await Window.RunRecipeCommand.ExecuteAsync(null);
             Assert.That(ShownQuestions, Is.EqualTo(asked));
-            Panel.FormatTab.WaypointPrefix = "W";
+            Panel.FormatTab.FormatSettings.WaypointPrefix = "W";
             Assert.That((Panel.HasNameRow, IsChanged), Is.EqualTo((false, false)), "an answer changes nothing");
-            Panel.FormatTab.WaypointPrefixQuestion.IsAsked = false;
+            Panel.FormatTab.FormatSettings.WaypointPrefixQuestion.IsAsked = false;
             Assert.That((Panel.HasNameRow, IsChanged, Panel.Recipe.Asks(RecipeQuestion.WaypointPrefix)), Is.EqualTo((true, true, false)));
             Assert.That(ShownQuestions, Is.EqualTo(asked));
             Panel.SaveCommand.Execute(null);

@@ -60,7 +60,7 @@ namespace PurplePenViewModels.Tests
             AssertNoDevice("courseDataIsNotPrinted");
 
             Window.NewRecipeCommand.Execute(null);
-            Assert.That((Choice.IsShown, Choice.DeviceQuestion.IsShown, Choice.Title, Choice.Reason, Choice.Effect), Is.EqualTo((true, false, (TextReference?)null, Text("deviceFollowsFromDestination"), (TextReference?)null)));
+            Assert.That((Choice.IsShown, Choice.DeviceQuestion.IsShown, Choice.Title, Choice.Reason, Choice.Effect), Is.EqualTo((true, true, (TextReference?)null, (TextReference?)null, Text("deviceChangesOnlyProof"))));
             Panel.DestinationTab.File.Select();
             AssertDevice("deviceOfFileIsNotKnown", "deviceChangesOnlyProof");
 

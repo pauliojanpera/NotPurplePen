@@ -10,9 +10,8 @@ using PurplePen.ViewModels;
 namespace AvPurplePen.Views
 {
     /// <summary>
-    /// A question of the recipe panel: the main question in words or the heading, the flag, and the choices, which are the content. A question
-    /// whose control tells what it asks has no heading, and the flag is beside the control. The view shows itself while the panel has the
-    /// question.
+    /// A question of the recipe panel: the heading, the flag, and the choices, which are the content. A question whose control tells what it asks
+    /// has no heading, and the flag is beside the control. The view shows itself while the panel has the question.
     /// </summary>
     public class RecipeQuestionView : ContentControl
     {

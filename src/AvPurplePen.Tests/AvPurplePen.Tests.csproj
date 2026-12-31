@@ -13,6 +13,11 @@
     <ProjectReference Include="..\AvPurplePen\AvPurplePen.csproj" />
   </ItemGroup>
 
+  <!-- The stand-in for the printing of the platform is that of the tests of the view models. -->
+  <ItemGroup>
+    <Compile Include="..\PurplePenViewModels.Tests\PrintAndExport\StandInPrinting.cs" Link="StandInPrinting.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Avalonia.Headless" />
     <PackageReference Include="NUnit" />

@@ -1,8 +1,10 @@
 // PrintDestinationTabViewModel.cs
 //
-// The choices of the step Destination of the recipe panel: the printer or files, the folder of the files, and the device that prints the output.
+// The choices of the step Destination of the recipe panel: the printer or files, with the folder of the files, and the device that prints the
+// output.
 
 using CommunityToolkit.Mvvm.Input;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -10,7 +12,7 @@ using System.Threading.Tasks;
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// The places to which the content can go, with the folder of the files and the device below them.
+    /// The places to which the content can go, with the folder of the files below the files, and the device.
     /// </summary>
     public partial class PrintDestinationTabViewModel : PrintAndExportTabViewModel
     {
@@ -29,10 +31,10 @@ namespace PurplePen.ViewModels
         {
             Printers = choices.Destinations.Where(destination => destination.Kind == PrintDestinationKind.Printer)
                 .Select(printer => CreateOption(printer, () => AsksPrinterLater ? ReferToText("asksPrinterLater") : null)).ToArray();
-            File = CreateOption(PrintDestination.File, () => TextReference.Line(Choices.FindFormats(PrintDestination.File).Select(RecipeNames.OfFormat)));
-            Folder = new OutputFolderTabViewModel(choices);
-            TargetDevice = new TargetDeviceTabViewModel(choices);
             DestinationQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.Destination, DescribeDestination);
+            Folder = new OutputFolderTabViewModel(choices);
+            File = CreateOption(PrintDestination.File, () => TextReference.Line(Choices.FindFormats(PrintDestination.File).Select(RecipeNames.OfFormat)), () => ShowPart(Folder, DestinationQuestion.IsShown));
+            TargetDevice = new TargetDeviceTabViewModel(choices);
             Questions = Folder.Questions.Concat(TargetDevice.Questions).Prepend(DestinationQuestion).ToArray();
         }
 
@@ -48,7 +50,10 @@ namespace PurplePen.ViewModels
         /// <summary>The choice of the folder of the files.</summary>
         public OutputFolderTabViewModel Folder { get; }
 
-        /// <summary>The target device, which follows from the destination.</summary>
+        /// <summary>The choice of the folder when the application asks it without the destination, or null.</summary>
+        public PrintAndExportTabViewModel? FolderWithoutDestination => ShowPart(Folder, !DestinationQuestion.IsShown);
+
+        /// <summary>The target device.</summary>
         public TargetDeviceTabViewModel TargetDevice { get; }
 
         // Can the user select the printer of the operating system as the destination?
@@ -78,8 +83,6 @@ namespace PurplePen.ViewModels
         /// <inheritdoc/>
         internal override void ShowRoute()
         {
-            foreach (PrintAndExportOption option in Printers.Append(File))
-                option.Refresh();
             ChangePrinterCommand.NotifyCanExecuteChanged();
             Folder.ShowRoute();
             TargetDevice.ShowRoute();
@@ -92,11 +95,14 @@ namespace PurplePen.ViewModels
             base.ShowQuestions();
             Folder.ShowQuestions();
             TargetDevice.ShowQuestions();
+            foreach (PrintAndExportOption option in Printers.Append(File))
+                option.Refresh();
+            OnPropertyChanged(nameof(FolderWithoutDestination));
         }
 
-        private PrintAndExportOption CreateOption(PrintDestination destination, System.Func<TextReference?> describe)
+        private PrintAndExportOption CreateOption(PrintDestination destination, Func<TextReference?> describe, Func<PrintAndExportTabViewModel?>? findPart = null)
         {
-            return Choices.CreateOption(RecipeQuestion.Destination, destination.Id, RecipeNames.OfDestination(destination), describe);
+            return Choices.CreateOption(RecipeQuestion.Destination, destination.Id, RecipeNames.OfDestination(destination), describe, findPart);
         }
 
         private TextReference DescribeDestination()

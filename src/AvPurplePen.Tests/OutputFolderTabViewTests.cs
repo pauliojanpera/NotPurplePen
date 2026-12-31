@@ -97,6 +97,29 @@ namespace AvPurplePen.Tests
             });
         }
 
+        /// <summary>The folder is that of the user after the user has selected the printer and come back to the files.</summary>
+        [Test]
+        public Task FolderStaysWhileThePrinterIsSelected()
+        {
+            return RunAsync("en", (panel, window) => {
+                Open(panel, window, RecipeStep.Destination);
+                string path = Path.Combine(Path.GetPathRoot(folderOfEvent)!, "Print");
+                Find<ComboBox>(window, "baseFolderComboBox").SelectedIndex = (int)BaseFolder.Other;
+                TextBox field = Find<TextBox>(window, "folderPathTextBox");
+                PressUntil(window, PhysicalKey.Tab, field);
+                field.SelectAll();
+                window.KeyTextInput(path);
+
+                panel.DestinationTab.Printers.Single().IsSelected = true;
+                window.UpdateLayout();
+                Assert.That(window.GetVisualDescendants().OfType<OutputFolderTabView>(), Is.Empty);
+                panel.DestinationTab.File.IsSelected = true;
+                window.UpdateLayout();
+                Assert.That((Find<ComboBox>(window, "baseFolderComboBox").SelectedIndex, Find<TextBox>(window, "folderPathTextBox").Text), Is.EqualTo(((int)BaseFolder.Other, path)));
+                Assert.That((panel.DestinationTab.Folder.BaseFolderIndex, panel.DestinationTab.Folder.FolderPath), Is.EqualTo(((int)BaseFolder.Other, path)));
+            });
+        }
+
         /// <summary>
         /// The base folder and the path are below the destination File, and have one flag. Tab goes from the base folder to the flag, and then to the path and to the button
         /// of the folder picker. A screen reader reads what each of them is.
@@ -110,8 +133,7 @@ namespace AvPurplePen.Tests
             return RunAsync(language, (panel, window) => {
                 Open(panel, window, RecipeStep.Destination);
                 OutputFolderTabView view = window.GetVisualDescendants().OfType<OutputFolderTabView>().Single();
-                PrintAndExportOptionView file = window.GetVisualDescendants().OfType<PrintAndExportOptionView>().Single(option => option.DataContext == panel.DestinationTab.File);
-                Assert.That(view.TranslatePoint(new Point(0, 0), window)!.Value.Y, Is.GreaterThanOrEqualTo(file.TranslatePoint(new Point(0, file.Bounds.Height), window)!.Value.Y));
+                AssertBelowOption(window, view, panel.DestinationTab.File);
                 Assert.That(view.GetVisualDescendants().OfType<ToggleButton>().Count(button => button.Name == "PART_Flag"), Is.EqualTo(1));
 
                 PressUntil(window, PhysicalKey.Tab, Find<ComboBox>(window, "baseFolderComboBox"));

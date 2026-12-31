@@ -64,13 +64,6 @@
             <Setter Property="ClipToBounds" Value="False"/>
         </Style>
 
-        <!-- The questions that belong to the selected value of a step -->
-        <Style Selector="Border.settings">
-            <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}"/>
-            <Setter Property="CornerRadius" Value="4"/>
-            <Setter Property="Padding" Value="10,8"/>
-        </Style>
-
         <!-- The button that runs the recipe has the border of a default button, but Enter does not press it. -->
         <Style Selector="Button.run:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="BorderBrush" Value="{DynamicResource SemiColorFocusBorder}"/>
@@ -173,8 +166,8 @@
             </Style>
         </ControlTheme>
 
-        <!-- A question of a step: the main question in words or the heading, with the flag at the right, and the choices below them. The choices of a
-             question without a heading are beside the flag, and Tab goes to them first. -->
+        <!-- A question of a step: the heading, with the flag at the right, and the choices below them. The choices of a question without a heading are
+             beside the flag, and Tab goes to them first. -->
         <ControlTheme x:Key="{x:Type views:RecipeQuestionView}" TargetType="views:RecipeQuestionView">
             <Setter Property="IsVisible" Value="{Binding $self.Question.IsShown}"/>
             <Setter Property="ClipToBounds" Value="False"/>

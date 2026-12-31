@@ -25,9 +25,9 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>
         /// Among all the steps, the panel has exactly the questions that the core has for the content and the format, each in its step. A step shows
-        /// only its parts that have a question, and the settings of a format are below the formats. The first question of a step is in words, and so
-        /// is the heading of one with several choices. The steps of the look and the page do not concern course data, and those of the look do not
-        /// concern the control descriptions and the punch cards.
+        /// only its parts that have a question, and the settings of a format are below it. Each step begins with a main question, and each main
+        /// question has a heading of its own. The steps of the look and the page do not concern course data, and those of the look do not concern the
+        /// control descriptions and the punch cards.
         /// </summary>
         /// <param name="content">The content.</param>
         /// <param name="format">The format.</param>
@@ -58,12 +58,18 @@ namespace PurplePenViewModels.Tests
             Assert.That(ShownQuestions, Is.EqualTo(RecipeSteps.AllQuestions.Where(question => steps.Concerns(Panel.Recipe, question))));
             foreach (RecipeStepViewModel step in Panel.Steps) {
                 RecipeQuestionViewModel[] shown = step.Questions.Where(question => question.IsShown).ToArray();
-                Assert.That((step.IsConcerned, shown.FirstOrDefault()?.Question), Is.EqualTo((shown.Length > 0, steps.FindMainQuestion(Panel.Recipe, step.Step))), step.Step.ToString());
-                Assert.That(shown.Select(question => (question.IsMain, question.Title?.Key?.StartsWith("RecipeMainQuestion_") == true)), Is.EqualTo(shown.Select((question, index) => (index == 0, index == 0))), step.Step.ToString());
+                Assert.That((step.IsConcerned, shown.FirstOrDefault()?.IsMain == true), Is.EqualTo((shown.Length > 0, shown.Length > 0)), step.Step.ToString());
+                foreach (RecipeQuestionViewModel question in shown) {
+                    bool isMain = steps.FindMainQuestion(Panel.Recipe, question.Question) == question.Question;
+                    Assert.That((question.IsMain, question.Title?.Key?.StartsWith("RecipeMainQuestion_") == true), Is.EqualTo((isMain, isMain)), question.Question.ToString());
+                }
             }
 
-            string settings = string.Join(",", Panel.FormatTab.Questions.Skip(1).Where(question => question.IsShown).Select(question => question.Question));
-            Assert.That(ListNames(" ", ("Page", Panel.PageTab.IsShown), ("Job", Panel.JobTab.IsShown), ("Files", Panel.FilesTab.IsShown), ("Settings:" + settings, Panel.FormatTab.HasShownSettings)), Is.EqualTo(parts));
+            FormatSettingsTabViewModel formatSettings = Panel.FormatTab.FormatSettings;
+            string settings = string.Join(",", formatSettings.Questions.Where(question => question.IsShown).Select(question => question.Question));
+            Assert.That(ListNames(" ", ("Page", Panel.PageTab.IsShown), ("Job", Panel.JobTab.IsShown), ("Files", Panel.FilesTab.IsShown), ("Settings:" + settings, formatSettings.IsShown)), Is.EqualTo(parts));
+            Assert.That(Panel.FindFormats().Select(option => option.ShownPart), Is.EqualTo(Panel.FindFormats().Select(option => (option.IsSelected && formatSettings.IsShown) ? formatSettings : null)), "the settings are below the selected format");
+            Assert.That(Panel.FormatTab.SettingsWithoutFormat, Is.Null);
             foreach (PrintAndExportTabViewModel part in Panel.Steps.OfType<RecipeTabsStepViewModel>().SelectMany(step => step.Tabs))
                 Assert.That(part.IsShown, Is.EqualTo(part.HasChoices), part.GetType().Name);
 
@@ -213,12 +219,12 @@ namespace PurplePenViewModels.Tests
             Panel.Find(PrintDestinationKind.File).Select();
             Assert.That(Panel.JobTab.HasChoices, Is.False);
             Panel.Find(PrintFormat.Jpeg).Select();
-            Panel.FormatTab.ImageQuality = 60;
-            Panel.FormatTab.ImageResolutionText = "150";
+            Panel.FormatTab.FormatSettings.ImageQuality = 60;
+            Panel.FormatTab.FormatSettings.ImageResolutionText = "150";
             Panel.Find(PrintFormat.Png).Select();
-            Assert.That((Panel.FormatTab.ImageQualityQuestion.IsShown, Panel.FormatTab.ImageResolutionText), Is.EqualTo((false, "150")), "the images have the same resolution");
+            Assert.That((Panel.FormatTab.FormatSettings.ImageQualityQuestion.IsShown, Panel.FormatTab.FormatSettings.ImageResolutionText), Is.EqualTo((false, "150")), "the images have the same resolution");
             Panel.Find(PrintFormat.Jpeg).Select();
-            Assert.That((Panel.FormatTab.ImageQualityQuestion.IsShown, Panel.FormatTab.ImageQuality), Is.EqualTo((true, 60m)));
+            Assert.That((Panel.FormatTab.FormatSettings.ImageQualityQuestion.IsShown, Panel.FormatTab.FormatSettings.ImageQuality), Is.EqualTo((true, 60m)));
             Panel.Find(PrintDestinationKind.Printer).Select();
             Assert.That(Panel.JobTab.Copies, Is.EqualTo(3));
         }
@@ -308,10 +314,10 @@ namespace PurplePenViewModels.Tests
         public void ResolutionThatIsNoNumberIsTheDefault()
         {
             openEvent.OpenPanel(PrintAndExportStart.CourseImages);
-            Panel.FormatTab.ImageResolutionText = "72.5";
+            Panel.FormatTab.FormatSettings.ImageResolutionText = "72.5";
             Assert.That(Panel.CreateRequest().RouteSettings.ImageResolution, Is.EqualTo(72.5F));
             foreach (string text in new[] { "", "many", "0", "-5" }) {
-                Panel.FormatTab.ImageResolutionText = text;
+                Panel.FormatTab.FormatSettings.ImageResolutionText = text;
                 Assert.That(Panel.CreateRequest().RouteSettings.ImageResolution, Is.EqualTo(200F), text);
             }
         }
@@ -321,11 +327,11 @@ namespace PurplePenViewModels.Tests
         public void WorldFileNeedsRealWorldCoordinates()
         {
             Edit(Recipe.ScreenedLaserPrintingId);
-            Assert.That((Panel.FormatTab.WorldFileQuestion.IsShown, Panel.FormatTab.HasShownSettings, Step(RecipeStep.Format).IsAsked), Is.EqualTo((true, true, true)));
+            Assert.That((Panel.FormatTab.FormatSettings.WorldFileQuestion.IsShown, Panel.FormatTab.FormatSettings.IsShown, Step(RecipeStep.Format).IsAsked), Is.EqualTo((true, true, true)));
 
             openEvent.Controller.ChangeMapFile(MapType.OCAD, Path.Combine(OpenEvent.FindSources(), "TestFiles", "findpurple", "isom_blank.omap"), 10000, 0);
             Window.UpdateStateOnIdle();
-            Assert.That((Panel.FormatTab.WorldFileQuestion.IsShown, Panel.FormatTab.HasShownSettings, Step(RecipeStep.Format).IsFollowing), Is.EqualTo((false, false, true)));
+            Assert.That((Panel.FormatTab.FormatSettings.WorldFileQuestion.IsShown, Panel.FormatTab.FormatSettings.IsShown, Step(RecipeStep.Format).IsFollowing), Is.EqualTo((false, false, true)));
             Assert.That(Panel.Find(PrintFormat.SeparatedTiff).IsSelected, Is.True);
         }
 
@@ -341,7 +347,7 @@ namespace PurplePenViewModels.Tests
             Panel.EditCommand.Execute(null);
             Panel.Name = "Mapper";
             Panel.SaveCommand.Execute(null);
-            Assert.That((Programs, Panel.FormatTab.MapFileFormat!.Format, IsChanged), Is.EqualTo(("OCAD", ofMap, false)));
+            Assert.That((Programs, Panel.FormatTab.FormatSettings.MapFileFormat!.Format, IsChanged), Is.EqualTo(("OCAD", ofMap, false)));
 
             Panel.FilesTab.FileNamePrefix = "p";
             Panel.SaveCommand.Execute(null);
@@ -349,11 +355,11 @@ namespace PurplePenViewModels.Tests
 
             openEvent.Controller.ChangeMapFile(MapType.OCAD, Path.Combine(OpenEvent.FindSources(), "TestFiles", "findpurple", "isom_blank.omap"), 10000, 0);
             Window.UpdateStateOnIdle();
-            Assert.That((Programs, Panel.FormatTab.MapFileFormat!.Format, IsChanged), Is.EqualTo(("OpenMapper", ofMapper, false)));
+            Assert.That((Programs, Panel.FormatTab.FormatSettings.MapFileFormat!.Format, IsChanged), Is.EqualTo(("OpenMapper", ofMapper, false)));
         }
 
         // The programs of the formats of the map files.
-        private string Programs => string.Join(" ", Panel.FormatTab.MapFileFormats.Select(format => format.Format.kind).Distinct());
+        private string Programs => string.Join(" ", Panel.FormatTab.FormatSettings.MapFileFormats.Select(format => format.Format.kind).Distinct());
 
         /// <summary>The designer shows the panel, each step and each part of a step without an event.</summary>
         [Test]

@@ -1,6 +1,6 @@
 // TargetDeviceTabViewModel.cs
 //
-// The target device in the step Destination of the recipe panel, below the destinations: the printer that prints the output on paper.
+// The target device in the step Destination of the recipe panel: the printer that prints the output on paper.
 
 using CommunityToolkit.Mvvm.Input;
 using System;
@@ -54,12 +54,14 @@ namespace PurplePen.ViewModels
         /// <summary>That no device is necessary, or null for a recipe that has one.</summary>
         public TextReference? Title => DeviceQuestion.IsConcerned ? null : ReferToText("noDevice");
 
-        /// <summary>Why the recipe asks the device, or why it has none. In a new recipe, the device waits for the destination.</summary>
-        public TextReference Reason
+        /// <summary>Why the recipe asks the device, or why it has none. Null in a new recipe while the user has not selected the destination.</summary>
+        public TextReference? Reason
         {
             get {
-                if (DeviceQuestion.IsConcerned)
-                    return ReferToText(!DeviceQuestion.IsShown ? "deviceFollowsFromDestination" : (Choices.Route.Destination.Kind == PrintDestinationKind.File) ? "deviceOfFileIsNotKnown" : "deviceOfPrinterIsNotKnown");
+                if (DeviceQuestion.IsConcerned) {
+                    return Choices.IsUntouched(RecipeQuestion.Destination) ? null
+                        : ReferToText((Choices.Route.Destination.Kind == PrintDestinationKind.File) ? "deviceOfFileIsNotKnown" : "deviceOfPrinterIsNotKnown");
+                }
                 return ReferToText(Choices.Recipe switch {
                     { Content: PrintContent.CourseData } => "courseDataIsNotPrinted",
                     { Content: not PrintContent.CourseMaps } => "sheetsHaveNoMap",

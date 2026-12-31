@@ -1,9 +1,8 @@
 <!--
     PrintDestinationTabView.axaml
 
-    The step Destination of the recipe panel. Its questions are where the content goes: to the printer, or into files with the formats in which
-    it can go into them; into which folder the files go, below them; and which device prints the output, which is always in its place at the
-    bottom.
+    The step Destination of the recipe panel. Its main questions are where the content goes: to the printer, or into files with the formats in
+    which it can go into them and with their folder below them; and which device prints the output, which is always in its place at the bottom.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -20,12 +19,6 @@
     <Design.DataContext>
         <vm:PrintDestinationTabViewModel/>
     </Design.DataContext>
-
-    <UserControl.Styles>
-        <Style Selector="Panel.isBelowFile">
-            <Setter Property="Margin" Value="24,-4,0,0"/>
-        </Style>
-    </UserControl.Styles>
 
     <StackPanel Spacing="12">
         <views:RecipeQuestionView Question="{Binding DestinationQuestion}">
@@ -51,14 +44,13 @@
             </StackPanel>
         </views:RecipeQuestionView>
 
-        <Panel Classes.isBelowFile="{Binding DestinationQuestion.IsShown}"
-               IsVisible="{Binding Folder.IsShown}">
-            <views:OutputFolderTabView DataContext="{Binding Folder}"/>
-        </Panel>
+        <!-- The folder, when the application asks it without the destination -->
+        <ContentControl Content="{Binding FolderWithoutDestination}"
+                        IsVisible="{Binding FolderWithoutDestination, Converter={x:Static ObjectConverters.IsNotNull}}"/>
 
-        <Border Classes="settings" IsVisible="{Binding TargetDevice.IsShown}">
+        <Panel IsVisible="{Binding TargetDevice.IsShown}">
             <views:TargetDeviceTabView DataContext="{Binding TargetDevice}"/>
-        </Border>
+        </Panel>
     </StackPanel>
 
 </UserControl>

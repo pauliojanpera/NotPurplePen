@@ -253,7 +253,8 @@ namespace PurplePen
             return selected != null && SavedRecipe == null && FindUntouchedQuestions(selected).OfValues.Contains(question);
         }
 
-        // Tell whether the application asks a question of the selected recipe at the run. The other questions of the step follow its main question.
+        // Tell whether the application asks a question of the selected recipe at the run. The questions that refine the answer to a main question
+        // follow it.
         // question: the question.
         // isAsked: whether it asks the question.
         public void Ask(RecipeQuestion question, bool isAsked)

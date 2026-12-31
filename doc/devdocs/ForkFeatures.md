@@ -236,7 +236,7 @@ Edit and New in the menu open a panel beside the map (`RecipePanel`). The map, o
 
 The choices are the answers to questions. The questions are in ten steps, which are tabs at the left of the panel:
 
-| Step | Main question | Other questions |
+| Step | Main questions | Questions that refine the answers |
 | --- | --- | --- |
 | Content | the course maps, the course data, the control descriptions or the punch cards | all the courses or the selected ones, and all the controls; what the content has of its own ([The contents and the destinations](#the-contents-and-the-destinations)) |
 | Medium | paper or a display | – |
@@ -245,13 +245,13 @@ The choices are the answers to questions. The questions are in ten steps, which 
 | Rasterizing | whether the device or NotPurplePen rasterizes | – |
 | Depth Reduction | the methods by which NotPurplePen rasterizes | – |
 | Page | whether a large print area is cropped to one page or divided into pages; or the paper of the control descriptions and of the punch cards | whether a wide page is turned to portrait, which is the main question of an image |
-| Destination | the printer or a file | the folder of the files; the device that prints the output |
+| Destination | the printer or a file; the device that prints the output | the folder of the files |
 | Format | the format in which the content goes to the destination, for example PDF, PNG or IOF XML | each setting of the format |
 | Job and Files | the number of the copies, the number of the files, or the names of the files | the pauses of the printing, or the names of the files |
 
-- **The questions.** Each step begins with its main question in words, for example "Where does the output go?". The other questions refine the answer, and are below it. Choices that belong together are one question, for example what the map has beside the courses. Only the answers to the main questions limit other steps.
+- **The questions.** A step has one main question or more. Each has a heading, which is a name, for example File Format. The other questions refine the answer to a main question. They are below it, or below the option that they refine: the quality of JPEG is below JPEG, and the folder below File. Choices that belong together are one question, for example what the map has beside the courses. Only the answers to the main questions limit other steps.
 - **The flags.** A button beside each question shows the flag of the question. A lock tells that the recipe has decided the answer, and a question mark tells that the application asks the question at each run. A press changes the flag, and the tip tells what the symbol means. Tab goes to the flags too, Space and Enter change them, and a screen reader tells the question and whether the application asks it. The answer to a question is no change of the recipe, which keeps it as the suggestion of the next run. A change of a flag is a change of the recipe.
-- **The flags that follow.** The flag of a question that refines the main question follows the flag of the main question until the user presses its own button. The symbol of a flag that follows is pale, so a flag of its own stands out. The next press of the main question takes all the flags of the step along.
+- **The flags that follow.** The flag of a question that refines the answer to a main question follows the flag of the main question until the user presses its own button. The symbol of a flag that follows is pale, so a flag of its own stands out. The next press of the main question takes the flags of all the questions that refine its answer along. The flag of another main question stays as it is: the flag of the destination takes that of the folder along, and not that of the device.
 - **The answers of the event.** A recipe can decide to take all the courses. Single courses belong to the event, so the application always asks them, and it keeps the last selection of each recipe while the event is open. The same applies to a name that the user writes for the file. The user cannot change the flag of such a question, and the tip tells why. The other questions of the step can be decided. The flag that the recipe has is there again when the user takes all the courses, or removes the name.
 - **The list of the steps.** The icon of a step has the same symbols: a question mark when the application asks a question of the step, and a lock when the recipe has decided them all. An arrow tells that the other choices leave one answer, so the application does not ask the step. A line tells that the step does not apply, for example the look of course data. Below the name of the step is first what the application asks, for example "Asked: courses", and then the decided answers.
 - **The limits.** The answer to a main question limits the steps after it, and a decided answer limits also the asked questions before it. A value that the recipe cannot have is in the list, and the user cannot select it. Below it is the reason: when the value is available, for example when the device rasterizes, or which decided choice prevents it. Values one below the other with the same reason tell it once. When a choice makes the value of another step impossible, that step gets its first possible value, and a dot marks it until the user opens it.
@@ -265,7 +265,7 @@ The choices are the answers to questions. The questions are in ten steps, which 
 
 ![The questions of all the ten steps, each with its flag.](Recipes/steps.png)
 
-A new recipe asks all its questions. The first answer to a main question decides the whole step, and the first answer to another question decides that question. A flag that the user has pressed stays. The steps Content, Map Colors, Destination and Format begin with their main question alone, and the other questions come with its answer. The recipe suggests the settings of the last run of the same content in the same format at the destination, until the user has answered their question.
+A new recipe asks all its questions. The first answer to a main question decides it and the questions that refine the answer, and the first answer to another question decides that question. A flag that the user has pressed stays. The steps Content, Map Colors, Destination and Format begin with their main questions alone, and the questions that refine an answer come with it. The recipe suggests the settings of the last run of the same content in the same format at the destination, until the user has answered their question.
 
 The bottom row is the same for all the steps. It tells what the route does: who draws the pages or the images, who rasterizes them, in which colors, and with how many samples to an inch. It also tells what prevents the run, and what is worth knowing before it, for example that a page is too large for the print queue, or that the page crops the print area. Next opens the next step.
 
@@ -291,7 +291,7 @@ The step Destination selects the place to which the content goes:
 
 Below the destinations is always the device that prints the output, or why there is none:
 
-- **A question.** Paper always has a device. No destination tells its device yet: a file does not tell what prints it, and NotPurplePen does not know the model of a printer. So the device is a question of each recipe that makes maps on paper in RGB or CMYK. The generic laser printer stands for a device that is not known.
+- **A main question.** Paper always has a device. No destination tells its device yet: a file does not tell what prints it, and NotPurplePen does not know the model of a printer. So the device is a question of each recipe that makes maps on paper in RGB or CMYK. The generic laser printer stands for a device that is not known.
 - **What it changes.** The step tells whether NotPurplePen rasterizes for the device, or the device changes only [the proof](#the-page-view). When the device makes the dots, the print and the files are the same with each device.
 - **No device.** Course data, sheets without a map, a look for a display, and plate printing need none of these devices, and the step tells it in the same place.
 
@@ -308,7 +308,7 @@ The files go to a path from a base folder (`OutputFolder`). So a recipe can writ
 
 ![The folder of the files: a path from the folder of the event, an absolute path that the field does not show whole, and the question of the folder at a run.](Recipes/folder.png)
 
-![The folder picker of Linux, which has opened in the folder of the event.](Recipes/folder-picker.png)
+![The folder picker of Linux, in the folder of the event.](Recipes/folder-picker.png)
 
 The step Format selects the form in which the content goes there:
 
@@ -319,7 +319,8 @@ The step Format selects the form in which the content goes there:
 | Control Descriptions, Punch Cards | the pixels of the pages, which go to the driver | PDF |
 
 - **Pages and images.** A page is the paper with the print area on it, and a file has one or more of them. An image is the print area alone, and a file has one.
-- **The settings.** The settings of the selected format are below the formats, for example the resolution of the images, the quality of JPEG and the content of the maps in a PDF file. Each has its flag.
+- **The settings.** The settings of the selected format are below it, for example the resolution of the images, the quality of JPEG and the content of the maps in a PDF file. Each has its flag. When the application asks a setting without the format, as after the command that creates SVG files, the step has only the settings.
+- **A printer** gets a job and not a file, so the heading of its format is Job Format.
 - **The course data.** The map files are of the program of the map of the event. IOF XML and RouteGadget take the whole event.
 
 ![The step Format while the device rasterizes, and while NotPurplePen does.](Recipes/format.png)
@@ -414,13 +415,13 @@ The classes of the core are in `src/PurplePenCore/PrintAndExport/`:
 - **`Recipe`** has the look (`MapPresentation`), the content, the destination, the format, the settings of the routes, and which questions the application asks (`AskedQuestions`). It names the destination by its identifier. It has nothing of an event, so `Recipe.CreateRequest` makes its request for the courses that it gets. While the recipe is selected, it also tells which of its questions have an answer of the open event (`QuestionsOfEvent`).
 - **`RecipeQuestion`** lists the questions in the order in which the user sees them. Each setting of a content and of a route belongs to one question, by the name of the setting, and the code that copies or compares the answer to a question finds its settings with that.
 - **`Recipes`** keeps the recipes of the user in the user settings file (`UserSettings.Recipes`). The application reads each by itself, and one that it cannot read stays in the file as it is. A recipe that does not tell its questions, from an earlier version, is one of these.
-- **`RecipeSteps`** has the questions of each step (`RecipeStep`), which of them concern a recipe, and what the application does with each (`RecipeQuestionState`). The first one that concerns the recipe is the main question. It also has the limits: it holds the combinations of the values that the presentations and the routes allow (`MapPresentation.IsPossible`, `RouteTemplate.CanDraw`), and tells which question prevents a value. `RecipeNames.OfObstacle` of the view models puts the reason into words.
+- **`RecipeSteps`** has the questions of each step (`RecipeStep`), which of them concern a recipe, and what the application does with each (`RecipeQuestionState`). The questions of a step are in one group or in several (`RecipeSteps.GroupOf`), and the first one of a group that concerns the recipe is a main question. The class also has the limits: it holds the combinations of the values that the presentations and the routes allow (`MapPresentation.IsPossible`, `RouteTemplate.CanDraw`), and tells which question prevents a value. `RecipeNames.OfObstacle` of the view models puts the reason into words.
 - **`RouteTemplate`** is the way of a content to a kind of destination in a format (`PrintContent`, `PrintDestinationKind`, `PrintFormat`): the class that prints or exports, and the settings that it takes. There is one for each content in each of its formats, and `PrintAndExportRunner.FindRoutes` gives those of a content.
 - **`RecipeSelection`** is the selected recipe with its changes, the recipe of a command of the File menu, or the default view. The map view, the page view, the toolbar and the panel read it.
 - **`PrintAndExportRequest`** is what a run makes. It has the content, the identifier of the destination, the format, the courses, the presentation and the settings.
 - **`PrintAndExportRunner`** checks a request, tells the question of each obstacle (`PrintAndExportFinding.Question`), and runs the request with the classes that print and export. It shows nothing to the user, and an error comes back in the result, so it also works without the panel.
 
-`RecipePanelViewModel` has the selection and the steps of the panel, the questions and the run. Each question has a view model with its flag (`RecipeQuestionViewModel`), and a view that puts the heading and the flag around the choices (`RecipeQuestionView`). The steps Page, Destination, Format, and Job and Files have parts (`PrintAndExportTabViewModel`), which show the choices that the route takes. Each value that the user can select is an option (`PrintAndExportOption`), with what it does or why the recipe cannot have it. `PrintAndExportEventChoices` has the courses and the names of the files, which belong to the open event, and tells the questions that they answer.
+`RecipePanelViewModel` has the selection and the steps of the panel, the questions and the run. Each question has a view model with its flag (`RecipeQuestionViewModel`), and a view that puts the heading and the flag around the choices (`RecipeQuestionView`). The steps Page, Destination, Format, and Job and Files have parts (`PrintAndExportTabViewModel`), which show the choices that the route takes. Each value that the user can select is an option (`PrintAndExportOption`), with what it does or why the recipe cannot have it. A part that refines an option is below it while the option is selected (`PrintAndExportOption.ShownPart`), for example the settings of the formats (`FormatSettingsTabViewModel`). `PrintAndExportEventChoices` has the courses and the names of the files, which belong to the open event, and tells the questions that they answer.
 
 ## The print and export dialog
 

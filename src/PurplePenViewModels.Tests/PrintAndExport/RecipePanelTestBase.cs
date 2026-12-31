@@ -71,11 +71,12 @@ namespace PurplePenViewModels.Tests
         // The questions that the user sees in the steps that the panel has now, when the user opens each of them.
         private protected IEnumerable<RecipeQuestion> ShownQuestions => Panel.ShownSteps.OfType<RecipeStepViewModel>().SelectMany(step => step.Questions).Where(question => question.IsShown).Select(question => question.Question);
 
-        // Presses the flag of the main question of a step, which the other questions of the step follow, unless it is so already.
+        // Presses the flags of the main questions of a step, which the other questions of the step follow, unless they are so already.
         // isAsked: whether the application then asks the step.
         private protected void Ask(RecipeStep step, bool isAsked)
         {
-            Step(step).Questions.Single(question => question.IsMain).IsAsked = isAsked;
+            foreach (RecipeQuestionViewModel question in Step(step).Questions.Where(question => question.IsMain))
+                question.IsAsked = isAsked;
         }
 
         // Selects a preset recipe, which hides the panel.
