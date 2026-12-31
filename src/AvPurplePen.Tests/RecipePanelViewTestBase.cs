@@ -80,11 +80,11 @@ namespace AvPurplePen.Tests
         }
 
         // Presses a key until a control has the focus.
-        private protected static void PressUntil(Window window, PhysicalKey key, Control target)
+        private protected static void PressUntil(Window window, PhysicalKey key, Control target, RawInputModifiers modifiers = RawInputModifiers.None)
         {
             for (int presses = 0; FindFocus(window) != target; ++presses) {
                 Assert.That(presses, Is.LessThan(100), key + " does not go to " + target.Name);
-                Press(window, key);
+                Press(window, key, modifiers);
             }
         }
     }

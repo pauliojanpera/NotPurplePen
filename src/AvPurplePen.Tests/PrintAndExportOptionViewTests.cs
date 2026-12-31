@@ -4,6 +4,8 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 using AvPurplePen.Views;
 using NUnit.Framework;
@@ -50,6 +52,39 @@ namespace AvPurplePen.Tests
                     foreach (PrintAndExportOption next in formats.SkipWhile(option => option != selected).Skip(1).Take(1))
                         Assert.That(FindTop(window, FindView(window, next)), Is.GreaterThanOrEqualTo(FindTop(window, view) + view.Bounds.Height));
                 }
+            });
+        }
+
+        /// <summary>
+        /// The user writes a setting of a format, goes to the next format with Tab and selects it with Space, and comes back in the same way. The settings go
+        /// from format to format, the focus stays at the format, and the setting has the value that the user wrote.
+        /// </summary>
+        [Test]
+        public Task WrittenSettingStaysWhileAnotherFormatIsSelected()
+        {
+            return RunAsync("en", (panel, window) => {
+                Open(panel, window, RecipeStep.Format);
+                SelectWithTheKeyboard(PrintFormat.Jpeg);
+                TextBox quality = FindTextOf(Find<NumericUpDown>(window, "imageQualityUpDown"));
+                PressUntil(window, PhysicalKey.Tab, quality);
+                quality.SelectAll();
+                window.KeyTextInput("55");
+                SelectWithTheKeyboard(PrintFormat.Gif);
+                Assert.That((panel.FormatTab.FormatSettings.ImageQuality, window.GetVisualDescendants().OfType<NumericUpDown>().Any(control => control.IsEffectivelyVisible)), Is.EqualTo((55M, false)));
+                SelectWithTheKeyboard(PrintFormat.Jpeg, RawInputModifiers.Shift);
+                Assert.That((FindTextOf(Find<NumericUpDown>(window, "imageQualityUpDown")).Text, panel.FormatTab.FormatSettings.ImageQuality), Is.EqualTo(("55", 55M)));
+
+                void SelectWithTheKeyboard(PrintFormat format, RawInputModifiers modifiers = RawInputModifiers.None)
+                {
+                    PrintAndExportOption option = panel.FormatTab.Groups.SelectMany(group => group.Options).Single(candidate => candidate.Name.Key == "PrintAndExport_format_" + format);
+                    RadioButton button = FindView(window, option).GetVisualDescendants().OfType<RadioButton>().First();
+                    PressUntil(window, PhysicalKey.Tab, button, modifiers);
+                    Press(window, PhysicalKey.Space);
+                    window.UpdateLayout();
+                    Assert.That((option.IsSelected, FindFocus(window)), Is.EqualTo((true, (Control)button)), format.ToString());
+                }
+
+                static TextBox FindTextOf(NumericUpDown field) => field.GetVisualDescendants().OfType<TextBox>().First();
             });
         }
 
