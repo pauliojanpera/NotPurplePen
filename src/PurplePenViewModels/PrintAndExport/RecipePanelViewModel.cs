@@ -193,10 +193,19 @@ namespace PurplePen.ViewModels
         /// <param name="findPart">Finds the part of the step whose questions refine the value, or null for a value that nothing refines.</param>
         internal PrintAndExportOption CreateOption(RecipeQuestion question, object value, TextReference name, Func<TextReference?>? describe = null, Func<PrintAndExportTabViewModel?>? findPart = null)
         {
-            return new PrintAndExportOption("RecipeQuestion" + question, name, () => Equals(Recipe.GetValue(question), value) && !IsUntouched(question), () => Choose(question, Recipe.WithValue(question, value)), describe, () => {
-                RecipeQuestionValue? found = selection.Steps.FindValues(Recipe, question).FirstOrDefault(candidate => Equals(candidate.Value, value));
-                return (found != null) ? RecipeNames.OfObstacle(question, found, Route) : null;
-            }, findPart);
+            return new PrintAndExportOption("RecipeQuestion" + question, name, () => Equals(Recipe.GetValue(question), value) && !IsUntouched(question), () => Choose(question, Recipe.WithValue(question, value)), describe,
+                                            () => DescribeObstacle(question, value), findPart);
+        }
+
+        /// <summary>
+        /// Tells why the recipe cannot have a value as the answer to a question, or gives null when it can.
+        /// </summary>
+        /// <param name="question">The question.</param>
+        /// <param name="value">The value (Recipe.GetValue).</param>
+        internal TextReference? DescribeObstacle(RecipeQuestion question, object value)
+        {
+            RecipeQuestionValue? found = selection.Steps.FindValues(Recipe, question).FirstOrDefault(candidate => Equals(candidate.Value, value));
+            return (found != null) ? RecipeNames.OfObstacle(found, Recipe) : null;
         }
 
         /// <summary>
@@ -261,7 +270,7 @@ namespace PurplePen.ViewModels
         internal void SelectCourses(CourseSelection? courses)
         {
             getEventChoices()?.Remember(Recipe, courses?.WithAllControls(false));
-            Choose(RecipeQuestion.Courses, Recipe, belongsToEvent: courses != null);
+            Choose(RecipeQuestion.Courses, Recipe.WithValue(RecipeQuestion.Courses, (courses != null) ? CourseRange.SelectedCourses : CourseRange.AllCourses), belongsToEvent: courses != null);
         }
 
         /// <summary>

@@ -132,7 +132,7 @@ namespace PurplePenViewModels.Tests
                 Assert.That(ShownQuestions.Intersect(new[] { RecipeQuestion.Content, RecipeQuestion.Destination, RecipeQuestion.Format }), Is.EqualTo(moved));
                 Assert.That(Shown.Drawing.Presentation, Is.EqualTo(MapPresentation.ScreenedLaserPrinting));
                 Assert.That(Panel.FindDestinations().Concat(Panel.FindFormats()).Where(option => option.IsAvailable), Is.EqualTo(new[] { Panel.DestinationTab.File, Panel.Find(PrintFormat.SeparatedTiff) }));
-                Assert.That(Panel.FindDestinations().Concat(Panel.FindFormats()).Where(option => !option.IsAvailable).Select(option => option.Obstacle!.Key), Is.All.EqualTo("Recipe_whenTheDeviceRasterizes"));
+                Assert.That(Panel.FindDestinations().Concat(Panel.FindFormats()).Where(option => !option.IsAvailable).Select(option => UserInterfaceTexts.InEnglish(option.Obstacle)), Is.All.EqualTo("Available when the device rasterizes."));
                 Assert.That((Panel.DestinationTab.CanChangePrinter, Panel.DestinationTab.AsksPrinterLater), Is.EqualTo((false, false)));
             }
 

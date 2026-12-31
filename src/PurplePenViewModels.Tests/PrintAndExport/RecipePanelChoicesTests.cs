@@ -77,7 +77,7 @@ namespace PurplePenViewModels.Tests
             foreach (RecipeStep step in new[] { RecipeStep.Medium, RecipeStep.MapColors, RecipeStep.Colorants, RecipeStep.Rasterizing })
                 Assert.That(Step(step).IsConcerned, Is.EqualTo(drawsMap), step.ToString());
             Assert.That((Step(RecipeStep.Page).IsConcerned, Step(RecipeStep.Format).IsConcerned), Is.EqualTo((content != PrintContent.CourseData, true)));
-            Assert.That((Panel.ContentStep.HasMapExchangeChoice, Panel.ContentStep.TakesWholeEvent), Is.EqualTo((drawsMap, format is PrintFormat.IofXml or PrintFormat.RouteGadget)));
+            Assert.That((Panel.ContentStep.HasMapExchangeChoice, Panel.ContentStep.HasAllControlsChoice), Is.EqualTo((drawsMap, format is not (PrintFormat.IofXml or PrintFormat.RouteGadget))));
             Assert.That(Panel.Steps.Where(step => step.IsConcerned), Has.All.Matches<RecipeStepViewModel>(step => step.Summary.Count > 0));
 
             static string ListNames(string separator, params (string Name, bool IsShown)[] all) => string.Join(separator, all.Where(one => one.IsShown).Select(one => one.Name));
@@ -105,7 +105,7 @@ namespace PurplePenViewModels.Tests
             Assert.That(Panel.FindFormats().Where(option => option.Description != null).Select(option => option.Description!.Key), Is.EqualTo((content == PrintContent.CourseData) ? Panel.FindFormats().Select(option => option.Name.Key + "_Description") : Array.Empty<string>()));
 
             PrintAndExportOption printer = Panel.Find(PrintDestinationKind.Printer);
-            Assert.That(printer.Obstacle?.Key, Is.EqualTo((ofPrinter == null) ? "Recipe_courseDataIsNotPrinted" : null));
+            Assert.That(UserInterfaceTexts.InEnglish(printer.Obstacle), Is.EqualTo((ofPrinter == null) ? "Available when the content is course maps, control descriptions or punch cards." : null));
             if (ofPrinter != null) {
                 printer.Select();
                 Assert.That(DescribeFormats(), Is.EqualTo(ofPrinter));
@@ -116,32 +116,34 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The file tells in which formats the content can go into it with the other choices. A format that the other choices prevent tells when it is
-        /// available, and formats one below the other with the same reason tell it once, below the last of them.
+        /// The file tells in which formats the content can go into it with the other choices. A format that the other choices prevent tells all of what it
+        /// needs, and formats one below the other with the same reason tell it once, below the last of them.
         /// </summary>
         [Test]
         public void FileAndFormatsFollowTheOtherChoices()
         {
             Edit(Recipe.ProcessTonesId);
-            AssertFormats("Pdf Svg Png Jpeg Gif", ("SeparatedTiff", "whenNotPurplePenRasterizes", true));
+            AssertFormats("Pdf Svg Png Jpeg Gif", ("SeparatedTiff", "NotPurplePen rasterizes", true));
             Choose(Panel.ColorantsStep, PresentationColorants.SpotColors);
-            AssertFormats("Pdf Png Jpeg Gif", ("Svg", "svgHasNoSpotColors", true), ("SeparatedTiff", "whenNotPurplePenRasterizes", true));
+            AssertFormats("Pdf Png Jpeg Gif", ("Svg", "the colorants are RGB or CMYK", true), ("SeparatedTiff", "the colorants are CMYK and NotPurplePen rasterizes", true));
             Choose(Panel.ColorantsStep, PresentationColorants.Cmyk);
             Choose(Panel.RasterizingStep, PresentationRasterizer.NotPurplePen);
-            AssertFormats("SeparatedTiff", new[] { "Pdf", "Svg", "Png", "Jpeg", "Gif" }.Select(format => (format, "whenTheDeviceRasterizes", format is "Svg" or "Gif")).ToArray());
-            Assert.That(Panel.Find(PrintDestinationKind.Printer).Obstacle!.Key, Is.EqualTo("Recipe_whenTheDeviceRasterizes"));
+            AssertFormats("SeparatedTiff", new[] { "Pdf", "Svg", "Png", "Jpeg", "Gif" }.Select(format => (format, "the device rasterizes", format is "Svg" or "Gif")).ToArray());
+            Assert.That(UserInterfaceTexts.InEnglish(Panel.Find(PrintDestinationKind.Printer).Obstacle), Is.EqualTo("Available when the device rasterizes."));
             Panel.Find(PrintContent.Descriptions).Select();
             AssertFormats("Pdf");
             Panel.Find(PrintContent.CourseData).Select();
             AssertFormats("MapFile IofXml Gpx Kml RouteGadget");
+            Panel.ContentStep.HasSelectedCourses = true;
+            AssertFormats("MapFile Gpx Kml", ("IofXml", "all the courses are included", true), ("RouteGadget", "all the courses are included", true));
 
             // Checks the description of the file, and the formats that the user cannot select, each with its reason and whether it shows there.
-            void AssertFormats(string possible, params (string Format, string Reason, bool IsShown)[] others)
+            void AssertFormats(string possible, params (string Format, string Condition, bool IsShown)[] others)
             {
                 TextReference OfFormat(string format) => new TextReference("PrintAndExport_format_" + format);
                 Assert.That(Panel.DestinationTab.File.Description, Is.EqualTo(TextReference.Line(possible.Split(' ').Select(OfFormat))));
                 Assert.That(Panel.FindFormats().Where(option => option.IsAvailable).Select(option => option.Name), Is.EqualTo(possible.Split(' ').Select(OfFormat)));
-                Assert.That(Panel.FindFormats().Where(option => !option.IsAvailable).Select(option => (option.Name, option.Obstacle!.Key, option.HasShownObstacle)), Is.EqualTo(others.Select(other => (OfFormat(other.Format), "Recipe_" + other.Reason, other.IsShown))));
+                Assert.That(Panel.FindFormats().Where(option => !option.IsAvailable).Select(option => (option.Name, UserInterfaceTexts.InEnglish(option.Obstacle), option.HasShownObstacle)), Is.EqualTo(others.Select(other => (OfFormat(other.Format), "Available when " + other.Condition + ".", other.IsShown))));
             }
         }
 

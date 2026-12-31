@@ -247,19 +247,22 @@ namespace PurplePenViewModels.Tests
             }
         }
 
-        /// <summary>A recipe whose destination there is not here asks it, and that is no change. The saved recipe keeps its destination, also when the user answers.</summary>
+        /// <summary>
+        /// A recipe whose destination there is not here suggests the nearest one and asks it, and that is no change. The saved recipe keeps its destination, also
+        /// when the user answers.
+        /// </summary>
         [Test]
         public void MissingDestinationIsNoChange()
         {
             Recipe saved = Evening with { Name = "Queue", Destination = "queue:maps" };
             recipes.Save(saved);
             selection.Select(saved);
-            Assert.That(selection.Recipe.Destination, Is.EqualTo("printer"));
-            Assert.That(selection.Recipe.Asks(RecipeQuestion.Destination), Is.True);
+            Assert.That((selection.Recipe.Destination, selection.Recipe.Format), Is.EqualTo(("file", saved.Format)));
+            Assert.That(selection.Steps.GetState(selection.Recipe, RecipeQuestion.Destination), Is.EqualTo(RecipeQuestionState.Asked));
             Assert.That(selection.IsChanged, Is.False);
 
-            Choose(RecipeQuestion.Destination, "file");
-            Assert.That(selection.Recipe.Destination, Is.EqualTo("file"));
+            Choose(RecipeQuestion.Destination, "printer");
+            Assert.That(selection.Recipe.Destination, Is.EqualTo("printer"));
             Assert.That(selection.IsChanged, Is.False);
             Assert.That(recipes.Find(saved.Key).Destination, Is.EqualTo("queue:maps"));
         }

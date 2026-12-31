@@ -131,11 +131,11 @@ namespace PurplePen.ViewModels
         /// Finds the courses that the user has selected for a recipe, without those that the event does not have any more.
         /// </summary>
         /// <param name="recipe">The recipe.</param>
-        /// <returns>The courses, or null for all the courses.</returns>
+        /// <returns>The courses, or null for all the courses, which some formats always have.</returns>
         public CourseSelection? FindCourses(Recipe recipe)
         {
             CourseSelection? courses = coursesOfRecipes.GetValueOrDefault(recipe.Key);
-            if (courses == null)
+            if (courses == null || !RouteTemplate.All.Any(template => template.Content == recipe.Content && template.Format == recipe.Format && template.TakesSelectedCourses))
                 return null;
             return courses.IsAllCourses ? CourseSelection.AllOf(eventDB, courses.HasAllControls, courses.VariationChoicesPerCourse)
                                         : CourseSelection.Of(eventDB, courses.CourseIds.Where(eventDB.IsCoursePresent).ToArray(), courses.VariationChoicesPerCourse);

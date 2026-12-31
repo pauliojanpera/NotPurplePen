@@ -106,10 +106,10 @@ namespace PurplePenViewModels.Tests
 
             Panel.SelectedStep = Panel.RasterizingStep;
             Assert.That(MovedSteps, Is.EqualTo(new[] { RecipeStep.Format }));
-            Assert.That(ObstacleOf(Panel.RasterizingStep, PresentationRasterizer.NotPurplePen), Is.EqualTo(new TextReference("Recipe_notPurplePenRasterizesOnlyCmyk")));
+            Assert.That(ObstacleOf(Panel.RasterizingStep, PresentationRasterizer.NotPurplePen), Is.EqualTo("Available when the colorants are CMYK."));
             Assert.That(ObstacleOf(Panel.MapColorsStep, PresentationMapColors.IofColors), Is.Null, "the map colors are before the colorants");
-            Assert.That(Panel.Find(PrintFormat.Svg).Obstacle, Is.EqualTo(new TextReference("Recipe_svgHasNoSpotColors")));
-            Assert.That(Panel.Find(PrintFormat.SeparatedTiff).Obstacle, Is.EqualTo(new TextReference("Recipe_whenNotPurplePenRasterizes")));
+            Assert.That(UserInterfaceTexts.InEnglish(Panel.Find(PrintFormat.Svg).Obstacle), Is.EqualTo("Available when the colorants are RGB or CMYK."));
+            Assert.That(UserInterfaceTexts.InEnglish(Panel.Find(PrintFormat.SeparatedTiff).Obstacle), Is.EqualTo("Available when the colorants are CMYK and NotPurplePen rasterizes."));
 
             // A radio button that another one unchecks selects nothing.
             Panel.ColorantsStep.Options[0].IsSelected = false;
@@ -286,6 +286,49 @@ namespace PurplePenViewModels.Tests
             void AssertDecided()
             {
                 Assert.That((step.HasAllCourses, step.CoursesQuestion.IsAsked, step.CoursesQuestion.CanChangeFlag, step.IsDecided, IsChanged), Is.EqualTo((true, false, true, true, false)));
+            }
+        }
+
+        /// <summary>
+        /// The courses that the user selects and a format that always has the whole event exclude each other, and each tells why. The selected courses are an
+        /// answer, so they do not change a decided format, and an asked one becomes the nearest that can have them.
+        /// </summary>
+        /// <param name="format">The format.</param>
+        /// <param name="decision">Why the user cannot select courses.</param>
+        [TestCase(PrintFormat.IofXml, "The format is decided: IOF XML.")]
+        [TestCase(PrintFormat.RouteGadget, "The format is decided: RouteGadget.")]
+        public async Task SelectedCoursesAndTheWholeEventExcludeEachOther(PrintFormat format, string decision)
+        {
+            SelectRecipe(PrintContent.CourseData, format, new[] { RecipeQuestion.Courses, RecipeQuestion.FileNames });
+            RecipeContentStepViewModel step = Panel.ContentStep;
+            Panel.EditCommand.Execute(null);
+            AssertWholeEvent();
+            step.HasSelectedCourses = true;
+            AssertWholeEvent();
+
+            Panel.FormatTab.FormatQuestion.IsAsked = true;
+            Assert.That(step.CoursesQuestion.State, Is.EqualTo(RecipeQuestionState.Asked));
+            step.SelectedCoursesOption.Select();
+            Assert.That((Panel.Recipe.Format, MovedSteps.Single(), step.HasAllControlsChoice), Is.EqualTo((PrintFormat.MapFile, RecipeStep.Format, true)));
+            Assert.That(UserInterfaceTexts.InEnglish(Panel.Find(format).Obstacle), Is.EqualTo("Available when all the courses are included."));
+            step.HasAllCourses = true;
+            Panel.Find(format).Select();
+
+            // The recipe is again as it is saved. The selected courses are no change of it, but its format does not take them.
+            Panel.Find(PrintFormat.Kml).Select();
+            step.SelectedCoursesOption.Select();
+            Panel.RevertCommand.Execute(null);
+            AssertWholeEvent();
+
+            Panel.HideCommand.Execute(null);
+            await Window.RunRecipeCommand.ExecuteAsync(null);
+            Assert.That(ShownQuestions, Is.EqualTo(new[] { RecipeQuestion.FileNames }));
+
+            void AssertWholeEvent()
+            {
+                Assert.That((Panel.Recipe.Format, step.HasAllCourses, step.HasSelectedCourses, step.HasAllControlsChoice, Panel.CreateRequest().Courses.IsAllCourses), Is.EqualTo((format, true, false, false, true)));
+                Assert.That((step.CoursesQuestion.IsShown, step.CoursesQuestion.State, UserInterfaceTexts.InEnglish(step.SelectedCoursesOption.Obstacle)), Is.EqualTo((true, RecipeQuestionState.Follows, decision)));
+                Assert.That(step.Summary.Select(text => text.Key), Is.EqualTo(new[] { "PrintAndExport_content_CourseData", "Recipe_allCourses" }));
             }
         }
 
@@ -706,7 +749,7 @@ namespace PurplePenViewModels.Tests
                 texts.UnionWith(step.Summary.Append(step.Title).Append(step.StateName).Append(step.Note ?? step.Title));
             foreach (RecipeQuestionViewModel question in Panel.Steps.SelectMany(step => step.Questions).Where(question => question.IsConcerned))
                 texts.UnionWith(question.DescribeAnswer().Concat(new[] { question.FlagName, question.FlagTip, question.Title ?? question.FlagName, question.Note ?? question.FlagName }));
-            foreach (PrintAndExportOption option in Panel.Steps.OfType<RecipeOptionsStepViewModel>().SelectMany(step => step.Options).Concat(Panel.MapColorsStep.ShadeTables).Concat(Panel.ContentStep.Contents).Concat(Panel.FindDestinations()).Concat(Panel.FindFormats()))
+            foreach (PrintAndExportOption option in Panel.Steps.OfType<RecipeOptionsStepViewModel>().SelectMany(step => step.Options).Concat(Panel.MapColorsStep.ShadeTables).Concat(Panel.ContentStep.Contents).Append(Panel.ContentStep.SelectedCoursesOption).Concat(Panel.FindDestinations()).Concat(Panel.FindFormats()))
                 texts.UnionWith(new[] { option.Name, option.Description ?? option.Name, option.Obstacle ?? option.Name });
             texts.UnionWith(Panel.FormatTab.Groups.SelectMany(group => new[] { group.Title, group.Description }).OfType<TextReference>());
             texts.UnionWith(new[] { Panel.PageTab.TurnName, Panel.DestinationTab.Folder.PathPlaceholder ?? Panel.RecipeName, Panel.ColorantsStep.Remark ?? Panel.RecipeName });
@@ -726,7 +769,7 @@ namespace PurplePenViewModels.Tests
             string views = Path.Combine(OpenEvent.FindSources(), "AvPurplePen", "Views");
             HashSet<string> keysOfViews = Directory.GetFiles(Path.Combine(views, "PrintAndExport"), "*.axaml").Concat(Directory.GetFiles(views, "Recipe*.axaml"))
                 .SelectMany(view => Regex.Matches(File.ReadAllText(view), @"resx:Localize (\w+)")).Select(match => match.Groups[1].Value).ToHashSet();
-            KeyValuePair<string, string>[] texts = UserInterfaceTexts.Read(file).Where(text => keysOfViews.Contains(text.Key) || Regex.IsMatch(text.Key, "^(PrintAndExport|Recipe(Step|Question|MainQuestion|QuestionState)?)_")).ToArray();
+            KeyValuePair<string, string>[] texts = UserInterfaceTexts.Read(file).Where(text => keysOfViews.Contains(text.Key) || Regex.IsMatch(text.Key, "^(PrintAndExport|Recipe(Step|Question|MainQuestion|QuestionState|Condition|Decision|Value)?)_")).ToArray();
             Assert.That(texts, Has.Length.GreaterThan(250));
             Assert.That(texts.Where(text => Regex.IsMatch(text.Value, otherWords, RegexOptions.IgnoreCase)), Is.Empty);
         }
@@ -778,9 +821,9 @@ namespace PurplePenViewModels.Tests
 
         private IEnumerable<string> KeysOfTheUser => OpenEvent.Recipes.All.Where(recipe => recipe.Id == null).Select(recipe => recipe.Key);
 
-        private static TextReference? ObstacleOf(RecipeOptionsStepViewModel step, object value)
+        private static string? ObstacleOf(RecipeOptionsStepViewModel step, object value)
         {
-            return step.Options.Single(candidate => candidate.Name.Key == "Recipe_" + value).Obstacle;
+            return UserInterfaceTexts.InEnglish(step.Options.Single(candidate => candidate.Name.Key == "Recipe_" + value).Obstacle);
         }
 
         // Answers the dialog of the depth reduction methods, which the step opens.

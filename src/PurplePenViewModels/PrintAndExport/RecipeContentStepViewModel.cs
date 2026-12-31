@@ -25,8 +25,10 @@ namespace PurplePen.ViewModels
         {
             Contents = PrintAndExportOption.List(Enum.GetValues<PrintContent>().Select(content =>
                 Panel.CreateOption(RecipeQuestion.Content, content, RecipeNames.OfContent(content), () => RecipeNames.DescribeContent(content))));
+            SelectedCoursesOption = new PrintAndExportOption("RecipeCourses", RecipeNames.Of("selectedCourses"), () => HasSelectedCourses, () => HasSelectedCourses = true,
+                                                             describeObstacle: () => Panel.DescribeObstacle(RecipeQuestion.Courses, CourseRange.SelectedCourses));
             Questions = new[] {
-                ContentQuestion = new RecipeQuestionViewModel(panel, RecipeQuestion.Content, DescribeContent),
+                ContentQuestion = new RecipeQuestionViewModel(panel, RecipeQuestion.Content, () => RecipeNames.OfContent(Recipe.Content)),
                 CoursesQuestion = new RecipeQuestionViewModel(panel, RecipeQuestion.Courses, DescribeCourses),
                 PartsOfMapQuestion = new RecipeQuestionViewModel(panel, RecipeQuestion.PartsOfMap, DescribePartsOfMap),
                 DescriptionCopiesQuestion = new RecipeQuestionViewModel(panel, RecipeQuestion.DescriptionCopies, Enumerable.Empty<TextReference>),
@@ -43,16 +45,6 @@ namespace PurplePen.ViewModels
 
         /// <summary>The contents.</summary>
         public IReadOnlyList<PrintAndExportOption> Contents { get; }
-
-        /// <summary>Whether the route takes the whole event, so that the user selects no courses.</summary>
-        public bool TakesWholeEvent => !Template.CourseChoices.HasFlag(CourseChoices.Selection);
-
-        private IEnumerable<TextReference> DescribeContent()
-        {
-            yield return RecipeNames.OfContent(Recipe.Content);
-            if (TakesWholeEvent)
-                yield return new TextReference("PrintAndExport_wholeEvent");
-        }
 
         private RouteTemplate Template => Panel.Route.Template;
 
@@ -85,15 +77,18 @@ namespace PurplePen.ViewModels
         /// <summary>The choice of all the courses, with their number.</summary>
         public TextReference AllCoursesChoice => RecipeNames.Of("allCourses", EventDB?.AllCourseIds.Count ?? 0);
 
-        /// <summary>Whether the user selects the courses. Setting true starts with the courses that went out before.</summary>
+        /// <summary>Whether the user selects the courses. Setting true starts with the courses that went out before, when the recipe can have selected ones.</summary>
         public bool HasSelectedCourses
         {
             get => Panel.HasSelectedCourses;
             set {
-                if (value && !HasSelectedCourses)
+                if (value && !HasSelectedCourses && SelectedCoursesOption.IsAvailable)
                     Panel.SelectCourses(Courses);
             }
         }
+
+        /// <summary>The choice of the courses that the user selects.</summary>
+        public PrintAndExportOption SelectedCoursesOption { get; }
 
         /// <summary>
         /// Selects the courses, after the user has changed the selection or the variations.
@@ -106,6 +101,9 @@ namespace PurplePen.ViewModels
                 Panel.SelectCourses(CourseSelection.Of(EventDB, courseIds, variationChoicesPerCourse));
         }
 
+        /// <summary>Whether the user selects all the controls apart from the courses. A route that takes the whole event always has them.</summary>
+        public bool HasAllControlsChoice => Template.TakesSelectedCourses;
+
         /// <summary>Whether all the controls go out too, as a course of their own.</summary>
         public bool HasAllControls
         {
@@ -116,7 +114,7 @@ namespace PurplePen.ViewModels
         private IEnumerable<TextReference> DescribeCourses()
         {
             yield return HasAllCourses ? AllCoursesChoice : RecipeNames.OfCourseCount(Courses.CourseCount);
-            if (HasAllControls)
+            if (HasAllControlsChoice && HasAllControls)
                 yield return new TextReference("MiscText_AllControls");
         }
 
@@ -268,8 +266,8 @@ namespace PurplePen.ViewModels
         internal override void ShowQuestions()
         {
             base.ShowQuestions();
-            foreach (PrintAndExportOption content in Contents)
-                content.Refresh();
+            foreach (PrintAndExportOption option in Contents.Append(SelectedCoursesOption))
+                option.Refresh();
             OnPropertyChanged(string.Empty);
         }
     }

@@ -36,7 +36,21 @@ namespace PurplePen.ViewModels
         /// <param name="questions">The questions, of which there is at least one.</param>
         public static TextReference OfQuestions(IEnumerable<RecipeQuestion> questions)
         {
-            return questions.Select(OfQuestion).Aggregate((list, question) => Of("list", list, question));
+            return List(questions.Select(OfQuestion));
+        }
+
+        // Makes a list of texts, of which there is at least one.
+        private static TextReference List(IEnumerable<TextReference> texts)
+        {
+            return texts.Aggregate((list, text) => Of("list", list, text));
+        }
+
+        // Makes a list of texts, of which there is at least one, with a word before the last one.
+        // word: the name of the word in the key of its text.
+        private static TextReference List(IEnumerable<TextReference> texts, string word)
+        {
+            TextReference[] all = texts.ToArray();
+            return (all.Length > 1) ? Of(word, List(all[..^1]), all[^1]) : all[0];
         }
 
         /// <summary>
@@ -200,27 +214,24 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Tells why the answer to a question cannot have a value: when the value is available, or which other choice prevents it. Gives null for a
-        /// value that the recipe can have.
+        /// Tells why a recipe cannot have a value as the answer to a question. One sentence tells with which answers to the questions before it the value
+        /// is available, and one tells each decided answer after it that prevents it. Gives null for a value that the recipe can have.
         /// </summary>
-        /// <param name="question">The question.</param>
         /// <param name="value">The value.</param>
-        /// <param name="route">The route of the recipe.</param>
-        public static TextReference? OfObstacle(RecipeQuestion question, RecipeQuestionValue value, PrintRoute route)
+        /// <param name="recipe">The recipe.</param>
+        public static TextReference? OfObstacle(RecipeQuestionValue value, Recipe recipe)
         {
-            return (value.PreventingQuestion, question) switch {
-                (null, _) => null,
-                (RecipeQuestion.Content, _) => Of("courseDataIsNotPrinted"),
-                (RecipeQuestion.Destination, _) => Of("destinationIsDecided", OfDestination(route.Destination)),
-                (RecipeQuestion.MapColors, _) or (_, RecipeQuestion.MapColors) => Of("iofColorsHaveNoSpotColors"),
-                (RecipeQuestion.Medium, RecipeQuestion.Colorants) or (RecipeQuestion.Colorants, RecipeQuestion.Medium) => Of("displayHasOnlyRgb"),
-                (RecipeQuestion.Medium, RecipeQuestion.Rasterizing) or (RecipeQuestion.Rasterizing, RecipeQuestion.Medium) => Of("notPurplePenRasterizesOnlyForPaper"),
-                (RecipeQuestion.Colorants, RecipeQuestion.Rasterizing) or (RecipeQuestion.Rasterizing, RecipeQuestion.Colorants) => Of("notPurplePenRasterizesOnlyCmyk"),
-                (RecipeQuestion.Rasterizing, _) => Of((value.Value is PrintFormat.SeparatedTiff) ? "whenNotPurplePenRasterizes" : "whenTheDeviceRasterizes"),
-                (RecipeQuestion.Colorants, _) => Of("svgHasNoSpotColors"),
-                (RecipeQuestion.Format, RecipeQuestion.Colorants) when route.Format == PrintFormat.Svg => Of("svgHasNoSpotColors"),
-                _ => Of("formatIsDecided", OfFormat(route.Format)),
-            };
+            RecipeCondition[] before = value.Conditions.Where(condition => !condition.IsOfLaterQuestion).ToArray();
+            IEnumerable<TextReference> sentences = value.Conditions.Where(condition => condition.IsOfLaterQuestion).Select(condition => new TextReference("RecipeDecision_" + condition.Question, InSentence(recipe.GetValue(condition.Question))));
+            if (before.Length > 0)
+                sentences = sentences.Prepend(Of("availableWhen", List(before.Select(condition => new TextReference("RecipeCondition_" + condition.Question, List(condition.Values.Select(InSentence), "or"))), "and")));
+            return sentences.Aggregate((TextReference?)null, (text, sentence) => (text != null) ? Of("sentences", text, sentence) : sentence);
+        }
+
+        // Names a value of a question (Recipe.GetValue) as a sentence has it.
+        private static TextReference InSentence(object value)
+        {
+            return (value is PrintFormat format and not PrintFormat.Raster) ? OfFormat(format) : new TextReference("RecipeValue_" + value);
         }
 
         /// <summary>

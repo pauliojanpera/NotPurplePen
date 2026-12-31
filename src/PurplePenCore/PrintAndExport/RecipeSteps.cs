@@ -5,18 +5,15 @@ using System.Linq;
 namespace PurplePen
 {
     // The questions of a recipe in their steps, and how their answers limit each other. The rules are those of the presentations
-    // (MapPresentation.IsPossible) and of the routes (RouteTemplate.CanDraw), and this class tries the combinations of the values with them.
-    // The answer to a main question limits the main questions of the steps after it. A question that is asked is limited also by the decided
-    // ones after it, as an answer changes no decided value.
+    // (MapPresentation.IsPossible) and of the routes (RouteTemplate.CanDraw and CourseChoices), and this class tries the combinations of the
+    // values with them. An answer limits those to the questions after it. A question that is asked is limited also by the decided ones after it,
+    // as an answer changes no decided value.
     public sealed class RecipeSteps
     {
-        // The questions in the order in which one is found that prevents a value. The first ones prevent the most values.
-        private static readonly RecipeQuestion[] preventingQuestions = {
-            RecipeQuestion.Content, RecipeQuestion.Destination, RecipeQuestion.Rasterizing, RecipeQuestion.Medium, RecipeQuestion.MapColors, RecipeQuestion.Colorants, RecipeQuestion.Format,
+        // The questions whose answers limit each other, in their order (Recipe.GetValue).
+        private static readonly RecipeQuestion[] limitingQuestions = {
+            RecipeQuestion.Content, RecipeQuestion.Courses, RecipeQuestion.Medium, RecipeQuestion.MapColors, RecipeQuestion.Colorants, RecipeQuestion.Rasterizing, RecipeQuestion.Destination, RecipeQuestion.Format,
         };
-
-        // The same questions in their order: those whose answers limit each other (Recipe.GetValue).
-        private static readonly RecipeQuestion[] limitingQuestions = preventingQuestions.Order().ToArray();
 
         // The questions that begin another group in their step.
         private static readonly RecipeQuestion[] beginningsOfGroups = { RecipeQuestion.TargetDevice };
@@ -39,7 +36,10 @@ namespace PurplePen
                             where look.IsPossible
                             from route in runner.FindRoutes(content)
                             where route.Template.CanDraw(look)
-                            select new Combination(new Recipe { Content = content, Look = look, Destination = route.Destination.Id, Format = route.Format }, route)).ToArray();
+                            from courses in Enum.GetValues<CourseRange>()
+                            where courses == CourseRange.AllCourses || route.Template.TakesSelectedCourses
+                            let recipe = new Recipe { Content = content, Look = look, Destination = route.Destination.Id, Format = route.Format }.WithValue(RecipeQuestion.Courses, courses)
+                            select new Combination(limitingQuestions.ToDictionary(question => question, recipe.GetValue), route)).ToArray();
         }
 
         // The steps in their order.
@@ -95,11 +95,10 @@ namespace PurplePen
         {
             switch (question) {
                 case RecipeQuestion.Content:
+                case RecipeQuestion.Courses:
                 case RecipeQuestion.Destination:
                 case RecipeQuestion.Format:
                     return true;
-                case RecipeQuestion.Courses:
-                    return FindRoute(recipe).Template.CourseChoices.HasFlag(CourseChoices.Selection);
                 case RecipeQuestion.DescriptionCopies:
                 case RecipeQuestion.DescriptionAppearance:
                     return recipe.Content == PrintContent.Descriptions;
@@ -160,7 +159,7 @@ namespace PurplePen
             if (!recipe.Asks(question))
                 return RecipeQuestionState.Decided;
 
-            // Nothing limits the answers to the refining questions, but the pages of some maps cannot be divided.
+            // Nothing limits the answers to the other questions, but the pages of some maps cannot be divided.
             bool hasSeveralAnswers = (question == RecipeQuestion.LargePrintArea) ? runner.CanDividePrintAreas : (recipe.GetValue(question) == null || HasSeveralValues(recipe, question));
             return hasSeveralAnswers ? RecipeQuestionState.Asked : RecipeQuestionState.Follows;
         }
@@ -181,16 +180,19 @@ namespace PurplePen
             return FindValues(recipe, question).Count(value => value.IsPossible) > 1;
         }
 
-        // The values that the answer to a question can have in a recipe, in the order in which the user sees them, each with the question that
-        // prevents it. The formats are those of the content at the destination.
+        // The values that the answer to a question can have, in the order in which the user sees them, each with its conditions: the other answers
+        // of the nearest combination that has it. The formats are those of the content at the destination.
         // recipe: the recipe, whose route there is here.
         // question: a question whose answer limits others (Recipe.GetValue).
         public IReadOnlyList<RecipeQuestionValue> FindValues(Recipe recipe, RecipeQuestion question)
         {
-            Combination[] all = (question == RecipeQuestion.Format) ? Select(Select(combinations, RecipeQuestion.Content, recipe), RecipeQuestion.Destination, recipe) : combinations;
-            RecipeQuestion[] limiting = preventingQuestions.Intersect(FindLimitingQuestions(recipe, question)).ToArray();
-            return all.Select(combination => combination.Recipe).DistinctBy(candidate => candidate.GetValue(question))
-                .Select(candidate => new RecipeQuestionValue(candidate.GetValue(question), FindPreventingQuestion(Select(all, question, candidate), limiting, recipe))).ToArray();
+            IEnumerable<Combination> all = (question == RecipeQuestion.Format) ? Keep(combinations, recipe, RecipeQuestion.Content, RecipeQuestion.Destination) : combinations;
+            RecipeQuestion[] limiting = FindLimitingQuestions(recipe, question).ToArray();
+            return all.GroupBy(combination => combination.Answers[question]).Select(withValue => {
+                (RecipeQuestion[] changed, Combination[] nearest) = FindNearest(withValue, recipe, limiting);
+                return new RecipeQuestionValue(withValue.Key, changed.Select(other =>
+                    new RecipeCondition(other, nearest.Select(combination => combination.Answers[other]).Distinct().ToArray(), IsOfLaterQuestion: other > question)).ToArray());
+            }).ToArray();
         }
 
         // The formats in which the content of a recipe can go to a destination, as the answers that limit the destination leave them.
@@ -199,41 +201,35 @@ namespace PurplePen
         public IReadOnlyList<PrintFormat> FindFormats(Recipe recipe, PrintDestination destination)
         {
             Recipe atDestination = recipe.WithValue(RecipeQuestion.Destination, destination.Id);
-            return FindLimitingQuestions(recipe, RecipeQuestion.Destination).Append(RecipeQuestion.Destination).Aggregate(combinations, (left, question) => Select(left, question, atDestination))
+            return Keep(combinations, atDestination, FindLimitingQuestions(recipe, RecipeQuestion.Destination).Append(RecipeQuestion.Destination).ToArray())
                 .Select(combination => combination.Route.Format).Distinct().ToArray();
         }
 
-        // Find the question that prevents a value: the first one after which no combination is left. Returns null when the recipe can have the value.
-        // withValue: the combinations that have the value.
-        // limiting: the questions that limit that of the value.
-        // recipe: the recipe, which has their answers.
-        private static RecipeQuestion? FindPreventingQuestion(Combination[] withValue, IEnumerable<RecipeQuestion> limiting, Recipe recipe)
-        {
-            foreach (RecipeQuestion question in limiting) {
-                withValue = Select(withValue, question, recipe);
-                if (withValue.Length == 0)
-                    return question;
-            }
-            return null;
-        }
-
-        // The recipe after a choice of the user. A value that does not go with the choice becomes the first possible one of its question. The
-        // questions that limit the one of the choice keep their values.
+        // The recipe after a choice of the user. As few of the other answers as possible change with the choice, and those that limit it stay as
+        // they are. A choice that they do not allow is not made.
         // recipe: the recipe before the choice, whose route there is here.
         // question: the question to which the choice is an answer.
         // chosen: the recipe with the choice.
         public RecipeChange Choose(Recipe recipe, RecipeQuestion question, Recipe chosen)
         {
-            return Settle(chosen, FindLimitingQuestions(recipe, question).Append(question).Union(limitingQuestions));
+            Combination[] withChoice = Keep(combinations, chosen, FindLimitingQuestions(recipe, question).Append(question).ToArray());
+            return (withChoice.Length > 0) ? MoveToNearest(chosen, withChoice) : new RecipeChange(recipe, Array.Empty<RecipeQuestion>());
         }
 
-        // The recipe as it can run here. A destination or a format that there is not here becomes the first possible one, and the application
-        // asks it at the run. So does a target device that there is not here, which becomes the default device.
+        // The recipe as it can run here. Each answer in turn stays when it goes with those before it. A destination or a format that there is not
+        // here becomes the nearest possible one, and the application asks it and the questions after it at the run. A target device that there is
+        // not here becomes the default device, which the application asks too.
         // recipe: the recipe.
         public Recipe Adapt(Recipe recipe)
         {
-            RecipeChange change = Settle(recipe, limitingQuestions);
-            Recipe adapted = change.MovedQuestions.Aggregate(change.Recipe, (moved, question) => Ask(moved, question, true));
+            Combination[] left = combinations;
+            foreach (RecipeQuestion question in limitingQuestions) {
+                Combination[] withAnswer = Keep(left, recipe, question);
+                left = (withAnswer.Length > 0) ? withAnswer : left;
+            }
+
+            RecipeChange change = MoveToNearest(recipe, left);
+            Recipe adapted = limitingQuestions.SkipWhile(question => !change.MovedQuestions.Contains(question)).Aggregate(change.Recipe, (moved, question) => Ask(moved, question, true));
             RouteSettings settings = adapted.RouteSettings;
             if (DeviceProfiles.Find(settings.TargetDevice) != null)
                 return adapted;
@@ -243,42 +239,59 @@ namespace PurplePen
             return Concerns(adapted, RecipeQuestion.TargetDevice) ? adapted.Ask(RecipeQuestion.TargetDevice, true) : adapted;
         }
 
-        // Make the values of a recipe go together. Each question in turn keeps its value when it goes with those of the questions before it, and
-        // has otherwise the first possible one.
-        // recipe: the recipe.
-        // questions: all the questions that limit each other, first those that keep their values.
-        private RecipeChange Settle(Recipe recipe, IEnumerable<RecipeQuestion> questions)
-        {
-            Combination[] left = combinations;
-            foreach (RecipeQuestion question in questions) {
-                Combination[] withValue = Select(left, question, recipe);
-                left = (withValue.Length > 0) ? withValue : Select(left, question, left[0].Recipe);
-            }
-
-            Recipe values = left[0].Recipe;
-            return new RecipeChange(limitingQuestions.Aggregate(recipe, (settled, question) => settled.WithValue(question, values.GetValue(question))),
-                                    limitingQuestions.Where(question => !Equals(values.GetValue(question), recipe.GetValue(question))).ToArray());
-        }
-
         // The questions whose answers limit that to a question. The choices that have nothing to do with the content and the destination limit only
-        // each other.
+        // each other. The courses that the user selects are always an answer at the run, whether or not the recipe has decided to take all of them.
         // recipe: the recipe.
         // question: the question.
         private IEnumerable<RecipeQuestion> FindLimitingQuestions(Recipe recipe, RecipeQuestion question)
         {
-            bool isConcerned = Concerns(recipe, question);
-            return limitingQuestions.Where(other => other != question && ((recipe.Asks(question) && !recipe.Asks(other)) || (other < question && Concerns(recipe, other) == isConcerned)));
+            bool isConcerned = Concerns(recipe, question), isAnswered = recipe.Asks(question) || question == RecipeQuestion.Courses;
+            return limitingQuestions.Where(other => other != question && ((isAnswered && !recipe.Asks(other)) || (other < question && Concerns(recipe, other) == isConcerned)));
         }
 
-        // Select the combinations in which a question has the same value as in a recipe.
-        private static Combination[] Select(Combination[] combinations, RecipeQuestion question, Recipe recipe)
+        // The combinations that have the same answers to some questions as a recipe. A question whose answer limits nothing leaves them all.
+        private static Combination[] Keep(Combination[] combinations, Recipe recipe, params RecipeQuestion[] questions)
         {
-            object value = recipe.GetValue(question);
-            return combinations.Where(combination => Equals(combination.Recipe.GetValue(question), value)).ToArray();
+            return questions.Intersect(limitingQuestions).Aggregate(combinations, (left, question) => {
+                object value = recipe.GetValue(question);
+                return left.Where(combination => combination.Answers[question].Equals(value)).ToArray();
+            });
         }
 
-        // A look on a route, as the recipe that has their values.
-        private sealed record Combination(Recipe Recipe, PrintRoute Route);
+        // The recipe with the answers of the nearest combination.
+        // recipe: the recipe.
+        // candidates: the combinations among which it is, of which there is at least one.
+        private static RecipeChange MoveToNearest(Recipe recipe, IEnumerable<Combination> candidates)
+        {
+            (RecipeQuestion[] changed, Combination[] nearest) = FindNearest(candidates, recipe, limitingQuestions);
+            return new RecipeChange(changed.Aggregate(recipe, (moved, question) => moved.WithValue(question, nearest[0].Answers[question])), changed);
+        }
+
+        // Find the combinations that are the nearest to a recipe: those in which the fewest questions have another answer (Weigh).
+        // candidates: the combinations among which they are, of which there is at least one.
+        // recipe: the recipe.
+        // questions: the questions whose answers count.
+        // returns: the questions that have another answer, and the combinations in which these questions have one, in their order.
+        private static (RecipeQuestion[] Changed, Combination[] Nearest) FindNearest(IEnumerable<Combination> candidates, Recipe recipe, IEnumerable<RecipeQuestion> questions)
+        {
+            (RecipeQuestion Question, object Value)[] answers = questions.Select(question => (question, recipe.GetValue(question))).ToArray();
+            (RecipeQuestion[] Changed, Combination Combination)[] all = candidates.Select(candidate =>
+                (answers.Where(answer => !candidate.Answers[answer.Question].Equals(answer.Value)).Select(answer => answer.Question).ToArray(), candidate)).ToArray();
+            RecipeQuestion[] fewest = all.Select(one => one.Changed).MinBy(Weigh);
+            return (fewest, all.Where(one => one.Changed.SequenceEqual(fewest)).Select(one => one.Combination).ToArray());
+        }
+
+        // How much the changes of the answers to some questions weigh: first whether the content is among them, then how many they are, then how many
+        // of them are to main questions, and at last how early the questions are, as an answer limits those after it.
+        // changed: the questions, in their order.
+        private static (bool, int, int, int) Weigh(RecipeQuestion[] changed)
+        {
+            return (changed.Contains(RecipeQuestion.Content), changed.Length, changed.Count(question => question == GroupOf(question).First()),
+                    changed.Sum(question => 1 << limitingQuestions.Length - Array.IndexOf(limitingQuestions, question)));
+        }
+
+        // A look on a route with all the courses or with selected ones: answers that go together, by their questions.
+        private sealed record Combination(IReadOnlyDictionary<RecipeQuestion, object> Answers, PrintRoute Route);
     }
 
     // What comes of a choice of the user in a recipe.
@@ -292,7 +305,7 @@ namespace PurplePen
 
         public Recipe Recipe { get; }
 
-        // The questions whose values did not go with the choice, and which now have other ones.
+        // The questions whose answers did not go with the choice, and which now have other ones.
         public IReadOnlyList<RecipeQuestion> MovedQuestions { get; }
     }
 }

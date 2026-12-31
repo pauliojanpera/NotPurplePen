@@ -283,7 +283,8 @@ namespace PurplePen.ViewModels
             selection.SelectForOneRun(getEventChoices()?.Begin(recipe) ?? recipe, PrintAndExportMemory.ReadFrom(UserSettings.Current));
 
             // The panel opens with the first question whose value does not go with the look, and tells why.
-            RecipeQuestion[] moved = RecipeSteps.AllQuestions.Where(question => !Equals(Recipe.GetValue(question), recipe.GetValue(question))).ToArray();
+            Recipe adapted = Recipe.WithoutEvent();
+            RecipeQuestion[] moved = RecipeSteps.AllQuestions.Where(question => !Equals(adapted.GetValue(question), recipe.GetValue(question))).ToArray();
             Open(isAsking: true, showsAllSteps: false, Steps.FirstOrDefault(step => step.Questions.Any(question => moved.Contains(question.Question))), moved);
         }
 

@@ -22,7 +22,7 @@ namespace PurplePenViewModels.Tests
         private static readonly RecipeStep[] stepsOfLook = { RecipeStep.Medium, RecipeStep.MapColors, RecipeStep.Colorants, RecipeStep.Rasterizing, RecipeStep.DepthReduction };
 
         // The questions whose answers limit each other.
-        private static readonly RecipeQuestion[] limitingQuestions = { RecipeQuestion.Content, RecipeQuestion.Medium, RecipeQuestion.MapColors, RecipeQuestion.Colorants, RecipeQuestion.Rasterizing, RecipeQuestion.Destination, RecipeQuestion.Format };
+        private static readonly RecipeQuestion[] limitingQuestions = { RecipeQuestion.Content, RecipeQuestion.Courses, RecipeQuestion.Medium, RecipeQuestion.MapColors, RecipeQuestion.Colorants, RecipeQuestion.Rasterizing, RecipeQuestion.Destination, RecipeQuestion.Format };
 
         private OpenEvent openEvent = null!;
         private PrintAndExportRunner runner = null!;
@@ -52,8 +52,8 @@ namespace PurplePenViewModels.Tests
         // ===== The questions and their flags =====
 
         /// <summary>
-        /// The steps have their questions in the order in which the user sees them, in one group or in several. The answers to seven questions limit
-        /// others, and each is a main question in each recipe.
+        /// The steps have their questions in the order in which the user sees them, in one group or in several. The answers to eight questions limit
+        /// others. The courses refine the content, and each of the others is a main question in each recipe.
         /// </summary>
         [Test]
         public void EachQuestionBelongsToAStep()
@@ -61,7 +61,7 @@ namespace PurplePenViewModels.Tests
             Assert.That(RecipeSteps.All.SelectMany(RecipeSteps.QuestionsOf), Is.EqualTo(RecipeSteps.AllQuestions));
             Assert.That(RecipeSteps.All.Select(step => RecipeSteps.QuestionsOf(step).Count()), Is.EqualTo(new[] { 7, 1, 2, 1, 1, 1, 3, 3, 12, 4 }));
             Assert.That(RecipeSteps.AllQuestions.Where(question => decided.GetValue(question) != null), Is.EqualTo(limitingQuestions));
-            Assert.That(limitingQuestions.Select(question => RecipeSteps.GroupOf(question).First()), Is.EqualTo(limitingQuestions));
+            Assert.That(limitingQuestions.Where(question => RecipeSteps.GroupOf(question).First() != question), Is.EqualTo(new[] { RecipeQuestion.Courses }));
             Assert.That(RecipeSteps.AllQuestions.GroupBy(question => RecipeSteps.GroupOf(question).First()).Select(group => group.ToArray()), Is.EqualTo(RecipeSteps.AllQuestions.Select(question => RecipeSteps.GroupOf(question).ToArray()).DistinctBy(group => group[0])));
         }
 
@@ -79,10 +79,10 @@ namespace PurplePenViewModels.Tests
         [TestCase(PrintContent.CourseMaps, PrintFormat.Jpeg, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, WidePage, Destination Folder | TargetDevice, Format ImageResolution ImageQuality WorldFile, FileNames")]
         [TestCase(PrintContent.CourseMaps, PrintFormat.SeparatedTiff, "Content Courses PartsOfMap, Medium, MapColors Shades, Colorants, Rasterizing, DepthReduction, WidePage, Destination Folder | TargetDevice, Format WorldFile, FileNames")]
         [TestCase(PrintContent.CourseData, PrintFormat.MapFile, "Content Courses, Destination Folder, Format MapFileVersion, FileNames")]
-        [TestCase(PrintContent.CourseData, PrintFormat.IofXml, "Content, Destination Folder, Format XmlVersion, FileNames")]
+        [TestCase(PrintContent.CourseData, PrintFormat.IofXml, "Content Courses, Destination Folder, Format XmlVersion, FileNames")]
         [TestCase(PrintContent.CourseData, PrintFormat.Gpx, "Content Courses, Destination Folder, Format WaypointPrefix, FileNames")]
         [TestCase(PrintContent.CourseData, PrintFormat.Kml, "Content Courses, Destination Folder, Format, FileDivision FileNames")]
-        [TestCase(PrintContent.CourseData, PrintFormat.RouteGadget, "Content, Destination Folder, Format XmlVersion, FileNames")]
+        [TestCase(PrintContent.CourseData, PrintFormat.RouteGadget, "Content Courses, Destination Folder, Format XmlVersion, FileNames")]
         [TestCase(PrintContent.Descriptions, PrintFormat.Raster, "Content Courses DescriptionCopies DescriptionAppearance, Paper, Destination, Format")]
         [TestCase(PrintContent.Descriptions, PrintFormat.Pdf, "Content Courses DescriptionCopies DescriptionAppearance, Paper, Destination Folder, Format, FileNames")]
         [TestCase(PrintContent.PunchCards, PrintFormat.Raster, "Content Courses PunchCardCopies PunchCardAppearance, Paper, Destination, Format")]
@@ -141,8 +141,8 @@ namespace PurplePenViewModels.Tests
         // ===== The limits =====
 
         /// <summary>
-        /// The questions refuse exactly the combinations of a look, a content, a destination and a format that the presentation or the route refuses.
-        /// Each of the others makes a request in which the check finds no obstacle.
+        /// The questions refuse exactly the combinations of a look, a content, a destination, a format and the courses that the presentation or the route
+        /// refuses. Each of the others makes a request in which the check finds no obstacle.
         /// </summary>
         [Test]
         public void QuestionsRefuseWhatThePresentationAndTheRouteRefuse()
@@ -150,112 +150,147 @@ namespace PurplePenViewModels.Tests
             CourseSelection courses = CourseSelection.AllOf(openEvent.Controller.GetEventDB(), hasAllControls: false);
             foreach (MapPresentation look in EnumerateLooks()) {
                 foreach (PrintRoute route in Enum.GetValues<PrintContent>().SelectMany(runner.FindRoutes)) {
-                    Recipe recipe = CreateRecipe(look, route);
-                    bool isRefused = limitingQuestions.Any(question => !steps.FindValues(recipe, question).Single(value => Equals(value.Value, recipe.GetValue(question))).IsPossible);
-                    Assert.That(isRefused, Is.EqualTo(!look.IsPossible || !route.Template.CanDraw(look)), Describe(recipe));
-                    if (!isRefused)
-                        Assert.That(runner.Check(recipe.CreateRequest(courses)).Where(finding => finding.IsObstacle).Select(finding => finding.Message), Is.Empty, Describe(recipe));
+                    foreach (CourseRange range in Enum.GetValues<CourseRange>()) {
+                        Recipe recipe = CreateRecipe(look, route, range);
+                        bool isRefused = limitingQuestions.Any(question => !steps.FindValues(recipe, question).Single(value => Equals(value.Value, recipe.GetValue(question))).IsPossible);
+                        Assert.That(isRefused, Is.EqualTo(!IsPossible(look, route, range)), Describe(recipe));
+                        if (!isRefused)
+                            Assert.That(runner.Check(recipe.CreateRequest(courses)).Where(finding => finding.IsObstacle).Select(finding => finding.Message), Is.Empty, Describe(recipe));
+                    }
                 }
             }
         }
 
         /// <summary>
-        /// With each combination of the choices, and whichever questions the recipe asks, each question has a value that is possible. Each of the
-        /// others tells why it is not, and the reason is true. A choice of a possible value gives a combination that is possible too.
+        /// Each choice in each combination of the answers, whichever questions the recipe asks, gives a combination that is possible too. The answers that limit
+        /// the question stay as they are, and no fewer of the others can change: the content changes when there is no other way, an answer that refines
+        /// another one changes before a main one, and then the last answers change before the first ones. A choice that the limiting answers do not allow
+        /// changes nothing.
         /// </summary>
         [Test]
-        public void EachQuestionHasAPossibleValueAndEachOtherTellsWhy()
+        public void ChoiceChangesTheFewestOtherAnswers()
         {
-            Recipe[] combinations = (from look in EnumerateLooks()
-                                     from route in Enum.GetValues<PrintContent>().SelectMany(runner.FindRoutes)
-                                     where look.IsPossible && route.Template.CanDraw(look)
-                                     select CreateRecipe(look, route)).ToArray();
-            HashSet<object> CombinationsOf(IEnumerable<Recipe> recipes) => recipes.Select(recipe => (object)string.Join(" ", limitingQuestions.Select(recipe.GetValue))).ToHashSet();
-            HashSet<object> possible = CombinationsOf(combinations);
-            HashSet<TextReference> reasons = new HashSet<TextReference>();
-
+            Recipe[] combinations = EnumerateCombinations();
+            Assert.That(combinations, Has.Length.EqualTo(230));
+            object[][] possible = combinations.Select(AnswersOf).ToArray();
             foreach (Recipe combination in combinations) {
-                for (int asked = 0; asked < 1 << limitingQuestions.Length; ++asked) {
-                    Recipe recipe = combination with { AskedQuestions = limitingQuestions.Where((question, index) => (asked & 1 << index) != 0).ToArray() };
-                    foreach (RecipeQuestion question in limitingQuestions) {
-                        IReadOnlyList<RecipeQuestionValue> values = steps.FindValues(recipe, question);
-                        if (!values.Any(value => value.IsPossible))
-                            Assert.Fail(question + " has no possible value: " + Describe(recipe));
-                        foreach (RecipeQuestionValue value in values) {
-                            TextReference? reason = RecipeNames.OfObstacle(question, value, steps.FindRoute(recipe));
-                            if (value.IsPossible != (reason == null) || (reason != null && !IsTrue(reason, recipe, question, value.Value)))
-                                Assert.Fail(question + " " + value.Value + " tells " + reason + ": " + Describe(recipe));
-                            if (reason != null)
-                                reasons.Add(reason);
-                            else if (steps.Choose(recipe, question, recipe.WithValue(question, value.Value)).Recipe is Recipe chosen && (!Equals(chosen.GetValue(question), value.Value) || !possible.IsSupersetOf(CombinationsOf(new[] { chosen }))))
-                                Assert.Fail(question + " " + value.Value + " gives " + Describe(chosen) + ": " + Describe(recipe));
+                foreach (RecipeQuestion question in limitingQuestions) {
+                    foreach (object value in possible.Select(answers => answers[Array.IndexOf(limitingQuestions, question)]).Distinct()) {
+                        // The combinations that have the value differ from the present answers in these questions.
+                        object[] chosen = AnswersOf(combination.WithValue(question, value));
+                        RecipeQuestion[][] ways = possible.Select(answers => FindChanges(chosen, answers)).Where(changes => !changes.Contains(question)).DistinctBy(changes => string.Join(" ", changes))
+                            .OrderBy(CountChanges).ThenByDescending(changes => string.Concat(changes.Select(change => (char)change)), StringComparer.Ordinal).ToArray();
+                        foreach (Recipe recipe in EnumerateFlags(combination, question)) {
+                            RecipeQuestion[] limiting = FindLimiting(recipe, question);
+                            RecipeQuestion[]? fewest = Array.Find(ways, changes => !changes.Intersect(limiting).Any());
+                            RecipeChange change = steps.Choose(recipe, question, recipe.WithValue(question, value));
+                            object[] result = AnswersOf(change.Recipe);
+                            bool isRight = (fewest == null) ? ReferenceEquals(change.Recipe, recipe) && change.MovedQuestions.Count == 0
+                                : result[Array.IndexOf(limitingQuestions, question)].Equals(value) && possible.Any(result.SequenceEqual) && !change.MovedQuestions.Intersect(limiting).Any()
+                                  && change.MovedQuestions.SequenceEqual(fewest) && change.MovedQuestions.SequenceEqual(FindChanges(chosen, result));
+                            if (!isRight)
+                                Assert.Fail(question + " " + value + " gives " + Describe(change.Recipe) + ": " + Describe(recipe));
                         }
                     }
                 }
             }
-            Assert.That(combinations, Has.Length.EqualTo(124));
-            Assert.That(reasons.Select(reason => reason.Key).Distinct(), Has.Exactly(10).Items);
-            UserInterfaceTexts.AssertExist(reasons);
         }
 
-        // Is the reason true with which a value of a question of a recipe is not possible?
-        private static bool IsTrue(TextReference reason, Recipe recipe, RecipeQuestion question, object value)
+        // The questions to which two combinations of the answers have different answers.
+        private static RecipeQuestion[] FindChanges(object[] answers, object[] others)
         {
-            MapPresentation look = recipe.Look, withValue = recipe.WithValue(question, value).Look;
-            PrintFormat format = (question == RecipeQuestion.Format) ? (PrintFormat)value : recipe.Format;
-            bool hasSpotColors = withValue.Colorants == PresentationColorants.SpotColors;
-            switch (reason.Key) {
-                case "Recipe_courseDataIsNotPrinted": return recipe.Content == PrintContent.CourseData && Equals(value, "printer");
-                case "Recipe_destinationIsDecided": return !recipe.Asks(RecipeQuestion.Destination) && ((TextReference)reason.Arguments[0]).Key == "PrintAndExport_destination_" + ((recipe.Destination == "printer") ? "Printer" : "File");
-                case "Recipe_formatIsDecided": return !recipe.Asks(RecipeQuestion.Format) && ((TextReference)reason.Arguments[0]).Key == "PrintAndExport_format_" + recipe.Format;
-                case "Recipe_displayHasOnlyRgb": return withValue.Medium == PresentationMedium.Display && withValue.Colorants != PresentationColorants.Rgb;
-                case "Recipe_iofColorsHaveNoSpotColors": return withValue.MapColors == PresentationMapColors.IofColors && hasSpotColors;
-                case "Recipe_svgHasNoSpotColors": return format == PrintFormat.Svg && hasSpotColors;
-                case "Recipe_notPurplePenRasterizesOnlyCmyk": return withValue.Rasterizer == PresentationRasterizer.NotPurplePen && withValue.Colorants != PresentationColorants.Cmyk;
-                case "Recipe_notPurplePenRasterizesOnlyForPaper": return withValue.Rasterizer == PresentationRasterizer.NotPurplePen && withValue.Medium == PresentationMedium.Display;
-                case "Recipe_whenTheDeviceRasterizes": return look.Rasterizer == PresentationRasterizer.NotPurplePen && !Equals(value, PrintFormat.SeparatedTiff);
-                case "Recipe_whenNotPurplePenRasterizes": return look.Rasterizer == PresentationRasterizer.Device && Equals(value, PrintFormat.SeparatedTiff);
-                default: return false;
+            return limitingQuestions.Where((question, index) => !answers[index].Equals(others[index])).ToArray();
+        }
+
+        // How much some changes are: whether the content is among them, how many they are, and how many of them are those of a main question.
+        private static (bool, int, int) CountChanges(RecipeQuestion[] changes)
+        {
+            return (changes.Contains(RecipeQuestion.Content), changes.Length, changes.Count(question => question != RecipeQuestion.Courses));
+        }
+
+        /// <summary>
+        /// In each combination of the answers, and whichever questions the recipe asks, each question has a value that is possible. Each of the others tells what
+        /// it needs, and that is true: the recipe can have the value as soon as it has all of what the value needs, and not before. The reason is whole
+        /// sentences in each language.
+        /// </summary>
+        [Test]
+        public void EachQuestionHasAPossibleValueAndEachOtherTellsWhatItNeeds()
+        {
+            HashSet<TextReference> reasons = new HashSet<TextReference>();
+            HashSet<string> tried = new HashSet<string>();
+            foreach (RecipeQuestion question in limitingQuestions) {
+                foreach (Recipe recipe in EnumerateCombinations().SelectMany(combination => EnumerateFlags(combination, question))) {
+                    // The values follow from the answers that limit the question, and the formats also from the content and the destination.
+                    IEnumerable<RecipeQuestion> limiting = FindLimiting(recipe, question).Union(new[] { RecipeQuestion.Content, RecipeQuestion.Destination }.Where(other => question == RecipeQuestion.Format));
+                    if (!tried.Add(question + ": " + string.Join(" ", limiting.Select(other => other + " " + recipe.GetValue(other)))))
+                        continue;
+
+                    IReadOnlyList<RecipeQuestionValue> values = steps.FindValues(recipe, question);
+                    if (!values.Any(value => value.IsPossible))
+                        Assert.Fail(question + " has no possible value: " + Describe(recipe));
+                    foreach (RecipeQuestionValue value in values.Where(value => !value.IsPossible)) {
+                        if (!IsTrue(value, recipe, question))
+                            Assert.Fail(question + " " + value.Value + " needs " + string.Join(", ", value.Conditions.Select(condition => condition.Question + " " + string.Join("/", condition.Values))) + ": " + Describe(recipe));
+                        reasons.Add(RecipeNames.OfObstacle(value, recipe)!);
+                    }
+                    Assert.That(values.Where(value => value.IsPossible).Select(value => RecipeNames.OfObstacle(value, recipe)), Is.All.Null);
+                }
             }
+
+            UserInterfaceTexts.AssertExist(reasons);
+            foreach (string file in UserInterfaceTexts.Files) {
+                string[] sentences = reasons.Select(reason => UserInterfaceTexts.Compose(reason, UserInterfaceTexts.Read(file))).ToArray();
+                Assert.That(sentences, Is.All.Match(@"^\p{Lu}[^{}.]*[^{}. ]\.( \p{Lu}[^{}.]*[^{}. ]\.)*$"), file);
+                Assert.That(sentences, Is.Unique, file);
+            }
+            Assert.That(reasons, Has.Count.EqualTo(67));
         }
 
-        /// <summary>A value that a decided question limits tells when it is available, or which decided choice prevents it.</summary>
-        /// <param name="question">The question, which the recipe asks as all the others.</param>
-        /// <param name="value">The value.</param>
-        /// <param name="limiting">The question that limits it, the only decided one.</param>
-        /// <param name="limitingValue">The value of that question.</param>
-        /// <param name="obstacle">The text that tells why.</param>
-        [TestCase(RecipeQuestion.Colorants, PresentationColorants.Cmyk, RecipeQuestion.Medium, PresentationMedium.Display, "Recipe_displayHasOnlyRgb")]
-        [TestCase(RecipeQuestion.Colorants, PresentationColorants.SpotColors, RecipeQuestion.Medium, PresentationMedium.Display, "Recipe_displayHasOnlyRgb")]
-        [TestCase(RecipeQuestion.Medium, PresentationMedium.Display, RecipeQuestion.Colorants, PresentationColorants.Cmyk, "Recipe_displayHasOnlyRgb")]
-        [TestCase(RecipeQuestion.Colorants, PresentationColorants.SpotColors, RecipeQuestion.MapColors, PresentationMapColors.IofColors, "Recipe_iofColorsHaveNoSpotColors")]
-        [TestCase(RecipeQuestion.MapColors, PresentationMapColors.IofColors, RecipeQuestion.Colorants, PresentationColorants.SpotColors, "Recipe_iofColorsHaveNoSpotColors")]
-        [TestCase(RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen, RecipeQuestion.Colorants, PresentationColorants.Rgb, "Recipe_notPurplePenRasterizesOnlyCmyk")]
-        [TestCase(RecipeQuestion.Colorants, PresentationColorants.Rgb, RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen, "Recipe_notPurplePenRasterizesOnlyCmyk")]
-        [TestCase(RecipeQuestion.Medium, PresentationMedium.Display, RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen, "Recipe_notPurplePenRasterizesOnlyForPaper")]
-        [TestCase(RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen, RecipeQuestion.Medium, PresentationMedium.Display, "Recipe_notPurplePenRasterizesOnlyForPaper")]
-        [TestCase(RecipeQuestion.Destination, "printer", RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen, "Recipe_whenTheDeviceRasterizes")]
-        [TestCase(RecipeQuestion.Format, PrintFormat.Pdf, RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen, "Recipe_whenTheDeviceRasterizes")]
-        [TestCase(RecipeQuestion.Format, PrintFormat.Gif, RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen, "Recipe_whenTheDeviceRasterizes")]
-        [TestCase(RecipeQuestion.Format, PrintFormat.SeparatedTiff, RecipeQuestion.Rasterizing, PresentationRasterizer.Device, "Recipe_whenNotPurplePenRasterizes")]
-        [TestCase(RecipeQuestion.Format, PrintFormat.Svg, RecipeQuestion.Colorants, PresentationColorants.SpotColors, "Recipe_svgHasNoSpotColors")]
-        [TestCase(RecipeQuestion.Colorants, PresentationColorants.SpotColors, RecipeQuestion.Format, PrintFormat.Svg, "Recipe_svgHasNoSpotColors")]
-        [TestCase(RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen, RecipeQuestion.Format, PrintFormat.Pdf, "Recipe_formatIsDecided(PrintAndExport_format_Pdf)")]
-        [TestCase(RecipeQuestion.Rasterizing, PresentationRasterizer.Device, RecipeQuestion.Format, PrintFormat.SeparatedTiff, "Recipe_formatIsDecided(PrintAndExport_format_SeparatedTiff)")]
-        [TestCase(RecipeQuestion.Colorants, PresentationColorants.Rgb, RecipeQuestion.Format, PrintFormat.SeparatedTiff, "Recipe_formatIsDecided(PrintAndExport_format_SeparatedTiff)")]
-        [TestCase(RecipeQuestion.Content, PrintContent.Descriptions, RecipeQuestion.Format, PrintFormat.Svg, "Recipe_formatIsDecided(PrintAndExport_format_Svg)")]
-        [TestCase(RecipeQuestion.Content, PrintContent.CourseMaps, RecipeQuestion.Format, PrintFormat.Gpx, "Recipe_formatIsDecided(PrintAndExport_format_Gpx)")]
-        [TestCase(RecipeQuestion.Content, PrintContent.CourseData, RecipeQuestion.Destination, "printer", "Recipe_destinationIsDecided(PrintAndExport_destination_Printer)")]
-        [TestCase(RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen, RecipeQuestion.Destination, "printer", "Recipe_destinationIsDecided(PrintAndExport_destination_Printer)")]
-        [TestCase(RecipeQuestion.Destination, "printer", RecipeQuestion.Content, PrintContent.CourseData, "Recipe_courseDataIsNotPrinted")]
-        public void ObstacleOfAValueTellsWhy(RecipeQuestion question, object value, RecipeQuestion limiting, object limitingValue, string obstacle)
+        // Is it true what a value of a question needs in a recipe?
+        private bool IsTrue(RecipeQuestionValue value, Recipe recipe, RecipeQuestion question)
         {
-            Recipe recipe = (from look in EnumerateLooks().Where(look => look.IsPossible).OrderBy(look => look.Colorants != PresentationColorants.Cmyk)
-                             from route in Enum.GetValues<PrintContent>().SelectMany(runner.FindRoutes).OrderBy(route => route.Destination.Kind != PrintDestinationKind.File)
-                             where route.Template.CanDraw(look)
-                             select CreateRecipe(look, route) with { AskedQuestions = RecipeSteps.AllQuestions.Where(other => other != limiting).ToArray() }).First(candidate => Equals(candidate.GetValue(limiting), limitingValue));
-            RecipeQuestionValue found = steps.FindValues(recipe, question).Single(candidate => Equals(candidate.Value, value));
-            Assert.That(RecipeNames.OfObstacle(question, found, steps.FindRoute(recipe))?.ToString(), Is.EqualTo(obstacle));
+            RecipeQuestion[] limiting = FindLimiting(recipe, question);
+            if (value.Conditions.Any(condition => !limiting.Contains(condition.Question) || condition.Values.Contains(recipe.GetValue(condition.Question)) || condition.IsOfLaterQuestion != condition.Question > question))
+                return false;
+
+            // The user answers a question before this one in another way, and tells that the application asks a decided one after it.
+            IEnumerable<Recipe> Fulfill(IEnumerable<Recipe> recipes, RecipeCondition condition) => recipes.SelectMany(one => condition.IsOfLaterQuestion ? new[] { one.Ask(condition.Question, true) } : condition.Values.Select(answer => one.WithValue(condition.Question, answer)));
+            bool HasValue(Recipe one) => steps.FindValues(one, question).Single(candidate => Equals(candidate.Value, value.Value)).IsPossible;
+            return value.Conditions.Aggregate((IEnumerable<Recipe>)new[] { recipe }, Fulfill).All(HasValue)
+                   && value.Conditions.All(missing => !value.Conditions.Where(condition => condition != missing).Aggregate((IEnumerable<Recipe>)new[] { recipe }, Fulfill).Any(HasValue));
+        }
+
+        /// <summary>
+        /// A value that the recipe cannot have tells with which answers to the questions before it the value is available, and which decided answers after it prevent
+        /// it.
+        /// </summary>
+        /// <param name="answers">The answers of the recipe, in the order of the questions.</param>
+        /// <param name="asked">The questions that the recipe asks.</param>
+        /// <param name="question">The question.</param>
+        /// <param name="value">The value.</param>
+        /// <param name="english">The reason in English.</param>
+        /// <param name="finnish">The reason in Finnish.</param>
+        [TestCase("CourseMaps AllCourses Paper NumbersOfMap Cmyk Device file Pdf", "", RecipeQuestion.Format, PrintFormat.SeparatedTiff, "Available when NotPurplePen rasterizes.", "Käytettävissä, kun rasteroinnin tekee NotPurplePen.")]
+        [TestCase("CourseMaps AllCourses Paper NumbersOfMap Rgb Device file Pdf", "", RecipeQuestion.Format, PrintFormat.SeparatedTiff, "Available when the colorants are CMYK and NotPurplePen rasterizes.", "Käytettävissä, kun väriaineina on CMYK ja rasteroinnin tekee NotPurplePen.")]
+        [TestCase("CourseMaps AllCourses Display NumbersOfMap Rgb Device file Pdf", "", RecipeQuestion.Format, PrintFormat.SeparatedTiff, "Available when the medium is paper, the colorants are CMYK and NotPurplePen rasterizes.", "Käytettävissä, kun esitysmuoto on paperi, väriaineina on CMYK ja rasteroinnin tekee NotPurplePen.")]
+        [TestCase("CourseMaps AllCourses Paper NumbersOfMap Cmyk NotPurplePen file SeparatedTiff", "", RecipeQuestion.Format, PrintFormat.Pdf, "Available when the device rasterizes.", "Käytettävissä, kun rasteroinnin tekee laite.")]
+        [TestCase("CourseMaps AllCourses Paper NumbersOfMap Cmyk NotPurplePen file SeparatedTiff", "", RecipeQuestion.Destination, "printer", "Available when the device rasterizes.", "Käytettävissä, kun rasteroinnin tekee laite.")]
+        [TestCase("CourseMaps AllCourses Paper NumbersOfMap SpotColors Device file Pdf", "", RecipeQuestion.Format, PrintFormat.Svg, "Available when the colorants are RGB or CMYK.", "Käytettävissä, kun väriaineina on RGB tai CMYK.")]
+        [TestCase("CourseMaps AllCourses Display NumbersOfMap Rgb Device file Pdf", "", RecipeQuestion.Colorants, PresentationColorants.Cmyk, "Available when the medium is paper.", "Käytettävissä, kun esitysmuoto on paperi.")]
+        [TestCase("CourseMaps AllCourses Paper IofColors Cmyk Device file Pdf", "", RecipeQuestion.Colorants, PresentationColorants.SpotColors, "Available when the map colors are the own numbers of the map.", "Käytettävissä, kun karttaväreinä ovat kartan omat luvut.")]
+        [TestCase("CourseData AllCourses Paper NumbersOfMap Cmyk Device file Gpx", "", RecipeQuestion.Destination, "printer", "Available when the content is course maps, control descriptions or punch cards.", "Käytettävissä, kun sisältönä ovat ratapiirrokset, rastinmääritteet tai leimauskuviot.")]
+        [TestCase("CourseData SelectedCourses Paper NumbersOfMap Cmyk Device file Gpx", "", RecipeQuestion.Format, PrintFormat.IofXml, "Available when all the courses are included.", "Käytettävissä, kun mukana ovat kaikki radat.")]
+        [TestCase("CourseData AllCourses Paper NumbersOfMap Cmyk Device file IofXml", "", RecipeQuestion.Courses, CourseRange.SelectedCourses, "The format is decided: IOF XML.", "Muodoksi on päätetty IOF XML.")]
+        [TestCase("CourseMaps AllCourses Paper NumbersOfMap Cmyk Device file Png", "Content", RecipeQuestion.Content, PrintContent.Descriptions, "The format is decided: PNG.", "Muodoksi on päätetty PNG.")]
+        [TestCase("CourseMaps AllCourses Paper NumbersOfMap Cmyk Device printer Raster", "Content", RecipeQuestion.Content, PrintContent.CourseData, "The destination is decided: a printer. The format is decided: pixels to the driver.", "Kohteeksi on päätetty tulostin. Muodoksi on päätetty kuvapisteet ajurille.")]
+        [TestCase("CourseMaps AllCourses Paper NumbersOfMap SpotColors Device file Pdf", "MapColors", RecipeQuestion.MapColors, PresentationMapColors.IofColors, "The colorants are decided: spot colors.", "Väriaineiksi on päätetty spottivärit.")]
+        [TestCase("CourseMaps AllCourses Paper NumbersOfMap Rgb Device file Pdf", "Rasterizing", RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen, "Available when the colorants are CMYK. The format is decided: PDF.", "Käytettävissä, kun väriaineina on CMYK. Muodoksi on päätetty PDF.")]
+        [TestCase("CourseMaps AllCourses Paper NumbersOfMap Cmyk NotPurplePen file SeparatedTiff", "Medium", RecipeQuestion.Medium, PresentationMedium.Display, "The colorants are decided: CMYK. The rasterizer is decided: NotPurplePen. The format is decided: TIFF, 1 bit.", "Väriaineiksi on päätetty CMYK. Rasteroinnin tekijäksi on päätetty NotPurplePen. Muodoksi on päätetty TIFF, 1 bitti.")]
+        public void ObstacleOfAValueTellsWhatItNeeds(string answers, string asked, RecipeQuestion question, object value, string english, string finnish)
+        {
+            Recipe recipe = EnumerateCombinations().Single(candidate => string.Join(" ", AnswersOf(candidate)) == answers) with { AskedQuestions = asked.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(Enum.Parse<RecipeQuestion>).ToArray() };
+            TextReference reason = RecipeNames.OfObstacle(steps.FindValues(recipe, question).Single(candidate => Equals(candidate.Value, value)), recipe)!;
+            Assert.That(UserInterfaceTexts.Files.Select(file => UserInterfaceTexts.Compose(reason, UserInterfaceTexts.Read(file))), Is.EqualTo(new[] { english, finnish }));
         }
 
         /// <summary>
@@ -272,7 +307,9 @@ namespace PurplePenViewModels.Tests
                 AssertFormats(toDestination.WithValue(RecipeQuestion.Content, PrintContent.Descriptions), PrintFormat.Pdf);
             }
             AssertFormats(decided with { Look = MapPresentation.ScreenedLaserPrinting, Format = PrintFormat.SeparatedTiff }, PrintFormat.SeparatedTiff);
-            AssertFormats(decided with { Look = MapPresentation.ScreenedLaserPrinting, Content = PrintContent.CourseData, Format = PrintFormat.Gpx }, ofData);
+            Recipe data = decided with { Look = MapPresentation.ScreenedLaserPrinting, Content = PrintContent.CourseData, Format = PrintFormat.Gpx };
+            AssertFormats(data, ofData);
+            AssertFormats(data.WithValue(RecipeQuestion.Courses, CourseRange.SelectedCourses), PrintFormat.MapFile, PrintFormat.Gpx, PrintFormat.Kml);
 
             void AssertFormats(Recipe recipe, params PrintFormat[] formats) => Assert.That(steps.FindFormats(recipe, PrintDestination.File), Is.EqualTo(formats), Describe(recipe));
         }
@@ -352,7 +389,7 @@ namespace PurplePenViewModels.Tests
             Assert.That(FindSteps(recipe, RecipeQuestionState.Asked), Is.EqualTo(new[] { RecipeStep.MapColors }));
         }
 
-        /// <summary>A choice moves the values that do not go with it to the first possible ones, and tells which questions moved.</summary>
+        /// <summary>A choice moves the values that do not go with it to the nearest possible ones, and tells which questions moved.</summary>
         [Test]
         public void ChoiceMovesTheValuesThatDoNotGoWithIt()
         {
@@ -406,12 +443,15 @@ namespace PurplePenViewModels.Tests
             Assert.That(change.MovedQuestions, Is.EqualTo(new[] { RecipeQuestion.Format }));
         }
 
-        /// <summary>A recipe whose destination or format there is not here has the first possible one, and asks it with the questions that refine it.</summary>
+        /// <summary>
+        /// A recipe whose destination or format there is not here has the nearest possible one, and asks it with the questions that refine it. With the
+        /// destination, it asks the format too.
+        /// </summary>
         [Test]
         public void MissingDestinationIsAsked()
         {
             Recipe adapted = steps.Adapt(decided.WithValue(RecipeQuestion.Destination, "queue:maps"));
-            Assert.That((adapted.Destination, adapted.Format), Is.EqualTo(("printer", PrintFormat.Raster)));
+            Assert.That((adapted.Destination, adapted.Format), Is.EqualTo(("file", PrintFormat.Pdf)), "a PDF is a file");
             Assert.That(adapted.AskedQuestions, Is.EqualTo(new[] { RecipeQuestion.Destination, RecipeQuestion.Format }.SelectMany(RecipeSteps.GroupOf)));
             Assert.That(steps.GetState(adapted, RecipeStep.Destination), Is.EqualTo(RecipeQuestionState.Asked));
 
@@ -463,10 +503,50 @@ namespace PurplePenViewModels.Tests
                    select new MapPresentation { Medium = medium, MapColors = mapColors, Colorants = colorants, Rasterizer = rasterizer };
         }
 
-        // Creates a recipe that has decided all its questions.
-        private static Recipe CreateRecipe(MapPresentation look, PrintRoute route)
+        // Is there a combination of a look, a route and the courses?
+        private static bool IsPossible(MapPresentation look, PrintRoute route, CourseRange courses)
         {
-            return new Recipe { Name = "Evening", Look = look, Content = route.Template.Content, Destination = route.Destination.Id, Format = route.Format };
+            return look.IsPossible && route.Template.CanDraw(look) && (courses == CourseRange.AllCourses || route.Format is not (PrintFormat.IofXml or PrintFormat.RouteGadget));
+        }
+
+        // All the combinations of the answers that there are, as recipes that have decided all their questions.
+        private Recipe[] EnumerateCombinations()
+        {
+            return (from look in EnumerateLooks()
+                    from route in Enum.GetValues<PrintContent>().SelectMany(runner.FindRoutes)
+                    from courses in Enum.GetValues<CourseRange>()
+                    where IsPossible(look, route, courses)
+                    select CreateRecipe(look, route, courses)).ToArray();
+        }
+
+        // A combination of the answers as a recipe that has decided a question, and as those that ask it, with each combination of the flags of the others that
+        // limit it only when they are decided.
+        private static IEnumerable<Recipe> EnumerateFlags(Recipe combination, RecipeQuestion question)
+        {
+            RecipeQuestion[] others = limitingQuestions.Except(FindLimiting(combination with { AskedQuestions = limitingQuestions }, question).Append(question)).ToArray();
+            return Enumerable.Range(0, 1 << others.Length).Select(flags => combination with { AskedQuestions = others.Where((other, index) => (flags & 1 << index) != 0).Append(question).ToArray() }).Prepend(combination);
+        }
+
+        // The questions whose answers limit that to a question: those before it, and the decided ones after it when the recipe asks it. The look does not limit
+        // what has no look. The courses that the user selects are always an answer.
+        private static RecipeQuestion[] FindLimiting(Recipe recipe, RecipeQuestion question)
+        {
+            bool HasToDoWithTheContent(RecipeQuestion one) => recipe.Content == PrintContent.CourseMaps || !stepsOfLook.Contains(RecipeSteps.StepOf(one));
+            bool isAsked = recipe.Asks(question) || question == RecipeQuestion.Courses;
+            return limitingQuestions.Where(other => other != question && ((isAsked && !recipe.Asks(other)) || (other < question && HasToDoWithTheContent(other) == HasToDoWithTheContent(question)))).ToArray();
+        }
+
+        // The answers of a recipe that limit each other, in the order of their questions.
+        private static object[] AnswersOf(Recipe recipe)
+        {
+            return limitingQuestions.Select(recipe.GetValue).ToArray();
+        }
+
+        // Creates a recipe that has decided all its questions, unless the user has selected its courses.
+        private static Recipe CreateRecipe(MapPresentation look, PrintRoute route, CourseRange courses = CourseRange.AllCourses)
+        {
+            Recipe recipe = new Recipe { Name = "Evening", Look = look, Content = route.Template.Content, Destination = route.Destination.Id, Format = route.Format };
+            return recipe.WithValue(RecipeQuestion.Courses, courses);
         }
 
         // Describes the choices of a recipe that limit each other, and which of them it asks.
