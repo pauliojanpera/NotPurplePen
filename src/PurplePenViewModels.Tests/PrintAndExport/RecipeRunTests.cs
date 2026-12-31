@@ -87,6 +87,22 @@ namespace PurplePenViewModels.Tests
             Assert.That(Panel.SelectedStep, Is.EqualTo(Step(RecipeStep.Content)));
         }
 
+        /// <summary>
+        /// At the run, a preset recipe asks its content, page, destination, format and files, and not its look. The TIFF is the only format of its look,
+        /// which leaves the destination and the format one value.
+        /// </summary>
+        /// <param name="id">The recipe.</param>
+        /// <param name="questions">The questions, step by step.</param>
+        [TestCase(Recipe.PlatePrintingId, "Content Courses PartsOfMap, LargePrintArea WidePage, Destination Folder, Format MapContent, FileDivision FileNames")]
+        [TestCase(Recipe.ProcessTonesId, "Content Courses PartsOfMap, LargePrintArea WidePage, Destination Folder TargetDevice, Format MapContent, FileDivision FileNames")]
+        [TestCase(Recipe.ScreenedLaserPrintingId, "Content Courses PartsOfMap, WidePage, Folder TargetDevice, WorldFile, FileNames")]
+        public async Task PresetRecipeAsksAllButItsLook(string id, string questions)
+        {
+            Select(id);
+            await PressAsync(Window.RunRecipeCommand);
+            Assert.That(string.Join(", ", ShownQuestions.GroupBy(RecipeSteps.StepOf).Select(ofStep => string.Join(" ", ofStep))), Is.EqualTo(questions));
+        }
+
         /// <summary>The confirmation alone opens the panel too, and it is the only page.</summary>
         [Test]
         public async Task ConfirmationIsAskedAlone()
@@ -386,14 +402,14 @@ namespace PurplePenViewModels.Tests
             SelectRecipe(PrintFormat.Gpx, asksConfirmation: false, RecipeStep.Content, RecipeStep.Format, RecipeStep.JobAndFiles);
             await PressAsync(Window.RunRecipeCommand);
             Panel.ContentStep.HasAllControls = true;
-            Panel.FormatTab.WaypointPrefix = "W";
+            Panel.FormatTab.FormatSettings.WaypointPrefix = "W";
             Panel.FilesTab.FileName = "waypoints";
             await PressAsync(Panel.RunCommand);
             Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "waypoints.gpx" }));
             Assert.That(IsChanged, Is.False);
 
             await PressAsync(Window.RunRecipeCommand);
-            Assert.That((Panel.ContentStep.HasAllControls, Panel.FormatTab.WaypointPrefix, Panel.FilesTab.FileName), Is.EqualTo((true, "W", "waypoints")));
+            Assert.That((Panel.ContentStep.HasAllControls, Panel.FormatTab.FormatSettings.WaypointPrefix, Panel.FilesTab.FileName), Is.EqualTo((true, "W", "waypoints")));
             openEvent.RestartUserSettings();
             Recipe saved = Saved("user:" + Name);
             Assert.That((saved.HasAllControls, saved.RouteSettings.WaypointPrefix, saved.RouteSettings.FileName), Is.EqualTo((true, "W", (string?)null)));
@@ -409,7 +425,7 @@ namespace PurplePenViewModels.Tests
         {
             SelectRecipe(PrintFormat.Gpx);
             Panel.EditCommand.Execute(null);
-            Panel.FormatTab.WaypointPrefix = "W";
+            Panel.FormatTab.FormatSettings.WaypointPrefix = "W";
             Panel.DestinationTab.Folder.FolderPath = "gps";
             await PressAsync(Window.RunRecipeCommand);
             Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "gps/GRC.gpx" }));
@@ -417,11 +433,11 @@ namespace PurplePenViewModels.Tests
             Window.NewRecipeCommand.Execute(null);
             Assert.That((Step(RecipeStep.Destination).IsUntouched, Step(RecipeStep.Format).IsUntouched), Is.EqualTo((true, true)));
             Panel.Select(PrintContent.CourseData, PrintFormat.Gpx);
-            Assert.That((Panel.FormatTab.WaypointPrefix, Panel.DestinationTab.Folder.FolderPath), Is.EqualTo(("W", "gps")), "the choice of the format is no choice of its settings");
-            Panel.FormatTab.WaypointPrefix = "X";
+            Assert.That((Panel.FormatTab.FormatSettings.WaypointPrefix, Panel.DestinationTab.Folder.FolderPath), Is.EqualTo(("W", "gps")), "the choice of the format is no choice of its settings");
+            Panel.FormatTab.FormatSettings.WaypointPrefix = "X";
             Panel.Find(PrintFormat.IofXml).Select();
             Panel.Find(PrintFormat.Gpx).Select();
-            Assert.That((Panel.FormatTab.WaypointPrefix, Panel.DestinationTab.Folder.FolderPath), Is.EqualTo(("X", "gps")), "the user has chosen the settings of the format");
+            Assert.That((Panel.FormatTab.FormatSettings.WaypointPrefix, Panel.DestinationTab.Folder.FolderPath), Is.EqualTo(("X", "gps")), "the user has chosen the settings of the format");
             Assert.That((Step(RecipeStep.Destination).IsDecided, Step(RecipeStep.Format).IsDecided, Panel.FilesTab.FileNamesQuestion.IsAsked), Is.EqualTo((true, true, true)));
 
             Ask(RecipeStep.Content, true);

@@ -40,13 +40,18 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Gives the main question of a step in words.
+        /// Gives the heading of a main question, which is a name.
         /// </summary>
         /// <param name="question">The question.</param>
+        /// <param name="destination">The destination of the recipe. A printer gets a job, and not a file.</param>
         /// <param name="hasOneFile">Whether the user gives the name of one file, and not the names of several.</param>
-        public static TextReference OfMainQuestion(RecipeQuestion question, bool hasOneFile)
+        public static TextReference OfMainQuestion(RecipeQuestion question, PrintDestination destination, bool hasOneFile)
         {
-            return new TextReference("RecipeMainQuestion_" + ((question == RecipeQuestion.FileNames && hasOneFile) ? "FileName" : question));
+            return new TextReference("RecipeMainQuestion_" + question switch {
+                RecipeQuestion.Format when destination.Kind == PrintDestinationKind.Printer => "JobFormat",
+                RecipeQuestion.FileNames when hasOneFile => "FileName",
+                _ => question.ToString(),
+            });
         }
 
         /// <summary>

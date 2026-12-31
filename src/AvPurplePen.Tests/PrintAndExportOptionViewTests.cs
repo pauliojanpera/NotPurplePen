@@ -1,0 +1,89 @@
+// PrintAndExportOptionViewTests.cs
+//
+// Tests of the options in the view of the recipe panel that have the questions which refine them below them.
+
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
+using AvPurplePen.Views;
+using NUnit.Framework;
+using PurplePen;
+using PurplePen.ViewModels;
+
+namespace AvPurplePen.Tests
+{
+    /// <summary>
+    /// Selects the options of the panel, and looks where the questions that refine them are.
+    /// </summary>
+    [TestFixture]
+    public class PrintAndExportOptionViewTests : RecipePanelViewTestBase
+    {
+        /// <summary>The settings of the selected format are below it and above the next format. A format without settings has nothing below it.</summary>
+        /// <param name="content">The content.</param>
+        /// <param name="format">The format.</param>
+        /// <param name="controls">The controls of the settings that the format has without an event.</param>
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Pdf, "mapContentCheckBox")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Svg, "svgBitmapsComboBox", "svgJpegQualityUpDown", "svgCompressionCheckBox", "svgPatternsAsShapesCheckBox", "svgUnionFormCheckBox", "mapContentCheckBox")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Png, "imageResolutionComboBox")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Jpeg, "imageResolutionComboBox", "imageQualityUpDown")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Gif, "imageResolutionComboBox")]
+        [TestCase(PrintContent.CourseData, PrintFormat.MapFile, "mapFileFormatComboBox")]
+        [TestCase(PrintContent.CourseData, PrintFormat.IofXml, "xmlVersionComboBox")]
+        [TestCase(PrintContent.CourseData, PrintFormat.Gpx, "waypointPrefixTextBox")]
+        [TestCase(PrintContent.CourseData, PrintFormat.Kml)]
+        [TestCase(PrintContent.CourseData, PrintFormat.RouteGadget, "xmlVersionComboBox")]
+        public Task SettingsAreBelowTheSelectedFormat(PrintContent content, PrintFormat format, params string[] controls)
+        {
+            return RunAsync("en", (panel, window) => {
+                panel.ContentStep.Contents.Single(option => option.Name.Key == "PrintAndExport_content_" + content).IsSelected = true;
+                Open(panel, window, RecipeStep.Format);
+                PrintAndExportOption[] formats = panel.FormatTab.Groups.SelectMany(group => group.Options).ToArray();
+                PrintAndExportOption selected = formats.Single(option => option.Name.Key == "PrintAndExport_format_" + format);
+                selected.IsSelected = true;
+                window.UpdateLayout();
+
+                FormatSettingsTabView[] settings = window.GetVisualDescendants().OfType<FormatSettingsTabView>().ToArray();
+                Assert.That(settings.SelectMany(view => view.GetVisualDescendants()).OfType<Control>().Where(control => control.IsEffectivelyVisible && control.Name != null && control.TemplatedParent == null).Select(control => control.Name), Is.EqualTo(controls));
+                Assert.That(settings, Has.Length.EqualTo(Math.Sign(controls.Length)));
+                foreach (FormatSettingsTabView view in settings) {
+                    AssertBelowOption(window, view, selected);
+                    foreach (PrintAndExportOption next in formats.SkipWhile(option => option != selected).Skip(1).Take(1))
+                        Assert.That(FindTop(window, FindView(window, next)), Is.GreaterThanOrEqualTo(FindTop(window, view) + view.Bounds.Height));
+                }
+            });
+        }
+
+        /// <summary>When the application asks the folder and a setting of the format without the destination and the format, each is alone in its step.</summary>
+        [Test]
+        public Task PartIsAloneWithoutItsOption()
+        {
+            return RunAsync("en", (panel, window) => {
+                panel.DestinationTab.Folder.FolderQuestion.IsAsked = true;
+                panel.FormatTab.FormatSettings.MapContentQuestion.IsAsked = true;
+                panel.ToggleAllStepsCommand.Execute(null);
+                Assert.That(panel.ShownSteps, Is.EqualTo(new[] { panel.Steps[(int)RecipeStep.Destination], panel.Steps[(int)RecipeStep.Format] }));
+                AssertAlone<OutputFolderTabView>(RecipeStep.Destination, "folderPathTextBox");
+                AssertAlone<FormatSettingsTabView>(RecipeStep.Format, "mapContentCheckBox");
+
+                void AssertAlone<TView>(RecipeStep step, string control) where TView : Control
+                {
+                    Open(panel, window, step);
+                    Assert.That((window.GetVisualDescendants().OfType<TView>().Single().IsEffectivelyVisible, Find<Control>(window, control).IsEffectivelyVisible), Is.EqualTo((true, true)), step.ToString());
+                    Assert.That(window.GetVisualDescendants().OfType<PrintAndExportOptionView>().Where(option => option.IsEffectivelyVisible), Is.Empty, step.ToString());
+                }
+            });
+        }
+
+        // ===== Helpers =====
+
+        private static PrintAndExportOptionView FindView(Window window, PrintAndExportOption option)
+        {
+            return window.GetVisualDescendants().OfType<PrintAndExportOptionView>().Single(view => view.DataContext == option);
+        }
+
+        private static double FindTop(Window window, Control control)
+        {
+            return control.TranslatePoint(default, window)!.Value.Y;
+        }
+    }
+}

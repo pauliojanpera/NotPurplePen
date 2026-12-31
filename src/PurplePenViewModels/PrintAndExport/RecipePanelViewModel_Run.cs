@@ -134,7 +134,7 @@ namespace PurplePen.ViewModels
         {
             if (!ShowsAllSteps)
                 return IsAmongQuestions(question);
-            return question.IsConcerned && (question.IsMain || !IsWaitingForAnswer(FindMainQuestion(RecipeSteps.StepOf(question.Question))));
+            return question.IsConcerned && (question.IsMain || !IsWaitingForAnswer(FindMainQuestion(question.Question)));
         }
 
         // Has nobody answered a main question in a new recipe yet whose answer limits other questions, although it can have several?

@@ -48,9 +48,8 @@ namespace PurplePen.ViewModels
         /// <inheritdoc/>
         internal override void Refresh()
         {
-            RecipeQuestion? mainQuestion = Panel.FindMainQuestion(Step);
             foreach (RecipeQuestionViewModel question in Questions)
-                question.Refresh(mainQuestion);
+                question.Refresh();
             State = Panel.GetState(Step);
         }
 

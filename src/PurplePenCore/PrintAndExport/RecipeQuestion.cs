@@ -1,8 +1,8 @@
 namespace PurplePen
 {
     // The questions of a recipe, step by step in the order in which the user sees them (RecipeSteps.StepOf). The choices of a question belong
-    // together. The first question of a step that concerns a recipe is the main question of the step, and the others refine its answer. Only the
-    // answers to main questions limit other questions.
+    // together. The questions of a step are in one group or in several (RecipeSteps.GroupOf). The first question of a group that concerns a recipe
+    // is a main question of the step, and the others of the group refine its answer. Only the answers to main questions limit other questions.
     public enum RecipeQuestion
     {
         // The step Content
@@ -18,8 +18,9 @@ namespace PurplePen
         // The step Page
         Paper, LargePrintArea, WidePage,
 
-        // The step Destination
-        Destination, Folder, TargetDevice,
+        // The step Destination, whose device is a group of its own
+        Destination, Folder,
+        TargetDevice,
 
         // The step Format
         Format, ImageResolution, ImageQuality, WorldFile, SvgBitmaps, SvgCompression, SvgPatterns, SvgUnionForm, MapContent, MapFileVersion, XmlVersion, WaypointPrefix,

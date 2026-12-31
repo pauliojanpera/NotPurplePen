@@ -3,6 +3,7 @@
 // What the tests of the view of the recipe panel share: the panel in a window, and the keyboard.
 
 using System.Globalization;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
@@ -54,6 +55,16 @@ namespace AvPurplePen.Tests
         private protected static TControl Find<TControl>(Window window, string name) where TControl : Control
         {
             return window.GetVisualDescendants().OfType<TControl>().Single(control => control.Name == name);
+        }
+
+        // Checks that a part of a step is below an option, indented as the text of the option.
+        private protected static void AssertBelowOption(Window window, Control part, PrintAndExportOption option)
+        {
+            PrintAndExportOptionView view = window.GetVisualDescendants().OfType<PrintAndExportOptionView>().Single(candidate => candidate.DataContext == option);
+            RadioButton button = view.GetVisualDescendants().OfType<RadioButton>().First();
+            Assert.That((part.IsEffectivelyVisible, view.IsVisualAncestorOf(part)), Is.EqualTo((true, true)), option.Name.ToString());
+            Assert.That(part.TranslatePoint(new Point(0, 0), window)!.Value.Y, Is.GreaterThanOrEqualTo(button.TranslatePoint(new Point(0, button.Bounds.Height), window)!.Value.Y), option.Name.ToString());
+            Assert.That(part.TranslatePoint(new Point(0, 0), button)!.Value.X, Is.EqualTo(button.GetVisualDescendants().OfType<TextBlock>().First().TranslatePoint(new Point(0, 0), button)!.Value.X).Within(1), option.Name.ToString());
         }
 
         private protected static Control? FindFocus(Window window)

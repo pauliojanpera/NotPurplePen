@@ -3954,9 +3954,6 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_format_RouteGadget_Description" xml:space="preserve">
     <value>Kartan kuva (.gif) ja radat IOF XML:nä (.xml) samalla nimellä.</value>
   </data>
-  <data name="PrintAndExport_targetDevice" xml:space="preserve">
-    <value>Laite:</value>
-  </data>
   <data name="PrintAndExport_notPurplePenRasterizesForDevice" xml:space="preserve">
     <value>NotPurplePen rasteroi tälle laitteelle.</value>
   </data>
@@ -3968,9 +3965,6 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   </data>
   <data name="PrintAndExport_deviceOfPrinterIsNotKnown" xml:space="preserve">
     <value>NotPurplePen ei tunne tulostimen mallia.</value>
-  </data>
-  <data name="PrintAndExport_deviceFollowsFromDestination" xml:space="preserve">
-    <value>Laite selviää kohteesta.</value>
   </data>
   <data name="PrintAndExport_noDevice" xml:space="preserve">
     <value>Laitetta ei tarvita</value>
@@ -4291,49 +4285,55 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
     <value>Työ ja tiedostot</value>
   </data>
   <data name="RecipeMainQuestion_Content" xml:space="preserve">
-    <value>Mitä viedään tai tulostetaan?</value>
+    <value>Vietävä sisältö</value>
   </data>
   <data name="RecipeMainQuestion_Medium" xml:space="preserve">
-    <value>Mistä lopputulosta katsotaan?</value>
+    <value>Esitysmuoto</value>
   </data>
   <data name="RecipeMainQuestion_MapColors" xml:space="preserve">
-    <value>Mistä kartan värit tulevat?</value>
+    <value>Karttavärit</value>
   </data>
   <data name="RecipeMainQuestion_Colorants" xml:space="preserve">
-    <value>Millä väriaineilla värit tehdään?</value>
+    <value>Väriaineet</value>
   </data>
   <data name="RecipeMainQuestion_Rasterizing" xml:space="preserve">
-    <value>Kuka tekee sävyistä rasteripisteet?</value>
+    <value>Rasterointi</value>
   </data>
   <data name="RecipeMainQuestion_DepthReduction" xml:space="preserve">
-    <value>Millä menetelmillä NotPurplePen tekee rasteripisteet?</value>
+    <value>Typistysmenetelmät</value>
   </data>
   <data name="RecipeMainQuestion_Paper" xml:space="preserve">
-    <value>Mille paperille arkit tulostetaan?</value>
+    <value>Arkin koko</value>
   </data>
   <data name="RecipeMainQuestion_LargePrintArea" xml:space="preserve">
-    <value>Miten kartta asettuu paperille?</value>
+    <value>Sovitus sivulle</value>
   </data>
   <data name="RecipeMainQuestion_WidePage" xml:space="preserve">
-    <value>Miten päin kuva on?</value>
+    <value>Kuvan suunta</value>
   </data>
   <data name="RecipeMainQuestion_Destination" xml:space="preserve">
-    <value>Mihin tuloste menee?</value>
+    <value>Kohde</value>
+  </data>
+  <data name="RecipeMainQuestion_TargetDevice" xml:space="preserve">
+    <value>Laite</value>
   </data>
   <data name="RecipeMainQuestion_Format" xml:space="preserve">
-    <value>Missä muodossa tuloste lähtee?</value>
+    <value>Tiedostomuoto</value>
+  </data>
+  <data name="RecipeMainQuestion_JobFormat" xml:space="preserve">
+    <value>Työn muoto</value>
   </data>
   <data name="RecipeMainQuestion_Copies" xml:space="preserve">
-    <value>Montako kappaletta tulostetaan?</value>
+    <value>Kappaleet</value>
   </data>
   <data name="RecipeMainQuestion_FileDivision" xml:space="preserve">
-    <value>Montako tiedostoa tehdään?</value>
+    <value>Tiedostojen määrä</value>
   </data>
   <data name="RecipeMainQuestion_FileNames" xml:space="preserve">
-    <value>Minkä nimisiä tiedostot ovat?</value>
+    <value>Tiedostojen nimet</value>
   </data>
   <data name="RecipeMainQuestion_FileName" xml:space="preserve">
-    <value>Minkä niminen tiedosto on?</value>
+    <value>Tiedoston nimi</value>
   </data>
   <data name="RecipeQuestion_Content" xml:space="preserve">
     <value>sisältö</value>

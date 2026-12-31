@@ -50,7 +50,7 @@ namespace PurplePen.ViewModels
         /// <summary>Whether the question has to do with the content, the destination and the format.</summary>
         public bool IsConcerned => State != RecipeQuestionState.NotConcerned;
 
-        /// <summary>Whether the question is the main question of its step. If not, it refines the answer to the main question.</summary>
+        /// <summary>Whether the question is a main question of its step. If not, it refines the answer to one.</summary>
         public bool IsMain { get; private set; }
 
         /// <summary>Whether nobody has answered the question in a new recipe yet, so that no answer shows as chosen.</summary>
@@ -59,8 +59,8 @@ namespace PurplePen.ViewModels
         /// <summary>Whether the user sees the question.</summary>
         public bool IsShown => panel.IsShowing(this);
 
-        /// <summary>The main question in words, or the heading of several choices. A single control has none.</summary>
-        public TextReference? Title => IsMain ? RecipeNames.OfMainQuestion(Question, hasOneFile: panel.Settings.FileName != null) : RecipeNames.OfHeading(Question);
+        /// <summary>The heading: the name of a main question, or that of several choices that refine the answer to one. A single control has none.</summary>
+        public TextReference? Title => IsMain ? RecipeNames.OfMainQuestion(Question, panel.Route.Destination, hasOneFile: panel.Settings.FileName != null) : RecipeNames.OfHeading(Question);
 
         /// <summary>Why the application does not ask the question although the recipe leaves it open, or null.</summary>
         public TextReference? Note => (State == RecipeQuestionState.Follows) ? RecipeNames.Of("questionFollows") : null;
@@ -103,9 +103,9 @@ namespace PurplePen.ViewModels
         /// <summary>
         /// Takes the question of the recipe, after something in it or another recipe was selected. ShowChanges then tells it to the view.
         /// </summary>
-        /// <param name="mainQuestion">The main question of the step, or null when the step does not concern the recipe.</param>
-        internal void Refresh(RecipeQuestion? mainQuestion)
+        internal void Refresh()
         {
+            RecipeQuestion? mainQuestion = panel.FindMainQuestion(Question);
             State = panel.GetState(Question);
             IsMain = Question == mainQuestion;
             FollowsMainQuestion = mainQuestion != null && !IsMain && CanChangeFlag && IsAsked == panel.Recipe.Asks(mainQuestion.Value);

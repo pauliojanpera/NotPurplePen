@@ -52,8 +52,8 @@ namespace PurplePenViewModels.Tests
         // ===== The questions and their flags =====
 
         /// <summary>
-        /// The steps have their questions in the order in which the user sees them. The answers to seven questions limit others, and each is the
-        /// main question of its step in each recipe.
+        /// The steps have their questions in the order in which the user sees them, in one group or in several. The answers to seven questions limit
+        /// others, and each is a main question in each recipe.
         /// </summary>
         [Test]
         public void EachQuestionBelongsToAStep()
@@ -61,22 +61,23 @@ namespace PurplePenViewModels.Tests
             Assert.That(RecipeSteps.All.SelectMany(RecipeSteps.QuestionsOf), Is.EqualTo(RecipeSteps.AllQuestions));
             Assert.That(RecipeSteps.All.Select(step => RecipeSteps.QuestionsOf(step).Count()), Is.EqualTo(new[] { 7, 1, 2, 1, 1, 1, 3, 3, 12, 4 }));
             Assert.That(RecipeSteps.AllQuestions.Where(question => decided.GetValue(question) != null), Is.EqualTo(limitingQuestions));
-            Assert.That(limitingQuestions.Select(question => RecipeSteps.QuestionsOf(RecipeSteps.StepOf(question)).First()), Is.EqualTo(limitingQuestions));
+            Assert.That(limitingQuestions.Select(question => RecipeSteps.GroupOf(question).First()), Is.EqualTo(limitingQuestions));
+            Assert.That(RecipeSteps.AllQuestions.GroupBy(question => RecipeSteps.GroupOf(question).First()).Select(group => group.ToArray()), Is.EqualTo(RecipeSteps.AllQuestions.Select(question => RecipeSteps.GroupOf(question).ToArray()).DistinctBy(group => group[0])));
         }
 
         /// <summary>
-        /// The questions of a recipe are those that have to do with its content, its destination and its format. The first one of each step is its
-        /// main question.
+        /// The questions of a recipe are those that have to do with its content, its destination and its format. The first one of each group is a main
+        /// question, whose answer the others of the group refine.
         /// </summary>
         /// <param name="content">The content.</param>
         /// <param name="format">The format, which tells the destination.</param>
-        /// <param name="questions">The questions, step by step.</param>
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Raster, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage, Destination TargetDevice, Format, Copies Pauses")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Pdf, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage, Destination Folder TargetDevice, Format MapContent, FileDivision FileNames")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Svg, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage, Destination Folder TargetDevice, Format SvgBitmaps SvgCompression SvgPatterns SvgUnionForm MapContent, FileDivision FileNames")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Png, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, WidePage, Destination Folder TargetDevice, Format ImageResolution WorldFile, FileNames")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Jpeg, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, WidePage, Destination Folder TargetDevice, Format ImageResolution ImageQuality WorldFile, FileNames")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.SeparatedTiff, "Content Courses PartsOfMap, Medium, MapColors Shades, Colorants, Rasterizing, DepthReduction, WidePage, Destination Folder TargetDevice, Format WorldFile, FileNames")]
+        /// <param name="questions">The questions, step by step, with a line between the groups of a step.</param>
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Raster, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage, Destination | TargetDevice, Format, Copies Pauses")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Pdf, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage, Destination Folder | TargetDevice, Format MapContent, FileDivision FileNames")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Svg, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage, Destination Folder | TargetDevice, Format SvgBitmaps SvgCompression SvgPatterns SvgUnionForm MapContent, FileDivision FileNames")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Png, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, WidePage, Destination Folder | TargetDevice, Format ImageResolution WorldFile, FileNames")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.Jpeg, "Content Courses PartsOfMap, Medium, MapColors, Colorants, Rasterizing, WidePage, Destination Folder | TargetDevice, Format ImageResolution ImageQuality WorldFile, FileNames")]
+        [TestCase(PrintContent.CourseMaps, PrintFormat.SeparatedTiff, "Content Courses PartsOfMap, Medium, MapColors Shades, Colorants, Rasterizing, DepthReduction, WidePage, Destination Folder | TargetDevice, Format WorldFile, FileNames")]
         [TestCase(PrintContent.CourseData, PrintFormat.MapFile, "Content Courses, Destination Folder, Format MapFileVersion, FileNames")]
         [TestCase(PrintContent.CourseData, PrintFormat.IofXml, "Content, Destination Folder, Format XmlVersion, FileNames")]
         [TestCase(PrintContent.CourseData, PrintFormat.Gpx, "Content Courses, Destination Folder, Format WaypointPrefix, FileNames")]
@@ -90,9 +91,10 @@ namespace PurplePenViewModels.Tests
         {
             MapPresentation look = (format == PrintFormat.SeparatedTiff) ? MapPresentation.ScreenedLaserPrinting with { MapColors = PresentationMapColors.IofColors } : MapPresentation.ProcessTones;
             Recipe recipe = CreateRecipe(look, runner.FindRoutes(content).Single(route => route.Format == format));
-            RecipeQuestion[][] ofSteps = RecipeSteps.All.Select(step => RecipeSteps.QuestionsOf(step).Where(question => steps.Concerns(recipe, question)).ToArray()).ToArray();
-            Assert.That(string.Join(", ", ofSteps.Where(ofStep => ofStep.Length > 0).Select(ofStep => string.Join(" ", ofStep))), Is.EqualTo(questions));
-            Assert.That(RecipeSteps.All.Select(step => steps.FindMainQuestion(recipe, step)), Is.EqualTo(ofSteps.Select(ofStep => (ofStep.Length > 0) ? ofStep[0] : (RecipeQuestion?)null)));
+            IGrouping<RecipeQuestion?, RecipeQuestion>[] groups = RecipeSteps.AllQuestions.Where(question => steps.Concerns(recipe, question)).GroupBy(question => steps.FindMainQuestion(recipe, question)).ToArray();
+            Assert.That(string.Join(", ", groups.GroupBy(group => RecipeSteps.StepOf(group.First())).Select(ofStep => string.Join(" | ", ofStep.Select(group => string.Join(" ", group))))), Is.EqualTo(questions));
+            Assert.That(groups.Select(group => group.Key), Is.EqualTo(groups.Select(group => group.First())));
+            Assert.That(RecipeSteps.AllQuestions.Where(question => steps.FindMainQuestion(recipe, question) == null), Is.EqualTo(RecipeSteps.AllQuestions.Where(question => !RecipeSteps.GroupOf(question).Any(other => steps.Concerns(recipe, other)))));
         }
 
         /// <summary>
@@ -108,6 +110,10 @@ namespace PurplePenViewModels.Tests
             Assert.That(own.AskedQuestions, Is.EqualTo(asking.AskedQuestions.Except(new[] { RecipeQuestion.MapContent })));
             Assert.That(steps.Ask(own, RecipeQuestion.Format, false).AskedQuestions, Is.Empty);
             Assert.That(steps.Ask(steps.Ask(own, RecipeQuestion.Format, false), RecipeQuestion.Format, true).AskedQuestions, Is.EqualTo(asking.AskedQuestions));
+
+            // The folder follows the destination, and the device is a main question of its own.
+            Assert.That(steps.Ask(decided, RecipeQuestion.Destination, true).AskedQuestions, Is.EqualTo(new[] { RecipeQuestion.Destination, RecipeQuestion.Folder }));
+            Assert.That(steps.Ask(decided, RecipeQuestion.TargetDevice, true).AskedQuestions, Is.EqualTo(new[] { RecipeQuestion.TargetDevice }));
 
             // The large print area is the main question of the page of a PDF, and the wide page is that of an image.
             Recipe ofPage = steps.Ask(decided, RecipeQuestion.WidePage, true), ofImage = ofPage.WithValue(RecipeQuestion.Format, PrintFormat.Png);
@@ -400,13 +406,13 @@ namespace PurplePenViewModels.Tests
             Assert.That(change.MovedQuestions, Is.EqualTo(new[] { RecipeQuestion.Format }));
         }
 
-        /// <summary>A recipe whose destination or format there is not here has the first possible one, and asks its step.</summary>
+        /// <summary>A recipe whose destination or format there is not here has the first possible one, and asks it with the questions that refine it.</summary>
         [Test]
         public void MissingDestinationIsAsked()
         {
             Recipe adapted = steps.Adapt(decided.WithValue(RecipeQuestion.Destination, "queue:maps"));
             Assert.That((adapted.Destination, adapted.Format), Is.EqualTo(("printer", PrintFormat.Raster)));
-            Assert.That(adapted.AskedQuestions, Is.EqualTo(new[] { RecipeStep.Destination, RecipeStep.Format }.SelectMany(RecipeSteps.QuestionsOf)));
+            Assert.That(adapted.AskedQuestions, Is.EqualTo(new[] { RecipeQuestion.Destination, RecipeQuestion.Format }.SelectMany(RecipeSteps.GroupOf)));
             Assert.That(steps.GetState(adapted, RecipeStep.Destination), Is.EqualTo(RecipeQuestionState.Asked));
 
             adapted = steps.Adapt(decided.WithValue(RecipeQuestion.Format, PrintFormat.Gpx));
@@ -435,7 +441,7 @@ namespace PurplePenViewModels.Tests
             openEvent.Printing = null;
             try {
                 RecipeSteps withoutPrinter = new RecipeSteps(openEvent.CreateRunner());
-                Recipe asking = steps.Ask(decided, RecipeQuestion.Destination, true), screened = asking with { Look = MapPresentation.ScreenedLaserPrinting, Format = PrintFormat.SeparatedTiff };
+                Recipe asking = steps.Ask(decided, RecipeQuestion.Destination, true).Ask(RecipeQuestion.TargetDevice, true), screened = asking with { Look = MapPresentation.ScreenedLaserPrinting, Format = PrintFormat.SeparatedTiff };
                 Assert.That(withoutPrinter.FindValues(asking, RecipeQuestion.Destination).Select(value => value.Value), Is.EqualTo(new[] { "file" }));
                 Assert.That((withoutPrinter.GetState(asking, RecipeQuestion.Destination), withoutPrinter.GetState(asking, RecipeQuestion.Folder)), Is.EqualTo((RecipeQuestionState.Follows, RecipeQuestionState.Asked)), "a file is the only destination");
                 Assert.That((withoutPrinter.GetState(screened, RecipeQuestion.Destination), withoutPrinter.GetState(screened, RecipeQuestion.TargetDevice)), Is.EqualTo((RecipeQuestionState.Follows, RecipeQuestionState.Asked)), "the TIFF has a device");

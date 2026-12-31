@@ -110,8 +110,7 @@ namespace AvPurplePen.Tests
             return RunAsync(language, (panel, window) => {
                 Open(panel, window, RecipeStep.Destination);
                 OutputFolderTabView view = window.GetVisualDescendants().OfType<OutputFolderTabView>().Single();
-                PrintAndExportOptionView file = window.GetVisualDescendants().OfType<PrintAndExportOptionView>().Single(option => option.DataContext == panel.DestinationTab.File);
-                Assert.That(view.TranslatePoint(new Point(0, 0), window)!.Value.Y, Is.GreaterThanOrEqualTo(file.TranslatePoint(new Point(0, file.Bounds.Height), window)!.Value.Y));
+                AssertBelowOption(window, view, panel.DestinationTab.File);
                 Assert.That(view.GetVisualDescendants().OfType<ToggleButton>().Count(button => button.Name == "PART_Flag"), Is.EqualTo(1));
 
                 PressUntil(window, PhysicalKey.Tab, Find<ComboBox>(window, "baseFolderComboBox"));

@@ -43,6 +43,18 @@ namespace PurplePen.ViewModels
         protected RouteTemplate Template => Choices.Route.Template;
 
         /// <summary>
+        /// Gives a part whose questions refine the answer to a main question of this one, at one of its two places: below the selected option of the
+        /// main question, or alone while the user does not see the main question.
+        /// </summary>
+        /// <param name="part">The part.</param>
+        /// <param name="isHere">Whether it is at the place.</param>
+        /// <returns>The part, or null when it is at the other place or when the user sees none of its questions.</returns>
+        protected static PrintAndExportTabViewModel? ShowPart(PrintAndExportTabViewModel part, bool isHere)
+        {
+            return (isHere && part.IsShown) ? part : null;
+        }
+
+        /// <summary>
         /// Shows the choices of the route, after the route or the event changed.
         /// </summary>
         internal virtual void ShowRoute()
