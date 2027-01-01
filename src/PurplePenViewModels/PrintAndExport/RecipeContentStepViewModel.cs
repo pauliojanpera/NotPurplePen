@@ -46,7 +46,7 @@ namespace PurplePen.ViewModels
         /// <summary>The contents.</summary>
         public IReadOnlyList<PrintAndExportOption> Contents { get; }
 
-        private RouteTemplate Template => Panel.Route.Template;
+        private PrintRoute Route => Panel.Route;
 
         private ContentSettings Settings => Recipe.ContentSettings;
 
@@ -62,7 +62,7 @@ namespace PurplePen.ViewModels
         public CourseSelection Courses => Panel.Courses;
 
         /// <summary>Whether the route takes some of the variations of a course.</summary>
-        public bool HasVariationSelection => Template.CourseChoices.HasFlag(CourseChoices.Variations);
+        public bool HasVariationSelection => Route.CourseChoices.HasFlag(CourseChoices.Variations);
 
         /// <summary>Whether all the courses go out. Setting true selects them.</summary>
         public bool HasAllCourses
@@ -102,7 +102,7 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>Whether the user selects all the controls apart from the courses. A route that takes the whole event always has them.</summary>
-        public bool HasAllControlsChoice => Template.TakesSelectedCourses;
+        public bool HasAllControlsChoice => Route.TakesSelectedCourses;
 
         /// <summary>Whether all the controls go out too, as a course of their own.</summary>
         public bool HasAllControls
@@ -138,7 +138,7 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>Whether the event has a course with several maps, which the route draws.</summary>
-        public bool HasMapExchangeChoice => Template.DrawsPresentation && Panel.Controller?.AnyMultipart() == true;
+        public bool HasMapExchangeChoice => Route.DrawsPresentation && Panel.Controller?.AnyMultipart() == true;
 
         /// <summary>Whether the parts of a course with map exchanges are on one map.</summary>
         public bool HasMapExchangesOnOneMap

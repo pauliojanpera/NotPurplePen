@@ -71,12 +71,10 @@ namespace PurplePen
             this.appearance = appearance;
         }
 
-        public List<string> OverwrittenFiles()
+        // The files that the export writes.
+        public List<string> OutputFiles()
         {
-            return (from filePair in GetFilesToCreate()
-                    let fileName = filePair.First
-                    where File.Exists(fileName)
-                    select fileName).ToList();
+            return GetFilesToCreate().ConvertAll(filePair => filePair.First);
         }
 
         public void CreateBitmaps()

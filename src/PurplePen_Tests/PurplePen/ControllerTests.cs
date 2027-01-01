@@ -2310,7 +2310,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
             // Next, see if overwritting files are correct.
             settings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(3), CourseId(6) };
 
-            List<string> result = ui.MakeOcadCreation(settings).OverwrittenFiles();
+            List<string> result = ui.MakeOcadCreation(settings).OutputFiles().FindAll(File.Exists);
             CollectionAssert.AreEquivalent(new string[] {
                         TestUtil.GetTestFile("controller\\ocad_create5\\MyEvent_Coolthing-A&B_C&D_E_F.ocd"),
                         TestUtil.GetTestFile("controller\\ocad_create5\\MyEvent_Coolthing-Course 5.ocd")

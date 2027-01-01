@@ -240,8 +240,8 @@ namespace PurplePen.ViewModels
         // Does the user have to see the confirmation before the run?
         private bool NeedsConfirmation => Recipe.AsksConfirmation && SelectedStep != ConfirmationStep;
 
-        /// <summary>What the button of the panel does to the destination. Three dots tell that the confirmation comes first.</summary>
-        public TextReference RunName => NeedsConfirmation ? RecipeNames.Of("withDots", RecipeNames.OfAction(Route.Destination)) : RecipeNames.OfAction(Route.Destination);
+        /// <summary>What the button of the panel does. Three dots tell that the confirmation comes first.</summary>
+        public TextReference RunName => NeedsConfirmation ? RecipeNames.Of("withDots", RecipeNames.OfAction(Route.Connection)) : RecipeNames.OfAction(Route.Connection);
 
         /// <summary>
         /// Runs the recipe with the present answers, or opens the confirmation that the recipe asks for.
@@ -275,16 +275,16 @@ namespace PurplePen.ViewModels
         /// Asks the choices of a command of the menu before one run. After the run, or when the user hides the panel, what is selected now is
         /// selected again.
         /// </summary>
-        /// <param name="recipe">The recipe of the command, with its content, its look, its destination and its format, and with the questions that it asks.</param>
+        /// <param name="recipe">The recipe of the command, with its content, its device, its connection, its format and its look, and with the questions that it asks.</param>
         internal void AskForOneRun(Recipe recipe)
         {
             IsShown = false;
             recipe = recipe with { IsForOneRun = true };
             selection.SelectForOneRun(getEventChoices()?.Begin(recipe) ?? recipe, PrintAndExportMemory.ReadFrom(UserSettings.Current));
 
-            // The panel opens with the first question whose value does not go with the look, and tells why.
+            // The panel opens with the first question whose value does not go with the look, and tells why. The number of the files follows from the format.
             Recipe adapted = Recipe.WithoutEvent();
-            RecipeQuestion[] moved = RecipeSteps.AllQuestions.Where(question => !Equals(adapted.GetValue(question), recipe.GetValue(question))).ToArray();
+            RecipeQuestion[] moved = RecipeSteps.AllQuestions.Where(question => question != RecipeQuestion.FileDivision && !Equals(adapted.GetValue(question), recipe.GetValue(question))).ToArray();
             Open(isAsking: true, showsAllSteps: false, Steps.FirstOrDefault(step => step.Questions.Any(question => moved.Contains(question.Question))), moved);
         }
 
@@ -316,7 +316,7 @@ namespace PurplePen.ViewModels
                     if (IsShown)
                         ShowSteps(isShownByTab: false);     // The run may have made the folder and some of the files.
                     else
-                        Open(isAsking: true, showsAllSteps: false, step: null, (route.Destination.Kind == PrintDestinationKind.Printer) ? RecipeQuestion.Destination : RecipeQuestion.Folder);
+                        Open(isAsking: true, showsAllSteps: false, step: null, (route.Connection == DeviceConnection.Direct) ? RecipeQuestion.Connection : RecipeQuestion.Folder);
                 }
             }
             finally {
@@ -341,7 +341,7 @@ namespace PurplePen.ViewModels
         // Tells what came of a completed request: the file, the number of the files with their folder, or what went to the printer.
         private static TextReference DescribeResult(PrintAndExportRequest request, PrintAndExportResult result)
         {
-            if (request.Destination == PrintDestination.Printer.Id) {
+            if (request.Connection == DeviceConnection.Direct) {
                 return RecipeNames.Of("isSentForPrinting", TextReference.Line(new[] { RecipeNames.OfContent(request.Content), RecipeNames.OfCourseCount(request.Courses.CourseCount) }));
             }
             return (result.Files.Count == 1) ? RecipeNames.Of("fileIsWritten", result.Files[0])

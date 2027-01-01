@@ -36,9 +36,9 @@ namespace PurplePen
             return new CoursePdf(EventDB, SymbolDB, Controller, Controller.MapDisplay, CreateClassSettings(), CourseAppearance);
         }
 
-        public override List<string> FindExistingFiles()
+        public override List<string> FindFiles()
         {
-            return CreateExport().OverwrittenFiles();
+            return CreateExport().OutputFiles();
         }
 
         public override IEnumerable<PrintAndExportFinding> Check()
@@ -91,9 +91,9 @@ namespace PurplePen
             return new CourseSvg(EventDB, SymbolDB, Controller, Controller.MapDisplay, CreateClassSettings(), CourseAppearance);
         }
 
-        public override List<string> FindExistingFiles()
+        public override List<string> FindFiles()
         {
-            return CreateExport().OverwrittenFiles();
+            return CreateExport().OutputFiles();
         }
 
         public override IEnumerable<PrintAndExportFinding> Check()
@@ -144,7 +144,7 @@ namespace PurplePen
                 Presentation = Presentation,
                 PageChoices = PageChoices,
                 ExportedBitmapKind = BitmapKind,
-                TargetDevice = TargetDevice ?? ((BitmapKind != BitmapCreationSettings.BitmapKind.Tiff) ? DeviceProfile.Default : throw new InvalidOperationException(MissingTargetDevice)),
+                TargetDevice = (BitmapKind != BitmapCreationSettings.BitmapKind.Tiff) ? DeviceOfProof : TargetDevice ?? throw new InvalidOperationException(MissingTargetDevice),
                 WorldFile = Settings.WorldFile == true,
                 outputDirectory = OutputDirectory,
                 filePrefix = Settings.FileNamePrefix,
@@ -160,9 +160,9 @@ namespace PurplePen
             return new BitmapCreation(EventDB, SymbolDB, Controller, Controller.MapDisplay, CreateClassSettings(), CourseAppearance);
         }
 
-        public override List<string> FindExistingFiles()
+        public override List<string> FindFiles()
         {
-            return CreateExport().OverwrittenFiles();
+            return CreateExport().OutputFiles();
         }
 
         // The note that the reader of the print queue does not take the TIFFs of the target device, or the one of the first course whose TIFF
@@ -225,9 +225,9 @@ namespace PurplePen
             return new OcadCreation(SymbolDB, EventDB, Controller, CourseAppearance, CreateClassSettings());
         }
 
-        public override List<string> FindExistingFiles()
+        public override List<string> FindFiles()
         {
-            return CreateExport().OverwrittenFiles();
+            return CreateExport().OutputFiles();
         }
 
         public override IEnumerable<PrintAndExportFinding> Check()
@@ -253,9 +253,9 @@ namespace PurplePen
             return Settings.XmlVersion.Value;
         }
 
-        public override List<string> FindExistingFiles()
+        public override List<string> FindFiles()
         {
-            return SelectExisting(FilePath(".xml"));
+            return new List<string> { FilePath(".xml") };
         }
 
         protected override void WriteFiles()
@@ -281,9 +281,9 @@ namespace PurplePen
             };
         }
 
-        public override List<string> FindExistingFiles()
+        public override List<string> FindFiles()
         {
-            return SelectExisting(FilePath(".gpx"));
+            return new List<string> { FilePath(".gpx") };
         }
 
         public override IEnumerable<PrintAndExportFinding> Check()
@@ -322,9 +322,9 @@ namespace PurplePen
             return new ExportKml(EventDB, CreateClassSettings(), Controller.MapDisplay.CoordinateMapper);
         }
 
-        public override List<string> FindExistingFiles()
+        public override List<string> FindFiles()
         {
-            return Check().Any() ? base.FindExistingFiles() : CreateExport().OverwrittenFiles();
+            return Check().Any() ? base.FindFiles() : CreateExport().OutputFiles();
         }
 
         public override IEnumerable<PrintAndExportFinding> Check()
@@ -350,9 +350,9 @@ namespace PurplePen
             return Settings.XmlVersion.Value;
         }
 
-        public override List<string> FindExistingFiles()
+        public override List<string> FindFiles()
         {
-            return SelectExisting(FilePath(".xml"), FilePath(".gif"));
+            return new List<string> { FilePath(".xml"), FilePath(".gif") };
         }
 
         protected override void WriteFiles()

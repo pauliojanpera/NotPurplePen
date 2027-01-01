@@ -60,10 +60,16 @@ namespace PurplePen
         // The settings that the class of the route gets.
         internal abstract object ClassSettings { get; }
 
-        // The files that the request would overwrite.
-        public virtual List<string> FindExistingFiles()
+        // The files that the request writes, in the order in which it writes them.
+        public virtual List<string> FindFiles()
         {
             return new List<string>();
+        }
+
+        // The files of the request that exist. The request overwrites them.
+        public List<string> FindExistingFiles()
+        {
+            return FindFiles().FindAll(File.Exists);
         }
 
         // The obstacles of the request, and the notes on its result.
@@ -72,10 +78,14 @@ namespace PurplePen
             return Enumerable.Empty<PrintAndExportFinding>();
         }
 
-        // The target device of the settings, which prints the presentation, or null when its device profile is missing. NotPurplePen makes dots for it, or
-        // the proof has the dots that it makes itself.
+        // The target device of the settings, or null when its device profile is missing.
         protected DeviceProfile TargetDevice {
             get { return DeviceProfiles.Find(Settings.TargetDevice); }
+        }
+
+        // The device whose dots the proof has on its paper, or null when the output is not seen on what a printer prints.
+        protected DeviceProfile DeviceOfProof {
+            get { return (Request.PresentationDevice == PresentationDevice.Printer) ? TargetDevice ?? DeviceProfile.Default : null; }
         }
 
         // Gives the RGB values of the colors in the output, and in its preview.
@@ -90,19 +100,19 @@ namespace PurplePen
         }
 
         // The preview of a request that lays the courses out on paper. It draws the map and the courses as a view shows them, so it
-        // needs no more of the event after it is made. The dots of the target device are only in the preview.
+        // needs no more of the event after it is made. The dots of the device are only in the preview.
         // target: what the output draws into, which tells how the preview draws.
         protected RequestPreview CreatePreviewOfPaper(DrawingTarget target)
         {
             List<PreviewPage> pages = new List<PreviewPage>();
             CoursePageLayout pageLayout = new CoursePageLayout(EventDB, SymbolDB, Controller, CourseAppearance, PageChoices);
             MapDisplay mapDisplay = Controller.MapDisplay.CloneForOutput(Presentation, target);
-            DeviceProfile targetDevice = TargetDevice ?? DeviceProfile.Default;
+            DeviceProfile printer = DeviceOfProof;
             foreach (CourseDesignator designator in EnumerateCourses()) {
                 MapDisplay mapDisplayOfCourse = CourseOutputPages.CloneWithCourse(EventDB, SymbolDB, mapDisplay, CourseAppearance, designator);
                 foreach (CoursePage page in pageLayout.LayoutPages(new[] { designator })) {
                     MapDisplay proof = mapDisplayOfCourse.Clone();
-                    proof.Drawing = PresentationDrawing.OfProof(Presentation, target, new ScreenedView(targetDevice, page.mapRectangle, page.scaleRatio) { IsTurned = page.isTurned });
+                    proof.Drawing = PresentationDrawing.OfProof(Presentation, target, (printer != null) ? new ScreenedView(printer, page.mapRectangle, page.scaleRatio) { IsTurned = page.isTurned } : null);
                     pages.Add(new MapPreviewPage(pages.Count + 1, page.PrintedSize, designator, proof, page.PrintedRectangle, page.CreateMapToPageTransform(), PdfPrintTarget.PdfDpi));
                 }
             }
@@ -137,8 +147,7 @@ namespace PurplePen
         // The name of the file of a route that writes one, without its extension. An empty name gives the default of the route.
         protected string FileName {
             get {
-                return Util.FilterInvalidPathChars(string.IsNullOrWhiteSpace(Settings.FileName) ? Route.Template.CreateDefaultSettings(Controller).FileName
-                                                                                                : Settings.FileName.Trim());
+                return Util.FilterInvalidPathChars(string.IsNullOrWhiteSpace(Settings.FileName) ? Route.CreateDefaultSettings(Controller).FileName : Settings.FileName.Trim());
             }
         }
 
@@ -147,13 +156,6 @@ namespace PurplePen
         protected string FilePath(string extension)
         {
             return Path.GetFullPath(Path.Combine(OutputDirectory, FileName + extension));
-        }
-
-        // The files among some that exist.
-        // paths: the files.
-        protected static List<string> SelectExisting(params string[] paths)
-        {
-            return paths.Where(File.Exists).ToList();
         }
 
         // The finding that the map has no position in the world, which a GPS format needs, or none.

@@ -62,10 +62,9 @@ namespace PurplePen.ViewModels
                 ColorantsStep = new RecipeColorantsStepViewModel(this),
                 RasterizingStep = new RecipeOptionsStepViewModel(this, RecipeStep.Rasterizing, Enum.GetValues<PresentationRasterizer>(), PresentationRasterizer.Device, PresentationRasterizer.NotPurplePen),
                 DepthReductionStep = new RecipeDepthReductionStepViewModel(this),
-                new RecipeTabsStepViewModel(this, RecipeStep.Page, PageTab = new PrintPageTabViewModel(this)),
                 new RecipeTabsStepViewModel(this, RecipeStep.Destination, DestinationTab = new PrintDestinationTabViewModel(this)),
                 new RecipeTabsStepViewModel(this, RecipeStep.Format, FormatTab = new PrintFormatTabViewModel(this)),
-                new RecipeTabsStepViewModel(this, RecipeStep.JobAndFiles, JobTab = new PrintJobTabViewModel(this), FilesTab = new ExportFilesTabViewModel(this)),
+                new RecipeTabsStepViewModel(this, RecipeStep.Page, PageTab = new PrintPageTabViewModel(this)),
             }.OrderBy(step => step.Step).ToArray();
             ConfirmationStep = new RecipeConfirmationStepViewModel(this);
             ShownSteps = new ObservableCollection<RecipePanelStepViewModel>(Steps);
@@ -143,7 +142,7 @@ namespace PurplePen.ViewModels
             (_, PrintFormat.Gpx) => "GpsCreateGpxFile.htm",
             (_, PrintFormat.Kml) => "FileCreateKmlFiles.htm",
             (_, PrintFormat.RouteGadget) => "FileCreateRouteGadget.htm",
-            _ => Route.Template.MakesImages ? "FileCreateImageFiles.htm" : null,
+            _ => Route.MakesImages ? "FileCreateImageFiles.htm" : null,
         };
 
         /// <summary>
@@ -190,11 +189,12 @@ namespace PurplePen.ViewModels
         /// <param name="value">The value (Recipe.GetValue).</param>
         /// <param name="name">The name of the value.</param>
         /// <param name="describe">Tells what the value does, or null for a value that needs no description.</param>
-        /// <param name="findPart">Finds the part of the step whose questions refine the value, or null for a value that nothing refines.</param>
-        internal PrintAndExportOption CreateOption(RecipeQuestion question, object value, TextReference name, Func<TextReference?>? describe = null, Func<PrintAndExportTabViewModel?>? findPart = null)
+        /// <param name="findPart">Finds the part of the step whose questions refine the value while it is selected, or null for a value that nothing refines.</param>
+        /// <param name="aside">Tells in a few words what the value is, or null for a name that tells it.</param>
+        internal PrintAndExportOption CreateOption(RecipeQuestion question, object value, TextReference name, Func<TextReference?>? describe = null, Func<PrintAndExportTabViewModel?>? findPart = null, TextReference? aside = null)
         {
             return new PrintAndExportOption("RecipeQuestion" + question, name, () => Equals(Recipe.GetValue(question), value) && !IsUntouched(question), () => Choose(question, Recipe.WithValue(question, value)), describe,
-                                            () => DescribeObstacle(question, value), findPart);
+                                            () => DescribeObstacle(question, value), findPart) { Aside = aside };
         }
 
         /// <summary>
@@ -204,8 +204,32 @@ namespace PurplePen.ViewModels
         /// <param name="value">The value (Recipe.GetValue).</param>
         internal TextReference? DescribeObstacle(RecipeQuestion question, object value)
         {
-            RecipeQuestionValue? found = selection.Steps.FindValues(Recipe, question).FirstOrDefault(candidate => Equals(candidate.Value, value));
-            return (found != null) ? RecipeNames.OfObstacle(found, Recipe) : null;
+            return (FindValue(question, value) is RecipeQuestionValue found) ? RecipeNames.OfObstacle(found, Recipe) : null;
+        }
+
+        /// <summary>
+        /// Tells with which answers to the questions before it a value is available, as a part of a sentence, or gives null when they do not prevent it.
+        /// </summary>
+        /// <param name="question">The question.</param>
+        /// <param name="value">The value (Recipe.GetValue).</param>
+        internal TextReference? DescribeCondition(RecipeQuestion question, object value)
+        {
+            return (FindValue(question, value) is RecipeQuestionValue found) ? RecipeNames.OfCondition(found) : null;
+        }
+
+        /// <summary>
+        /// Tells whether a value is among those of a question, also one that the recipe cannot have now.
+        /// </summary>
+        /// <param name="question">The question.</param>
+        /// <param name="value">The value (Recipe.GetValue).</param>
+        internal bool HasValue(RecipeQuestion question, object value)
+        {
+            return FindValue(question, value) != null;
+        }
+
+        private RecipeQuestionValue? FindValue(RecipeQuestion question, object value)
+        {
+            return selection.Steps.FindValues(Recipe, question).FirstOrDefault(candidate => Equals(candidate.Value, value));
         }
 
         /// <summary>
@@ -306,7 +330,7 @@ namespace PurplePen.ViewModels
                 newValue.HasMoved = false;
             }
             ShowPlaceOfStep();
-            FilesTab.ShowExistingFiles();
+            DestinationTab.Files.ShowFiles();
         }
 
         /// <summary>The step whose choices the panel shows, or null at the confirmation.</summary>
@@ -330,20 +354,14 @@ namespace PurplePen.ViewModels
         /// <summary>The depth reduction methods.</summary>
         public RecipeDepthReductionStepViewModel DepthReductionStep { get; }
 
-        /// <summary>The choices of the page.</summary>
-        public PrintPageTabViewModel PageTab { get; }
-
-        /// <summary>The destinations.</summary>
+        /// <summary>The presentation device, and the connection to it with the print job or the files.</summary>
         public PrintDestinationTabViewModel DestinationTab { get; }
 
         /// <summary>The formats, with the settings of the selected one.</summary>
         public PrintFormatTabViewModel FormatTab { get; }
 
-        /// <summary>The print job.</summary>
-        public PrintJobTabViewModel JobTab { get; }
-
-        /// <summary>The files.</summary>
-        public ExportFilesTabViewModel FilesTab { get; }
+        /// <summary>The choices of the page.</summary>
+        public PrintPageTabViewModel PageTab { get; }
 
         // ===== The choices that the parts of the steps show =====
 
@@ -356,24 +374,15 @@ namespace PurplePen.ViewModels
         /// <summary>The folders of the open event. Without an event, as in the designer, the current folder is in their place.</summary>
         internal EventFolders Folders => HasEvent ? runner.Folders : new EventFolders("Event", null);
 
-        /// <summary>The destinations, in the order in which the user sees them.</summary>
-        internal IReadOnlyList<PrintDestination> Destinations => runner.Destinations;
+        /// <summary>The connections, in the order in which the user sees them.</summary>
+        internal IReadOnlyList<DeviceConnection> Connections => runner.Connections;
 
         /// <summary>
-        /// Finds the routes of the content to each destination in each format.
+        /// Finds the routes of the content by each connection in each format.
         /// </summary>
         internal IReadOnlyList<PrintRoute> FindRoutes()
         {
             return runner.FindRoutes(Recipe.Content);
-        }
-
-        /// <summary>
-        /// Finds the formats in which the content can go to a destination with the other choices.
-        /// </summary>
-        /// <param name="destination">The destination.</param>
-        internal IReadOnlyList<PrintFormat> FindFormats(PrintDestination destination)
-        {
-            return selection.Steps.FindFormats(Recipe, destination);
         }
 
         /// <summary>
@@ -382,11 +391,6 @@ namespace PurplePen.ViewModels
         /// <param name="tab">The part.</param>
         internal void Update(PrintAndExportTabViewModel tab)
         {
-            if (tab == DestinationTab) {
-                ShowSteps(isShownByTab: false);     // The user has selected another printer, which the recipe does not have.
-                return;
-            }
-
             // The settings that a part changes at a time belong to one question.
             RouteSettings changed = Settings, former = loadedSettings;
             isTabChanging = true;
@@ -410,12 +414,20 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Tells whether the user sees a part of a step.
+        /// Shows another printer, which the user has selected. The recipe does not have the printer.
         /// </summary>
-        /// <param name="tab">The part.</param>
-        internal bool IsOpen(PrintAndExportTabViewModel tab)
+        internal void FollowPrinter()
         {
-            return IsShown && SelectedStep is RecipeTabsStepViewModel step && step.Tabs.Contains(tab);
+            ShowSteps(isShownByTab: false);
+        }
+
+        /// <summary>
+        /// Tells whether the user sees the choices of a step.
+        /// </summary>
+        /// <param name="step">The step.</param>
+        internal bool IsStepShown(RecipeStep step)
+        {
+            return IsShown && SelectedRecipeStep?.Step == step;
         }
 
         /// <summary>
@@ -427,11 +439,11 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Finds the files that the request would overwrite.
+        /// Finds the files that the request writes, or none when something prevents them.
         /// </summary>
-        internal IReadOnlyList<string> FindExistingFiles()
+        internal IReadOnlyList<string> FindFiles()
         {
-            return (HasEvent && !hasObstacle) ? runner.FindExistingFiles(CreateRequest()) : Array.Empty<string>();
+            return (HasEvent && !hasObstacle) ? runner.FindFiles(CreateRequest()) : Array.Empty<string>();
         }
 
         // The settings of the route for the open event.
@@ -557,8 +569,8 @@ namespace PurplePen.ViewModels
             ConfirmationStep.Refresh();
             ShowFindings();
             ListSteps();
-            FilesTab.ShowExistingFiles();
-            Effects = RequestDialogs.DescribeEffects(Route, Settings, Route.Template.DrawsPresentation ? Recipe.Look : null).ToArray();
+            DestinationTab.Files.ShowFiles();
+            Effects = RequestDialogs.DescribeEffects(Route, Settings, Route.DrawsPresentation ? Recipe.Look : null).ToArray();
             OnPropertyChanged(nameof(HelpTopic));
             OnPropertyChanged(nameof(RecipeName));
         }

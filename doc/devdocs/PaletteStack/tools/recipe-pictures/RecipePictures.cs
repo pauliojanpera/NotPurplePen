@@ -16,12 +16,12 @@ using PurplePen.ViewModels;
 using SkiaSharp;
 
 /// <summary>
-/// Makes the choices of each picture in the main window, and cuts the picture from the window. The pictures of the panel have two pixels to a unit
-/// of the window, and those of the whole window have one.
+/// Makes the choices of each picture in the main window, and cuts the picture from the window. The pictures of the menu and of the panel have two
+/// pixels to a unit of the window, and those of the whole window have one.
 /// </summary>
 internal sealed class RecipePictures
 {
-    private const int WindowWidth = 1198, WindowHeight = 780, PixelsPerUnit = 2, Gap = 40;
+    private const int WindowWidth = 1198, WindowHeight = 780, ToolBarTop = 22, PixelsPerUnit = 2, Gap = 40;
 
     private readonly MainWindow window;
     private readonly bool isFinnish;
@@ -39,9 +39,9 @@ internal sealed class RecipePictures
 
     // The pictures by their names.
     private IReadOnlyDictionary<string, Func<Task>> All => new Dictionary<string, Func<Task>> {
-        { "content", DrawContentAsync }, { "control-descriptions", DrawControlDescriptionsAsync }, { "format", DrawFormatAsync }, { "destination", DrawDestinationAsync },
-        { "folder", DrawFolderAsync }, { "command", DrawCommandAsync }, { "course-data", DrawCourseDataAsync }, { "steps", DrawStepsAsync }, { "limits", DrawLimitsAsync }, { "flags", DrawFlagsAsync },
-        { "questions", DrawQuestionsAsync }, { "panel", DrawPanelAsync }, { "target-device", DrawTargetDeviceAsync }, { "page", DrawPageAsync },
+        { "menu", DrawMenuAsync }, { "content", DrawContentAsync }, { "control-descriptions", DrawControlDescriptionsAsync }, { "format", DrawFormatAsync }, { "destination", DrawDestinationAsync },
+        { "folder", DrawFolderAsync }, { "file-numbers", DrawFileNumbersAsync }, { "command", DrawCommandAsync }, { "course-data", DrawCourseDataAsync }, { "steps", DrawStepsAsync }, { "limits", DrawLimitsAsync }, { "flags", DrawFlagsAsync },
+        { "questions", DrawQuestionsAsync }, { "panel", DrawPanelAsync }, { "target-device", DrawTargetDeviceAsync }, { "page", DrawPageAsync }, { "proof-devices", DrawProofDevicesAsync },
     };
 
     // Draws pictures.
@@ -57,7 +57,24 @@ internal sealed class RecipePictures
         }
     }
 
-    // ===== The pictures of the panel =====
+    // ===== The pictures of the menu and of the panel =====
+
+    // The open menu of the recipes, with the end of the toolbar. The recipe of the user has a change.
+    private async Task DrawMenuAsync()
+    {
+        const int Margin = 12;
+        EditRelayMaps();
+        Select(Formats, PrintFormat.Svg);
+        Panel.HideCommand.Execute(null);
+        Window.UpdateStateOnIdle();
+        MenuItem menu = Find<MenuItem>("recipeMenuItem");
+        menu.IsSubMenuOpen = true;
+        Save("menu", await CutAsync(() => {
+            SKRectI entries = SKRectI.Union(PlaceOf(menu.ContainerFromIndex(0)!), PlaceOf(menu.ContainerFromIndex(menu.ItemCount - 1)!));
+            return new SKRectI(entries.Left - Margin * PixelsPerUnit, ToolBarTop * PixelsPerUnit, WindowWidth * PixelsPerUnit, entries.Bottom + Margin * PixelsPerUnit);
+        }));
+        menu.IsSubMenuOpen = false;
+    }
 
     private async Task DrawContentAsync()
     {
@@ -72,7 +89,7 @@ internal sealed class RecipePictures
     {
         await ResizeAsync(847);
         EditOwn("Tulosta rastinmääritteet", "Print Control Descriptions", RecipeStep.Content, new Recipe {
-            Content = PrintContent.Descriptions, Destination = PrintDestination.Printer.Id, Format = PrintFormat.Raster, AskedQuestions = new[] { RecipeQuestion.Courses, RecipeQuestion.DescriptionCopies },
+            Content = PrintContent.Descriptions, Connection = DeviceConnection.Direct, Format = PrintFormat.Raster, AskedQuestions = new[] { RecipeQuestion.Courses, RecipeQuestion.DescriptionCopies },
         });
         SKBitmap content = await CutPanelAsync();
         Open(RecipeStep.Page);
@@ -92,25 +109,40 @@ internal sealed class RecipePictures
 
     private async Task DrawDestinationAsync()
     {
-        EditPreset(Recipe.ProcessTonesId, RecipeStep.Destination);
-        SKBitmap rasterizedByDevice = await CutPanelAsync();
-        EditPreset(Recipe.ScreenedLaserPrintingId, RecipeStep.Destination);
-        SKBitmap rasterizedHere = await CutPanelAsync();
-        EditPreset(Recipe.ProcessTonesId, RecipeStep.Destination);
-        Select(Panel.MediumStep.Options, PresentationMedium.Display);
-        Save("destination", rasterizedByDevice, rasterizedHere, await CutPanelAsync());
-        Panel.RevertCommand.Execute(null);
+        EditOwn("Tulosta iltarastit", "Print the Evening Event", RecipeStep.Destination, new Recipe {
+            Look = MapPresentation.ProcessTones, Connection = DeviceConnection.Direct, Format = PrintFormat.Raster, AskedQuestions = new[] { RecipeQuestion.Courses, RecipeQuestion.Copies },
+        });
+        SKBitmap direct = await CutPanelAsync();
+        EditPreset(Recipe.PlatePrintingId, RecipeStep.Destination);
+        SKBitmap file = await CutPanelAsync();
+        EditOwn("Vie radat tulospalveluun", "Export for the Results", RecipeStep.Destination, new Recipe {
+            Content = PrintContent.CourseData, PresentationDevice = PresentationDevice.None, Connection = DeviceConnection.File, Format = PrintFormat.IofXml, AskedQuestions = new[] { RecipeQuestion.Folder },
+        });
+        Save("destination", direct, file, await CutPanelAsync());
     }
 
+    // The folder below the connection File: from the folder of the event, and another one. And the question of the folder at a run.
     private async Task DrawFolderAsync()
     {
-        const int Height = 250;
+        const int Height = 296;
+        await ResizeAsync(WindowHeight + 40);
         EditOwn("Vie painotaloon", "Export for the Print Shop", RecipeStep.Destination, MakePdf() with { RouteSettings = new RouteSettings { OutputFolder = new OutputFolder(BaseFolder.EventFile, "../" + Name("Painotalo", "Print Shop")) } });
-        SKBitmap fromEvent = await CutAsync(() => PlaceOfChoices(Height));
-        EditOwn("Vie kuvat verkkosivulle", "Export to the Web Site", RecipeStep.Destination, MakePdf(RecipeQuestion.Folder) with { RouteSettings = new RouteSettings { OutputFolder = new OutputFolder(BaseFolder.Other, "/home/user/Web Site/Results/2024/Lord Hill") } });
-        SKBitmap absolute = await CutAsync(() => PlaceOfChoices(Height));
+        SKBitmap fromEvent = await CutAsync(() => PlaceOfConnection(Height));
+        EditOwn("Vie kuvat verkkosivulle", "Export to the Web Site", RecipeStep.Destination, MakeImagesForDisplay(RecipeQuestion.Folder) with { RouteSettings = new RouteSettings { OutputFolder = new OutputFolder(BaseFolder.Other, "/home/user/Web Site/Results/2024/Lord Hill") } });
+        SKBitmap absolute = await CutAsync(() => PlaceOfConnection(Height));
         await RunAsync();
         Save("folder", fromEvent, absolute, await CutAsync(() => PlaceOfPanel() with { Bottom = PlaceOfPanel().Top + Height * PixelsPerUnit }));
+    }
+
+    // The open list of the numbers of the files, two of which PNG does not allow.
+    private async Task DrawFileNumbersAsync()
+    {
+        EditOwn("Vie kuvat verkkosivulle", "Export to the Web Site", RecipeStep.Destination, MakeImagesForDisplay());
+        await SettleAsync();
+        Find<ComboBox>("fileDivisionComboBox").IsDropDownOpen = true;
+        await SettleAsync();
+        Save("file-numbers", await CutAsync(() => PlaceOfConnection(282) with { Left = PlaceOfPanel().Left }));
+        Find<ComboBox>("fileDivisionComboBox").IsDropDownOpen = false;
     }
 
     private async Task DrawCommandAsync()
@@ -124,7 +156,7 @@ internal sealed class RecipePictures
     private async Task DrawCourseDataAsync()
     {
         EditOwn("Vie rastit GPS-laitteeseen", "Export Waypoints", RecipeStep.Format, new Recipe {
-            Content = PrintContent.CourseData, Destination = PrintDestination.File.Id, Format = PrintFormat.Gpx, AskedQuestions = new[] { RecipeQuestion.Courses },
+            Content = PrintContent.CourseData, PresentationDevice = PresentationDevice.None, Connection = DeviceConnection.File, Format = PrintFormat.Gpx, AskedQuestions = new[] { RecipeQuestion.Courses },
         });
         Save("course-data", await CutPanelAsync());
     }
@@ -132,27 +164,26 @@ internal sealed class RecipePictures
     // The choices of each step, in two rows.
     private async Task DrawStepsAsync()
     {
-        await ResizeAsync(900);
-        RecipeQuestion[] asked = new[] { RecipeQuestion.Courses, RecipeQuestion.Folder, RecipeQuestion.TargetDevice }.Concat(QuestionsOf(RecipeStep.Page, RecipeStep.JobAndFiles)).ToArray();
+        const int Height = 520;
+        await ResizeAsync(960);
+        RecipeQuestion[] asked = new[] { RecipeQuestion.Courses, RecipeQuestion.TargetDevice, RecipeQuestion.Folder, RecipeQuestion.FileNames }.Concat(QuestionsOf(RecipeStep.Page)).ToArray();
         EditOwn("Vie rasteripisteinä", "Export the Screen Dots", RecipeStep.Content, MakePdf(asked) with { Look = MapPresentation.ScreenedLaserPrinting with { MapColors = PresentationMapColors.IofColors }, Format = PrintFormat.SeparatedTiff });
         List<(SKBitmap, int)> steps = new List<(SKBitmap, int)>();
         foreach (RecipeStep step in RecipeSteps.All) {
             Open(step);
-            steps.Add((await CutAsync(() => PlaceOfChoices(446)), 0));
+            steps.Add((await CutAsync(() => PlaceOfChoices(Height)), 0));
         }
         Save("steps", steps.Chunk((steps.Count + 1) / 2).ToArray());
     }
 
-    // A format that needs two other answers, a recipe whose decided format has the whole event, and that format with the courses that the user selects.
+    // Colorants that need two other answers, a recipe whose decided format has the whole event, and that format with the courses that the user selects.
     private async Task DrawLimitsAsync()
     {
         const int Height = 420;
-        EditPreset(Recipe.ProcessTonesId, RecipeStep.Format);
-        Select(Panel.ColorantsStep.Options, PresentationColorants.Rgb);
+        EditOwn("Vie kuvat verkkosivulle", "Export to the Web Site", RecipeStep.Colorants, MakeImagesForDisplay());
         SKBitmap needsTwoAnswers = await CutAsync(() => PlaceOfChoices(Height));
-        Panel.RevertCommand.Execute(null);
         EditOwn("Vie tulospalveluun", "Export for the Results", RecipeStep.Content, new Recipe {
-            Content = PrintContent.CourseData, Destination = PrintDestination.File.Id, Format = PrintFormat.IofXml, AskedQuestions = new[] { RecipeQuestion.Folder },
+            Content = PrintContent.CourseData, PresentationDevice = PresentationDevice.None, Connection = DeviceConnection.File, Format = PrintFormat.IofXml, AskedQuestions = new[] { RecipeQuestion.Folder },
         });
         SKBitmap hasWholeEvent = await CutAsync(() => PlaceOfChoices(Height));
         Panel.FormatTab.FormatQuestion.IsAsked = true;
@@ -178,7 +209,6 @@ internal sealed class RecipePictures
     // The questions of a run, with the end of the toolbar, which has the button that runs the recipe.
     private async Task DrawQuestionsAsync()
     {
-        const int ToolBarTop = 22;
         await ResizeAsync(600);
         EditRelayMaps();
         await RunAsync();
@@ -199,7 +229,7 @@ internal sealed class RecipePictures
         IEnumerable<MapColorToIdentify> suggested = Panel.Controller!.GetMapColorsToIdentify().Where(color => color.Suggestion != null);
         Panel.Controller.SetMapColorIdentification(new MapColorIdentification(suggested.Select(color => KeyValuePair.Create(color.Key, color.Suggestion!.Answer))));
         Window.UpdateStateOnIdle();
-        RecipeQuestion[] asked = QuestionsOf(RecipeStep.Content, RecipeStep.Page, RecipeStep.Destination, RecipeStep.Format, RecipeStep.JobAndFiles);
+        RecipeQuestion[] asked = QuestionsOf(RecipeStep.Content, RecipeStep.Destination, RecipeStep.Format, RecipeStep.Page);
         EditOwn("Vie viestikartat", "Export Relay Maps", RecipeStep.MapColors, MakePdf(asked) with { Look = MapPresentation.ProcessTones with { MapColors = PresentationMapColors.IofColors } });
         await ShowControlAsync("106", 2.84F, new SizeF(6, -2));
         await SaveWindowAsync("panel");
@@ -224,6 +254,38 @@ internal sealed class RecipePictures
         await SettleAsync(1000);
         Find<Button>("fitPageButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await SaveWindowAsync("page");
+    }
+
+    // The same place of the proofs of one recipe for each presentation device.
+    private async Task DrawProofDevicesAsync()
+    {
+        const float SideInHundredths = 45, Dpi = 1200;
+        EditOwn("Vie kartat", "Export the Maps", RecipeStep.Destination, MakePdf());
+        Window.SelectedTabIndex = 1;
+        Window.UpdateStateOnIdle();
+        EventDB eventDB = Panel.Controller!.GetEventDB();
+        PointF control = eventDB.AllControlPointIds.Select(id => eventDB.GetControl(id)).First(candidate => candidate.code == "106").location;
+        Window.IsPageShown = true;
+        List<SKBitmap> proofs = new List<SKBitmap>();
+        foreach (PresentationDevice device in new[] { PresentationDevice.Printer, PresentationDevice.PrintingPress, PresentationDevice.Display }) {
+            Select(Panel.DestinationTab.Devices, device);
+            Window.UpdateStateOnIdle();
+            await SettleAsync(1000);
+            PreviewPage page = Window.Page.Pages[0];
+            PointF middle = page.PlaceOfMap.FindOnPage(control);
+            SKBitmap proof = new SKBitmap((int)(SideInHundredths * Dpi / 100), (int)(SideInHundredths * Dpi / 100));
+            using SKCanvas canvas = new SKCanvas(proof);
+            canvas.Clear(SKColors.White);
+            canvas.Scale(Dpi / 100);
+            RectangleF area = new RectangleF(middle.X - SideInHundredths / 2, middle.Y - SideInHundredths / 2, SideInHundredths, SideInHundredths);
+            canvas.Translate(-area.Left, -area.Top);
+            using Skia_GraphicsTarget target = new Skia_GraphicsTarget(canvas, ownCanvas: false, Window.Page.ColorConverter);
+            page.Draw(target, area, 100 / Dpi, CancellationToken.None);
+            proofs.Add(proof);
+        }
+        if (!isFinnish)
+            Save("proof-devices", proofs.ToArray());
+        Window.IsPageShown = false;
     }
 
     // ===== What the user does =====
@@ -282,7 +344,13 @@ internal sealed class RecipePictures
     // Makes a recipe that exports the course maps into PDF files.
     private static Recipe MakePdf(params RecipeQuestion[] asked)
     {
-        return new Recipe { Look = MapPresentation.ProcessTones, Destination = PrintDestination.File.Id, Format = PrintFormat.Pdf, AskedQuestions = asked };
+        return new Recipe { Look = MapPresentation.ProcessTones, Connection = DeviceConnection.File, Format = PrintFormat.Pdf, AskedQuestions = asked };
+    }
+
+    // Makes a recipe that exports images of the course maps for a web page.
+    private static Recipe MakeImagesForDisplay(params RecipeQuestion[] asked)
+    {
+        return new Recipe { Look = MapPresentation.Display, PresentationDevice = PresentationDevice.Display, Connection = DeviceConnection.File, Format = PrintFormat.Png, AskedQuestions = asked };
     }
 
     private static RecipeQuestion[] QuestionsOf(params RecipeStep[] steps)
@@ -352,6 +420,14 @@ internal sealed class RecipePictures
     {
         SKRectI choices = PlaceOf(Find<ScrollViewer>("stepScrollViewer"));
         return new SKRectI(choices.Left - PixelsPerUnit, choices.Top - PixelsPerUnit, PlaceOfPanel().Right, choices.Top + height * PixelsPerUnit);
+    }
+
+    // The place of the question of the connection, with what is below it.
+    // height: the height, in units.
+    private SKRectI PlaceOfConnection(int height)
+    {
+        SKRectI choices = PlaceOfChoices(0), connection = PlaceOf(window.GetVisualDescendants().OfType<RecipeQuestionView>().Single(view => view.Question == Panel.DestinationTab.ConnectionQuestion));
+        return choices with { Top = connection.Top - 8 * PixelsPerUnit, Bottom = connection.Top + height * PixelsPerUnit };
     }
 
     private async Task<SKBitmap> DrawWindowAsync(double scaling)

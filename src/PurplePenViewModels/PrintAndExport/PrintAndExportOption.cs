@@ -63,6 +63,9 @@ namespace PurplePen.ViewModels
         /// <summary>The name of the option.</summary>
         public TextReference Name { get; }
 
+        /// <summary>What the option is in a few words, which the view shows beside the name, or null.</summary>
+        public TextReference? Aside { get; init; }
+
         /// <summary>What the option does, or null.</summary>
         public TextReference? Description => describe();
 

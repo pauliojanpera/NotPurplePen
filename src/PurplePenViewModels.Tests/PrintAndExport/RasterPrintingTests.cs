@@ -1,7 +1,7 @@
 // RasterPrintingTests.cs
 //
 // Tests of the rasters of the pages that the printer gets: their resolution, and the PDF that carries them on a platform whose
-// printing takes one, against the pages of the page view.
+// printing takes one, against the pages that the printing draws.
 
 using System;
 using System.Collections.Generic;
@@ -16,7 +16,6 @@ using PdfSharp.Pdf.IO;
 using PurplePen;
 using PurplePen.Graphics2D;
 using PurplePen.MapModel;
-using PurplePen.ViewModels;
 using SkiaSharp;
 
 namespace PurplePenViewModels.Tests
@@ -65,24 +64,26 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The only content of a page of the PDF is its raster, and the raster is the page that the main window shows, drawn at the same
-        /// resolution, in the same colors.
+        /// The only content of a page of the PDF is its raster, and the raster is the page that the printing draws, at the same resolution and in the same colors.
         /// </summary>
         [Test]
-        public async Task RasterIsThePageThatTheMainWindowShows()
+        public async Task RasterIsThePageThatThePrintingDraws()
         {
             using PdfDocument pdf = await PrintAsync(new RouteSettings());
             Assert.That(pdf.PageCount, Is.EqualTo(1));
             using SKBitmap raster = ReadRaster(pdf.Pages[0]);
-            using SKBitmap shownPage = DrawShownPage(raster.Info);
 
             // A band of the raster cuts the paths that cross its edges, which moves a few of the pixels on the edges of these paths.
-            Assert.That(CompareImages(raster, shownPage), Is.LessThan(0.0001));
-
-            using RecordingPrintTarget printInRgb = new RecordingPrintTarget();
-            PrintCourse(printInRgb, new MapPresentation { Colorants = PresentationColorants.Rgb });
-            using SKBitmap pageInRgb = DrawPage(printInRgb.Pages.Single(), raster.Info, PaperColorConverter.Instance);
+            using SKBitmap page = DrawPageOfPrint(MapPresentation.PlatePrinting), pageInRgb = DrawPageOfPrint(new MapPresentation { Colorants = PresentationColorants.Rgb });
+            Assert.That(CompareImages(raster, page), Is.LessThan(0.0001));
             Assert.That(CompareImages(raster, pageInRgb), Is.GreaterThan(0.01), "the spot colorants of the map overprint");
+
+            SKBitmap DrawPageOfPrint(MapPresentation presentation)
+            {
+                using RecordingPrintTarget print = new RecordingPrintTarget();
+                PrintCourse(print, presentation);
+                return DrawPage(print.Pages.Single(), raster.Info, PaperColorConverter.Instance);
+            }
         }
 
         /// <summary>The copies of a page have their raster once in the PDF.</summary>
@@ -125,16 +126,6 @@ namespace PurplePenViewModels.Tests
                                                                                                openEvent.Controller.GetCourseAppearance()));
             printManager.SetDefaultPaperSize(new PrintingPaperSizeWithMargins(PrintingStandards.StandardPaperSizes[0], new PrintingMarginSize(0)));
             printManager.DoPrinting();
-        }
-
-        // Shows the page of the course of the requests in the main window, and draws it into an image.
-        // info: the size and the format of the image.
-        private SKBitmap DrawShownPage(SKImageInfo info)
-        {
-            openEvent.ViewModel.SelectRecipeCommand.Execute(new Recipe { Name = "Print", Look = MapPresentation.PlatePrinting, Destination = PrintDestination.Printer.Id, Format = PrintFormat.Raster });
-            openEvent.Controller.SelectTab(Array.IndexOf(openEvent.Controller.GetTabNames(), "Course 1"));
-            openEvent.ViewModel.ShowPageCommand.Execute(null);
-            return DrawPage(openEvent.ViewModel.Page.Pages.Single(), info, openEvent.ViewModel.Page.ColorConverter);
         }
 
         // Draws a page into an image, as the page view draws it on the screen.

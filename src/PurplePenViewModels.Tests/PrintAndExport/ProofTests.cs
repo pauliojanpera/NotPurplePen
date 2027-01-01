@@ -1,6 +1,7 @@
 // ProofTests.cs
 //
-// Tests that the proof of each route shows what comes of its output: the dots of the device on its paper.
+// Tests that the proof of each route shows what comes of its output on the presentation device: the dots of a printer on its paper, the flat tones of a
+// printing press, or the image itself on a display.
 
 using System;
 using System.Collections.Generic;
@@ -12,6 +13,7 @@ using NUnit.Framework;
 using PdfSharp.Pdf;
 using PdfSharp.Pdf.IO;
 using PurplePen;
+using PurplePen.Graphics2D;
 using PurplePen.MapModel;
 using SkiaSharp;
 
@@ -19,8 +21,8 @@ namespace PurplePenViewModels.Tests
 {
     /// <summary>
     /// Draws the pages of the previews of a map that has a stripe in a light tone of each process colorant, whose dots are apart. RequestPreviewTests
-    /// compares the pages of the outputs without a target device with the files, and ScreenedViewTests compares the paper of a TIFF with what the
-    /// spread model calculates.
+    /// compares the pages of the outputs for a printing press and a display with the files, and ScreenedViewTests compares the paper of a TIFF with
+    /// what the spread model calculates.
     /// </summary>
     [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
     public class ProofTests
@@ -61,30 +63,32 @@ namespace PurplePenViewModels.Tests
             ("plate printing", MapPresentation.PlatePrinting), ("display", MapPresentation.Display),
         };
 
-        // Each destination with each of its formats of the course maps, and each look that they can have.
+        // Each presentation device with each format of the course maps, and each look that they can have.
         private static IEnumerable<TestCaseData> LooksOfRoutes =>
-            from template in RouteTemplate.All
-            where template.DrawsPresentation && template.HasPreview
+            from device in Enum.GetValues<PresentationDevice>()
+            from route in PrintRoute.All
+            where route.DrawsPresentation
             from look in looks
-            where template.CanDraw(look.Look)
-            select new TestCaseData(template.Format, look.Look).SetArgDisplayNames(template.DestinationKind.ToString(), template.Format.ToString(), look.Name);
+            where route.Takes(device, look.Look)
+            select new TestCaseData(device, route.Format, look.Look).SetArgDisplayNames(device.ToString(), route.Format.ToString(), look.Name);
 
         /// <summary>
-        /// The proof of each output that a device prints on paper has the dots of the device. A tone has as many dots as the own screen of the device has, and they
-        /// cover the part of the paper that the tone means, also when the device gets the tone in RGB. The dots that NotPurplePen makes are those of its default
-        /// screens, which are the same for each device. The proof of plate printing and that of a display have the flat tone.
+        /// The proof of each output that a printer prints has the dots of the printer. A tone has as many dots as the own screen of the printer has, and they cover
+        /// the part of the paper that the tone means, also when the printer gets the tone in RGB. The dots that NotPurplePen makes are those of its default
+        /// screens, which are the same for each printer. The proof for a printing press and that for a display have the flat tone.
         /// </summary>
+        /// <param name="device">The presentation device.</param>
         /// <param name="format">The format of the route.</param>
         /// <param name="look">The look.</param>
         [TestCaseSource(nameof(LooksOfRoutes))]
-        public void ProofHasTheDotsOfTheDevice(PrintFormat format, MapPresentation look)
+        public void ProofHasTheDotsOfThePrinter(PresentationDevice device, PrintFormat format, MapPresentation look)
         {
             foreach (string deviceId in deviceIds) {
-                using RequestPreview preview = CreatePreview(format, look, new RouteSettings { TargetDevice = deviceId });
+                using RequestPreview preview = CreatePreview(format, look, new RouteSettings { TargetDevice = deviceId }, device);
                 foreach (Colorant colorant in Colorant.ProcessColorants) {
                     using SKBitmap tone = DrawTone(preview, colorant);
                     string name = deviceId + ", " + colorant.Name;
-                    if (!look.HasTargetDevice) {
+                    if (device != PresentationDevice.Printer) {
                         Assert.That(tone.Pixels.Distinct().Single(), Is.Not.EqualTo(SKColors.White), name);
                         continue;
                     }
@@ -97,6 +101,33 @@ namespace PurplePenViewModels.Tests
                         Assert.That(coverages.Average(), Is.EqualTo(PaperColorConverter.Instance.GetCoverages(colorant)[Share]).Within(0.03), name + ", the part of the paper");
                     }
                 }
+            }
+        }
+
+        /// <summary>
+        /// The user selects another presentation device in one recipe, and the proof follows: a printer has dots on bare paper, a printing press the flat tone in
+        /// its color on paper, and a display the flat tone in its color on a display.
+        /// </summary>
+        [Test]
+        public void ProofOfARecipeFollowsItsDevice()
+        {
+            RecipeSteps steps = new RecipeSteps(openEvent.CreateRunner());
+            Recipe recipe = new Recipe { Name = "Maps", Look = MapPresentation.ProcessTones, PresentationDevice = PresentationDevice.Printer, Connection = DeviceConnection.File, Format = PrintFormat.Pdf };
+            CourseSelection course = CourseSelection.Of(openEvent.Controller.GetEventDB(), new[] { openEvent.FindCourse("Course 1") });
+            foreach ((PresentationDevice device, IColorConverter? colorConverter) in new (PresentationDevice, IColorConverter?)[] {
+                (PresentationDevice.Printer, null), (PresentationDevice.PrintingPress, PaperColorConverter.Instance), (PresentationDevice.Display, DisplayColorConverter.Instance),
+            }) {
+                recipe = steps.Choose(recipe, RecipeQuestion.PresentationDevice, recipe.WithValue(RecipeQuestion.PresentationDevice, device)).Recipe;
+                using RequestPreview preview = openEvent.CreateRunner().CreatePreview(recipe.CreateRequest(course));
+                Assert.That((recipe.PresentationDevice, recipe.Format, preview.Error), Is.EqualTo((device, PrintFormat.Pdf, (Exception?)null)));
+                using SKBitmap tone = DrawTone(preview, Colorant.Cyan);
+                SKColor[] colors = tone.Pixels.Distinct().ToArray();
+                if (colorConverter == null) {
+                    Assert.That(colors, Has.Length.GreaterThan(2).And.Contains(SKColors.White));
+                    continue;
+                }
+                Color flat = colorConverter.ToColor(CmykColor.FromCmyk(Share / 255F, 0, 0, 0));
+                Assert.That(OutputColors.IsWithinALevel(colors.Single(), new SKColor(flat.R, flat.G, flat.B)), Is.True, device.ToString());
             }
         }
 
@@ -201,9 +232,9 @@ namespace PurplePenViewModels.Tests
 
         // ===== The proof =====
 
-        private RequestPreview CreatePreview(PrintFormat format, MapPresentation look, RouteSettings settings)
+        private RequestPreview CreatePreview(PrintFormat format, MapPresentation look, RouteSettings settings, PresentationDevice device = PresentationDevice.Printer)
         {
-            RequestPreview preview = openEvent.CreateRunner().CreatePreview(openEvent.CreateRequest(format, look, settings));
+            RequestPreview preview = openEvent.CreateRunner().CreatePreview(openEvent.CreateRequest(format, look, settings, device: device));
             Assert.That(preview.Error, Is.Null);
             return preview;
         }

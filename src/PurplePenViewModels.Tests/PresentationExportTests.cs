@@ -64,11 +64,11 @@ namespace PurplePenViewModels.Tests
 
         // The routes that draw pages in colors, each with each presentation with the whole content that it can draw.
         private static IEnumerable<TestCaseData> PresentationsOfRoutes =>
-            from template in RouteTemplate.All
-            where template.DrawsPresentation && template.Handoff != PrintHandoff.ReducedRaster
+            from route in PrintRoute.All
+            where route.DrawsPresentation && route.Handoff != PrintHandoff.ReducedRaster
             from presentation in Presentations
-            where presentation.HasBaseMap && presentation.HasControlDescriptions && template.CanDraw(presentation)
-            select new TestCaseData(template.Format, presentation);
+            where presentation.HasBaseMap && presentation.HasControlDescriptions && Enum.GetValues<PresentationDevice>().Any(device => route.Takes(device, presentation))
+            select new TestCaseData(route.Format, presentation);
 
         /// <summary>
         /// An image has the pixels that the map view draws of the same area at the same resolution, also when the export turns the wide page to
@@ -124,8 +124,8 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>
         /// The raster of a print, an image, the preview of a PDF and an SVG have each palette color as the map view shows it, within the level
-        /// that the rounding of the shares of the colorants moves. The PDF of a presentation in spot colors has the spot colorants of the map. The preview
-        /// of a PDF that a target device prints has the dots of the device (ProofTests), and the PDF has the CMYK value of the map.
+        /// that the rounding of the shares of the colorants moves. The PDF of a presentation in spot colors has the spot colorants of the map, and that of
+        /// one in CMYK the CMYK value of the map. The preview is that for a printing press or a display, as that for a printer has dots (ProofTests).
         /// </summary>
         /// <param name="format">The format of the route.</param>
         /// <param name="presentation">The presentation.</param>
@@ -147,9 +147,9 @@ namespace PurplePenViewModels.Tests
                         AssertHasInks(image.Pixels, inks, tolerance: (format == PrintFormat.Png) ? 1 : 3);
                     break;
                 case PrintFormat.Pdf:
-                    if (!presentation.HasTargetDevice)
-                        AssertHasInks(openEvent.DrawPreview(openEvent.CreateRequest(format, presentation)), inks);
-                    else if (presentation.MapColors == PresentationMapColors.NumbersOfMap)
+                    PresentationDevice device = (presentation.Medium == PresentationMedium.Display) ? PresentationDevice.Display : PresentationDevice.PrintingPress;
+                    AssertHasInks(openEvent.DrawPreview(openEvent.CreateRequest(format, presentation, device: device)), inks);
+                    if ((presentation.MapColors, presentation.Colorants) == (PresentationMapColors.NumbersOfMap, PresentationColorants.Cmyk))
                         Assert.That(OutputColors.ReadCmykOfPdf(files.Single()), Does.Contain(OutputColors.FormatCmyk(StripedMap.CmykValueOfInks)));
                     Assert.That(PdfFileContent.ReadSpotColorants(files.Single()), Is.EqualTo((presentation.Colorants == PresentationColorants.SpotColors) ? StripedMap.SpotColorantNames : Array.Empty<string>()));
                     break;
@@ -189,9 +189,9 @@ namespace PurplePenViewModels.Tests
             SKColor[] inksOfImage = StripedMap.DrawInks(Show(MapPresentation.PlatePrinting, "Course 1"));
             Show(MapPresentation.Display, "Course 1");
             foreach (Recipe recipe in new[] {
-                new Recipe { Name = "Web", Look = MapPresentation.PlatePrinting, Destination = PrintDestination.File.Id, Format = PrintFormat.Jpeg,
+                new Recipe { Name = "Web", Look = MapPresentation.PlatePrinting, Connection = DeviceConnection.File, Format = PrintFormat.Jpeg,
                              RouteSettings = new RouteSettings { OutputFolder = new OutputFolder(BaseFolder.EventFile, "../Print/System"), ImageResolution = 600, ImageQuality = 95 } },
-                new Recipe { Name = "Printer", Look = MapPresentation.ProcessTones, Destination = PrintDestination.File.Id, Format = PrintFormat.Pdf,
+                new Recipe { Name = "Printer", Look = MapPresentation.ProcessTones, Connection = DeviceConnection.File, Format = PrintFormat.Pdf,
                              RouteSettings = new RouteSettings { OutputFolder = new OutputFolder(BaseFolder.EventFile, "../Print/PDF") } },
             }) {
                 openEvent.ViewModel.SelectRecipeCommand.Execute(recipe with { AskedQuestions = new[] { RecipeQuestion.Courses } });
@@ -347,7 +347,8 @@ namespace PurplePenViewModels.Tests
         // course: the name of the course.
         private MapDisplay Show(MapPresentation presentation, string course)
         {
-            return Select(new Recipe { Name = "Look", Look = presentation, Destination = PrintDestination.File.Id, Format = PrintFormat.Pdf }, course);
+            PrintFormat format = (presentation.Rasterizer == PresentationRasterizer.NotPurplePen) ? PrintFormat.SeparatedTiff : PrintFormat.Pdf;
+            return Select(new Recipe { Name = "Look", Look = presentation, Connection = DeviceConnection.File, Format = format }.WithDevice(), course);
         }
 
         // Selects a recipe, whose look the map view then shows of a course, as Show does.

@@ -106,7 +106,7 @@ namespace PurplePenViewModels.Tests
         // Saves a recipe of the user and selects it. The panel is hidden. The look is that of the process tones, or that of the screened laser printing
         // for a separated TIFF.
         // content: the content.
-        // format: the format, which tells the destination.
+        // format: the format, which tells the connection.
         // askedQuestions: the questions that it asks.
         // asksConfirmation: whether it asks for a confirmation.
         private protected void SelectRecipe(PrintContent content, PrintFormat format, IEnumerable<RecipeQuestion> askedQuestions, bool asksConfirmation = false)
@@ -114,8 +114,8 @@ namespace PurplePenViewModels.Tests
             Window.SelectRecipeCommand.Execute(null);
             Window.SelectRecipeCommand.Execute(new Recipe {
                 Name = "Values", Look = (format == PrintFormat.SeparatedTiff) ? MapPresentation.ScreenedLaserPrinting : MapPresentation.ProcessTones,
-                Content = content, Destination = RecipePanelOptions.DestinationOf(format).Id, Format = format, AskedQuestions = askedQuestions.ToArray(), AsksConfirmation = asksConfirmation,
-            });
+                Content = content, Connection = RecipePanelOptions.ConnectionOf(format), Format = format, AskedQuestions = askedQuestions.ToArray(), AsksConfirmation = asksConfirmation,
+            }.WithDevice());
             Panel.EditCommand.Execute(null);
             Panel.Name = Name;
             Panel.SaveCommand.Execute(null);

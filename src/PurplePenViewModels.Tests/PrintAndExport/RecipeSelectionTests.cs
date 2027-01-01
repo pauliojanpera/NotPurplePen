@@ -84,7 +84,7 @@ namespace PurplePenViewModels.Tests
 
             Assert.That(request.Courses, Is.SameAs(courses));
             Assert.That(request.Presentation, Is.EqualTo(MapPresentation.ProcessTones));
-            Assert.That((request.Destination, request.Format), Is.EqualTo(("file", PrintFormat.Pdf)));
+            Assert.That((request.Connection, request.Format), Is.EqualTo((DeviceConnection.File, PrintFormat.Pdf)));
         }
 
         /// <summary>The changes of a recipe stay while another recipe is selected, and the saved recipe stays as it is.</summary>
@@ -128,7 +128,8 @@ namespace PurplePenViewModels.Tests
         public void SameValueAgainIsNoChange()
         {
             selection.Select(Evening);
-            Assert.That(ChangesAndBack(() => Choose(RecipeQuestion.Medium, PresentationMedium.Display), () => Choose(RecipeQuestion.Medium, PresentationMedium.Paper), () => Choose(RecipeQuestion.Colorants, PresentationColorants.SpotColors)));
+            Assert.That(ChangesAndBack(() => Choose(RecipeQuestion.PresentationDevice, PresentationDevice.Display), () => Choose(RecipeQuestion.PresentationDevice, PresentationDevice.PrintingPress), () => Choose(RecipeQuestion.Colorants, PresentationColorants.SpotColors)));
+            Assert.That(ChangesAndBack(() => ChooseSettings(RecipeQuestion.FileDivision, settings => settings.FileDivision = CoursePdfSettings.PdfFileCreation.SingleFile), () => ChooseSettings(RecipeQuestion.FileDivision, settings => settings.FileDivision = CoursePdfSettings.PdfFileCreation.FilePerCourse)));
             Assert.That(ChangesAndBack(() => ChooseSettings(RecipeQuestion.FileNames, settings => settings.FileNamePrefix = "p"), () => ChooseSettings(RecipeQuestion.FileNames, settings => settings.FileNamePrefix = "")), "the default, which the saved recipe lacks");
             Assert.That(ChangesAndBack(() => selection.Choose(RecipeQuestion.Courses, selection.Recipe with { HasAllControls = true }), () => selection.Choose(RecipeQuestion.Courses, selection.Recipe with { HasAllControls = false })));
             foreach (RecipeQuestion question in RecipeSteps.AllQuestions.Except(Evening.AskedQuestions))
@@ -159,7 +160,7 @@ namespace PurplePenViewModels.Tests
             Recipe saved = PlatePrinting;
             selection.Select(saved);
             Choose(RecipeQuestion.Colorants, PresentationColorants.Cmyk);
-            Assert.That(Choose(RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen), Is.EqualTo(new[] { RecipeQuestion.Format }));
+            Assert.That(Choose(RecipeQuestion.Format, PrintFormat.Svg), Is.Empty);
             Assert.That(PlatePrinting, Is.EqualTo(saved));
             selection.Revert();
             Assert.That(selection.Recipe, Is.EqualTo(saved));
@@ -181,8 +182,8 @@ namespace PurplePenViewModels.Tests
 
             Choose(RecipeQuestion.MapColors, PresentationMapColors.NumbersOfMap);
             Assert.That(selection.Recipe.Asks(RecipeQuestion.MapColors), Is.False, "the choice of the suggested value");
-            Assert.That(Choose(RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen), Is.EqualTo(new[] { RecipeQuestion.Format }));
-            Assert.That(selection.Recipe.AskedQuestions, Is.EqualTo(RecipeSteps.AllQuestions.Except(QuestionsOf(RecipeStep.MapColors, RecipeStep.Rasterizing))));
+            Assert.That(Choose(RecipeQuestion.Format, PrintFormat.SeparatedTiff), Is.EqualTo(new[] { RecipeQuestion.Rasterizing }));
+            Assert.That(selection.Recipe.AskedQuestions, Is.EqualTo(RecipeSteps.AllQuestions.Except(QuestionsOf(RecipeStep.MapColors, RecipeStep.Format))));
             ChooseSettings(RecipeQuestion.Folder, settings => settings.OutputFolder = new OutputFolder(BaseFolder.EventFile, "maps"));
             Assert.That(QuestionsOf(RecipeStep.Destination).Where(selection.Recipe.Asks), Is.EqualTo(QuestionsOf(RecipeStep.Destination).Except(new[] { RecipeQuestion.Folder })), "a question that refines another decides itself alone");
 
@@ -204,11 +205,11 @@ namespace PurplePenViewModels.Tests
         public void FlagOfTheUserStaysInANewRecipe()
         {
             selection.SelectNew(recipes.Find("application:process-tones"), new PrintAndExportMemory());
-            Assert.That((selection.IsUntouched(RecipeQuestion.Medium), selection.IsUntouched(RecipeQuestion.Shades)), Is.EqualTo((true, true)));
-            selection.Ask(RecipeQuestion.Medium, false);
-            selection.Ask(RecipeQuestion.Medium, true);
-            Choose(RecipeQuestion.Medium, PresentationMedium.Display);
-            Assert.That((selection.Recipe.Asks(RecipeQuestion.Medium), selection.IsUntouched(RecipeQuestion.Medium)), Is.EqualTo((true, false)));
+            Assert.That((selection.IsUntouched(RecipeQuestion.Colorants), selection.IsUntouched(RecipeQuestion.Shades)), Is.EqualTo((true, true)));
+            selection.Ask(RecipeQuestion.Colorants, false);
+            selection.Ask(RecipeQuestion.Colorants, true);
+            Choose(RecipeQuestion.Colorants, PresentationColorants.Rgb);
+            Assert.That((selection.Recipe.Asks(RecipeQuestion.Colorants), selection.IsUntouched(RecipeQuestion.Colorants)), Is.EqualTo((true, false)));
 
             selection.Choose(RecipeQuestion.MapColors, selection.Recipe.WithValue(RecipeQuestion.MapColors, PresentationMapColors.IofColors), isAnswer: true);
             Assert.That((selection.Recipe.Asks(RecipeQuestion.MapColors), selection.IsUntouched(RecipeQuestion.MapColors), selection.IsUntouched(RecipeQuestion.Shades)), Is.EqualTo((true, false, true)));
@@ -248,23 +249,46 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// A recipe whose destination there is not here suggests the nearest one and asks it, and that is no change. The saved recipe keeps its destination, also
-        /// when the user answers.
+        /// A recipe whose connection there is not here suggests the nearest one and asks it, and that is no change. The saved recipe keeps its connection, also
+        /// when the user answers another question.
         /// </summary>
         [Test]
-        public void MissingDestinationIsNoChange()
+        public void MissingConnectionIsNoChange()
         {
-            Recipe saved = Evening with { Name = "Queue", Destination = "queue:maps" };
+            Recipe saved = Evening with { Name = "Print", PresentationDevice = PresentationDevice.Printer, Connection = DeviceConnection.Direct, Format = PrintFormat.Raster };
             recipes.Save(saved);
-            selection.Select(saved);
-            Assert.That((selection.Recipe.Destination, selection.Recipe.Format), Is.EqualTo(("file", saved.Format)));
-            Assert.That(selection.Steps.GetState(selection.Recipe, RecipeQuestion.Destination), Is.EqualTo(RecipeQuestionState.Asked));
-            Assert.That(selection.IsChanged, Is.False);
+            openEvent.Printing = null;
+            try {
+                RecipeSelection withoutPrinting = new RecipeSelection(recipes, openEvent.CreateRunner());
+                withoutPrinting.Select(saved);
+                Assert.That((withoutPrinting.Recipe.Connection, withoutPrinting.Recipe.Format), Is.EqualTo((DeviceConnection.File, PrintFormat.Pdf)));
+                Assert.That((withoutPrinting.Recipe.Asks(RecipeQuestion.Connection), withoutPrinting.Recipe.Asks(RecipeQuestion.Folder), withoutPrinting.IsChanged), Is.EqualTo((true, true, false)));
 
-            Choose(RecipeQuestion.Destination, "printer");
-            Assert.That(selection.Recipe.Destination, Is.EqualTo("printer"));
-            Assert.That(selection.IsChanged, Is.False);
-            Assert.That(recipes.Find(saved.Key).Destination, Is.EqualTo("queue:maps"));
+                RouteSettings settings = withoutPrinting.Recipe.RouteSettings;
+                settings.TurnsWidePage = true;
+                withoutPrinting.Choose(RecipeQuestion.WidePage, withoutPrinting.Recipe with { RouteSettings = settings });
+                Assert.That(withoutPrinting.IsChanged, Is.False);
+                Recipe kept = recipes.Find(saved.Key);
+                Assert.That((kept.Connection, kept.Format, kept.RouteSettings.TurnsWidePage), Is.EqualTo((DeviceConnection.Direct, PrintFormat.Raster, (bool?)true)));
+            }
+            finally {
+                openEvent.Printing = new StandInPrinting(printUsingPdf: true);
+            }
+        }
+
+        /// <summary>
+        /// The recipe has decided that all the courses go into one PDF, and the user answers PNG: the files are then one for each course, which is no change of the
+        /// recipe. The decision is there for the next PDF.
+        /// </summary>
+        [Test]
+        public void DecidedNumberOfTheFilesStaysWithAnotherFormat()
+        {
+            recipes.Save(Evening with { AskedQuestions = QuestionsOf(RecipeStep.Format), RouteSettings = new RouteSettings { FileDivision = CoursePdfSettings.PdfFileCreation.SingleFile } });
+            selection.Select(Evening);
+            foreach ((PrintFormat format, CoursePdfSettings.PdfFileCreation division) in new[] { (PrintFormat.Png, CoursePdfSettings.PdfFileCreation.FilePerCourse), (PrintFormat.Pdf, CoursePdfSettings.PdfFileCreation.SingleFile) }) {
+                Assert.That(Choose(RecipeQuestion.Format, format), Is.EqualTo(new[] { RecipeQuestion.FileDivision }));
+                Assert.That((selection.Recipe.GetValue(RecipeQuestion.FileDivision), selection.IsChanged, Evening.Format), Is.EqualTo((division, false, format)));
+            }
         }
 
         // ===== Helpers =====

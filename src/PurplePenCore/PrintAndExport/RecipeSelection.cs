@@ -150,15 +150,15 @@ namespace PurplePen
             Begin(values with { Id = null, Name = null, RouteSettings = new RouteSettings(), AskedQuestions = RecipeSteps.AllQuestions, AsksConfirmation = false }, memory);
         }
 
-        // Select the recipe of a command of the menu for one run. A destination or a format that cannot have the look becomes another one,
-        // which the recipe then asks.
+        // Select the recipe of a command of the menu for one run. A connection or a format that cannot have the look becomes another one, which the
+        // recipe then asks.
         // recipe: the recipe, which asks what the user chooses at the run.
         // memory: the last choices of the user, whose settings it suggests for each route.
         public void SelectForOneRun(Recipe recipe, PrintAndExportMemory memory)
         {
             EndOneRun();
             selectedBeforeOneRun = selected;
-            Begin(recipe with { IsForOneRun = true }, memory);
+            Begin(recipe with { IsForOneRun = true }, memory, keepsLook: true);
         }
 
         // Select what was selected before the recipe of a command, when such a recipe is selected.
@@ -169,11 +169,14 @@ namespace PurplePen
         }
 
         // Select a recipe that is not saved, with the last choices of the user where the recipe has no settings of its own.
-        private void Begin(Recipe recipe, PrintAndExportMemory memory)
+        // recipe: the recipe.
+        // memory: the last choices of the user.
+        // keepsLook: whether the look stays when it does not go with the connection or the format.
+        private void Begin(Recipe recipe, PrintAndExportMemory memory, bool keepsLook = false)
         {
             this.memory = memory;
             untouchedQuestions[recipe.Key] = new UntouchedQuestions(recipe);
-            Show(SuggestLastSettings(Steps.Adapt(recipe with { ContentSettings = memory.ContentSettings })));
+            Show(SuggestLastSettings(Steps.Adapt(recipe with { ContentSettings = memory.ContentSettings }, keepsLook)));
         }
 
         // A recipe that is not saved with the settings of the last use of its route, in the questions whose settings the user has not chosen. A
@@ -312,7 +315,7 @@ namespace PurplePen
                 Recipes.Save(answered);
         }
 
-        // The recipe with the defaults of the routes for the settings that it lacks. The routes that take a setting have the same default for it.
+        // The recipe with the defaults of the routes for the settings that it lacks.
         // recipe: the recipe.
         private Recipe WithDefaultSettings(Recipe recipe)
         {

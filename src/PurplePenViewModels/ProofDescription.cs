@@ -22,12 +22,13 @@ namespace PurplePen.ViewModels
     }
 
     /// <summary>
-    /// Tells what the proof simulates. The proof of a print has a device, a paper and the parts of the simulation, and another one has an explanation.
+    /// Tells what the proof simulates. The proof of what a printer prints has the printer, a paper and the parts of the simulation, and another one has an
+    /// explanation.
     /// </summary>
     /// <param name="Name">The device, or what the end product is.</param>
     /// <param name="Paper">The paper on which the device prints, or null.</param>
-    /// <param name="Explanation">Why the proof has no device, or null.</param>
-    /// <param name="Parts">The parts of the simulation. Empty for a proof without a device.</param>
+    /// <param name="Explanation">Why the proof has no printer, or null.</param>
+    /// <param name="Parts">The parts of the simulation. Empty for a proof without a printer.</param>
     /// <param name="Summary">The description in one line.</param>
     public sealed record ProofDescription(TextReference Name, TextReference? Paper, TextReference? Explanation, IReadOnlyList<ProofPart> Parts, TextReference Summary)
     {
@@ -35,15 +36,15 @@ namespace PurplePen.ViewModels
         /// Describes the proof of a recipe.
         /// </summary>
         /// <param name="recipe">The recipe.</param>
-        /// <param name="targetDevice">The device that prints its output.</param>
+        /// <param name="targetDevice">The model of the printer, when a printer prints its output.</param>
         internal static ProofDescription Of(Recipe recipe, DeviceProfile targetDevice)
         {
             if (recipe.Content != PrintContent.CourseMaps)
-                return WithoutDevice(RecipeNames.OfContent(recipe.Content), "proofOfSheets");
-            if (recipe.Look.Medium == PresentationMedium.Display)
-                return WithoutDevice(RecipeNames.Of(PresentationMedium.Display), "proofOfDisplay");
-            if (!recipe.Look.HasTargetDevice)
-                return WithoutDevice(new TextReference("Presentation_" + Recipe.PlatePrintingId), "proofOfPlatePrinting");
+                return WithoutPrinter(RecipeNames.OfContent(recipe.Content), "proofOfSheets");
+            if (recipe.PresentationDevice == PresentationDevice.Display)
+                return WithoutPrinter(RecipeNames.OfDevice(recipe.PresentationDevice), "proofOfDisplay");
+            if (recipe.PresentationDevice == PresentationDevice.PrintingPress)
+                return WithoutPrinter(RecipeNames.OfDevice(recipe.PresentationDevice), (recipe.Look.Colorants == PresentationColorants.SpotColors) ? "proofOfSpotColors" : "proofOfPress");
 
             TextReference device = TextReference.Literal(targetDevice.Name);
             ProofPart[] parts = {
@@ -54,7 +55,7 @@ namespace PurplePen.ViewModels
             return new ProofDescription(device, TextReference.Literal(targetDevice.Paper.Name), null, parts, TextReference.Line(parts.Select(part => part.Summary).Prepend(device)));
         }
 
-        private static ProofDescription WithoutDevice(TextReference name, string explanation)
+        private static ProofDescription WithoutPrinter(TextReference name, string explanation)
         {
             return new ProofDescription(name, null, RecipeNames.Of(explanation), Array.Empty<ProofPart>(), TextReference.Line(new[] { name, RecipeNames.Of(explanation + "InSummary") }));
         }

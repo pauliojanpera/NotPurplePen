@@ -55,6 +55,40 @@ namespace AvPurplePen.Tests
             });
         }
 
+        /// <summary>
+        /// The model is below the printer, and no other device has one. The print job is below the direct connection, and the files are below the other. Beside the name of
+        /// each other device, or below a long one, is what it is.
+        /// </summary>
+        /// <param name="language">The language of the user interface.</param>
+        /// <param name="devices">The names of the devices, with what they are.</param>
+        [TestCase("en", "Printer", "Printing press, print shop", "Display, web page, phone or watch", "No presentation device, another program, such as OCAD")]
+        [TestCase("fi", "Tulostin", "Painokone, painotalo", "Näyttö, verkkosivu, puhelin tai kello", "Ei esityslaitetta, toinen ohjelma, kuten OCAD")]
+        public Task ModelAndTheJobOrTheFilesAreBelowTheirOptions(string language, params string[] devices)
+        {
+            return RunAsync(language, (panel, window) => {
+                Open(panel, window, RecipeStep.Destination);
+                Assert.That(panel.DestinationTab.Devices.Select(device => string.Join(", ", FindView(window, device).GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible && text.FindAncestorOfType<TargetDeviceTabView>() == null).Select(text => text.Text))), Is.EqualTo(devices));
+                AssertParts(FindDevice(panel, PresentationDevice.Printer), typeof(TargetDeviceTabView), typeof(ExportFilesTabView));
+                FindConnection(panel, DeviceConnection.Direct).IsSelected = true;
+                AssertParts(FindDevice(panel, PresentationDevice.Printer), typeof(TargetDeviceTabView), typeof(PrintJobTabView));
+                foreach (PresentationDevice device in new[] { PresentationDevice.PrintingPress, PresentationDevice.Display, PresentationDevice.None }) {
+                    FindDevice(panel, device).IsSelected = true;
+                    AssertParts(null, typeof(ExportFilesTabView));
+                }
+
+                // Checks which parts the step has, and that each is below its option.
+                void AssertParts(PrintAndExportOption? printer, params Type[] types)
+                {
+                    window.UpdateLayout();
+                    UserControl[] parts = window.GetVisualDescendants().OfType<UserControl>().Where(view => view is TargetDeviceTabView or PrintJobTabView or ExportFilesTabView).ToArray();
+                    Assert.That(parts.Select(part => part.GetType()), Is.EqualTo(types));
+                    AssertBelowOption(window, parts[^1], FindConnection(panel, (parts[^1] is PrintJobTabView) ? DeviceConnection.Direct : DeviceConnection.File));
+                    if (printer != null)
+                        AssertBelowOption(window, parts[0], printer);
+                }
+            });
+        }
+
         /// <summary>The user changes each setting of a format in its control, selects another format and comes back. The settings are those that the user gave.</summary>
         /// <param name="content">The content.</param>
         /// <param name="format">The format.</param>
@@ -148,14 +182,14 @@ namespace AvPurplePen.Tests
 
         /// <summary>An option that the recipe cannot have is gray, and the sentence that tells what it needs is below it, indented as the name of the option.</summary>
         /// <param name="language">The language of the user interface.</param>
-        /// <param name="needOfTiff">What the TIFF needs in a look for a display.</param>
+        /// <param name="needOfTiff">What the TIFF needs in a recipe for a display.</param>
         /// <param name="needOfCourses">What the selected courses need in a recipe that has decided IOF XML.</param>
-        [TestCase("en", "Available when the medium is paper, the colorants are CMYK and NotPurplePen rasterizes.", "The format is decided: IOF XML.")]
-        [TestCase("fi", "Käytettävissä, kun esitysmuoto on paperi, väriaineina on CMYK ja rasteroinnin tekee NotPurplePen.", "Muodoksi on päätetty IOF XML.")]
+        [TestCase("en", "Available when the presentation device is a printer.", "The format is decided: IOF XML.")]
+        [TestCase("fi", "Käytettävissä, kun esityslaite on tulostin.", "Muodoksi on päätetty IOF XML.")]
         public Task GrayOptionTellsWhatItNeeds(string language, string needOfTiff, string needOfCourses)
         {
             return RunAsync(language, (panel, window) => {
-                panel.MediumStep.Options.Single(option => option.Name.Key == "Recipe_Display").IsSelected = true;
+                FindDevice(panel, PresentationDevice.Display).IsSelected = true;
                 Open(panel, window, RecipeStep.Format);
                 AssertGray(FindFormat("SeparatedTiff"), needOfTiff);
 
@@ -176,16 +210,19 @@ namespace AvPurplePen.Tests
             });
         }
 
-        /// <summary>When the application asks the folder and a setting of the format without the destination and the format, each is alone in its step.</summary>
+        /// <summary>When the application asks the model, the folder and a setting of the format without the device, the connection and the format, each is without its option.</summary>
         [Test]
         public Task PartIsAloneWithoutItsOption()
         {
             return RunAsync("en", (panel, window) => {
-                panel.DestinationTab.Folder.FolderQuestion.IsAsked = true;
+                panel.DestinationTab.TargetDevice.DeviceQuestion.IsAsked = true;
+                panel.DestinationTab.Files.Folder.FolderQuestion.IsAsked = true;
                 panel.FormatTab.FormatSettings.MapContentQuestion.IsAsked = true;
                 panel.ToggleAllStepsCommand.Execute(null);
                 Assert.That(panel.ShownSteps, Is.EqualTo(new[] { panel.Steps[(int)RecipeStep.Destination], panel.Steps[(int)RecipeStep.Format] }));
+                AssertAlone<TargetDeviceTabView>(RecipeStep.Destination, "devicesComboBox");
                 AssertAlone<OutputFolderTabView>(RecipeStep.Destination, "folderPathTextBox");
+                Assert.That(window.GetVisualDescendants().OfType<RecipeQuestionView>().Where(view => view.IsEffectivelyVisible).Select(view => view.Question!.Question), Is.EqualTo(new[] { RecipeQuestion.TargetDevice, RecipeQuestion.Folder }));
                 AssertAlone<FormatSettingsTabView>(RecipeStep.Format, "mapContentCheckBox");
 
                 void AssertAlone<TView>(RecipeStep step, string control) where TView : Control

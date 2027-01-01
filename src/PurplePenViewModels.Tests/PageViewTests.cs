@@ -54,18 +54,20 @@ namespace PurplePenViewModels.Tests
         /// </summary>
         /// <param name="change">What changes.</param>
         [Test]
-        public void PageFollows([Values("turn", "crop", "colorants", "dots", "destination", "course", "event")] string change)
+        public void PageFollows([Values("turn", "crop", "colorants", "dots", "device", "format", "course", "event")] string change)
         {
             OpenSmallPage("Course 2");
             ShowPageOf(Recipe.ProcessTonesId);
+            Panel.Decide();
             using SKBitmap before = DrawThePage();
 
             switch (change) {
                 case "turn": Panel.PageTab.TurnsWidePage = true; break;
                 case "crop": Panel.PageTab.PrintAreaIndex = 1; break;
                 case "colorants": Choose(Panel.ColorantsStep, PresentationColorants.Rgb); break;
-                case "dots": Choose(Panel.RasterizingStep, PresentationRasterizer.NotPurplePen); break;
-                case "destination": Panel.Select(PrintContent.CourseMaps, PrintFormat.Png); break;
+                case "dots": Panel.Find(PrintFormat.SeparatedTiff).Select(); break;
+                case "device": Panel.Find(PresentationDevice.PrintingPress).Select(); break;
+                case "format": Panel.Find(PrintFormat.Png).Select(); break;
                 case "course": OpenSmallPage("Course 1"); break;
                 case "event": MoveAControl(); break;
             }
@@ -152,7 +154,8 @@ namespace PurplePenViewModels.Tests
             SelectDevice("Brother MFC-L9550CDW");
             AssertLegend("Brother MFC-L9550CDW", "MultiCopy 100 g/m²", (Certainty.Known, ofNotPurplePen), (Certainty.Measured, RecipeNames.Of("spreadBetween", 3F, 14F)));
 
-            Choose(Panel.RasterizingStep, PresentationRasterizer.Device);
+            Panel.Decide();
+            Panel.Find(PrintFormat.Pdf).Select();
             AssertLegend("Brother MFC-L9550CDW", "MultiCopy 100 g/m²", (Certainty.Inferred, RecipeNames.Of("screensOfDevice", 106F, 190F)), (Certainty.Measured, RecipeNames.Of("spreadBetween", 3F, 14F)));
             SelectDevice("Kirjuri");
             AssertLegend("Kirjuri", "Plain Paper", (Certainty.Guessed, ofLaserPrinters), (Certainty.Guessed, RecipeNames.Of("spreadAtEdges", 10F)));
@@ -174,15 +177,17 @@ namespace PurplePenViewModels.Tests
             }
         }
 
-        /// <summary>The proof of an output that no device of the recipe prints with dots tells why, and names what it is.</summary>
+        /// <summary>The proof of an output that no printer prints tells why it has no dots, and names the presentation device or the content.</summary>
         [Test]
-        public void LegendTellsWhyTheProofHasNoDevice()
+        public void LegendTellsWhyTheProofHasNoPrinter()
         {
             OpenCourse("Course 1");
             ShowPageOf(Recipe.PlatePrintingId);
-            AssertLegend(new TextReference("Presentation_plate-printing"), "proofOfPlatePrinting");
-            Choose(Panel.MediumStep, PresentationMedium.Display);
-            AssertLegend(RecipeNames.Of(PresentationMedium.Display), "proofOfDisplay");
+            AssertLegend(RecipeNames.OfDevice(PresentationDevice.PrintingPress), "proofOfSpotColors");
+            Choose(Panel.ColorantsStep, PresentationColorants.Cmyk);
+            AssertLegend(RecipeNames.OfDevice(PresentationDevice.PrintingPress), "proofOfPress");
+            Panel.Find(PresentationDevice.Display).Select();
+            AssertLegend(RecipeNames.OfDevice(PresentationDevice.Display), "proofOfDisplay");
             foreach (PrintContent content in new[] { PrintContent.Descriptions, PrintContent.PunchCards }) {
                 Panel.Select(content, PrintFormat.Pdf);
                 AssertLegend(RecipeNames.OfContent(content), "proofOfSheets");

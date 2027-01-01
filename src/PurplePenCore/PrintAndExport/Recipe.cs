@@ -12,7 +12,7 @@ namespace PurplePen
     // A recipe: a named set of choices that makes one output of the map and the courses, pages for a printer or files. It has an answer to
     // each question (RecipeQuestion), and tells which questions the application asks at the run. The answer to an asked question is the last
     // one, which the application suggests. A recipe has nothing of an event: a request gets the courses and the name of the file from the
-    // event. It names its destination by the identifier, as a request does. It does not change after it is made.
+    // event. It does not change after it is made.
     public sealed record Recipe
     {
         // The identifiers of the preset recipes.
@@ -115,11 +115,15 @@ namespace PurplePen
 
         // ===== The destination and the format =====
 
-        public string Destination { get; init; }
+        // The destination: the device on which the output is seen, and the connection to it. A recipe in the user settings always tells them.
+        [JsonRequired]
+        public PresentationDevice PresentationDevice { get; init; }
+        [JsonRequired]
+        public DeviceConnection Connection { get; init; }
         public PrintFormat Format { get; init; }
 
         // The settings of the routes. The recipe keeps also those that its route does not take, as the user can answer with another
-        // destination or format. A route has its default for a setting that is null.
+        // connection or format. A route has its default for a setting that is null.
         public RouteSettings RouteSettings {
             get { return routeSettings.Clone(); }
             init {
@@ -169,25 +173,27 @@ namespace PurplePen
 
         // ===== The answers =====
 
-        // The answer to a question that limits the answers to other questions: a value of an enumeration, or the identifier of the destination.
-        // The answers to the others limit nothing, and they have null. The selected courses are an answer of the event.
+        // The answer to a question whose answers and those to other questions limit each other: a value of an enumeration. The others have null. The
+        // selected courses are an answer of the event. The number of the files is one that the format allows, and it is null when no courses go into files.
         // question: the question.
         public object GetValue(RecipeQuestion question)
         {
             switch (question) {
                 case RecipeQuestion.Content: return Content;
                 case RecipeQuestion.Courses: return QuestionsOfEvent.Contains(RecipeQuestion.Courses) ? CourseRange.SelectedCourses : CourseRange.AllCourses;
+                case RecipeQuestion.PresentationDevice: return PresentationDevice;
+                case RecipeQuestion.Connection: return Connection;
+                case RecipeQuestion.FileDivision: return PrintRoute.Find(Content, Connection, Format)?.FindFileDivision(routeSettings);
+                case RecipeQuestion.Format: return Format;
                 case RecipeQuestion.Medium: return Look.Medium;
                 case RecipeQuestion.MapColors: return Look.MapColors;
                 case RecipeQuestion.Colorants: return Look.Colorants;
                 case RecipeQuestion.Rasterizing: return Look.Rasterizer;
-                case RecipeQuestion.Destination: return Destination;
-                case RecipeQuestion.Format: return Format;
                 default: return null;
             }
         }
 
-        // The recipe with another answer to a question that limits other questions (GetValue).
+        // The recipe with another answer to a question that has a value (GetValue).
         // question: the question.
         // value: the answer.
         public Recipe WithValue(RecipeQuestion question, object value)
@@ -197,12 +203,17 @@ namespace PurplePen
                 case RecipeQuestion.Courses:
                     IEnumerable<RecipeQuestion> others = QuestionsOfEvent.Where(other => other != RecipeQuestion.Courses);
                     return this with { QuestionsOfEvent = (((CourseRange)value == CourseRange.SelectedCourses) ? others.Append(RecipeQuestion.Courses) : others).Order().ToArray() };
+                case RecipeQuestion.PresentationDevice: return this with { PresentationDevice = (PresentationDevice)value };
+                case RecipeQuestion.Connection: return this with { Connection = (DeviceConnection)value };
+                case RecipeQuestion.FileDivision:
+                    RouteSettings settings = RouteSettings;
+                    settings.FileDivision = (CoursePdfSettings.PdfFileCreation?)value;
+                    return this with { RouteSettings = settings };
+                case RecipeQuestion.Format: return this with { Format = (PrintFormat)value };
                 case RecipeQuestion.Medium: return this with { Look = Look with { Medium = (PresentationMedium)value } };
                 case RecipeQuestion.MapColors: return this with { Look = Look with { MapColors = (PresentationMapColors)value } };
                 case RecipeQuestion.Colorants: return this with { Look = Look with { Colorants = (PresentationColorants)value } };
                 case RecipeQuestion.Rasterizing: return this with { Look = Look with { Rasterizer = (PresentationRasterizer)value } };
-                case RecipeQuestion.Destination: return this with { Destination = (string)value };
-                case RecipeQuestion.Format: return this with { Format = (PrintFormat)value };
                 default: return this;
             }
         }
@@ -277,7 +288,7 @@ namespace PurplePen
         {
             return new PrintAndExportRequest {
                 Content = Content, ContentSettings = ContentSettings, Courses = courses, Presentation = (Content == PrintContent.CourseMaps) ? Look : null,
-                Destination = Destination, Format = Format, RouteSettings = RouteSettings,
+                PresentationDevice = PresentationDevice, Connection = Connection, Format = Format, RouteSettings = RouteSettings,
             };
         }
 
@@ -285,7 +296,7 @@ namespace PurplePen
         public bool IsComplete()
         {
             return (Id == null) != string.IsNullOrWhiteSpace(Name) && LookWithoutMethods?.DepthReductionMethods != null && LookWithoutMethods.IsPossible && DepthReductionMethods != null
-                   && contentSettings != null && Destination != null && routeSettings != null && askedQuestions != null;
+                   && contentSettings != null && routeSettings != null && askedQuestions != null;
         }
 
         // Two recipes are equal when they have the same identifier and name, the same values and the same questions. The methods can have large

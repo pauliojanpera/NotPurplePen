@@ -3,6 +3,7 @@
 // The command that the items of the File menu that print and export share.
 
 using CommunityToolkit.Mvvm.Input;
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -11,9 +12,9 @@ namespace PurplePen.ViewModels
     public partial class MainWindowViewModel
     {
         // The questions that the recipe of a command of the menu asks: those whose answers do not show in the map view, except for the content, the
-        // destination and the format, which the command tells.
-        private static readonly RecipeQuestion[] askedQuestionsOfCommands = new[] { RecipeStep.Content, RecipeStep.Page, RecipeStep.Destination, RecipeStep.Format, RecipeStep.JobAndFiles }
-            .SelectMany(RecipeSteps.QuestionsOf).Except(new[] { RecipeQuestion.Content, RecipeQuestion.Destination, RecipeQuestion.TargetDevice, RecipeQuestion.Format }).ToArray();
+        // device, the connection and the format, which the command and the map view tell.
+        private static readonly RecipeQuestion[] askedQuestionsOfCommands = new[] { RecipeStep.Content, RecipeStep.Destination, RecipeStep.Format, RecipeStep.Page }.SelectMany(RecipeSteps.QuestionsOf)
+            .Except(new[] { RecipeQuestion.Content, RecipeQuestion.PresentationDevice, RecipeQuestion.TargetDevice, RecipeQuestion.Connection, RecipeQuestion.Format }).ToArray();
 
         // The last choices of the prints and the exports for the open event.
         private PrintAndExportEventChoices? printAndExportEventChoices;
@@ -45,16 +46,20 @@ namespace PurplePen.ViewModels
         }
 
         // Make the recipe of a command, on the route that the user used last among those of the command that can have the look of the map view. Its
-        // device is that of the recipe whose look the map view shows.
+        // device is that of the recipe whose look the map view shows, unless the route takes the look only for others. It is then the first of them.
         // start: the content and the format.
         private Recipe CreateRecipe(PrintAndExportStart start)
         {
+            PresentationDevice[] FindDevices(PrintRoute route) => Enum.GetValues<PresentationDevice>().Where(device => route.Takes(device, RecipeSelection.Look)).ToArray();
+
             PrintRoute[] routes = printAndExportRunner.FindRoutes(start.Content).ToArray(), ofStart = start.SelectRoutes(routes).DefaultIfEmpty(routes[0]).ToArray();
-            PrintRoute[] possible = ofStart.Where(candidate => candidate.Template.CanDraw(RecipeSelection.Look)).DefaultIfEmpty(ofStart[0]).ToArray();
+            PrintRoute[] possible = ofStart.Where(candidate => FindDevices(candidate).Length > 0).DefaultIfEmpty(ofStart[0]).ToArray();
             PrintRoute route = PrintAndExportMemory.ReadFrom(UserSettings.Current).FindLastUsed(possible) ?? possible[0];
+            PresentationDevice? shownDevice = RecipeSelection.ShownRecipe?.PresentationDevice;
             return new Recipe {
-                Content = start.Content, HasAllControls = route.Template.CourseChoices.HasFlag(CourseChoices.AllControlsAtFirst), Look = RecipeSelection.Look,
-                Destination = route.Destination.Id, Format = route.Format, RouteSettings = new RouteSettings { TargetDevice = RecipeSelection.ShownRecipe?.RouteSettings.TargetDevice ?? DeviceProfiles.DefaultId },
+                Content = start.Content, HasAllControls = route.CourseChoices.HasFlag(CourseChoices.AllControlsAtFirst), Look = RecipeSelection.Look,
+                PresentationDevice = FindDevices(route).OrderByDescending(device => device == shownDevice).FirstOrDefault(shownDevice ?? PresentationDevice.Printer),
+                Connection = route.Connection, Format = route.Format, RouteSettings = new RouteSettings { TargetDevice = RecipeSelection.ShownRecipe?.RouteSettings.TargetDevice ?? DeviceProfiles.DefaultId },
                 AskedQuestions = (ofStart.Length > 1) ? askedQuestionsOfCommands.Append(RecipeQuestion.Format).ToArray() : askedQuestionsOfCommands,
             };
         }

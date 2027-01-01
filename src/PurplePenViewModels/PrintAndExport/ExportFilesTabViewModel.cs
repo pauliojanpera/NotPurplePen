@@ -1,6 +1,7 @@
 // ExportFilesTabViewModel.cs
 //
-// The choices of the files in the step Job and Files of the recipe panel: the division of the courses into files, and their names.
+// The choices of the files in the step Destination of the recipe panel, below the connection File: the folder, the number of the files and their
+// names. Below them is where the first file goes, and which files the export overwrites.
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using System;
@@ -10,6 +11,42 @@ using System.Linq;
 
 namespace PurplePen.ViewModels
 {
+    /// <summary>
+    /// A division of the courses into files in the list. While the format does not allow it, the list tells with which formats it is available.
+    /// </summary>
+    public sealed class FileDivisionOption : ObservableObject
+    {
+        private readonly Func<TextReference?> describeCondition;
+
+        /// <summary>
+        /// Creates the division.
+        /// </summary>
+        /// <param name="value">The division.</param>
+        /// <param name="describeCondition">Tells when the division is available, or gives null when it is available now.</param>
+        internal FileDivisionOption(CoursePdfSettings.PdfFileCreation value, Func<TextReference?> describeCondition)
+        {
+            Value = value;
+            this.describeCondition = describeCondition;
+        }
+
+        /// <summary>The division.</summary>
+        public CoursePdfSettings.PdfFileCreation Value { get; }
+
+        /// <summary>Whether the user can select the division.</summary>
+        public bool IsAvailable => describeCondition() == null;
+
+        /// <summary>The name, with the condition of a division that the user cannot select.</summary>
+        public TextReference Name => (describeCondition() is TextReference condition) ? RecipeNames.Of("when", RecipeNames.Of(Value), condition) : RecipeNames.Of(Value);
+
+        /// <summary>
+        /// Shows the division again, after the choices changed.
+        /// </summary>
+        internal void Refresh()
+        {
+            OnPropertyChanged(string.Empty);
+        }
+    }
+
     /// <summary>
     /// The choices of the files that a route writes.
     /// </summary>
@@ -28,25 +65,38 @@ namespace PurplePen.ViewModels
         /// <param name="choices">The panel.</param>
         internal ExportFilesTabViewModel(RecipePanelViewModel choices) : base(choices)
         {
-            Questions = new[] {
-                FileDivisionQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.FileDivision, () => ReferToItem("CreatePdfCourses_comboBoxFileFormat", FileDivisionIndex)),
-                FileNamesQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.FileNames, DescribeFileNames),
-            };
+            Folder = new OutputFolderTabViewModel(choices);
+            allFileDivisions = PrintRoute.AllFileDivisions.Select(division => new FileDivisionOption(division, () => Choices.DescribeCondition(RecipeQuestion.FileDivision, division))).ToArray();
+            FileDivisionQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.FileDivision, () => RecipeNames.Of(FileDivision?.Value + "InSummary"));
+            FileNamesQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.FileNames, DescribeFileNames);
+            Questions = Folder.Questions.Append(FileDivisionQuestion).Append(FileNamesQuestion).ToArray();
         }
 
-        // ===== The division =====
+        /// <summary>The choice of the folder.</summary>
+        public OutputFolderTabViewModel Folder { get; }
+
+        // ===== The number =====
+
+        private readonly FileDivisionOption[] allFileDivisions;
 
         /// <summary>How many files the courses go into.</summary>
         public RecipeQuestionViewModel FileDivisionQuestion { get; }
 
-        /// <summary>Whether each part and each variation of a course can have a file of its own.</summary>
-        public bool HasFilePerPart => Template.Handoff != PrintHandoff.Data;
+        /// <summary>The divisions of the courses into files that the formats of the content allow.</summary>
+        [ObservableProperty]
+        private IReadOnlyList<FileDivisionOption> fileDivisions = Array.Empty<FileDivisionOption>();
 
-        /// <summary>The division of the courses into files, an index of CoursePdfSettings.PdfFileCreation.</summary>
-        public int FileDivisionIndex
+        /// <summary>
+        /// The division of the courses into files, or null when no courses go into files. The view has no selected item while the list changes, so setting
+        /// null changes nothing. Neither does a division that the format does not allow.
+        /// </summary>
+        public FileDivisionOption? FileDivision
         {
-            get => (int)(Settings.FileDivision ?? default);
-            set => ChangeIndex(FileDivisionIndex, value, newIndex => Settings.FileDivision = (CoursePdfSettings.PdfFileCreation)newIndex);
+            get => allFileDivisions.FirstOrDefault(division => division.Value.Equals(Choices.Recipe.GetValue(RecipeQuestion.FileDivision)));
+            set {
+                if (value?.IsAvailable == true)
+                    ChangeChoice(FileDivision, value, newValue => Settings.FileDivision = newValue.Value);
+            }
         }
 
         // ===== The names =====
@@ -103,22 +153,48 @@ namespace PurplePen.ViewModels
             return (FileNamePrefix.Length > 0) ? TextReference.Literal(FileNamePrefix) : ReferToText("noPrefix");
         }
 
-        // ===== The files that exist =====
+        // ===== The files =====
 
-        /// <summary>The names of the files that the request would overwrite.</summary>
+        /// <summary>The absolute path of the first file that the export writes, or empty when something prevents the files.</summary>
+        [ObservableProperty]
+        private string firstFile = "";
+
+        /// <summary>The names of the files that the export overwrites.</summary>
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(HasExistingFiles))]
         private IReadOnlyList<string> existingFiles = Array.Empty<string>();
 
-        /// <summary>Whether the request would overwrite files.</summary>
+        /// <summary>Whether the export overwrites files.</summary>
         public bool HasExistingFiles => ExistingFiles.Count > 0;
 
         /// <summary>
-        /// Finds the files that the request would overwrite, while the user sees the choices.
+        /// Finds the files that the export writes, while the user sees the choices.
         /// </summary>
-        internal void ShowExistingFiles()
+        internal void ShowFiles()
         {
-            ExistingFiles = (Choices.IsOpen(this)) ? Choices.FindExistingFiles().Select(file => Path.GetFileName(file)).ToArray() : Array.Empty<string>();
+            IReadOnlyList<string> files = Choices.IsStepShown(RecipeStep.Destination) ? Choices.FindFiles() : Array.Empty<string>();
+            FirstFile = files.FirstOrDefault() ?? "";
+            ExistingFiles = files.Where(File.Exists).Select(file => Path.GetFileName(file)).ToArray();
+        }
+
+        /// <inheritdoc/>
+        internal override void ShowRoute()
+        {
+            Folder.ShowRoute();
+            base.ShowRoute();
+        }
+
+        /// <inheritdoc/>
+        internal override void ShowQuestions()
+        {
+            base.ShowQuestions();
+            Folder.ShowQuestions();
+            FileDivisionOption[] listed = allFileDivisions.Where(division => Choices.HasValue(RecipeQuestion.FileDivision, division.Value)).ToArray();
+            if (!listed.SequenceEqual(FileDivisions))
+                FileDivisions = listed;
+            foreach (FileDivisionOption division in listed)
+                division.Refresh();
+            OnPropertyChanged(nameof(FileDivision));
         }
     }
 }

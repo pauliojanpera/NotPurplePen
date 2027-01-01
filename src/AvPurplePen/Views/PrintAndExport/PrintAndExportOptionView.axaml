@@ -1,8 +1,8 @@
 <!--
     PrintAndExportOptionView.axaml
 
-    One of the values that a step of the recipe panel shows. Below it is what the value does, or why the recipe cannot have it, and below the
-    selected value are the questions that refine it.
+    One of the values that a step of the recipe panel shows. Beside its name can be a few words of what the value is. Below it is what the value does, or
+    why the recipe cannot have it, and below the selected value are the questions that refine it.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -22,7 +22,14 @@
             <RadioButton GroupName="{Binding GroupName}"
                          IsEnabled="{Binding IsAvailable}"
                          IsChecked="{Binding IsSelected, Mode=TwoWay}">
-                <TextBlock Text="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+                <WrapPanel>
+                    <TextBlock Text="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                               Margin="0,0,6,0"/>
+                    <TextBlock Classes="small" Opacity="0.7"
+                               VerticalAlignment="Center"
+                               Text="{Binding Aside, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
+                               IsVisible="{Binding Aside, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                </WrapPanel>
             </RadioButton>
             <TextBlock Classes="small" Opacity="0.7"
                        Margin="24,0,0,0"

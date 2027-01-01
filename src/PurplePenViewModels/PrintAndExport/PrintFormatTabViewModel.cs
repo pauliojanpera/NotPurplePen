@@ -1,6 +1,6 @@
 // PrintFormatTabViewModel.cs
 //
-// The choices of the step Format of the recipe panel: the formats of the content at the destination, and the settings of the selected one.
+// The choices of the step Format of the recipe panel: the formats of the content by the connection, and the settings of the selected one.
 
 using System;
 using System.Collections.Generic;
@@ -21,7 +21,7 @@ namespace PurplePen.ViewModels
     /// </summary>
     public partial class PrintFormatTabViewModel : PrintAndExportTabViewModel
     {
-        private (PrintContent, PrintDestination)? shownContentAndDestination;      // Those whose formats the groups have.
+        private (PrintContent, DeviceConnection)? shownContentAndConnection;      // Those whose formats the groups have.
 
         /// <summary>
         /// Creates the choices of an empty panel, for the designer.
@@ -41,16 +41,16 @@ namespace PurplePen.ViewModels
             Questions = FormatSettings.Questions.Prepend(FormatQuestion).ToArray();
         }
 
-        /// <summary>In which format the content goes to the destination.</summary>
+        /// <summary>In which format the content goes out.</summary>
         public RecipeQuestionViewModel FormatQuestion { get; }
 
-        /// <summary>The formats of the content at the destination.</summary>
+        /// <summary>The formats of the content by the connection.</summary>
         public IReadOnlyList<PrintFormatGroup> Groups { get; private set; } = Array.Empty<PrintFormatGroup>();
 
         // Creates the groups of the formats. When there is one group, each format tells what it is.
         private PrintFormatGroup[] CreateGroups()
         {
-            ILookup<bool, PrintRoute> routes = Choices.FindRoutes().Where(route => route.Destination == Choices.Route.Destination).ToLookup(route => route.Template.MakesImages);
+            ILookup<bool, PrintRoute> routes = Choices.FindRoutes().Where(route => route.Connection == Route.Connection).ToLookup(route => route.MakesImages);
             return routes.Select(group => (routes.Count == 1) ? new PrintFormatGroup(null, null, CreateOptions(group, isDescribed: true))
                 : new PrintFormatGroup(ReferToText(group.Key ? "asImages" : "asPages"), ReferToText(group.Key ? "asImages_Description" : "asPages_Description"), CreateOptions(group, isDescribed: false))).ToArray();
         }
@@ -65,7 +65,7 @@ namespace PurplePen.ViewModels
         private TextReference? DescribeFormat()
         {
             RecipeQuestionViewModel version = FormatSettings.MapFileVersionQuestion;
-            return (version.IsConcerned && version.IsAsked == FormatQuestion.IsAsked) ? null : RecipeNames.OfFormat(Template.Format);
+            return (version.IsConcerned && version.IsAsked == FormatQuestion.IsAsked) ? null : RecipeNames.OfFormat(Route.Format);
         }
 
         /// <summary>The settings of the selected format.</summary>
@@ -77,9 +77,9 @@ namespace PurplePen.ViewModels
         /// <inheritdoc/>
         internal override void ShowRoute()
         {
-            (PrintContent, PrintDestination) contentAndDestination = (Template.Content, Choices.Route.Destination);
-            if (shownContentAndDestination != contentAndDestination) {
-                shownContentAndDestination = contentAndDestination;
+            (PrintContent, DeviceConnection) contentAndConnection = (Route.Content, Route.Connection);
+            if (shownContentAndConnection != contentAndConnection) {
+                shownContentAndConnection = contentAndConnection;
                 Groups = CreateGroups();
             }
             FormatSettings.ShowRoute();

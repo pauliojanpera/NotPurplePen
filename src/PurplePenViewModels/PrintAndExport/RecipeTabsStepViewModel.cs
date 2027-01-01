@@ -1,7 +1,6 @@
 // RecipeTabsStepViewModel.cs
 //
-// The steps of a recipe that have several parts, or that show the settings of the route: the page, the destination, the format, and the job
-// and the files.
+// The steps of a recipe that show the settings of the route: the destination, the format and the page.
 
 using System.Collections.Generic;
 using System.Linq;
