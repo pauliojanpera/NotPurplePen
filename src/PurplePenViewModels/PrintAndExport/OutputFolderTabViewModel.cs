@@ -1,9 +1,8 @@
 // OutputFolderTabViewModel.cs
 //
-// The choice of the folder of the files in the step Destination of the recipe panel, below the destination File: the base folder, and the path
+// The choice of the folder of the files in the step Destination of the recipe panel, first below the connection File: the base folder, and the path
 // from it.
 
-using CommunityToolkit.Mvvm.ComponentModel;
 using System.Collections.Generic;
 using System.IO;
 
@@ -67,14 +66,6 @@ namespace PurplePen.ViewModels
 
         /// <summary>What an empty field of the path tells, or null.</summary>
         public TextReference? PathPlaceholder => HasRelativePath ? ReferToText("optionalPath") : null;
-
-        /// <summary>Whether the field of the view cuts the path. The view tells it.</summary>
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(WholePath))]
-        private bool isPathCut;
-
-        /// <summary>The absolute path of the folder, or empty when the field shows it.</summary>
-        public string WholePath => (HasRelativePath || IsPathCut) ? Choices.Folders.Find(Folder) ?? "" : "";
 
         /// <summary>Whether the folder does not exist, so that the export makes it.</summary>
         public bool IsNew => !Choices.HasObstacle(RecipeQuestion.Folder) && Choices.Folders.Find(Folder) is string path && !Directory.Exists(path);

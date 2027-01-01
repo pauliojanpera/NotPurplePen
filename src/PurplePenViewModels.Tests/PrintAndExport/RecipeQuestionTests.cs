@@ -106,19 +106,20 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The step Destination has two main questions, each with its flag: where the content goes, and which device prints it. The flag of the folder
-        /// follows that of the destination, and that of the device changes alone.
+        /// The step Destination has two main questions, each with its flag: the presentation device, and the connection to it. The flag of the model follows
+        /// that of the device, and those of the files follow that of the connection.
         /// </summary>
         [Test]
-        public void DestinationAndDeviceHaveFlagsOfTheirOwn()
+        public void DeviceAndConnectionHaveFlagsOfTheirOwn()
         {
             SelectRecipe(PrintContent.CourseMaps, PrintFormat.Pdf, Array.Empty<RecipeQuestion>());
             Panel.EditCommand.Execute(null);
-            Assert.That(DescribeFlags(Step(RecipeStep.Destination)), Is.EqualTo("Destination+ (Folder+) TargetDevice+"));
-            Press(RecipeQuestion.Destination, "Destination? (Folder?) TargetDevice+");
-            Press(RecipeQuestion.TargetDevice, "Destination? (Folder?) TargetDevice?");
-            Press(RecipeQuestion.Folder, "Destination? Folder+ TargetDevice?");
-            Press(RecipeQuestion.Destination, "Destination+ (Folder+) TargetDevice?");
+            Assert.That(DescribeFlags(Step(RecipeStep.Destination)), Is.EqualTo("PresentationDevice+ (TargetDevice+) Connection+ (Folder+) (FileDivision+) (FileNames+)"));
+            Press(RecipeQuestion.Connection, "PresentationDevice+ (TargetDevice+) Connection? (Folder?) (FileDivision?) (FileNames?)");
+            Press(RecipeQuestion.TargetDevice, "PresentationDevice+ TargetDevice? Connection? (Folder?) (FileDivision?) (FileNames?)");
+            Press(RecipeQuestion.FileDivision, "PresentationDevice+ TargetDevice? Connection? (Folder?) FileDivision+ (FileNames?)");
+            Press(RecipeQuestion.PresentationDevice, "PresentationDevice? (TargetDevice?) Connection? (Folder?) FileDivision+ (FileNames?)");
+            Press(RecipeQuestion.Connection, "PresentationDevice? (TargetDevice?) Connection+ (Folder+) (FileDivision+) (FileNames+)");
 
             void Press(RecipeQuestion question, string flags)
             {

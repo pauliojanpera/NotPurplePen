@@ -46,7 +46,7 @@ namespace PurplePenViewModels.Tests
 
         // The routes, each with its content.
         private static IEnumerable<TestCaseData> SelectRoutes(bool hasPreview) =>
-            from template in RouteTemplate.All
+            from template in PrintRoute.All
             where template.HasPreview == hasPreview
             select new TestCaseData(template.Content, template.Format).SetArgDisplayNames(template.Content.ToString(), template.Format.ToString());
 
@@ -96,20 +96,20 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The page of an image has the size and the pixels of the exported image, turned when the export turns it: at the resolution of the
-        /// image, and magnified, where the view shows the pixels of the image. ProofTests has the images that a target device prints.
+        /// The page of an image for a display or for a printing press has the size and the pixels of the exported image, turned when the export turns it: at the
+        /// resolution of the image, and magnified, where the view shows the pixels of the image. ProofTests has the images that a printer prints.
         /// </summary>
         /// <param name="course">The name of the course.</param>
         /// <param name="turnsWidePage">Whether the export turns a wide page.</param>
-        /// <param name="isOnDisplay">Whether the presentation is that of the display, whose colors differ from those of the plate printing.</param>
+        /// <param name="isOnDisplay">Whether the image is for a display, whose colors differ from those of the plate printing.</param>
         [TestCase("Course 1", true, false)]
         [TestCase("Course 2", false, false)]
         [TestCase("Course 2", true, false)]
         [TestCase("Course 2", true, true)]
         public async Task PageOfAnImageHasItsPixels(string course, bool turnsWidePage, bool isOnDisplay)
         {
-            PrintAndExportRequest request = CreateRequest(PrintFormat.Png, new RouteSettings { ImageResolution = Dpi, TurnsWidePage = turnsWidePage }, course);
-            request.Presentation = isOnDisplay ? MapPresentation.Display : MapPresentation.PlatePrinting;
+            PrintAndExportRequest request = openEvent.CreateRequest(PrintFormat.Png, isOnDisplay ? MapPresentation.Display : MapPresentation.PlatePrinting, new RouteSettings { ImageResolution = Dpi, TurnsWidePage = turnsWidePage }, course,
+                                                                    device: isOnDisplay ? PresentationDevice.Display : PresentationDevice.PrintingPress);
             using SKBitmap file = SKBitmap.Decode((await openEvent.RunAsync(request)).Single());
             using RequestPreview preview = CreatePreview(request);
             PreviewPage page = preview.Pages.Single();
@@ -176,9 +176,7 @@ namespace PurplePenViewModels.Tests
         public void ViewShowsAPartOfThePage(PrintFormat format, string look)
         {
             const float viewDpi = 60;       // An image has finer pixels.
-            PrintAndExportRequest request = CreateRequest(format);
-            request.Presentation = OpenEvent.FindLook(look);
-            using RequestPreview preview = CreatePreview(request);
+            using RequestPreview preview = CreatePreview(openEvent.CreateRequest(format, OpenEvent.FindLook(look)));
             PreviewPage page = preview.Pages.Single();
             using SKBitmap whole = DrawPage(page, preview.ColorConverter, viewDpi);
             SKPointI corner = new SKPointI(-20, -30), size = new SKPointI(whole.Width / 2, whole.Height / 2);
@@ -202,11 +200,15 @@ namespace PurplePenViewModels.Tests
             Assert.That(runner.Check(request).Single().IsObstacle, Is.True);
             CreatePreview(request).Dispose();
 
-            foreach (MapPresentation presentation in new[] { MapPresentation.ProcessTones with { MapColors = PresentationMapColors.IofColors }, MapPresentation.ScreenedLaserPrinting }) {
-                request.Presentation = presentation;
+            string missingAnswers = string.Format(MiscText.MapColorsAreNotIdentified, openEvent.Controller.GetMapColorsToIdentify().Count);
+            foreach ((MapPresentation presentation, PresentationDevice device, string obstacle) in new[] {
+                (MapPresentation.ProcessTones with { MapColors = PresentationMapColors.IofColors }, PresentationDevice.Printer, missingAnswers), (MapPresentation.ScreenedLaserPrinting, PresentationDevice.Printer, MiscText.FormatCannotHaveTheLook),
+                (MapPresentation.ProcessTones, PresentationDevice.Display, MiscText.FormatCannotHaveTheLook),
+            }) {
+                (request.Presentation, request.PresentationDevice) = (presentation, device);
                 using RequestPreview preview = runner.CreatePreview(request);
                 Assert.That(preview.Pages, Is.Empty);
-                Assert.That(preview.Error.Message, Is.EqualTo(runner.Check(request).First(finding => finding.IsObstacle).Message));
+                Assert.That((preview.Error.Message, runner.Check(request).First(finding => finding.IsObstacle).Message), Is.EqualTo((obstacle, obstacle)));
             }
         }
 

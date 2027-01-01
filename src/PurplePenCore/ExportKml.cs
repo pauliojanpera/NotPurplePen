@@ -70,13 +70,10 @@ namespace PurplePen
             }
         }
 
-        // Get a list of all files that will be overwritten.
-        public List<string> OverwrittenFiles()
+        // The files that the export writes.
+        public List<string> OutputFiles()
         {
-            return (from filePair in GetFilesToCreate()
-                    let fileName = filePair.First
-                    where File.Exists(fileName)
-                    select fileName).ToList();
+            return GetFilesToCreate().ConvertAll(filePair => filePair.First);
         }
 
         // Create a single KML file with the given course designators in it.

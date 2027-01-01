@@ -43,8 +43,7 @@ namespace PurplePen.ViewModels
         /// <param name="request">The request.</param>
         public static string DescribeFailure(Controller controller, PrintAndExportRequest request)
         {
-            return (request.Destination == PrintDestination.Printer.Id) ? string.Format(MiscText.CannotPrint, QueryEvent.GetEventTitle(controller.GetEventDB(), " "))
-                                                                        : MiscText.CannotExport;
+            return (request.Connection == DeviceConnection.Direct) ? string.Format(MiscText.CannotPrint, QueryEvent.GetEventTitle(controller.GetEventDB(), " ")) : MiscText.CannotExport;
         }
 
         /// <summary>
@@ -64,9 +63,9 @@ namespace PurplePen.ViewModels
             yield return new TextReference("PrintAndExport_effect_" + effects.Handoff switch {
                 PrintHandoff.Vector => "ReaderDraws",
                 PrintHandoff.ReducedRaster => "ApplicationRasterizesImages",
-                _ => route.Template.MakesImages ? "ApplicationDrawsImages" : "ApplicationDrawsPages",
+                _ => route.MakesImages ? "ApplicationDrawsImages" : "ApplicationDrawsPages",
             });
-            if (route.Destination.Kind == PrintDestinationKind.Printer)
+            if (route.Connection == DeviceConnection.Direct)
                 yield return new TextReference("PrintAndExport_effect_DriverRasterizes");
             yield return new TextReference("PrintAndExport_effect_" + effects.Colors);
             if (!effects.SamplesPerInch.IsEmpty)

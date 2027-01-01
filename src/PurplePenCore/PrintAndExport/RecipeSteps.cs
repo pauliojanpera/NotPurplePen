@@ -5,41 +5,44 @@ using System.Linq;
 namespace PurplePen
 {
     // The questions of a recipe in their steps, and how their answers limit each other. The rules are those of the presentations
-    // (MapPresentation.IsPossible) and of the routes (RouteTemplate.CanDraw and CourseChoices), and this class tries the combinations of the
-    // values with them. An answer limits those to the questions after it. A question that is asked is limited also by the decided ones after it,
-    // as an answer changes no decided value.
+    // (MapPresentation.IsPossible) and of the routes (PrintRoute.Takes and TakesSelectedCourses), and this class tries the combinations of the values
+    // with them. An answer limits those to the questions after it. A question that is asked is limited also by the decided ones after it, as an answer
+    // changes no decided value. The number of the files limits nothing, and the format limits it (PrintRoute.FileDivisions).
     public sealed class RecipeSteps
     {
         // The questions whose answers limit each other, in their order (Recipe.GetValue).
         private static readonly RecipeQuestion[] limitingQuestions = {
-            RecipeQuestion.Content, RecipeQuestion.Courses, RecipeQuestion.Medium, RecipeQuestion.MapColors, RecipeQuestion.Colorants, RecipeQuestion.Rasterizing, RecipeQuestion.Destination, RecipeQuestion.Format,
+            RecipeQuestion.Content, RecipeQuestion.Courses, RecipeQuestion.PresentationDevice, RecipeQuestion.Connection, RecipeQuestion.Format,
+            RecipeQuestion.Medium, RecipeQuestion.MapColors, RecipeQuestion.Colorants, RecipeQuestion.Rasterizing,
         };
 
         // The questions that begin another group in their step.
-        private static readonly RecipeQuestion[] beginningsOfGroups = { RecipeQuestion.TargetDevice };
+        private static readonly RecipeQuestion[] beginningsOfGroups = { RecipeQuestion.Connection };
 
         private readonly PrintAndExportRunner runner;
 
-        // The combinations of the values that a recipe can have, in the order of the values.
+        // The combinations of the answers that a recipe can have, in the order in which the user sees the answers.
         private readonly Combination[] combinations;
 
         // runner: the prints and the exports, which have the routes.
         public RecipeSteps(PrintAndExportRunner runner)
         {
             this.runner = runner;
+            MapPresentation[] looks = (from medium in Enum.GetValues<PresentationMedium>()
+                                       from mapColors in Enum.GetValues<PresentationMapColors>()
+                                       from colorants in Enum.GetValues<PresentationColorants>()
+                                       from rasterizer in Enum.GetValues<PresentationRasterizer>()
+                                       let look = new MapPresentation { Medium = medium, MapColors = mapColors, Colorants = colorants, Rasterizer = rasterizer }
+                                       where look.IsPossible
+                                       select look).ToArray();
             combinations = (from content in Enum.GetValues<PrintContent>()
-                            from medium in Enum.GetValues<PresentationMedium>()
-                            from mapColors in Enum.GetValues<PresentationMapColors>()
-                            from colorants in Enum.GetValues<PresentationColorants>()
-                            from rasterizer in Enum.GetValues<PresentationRasterizer>()
-                            let look = new MapPresentation { Medium = medium, MapColors = mapColors, Colorants = colorants, Rasterizer = rasterizer }
-                            where look.IsPossible
-                            from route in runner.FindRoutes(content)
-                            where route.Template.CanDraw(look)
                             from courses in Enum.GetValues<CourseRange>()
-                            where courses == CourseRange.AllCourses || route.Template.TakesSelectedCourses
-                            let recipe = new Recipe { Content = content, Look = look, Destination = route.Destination.Id, Format = route.Format }.WithValue(RecipeQuestion.Courses, courses)
-                            select new Combination(limitingQuestions.ToDictionary(question => question, recipe.GetValue), route)).ToArray();
+                            from device in Enum.GetValues<PresentationDevice>()
+                            from route in runner.FindRoutes(content)
+                            where courses == CourseRange.AllCourses || route.TakesSelectedCourses
+                            from look in route.DrawsPresentation ? looks : new MapPresentation[] { null }
+                            where route.Takes(device, look)
+                            select new Combination(content, courses, device, route.Connection, route.Format, look?.Medium, look?.MapColors, look?.Colorants, look?.Rasterizer)).ToArray();
         }
 
         // The steps in their order.
@@ -48,21 +51,24 @@ namespace PurplePen
         // The questions in their order.
         public static IReadOnlyList<RecipeQuestion> AllQuestions { get; } = Enum.GetValues<RecipeQuestion>();
 
+        // How much a change of the answer to each limiting question weighs because it is a main question, and because of its place.
+        private static readonly (int AsMainQuestion, int ByPlace)[] weights =
+            limitingQuestions.Select((question, i) => ((question == GroupOf(question).First()) ? 1 : 0, 1 << limitingQuestions.Length - i)).ToArray();
+
         // The step to which a question belongs.
         // question: the question.
         public static RecipeStep StepOf(RecipeQuestion question)
         {
             return question switch {
-                < RecipeQuestion.Medium => RecipeStep.Content,
+                < RecipeQuestion.PresentationDevice => RecipeStep.Content,
+                < RecipeQuestion.Format => RecipeStep.Destination,
+                < RecipeQuestion.Medium => RecipeStep.Format,
                 RecipeQuestion.Medium => RecipeStep.Medium,
                 RecipeQuestion.MapColors or RecipeQuestion.Shades => RecipeStep.MapColors,
                 RecipeQuestion.Colorants => RecipeStep.Colorants,
                 RecipeQuestion.Rasterizing => RecipeStep.Rasterizing,
                 RecipeQuestion.DepthReduction => RecipeStep.DepthReduction,
-                < RecipeQuestion.Destination => RecipeStep.Page,
-                < RecipeQuestion.Format => RecipeStep.Destination,
-                < RecipeQuestion.Copies => RecipeStep.Format,
-                _ => RecipeStep.JobAndFiles,
+                _ => RecipeStep.Page,
             };
         }
 
@@ -85,10 +91,11 @@ namespace PurplePen
         // recipe: the recipe.
         public PrintRoute FindRoute(Recipe recipe)
         {
-            return Array.Find(combinations, combination => combination.Route.IsOf(recipe.Content, recipe.Destination, recipe.Format))?.Route;
+            PrintRoute route = PrintRoute.Find(recipe.Content, recipe.Connection, recipe.Format);
+            return (route != null && runner.Connections.Contains(route.Connection)) ? route : null;
         }
 
-        // Has a question to do with the content, the destination and the format of a recipe?
+        // Has a question to do with the content, the presentation device, the connection and the format of a recipe?
         // recipe: the recipe, whose route there is here.
         // question: the question.
         public bool Concerns(Recipe recipe, RecipeQuestion question)
@@ -96,7 +103,8 @@ namespace PurplePen
             switch (question) {
                 case RecipeQuestion.Content:
                 case RecipeQuestion.Courses:
-                case RecipeQuestion.Destination:
+                case RecipeQuestion.PresentationDevice:
+                case RecipeQuestion.Connection:
                 case RecipeQuestion.Format:
                     return true;
                 case RecipeQuestion.DescriptionCopies:
@@ -116,7 +124,9 @@ namespace PurplePen
                 case RecipeQuestion.DepthReduction:
                     return recipe.Content == PrintContent.CourseMaps && recipe.Look.Rasterizer == PresentationRasterizer.NotPurplePen;
                 case RecipeQuestion.TargetDevice:
-                    return recipe.Content == PrintContent.CourseMaps && recipe.Look.HasTargetDevice;
+                    return recipe.Content == PrintContent.CourseMaps && recipe.PresentationDevice == PresentationDevice.Printer;
+                case RecipeQuestion.FileDivision:
+                    return FindRoute(recipe).FileDivisions.Count > 0;
                 default:
                     return runner.TakesSettings(FindRoute(recipe), question);
             }
@@ -181,55 +191,91 @@ namespace PurplePen
         }
 
         // The values that the answer to a question can have, in the order in which the user sees them, each with its conditions: the other answers
-        // of the nearest combination that has it. The formats are those of the content at the destination.
+        // of the nearest combination that has it. The formats, and the numbers of the files, are those of the content by the connection. A question that
+        // does not concern the recipe has no values.
         // recipe: the recipe, whose route there is here.
-        // question: a question whose answer limits others (Recipe.GetValue).
+        // question: a question that has a value (Recipe.GetValue).
         public IReadOnlyList<RecipeQuestionValue> FindValues(Recipe recipe, RecipeQuestion question)
         {
-            IEnumerable<Combination> all = (question == RecipeQuestion.Format) ? Keep(combinations, recipe, RecipeQuestion.Content, RecipeQuestion.Destination) : combinations;
+            if (!Concerns(recipe, question))
+                return Array.Empty<RecipeQuestionValue>();
+            if (question == RecipeQuestion.FileDivision)
+                return FindFileDivisions(recipe);
+
+            IEnumerable<Combination> all = (question == RecipeQuestion.Format) ? Keep(combinations, recipe, RecipeQuestion.Content, RecipeQuestion.Connection) : combinations;
             RecipeQuestion[] limiting = FindLimitingQuestions(recipe, question).ToArray();
-            return all.GroupBy(combination => combination.Answers[question]).Select(withValue => {
-                (RecipeQuestion[] changed, Combination[] nearest) = FindNearest(withValue, recipe, limiting);
-                return new RecipeQuestionValue(withValue.Key, changed.Select(other =>
-                    new RecipeCondition(other, nearest.Select(combination => combination.Answers[other]).Distinct().ToArray(), IsOfLaterQuestion: other > question)).ToArray());
+            return all.Where(combination => combination.GetAnswer(question) != null).GroupBy(combination => combination.GetAnswer(question)).Select(withValue => {
+                Recipe withContent = (question == RecipeQuestion.PresentationDevice) ? WithContentOfDevice(recipe, recipe.WithValue(question, withValue.Key)) : recipe;
+                (RecipeQuestion[] changed, Combination[] nearest) = FindNearest(withValue, recipe, withContent, limiting);
+                bool hasContentOfDevice = changed.Contains(RecipeQuestion.PresentationDevice) && IsContentOfDevice(recipe);
+                return new RecipeQuestionValue(withValue.Key, changed.Where(other => other != RecipeQuestion.Content || !hasContentOfDevice).Select(other =>
+                    new RecipeCondition(other, nearest.Select(combination => combination.GetAnswer(other)).Distinct().ToArray(), IsOfLaterQuestion: other > question)).ToArray());
             }).ToArray();
         }
 
-        // The formats in which the content of a recipe can go to a destination, as the answers that limit the destination leave them.
-        // recipe: the recipe, whose route there is here.
-        // destination: the destination.
-        public IReadOnlyList<PrintFormat> FindFormats(Recipe recipe, PrintDestination destination)
+        // The numbers of the files that the formats of the content allow. The condition of each is that the format is one that allows it.
+        // recipe: the recipe, whose courses go into files.
+        private IReadOnlyList<RecipeQuestionValue> FindFileDivisions(Recipe recipe)
         {
-            Recipe atDestination = recipe.WithValue(RecipeQuestion.Destination, destination.Id);
-            return Keep(combinations, atDestination, FindLimitingQuestions(recipe, RecipeQuestion.Destination).Append(RecipeQuestion.Destination).ToArray())
-                .Select(combination => combination.Route.Format).Distinct().ToArray();
+            PrintRoute[] routes = Keep(combinations, recipe, limitingQuestions.Where(other => other < RecipeQuestion.FileDivision).ToArray())
+                .Select(combination => combination.GetAnswer(RecipeQuestion.Format)).Distinct().Select(format => PrintRoute.Find(recipe.Content, recipe.Connection, (PrintFormat)format)).ToArray();
+            return PrintRoute.AllFileDivisions.Select(division => (division, formats: routes.Where(route => route.FileDivisions.Contains(division)).Select(route => (object)route.Format).ToArray()))
+                .Where(allowed => allowed.formats.Length > 0)
+                .Select(allowed => new RecipeQuestionValue(allowed.division, allowed.formats.Contains(recipe.Format) ? Array.Empty<RecipeCondition>()
+                                                                                 : new[] { new RecipeCondition(RecipeQuestion.Format, allowed.formats, IsOfLaterQuestion: false) })).ToArray();
         }
 
         // The recipe after a choice of the user. As few of the other answers as possible change with the choice, and those that limit it stay as
-        // they are. A choice that they do not allow is not made.
+        // they are. A choice that they do not allow is not made, nor that of a look for a content that has none.
         // recipe: the recipe before the choice, whose route there is here.
         // question: the question to which the choice is an answer.
         // chosen: the recipe with the choice.
         public RecipeChange Choose(Recipe recipe, RecipeQuestion question, Recipe chosen)
         {
-            Combination[] withChoice = Keep(combinations, chosen, FindLimitingQuestions(recipe, question).Append(question).ToArray());
-            return (withChoice.Length > 0) ? MoveToNearest(chosen, withChoice) : new RecipeChange(recipe, Array.Empty<RecipeQuestion>());
+            Recipe withContent = (question == RecipeQuestion.PresentationDevice) ? WithContentOfDevice(recipe, chosen) : chosen;
+            Combination[] withChoice = Keep(combinations, withContent, FindLimitingQuestions(recipe, question).Append(question).ToArray());
+            if (withChoice.Length == 0 || (limitingQuestions.Contains(question) && !Concerns(recipe, question)))
+                return new RecipeChange(recipe, Array.Empty<RecipeQuestion>());
+
+            Recipe moved = MoveToNearest(recipe, withContent, withChoice);
+            return new RecipeChange(moved, AllQuestions.Where(other => other != question && !Equals(moved.GetValue(other), recipe.GetValue(other)) && Concerns(moved, other)).ToArray());
         }
 
-        // The recipe as it can run here. Each answer in turn stays when it goes with those before it. A destination or a format that there is not
-        // here becomes the nearest possible one, and the application asks it and the questions after it at the run. A target device that there is
-        // not here becomes the default device, which the application asks too.
+        // Does a choice of the device tell the content of a recipe? The courses go to a presentation device as maps and to another program as data, so the
+        // choice changes the one into the other, unless the application asks the device of a content that the recipe has decided.
+        // recipe: the recipe before the choice.
+        private static bool IsContentOfDevice(Recipe recipe)
+        {
+            return recipe.Content is PrintContent.CourseMaps or PrintContent.CourseData && (!recipe.Asks(RecipeQuestion.PresentationDevice) || recipe.Asks(RecipeQuestion.Content));
+        }
+
+        // The recipe with the content that goes with a choice of the device.
+        // recipe: the recipe before the choice.
+        // chosen: the recipe with the choice.
+        private static Recipe WithContentOfDevice(Recipe recipe, Recipe chosen)
+        {
+            if (!IsContentOfDevice(recipe))
+                return chosen;
+            return chosen.WithValue(RecipeQuestion.Content, (chosen.PresentationDevice == PresentationDevice.None) ? PrintContent.CourseData : PrintContent.CourseMaps);
+        }
+
+        // The recipe as it can run here. Each answer in turn stays when it goes with those before it. The others become the nearest possible ones, and the
+        // application asks them at the run, and the format with them. A target device that there is not here becomes the default device, which the
+        // application asks too.
         // recipe: the recipe.
-        public Recipe Adapt(Recipe recipe)
+        // keepsLook: whether the look stays when it does not go with the connection or the format. If not, it gives way to them.
+        public Recipe Adapt(Recipe recipe, bool keepsLook = false)
         {
             Combination[] left = combinations;
-            foreach (RecipeQuestion question in limitingQuestions) {
+            foreach (RecipeQuestion question in limitingQuestions.OrderBy(question => keepsLook && question < RecipeQuestion.Medium && question > RecipeQuestion.Courses)) {
                 Combination[] withAnswer = Keep(left, recipe, question);
                 left = (withAnswer.Length > 0) ? withAnswer : left;
             }
 
-            RecipeChange change = MoveToNearest(recipe, left);
-            Recipe adapted = limitingQuestions.SkipWhile(question => !change.MovedQuestions.Contains(question)).Aggregate(change.Recipe, (moved, question) => Ask(moved, question, true));
+            Recipe adapted = MoveToNearest(recipe, recipe, left);
+            RecipeQuestion[] movedQuestions = limitingQuestions.Where(question => !adapted.GetValue(question).Equals(recipe.GetValue(question))).ToArray();
+            if (movedQuestions.Length > 0)
+                adapted = movedQuestions.Append(RecipeQuestion.Format).Aggregate(adapted, (asking, question) => Ask(asking, question, true));
             RouteSettings settings = adapted.RouteSettings;
             if (DeviceProfiles.Find(settings.TargetDevice) != null)
                 return adapted;
@@ -239,59 +285,98 @@ namespace PurplePen
             return Concerns(adapted, RecipeQuestion.TargetDevice) ? adapted.Ask(RecipeQuestion.TargetDevice, true) : adapted;
         }
 
-        // The questions whose answers limit that to a question. The choices that have nothing to do with the content and the destination limit only
-        // each other. The courses that the user selects are always an answer at the run, whether or not the recipe has decided to take all of them.
+        // The questions whose answers limit that to a question. The courses that the user selects are always an answer at the run, whether or not the
+        // recipe has decided to take all of them.
         // recipe: the recipe.
         // question: the question.
-        private IEnumerable<RecipeQuestion> FindLimitingQuestions(Recipe recipe, RecipeQuestion question)
+        private static IEnumerable<RecipeQuestion> FindLimitingQuestions(Recipe recipe, RecipeQuestion question)
         {
-            bool isConcerned = Concerns(recipe, question), isAnswered = recipe.Asks(question) || question == RecipeQuestion.Courses;
-            return limitingQuestions.Where(other => other != question && ((isAnswered && !recipe.Asks(other)) || (other < question && Concerns(recipe, other) == isConcerned)));
+            bool isAnswered = recipe.Asks(question) || question == RecipeQuestion.Courses;
+            return limitingQuestions.Where(other => other != question && (other < question || (isAnswered && !recipe.Asks(other))));
         }
 
-        // The combinations that have the same answers to some questions as a recipe. A question whose answer limits nothing leaves them all.
+        // The combinations that can have the same answers to some questions as a recipe. A question that has no value leaves them all.
         private static Combination[] Keep(Combination[] combinations, Recipe recipe, params RecipeQuestion[] questions)
         {
             return questions.Intersect(limitingQuestions).Aggregate(combinations, (left, question) => {
                 object value = recipe.GetValue(question);
-                return left.Where(combination => combination.Answers[question].Equals(value)).ToArray();
+                return left.Where(combination => combination.GoesWith(question, value)).ToArray();
             });
         }
 
         // The recipe with the answers of the nearest combination.
+        // before: the recipe before the change, which tells what concerned it.
         // recipe: the recipe.
         // candidates: the combinations among which it is, of which there is at least one.
-        private static RecipeChange MoveToNearest(Recipe recipe, IEnumerable<Combination> candidates)
+        private Recipe MoveToNearest(Recipe before, Recipe recipe, IEnumerable<Combination> candidates)
         {
-            (RecipeQuestion[] changed, Combination[] nearest) = FindNearest(candidates, recipe, limitingQuestions);
-            return new RecipeChange(changed.Aggregate(recipe, (moved, question) => moved.WithValue(question, nearest[0].Answers[question])), changed);
+            Combination nearest = FindNearest(candidates, before, recipe, limitingQuestions).Nearest[0];
+            return limitingQuestions.Aggregate(recipe, (moved, question) => nearest.GoesWith(question, moved.GetValue(question)) ? moved : moved.WithValue(question, nearest.GetAnswer(question)));
         }
 
-        // Find the combinations that are the nearest to a recipe: those in which the fewest questions have another answer (Weigh).
+        // Find the combinations that are the nearest to a recipe: those in which the fewest questions have another answer. First the content stays. Then as
+        // few as possible of the answers that concerned the recipe change, and rather those that refine the answers to main questions. Then as few as possible
+        // of the others change, and at last the later ones rather than the earlier ones, as an answer limits those after it.
         // candidates: the combinations among which they are, of which there is at least one.
+        // before: the recipe before the change, which tells what concerned it.
         // recipe: the recipe.
         // questions: the questions whose answers count.
         // returns: the questions that have another answer, and the combinations in which these questions have one, in their order.
-        private static (RecipeQuestion[] Changed, Combination[] Nearest) FindNearest(IEnumerable<Combination> candidates, Recipe recipe, IEnumerable<RecipeQuestion> questions)
+        private (RecipeQuestion[] Changed, Combination[] Nearest) FindNearest(IEnumerable<Combination> candidates, Recipe before, Recipe recipe, IReadOnlyCollection<RecipeQuestion> questions)
         {
-            (RecipeQuestion Question, object Value)[] answers = questions.Select(question => (question, recipe.GetValue(question))).ToArray();
-            (RecipeQuestion[] Changed, Combination Combination)[] all = candidates.Select(candidate =>
-                (answers.Where(answer => !candidate.Answers[answer.Question].Equals(answer.Value)).Select(answer => answer.Question).ToArray(), candidate)).ToArray();
-            RecipeQuestion[] fewest = all.Select(one => one.Changed).MinBy(Weigh);
-            return (fewest, all.Where(one => one.Changed.SequenceEqual(fewest)).Select(one => one.Combination).ToArray());
+            (int Index, object Value, bool IsConcerned)[] answers = questions.Select(question => (Array.IndexOf(limitingQuestions, question), recipe.GetValue(question), Concerns(before, question))).ToArray();
+            (bool, int, int, int, int) Weigh(Combination candidate)
+            {
+                (bool Content, int Concerned, int Main, int All, int ByPlace) weight = default;
+                foreach ((int index, object value, bool isConcerned) in answers) {
+                    if (candidate.GoesWith(index, value))
+                        continue;
+                    weight.Content |= index == 0;
+                    weight.All += 1;
+                    weight.ByPlace += weights[index].ByPlace;
+                    if (isConcerned) {
+                        weight.Concerned += 1;
+                        weight.Main += weights[index].AsMainQuestion;
+                    }
+                }
+                return weight;
+            }
+
+            // The places tell which questions have another answer, so the nearest combinations have the same weight.
+            Combination[] nearest = candidates.GroupBy(Weigh).MinBy(alike => alike.Key).ToArray();
+            return (answers.Where(answer => !nearest[0].GoesWith(answer.Index, answer.Value)).Select(answer => limitingQuestions[answer.Index]).ToArray(), nearest);
         }
 
-        // How much the changes of the answers to some questions weigh: first whether the content is among them, then how many they are, then how many
-        // of them are to main questions, and at last how early the questions are, as an answer limits those after it.
-        // changed: the questions, in their order.
-        private static (bool, int, int, int) Weigh(RecipeQuestion[] changed)
+        // Answers that go together.
+        private sealed class Combination
         {
-            return (changed.Contains(RecipeQuestion.Content), changed.Length, changed.Count(question => question == GroupOf(question).First()),
-                    changed.Sum(question => 1 << limitingQuestions.Length - Array.IndexOf(limitingQuestions, question)));
-        }
+            private readonly object[] answers;
 
-        // A look on a route with all the courses or with selected ones: answers that go together, by their questions.
-        private sealed record Combination(IReadOnlyDictionary<RecipeQuestion, object> Answers, PrintRoute Route);
+            // answers: the answers, in the order of the limiting questions. That to a question which has nothing to do with the others is null.
+            public Combination(params object[] answers)
+            {
+                this.answers = answers;
+            }
+
+            public object GetAnswer(RecipeQuestion question)
+            {
+                return answers[Array.IndexOf(limitingQuestions, question)];
+            }
+
+            // Can a value be the answer to a question?
+            // question: the question.
+            // value: the value.
+            public bool GoesWith(RecipeQuestion question, object value)
+            {
+                return GoesWith(Array.IndexOf(limitingQuestions, question), value);
+            }
+
+            // index: the index of the question among the limiting ones.
+            public bool GoesWith(int index, object value)
+            {
+                return answers[index] == null || answers[index].Equals(value);
+            }
+        }
     }
 
     // What comes of a choice of the user in a recipe.

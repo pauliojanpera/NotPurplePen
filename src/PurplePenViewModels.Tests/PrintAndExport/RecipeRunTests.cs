@@ -60,14 +60,14 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task PanelAsksWhatTheRecipeLeavesOpen()
         {
-            SelectRecipe(PrintFormat.Gpx, asksConfirmation: true, RecipeStep.Colorants, RecipeStep.Content, RecipeStep.JobAndFiles);
+            SelectRecipe(PrintFormat.Gpx, asksConfirmation: true, RecipeStep.Colorants, RecipeStep.Content, RecipeStep.Destination);
             await PressAsync(Window.RunRecipeCommand);
             Assert.That((Panel.IsShown, Panel.IsAsking, Panel.ShowsAllSteps, Panel.HasNameRow), Is.EqualTo((true, true, false, false)));
-            AssertQuestions(Step(RecipeStep.Content), Step(RecipeStep.Content), Step(RecipeStep.JobAndFiles), Panel.ConfirmationStep);
+            AssertQuestions(Step(RecipeStep.Content), Step(RecipeStep.Content), Step(RecipeStep.Destination), Panel.ConfirmationStep);
             Assert.That((Panel.RunName.ToString(), Panel.HasNextStep, Panel.BackCommand.CanExecute(null)), Is.EqualTo(("Recipe_withDots(Recipe_export)", true, false)));
 
             Panel.NextCommand.Execute(null);
-            Assert.That(Panel.SelectedStep, Is.EqualTo(Step(RecipeStep.JobAndFiles)));
+            Assert.That(Panel.SelectedStep, Is.EqualTo(Step(RecipeStep.Destination)));
             Panel.NextCommand.Execute(null);
             Assert.That((Panel.SelectedStep, Panel.SelectedRecipeStep, Panel.HasNextStep), Is.EqualTo(((RecipePanelStepViewModel)Panel.ConfirmationStep, (RecipeStepViewModel?)null, false)));
             Panel.BackCommand.Execute(null);
@@ -76,7 +76,7 @@ namespace PurplePenViewModels.Tests
 
             await PressAsync(Panel.RunCommand);
             Assert.That((Panel.SelectedStep, Panel.RunName.ToString()), Is.EqualTo(((RecipePanelStepViewModel)Panel.ConfirmationStep, "Recipe_export")));
-            Assert.That(Panel.ConfirmationStep.Choices.Select(step => step.Step), Is.EqualTo(new[] { RecipeStep.Content, RecipeStep.Destination, RecipeStep.Format, RecipeStep.JobAndFiles }), "course data has no look");
+            Assert.That(Panel.ConfirmationStep.Choices.Select(step => step.Step), Is.EqualTo(new[] { RecipeStep.Content, RecipeStep.Destination, RecipeStep.Format }), "course data has no look");
             Assert.That(openEvent.ListWrittenFiles(), Is.Empty);
             await PressAsync(Panel.RunCommand);
             Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "GRC.gpx" }));
@@ -88,14 +88,14 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// At the run, a preset recipe asks its content, page, destination, format and files, and not its look. The TIFF is the only format of its look,
-        /// which leaves the destination and the format one value.
+        /// At the run, a preset recipe asks its content, destination, format and page, and not its look. The one for plate printing has decided its device,
+        /// which gets files alone. The TIFF is the only format of its look, which leaves the connection and the format one value.
         /// </summary>
         /// <param name="id">The recipe.</param>
         /// <param name="questions">The questions, step by step.</param>
-        [TestCase(Recipe.PlatePrintingId, "Content Courses PartsOfMap, LargePrintArea WidePage, Destination Folder, Format MapContent, FileDivision FileNames")]
-        [TestCase(Recipe.ProcessTonesId, "Content Courses PartsOfMap, LargePrintArea WidePage, Destination Folder TargetDevice, Format MapContent, FileDivision FileNames")]
-        [TestCase(Recipe.ScreenedLaserPrintingId, "Content Courses PartsOfMap, WidePage, Folder TargetDevice, WorldFile, FileNames")]
+        [TestCase(Recipe.PlatePrintingId, "Content Courses PartsOfMap, Folder FileDivision FileNames, Format MapContent, LargePrintArea WidePage")]
+        [TestCase(Recipe.ProcessTonesId, "Content Courses PartsOfMap, PresentationDevice TargetDevice Connection Folder FileDivision FileNames, Format MapContent, LargePrintArea WidePage")]
+        [TestCase(Recipe.ScreenedLaserPrintingId, "Content Courses PartsOfMap, PresentationDevice TargetDevice Folder FileNames, WorldFile, WidePage")]
         public async Task PresetRecipeAsksAllButItsLook(string id, string questions)
         {
             Select(id);
@@ -122,18 +122,18 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task HiddenQuestionsGoOnWhereTheUserWas()
         {
-            SelectRecipe(PrintFormat.Svg, asksConfirmation: false, RecipeStep.Content, RecipeStep.Page, RecipeStep.JobAndFiles);
+            SelectRecipe(PrintFormat.Svg, asksConfirmation: false, RecipeStep.Content, RecipeStep.Format, RecipeStep.Page);
             await PressAsync(Window.RunRecipeCommand);
             Panel.ContentStep.HasSelectedCourses = true;
             Panel.ContentStep.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
             Panel.NextCommand.Execute(null);
-            Panel.PageTab.TurnsWidePage = true;
+            Panel.FormatTab.FormatSettings.SvgIsCompressed = true;
 
             await PressAsync(Window.RunRecipeCommand);
             Assert.That((Panel.IsShown, Panel.IsAsking), Is.EqualTo((false, false)));
             await PressAsync(Window.RunRecipeCommand);
-            AssertQuestions(Step(RecipeStep.Page), Step(RecipeStep.Content), Step(RecipeStep.Page), Step(RecipeStep.JobAndFiles));
-            Assert.That((Panel.PageTab.TurnsWidePage, Panel.CreateRequest().Courses.CourseCount, IsChanged), Is.EqualTo((true, 1, false)));
+            AssertQuestions(Step(RecipeStep.Format), Step(RecipeStep.Content), Step(RecipeStep.Format), Step(RecipeStep.Page));
+            Assert.That((Panel.FormatTab.FormatSettings.SvgIsCompressed, Panel.CreateRequest().Courses.CourseCount, IsChanged), Is.EqualTo((true, 1, false)));
 
             Panel.ToggleAllStepsCommand.Execute(null);
             Panel.SelectedStep = Panel.ColorantsStep;
@@ -144,7 +144,7 @@ namespace PurplePenViewModels.Tests
             Panel.EditCommand.Execute(null);
             Assert.That((Panel.IsAsking, Panel.ShowsAllSteps, Panel.RunCommand.CanExecute(null)), Is.EqualTo((false, true, false)));
             await PressAsync(Window.RunRecipeCommand);
-            AssertQuestions(Step(RecipeStep.Content), Step(RecipeStep.Content), Step(RecipeStep.Page), Step(RecipeStep.JobAndFiles));
+            AssertQuestions(Step(RecipeStep.Content), Step(RecipeStep.Content), Step(RecipeStep.Format), Step(RecipeStep.Page));
 
             Panel.NextCommand.Execute(null);
             Select(Recipe.PlatePrintingId);
@@ -162,35 +162,35 @@ namespace PurplePenViewModels.Tests
         {
             SelectRecipe(PrintFormat.Pdf, asksConfirmation: false, RecipeStep.Content, RecipeStep.Colorants, RecipeStep.Format);
             await PressAsync(Window.RunRecipeCommand);
-            AssertQuestions(Panel.ContentStep, Panel.ContentStep, Panel.ColorantsStep, Step(RecipeStep.Format));
+            AssertQuestions(Panel.ContentStep, Panel.ContentStep, Step(RecipeStep.Format), Panel.ColorantsStep);
             Assert.That((Panel.CanShowQuestions, Panel.ShowStepsName.Key), Is.EqualTo((true, "Recipe_showAllStepsButton")));
 
             Panel.ToggleAllStepsCommand.Execute(null);
             Assert.That(Panel.ShownSteps, Is.EqualTo(Panel.Steps));
             Assert.That((Panel.ShowStepsName.Key, Panel.HasNameRow, IsChanged), Is.EqualTo(("Recipe_showQuestionsButton", true, false)));
             Panel.SelectedStep = Panel.MapColorsStep;
-            Choose(Panel.MediumStep, PresentationMedium.Display);
+            Panel.Find(PresentationDevice.Display).Select();
             Panel.ToggleAllStepsCommand.Execute(null);
             Assert.That(Panel.ColorantsStep.IsFollowing, Is.True);
             AssertQuestions(Step(RecipeStep.Format), Panel.ContentStep, Step(RecipeStep.Format));
             Assert.That((IsChanged, Panel.HasNameRow), Is.EqualTo((true, true)));
             Panel.RevertCommand.Execute(null);
-            AssertQuestions(Step(RecipeStep.Format), Panel.ContentStep, Panel.ColorantsStep, Step(RecipeStep.Format));
+            AssertQuestions(Step(RecipeStep.Format), Panel.ContentStep, Step(RecipeStep.Format), Panel.ColorantsStep);
             Panel.SelectedStep = Panel.ColorantsStep;
 
             Panel.ColorantsStep.OptionsQuestion.IsAsked = false;
-            AssertQuestions(Panel.ColorantsStep, Panel.ContentStep, Panel.ColorantsStep, Step(RecipeStep.Format));
+            AssertQuestions(Panel.ColorantsStep, Panel.ContentStep, Step(RecipeStep.Format), Panel.ColorantsStep);
             Assert.That(Panel.ColorantsStep.IsDecided, Is.True);
             Panel.ToggleAllStepsCommand.Execute(null);
             Panel.ToggleAllStepsCommand.Execute(null);
             AssertQuestions(Step(RecipeStep.Format), Panel.ContentStep, Step(RecipeStep.Format));
 
-            Panel.Find(PrintContent.CourseData).Select();
-            AssertQuestions(Step(RecipeStep.Format), Panel.ContentStep, Step(RecipeStep.Format));
-            Panel.Find(PrintFormat.Gpx).Select();
+            Assert.That(UserInterfaceTexts.InEnglish(Panel.Find(PrintContent.CourseData).Obstacle), Does.StartWith("The presentation device is decided: a printer."));
+            Panel.Find(PrintContent.Descriptions).Select();
+            AssertQuestions(Panel.ContentStep, Panel.ContentStep);
             Assert.That(Panel.RunCommand.CanExecute(null), Is.True);
             await PressAsync(Panel.RunCommand);
-            Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "GRC.gpx" }));
+            Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { string.Format(MiscText.DescriptionsFileName, "GRC") + ".pdf" }));
             Assert.That(IsChanged, Is.True, "a run saves no changes");
         }
 
@@ -250,13 +250,13 @@ namespace PurplePenViewModels.Tests
             // Another folder without a path
             SelectRecipe(PrintFormat.Gpx);
             Panel.EditCommand.Execute(null);
-            Panel.DestinationTab.Folder.BaseFolderIndex = (int)BaseFolder.Other;
-            Panel.DestinationTab.Folder.FolderPath = "";
+            Panel.DestinationTab.Files.Folder.BaseFolderIndex = (int)BaseFolder.Other;
+            Panel.DestinationTab.Files.Folder.FolderPath = "";
             await PressAsync(Window.RunRecipeCommand);
             AssertQuestions(Step(RecipeStep.Destination), Step(RecipeStep.Destination));
             AssertDecidedQuestion(RecipeQuestion.Folder);
             Assert.That((Step(RecipeStep.Destination).Obstacle, Panel.RunCommand.CanExecute(null)), Is.EqualTo((TextReference.Literal(MiscText.NoFolderSelected), false)));
-            Panel.DestinationTab.Folder.FolderPath = Path.Combine(openEvent.Folder, "waypoints");
+            Panel.DestinationTab.Files.Folder.FolderPath = Path.Combine(openEvent.Folder, "waypoints");
             Assert.That((Step(RecipeStep.Destination).Obstacle, Panel.RunCommand.CanExecute(null)), Is.EqualTo(((TextReference?)null, true)));
             AssertDecidedQuestion(RecipeQuestion.Folder);
             await PressAsync(Panel.RunCommand);
@@ -296,12 +296,12 @@ namespace PurplePenViewModels.Tests
             Assert.That(asked, Is.EqualTo(new[] { file }));
             Assert.That((File.ReadAllText(file), Panel.IsShown, Panel.IsRunning, Panel.Notice), Is.EqualTo(("old", false, false, (TextReference?)null)));
 
-            SelectRecipe(PrintFormat.Gpx, asksConfirmation: false, RecipeStep.Content, RecipeStep.JobAndFiles);
+            SelectRecipe(PrintFormat.Gpx, asksConfirmation: false, RecipeStep.Content, RecipeStep.Destination);
             await PressAsync(Window.RunRecipeCommand);
             Panel.NextCommand.Execute(null);
-            Assert.That(Panel.FilesTab.ExistingFiles, Is.EqualTo(new[] { "GRC.gpx" }));
+            Assert.That(Panel.DestinationTab.Files.ExistingFiles, Is.EqualTo(new[] { "GRC.gpx" }));
             await PressAsync(Panel.RunCommand);
-            Assert.That((File.ReadAllText(file), Panel.IsShown, Panel.SelectedStep, Panel.Findings.Count), Is.EqualTo(("old", true, (RecipePanelStepViewModel)Step(RecipeStep.JobAndFiles), 0)));
+            Assert.That((File.ReadAllText(file), Panel.IsShown, Panel.SelectedStep, Panel.Findings.Count), Is.EqualTo(("old", true, (RecipePanelStepViewModel)Step(RecipeStep.Destination), 0)));
 
             isAccepted = true;
             await PressAsync(Panel.RunCommand);
@@ -319,7 +319,7 @@ namespace PurplePenViewModels.Tests
             openEvent.Printing!.Error = new IOException("no paper");
             SelectRecipe(PrintFormat.Raster);
             await PressAsync(Window.RunRecipeCommand);
-            Assert.That(ShownQuestions, Is.EqualTo(new[] { RecipeQuestion.Destination }));
+            Assert.That(ShownQuestions, Is.EqualTo(new[] { RecipeQuestion.Connection }));
             AssertFailure("GRC", "no paper");
             openEvent.Printing.Error = null;
             await PressAsync(Panel.RunCommand);
@@ -399,21 +399,21 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task AnswersAreTheSuggestionsOfTheNextRun()
         {
-            SelectRecipe(PrintFormat.Gpx, asksConfirmation: false, RecipeStep.Content, RecipeStep.Format, RecipeStep.JobAndFiles);
+            SelectRecipe(PrintFormat.Gpx, asksConfirmation: false, RecipeStep.Content, RecipeStep.Format, RecipeStep.Destination);
             await PressAsync(Window.RunRecipeCommand);
             Panel.ContentStep.HasAllControls = true;
             Panel.FormatTab.FormatSettings.WaypointPrefix = "W";
-            Panel.FilesTab.FileName = "waypoints";
+            Panel.DestinationTab.Files.FileName = "waypoints";
             await PressAsync(Panel.RunCommand);
             Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "waypoints.gpx" }));
             Assert.That(IsChanged, Is.False);
 
             await PressAsync(Window.RunRecipeCommand);
-            Assert.That((Panel.ContentStep.HasAllControls, Panel.FormatTab.FormatSettings.WaypointPrefix, Panel.FilesTab.FileName), Is.EqualTo((true, "W", "waypoints")));
+            Assert.That((Panel.ContentStep.HasAllControls, Panel.FormatTab.FormatSettings.WaypointPrefix, Panel.DestinationTab.Files.FileName), Is.EqualTo((true, "W", "waypoints")));
             openEvent.RestartUserSettings();
             Recipe saved = Saved("user:" + Name);
             Assert.That((saved.HasAllControls, saved.RouteSettings.WaypointPrefix, saved.RouteSettings.FileName), Is.EqualTo((true, "W", (string?)null)));
-            Assert.That(saved.AskedQuestions, Is.EqualTo(new[] { RecipeStep.Content, RecipeStep.Format, RecipeStep.JobAndFiles }.SelectMany(RecipeSteps.QuestionsOf)));
+            Assert.That(saved.AskedQuestions, Is.EqualTo(new[] { RecipeStep.Content, RecipeStep.Destination, RecipeStep.Format }.SelectMany(RecipeSteps.QuestionsOf)));
         }
 
         /// <summary>
@@ -426,26 +426,26 @@ namespace PurplePenViewModels.Tests
             SelectRecipe(PrintFormat.Gpx);
             Panel.EditCommand.Execute(null);
             Panel.FormatTab.FormatSettings.WaypointPrefix = "W";
-            Panel.DestinationTab.Folder.FolderPath = "gps";
+            Panel.DestinationTab.Files.Folder.FolderPath = "gps";
             await PressAsync(Window.RunRecipeCommand);
             Assert.That(openEvent.ListWrittenFiles(), Is.EqualTo(new[] { "gps/GRC.gpx" }));
 
             Window.NewRecipeCommand.Execute(null);
             Assert.That((Step(RecipeStep.Destination).IsUntouched, Step(RecipeStep.Format).IsUntouched), Is.EqualTo((true, true)));
             Panel.Select(PrintContent.CourseData, PrintFormat.Gpx);
-            Assert.That((Panel.FormatTab.FormatSettings.WaypointPrefix, Panel.DestinationTab.Folder.FolderPath), Is.EqualTo(("W", "gps")), "the choice of the format is no choice of its settings");
+            Assert.That((Panel.FormatTab.FormatSettings.WaypointPrefix, Panel.DestinationTab.Files.Folder.FolderPath), Is.EqualTo(("W", "gps")), "the choice of the format is no choice of its settings");
             Panel.FormatTab.FormatSettings.WaypointPrefix = "X";
             Panel.Find(PrintFormat.IofXml).Select();
             Panel.Find(PrintFormat.Gpx).Select();
-            Assert.That((Panel.FormatTab.FormatSettings.WaypointPrefix, Panel.DestinationTab.Folder.FolderPath), Is.EqualTo(("X", "gps")), "the user has chosen the settings of the format");
-            Assert.That((Step(RecipeStep.Destination).IsDecided, Step(RecipeStep.Format).IsDecided, Panel.FilesTab.FileNamesQuestion.IsAsked), Is.EqualTo((true, true, true)));
+            Assert.That((Panel.FormatTab.FormatSettings.WaypointPrefix, Panel.DestinationTab.Files.Folder.FolderPath), Is.EqualTo(("X", "gps")), "the user has chosen the settings of the format");
+            Assert.That((Step(RecipeStep.Destination).IsFollowing, Step(RecipeStep.Format).IsDecided, Panel.DestinationTab.Files.FileNamesQuestion.IsAsked), Is.EqualTo((true, true, false)), "the content leaves no device");
 
             Ask(RecipeStep.Content, true);
             await PressAsync(Window.RunRecipeCommand);
             foreach (bool hasAllControls in new[] { false, true }) {
                 Panel.ContentStep.HasAllControls = hasAllControls;
-                AssertQuestions(Panel.ContentStep, Panel.ContentStep, Step(RecipeStep.JobAndFiles));
-                Assert.That(ShownQuestions, Is.EqualTo(new[] { RecipeQuestion.Courses, RecipeQuestion.FileNames }), "the decided format leaves one content");
+                AssertQuestions(Panel.ContentStep, Panel.ContentStep);
+                Assert.That(ShownQuestions, Is.EqualTo(new[] { RecipeQuestion.Courses }), "the decided format leaves one content");
             }
             Assert.That((Panel.ContentStep.IsAsked, Panel.ContentStep.IsUntouched), Is.EqualTo((true, false)));
         }

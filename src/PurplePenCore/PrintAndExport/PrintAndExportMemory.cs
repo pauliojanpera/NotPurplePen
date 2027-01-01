@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace PurplePen
 {
@@ -8,17 +9,18 @@ namespace PurplePen
     // of each route. The courses belong to an event, so the memory does not have them.
     public sealed class PrintAndExportMemory
     {
-        // The last use of a route: of a content, a destination and a format, as in a request.
+        // The last use of a route: of a content, a connection and a format, as in a request. One in the user settings always tells its connection.
         public sealed class LastUse
         {
             public PrintContent Content { get; set; }
-            public string Destination { get; set; }
+            [JsonRequired]
+            public DeviceConnection Connection { get; set; }
             public PrintFormat Format { get; set; }
             public RouteSettings Settings { get; set; }
 
             internal bool IsOf(PrintRoute route)
             {
-                return route.IsOf(Content, Destination, Format);
+                return PrintRoute.Find(Content, Connection, Format) == route;
             }
         }
 
@@ -60,8 +62,8 @@ namespace PurplePen
             RouteSettings settings = request.RouteSettings.Clone();
             settings.Copies = null;
             settings.FileName = null;
-            Uses.RemoveAll(use => use.Content == request.Content && use.Destination == request.Destination && use.Format == request.Format);
-            Uses.Insert(0, new LastUse { Content = request.Content, Destination = request.Destination, Format = request.Format, Settings = settings });
+            Uses.RemoveAll(use => use.Content == request.Content && use.Connection == request.Connection && use.Format == request.Format);
+            Uses.Insert(0, new LastUse { Content = request.Content, Connection = request.Connection, Format = request.Format, Settings = settings });
         }
 
         // The route that was used last among some routes, or null when none of them was used.
@@ -76,7 +78,7 @@ namespace PurplePen
         // route: the route.
         public RouteSettings FindSettings(PrintRoute route)
         {
-            RouteSettings FindLast(params PrintFormat[] formats) => Uses.FirstOrDefault(use => formats.Contains(use.Format) && route.IsOf(use.Content, use.Destination, route.Format))?.Settings;
+            RouteSettings FindLast(params PrintFormat[] formats) => Uses.FirstOrDefault(use => use.Content == route.Content && use.Connection == route.Connection && formats.Contains(use.Format))?.Settings;
 
             RouteSettings ofRoute = FindLast(route.Format);
             if (!formatsOfImages.Contains(route.Format))

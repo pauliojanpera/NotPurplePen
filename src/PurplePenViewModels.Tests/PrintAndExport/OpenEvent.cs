@@ -127,12 +127,15 @@ namespace PurplePenViewModels.Tests
             Controller.ShowPresentation(presentation, DeviceProfile.Default);
         }
 
-        /// <summary>Selects a recipe that has a look in the main window, which then shows the look. The destination is one that takes it.</summary>
+        /// <summary>Selects a recipe that has a look in the main window, which then shows the look. It makes files in the first format that takes the look.</summary>
         /// <param name="look">The look.</param>
         /// <param name="targetDevice">The file of the target device, or null for the default device.</param>
         public void SelectRecipeOf(MapPresentation look, string? targetDevice = null)
         {
-            ViewModel.SelectRecipeCommand.Execute(new Recipe { Name = "Look", Look = look, Destination = PrintDestination.File.Id, Format = PrintFormat.Pdf, RouteSettings = new RouteSettings { TargetDevice = targetDevice } });
+            ViewModel.SelectRecipeCommand.Execute(new Recipe {
+                Name = "Look", Look = look, Connection = DeviceConnection.File, Format = (look.Rasterizer == PresentationRasterizer.NotPurplePen) ? PrintFormat.SeparatedTiff : PrintFormat.Pdf,
+                RouteSettings = new RouteSettings { TargetDevice = targetDevice },
+            }.WithDevice());
             ViewModel.UpdateStateOnIdle();
         }
 
@@ -211,14 +214,18 @@ namespace PurplePenViewModels.Tests
         /// <param name="course">The name of the course.</param>
         /// <param name="content">The content.</param>
         /// <param name="contentSettings">The settings of the content that are not its defaults, or null.</param>
-        public PrintAndExportRequest CreateRequest(PrintFormat format, MapPresentation presentation, RouteSettings? settings = null, string course = "Course 1", PrintContent content = PrintContent.CourseMaps, ContentSettings? contentSettings = null)
+        /// <param name="device">The presentation device, or null for the first one that goes with the other values.</param>
+        public PrintAndExportRequest CreateRequest(PrintFormat format, MapPresentation presentation, RouteSettings? settings = null, string course = "Course 1", PrintContent content = PrintContent.CourseMaps, ContentSettings? contentSettings = null,
+                                                   PresentationDevice? device = null)
         {
+            DeviceConnection connection = RecipePanelOptions.ConnectionOf(format);
             return new PrintAndExportRequest {
                 Content = content,
                 ContentSettings = contentSettings ?? new ContentSettings(),
                 Courses = CourseSelection.Of(Controller.GetEventDB(), new[] { FindCourse(course) }),
                 Presentation = (content == PrintContent.CourseMaps) ? presentation : null,
-                Destination = RecipePanelOptions.DestinationOf(format).Id,
+                PresentationDevice = device ?? RecipePanelOptions.DeviceOf(content, connection, presentation),
+                Connection = connection,
                 Format = format,
                 RouteSettings = settings ?? new RouteSettings(),
                 CanOverwriteFiles = true,

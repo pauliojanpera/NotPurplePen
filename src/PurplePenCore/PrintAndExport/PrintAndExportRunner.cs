@@ -27,28 +27,27 @@ namespace PurplePen
             this.documentPrinting = documentPrinting;
         }
 
-        // The destinations, in the order in which the user sees them.
-        public IReadOnlyList<PrintDestination> Destinations {
-            get { return (documentPrinting != null) ? new[] { PrintDestination.Printer, PrintDestination.File } : new[] { PrintDestination.File }; }
+        // The connections, in the order in which the user sees them.
+        public IReadOnlyList<DeviceConnection> Connections {
+            get { return (documentPrinting != null) ? new[] { DeviceConnection.Direct, DeviceConnection.File } : new[] { DeviceConnection.File }; }
         }
 
-        // The routes of a content to each destination in each format, in the order in which the user sees them.
+        // The routes of a content by each connection in each format, in the order in which the user sees them.
         // content: the content.
         public IReadOnlyList<PrintRoute> FindRoutes(PrintContent content)
         {
-            return (from destination in Destinations
-                    from template in RouteTemplate.All
-                    where template.Content == content && template.DestinationKind == destination.Kind
-                    select new PrintRoute(template, destination)).ToArray();
+            return PrintRoute.All.Where(route => route.Content == content && Connections.Contains(route.Connection)).ToArray();
         }
 
         // The settings with which a request runs on a route: the given settings, with the defaults of the route where they lack one,
-        // and as the map of the event requires. A setting that the route does not take is null.
+        // and as the format and the map of the event require. A setting that the route does not take is null.
         // route: the route.
         // settings: the settings.
         public RouteSettings CompleteSettings(PrintRoute route, RouteSettings settings)
         {
-            RouteSettings completed = settings.CompleteFrom(route.Template.CreateDefaultSettings(controller));
+            RouteSettings completed = settings.CompleteFrom(route.CreateDefaultSettings(controller));
+            if (completed.FileDivision != null)
+                completed.FileDivision = route.FindFileDivision(completed);
 
             // A map file has the map of the event as its template, so it is of the same program as that map.
             MapDisplay mapDisplay = controller.MapDisplay;
@@ -63,7 +62,7 @@ namespace PurplePen
         // question: the question.
         public bool TakesSettings(PrintRoute route, RecipeQuestion question)
         {
-            RouteSettings defaults = route.Template.CreateDefaultSettings(controller);
+            RouteSettings defaults = route.CreateDefaultSettings(controller);
             return Recipe.FindSettings(question).Any(setting => setting.GetValue(defaults) != null);
         }
 
@@ -78,13 +77,13 @@ namespace PurplePen
         {
             List<PrintAndExportFinding> findings = new List<PrintAndExportFinding>();
             RequestExecutor executor = CreateExecutor(request, out PrintRoute route, out RouteSettings settings);
-            if (!route.Template.CanDraw(request.Presentation)) {
+            if (!route.Takes(request.PresentationDevice, request.Presentation)) {
                 findings.Add(new PrintAndExportFinding(MiscText.FormatCannotHaveTheLook, isObstacle: true) { Question = RecipeQuestion.Format });
                 return findings;
             }
             if (DescribeMissingMapColorAnswers(request) is string missingAnswers)
                 findings.Add(new PrintAndExportFinding(missingAnswers, isObstacle: true) { Question = RecipeQuestion.MapColors });
-            if (route.Template.TakesSelectedCourses && request.Courses.CourseIds.Length == 0) {
+            if (route.TakesSelectedCourses && request.Courses.CourseIds.Length == 0) {
                 findings.Add(new PrintAndExportFinding(MiscText.NoCoursesSelected, isObstacle: true) { Question = RecipeQuestion.Courses });
                 return findings;
             }
@@ -101,7 +100,7 @@ namespace PurplePen
         // route: its route.
         private void ThrowIfItCannotBeDrawn(PrintAndExportRequest request, PrintRoute route)
         {
-            if ((route.Template.CanDraw(request.Presentation) ? DescribeMissingMapColorAnswers(request) : MiscText.FormatCannotHaveTheLook) is string obstacle)
+            if ((route.Takes(request.PresentationDevice, request.Presentation) ? DescribeMissingMapColorAnswers(request) : MiscText.FormatCannotHaveTheLook) is string obstacle)
                 throw new InvalidOperationException(obstacle);
         }
 
@@ -135,14 +134,14 @@ namespace PurplePen
             return Directory.Exists(drive) ? null : string.Format(MiscText.DriveIsNotAvailable, drive);
         }
 
-        // The files that a request would overwrite.
+        // The files that a request writes, in the order in which it writes them.
         // request: the request, whose check has no obstacle.
-        public IReadOnlyList<string> FindExistingFiles(PrintAndExportRequest request)
+        public IReadOnlyList<string> FindFiles(PrintAndExportRequest request)
         {
-            return CreateExecutor(request).FindExistingFiles();
+            return CreateExecutor(request).FindFiles();
         }
 
-        // Create the preview of a request, whose route has one (RouteTemplate.HasPreview). An error comes back in the preview, also that of a
+        // Create the preview of a request, whose route has one (PrintRoute.HasPreview). An error comes back in the preview, also that of a
         // request that cannot be drawn. What prevents only its files does not prevent the preview.
         // request: the request.
         public RequestPreview CreatePreview(PrintAndExportRequest request)
@@ -191,12 +190,12 @@ namespace PurplePen
         // The executor of a request, with its route and with the settings with which it runs.
         private RequestExecutor CreateExecutor(PrintAndExportRequest request, out PrintRoute route, out RouteSettings settings)
         {
-            route = FindRoutes(request.Content).FirstOrDefault(candidate => candidate.IsOf(request.Content, request.Destination, request.Format))
-                    ?? throw new ArgumentException(string.Format("No route takes {0} to {1} as {2}.", request.Content, request.Destination, request.Format), nameof(request));
-            if (route.Template.DrawsPresentation && request.Presentation == null)
+            route = FindRoutes(request.Content).FirstOrDefault(candidate => candidate == PrintRoute.Find(request.Content, request.Connection, request.Format))
+                    ?? throw new ArgumentException(string.Format("There is no route of {0} by {1} as {2}.", request.Content, request.Connection, request.Format), nameof(request));
+            if (route.DrawsPresentation && request.Presentation == null)
                 throw new ArgumentException(string.Format("The route of {0} draws a presentation.", request.Content), nameof(request));
             settings = CompleteSettings(route, request.RouteSettings);
-            return route.Template.CreateExecutor(new RequestContext {
+            return route.CreateExecutor(new RequestContext {
                 Request = request, Route = route, Settings = settings,
                 Controller = controller, Folders = Folders, SymbolDB = symbolDB, DocumentPrinting = documentPrinting,
             });

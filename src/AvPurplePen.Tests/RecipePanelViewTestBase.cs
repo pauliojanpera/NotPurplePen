@@ -33,7 +33,10 @@ namespace AvPurplePen.Tests
                 PrintAndExportEventChoices eventChoices = new PrintAndExportEventChoices(new EventDB(new UndoMgr(5)));
                 StandInPrinting printing = new StandInPrinting(printUsingPdf: true);
                 RecipePanelViewModel panel = new RecipePanelViewModel(null, printing, new PrintAndExportRunner(null, null, printing), Recipes.ReadFrom(new UserSettings()), () => eventChoices);
-                panel.Selection.Select(new Recipe { Name = "Maps", Look = MapPresentation.ProcessTones, Destination = PrintDestination.File.Id, Format = PrintFormat.Pdf });
+                panel.Selection.Select(new Recipe {
+                    Name = "Maps", Look = MapPresentation.ProcessTones, PresentationDevice = PresentationDevice.Printer, Connection = DeviceConnection.File, Format = PrintFormat.Pdf,
+                    RouteSettings = new RouteSettings { FileNamePrefix = "" },
+                });
                 panel.EditCommand.Execute(null);
                 Window window = new Window { Width = 620, Height = 1000, Content = new RecipePanel { DataContext = panel } };
                 window.Show();
@@ -51,6 +54,18 @@ namespace AvPurplePen.Tests
         {
             panel.SelectedStep = panel.Steps.Single(candidate => candidate.Step == step);
             window.UpdateLayout();
+        }
+
+        // Finds the option of a connection in the step Destination.
+        private protected static PrintAndExportOption FindConnection(RecipePanelViewModel panel, DeviceConnection connection)
+        {
+            return panel.DestinationTab.Connections.Single(option => option.Name.Key == "PrintAndExport_connection_" + connection);
+        }
+
+        // Finds the option of a presentation device in the step Destination.
+        private protected static PrintAndExportOption FindDevice(RecipePanelViewModel panel, PresentationDevice device)
+        {
+            return panel.DestinationTab.Devices.Single(option => option.Name.Key == "PrintAndExport_device_" + device);
         }
 
         // Finds a control of the window by its name.

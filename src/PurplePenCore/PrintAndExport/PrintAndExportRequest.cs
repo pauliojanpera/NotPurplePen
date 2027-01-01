@@ -3,18 +3,20 @@ using System.Collections.Generic;
 
 namespace PurplePen
 {
-    // A request to print or export a content of the open event. It names its destination by the identifier (PrintDestination.Id). The route
-    // follows from the content, the destination and the format, and PrintAndExportRunner runs the request on it.
+    // A request to print or export a content of the open event. The route follows from the content, the connection and the format, and
+    // PrintAndExportRunner runs the request on it.
     public sealed class PrintAndExportRequest
     {
         public PrintContent Content { get; set; }
         public ContentSettings ContentSettings { get; set; } = new ContentSettings();
         public CourseSelection Courses { get; set; }
 
-        // The presentation, or null on a route that does not draw one (RouteTemplate.DrawsPresentation).
+        // The presentation, or null on a route that does not draw one (PrintRoute.DrawsPresentation).
         public MapPresentation Presentation { get; set; }
 
-        public string Destination { get; set; }
+        // The device on which the output is seen. The output is the same for all the devices that the route takes, and the preview follows the device.
+        public PresentationDevice PresentationDevice { get; set; }
+        public DeviceConnection Connection { get; set; }
         public PrintFormat Format { get; set; }
         public RouteSettings RouteSettings { get; set; } = new RouteSettings();
 

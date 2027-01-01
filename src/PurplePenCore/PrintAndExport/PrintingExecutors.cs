@@ -22,16 +22,21 @@ namespace PurplePen
 
         // The printer gets the colors of the paper, and a PDF file has those of a display.
         protected override IColorConverter ColorConverter {
-            get { return (Route.Destination.Kind == PrintDestinationKind.Printer) ? PaperColorConverter.Instance : DisplayColorConverter.Instance; }
+            get { return IsDirect ? PaperColorConverter.Instance : DisplayColorConverter.Instance; }
         }
 
         private string DocumentTitle {
             get { return QueryEvent.GetEventTitle(EventDB, " "); }
         }
 
-        public override List<string> FindExistingFiles()
+        // Do the pages go to the printer directly?
+        private bool IsDirect {
+            get { return Route.Connection == DeviceConnection.Direct; }
+        }
+
+        public override List<string> FindFiles()
         {
-            return (Route.Destination.Kind == PrintDestinationKind.File) ? SelectExisting(FilePath(".pdf")) : base.FindExistingFiles();
+            return IsDirect ? base.FindFiles() : new List<string> { FilePath(".pdf") };
         }
 
         // The pages as recordings. The resolution of a PDF stands for that of a printer too.
@@ -50,7 +55,7 @@ namespace PurplePen
 
         public override Task RunAsync()
         {
-            return (Route.Destination.Kind == PrintDestinationKind.Printer) ? PrintOnSystemPrinterAsync() : base.RunAsync();
+            return IsDirect ? PrintOnSystemPrinterAsync() : base.RunAsync();
         }
 
         protected override void WriteFiles()

@@ -40,7 +40,7 @@ namespace PurplePenViewModels.Tests
                     FileCreation = isChosen ? CoursePdfSettings.PdfFileCreation.FilePerCoursePart : CoursePdfSettings.PdfFileCreation.FilePerCourse, WriteMapContent = !isChosen,
                 },
                 Choose = panel => {
-                    panel.FilesTab.FileDivisionIndex = 2;
+                    panel.DestinationTab.Files.Select(CoursePdfSettings.PdfFileCreation.FilePerCoursePart);
                     panel.FormatTab.FormatSettings.MapContent = false;
                 },
             },
@@ -52,7 +52,7 @@ namespace PurplePenViewModels.Tests
                     DrawAreaPatternsAndDashesAsSeparateShapes = isChosen, UseUnionForm = isChosen,
                 },
                 Choose = panel => {
-                    panel.FilesTab.FileDivisionIndex = 2;
+                    panel.DestinationTab.Files.Select(CoursePdfSettings.PdfFileCreation.FilePerCoursePart);
                     panel.FormatTab.FormatSettings.SvgBitmapsIndex = 1;
                     panel.FormatTab.FormatSettings.SvgJpegQuality = 55;
                     panel.FormatTab.FormatSettings.SvgIsCompressed = true;
@@ -71,7 +71,7 @@ namespace PurplePenViewModels.Tests
                 },
                 Choose = panel => {
                     panel.FormatTab.FormatSettings.WorldFile = true;
-                    panel.FilesTab.PrefixIsEventFileName = true;
+                    panel.DestinationTab.Files.PrefixIsEventFileName = true;
                 },
             },
 
@@ -89,7 +89,7 @@ namespace PurplePenViewModels.Tests
             },
             new RouteCase(PrintFormat.Kml, PrintAndExportStart.Kml, MapPresentation.Display, "p-GRC.kml") {
                 CreateSettings = (openEvent, isChosen) => new ExportKmlSettings { FileCreation = isChosen ? ExportKmlSettings.KmlFileCreation.SingleFile : ExportKmlSettings.KmlFileCreation.FilePerCourse },
-                Choose = panel => panel.FilesTab.FileDivisionIndex = 0,
+                Choose = panel => panel.DestinationTab.Files.Select(CoursePdfSettings.PdfFileCreation.SingleFile),
             },
             new RouteCase(PrintFormat.RouteGadget, PrintAndExportStart.RouteGadget, MapPresentation.Display, "chosen.gfw", "chosen.gif", "chosen.xml") {
                 CreateSettings = (openEvent, isChosen) => isChosen ? 2 : 3,
@@ -162,21 +162,21 @@ namespace PurplePenViewModels.Tests
                 panel.ContentStep.SelectCourses(choices.CourseIds.Where(id => id.IsNotNone).ToArray(), choices.Variations);
                 panel.ContentStep.HasAllControls = choices.CourseIds.Any(id => id.IsNone);
             }
-            if (panel.FilesTab.HasFileNameChoice)
-                panel.FilesTab.FileName = PanelChoices.FileName;
+            if (panel.DestinationTab.Files.HasFileNameChoice)
+                panel.DestinationTab.Files.FileName = PanelChoices.FileName;
             if (panel.ContentStep.HasMapExchangeChoice)
                 panel.ContentStep.HasMapExchangesOnOneMap = choices.HasMapExchangesOnOneMap;
             if (panel.PageTab.LargePrintAreaQuestion.IsConcerned)
                 panel.PageTab.PrintAreaIndex = 1;
             if (panel.PageTab.WidePageQuestion.IsConcerned)
                 panel.PageTab.TurnsWidePage = true;
-            if (panel.FilesTab.HasPrefixChoice)
-                panel.FilesTab.FileNamePrefix = FileNamePrefix;
+            if (panel.DestinationTab.Files.HasPrefixChoice)
+                panel.DestinationTab.Files.FileNamePrefix = FileNamePrefix;
             if (HasPaper)
                 panel.PageTab.Paper.PaperSizeWithMargins = PanelChoices.Paper;
-            if (panel.DestinationTab.Folder.HasChoices) {
-                panel.DestinationTab.Folder.BaseFolderIndex = (int)BaseFolder.Other;
-                panel.DestinationTab.Folder.FolderPath = choices.Folder;
+            if (panel.DestinationTab.Files.Folder.HasChoices) {
+                panel.DestinationTab.Files.Folder.BaseFolderIndex = (int)BaseFolder.Other;
+                panel.DestinationTab.Files.Folder.FolderPath = choices.Folder;
             }
         }
 
@@ -219,8 +219,8 @@ namespace PurplePenViewModels.Tests
                 PrintUsingPdf = printUsingPdf,
                 CreateSettings = (openEvent, isChosen) => new CoursePrintSettings { Count = isChosen ? 2 : 1, PauseAfterCourseOrPart = isChosen },
                 Choose = panel => {
-                    panel.JobTab.Copies = 2;
-                    panel.JobTab.PauseAfterCourse = true;
+                    panel.DestinationTab.Job.Copies = 2;
+                    panel.DestinationTab.Job.PauseAfterCourse = true;
                 },
             };
         }
@@ -238,7 +238,7 @@ namespace PurplePenViewModels.Tests
                     if (hasQuality)
                         panel.FormatTab.FormatSettings.ImageQuality = 60;
                     panel.FormatTab.FormatSettings.WorldFile = true;
-                    panel.FilesTab.PrefixIsEventFileName = true;
+                    panel.DestinationTab.Files.PrefixIsEventFileName = true;
                 },
             };
         }

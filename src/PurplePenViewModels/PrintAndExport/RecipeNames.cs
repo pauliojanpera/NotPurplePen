@@ -57,15 +57,11 @@ namespace PurplePen.ViewModels
         /// Gives the heading of a main question, which is a name.
         /// </summary>
         /// <param name="question">The question.</param>
-        /// <param name="destination">The destination of the recipe. A printer gets a job, and not a file.</param>
-        /// <param name="hasOneFile">Whether the user gives the name of one file, and not the names of several.</param>
-        public static TextReference OfMainQuestion(RecipeQuestion question, PrintDestination destination, bool hasOneFile)
+        /// <param name="connection">The connection of the recipe. A direct one has a job, and not a file.</param>
+        public static TextReference OfMainQuestion(RecipeQuestion question, DeviceConnection connection)
         {
-            return new TextReference("RecipeMainQuestion_" + question switch {
-                RecipeQuestion.Format when destination.Kind == PrintDestinationKind.Printer => "JobFormat",
-                RecipeQuestion.FileNames when hasOneFile => "FileName",
-                _ => question.ToString(),
-            });
+            bool isOfJob = question == RecipeQuestion.Format && connection == DeviceConnection.Direct;
+            return new TextReference("RecipeMainQuestion_" + (isOfJob ? "JobFormat" : question));
         }
 
         /// <summary>
@@ -83,7 +79,6 @@ namespace PurplePen.ViewModels
                 RecipeQuestion.PunchCardAppearance => "PrintPunches_layoutGroup_Text",
                 RecipeQuestion.Shades => "Recipe_shadesLabel",
                 RecipeQuestion.WaypointPrefix => "CreateGpx_waypointGroupBox_Text",
-                RecipeQuestion.FileNames => "Recipe_fileNamesLabel",
                 _ => null,
             };
             return (key != null) ? new TextReference(key) : null;
@@ -109,12 +104,39 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Names a destination.
+        /// Names a presentation device, or tells that there is none.
         /// </summary>
-        /// <param name="destination">The destination.</param>
-        public static TextReference OfDestination(PrintDestination destination)
+        /// <param name="device">The device.</param>
+        public static TextReference OfDevice(PresentationDevice device)
         {
-            return new TextReference("PrintAndExport_destination_" + destination.Kind);
+            return new TextReference("PrintAndExport_device_" + device);
+        }
+
+        /// <summary>
+        /// Tells in a few words what a presentation device is, or gives null when the name of the device tells it.
+        /// </summary>
+        /// <param name="device">The device.</param>
+        public static TextReference? DescribeDevice(PresentationDevice device)
+        {
+            return (device == PresentationDevice.Printer) ? null : new TextReference("PrintAndExport_device_" + device + "_Aside");
+        }
+
+        /// <summary>
+        /// Names a connection.
+        /// </summary>
+        /// <param name="connection">The connection.</param>
+        public static TextReference OfConnection(DeviceConnection connection)
+        {
+            return new TextReference("PrintAndExport_connection_" + connection);
+        }
+
+        /// <summary>
+        /// Describes a connection beside the presentation device.
+        /// </summary>
+        /// <param name="connection">The connection.</param>
+        public static TextReference DescribeConnection(DeviceConnection connection)
+        {
+            return (connection == DeviceConnection.Direct) ? Of("directConnection") : OfConnection(connection);
         }
 
         /// <summary>
@@ -141,7 +163,7 @@ namespace PurplePen.ViewModels
         /// <param name="route">The route.</param>
         public static TextReference OfOutput(PrintRoute route)
         {
-            return (route.Destination.Kind == PrintDestinationKind.File) ? OfFormat(route.Format) : OfDestination(route.Destination);
+            return (route.Connection == DeviceConnection.File) ? OfFormat(route.Format) : OfDevice(PresentationDevice.Printer);
         }
 
         /// <summary>
@@ -221,22 +243,40 @@ namespace PurplePen.ViewModels
         /// <param name="recipe">The recipe.</param>
         public static TextReference? OfObstacle(RecipeQuestionValue value, Recipe recipe)
         {
-            RecipeCondition[] before = value.Conditions.Where(condition => !condition.IsOfLaterQuestion).ToArray();
-            IEnumerable<TextReference> sentences = value.Conditions.Where(condition => condition.IsOfLaterQuestion).Select(condition => new TextReference("RecipeDecision_" + condition.Question, InSentence(recipe.GetValue(condition.Question))));
-            if (before.Length > 0)
-                sentences = sentences.Prepend(Of("availableWhen", List(before.Select(condition => new TextReference("RecipeCondition_" + condition.Question, List(condition.Values.Select(InSentence), "or"))), "and")));
+            IEnumerable<TextReference> sentences = value.Conditions.Where(condition => condition.IsOfLaterQuestion).Select(condition => OfDecision(condition.Question, recipe.GetValue(condition.Question)));
+            if (OfCondition(value) is TextReference condition)
+                sentences = sentences.Prepend(Of("availableWhen", condition));
             return sentences.Aggregate((TextReference?)null, (text, sentence) => (text != null) ? Of("sentences", text, sentence) : sentence);
         }
 
-        // Names a value of a question (Recipe.GetValue) as a sentence has it.
+        /// <summary>
+        /// Tells with which answers to the questions before it a value is available, as a part of a sentence, or gives null when they do not prevent it.
+        /// </summary>
+        /// <param name="value">The value.</param>
+        public static TextReference? OfCondition(RecipeQuestionValue value)
+        {
+            TextReference[] conditions = value.Conditions.Where(condition => !condition.IsOfLaterQuestion)
+                .Select(condition => new TextReference("RecipeCondition_" + condition.Question, List(condition.Values.Select(InSentence), "or"))).ToArray();
+            return (conditions.Length > 0) ? List(conditions, "and") : null;
+        }
+
+        // Tells that a recipe has decided a value as the answer to a question.
+        private static TextReference OfDecision(RecipeQuestion question, object value)
+        {
+            if (value is PresentationDevice.None)
+                return new TextReference("RecipeDecision_noPresentationDevice");
+            return new TextReference("RecipeDecision_" + question, (value is PrintFormat.MapFile) ? OfFormat(PrintFormat.MapFile) : InSentence(value));
+        }
+
+        // Names a value of a question (Recipe.GetValue) as a sentence has it. The name of the map files has two programs, so it is shorter in a list.
         private static TextReference InSentence(object value)
         {
-            return (value is PrintFormat format and not PrintFormat.Raster) ? OfFormat(format) : new TextReference("RecipeValue_" + value);
+            return (value is PrintFormat format and not (PrintFormat.Raster or PrintFormat.MapFile)) ? OfFormat(format) : new TextReference("RecipeValue_" + value);
         }
 
         /// <summary>
-        /// Describes the choices of a recipe that the application does not ask, in short: a content other than the course maps, the look, and
-        /// the destination or the format of the files.
+        /// Describes the choices of a recipe that the application does not ask, in short: a content other than the course maps, the presentation device, the
+        /// connection or the format of the files, and the look. Course data has no device.
         /// </summary>
         /// <param name="recipe">The recipe, whose route there is here.</param>
         /// <param name="steps">The questions of the recipe, and how their answers limit each other.</param>
@@ -246,6 +286,12 @@ namespace PurplePen.ViewModels
 
             if (recipe.Content != PrintContent.CourseMaps)
                 yield return OfContent(recipe.Content);
+            if (IsDecided(RecipeQuestion.PresentationDevice) && recipe.PresentationDevice != PresentationDevice.None)
+                yield return OfDevice(recipe.PresentationDevice);
+            if (recipe.Connection == DeviceConnection.File && IsDecided(RecipeQuestion.Format))
+                yield return OfFormat(recipe.Format);
+            else if (IsDecided(RecipeQuestion.Connection))
+                yield return DescribeConnection(recipe.Connection);
             if (IsDecided(RecipeQuestion.Medium))
                 yield return Of(recipe.Look.Medium);
             if (IsDecided(RecipeQuestion.MapColors)) {
@@ -257,30 +303,25 @@ namespace PurplePen.ViewModels
                 yield return Of(recipe.Look.Colorants);
             if (IsDecided(RecipeQuestion.Rasterizing) && recipe.Look.Rasterizer == PresentationRasterizer.NotPurplePen)
                 yield return Of("notPurplePenRasterizes");
-            PrintRoute route = steps.FindRoute(recipe);
-            if (IsDecided(RecipeQuestion.Format))
-                yield return OfOutput(route);
-            else if (IsDecided(RecipeQuestion.Destination))
-                yield return OfDestination(route.Destination);
         }
 
         /// <summary>
-        /// Tells what a recipe does to its destination, as the button does that runs a recipe without a name of its own.
+        /// Tells what a recipe does, as the button does that runs a recipe without a name of its own.
         /// </summary>
         /// <param name="recipe">The recipe, whose route there is here.</param>
         /// <param name="steps">The questions of the recipe, and how their answers limit each other.</param>
         public static TextReference OfAction(Recipe recipe, RecipeSteps steps)
         {
-            return (steps.GetState(recipe, RecipeQuestion.Destination) == RecipeQuestionState.Asked) ? Of("printOrExport") : OfAction(steps.FindRoute(recipe).Destination);
+            return (steps.GetState(recipe, RecipeQuestion.Connection) == RecipeQuestionState.Asked) ? Of("printOrExport") : OfAction(recipe.Connection);
         }
 
         /// <summary>
-        /// Tells what a run does to a destination.
+        /// Tells what a run does by a connection.
         /// </summary>
-        /// <param name="destination">The destination.</param>
-        public static TextReference OfAction(PrintDestination destination)
+        /// <param name="connection">The connection.</param>
+        public static TextReference OfAction(DeviceConnection connection)
         {
-            return Of((destination.Kind == PrintDestinationKind.Printer) ? "print" : "export");
+            return Of((connection == DeviceConnection.Direct) ? "print" : "export");
         }
 
         /// <summary>

@@ -15,14 +15,7 @@ namespace PurplePenViewModels.Tests
     /// </summary>
     internal static class RecipePanelOptions
     {
-        /// <summary>Finds the options of the destinations, in the order in which the user sees them.</summary>
-        /// <param name="panel">The panel.</param>
-        public static IEnumerable<PrintAndExportOption> FindDestinations(this RecipePanelViewModel panel)
-        {
-            return panel.DestinationTab.Printers.Append(panel.DestinationTab.File);
-        }
-
-        /// <summary>Finds the options of the formats that the content has at the selected destination, in the order in which the user sees them.</summary>
+        /// <summary>Finds the options of the formats that the content has by the selected connection, in the order in which the user sees them.</summary>
         /// <param name="panel">The panel.</param>
         public static IEnumerable<PrintAndExportOption> FindFormats(this RecipePanelViewModel panel)
         {
@@ -37,15 +30,23 @@ namespace PurplePenViewModels.Tests
             return panel.ContentStep.Contents.Single(option => option.Name.Key == "PrintAndExport_content_" + content);
         }
 
-        /// <summary>Finds the option of a destination.</summary>
+        /// <summary>Finds the option of a presentation device.</summary>
         /// <param name="panel">The panel.</param>
-        /// <param name="kind">The kind of the destination.</param>
-        public static PrintAndExportOption Find(this RecipePanelViewModel panel, PrintDestinationKind kind)
+        /// <param name="device">The device.</param>
+        public static PrintAndExportOption Find(this RecipePanelViewModel panel, PresentationDevice device)
         {
-            return panel.FindDestinations().Single(option => option.Name.Key == "PrintAndExport_destination_" + kind);
+            return panel.DestinationTab.Devices.Single(option => option.Name.Key == "PrintAndExport_device_" + device);
         }
 
-        /// <summary>Finds the option of a format that the content has at the selected destination.</summary>
+        /// <summary>Finds the option of a connection.</summary>
+        /// <param name="panel">The panel.</param>
+        /// <param name="connection">The connection.</param>
+        public static PrintAndExportOption Find(this RecipePanelViewModel panel, DeviceConnection connection)
+        {
+            return panel.DestinationTab.Connections.Single(option => option.Name.Key == "PrintAndExport_connection_" + connection);
+        }
+
+        /// <summary>Finds the option of a format that the content has by the selected connection.</summary>
         /// <param name="panel">The panel.</param>
         /// <param name="format">The format.</param>
         public static PrintAndExportOption Find(this RecipePanelViewModel panel, PrintFormat format)
@@ -62,22 +63,60 @@ namespace PurplePenViewModels.Tests
             Assert.That(option.IsSelected, Is.True, option.Name.ToString());
         }
 
-        /// <summary>Selects a content, the destination of a format, and the format.</summary>
+        /// <summary>
+        /// Presses the flags of the questions that the application asks, so that the recipe has decided them all. A choice then limits only the steps after it.
+        /// </summary>
+        /// <param name="panel">The panel.</param>
+        public static void Decide(this RecipePanelViewModel panel)
+        {
+            foreach (RecipeQuestionViewModel question in panel.Steps.SelectMany(step => step.Questions).Where(question => question.IsAsked && question.CanChangeFlag).ToArray())
+                question.IsAsked = false;
+        }
+
+        /// <summary>Selects how many files the courses go into, which the format allows.</summary>
+        /// <param name="files">The choices of the files.</param>
+        /// <param name="division">The division of the courses into files.</param>
+        public static void Select(this ExportFilesTabViewModel files, CoursePdfSettings.PdfFileCreation division)
+        {
+            files.FileDivision = files.FileDivisions.Single(candidate => candidate.Value == division);
+            Assert.That(files.FileDivision.Value, Is.EqualTo(division));
+        }
+
+        /// <summary>Selects a content, the connection of a format, and the format.</summary>
         /// <param name="panel">The panel.</param>
         /// <param name="content">The content.</param>
         /// <param name="format">The format.</param>
         public static void Select(this RecipePanelViewModel panel, PrintContent content, PrintFormat format)
         {
             panel.Find(content).Select();
-            panel.Find(DestinationOf(format).Kind).Select();
+            panel.Find(ConnectionOf(format)).Select();
             panel.Find(format).Select();
         }
 
-        /// <summary>The destination to which a content goes in a format.</summary>
+        /// <summary>The connection by which a content goes out in a format.</summary>
         /// <param name="format">The format.</param>
-        public static PrintDestination DestinationOf(PrintFormat format)
+        public static DeviceConnection ConnectionOf(PrintFormat format)
         {
-            return (format == PrintFormat.Raster) ? PrintDestination.Printer : PrintDestination.File;
+            return (format == PrintFormat.Raster) ? DeviceConnection.Direct : DeviceConnection.File;
+        }
+
+        /// <summary>The first presentation device of an output: the printer, unless the files are for a display or have data.</summary>
+        /// <param name="content">The content.</param>
+        /// <param name="connection">The connection.</param>
+        /// <param name="look">The look, or null for a content that has none.</param>
+        public static PresentationDevice DeviceOf(PrintContent content, DeviceConnection connection, MapPresentation? look)
+        {
+            if (content == PrintContent.CourseData)
+                return PresentationDevice.None;
+            bool isForDisplay = content == PrintContent.CourseMaps && connection == DeviceConnection.File && look?.Medium == PresentationMedium.Display;
+            return isForDisplay ? PresentationDevice.Display : PresentationDevice.Printer;
+        }
+
+        /// <summary>The recipe with the first presentation device of its output.</summary>
+        /// <param name="recipe">The recipe.</param>
+        public static Recipe WithDevice(this Recipe recipe)
+        {
+            return recipe with { PresentationDevice = DeviceOf(recipe.Content, recipe.Connection, recipe.Look) };
         }
     }
 }

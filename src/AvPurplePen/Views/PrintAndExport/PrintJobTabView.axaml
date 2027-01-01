@@ -1,7 +1,8 @@
 <!--
     PrintJobTabView.axaml
 
-    The questions of the print job in the step Job and Files of the recipe panel: the copies of each course, and the pauses between the courses.
+    The print job, below the direct connection in the step Destination of the recipe panel: the printer, or that the operating system asks for it, the
+    copies of each course, and the pauses between the courses.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -11,7 +12,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
-             d:DesignWidth="600" d:DesignHeight="420"
+             d:DesignWidth="266" d:DesignHeight="140"
              x:Class="AvPurplePen.Views.PrintJobTabView"
              x:DataType="vm:PrintJobTabViewModel">
 
@@ -19,13 +20,30 @@
         <vm:PrintJobTabViewModel/>
     </Design.DataContext>
 
-    <StackPanel Spacing="12">
+    <StackPanel Spacing="6">
+        <DockPanel IsVisible="{Binding CanChangePrinter}">
+            <Button x:Name="changePrinterButton"
+                    DockPanel.Dock="Right"
+                    Classes="Small"
+                    Margin="6,0,0,0"
+                    Content="{resx:Localize PrintCourses_printerChange_Text}"
+                    Command="{Binding ChangePrinterCommand}"/>
+            <TextBlock x:Name="printerNameLabel"
+                       Text="{Binding PrinterName}"
+                       VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+        <TextBlock x:Name="printerLaterLabel"
+                   Classes="small" Opacity="0.7"
+                   Text="{resx:Localize PrintAndExport_asksPrinterLater}"
+                   IsVisible="{Binding AsksPrinterLater}"/>
         <views:RecipeQuestionView Question="{Binding CopiesQuestion}">
             <StackPanel Orientation="Horizontal" Spacing="6">
-                <TextBlock Text="{resx:Localize PrintCourses_copiesLabel_Text}"
+                <TextBlock Text="{resx:Localize PrintAndExport_copiesLabel}"
                            VerticalAlignment="Center"/>
                 <NumericUpDown x:Name="copiesUpDown"
                                Width="80"
+                               AutomationProperties.Name="{resx:Localize PrintAndExport_copiesLabel}"
                                Minimum="1" Maximum="9999" FormatString="0"
                                Value="{Binding Copies, Mode=TwoWay}"/>
             </StackPanel>

@@ -47,7 +47,7 @@ namespace PurplePen.ViewModels
         /// <summary>What the application does with the question at the run.</summary>
         public RecipeQuestionState State { get; private set; } = RecipeQuestionState.NotConcerned;
 
-        /// <summary>Whether the question has to do with the content, the destination and the format.</summary>
+        /// <summary>Whether the question has to do with the content, the presentation device, the connection and the format.</summary>
         public bool IsConcerned => State != RecipeQuestionState.NotConcerned;
 
         /// <summary>Whether the question is a main question of its step. If not, it refines the answer to one.</summary>
@@ -60,7 +60,7 @@ namespace PurplePen.ViewModels
         public bool IsShown => panel.IsShowing(this);
 
         /// <summary>The heading: the name of a main question, or that of several choices that refine the answer to one. A single control has none.</summary>
-        public TextReference? Title => IsMain ? RecipeNames.OfMainQuestion(Question, panel.Route.Destination, hasOneFile: panel.Settings.FileName != null) : RecipeNames.OfHeading(Question);
+        public TextReference? Title => IsMain ? RecipeNames.OfMainQuestion(Question, panel.Route.Connection) : RecipeNames.OfHeading(Question);
 
         /// <summary>Why the application does not ask the question although the recipe leaves it open, or null.</summary>
         public TextReference? Note => (State == RecipeQuestionState.Follows) ? RecipeNames.Of("questionFollows") : null;

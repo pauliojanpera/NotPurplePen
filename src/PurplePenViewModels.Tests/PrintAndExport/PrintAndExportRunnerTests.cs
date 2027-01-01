@@ -339,8 +339,8 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// A request whose format cannot have its presentation has only that obstacle, whatever the request lacks beside it, and fails with it. The
-        /// TIFF has what NotPurplePen rasterizes, and the others do not. An SVG has no spot colorants yet.
+        /// A request whose format cannot have its presentation on the device has only that obstacle, whatever the request lacks beside it, and fails with it.
+        /// The TIFF has what NotPurplePen rasterizes, and the others do not. An SVG has no spot colorants yet.
         /// </summary>
         /// <param name="format">The format.</param>
         /// <param name="look">The identifier of the preset recipe whose look is the presentation, or "display".</param>
@@ -352,7 +352,7 @@ namespace PurplePenViewModels.Tests
             string? obstacle = canDraw ? null : MiscText.FormatCannotHaveTheLook;
             PrintRoute printRoute = runner.FindRoutes(PrintContent.CourseMaps).Single(candidate => candidate.Format == format);
             PrintAndExportRequest request = CreateRequest(printRoute, OpenEvent.FindLook(look));
-            Assert.That(printRoute.Template.CanDraw(request.Presentation), Is.EqualTo(canDraw));
+            Assert.That(printRoute.Takes(request.PresentationDevice, request.Presentation), Is.EqualTo(canDraw));
 
             request.Courses = CourseSelection.Of(controller.GetEventDB(), Array.Empty<Id<Course>>());
             Assert.That(DescribeFindings(request), Is.EqualTo(new[] { "obstacle: " + (obstacle ?? MiscText.NoCoursesSelected) }));
@@ -462,18 +462,46 @@ namespace PurplePenViewModels.Tests
             Assert.That(runner.CompleteSettings(route, new RouteSettings { MapFileFormat = mapper }).MapFileFormat, Is.EqualTo(controller.MapDisplay.MapVersion));
         }
 
-        /// <summary>The content tells the destinations and the formats there, and a platform without printing has no printer.</summary>
+        /// <summary>The content tells the connections and the formats by each, and a platform without printing has no direct connection.</summary>
         [Test]
-        public void ContentHasItsDestinationsAndFormats()
+        public void ContentHasItsConnectionsAndFormats()
         {
-            const string maps = "file: Pdf Svg Png Jpeg Gif SeparatedTiff", printer = "printer: Raster, ";
-            Assert.That(DescribeRoutes(runner, PrintContent.CourseMaps), Is.EqualTo(printer + maps));
-            Assert.That(DescribeRoutes(runner, PrintContent.CourseData), Is.EqualTo("file: MapFile IofXml Gpx Kml RouteGadget"));
-            Assert.That(DescribeRoutes(runner, PrintContent.Descriptions), Is.EqualTo(printer + "file: Pdf"));
-            Assert.That(DescribeRoutes(runner, PrintContent.PunchCards), Is.EqualTo(printer + "file: Pdf"));
+            const string maps = "File: Pdf Svg Png Jpeg Gif SeparatedTiff", direct = "Direct: Raster, ";
+            Assert.That(DescribeRoutes(runner, PrintContent.CourseMaps), Is.EqualTo(direct + maps));
+            Assert.That(DescribeRoutes(runner, PrintContent.CourseData), Is.EqualTo("File: MapFile IofXml Gpx Kml RouteGadget"));
+            Assert.That(DescribeRoutes(runner, PrintContent.Descriptions), Is.EqualTo(direct + "File: Pdf"));
+            Assert.That(DescribeRoutes(runner, PrintContent.PunchCards), Is.EqualTo(direct + "File: Pdf"));
 
             PrintAndExportRunner withoutPrinting = new PrintAndExportRunner(controller, null, null);
-            Assert.That((runner.Destinations.Count, withoutPrinting.Destinations.Single(), DescribeRoutes(withoutPrinting, PrintContent.CourseMaps)), Is.EqualTo((2, PrintDestination.File, maps)));
+            Assert.That((runner.Connections.Count, withoutPrinting.Connections.Single(), DescribeRoutes(withoutPrinting, PrintContent.CourseMaps)), Is.EqualTo((2, DeviceConnection.File, maps)));
+        }
+
+        /// <summary>
+        /// Each presentation device takes the content by its connections and in its formats: a printer by both connections, a printing press and a display as
+        /// files without the dots of NotPurplePen, and no device the data of the courses. The files for a display have a look for a display, and those for the
+        /// others one for paper.
+        /// </summary>
+        /// <param name="device">The device.</param>
+        /// <param name="look">The identifier of the preset recipe whose look is the presentation, or "display".</param>
+        /// <param name="maps">The connections and the formats of the course maps.</param>
+        /// <param name="sheets">Those of the control descriptions, and of the punch cards.</param>
+        /// <param name="data">Those of the data of the courses.</param>
+        [TestCase(PresentationDevice.Printer, "process-tones", "Direct: Raster, File: Pdf Svg Png Jpeg Gif", "Direct: Raster, File: Pdf", "")]
+        [TestCase(PresentationDevice.Printer, "plate-printing", "Direct: Raster, File: Pdf Png Jpeg Gif", "Direct: Raster, File: Pdf", "")]
+        [TestCase(PresentationDevice.Printer, "screened-laser-printing", "File: SeparatedTiff", "Direct: Raster, File: Pdf", "")]
+        [TestCase(PresentationDevice.Printer, "display", "Direct: Raster", "Direct: Raster, File: Pdf", "")]
+        [TestCase(PresentationDevice.PrintingPress, "process-tones", "File: Pdf Svg Png Jpeg Gif", "File: Pdf", "")]
+        [TestCase(PresentationDevice.PrintingPress, "plate-printing", "File: Pdf Png Jpeg Gif", "File: Pdf", "")]
+        [TestCase(PresentationDevice.PrintingPress, "screened-laser-printing", "", "File: Pdf", "")]
+        [TestCase(PresentationDevice.PrintingPress, "display", "", "File: Pdf", "")]
+        [TestCase(PresentationDevice.Display, "process-tones", "", "File: Pdf", "")]
+        [TestCase(PresentationDevice.Display, "screened-laser-printing", "", "File: Pdf", "")]
+        [TestCase(PresentationDevice.Display, "display", "File: Pdf Svg Png Jpeg Gif", "File: Pdf", "")]
+        [TestCase(PresentationDevice.None, "display", "", "", "File: MapFile IofXml Gpx Kml RouteGadget")]
+        public void DeviceTakesTheContentInItsFormats(PresentationDevice device, string look, string maps, string sheets, string data)
+        {
+            string Describe(PrintContent content) => DescribeRoutes(runner, content, route => route.Takes(device, route.DrawsPresentation ? OpenEvent.FindLook(look) : null));
+            Assert.That(new[] { PrintContent.CourseMaps, PrintContent.Descriptions, PrintContent.PunchCards, PrintContent.CourseData }.Select(Describe), Is.EqualTo(new[] { maps, sheets, sheets, data }));
         }
 
         // ===== Helpers =====
@@ -506,10 +534,11 @@ namespace PurplePenViewModels.Tests
         private PrintAndExportRequest CreateRequest(PrintRoute route, MapPresentation presentation)
         {
             return new PrintAndExportRequest {
-                Content = route.Template.Content,
+                Content = route.Content,
                 Courses = CourseSelection.Of(controller.GetEventDB(), new[] { openEvent.FindCourse("Course 1") }),
-                Presentation = route.Template.DrawsPresentation ? presentation : null,
-                Destination = route.Destination.Id,
+                Presentation = route.DrawsPresentation ? presentation : null,
+                PresentationDevice = RecipePanelOptions.DeviceOf(route.Content, route.Connection, presentation),
+                Connection = route.Connection,
                 Format = route.Format,
             };
         }
@@ -521,10 +550,11 @@ namespace PurplePenViewModels.Tests
             return findings.Select(finding => (finding.IsObstacle ? "obstacle: " : "note: ") + finding.Message).ToArray();
         }
 
-        // Describes the destinations of a content, each with its formats.
-        private static string DescribeRoutes(PrintAndExportRunner runner, PrintContent content)
+        // Describes the connections of a content, each with its formats.
+        // isAmong: tells whether a route is among them, or null for all the routes.
+        private static string DescribeRoutes(PrintAndExportRunner runner, PrintContent content, Func<PrintRoute, bool>? isAmong = null)
         {
-            return string.Join(", ", runner.FindRoutes(content).GroupBy(route => route.Destination).Select(group => group.Key.Id + ": " + string.Join(" ", group.Select(route => route.Format))));
+            return string.Join(", ", runner.FindRoutes(content).Where(isAmong ?? (route => true)).GroupBy(route => route.Connection).Select(group => group.Key + ": " + string.Join(" ", group.Select(route => route.Format))));
         }
 
         // Gives a course a print area whose size the user has set, on Letter paper. The undo of the controller takes it back.

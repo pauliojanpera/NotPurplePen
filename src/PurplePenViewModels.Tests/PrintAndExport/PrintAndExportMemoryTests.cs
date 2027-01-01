@@ -60,7 +60,7 @@ namespace PurplePenViewModels.Tests
                 RouteSettings expected = runner.CompleteSettings(route, new RouteSettings());
                 expected.Copies = null;
                 expected.FileName = null;
-                Assert.That(Describe(memory.FindSettings(route)), Is.EqualTo(Describe(expected)), route.Template.Content + " " + route.Format);
+                Assert.That(Describe(memory.FindSettings(route)), Is.EqualTo(Describe(expected)), route.Content + " " + route.Format);
             }
         }
 
@@ -75,7 +75,7 @@ namespace PurplePenViewModels.Tests
 
             JsonNode use = UserSettings.Current.PrintAndExportMemory["Uses"]![0]!;
             Assert.That(use["Content"]!.GetValue<string>(), Is.EqualTo("course-data"));
-            Assert.That(use["Destination"]!.GetValue<string>(), Is.EqualTo("file"));
+            Assert.That(use["Connection"]!.GetValue<string>(), Is.EqualTo("file"));
             Assert.That(use["Format"]!.GetValue<string>(), Is.EqualTo("map-file"));
             Assert.That(use["Settings"]!["MapFileFormat"]!.GetValue<string>(), Is.EqualTo("xmap-9"));
             Assert.That(use["Settings"]!["OutputFolder"]!.ToJsonString(), Is.EqualTo("""{"BaseFolder":"map-file","Path":"../Print"}"""));
@@ -136,8 +136,9 @@ namespace PurplePenViewModels.Tests
         /// <summary>User settings with a memory that cannot be read give an empty memory, and keep the other settings.</summary>
         /// <param name="memory">The memory in the file.</param>
         [TestCase("\"text\"")]
-        [TestCase("{ \"Uses\": [ { \"Content\": \"stickers\" } ] }")]
-        [TestCase("{ \"Uses\": [ { \"Content\": \"course-data\", \"Settings\": { \"MapFileFormat\": \"ocad\" } } ] }")]
+        [TestCase("{ \"Uses\": [ { \"Content\": \"stickers\", \"Connection\": \"file\" } ] }")]
+        [TestCase("{ \"Uses\": [ { \"Content\": \"course-maps\", \"Destination\": \"file\", \"Format\": \"pdf\" } ] }")]
+        [TestCase("{ \"Uses\": [ { \"Content\": \"course-data\", \"Connection\": \"file\", \"Settings\": { \"MapFileFormat\": \"ocad\" } } ] }")]
         [TestCase("null")]
         public void UnreadableMemoryIsEmpty(string memory)
         {
@@ -158,8 +159,8 @@ namespace PurplePenViewModels.Tests
         private static PrintAndExportRequest CreateRequest(PrintRoute route, RouteSettings settings, ContentSettings? contentSettings = null)
         {
             return new PrintAndExportRequest {
-                Content = route.Template.Content, ContentSettings = contentSettings ?? new ContentSettings(),
-                Destination = route.Destination.Id, Format = route.Format, RouteSettings = settings,
+                Content = route.Content, ContentSettings = contentSettings ?? new ContentSettings(),
+                PresentationDevice = RecipePanelOptions.DeviceOf(route.Content, route.Connection, null), Connection = route.Connection, Format = route.Format, RouteSettings = settings,
             };
         }
 

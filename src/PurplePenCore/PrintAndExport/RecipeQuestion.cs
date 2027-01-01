@@ -11,6 +11,13 @@ namespace PurplePen
         // The step Content
         Content, Courses, PartsOfMap, DescriptionCopies, DescriptionAppearance, PunchCardCopies, PunchCardAppearance,
 
+        // The step Destination, whose connection is a group of its own
+        PresentationDevice, TargetDevice,
+        Connection, Copies, Pauses, Folder, FileDivision, FileNames,
+
+        // The step Format
+        Format, ImageResolution, ImageQuality, WorldFile, SvgBitmaps, SvgCompression, SvgPatterns, SvgUnionForm, MapContent, MapFileVersion, XmlVersion, WaypointPrefix,
+
         // The steps of the look
         Medium,
         MapColors, Shades,
@@ -20,16 +27,6 @@ namespace PurplePen
 
         // The step Page
         Paper, LargePrintArea, WidePage,
-
-        // The step Destination, whose device is a group of its own
-        Destination, Folder,
-        TargetDevice,
-
-        // The step Format
-        Format, ImageResolution, ImageQuality, WorldFile, SvgBitmaps, SvgCompression, SvgPatterns, SvgUnionForm, MapContent, MapFileVersion, XmlVersion, WaypointPrefix,
-
-        // The step JobAndFiles
-        Copies, Pauses, FileDivision, FileNames,
     }
 
     // What the application does with a question of a recipe at the run. The state of a step is the first one here that one of its questions has.
@@ -38,7 +35,7 @@ namespace PurplePen
         Asked,          // The application asks the question.
         Follows,        // The recipe asks the question, but the other choices leave it one answer.
         Decided,        // The recipe knows the answer.
-        NotConcerned    // The question has nothing to do with the content, the destination or the format.
+        NotConcerned    // The question has nothing to do with the content, the presentation device, the connection or the format.
     }
 
     // The courses of a recipe: all those of the event, or those that the user has selected.

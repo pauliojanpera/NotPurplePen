@@ -1,8 +1,8 @@
 <!--
     ExportFilesTabView.axaml
 
-    The questions of the files in the step Job and Files of the recipe panel: the division of the courses into files, and their names. Below
-    them are the files that the export overwrites.
+    The files, below the connection File in the step Destination of the recipe panel: their folder, their number, and their names or the prefix of the
+    names, each in a row of its own. Below the rows are the path of the first file, and the files that the export overwrites.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -12,7 +12,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
-             d:DesignWidth="600" d:DesignHeight="420"
+             d:DesignWidth="266" d:DesignHeight="220"
              x:Class="AvPurplePen.Views.ExportFilesTabView"
              x:DataType="vm:ExportFilesTabViewModel">
 
@@ -20,29 +20,56 @@
         <vm:ExportFilesTabViewModel/>
     </Design.DataContext>
 
-    <StackPanel Spacing="12">
+    <StackPanel Spacing="4" Grid.IsSharedSizeScope="True">
+        <Panel IsVisible="{Binding Folder.IsShown}">
+            <views:OutputFolderTabView DataContext="{Binding Folder}"/>
+        </Panel>
 
-        <!-- The files -->
+        <!-- The number of the files -->
         <views:RecipeQuestionView Question="{Binding FileDivisionQuestion}">
-            <ComboBox x:Name="fileDivisionComboBox"
-                      HorizontalAlignment="Stretch"
-                      SelectedIndex="{Binding FileDivisionIndex, Mode=TwoWay}">
-                <ComboBoxItem Content="{resx:Localize CreatePdfCourses_comboBoxFileFormat_Items}"/>
-                <ComboBoxItem Content="{resx:Localize CreatePdfCourses_comboBoxFileFormat_Items1}"/>
-                <ComboBoxItem Content="{resx:Localize CreatePdfCourses_comboBoxFileFormat_Items2}"
-                              IsVisible="{Binding HasFilePerPart}"/>
-            </ComboBox>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Label"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{resx:Localize PrintAndExport_filesLabel}"
+                           Margin="0,0,6,0"
+                           VerticalAlignment="Center"/>
+                <ComboBox x:Name="fileDivisionComboBox"
+                          Grid.Column="1"
+                          Padding="8,0,0,0"
+                          HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="{resx:Localize PrintAndExport_filesLabel}"
+                          ItemsSource="{Binding FileDivisions}"
+                          SelectedItem="{Binding FileDivision, Mode=TwoWay}">
+                    <ComboBox.Styles>
+                        <Style Selector="ComboBoxItem" x:DataType="vm:FileDivisionOption">
+                            <Setter Property="IsEnabled" Value="{Binding IsAvailable}"/>
+                        </Style>
+                    </ComboBox.Styles>
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FileDivisionOption">
+                            <TextBlock Text="{Binding Name, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </Grid>
         </views:RecipeQuestionView>
 
         <!-- Their names -->
         <views:RecipeQuestionView Question="{Binding FileNamesQuestion}">
-            <StackPanel Spacing="6">
-                <Grid ColumnDefinitions="Auto,8,*" IsVisible="{Binding HasPrefixChoice}">
-                    <TextBlock Grid.Column="0"
-                               Text="{resx:Localize CreateImageFiles_fileNamePrefixLabel_Text}"
+            <StackPanel Spacing="4">
+                <Grid IsVisible="{Binding HasPrefixChoice}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Label"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{resx:Localize PrintAndExport_prefixLabel}"
+                               Margin="0,0,6,0"
                                VerticalAlignment="Center"/>
                     <TextBox x:Name="fileNamePrefixTextBox"
-                             Grid.Column="2"
+                             Grid.Column="1"
+                             AutomationProperties.Name="{resx:Localize PrintAndExport_prefixLabel}"
                              IsEnabled="{Binding IsPrefixEnabled}"
                              Text="{Binding FileNamePrefix, Mode=TwoWay}"/>
                 </Grid>
@@ -50,20 +77,33 @@
                           Content="{resx:Localize CreateImageFiles_prefixIsEventFileName_Text}"
                           IsChecked="{Binding PrefixIsEventFileName, Mode=TwoWay}"
                           IsVisible="{Binding HasEventFilePrefixChoice}"/>
-                <Grid ColumnDefinitions="Auto,8,*" IsVisible="{Binding HasFileNameChoice}">
-                    <TextBlock Grid.Column="0"
-                               Text="{resx:Localize PrintAndExport_fileNameLabel}"
+                <Grid IsVisible="{Binding HasFileNameChoice}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Label"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{resx:Localize PrintAndExport_fileNameLabel}"
+                               Margin="0,0,6,0"
                                VerticalAlignment="Center"/>
                     <TextBox x:Name="fileNameTextBox"
-                             Grid.Column="2"
+                             Grid.Column="1"
+                             AutomationProperties.Name="{resx:Localize PrintAndExport_fileNameLabel}"
                              PlaceholderText="{Binding DefaultFileName}"
                              Text="{Binding FileName, Mode=TwoWay}"/>
                 </Grid>
             </StackPanel>
         </views:RecipeQuestionView>
 
-        <!-- The files that exist -->
-        <StackPanel Spacing="4" IsVisible="{Binding HasExistingFiles}">
+        <!-- Where the files go -->
+        <TextBlock x:Name="firstFileLabel"
+                   Classes="small" Opacity="0.7"
+                   Text="{Binding FirstFile}"
+                   IsVisible="{Binding FirstFile, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+        <TextBlock x:Name="newFolderLabel"
+                   Classes="small"
+                   Text="{resx:Localize PrintAndExport_newFolder}"
+                   IsVisible="{Binding Folder.IsNew}"/>
+        <StackPanel Spacing="4" Margin="0,8,0,0" IsVisible="{Binding HasExistingFiles}">
             <TextBlock Text="{resx:Localize PrintAndExport_existingFilesLabel}"
                        TextWrapping="Wrap"/>
             <ItemsControl ItemsSource="{Binding ExistingFiles}" Margin="12,0,0,0"/>

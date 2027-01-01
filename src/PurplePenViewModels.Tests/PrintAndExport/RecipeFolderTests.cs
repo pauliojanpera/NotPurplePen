@@ -19,7 +19,10 @@ namespace PurplePenViewModels.Tests
     [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
     public class RecipeFolderTests : RecipePanelTestBase
     {
-        private OutputFolderTabViewModel Folder => Panel.DestinationTab.Folder;
+        private OutputFolderTabViewModel Folder => Panel.DestinationTab.Files.Folder;
+
+        // The path of the first file, which the step tells.
+        private string FirstFile => Panel.DestinationTab.Files.FirstFile;
 
         // The folder that has the folder of the event.
         private string FolderAbove => Path.GetDirectoryName(openEvent.Folder)!;
@@ -129,31 +132,31 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The panel tells the whole path of the folder when the field does not show it, and that the export makes the folder. The export makes it. A missing path
-        /// prevents the export, and so does one that is not absolute, and the panel then tells nothing of a new folder.
+        /// The panel tells the whole path of the first file, and that the export makes the folder. The export makes it. A missing path prevents the export, and so
+        /// does one that is not absolute, and the panel then tells neither of them.
         /// </summary>
         [Test]
         public async Task ExportMakesTheFolderAndAMissingPathPreventsIt()
         {
             SelectRecipe(PrintContent.CourseData, PrintFormat.Gpx, Array.Empty<RecipeQuestion>());
             Panel.EditCommand.Execute(null);
-            Assert.That((Folder.WholePath, Folder.IsNew, Folder.PathPlaceholder?.Key), Is.EqualTo((openEvent.Folder, false, "PrintAndExport_optionalPath")));
+            Assert.That(FirstFile, Is.Empty, "the user sees another step");
+            Panel.SelectedStep = Step(RecipeStep.Destination);
+            Assert.That((FirstFile, Folder.IsNew, Folder.PathPlaceholder?.Key), Is.EqualTo((Path.Combine(openEvent.Folder, "GRC.gpx"), false, "PrintAndExport_optionalPath")));
             Folder.FolderPath = "../Print/GPS";
-            string folder = Path.Combine(FolderAbove, "Print", "GPS");
-            Assert.That((Folder.WholePath, Folder.IsNew, Directory.Exists(folder)), Is.EqualTo((folder, true, false)));
+            string folder = Path.Combine(FolderAbove, "Print", "GPS"), file = Path.Combine(folder, "GRC.gpx");
+            Assert.That((FirstFile, Folder.IsNew, Directory.Exists(folder)), Is.EqualTo((file, true, false)));
 
             Folder.BaseFolderIndex = (int)BaseFolder.Other;
-            Assert.That((Folder.FolderPath, Folder.WholePath, Folder.IsNew, Folder.PathPlaceholder), Is.EqualTo((folder, "", true, (TextReference?)null)));
-            Folder.IsPathCut = true;
-            Assert.That(Folder.WholePath, Is.EqualTo(folder), "the field cuts the path");
+            Assert.That((Folder.FolderPath, FirstFile, Folder.IsNew, Folder.PathPlaceholder), Is.EqualTo((folder, file, true, (TextReference?)null)));
             await RunAsync();
             Assert.That(ExportedFiles, Is.EqualTo(new[] { "Print/GPS/GRC.gpx" }));
             Panel.EditCommand.Execute(null);
-            Assert.That((Folder.WholePath, Folder.IsNew), Is.EqualTo((folder, false)));
+            Assert.That((FirstFile, Folder.IsNew, Panel.DestinationTab.Files.ExistingFiles.Single()), Is.EqualTo((file, false, "GRC.gpx")));
 
             foreach ((string path, string obstacle) in new[] { ("", MiscText.NoFolderSelected), ("Print", string.Format(MiscText.FolderPathIsNotAbsolute, openEvent.Folder)) }) {
                 Folder.FolderPath = path;
-                Assert.That((Folder.WholePath, Folder.IsNew), Is.EqualTo(("", false)));
+                Assert.That((FirstFile, Folder.IsNew), Is.EqualTo(("", false)));
                 await RunAsync();
                 Assert.That((Panel.IsShown, Panel.IsAsking, Panel.RunCommand.CanExecute(null)), Is.EqualTo((true, true, false)));
                 Assert.That(Panel.Findings, Is.EqualTo(new[] { new OutputFinding(TextReference.Literal(obstacle), IsObstacle: true, IsOfMapColorIdentification: false) }));
@@ -184,7 +187,7 @@ namespace PurplePenViewModels.Tests
             Folder.FolderPath = "";
             Folder.BaseFolderIndex = (int)BaseFolder.EventFile;
             Folder.FolderPath = folder;
-            Assert.That((Folder.FolderPath, Folder.WholePath), Is.EqualTo((folder, folder)));
+            Assert.That((Folder.FolderPath, FirstFile), Is.EqualTo((folder, Path.Combine(folder, "GRC.gpx"))));
             await Panel.RunCommand.ExecuteAsync(null);
             Assert.That(ExportedFiles, Is.EqualTo(new[] { "Print/GRC.gpx" }));
             Folder.SettlePath();
@@ -192,22 +195,22 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// A recipe asks the folder without the destination. The base folder and the path have one flag, and the step Destination has no other question at the
+        /// A recipe asks the folder without the connection. The base folder and the path have one flag, and the step Destination has no other question at the
         /// run. The answer is no change of the recipe, which suggests it at the next run.
         /// </summary>
         [Test]
-        public async Task RecipeAsksTheFolderWithoutTheDestination()
+        public async Task RecipeAsksTheFolderWithoutTheConnection()
         {
             SelectRecipe(PrintContent.CourseData, PrintFormat.Gpx, Array.Empty<RecipeQuestion>());
             Panel.EditCommand.Execute(null);
             Assert.That((Folder.FolderQuestion.FollowsMainQuestion, Folder.FolderQuestion.IsAsked), Is.EqualTo((true, false)));
             Folder.FolderQuestion.IsAsked = true;
             Panel.SaveCommand.Execute(null);
-            Assert.That(Step(RecipeStep.Destination).Summary.Select(text => text.ToString()), Is.EqualTo(new[] { "Recipe_questionsAreAsked(RecipeQuestion_Folder)", "PrintAndExport_destination_File" }));
+            Assert.That(Step(RecipeStep.Destination).Summary.Select(text => text.ToString()), Is.EqualTo(new[] { "Recipe_questionsAreAsked(RecipeQuestion_Folder)", "PrintAndExport_device_None", "PrintAndExport_connection_File", "Recipe_SingleFileInSummary", "GRC" }));
 
             await RunAsync();
             Assert.That(ShownQuestions, Is.EqualTo(new[] { RecipeQuestion.Folder }));
-            Assert.That((Panel.SelectedStep, Panel.DestinationTab.DestinationQuestion.IsShown, Folder.IsShown), Is.EqualTo(((RecipePanelStepViewModel)Step(RecipeStep.Destination), false, true)));
+            Assert.That((Panel.SelectedStep, Panel.DestinationTab.ConnectionQuestion.IsShown, Panel.DestinationTab.PartOfConnectionAlone), Is.EqualTo(((RecipePanelStepViewModel)Step(RecipeStep.Destination), false, (PrintAndExportTabViewModel?)Panel.DestinationTab.Files)));
             Folder.FolderPath = "../Print";
             Folder.BaseFolderIndex = (int)BaseFolder.MapFile;
             await Panel.RunCommand.ExecuteAsync(null);
@@ -220,15 +223,15 @@ namespace PurplePenViewModels.Tests
             Assert.That((Folder.BaseFolderIndex, Folder.FolderPath), Is.EqualTo(((int)BaseFolder.MapFile, "../Print")));
         }
 
-        /// <summary>A new recipe has no folder before the user has selected files as the destination, and a printer has none.</summary>
+        /// <summary>A new recipe has no folder before the user has selected files as the connection, and a direct connection has none.</summary>
         [Test]
         public void FolderComesWithTheFiles()
         {
             Window.NewRecipeCommand.Execute(null);
             Assert.That(Folder.IsShown, Is.False);
-            Panel.Find(PrintDestinationKind.File).Select();
+            Panel.Find(DeviceConnection.File).Select();
             Assert.That((Folder.IsShown, Folder.FolderQuestion.IsAsked), Is.EqualTo((true, false)));
-            Panel.Find(PrintDestinationKind.Printer).Select();
+            Panel.Find(DeviceConnection.Direct).Select();
             Assert.That(Folder.IsShown, Is.False);
         }
 
