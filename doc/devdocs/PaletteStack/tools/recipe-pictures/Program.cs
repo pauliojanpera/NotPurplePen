@@ -1,7 +1,7 @@
 // Program.cs
 //
-// Draws the pictures of doc/devdocs/Recipes that show the recipe panel. It opens an event in the real main window on the headless platform of
-// Avalonia, with Skia, so it needs no display.
+// Draws the pictures of doc/devdocs/Recipes that show the recipe panel and the menu of the recipes. It opens an event in the real main window on
+// the headless platform of Avalonia, with Skia, so it needs no display.
 //
 //     dotnet run -- <language> <event file> <folder of the pictures> [names]
 //

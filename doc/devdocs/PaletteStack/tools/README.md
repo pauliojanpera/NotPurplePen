@@ -48,11 +48,11 @@ Python 3 with Pillow, git, the GitHub CLI signed in to the repository, and the .
   (`dropped`), and which pens lie near the pixels where an image of the SVG loop differs (`near`). Its commands are in
   `Program.cs`.
   Record.md, "The causes of the wrong unions of Skia", gives what it found.
-- `recipe-pictures/` draws the pictures of `../../Recipes/` that show the recipe panel, in English or in Finnish, from the
-  real main window without a display. A ticket that changes the panel draws them again. The names of the pictures and
-  their recipes, steps and choices are in `RecipePictures.cs`. The event is that of Lord Hill in
-  `src/TestFiles/courseprinting/`, whose two files are first copied to the folder that the pictures show, for example
-  `/home/user/Events/Lord Hill/`, with the name `LordHill.ppen` for the event.
+- `recipe-pictures/` draws the pictures of `../../Recipes/` that show the recipe panel and the menu of the recipes, in
+  English or in Finnish, from the real main window without a display. A ticket that changes the panel draws them again.
+  The names of the pictures and their recipes, steps and choices are in `RecipePictures.cs`. The event is that of Lord
+  Hill in `src/TestFiles/courseprinting/`, whose two files are first copied to the folder that the pictures show, for
+  example `/home/user/Events/Lord Hill/`, with the name `LordHill.ppen` for the event.
 - `ticket-009/` holds the check of the choices of ticket 009, a test file for `Map_Skia.Tests` that compares their
   coverage with the drawing (`PatternPrototypeCheck.cs`), and the count of the hatchings and the area patterns of the
   test maps (`CountPatterns.cs`, with its output).
