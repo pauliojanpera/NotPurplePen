@@ -35,13 +35,14 @@ namespace PurplePen
         public DrawingTarget Target { get; }
         public ScreenedView ScreenedView { get; }
 
-        // The drawing of the proof of a page. It shows the paper on which the target device has printed the page, with the dots that NotPurplePen or the
-        // device has made. A presentation without a target device has no dots, and its proof is the drawing into the target.
+        // The drawing of the proof of a page. When a printer prints the page, the proof shows its paper, with the dots that NotPurplePen or the printer has
+        // made. The proof of another page has no dots, and is the drawing into the target.
+        // presentation: the presentation.
         // target: what the output draws into.
-        // page: the page on the map, as the bits of the target device show it (ScreenedView). It names the target device, also for a presentation without one.
+        // page: the page on the map, as the bits of the printer show it (ScreenedView), or null when no printer prints the page.
         public static PresentationDrawing OfProof(MapPresentation presentation, DrawingTarget target, ScreenedView page)
         {
-            return new PresentationDrawing(presentation, target, presentation.HasTargetDevice ? page with { ShowsPaper = true, Rasterizer = presentation.Rasterizer } : null);
+            return new PresentationDrawing(presentation, target, (page != null) ? page with { ShowsPaper = true, Rasterizer = presentation.Rasterizer } : null);
         }
 
         // The palette colors of a presentation in RGB are drawn as one color each, and those of a print by its colorants. A vector
@@ -66,11 +67,11 @@ namespace PurplePen
         }
 
         // The conversion of a CMYK value to the color in which a display shows the presentation. Beside the shades of the IOF colors, a
-        // CMYK value has its color on the paper on a display too.
+        // CMYK value has its color on the paper on a display too. A screened view shows the colorants of the device, which are on paper.
         public IColorConverter ColorConverter
         {
             get {
-                bool isAsOnDisplay = Presentation.Medium == PresentationMedium.Display && Presentation.MapColors == PresentationMapColors.NumbersOfMap;
+                bool isAsOnDisplay = ScreenedView == null && Presentation.Medium == PresentationMedium.Display && Presentation.MapColors == PresentationMapColors.NumbersOfMap;
                 return isAsOnDisplay ? DisplayColorConverter.Instance : PaperColorConverter.Instance;
             }
         }

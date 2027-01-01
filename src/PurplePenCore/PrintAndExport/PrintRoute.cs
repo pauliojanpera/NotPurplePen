@@ -9,7 +9,7 @@ namespace PurplePen
     using PurplePen.Graphics2D;
     using PurplePen.MapModel;
 
-    // What NotPurplePen hands over to the destination. It tells who draws the pages or the images, and who rasterizes them.
+    // What NotPurplePen hands over. It tells who draws the pages or the images, and who rasterizes them.
     public enum PrintHandoff
     {
         Vector,         // The receiver draws and rasterizes.
@@ -28,8 +28,8 @@ namespace PurplePen
         AllControlsAtFirst = 4,         // The first selection for an event has all the controls too.
     }
 
-    // The colors that a route gives to its destination: RGB, the colors of a print in RGB, CMYK, CMYK with the colors of the print in RGB
-    // beside it, or the spot colors of the map.
+    // The colors of what a route hands over: RGB, the colors of a print in RGB, CMYK, CMYK with the colors of the print in RGB beside it, or the
+    // spot colors of the map.
     public enum PageColors { Rgb, PrintInRgb, Cmyk, CmykAndRgb, SpotColors }
 
     // What a route does to the content, for the user to see before the request runs.
@@ -42,22 +42,22 @@ namespace PurplePen
         public SizeF SamplesPerInch { get; internal set; }
     }
 
-    // The way of a content to the destinations of a kind in a format: who calls which class, and the settings and the choices that it takes.
-    // There is one for each content, kind of destination and format that go together, so a request does not name it.
-    public sealed class RouteTemplate
+    // The way of a content out by a connection in a format: who calls which class, and the settings and the choices that it takes. There is one for each
+    // content, connection and format that go together, so a request does not name it.
+    public sealed class PrintRoute
     {
         private readonly Func<Controller, RouteSettings> createDefaultSettings;
 
-        // content, destinationKind, format: what the route takes, where and in which format.
-        // handoff: what the destination gets.
-        // createDefaultSettings: gives the default settings of the route, other than those of the folder, for the open event of a
+        // content, connection, format: what the route takes, by which connection and in which format.
+        // handoff: what NotPurplePen hands over.
+        // createDefaultSettings: gives the default settings of the route, other than the folder and the number of the files, for the open event of a
         //   controller. A setting that the route does not take is null.
         // createExecutor: gives the executor of a request on the route.
-        private RouteTemplate(PrintContent content, PrintDestinationKind destinationKind, PrintFormat format, PrintHandoff handoff,
-                              Func<Controller, RouteSettings> createDefaultSettings, Func<RequestContext, RequestExecutor> createExecutor)
+        private PrintRoute(PrintContent content, DeviceConnection connection, PrintFormat format, PrintHandoff handoff,
+                           Func<Controller, RouteSettings> createDefaultSettings, Func<RequestContext, RequestExecutor> createExecutor)
         {
             Content = content;
-            DestinationKind = destinationKind;
+            Connection = connection;
             Format = format;
             Handoff = handoff;
             this.createDefaultSettings = createDefaultSettings;
@@ -65,7 +65,7 @@ namespace PurplePen
         }
 
         public PrintContent Content { get; }
-        public PrintDestinationKind DestinationKind { get; }
+        public DeviceConnection Connection { get; }
         public PrintFormat Format { get; }
         public PrintHandoff Handoff { get; }
         public CourseChoices CourseChoices { get; private init; } = CourseChoices.Selection | CourseChoices.Variations;
@@ -85,16 +85,51 @@ namespace PurplePen
             get { return Format is PrintFormat.Png or PrintFormat.Jpeg or PrintFormat.Gif or PrintFormat.SeparatedTiff; }
         }
 
-        // Can the route draw a presentation? A route that draws none takes the content with any.
+        // Does the route take a presentation device together with a presentation? Data goes to another program, without a device. Only a printer has a
+        // direct connection, and only a printer gets the dots that NotPurplePen makes. The files for a display have a presentation for a display, and the
+        // others one for paper. A direct print can have both. A route that draws no presentation takes the content with any.
+        // device: the device.
         // presentation: the presentation.
-        public bool CanDraw(MapPresentation presentation)
+        public bool Takes(PresentationDevice device, MapPresentation presentation)
         {
+            if (Handoff == PrintHandoff.Data || device == PresentationDevice.None)
+                return Handoff == PrintHandoff.Data && device == PresentationDevice.None;
+            if (device != PresentationDevice.Printer && (Connection == DeviceConnection.Direct || Handoff == PrintHandoff.ReducedRaster))
+                return false;
             if (!DrawsPresentation)
                 return true;
 
-            bool isRasterizedHere = presentation.Rasterizer == PresentationRasterizer.NotPurplePen;
-            bool hasSpotColors = presentation.Colorants == PresentationColorants.SpotColors;
-            return isRasterizedHere == (Handoff == PrintHandoff.ReducedRaster) && !(hasSpotColors && Format == PrintFormat.Svg);
+            bool hasMediumOfDevice = Connection == DeviceConnection.Direct || (presentation.Medium == PresentationMedium.Display) == (device == PresentationDevice.Display);
+            return hasMediumOfDevice && (presentation.Rasterizer == PresentationRasterizer.NotPurplePen) == (Handoff == PrintHandoff.ReducedRaster)
+                   && !(presentation.Colorants == PresentationColorants.SpotColors && Format == PrintFormat.Svg);
+        }
+
+        // The divisions of the courses into files, in the order in which the user sees them.
+        public static IReadOnlyList<CoursePdfSettings.PdfFileCreation> AllFileDivisions { get; } =
+            new[] { CoursePdfSettings.PdfFileCreation.FilePerCourse, CoursePdfSettings.PdfFileCreation.SingleFile, CoursePdfSettings.PdfFileCreation.FilePerCoursePart };
+
+        // The divisions of the courses into files that the format allows, the default first. An image and a map file have one course, and the formats of the
+        // whole event and GPX have all the courses together. There are none when no courses go into files.
+        public IReadOnlyList<CoursePdfSettings.PdfFileCreation> FileDivisions {
+            get {
+                if (Connection == DeviceConnection.Direct || Content is not (PrintContent.CourseMaps or PrintContent.CourseData))
+                    return Array.Empty<CoursePdfSettings.PdfFileCreation>();
+                return Format switch {
+                    PrintFormat.Pdf or PrintFormat.Svg => AllFileDivisions,
+                    PrintFormat.Kml => new[] { CoursePdfSettings.PdfFileCreation.FilePerCourse, CoursePdfSettings.PdfFileCreation.SingleFile },
+                    PrintFormat.IofXml or PrintFormat.Gpx or PrintFormat.RouteGadget => new[] { CoursePdfSettings.PdfFileCreation.SingleFile },
+                    _ => new[] { CoursePdfSettings.PdfFileCreation.FilePerCourse },
+                };
+            }
+        }
+
+        // The division of the courses into files: that of the settings when the format allows it, and else the default. It is null when no courses go into
+        // files.
+        // settings: the settings of the route.
+        public CoursePdfSettings.PdfFileCreation? FindFileDivision(RouteSettings settings)
+        {
+            return (settings.FileDivision is CoursePdfSettings.PdfFileCreation division && FileDivisions.Contains(division)) ? division
+                : FileDivisions.Cast<CoursePdfSettings.PdfFileCreation?>().FirstOrDefault();
         }
 
         // Has the route a preview (PrintAndExportRunner.CreatePreview)? Each route with pages or images has one.
@@ -105,71 +140,79 @@ namespace PurplePen
         // Creates the executor of a request on the route.
         internal Func<RequestContext, RequestExecutor> CreateExecutor { get; }
 
-        // The route templates, the ones of a content and a kind of destination in the order in which the user sees their formats.
-        public static IReadOnlyList<RouteTemplate> All { get; } = CreatePrinterRoutes().Concat(CreatePageFileRoutes()).Concat(CreateImageFileRoutes()).Concat(CreateDataFileRoutes()).ToArray();
+        // The routes, those of a content and a connection in the order in which the user sees their formats.
+        public static IReadOnlyList<PrintRoute> All { get; } = CreatePrinterRoutes().Concat(CreatePageFileRoutes()).Concat(CreateImageFileRoutes()).Concat(CreateDataFileRoutes()).ToArray();
 
-        // The default settings of the route for the open event of a controller. Files go to the folder of the event file.
+        // Find a route, or null when there is no such route.
+        // content: the content.
+        // connection: the connection.
+        // format: the format.
+        public static PrintRoute Find(PrintContent content, DeviceConnection connection, PrintFormat format)
+        {
+            return All.FirstOrDefault(route => route.Content == content && route.Connection == connection && route.Format == format);
+        }
+
+        // The default settings of the route for the open event of a controller. Files go to the folder of the event file. The number of the files is a setting
+        // only when the format allows several.
         // controller: the controller, or null in the designer.
         internal RouteSettings CreateDefaultSettings(Controller controller)
         {
             RouteSettings settings = createDefaultSettings(controller);
-            if (DestinationKind == PrintDestinationKind.File)
-                settings.OutputFolder = new OutputFolder(BaseFolder.EventFile, "");
+            settings.OutputFolder = (Connection == DeviceConnection.File) ? new OutputFolder(BaseFolder.EventFile, "") : null;
+            settings.FileDivision = (FileDivisions.Count > 1) ? FileDivisions[0] : null;
             return settings;
         }
 
         // The routes that print each content on the printer of the operating system, which gets the rasters of the pages on each platform
         // (PageRasterizer).
-        private static IEnumerable<RouteTemplate> CreatePrinterRoutes()
+        private static IEnumerable<PrintRoute> CreatePrinterRoutes()
         {
-            yield return new RouteTemplate(PrintContent.CourseMaps, PrintDestinationKind.Printer, PrintFormat.Raster, PrintHandoff.Raster,
+            yield return new PrintRoute(PrintContent.CourseMaps, DeviceConnection.Direct, PrintFormat.Raster, PrintHandoff.Raster,
                 controller => new RouteSettings { CropsLargePrintArea = true, TurnsWidePage = false, TargetDevice = DeviceProfiles.DefaultId, Copies = 1, PauseAfterCourse = false },
                 context => new CoursePrintingExecutor(context));
-            yield return new RouteTemplate(PrintContent.Descriptions, PrintDestinationKind.Printer, PrintFormat.Raster, PrintHandoff.Raster,
+            yield return new PrintRoute(PrintContent.Descriptions, DeviceConnection.Direct, PrintFormat.Raster, PrintHandoff.Raster,
                 controller => new RouteSettings { Paper = CreateDefaultPaper() },
                 context => new DescriptionPrintingExecutor(context));
-            yield return new RouteTemplate(PrintContent.PunchCards, PrintDestinationKind.Printer, PrintFormat.Raster, PrintHandoff.Raster,
+            yield return new PrintRoute(PrintContent.PunchCards, DeviceConnection.Direct, PrintFormat.Raster, PrintHandoff.Raster,
                 controller => new RouteSettings { Paper = CreateDefaultPaper() },
                 context => new PunchCardPrintingExecutor(context));
         }
 
         // The routes that write pages into files.
-        private static IEnumerable<RouteTemplate> CreatePageFileRoutes()
+        private static IEnumerable<PrintRoute> CreatePageFileRoutes()
         {
-            yield return new RouteTemplate(PrintContent.CourseMaps, PrintDestinationKind.File, PrintFormat.Pdf, PrintHandoff.Vector,
+            yield return new PrintRoute(PrintContent.CourseMaps, DeviceConnection.File, PrintFormat.Pdf, PrintHandoff.Vector,
                 controller => new RouteSettings {
-                    CropsLargePrintArea = true, TurnsWidePage = false, TargetDevice = DeviceProfiles.DefaultId,
-                    FileDivision = CoursePdfSettings.PdfFileCreation.FilePerCourse, FileNamePrefix = "", MapContent = true,
+                    CropsLargePrintArea = true, TurnsWidePage = false, TargetDevice = DeviceProfiles.DefaultId, FileNamePrefix = "", MapContent = true,
                 },
                 context => new CoursePdfExecutor(context));
-            yield return new RouteTemplate(PrintContent.CourseMaps, PrintDestinationKind.File, PrintFormat.Svg, PrintHandoff.Vector,
+            yield return new PrintRoute(PrintContent.CourseMaps, DeviceConnection.File, PrintFormat.Svg, PrintHandoff.Vector,
                 controller => new RouteSettings {
-                    CropsLargePrintArea = true, TurnsWidePage = false, TargetDevice = DeviceProfiles.DefaultId,
-                    FileDivision = CoursePdfSettings.PdfFileCreation.FilePerCourse, FileNamePrefix = "",
+                    CropsLargePrintArea = true, TurnsWidePage = false, TargetDevice = DeviceProfiles.DefaultId, FileNamePrefix = "",
                     SvgBitmaps = SvgBitmapHandling.Embedded, SvgJpegQuality = 90, SvgIsCompressed = false,
                     SvgPatternsAsShapes = false, SvgUnionForm = false, MapContent = true,
                 },
                 context => new CourseSvgExecutor(context));
-            yield return new RouteTemplate(PrintContent.Descriptions, PrintDestinationKind.File, PrintFormat.Pdf, PrintHandoff.Vector,
+            yield return new PrintRoute(PrintContent.Descriptions, DeviceConnection.File, PrintFormat.Pdf, PrintHandoff.Vector,
                 controller => new RouteSettings { Paper = CreateDefaultPaper(), FileName = string.Format(MiscText.DescriptionsFileName, GetEventFileName(controller)) },
                 context => new DescriptionPrintingExecutor(context));
-            yield return new RouteTemplate(PrintContent.PunchCards, PrintDestinationKind.File, PrintFormat.Pdf, PrintHandoff.Vector,
+            yield return new PrintRoute(PrintContent.PunchCards, DeviceConnection.File, PrintFormat.Pdf, PrintHandoff.Vector,
                 controller => new RouteSettings { Paper = CreateDefaultPaper(), FileName = string.Format(MiscText.PunchCardsFileName, GetEventFileName(controller)) },
                 context => new PunchCardPrintingExecutor(context));
         }
 
         // The routes that draw the print area of each course into an image.
-        private static IEnumerable<RouteTemplate> CreateImageFileRoutes()
+        private static IEnumerable<PrintRoute> CreateImageFileRoutes()
         {
             foreach (PrintFormat format in new[] { PrintFormat.Png, PrintFormat.Jpeg, PrintFormat.Gif }) {
-                yield return new RouteTemplate(PrintContent.CourseMaps, PrintDestinationKind.File, format, PrintHandoff.Raster,
+                yield return new PrintRoute(PrintContent.CourseMaps, DeviceConnection.File, format, PrintHandoff.Raster,
                     controller => new RouteSettings {
                         TurnsWidePage = false, TargetDevice = DeviceProfiles.DefaultId, FileNamePrefix = "", PrefixIsEventFileName = false,
                         ImageResolution = 200, ImageQuality = (format == PrintFormat.Jpeg) ? 80 : null, WorldFile = FindDefaultWorldFile(controller),
                     },
                     context => new CourseImageExecutor(context));
             }
-            yield return new RouteTemplate(PrintContent.CourseMaps, PrintDestinationKind.File, PrintFormat.SeparatedTiff, PrintHandoff.ReducedRaster,
+            yield return new PrintRoute(PrintContent.CourseMaps, DeviceConnection.File, PrintFormat.SeparatedTiff, PrintHandoff.ReducedRaster,
                 controller => new RouteSettings {
                     TurnsWidePage = false, TargetDevice = DeviceProfiles.DefaultId, FileNamePrefix = "", PrefixIsEventFileName = false, WorldFile = FindDefaultWorldFile(controller),
                 },
@@ -177,29 +220,57 @@ namespace PurplePen
         }
 
         // The routes that write the controls and the courses as data into files.
-        private static IEnumerable<RouteTemplate> CreateDataFileRoutes()
+        private static IEnumerable<PrintRoute> CreateDataFileRoutes()
         {
-            yield return new RouteTemplate(PrintContent.CourseData, PrintDestinationKind.File, PrintFormat.MapFile, PrintHandoff.Data,
+            yield return new PrintRoute(PrintContent.CourseData, DeviceConnection.File, PrintFormat.MapFile, PrintHandoff.Data,
                 controller => new RouteSettings { FileNamePrefix = "", MapFileFormat = FindDefaultMapFileFormat(controller?.MapDisplay) },
                 context => new CourseMapFileExecutor(context));
-            yield return new RouteTemplate(PrintContent.CourseData, PrintDestinationKind.File, PrintFormat.IofXml, PrintHandoff.Data,
+            yield return new PrintRoute(PrintContent.CourseData, DeviceConnection.File, PrintFormat.IofXml, PrintHandoff.Data,
                 controller => new RouteSettings { FileName = GetEventFileName(controller), XmlVersion = 3 },
                 context => new IofXmlExecutor(context)) {
                 CourseChoices = CourseChoices.None,
             };
-            yield return new RouteTemplate(PrintContent.CourseData, PrintDestinationKind.File, PrintFormat.Gpx, PrintHandoff.Data,
+            yield return new PrintRoute(PrintContent.CourseData, DeviceConnection.File, PrintFormat.Gpx, PrintHandoff.Data,
                 controller => new RouteSettings { FileName = GetEventFileName(controller), WaypointPrefix = "" },
                 context => new GpxExecutor(context)) {
                 CourseChoices = CourseChoices.Selection | CourseChoices.AllControlsAtFirst,
             };
-            yield return new RouteTemplate(PrintContent.CourseData, PrintDestinationKind.File, PrintFormat.Kml, PrintHandoff.Data,
-                controller => new RouteSettings { FileDivision = CoursePdfSettings.PdfFileCreation.FilePerCourse, FileNamePrefix = "" },
+            yield return new PrintRoute(PrintContent.CourseData, DeviceConnection.File, PrintFormat.Kml, PrintHandoff.Data,
+                controller => new RouteSettings { FileNamePrefix = "" },
                 context => new KmlExecutor(context));
-            yield return new RouteTemplate(PrintContent.CourseData, PrintDestinationKind.File, PrintFormat.RouteGadget, PrintHandoff.Data,
+            yield return new PrintRoute(PrintContent.CourseData, DeviceConnection.File, PrintFormat.RouteGadget, PrintHandoff.Data,
                 controller => new RouteSettings { FileName = GetEventFileName(controller), XmlVersion = 3 },
                 context => new RouteGadgetExecutor(context)) {
                 CourseChoices = CourseChoices.None,
             };
+        }
+
+        // What the route does to the content.
+        // settings: the settings of the route.
+        // presentation: the presentation, or null on a route that does not draw one.
+        public RouteEffects FindEffects(RouteSettings settings, MapPresentation presentation)
+        {
+            RouteEffects effects = new RouteEffects { Handoff = Handoff, Colors = FindColors(presentation) };
+            if (Handoff == PrintHandoff.ReducedRaster && DeviceProfiles.Find(settings.TargetDevice) is DeviceProfile targetDevice)
+                effects.SamplesPerInch = new SizeF(targetDevice.SamplesPerInchAcross, targetDevice.SamplesPerInchDown);
+            else if (settings.ImageResolution is float resolution)
+                effects.SamplesPerInch = new SizeF(resolution, resolution);
+            return effects;
+        }
+
+        // The colors of the pages. The printer gets those of a print in RGB also of the content without a presentation.
+        // presentation: the presentation, or null.
+        private PageColors FindColors(MapPresentation presentation)
+        {
+            if (presentation == null)
+                return (Connection == DeviceConnection.Direct) ? PageColors.PrintInRgb : PageColors.Rgb;
+            if (presentation.Medium == PresentationMedium.Display)
+                return PageColors.Rgb;
+            if (presentation.Colorants == PresentationColorants.Rgb || Handoff == PrintHandoff.Raster)
+                return PageColors.PrintInRgb;
+            if (Format == PrintFormat.Svg)
+                return PageColors.CmykAndRgb;
+            return (presentation.Colorants == PresentationColorants.SpotColors) ? PageColors.SpotColors : PageColors.Cmyk;
         }
 
         private static string GetEventFileName(Controller controller)
@@ -229,60 +300,6 @@ namespace PurplePen
             return new PrintingPaperSizeWithMargins(
                 PrintingStandards.StandardPaperSizes[isMetric ? PrintingStandards.DefaultMetricPaperSizeindex : PrintingStandards.DefaultEnglishPaperSizeIndex],
                 new PrintingMarginSize(isMetric ? PrintingStandards.DefaultDescriptionsMetricMarginInHundreths : PrintingStandards.DefaultDescriptionsEnglishMarginInHundreths));
-        }
-    }
-
-    // The route of a content to a destination in a format: a route template on a destination of its kind.
-    public sealed record PrintRoute
-    {
-        internal PrintRoute(RouteTemplate template, PrintDestination destination)
-        {
-            Template = template;
-            Destination = destination;
-        }
-
-        public RouteTemplate Template { get; }
-        public PrintDestination Destination { get; }
-
-        public PrintFormat Format {
-            get { return Template.Format; }
-        }
-
-        // Is this the route of a request?
-        // content: the content of the request.
-        // destination: the identifier of its destination.
-        // format: its format.
-        public bool IsOf(PrintContent content, string destination, PrintFormat format)
-        {
-            return Template.Content == content && Destination.Id == destination && Format == format;
-        }
-
-        // What the route does to the content.
-        // settings: the settings of the route.
-        // presentation: the presentation, or null on a route that does not draw one.
-        public RouteEffects FindEffects(RouteSettings settings, MapPresentation presentation)
-        {
-            RouteEffects effects = new RouteEffects { Handoff = Template.Handoff, Colors = FindColors(presentation) };
-            if (Template.Handoff == PrintHandoff.ReducedRaster && DeviceProfiles.Find(settings.TargetDevice) is DeviceProfile targetDevice)
-                effects.SamplesPerInch = new SizeF(targetDevice.SamplesPerInchAcross, targetDevice.SamplesPerInchDown);
-            else if (settings.ImageResolution is float resolution)
-                effects.SamplesPerInch = new SizeF(resolution, resolution);
-            return effects;
-        }
-
-        // The colors of the pages. The printer gets those of a print in RGB also of the content without a presentation.
-        // presentation: the presentation, or null.
-        private PageColors FindColors(MapPresentation presentation)
-        {
-            if (presentation == null)
-                return (Destination.Kind == PrintDestinationKind.Printer) ? PageColors.PrintInRgb : PageColors.Rgb;
-            if (presentation.Medium == PresentationMedium.Display)
-                return PageColors.Rgb;
-            if (presentation.Colorants == PresentationColorants.Rgb || Template.Handoff == PrintHandoff.Raster)
-                return PageColors.PrintInRgb;
-            if (Format == PrintFormat.Svg)
-                return PageColors.CmykAndRgb;
-            return (presentation.Colorants == PresentationColorants.SpotColors) ? PageColors.SpotColors : PageColors.Cmyk;
         }
     }
 }

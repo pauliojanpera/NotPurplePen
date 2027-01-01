@@ -56,7 +56,7 @@ namespace PurplePen.ViewModels
         public RecipeQuestionViewModel WidePageQuestion { get; }
 
         /// <summary>The name of the choice that turns a page or an image.</summary>
-        public TextReference TurnName => ReferToText(Template.MakesImages ? "turnWideImageCheckBox" : "turnWidePageCheckBox");
+        public TextReference TurnName => ReferToText(Route.MakesImages ? "turnWideImageCheckBox" : "turnWidePageCheckBox");
 
         /// <summary>Whether a page or an image that is wider than it is tall is turned to portrait.</summary>
         public bool TurnsWidePage
@@ -68,8 +68,8 @@ namespace PurplePen.ViewModels
         private TextReference? DescribeTurn()
         {
             if (TurnsWidePage)
-                return ReferToText(Template.MakesImages ? "turnedImage" : "turnedPage");
-            return Template.MakesImages ? ReferToText("imageOfPrintArea") : null;
+                return ReferToText(Route.MakesImages ? "turnedImage" : "turnedPage");
+            return Route.MakesImages ? ReferToText("imageOfPrintArea") : null;
         }
 
         // ===== The paper of the control descriptions and of the punch cards =====

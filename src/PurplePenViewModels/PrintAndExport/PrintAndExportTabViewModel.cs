@@ -1,6 +1,6 @@
 // PrintAndExportTabViewModel.cs
 //
-// The base class of the parts of the steps Page, Destination, Format, and Job and Files of the recipe panel (RecipePanelViewModel).
+// The base class of the parts of the steps Destination, Format and Page of the recipe panel (RecipePanelViewModel).
 
 using System;
 using System.Collections.Generic;
@@ -39,8 +39,8 @@ namespace PurplePen.ViewModels
         /// <summary>The settings of the route.</summary>
         protected RouteSettings Settings => Choices.Settings;
 
-        /// <summary>The template of the route, which tells its choices.</summary>
-        protected RouteTemplate Template => Choices.Route.Template;
+        /// <summary>The route, which tells its choices.</summary>
+        protected PrintRoute Route => Choices.Route;
 
         /// <summary>
         /// Gives a part whose questions refine the answer to a main question of this one, at one of its two places: below the selected option of the

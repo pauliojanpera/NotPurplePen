@@ -55,12 +55,12 @@ namespace AvPurplePen.Tests
             });
         }
 
-        /// <summary>The legend of a proof without a device tells why it has none, also beside a narrow page.</summary>
+        /// <summary>The legend of a proof without a printer tells why it has no dots, also beside a narrow page.</summary>
         [Test]
-        public Task LegendTellsWhyTheProofHasNoDevice()
+        public Task LegendTellsWhyTheProofHasNoPrinter()
         {
             return RunAsync("fi", (page, window) => {
-                page.Proof = ProofDescription.Of(new Recipe { Look = MapPresentation.Display }, DeviceProfile.Default);
+                page.Proof = ProofDescription.Of(new Recipe { Look = MapPresentation.Display, PresentationDevice = PresentationDevice.Display }, DeviceProfile.Default);
                 Resize(window, 450, window.Height);
                 Assert.That(ReadLegend(window), Is.EqualTo(new[] { "Näyttö", "Lopputuote katsotaan näytöltä, joten vedos on kuva itse." }));
             });

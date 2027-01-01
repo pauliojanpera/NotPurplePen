@@ -37,7 +37,7 @@ namespace PurplePen.ViewModels
         protected Recipe Recipe => Panel.Recipe;
 
         /// <inheritdoc/>
-        public override TextReference? Note => IsConcerned ? null : RecipeNames.Of("stepIsNotConcerned");
+        public override TextReference? Note => IsConcerned ? null : RecipeNames.Of((Recipe.PresentationDevice == PresentationDevice.None) ? "nothingIsDrawn" : "sheetsHaveNoMap");
 
         /// <summary>Whether nobody has answered the questions of the step in a new recipe yet.</summary>
         public bool IsUntouched => Questions.All(question => question.IsUntouched);

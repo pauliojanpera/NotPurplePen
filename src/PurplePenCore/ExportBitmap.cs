@@ -86,20 +86,20 @@ namespace PurplePen
             }
         }
 
-        // Create the page of a preview that has the bitmap of a rectangle of the map, as CreateBitmap draws it. The bitmap of a presentation that a
-        // target device prints is on its paper.
+        // Create the page of a preview that has the bitmap of a rectangle of the map, as CreateBitmap draws it. A bitmap that a printer prints is on its
+        // paper.
         // pageNumber, courseDesignator: as every page of a preview has them.
-        // targetDevice: the target device.
-        internal PreviewPage CreatePreviewPage(int pageNumber, CourseDesignator courseDesignator, RectangleF rect, float dpi, DeviceProfile targetDevice, float scaleRatio, bool isTurned)
+        // printer: the printer, or null when no printer prints the bitmap.
+        internal PreviewPage CreatePreviewPage(int pageNumber, CourseDesignator courseDesignator, RectangleF rect, float dpi, DeviceProfile printer, float scaleRatio, bool isTurned)
         {
             Matrix transform = CreateMapToBitmap(rect, dpi, scaleRatio, isTurned, out _, out Size size);
-            MapDisplay proof = CreateProof(new ScreenedView(targetDevice, rect, scaleRatio) { IsTurned = isTurned, ImageResolution = dpi });
-            return (proof.Drawing.ScreenedView != null) ? new MapPreviewPage(pageNumber, courseDesignator, proof, size, new SizeF(dpi, dpi), transform)
-                                                         : new ImagePreviewPage(pageNumber, courseDesignator, proof, size, dpi, transform);
+            MapDisplay proof = CreateProof((printer != null) ? new ScreenedView(printer, rect, scaleRatio) { IsTurned = isTurned, ImageResolution = dpi } : null);
+            return (printer != null) ? new MapPreviewPage(pageNumber, courseDesignator, proof, size, new SizeF(dpi, dpi), transform)
+                                     : new ImagePreviewPage(pageNumber, courseDesignator, proof, size, dpi, transform);
         }
 
         // Create the map display of the proof of a page.
-        // page: the page (PresentationDrawing.OfProof).
+        // page: the page, or null when no printer prints it (PresentationDrawing.OfProof).
         private MapDisplay CreateProof(ScreenedView page)
         {
             MapDisplay proof = mapDisplay.Clone();

@@ -1,7 +1,7 @@
 <!--
     PrintFormatTabView.axaml
 
-    The step Format of the recipe panel. Its questions are in which of its formats the content goes to the destination, and the settings of the
+    The step Format of the recipe panel. Its questions are in which of its formats the content goes out, and the settings of the
     selected format, which are below it. When there are formats of pages and of images, each group has a heading.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"

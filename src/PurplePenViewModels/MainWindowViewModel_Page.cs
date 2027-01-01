@@ -69,7 +69,7 @@ namespace PurplePen.ViewModels
         }
 
         // Has the selected recipe pages? The default view and a recipe that makes files with course data have none.
-        private bool HasPage => RecipeSelection.Recipe is Recipe recipe && RecipeSelection.Steps.FindRoute(recipe).Template.HasPreview;
+        private bool HasPage => RecipeSelection.Recipe is Recipe recipe && RecipeSelection.Steps.FindRoute(recipe).HasPreview;
 
         partial void OnIsPageShownChanged(bool value)
         {

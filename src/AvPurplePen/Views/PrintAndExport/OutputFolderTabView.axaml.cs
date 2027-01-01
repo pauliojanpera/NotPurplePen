@@ -3,11 +3,8 @@
 // The view of the choice of the folder of the files in the step Destination of the recipe panel. The folder picker of the operating system
 // needs the window, so the view opens it.
 
-using System;
 using System.Collections.Generic;
-using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -20,38 +17,12 @@ namespace AvPurplePen.Views
     /// </summary>
     public partial class OutputFolderTabView : UserControl
     {
-        private ScrollViewer? scrollViewerOfPath;
-
         /// <summary>
         /// Initializes the view and its components.
         /// </summary>
         public OutputFolderTabView()
         {
             InitializeComponent();
-            folderPathTextBox.TemplateApplied += FolderPathTextBox_TemplateApplied;
-        }
-
-        /// <inheritdoc/>
-        protected override void OnDataContextChanged(EventArgs e)
-        {
-            base.OnDataContextChanged(e);
-            TellWhetherPathIsCut();
-        }
-
-        // Follows the width of the path and that of the field, which its template has in a scroll viewer.
-        private void FolderPathTextBox_TemplateApplied(object? sender, TemplateAppliedEventArgs e)
-        {
-            scrollViewerOfPath = e.NameScope.Get<ScrollViewer>("PART_ScrollViewer");
-            scrollViewerOfPath.PropertyChanged += (_, change) => {
-                if (change.Property == ScrollViewer.ExtentProperty || change.Property == ScrollViewer.ViewportProperty)
-                    TellWhetherPathIsCut();
-            };
-        }
-
-        private void TellWhetherPathIsCut()
-        {
-            if (DataContext is OutputFolderTabViewModel tab && scrollViewerOfPath != null)
-                tab.IsPathCut = scrollViewerOfPath.Extent.Width > scrollViewerOfPath.Viewport.Width;
         }
 
         /// <summary>

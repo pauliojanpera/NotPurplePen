@@ -3876,11 +3876,41 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_courseCount" xml:space="preserve">
     <value>{0} rataa</value>
   </data>
-  <data name="PrintAndExport_destination_Printer" xml:space="preserve">
+  <data name="PrintAndExport_device_Printer" xml:space="preserve">
     <value>Tulostin</value>
   </data>
-  <data name="PrintAndExport_destination_File" xml:space="preserve">
+  <data name="PrintAndExport_device_PrintingPress" xml:space="preserve">
+    <value>Painokone</value>
+  </data>
+  <data name="PrintAndExport_device_PrintingPress_Aside" xml:space="preserve">
+    <value>painotalo</value>
+  </data>
+  <data name="PrintAndExport_device_Display" xml:space="preserve">
+    <value>Näyttö</value>
+  </data>
+  <data name="PrintAndExport_device_Display_Aside" xml:space="preserve">
+    <value>verkkosivu, puhelin tai kello</value>
+  </data>
+  <data name="PrintAndExport_device_None" xml:space="preserve">
+    <value>Ei esityslaitetta</value>
+  </data>
+  <data name="PrintAndExport_device_None_Aside" xml:space="preserve">
+    <value>toinen ohjelma, kuten OCAD</value>
+  </data>
+  <data name="PrintAndExport_connection_Direct" xml:space="preserve">
+    <value>Suora</value>
+  </data>
+  <data name="PrintAndExport_connection_File" xml:space="preserve">
     <value>Tiedosto</value>
+  </data>
+  <data name="PrintAndExport_modelLabel" xml:space="preserve">
+    <value>Malli:</value>
+  </data>
+  <data name="PrintAndExport_notPurplePenRasterizesForModel" xml:space="preserve">
+    <value>NotPurplePen rasteroi tälle mallille.</value>
+  </data>
+  <data name="PrintAndExport_modelChangesOnlyProof" xml:space="preserve">
+    <value>Malli vaikuttaa vain vedokseen.</value>
   </data>
   <data name="PrintAndExport_asPages" xml:space="preserve">
     <value>Sivuina</value>
@@ -3948,33 +3978,6 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_format_RouteGadget_Description" xml:space="preserve">
     <value>Kartan kuva (.gif) ja radat IOF XML:nä (.xml) samalla nimellä.</value>
   </data>
-  <data name="PrintAndExport_notPurplePenRasterizesForDevice" xml:space="preserve">
-    <value>NotPurplePen rasteroi tälle laitteelle.</value>
-  </data>
-  <data name="PrintAndExport_deviceChangesOnlyProof" xml:space="preserve">
-    <value>Laite vaikuttaa vain vedokseen.</value>
-  </data>
-  <data name="PrintAndExport_deviceOfFileIsNotKnown" xml:space="preserve">
-    <value>Tiedosto ei kerro, millä se tulostetaan.</value>
-  </data>
-  <data name="PrintAndExport_deviceOfPrinterIsNotKnown" xml:space="preserve">
-    <value>NotPurplePen ei tunne tulostimen mallia.</value>
-  </data>
-  <data name="PrintAndExport_noDevice" xml:space="preserve">
-    <value>Laitetta ei tarvita</value>
-  </data>
-  <data name="PrintAndExport_courseDataIsNotPrinted" xml:space="preserve">
-    <value>Ratatietoja ei tulosteta.</value>
-  </data>
-  <data name="PrintAndExport_sheetsHaveNoMap" xml:space="preserve">
-    <value>Arkeilla ei ole karttaa.</value>
-  </data>
-  <data name="PrintAndExport_outputIsSeenOnDisplay" xml:space="preserve">
-    <value>Lopputuote katsotaan näytöltä.</value>
-  </data>
-  <data name="PrintAndExport_platePrintingHasNoDevice" xml:space="preserve">
-    <value>Levypaino ei ole mikään näistä laitteista.</value>
-  </data>
   <data name="PrintAndExport_editDevices" xml:space="preserve">
     <value>Laitteet...</value>
   </data>
@@ -4005,8 +4008,17 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="PrintAndExport_copyCount" xml:space="preserve">
     <value>{0} kappaletta</value>
   </data>
+  <data name="PrintAndExport_copiesLabel" xml:space="preserve">
+    <value>Kappaleet:</value>
+  </data>
   <data name="PrintAndExport_fileNameLabel" xml:space="preserve">
-    <value>Tiedoston nimi:</value>
+    <value>Nimi:</value>
+  </data>
+  <data name="PrintAndExport_filesLabel" xml:space="preserve">
+    <value>Tiedostot:</value>
+  </data>
+  <data name="PrintAndExport_prefixLabel" xml:space="preserve">
+    <value>Etuliite:</value>
   </data>
   <data name="PrintAndExport_eventFileFolder" xml:space="preserve">
     <value>Tapahtuman kansio</value>
@@ -4275,9 +4287,6 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="RecipeStep_Format" xml:space="preserve">
     <value>Muoto</value>
   </data>
-  <data name="RecipeStep_JobAndFiles" xml:space="preserve">
-    <value>Työ ja tiedostot</value>
-  </data>
   <data name="RecipeMainQuestion_Content" xml:space="preserve">
     <value>Vietävä sisältö</value>
   </data>
@@ -4305,29 +4314,17 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="RecipeMainQuestion_WidePage" xml:space="preserve">
     <value>Kuvan suunta</value>
   </data>
-  <data name="RecipeMainQuestion_Destination" xml:space="preserve">
-    <value>Kohde</value>
+  <data name="RecipeMainQuestion_PresentationDevice" xml:space="preserve">
+    <value>Esityslaite</value>
   </data>
-  <data name="RecipeMainQuestion_TargetDevice" xml:space="preserve">
-    <value>Laite</value>
+  <data name="RecipeMainQuestion_Connection" xml:space="preserve">
+    <value>Yhteystapa</value>
   </data>
   <data name="RecipeMainQuestion_Format" xml:space="preserve">
     <value>Tiedostomuoto</value>
   </data>
   <data name="RecipeMainQuestion_JobFormat" xml:space="preserve">
     <value>Työn muoto</value>
-  </data>
-  <data name="RecipeMainQuestion_Copies" xml:space="preserve">
-    <value>Kappaleet</value>
-  </data>
-  <data name="RecipeMainQuestion_FileDivision" xml:space="preserve">
-    <value>Tiedostojen määrä</value>
-  </data>
-  <data name="RecipeMainQuestion_FileNames" xml:space="preserve">
-    <value>Tiedostojen nimet</value>
-  </data>
-  <data name="RecipeMainQuestion_FileName" xml:space="preserve">
-    <value>Tiedoston nimi</value>
   </data>
   <data name="RecipeQuestion_Content" xml:space="preserve">
     <value>sisältö</value>
@@ -4377,11 +4374,14 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="RecipeQuestion_WidePage" xml:space="preserve">
     <value>kääntö</value>
   </data>
-  <data name="RecipeQuestion_Destination" xml:space="preserve">
-    <value>kohde</value>
+  <data name="RecipeQuestion_PresentationDevice" xml:space="preserve">
+    <value>esityslaite</value>
+  </data>
+  <data name="RecipeQuestion_Connection" xml:space="preserve">
+    <value>yhteystapa</value>
   </data>
   <data name="RecipeQuestion_TargetDevice" xml:space="preserve">
-    <value>laite</value>
+    <value>malli</value>
   </data>
   <data name="RecipeQuestion_Format" xml:space="preserve">
     <value>muoto</value>
@@ -4501,7 +4501,7 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
     <value>NotPurplePen</value>
   </data>
   <data name="Recipe_NotPurplePen_Description" xml:space="preserve">
-    <value>Rasteripisteet tehdään kohteen laitteelle, ja ne näkyvät myös kartassa.</value>
+    <value>Rasteripisteet tehdään tulostimen mallille, ja ne näkyvät myös kartassa.</value>
   </data>
   <data name="Recipe_deviceRasterizes" xml:space="preserve">
     <value>Laite rasteroi, joten menetelmiä ei tarvita.</value>
@@ -4527,8 +4527,29 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="Recipe_onTheMapLabel" xml:space="preserve">
     <value>Kartalla</value>
   </data>
-  <data name="Recipe_fileNamesLabel" xml:space="preserve">
-    <value>Nimet</value>
+  <data name="Recipe_FilePerCourse" xml:space="preserve">
+    <value>Oma joka radalle</value>
+  </data>
+  <data name="Recipe_SingleFile" xml:space="preserve">
+    <value>Kaikki radat samaan</value>
+  </data>
+  <data name="Recipe_FilePerCoursePart" xml:space="preserve">
+    <value>Oma joka osalle ja hajonnalle</value>
+  </data>
+  <data name="Recipe_when" xml:space="preserve">
+    <value>{0}, kun {1}</value>
+  </data>
+  <data name="Recipe_FilePerCourseInSummary" xml:space="preserve">
+    <value>radat eri tiedostoissa</value>
+  </data>
+  <data name="Recipe_SingleFileInSummary" xml:space="preserve">
+    <value>radat samassa tiedostossa</value>
+  </data>
+  <data name="Recipe_FilePerCoursePartInSummary" xml:space="preserve">
+    <value>osat ja hajonnat eri tiedostoissa</value>
+  </data>
+  <data name="Recipe_directConnection" xml:space="preserve">
+    <value>Suora yhteys</value>
   </data>
   <data name="Recipe_baseMap" xml:space="preserve">
     <value>Pohjakartta</value>
@@ -4584,8 +4605,11 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="Recipe_doesNotApply" xml:space="preserve">
     <value>Ei koske</value>
   </data>
-  <data name="Recipe_stepIsNotConcerned" xml:space="preserve">
-    <value>Tämä ei koske valittua sisältöä tai kohdetta.</value>
+  <data name="Recipe_nothingIsDrawn" xml:space="preserve">
+    <value>Ilman esityslaitetta NotPurplePen ei tee piirrosta, joten tämä ei koske kaavaa.</value>
+  </data>
+  <data name="Recipe_sheetsHaveNoMap" xml:space="preserve">
+    <value>Arkeilla ei ole karttaa, joten tämä ei koske kaavaa.</value>
   </data>
   <data name="Recipe_questionFollows" xml:space="preserve">
     <value>Muut valinnat jättävät yhden vaihtoehdon, joten tätä ei kysytä.</value>
@@ -4620,8 +4644,14 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="RecipeCondition_Rasterizing" xml:space="preserve">
     <value>rasteroinnin tekee {0}</value>
   </data>
-  <data name="RecipeCondition_Destination" xml:space="preserve">
-    <value>kohde on {0}</value>
+  <data name="RecipeCondition_PresentationDevice" xml:space="preserve">
+    <value>esityslaite on {0}</value>
+  </data>
+  <data name="RecipeCondition_Connection" xml:space="preserve">
+    <value>yhteystapa on {0}</value>
+  </data>
+  <data name="RecipeCondition_Format" xml:space="preserve">
+    <value>muoto on {0}</value>
   </data>
   <data name="RecipeDecision_Medium" xml:space="preserve">
     <value>Esitysmuodoksi on päätetty {0}.</value>
@@ -4635,8 +4665,14 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="RecipeDecision_Rasterizing" xml:space="preserve">
     <value>Rasteroinnin tekijäksi on päätetty {0}.</value>
   </data>
-  <data name="RecipeDecision_Destination" xml:space="preserve">
-    <value>Kohteeksi on päätetty {0}.</value>
+  <data name="RecipeDecision_PresentationDevice" xml:space="preserve">
+    <value>Esityslaitteeksi on päätetty {0}.</value>
+  </data>
+  <data name="RecipeDecision_noPresentationDevice" xml:space="preserve">
+    <value>Esityslaite on päätetty jättää pois.</value>
+  </data>
+  <data name="RecipeDecision_Connection" xml:space="preserve">
+    <value>Yhteystavaksi on päätetty {0}.</value>
   </data>
   <data name="RecipeDecision_Format" xml:space="preserve">
     <value>Muodoksi on päätetty {0}.</value>
@@ -4683,14 +4719,23 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="RecipeValue_NotPurplePen" xml:space="preserve">
     <value>NotPurplePen</value>
   </data>
-  <data name="RecipeValue_printer" xml:space="preserve">
+  <data name="RecipeValue_Printer" xml:space="preserve">
     <value>tulostin</value>
   </data>
-  <data name="RecipeValue_file" xml:space="preserve">
+  <data name="RecipeValue_PrintingPress" xml:space="preserve">
+    <value>painokone</value>
+  </data>
+  <data name="RecipeValue_Direct" xml:space="preserve">
+    <value>suora</value>
+  </data>
+  <data name="RecipeValue_File" xml:space="preserve">
     <value>tiedosto</value>
   </data>
   <data name="RecipeValue_Raster" xml:space="preserve">
     <value>kuvapisteet ajurille</value>
+  </data>
+  <data name="RecipeValue_MapFile" xml:space="preserve">
+    <value>OCAD</value>
   </data>
   <data name="Recipe_print" xml:space="preserve">
     <value>Tulosta</value>
@@ -4830,10 +4875,16 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="Recipe_proofOfDisplayInSummary" xml:space="preserve">
     <value>ei rasteripisteitä</value>
   </data>
-  <data name="Recipe_proofOfPlatePrinting" xml:space="preserve">
+  <data name="Recipe_proofOfPress" xml:space="preserve">
+    <value>Painokone tekee sävyistä rasteripisteet. Vedos ei näytä niitä.</value>
+  </data>
+  <data name="Recipe_proofOfPressInSummary" xml:space="preserve">
+    <value>tasaiset sävyt</value>
+  </data>
+  <data name="Recipe_proofOfSpotColors" xml:space="preserve">
     <value>Viivat painetaan täytenä värinä. Pintojen rasteria vedos ei näytä.</value>
   </data>
-  <data name="Recipe_proofOfPlatePrintingInSummary" xml:space="preserve">
+  <data name="Recipe_proofOfSpotColorsInSummary" xml:space="preserve">
     <value>tasaiset sävyt</value>
   </data>
   <data name="Recipe_proofOfSheets" xml:space="preserve">

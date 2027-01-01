@@ -72,12 +72,10 @@ namespace PurplePen
             get { return settings.Compress ? ".svgz" : ".svg"; }
         }
 
-        // The files that writing would overwrite.
-        public List<string> OverwrittenFiles()
+        // The files that the export writes.
+        public List<string> OutputFiles()
         {
-            return (from file in GetFilesToCreate()
-                    where File.Exists(file.First)
-                    select file.First).ToList();
+            return GetCoursesOfFiles().ConvertAll(file => file.First);
         }
 
         // Write the files, showing the progress if the settings ask for it.
@@ -113,13 +111,17 @@ namespace PurplePen
         // or course parts that go in the file (L-7).
         private List<Pair<string, List<CoursePage>>> GetFilesToCreate()
         {
-            List<Pair<string, IEnumerable<CourseDesignator>>> files = CourseOutputPages.GetFilesToCreate(
+            CoursePageLayout pageLayout = new CoursePageLayout(eventDB, symbolDB, controller, appearance, settings.PageChoices);
+            return (from file in GetCoursesOfFiles()
+                    select new Pair<string, List<CoursePage>>(file.First, pageLayout.LayoutPages(file.Second))).ToList();
+        }
+
+        // Get each file to write, with the courses or course parts that go in it.
+        private List<Pair<string, IEnumerable<CourseDesignator>>> GetCoursesOfFiles()
+        {
+            return CourseOutputPages.GetFilesToCreate(
                 eventDB, settings.FileCreation, settings.CourseIds, settings.VariationChoicesPerCourse,
                 settings.PageChoices.HasMapExchangesOnOneMap, settings.filePrefix, settings.outputDirectory, Extension);
-
-            CoursePageLayout pageLayout = new CoursePageLayout(eventDB, symbolDB, controller, appearance, settings.PageChoices);
-            return (from file in files
-                    select new Pair<string, List<CoursePage>>(file.First, pageLayout.LayoutPages(file.Second))).ToList();
         }
 
         // Write a file of pages. Each map is drawn once, as parts of the document, for the area of all the pages that

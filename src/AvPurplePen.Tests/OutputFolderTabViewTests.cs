@@ -1,6 +1,6 @@
 // OutputFolderTabViewTests.cs
 //
-// Tests of the view of the folder of the files in the step Destination of the recipe panel.
+// Tests of the view of the files in the step Destination of the recipe panel: their folder, their number and their names.
 
 using Avalonia;
 using Avalonia.Automation.Peers;
@@ -17,7 +17,8 @@ using PurplePen.ViewModels;
 namespace AvPurplePen.Tests
 {
     /// <summary>
-    /// Writes the path of the folder with the keyboard, and reads what the view shows. Without an event, the current folder has the place of its folder.
+    /// Writes the path of the folder with the keyboard, and reads what the view shows. Without an event, the current folder has the place of its folder, and there
+    /// are no files.
     /// </summary>
     [TestFixture]
     public class OutputFolderTabViewTests : RecipePanelViewTestBase
@@ -58,48 +59,36 @@ namespace AvPurplePen.Tests
                     window.KeyTextInput(path);
                 }
 
-                void AssertPath(string path) => Assert.That((panel.DestinationTab.Folder.FolderPath, field.Text), Is.EqualTo((path, path)));
+                void AssertPath(string path) => Assert.That((panel.DestinationTab.Files.Folder.FolderPath, field.Text), Is.EqualTo((path, path)));
             });
         }
 
         /// <summary>
-        /// Below the field is where the files go, when the field does not show it: with a path from a base folder, and with an absolute path that the field cuts.
-        /// Below it is whether the export makes the folder.
+        /// Below the fields is the path of the first file, on as many lines as it needs, and below it whether the export makes the folder. Without a file, there
+        /// is no path.
         /// </summary>
         [Test]
-        public Task WholePathIsBelowAFieldThatDoesNotShowIt()
+        public Task FirstFileIsBelowTheFields()
         {
             return RunAsync("en", (panel, window) => {
                 Open(panel, window, RecipeStep.Destination);
-                OutputFolderTabViewModel folder = panel.DestinationTab.Folder;
-                AssertBelow(folderOfEvent, isNew: false);
-                folder.FolderPath = "Exported to the printers";
-                AssertBelow(Path.Combine(folderOfEvent, "Exported to the printers"), isNew: true);
+                TextBlock firstFile = Find<TextBlock>(window, "firstFileLabel"), newFolder = Find<TextBlock>(window, "newFolderLabel");
+                Assert.That((firstFile.IsEffectivelyVisible, newFolder.IsEffectivelyVisible), Is.EqualTo((false, false)));
 
-                folder.BaseFolderIndex = (int)BaseFolder.Other;
-                AssertBelow(Path.Combine(folderOfEvent, "Exported to the printers"), isNew: true);
-                string root = Path.GetPathRoot(folderOfEvent)!;
-                folder.FolderPath = root;
-                AssertBelow(null, isNew: false);
-                folder.FolderPath = root + "missing";
-                AssertBelow(null, isNew: true);
-                folder.FolderPath = "";
-                AssertBelow(null, isNew: false);
-                folder.BaseFolderIndex = (int)BaseFolder.EventFile;
-                AssertBelow(folderOfEvent, isNew: false);
-
-                void AssertBelow(string? path, bool isNew)
-                {
-                    window.UpdateLayout();
-                    TextBlock wholePath = Find<TextBlock>(window, "wholePathLabel");
-                    Assert.That((wholePath.IsEffectivelyVisible ? wholePath.Text : null, Find<TextBlock>(window, "newFolderLabel").IsEffectivelyVisible), Is.EqualTo((path, isNew)), folder.FolderPath);
-                }
+                string file = Path.Combine(folderOfEvent, "Exported to the printers of the club", "of the evening event", "Course 1.pdf");
+                panel.DestinationTab.Files.Folder.FolderPath = "Exported to the printers of the club";
+                panel.DestinationTab.Files.FirstFile = file;
+                window.UpdateLayout();
+                Assert.That((firstFile.IsEffectivelyVisible, firstFile.Text, newFolder.IsEffectivelyVisible), Is.EqualTo((true, file, true)));
+                Assert.That(firstFile.TextLayout.TextLines, Has.Count.GreaterThan(1));
+                double[] tops = new Control[] { Find<TextBox>(window, "fileNamePrefixTextBox"), firstFile, newFolder }.Select(control => control.TranslatePoint(default, window)!.Value.Y).ToArray();
+                Assert.That(tops, Is.Ordered);
             });
         }
 
-        /// <summary>The folder is that of the user after the user has selected the printer and come back to the files.</summary>
+        /// <summary>The folder is that of the user after the user has selected the direct connection and come back to the files.</summary>
         [Test]
-        public Task FolderStaysWhileThePrinterIsSelected()
+        public Task FolderStaysWhileTheDirectConnectionIsSelected()
         {
             return RunAsync("en", (panel, window) => {
                 Open(panel, window, RecipeStep.Destination);
@@ -110,31 +99,31 @@ namespace AvPurplePen.Tests
                 field.SelectAll();
                 window.KeyTextInput(path);
 
-                panel.DestinationTab.Printers.Single().IsSelected = true;
+                FindConnection(panel, DeviceConnection.Direct).IsSelected = true;
                 window.UpdateLayout();
                 Assert.That(window.GetVisualDescendants().OfType<OutputFolderTabView>(), Is.Empty);
-                panel.DestinationTab.File.IsSelected = true;
+                FindConnection(panel, DeviceConnection.File).IsSelected = true;
                 window.UpdateLayout();
                 Assert.That((Find<ComboBox>(window, "baseFolderComboBox").SelectedIndex, Find<TextBox>(window, "folderPathTextBox").Text), Is.EqualTo(((int)BaseFolder.Other, path)));
-                Assert.That((panel.DestinationTab.Folder.BaseFolderIndex, panel.DestinationTab.Folder.FolderPath), Is.EqualTo(((int)BaseFolder.Other, path)));
+                Assert.That((panel.DestinationTab.Files.Folder.BaseFolderIndex, panel.DestinationTab.Files.Folder.FolderPath), Is.EqualTo(((int)BaseFolder.Other, path)));
             });
         }
 
         /// <summary>
-        /// The base folder and the path are below the destination File, and have one flag. Tab goes from the base folder to the flag, and then to the path and to the button
-        /// of the folder picker. A screen reader reads what each of them is.
+        /// The folder, the number and the names of the files are below the connection File, each with one flag. Tab goes from the base folder to the flag, and then to
+        /// the path, to the button of the folder picker, and through the other rows. A screen reader reads what each of them is.
         /// </summary>
         /// <param name="language">The language of the user interface.</param>
-        /// <param name="names">What a screen reader reads of the base folder, the flag, the path and the button.</param>
-        [TestCase("en", "Base folder:", "folder: asked every time", "Path:", "Select folder...")]
-        [TestCase("fi", "Viitekansio:", "kansio: kysytään joka kerta", "Polku:", "Valitse kansio...")]
-        public Task FolderIsBelowTheDestinationFile(string language, params string[] names)
+        /// <param name="names">What a screen reader reads of each control.</param>
+        [TestCase("en", "Base folder:", "folder: asked every time", "Path:", "Select folder...", "Files:", "number of files: asked every time", "Prefix:", "names: asked every time")]
+        [TestCase("fi", "Viitekansio:", "kansio: kysytään joka kerta", "Polku:", "Valitse kansio...", "Tiedostot:", "tiedostojen määrä: kysytään joka kerta", "Etuliite:", "nimet: kysytään joka kerta")]
+        public Task FilesAreBelowTheirConnection(string language, params string[] names)
         {
             return RunAsync(language, (panel, window) => {
                 Open(panel, window, RecipeStep.Destination);
-                OutputFolderTabView view = window.GetVisualDescendants().OfType<OutputFolderTabView>().Single();
-                AssertBelowOption(window, view, panel.DestinationTab.File);
-                Assert.That(view.GetVisualDescendants().OfType<ToggleButton>().Count(button => button.Name == "PART_Flag"), Is.EqualTo(1));
+                ExportFilesTabView view = window.GetVisualDescendants().OfType<ExportFilesTabView>().Single();
+                AssertBelowOption(window, view, FindConnection(panel, DeviceConnection.File));
+                Assert.That(view.GetVisualDescendants().OfType<ToggleButton>().Count(button => button.Name == "PART_Flag"), Is.EqualTo(3));
 
                 PressUntil(window, PhysicalKey.Tab, Find<ComboBox>(window, "baseFolderComboBox"));
                 List<string?> read = new List<string?>();
@@ -142,7 +131,46 @@ namespace AvPurplePen.Tests
                     read.Add(ControlAutomationPeer.CreatePeerForElement(FindFocus(window)!).GetName());
                     Press(window, PhysicalKey.Tab);
                 }
-                Assert.That(read, Is.EqualTo(names));
+                Assert.That(string.Join(" | ", read), Is.EqualTo(string.Join(" | ", names)));
+            });
+        }
+
+        /// <summary>
+        /// The list of the numbers of the files has those that the format does not allow. They are gray, and each tells with which formats it is available. The user
+        /// selects another number when the format allows it, and course data has the numbers of its formats.
+        /// </summary>
+        /// <param name="language">The language of the user interface.</param>
+        /// <param name="format">The format.</param>
+        /// <param name="numbers">The numbers in the list, with parentheses around those that the user cannot select.</param>
+        [TestCase("en", PrintFormat.Png, "One for each course", "(All courses in one, when the format is PDF or SVG)", "(One for each part and variation, when the format is PDF or SVG)")]
+        [TestCase("fi", PrintFormat.Png, "Oma joka radalle", "(Kaikki radat samaan, kun muoto on PDF tai SVG)", "(Oma joka osalle ja hajonnalle, kun muoto on PDF tai SVG)")]
+        [TestCase("en", PrintFormat.Svg, "One for each course", "All courses in one", "One for each part and variation")]
+        [TestCase("en", PrintFormat.Kml, "One for each course", "All courses in one")]
+        public Task ListTellsWhenANumberOfTheFilesIsAvailable(string language, PrintFormat format, params string[] numbers)
+        {
+            return RunAsync(language, (panel, window) => {
+                if (format == PrintFormat.Kml)
+                    panel.ContentStep.Contents.Single(option => option.Name.Key == "PrintAndExport_content_CourseData").IsSelected = true;
+                panel.FormatTab.Groups.SelectMany(group => group.Options).Single(option => option.Name.Key == "PrintAndExport_format_" + format).IsSelected = true;
+                Open(panel, window, RecipeStep.Destination);
+                ComboBox list = Find<ComboBox>(window, "fileDivisionComboBox");
+                list.IsDropDownOpen = true;
+                window.UpdateLayout();
+                ComboBoxItem[] items = Enumerable.Range(0, list.ItemCount).Select(index => (ComboBoxItem)list.ContainerFromIndex(index)!).ToArray();
+                Assert.That(items.Select(Describe), Is.EqualTo(numbers));
+                Assert.That((list.SelectedIndex, list.SelectedItem), Is.EqualTo((0, (object)panel.DestinationTab.Files.FileDivision!)));
+
+                list.SelectedIndex = 1;
+                bool isAvailable = items[1].IsEnabled;
+                list.IsDropDownOpen = false;
+                window.UpdateLayout();
+                Assert.That(panel.Recipe.GetValue(RecipeQuestion.FileDivision), Is.EqualTo(isAvailable ? CoursePdfSettings.PdfFileCreation.SingleFile : CoursePdfSettings.PdfFileCreation.FilePerCourse));
+
+                static string Describe(ComboBoxItem item)
+                {
+                    string? text = item.GetVisualDescendants().OfType<TextBlock>().Single().Text;
+                    return item.IsEnabled ? text! : "(" + text + ")";
+                }
             });
         }
     }

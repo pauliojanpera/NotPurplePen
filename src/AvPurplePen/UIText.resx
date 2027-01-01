@@ -4139,11 +4139,41 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="PrintAndExport_courseCount" xml:space="preserve">
     <value>{0} courses</value>
   </data>
-  <data name="PrintAndExport_destination_Printer" xml:space="preserve">
+  <data name="PrintAndExport_device_Printer" xml:space="preserve">
     <value>Printer</value>
   </data>
-  <data name="PrintAndExport_destination_File" xml:space="preserve">
+  <data name="PrintAndExport_device_PrintingPress" xml:space="preserve">
+    <value>Printing press</value>
+  </data>
+  <data name="PrintAndExport_device_PrintingPress_Aside" xml:space="preserve">
+    <value>print shop</value>
+  </data>
+  <data name="PrintAndExport_device_Display" xml:space="preserve">
+    <value>Display</value>
+  </data>
+  <data name="PrintAndExport_device_Display_Aside" xml:space="preserve">
+    <value>web page, phone or watch</value>
+  </data>
+  <data name="PrintAndExport_device_None" xml:space="preserve">
+    <value>No presentation device</value>
+  </data>
+  <data name="PrintAndExport_device_None_Aside" xml:space="preserve">
+    <value>another program, such as OCAD</value>
+  </data>
+  <data name="PrintAndExport_connection_Direct" xml:space="preserve">
+    <value>Direct</value>
+  </data>
+  <data name="PrintAndExport_connection_File" xml:space="preserve">
     <value>File</value>
+  </data>
+  <data name="PrintAndExport_modelLabel" xml:space="preserve">
+    <value>Model:</value>
+  </data>
+  <data name="PrintAndExport_notPurplePenRasterizesForModel" xml:space="preserve">
+    <value>NotPurplePen rasterizes for this model.</value>
+  </data>
+  <data name="PrintAndExport_modelChangesOnlyProof" xml:space="preserve">
+    <value>The model changes only the proof.</value>
   </data>
   <data name="PrintAndExport_asPages" xml:space="preserve">
     <value>As pages</value>
@@ -4211,33 +4241,6 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="PrintAndExport_format_RouteGadget_Description" xml:space="preserve">
     <value>An image of the map (.gif) and the courses as IOF XML (.xml), with the same name.</value>
   </data>
-  <data name="PrintAndExport_notPurplePenRasterizesForDevice" xml:space="preserve">
-    <value>NotPurplePen rasterizes for this device.</value>
-  </data>
-  <data name="PrintAndExport_deviceChangesOnlyProof" xml:space="preserve">
-    <value>The device changes only the proof.</value>
-  </data>
-  <data name="PrintAndExport_deviceOfFileIsNotKnown" xml:space="preserve">
-    <value>The file does not tell what prints it.</value>
-  </data>
-  <data name="PrintAndExport_deviceOfPrinterIsNotKnown" xml:space="preserve">
-    <value>NotPurplePen does not know the model of the printer.</value>
-  </data>
-  <data name="PrintAndExport_noDevice" xml:space="preserve">
-    <value>No device is necessary</value>
-  </data>
-  <data name="PrintAndExport_courseDataIsNotPrinted" xml:space="preserve">
-    <value>Course data is not printed.</value>
-  </data>
-  <data name="PrintAndExport_sheetsHaveNoMap" xml:space="preserve">
-    <value>The sheets have no map.</value>
-  </data>
-  <data name="PrintAndExport_outputIsSeenOnDisplay" xml:space="preserve">
-    <value>The end product is seen on a display.</value>
-  </data>
-  <data name="PrintAndExport_platePrintingHasNoDevice" xml:space="preserve">
-    <value>Plate printing uses none of these devices.</value>
-  </data>
   <data name="PrintAndExport_editDevices" xml:space="preserve">
     <value>Devices...</value>
   </data>
@@ -4268,8 +4271,17 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="PrintAndExport_copyCount" xml:space="preserve">
     <value>{0} copies</value>
   </data>
+  <data name="PrintAndExport_copiesLabel" xml:space="preserve">
+    <value>Copies:</value>
+  </data>
   <data name="PrintAndExport_fileNameLabel" xml:space="preserve">
-    <value>File name:</value>
+    <value>Name:</value>
+  </data>
+  <data name="PrintAndExport_filesLabel" xml:space="preserve">
+    <value>Files:</value>
+  </data>
+  <data name="PrintAndExport_prefixLabel" xml:space="preserve">
+    <value>Prefix:</value>
   </data>
   <data name="PrintAndExport_eventFileFolder" xml:space="preserve">
     <value>Folder of the event</value>
@@ -4490,9 +4502,6 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="RecipeStep_Format" xml:space="preserve">
     <value>Format</value>
   </data>
-  <data name="RecipeStep_JobAndFiles" xml:space="preserve">
-    <value>Job and Files</value>
-  </data>
   <data name="RecipeMainQuestion_Content" xml:space="preserve">
     <value>Exported Content</value>
   </data>
@@ -4520,29 +4529,17 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="RecipeMainQuestion_WidePage" xml:space="preserve">
     <value>Image Orientation</value>
   </data>
-  <data name="RecipeMainQuestion_Destination" xml:space="preserve">
-    <value>Destination</value>
+  <data name="RecipeMainQuestion_PresentationDevice" xml:space="preserve">
+    <value>Presentation Device</value>
   </data>
-  <data name="RecipeMainQuestion_TargetDevice" xml:space="preserve">
-    <value>Device</value>
+  <data name="RecipeMainQuestion_Connection" xml:space="preserve">
+    <value>Connection</value>
   </data>
   <data name="RecipeMainQuestion_Format" xml:space="preserve">
     <value>File Format</value>
   </data>
   <data name="RecipeMainQuestion_JobFormat" xml:space="preserve">
     <value>Job Format</value>
-  </data>
-  <data name="RecipeMainQuestion_Copies" xml:space="preserve">
-    <value>Copies</value>
-  </data>
-  <data name="RecipeMainQuestion_FileDivision" xml:space="preserve">
-    <value>Number of Files</value>
-  </data>
-  <data name="RecipeMainQuestion_FileNames" xml:space="preserve">
-    <value>File Names</value>
-  </data>
-  <data name="RecipeMainQuestion_FileName" xml:space="preserve">
-    <value>File Name</value>
   </data>
   <data name="RecipeQuestion_Content" xml:space="preserve">
     <value>content</value>
@@ -4592,11 +4589,14 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="RecipeQuestion_WidePage" xml:space="preserve">
     <value>turning</value>
   </data>
-  <data name="RecipeQuestion_Destination" xml:space="preserve">
-    <value>destination</value>
+  <data name="RecipeQuestion_PresentationDevice" xml:space="preserve">
+    <value>presentation device</value>
+  </data>
+  <data name="RecipeQuestion_Connection" xml:space="preserve">
+    <value>connection</value>
   </data>
   <data name="RecipeQuestion_TargetDevice" xml:space="preserve">
-    <value>device</value>
+    <value>model</value>
   </data>
   <data name="RecipeQuestion_Format" xml:space="preserve">
     <value>format</value>
@@ -4716,7 +4716,7 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
     <value>NotPurplePen</value>
   </data>
   <data name="Recipe_NotPurplePen_Description" xml:space="preserve">
-    <value>The screen dots are made for the device of the destination, and the map shows them too.</value>
+    <value>The screen dots are made for the model of the printer, and the map shows them too.</value>
   </data>
   <data name="Recipe_deviceRasterizes" xml:space="preserve">
     <value>The device rasterizes, so no methods are necessary.</value>
@@ -4742,8 +4742,29 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="Recipe_onTheMapLabel" xml:space="preserve">
     <value>On the map</value>
   </data>
-  <data name="Recipe_fileNamesLabel" xml:space="preserve">
-    <value>Names</value>
+  <data name="Recipe_FilePerCourse" xml:space="preserve">
+    <value>One for each course</value>
+  </data>
+  <data name="Recipe_SingleFile" xml:space="preserve">
+    <value>All courses in one</value>
+  </data>
+  <data name="Recipe_FilePerCoursePart" xml:space="preserve">
+    <value>One for each part and variation</value>
+  </data>
+  <data name="Recipe_when" xml:space="preserve">
+    <value>{0}, when {1}</value>
+  </data>
+  <data name="Recipe_FilePerCourseInSummary" xml:space="preserve">
+    <value>courses in separate files</value>
+  </data>
+  <data name="Recipe_SingleFileInSummary" xml:space="preserve">
+    <value>courses in one file</value>
+  </data>
+  <data name="Recipe_FilePerCoursePartInSummary" xml:space="preserve">
+    <value>parts and variations in separate files</value>
+  </data>
+  <data name="Recipe_directConnection" xml:space="preserve">
+    <value>Direct connection</value>
   </data>
   <data name="Recipe_baseMap" xml:space="preserve">
     <value>Base map</value>
@@ -4799,8 +4820,11 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="Recipe_doesNotApply" xml:space="preserve">
     <value>Does not apply</value>
   </data>
-  <data name="Recipe_stepIsNotConcerned" xml:space="preserve">
-    <value>This does not apply to the selected content or destination.</value>
+  <data name="Recipe_nothingIsDrawn" xml:space="preserve">
+    <value>Without a presentation device, NotPurplePen draws nothing, so this does not apply.</value>
+  </data>
+  <data name="Recipe_sheetsHaveNoMap" xml:space="preserve">
+    <value>The sheets have no map, so this does not apply.</value>
   </data>
   <data name="Recipe_questionFollows" xml:space="preserve">
     <value>The other choices leave one alternative, so this is not asked.</value>
@@ -4835,8 +4859,14 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="RecipeCondition_Rasterizing" xml:space="preserve">
     <value>{0} rasterizes</value>
   </data>
-  <data name="RecipeCondition_Destination" xml:space="preserve">
-    <value>the destination is {0}</value>
+  <data name="RecipeCondition_PresentationDevice" xml:space="preserve">
+    <value>the presentation device is {0}</value>
+  </data>
+  <data name="RecipeCondition_Connection" xml:space="preserve">
+    <value>the connection is {0}</value>
+  </data>
+  <data name="RecipeCondition_Format" xml:space="preserve">
+    <value>the format is {0}</value>
   </data>
   <data name="RecipeDecision_Medium" xml:space="preserve">
     <value>The medium is decided: {0}.</value>
@@ -4850,8 +4880,14 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="RecipeDecision_Rasterizing" xml:space="preserve">
     <value>The rasterizer is decided: {0}.</value>
   </data>
-  <data name="RecipeDecision_Destination" xml:space="preserve">
-    <value>The destination is decided: {0}.</value>
+  <data name="RecipeDecision_PresentationDevice" xml:space="preserve">
+    <value>The presentation device is decided: {0}.</value>
+  </data>
+  <data name="RecipeDecision_noPresentationDevice" xml:space="preserve">
+    <value>It is decided to have no presentation device.</value>
+  </data>
+  <data name="RecipeDecision_Connection" xml:space="preserve">
+    <value>The connection is decided: {0}.</value>
   </data>
   <data name="RecipeDecision_Format" xml:space="preserve">
     <value>The format is decided: {0}.</value>
@@ -4898,14 +4934,23 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="RecipeValue_NotPurplePen" xml:space="preserve">
     <value>NotPurplePen</value>
   </data>
-  <data name="RecipeValue_printer" xml:space="preserve">
+  <data name="RecipeValue_Printer" xml:space="preserve">
     <value>a printer</value>
   </data>
-  <data name="RecipeValue_file" xml:space="preserve">
+  <data name="RecipeValue_PrintingPress" xml:space="preserve">
+    <value>a printing press</value>
+  </data>
+  <data name="RecipeValue_Direct" xml:space="preserve">
+    <value>direct</value>
+  </data>
+  <data name="RecipeValue_File" xml:space="preserve">
     <value>a file</value>
   </data>
   <data name="RecipeValue_Raster" xml:space="preserve">
     <value>pixels to the driver</value>
+  </data>
+  <data name="RecipeValue_MapFile" xml:space="preserve">
+    <value>OCAD</value>
   </data>
   <data name="Recipe_print" xml:space="preserve">
     <value>Print</value>
@@ -5045,10 +5090,16 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="Recipe_proofOfDisplayInSummary" xml:space="preserve">
     <value>no screen dots</value>
   </data>
-  <data name="Recipe_proofOfPlatePrinting" xml:space="preserve">
+  <data name="Recipe_proofOfPress" xml:space="preserve">
+    <value>The printing press makes the screen dots of the tones. The proof does not show them.</value>
+  </data>
+  <data name="Recipe_proofOfPressInSummary" xml:space="preserve">
+    <value>flat tones</value>
+  </data>
+  <data name="Recipe_proofOfSpotColors" xml:space="preserve">
     <value>The lines are printed at full tone. The proof does not show the screens of the areas.</value>
   </data>
-  <data name="Recipe_proofOfPlatePrintingInSummary" xml:space="preserve">
+  <data name="Recipe_proofOfSpotColorsInSummary" xml:space="preserve">
     <value>flat tones</value>
   </data>
   <data name="Recipe_proofOfSheets" xml:space="preserve">

@@ -27,7 +27,7 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>
         /// A choice in each step changes the request of the recipe, and the map view shows its look at once. The button has the name of the
-        /// recipe while only answers have changed, and then what the recipe does to its destination, with dots while the application asks
+        /// recipe while only answers have changed, and then what the recipe does by its connection, with dots while the application asks
         /// something. The event does not change.
         /// </summary>
         [Test]
@@ -48,7 +48,8 @@ namespace PurplePenViewModels.Tests
             look = look with { MapColors = PresentationMapColors.IofColors, ShadeTableId = "iof-2024" };
             AssertRequest(look, PrintFormat.Pdf, "Recipe_withDots(Recipe_printOrExport)");
 
-            Choose(Panel.RasterizingStep, PresentationRasterizer.NotPurplePen);
+            Ask(RecipeStep.Format, false);
+            Panel.Find(PrintFormat.SeparatedTiff).Select();
             look = look with { Rasterizer = PresentationRasterizer.NotPurplePen };
             AssertRequest(look, PrintFormat.SeparatedTiff, "Recipe_withDots(Recipe_export)");
             DepthReductionMethods methods = new DepthReductionMethods(new Dictionary<InkUse, DepthReductionMethod> { { InkUse.Lines, ThresholdMethod.AmScreen("Fine", 150, 45, SpotFunction.Euclidean) } }, null, null);
@@ -56,16 +57,15 @@ namespace PurplePenViewModels.Tests
             look = look with { DepthReductionMethods = methods };
             AssertRequest(look, PrintFormat.SeparatedTiff, "Recipe_withDots(Recipe_export)");
 
-            Choose(Panel.RasterizingStep, PresentationRasterizer.Device);
+            Panel.Find(PrintFormat.Pdf).Select();
             look = look with { Rasterizer = PresentationRasterizer.Device, DepthReductionMethods = DepthReductionMethods.None };
             Choose(Panel.ColorantsStep, PresentationColorants.Rgb);
             look = look with { Colorants = PresentationColorants.Rgb };
-            Choose(Panel.MediumStep, PresentationMedium.Display);
-            look = look with { Medium = PresentationMedium.Display };
-            Panel.Find(PrintDestinationKind.Printer).Select();
+            Ask(RecipeStep.Format, true);
+            Panel.Find(DeviceConnection.Direct).Select();
             Panel.PageTab.TurnsWidePage = true;
             Panel.PageTab.PrintAreaIndex = 1;
-            Panel.JobTab.Copies = 3;
+            Panel.DestinationTab.Job.Copies = 3;
             request = AssertRequest(look, PrintFormat.Raster, "Recipe_withDots(Recipe_printOrExport)");
             Assert.That((request.RouteSettings.TurnsWidePage, request.RouteSettings.CropsLargePrintArea, request.RouteSettings.Copies), Is.EqualTo((true, false, 3)));
 
@@ -78,8 +78,10 @@ namespace PurplePenViewModels.Tests
             AssertRequest(look, PrintFormat.Raster, "Recipe_withDots(Recipe_print)");
             Panel.AsksConfirmation = false;
 
-            Panel.Select(PrintContent.CourseMaps, PrintFormat.Png);
-            Panel.DestinationTab.Folder.FolderPath = "web";
+            Panel.Find(PresentationDevice.Display).Select();
+            look = look with { Medium = PresentationMedium.Display };
+            Panel.Find(PrintFormat.Png).Select();
+            Panel.DestinationTab.Files.Folder.FolderPath = "web";
             Panel.FormatTab.FormatSettings.ImageResolutionText = "150";
             AssertRequest(look, PrintFormat.Png, "Recipe_withDots(Recipe_export)");
             Ask(RecipeStep.Format, false);
@@ -98,22 +100,24 @@ namespace PurplePenViewModels.Tests
         public void ChoiceMovesAndMarksOtherSteps()
         {
             Edit(Recipe.ScreenedLaserPrintingId);
-            Panel.SelectedStep = Panel.ColorantsStep;
-            Choose(Panel.ColorantsStep, PresentationColorants.SpotColors);
-            Assert.That((Panel.Recipe.Look.Rasterizer, Panel.Recipe.Destination, Panel.Recipe.Format), Is.EqualTo((PresentationRasterizer.Device, "file", PrintFormat.Pdf)));
-            Assert.That(MovedSteps, Is.EqualTo(new[] { RecipeStep.Rasterizing, RecipeStep.Format }));
+            Panel.Decide();
+            Panel.SelectedStep = Step(RecipeStep.Destination);
+            Panel.Find(PresentationDevice.Display).Select();
+            Assert.That((Panel.Recipe.Look, Panel.Recipe.Connection, Panel.Recipe.Format), Is.EqualTo((MapPresentation.Display, DeviceConnection.File, PrintFormat.Pdf)));
+            Assert.That(MovedSteps, Is.EqualTo(new[] { RecipeStep.Format, RecipeStep.Medium, RecipeStep.Colorants, RecipeStep.Rasterizing }));
             Assert.That(Shown.Drawing.ScreenedView, Is.Null);
 
             Panel.SelectedStep = Panel.RasterizingStep;
-            Assert.That(MovedSteps, Is.EqualTo(new[] { RecipeStep.Format }));
-            Assert.That(ObstacleOf(Panel.RasterizingStep, PresentationRasterizer.NotPurplePen), Is.EqualTo("Available when the colorants are CMYK."));
+            Assert.That(MovedSteps, Is.EqualTo(new[] { RecipeStep.Format, RecipeStep.Medium, RecipeStep.Colorants }));
+            Assert.That(ObstacleOf(Panel.MediumStep, PresentationMedium.Paper), Is.EqualTo("Available when the presentation device is a printer or a printing press."));
+            Assert.That(ObstacleOf(Panel.ColorantsStep, PresentationColorants.Cmyk), Is.EqualTo("Available when the presentation device is a printer or a printing press and the medium is paper."));
+            Assert.That(ObstacleOf(Panel.RasterizingStep, PresentationRasterizer.NotPurplePen), Is.EqualTo("Available when the presentation device is a printer, the format is TIFF, 1 bit, the medium is paper and the colorants are CMYK."));
             Assert.That(ObstacleOf(Panel.MapColorsStep, PresentationMapColors.IofColors), Is.Null, "the map colors are before the colorants");
-            Assert.That(UserInterfaceTexts.InEnglish(Panel.Find(PrintFormat.Svg).Obstacle), Is.EqualTo("Available when the colorants are RGB or CMYK."));
-            Assert.That(UserInterfaceTexts.InEnglish(Panel.Find(PrintFormat.SeparatedTiff).Obstacle), Is.EqualTo("Available when the colorants are CMYK and NotPurplePen rasterizes."));
+            Assert.That(UserInterfaceTexts.InEnglish(Panel.Find(PrintFormat.SeparatedTiff).Obstacle), Is.EqualTo("Available when the presentation device is a printer."));
 
             // A radio button that another one unchecks selects nothing.
             Panel.ColorantsStep.Options[0].IsSelected = false;
-            Assert.That(Panel.Recipe.Look.Colorants, Is.EqualTo(PresentationColorants.SpotColors));
+            Assert.That(Panel.Recipe.Look.Colorants, Is.EqualTo(PresentationColorants.Rgb));
 
             Select(Recipe.PlatePrintingId);
             Assert.That(MovedSteps, Is.Empty);
@@ -166,9 +170,10 @@ namespace PurplePenViewModels.Tests
                 "Recipe_methodOf(Recipe_useOfIofColor(DepthReductionMethodsDialog_Lines, " + MapColorAnswerOption.NameOf(IofColor.FromName("Brown 100%")) + "), Finer)",
             }));
 
-            Choose(Panel.RasterizingStep, PresentationRasterizer.Device);
+            Panel.Decide();
+            Panel.Find(PrintFormat.Pdf).Select();
             Assert.That((Panel.DepthReductionStep.IsConcerned, Panel.DepthReductionStep.Note!.Key), Is.EqualTo((false, "Recipe_deviceRasterizes")));
-            Choose(Panel.RasterizingStep, PresentationRasterizer.NotPurplePen);
+            Panel.Find(PrintFormat.SeparatedTiff).Select();
             Assert.That((Panel.DepthReductionStep.IsConcerned, Panel.DepthReductionStep.Note), Is.EqualTo((true, (TextReference?)null)));
             Assert.That(Shown.Drawing.Presentation.DepthReductionMethods, Is.EqualTo(methods));
 
@@ -309,7 +314,8 @@ namespace PurplePenViewModels.Tests
             Panel.FormatTab.FormatQuestion.IsAsked = true;
             Assert.That(step.CoursesQuestion.State, Is.EqualTo(RecipeQuestionState.Asked));
             step.SelectedCoursesOption.Select();
-            Assert.That((Panel.Recipe.Format, MovedSteps.Single(), step.HasAllControlsChoice), Is.EqualTo((PrintFormat.MapFile, RecipeStep.Format, true)));
+            Assert.That((Panel.Recipe.Format, step.HasAllControlsChoice), Is.EqualTo((PrintFormat.MapFile, true)));
+            Assert.That(MovedSteps, Is.EqualTo(new[] { RecipeStep.Destination, RecipeStep.Format }), "a map file has one course");
             Assert.That(UserInterfaceTexts.InEnglish(Panel.Find(format).Obstacle), Is.EqualTo("Available when all the courses are included."));
             step.HasAllCourses = true;
             Panel.Find(format).Select();
@@ -341,16 +347,16 @@ namespace PurplePenViewModels.Tests
         {
             Edit(Recipe.ProcessTonesId);
             Panel.Select(PrintContent.CourseData, PrintFormat.Gpx);
-            Ask(RecipeStep.JobAndFiles, false);
+            Ask(RecipeStep.Destination, false);
             Panel.SaveCommand.Execute(null);
-            ExportFilesTabViewModel files = Panel.FilesTab;
-            Assert.That((files.FileName, files.DefaultFileName, files.FileNamesQuestion.Title!.Key), Is.EqualTo(("GRC", "GRC", "RecipeMainQuestion_FileName")));
+            ExportFilesTabViewModel files = Panel.DestinationTab.Files;
+            Assert.That((files.FileName, files.DefaultFileName, files.FileNamesQuestion.IsMain), Is.EqualTo(("GRC", "GRC", false)));
             foreach (string otherName in new[] { "", "  ", "GRC" }) {
                 files.FileName = "waypoints";
                 Assert.That((files.FileNamesQuestion.IsAsked, files.FileNamesQuestion.CanChangeFlag, files.FileNamesQuestion.FlagTip.Key), Is.EqualTo((true, false, "Recipe_flag_FileNames")));
-                Assert.That((Step(RecipeStep.JobAndFiles).IsAsked, IsChanged), Is.EqualTo((true, true)));
+                Assert.That((Step(RecipeStep.Destination).IsAsked, IsChanged), Is.EqualTo((true, true)));
                 files.FileName = otherName;
-                Assert.That((files.FileNamesQuestion.IsAsked, files.FileNamesQuestion.CanChangeFlag, Step(RecipeStep.JobAndFiles).IsDecided, IsChanged), Is.EqualTo((false, true, true, false)), "\"" + otherName + "\"");
+                Assert.That((files.FileNamesQuestion.IsAsked, files.FileNamesQuestion.CanChangeFlag, Step(RecipeStep.Destination).IsDecided, IsChanged), Is.EqualTo((false, true, true, false)), "\"" + otherName + "\"");
                 Assert.That(Panel.CreateRequest().RouteSettings.FileName, Is.Null);
             }
         }
@@ -361,12 +367,12 @@ namespace PurplePenViewModels.Tests
         {
             Edit(Recipe.ProcessTonesId);
             Panel.Select(PrintContent.CourseData, PrintFormat.Gpx);
-            Assert.That(Panel.FilesTab.FileName, Is.EqualTo("GRC"));
-            Panel.FilesTab.FileName = "waypoints";
+            Assert.That(Panel.DestinationTab.Files.FileName, Is.EqualTo("GRC"));
+            Panel.DestinationTab.Files.FileName = "waypoints";
             Panel.FormatTab.FormatSettings.WaypointPrefix = "W";
             PrintAndExportRequest request = Panel.CreateRequest();
             Assert.That((request.RouteSettings.FileName, request.RouteSettings.WaypointPrefix), Is.EqualTo(("waypoints", "W")));
-            Assert.That(Panel.FilesTab.FileName, Is.EqualTo("waypoints"));
+            Assert.That(Panel.DestinationTab.Files.FileName, Is.EqualTo("waypoints"));
             Assert.That((Panel.Recipe.RouteSettings.FileName, Panel.Recipe.RouteSettings.WaypointPrefix), Is.EqualTo(((string?)null, "W")));
         }
 
@@ -440,7 +446,7 @@ namespace PurplePenViewModels.Tests
             Assert.That(Saved("user:Web maps").Look, Is.EqualTo(MapPresentation.PlatePrinting with { Colorants = PresentationColorants.Rgb }));
 
             // The same recipe
-            Choose(Panel.MediumStep, PresentationMedium.Display);
+            Panel.Find(PresentationDevice.Display).Select();
             AssertSaving("Recipe_saveButton", canSave: true);
             Panel.SaveCommand.Execute(null);
             Assert.That(Saved("user:Web maps").Look.Medium, Is.EqualTo(PresentationMedium.Display));
@@ -467,7 +473,7 @@ namespace PurplePenViewModels.Tests
             Assert.That(Panel.CanRename, Is.False, "another recipe has the name");
             Panel.Name = "Night";
             Assert.That((Panel.CanRename, Panel.HasRevertButton), Is.EqualTo((true, false)));
-            Choose(Panel.MediumStep, PresentationMedium.Display);
+            Choose(Panel.ColorantsStep, PresentationColorants.Rgb);
             Assert.That((Panel.CanRename, Panel.EditNameCommand.CanExecute(null)), Is.EqualTo((false, false)), "the recipe has changes");
             Panel.RevertCommand.Execute(null);
 
@@ -549,14 +555,14 @@ namespace PurplePenViewModels.Tests
             Panel.Select(PrintContent.CourseData, PrintFormat.Gpx);
             Panel.ContentStep.HasSelectedCourses = true;
             Panel.ContentStep.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
-            Panel.FilesTab.FileName = "waypoints";
+            Panel.DestinationTab.Files.FileName = "waypoints";
             foreach (string name in new[] { "Evening", "Night" }) {
                 Panel.Name = name;
                 if (name == "Night")
                     Panel.RenameCommand.Execute(null);
                 else
                     Panel.SaveCommand.Execute(null);
-                Assert.That((Panel.Recipe.Name, Panel.ContentStep.HasSelectedCourses, Panel.FilesTab.FileName), Is.EqualTo((name, true, "waypoints")));
+                Assert.That((Panel.Recipe.Name, Panel.ContentStep.HasSelectedCourses, Panel.DestinationTab.Files.FileName), Is.EqualTo((name, true, "waypoints")));
                 PrintAndExportRequest request = Panel.CreateRequest();
                 Assert.That((request.Courses.CourseIds.Single(), request.RouteSettings.FileName), Is.EqualTo((openEvent.FindCourse("Course 1"), "waypoints")));
             }
@@ -590,19 +596,19 @@ namespace PurplePenViewModels.Tests
             Assert.That((Panel.IsShown, Panel.Name, Panel.RecipeName.Key, Window.RunName.ToString()), Is.EqualTo((true, "", "Recipe_unnamed", "Recipe_withDots(Recipe_printOrExport)")));
             Assert.That(Panel.Steps.Where(step => step.IsConcerned).All(step => step.IsUntouched && step.Questions.All(question => question.IsAsked)), Is.True);
             Assert.That(ShownQuestions, Is.EqualTo(new[] {
-                RecipeQuestion.Content, RecipeQuestion.Medium, RecipeQuestion.MapColors, RecipeQuestion.Colorants, RecipeQuestion.Rasterizing, RecipeQuestion.LargePrintArea, RecipeQuestion.WidePage,
-                RecipeQuestion.Destination, RecipeQuestion.TargetDevice, RecipeQuestion.Format, RecipeQuestion.FileDivision, RecipeQuestion.FileNames,
+                RecipeQuestion.Content, RecipeQuestion.PresentationDevice, RecipeQuestion.Connection, RecipeQuestion.Format,
+                RecipeQuestion.Medium, RecipeQuestion.MapColors, RecipeQuestion.Colorants, RecipeQuestion.Rasterizing, RecipeQuestion.LargePrintArea, RecipeQuestion.WidePage,
             }));
-            Assert.That(Panel.MediumStep.Options.Any(option => option.IsSelected), Is.False);
-            Assert.That(Panel.MediumStep.Summary.Single().Key, Is.EqualTo("Recipe_isAskedEachTime"));
+            Assert.That(Panel.DestinationTab.Devices.Concat(Panel.DestinationTab.Connections).Any(option => option.IsSelected), Is.False);
+            Assert.That(Step(RecipeStep.Destination).Summary.Single().Key, Is.EqualTo("Recipe_isAskedEachTime"));
             AssertSaving("Recipe_saveButton", canSave: false);
 
-            Choose(Panel.MediumStep, PresentationMedium.Display);
-            Assert.That((Panel.MediumStep.IsDecided, Panel.MediumStep.IsUntouched), Is.EqualTo((true, false)));
+            Panel.Find(PresentationDevice.Display).Select();
+            Assert.That((Panel.DestinationTab.DeviceQuestion.IsAsked, Panel.DestinationTab.ConnectionQuestion.IsAsked, Panel.MediumStep.IsFollowing), Is.EqualTo((false, true, true)));
             Assert.That(Shown.Drawing.Presentation.Medium, Is.EqualTo(PresentationMedium.Display));
             Panel.Find(PrintContent.CourseMaps).Select();
             Assert.That((Step(RecipeStep.Content).IsDecided, Panel.ContentStep.CoursesQuestion.IsShown, Panel.ContentStep.PartsOfMapQuestion.IsShown), Is.EqualTo((true, true, true)));
-            Panel.Find(PrintDestinationKind.File).Select();
+            Panel.Find(DeviceConnection.File).Select();
             Assert.That(Window.RunName.ToString(), Is.EqualTo("Recipe_withDots(Recipe_export)"));
             Assert.That((Panel.FindFormats().Any(option => option.IsSelected), Panel.FormatTab.FormatSettings.IsShown), Is.EqualTo((false, false)));
             Panel.Find(PrintFormat.Png).Select();
@@ -614,12 +620,12 @@ namespace PurplePenViewModels.Tests
             RecipeMenuEntry unnamed = Window.RecipeMenu.Single(entry => entry.Mark?.Key == "Recipe_isNotSaved");
             unnamed.Command!.Execute(unnamed.Parameter);
             Panel.EditCommand.Execute(null);
-            Assert.That((Panel.Recipe.Look.Medium, Panel.Recipe.Destination, Panel.Recipe.Format), Is.EqualTo((PresentationMedium.Display, "file", PrintFormat.Png)));
+            Assert.That((Panel.Recipe.Look.Medium, Panel.Recipe.Connection, Panel.Recipe.Format), Is.EqualTo((PresentationMedium.Display, DeviceConnection.File, PrintFormat.Png)));
 
             Panel.Name = "Web";
             AssertSaving("Recipe_saveButton", canSave: true);
             Panel.SaveCommand.Execute(null);
-            Assert.That(Saved("user:Web").AskedQuestions, Is.EqualTo(RecipeSteps.AllQuestions.Where(question => RecipeSteps.StepOf(question) is not (RecipeStep.Content or RecipeStep.Medium or RecipeStep.Destination or RecipeStep.Format) || question is RecipeQuestion.TargetDevice or RecipeQuestion.WorldFile)));
+            Assert.That(Saved("user:Web").AskedQuestions, Is.EqualTo(RecipeSteps.AllQuestions.Where(question => RecipeSteps.StepOf(question) is not (RecipeStep.Content or RecipeStep.Destination or RecipeStep.Format) || question == RecipeQuestion.WorldFile)));
         }
 
         /// <summary>Changes that the user has not saved stay while another recipe is selected, and go when the application closes.</summary>
@@ -649,18 +655,22 @@ namespace PurplePenViewModels.Tests
         public void PageHasTheColorsOfTheOutput()
         {
             Edit(Recipe.ProcessTonesId);
+            Panel.Decide();
             Window.ShowPageCommand.Execute(null);
-            foreach ((PresentationMedium medium, IColorConverter ofMedium) in new (PresentationMedium, IColorConverter)[] { (PresentationMedium.Display, DisplayColorConverter.Instance), (PresentationMedium.Paper, PaperColorConverter.Instance) }) {
-                Choose(Panel.MediumStep, medium);
-                foreach (PrintContent content in new[] { PrintContent.CourseMaps, PrintContent.Descriptions, PrintContent.PunchCards }) {
-                    foreach ((PrintFormat format, IColorConverter ofPlainPage) in new (PrintFormat, IColorConverter)[] { (PrintFormat.Raster, PaperColorConverter.Instance), (PrintFormat.Pdf, DisplayColorConverter.Instance) }) {
-                        Panel.Select(content, format);
-                        Window.UpdateStateOnIdle();
-                        Assert.That((Window.IsPageShown, Window.Page.HasPages), Is.EqualTo((true, true)));
-                        Assert.That(Window.Page.ColorConverter, Is.SameAs((content == PrintContent.CourseMaps) ? ofMedium : ofPlainPage), medium + " " + content + " " + format);
-                    }
+            foreach ((PresentationDevice device, PrintFormat format, PresentationMedium medium) in new[] {
+                (PresentationDevice.Display, PrintFormat.Pdf, PresentationMedium.Display), (PresentationDevice.Printer, PrintFormat.Raster, PresentationMedium.Display),
+                (PresentationDevice.Printer, PrintFormat.Raster, PresentationMedium.Paper), (PresentationDevice.Printer, PrintFormat.Pdf, PresentationMedium.Paper),
+            }) {
+                Panel.Find(device).Select();
+                foreach (PrintContent content in new[] { PrintContent.Descriptions, PrintContent.PunchCards, PrintContent.CourseMaps }) {
+                    Panel.Select(content, format);
+                    if (content == PrintContent.CourseMaps)
+                        Choose(Panel.MediumStep, medium);
+                    Window.UpdateStateOnIdle();
+                    Assert.That((Panel.Recipe.PresentationDevice, Window.IsPageShown, Window.Page.HasPages), Is.EqualTo((device, true, true)));
+                    bool isOnPaper = (content == PrintContent.CourseMaps) ? medium == PresentationMedium.Paper : format == PrintFormat.Raster;
+                    Assert.That(Window.Page.ColorConverter, Is.SameAs(isOnPaper ? PaperColorConverter.Instance : DisplayColorConverter.Instance), device + " " + content + " " + format);
                 }
-                Panel.Find(PrintContent.CourseMaps).Select();
             }
         }
 
@@ -676,6 +686,11 @@ namespace PurplePenViewModels.Tests
             HashSet<TextReference> texts = new HashSet<TextReference>();
             Edit(Recipe.ScreenedLaserPrintingId);
             AddTexts(texts);
+            Panel.Decide();
+            foreach (PresentationDevice device in Enum.GetValues<PresentationDevice>().Reverse()) {
+                Panel.Find(device).Select();
+                AddTexts(texts);
+            }
             Choose(Panel.ColorantsStep, PresentationColorants.SpotColors);
             AddTexts(texts);
             Choose(Panel.MapColorsStep, PresentationMapColors.IofColors);
@@ -693,7 +708,7 @@ namespace PurplePenViewModels.Tests
                     AddTexts(texts);
                 }
             }
-            Panel.FilesTab.FileName = "waypoints";
+            Panel.DestinationTab.Files.FileName = "waypoints";
             AddTexts(texts);
             Panel.Name = "Web";
             AddTexts(texts);
@@ -720,11 +735,11 @@ namespace PurplePenViewModels.Tests
                     Panel.PageTab.PrintAreaIndex = 1;
                 if (Panel.PageTab.WidePageQuestion.IsConcerned)
                     Panel.PageTab.TurnsWidePage = true;
-                if (Panel.JobTab.HasChoices)
-                    Panel.JobTab.Copies = 2;
-                if (Panel.DestinationTab.Folder.HasChoices) {
-                    Panel.DestinationTab.Folder.BaseFolderIndex = (int)BaseFolder.MapFile;
-                    Panel.DestinationTab.Folder.FolderPath = "new";
+                if (Panel.DestinationTab.Job.HasChoices)
+                    Panel.DestinationTab.Job.Copies = 2;
+                if (Panel.DestinationTab.Files.Folder.HasChoices) {
+                    Panel.DestinationTab.Files.Folder.BaseFolderIndex = (int)BaseFolder.MapFile;
+                    Panel.DestinationTab.Files.Folder.FolderPath = "new";
                 }
                 if (Panel.FormatTab.FormatSettings.WorldFileQuestion.IsConcerned)
                     Panel.FormatTab.FormatSettings.WorldFile = true;
@@ -749,14 +764,15 @@ namespace PurplePenViewModels.Tests
                 texts.UnionWith(step.Summary.Append(step.Title).Append(step.StateName).Append(step.Note ?? step.Title));
             foreach (RecipeQuestionViewModel question in Panel.Steps.SelectMany(step => step.Questions).Where(question => question.IsConcerned))
                 texts.UnionWith(question.DescribeAnswer().Concat(new[] { question.FlagName, question.FlagTip, question.Title ?? question.FlagName, question.Note ?? question.FlagName }));
-            foreach (PrintAndExportOption option in Panel.Steps.OfType<RecipeOptionsStepViewModel>().SelectMany(step => step.Options).Concat(Panel.MapColorsStep.ShadeTables).Concat(Panel.ContentStep.Contents).Append(Panel.ContentStep.SelectedCoursesOption).Concat(Panel.FindDestinations()).Concat(Panel.FindFormats()))
-                texts.UnionWith(new[] { option.Name, option.Description ?? option.Name, option.Obstacle ?? option.Name });
+            foreach (PrintAndExportOption option in Panel.Steps.OfType<RecipeOptionsStepViewModel>().SelectMany(step => step.Options).Concat(Panel.MapColorsStep.ShadeTables).Concat(Panel.ContentStep.Contents).Append(Panel.ContentStep.SelectedCoursesOption).Concat(Panel.DestinationTab.Devices).Concat(Panel.DestinationTab.Connections).Concat(Panel.FindFormats()))
+                texts.UnionWith(new[] { option.Name, option.Description ?? option.Name, option.Obstacle ?? option.Name, option.Aside ?? option.Name });
+            texts.UnionWith(Panel.DestinationTab.Files.FileDivisions.Select(division => division.Name).Append(Panel.DestinationTab.TargetDevice.Effect));
             texts.UnionWith(Panel.FormatTab.Groups.SelectMany(group => new[] { group.Title, group.Description }).OfType<TextReference>());
-            texts.UnionWith(new[] { Panel.PageTab.TurnName, Panel.DestinationTab.Folder.PathPlaceholder ?? Panel.RecipeName, Panel.ColorantsStep.Remark ?? Panel.RecipeName });
+            texts.UnionWith(new[] { Panel.PageTab.TurnName, Panel.DestinationTab.Files.Folder.PathPlaceholder ?? Panel.RecipeName, Panel.ColorantsStep.Remark ?? Panel.RecipeName });
         }
 
         /// <summary>
-        /// The texts of the panel have no word for a route, and tell by what an option is available and not what a destination takes. A drawing makes
+        /// The texts of the panel have no word for a route, and tell by what an option is available and not what a device takes. A drawing makes
         /// pixels and a rasterizing makes screen dots, so no text tells of dots alone. The depth reduction methods have a dialog of their own. The panel
         /// has no check box that asks a step.
         /// </summary>
@@ -775,12 +791,12 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The heading of each question is a name, and not a question. A printer gets a job and not a file, and one file has one name.
+        /// The heading of each question is a name, and not a question. A direct connection has a job and not a file.
         /// </summary>
         /// <param name="file">The file of the language.</param>
         /// <param name="headings">The headings of the main questions, in the order in which the user sees them.</param>
-        [TestCase("UIText.resx", "Exported Content, Medium, Map Colors, Colorants, Rasterizing, Depth Reduction Methods, Sheet Size, Fit to the Page, Image Orientation, Destination, Device, File Format, Job Format, Copies, Number of Files, File Name, File Names")]
-        [TestCase("UIText.fi.resx", "Vietävä sisältö, Esitysmuoto, Karttavärit, Väriaineet, Rasterointi, Typistysmenetelmät, Arkin koko, Sovitus sivulle, Kuvan suunta, Kohde, Laite, Tiedostomuoto, Työn muoto, Kappaleet, Tiedostojen määrä, Tiedoston nimi, Tiedostojen nimet")]
+        [TestCase("UIText.resx", "Exported Content, Presentation Device, Connection, File Format, Job Format, Medium, Map Colors, Colorants, Rasterizing, Depth Reduction Methods, Sheet Size, Fit to the Page, Image Orientation")]
+        [TestCase("UIText.fi.resx", "Vietävä sisältö, Esityslaite, Yhteystapa, Tiedostomuoto, Työn muoto, Esitysmuoto, Karttavärit, Väriaineet, Rasterointi, Typistysmenetelmät, Arkin koko, Sovitus sivulle, Kuvan suunta")]
         public void HeadingsAreNames(string file, string headings)
         {
             Dictionary<string, string> texts = UserInterfaceTexts.Read(file);
@@ -849,14 +865,14 @@ namespace PurplePenViewModels.Tests
 
         // Checks the request of the recipe, the look that the map view shows, and the button that runs the recipe.
         // look: the look.
-        // format: the format, which tells the destination.
+        // format: the format, which tells the connection.
         // runName: the text of the button.
         private PrintAndExportRequest AssertRequest(MapPresentation look, PrintFormat format, string runName)
         {
             PrintAndExportRequest request = Panel.CreateRequest();
             Assert.That(request.Presentation, Is.EqualTo(look));
             Assert.That(Shown.Drawing.Presentation, Is.EqualTo(request.Presentation));
-            Assert.That((request.Destination, request.Format, Window.RunName.ToString()), Is.EqualTo((RecipePanelOptions.DestinationOf(format).Id, format, runName)));
+            Assert.That((request.Connection, request.Format, Window.RunName.ToString()), Is.EqualTo((RecipePanelOptions.ConnectionOf(format), format, runName)));
             return request;
         }
 

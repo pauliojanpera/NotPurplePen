@@ -1,6 +1,6 @@
 // TargetDeviceTabViewModel.cs
 //
-// The target device in the step Destination of the recipe panel: the printer that prints the output on paper.
+// The model of the printer in the step Destination of the recipe panel, below the printer.
 
 using CommunityToolkit.Mvvm.Input;
 using System;
@@ -23,9 +23,8 @@ namespace PurplePen.ViewModels
     }
 
     /// <summary>
-    /// The device that follows from the destination: one of those of the application, or of those that the user has added in the settings window. No
-    /// destination tells its device yet, so the device is a question of each recipe whose output a device prints. Among all the steps, the part is
-    /// always in its place, and tells there why another recipe has no device.
+    /// The target device, which is the model of the printer: one of those of the application, or of those that the user has added in the settings window.
+    /// NotPurplePen does not know the model of a printer yet, so each recipe whose maps are seen on what a printer prints has the question.
     /// </summary>
     public partial class TargetDeviceTabViewModel : PrintAndExportTabViewModel
     {
@@ -45,41 +44,11 @@ namespace PurplePen.ViewModels
             Questions = new[] { DeviceQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.TargetDevice, DescribeDevice) };
         }
 
-        /// <summary>Which device prints the output.</summary>
+        /// <summary>Which model the printer is.</summary>
         public RecipeQuestionViewModel DeviceQuestion { get; }
 
-        /// <inheritdoc/>
-        public override bool IsShown => Choices.ShowsAllSteps || base.IsShown;
-
-        /// <summary>That no device is necessary, or null for a recipe that has one.</summary>
-        public TextReference? Title => DeviceQuestion.IsConcerned ? null : ReferToText("noDevice");
-
-        /// <summary>Why the recipe asks the device, or why it has none. Null in a new recipe while the user has not selected the destination.</summary>
-        public TextReference? Reason
-        {
-            get {
-                if (DeviceQuestion.IsConcerned) {
-                    return Choices.IsUntouched(RecipeQuestion.Destination) ? null
-                        : ReferToText((Choices.Route.Destination.Kind == PrintDestinationKind.File) ? "deviceOfFileIsNotKnown" : "deviceOfPrinterIsNotKnown");
-                }
-                return ReferToText(Choices.Recipe switch {
-                    { Content: PrintContent.CourseData } => "courseDataIsNotPrinted",
-                    { Content: not PrintContent.CourseMaps } => "sheetsHaveNoMap",
-                    { Look.Medium: PresentationMedium.Display } => "outputIsSeenOnDisplay",
-                    _ => "platePrintingHasNoDevice",
-                });
-            }
-        }
-
-        /// <summary>What the device changes, or null while the user does not choose it.</summary>
-        public TextReference? Effect
-        {
-            get {
-                if (!DeviceQuestion.IsShown)
-                    return null;
-                return ReferToText((Choices.Recipe.Look.Rasterizer == PresentationRasterizer.NotPurplePen) ? "notPurplePenRasterizesForDevice" : "deviceChangesOnlyProof");
-            }
-        }
+        /// <summary>What the model changes.</summary>
+        public TextReference Effect => ReferToText((Choices.Recipe.Look.Rasterizer == PresentationRasterizer.NotPurplePen) ? "notPurplePenRasterizesForModel" : "modelChangesOnlyProof");
 
         /// <summary>The devices: those of the application, the default device first, and then those of the user by name.</summary>
         public ObservableCollection<TargetDeviceOption> Devices { get; } = new(DeviceProfiles.OfApplication.Select(CreateOption));

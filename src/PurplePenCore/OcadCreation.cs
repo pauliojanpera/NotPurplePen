@@ -255,30 +255,14 @@ namespace PurplePen
             }
         }
 
-        // Determine if any files will be overwritten. Returns a list of file names that will be overwritten.
-        public List<string> OverwrittenFiles()
+        // The files that the export writes: one for each course, and then the bitmaps that go with them.
+        public List<string> OutputFiles()
         {
-            List<string> overwrittenFiles = new List<string>();
-
-            foreach (CourseDesignator courseDesignator in EnumerateCourseDesignators()) {
-                string outputFilename = CreateOutputFileName(courseDesignator);
-                if (File.Exists(outputFilename))
-                    overwrittenFiles.Add(outputFilename);
-            }
-
-            if (CreateBitmapFile()) {
-                GraphicsBitmapFormat imageFormat;
-                string pdfBitmap = CreateBitmapFileName(out imageFormat);
-                if (File.Exists(pdfBitmap))
-                    overwrittenFiles.Add(pdfBitmap);
-            }
-
-            foreach (BitmapToWrite bitmapToWrite in BitmapsToWrite()) {
-                if (File.Exists(bitmapToWrite.FullPath))
-                    overwrittenFiles.Add(bitmapToWrite.FullPath);
-            }
-
-            return overwrittenFiles;
+            List<string> outputFiles = EnumerateCourseDesignators().Select(CreateOutputFileName).ToList();
+            if (CreateBitmapFile())
+                outputFiles.Add(CreateBitmapFileName(out _));
+            outputFiles.AddRange(BitmapsToWrite().Select(bitmapToWrite => bitmapToWrite.FullPath));
+            return outputFiles;
         }
 
         // List of warning messages to give.

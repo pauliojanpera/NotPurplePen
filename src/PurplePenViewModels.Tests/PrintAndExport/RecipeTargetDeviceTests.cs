@@ -1,6 +1,6 @@
 // RecipeTargetDeviceTests.cs
 //
-// Tests of the target device of a recipe, which the user selects in the step Destination of the recipe panel.
+// Tests of the target device of a recipe, the model of its printer, which the user selects in the step Destination of the recipe panel.
 
 using System.Collections.Generic;
 using System.Linq;
@@ -13,8 +13,8 @@ using PurplePen.ViewModels;
 namespace PurplePenViewModels.Tests
 {
     /// <summary>
-    /// Selects the device that prints the output, and adds and removes devices in the settings window. PresentationExportTests has the dots and the
-    /// TIFFs of two devices, and ProofTests has their proofs.
+    /// Selects the model of the printer, and adds and removes devices in the settings window. PresentationExportTests has the dots and the TIFFs of two
+    /// devices, and ProofTests has their proofs.
     /// </summary>
     [TestFixture, NonParallelizable, SetCulture("en-US"), SetUICulture("en-US")]
     public class RecipeTargetDeviceTests : RecipePanelTestBase
@@ -34,47 +34,44 @@ namespace PurplePenViewModels.Tests
         private DeviceProfile ShownDevice => Shown.Drawing.ScreenedView!.TargetDevice;
 
         /// <summary>
-        /// Among all the steps, the device is always in its place. It is a question of each recipe whose output a device prints on paper, as neither a file nor
-        /// the printer tells its device, and the part tells whether the device changes the output or only the proof. For another recipe, it tells why no device is
-        /// necessary.
+        /// The model is below the printer while course maps are seen on what it prints, as neither a file nor the operating system tells the model. It tells
+        /// whether it changes the output or only the proof. No other device has a model, and the control descriptions and the punch cards need none.
         /// </summary>
         [Test]
-        public void StepTellsTheDeviceInItsPlace()
+        public void ModelIsBelowThePrinterOfTheMaps()
         {
             Edit(Recipe.ProcessTonesId);
-            AssertDevice("deviceOfFileIsNotKnown", "deviceChangesOnlyProof");
-            Panel.Select(PrintContent.CourseMaps, PrintFormat.Raster);
-            AssertDevice("deviceOfPrinterIsNotKnown", "deviceChangesOnlyProof");
-            Choose(Panel.RasterizingStep, PresentationRasterizer.NotPurplePen);
-            AssertDevice("deviceOfFileIsNotKnown", "notPurplePenRasterizesForDevice");
-
-            Edit(Recipe.PlatePrintingId);
-            AssertNoDevice("platePrintingHasNoDevice");
-            Choose(Panel.MediumStep, PresentationMedium.Display);
-            AssertNoDevice("outputIsSeenOnDisplay");
-            foreach (PrintContent content in new[] { PrintContent.Descriptions, PrintContent.PunchCards }) {
-                Panel.Select(content, PrintFormat.Pdf);
-                AssertNoDevice("sheetsHaveNoMap");
+            Panel.Decide();
+            AssertModel("modelChangesOnlyProof");
+            Panel.Find(PrintFormat.SeparatedTiff).Select();
+            AssertModel("notPurplePenRasterizesForModel");
+            Panel.Find(DeviceConnection.Direct).Select();
+            AssertModel("modelChangesOnlyProof");
+            foreach (PresentationDevice device in new[] { PresentationDevice.None, PresentationDevice.Display, PresentationDevice.PrintingPress }) {
+                Panel.Find(device).Select();
+                AssertNoModel(device);
             }
-            Panel.Select(PrintContent.CourseData, PrintFormat.Gpx);
-            AssertNoDevice("courseDataIsNotPrinted");
+            Panel.Find(PresentationDevice.Printer).Select();
+            AssertModel("modelChangesOnlyProof");
+            foreach (PrintContent content in new[] { PrintContent.Descriptions, PrintContent.PunchCards }) {
+                Panel.Find(content).Select();
+                AssertNoModel(PresentationDevice.Printer);
+            }
 
             Window.NewRecipeCommand.Execute(null);
-            Assert.That((Choice.IsShown, Choice.DeviceQuestion.IsShown, Choice.Title, Choice.Reason, Choice.Effect), Is.EqualTo((true, true, (TextReference?)null, (TextReference?)null, Text("deviceChangesOnlyProof"))));
-            Panel.DestinationTab.File.Select();
-            AssertDevice("deviceOfFileIsNotKnown", "deviceChangesOnlyProof");
+            Assert.That((Panel.Recipe.PresentationDevice, Choice.IsShown), Is.EqualTo((PresentationDevice.Printer, false)), "the user has not answered the device");
+            Panel.Find(PresentationDevice.Printer).Select();
+            AssertModel("modelChangesOnlyProof");
 
-            void AssertDevice(string reason, string effect) =>
-                Assert.That((Choice.IsShown, Choice.DeviceQuestion.IsShown, Choice.Title, Choice.Reason, Choice.Effect), Is.EqualTo((true, true, (TextReference?)null, Text(reason), Text(effect))));
-            void AssertNoDevice(string reason) =>
-                Assert.That((Choice.IsShown, Choice.DeviceQuestion.IsShown, Choice.Title, Choice.Reason, Choice.Effect), Is.EqualTo((true, false, Text("noDevice"), Text(reason), (TextReference?)null)));
-            static TextReference Text(string name) => new TextReference("PrintAndExport_" + name);
+            void AssertModel(string effect) =>
+                Assert.That((Choice.IsShown, Panel.Find(PresentationDevice.Printer).ShownPart, Choice.Effect), Is.EqualTo((true, (PrintAndExportTabViewModel?)Choice, new TextReference("PrintAndExport_" + effect))));
+            void AssertNoModel(PresentationDevice device) =>
+                Assert.That((Panel.Recipe.PresentationDevice, Choice.IsShown, Panel.DestinationTab.Devices.Any(option => option.ShownPart != null)), Is.EqualTo((device, false, false)));
         }
 
         /// <summary>
-        /// The step has the devices: those of the application, and then those of the user by name. The step names a device that is not the default one, and the
-        /// map view shows its dots when NotPurplePen makes them. The preset recipe asks the folder and the device, and not the destination, which is a file. So the
-        /// device is an answer, which it suggests at the next run.
+        /// The list has the devices: those of the application, and then those of the user by name. The step names a device that is not the default one, and the
+        /// map view shows its dots when NotPurplePen makes them. The preset recipe asks the device, so the device is an answer, which it suggests at the next run.
         /// </summary>
         [Test]
         public void StepHasTheDevices()
@@ -82,24 +79,27 @@ namespace PurplePenViewModels.Tests
             DeviceProfiles.Write(office);
             DeviceProfiles.Write(kirjuri);
             Edit(Recipe.ScreenedLaserPrintingId);
-            TextReference file = Panel.DestinationTab.File.Name, folder = new TextReference("PrintAndExport_eventFileFolder");
             Assert.That((Choice.HasChoices, SelectedDevice), Is.EqualTo((true, DeviceProfile.Default.Name)));
             Assert.That(DeviceNames, Is.EqualTo(new[] { DeviceProfile.Default.Name, "Brother MFC-L9550CDW", "Kirjuri", "Office" }));
-            TextReference asked = new TextReference("Recipe_questionsAreAsked", RecipeNames.OfQuestions(new[] { RecipeQuestion.Folder, RecipeQuestion.TargetDevice }));
-            Assert.That((DestinationStep.Summary, DestinationStep.Answers), Is.EqualTo((new[] { asked, file }, new[] { file, folder })));
+            TextReference printer = Panel.Find(PresentationDevice.Printer).Name, file = Panel.Find(DeviceConnection.File).Name, division = new TextReference("Recipe_FilePerCourseInSummary");
+            TextReference[] summary = { new TextReference("Recipe_questionsAreAsked", RecipeNames.OfQuestions(new[] { RecipeQuestion.PresentationDevice, RecipeQuestion.TargetDevice, RecipeQuestion.Folder, RecipeQuestion.FileNames })), file, division };
+            TextReference[] ofFiles = { file, new TextReference("PrintAndExport_eventFileFolder"), division, new TextReference("PrintAndExport_noPrefix") };
+            Assert.That((DestinationStep.Summary, DestinationStep.Answers), Is.EqualTo((summary, ofFiles.Prepend(printer))));
 
             SelectDevice("Kirjuri");
             Choice.Device = null;       // The list has no selected item while the view loads.
             Assert.That((SelectedDevice, ShownDevice, Panel.CreateRequest().RouteSettings.TargetDevice), Is.EqualTo(("Kirjuri", kirjuri, "Kirjuri.json")));
-            Assert.That((DestinationStep.Summary, DestinationStep.Answers), Is.EqualTo((new[] { asked, file }, new[] { file, folder, TextReference.Literal("Kirjuri") })));
-
-            Choose(Panel.RasterizingStep, PresentationRasterizer.Device);
-            Assert.That((Choice.HasChoices, SelectedDevice, Shown.Drawing.ScreenedView), Is.EqualTo((true, "Kirjuri", (ScreenedView?)null)), "the map shows only what NotPurplePen makes");
-            Choose(Panel.RasterizingStep, PresentationRasterizer.NotPurplePen);
-            Assert.That((Choice.HasChoices, SelectedDevice, ShownDevice), Is.EqualTo((true, "Kirjuri", kirjuri)));
+            Assert.That((DestinationStep.Summary, DestinationStep.Answers), Is.EqualTo((summary, ofFiles.Prepend(TextReference.Literal("Kirjuri")).Prepend(printer))));
 
             Panel.HideCommand.Execute(null);
             Assert.That((IsChanged, Saved(Panel.Recipe.Key).RouteSettings.TargetDevice), Is.EqualTo((false, "Kirjuri.json")));
+
+            Panel.EditCommand.Execute(null);
+            Panel.Decide();
+            Panel.Find(PrintFormat.Pdf).Select();
+            Assert.That((Choice.HasChoices, SelectedDevice, Shown.Drawing.ScreenedView), Is.EqualTo((true, "Kirjuri", (ScreenedView?)null)), "the map shows only what NotPurplePen makes");
+            Panel.Find(PrintFormat.SeparatedTiff).Select();
+            Assert.That((Choice.HasChoices, SelectedDevice, ShownDevice), Is.EqualTo((true, "Kirjuri", kirjuri)));
         }
 
         /// <summary>The button of the step opens the settings window, and the step then has the device that the user has added there.</summary>
@@ -118,7 +118,7 @@ namespace PurplePenViewModels.Tests
 
         /// <summary>
         /// A recipe whose device the user removes has the default device, whose dots the map view shows, and asks the device at the run. That is no
-        /// change, as with a destination that there is no more.
+        /// change, as with a connection that there is not here.
         /// </summary>
         [Test]
         public async Task RecipeAsksADeviceInPlaceOfAMissingOne()
@@ -163,8 +163,8 @@ namespace PurplePenViewModels.Tests
             StartScreenedRecipe();
             Assert.That((SelectedDevice, ShownDevice), Is.EqualTo(("Kirjuri", kirjuri)));
             SelectDevice(DeviceProfile.Default.Name);
-            Choose(Panel.RasterizingStep, PresentationRasterizer.Device);
-            Choose(Panel.RasterizingStep, PresentationRasterizer.NotPurplePen);
+            Panel.Find(PrintFormat.Pdf).Select();
+            Panel.Find(PrintFormat.SeparatedTiff).Select();
             Assert.That((SelectedDevice, ShownDevice), Is.EqualTo((DeviceProfile.Default.Name, DeviceProfile.Default)), "the user has selected the default device");
 
             DeviceProfiles.Delete(fileName);
@@ -176,7 +176,7 @@ namespace PurplePenViewModels.Tests
             {
                 Select(Recipe.ProcessTonesId);
                 Window.NewRecipeCommand.Execute(null);
-                Choose(Panel.RasterizingStep, PresentationRasterizer.NotPurplePen);
+                Panel.Find(PrintFormat.SeparatedTiff).Select();
             }
         }
 

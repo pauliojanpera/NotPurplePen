@@ -1,14 +1,14 @@
 <!--
     PrintDestinationTabView.axaml
 
-    The step Destination of the recipe panel. Its main questions are where the content goes: to the printer, or into files with the formats in
-    which it can go into them and with their folder below them; and which device prints the output, which is always in its place at the bottom.
+    The step Destination of the recipe panel. Its main questions are on which presentation device the output is seen, with the model of the printer below
+    the printer, and how the output goes to it: directly, with the print job below it, or in files, with their folder, their number and their names below
+    them.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PurplePen.ViewModels"
              xmlns:views="using:AvPurplePen.Views"
-             xmlns:resx="using:AvPurplePen"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
@@ -20,37 +20,43 @@
         <vm:PrintDestinationTabViewModel/>
     </Design.DataContext>
 
+    <UserControl.DataTemplates>
+        <DataTemplate x:DataType="vm:PrintAndExportOption">
+            <views:PrintAndExportOptionView/>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
     <StackPanel Spacing="12">
-        <views:RecipeQuestionView Question="{Binding DestinationQuestion}">
-            <StackPanel Spacing="6">
-                <ItemsControl ItemsSource="{Binding Printers}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:PrintAndExportOption">
-                            <views:PrintAndExportOptionView/>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <DockPanel Margin="24,0,0,4" IsVisible="{Binding CanChangePrinter}">
-                    <Button x:Name="changePrinterButton"
-                            DockPanel.Dock="Right"
-                            Classes="Small"
-                            Content="{resx:Localize PrintCourses_printerChange_Text}"
-                            Command="{Binding ChangePrinterCommand}"/>
-                    <TextBlock Text="{Binding PrinterName}"
-                               VerticalAlignment="Center"
-                               TextTrimming="CharacterEllipsis"/>
-                </DockPanel>
-                <views:PrintAndExportOptionView DataContext="{Binding File}"/>
-            </StackPanel>
+
+        <!-- The presentation device -->
+        <views:RecipeQuestionView Question="{Binding DeviceQuestion}">
+            <ItemsControl ItemsSource="{Binding Devices}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="6"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
         </views:RecipeQuestionView>
 
-        <!-- The folder, when the application asks it without the destination -->
-        <ContentControl Content="{Binding FolderWithoutDestination}"
-                        IsVisible="{Binding FolderWithoutDestination, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+        <!-- The model of the printer, when the application asks it without the device -->
+        <ContentControl Content="{Binding TargetDeviceAlone}"
+                        IsVisible="{Binding TargetDeviceAlone, Converter={x:Static ObjectConverters.IsNotNull}}"/>
 
-        <Panel IsVisible="{Binding TargetDevice.IsShown}">
-            <views:TargetDeviceTabView DataContext="{Binding TargetDevice}"/>
-        </Panel>
+        <!-- The connection -->
+        <views:RecipeQuestionView Question="{Binding ConnectionQuestion}">
+            <ItemsControl ItemsSource="{Binding Connections}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="6"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </views:RecipeQuestionView>
+
+        <!-- The print job or the files, when the application asks something of them without the connection -->
+        <ContentControl Content="{Binding PartOfConnectionAlone}"
+                        IsVisible="{Binding PartOfConnectionAlone, Converter={x:Static ObjectConverters.IsNotNull}}"/>
     </StackPanel>
 
 </UserControl>

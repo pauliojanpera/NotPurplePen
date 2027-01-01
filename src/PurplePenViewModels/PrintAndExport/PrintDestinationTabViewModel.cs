@@ -1,18 +1,16 @@
 // PrintDestinationTabViewModel.cs
 //
-// The choices of the step Destination of the recipe panel: the printer or files, with the folder of the files, and the device that prints the
-// output.
+// The choices of the step Destination of the recipe panel: the presentation device, and the connection to it.
 
-using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 
 namespace PurplePen.ViewModels
 {
     /// <summary>
-    /// The places to which the content can go, with the folder of the files below the files, and the device.
+    /// The presentation devices, with the model of the printer below the printer, and the connections, with the print job below the direct one and the
+    /// files below the other.
     /// </summary>
     public partial class PrintDestinationTabViewModel : PrintAndExportTabViewModel
     {
@@ -29,63 +27,67 @@ namespace PurplePen.ViewModels
         /// <param name="choices">The panel.</param>
         internal PrintDestinationTabViewModel(RecipePanelViewModel choices) : base(choices)
         {
-            Printers = choices.Destinations.Where(destination => destination.Kind == PrintDestinationKind.Printer)
-                .Select(printer => CreateOption(printer, () => AsksPrinterLater ? ReferToText("asksPrinterLater") : null)).ToArray();
-            DestinationQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.Destination, DescribeDestination);
-            Folder = new OutputFolderTabViewModel(choices);
-            File = CreateOption(PrintDestination.File, () => TextReference.Line(Choices.FindFormats(PrintDestination.File).Select(RecipeNames.OfFormat)), () => ShowPart(Folder, DestinationQuestion.IsShown));
+            DeviceQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.PresentationDevice, () => RecipeNames.OfDevice(Choices.Recipe.PresentationDevice));
             TargetDevice = new TargetDeviceTabViewModel(choices);
-            Questions = Folder.Questions.Concat(TargetDevice.Questions).Prepend(DestinationQuestion).ToArray();
+            Devices = PrintAndExportOption.List(Enum.GetValues<PresentationDevice>().Select(device => Choices.CreateOption(
+                RecipeQuestion.PresentationDevice, device, RecipeNames.OfDevice(device), findPart: () => ShowPart(TargetDevice, DeviceQuestion.IsShown), aside: RecipeNames.DescribeDevice(device))));
+
+            Job = new PrintJobTabViewModel(choices, () => ConnectionQuestion!.IsShown);
+            Files = new ExportFilesTabViewModel(choices);
+            ConnectionQuestion = new RecipeQuestionViewModel(choices, RecipeQuestion.Connection, DescribeConnection);
+            Connections = PrintAndExportOption.List(choices.Connections.Select(connection => Choices.CreateOption(
+                RecipeQuestion.Connection, connection, RecipeNames.OfConnection(connection), findPart: () => ShowPart(FindPartOf(connection), ConnectionQuestion.IsShown))));
+            Questions = TargetDevice.Questions.Prepend(DeviceQuestion).Append(ConnectionQuestion).Concat(Job.Questions).Concat(Files.Questions).ToArray();
         }
 
-        /// <summary>Where the content goes.</summary>
-        public RecipeQuestionViewModel DestinationQuestion { get; }
+        // ===== The device =====
 
-        /// <summary>The printer of the operating system, or none when the platform has no printing.</summary>
-        public IReadOnlyList<PrintAndExportOption> Printers { get; }
+        /// <summary>On which device the output is seen.</summary>
+        public RecipeQuestionViewModel DeviceQuestion { get; }
 
-        /// <summary>The files, with the formats in which the other choices let the content go into them.</summary>
-        public PrintAndExportOption File { get; }
+        /// <summary>The presentation devices, and that there is none.</summary>
+        public IReadOnlyList<PrintAndExportOption> Devices { get; }
 
-        /// <summary>The choice of the folder of the files.</summary>
-        public OutputFolderTabViewModel Folder { get; }
-
-        /// <summary>The choice of the folder when the application asks it without the destination, or null.</summary>
-        public PrintAndExportTabViewModel? FolderWithoutDestination => ShowPart(Folder, !DestinationQuestion.IsShown);
-
-        /// <summary>The target device.</summary>
+        /// <summary>The model of the printer.</summary>
         public TargetDeviceTabViewModel TargetDevice { get; }
 
-        // Can the user select the printer of the operating system as the destination?
-        private bool IsPrinterAvailable => Printers.Any(printer => printer.IsAvailable);
+        /// <summary>The model when the application asks it without the presentation device, or null.</summary>
+        public PrintAndExportTabViewModel? TargetDeviceAlone => ShowPart(TargetDevice, !DeviceQuestion.IsShown);
 
-        /// <summary>Whether the user selects the printer here.</summary>
-        public bool CanChangePrinter => IsPrinterAvailable && Choices.DocumentPrinting?.CanChangePrinter == true;
+        // ===== The connection =====
 
-        /// <summary>Whether the operating system asks for the printer when the request runs.</summary>
-        public bool AsksPrinterLater => IsPrinterAvailable && Choices.DocumentPrinting?.CanChangePrinter == false;
+        /// <summary>How the output goes to the device.</summary>
+        public RecipeQuestionViewModel ConnectionQuestion { get; }
 
-        /// <summary>The name of the printer that NotPurplePen has selected.</summary>
-        public string PrinterName => CanChangePrinter ? Choices.DocumentPrinting!.CurrentPrinterName ?? "" : "";
+        /// <summary>The connections. A platform without printing has only the files.</summary>
+        public IReadOnlyList<PrintAndExportOption> Connections { get; }
 
-        /// <summary>
-        /// Shows the dialog of the operating system that selects the printer and its settings.
-        /// </summary>
-        [RelayCommand(CanExecute = nameof(CanChangePrinter))]
-        private async Task ChangePrinter()
+        /// <summary>The print job of a direct connection.</summary>
+        public PrintJobTabViewModel Job { get; }
+
+        /// <summary>The files.</summary>
+        public ExportFilesTabViewModel Files { get; }
+
+        /// <summary>The print job or the files when the application asks something of them without the connection, or null.</summary>
+        public PrintAndExportTabViewModel? PartOfConnectionAlone => ShowPart(FindPartOf(Choices.Recipe.Connection), !ConnectionQuestion.IsShown);
+
+        private PrintAndExportTabViewModel FindPartOf(DeviceConnection connection)
         {
-            if (await Choices.DocumentPrinting!.ChangePrinterDialogAsync()) {
-                OnPropertyChanged(nameof(PrinterName));
-                Choices.Update(this);
-            }
+            return (connection == DeviceConnection.Direct) ? Job : Files;
+        }
+
+        private TextReference DescribeConnection()
+        {
+            bool hasPrinterName = Choices.Recipe.Connection == DeviceConnection.Direct && Job.PrinterName.Length > 0;
+            return hasPrinterName ? TextReference.Literal(Job.PrinterName) : RecipeNames.DescribeConnection(Choices.Recipe.Connection);
         }
 
         /// <inheritdoc/>
         internal override void ShowRoute()
         {
-            ChangePrinterCommand.NotifyCanExecuteChanged();
-            Folder.ShowRoute();
             TargetDevice.ShowRoute();
+            Job.ShowRoute();
+            Files.ShowRoute();
             base.ShowRoute();
         }
 
@@ -93,22 +95,13 @@ namespace PurplePen.ViewModels
         internal override void ShowQuestions()
         {
             base.ShowQuestions();
-            Folder.ShowQuestions();
             TargetDevice.ShowQuestions();
-            foreach (PrintAndExportOption option in Printers.Append(File))
+            Job.ShowQuestions();
+            Files.ShowQuestions();
+            foreach (PrintAndExportOption option in Devices.Concat(Connections))
                 option.Refresh();
-            OnPropertyChanged(nameof(FolderWithoutDestination));
-        }
-
-        private PrintAndExportOption CreateOption(PrintDestination destination, Func<TextReference?> describe, Func<PrintAndExportTabViewModel?>? findPart = null)
-        {
-            return Choices.CreateOption(RecipeQuestion.Destination, destination.Id, RecipeNames.OfDestination(destination), describe, findPart);
-        }
-
-        private TextReference DescribeDestination()
-        {
-            bool hasPrinterName = Choices.Route.Destination.Kind == PrintDestinationKind.Printer && PrinterName.Length > 0;
-            return hasPrinterName ? TextReference.Literal(PrinterName) : RecipeNames.OfDestination(Choices.Route.Destination);
+            OnPropertyChanged(nameof(TargetDeviceAlone));
+            OnPropertyChanged(nameof(PartOfConnectionAlone));
         }
     }
 }

@@ -23,7 +23,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void EachRouteHasACase()
         {
-            Assert.That(RouteCase.All.Select(route => (route.Start.Content, route.Format)).Distinct(), Is.EquivalentTo(RouteTemplate.All.Select(template => (template.Content, template.Format))));
+            Assert.That(RouteCase.All.Select(route => (route.Start.Content, route.Format)).Distinct(), Is.EquivalentTo(PrintRoute.All.Select(template => (template.Content, template.Format))));
         }
 
         /// <summary>
@@ -38,7 +38,7 @@ namespace PurplePenViewModels.Tests
             PanelChoices? choices = isChosen ? new PanelChoices(openEvent, "files", Id<Course>.None, openEvent.FindCourse("Course 1"), openEvent.FindCourse("Relay")) { HasMapExchangesOnOneMap = true } : null;
             PrintAndExportRequest request = route.OpenPanel(openEvent, choices).CreateRequest();
 
-            Assert.That((request.Content, request.Destination, request.Format), Is.EqualTo((route.Start.Content, RecipePanelOptions.DestinationOf(route.Format).Id, route.Format)));
+            Assert.That((request.Content, request.Connection, request.Format), Is.EqualTo((route.Start.Content, RecipePanelOptions.ConnectionOf(route.Format), route.Format)));
             Assert.That(request.Presentation, Is.EqualTo((request.Content == PrintContent.CourseMaps) ? route.Presentation : null));
             Assert.That(SettingsDescription.Of(openEvent, request), Is.EqualTo(route.DescribeSettings(openEvent, choices)));
         }

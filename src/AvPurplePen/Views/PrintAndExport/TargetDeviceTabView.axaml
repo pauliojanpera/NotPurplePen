@@ -1,8 +1,8 @@
 <!--
     TargetDeviceTabView.axaml
 
-    The target device, which prints the output, below the destinations in the step Destination of the recipe panel: its question, or why the
-    recipe has no device. The button opens the settings window, in which the user adds and changes the devices.
+    The model of the printer, below the printer in the step Destination of the recipe panel, and what the model changes. The button opens the settings
+    window, in which the user adds and changes the devices.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -12,7 +12,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
-             d:DesignWidth="300" d:DesignHeight="80"
+             d:DesignWidth="266" d:DesignHeight="60"
              x:Class="AvPurplePen.Views.TargetDeviceTabView"
              x:DataType="vm:TargetDeviceTabViewModel">
 
@@ -23,31 +23,30 @@
     <StackPanel Spacing="4">
         <views:RecipeQuestionView Question="{Binding DeviceQuestion}">
             <DockPanel>
-                <Button x:Name="editDevicesButton"
-                        DockPanel.Dock="Right"
-                        Margin="6,0,0,0"
-                        Classes="Small"
-                        Content="{resx:Localize PrintAndExport_editDevices}"
-                        Command="{Binding EditDevicesCommand}"/>
+                <TextBlock DockPanel.Dock="Left"
+                           Text="{resx:Localize PrintAndExport_modelLabel}"
+                           Margin="0,0,6,0"
+                           VerticalAlignment="Center"/>
                 <ComboBox x:Name="devicesComboBox"
                           Classes="Small"
                           HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="{resx:Localize PrintAndExport_modelLabel}"
                           ItemsSource="{Binding Devices}"
                           SelectedItem="{Binding Device, Mode=TwoWay}"/>
             </DockPanel>
         </views:RecipeQuestionView>
-        <TextBlock Classes="heading mainQuestion"
-                   Text="{Binding Title, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                   TextWrapping="Wrap"
-                   IsVisible="{Binding Title, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-        <TextBlock x:Name="deviceReason"
-                   Classes="small" Opacity="0.7"
-                   Text="{Binding Reason, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                   IsVisible="{Binding Reason, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-        <TextBlock x:Name="deviceEffect"
-                   Classes="small" Opacity="0.7"
-                   Text="{Binding Effect, Converter={x:Static resx:LocalizedTextConverter.Instance}}"
-                   IsVisible="{Binding Effect, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+        <DockPanel>
+            <Button x:Name="editDevicesButton"
+                    DockPanel.Dock="Right"
+                    Margin="6,0,0,0"
+                    Classes="Small"
+                    Content="{resx:Localize PrintAndExport_editDevices}"
+                    Command="{Binding EditDevicesCommand}"/>
+            <TextBlock x:Name="deviceEffect"
+                       Classes="small" Opacity="0.7"
+                       VerticalAlignment="Center"
+                       Text="{Binding Effect, Converter={x:Static resx:LocalizedTextConverter.Instance}}"/>
+        </DockPanel>
     </StackPanel>
 
 </UserControl>

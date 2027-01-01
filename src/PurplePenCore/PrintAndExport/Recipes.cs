@@ -12,13 +12,13 @@ namespace PurplePen
     {
         // The questions that the preset recipes ask at the run: all but those of the steps of the look.
         private static readonly RecipeQuestion[] askedQuestionsOfPresets =
-            new[] { RecipeStep.Content, RecipeStep.Page, RecipeStep.Destination, RecipeStep.Format, RecipeStep.JobAndFiles }.SelectMany(RecipeSteps.QuestionsOf).ToArray();
+            new[] { RecipeStep.Content, RecipeStep.Destination, RecipeStep.Format, RecipeStep.Page }.SelectMany(RecipeSteps.QuestionsOf).ToArray();
 
-        // The preset recipes as the application has them.
+        // The preset recipes as the application has them. The one for plate printing has decided its device.
         private static readonly Recipe[] presets = {
-            CreatePreset(Recipe.PlatePrintingId, MapPresentation.PlatePrinting, PrintFormat.Pdf),
-            CreatePreset(Recipe.ProcessTonesId, MapPresentation.ProcessTones, PrintFormat.Pdf),
-            CreatePreset(Recipe.ScreenedLaserPrintingId, MapPresentation.ScreenedLaserPrinting, PrintFormat.SeparatedTiff),
+            CreatePreset(Recipe.PlatePrintingId, MapPresentation.PlatePrinting, PresentationDevice.PrintingPress, PrintFormat.Pdf).Ask(RecipeQuestion.PresentationDevice, false),
+            CreatePreset(Recipe.ProcessTonesId, MapPresentation.ProcessTones, PresentationDevice.Printer, PrintFormat.Pdf),
+            CreatePreset(Recipe.ScreenedLaserPrintingId, MapPresentation.ScreenedLaserPrinting, PresentationDevice.Printer, PrintFormat.SeparatedTiff),
         };
 
         // What the user settings have, each with the recipe that it is, or null for one that cannot be read.
@@ -116,10 +116,11 @@ namespace PurplePen
         // Creates a preset recipe, which exports the course maps.
         // id: the identifier of the recipe.
         // look: the look.
+        // device: the device on which the maps are seen.
         // format: the format of the files that it suggests.
-        private static Recipe CreatePreset(string id, MapPresentation look, PrintFormat format)
+        private static Recipe CreatePreset(string id, MapPresentation look, PresentationDevice device, PrintFormat format)
         {
-            return new Recipe { Id = id, Look = look, Destination = PrintDestination.File.Id, Format = format, AskedQuestions = askedQuestionsOfPresets };
+            return new Recipe { Id = id, Look = look, PresentationDevice = device, Connection = DeviceConnection.File, Format = format, AskedQuestions = askedQuestionsOfPresets };
         }
     }
 }
