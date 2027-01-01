@@ -1090,7 +1090,7 @@ namespace PurplePen
         // Draw one layer of the map and course, with the options of the drawing it belongs to: the slice of the palette
         // stack that the layer is. Each map of the stack is drawn with its settings (MakePaletteStack). A bitmap or a PDF as
         // the background map is drawn beside the palette stack, at the bottom of the first layer. A presentation without the
-        // base map has only the layers of the course.
+        // map has only the layers of the course, and one without the courses has only those of the map.
         // grTarget: the target to draw onto.
         // layer: the layer to draw.
         // snapshot: the fields the drawing draws from, read once for all of its layers, with the palette stack.
@@ -1101,7 +1101,8 @@ namespace PurplePen
         {
             KeptPaletteStack paletteStack = snapshot.paletteStack;
             PaletteStackSlice slice = paletteStack.Slices[(int)layer];
-            if (!snapshot.drawing.Presentation.HasBaseMap && (layer == MapDisplayLayer.MapBelowCourse || layer == MapDisplayLayer.MapAboveCourse))
+            bool isOfMap = layer == MapDisplayLayer.MapBelowCourse || layer == MapDisplayLayer.MapAboveCourse;
+            if (!(isOfMap ? snapshot.drawing.Presentation.HasMap : snapshot.drawing.Presentation.HasCourses))
                 return;
 
             switch (layer) {

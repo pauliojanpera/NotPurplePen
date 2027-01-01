@@ -32,11 +32,16 @@ namespace PurplePen
             get { return (documentPrinting != null) ? new[] { DeviceConnection.Direct, DeviceConnection.File } : new[] { DeviceConnection.File }; }
         }
 
-        // The routes of a content by each connection in each format, in the order in which the user sees them.
-        // content: the content.
-        public IReadOnlyList<PrintRoute> FindRoutes(PrintContent content)
+        // The routes of some contents by each connection in each format, in the order in which the user sees them.
+        // contents: the contents.
+        public IReadOnlyList<PrintRoute> FindRoutes(params PrintContent[] contents)
         {
-            return PrintRoute.All.Where(route => route.Content == content && Connections.Contains(route.Connection)).ToArray();
+            return PrintRoute.All.Where(route => route.Contents.Intersect(contents).Any() && Connections.Contains(route.Connection)).ToArray();
+        }
+
+        // Has the event a map?
+        public bool HasMap {
+            get { return controller == null || controller.MapType != MapType.None; }
         }
 
         // The settings with which a request runs on a route: the given settings, with the defaults of the route where they lack one,
@@ -47,7 +52,7 @@ namespace PurplePen
         {
             RouteSettings completed = settings.CompleteFrom(route.CreateDefaultSettings(controller));
             if (completed.FileDivision != null)
-                completed.FileDivision = route.FindFileDivision(completed);
+                completed.FileDivision = route.FindFileDivision(route.Contents[0], completed);
 
             // A map file has the map of the event as its template, so it is of the same program as that map.
             MapDisplay mapDisplay = controller.MapDisplay;
@@ -81,9 +86,13 @@ namespace PurplePen
                 findings.Add(new PrintAndExportFinding(MiscText.FormatCannotHaveTheLook, isObstacle: true) { Question = RecipeQuestion.Format });
                 return findings;
             }
+            if (NeedsMissingMap(request, route)) {
+                findings.Add(new PrintAndExportFinding(MiscText.EventHasNoMap, isObstacle: true) { Question = RecipeQuestion.Content });
+                return findings;
+            }
             if (DescribeMissingMapColorAnswers(request) is string missingAnswers)
                 findings.Add(new PrintAndExportFinding(missingAnswers, isObstacle: true) { Question = RecipeQuestion.MapColors });
-            if (route.TakesSelectedCourses && request.Courses.CourseIds.Length == 0) {
+            if (route.TakesSelectedCourses(request.Content) && request.Courses.CourseIds.Length == 0) {
                 findings.Add(new PrintAndExportFinding(MiscText.NoCoursesSelected, isObstacle: true) { Question = RecipeQuestion.Courses });
                 return findings;
             }
@@ -94,14 +103,24 @@ namespace PurplePen
             return findings;
         }
 
-        // Throw an exception when a request cannot be drawn: its format cannot have the presentation, or palette colors of the map are not
-        // identified.
+        // Throw an exception when a request cannot be drawn: its format cannot have the presentation, the event has no map for it, or palette colors
+        // of the map are not identified.
         // request: the request.
         // route: its route.
         private void ThrowIfItCannotBeDrawn(PrintAndExportRequest request, PrintRoute route)
         {
-            if ((route.Takes(request.PresentationDevice, request.Presentation) ? DescribeMissingMapColorAnswers(request) : MiscText.FormatCannotHaveTheLook) is string obstacle)
+            string obstacle = !route.Takes(request.PresentationDevice, request.Presentation) ? MiscText.FormatCannotHaveTheLook
+                : NeedsMissingMap(request, route) ? MiscText.EventHasNoMap : DescribeMissingMapColorAnswers(request);
+            if (obstacle != null)
                 throw new InvalidOperationException(obstacle);
+        }
+
+        // Does a request need a map although the event has none? The courses go out without it on a route that takes them alone.
+        // request: the request.
+        // route: its route.
+        private bool NeedsMissingMap(PrintAndExportRequest request, PrintRoute route)
+        {
+            return !HasMap && request.Content.HasMap() && !(request.Content.HasCourses() && route.Contents.Contains(PrintContent.Courses));
         }
 
         // Tell how many palette colors of the map the user has not identified, when the presentation of a request needs the answers, or null

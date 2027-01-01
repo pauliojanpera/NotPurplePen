@@ -136,9 +136,13 @@ namespace PurplePen
         }
 
         // Get the full output file name. Uses the name of the course, removes bad characters,
-        // checks for duplication of the map file name. Puts in the directory given in the creationSettings.
+        // checks for duplication of the map file name. Puts in the directory given in the creationSettings. The map alone has
+        // the name of the event.
         string CreateOutputFileName(CourseDesignator courseDesignator)
         {
+            if (!bitmapCreationSettings.Presentation.HasCourses)
+                courseDesignator = null;
+
             string basename;
             if (bitmapCreationSettings.PrefixIsEventFileName)
                 basename = QueryEvent.CreateOutputFileName(eventDB, courseDesignator, Path.GetFileNameWithoutExtension(controller.FileName), "", GetFileExtension(), " - ");

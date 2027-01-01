@@ -48,7 +48,16 @@ namespace PurplePen
             }
         }
 
-        protected CourseSelection Courses { get { return context.Request.Courses; } }
+        // The courses. The map alone goes out once, as the map of all the controls: with their print area and their scale.
+        protected CourseSelection Courses {
+            get { return (Request.Content == PrintContent.Map) ? CourseSelection.Of(EventDB, new[] { Id<Course>.None }) : Request.Courses; }
+        }
+
+        // The division of the courses into files. The map alone is in one file, which has the name of the event.
+        protected CoursePdfSettings.PdfFileCreation FileDivision {
+            get { return Route.FindFileDivision(Request.Content, Settings) ?? CoursePdfSettings.PdfFileCreation.SingleFile; }
+        }
+
         protected PrintRoute Route { get { return context.Route; } }
         protected RouteSettings Settings { get { return context.Settings; } }
         protected Controller Controller { get { return context.Controller; } }

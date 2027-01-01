@@ -145,7 +145,7 @@ namespace PurplePen
                                                                       Services.TextMetricsProvider, Services.FontSubsetProvider)) {
                 target.WriteMapContent = settings.WriteMapContent;
                 VectorFileCourseMaps maps = new VectorFileCourseMaps(eventDB, mapDisplay);
-                bool hasMap = mapDisplay.MapType != MapType.None && settings.Presentation.HasBaseMap;
+                bool hasMap = mapDisplay.MapType != MapType.None && settings.Presentation.HasMap;
                 RectangleF mapArea = UnionOfMapRectangles(pages);
                 object mapBelowCourse = null, mapAboveCourse = null;
 
@@ -162,22 +162,25 @@ namespace PurplePen
                 }
 
                 foreach (CoursePartPages coursePart in courseParts) {
-                    // Lay the course part out in its purple and put it into the map display.
-                    CourseLayout layout = CourseOutputPages.CreateCourseLayout(eventDB, symbolDB, mapDisplay, appearance, coursePart.Designator, settings.Presentation.HasControlDescriptions);
+                    // Lay the course part out in its purple and put it into the map display. The map alone has no course.
+                    CourseLayout layout = CourseOutputPages.CreateCourseLayoutOfPage(eventDB, symbolDB, mapDisplay, appearance, coursePart.Designator);
                     mapDisplay.SetCourse(layout);
 
                     CoursePage firstPage = coursePart.Pages[0];
                     RectangleF courseArea = UnionOfMapRectangles(coursePart.Pages);
                     if (hasMap && mapBelowCourse == null)
                         mapBelowCourse = DrawPart(target, () => maps.DrawBackgroundLayer(target, MapDisplayLayer.MapBelowCourse, mapArea, MinResolution));
-                    coursePart.Lower = DrawPart(target, () => maps.DrawLayer(target, MapDisplayLayer.CourseLower, coursePart.Key, firstPage.description, courseArea, MinResolution));
+                    if (layout != null)
+                        coursePart.Lower = DrawPart(target, () => maps.DrawLayer(target, MapDisplayLayer.CourseLower, layout, firstPage.description, courseArea, MinResolution));
                     if (mapDisplay.HasLayersAboveCourse) {
                         if (hasMap && mapAboveCourse == null)
                             mapAboveCourse = DrawPart(target, () => maps.DrawBackgroundLayer(target, MapDisplayLayer.MapAboveCourse, mapArea, MinResolution));
-                        coursePart.Upper = DrawPart(target, () => maps.DrawLayer(target, MapDisplayLayer.CourseUpper, coursePart.Key, firstPage.description, courseArea, MinResolution));
+                        if (layout != null)
+                            coursePart.Upper = DrawPart(target, () => maps.DrawLayer(target, MapDisplayLayer.CourseUpper, layout, firstPage.description, courseArea, MinResolution));
                     }
 
-                    maps.DescribeCourse(target, coursePart.Key, coursePart.Designator, layout);
+                    if (layout != null)
+                        maps.DescribeCourse(target, layout, coursePart.Designator, layout);
                 }
 
                 foreach (CoursePage page in pages) {
@@ -191,8 +194,7 @@ namespace PurplePen
             }
         }
 
-        // The pages of one course part in a file, with the key of the map its course drawing is, and the parts its two
-        // layers are drawn in.
+        // The pages of one course part in a file, and the parts its two layers are drawn in.
         private sealed class CoursePartPages
         {
             // The course part.
@@ -201,11 +203,8 @@ namespace PurplePen
             // The pages that show it, in the order they print.
             public readonly List<CoursePage> Pages = new List<CoursePage>();
 
-            // The key of the map that its course drawing is, the same in both its parts.
-            public readonly object Key = new object();
-
             // The keys of the parts its lower and upper layers are drawn in; the upper is null when the course is drawn
-            // in one layer.
+            // in one layer, and both are for the map alone.
             public object Lower, Upper;
 
             // Create the pages of a course part, with none yet.

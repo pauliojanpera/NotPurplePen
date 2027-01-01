@@ -11,7 +11,7 @@ namespace PurplePen
         public ContentSettings ContentSettings { get; set; } = new ContentSettings();
         public CourseSelection Courses { get; set; }
 
-        // The presentation, or null on a route that does not draw one (PrintRoute.DrawsPresentation).
+        // The presentation, or null on a route that does not draw one (PrintRoute.DrawsPresentation). It has the courses and the map that the content has.
         public MapPresentation Presentation { get; set; }
 
         // The device on which the output is seen. The output is the same for all the devices that the route takes, and the preview follows the device.

@@ -36,10 +36,10 @@ namespace PurplePen
                                        where look.IsPossible
                                        select look).ToArray();
             combinations = (from content in Enum.GetValues<PrintContent>()
-                            from courses in Enum.GetValues<CourseRange>()
+                            from courses in (content == PrintContent.Map) ? new CourseRange?[] { null } : Enum.GetValues<CourseRange>().Cast<CourseRange?>()
                             from device in Enum.GetValues<PresentationDevice>()
                             from route in runner.FindRoutes(content)
-                            where courses == CourseRange.AllCourses || route.TakesSelectedCourses
+                            where courses != CourseRange.SelectedCourses || route.TakesSelectedCourses(content)
                             from look in route.DrawsPresentation ? looks : new MapPresentation[] { null }
                             where route.Takes(device, look)
                             select new Combination(content, courses, device, route.Connection, route.Format, look?.Medium, look?.MapColors, look?.Colorants, look?.Rasterizer)).ToArray();
@@ -95,6 +95,12 @@ namespace PurplePen
             return (route != null && runner.Connections.Contains(route.Connection)) ? route : null;
         }
 
+        // Does NotPurplePen draw the presentation of a recipe? It draws none for the data, and none for the sheets of the descriptions and the punch cards.
+        private static bool DrawsPresentation(Recipe recipe)
+        {
+            return PrintRoute.Find(recipe.Content, recipe.Connection, recipe.Format)?.DrawsPresentation ?? recipe.Content.HasCoursesOrMap();
+        }
+
         // Has a question to do with the content, the presentation device, the connection and the format of a recipe?
         // recipe: the recipe, whose route there is here.
         // question: the question.
@@ -102,31 +108,35 @@ namespace PurplePen
         {
             switch (question) {
                 case RecipeQuestion.Content:
-                case RecipeQuestion.Courses:
                 case RecipeQuestion.PresentationDevice:
                 case RecipeQuestion.Connection:
                 case RecipeQuestion.Format:
                     return true;
+                case RecipeQuestion.Courses:
+                    return recipe.Content != PrintContent.Map;
                 case RecipeQuestion.DescriptionCopies:
                 case RecipeQuestion.DescriptionAppearance:
                     return recipe.Content == PrintContent.Descriptions;
                 case RecipeQuestion.PunchCardCopies:
                 case RecipeQuestion.PunchCardAppearance:
                     return recipe.Content == PrintContent.PunchCards;
-                case RecipeQuestion.PartsOfMap:
+                case RecipeQuestion.CourseDrawing:
+                    return DrawsPresentation(recipe) && recipe.Content.HasCourses();
                 case RecipeQuestion.Medium:
                 case RecipeQuestion.MapColors:
                 case RecipeQuestion.Colorants:
                 case RecipeQuestion.Rasterizing:
-                    return recipe.Content == PrintContent.CourseMaps;
+                    return DrawsPresentation(recipe);
                 case RecipeQuestion.Shades:
-                    return recipe.Content == PrintContent.CourseMaps && recipe.Look.MapColors == PresentationMapColors.IofColors;
+                    return DrawsPresentation(recipe) && recipe.Look.MapColors == PresentationMapColors.IofColors;
                 case RecipeQuestion.DepthReduction:
-                    return recipe.Content == PrintContent.CourseMaps && recipe.Look.Rasterizer == PresentationRasterizer.NotPurplePen;
+                    return DrawsPresentation(recipe) && recipe.Look.Rasterizer == PresentationRasterizer.NotPurplePen;
                 case RecipeQuestion.TargetDevice:
-                    return recipe.Content == PrintContent.CourseMaps && recipe.PresentationDevice == PresentationDevice.Printer;
+                    return DrawsPresentation(recipe) && recipe.PresentationDevice == PresentationDevice.Printer;
+                case RecipeQuestion.Pauses:
+                    return recipe.Content.HasCourses() && runner.TakesSettings(FindRoute(recipe), question);
                 case RecipeQuestion.FileDivision:
-                    return FindRoute(recipe).FileDivisions.Count > 0;
+                    return FindRoute(recipe).FindFileDivisions(recipe.Content).Count > 0;
                 default:
                     return runner.TakesSettings(FindRoute(recipe), question);
             }
@@ -191,8 +201,8 @@ namespace PurplePen
         }
 
         // The values that the answer to a question can have, in the order in which the user sees them, each with its conditions: the other answers
-        // of the nearest combination that has it. The formats, and the numbers of the files, are those of the content by the connection. A question that
-        // does not concern the recipe has no values.
+        // of the nearest combination that has it. The formats, and the numbers of the files, are those of the content by the connection. The formats of the
+        // courses and of the map are together, also those that take only one of them or both. A question that does not concern the recipe has no values.
         // recipe: the recipe, whose route there is here.
         // question: a question that has a value (Recipe.GetValue).
         public IReadOnlyList<RecipeQuestionValue> FindValues(Recipe recipe, RecipeQuestion question)
@@ -202,13 +212,13 @@ namespace PurplePen
             if (question == RecipeQuestion.FileDivision)
                 return FindFileDivisions(recipe);
 
-            IEnumerable<Combination> all = (question == RecipeQuestion.Format) ? Keep(combinations, recipe, RecipeQuestion.Content, RecipeQuestion.Connection) : combinations;
+            IReadOnlyList<PrintContent> contents = recipe.Content.FindAlternatives();
+            IEnumerable<Combination> all = (question == RecipeQuestion.Format)
+                ? Keep(combinations, recipe, RecipeQuestion.Connection).Where(combination => contents.Contains((PrintContent)combination.GetAnswer(RecipeQuestion.Content))) : combinations;
             RecipeQuestion[] limiting = FindLimitingQuestions(recipe, question).ToArray();
             return all.Where(combination => combination.GetAnswer(question) != null).GroupBy(combination => combination.GetAnswer(question)).Select(withValue => {
-                Recipe withContent = (question == RecipeQuestion.PresentationDevice) ? WithContentOfDevice(recipe, recipe.WithValue(question, withValue.Key)) : recipe;
-                (RecipeQuestion[] changed, Combination[] nearest) = FindNearest(withValue, recipe, withContent, limiting);
-                bool hasContentOfDevice = changed.Contains(RecipeQuestion.PresentationDevice) && IsContentOfDevice(recipe);
-                return new RecipeQuestionValue(withValue.Key, changed.Where(other => other != RecipeQuestion.Content || !hasContentOfDevice).Select(other =>
+                (RecipeQuestion[] changed, Combination[] nearest) = FindNearest(withValue, recipe, recipe, limiting);
+                return new RecipeQuestionValue(withValue.Key, changed.Select(other =>
                     new RecipeCondition(other, nearest.Select(combination => combination.GetAnswer(other)).Distinct().ToArray(), IsOfLaterQuestion: other > question)).ToArray());
             }).ToArray();
         }
@@ -219,7 +229,7 @@ namespace PurplePen
         {
             PrintRoute[] routes = Keep(combinations, recipe, limitingQuestions.Where(other => other < RecipeQuestion.FileDivision).ToArray())
                 .Select(combination => combination.GetAnswer(RecipeQuestion.Format)).Distinct().Select(format => PrintRoute.Find(recipe.Content, recipe.Connection, (PrintFormat)format)).ToArray();
-            return PrintRoute.AllFileDivisions.Select(division => (division, formats: routes.Where(route => route.FileDivisions.Contains(division)).Select(route => (object)route.Format).ToArray()))
+            return PrintRoute.AllFileDivisions.Select(division => (division, formats: routes.Where(route => route.FindFileDivisions(recipe.Content).Contains(division)).Select(route => (object)route.Format).ToArray()))
                 .Where(allowed => allowed.formats.Length > 0)
                 .Select(allowed => new RecipeQuestionValue(allowed.division, allowed.formats.Contains(recipe.Format) ? Array.Empty<RecipeCondition>()
                                                                                  : new[] { new RecipeCondition(RecipeQuestion.Format, allowed.formats, IsOfLaterQuestion: false) })).ToArray();
@@ -232,31 +242,12 @@ namespace PurplePen
         // chosen: the recipe with the choice.
         public RecipeChange Choose(Recipe recipe, RecipeQuestion question, Recipe chosen)
         {
-            Recipe withContent = (question == RecipeQuestion.PresentationDevice) ? WithContentOfDevice(recipe, chosen) : chosen;
-            Combination[] withChoice = Keep(combinations, withContent, FindLimitingQuestions(recipe, question).Append(question).ToArray());
+            Combination[] withChoice = Keep(combinations, chosen, FindLimitingQuestions(recipe, question).Append(question).ToArray());
             if (withChoice.Length == 0 || (limitingQuestions.Contains(question) && !Concerns(recipe, question)))
                 return new RecipeChange(recipe, Array.Empty<RecipeQuestion>());
 
-            Recipe moved = MoveToNearest(recipe, withContent, withChoice);
+            Recipe moved = MoveToNearest(recipe, chosen, withChoice);
             return new RecipeChange(moved, AllQuestions.Where(other => other != question && !Equals(moved.GetValue(other), recipe.GetValue(other)) && Concerns(moved, other)).ToArray());
-        }
-
-        // Does a choice of the device tell the content of a recipe? The courses go to a presentation device as maps and to another program as data, so the
-        // choice changes the one into the other, unless the application asks the device of a content that the recipe has decided.
-        // recipe: the recipe before the choice.
-        private static bool IsContentOfDevice(Recipe recipe)
-        {
-            return recipe.Content is PrintContent.CourseMaps or PrintContent.CourseData && (!recipe.Asks(RecipeQuestion.PresentationDevice) || recipe.Asks(RecipeQuestion.Content));
-        }
-
-        // The recipe with the content that goes with a choice of the device.
-        // recipe: the recipe before the choice.
-        // chosen: the recipe with the choice.
-        private static Recipe WithContentOfDevice(Recipe recipe, Recipe chosen)
-        {
-            if (!IsContentOfDevice(recipe))
-                return chosen;
-            return chosen.WithValue(RecipeQuestion.Content, (chosen.PresentationDevice == PresentationDevice.None) ? PrintContent.CourseData : PrintContent.CourseMaps);
         }
 
         // The recipe as it can run here. Each answer in turn stays when it goes with those before it. The others become the nearest possible ones, and the

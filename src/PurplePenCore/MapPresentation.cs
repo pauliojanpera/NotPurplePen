@@ -38,11 +38,11 @@ namespace PurplePen
         public string ShadeTableId { get; init; } = ShadeTable.All[0].Id;
 
         // Does the presentation change with the answers of the user for the palette colors of the map? The answers give a palette color its
-        // shade, and the depth reduction methods of its IOF color. Without the base map, the presentation shows only the colors of the
-        // courses, which are known.
+        // shade, and the depth reduction methods of its IOF color. Without the map, the presentation shows only the colors of the courses,
+        // which are known.
         [JsonIgnore]
         public bool UsesMapColorAnswers {
-            get { return HasBaseMap && (MapColors == PresentationMapColors.IofColors || DepthReductionMethods.MethodsOfIofColors.Count > 0); }
+            get { return HasMap && (MapColors == PresentationMapColors.IofColors || DepthReductionMethods.MethodsOfIofColors.Count > 0); }
         }
 
         // Does the presentation need an answer for each palette color of the map? The shades need it. The methods do not, as a palette color
@@ -59,16 +59,26 @@ namespace PurplePen
         // none.
         public DepthReductionMethods DepthReductionMethods { get; init; } = DepthReductionMethods.None;
 
-        // The content: the base map, and the control descriptions that the courses place on the map.
-        public bool HasBaseMap { get; init; } = true;
+        // The content: the courses, with or without the control descriptions that they place on the map, and the map. A recipe tells the courses and the
+        // map by its content.
+        [JsonIgnore]
+        public bool HasCourses { get; init; } = true;
         public bool HasControlDescriptions { get; init; } = true;
+        [JsonIgnore]
+        public bool HasMap { get; init; } = true;
 
-        // Is there such a presentation? A display shows RGB, the shades have RGB and CMYK values, and NotPurplePen rasterizes the process
-        // colorants only, with the depth reduction methods.
+        // Does the presentation show the control descriptions? They are a part of the courses.
+        [JsonIgnore]
+        public bool ShowsControlDescriptions {
+            get { return HasCourses && HasControlDescriptions; }
+        }
+
+        // Is there such a presentation? It has the courses or the map, a display shows RGB, the shades have RGB and CMYK values, and NotPurplePen
+        // rasterizes the process colorants only, with the depth reduction methods.
         [JsonIgnore]
         public bool IsPossible {
             get {
-                return (Medium == PresentationMedium.Paper || Colorants == PresentationColorants.Rgb)
+                return (HasCourses || HasMap) && (Medium == PresentationMedium.Paper || Colorants == PresentationColorants.Rgb)
                        && (MapColors == PresentationMapColors.NumbersOfMap || Colorants != PresentationColorants.SpotColors)
                        && ((Rasterizer == PresentationRasterizer.NotPurplePen) ? Colorants == PresentationColorants.Cmyk : DepthReductionMethods.IsEmpty)
                        && ShadeTable.Find(ShadeTableId) != null;

@@ -896,6 +896,15 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The event has no map..
+        /// </summary>
+        public static string EventHasNoMap {
+            get {
+                return ResourceManager.GetString("EventHasNoMap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to File &apos;{0}&apos; already exists in the specified folder. Click the &quot;Back&quot; button and choose a new folder or a new event title..
         /// </summary>
         public static string FileAlreadyExists {

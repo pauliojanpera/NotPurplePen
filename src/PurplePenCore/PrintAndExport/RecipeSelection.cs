@@ -50,7 +50,7 @@ namespace PurplePen
         // The selected recipe with its changes, or null for the default view. It is the same object while nothing in it changes.
         public Recipe Recipe {
             get {
-                selected = (selected != null) ? WithQuestionsOfEvent(selected) : null;
+                selected = (selected != null) ? InEvent(selected) : null;
                 return selected;
             }
         }
@@ -94,14 +94,15 @@ namespace PurplePen
         // recipe: the recipe as it is saved, or the new one.
         public Recipe FindWithChanges(Recipe recipe)
         {
-            return WithQuestionsOfEvent(unsavedRecipes.GetValueOrDefault(recipe.Key) ?? Steps.Adapt(recipe));
+            return InEvent(unsavedRecipes.GetValueOrDefault(recipe.Key) ?? Steps.Adapt(recipe));
         }
 
-        // The recipe with the questions whose answers belong to the open event now.
-        private Recipe WithQuestionsOfEvent(Recipe recipe)
+        // The recipe in the open event: with the questions whose answers belong to the event now, and without the map when the event has none.
+        private Recipe InEvent(Recipe recipe)
         {
-            RecipeQuestion[] questions = findQuestionsOfEvent(recipe).ToArray();
-            return questions.SequenceEqual(recipe.QuestionsOfEvent) ? recipe : recipe with { QuestionsOfEvent = questions };
+            Recipe inEvent = recipe.WithMapOfEvent(runner.HasMap);
+            RecipeQuestion[] questions = findQuestionsOfEvent(inEvent).ToArray();
+            return questions.SequenceEqual(inEvent.QuestionsOfEvent) ? inEvent : inEvent with { QuestionsOfEvent = questions };
         }
 
         // ===== The selection =====
@@ -136,7 +137,7 @@ namespace PurplePen
         public void FollowEvent()
         {
             foreach (Recipe recipe in unsavedRecipes.Values.ToArray()) {
-                if (Recipes.Find(recipe.Key) is Recipe saved && DecideTheSame(WithQuestionsOfEvent(recipe), Steps.Adapt(saved)))
+                if (Recipes.Find(recipe.Key) is Recipe saved && DecideTheSame(InEvent(recipe), Steps.Adapt(saved)))
                     unsavedRecipes.Remove(recipe.Key);
             }
             Changed?.Invoke();
@@ -310,7 +311,7 @@ namespace PurplePen
         // Keep the answers to the questions that the recipe asks, as it suggests them at the next run.
         private void KeepAnswers()
         {
-            Recipe saved = Recipes.Find(selected.Key), answered = saved.AskedQuestions.Aggregate(saved, (kept, question) => kept.WithAnswerOf(selected, question));
+            Recipe saved = Recipes.Find(selected.Key), answers = selected.WithoutEvent(), answered = saved.AskedQuestions.Aggregate(saved, (kept, question) => kept.WithAnswerOf(answers, question));
             if (answered != saved)
                 Recipes.Save(answered);
         }
@@ -320,7 +321,7 @@ namespace PurplePen
         private Recipe WithDefaultSettings(Recipe recipe)
         {
             RouteSettings settings = recipe.RouteSettings;
-            foreach (PrintRoute route in Enum.GetValues<PrintContent>().SelectMany(runner.FindRoutes)) {
+            foreach (PrintRoute route in runner.FindRoutes(Enum.GetValues<PrintContent>())) {
                 RouteSettings defaults = runner.CompleteSettings(route, new RouteSettings());
                 settings = defaults.TakeUnchangedFrom(defaults, settings);
             }

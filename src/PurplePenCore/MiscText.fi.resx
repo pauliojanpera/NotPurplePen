@@ -352,6 +352,9 @@ Paina OK ja yritä etsiä karttatiedoston kopio tietokoneeltasi.</value>
   <data name="ClosePPBeforeLoadingOCAD" xml:space="preserve">
     <value>NotPurplePen pitää sulkea ennen kuin voit avata luotuja OCAD-tiedostoja.</value>
   </data>
+  <data name="EventHasNoMap" xml:space="preserve">
+    <value>Tapahtumalla ei ole karttaa.</value>
+  </data>
   <data name="NoCoursesSelected" xml:space="preserve">
     <value>Yhtään rataa ei ole valittuna tulostettavaksi.</value>
   </data>

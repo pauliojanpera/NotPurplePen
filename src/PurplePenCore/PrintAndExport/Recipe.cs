@@ -31,7 +31,7 @@ namespace PurplePen
         private static ILookup<RecipeQuestion, PropertyInfo> GroupByQuestions(Type settings)
         {
             return settings.GetProperties().ToLookup(setting => setting.Name switch {
-                nameof(ContentSettings.HasMapExchangesOnOneMap) => RecipeQuestion.PartsOfMap,
+                nameof(ContentSettings.HasMapExchangesOnOneMap) => RecipeQuestion.CourseDrawing,
                 nameof(ContentSettings.DescriptionLayout) or nameof(ContentSettings.DescriptionCount) => RecipeQuestion.DescriptionCopies,
                 nameof(ContentSettings.DescriptionKind) or nameof(ContentSettings.DescriptionLineSize) => RecipeQuestion.DescriptionAppearance,
                 nameof(ContentSettings.PunchBoxSize) => RecipeQuestion.PunchCardAppearance,
@@ -80,30 +80,38 @@ namespace PurplePen
 
         // ===== The look: what the map view shows of the recipe =====
 
-        // The presentation of the recipe. It has the depth reduction methods while NotPurplePen makes the dots. A presentation that has
-        // methods gives them to the recipe.
+        // The presentation of the recipe. It has the courses and the map that the content has, and the depth reduction methods while NotPurplePen makes
+        // the dots. A presentation that has methods gives them to the recipe.
         [JsonIgnore]
         public MapPresentation Look {
             get {
-                return (LookWithoutMethods.Rasterizer == PresentationRasterizer.NotPurplePen) ? LookWithoutMethods with { DepthReductionMethods = DepthReductionMethods }
-                                                                                              : LookWithoutMethods;
+                return OwnLook with {
+                    HasCourses = Content != PrintContent.Map, HasMap = Content != PrintContent.Courses,
+                    DepthReductionMethods = (OwnLook.Rasterizer == PresentationRasterizer.NotPurplePen) ? DepthReductionMethods : DepthReductionMethods.None,
+                };
             }
             init {
-                LookWithoutMethods = value with { DepthReductionMethods = DepthReductionMethods.None };
+                OwnLook = value with { HasCourses = true, HasMap = true, DepthReductionMethods = DepthReductionMethods.None };
                 if (!value.DepthReductionMethods.IsEmpty)
                     DepthReductionMethods = value.DepthReductionMethods;
             }
         }
 
+        // The look without what other properties of the recipe tell.
         [JsonInclude, JsonPropertyName(nameof(Look))]
-        private MapPresentation LookWithoutMethods { get; init; } = new MapPresentation();
+        private MapPresentation OwnLook { get; init; } = new MapPresentation();
 
         // The depth reduction methods. The recipe keeps them also while the device makes the dots.
         public DepthReductionMethods DepthReductionMethods { get; init; } = DepthReductionMethods.None;
 
         // ===== The content =====
 
+        // What goes out. In an event without a map, it is the courses alone when the recipe has the map too (IsMapMissing).
         public PrintContent Content { get; init; }
+
+        // Has the recipe the map beside the courses although the open event has none? RecipeSelection tells it.
+        [JsonIgnore]
+        public bool IsMapMissing { get; private init; }
 
         public ContentSettings ContentSettings {
             get { return contentSettings.Clone(); }
@@ -165,10 +173,20 @@ namespace PurplePen
             return this with { AskedQuestions = isAsked ? askedQuestions.Append(question).ToArray() : askedQuestions.Where(asked => asked != question).ToArray() };
         }
 
-        // The recipe without the open event. It asks the questions whose answers belong to the event.
+        // The recipe without the open event. It asks the questions whose answers belong to the event, and has the map that the event lacks.
         public Recipe WithoutEvent()
         {
-            return this with { AskedQuestions = askedQuestions.Concat(QuestionsOfEvent).ToArray(), QuestionsOfEvent = Array.Empty<RecipeQuestion>() };
+            return WithMapOfEvent(true) with { AskedQuestions = askedQuestions.Concat(QuestionsOfEvent).ToArray(), QuestionsOfEvent = Array.Empty<RecipeQuestion>() };
+        }
+
+        // The recipe in an event that has a map, or in one that has none. Without a map, the courses go out alone when the format takes them alone.
+        // hasMap: whether the event has a map.
+        public Recipe WithMapOfEvent(bool hasMap)
+        {
+            bool isMapMissing = !hasMap && (IsMapMissing || Content == PrintContent.CoursesAndMap) && PrintRoute.Find(PrintContent.Courses, Connection, Format) != null;
+            if (isMapMissing == IsMapMissing)
+                return this;
+            return this with { Content = isMapMissing ? PrintContent.Courses : PrintContent.CoursesAndMap, IsMapMissing = isMapMissing };
         }
 
         // ===== The answers =====
@@ -183,7 +201,7 @@ namespace PurplePen
                 case RecipeQuestion.Courses: return QuestionsOfEvent.Contains(RecipeQuestion.Courses) ? CourseRange.SelectedCourses : CourseRange.AllCourses;
                 case RecipeQuestion.PresentationDevice: return PresentationDevice;
                 case RecipeQuestion.Connection: return Connection;
-                case RecipeQuestion.FileDivision: return PrintRoute.Find(Content, Connection, Format)?.FindFileDivision(routeSettings);
+                case RecipeQuestion.FileDivision: return PrintRoute.Find(Content, Connection, Format)?.FindFileDivision(Content, routeSettings);
                 case RecipeQuestion.Format: return Format;
                 case RecipeQuestion.Medium: return Look.Medium;
                 case RecipeQuestion.MapColors: return Look.MapColors;
@@ -199,7 +217,7 @@ namespace PurplePen
         public Recipe WithValue(RecipeQuestion question, object value)
         {
             switch (question) {
-                case RecipeQuestion.Content: return this with { Content = (PrintContent)value };
+                case RecipeQuestion.Content: return this with { Content = (PrintContent)value, IsMapMissing = false };
                 case RecipeQuestion.Courses:
                     IEnumerable<RecipeQuestion> others = QuestionsOfEvent.Where(other => other != RecipeQuestion.Courses);
                     return this with { QuestionsOfEvent = (((CourseRange)value == CourseRange.SelectedCourses) ? others.Append(RecipeQuestion.Courses) : others).Order().ToArray() };
@@ -226,8 +244,8 @@ namespace PurplePen
             switch (question) {
                 case RecipeQuestion.Courses:
                     return this with { HasAllControls = other.HasAllControls };
-                case RecipeQuestion.PartsOfMap:
-                    return WithSettingsOf(other, question) with { Look = Look with { HasBaseMap = other.Look.HasBaseMap, HasControlDescriptions = other.Look.HasControlDescriptions } };
+                case RecipeQuestion.CourseDrawing:
+                    return WithSettingsOf(other, question) with { Look = Look with { HasControlDescriptions = other.Look.HasControlDescriptions } };
                 case RecipeQuestion.Shades:
                     return this with { Look = Look with { ShadeTableId = other.Look.ShadeTableId } };
                 case RecipeQuestion.DepthReduction:
@@ -287,7 +305,7 @@ namespace PurplePen
         public PrintAndExportRequest CreateRequest(CourseSelection courses)
         {
             return new PrintAndExportRequest {
-                Content = Content, ContentSettings = ContentSettings, Courses = courses, Presentation = (Content == PrintContent.CourseMaps) ? Look : null,
+                Content = Content, ContentSettings = ContentSettings, Courses = courses, Presentation = (PrintRoute.Find(Content, Connection, Format)?.DrawsPresentation == true) ? Look : null,
                 PresentationDevice = PresentationDevice, Connection = Connection, Format = Format, RouteSettings = RouteSettings,
             };
         }
@@ -295,7 +313,7 @@ namespace PurplePen
         // Has the recipe what each recipe has? One that another version or a person wrote may lack something.
         public bool IsComplete()
         {
-            return (Id == null) != string.IsNullOrWhiteSpace(Name) && LookWithoutMethods?.DepthReductionMethods != null && LookWithoutMethods.IsPossible && DepthReductionMethods != null
+            return (Id == null) != string.IsNullOrWhiteSpace(Name) && OwnLook?.DepthReductionMethods != null && OwnLook.IsPossible && DepthReductionMethods != null
                    && contentSettings != null && routeSettings != null && askedQuestions != null;
         }
 

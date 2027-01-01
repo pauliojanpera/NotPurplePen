@@ -33,32 +33,34 @@ namespace PurplePen
 
         // Draw the background map and the course of the map display in their layers, and describe the course.
         // target: the graphics target.
-        // courseKey: the key of the map of the course.
         // courseLabel: what the map of the course is called.
         // courseDesignator: the course or course part.
-        // layout: the course layout that the map display has.
+        // layout: the course layout that the map display has, which is also the key of the map of the course, or null for the background map alone.
         // mapArea: the area of the map to draw.
         // minResolution: the smallest distance worth drawing, in map coordinates.
-        public void DrawCourse(IVectorFileTarget target, object courseKey, string courseLabel, CourseDesignator courseDesignator, CourseLayout layout, RectangleF mapArea, float minResolution)
+        public void DrawCourse(IVectorFileTarget target, string courseLabel, CourseDesignator courseDesignator, CourseLayout layout, RectangleF mapArea, float minResolution)
         {
             DrawBackgroundLayer(target, MapDisplayLayer.MapBelowCourse, mapArea, minResolution);
-            DrawLayer(target, MapDisplayLayer.CourseLower, courseKey, courseLabel, mapArea, minResolution);
+            if (layout != null)
+                DrawLayer(target, MapDisplayLayer.CourseLower, layout, courseLabel, mapArea, minResolution);
             if (mapDisplay.HasLayersAboveCourse) {
                 DrawBackgroundLayer(target, MapDisplayLayer.MapAboveCourse, mapArea, minResolution);
-                DrawLayer(target, MapDisplayLayer.CourseUpper, courseKey, courseLabel, mapArea, minResolution);
+                if (layout != null)
+                    DrawLayer(target, MapDisplayLayer.CourseUpper, layout, courseLabel, mapArea, minResolution);
             }
-            DescribeCourse(target, courseKey, courseDesignator, layout);
+            if (layout != null)
+                DescribeCourse(target, layout, courseDesignator, layout);
         }
 
         // Draw a layer of the background map, named after its file, and record where the map lies in the real world (G-1, G-2).
-        // Without a background map, or in a presentation without the base map, nothing is drawn.
+        // Without a background map, or in a presentation without the map, nothing is drawn.
         // target: the graphics target.
         // layer: the layer: MapBelowCourse or MapAboveCourse.
         // mapArea: the area of the map to draw.
         // minResolution: the smallest distance worth drawing, in map coordinates.
         public void DrawBackgroundLayer(IVectorFileTarget target, MapDisplayLayer layer, RectangleF mapArea, float minResolution)
         {
-            if (mapDisplay.MapType == MapType.None || !mapDisplay.Drawing.Presentation.HasBaseMap)
+            if (mapDisplay.MapType == MapType.None || !mapDisplay.Drawing.Presentation.HasMap)
                 return;
 
             DrawLayer(target, layer, backgroundMapKey, Path.GetFileName(mapDisplay.FileName), mapArea, minResolution);

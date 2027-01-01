@@ -89,7 +89,7 @@ namespace PurplePen
                     case MapType.OCAD:
                         // Set OCAD map as template.
                         // OCAD 6 doesn't support another OCAD file as a template.
-                        if (! (creationSettings.fileFormat.kind == MapFileFormatKind.OCAD && creationSettings.fileFormat.version <= 6))
+                        if (creationSettings.LinksMap && ! (creationSettings.fileFormat.kind == MapFileFormatKind.OCAD && creationSettings.fileFormat.version <= 6))
                             AddTemplateToMap(map, new TemplateInfo(controller.MapFileName, new PointF(0, 0), 0, 0, true));
 
                         // Use same real world coordinates as underlying map (nicer, but also works around bug in OCAD 11
@@ -100,6 +100,9 @@ namespace PurplePen
 
                     case MapType.Bitmap:
                     case MapType.PDF:
+                        if (!creationSettings.LinksMap)
+                            break;
+
                         // Set bitmap as template.
                         PointF centerPoint = Geometry.RectCenter(controller.MapDisplay.MapBounds);
 
@@ -181,10 +184,12 @@ namespace PurplePen
         }
 
         // Do we need to create a bitmap copy of the map file?
-        // Always with PDF, only if the current format is incompatible with bitmaps.
+        // Always with PDF, only if the current format is incompatible with bitmaps. Files without a link to the map need none.
         bool CreateBitmapFile()
         {
-            if (controller.MapDisplay.MapType == MapType.PDF)
+            if (!creationSettings.LinksMap)
+                return false;
+            else if (controller.MapDisplay.MapType == MapType.PDF)
                 return true;
             else if (controller.MapDisplay.MapType == MapType.Bitmap) {
                 GraphicsBitmapFormat imageFormat = controller.MapDisplay.BitmapImageFormat;
@@ -276,7 +281,7 @@ namespace PurplePen
                     warnings.Add(MiscText.ImagesMayAppearBadlyLayeredInOcad10Below);
             }
 
-            if (creationSettings.fileFormat.kind == MapFileFormatKind.OCAD && creationSettings.fileFormat.version <= 8) {
+            if (creationSettings.LinksMap && creationSettings.fileFormat.kind == MapFileFormatKind.OCAD && creationSettings.fileFormat.version <= 8) {
                 // In OCAD 6-8, but not OOM, templates in the underlying map might not appear.
                 if (controller.MapDisplay.GetMapTemplates().Any(templateInfo => templateInfo.visible))
                     warnings.Add(MiscText.BaseMapHasVisibleTemplatesThatMayNotAppear);

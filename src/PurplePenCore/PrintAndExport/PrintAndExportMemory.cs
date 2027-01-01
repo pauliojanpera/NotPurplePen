@@ -9,7 +9,7 @@ namespace PurplePen
     // of each route. The courses belong to an event, so the memory does not have them.
     public sealed class PrintAndExportMemory
     {
-        // The last use of a route: of a content, a connection and a format, as in a request. One in the user settings always tells its connection.
+        // The last use of a route, by a content, a connection and a format, as in a request. One in the user settings always tells its connection.
         public sealed class LastUse
         {
             public PrintContent Content { get; set; }
@@ -62,7 +62,8 @@ namespace PurplePen
             RouteSettings settings = request.RouteSettings.Clone();
             settings.Copies = null;
             settings.FileName = null;
-            Uses.RemoveAll(use => use.Content == request.Content && use.Connection == request.Connection && use.Format == request.Format);
+            PrintRoute route = PrintRoute.Find(request.Content, request.Connection, request.Format);
+            Uses.RemoveAll(use => use.IsOf(route));
             Uses.Insert(0, new LastUse { Content = request.Content, Connection = request.Connection, Format = request.Format, Settings = settings });
         }
 
@@ -78,7 +79,7 @@ namespace PurplePen
         // route: the route.
         public RouteSettings FindSettings(PrintRoute route)
         {
-            RouteSettings FindLast(params PrintFormat[] formats) => Uses.FirstOrDefault(use => use.Content == route.Content && use.Connection == route.Connection && formats.Contains(use.Format))?.Settings;
+            RouteSettings FindLast(params PrintFormat[] formats) => Uses.FirstOrDefault(use => formats.Any(format => use.IsOf(PrintRoute.Find(route.Contents[0], route.Connection, format))))?.Settings;
 
             RouteSettings ofRoute = FindLast(route.Format);
             if (!formatsOfImages.Contains(route.Format))

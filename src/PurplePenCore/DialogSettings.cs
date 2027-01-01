@@ -76,6 +76,7 @@ namespace PurplePen
         public Id<Course>[] CourseIds;          // Courses to print. Course.None means all controls.
         public bool AllCourses = true;          // If true, overrides CourseIds except for all controls.
         public MapFileFormat fileFormat;         // OCAD version to use/OpenMapper format
+        public bool LinksMap = true;            // Have the files a link to the map of the event, as a template?
         public string outputDirectory;              // the folder of the files
         public string filePrefix;                      // if non-null, non-empty, prefix this an "-" onto the front of files.
         public short colorOcadId;                         // ocadID for the purple stuff.

@@ -15,7 +15,7 @@ namespace PurplePen
         Vector,         // The receiver draws and rasterizes.
         Raster,         // NotPurplePen draws in 8-bit RGB, and a device rasterizes.
         ReducedRaster,  // NotPurplePen draws, and rasterizes with the methods of the presentation.
-        Data            // The content is data, which has nothing to draw.
+        Data            // The content is data, and a presentation draws nothing of it.
     }
 
     // The choices of the courses that a route can follow.
@@ -27,6 +27,9 @@ namespace PurplePen
         Variations = 2,                 // The variations of a course.
         AllControlsAtFirst = 4,         // The first selection for an event has all the controls too.
     }
+
+    // How the user sees the formats in groups: those of pages, those of images, that of a web service, and those of other programs.
+    public enum FormatGroup { Pages, Images, WebService, OtherProgram }
 
     // The colors of what a route hands over: RGB, the colors of a print in RGB, CMYK, CMYK with the colors of the print in RGB beside it, or the
     // spot colors of the map.
@@ -43,20 +46,20 @@ namespace PurplePen
     }
 
     // The way of a content out by a connection in a format: who calls which class, and the settings and the choices that it takes. There is one for each
-    // content, connection and format that go together, so a request does not name it.
+    // content, connection and format that go together, so a request does not name it. The courses and the map go out in the same way together and alone.
     public sealed class PrintRoute
     {
         private readonly Func<Controller, RouteSettings> createDefaultSettings;
 
-        // content, connection, format: what the route takes, by which connection and in which format.
+        // contents, connection, format: what the route takes, by which connection and in which format.
         // handoff: what NotPurplePen hands over.
         // createDefaultSettings: gives the default settings of the route, other than the folder and the number of the files, for the open event of a
         //   controller. A setting that the route does not take is null.
         // createExecutor: gives the executor of a request on the route.
-        private PrintRoute(PrintContent content, DeviceConnection connection, PrintFormat format, PrintHandoff handoff,
+        private PrintRoute(IReadOnlyList<PrintContent> contents, DeviceConnection connection, PrintFormat format, PrintHandoff handoff,
                            Func<Controller, RouteSettings> createDefaultSettings, Func<RequestContext, RequestExecutor> createExecutor)
         {
-            Content = content;
+            Contents = contents;
             Connection = connection;
             Format = format;
             Handoff = handoff;
@@ -64,20 +67,41 @@ namespace PurplePen
             CreateExecutor = createExecutor;
         }
 
-        public PrintContent Content { get; }
+        // Creates a route that takes one content.
+        private PrintRoute(PrintContent content, DeviceConnection connection, PrintFormat format, PrintHandoff handoff,
+                           Func<Controller, RouteSettings> createDefaultSettings, Func<RequestContext, RequestExecutor> createExecutor)
+            : this(new[] { content }, connection, format, handoff, createDefaultSettings, createExecutor)
+        {
+        }
+
+        public IReadOnlyList<PrintContent> Contents { get; }
         public DeviceConnection Connection { get; }
         public PrintFormat Format { get; }
         public PrintHandoff Handoff { get; }
         public CourseChoices CourseChoices { get; private init; } = CourseChoices.Selection | CourseChoices.Variations;
 
-        // Can the user select some of the courses for the route? The others take the whole event.
-        public bool TakesSelectedCourses {
-            get { return CourseChoices.HasFlag(CourseChoices.Selection); }
+        // The device on which the data of the route is seen: none, as another program gets it, or the display of a web service.
+        public PresentationDevice DeviceOfData { get; private init; } = PresentationDevice.None;
+
+        // Can the user select some of the courses for the route? The others take the whole event. The map alone has no courses.
+        // content: the content.
+        public bool TakesSelectedCourses(PrintContent content)
+        {
+            return content != PrintContent.Map && CourseChoices.HasFlag(CourseChoices.Selection);
         }
 
-        // Does the route draw a presentation? The others give the control descriptions, the punch cards or the data of the courses.
+        // Does the route draw a presentation? The others give the control descriptions, the punch cards or the courses as data.
         public bool DrawsPresentation {
-            get { return Content == PrintContent.CourseMaps; }
+            get { return Handoff != PrintHandoff.Data && Contents[0].HasCoursesOrMap(); }
+        }
+
+        // The group in which the user sees the format.
+        public FormatGroup Group {
+            get {
+                if (Handoff == PrintHandoff.Data)
+                    return (DeviceOfData == PresentationDevice.None) ? FormatGroup.OtherProgram : FormatGroup.WebService;
+                return MakesImages ? FormatGroup.Images : FormatGroup.Pages;
+            }
         }
 
         // Does the route make images, which are the print area alone? The others make pages, which are paper with the print area on it, or data.
@@ -85,15 +109,15 @@ namespace PurplePen
             get { return Format is PrintFormat.Png or PrintFormat.Jpeg or PrintFormat.Gif or PrintFormat.SeparatedTiff; }
         }
 
-        // Does the route take a presentation device together with a presentation? Data goes to another program, without a device. Only a printer has a
-        // direct connection, and only a printer gets the dots that NotPurplePen makes. The files for a display have a presentation for a display, and the
-        // others one for paper. A direct print can have both. A route that draws no presentation takes the content with any.
+        // Does the route take a presentation device together with a presentation? Data has the device of its route. Only a printer has a direct connection,
+        // and only a printer gets the dots that NotPurplePen makes. The files for a display have a presentation for a display, and the others one for
+        // paper. A direct print can have both. A route that draws no presentation takes the content with any.
         // device: the device.
         // presentation: the presentation.
         public bool Takes(PresentationDevice device, MapPresentation presentation)
         {
             if (Handoff == PrintHandoff.Data || device == PresentationDevice.None)
-                return Handoff == PrintHandoff.Data && device == PresentationDevice.None;
+                return Handoff == PrintHandoff.Data && device == DeviceOfData;
             if (device != PresentationDevice.Printer && (Connection == DeviceConnection.Direct || Handoff == PrintHandoff.ReducedRaster))
                 return false;
             if (!DrawsPresentation)
@@ -110,26 +134,28 @@ namespace PurplePen
 
         // The divisions of the courses into files that the format allows, the default first. An image and a map file have one course, and the formats of the
         // whole event and GPX have all the courses together. There are none when no courses go into files.
-        public IReadOnlyList<CoursePdfSettings.PdfFileCreation> FileDivisions {
-            get {
-                if (Connection == DeviceConnection.Direct || Content is not (PrintContent.CourseMaps or PrintContent.CourseData))
-                    return Array.Empty<CoursePdfSettings.PdfFileCreation>();
-                return Format switch {
-                    PrintFormat.Pdf or PrintFormat.Svg => AllFileDivisions,
-                    PrintFormat.Kml => new[] { CoursePdfSettings.PdfFileCreation.FilePerCourse, CoursePdfSettings.PdfFileCreation.SingleFile },
-                    PrintFormat.IofXml or PrintFormat.Gpx or PrintFormat.RouteGadget => new[] { CoursePdfSettings.PdfFileCreation.SingleFile },
-                    _ => new[] { CoursePdfSettings.PdfFileCreation.FilePerCourse },
-                };
-            }
+        // content: the content.
+        public IReadOnlyList<CoursePdfSettings.PdfFileCreation> FindFileDivisions(PrintContent content)
+        {
+            if (Connection == DeviceConnection.Direct || !content.HasCourses())
+                return Array.Empty<CoursePdfSettings.PdfFileCreation>();
+            return Format switch {
+                PrintFormat.Pdf or PrintFormat.Svg => AllFileDivisions,
+                PrintFormat.Kml => new[] { CoursePdfSettings.PdfFileCreation.FilePerCourse, CoursePdfSettings.PdfFileCreation.SingleFile },
+                PrintFormat.IofXml or PrintFormat.Gpx or PrintFormat.RouteGadget => new[] { CoursePdfSettings.PdfFileCreation.SingleFile },
+                _ => new[] { CoursePdfSettings.PdfFileCreation.FilePerCourse },
+            };
         }
 
         // The division of the courses into files: that of the settings when the format allows it, and else the default. It is null when no courses go into
         // files.
+        // content: the content.
         // settings: the settings of the route.
-        public CoursePdfSettings.PdfFileCreation? FindFileDivision(RouteSettings settings)
+        public CoursePdfSettings.PdfFileCreation? FindFileDivision(PrintContent content, RouteSettings settings)
         {
-            return (settings.FileDivision is CoursePdfSettings.PdfFileCreation division && FileDivisions.Contains(division)) ? division
-                : FileDivisions.Cast<CoursePdfSettings.PdfFileCreation?>().FirstOrDefault();
+            IReadOnlyList<CoursePdfSettings.PdfFileCreation> divisions = FindFileDivisions(content);
+            return (settings.FileDivision is CoursePdfSettings.PdfFileCreation division && divisions.Contains(division)) ? division
+                : divisions.Cast<CoursePdfSettings.PdfFileCreation?>().FirstOrDefault();
         }
 
         // Has the route a preview (PrintAndExportRunner.CreatePreview)? Each route with pages or images has one.
@@ -149,7 +175,7 @@ namespace PurplePen
         // format: the format.
         public static PrintRoute Find(PrintContent content, DeviceConnection connection, PrintFormat format)
         {
-            return All.FirstOrDefault(route => route.Content == content && route.Connection == connection && route.Format == format);
+            return All.FirstOrDefault(route => route.Contents.Contains(content) && route.Connection == connection && route.Format == format);
         }
 
         // The default settings of the route for the open event of a controller. Files go to the folder of the event file. The number of the files is a setting
@@ -159,7 +185,8 @@ namespace PurplePen
         {
             RouteSettings settings = createDefaultSettings(controller);
             settings.OutputFolder = (Connection == DeviceConnection.File) ? new OutputFolder(BaseFolder.EventFile, "") : null;
-            settings.FileDivision = (FileDivisions.Count > 1) ? FileDivisions[0] : null;
+            IReadOnlyList<CoursePdfSettings.PdfFileCreation> divisions = FindFileDivisions(Contents[0]);
+            settings.FileDivision = (divisions.Count > 1) ? divisions[0] : null;
             return settings;
         }
 
@@ -167,7 +194,7 @@ namespace PurplePen
         // (PageRasterizer).
         private static IEnumerable<PrintRoute> CreatePrinterRoutes()
         {
-            yield return new PrintRoute(PrintContent.CourseMaps, DeviceConnection.Direct, PrintFormat.Raster, PrintHandoff.Raster,
+            yield return new PrintRoute(PrintContentParts.All, DeviceConnection.Direct, PrintFormat.Raster, PrintHandoff.Raster,
                 controller => new RouteSettings { CropsLargePrintArea = true, TurnsWidePage = false, TargetDevice = DeviceProfiles.DefaultId, Copies = 1, PauseAfterCourse = false },
                 context => new CoursePrintingExecutor(context));
             yield return new PrintRoute(PrintContent.Descriptions, DeviceConnection.Direct, PrintFormat.Raster, PrintHandoff.Raster,
@@ -181,12 +208,12 @@ namespace PurplePen
         // The routes that write pages into files.
         private static IEnumerable<PrintRoute> CreatePageFileRoutes()
         {
-            yield return new PrintRoute(PrintContent.CourseMaps, DeviceConnection.File, PrintFormat.Pdf, PrintHandoff.Vector,
+            yield return new PrintRoute(PrintContentParts.All, DeviceConnection.File, PrintFormat.Pdf, PrintHandoff.Vector,
                 controller => new RouteSettings {
                     CropsLargePrintArea = true, TurnsWidePage = false, TargetDevice = DeviceProfiles.DefaultId, FileNamePrefix = "", MapContent = true,
                 },
                 context => new CoursePdfExecutor(context));
-            yield return new PrintRoute(PrintContent.CourseMaps, DeviceConnection.File, PrintFormat.Svg, PrintHandoff.Vector,
+            yield return new PrintRoute(PrintContentParts.All, DeviceConnection.File, PrintFormat.Svg, PrintHandoff.Vector,
                 controller => new RouteSettings {
                     CropsLargePrintArea = true, TurnsWidePage = false, TargetDevice = DeviceProfiles.DefaultId, FileNamePrefix = "",
                     SvgBitmaps = SvgBitmapHandling.Embedded, SvgJpegQuality = 90, SvgIsCompressed = false,
@@ -205,43 +232,44 @@ namespace PurplePen
         private static IEnumerable<PrintRoute> CreateImageFileRoutes()
         {
             foreach (PrintFormat format in new[] { PrintFormat.Png, PrintFormat.Jpeg, PrintFormat.Gif }) {
-                yield return new PrintRoute(PrintContent.CourseMaps, DeviceConnection.File, format, PrintHandoff.Raster,
+                yield return new PrintRoute(PrintContentParts.All, DeviceConnection.File, format, PrintHandoff.Raster,
                     controller => new RouteSettings {
                         TurnsWidePage = false, TargetDevice = DeviceProfiles.DefaultId, FileNamePrefix = "", PrefixIsEventFileName = false,
                         ImageResolution = 200, ImageQuality = (format == PrintFormat.Jpeg) ? 80 : null, WorldFile = FindDefaultWorldFile(controller),
                     },
                     context => new CourseImageExecutor(context));
             }
-            yield return new PrintRoute(PrintContent.CourseMaps, DeviceConnection.File, PrintFormat.SeparatedTiff, PrintHandoff.ReducedRaster,
+            yield return new PrintRoute(PrintContentParts.All, DeviceConnection.File, PrintFormat.SeparatedTiff, PrintHandoff.ReducedRaster,
                 controller => new RouteSettings {
                     TurnsWidePage = false, TargetDevice = DeviceProfiles.DefaultId, FileNamePrefix = "", PrefixIsEventFileName = false, WorldFile = FindDefaultWorldFile(controller),
                 },
                 context => new CourseImageExecutor(context));
         }
 
-        // The routes that write the controls and the courses as data into files.
+        // The routes that write the controls and the courses as data into files. A map file has a link to the map of the event when it has the map too. The
+        // files for RouteGadget have an image of the map, which a display shows.
         private static IEnumerable<PrintRoute> CreateDataFileRoutes()
         {
-            yield return new PrintRoute(PrintContent.CourseData, DeviceConnection.File, PrintFormat.MapFile, PrintHandoff.Data,
+            yield return new PrintRoute(new[] { PrintContent.CoursesAndMap, PrintContent.Courses }, DeviceConnection.File, PrintFormat.MapFile, PrintHandoff.Data,
                 controller => new RouteSettings { FileNamePrefix = "", MapFileFormat = FindDefaultMapFileFormat(controller?.MapDisplay) },
                 context => new CourseMapFileExecutor(context));
-            yield return new PrintRoute(PrintContent.CourseData, DeviceConnection.File, PrintFormat.IofXml, PrintHandoff.Data,
+            yield return new PrintRoute(PrintContent.Courses, DeviceConnection.File, PrintFormat.IofXml, PrintHandoff.Data,
                 controller => new RouteSettings { FileName = GetEventFileName(controller), XmlVersion = 3 },
                 context => new IofXmlExecutor(context)) {
                 CourseChoices = CourseChoices.None,
             };
-            yield return new PrintRoute(PrintContent.CourseData, DeviceConnection.File, PrintFormat.Gpx, PrintHandoff.Data,
+            yield return new PrintRoute(PrintContent.Courses, DeviceConnection.File, PrintFormat.Gpx, PrintHandoff.Data,
                 controller => new RouteSettings { FileName = GetEventFileName(controller), WaypointPrefix = "" },
                 context => new GpxExecutor(context)) {
                 CourseChoices = CourseChoices.Selection | CourseChoices.AllControlsAtFirst,
             };
-            yield return new PrintRoute(PrintContent.CourseData, DeviceConnection.File, PrintFormat.Kml, PrintHandoff.Data,
+            yield return new PrintRoute(PrintContent.Courses, DeviceConnection.File, PrintFormat.Kml, PrintHandoff.Data,
                 controller => new RouteSettings { FileNamePrefix = "" },
                 context => new KmlExecutor(context));
-            yield return new PrintRoute(PrintContent.CourseData, DeviceConnection.File, PrintFormat.RouteGadget, PrintHandoff.Data,
+            yield return new PrintRoute(PrintContent.CoursesAndMap, DeviceConnection.File, PrintFormat.RouteGadget, PrintHandoff.Data,
                 controller => new RouteSettings { FileName = GetEventFileName(controller), XmlVersion = 3 },
                 context => new RouteGadgetExecutor(context)) {
-                CourseChoices = CourseChoices.None,
+                CourseChoices = CourseChoices.None, DeviceOfData = PresentationDevice.Display,
             };
         }
 

@@ -3137,20 +3137,21 @@ namespace PurplePen
         }
 
         // Show a presentation in the map view. When NotPurplePen makes its dots, the map view shows the bits that a device gets of
-        // the print area of the active course, or of its active part, as in the TIFF export.
+        // the print area of the active course, or of its active part, as in the TIFF export. The map alone has the print area of all the
+        // controls.
         // presentation: the presentation.
         // targetDevice: the device.
         public void ShowPresentation(MapPresentation presentation, DeviceProfile targetDevice)
         {
             ScreenedView screenedView = null;
             if (presentation.Rasterizer == PresentationRasterizer.NotPurplePen) {
-                RectangleF page = GetCurrentPrintAreaRectangle(PrintAreaKind.OnePart);
-                screenedView = new ScreenedView(targetDevice, page, selectionMgr.ActiveCourseView.ScaleRatio);
+                CourseDesignator designator = CourseDesignatorFromPrintAreaKind(presentation.HasCourses ? PrintAreaKind.OnePart : PrintAreaKind.AllCourses);
+                screenedView = new ScreenedView(targetDevice, GetCurrentPrintAreaRectangle(designator), CourseView.CreatePrintingCourseView(eventDB, designator).ScaleRatio);
             }
 
-            bool changesDescriptions = presentation.HasControlDescriptions != Presentation.HasControlDescriptions;
+            bool changesCourse = presentation.HasCourses != Presentation.HasCourses || presentation.HasControlDescriptions != Presentation.HasControlDescriptions;
             mapDisplay.Drawing = new PresentationDrawing(presentation, DrawingTarget.Raster, screenedView);
-            if (changesDescriptions) {
+            if (changesCourse) {
                 if (currentMode is AddDescriptionMode)
                     CancelMode();
                 ForceChangeUpdate(true);

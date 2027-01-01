@@ -9,7 +9,7 @@ namespace PurplePen
     public enum RecipeQuestion
     {
         // The step Content
-        Content, Courses, PartsOfMap, DescriptionCopies, DescriptionAppearance, PunchCardCopies, PunchCardAppearance,
+        Content, Courses, CourseDrawing, DescriptionCopies, DescriptionAppearance, PunchCardCopies, PunchCardAppearance,
 
         // The step Destination, whose connection is a group of its own
         PresentationDevice, TargetDevice,

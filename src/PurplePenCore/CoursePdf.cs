@@ -81,7 +81,7 @@ namespace PurplePen
 
             mapBounds = this.mapDisplay.MapBounds;
 
-            if (this.mapDisplay.MapType == MapType.PDF && coursePdfSettings.Presentation.HasBaseMap) {
+            if (this.mapDisplay.MapType == MapType.PDF && coursePdfSettings.Presentation.HasMap) {
                 // For PDF maps, we remove the PDF map from the MapDisplay and add it in separately.
                 sourcePdfMapFileName = this.mapDisplay.FileName;
             }

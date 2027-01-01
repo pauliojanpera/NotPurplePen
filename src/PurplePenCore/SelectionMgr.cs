@@ -561,7 +561,7 @@ namespace PurplePen
                 ClearSelection();
             }
 
-            if (selectedSpecial.IsNotNone && !controller.Presentation.HasControlDescriptions && eventDB.GetSpecial(selectedSpecial).kind == SpecialKind.Descriptions) {
+            if (selectedSpecial.IsNotNone && !(eventDB.GetSpecial(selectedSpecial).kind == SpecialKind.Descriptions ? controller.Presentation.ShowsControlDescriptions : controller.Presentation.HasCourses)) {
                 // The map view does not show the selected special.
                 ClearSelection();
             }
@@ -660,6 +660,10 @@ namespace PurplePen
             activeCourse.SetCourseColors(NormalCourseAppearance.courseOcadId, purpleC, purpleM, purpleY, purpleK,
                                          purpleOverprint && (extraCourses == null || extraCourses.Count == 0));
             FindPurple.SetPurpleInks(activeCourse, controller.MapDisplay, appearance);
+
+            // The map alone shows no course, and the user selects nothing on it.
+            if (!controller.Presentation.HasCourses)
+                return;
             CourseFormatter.FormatCourseToLayout(symbolDB, activeCourseView, appearance, activeCourse, CourseLayer.MainCourse,
                 new CourseFormatterOptions() { showDescriptions = controller.Presentation.HasControlDescriptions });
 

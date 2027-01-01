@@ -23,7 +23,7 @@ namespace PurplePen
                 VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
                 Presentation = Presentation,
                 PageChoices = PageChoices,
-                FileCreation = Settings.FileDivision.Value,
+                FileCreation = FileDivision,
                 ShowProgressDialog = Request.ShowsProgress,
                 outputDirectory = OutputDirectory,
                 WriteMapContent = Settings.MapContent.Value,
@@ -73,7 +73,7 @@ namespace PurplePen
                 VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
                 Presentation = Presentation,
                 PageChoices = PageChoices,
-                FileCreation = Settings.FileDivision.Value,
+                FileCreation = FileDivision,
                 ShowProgressDialog = Request.ShowsProgress,
                 outputDirectory = OutputDirectory,
                 filePrefix = Settings.FileNamePrefix,
@@ -212,6 +212,7 @@ namespace PurplePen
                 AllCourses = Courses.IsAllCourses,
                 VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
                 fileFormat = Settings.MapFileFormat.Value,
+                LinksMap = Request.Content.HasMap(),
                 outputDirectory = OutputDirectory,
                 filePrefix = Settings.FileNamePrefix,
             };
@@ -310,8 +311,8 @@ namespace PurplePen
                 CourseIds = Courses.CourseIds,
                 AllCourses = Courses.IsAllCourses,
                 VariationChoicesPerCourse = Courses.VariationChoicesPerCourse,
-                FileCreation = (Settings.FileDivision == CoursePdfSettings.PdfFileCreation.SingleFile) ? ExportKmlSettings.KmlFileCreation.SingleFile
-                                                                                                       : ExportKmlSettings.KmlFileCreation.FilePerCourse,
+                FileCreation = (FileDivision == CoursePdfSettings.PdfFileCreation.SingleFile) ? ExportKmlSettings.KmlFileCreation.SingleFile
+                                                                                              : ExportKmlSettings.KmlFileCreation.FilePerCourse,
                 outputDirectory = OutputDirectory,
                 filePrefix = Settings.FileNamePrefix,
             };

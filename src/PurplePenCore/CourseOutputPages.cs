@@ -70,13 +70,22 @@ namespace PurplePen
         // Make a clone of a map display that has a course over the map, as a page of the course prints it.
         // eventDB, symbolDB, appearance, courseDesignator: as the layout of the course takes them.
         // mapDisplay: a map display that holds the map, a clone for the output (MapDisplay.CloneForOutput), whose presentation tells
-        //   whether it has the control descriptions.
+        //   whether it has the course and its control descriptions.
         public static MapDisplay CloneWithCourse(EventDB eventDB, SymbolDB symbolDB, MapDisplay mapDisplay, CourseAppearance appearance, CourseDesignator courseDesignator)
         {
             MapDisplay clone = mapDisplay.Clone();
-            clone.SetCourse(CreateCourseLayout(eventDB, symbolDB, clone, appearance, courseDesignator, clone.Drawing.Presentation.HasControlDescriptions));
+            clone.SetCourse(CreateCourseLayoutOfPage(eventDB, symbolDB, clone, appearance, courseDesignator));
             clone.SetPrintArea(null);
             return clone;
+        }
+
+        // Create the layout of the course that a page draws with the presentation of a map display, or null for the map alone.
+        // eventDB, symbolDB, appearance, courseDesignator: as the layout of the course takes them.
+        // mapDisplay: the map display, a clone for the output (MapDisplay.CloneForOutput).
+        public static CourseLayout CreateCourseLayoutOfPage(EventDB eventDB, SymbolDB symbolDB, MapDisplay mapDisplay, CourseAppearance appearance, CourseDesignator courseDesignator)
+        {
+            MapPresentation presentation = mapDisplay.Drawing.Presentation;
+            return presentation.HasCourses ? CreateCourseLayout(eventDB, symbolDB, mapDisplay, appearance, courseDesignator, presentation.HasControlDescriptions) : null;
         }
 
         // Create the layout of the course a page draws: the course as it prints, in the purple the map display's map

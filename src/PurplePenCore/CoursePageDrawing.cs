@@ -16,7 +16,7 @@ namespace PurplePen
         private readonly CourseAppearance appearance;
         private readonly VectorFileCourseMaps vectorFileMaps;
         private CourseDesignator courseDesignator;      // The course part of the page drawn last.
-        private CourseLayout layout;                    // The course layout of the course part, which the map display has.
+        private CourseLayout layout;                    // The course layout of the course part, which the map display has, or null for the map alone.
 
         // Create the drawing of the pages of courses.
         // eventDB: the event.
@@ -38,9 +38,9 @@ namespace PurplePen
         // dpi: the resolution of the output, which gives the smallest distance worth drawing.
         public void DrawPage(IGraphicsTarget grTarget, CoursePage page, float dpi)
         {
-            if (layout == null || !courseDesignator.Equals(page.courseDesignator)) {
+            if (!page.courseDesignator.Equals(courseDesignator)) {
                 courseDesignator = page.courseDesignator;
-                layout = CourseOutputPages.CreateCourseLayout(eventDB, symbolDB, mapDisplay, appearance, courseDesignator, mapDisplay.Drawing.Presentation.HasControlDescriptions);
+                layout = CourseOutputPages.CreateCourseLayoutOfPage(eventDB, symbolDB, mapDisplay, appearance, courseDesignator);
                 mapDisplay.SetCourse(layout);
             }
             mapDisplay.SetPrintArea(null);
@@ -54,7 +54,7 @@ namespace PurplePen
             grTarget.PushTransform(transform);
             IVectorFileTarget vectorFileTarget = grTarget as IVectorFileTarget;
             if (vectorFileTarget != null)
-                vectorFileMaps.DrawCourse(vectorFileTarget, layout, page.description, courseDesignator, layout, page.mapRectangle, minResolution);
+                vectorFileMaps.DrawCourse(vectorFileTarget, page.description, courseDesignator, layout, page.mapRectangle, minResolution);
             else
                 mapDisplay.Draw(grTarget, page.mapRectangle, minResolution, null);
             grTarget.PopTransform();
