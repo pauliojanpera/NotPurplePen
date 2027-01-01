@@ -1,6 +1,6 @@
 # Yhteiset säännöt
 
-Nämä säännöt koskevat kaikkia projekteja. Lähde on `project-coordination@main:CLAUDE.prototype.md`, ja projektin juuressa on siitä kopio, jonka projektin `CLAUDE.md` tuo rivillä `@CLAUDE.prototype.md`. Kopiota ei muokata: lähde muutetaan repossa `project-coordination`, ja `node tools/sync-claude-md-prototype.mjs` kopioi sen projekteihin. Jos projektin omat säännöt sanovat toisin, ne pätevät.
+Nämä säännöt koskevat kaikkia projekteja. Lähde on repon `pauliojanpera/project-coordination` tiedosto `CLAUDE.prototype.md` haarassa `main`. Siitä on kopio projektin juuressa ja Mutuilijoiden seurannassa eli repon `Mutuilijat/project-coordination` juuressa, ja repon `CLAUDE.md` tuo kopion rivillä `@CLAUDE.prototype.md`. Kopiota ei muokata: lähde muutetaan omassa repossaan, ja siellä `node tools/sync-claude-md-prototype.mjs` kopioi sen muihin. Jos projektin omat säännöt sanovat toisin, ne pätevät.
 
 ## Model check
 
@@ -22,7 +22,7 @@ Kun sovittu muutos läpäisee testit, se viedään testiympäristöön, jos sopi
 
 ## Kloonit
 
-Jokainen repo kloonataan projektikansion alikansioon, joka on nimetty repon omistajan mukaan, esimerkiksi `pauliojanpera/orienteering-tools` ja `Mutuilijat/mutupelit`.
+Jokainen repo kloonataan projektikansion alikansioon, joka on nimetty repon omistajan mukaan, esimerkiksi `pauliojanpera/project-coordination` ja `Mutuilijat/mutupelit`.
 
 ## Istunnon oletushaara
 
@@ -85,6 +85,10 @@ Prefer LSP over plain text search tools like grep.
 ## Kielenkäytöstä
 
 **Käytä suomea kun sinua puhutellaan suomeksi.** Jos et tiedä vakiintunutta suomenkielistä termiä, koosta käsite muista suomen kielen sanoista.
+
+Sanasto:
+
+- **build** on suomeksi _koonti_. Sana _koostus_ ei ole suomea.
 
 In English text, use ASD-STE100 Simplified Technical English.
 
