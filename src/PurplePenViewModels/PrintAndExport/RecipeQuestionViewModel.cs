@@ -16,6 +16,7 @@ namespace PurplePen.ViewModels
     {
         private readonly RecipePanelViewModel panel;
         private readonly Func<IEnumerable<TextReference>> describeAnswer;
+        private readonly Func<bool> needsHeading;
 
         /// <summary>
         /// Creates a question.
@@ -23,10 +24,12 @@ namespace PurplePen.ViewModels
         /// <param name="panel">The panel, which has the recipe.</param>
         /// <param name="question">The question.</param>
         /// <param name="describeAnswer">Describes the present answer in short.</param>
-        internal RecipeQuestionViewModel(RecipePanelViewModel panel, RecipeQuestion question, Func<IEnumerable<TextReference>> describeAnswer)
+        /// <param name="needsHeading">Tells whether the question needs its heading while it refines the answer to a main question, or null for one that always does.</param>
+        internal RecipeQuestionViewModel(RecipePanelViewModel panel, RecipeQuestion question, Func<IEnumerable<TextReference>> describeAnswer, Func<bool>? needsHeading = null)
         {
             this.panel = panel;
             this.describeAnswer = describeAnswer;
+            this.needsHeading = needsHeading ?? (() => true);
             Question = question;
         }
 
@@ -60,7 +63,7 @@ namespace PurplePen.ViewModels
         public bool IsShown => panel.IsShowing(this);
 
         /// <summary>The heading: the name of a main question, or that of several choices that refine the answer to one. A single control has none.</summary>
-        public TextReference? Title => IsMain ? RecipeNames.OfMainQuestion(Question, panel.Route.Connection) : RecipeNames.OfHeading(Question);
+        public TextReference? Title => IsMain ? RecipeNames.OfMainQuestion(Question, panel.Route.Connection) : needsHeading() ? RecipeNames.OfHeading(Question) : null;
 
         /// <summary>Why the application does not ask the question although the recipe leaves it open, or null.</summary>
         public TextReference? Note => (State == RecipeQuestionState.Follows) ? RecipeNames.Of("questionFollows") : null;

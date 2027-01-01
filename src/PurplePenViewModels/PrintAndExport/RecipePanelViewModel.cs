@@ -81,6 +81,9 @@ namespace PurplePen.ViewModels
         // Is an event open? The controller has none before the application has opened one.
         private bool HasEvent => Controller?.FileName != null;
 
+        /// <summary>Whether the event has a map.</summary>
+        internal bool HasMap => runner.HasMap;
+
         /// <summary>Whether the map of the event lets a large print area be divided into pages.</summary>
         internal bool CanDividePrintAreas => runner.CanDividePrintAreas;
 
@@ -214,7 +217,7 @@ namespace PurplePen.ViewModels
         /// <param name="value">The value (Recipe.GetValue).</param>
         internal TextReference? DescribeCondition(RecipeQuestion question, object value)
         {
-            return (FindValue(question, value) is RecipeQuestionValue found) ? RecipeNames.OfCondition(found) : null;
+            return (FindValue(question, value) is RecipeQuestionValue found) ? RecipeNames.OfCondition(found, Recipe) : null;
         }
 
         /// <summary>
@@ -378,11 +381,11 @@ namespace PurplePen.ViewModels
         internal IReadOnlyList<DeviceConnection> Connections => runner.Connections;
 
         /// <summary>
-        /// Finds the routes of the content by each connection in each format.
+        /// Finds the routes of the content by each connection in each format. Those of the courses and of the map are together.
         /// </summary>
         internal IReadOnlyList<PrintRoute> FindRoutes()
         {
-            return runner.FindRoutes(Recipe.Content);
+            return runner.FindRoutes(Recipe.Content.FindAlternatives().ToArray());
         }
 
         /// <summary>

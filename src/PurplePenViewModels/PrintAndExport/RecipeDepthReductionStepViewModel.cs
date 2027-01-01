@@ -28,7 +28,7 @@ namespace PurplePen.ViewModels
         public RecipeQuestionViewModel MethodsQuestion { get; }
 
         /// <inheritdoc/>
-        public override TextReference? Note => (!IsConcerned && Recipe.Content == PrintContent.CourseMaps) ? RecipeNames.Of("deviceRasterizes") : base.Note;
+        public override TextReference? Note => (!IsConcerned && Panel.Route.DrawsPresentation) ? RecipeNames.Of("deviceRasterizes") : base.Note;
 
         /// <summary>The methods of the uses, of the IOF colors and of the process colorants, each in a line, or the default screens.</summary>
         public IReadOnlyList<TextReference> Methods => DescribeMethods().ToArray();

@@ -39,7 +39,7 @@ namespace PurplePen.ViewModels
         /// <param name="targetDevice">The model of the printer, when a printer prints its output.</param>
         internal static ProofDescription Of(Recipe recipe, DeviceProfile targetDevice)
         {
-            if (recipe.Content != PrintContent.CourseMaps)
+            if (!recipe.Content.HasCoursesOrMap())
                 return WithoutPrinter(RecipeNames.OfContent(recipe.Content), "proofOfSheets");
             if (recipe.PresentationDevice == PresentationDevice.Display)
                 return WithoutPrinter(RecipeNames.OfDevice(recipe.PresentationDevice), "proofOfDisplay");

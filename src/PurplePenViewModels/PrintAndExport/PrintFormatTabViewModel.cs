@@ -17,11 +17,11 @@ namespace PurplePen.ViewModels
     public sealed record PrintFormatGroup(TextReference? Title, TextReference? Description, IReadOnlyList<PrintAndExportOption> Options);
 
     /// <summary>
-    /// The formats, of which those of pages are apart from those of images. The selected one has its settings below it.
+    /// The formats in their groups. The selected one has its settings below it.
     /// </summary>
     public partial class PrintFormatTabViewModel : PrintAndExportTabViewModel
     {
-        private (PrintContent, DeviceConnection)? shownContentAndConnection;      // Those whose formats the groups have.
+        private (PrintContent, DeviceConnection)? shownContentAndConnection;      // Those whose formats the groups have: the first of the alternative contents.
 
         /// <summary>
         /// Creates the choices of an empty panel, for the designer.
@@ -47,12 +47,12 @@ namespace PurplePen.ViewModels
         /// <summary>The formats of the content by the connection.</summary>
         public IReadOnlyList<PrintFormatGroup> Groups { get; private set; } = Array.Empty<PrintFormatGroup>();
 
-        // Creates the groups of the formats. When there is one group, each format tells what it is.
+        // Creates the groups of the formats. A format of data tells what it is, and so does one that is in no group.
         private PrintFormatGroup[] CreateGroups()
         {
-            ILookup<bool, PrintRoute> routes = Choices.FindRoutes().Where(route => route.Connection == Route.Connection).ToLookup(route => route.MakesImages);
-            return routes.Select(group => (routes.Count == 1) ? new PrintFormatGroup(null, null, CreateOptions(group, isDescribed: true))
-                : new PrintFormatGroup(ReferToText(group.Key ? "asImages" : "asPages"), ReferToText(group.Key ? "asImages_Description" : "asPages_Description"), CreateOptions(group, isDescribed: false))).ToArray();
+            ILookup<FormatGroup, PrintRoute> routes = Choices.FindRoutes().Where(route => route.Connection == Route.Connection).ToLookup(route => route.Group);
+            return routes.OrderBy(group => group.Key).Select(group => (routes.Count == 1) ? new PrintFormatGroup(null, null, CreateOptions(group, isDescribed: true))
+                : new PrintFormatGroup(ReferToText("group_" + group.Key), ReferToText("group_" + group.Key + "_Description"), CreateOptions(group, isDescribed: group.Key is FormatGroup.WebService or FormatGroup.OtherProgram))).ToArray();
         }
 
         private IReadOnlyList<PrintAndExportOption> CreateOptions(IEnumerable<PrintRoute> routes, bool isDescribed)
@@ -77,7 +77,7 @@ namespace PurplePen.ViewModels
         /// <inheritdoc/>
         internal override void ShowRoute()
         {
-            (PrintContent, DeviceConnection) contentAndConnection = (Route.Content, Route.Connection);
+            (PrintContent, DeviceConnection) contentAndConnection = (Choices.Recipe.Content.FindAlternatives()[0], Route.Connection);
             if (shownContentAndConnection != contentAndConnection) {
                 shownContentAndConnection = contentAndConnection;
                 Groups = CreateGroups();

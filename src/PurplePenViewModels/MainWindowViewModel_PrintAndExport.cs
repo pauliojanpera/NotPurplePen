@@ -28,7 +28,7 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Asks the choices of a print or an export in the recipe panel, and runs it once. The course maps go out in the look that the map view shows.
+        /// Asks the choices of a print or an export in the recipe panel, and runs it once. The courses and the map go out in the look that the map view shows.
         /// </summary>
         /// <param name="start">The content and the format, or null to run the selected recipe. In the default view, that begins a new recipe.</param>
         [RelayCommand]
@@ -46,7 +46,8 @@ namespace PurplePen.ViewModels
         }
 
         // Make the recipe of a command, on the route that the user used last among those of the command that can have the look of the map view. Its
-        // device is that of the recipe whose look the map view shows, unless the route takes the look only for others. It is then the first of them.
+        // device is that of the recipe whose look the map view shows, unless the route takes the look only for others. It is then the first of them. The
+        // courses go out without the map when the map view does not show it.
         // start: the content and the format.
         private Recipe CreateRecipe(PrintAndExportStart start)
         {
@@ -57,7 +58,7 @@ namespace PurplePen.ViewModels
             PrintRoute route = PrintAndExportMemory.ReadFrom(UserSettings.Current).FindLastUsed(possible) ?? possible[0];
             PresentationDevice? shownDevice = RecipeSelection.ShownRecipe?.PresentationDevice;
             return new Recipe {
-                Content = start.Content, HasAllControls = route.CourseChoices.HasFlag(CourseChoices.AllControlsAtFirst), Look = RecipeSelection.Look,
+                Content = (route.DrawsPresentation && !RecipeSelection.Look.HasMap) ? PrintContent.Courses : start.Content, HasAllControls = route.CourseChoices.HasFlag(CourseChoices.AllControlsAtFirst), Look = RecipeSelection.Look,
                 PresentationDevice = FindDevices(route).OrderByDescending(device => device == shownDevice).FirstOrDefault(shownDevice ?? PresentationDevice.Printer),
                 Connection = route.Connection, Format = route.Format, RouteSettings = new RouteSettings { TargetDevice = RecipeSelection.ShownRecipe?.RouteSettings.TargetDevice ?? DeviceProfiles.DefaultId },
                 AskedQuestions = (ofStart.Length > 1) ? askedQuestionsOfCommands.Append(RecipeQuestion.Format).ToArray() : askedQuestionsOfCommands,

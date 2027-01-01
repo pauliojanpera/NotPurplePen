@@ -23,7 +23,7 @@ namespace PurplePen.ViewModels
         /// <returns>The result, or null when the user did not accept the run.</returns>
         public static async Task<PrintAndExportResult?> RunAsync(PrintAndExportRunner runner, PrintAndExportRequest request, Func<Task<bool>> confirmMapAsync)
         {
-            if (request.Presentation?.HasBaseMap == true && !await confirmMapAsync())
+            if (request.Presentation?.HasMap == true && !await confirmMapAsync())
                 return null;
 
             PrintAndExportResult result = await runner.RunAsync(request);
@@ -56,7 +56,7 @@ namespace PurplePen.ViewModels
         {
             RouteEffects effects = route.FindEffects(settings, presentation);
             if (effects.Handoff == PrintHandoff.Data) {
-                yield return new TextReference("PrintAndExport_effect_Data");
+                yield return new TextReference("PrintAndExport_effect_" + ((route.DeviceOfData == PresentationDevice.None) ? "Data" : "ImageAndData"));
                 yield break;
             }
 

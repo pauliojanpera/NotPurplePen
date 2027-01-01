@@ -13,8 +13,8 @@ namespace PurplePen.ViewModels
     /// </summary>
     public sealed class PrintAndExportStart
     {
-        /// <summary>The course maps to the printer.</summary>
-        public static PrintAndExportStart PrintCourses { get; } = new PrintAndExportStart(PrintContent.CourseMaps, PrintFormat.Raster);
+        /// <summary>The courses and the map to the printer.</summary>
+        public static PrintAndExportStart PrintCourses { get; } = new PrintAndExportStart(PrintContent.CoursesAndMap, PrintFormat.Raster);
 
         /// <summary>The control descriptions to the printer.</summary>
         public static PrintAndExportStart PrintDescriptions { get; } = new PrintAndExportStart(PrintContent.Descriptions, PrintFormat.Raster);
@@ -22,8 +22,8 @@ namespace PurplePen.ViewModels
         /// <summary>The punch cards to the printer.</summary>
         public static PrintAndExportStart PrintPunchCards { get; } = new PrintAndExportStart(PrintContent.PunchCards, PrintFormat.Raster);
 
-        /// <summary>The course maps into PDF files.</summary>
-        public static PrintAndExportStart CoursePdf { get; } = new PrintAndExportStart(PrintContent.CourseMaps, PrintFormat.Pdf);
+        /// <summary>The courses and the map into PDF files.</summary>
+        public static PrintAndExportStart CoursePdf { get; } = new PrintAndExportStart(PrintContent.CoursesAndMap, PrintFormat.Pdf);
 
         /// <summary>The control descriptions into a PDF file.</summary>
         public static PrintAndExportStart DescriptionPdf { get; } = new PrintAndExportStart(PrintContent.Descriptions, PrintFormat.Pdf);
@@ -31,26 +31,26 @@ namespace PurplePen.ViewModels
         /// <summary>The punch cards into a PDF file.</summary>
         public static PrintAndExportStart PunchCardPdf { get; } = new PrintAndExportStart(PrintContent.PunchCards, PrintFormat.Pdf);
 
-        /// <summary>The course maps into SVG files.</summary>
-        public static PrintAndExportStart CourseSvg { get; } = new PrintAndExportStart(PrintContent.CourseMaps, PrintFormat.Svg);
+        /// <summary>The courses and the map into SVG files.</summary>
+        public static PrintAndExportStart CourseSvg { get; } = new PrintAndExportStart(PrintContent.CoursesAndMap, PrintFormat.Svg);
 
-        /// <summary>The course maps into image files.</summary>
-        public static PrintAndExportStart CourseImages { get; } = new PrintAndExportStart(PrintContent.CourseMaps, PrintFormat.Png, PrintFormat.Jpeg, PrintFormat.Gif, PrintFormat.SeparatedTiff);
+        /// <summary>The courses and the map into image files.</summary>
+        public static PrintAndExportStart CourseImages { get; } = new PrintAndExportStart(PrintContent.CoursesAndMap, PrintFormat.Png, PrintFormat.Jpeg, PrintFormat.Gif, PrintFormat.SeparatedTiff);
 
-        /// <summary>The course data into OCAD files or OpenOrienteering Mapper files.</summary>
-        public static PrintAndExportStart CourseMapFiles { get; } = new PrintAndExportStart(PrintContent.CourseData, PrintFormat.MapFile);
+        /// <summary>The courses into OCAD files or OpenOrienteering Mapper files, which have a link to the map.</summary>
+        public static PrintAndExportStart CourseMapFiles { get; } = new PrintAndExportStart(PrintContent.CoursesAndMap, PrintFormat.MapFile);
 
-        /// <summary>The course data into an IOF XML file.</summary>
-        public static PrintAndExportStart IofXml { get; } = new PrintAndExportStart(PrintContent.CourseData, PrintFormat.IofXml);
+        /// <summary>The courses into an IOF XML file.</summary>
+        public static PrintAndExportStart IofXml { get; } = new PrintAndExportStart(PrintContent.Courses, PrintFormat.IofXml);
 
-        /// <summary>The course data into a GPX file.</summary>
-        public static PrintAndExportStart Gpx { get; } = new PrintAndExportStart(PrintContent.CourseData, PrintFormat.Gpx);
+        /// <summary>The courses into a GPX file.</summary>
+        public static PrintAndExportStart Gpx { get; } = new PrintAndExportStart(PrintContent.Courses, PrintFormat.Gpx);
 
-        /// <summary>The course data into KML files.</summary>
-        public static PrintAndExportStart Kml { get; } = new PrintAndExportStart(PrintContent.CourseData, PrintFormat.Kml);
+        /// <summary>The courses into KML files.</summary>
+        public static PrintAndExportStart Kml { get; } = new PrintAndExportStart(PrintContent.Courses, PrintFormat.Kml);
 
-        /// <summary>The course data into RouteGadget files.</summary>
-        public static PrintAndExportStart RouteGadget { get; } = new PrintAndExportStart(PrintContent.CourseData, PrintFormat.RouteGadget);
+        /// <summary>The courses and an image of the map into RouteGadget files.</summary>
+        public static PrintAndExportStart RouteGadget { get; } = new PrintAndExportStart(PrintContent.CoursesAndMap, PrintFormat.RouteGadget);
 
         private readonly PrintFormat[] formats;
 

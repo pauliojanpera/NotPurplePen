@@ -162,7 +162,7 @@ namespace PurplePen.ViewModels
             ScreenedLaserPrintingChecked = IsUnchangedPreset(Recipe.ScreenedLaserPrintingId);
 
             IsMapScreened = MapDisplay?.Drawing.ScreenedView != null;
-            CanAddDescriptions = controller?.Presentation.HasControlDescriptions ?? true;
+            CanAddDescriptions = controller?.Presentation.ShowsControlDescriptions ?? true;
         }
 
         // Is a preset recipe selected, without changes?

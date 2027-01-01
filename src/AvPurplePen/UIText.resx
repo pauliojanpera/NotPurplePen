@@ -4115,17 +4115,14 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="PrintAndExport_unseenChange" xml:space="preserve">
     <value>Another choice changed this.</value>
   </data>
-  <data name="PrintAndExport_content_CourseMaps" xml:space="preserve">
-    <value>Course Maps</value>
+  <data name="PrintAndExport_content_CoursesAndMap" xml:space="preserve">
+    <value>Courses and Map</value>
   </data>
-  <data name="PrintAndExport_content_CourseMaps_Description" xml:space="preserve">
-    <value>The map with the courses drawn on it.</value>
+  <data name="PrintAndExport_content_Courses" xml:space="preserve">
+    <value>Courses</value>
   </data>
-  <data name="PrintAndExport_content_CourseData" xml:space="preserve">
-    <value>Course Data</value>
-  </data>
-  <data name="PrintAndExport_content_CourseData_Description" xml:space="preserve">
-    <value>The controls and the courses for another program.</value>
+  <data name="PrintAndExport_content_Map" xml:space="preserve">
+    <value>Map</value>
   </data>
   <data name="PrintAndExport_content_Descriptions" xml:space="preserve">
     <value>Control Descriptions</value>
@@ -4175,17 +4172,29 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="PrintAndExport_modelChangesOnlyProof" xml:space="preserve">
     <value>The model changes only the proof.</value>
   </data>
-  <data name="PrintAndExport_asPages" xml:space="preserve">
+  <data name="PrintAndExport_group_Pages" xml:space="preserve">
     <value>As pages</value>
   </data>
-  <data name="PrintAndExport_asPages_Description" xml:space="preserve">
+  <data name="PrintAndExport_group_Pages_Description" xml:space="preserve">
     <value>Map pages, one or more in a file.</value>
   </data>
-  <data name="PrintAndExport_asImages" xml:space="preserve">
+  <data name="PrintAndExport_group_Images" xml:space="preserve">
     <value>As images</value>
   </data>
-  <data name="PrintAndExport_asImages_Description" xml:space="preserve">
+  <data name="PrintAndExport_group_Images_Description" xml:space="preserve">
     <value>The print area alone, one image in a file.</value>
+  </data>
+  <data name="PrintAndExport_group_WebService" xml:space="preserve">
+    <value>For a web service</value>
+  </data>
+  <data name="PrintAndExport_group_WebService_Description" xml:space="preserve">
+    <value>The map as an image, and the courses as data.</value>
+  </data>
+  <data name="PrintAndExport_group_OtherProgram" xml:space="preserve">
+    <value>For another program</value>
+  </data>
+  <data name="PrintAndExport_group_OtherProgram_Description" xml:space="preserve">
+    <value>The controls and the courses as data.</value>
   </data>
   <data name="PrintAndExport_format_Raster" xml:space="preserve">
     <value>As pixels to the driver</value>
@@ -4215,7 +4224,7 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
     <value>OCAD or OpenOrienteering Mapper</value>
   </data>
   <data name="PrintAndExport_format_MapFile_Description" xml:space="preserve">
-    <value>The courses are objects of a map.</value>
+    <value>The courses are objects of a map. The file has a link to the map of the event when the map is included.</value>
   </data>
   <data name="PrintAndExport_format_IofXml" xml:space="preserve">
     <value>IOF XML</value>
@@ -4357,6 +4366,9 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   </data>
   <data name="PrintAndExport_effect_Data" xml:space="preserve">
     <value>The controls and the courses as data</value>
+  </data>
+  <data name="PrintAndExport_effect_ImageAndData" xml:space="preserve">
+    <value>The map as an image, and the courses as data</value>
   </data>
   <data name="PrintAndExport_effect_DriverRasterizes" xml:space="preserve">
     <value>the driver rasterizes them</value>
@@ -4547,8 +4559,8 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="RecipeQuestion_Courses" xml:space="preserve">
     <value>courses</value>
   </data>
-  <data name="RecipeQuestion_PartsOfMap" xml:space="preserve">
-    <value>parts of the map</value>
+  <data name="RecipeQuestion_CourseDrawing" xml:space="preserve">
+    <value>drawing of the courses</value>
   </data>
   <data name="RecipeQuestion_DescriptionCopies" xml:space="preserve">
     <value>copies</value>
@@ -4766,17 +4778,32 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="Recipe_directConnection" xml:space="preserve">
     <value>Direct connection</value>
   </data>
-  <data name="Recipe_baseMap" xml:space="preserve">
-    <value>Base map</value>
-  </data>
   <data name="Recipe_controlDescriptions" xml:space="preserve">
     <value>Control descriptions</value>
   </data>
   <data name="Recipe_mapExchanges" xml:space="preserve">
     <value>Map exchanges on one map</value>
   </data>
-  <data name="Recipe_noBaseMap" xml:space="preserve">
-    <value>no base map</value>
+  <data name="Recipe_noMap" xml:space="preserve">
+    <value>no map</value>
+  </data>
+  <data name="Recipe_noCourses" xml:space="preserve">
+    <value>no courses</value>
+  </data>
+  <data name="Recipe_coursesOrMapIsNecessary" xml:space="preserve">
+    <value>The courses or the map is necessary.</value>
+  </data>
+  <data name="Recipe_contentIsCourses" xml:space="preserve">
+    <value>the content is the courses</value>
+  </data>
+  <data name="Recipe_coursesAreIncluded" xml:space="preserve">
+    <value>the courses are included</value>
+  </data>
+  <data name="Recipe_mapIsIncluded" xml:space="preserve">
+    <value>the map is included</value>
+  </data>
+  <data name="Recipe_mapIsNotIncluded" xml:space="preserve">
+    <value>the map is not included</value>
   </data>
   <data name="Recipe_noControlDescriptions" xml:space="preserve">
     <value>no control descriptions</value>
@@ -4823,6 +4850,9 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="Recipe_nothingIsDrawn" xml:space="preserve">
     <value>Without a presentation device, NotPurplePen draws nothing, so this does not apply.</value>
   </data>
+  <data name="Recipe_imageOfRouteGadget" xml:space="preserve">
+    <value>The image for RouteGadget always has the look of plate printing and the print areas of all the courses, so this does not apply.</value>
+  </data>
   <data name="Recipe_sheetsHaveNoMap" xml:space="preserve">
     <value>The sheets have no map, so this does not apply.</value>
   </data>
@@ -4840,9 +4870,6 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   </data>
   <data name="Recipe_sentences" xml:space="preserve">
     <value>{0} {1}</value>
-  </data>
-  <data name="RecipeCondition_Content" xml:space="preserve">
-    <value>the content is {0}</value>
   </data>
   <data name="RecipeCondition_Courses" xml:space="preserve">
     <value>{0} are included</value>
@@ -4891,18 +4918,6 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   </data>
   <data name="RecipeDecision_Format" xml:space="preserve">
     <value>The format is decided: {0}.</value>
-  </data>
-  <data name="RecipeValue_CourseMaps" xml:space="preserve">
-    <value>course maps</value>
-  </data>
-  <data name="RecipeValue_CourseData" xml:space="preserve">
-    <value>course data</value>
-  </data>
-  <data name="RecipeValue_Descriptions" xml:space="preserve">
-    <value>control descriptions</value>
-  </data>
-  <data name="RecipeValue_PunchCards" xml:space="preserve">
-    <value>punch cards</value>
   </data>
   <data name="RecipeValue_AllCourses" xml:space="preserve">
     <value>all the courses</value>

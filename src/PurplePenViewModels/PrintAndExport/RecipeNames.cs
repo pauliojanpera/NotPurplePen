@@ -72,7 +72,7 @@ namespace PurplePen.ViewModels
         {
             string? key = question switch {
                 RecipeQuestion.Courses => "PrintCourses_coursesGroupBox_Text",
-                RecipeQuestion.PartsOfMap => "Recipe_onTheMapLabel",
+                RecipeQuestion.CourseDrawing => "Recipe_onTheMapLabel",
                 RecipeQuestion.DescriptionCopies => "PrintDescriptions_copiesGroupBox_Text",
                 RecipeQuestion.DescriptionAppearance => "PrintDescriptions_layoutGroup_Text",
                 RecipeQuestion.PunchCardCopies => "PrintPunches_copiesGroupBox_Text",
@@ -176,15 +176,6 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Tells what a content is, or gives null when the name of the content tells it.
-        /// </summary>
-        /// <param name="content">The content.</param>
-        public static TextReference? DescribeContent(PrintContent content)
-        {
-            return (content is PrintContent.CourseMaps or PrintContent.CourseData) ? new TextReference("PrintAndExport_content_" + content + "_Description") : null;
-        }
-
-        /// <summary>
         /// Describes a look as the status bar tells it: the choices that show in the map, and what the map lacks.
         /// </summary>
         /// <param name="look">The look.</param>
@@ -224,15 +215,15 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Tells what the map of a look lacks: the base map or the control descriptions.
+        /// Tells what a look lacks: the map, the courses or their control descriptions.
         /// </summary>
         /// <param name="look">The look.</param>
         public static IEnumerable<TextReference> DescribeMissingContent(MapPresentation look)
         {
-            if (!look.HasBaseMap)
-                yield return Of("noBaseMap");
-            if (!look.HasControlDescriptions)
-                yield return Of("noControlDescriptions");
+            if (!look.HasMap)
+                yield return Of("noMap");
+            if (!look.ShowsControlDescriptions)
+                yield return Of(look.HasCourses ? "noControlDescriptions" : "noCourses");
         }
 
         /// <summary>
@@ -244,7 +235,7 @@ namespace PurplePen.ViewModels
         public static TextReference? OfObstacle(RecipeQuestionValue value, Recipe recipe)
         {
             IEnumerable<TextReference> sentences = value.Conditions.Where(condition => condition.IsOfLaterQuestion).Select(condition => OfDecision(condition.Question, recipe.GetValue(condition.Question)));
-            if (OfCondition(value) is TextReference condition)
+            if (OfCondition(value, recipe) is TextReference condition)
                 sentences = sentences.Prepend(Of("availableWhen", condition));
             return sentences.Aggregate((TextReference?)null, (text, sentence) => (text != null) ? Of("sentences", text, sentence) : sentence);
         }
@@ -253,11 +244,26 @@ namespace PurplePen.ViewModels
         /// Tells with which answers to the questions before it a value is available, as a part of a sentence, or gives null when they do not prevent it.
         /// </summary>
         /// <param name="value">The value.</param>
-        public static TextReference? OfCondition(RecipeQuestionValue value)
+        /// <param name="recipe">The recipe.</param>
+        public static TextReference? OfCondition(RecipeQuestionValue value, Recipe recipe)
         {
-            TextReference[] conditions = value.Conditions.Where(condition => !condition.IsOfLaterQuestion)
-                .Select(condition => new TextReference("RecipeCondition_" + condition.Question, List(condition.Values.Select(InSentence), "or"))).ToArray();
+            TextReference[] conditions = value.Conditions.Where(condition => !condition.IsOfLaterQuestion).SelectMany(condition => (condition.Question == RecipeQuestion.Content)
+                ? DescribeContentCondition(condition.Values.Cast<PrintContent>().ToArray(), recipe.Content)
+                : new[] { new TextReference("RecipeCondition_" + condition.Question, List(condition.Values.Select(InSentence), "or")) }).ToArray();
             return (conditions.Length > 0) ? List(conditions, "and") : null;
+        }
+
+        // Tells what another content has to have, or may not have, in place of that of a recipe: the courses and the map.
+        // contents: the contents with which a value is available.
+        // present: the content of the recipe.
+        private static IEnumerable<TextReference> DescribeContentCondition(IReadOnlyCollection<PrintContent> contents, PrintContent present)
+        {
+            if (!present.HasCourses() && contents.All(content => content.HasCourses()))
+                yield return Of(present.HasMap() ? "coursesAreIncluded" : "contentIsCourses");
+            if (!present.HasMap() && contents.All(content => content.HasMap()))
+                yield return Of("mapIsIncluded");
+            if (present.HasMap() && !contents.Any(content => content.HasMap()))
+                yield return Of("mapIsNotIncluded");
         }
 
         // Tells that a recipe has decided a value as the answer to a question.
@@ -275,8 +281,8 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>
-        /// Describes the choices of a recipe that the application does not ask, in short: a content other than the course maps, the presentation device, the
-        /// connection or the format of the files, and the look. Course data has no device.
+        /// Describes the choices of a recipe that the application does not ask, in short: a content other than the courses and the map, the presentation device,
+        /// the connection or the format of the files, and the look. Data for another program has no device.
         /// </summary>
         /// <param name="recipe">The recipe, whose route there is here.</param>
         /// <param name="steps">The questions of the recipe, and how their answers limit each other.</param>
@@ -284,7 +290,7 @@ namespace PurplePen.ViewModels
         {
             bool IsDecided(RecipeQuestion question) => steps.GetState(recipe, question) == RecipeQuestionState.Decided;
 
-            if (recipe.Content != PrintContent.CourseMaps)
+            if (recipe.Content != PrintContent.CoursesAndMap)
                 yield return OfContent(recipe.Content);
             if (IsDecided(RecipeQuestion.PresentationDevice) && recipe.PresentationDevice != PresentationDevice.None)
                 yield return OfDevice(recipe.PresentationDevice);

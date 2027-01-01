@@ -342,7 +342,8 @@ namespace PurplePen.ViewModels
         private static TextReference DescribeResult(PrintAndExportRequest request, PrintAndExportResult result)
         {
             if (request.Connection == DeviceConnection.Direct) {
-                return RecipeNames.Of("isSentForPrinting", TextReference.Line(new[] { RecipeNames.OfContent(request.Content), RecipeNames.OfCourseCount(request.Courses.CourseCount) }));
+                TextReference content = RecipeNames.OfContent(request.Content);
+                return RecipeNames.Of("isSentForPrinting", (request.Content == PrintContent.Map) ? content : TextReference.Line(new[] { content, RecipeNames.OfCourseCount(request.Courses.CourseCount) }));
             }
             return (result.Files.Count == 1) ? RecipeNames.Of("fileIsWritten", result.Files[0])
                                              : RecipeNames.Of("filesAreWritten", result.Files.Count, Path.GetDirectoryName(result.Files.FirstOrDefault()) ?? "");

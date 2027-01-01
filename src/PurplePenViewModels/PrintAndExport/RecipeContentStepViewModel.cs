@@ -1,7 +1,6 @@
 // RecipeContentStepViewModel.cs
 //
-// The step of the content of a recipe: the course maps with what the map has beside the courses, the course data, the control descriptions or
-// the punch cards.
+// The step of the content of a recipe: the courses and the map, each with or without the other, the control descriptions or the punch cards.
 
 using CommunityToolkit.Mvvm.Input;
 using System;
@@ -23,19 +22,21 @@ namespace PurplePen.ViewModels
         /// <param name="panel">The panel.</param>
         internal RecipeContentStepViewModel(RecipePanelViewModel panel) : base(panel, RecipeStep.Content)
         {
-            Contents = PrintAndExportOption.List(Enum.GetValues<PrintContent>().Select(content =>
-                Panel.CreateOption(RecipeQuestion.Content, content, RecipeNames.OfContent(content), () => RecipeNames.DescribeContent(content))));
+            CoursesPart = CreatePart(PrintContent.Courses);
+            MapPart = CreatePart(PrintContent.Map);
             SelectedCoursesOption = new PrintAndExportOption("RecipeCourses", RecipeNames.Of("selectedCourses"), () => HasSelectedCourses, () => HasSelectedCourses = true,
                                                              describeObstacle: () => Panel.DescribeObstacle(RecipeQuestion.Courses, CourseRange.SelectedCourses));
             Questions = new[] {
                 ContentQuestion = new RecipeQuestionViewModel(panel, RecipeQuestion.Content, () => RecipeNames.OfContent(Recipe.Content)),
-                CoursesQuestion = new RecipeQuestionViewModel(panel, RecipeQuestion.Courses, DescribeCourses),
-                PartsOfMapQuestion = new RecipeQuestionViewModel(panel, RecipeQuestion.PartsOfMap, DescribePartsOfMap),
+                CoursesQuestion = new RecipeQuestionViewModel(panel, RecipeQuestion.Courses, DescribeCourses, () => !HasParts),
+                CourseDrawingQuestion = new RecipeQuestionViewModel(panel, RecipeQuestion.CourseDrawing, DescribeCourseDrawing, () => !HasParts),
                 DescriptionCopiesQuestion = new RecipeQuestionViewModel(panel, RecipeQuestion.DescriptionCopies, Enumerable.Empty<TextReference>),
                 DescriptionAppearanceQuestion = new RecipeQuestionViewModel(panel, RecipeQuestion.DescriptionAppearance, Enumerable.Empty<TextReference>),
                 PunchCardCopiesQuestion = new RecipeQuestionViewModel(panel, RecipeQuestion.PunchCardCopies, Enumerable.Empty<TextReference>),
                 PunchCardAppearanceQuestion = new RecipeQuestionViewModel(panel, RecipeQuestion.PunchCardAppearance, Enumerable.Empty<TextReference>),
             };
+            Details = new ContentDetailsTabViewModel(panel, this);
+            Contents = PrintAndExportOption.List(new[] { PrintContent.CoursesAndMap, PrintContent.Descriptions, PrintContent.PunchCards }.Select(CreateOption));
         }
 
         // ===== The content =====
@@ -43,8 +44,51 @@ namespace PurplePen.ViewModels
         /// <summary>What goes out.</summary>
         public RecipeQuestionViewModel ContentQuestion { get; }
 
-        /// <summary>The contents.</summary>
+        /// <summary>The contents. The courses and the map are one of them, whose parts are below it.</summary>
         public IReadOnlyList<PrintAndExportOption> Contents { get; }
+
+        // Creates the option of a content. That of the courses and the map is selected also while the content has only one of them.
+        private PrintAndExportOption CreateOption(PrintContent content)
+        {
+            bool IsSelected() => content.FindAlternatives().Contains(Recipe.Content) && !Panel.IsUntouched(RecipeQuestion.Content);
+            return new PrintAndExportOption("RecipeContent", RecipeNames.OfContent(content), IsSelected, () => Choose(RecipeQuestion.Content, Recipe.WithValue(RecipeQuestion.Content, content)),
+                                            describeObstacle: () => IsSelected() ? null : Panel.DescribeObstacle(RecipeQuestion.Content, content), findPart: () => (ContentQuestion.IsShown && Details.IsShown) ? Details : null);
+        }
+
+        /// <summary>What refines the selected content.</summary>
+        public ContentDetailsTabViewModel Details { get; }
+
+        /// <summary>What refines the content when the application asks it without the content, or null.</summary>
+        public ContentDetailsTabViewModel? DetailsAlone => (!ContentQuestion.IsShown && Details.IsShown) ? Details : null;
+
+        // ===== The courses and the map =====
+
+        /// <summary>Whether the user sees the courses and the map as parts of the content, each of which the content can lack.</summary>
+        public bool HasParts => ContentQuestion.IsShown && Recipe.Content.HasCoursesOrMap() && !Panel.IsUntouched(RecipeQuestion.Content);
+
+        /// <summary>Whether the courses go out.</summary>
+        public ContentPart CoursesPart { get; }
+
+        /// <summary>Whether the map goes out.</summary>
+        public ContentPart MapPart { get; }
+
+        // Creates the courses or the map as a part of the content.
+        // part: the content that has the part alone.
+        private ContentPart CreatePart(PrintContent part)
+        {
+            bool IsIncluded() => part.HasMap() ? Recipe.Content.HasMap() : Recipe.Content.HasCourses();
+            return new ContentPart(RecipeNames.OfContent(part), IsIncluded, () => Choose(RecipeQuestion.Content, Recipe.WithValue(RecipeQuestion.Content, FindContentAfterChange(part))), () => {
+                if (part.HasMap() && !IsIncluded() && !Panel.HasMap)
+                    return TextReference.Literal(MiscText.EventHasNoMap);
+                return (FindContentAfterChange(part) is PrintContent changed) ? Panel.DescribeObstacle(RecipeQuestion.Content, changed) : RecipeNames.Of("coursesOrMapIsNecessary");
+            });
+        }
+
+        // The content after the user has included a part or left it out, or null when no part is left.
+        private PrintContent? FindContentAfterChange(PrintContent part)
+        {
+            return PrintContentParts.Find(Recipe.Content.HasCourses() != part.HasCourses(), Recipe.Content.HasMap() != part.HasMap());
+        }
 
         private PrintRoute Route => Panel.Route;
 
@@ -102,7 +146,7 @@ namespace PurplePen.ViewModels
         }
 
         /// <summary>Whether the user selects all the controls apart from the courses. A route that takes the whole event always has them.</summary>
-        public bool HasAllControlsChoice => Route.TakesSelectedCourses;
+        public bool HasAllControlsChoice => Route.TakesSelectedCourses(Recipe.Content);
 
         /// <summary>Whether all the controls go out too, as a course of their own.</summary>
         public bool HasAllControls
@@ -118,23 +162,16 @@ namespace PurplePen.ViewModels
                 yield return new TextReference("MiscText_AllControls");
         }
 
-        // ===== What the map has beside the courses =====
+        // ===== The drawing of the courses =====
 
-        /// <summary>What the map has beside the courses.</summary>
-        public RecipeQuestionViewModel PartsOfMapQuestion { get; }
+        /// <summary>What the drawing of the courses has.</summary>
+        public RecipeQuestionViewModel CourseDrawingQuestion { get; }
 
-        /// <summary>Whether the map has the base map.</summary>
-        public bool HasBaseMap
-        {
-            get => Recipe.Look.HasBaseMap;
-            set => Change(RecipeQuestion.PartsOfMap, HasBaseMap, value, () => Recipe with { Look = Recipe.Look with { HasBaseMap = value } });
-        }
-
-        /// <summary>Whether the map has the control descriptions that the courses place on it.</summary>
+        /// <summary>Whether the drawing has the control descriptions that the courses place on the map.</summary>
         public bool HasControlDescriptions
         {
             get => Recipe.Look.HasControlDescriptions;
-            set => Change(RecipeQuestion.PartsOfMap, HasControlDescriptions, value, () => Recipe with { Look = Recipe.Look with { HasControlDescriptions = value } });
+            set => Change(RecipeQuestion.CourseDrawing, HasControlDescriptions, value, () => Recipe with { Look = Recipe.Look with { HasControlDescriptions = value } });
         }
 
         /// <summary>Whether the event has a course with several maps, which the route draws.</summary>
@@ -144,13 +181,13 @@ namespace PurplePen.ViewModels
         public bool HasMapExchangesOnOneMap
         {
             get => Settings.HasMapExchangesOnOneMap;
-            set => ChangeSetting(RecipeQuestion.PartsOfMap, HasMapExchangesOnOneMap, value, settings => settings.HasMapExchangesOnOneMap = value);
+            set => ChangeSetting(RecipeQuestion.CourseDrawing, HasMapExchangesOnOneMap, value, settings => settings.HasMapExchangesOnOneMap = value);
         }
 
-        private IEnumerable<TextReference> DescribePartsOfMap()
+        private IEnumerable<TextReference> DescribeCourseDrawing()
         {
-            foreach (TextReference text in RecipeNames.DescribeMissingContent(Recipe.Look))
-                yield return text;
+            if (!HasControlDescriptions)
+                yield return RecipeNames.Of("noControlDescriptions");
             if (HasMapExchangeChoice && HasMapExchangesOnOneMap)
                 yield return RecipeNames.Of("mapExchangesOnOneMap");
         }
@@ -266,8 +303,11 @@ namespace PurplePen.ViewModels
         internal override void ShowQuestions()
         {
             base.ShowQuestions();
+            Details.ShowQuestions();
             foreach (PrintAndExportOption option in Contents.Append(SelectedCoursesOption))
                 option.Refresh();
+            CoursesPart.Refresh();
+            MapPart.Refresh();
             OnPropertyChanged(string.Empty);
         }
     }
