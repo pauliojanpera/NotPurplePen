@@ -40,7 +40,7 @@ namespace PurplePen
                             from device in Enum.GetValues<PresentationDevice>()
                             from route in runner.FindRoutes(content)
                             where courses != CourseRange.SelectedCourses || route.TakesSelectedCourses(content)
-                            from look in route.DrawsPresentation ? looks : new MapPresentation[] { null }
+                            from look in route.TakesPresentation ? looks : new MapPresentation[] { null }
                             where route.Takes(device, look)
                             select new Combination(content, courses, device, route.Connection, route.Format, look?.Medium, look?.MapColors, look?.Colorants, look?.Rasterizer)).ToArray();
         }

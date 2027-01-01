@@ -212,7 +212,7 @@ namespace PurplePenViewModels.Tests
             openEvent.Controller.SetMapColorIdentification(identification);
             openEvent.ViewModel.UpdateStateOnIdle();
             Assert.That(openEvent.ViewModel.UnidentifiedMapColors, Is.Not.Null);
-            panel.ContentStep.HasBaseMap = false;
+            panel.ContentStep.MapPart.IsIncluded = false;
             Assert.That(openEvent.ViewModel.UnidentifiedMapColors, Is.Null);
 
             // A presentation with a method for the areas, and one of their own for those in brown 100 %, or null for none.

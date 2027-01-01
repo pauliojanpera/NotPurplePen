@@ -24,16 +24,16 @@ namespace AvPurplePen.Tests
         /// <param name="content">The content.</param>
         /// <param name="format">The format.</param>
         /// <param name="controls">The controls of the settings that the format has without an event.</param>
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Pdf, "mapContentCheckBox")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Svg, "svgBitmapsComboBox", "svgJpegQualityUpDown", "svgCompressionCheckBox", "svgPatternsAsShapesCheckBox", "svgUnionFormCheckBox", "mapContentCheckBox")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Png, "imageResolutionComboBox")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Jpeg, "imageResolutionComboBox", "imageQualityUpDown")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Gif, "imageResolutionComboBox")]
-        [TestCase(PrintContent.CourseData, PrintFormat.MapFile, "mapFileFormatComboBox")]
-        [TestCase(PrintContent.CourseData, PrintFormat.IofXml, "xmlVersionComboBox")]
-        [TestCase(PrintContent.CourseData, PrintFormat.Gpx, "waypointPrefixTextBox")]
-        [TestCase(PrintContent.CourseData, PrintFormat.Kml)]
-        [TestCase(PrintContent.CourseData, PrintFormat.RouteGadget, "xmlVersionComboBox")]
+        [TestCase(PrintContent.CoursesAndMap, PrintFormat.Pdf, "mapContentCheckBox")]
+        [TestCase(PrintContent.CoursesAndMap, PrintFormat.Svg, "svgBitmapsComboBox", "svgJpegQualityUpDown", "svgCompressionCheckBox", "svgPatternsAsShapesCheckBox", "svgUnionFormCheckBox", "mapContentCheckBox")]
+        [TestCase(PrintContent.CoursesAndMap, PrintFormat.Png, "imageResolutionComboBox")]
+        [TestCase(PrintContent.CoursesAndMap, PrintFormat.Jpeg, "imageResolutionComboBox", "imageQualityUpDown")]
+        [TestCase(PrintContent.CoursesAndMap, PrintFormat.Gif, "imageResolutionComboBox")]
+        [TestCase(PrintContent.CoursesAndMap, PrintFormat.MapFile, "mapFileFormatComboBox")]
+        [TestCase(PrintContent.Courses, PrintFormat.IofXml, "xmlVersionComboBox")]
+        [TestCase(PrintContent.Courses, PrintFormat.Gpx, "waypointPrefixTextBox")]
+        [TestCase(PrintContent.Courses, PrintFormat.Kml)]
+        [TestCase(PrintContent.CoursesAndMap, PrintFormat.RouteGadget, "xmlVersionComboBox")]
         public Task SettingsAreBelowTheSelectedFormat(PrintContent content, PrintFormat format, params string[] controls)
         {
             return RunAsync("en", (panel, window) => {
@@ -94,13 +94,13 @@ namespace AvPurplePen.Tests
         /// <param name="format">The format.</param>
         /// <param name="other">The other format.</param>
         /// <param name="expected">The settings, each by its control.</param>
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Svg, PrintFormat.Pdf, "svgBitmapsComboBox: 1, svgJpegQualityUpDown: 37, svgCompressionCheckBox: True, svgPatternsAsShapesCheckBox: True, svgUnionFormCheckBox: True, mapContentCheckBox: True")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Jpeg, PrintFormat.Png, "imageResolutionComboBox: 345, imageQualityUpDown: 37")]
-        [TestCase(PrintContent.CourseMaps, PrintFormat.Jpeg, PrintFormat.Pdf, "imageResolutionComboBox: 345, imageQualityUpDown: 37")]
-        [TestCase(PrintContent.CourseData, PrintFormat.MapFile, PrintFormat.Kml, "mapFileFormatComboBox: 0")]
-        [TestCase(PrintContent.CourseData, PrintFormat.IofXml, PrintFormat.RouteGadget, "xmlVersionComboBox: 0")]
-        [TestCase(PrintContent.CourseData, PrintFormat.IofXml, PrintFormat.Kml, "xmlVersionComboBox: 0")]
-        [TestCase(PrintContent.CourseData, PrintFormat.Gpx, PrintFormat.IofXml, "waypointPrefixTextBox: XY")]
+        [TestCase(PrintContent.CoursesAndMap, PrintFormat.Svg, PrintFormat.Pdf, "svgBitmapsComboBox: 1, svgJpegQualityUpDown: 37, svgCompressionCheckBox: True, svgPatternsAsShapesCheckBox: True, svgUnionFormCheckBox: True, mapContentCheckBox: True")]
+        [TestCase(PrintContent.CoursesAndMap, PrintFormat.Jpeg, PrintFormat.Png, "imageResolutionComboBox: 345, imageQualityUpDown: 37")]
+        [TestCase(PrintContent.CoursesAndMap, PrintFormat.Jpeg, PrintFormat.Pdf, "imageResolutionComboBox: 345, imageQualityUpDown: 37")]
+        [TestCase(PrintContent.CoursesAndMap, PrintFormat.MapFile, PrintFormat.Kml, "mapFileFormatComboBox: 0")]
+        [TestCase(PrintContent.CoursesAndMap, PrintFormat.IofXml, PrintFormat.RouteGadget, "xmlVersionComboBox: 0")]
+        [TestCase(PrintContent.Courses, PrintFormat.IofXml, PrintFormat.Kml, "xmlVersionComboBox: 0")]
+        [TestCase(PrintContent.Courses, PrintFormat.Gpx, PrintFormat.IofXml, "waypointPrefixTextBox: XY")]
         public Task SettingsStayWhileAnotherFormatIsSelected(PrintContent content, PrintFormat format, PrintFormat other, string expected)
         {
             return RunAsync("en", (panel, window) => {
@@ -193,7 +193,7 @@ namespace AvPurplePen.Tests
                 Open(panel, window, RecipeStep.Format);
                 AssertGray(FindFormat("SeparatedTiff"), needOfTiff);
 
-                panel.ContentStep.Contents.Single(option => option.Name.Key == "PrintAndExport_content_CourseData").IsSelected = true;
+                panel.ContentStep.Contents.Single(option => option.Name.Key == "PrintAndExport_content_Courses").IsSelected = true;
                 FindFormat("IofXml").IsSelected = true;
                 Open(panel, window, RecipeStep.Content);
                 AssertGray(panel.ContentStep.SelectedCoursesOption, needOfCourses);

@@ -82,12 +82,12 @@ namespace PurplePen.Tests
         [DataRow(600, 1200, true, true, true)]
         [DataRow(600, 300, false, false, true)]
         [DataRow(600, 300, false, true, false)]
-        public void ExportHasTheBitsOfTheViewOfTheTargetDevice(int samplesPerInchAcross, int samplesPerInchDown, bool isBlackOnly, bool hasBaseMap, bool hasControlDescriptions)
+        public void ExportHasTheBitsOfTheViewOfTheTargetDevice(int samplesPerInchAcross, int samplesPerInchDown, bool isBlackOnly, bool hasMap, bool hasControlDescriptions)
         {
             const int width = 200, height = 150;
             int pixelsAcross = 3 * Math.Max(1, samplesPerInchDown / samplesPerInchAcross), pixelsDown = 3 * Math.Max(1, samplesPerInchAcross / samplesPerInchDown);
             DeviceProfile device = new DeviceProfile("Device", samplesPerInchAcross, samplesPerInchDown, isBlackOnly ? new[] { Colorant.Black } : Colorant.ProcessColorants);
-            MapPresentation presentation = MakePresentation() with { HasBaseMap = hasBaseMap, HasControlDescriptions = hasControlDescriptions };
+            MapPresentation presentation = MakePresentation() with { HasMap = hasMap, HasControlDescriptions = hasControlDescriptions };
             controller.ShowPresentation(presentation, device);
             display.SetCourse(controller.GetCourseLayout());
 
@@ -128,7 +128,7 @@ namespace PurplePen.Tests
                     }
                 }
             }
-            Assert.AreEqual(hasBaseMap, inked["map"] > 0, "the samples of the map");
+            Assert.AreEqual(hasMap, inked["map"] > 0, "the samples of the map");
             Assert.IsTrue(inked["descriptions"] > 0 || !hasControlDescriptions, "the samples of the control descriptions");
         }
 

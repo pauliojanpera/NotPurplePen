@@ -150,7 +150,7 @@ namespace AvPurplePen.Tests
         {
             return RunAsync(language, (panel, window) => {
                 if (format == PrintFormat.Kml)
-                    panel.ContentStep.Contents.Single(option => option.Name.Key == "PrintAndExport_content_CourseData").IsSelected = true;
+                    panel.ContentStep.Contents.Single(option => option.Name.Key == "PrintAndExport_content_Courses").IsSelected = true;
                 panel.FormatTab.Groups.SelectMany(group => group.Options).Single(option => option.Name.Key == "PrintAndExport_format_" + format).IsSelected = true;
                 Open(panel, window, RecipeStep.Destination);
                 ComboBox list = Find<ComboBox>(window, "fileDivisionComboBox");

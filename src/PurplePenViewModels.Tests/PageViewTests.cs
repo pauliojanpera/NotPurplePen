@@ -343,7 +343,7 @@ namespace PurplePenViewModels.Tests
                 PressPage();
             }
 
-            Panel.Select(PrintContent.CourseData, PrintFormat.Gpx);
+            Panel.Select(PrintContent.Courses, PrintFormat.Gpx);
             Window.UpdateStateOnIdle();
             Assert.That((Window.IsPageShown, Window.ShowPageCommand.CanExecute(null)), Is.EqualTo((false, false)));
 

@@ -103,8 +103,8 @@ namespace PurplePenViewModels.Tests
             Assert.That(Saved("user:" + name), Is.Not.Null);
         }
 
-        // Saves a recipe of the user and selects it. The panel is hidden. The look is that of the process tones, or that of the screened laser printing
-        // for a separated TIFF.
+        // Saves a recipe of the user and selects it. The panel is hidden. The look is that of the process tones, that of the screened laser printing for a
+        // separated TIFF, or that of a display for RouteGadget.
         // content: the content.
         // format: the format, which tells the connection.
         // askedQuestions: the questions that it asks.
@@ -113,7 +113,7 @@ namespace PurplePenViewModels.Tests
         {
             Window.SelectRecipeCommand.Execute(null);
             Window.SelectRecipeCommand.Execute(new Recipe {
-                Name = "Values", Look = (format == PrintFormat.SeparatedTiff) ? MapPresentation.ScreenedLaserPrinting : MapPresentation.ProcessTones,
+                Name = "Values", Look = (format == PrintFormat.SeparatedTiff) ? MapPresentation.ScreenedLaserPrinting : (format == PrintFormat.RouteGadget) ? MapPresentation.Display : MapPresentation.ProcessTones,
                 Content = content, Connection = RecipePanelOptions.ConnectionOf(format), Format = format, AskedQuestions = askedQuestions.ToArray(), AsksConfirmation = asksConfirmation,
             }.WithDevice());
             Panel.EditCommand.Execute(null);

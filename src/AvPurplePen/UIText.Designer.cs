@@ -10878,6 +10878,15 @@ namespace AvPurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to there is a presentation device.
+        /// </summary>
+        public static string Recipe_deviceIsSelected {
+            get {
+                return ResourceManager.GetString("Recipe_deviceIsSelected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The device rasterizes, so no methods are necessary..
         /// </summary>
         public static string Recipe_deviceRasterizes {
@@ -11279,6 +11288,15 @@ namespace AvPurplePen {
         public static string Recipe_noCourses {
             get {
                 return ResourceManager.GetString("Recipe_noCourses", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to there is no presentation device.
+        /// </summary>
+        public static string Recipe_noDeviceIsSelected {
+            get {
+                return ResourceManager.GetString("Recipe_noDeviceIsSelected", resourceCulture);
             }
         }
         

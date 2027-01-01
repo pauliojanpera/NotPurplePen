@@ -412,7 +412,7 @@ namespace PurplePen.Tests
             settings.Presentation = MapPresentation.Display;
             settings.PageChoices = new CoursePageChoices { CropsLargePrintArea = false };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
-            settings.Presentation = settings.Presentation with { HasBaseMap = false };
+            settings.Presentation = settings.Presentation with { HasMap = false };
 
             CourseAppearance appearance = new CourseAppearance();
             appearance.numberBold = true; // bold numbers.
@@ -863,7 +863,7 @@ namespace PurplePen.Tests
             settings.CourseIds = new Id<Course>[] { CourseId(1), CourseId(2), CourseId(3), CourseId(4), CourseId(5) };
             settings.PageChoices = new CoursePageChoices { CropsLargePrintArea = true };
             settings.FileCreation = CoursePdfSettings.PdfFileCreation.FilePerCourse;
-            settings.Presentation = settings.Presentation with { HasBaseMap = false };
+            settings.Presentation = settings.Presentation with { HasMap = false };
 
             CourseAppearance appearance = new CourseAppearance();
             appearance.purpleColorBlend = PurpleColorBlend.Blend;

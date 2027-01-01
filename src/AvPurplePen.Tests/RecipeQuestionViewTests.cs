@@ -90,7 +90,7 @@ namespace AvPurplePen.Tests
         public Task TabGoesThroughAQuestionInItsOrder()
         {
             return RunAsync("en", (panel, window) => {
-                PressUntil(window, PhysicalKey.Tab, FindFlag(window, RecipeQuestion.PartsOfMap));
+                PressUntil(window, PhysicalKey.Tab, FindFlag(window, RecipeQuestion.CourseDrawing));
                 Press(window, PhysicalKey.Tab);
                 Assert.That(FindFocus(window)?.Name, Is.EqualTo("baseMapCheckBox"));
 
@@ -123,7 +123,7 @@ namespace AvPurplePen.Tests
                 void AssertPale(params bool[] arePale)
                 {
                     window.UpdateLayout();
-                    Assert.That(new[] { RecipeQuestion.Content, RecipeQuestion.Courses, RecipeQuestion.PartsOfMap }.Select(question => FindSymbol(window, question).Opacity < 1), Is.EqualTo(arePale));
+                    Assert.That(new[] { RecipeQuestion.Content, RecipeQuestion.Courses, RecipeQuestion.CourseDrawing }.Select(question => FindSymbol(window, question).Opacity < 1), Is.EqualTo(arePale));
                 }
             });
         }
@@ -138,7 +138,7 @@ namespace AvPurplePen.Tests
                 ToggleButton flag = FindFlag(window, RecipeQuestion.Courses);
                 Assert.That((flag.IsChecked, flag.IsEffectivelyEnabled, ToolTip.GetShowOnDisabled(flag), FindSymbol(window, RecipeQuestion.Courses).Opacity), Is.EqualTo(((bool?)true, false, true, 1.0)));
                 Assert.That(ToolTip.GetTip(flag), Is.EqualTo("Single courses belong to the event and not to the recipe, so they are always asked."));
-                Assert.That(new[] { RecipeQuestion.Content, RecipeQuestion.PartsOfMap }.Select(question => FindFlag(window, question).IsEffectivelyEnabled), Is.All.True);
+                Assert.That(new[] { RecipeQuestion.Content, RecipeQuestion.CourseDrawing }.Select(question => FindFlag(window, question).IsEffectivelyEnabled), Is.All.True);
             });
         }
 

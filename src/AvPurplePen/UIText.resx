@@ -4805,6 +4805,12 @@ IMPORTANT: When printing from the PDF viewer, turn off any page scaling (such as
   <data name="Recipe_mapIsNotIncluded" xml:space="preserve">
     <value>the map is not included</value>
   </data>
+  <data name="Recipe_deviceIsSelected" xml:space="preserve">
+    <value>there is a presentation device</value>
+  </data>
+  <data name="Recipe_noDeviceIsSelected" xml:space="preserve">
+    <value>there is no presentation device</value>
+  </data>
   <data name="Recipe_noControlDescriptions" xml:space="preserve">
     <value>no control descriptions</value>
   </data>

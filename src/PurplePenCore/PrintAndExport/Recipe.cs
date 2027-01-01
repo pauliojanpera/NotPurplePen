@@ -80,13 +80,13 @@ namespace PurplePen
 
         // ===== The look: what the map view shows of the recipe =====
 
-        // The presentation of the recipe. It has the courses and the map that the content has, and the depth reduction methods while NotPurplePen makes
-        // the dots. A presentation that has methods gives them to the recipe.
+        // The presentation of the recipe. It has the courses and the map that the content has, also the map that the open event lacks, and the depth
+        // reduction methods while NotPurplePen makes the dots. A presentation that has methods gives them to the recipe.
         [JsonIgnore]
         public MapPresentation Look {
             get {
                 return OwnLook with {
-                    HasCourses = Content != PrintContent.Map, HasMap = Content != PrintContent.Courses,
+                    HasCourses = Content != PrintContent.Map, HasMap = Content != PrintContent.Courses || IsMapMissing,
                     DepthReductionMethods = (OwnLook.Rasterizer == PresentationRasterizer.NotPurplePen) ? DepthReductionMethods : DepthReductionMethods.None,
                 };
             }

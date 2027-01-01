@@ -122,7 +122,7 @@ namespace PurplePen.Tests
             TestUI ui = TestUI.Create();
             Assert.IsTrue(await ui.controller.LoadInitialFile(TestUtil.GetTestFile("bitmapcreate\\GRC.ppen"), true), ui.output.ToString());
             ui.controller.SelectTab(1);
-            MapPresentation presentation = MakePresentation(methods) with { HasBaseMap = false, HasControlDescriptions = false };
+            MapPresentation presentation = MakePresentation(methods) with { HasMap = false, HasControlDescriptions = false };
             ui.controller.ShowPresentation(presentation, DeviceProfile.BrotherMfcL9550Cdw);
             MapDisplay display = ui.controller.MapDisplay;
             display.SetCourse(ui.controller.GetCourseLayout());

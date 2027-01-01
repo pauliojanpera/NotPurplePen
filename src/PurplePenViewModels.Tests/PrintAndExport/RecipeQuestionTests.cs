@@ -75,25 +75,25 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void FlagFollowsTheMainQuestionUntilTheUserPressesIt()
         {
-            SelectRecipe(PrintContent.CourseMaps, PrintFormat.Pdf, Array.Empty<RecipeQuestion>());
+            SelectRecipe(PrintContent.CoursesAndMap, PrintFormat.Pdf, Array.Empty<RecipeQuestion>());
             Panel.EditCommand.Execute(null);
-            AssertFlags("Content+ (Courses+) (PartsOfMap+)");
-            Press(RecipeQuestion.Courses, "Content+ Courses? (PartsOfMap+)");
-            Press(RecipeQuestion.Content, "Content? (Courses?) (PartsOfMap?)");
-            Press(RecipeQuestion.PartsOfMap, "Content? (Courses?) PartsOfMap+");
+            AssertFlags("Content+ (Courses+) (CourseDrawing+)");
+            Press(RecipeQuestion.Courses, "Content+ Courses? (CourseDrawing+)");
+            Press(RecipeQuestion.Content, "Content? (Courses?) (CourseDrawing?)");
+            Press(RecipeQuestion.CourseDrawing, "Content? (Courses?) CourseDrawing+");
             Panel.SaveCommand.Execute(null);
 
             openEvent.RestartUserSettings();
             RecipePanelViewModel restarted = new RecipePanelViewModel(openEvent.Controller, openEvent.Printing, openEvent.CreateRunner(), OpenEvent.Recipes, () => null);
             restarted.Selection.Select(Saved("user:" + Name));
             restarted.EditCommand.Execute(null);
-            Assert.That(DescribeFlags(restarted.ContentStep), Is.EqualTo("Content? (Courses?) PartsOfMap+"));
-            Assert.That(restarted.Recipe.AskedQuestions, Is.EqualTo(RecipeSteps.QuestionsOf(RecipeStep.Content).Except(new[] { RecipeQuestion.PartsOfMap })));
+            Assert.That(DescribeFlags(restarted.ContentStep), Is.EqualTo("Content? (Courses?) CourseDrawing+"));
+            Assert.That(restarted.Recipe.AskedQuestions, Is.EqualTo(RecipeSteps.QuestionsOf(RecipeStep.Content).Except(new[] { RecipeQuestion.CourseDrawing })));
 
-            Press(RecipeQuestion.Content, "Content+ (Courses+) (PartsOfMap+)");
+            Press(RecipeQuestion.Content, "Content+ (Courses+) (CourseDrawing+)");
             Panel.ContentStep.HasSelectedCourses = true;
-            AssertFlags("Content+ Courses! (PartsOfMap+)");
-            Press(RecipeQuestion.Content, "Content? Courses! (PartsOfMap?)");
+            AssertFlags("Content+ Courses! (CourseDrawing+)");
+            Press(RecipeQuestion.Content, "Content? Courses! (CourseDrawing?)");
 
             void Press(RecipeQuestion question, string flags)
             {
@@ -112,7 +112,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void DeviceAndConnectionHaveFlagsOfTheirOwn()
         {
-            SelectRecipe(PrintContent.CourseMaps, PrintFormat.Pdf, Array.Empty<RecipeQuestion>());
+            SelectRecipe(PrintContent.CoursesAndMap, PrintFormat.Pdf, Array.Empty<RecipeQuestion>());
             Panel.EditCommand.Execute(null);
             Assert.That(DescribeFlags(Step(RecipeStep.Destination)), Is.EqualTo("PresentationDevice+ (TargetDevice+) Connection+ (Folder+) (FileDivision+) (FileNames+)"));
             Press(RecipeQuestion.Connection, "PresentationDevice+ (TargetDevice+) Connection? (Folder?) (FileDivision?) (FileNames?)");
@@ -145,16 +145,16 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task ContentIsDecidedAndOnlyTheCoursesAreAsked()
         {
-            SelectRecipe(PrintContent.CourseMaps, PrintFormat.Svg, Array.Empty<RecipeQuestion>());
+            SelectRecipe(PrintContent.CoursesAndMap, PrintFormat.Svg, Array.Empty<RecipeQuestion>());
             Panel.EditCommand.Execute(null);
-            Panel.ContentStep.HasBaseMap = false;
+            Panel.ContentStep.MapPart.IsIncluded = false;
             Panel.ContentStep.CoursesQuestion.IsAsked = true;
             Panel.SaveCommand.Execute(null);
-            Assert.That(Panel.ContentStep.Summary.Select(text => text.ToString()), Is.EqualTo(new[] { "Recipe_questionsAreAsked(RecipeQuestion_Courses)", "PrintAndExport_content_CourseMaps", "Recipe_noBaseMap" }));
+            Assert.That(Panel.ContentStep.Summary.Select(text => text.ToString()), Is.EqualTo(new[] { "Recipe_questionsAreAsked(RecipeQuestion_Courses)", "PrintAndExport_content_Courses" }));
             Assert.That(Panel.Steps.Where(step => step.IsConcerned).Select(step => step.IsAsked), Is.EqualTo(Panel.Steps.Where(step => step.IsConcerned).Select(step => step == Panel.ContentStep)));
 
             await Window.RunRecipeCommand.ExecuteAsync(null);
-            Assert.That((Panel.ShownSteps.Single(), Panel.ContentStep.ContentQuestion.IsShown, Panel.ContentStep.PartsOfMapQuestion.IsShown), Is.EqualTo(((RecipePanelStepViewModel)Panel.ContentStep, false, false)));
+            Assert.That((Panel.ShownSteps.Single(), Panel.ContentStep.ContentQuestion.IsShown, Panel.ContentStep.CourseDrawingQuestion.IsShown), Is.EqualTo(((RecipePanelStepViewModel)Panel.ContentStep, false, false)));
             Assert.That(ShownQuestions, Is.EqualTo(new[] { RecipeQuestion.Courses }));
             Assert.That(Panel.ContentStep.Summary, Is.EqualTo(new[] { Panel.ContentStep.AllCoursesChoice }));
             Panel.ContentStep.HasSelectedCourses = true;
@@ -172,7 +172,7 @@ namespace PurplePenViewModels.Tests
         public async Task QuestionThatTheUserDecidesDuringARunStaysInSight()
         {
             RecipeQuestion[] asked = { RecipeQuestion.Folder, RecipeQuestion.WaypointPrefix };
-            SelectRecipe(PrintContent.CourseData, PrintFormat.Gpx, asked);
+            SelectRecipe(PrintContent.Courses, PrintFormat.Gpx, asked);
             await Window.RunRecipeCommand.ExecuteAsync(null);
             Assert.That(ShownQuestions, Is.EqualTo(asked));
             Panel.FormatTab.FormatSettings.WaypointPrefix = "W";
@@ -197,7 +197,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void FlagTellsWhatItMeans()
         {
-            SelectRecipe(PrintContent.CourseMaps, PrintFormat.Raster, Array.Empty<RecipeQuestion>());
+            SelectRecipe(PrintContent.CoursesAndMap, PrintFormat.Raster, Array.Empty<RecipeQuestion>());
             Panel.EditCommand.Execute(null);
             RecipeQuestionViewModel courses = Panel.ContentStep.CoursesQuestion, format = Panel.FormatTab.FormatQuestion;
             Assert.That(courses.FlagName.ToString(), Is.EqualTo("Recipe_flag(RecipeQuestion_Courses)"));

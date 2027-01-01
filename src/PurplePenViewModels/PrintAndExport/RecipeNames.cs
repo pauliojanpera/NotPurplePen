@@ -2,6 +2,7 @@
 //
 // The names of the steps and the questions of the recipes and of their values, and short descriptions of what a recipe and the map view show.
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -247,16 +248,19 @@ namespace PurplePen.ViewModels
         /// <param name="recipe">The recipe.</param>
         public static TextReference? OfCondition(RecipeQuestionValue value, Recipe recipe)
         {
-            TextReference[] conditions = value.Conditions.Where(condition => !condition.IsOfLaterQuestion).SelectMany(condition => (condition.Question == RecipeQuestion.Content)
-                ? DescribeContentCondition(condition.Values.Cast<PrintContent>().ToArray(), recipe.Content)
-                : new[] { new TextReference("RecipeCondition_" + condition.Question, List(condition.Values.Select(InSentence), "or")) }).ToArray();
+            TextReference[] conditions = value.Conditions.Where(condition => !condition.IsOfLaterQuestion).SelectMany(condition => condition.Question switch {
+                RecipeQuestion.Content => DescribeContents(condition.Values.Cast<PrintContent>().ToArray(), recipe.Content),
+                RecipeQuestion.PresentationDevice when condition.Values.Contains(PresentationDevice.None) => new[] { Of("noDeviceIsSelected") },
+                RecipeQuestion.PresentationDevice when condition.Values.Count == Enum.GetValues<PresentationDevice>().Length - 1 => new[] { Of("deviceIsSelected") },
+                _ => new[] { new TextReference("RecipeCondition_" + condition.Question, List(condition.Values.Select(InSentence), "or")) },
+            }).ToArray();
             return (conditions.Length > 0) ? List(conditions, "and") : null;
         }
 
-        // Tells what another content has to have, or may not have, in place of that of a recipe: the courses and the map.
+        // Tells what another content has or lacks in place of that of a recipe: the courses and the map.
         // contents: the contents with which a value is available.
         // present: the content of the recipe.
-        private static IEnumerable<TextReference> DescribeContentCondition(IReadOnlyCollection<PrintContent> contents, PrintContent present)
+        private static IEnumerable<TextReference> DescribeContents(IReadOnlyCollection<PrintContent> contents, PrintContent present)
         {
             if (!present.HasCourses() && contents.All(content => content.HasCourses()))
                 yield return Of(present.HasMap() ? "coursesAreIncluded" : "contentIsCourses");
@@ -290,7 +294,7 @@ namespace PurplePen.ViewModels
         {
             bool IsDecided(RecipeQuestion question) => steps.GetState(recipe, question) == RecipeQuestionState.Decided;
 
-            if (recipe.Content != PrintContent.CoursesAndMap)
+            if (recipe.Content != PrintContent.CoursesAndMap && !recipe.IsMapMissing)
                 yield return OfContent(recipe.Content);
             if (IsDecided(RecipeQuestion.PresentationDevice) && recipe.PresentationDevice != PresentationDevice.None)
                 yield return OfDevice(recipe.PresentationDevice);

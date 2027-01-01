@@ -33,7 +33,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task SameRecipeWritesBesideEachEvent()
         {
-            SelectRecipe(PrintContent.CourseData, PrintFormat.Gpx, Array.Empty<RecipeQuestion>());
+            SelectRecipe(PrintContent.Courses, PrintFormat.Gpx, Array.Empty<RecipeQuestion>());
             foreach ((BaseFolder baseFolder, string path) in new[] { (BaseFolder.EventFile, "../Print/GPS"), (BaseFolder.MapFile, "../Print of maps") }) {
                 Panel.EditCommand.Execute(null);
                 Folder.BaseFolderIndex = (int)baseFolder;
@@ -54,7 +54,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task ChangeOfTheBaseFolderKeepsThePathOrThePlace()
         {
-            SelectRecipe(PrintContent.CourseData, PrintFormat.Gpx, Array.Empty<RecipeQuestion>());
+            SelectRecipe(PrintContent.Courses, PrintFormat.Gpx, Array.Empty<RecipeQuestion>());
             await OpenAutumnAsync();
             string ofEvent = Path.Combine(FolderAbove, "Autumn", "Events", "Print"), ofMap = Path.Combine(FolderAbove, "Autumn", "Maps", "Print"), fromEventToMap = Path.Combine("..", "..", "Maps", "Print");
             Panel.EditCommand.Execute(null);
@@ -92,7 +92,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task SelectedFolderGivesAPathFromTheBaseFolder()
         {
-            SelectRecipe(PrintContent.CourseData, PrintFormat.Gpx, Array.Empty<RecipeQuestion>());
+            SelectRecipe(PrintContent.Courses, PrintFormat.Gpx, Array.Empty<RecipeQuestion>());
             Panel.EditCommand.Execute(null);
             foreach (BaseFolder baseFolder in new[] { BaseFolder.EventFile, BaseFolder.MapFile }) {
                 Folder.BaseFolderIndex = (int)baseFolder;
@@ -138,7 +138,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task ExportMakesTheFolderAndAMissingPathPreventsIt()
         {
-            SelectRecipe(PrintContent.CourseData, PrintFormat.Gpx, Array.Empty<RecipeQuestion>());
+            SelectRecipe(PrintContent.Courses, PrintFormat.Gpx, Array.Empty<RecipeQuestion>());
             Panel.EditCommand.Execute(null);
             Assert.That(FirstFile, Is.Empty, "the user sees another step");
             Panel.SelectedStep = Step(RecipeStep.Destination);
@@ -175,7 +175,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task PanelFollowsThePathThatTheUserWrites()
         {
-            SelectRecipe(PrintContent.CourseData, PrintFormat.Gpx, new[] { RecipeQuestion.Folder });
+            SelectRecipe(PrintContent.Courses, PrintFormat.Gpx, new[] { RecipeQuestion.Folder });
             await RunAsync();
             Folder.BaseFolderIndex = (int)BaseFolder.Other;
             string folder = Path.Combine(FolderAbove, "Print");
@@ -201,7 +201,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public async Task RecipeAsksTheFolderWithoutTheConnection()
         {
-            SelectRecipe(PrintContent.CourseData, PrintFormat.Gpx, Array.Empty<RecipeQuestion>());
+            SelectRecipe(PrintContent.Courses, PrintFormat.Gpx, Array.Empty<RecipeQuestion>());
             Panel.EditCommand.Execute(null);
             Assert.That((Folder.FolderQuestion.FollowsMainQuestion, Folder.FolderQuestion.IsAsked), Is.EqualTo((true, false)));
             Folder.FolderQuestion.IsAsked = true;

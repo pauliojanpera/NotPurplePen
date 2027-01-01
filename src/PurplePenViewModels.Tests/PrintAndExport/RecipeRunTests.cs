@@ -93,9 +93,9 @@ namespace PurplePenViewModels.Tests
         /// </summary>
         /// <param name="id">The recipe.</param>
         /// <param name="questions">The questions, step by step.</param>
-        [TestCase(Recipe.PlatePrintingId, "Content Courses PartsOfMap, Folder FileDivision FileNames, Format MapContent, LargePrintArea WidePage")]
-        [TestCase(Recipe.ProcessTonesId, "Content Courses PartsOfMap, PresentationDevice TargetDevice Connection Folder FileDivision FileNames, Format MapContent, LargePrintArea WidePage")]
-        [TestCase(Recipe.ScreenedLaserPrintingId, "Content Courses PartsOfMap, PresentationDevice TargetDevice Folder FileNames, WorldFile, WidePage")]
+        [TestCase(Recipe.PlatePrintingId, "Content Courses CourseDrawing, Folder FileDivision FileNames, Format MapContent, LargePrintArea WidePage")]
+        [TestCase(Recipe.ProcessTonesId, "Content Courses CourseDrawing, PresentationDevice TargetDevice Connection Folder FileDivision FileNames, Format MapContent, LargePrintArea WidePage")]
+        [TestCase(Recipe.ScreenedLaserPrintingId, "Content Courses CourseDrawing, PresentationDevice TargetDevice Folder FileNames, WorldFile, WidePage")]
         public async Task PresetRecipeAsksAllButItsLook(string id, string questions)
         {
             Select(id);
@@ -185,7 +185,6 @@ namespace PurplePenViewModels.Tests
             Panel.ToggleAllStepsCommand.Execute(null);
             AssertQuestions(Step(RecipeStep.Format), Panel.ContentStep, Step(RecipeStep.Format));
 
-            Assert.That(UserInterfaceTexts.InEnglish(Panel.Find(PrintContent.CourseData).Obstacle), Does.StartWith("The presentation device is decided: a printer."));
             Panel.Find(PrintContent.Descriptions).Select();
             AssertQuestions(Panel.ContentStep, Panel.ContentStep);
             Assert.That(Panel.RunCommand.CanExecute(null), Is.True);
@@ -432,13 +431,13 @@ namespace PurplePenViewModels.Tests
 
             Window.NewRecipeCommand.Execute(null);
             Assert.That((Step(RecipeStep.Destination).IsUntouched, Step(RecipeStep.Format).IsUntouched), Is.EqualTo((true, true)));
-            Panel.Select(PrintContent.CourseData, PrintFormat.Gpx);
+            Panel.Select(PrintContent.Courses, PrintFormat.Gpx);
             Assert.That((Panel.FormatTab.FormatSettings.WaypointPrefix, Panel.DestinationTab.Files.Folder.FolderPath), Is.EqualTo(("W", "gps")), "the choice of the format is no choice of its settings");
             Panel.FormatTab.FormatSettings.WaypointPrefix = "X";
             Panel.Find(PrintFormat.IofXml).Select();
             Panel.Find(PrintFormat.Gpx).Select();
             Assert.That((Panel.FormatTab.FormatSettings.WaypointPrefix, Panel.DestinationTab.Files.Folder.FolderPath), Is.EqualTo(("X", "gps")), "the user has chosen the settings of the format");
-            Assert.That((Step(RecipeStep.Destination).IsFollowing, Step(RecipeStep.Format).IsDecided, Panel.DestinationTab.Files.FileNamesQuestion.IsAsked), Is.EqualTo((true, true, false)), "the content leaves no device");
+            Assert.That((Step(RecipeStep.Destination).IsDecided, Step(RecipeStep.Format).IsDecided, Panel.DestinationTab.Files.FileNamesQuestion.IsAsked), Is.EqualTo((true, true, false)));
 
             Ask(RecipeStep.Content, true);
             await PressAsync(Window.RunRecipeCommand);
@@ -509,7 +508,7 @@ namespace PurplePenViewModels.Tests
         // askedSteps: the steps whose questions it asks.
         private void SelectRecipe(PrintFormat format, bool asksConfirmation = false, params RecipeStep[] askedSteps)
         {
-            PrintContent content = format switch { PrintFormat.Raster => PrintContent.PunchCards, PrintFormat.Pdf or PrintFormat.Svg => PrintContent.CourseMaps, _ => PrintContent.CourseData };
+            PrintContent content = format switch { PrintFormat.Raster => PrintContent.PunchCards, PrintFormat.Pdf or PrintFormat.Svg => PrintContent.CoursesAndMap, _ => PrintContent.Courses };
             SelectRecipe(content, format, askedSteps.SelectMany(RecipeSteps.QuestionsOf), asksConfirmation);
         }
 

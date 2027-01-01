@@ -48,7 +48,7 @@ namespace PurplePenViewModels.Tests
         private static IEnumerable<TestCaseData> SelectRoutes(bool hasPreview) =>
             from template in PrintRoute.All
             where template.HasPreview == hasPreview
-            select new TestCaseData(template.Content, template.Format).SetArgDisplayNames(template.Content.ToString(), template.Format.ToString());
+            select new TestCaseData(template.Contents[0], template.Format).SetArgDisplayNames(template.Contents[0].ToString(), template.Format.ToString());
 
         private static IEnumerable<TestCaseData> RoutesWithPages => SelectRoutes(hasPreview: true);
         private static IEnumerable<TestCaseData> RoutesWithoutPages => SelectRoutes(hasPreview: false);
@@ -75,7 +75,7 @@ namespace PurplePenViewModels.Tests
             }
 
             CourseDesignator?[] shown = preview.Pages.Select(page => page.CourseDesignator).ToArray();
-            if (content != PrintContent.CourseMaps) {
+            if (content != PrintContent.CoursesAndMap) {
                 Assert.That(shown, Is.Not.Empty.And.All.Null);
                 return;
             }
@@ -219,7 +219,7 @@ namespace PurplePenViewModels.Tests
         }
 
         // Creates a request, whose presentation the route can draw. That of a display has no dots, so its pages are soon drawn.
-        private PrintAndExportRequest CreateRequest(PrintFormat format, RouteSettings? settings = null, string course = "Course 1", PrintContent content = PrintContent.CourseMaps)
+        private PrintAndExportRequest CreateRequest(PrintFormat format, RouteSettings? settings = null, string course = "Course 1", PrintContent content = PrintContent.CoursesAndMap)
         {
             return openEvent.CreateRequest(format, (format == PrintFormat.SeparatedTiff) ? MapPresentation.ScreenedLaserPrinting : MapPresentation.Display, settings, course, content);
         }

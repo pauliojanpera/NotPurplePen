@@ -4590,6 +4590,12 @@ Kilpailukarttojen tulostamiseksi on suositeltavaa viedä radat OCAD-tiedostoihin
   <data name="Recipe_mapIsNotIncluded" xml:space="preserve">
     <value>kartta ei ole mukana</value>
   </data>
+  <data name="Recipe_deviceIsSelected" xml:space="preserve">
+    <value>esityslaite on valittu</value>
+  </data>
+  <data name="Recipe_noDeviceIsSelected" xml:space="preserve">
+    <value>esityslaitetta ei ole</value>
+  </data>
   <data name="Recipe_noControlDescriptions" xml:space="preserve">
     <value>ei rastinmääritteitä</value>
   </data>

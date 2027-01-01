@@ -120,6 +120,9 @@ namespace PurplePenViewModels.Tests
         /// <summary>The names of the files of the course with a map exchange, or none for the printer.</summary>
         public IReadOnlyList<string> Files { get; }
 
+        /// <summary>Whether the files have the courses as data, for another program or for RouteGadget.</summary>
+        public bool HasData => Format is PrintFormat.MapFile or PrintFormat.IofXml or PrintFormat.Gpx or PrintFormat.Kml or PrintFormat.RouteGadget;
+
         // Whether the content has paper.
         private bool HasPaper => Start.Content is PrintContent.Descriptions or PrintContent.PunchCards;
 

@@ -58,7 +58,7 @@ namespace PurplePenViewModels.Tests
         private static IEnumerable<MapPresentation> Presentations => new[] {
             MapPresentation.Display, MapPresentation.PlatePrinting, MapPresentation.ProcessTones,
             MapPresentation.ProcessTones with { MapColors = PresentationMapColors.IofColors },
-            MapPresentation.PlatePrinting with { HasBaseMap = false },
+            MapPresentation.PlatePrinting with { HasMap = false },
             MapPresentation.PlatePrinting with { HasControlDescriptions = false },
         };
 
@@ -67,12 +67,12 @@ namespace PurplePenViewModels.Tests
             from route in PrintRoute.All
             where route.DrawsPresentation && route.Handoff != PrintHandoff.ReducedRaster
             from presentation in Presentations
-            where presentation.HasBaseMap && presentation.HasControlDescriptions && Enum.GetValues<PresentationDevice>().Any(device => route.Takes(device, presentation))
+            where presentation.HasMap && presentation.HasControlDescriptions && Enum.GetValues<PresentationDevice>().Any(device => route.Takes(device, presentation))
             select new TestCaseData(route.Format, presentation);
 
         /// <summary>
         /// An image has the pixels that the map view draws of the same area at the same resolution, also when the export turns the wide page to
-        /// portrait, and when the presentation has no base map or no control descriptions.
+        /// portrait, and when the presentation has no map or no control descriptions.
         /// </summary>
         /// <param name="presentation">The presentation.</param>
         /// <param name="course">The name of the course.</param>
@@ -94,7 +94,7 @@ namespace PurplePenViewModels.Tests
             Assert.That(image.Pixels.Zip(view).Count(pair => pair.First != pair.Second), Is.Zero);
 
             // The page of Course 2 has no control descriptions.
-            MapPresentation withTheContent = presentation with { HasBaseMap = true, HasControlDescriptions = isWide ? presentation.HasControlDescriptions : true };
+            MapPresentation withTheContent = presentation with { HasMap = true, HasControlDescriptions = isWide ? presentation.HasControlDescriptions : true };
             if (withTheContent != presentation)
                 Assert.That(Draw(Show(withTheContent, course), mapToPixels, image.Info.Size), Is.Not.EqualTo(view), "the map view leaves out the content");
         }
@@ -116,7 +116,7 @@ namespace PurplePenViewModels.Tests
             Matrix mapToPixels = CreateMapToPixels("Course 1", rasterDpi, isTurned: false);
 
             Assert.That(GetDifferentShare(printed, DrawView(presentation)), Is.LessThan(0.001));
-            foreach (MapPresentation other in new[] { presentation with { HasBaseMap = !presentation.HasBaseMap }, presentation with { HasControlDescriptions = !presentation.HasControlDescriptions } })
+            foreach (MapPresentation other in new[] { presentation with { HasMap = !presentation.HasMap }, presentation with { HasControlDescriptions = !presentation.HasControlDescriptions } })
                 Assert.That(GetDifferentShare(printed, DrawView(other)), Is.GreaterThan(0.05), "another content");
 
             SKColor[] DrawView(MapPresentation shown) => GetMeanColors(Draw(Show(shown, "Course 1"), mapToPixels, new SKSizeI(size.Width, size.Height)), size, side);
@@ -162,12 +162,12 @@ namespace PurplePenViewModels.Tests
             }
         }
 
-        /// <summary>Without the base map, a PDF and an SVG have only the course, in the purple of the map, as the map view shows it.</summary>
+        /// <summary>Without the map, a PDF and an SVG have only the course, in the purple of the map, as the map view shows it.</summary>
         [Test]
-        public async Task CourseWithoutTheBaseMapHasThePurpleOfTheMap()
+        public async Task CourseWithoutTheMapHasThePurpleOfTheMap()
         {
             const int dpiOfView = 300;      // The lines of the course are some pixels wide.
-            MapPresentation presentation = MapPresentation.ProcessTones with { HasBaseMap = false, HasControlDescriptions = false };
+            MapPresentation presentation = MapPresentation.ProcessTones with { HasMap = false, HasControlDescriptions = false };
             FindPurple.GetMapPurpleColor(Show(presentation, "Course 1"), openEvent.Controller.GetCourseAppearance()).GetCMYK(out float cyan, out float magenta, out float yellow, out float black);
             CmykColor purple = CmykColor.FromCmyk(cyan, magenta, yellow, black);
             Color color = PaperColorConverter.Instance.ToColor(purple);
@@ -348,7 +348,7 @@ namespace PurplePenViewModels.Tests
         private MapDisplay Show(MapPresentation presentation, string course)
         {
             PrintFormat format = (presentation.Rasterizer == PresentationRasterizer.NotPurplePen) ? PrintFormat.SeparatedTiff : PrintFormat.Pdf;
-            return Select(new Recipe { Name = "Look", Look = presentation, Connection = DeviceConnection.File, Format = format }.WithDevice(), course);
+            return Select(new Recipe { Name = "Look", Look = presentation, Content = OpenEvent.ContentOf(presentation), Connection = DeviceConnection.File, Format = format }.WithDevice(), course);
         }
 
         // Selects a recipe, whose look the map view then shows of a course, as Show does.

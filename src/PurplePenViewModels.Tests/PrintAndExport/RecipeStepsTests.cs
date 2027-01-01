@@ -76,18 +76,21 @@ namespace PurplePenViewModels.Tests
         /// <param name="content">The content.</param>
         /// <param name="format">The format, which tells the connection.</param>
         /// <param name="questions">The questions, step by step, with a line between the groups of a step.</param>
-        [TestCase(PresentationDevice.Printer, PrintContent.CourseMaps, PrintFormat.Raster, "Content Courses PartsOfMap, PresentationDevice TargetDevice | Connection Copies Pauses, Format, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage")]
-        [TestCase(PresentationDevice.Printer, PrintContent.CourseMaps, PrintFormat.Pdf, "Content Courses PartsOfMap, PresentationDevice TargetDevice | Connection Folder FileDivision FileNames, Format MapContent, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage")]
-        [TestCase(PresentationDevice.PrintingPress, PrintContent.CourseMaps, PrintFormat.Pdf, "Content Courses PartsOfMap, PresentationDevice | Connection Folder FileDivision FileNames, Format MapContent, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage")]
-        [TestCase(PresentationDevice.Display, PrintContent.CourseMaps, PrintFormat.Svg, "Content Courses PartsOfMap, PresentationDevice | Connection Folder FileDivision FileNames, Format SvgBitmaps SvgCompression SvgPatterns SvgUnionForm MapContent, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage")]
-        [TestCase(PresentationDevice.Display, PrintContent.CourseMaps, PrintFormat.Png, "Content Courses PartsOfMap, PresentationDevice | Connection Folder FileDivision FileNames, Format ImageResolution WorldFile, Medium, MapColors, Colorants, Rasterizing, WidePage")]
-        [TestCase(PresentationDevice.Printer, PrintContent.CourseMaps, PrintFormat.Jpeg, "Content Courses PartsOfMap, PresentationDevice TargetDevice | Connection Folder FileDivision FileNames, Format ImageResolution ImageQuality WorldFile, Medium, MapColors, Colorants, Rasterizing, WidePage")]
-        [TestCase(PresentationDevice.Printer, PrintContent.CourseMaps, PrintFormat.SeparatedTiff, "Content Courses PartsOfMap, PresentationDevice TargetDevice | Connection Folder FileDivision FileNames, Format WorldFile, Medium, MapColors Shades, Colorants, Rasterizing, DepthReduction, WidePage")]
-        [TestCase(PresentationDevice.None, PrintContent.CourseData, PrintFormat.MapFile, "Content Courses, PresentationDevice | Connection Folder FileDivision FileNames, Format MapFileVersion")]
-        [TestCase(PresentationDevice.None, PrintContent.CourseData, PrintFormat.IofXml, "Content Courses, PresentationDevice | Connection Folder FileDivision FileNames, Format XmlVersion")]
-        [TestCase(PresentationDevice.None, PrintContent.CourseData, PrintFormat.Gpx, "Content Courses, PresentationDevice | Connection Folder FileDivision FileNames, Format WaypointPrefix")]
-        [TestCase(PresentationDevice.None, PrintContent.CourseData, PrintFormat.Kml, "Content Courses, PresentationDevice | Connection Folder FileDivision FileNames, Format")]
-        [TestCase(PresentationDevice.None, PrintContent.CourseData, PrintFormat.RouteGadget, "Content Courses, PresentationDevice | Connection Folder FileDivision FileNames, Format XmlVersion")]
+        [TestCase(PresentationDevice.Printer, PrintContent.CoursesAndMap, PrintFormat.Raster, "Content Courses CourseDrawing, PresentationDevice TargetDevice | Connection Copies Pauses, Format, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage")]
+        [TestCase(PresentationDevice.Printer, PrintContent.CoursesAndMap, PrintFormat.Pdf, "Content Courses CourseDrawing, PresentationDevice TargetDevice | Connection Folder FileDivision FileNames, Format MapContent, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage")]
+        [TestCase(PresentationDevice.PrintingPress, PrintContent.CoursesAndMap, PrintFormat.Pdf, "Content Courses CourseDrawing, PresentationDevice | Connection Folder FileDivision FileNames, Format MapContent, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage")]
+        [TestCase(PresentationDevice.Display, PrintContent.CoursesAndMap, PrintFormat.Svg, "Content Courses CourseDrawing, PresentationDevice | Connection Folder FileDivision FileNames, Format SvgBitmaps SvgCompression SvgPatterns SvgUnionForm MapContent, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage")]
+        [TestCase(PresentationDevice.Display, PrintContent.CoursesAndMap, PrintFormat.Png, "Content Courses CourseDrawing, PresentationDevice | Connection Folder FileDivision FileNames, Format ImageResolution WorldFile, Medium, MapColors, Colorants, Rasterizing, WidePage")]
+        [TestCase(PresentationDevice.Printer, PrintContent.CoursesAndMap, PrintFormat.Jpeg, "Content Courses CourseDrawing, PresentationDevice TargetDevice | Connection Folder FileDivision FileNames, Format ImageResolution ImageQuality WorldFile, Medium, MapColors, Colorants, Rasterizing, WidePage")]
+        [TestCase(PresentationDevice.Printer, PrintContent.CoursesAndMap, PrintFormat.SeparatedTiff, "Content Courses CourseDrawing, PresentationDevice TargetDevice | Connection Folder FileDivision FileNames, Format WorldFile, Medium, MapColors Shades, Colorants, Rasterizing, DepthReduction, WidePage")]
+        [TestCase(PresentationDevice.None, PrintContent.CoursesAndMap, PrintFormat.MapFile, "Content Courses, PresentationDevice | Connection Folder FileDivision FileNames, Format MapFileVersion")]
+        [TestCase(PresentationDevice.None, PrintContent.Courses, PrintFormat.IofXml, "Content Courses, PresentationDevice | Connection Folder FileDivision FileNames, Format XmlVersion")]
+        [TestCase(PresentationDevice.None, PrintContent.Courses, PrintFormat.Gpx, "Content Courses, PresentationDevice | Connection Folder FileDivision FileNames, Format WaypointPrefix")]
+        [TestCase(PresentationDevice.None, PrintContent.Courses, PrintFormat.Kml, "Content Courses, PresentationDevice | Connection Folder FileDivision FileNames, Format")]
+        [TestCase(PresentationDevice.Display, PrintContent.CoursesAndMap, PrintFormat.RouteGadget, "Content Courses, PresentationDevice | Connection Folder FileDivision FileNames, Format XmlVersion")]
+        [TestCase(PresentationDevice.Printer, PrintContent.Map, PrintFormat.Raster, "Content, PresentationDevice TargetDevice | Connection Copies, Format, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage")]
+        [TestCase(PresentationDevice.PrintingPress, PrintContent.Map, PrintFormat.Pdf, "Content, PresentationDevice | Connection Folder FileNames, Format MapContent, Medium, MapColors, Colorants, Rasterizing, LargePrintArea WidePage")]
+        [TestCase(PresentationDevice.Display, PrintContent.Courses, PrintFormat.Png, "Content Courses CourseDrawing, PresentationDevice | Connection Folder FileDivision FileNames, Format ImageResolution WorldFile, Medium, MapColors, Colorants, Rasterizing, WidePage")]
         [TestCase(PresentationDevice.Printer, PrintContent.Descriptions, PrintFormat.Raster, "Content Courses DescriptionCopies DescriptionAppearance, PresentationDevice | Connection, Format, Paper")]
         [TestCase(PresentationDevice.Display, PrintContent.Descriptions, PrintFormat.Pdf, "Content Courses DescriptionCopies DescriptionAppearance, PresentationDevice | Connection Folder FileNames, Format, Paper")]
         [TestCase(PresentationDevice.Printer, PrintContent.PunchCards, PrintFormat.Raster, "Content Courses PunchCardCopies PunchCardAppearance, PresentationDevice | Connection, Format, Paper")]
@@ -96,7 +99,7 @@ namespace PurplePenViewModels.Tests
         {
             MapPresentation look = (format == PrintFormat.SeparatedTiff) ? MapPresentation.ScreenedLaserPrinting with { MapColors = PresentationMapColors.IofColors }
                 : (device == PresentationDevice.Display) ? MapPresentation.Display : MapPresentation.ProcessTones;
-            Recipe recipe = CreateRecipe(look, device, runner.FindRoutes(content).Single(route => route.Format == format));
+            Recipe recipe = CreateRecipe(look, device, content, runner.FindRoutes(content).Single(route => route.Format == format));
             IGrouping<RecipeQuestion?, RecipeQuestion>[] groups = RecipeSteps.AllQuestions.Where(question => steps.Concerns(recipe, question)).GroupBy(question => steps.FindMainQuestion(recipe, question)).ToArray();
             Assert.That(string.Join(", ", groups.GroupBy(group => RecipeSteps.StepOf(group.First())).Select(ofStep => string.Join(" | ", ofStep.Select(group => string.Join(" ", group))))), Is.EqualTo(questions));
             Assert.That(groups.Select(group => group.Key), Is.EqualTo(groups.Select(group => group.First())));
@@ -135,11 +138,11 @@ namespace PurplePenViewModels.Tests
         {
             Assert.That(steps.GetState(decided, RecipeStep.Content), Is.EqualTo(RecipeQuestionState.Decided));
             Recipe asksCourses = decided.Ask(RecipeQuestion.Courses, true);
-            Assert.That((steps.GetState(asksCourses, RecipeStep.Content), steps.GetState(asksCourses, RecipeQuestion.Content), steps.GetState(asksCourses, RecipeQuestion.PartsOfMap)),
+            Assert.That((steps.GetState(asksCourses, RecipeStep.Content), steps.GetState(asksCourses, RecipeQuestion.Content), steps.GetState(asksCourses, RecipeQuestion.CourseDrawing)),
                         Is.EqualTo((RecipeQuestionState.Asked, RecipeQuestionState.Decided, RecipeQuestionState.Decided)));
 
             // The decided format leaves the content one value.
-            Recipe asksContent = decided.WithValue(RecipeQuestion.Format, PrintFormat.Svg).Ask(RecipeQuestion.Content, true);
+            Recipe asksContent = (decided with { Content = PrintContent.Courses, PresentationDevice = PresentationDevice.None, Format = PrintFormat.Kml }).Ask(RecipeQuestion.Content, true);
             Assert.That((steps.GetState(asksContent, RecipeStep.Content), steps.GetState(asksContent, RecipeQuestion.Content)), Is.EqualTo((RecipeQuestionState.Follows, RecipeQuestionState.Follows)));
             Assert.That(steps.GetState(asksContent.Ask(RecipeQuestion.Courses, true), RecipeStep.Content), Is.EqualTo(RecipeQuestionState.Asked));
             Assert.That(steps.GetState(asksContent, RecipeStep.DepthReduction), Is.EqualTo(RecipeQuestionState.NotConcerned));
@@ -155,7 +158,7 @@ namespace PurplePenViewModels.Tests
         public void QuestionsRefuseWhatThePresentationAndTheRouteRefuse()
         {
             CourseSelection courses = CourseSelection.AllOf(openEvent.Controller.GetEventDB(), hasAllControls: false);
-            Assert.That(EnumerateCombinations(), Has.Length.EqualTo(158));
+            Assert.That(EnumerateCombinations(), Has.Length.EqualTo(362));
             foreach (Recipe recipe in EnumerateRecipes()) {
                 bool isRefused = limitingQuestions.Where(question => steps.Concerns(recipe, question)).Any(question => !steps.FindValues(recipe, question).Any(value => value.IsPossible && value.Value.Equals(recipe.GetValue(question))));
                 Assert.That(isRefused, Is.EqualTo(!IsPossible(recipe)), Describe(recipe));
@@ -181,15 +184,10 @@ namespace PurplePenViewModels.Tests
                 RecipeQuestion[] concerned = limitingQuestions.Where(other => steps.Concerns(combination, other)).ToArray();
                 foreach (object value in possible.Select(answers => answers[place]).OfType<object>().Distinct()) {
                     // The combinations that have the value differ from the answers with the choice in these questions.
-                    Dictionary<PrintContent, RecipeQuestion[][]> waysOfContents = new Dictionary<PrintContent, RecipeQuestion[][]>();
+                    Recipe chosen = combination.WithValue(question, value);
+                    RecipeQuestion[][] ways = possible.Select(answers => FindChanges(chosen, answers)).Where(changes => !changes.Contains(question)).DistinctBy(changes => string.Join(" ", changes))
+                        .OrderBy(changes => CountChanges(changes, concerned)).ThenByDescending(changes => string.Concat(changes.Select(change => (char)change)), StringComparer.Ordinal).ToArray();
                     foreach (Recipe recipe in EnumerateFlags(combination, question)) {
-                        Recipe chosen = Choose(recipe, question, value);
-                        if (!waysOfContents.TryGetValue(chosen.Content, out RecipeQuestion[][]? ways)) {
-                            ways = possible.Select(answers => FindChanges(chosen, answers)).Where(changes => !changes.Contains(question)).DistinctBy(changes => string.Join(" ", changes))
-                                .OrderBy(changes => CountChanges(changes, concerned)).ThenByDescending(changes => string.Concat(changes.Select(change => (char)change)), StringComparer.Ordinal).ToArray();
-                            waysOfContents.Add(chosen.Content, ways);
-                        }
-
                         RecipeQuestion[] limiting = FindLimiting(recipe, question);
                         RecipeQuestion[]? fewest = Array.Find(ways, changes => !changes.Intersect(limiting).Any());
                         RecipeChange change = steps.Choose(recipe, question, recipe.WithValue(question, value));
@@ -202,15 +200,6 @@ namespace PurplePenViewModels.Tests
                     }
                 }
             }
-        }
-
-        // A recipe with a choice. A choice of the presentation device makes the courses maps or data, unless the recipe asks the device of a content that it
-        // has decided.
-        private static Recipe Choose(Recipe recipe, RecipeQuestion question, object value)
-        {
-            Recipe chosen = recipe.WithValue(question, value);
-            bool isContentOfDevice = question == RecipeQuestion.PresentationDevice && recipe.Content is PrintContent.CourseMaps or PrintContent.CourseData && !(recipe.Asks(question) && !recipe.Asks(RecipeQuestion.Content));
-            return isContentOfDevice ? chosen with { Content = (chosen.PresentationDevice == PresentationDevice.None) ? PrintContent.CourseData : PrintContent.CourseMaps } : chosen;
         }
 
         // The questions to which a combination of the answers has another answer than a recipe.
@@ -239,9 +228,8 @@ namespace PurplePenViewModels.Tests
             HashSet<string> tried = new HashSet<string>();
             foreach (RecipeQuestion question in limitingQuestions) {
                 foreach (Recipe recipe in EnumerateCombinations().Where(combination => steps.Concerns(combination, question)).SelectMany(combination => EnumerateFlags(combination, question))) {
-                    // The values follow from the answers that limit the question, and from whether the device tells the content.
-                    string content = Choose(recipe, RecipeQuestion.PresentationDevice, PresentationDevice.Printer).Content + " " + Choose(recipe, RecipeQuestion.PresentationDevice, PresentationDevice.None).Content;
-                    if (!tried.Add(question + ": " + content + " " + string.Join(" ", FindLimiting(recipe, question).Select(other => other + " " + recipe.GetValue(other)))))
+                    // The values follow from the answers that limit the question.
+                    if (!tried.Add(question + ": " + recipe.Content + " " + string.Join(" ", FindLimiting(recipe, question).Select(other => other + " " + recipe.GetValue(other)))))
                         continue;
 
                     IReadOnlyList<RecipeQuestionValue> values = steps.FindValues(recipe, question);
@@ -262,7 +250,7 @@ namespace PurplePenViewModels.Tests
                 Assert.That(sentences, Is.All.Match(@"^\p{Lu}[^{}.]*[^{}. ]\.( \p{Lu}[^{}.]*[^{}. ]\.)*$"), file);
                 Assert.That(sentences, Is.Unique, file);
             }
-            Assert.That(reasons, Has.Count.EqualTo(153));
+            Assert.That(reasons, Has.Count.EqualTo(194));
         }
 
         // Is it true what a value of a question needs in a recipe?
@@ -273,7 +261,7 @@ namespace PurplePenViewModels.Tests
                 return false;
 
             // The user answers a question before this one in another way, and tells that the application asks a decided one after it.
-            IEnumerable<Recipe> Fulfill(IEnumerable<Recipe> recipes, RecipeCondition condition) => recipes.SelectMany(one => condition.IsOfLaterQuestion ? new[] { one.Ask(condition.Question, true) } : condition.Values.Select(answer => Choose(one, condition.Question, answer)));
+            IEnumerable<Recipe> Fulfill(IEnumerable<Recipe> recipes, RecipeCondition condition) => recipes.SelectMany(one => condition.IsOfLaterQuestion ? new[] { one.Ask(condition.Question, true) } : condition.Values.Select(answer => one.WithValue(condition.Question, answer)));
             bool HasValue(Recipe one) => steps.FindValues(one, question).Single(candidate => Equals(candidate.Value, value.Value)).IsPossible;
             return value.Conditions.Aggregate((IEnumerable<Recipe>)new[] { recipe }, Fulfill).All(HasValue)
                    && value.Conditions.All(missing => !value.Conditions.Where(condition => condition != missing).Aggregate((IEnumerable<Recipe>)new[] { recipe }, Fulfill).Any(HasValue));
@@ -289,26 +277,34 @@ namespace PurplePenViewModels.Tests
         /// <param name="value">The value.</param>
         /// <param name="english">The reason in English.</param>
         /// <param name="finnish">The reason in Finnish.</param>
-        [TestCase("CourseMaps AllCourses PrintingPress File Pdf Paper NumbersOfMap Cmyk Device", "", RecipeQuestion.Connection, DeviceConnection.Direct, "Available when the presentation device is a printer.", "Käytettävissä, kun esityslaite on tulostin.")]
-        [TestCase("CourseMaps AllCourses Display File Pdf Display NumbersOfMap Rgb Device", "", RecipeQuestion.Format, PrintFormat.SeparatedTiff, "Available when the presentation device is a printer.", "Käytettävissä, kun esityslaite on tulostin.")]
-        [TestCase("CourseMaps AllCourses Printer File Svg Paper NumbersOfMap Cmyk Device", "", RecipeQuestion.Colorants, PresentationColorants.SpotColors, "Available when the format is PDF, PNG, JPEG or GIF.", "Käytettävissä, kun muoto on PDF, PNG, JPEG tai GIF.")]
-        [TestCase("CourseMaps AllCourses Printer File Pdf Paper NumbersOfMap Cmyk Device", "", RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen, "Available when the format is TIFF, 1 bit.", "Käytettävissä, kun muoto on TIFF, 1 bitti.")]
-        [TestCase("CourseMaps AllCourses Printer File Pdf Paper IofColors Cmyk Device", "", RecipeQuestion.Colorants, PresentationColorants.SpotColors, "Available when the map colors are the own numbers of the map.", "Käytettävissä, kun karttaväreinä ovat kartan omat luvut.")]
-        [TestCase("CourseMaps AllCourses Display File Pdf Display NumbersOfMap Rgb Device", "", RecipeQuestion.Colorants, PresentationColorants.Cmyk, "Available when the presentation device is a printer or a printing press and the medium is paper.", "Käytettävissä, kun esityslaite on tulostin tai painokone ja esitysmuoto on paperi.")]
-        [TestCase("CourseMaps AllCourses Printer File Pdf Paper NumbersOfMap Cmyk Device", "", RecipeQuestion.Medium, PresentationMedium.Display, "Available when the presentation device is a display.", "Käytettävissä, kun esityslaite on näyttö.")]
-        [TestCase("CourseData AllCourses None File Gpx", "", RecipeQuestion.Connection, DeviceConnection.Direct, "Available when the presentation device is a printer.", "Käytettävissä, kun esityslaite on tulostin.")]
-        [TestCase("CourseData SelectedCourses? None File Gpx", "", RecipeQuestion.Format, PrintFormat.IofXml, "Available when all the courses are included.", "Käytettävissä, kun mukana ovat kaikki radat.")]
-        [TestCase("CourseData AllCourses None File IofXml", "", RecipeQuestion.Courses, CourseRange.SelectedCourses, "The format is decided: IOF XML.", "Muodoksi on päätetty IOF XML.")]
-        [TestCase("Descriptions AllCourses Printer File Pdf", "", RecipeQuestion.PresentationDevice, PresentationDevice.None, "Available when the content is course data.", "Käytettävissä, kun sisältönä ovat ratatiedot.")]
-        [TestCase("CourseMaps AllCourses PrintingPress File Png Paper NumbersOfMap Cmyk Device", "Content", RecipeQuestion.Content, PrintContent.Descriptions, "The format is decided: PNG.", "Muodoksi on päätetty PNG.")]
-        [TestCase("CourseMaps AllCourses Printer Direct Raster Paper NumbersOfMap Cmyk Device", "Content", RecipeQuestion.Content, PrintContent.CourseData, "The presentation device is decided: a printer. The connection is decided: direct. The format is decided: pixels to the driver.", "Esityslaitteeksi on päätetty tulostin. Yhteystavaksi on päätetty suora. Muodoksi on päätetty kuvapisteet ajurille.")]
-        [TestCase("CourseData AllCourses None File Kml", "Content", RecipeQuestion.Content, PrintContent.PunchCards, "It is decided to have no presentation device. The format is decided: KML.", "Esityslaite on päätetty jättää pois. Muodoksi on päätetty KML.")]
-        [TestCase("CourseMaps AllCourses Printer File SeparatedTiff Paper NumbersOfMap Cmyk NotPurplePen", "PresentationDevice", RecipeQuestion.PresentationDevice, PresentationDevice.Display, "The format is decided: TIFF, 1 bit. The medium is decided: paper. The colorants are decided: CMYK. The rasterizer is decided: NotPurplePen.", "Muodoksi on päätetty TIFF, 1 bitti. Esitysmuodoksi on päätetty paperi. Väriaineiksi on päätetty CMYK. Rasteroinnin tekijäksi on päätetty NotPurplePen.")]
-        [TestCase("CourseMaps AllCourses Printer File Pdf Paper NumbersOfMap SpotColors Device", "MapColors", RecipeQuestion.MapColors, PresentationMapColors.IofColors, "The colorants are decided: spot colors.", "Väriaineiksi on päätetty spottivärit.")]
-        [TestCase("CourseMaps AllCourses Printer File Pdf Paper NumbersOfMap Rgb Device", "Rasterizing", RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen, "Available when the format is TIFF, 1 bit and the colorants are CMYK.", "Käytettävissä, kun muoto on TIFF, 1 bitti ja väriaineina on CMYK.")]
+        [TestCase("CoursesAndMap AllCourses PrintingPress File Pdf Paper NumbersOfMap Cmyk Device", "", RecipeQuestion.Connection, DeviceConnection.Direct, "Available when the presentation device is a printer.", "Käytettävissä, kun esityslaite on tulostin.")]
+        [TestCase("CoursesAndMap AllCourses Display File Pdf Display NumbersOfMap Rgb Device", "", RecipeQuestion.Format, PrintFormat.SeparatedTiff, "Available when the presentation device is a printer.", "Käytettävissä, kun esityslaite on tulostin.")]
+        [TestCase("CoursesAndMap AllCourses Printer File Svg Paper NumbersOfMap Cmyk Device", "", RecipeQuestion.Colorants, PresentationColorants.SpotColors, "Available when the format is PDF, PNG, JPEG or GIF.", "Käytettävissä, kun muoto on PDF, PNG, JPEG tai GIF.")]
+        [TestCase("CoursesAndMap AllCourses Printer File Pdf Paper NumbersOfMap Cmyk Device", "", RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen, "Available when the format is TIFF, 1 bit.", "Käytettävissä, kun muoto on TIFF, 1 bitti.")]
+        [TestCase("CoursesAndMap AllCourses Printer File Pdf Paper IofColors Cmyk Device", "", RecipeQuestion.Colorants, PresentationColorants.SpotColors, "Available when the map colors are the own numbers of the map.", "Käytettävissä, kun karttaväreinä ovat kartan omat luvut.")]
+        [TestCase("CoursesAndMap AllCourses Display File Pdf Display NumbersOfMap Rgb Device", "", RecipeQuestion.Colorants, PresentationColorants.Cmyk, "Available when the presentation device is a printer or a printing press and the medium is paper.", "Käytettävissä, kun esityslaite on tulostin tai painokone ja esitysmuoto on paperi.")]
+        [TestCase("CoursesAndMap AllCourses Printer File Pdf Paper NumbersOfMap Cmyk Device", "", RecipeQuestion.Medium, PresentationMedium.Display, "Available when the presentation device is a display.", "Käytettävissä, kun esityslaite on näyttö.")]
+        [TestCase("Courses AllCourses None File Gpx", "", RecipeQuestion.Connection, DeviceConnection.Direct, "Available when the presentation device is a printer.", "Käytettävissä, kun esityslaite on tulostin.")]
+        [TestCase("Courses SelectedCourses? None File Gpx", "", RecipeQuestion.Format, PrintFormat.IofXml, "Available when all the courses are included.", "Käytettävissä, kun mukana ovat kaikki radat.")]
+        [TestCase("Courses AllCourses None File IofXml", "", RecipeQuestion.Courses, CourseRange.SelectedCourses, "The format is decided: IOF XML.", "Muodoksi on päätetty IOF XML.")]
+        [TestCase("Descriptions AllCourses Printer File Pdf", "", RecipeQuestion.PresentationDevice, PresentationDevice.None, "Available when the content is the courses.", "Käytettävissä, kun sisältönä ovat radat.")]
+        [TestCase("CoursesAndMap AllCourses PrintingPress File Png Paper NumbersOfMap Cmyk Device", "Content", RecipeQuestion.Content, PrintContent.Descriptions, "The format is decided: PNG.", "Muodoksi on päätetty PNG.")]
+        [TestCase("Courses AllCourses None File Kml", "Content", RecipeQuestion.Content, PrintContent.PunchCards, "It is decided to have no presentation device. The format is decided: KML.", "Esityslaite on päätetty jättää pois. Muodoksi on päätetty KML.")]
+        [TestCase("Courses AllCourses None File Kml", "Content", RecipeQuestion.Content, PrintContent.CoursesAndMap, "The format is decided: KML.", "Muodoksi on päätetty KML.")]
+        [TestCase("CoursesAndMap AllCourses Display File RouteGadget", "Content", RecipeQuestion.Content, PrintContent.Map, "The format is decided: RouteGadget.", "Muodoksi on päätetty Reittihärveli.")]
+        [TestCase("CoursesAndMap AllCourses None File MapFile", "", RecipeQuestion.Format, PrintFormat.IofXml, "Available when the map is not included.", "Käytettävissä, kun kartta ei ole mukana.")]
+        [TestCase("CoursesAndMap AllCourses Display File Png Display NumbersOfMap Rgb Device", "", RecipeQuestion.Format, PrintFormat.Gpx, "Available when the map is not included and there is no presentation device.", "Käytettävissä, kun kartta ei ole mukana ja esityslaitetta ei ole.")]
+        [TestCase("CoursesAndMap AllCourses Display File Png Display NumbersOfMap Rgb Device", "", RecipeQuestion.Format, PrintFormat.MapFile, "Available when there is no presentation device.", "Käytettävissä, kun esityslaitetta ei ole.")]
+        [TestCase("Courses AllCourses None File IofXml", "", RecipeQuestion.Format, PrintFormat.RouteGadget, "Available when the map is included and the presentation device is a display.", "Käytettävissä, kun kartta on mukana ja esityslaite on näyttö.")]
+        [TestCase("Courses AllCourses None File IofXml", "", RecipeQuestion.Format, PrintFormat.Pdf, "Available when there is a presentation device.", "Käytettävissä, kun esityslaite on valittu.")]
+        [TestCase("Map Printer File Pdf Paper NumbersOfMap Cmyk Device", "", RecipeQuestion.Format, PrintFormat.Kml, "Available when the courses are included, the map is not included and there is no presentation device.", "Käytettävissä, kun radat ovat mukana, kartta ei ole mukana ja esityslaitetta ei ole.")]
+        [TestCase("Map Printer File Pdf Paper NumbersOfMap Cmyk Device", "", RecipeQuestion.PresentationDevice, PresentationDevice.None, "Available when the courses are included.", "Käytettävissä, kun radat ovat mukana.")]
+        [TestCase("CoursesAndMap AllCourses Printer File SeparatedTiff Paper NumbersOfMap Cmyk NotPurplePen", "PresentationDevice", RecipeQuestion.PresentationDevice, PresentationDevice.Display, "The format is decided: TIFF, 1 bit. The medium is decided: paper. The colorants are decided: CMYK. The rasterizer is decided: NotPurplePen.", "Muodoksi on päätetty TIFF, 1 bitti. Esitysmuodoksi on päätetty paperi. Väriaineiksi on päätetty CMYK. Rasteroinnin tekijäksi on päätetty NotPurplePen.")]
+        [TestCase("CoursesAndMap AllCourses Printer File Pdf Paper NumbersOfMap SpotColors Device", "MapColors", RecipeQuestion.MapColors, PresentationMapColors.IofColors, "The colorants are decided: spot colors.", "Väriaineiksi on päätetty spottivärit.")]
+        [TestCase("CoursesAndMap AllCourses Printer File Pdf Paper NumbersOfMap Rgb Device", "Rasterizing", RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen, "Available when the format is TIFF, 1 bit and the colorants are CMYK.", "Käytettävissä, kun muoto on TIFF, 1 bitti ja väriaineina on CMYK.")]
         public void ObstacleOfAValueTellsWhatItNeeds(string answers, string asked, RecipeQuestion question, object value, string english, string finnish)
         {
-            Recipe recipe = EnumerateCombinations().Single(candidate => Describe(candidate) == answers) with { AskedQuestions = asked.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(Enum.Parse<RecipeQuestion>).ToArray() };
+            Recipe recipe = EnumerateCombinations().First(candidate => Describe(candidate) == answers) with { AskedQuestions = asked.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(Enum.Parse<RecipeQuestion>).ToArray() };
             TextReference reason = RecipeNames.OfObstacle(steps.FindValues(recipe, question).Single(candidate => Equals(candidate.Value, value)), recipe)!;
             Assert.That(UserInterfaceTexts.Files.Select(file => UserInterfaceTexts.Compose(reason, UserInterfaceTexts.Read(file))), Is.EqualTo(new[] { english, finnish }));
         }
@@ -321,17 +317,19 @@ namespace PurplePenViewModels.Tests
         /// <param name="courses">The courses.</param>
         /// <param name="format">The format.</param>
         /// <param name="divisions">The divisions of the courses into files, with the formats of those that this one does not allow.</param>
-        [TestCase(PrintContent.CourseMaps, CourseRange.AllCourses, PrintFormat.Pdf, "FilePerCourse, SingleFile, FilePerCoursePart")]
-        [TestCase(PrintContent.CourseMaps, CourseRange.SelectedCourses, PrintFormat.Svg, "FilePerCourse, SingleFile, FilePerCoursePart")]
-        [TestCase(PrintContent.CourseMaps, CourseRange.AllCourses, PrintFormat.Png, "FilePerCourse, SingleFile: Pdf Svg, FilePerCoursePart: Pdf Svg")]
-        [TestCase(PrintContent.CourseMaps, CourseRange.AllCourses, PrintFormat.SeparatedTiff, "FilePerCourse, SingleFile: Pdf Svg, FilePerCoursePart: Pdf Svg")]
-        [TestCase(PrintContent.CourseMaps, CourseRange.AllCourses, PrintFormat.Raster, "")]
-        [TestCase(PrintContent.CourseData, CourseRange.AllCourses, PrintFormat.Kml, "FilePerCourse, SingleFile")]
-        [TestCase(PrintContent.CourseData, CourseRange.AllCourses, PrintFormat.MapFile, "FilePerCourse, SingleFile: IofXml Gpx Kml RouteGadget")]
-        [TestCase(PrintContent.CourseData, CourseRange.SelectedCourses, PrintFormat.MapFile, "FilePerCourse, SingleFile: Gpx Kml")]
-        [TestCase(PrintContent.CourseData, CourseRange.AllCourses, PrintFormat.IofXml, "FilePerCourse: MapFile Kml, SingleFile")]
-        [TestCase(PrintContent.CourseData, CourseRange.AllCourses, PrintFormat.Gpx, "FilePerCourse: MapFile Kml, SingleFile")]
-        [TestCase(PrintContent.CourseData, CourseRange.AllCourses, PrintFormat.RouteGadget, "FilePerCourse: MapFile Kml, SingleFile")]
+        [TestCase(PrintContent.CoursesAndMap, CourseRange.AllCourses, PrintFormat.Pdf, "FilePerCourse, SingleFile, FilePerCoursePart")]
+        [TestCase(PrintContent.CoursesAndMap, CourseRange.SelectedCourses, PrintFormat.Svg, "FilePerCourse, SingleFile, FilePerCoursePart")]
+        [TestCase(PrintContent.CoursesAndMap, CourseRange.AllCourses, PrintFormat.Png, "FilePerCourse, SingleFile: Pdf Svg, FilePerCoursePart: Pdf Svg")]
+        [TestCase(PrintContent.CoursesAndMap, CourseRange.AllCourses, PrintFormat.SeparatedTiff, "FilePerCourse, SingleFile: Pdf Svg, FilePerCoursePart: Pdf Svg")]
+        [TestCase(PrintContent.CoursesAndMap, CourseRange.AllCourses, PrintFormat.Raster, "")]
+        [TestCase(PrintContent.Courses, CourseRange.AllCourses, PrintFormat.Kml, "FilePerCourse, SingleFile")]
+        [TestCase(PrintContent.CoursesAndMap, CourseRange.AllCourses, PrintFormat.MapFile, "FilePerCourse")]
+        [TestCase(PrintContent.Courses, CourseRange.AllCourses, PrintFormat.MapFile, "FilePerCourse, SingleFile: IofXml Gpx Kml")]
+        [TestCase(PrintContent.Courses, CourseRange.SelectedCourses, PrintFormat.MapFile, "FilePerCourse, SingleFile: Gpx Kml")]
+        [TestCase(PrintContent.Courses, CourseRange.AllCourses, PrintFormat.IofXml, "FilePerCourse: MapFile Kml, SingleFile")]
+        [TestCase(PrintContent.Courses, CourseRange.AllCourses, PrintFormat.Gpx, "FilePerCourse: MapFile Kml, SingleFile")]
+        [TestCase(PrintContent.CoursesAndMap, CourseRange.AllCourses, PrintFormat.RouteGadget, "FilePerCourse: Pdf Svg Png Jpeg Gif, SingleFile, FilePerCoursePart: Pdf Svg")]
+        [TestCase(PrintContent.Map, CourseRange.AllCourses, PrintFormat.Pdf, "")]
         [TestCase(PrintContent.Descriptions, CourseRange.AllCourses, PrintFormat.Pdf, "")]
         public void FormatTellsTheNumberOfTheFiles(PrintContent content, CourseRange courses, PrintFormat format, string divisions)
         {
@@ -370,55 +368,79 @@ namespace PurplePenViewModels.Tests
         }
 
         /// <summary>
-        /// The steps of the look concern only the course maps, and the page does not concern course data. They leave the recipe as soon as the user
-        /// selects the content.
+        /// The steps of the look concern only what NotPurplePen draws of the courses and of the map, and the page does not concern the data. They leave the
+        /// recipe as soon as the user selects the content and the device.
         /// </summary>
         /// <param name="content">The content.</param>
         /// <param name="device">The presentation device.</param>
         /// <param name="format">The format.</param>
         /// <param name="notConcerned">The steps that do not concern the recipe, apart from those of the look.</param>
-        [TestCase(PrintContent.CourseData, PresentationDevice.None, PrintFormat.MapFile, RecipeStep.Page)]
-        [TestCase(PrintContent.CourseData, PresentationDevice.None, PrintFormat.IofXml, RecipeStep.Page)]
+        [TestCase(PrintContent.CoursesAndMap, PresentationDevice.None, PrintFormat.MapFile, RecipeStep.Page)]
+        [TestCase(PrintContent.Courses, PresentationDevice.None, PrintFormat.IofXml, RecipeStep.Page)]
         [TestCase(PrintContent.Descriptions, PresentationDevice.Display, PrintFormat.Pdf)]
         [TestCase(PrintContent.Descriptions, PresentationDevice.Printer, PrintFormat.Raster)]
         [TestCase(PrintContent.PunchCards, PresentationDevice.Printer, PrintFormat.Raster)]
         public void StepsDoNotConcernEachContent(PrintContent content, PresentationDevice device, PrintFormat format, params RecipeStep[] notConcerned)
         {
-            Recipe recipe = CreateRecipe(MapPresentation.ScreenedLaserPrinting, device, runner.FindRoutes(content).Single(route => route.Format == format));
+            Recipe recipe = CreateRecipe(MapPresentation.ScreenedLaserPrinting, device, content, runner.FindRoutes(content).Single(route => route.Format == format));
             Assert.That(FindSteps(recipe, RecipeQuestionState.NotConcerned), Is.EqualTo(stepsOfLook.Concat(notConcerned).Order()));
 
             Recipe asking = decided with { AskedQuestions = RecipeSteps.AllQuestions };
             Recipe chosen = steps.Choose(asking, RecipeQuestion.Content, asking.WithValue(RecipeQuestion.Content, content)).Recipe;
+            chosen = steps.Choose(chosen, RecipeQuestion.PresentationDevice, chosen.WithValue(RecipeQuestion.PresentationDevice, device)).Recipe;
             Assert.That(FindSteps(chosen, RecipeQuestionState.NotConcerned), Is.EqualTo(stepsOfLook.Concat(notConcerned).Order()));
         }
 
         /// <summary>
-        /// The courses go to a presentation device as maps, and to another program as data. The user selects the device in each recipe whose content is
-        /// either of them, and the steps of the look and of the page then concern the recipe or not. The control descriptions and the punch cards need a
-        /// device, and a content that the recipe has decided stays while it asks the device.
+        /// The courses go to a presentation device as a drawing, and to another program as data. The user selects the device, and the steps of the look and of
+        /// the page then concern the recipe or not, while the courses and the map stay. The map alone, the control descriptions and the punch cards need a
+        /// device.
         /// </summary>
         [Test]
-        public void DeviceMakesTheCoursesMapsOrData()
+        public void DeviceTellsWhetherTheCoursesAreDrawn()
         {
-            RecipeStep[] stepsOfMaps = stepsOfLook.Except(new[] { RecipeStep.DepthReduction }).Append(RecipeStep.Page).ToArray();
-            RecipeChange toProgram = steps.Choose(decided, RecipeQuestion.PresentationDevice, decided.WithValue(RecipeQuestion.PresentationDevice, PresentationDevice.None));
-            Assert.That((toProgram.Recipe.Content, toProgram.Recipe.Connection, toProgram.Recipe.Format), Is.EqualTo((PrintContent.CourseData, DeviceConnection.File, PrintFormat.MapFile)));
-            Assert.That(toProgram.MovedQuestions, Is.EqualTo(new[] { RecipeQuestion.Content, RecipeQuestion.Format }));
-            Assert.That(FindSteps(toProgram.Recipe, RecipeQuestionState.NotConcerned), Is.EqualTo(stepsOfMaps.Append(RecipeStep.DepthReduction).Order()));
+            RecipeStep[] stepsOfDrawing = stepsOfLook.Except(new[] { RecipeStep.DepthReduction }).Append(RecipeStep.Page).ToArray();
+            foreach (PrintContent content in new[] { PrintContent.CoursesAndMap, PrintContent.Courses }) {
+                Recipe drawn = decided with { Content = content };
+                RecipeChange toProgram = steps.Choose(drawn, RecipeQuestion.PresentationDevice, drawn.WithValue(RecipeQuestion.PresentationDevice, PresentationDevice.None));
+                Assert.That((toProgram.Recipe.Content, toProgram.Recipe.Connection, toProgram.Recipe.Format), Is.EqualTo((content, DeviceConnection.File, PrintFormat.MapFile)));
+                Assert.That(toProgram.MovedQuestions, Is.EqualTo(new[] { RecipeQuestion.Format }));
+                Assert.That(FindSteps(toProgram.Recipe, RecipeQuestionState.NotConcerned), Is.EqualTo(stepsOfDrawing.Append(RecipeStep.DepthReduction).Order()));
 
-            RecipeChange toDisplay = steps.Choose(toProgram.Recipe, RecipeQuestion.PresentationDevice, toProgram.Recipe.WithValue(RecipeQuestion.PresentationDevice, PresentationDevice.Display));
-            Assert.That((toDisplay.Recipe.Content, toDisplay.Recipe.Format, toDisplay.Recipe.Look), Is.EqualTo((PrintContent.CourseMaps, PrintFormat.Pdf, MapPresentation.Display)));
-            Assert.That(toDisplay.MovedQuestions, Is.EqualTo(new[] { RecipeQuestion.Content, RecipeQuestion.Format, RecipeQuestion.Medium, RecipeQuestion.Colorants }));
-            Assert.That(FindSteps(toDisplay.Recipe, RecipeQuestionState.Decided).Intersect(stepsOfMaps), Is.EqualTo(stepsOfMaps));
+                RecipeChange toDisplay = steps.Choose(toProgram.Recipe, RecipeQuestion.PresentationDevice, toProgram.Recipe.WithValue(RecipeQuestion.PresentationDevice, PresentationDevice.Display));
+                Assert.That((toDisplay.Recipe.Content, toDisplay.Recipe.Format, toDisplay.Recipe.Look), Is.EqualTo((content, PrintFormat.Pdf, MapPresentation.Display with { HasMap = content.HasMap() })));
+                Assert.That(toDisplay.MovedQuestions, Is.EqualTo(new[] { RecipeQuestion.Format, RecipeQuestion.Medium, RecipeQuestion.Colorants }));
+                Assert.That(FindSteps(toDisplay.Recipe, RecipeQuestionState.Decided).Intersect(stepsOfDrawing), Is.EqualTo(stepsOfDrawing));
+            }
 
-            Recipe asking = decided.Ask(RecipeQuestion.PresentationDevice, true).Ask(RecipeQuestion.Format, true), descriptions = decided with { Content = PrintContent.Descriptions };
-            foreach (Recipe recipe in new[] { asking, descriptions }) {
+            foreach (PrintContent content in new[] { PrintContent.Map, PrintContent.Descriptions, PrintContent.PunchCards }) {
+                Recipe recipe = decided with { Content = content };
                 RecipeQuestionValue none = steps.FindValues(recipe, RecipeQuestion.PresentationDevice).Single(value => value.Value is PresentationDevice.None);
-                Assert.That(none.Conditions.Single(condition => condition.Question == RecipeQuestion.Content).Values, Is.EqualTo(new object[] { PrintContent.CourseData }));
+                Assert.That(none.Conditions.Single().Values, Is.EqualTo(new object[] { PrintContent.CoursesAndMap, PrintContent.Courses }));
                 Assert.That(steps.Choose(recipe, RecipeQuestion.PresentationDevice, recipe.WithValue(RecipeQuestion.PresentationDevice, PresentationDevice.None)).Recipe, Is.EqualTo(recipe));
             }
-            asking = asking.Ask(RecipeQuestion.Content, true);
-            Assert.That(steps.Choose(asking, RecipeQuestion.PresentationDevice, asking.WithValue(RecipeQuestion.PresentationDevice, PresentationDevice.None)).Recipe.Content, Is.EqualTo(PrintContent.CourseData));
+        }
+
+        /// <summary>
+        /// The formats of the courses and of the map are together, and a format tells when it needs another content: a map file takes the courses with the map or
+        /// without it, IOF XML, GPX and KML have no map, and RouteGadget takes both. The others take each of the contents.
+        /// </summary>
+        /// <param name="content">The content.</param>
+        /// <param name="device">The presentation device.</param>
+        /// <param name="possible">The formats of the files that the recipe can have.</param>
+        /// <param name="others">What the others need, one reason after another with its formats.</param>
+        [TestCase(PrintContent.CoursesAndMap, PresentationDevice.PrintingPress, "Pdf Svg Png Jpeg Gif", "RouteGadget: PresentationDevice=Display; MapFile: PresentationDevice=None; IofXml Gpx Kml: Content=Courses PresentationDevice=None; SeparatedTiff: PresentationDevice=Printer")]
+        [TestCase(PrintContent.CoursesAndMap, PresentationDevice.Display, "Pdf Svg Png Jpeg Gif RouteGadget", "MapFile: PresentationDevice=None; IofXml Gpx Kml: Content=Courses PresentationDevice=None; SeparatedTiff: PresentationDevice=Printer")]
+        [TestCase(PrintContent.CoursesAndMap, PresentationDevice.None, "MapFile", "Pdf Svg Png Jpeg Gif: PresentationDevice=Printer/PrintingPress/Display; RouteGadget: PresentationDevice=Display; IofXml Gpx Kml: Content=Courses; SeparatedTiff: PresentationDevice=Printer")]
+        [TestCase(PrintContent.Courses, PresentationDevice.Display, "Pdf Svg Png Jpeg Gif", "RouteGadget: Content=CoursesAndMap; MapFile IofXml Gpx Kml: PresentationDevice=None; SeparatedTiff: PresentationDevice=Printer")]
+        [TestCase(PrintContent.Courses, PresentationDevice.None, "MapFile IofXml Gpx Kml", "Pdf Svg Png Jpeg Gif: PresentationDevice=Printer/PrintingPress/Display; RouteGadget: Content=CoursesAndMap PresentationDevice=Display; SeparatedTiff: PresentationDevice=Printer")]
+        [TestCase(PrintContent.Map, PresentationDevice.Display, "Pdf Svg Png Jpeg Gif", "RouteGadget: Content=CoursesAndMap; MapFile: Content=CoursesAndMap/Courses PresentationDevice=None; IofXml Gpx Kml: Content=Courses PresentationDevice=None; SeparatedTiff: PresentationDevice=Printer")]
+        public void FormatsTellWhichContentTheyNeed(PrintContent content, PresentationDevice device, string possible, string others)
+        {
+            IReadOnlyList<RecipeQuestionValue> values = steps.FindValues(decided with { Content = content, PresentationDevice = device }, RecipeQuestion.Format);
+            Assert.That(string.Join(" ", values.Where(value => value.IsPossible).Select(value => value.Value).Order()), Is.EqualTo(possible));
+            IEnumerable<IGrouping<string, RecipeQuestionValue>> reasons = values.Where(value => !value.IsPossible).GroupBy(value => string.Join(" ", value.Conditions.Select(condition => condition.Question + "=" + string.Join("/", condition.Values))));
+            Assert.That(reasons.Select(reason => string.Join(" ", reason.Select(value => value.Value).Order()) + ": " + reason.Key), Is.EquivalentTo(others.Split("; ")));
         }
 
         /// <summary>The depth reduction concerns a recipe whose dots NotPurplePen makes, and the shades one that has IOF colors.</summary>
@@ -490,9 +512,10 @@ namespace PurplePenViewModels.Tests
             RecipeChange toPress = steps.Choose(toDisplay.Recipe, RecipeQuestion.PresentationDevice, toDisplay.Recipe.WithValue(RecipeQuestion.PresentationDevice, PresentationDevice.PrintingPress));
             Assert.That((toPress.Recipe.Look.Medium, toPress.Recipe.Look.Colorants, toPress.MovedQuestions.Single()), Is.EqualTo((PresentationMedium.Paper, PresentationColorants.Rgb, RecipeQuestion.Medium)), "paper goes with all colorants");
 
-            RecipeChange toData = steps.Choose(decided, RecipeQuestion.Content, decided.WithValue(RecipeQuestion.Content, PrintContent.CourseData));
-            Assert.That((toData.Recipe.PresentationDevice, toData.Recipe.Format), Is.EqualTo((PresentationDevice.None, PrintFormat.MapFile)));
-            Assert.That(toData.MovedQuestions, Is.EqualTo(new[] { RecipeQuestion.PresentationDevice, RecipeQuestion.Format }));
+            Recipe mapFile = decided with { PresentationDevice = PresentationDevice.None, Format = PrintFormat.MapFile };
+            RecipeChange toMap = steps.Choose(mapFile, RecipeQuestion.Content, mapFile.WithValue(RecipeQuestion.Content, PrintContent.Map));
+            Assert.That((toMap.Recipe.PresentationDevice, toMap.Recipe.Format), Is.EqualTo((PresentationDevice.Printer, PrintFormat.Pdf)), "the map alone is no data");
+            Assert.That(toMap.MovedQuestions, Is.EqualTo(new[] { RecipeQuestion.PresentationDevice, RecipeQuestion.Format }));
             RecipeChange toPrinter = steps.Choose(decided, RecipeQuestion.Connection, decided.WithValue(RecipeQuestion.Connection, DeviceConnection.Direct));
             Assert.That((toPrinter.Recipe.Format, toPrinter.MovedQuestions.Single()), Is.EqualTo((PrintFormat.Raster, RecipeQuestion.Format)));
         }
@@ -504,7 +527,7 @@ namespace PurplePenViewModels.Tests
             Recipe recipe = decided with { PresentationDevice = PresentationDevice.PrintingPress };
             Assert.That(steps.Choose(recipe, RecipeQuestion.Connection, recipe.WithValue(RecipeQuestion.Connection, DeviceConnection.Direct)).Recipe, Is.EqualTo(recipe));
             Assert.That(steps.Choose(recipe, RecipeQuestion.Rasterizing, recipe.WithValue(RecipeQuestion.Rasterizing, PresentationRasterizer.NotPurplePen)).Recipe, Is.EqualTo(recipe));
-            Recipe data = recipe with { Content = PrintContent.CourseData, PresentationDevice = PresentationDevice.None, Format = PrintFormat.Gpx };
+            Recipe data = recipe with { Content = PrintContent.Courses, PresentationDevice = PresentationDevice.None, Format = PrintFormat.Gpx };
             Assert.That(steps.Choose(data, RecipeQuestion.Medium, data.WithValue(RecipeQuestion.Medium, PresentationMedium.Display)).Recipe, Is.EqualTo(data), "the data has no look");
         }
 
@@ -521,18 +544,18 @@ namespace PurplePenViewModels.Tests
             Assert.That(change.Recipe.Look, Is.EqualTo(MapPresentation.Display));
         }
 
-        /// <summary>The look, which course data leaves out, does not keep the user from the course maps. They then have a device and a format that go with it.</summary>
+        /// <summary>The look, which the data leaves out, tells the format of the drawing when the user selects a device.</summary>
         [Test]
-        public void LookOfDataTellsTheDeviceOfTheMaps()
+        public void LookOfDataTellsTheFormatOfTheDrawing()
         {
-            PrintRoute gpx = runner.FindRoutes(PrintContent.CourseData).Single(route => route.Format == PrintFormat.Gpx);
+            PrintRoute gpx = runner.FindRoutes(PrintContent.Courses).Single(route => route.Format == PrintFormat.Gpx);
             foreach ((MapPresentation look, PresentationDevice device, PrintFormat format) in new[] {
                 (MapPresentation.ScreenedLaserPrinting, PresentationDevice.Printer, PrintFormat.SeparatedTiff), (MapPresentation.Display, PresentationDevice.Display, PrintFormat.Pdf),
             }) {
-                Recipe data = CreateRecipe(look, PresentationDevice.None, gpx);
-                RecipeChange change = steps.Choose(data, RecipeQuestion.Content, data.WithValue(RecipeQuestion.Content, PrintContent.CourseMaps));
-                Assert.That((change.Recipe.Look, change.Recipe.PresentationDevice, change.Recipe.Connection, change.Recipe.Format), Is.EqualTo((look, device, DeviceConnection.File, format)));
-                Assert.That(change.MovedQuestions, Is.EqualTo(new[] { RecipeQuestion.PresentationDevice, RecipeQuestion.FileDivision, RecipeQuestion.Format }));
+                Recipe data = CreateRecipe(look, PresentationDevice.None, PrintContent.Courses, gpx);
+                RecipeChange change = steps.Choose(data, RecipeQuestion.PresentationDevice, data.WithValue(RecipeQuestion.PresentationDevice, device));
+                Assert.That((change.Recipe.Look, change.Recipe.Connection, change.Recipe.Format), Is.EqualTo((look with { HasMap = false }, DeviceConnection.File, format)));
+                Assert.That(change.MovedQuestions, Is.EqualTo(new[] { RecipeQuestion.FileDivision, RecipeQuestion.Format }));
             }
         }
 
@@ -611,19 +634,21 @@ namespace PurplePenViewModels.Tests
         // Is there a combination of the answers of a recipe?
         private bool IsPossible(Recipe recipe)
         {
-            return (recipe.Content != PrintContent.CourseMaps || recipe.Look.IsPossible) && steps.FindRoute(recipe).Takes(recipe.PresentationDevice, recipe.Look)
+            PrintRoute route = steps.FindRoute(recipe);
+            return (!route.DrawsPresentation || recipe.Look.IsPossible) && route.Takes(recipe.PresentationDevice, recipe.Look)
                    && (recipe.GetValue(RecipeQuestion.Courses) is CourseRange.AllCourses || recipe.Format is not (PrintFormat.IofXml or PrintFormat.RouteGadget));
         }
 
         // All the combinations of the answers, also those that there are not, as recipes that have decided all their questions. The content that has no look
-        // has that of the process tones.
+        // has that of the process tones, and RouteGadget has those of a display.
         private IEnumerable<Recipe> EnumerateRecipes()
         {
-            return from route in Enum.GetValues<PrintContent>().SelectMany(runner.FindRoutes)
-                   from courses in Enum.GetValues<CourseRange>()
+            return from content in Enum.GetValues<PrintContent>()
+                   from route in runner.FindRoutes(content)
+                   from courses in (content == PrintContent.Map) ? new[] { CourseRange.AllCourses } : Enum.GetValues<CourseRange>()
                    from device in Enum.GetValues<PresentationDevice>()
-                   from look in route.DrawsPresentation ? EnumerateLooks() : new[] { MapPresentation.ProcessTones }
-                   select CreateRecipe(look, device, route, courses);
+                   from look in route.DrawsPresentation ? EnumerateLooks() : (route.Format == PrintFormat.RouteGadget) ? EnumerateLooks().Where(look => look.IsPossible && look.Medium == PresentationMedium.Display) : new[] { MapPresentation.ProcessTones }
+                   select CreateRecipe(look, device, content, route, courses);
         }
 
         // All the combinations of the answers that there are.
@@ -648,16 +673,17 @@ namespace PurplePenViewModels.Tests
             return limitingQuestions.Where(other => other != question && (other < question || (isAsked && !recipe.Asks(other)))).ToArray();
         }
 
-        // The answers of a recipe that limit each other, in the order of their questions. Those to the questions that do not concern it are null.
+        // The answers of a recipe that limit each other, in the order of their questions. Those to the questions that do not concern it are null, except for
+        // the look of a display, with which RouteGadget goes.
         private object?[] AnswersOf(Recipe recipe)
         {
-            return limitingQuestions.Select(question => steps.Concerns(recipe, question) ? recipe.GetValue(question) : null).ToArray();
+            return limitingQuestions.Select(question => (steps.Concerns(recipe, question) || recipe.Format == PrintFormat.RouteGadget) ? recipe.GetValue(question) : null).ToArray();
         }
 
         // Creates a recipe that has decided all its questions, unless the user has selected its courses.
-        private static Recipe CreateRecipe(MapPresentation look, PresentationDevice device, PrintRoute route, CourseRange courses = CourseRange.AllCourses)
+        private static Recipe CreateRecipe(MapPresentation look, PresentationDevice device, PrintContent content, PrintRoute route, CourseRange courses = CourseRange.AllCourses)
         {
-            Recipe recipe = new Recipe { Name = "Evening", Look = look, Content = route.Content, PresentationDevice = device, Connection = route.Connection, Format = route.Format };
+            Recipe recipe = new Recipe { Name = "Evening", Look = look, Content = content, PresentationDevice = device, Connection = route.Connection, Format = route.Format };
             return recipe.WithValue(RecipeQuestion.Courses, courses);
         }
 

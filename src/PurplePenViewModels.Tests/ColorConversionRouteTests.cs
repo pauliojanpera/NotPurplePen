@@ -232,7 +232,7 @@ namespace PurplePenViewModels.Tests
         // settings: the settings of the route that are not its defaults, or null.
         private PrintAndExportRequest CreateRequest(PrintFormat format, bool isPaper, RouteSettings? settings = null)
         {
-            return openEvent.CreateRequest(format, isPaper ? MapPresentation.ProcessTones : MapPresentation.Display, settings, content: (format == PrintFormat.RouteGadget) ? PrintContent.CourseData : PrintContent.CourseMaps);
+            return openEvent.CreateRequest(format, isPaper ? MapPresentation.ProcessTones : MapPresentation.Display, settings, content: (format == PrintFormat.RouteGadget) ? PrintContent.CoursesAndMap : PrintContent.CoursesAndMap);
         }
 
         // Exports the course, and returns the path of its first file.

@@ -257,7 +257,7 @@ namespace PurplePenViewModels.Tests
             step.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
             Assert.That(Panel.CreateRequest().Courses.CourseIds, Is.EqualTo(new[] { openEvent.FindCourse("Course 1") }));
             Assert.That(step.Answers.ElementAt(1).Key, Is.EqualTo("PrintAndExport_oneCourse"));
-            Assert.That(step.Summary.Select(text => text.ToString()), Is.EqualTo(new[] { "Recipe_questionsAreAsked(RecipeQuestion_Courses)", "PrintAndExport_content_CourseMaps" }));
+            Assert.That(step.Summary.Select(text => text.ToString()), Is.EqualTo(new[] { "Recipe_questionsAreAsked(RecipeQuestion_Courses)", "PrintAndExport_content_CoursesAndMap" }));
 
             // The flag of the recipe comes back with all the courses, and with the revert.
             step.HasAllCourses = true;
@@ -284,7 +284,7 @@ namespace PurplePenViewModels.Tests
             void AssertFixed()
             {
                 Assert.That((step.CoursesQuestion.IsAsked, step.CoursesQuestion.CanChangeFlag, step.CoursesQuestion.FollowsMainQuestion, step.CoursesQuestion.FlagTip.Key), Is.EqualTo((true, false, false, "Recipe_flag_Courses")));
-                Assert.That((step.ContentQuestion.IsAsked, step.ContentQuestion.CanChangeFlag, step.PartsOfMapQuestion.IsAsked, step.PartsOfMapQuestion.CanChangeFlag), Is.EqualTo((false, true, false, true)));
+                Assert.That((step.ContentQuestion.IsAsked, step.ContentQuestion.CanChangeFlag, step.CourseDrawingQuestion.IsAsked, step.CourseDrawingQuestion.CanChangeFlag), Is.EqualTo((false, true, false, true)));
                 Assert.That((step.IsAsked, IsChanged), Is.EqualTo((true, true)), "the saved recipe does not ask the courses");
             }
 
@@ -298,13 +298,16 @@ namespace PurplePenViewModels.Tests
         /// The courses that the user selects and a format that always has the whole event exclude each other, and each tells why. The selected courses are an
         /// answer, so they do not change a decided format, and an asked one becomes the nearest that can have them.
         /// </summary>
+        /// <param name="content">The content.</param>
         /// <param name="format">The format.</param>
+        /// <param name="nearest">The nearest format that can have selected courses, which has one course in a file.</param>
+        /// <param name="other">Another format that can have them.</param>
         /// <param name="decision">Why the user cannot select courses.</param>
-        [TestCase(PrintFormat.IofXml, "The format is decided: IOF XML.")]
-        [TestCase(PrintFormat.RouteGadget, "The format is decided: RouteGadget.")]
-        public async Task SelectedCoursesAndTheWholeEventExcludeEachOther(PrintFormat format, string decision)
+        [TestCase(PrintContent.Courses, PrintFormat.IofXml, PrintFormat.MapFile, PrintFormat.Kml, "The format is decided: IOF XML.")]
+        [TestCase(PrintContent.CoursesAndMap, PrintFormat.RouteGadget, PrintFormat.Pdf, PrintFormat.Png, "The format is decided: RouteGadget.")]
+        public async Task SelectedCoursesAndTheWholeEventExcludeEachOther(PrintContent content, PrintFormat format, PrintFormat nearest, PrintFormat other, string decision)
         {
-            SelectRecipe(PrintContent.CourseData, format, new[] { RecipeQuestion.Courses, RecipeQuestion.FileNames });
+            SelectRecipe(content, format, new[] { RecipeQuestion.Courses, RecipeQuestion.FileNames });
             RecipeContentStepViewModel step = Panel.ContentStep;
             Panel.EditCommand.Execute(null);
             AssertWholeEvent();
@@ -314,14 +317,14 @@ namespace PurplePenViewModels.Tests
             Panel.FormatTab.FormatQuestion.IsAsked = true;
             Assert.That(step.CoursesQuestion.State, Is.EqualTo(RecipeQuestionState.Asked));
             step.SelectedCoursesOption.Select();
-            Assert.That((Panel.Recipe.Format, step.HasAllControlsChoice), Is.EqualTo((PrintFormat.MapFile, true)));
-            Assert.That(MovedSteps, Is.EqualTo(new[] { RecipeStep.Destination, RecipeStep.Format }), "a map file has one course");
+            Assert.That((Panel.Recipe.Format, step.HasAllControlsChoice), Is.EqualTo((nearest, true)));
+            Assert.That(MovedSteps.Take(2), Is.EqualTo(new[] { RecipeStep.Destination, RecipeStep.Format }));
             Assert.That(UserInterfaceTexts.InEnglish(Panel.Find(format).Obstacle), Is.EqualTo("Available when all the courses are included."));
             step.HasAllCourses = true;
             Panel.Find(format).Select();
 
             // The recipe is again as it is saved. The selected courses are no change of it, but its format does not take them.
-            Panel.Find(PrintFormat.Kml).Select();
+            Panel.Find(other).Select();
             step.SelectedCoursesOption.Select();
             Panel.RevertCommand.Execute(null);
             AssertWholeEvent();
@@ -334,7 +337,7 @@ namespace PurplePenViewModels.Tests
             {
                 Assert.That((Panel.Recipe.Format, step.HasAllCourses, step.HasSelectedCourses, step.HasAllControlsChoice, Panel.CreateRequest().Courses.IsAllCourses), Is.EqualTo((format, true, false, false, true)));
                 Assert.That((step.CoursesQuestion.IsShown, step.CoursesQuestion.State, UserInterfaceTexts.InEnglish(step.SelectedCoursesOption.Obstacle)), Is.EqualTo((true, RecipeQuestionState.Follows, decision)));
-                Assert.That(step.Summary.Select(text => text.Key), Is.EqualTo(new[] { "PrintAndExport_content_CourseData", "Recipe_allCourses" }));
+                Assert.That(step.Summary.Select(text => text.Key), Is.EqualTo(new[] { "PrintAndExport_content_" + content, "Recipe_allCourses" }));
             }
         }
 
@@ -346,7 +349,7 @@ namespace PurplePenViewModels.Tests
         public void WrittenFileNameIsAlwaysAsked()
         {
             Edit(Recipe.ProcessTonesId);
-            Panel.Select(PrintContent.CourseData, PrintFormat.Gpx);
+            Panel.Select(PrintContent.Courses, PrintFormat.Gpx);
             Ask(RecipeStep.Destination, false);
             Panel.SaveCommand.Execute(null);
             ExportFilesTabViewModel files = Panel.DestinationTab.Files;
@@ -366,7 +369,7 @@ namespace PurplePenViewModels.Tests
         public void NameOfTheFileStaysWithTheEvent()
         {
             Edit(Recipe.ProcessTonesId);
-            Panel.Select(PrintContent.CourseData, PrintFormat.Gpx);
+            Panel.Select(PrintContent.Courses, PrintFormat.Gpx);
             Assert.That(Panel.DestinationTab.Files.FileName, Is.EqualTo("GRC"));
             Panel.DestinationTab.Files.FileName = "waypoints";
             Panel.FormatTab.FormatSettings.WaypointPrefix = "W";
@@ -388,7 +391,7 @@ namespace PurplePenViewModels.Tests
             openEvent.Controller.GetUndoMgr().EndCommand(1);
             Window.UpdateStateOnIdle();
             Assert.That(Panel.ContentStep.AllCoursesChoice.Arguments[0], Is.EqualTo((int)courses.Arguments[0] - 1));
-            Assert.That(Panel.ContentStep.Summary.Take(2), Is.EqualTo(new[] { new TextReference("PrintAndExport_content_CourseMaps"), Panel.ContentStep.AllCoursesChoice }));
+            Assert.That(Panel.ContentStep.Summary.Take(2), Is.EqualTo(new[] { new TextReference("PrintAndExport_content_CoursesAndMap"), Panel.ContentStep.AllCoursesChoice }));
             Panel.ContentStep.HasSelectedCourses = true;
             Assert.That(Panel.ContentStep.CoursesQuestion.CanChangeFlag, Is.False);
 
@@ -552,7 +555,7 @@ namespace PurplePenViewModels.Tests
         public void AnotherNameKeepsTheChoicesOfTheEvent()
         {
             Edit(Recipe.ProcessTonesId);
-            Panel.Select(PrintContent.CourseData, PrintFormat.Gpx);
+            Panel.Select(PrintContent.Courses, PrintFormat.Gpx);
             Panel.ContentStep.HasSelectedCourses = true;
             Panel.ContentStep.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
             Panel.DestinationTab.Files.FileName = "waypoints";
@@ -606,8 +609,8 @@ namespace PurplePenViewModels.Tests
             Panel.Find(PresentationDevice.Display).Select();
             Assert.That((Panel.DestinationTab.DeviceQuestion.IsAsked, Panel.DestinationTab.ConnectionQuestion.IsAsked, Panel.MediumStep.IsFollowing), Is.EqualTo((false, true, true)));
             Assert.That(Shown.Drawing.Presentation.Medium, Is.EqualTo(PresentationMedium.Display));
-            Panel.Find(PrintContent.CourseMaps).Select();
-            Assert.That((Step(RecipeStep.Content).IsDecided, Panel.ContentStep.CoursesQuestion.IsShown, Panel.ContentStep.PartsOfMapQuestion.IsShown), Is.EqualTo((true, true, true)));
+            Panel.Find(PrintContent.CoursesAndMap).Select();
+            Assert.That((Step(RecipeStep.Content).IsDecided, Panel.ContentStep.CoursesQuestion.IsShown, Panel.ContentStep.CourseDrawingQuestion.IsShown), Is.EqualTo((true, true, true)));
             Panel.Find(DeviceConnection.File).Select();
             Assert.That(Window.RunName.ToString(), Is.EqualTo("Recipe_withDots(Recipe_export)"));
             Assert.That((Panel.FindFormats().Any(option => option.IsSelected), Panel.FormatTab.FormatSettings.IsShown), Is.EqualTo((false, false)));
@@ -662,13 +665,13 @@ namespace PurplePenViewModels.Tests
                 (PresentationDevice.Printer, PrintFormat.Raster, PresentationMedium.Paper), (PresentationDevice.Printer, PrintFormat.Pdf, PresentationMedium.Paper),
             }) {
                 Panel.Find(device).Select();
-                foreach (PrintContent content in new[] { PrintContent.Descriptions, PrintContent.PunchCards, PrintContent.CourseMaps }) {
+                foreach (PrintContent content in new[] { PrintContent.Descriptions, PrintContent.PunchCards, PrintContent.CoursesAndMap }) {
                     Panel.Select(content, format);
-                    if (content == PrintContent.CourseMaps)
+                    if (content == PrintContent.CoursesAndMap)
                         Choose(Panel.MediumStep, medium);
                     Window.UpdateStateOnIdle();
                     Assert.That((Panel.Recipe.PresentationDevice, Window.IsPageShown, Window.Page.HasPages), Is.EqualTo((device, true, true)));
-                    bool isOnPaper = (content == PrintContent.CourseMaps) ? medium == PresentationMedium.Paper : format == PrintFormat.Raster;
+                    bool isOnPaper = (content == PrintContent.CoursesAndMap) ? medium == PresentationMedium.Paper : format == PrintFormat.Raster;
                     Assert.That(Window.Page.ColorConverter, Is.SameAs(isOnPaper ? PaperColorConverter.Instance : DisplayColorConverter.Instance), device + " " + content + " " + format);
                 }
             }
@@ -694,12 +697,12 @@ namespace PurplePenViewModels.Tests
             Choose(Panel.ColorantsStep, PresentationColorants.SpotColors);
             AddTexts(texts);
             Choose(Panel.MapColorsStep, PresentationMapColors.IofColors);
-            Panel.ContentStep.HasBaseMap = Panel.ContentStep.HasControlDescriptions = false;
+            Panel.ContentStep.MapPart.IsIncluded = Panel.ContentStep.HasControlDescriptions = false;
             Panel.ContentStep.HasMapExchangesOnOneMap = true;
             Panel.ContentStep.HasSelectedCourses = true;
             Panel.ContentStep.SelectCourses(new[] { openEvent.FindCourse("Course 1") }, new Dictionary<Id<Course>, VariationChoices>());
             AddTexts(texts);
-            foreach ((PrintContent content, PrintFormat format) in new[] { (PrintContent.CourseData, PrintFormat.Gpx), (PrintContent.CourseMaps, PrintFormat.Pdf), (PrintContent.CourseMaps, PrintFormat.Raster) }) {
+            foreach ((PrintContent content, PrintFormat format) in new[] { (PrintContent.Courses, PrintFormat.Gpx), (PrintContent.CoursesAndMap, PrintFormat.Pdf), (PrintContent.CoursesAndMap, PrintFormat.Raster) }) {
                 Panel.Select(content, format);
                 AddTexts(texts);
                 foreach (bool isAsked in new[] { false, true }) {
@@ -815,12 +818,12 @@ namespace PurplePenViewModels.Tests
             Assert.That(string.Join(", ", ofMainQuestions.Values), Is.EqualTo(headings));
         }
 
-        /// <summary>A page is the paper with the print area on it, and an image is the print area alone. The texts of each format of the course maps have the word of the format.</summary>
+        /// <summary>A page is the paper with the print area on it, and an image is the print area alone. The texts of each format of the drawings have the word of the format.</summary>
         [Test]
         public void TextsTellPagesFromImages()
         {
             Dictionary<string, string>[] languages = UserInterfaceTexts.Files.Select(UserInterfaceTexts.Read).ToArray();
-            foreach (RouteCase route in RouteCase.All.Where(route => route.Start.Content == PrintContent.CourseMaps)) {
+            foreach (RouteCase route in RouteCase.All.Where(route => route.Start.Content == PrintContent.CoursesAndMap && !route.HasData)) {
                 route.OpenPanel(openEvent, null);
                 Panel.PageTab.TurnsWidePage = true;
                 string[] texts = Panel.Effects.Concat(Step(RecipeStep.Page).Summary).Append(Panel.PageTab.TurnName).Append(Panel.PageTab.Questions.Single(question => question.IsMain).Title!).SelectMany(text => languages.Select(language => language.GetValueOrDefault(text.Key!, ""))).ToArray();

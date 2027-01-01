@@ -44,7 +44,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void MemorySurvivesARestart()
         {
-            PrintRoute[] routes = Enum.GetValues<PrintContent>().SelectMany(runner.FindRoutes).ToArray();
+            PrintRoute[] routes = runner.FindRoutes(Enum.GetValues<PrintContent>()).ToArray();
             ContentSettings contentSettings = new ContentSettings {
                 DescriptionLayout = CorePrintingCountKind.DescriptionCount, DescriptionCount = 7, DescriptionLineSize = 5.5F, DescriptionKind = DescriptionKind.SymbolsAndText,
                 PunchBoxSize = 17.5F,
@@ -60,7 +60,7 @@ namespace PurplePenViewModels.Tests
                 RouteSettings expected = runner.CompleteSettings(route, new RouteSettings());
                 expected.Copies = null;
                 expected.FileName = null;
-                Assert.That(Describe(memory.FindSettings(route)), Is.EqualTo(Describe(expected)), route.Content + " " + route.Format);
+                Assert.That(Describe(memory.FindSettings(route)), Is.EqualTo(Describe(expected)), route.Contents[0] + " " + route.Format);
             }
         }
 
@@ -69,12 +69,12 @@ namespace PurplePenViewModels.Tests
         public void SettingsFileHasIdentifiers()
         {
             PrintAndExportMemory memory = new PrintAndExportMemory();
-            PrintRoute route = FindRoute(PrintContent.CourseData, PrintFormat.MapFile);
+            PrintRoute route = FindRoute(PrintContent.CoursesAndMap, PrintFormat.MapFile);
             memory.Remember(CreateRequest(route, new RouteSettings { MapFileFormat = new MapFileFormat(MapFileFormatKind.OpenMapper, OpenMapperSubKind.XMap, 9), OutputFolder = new OutputFolder(BaseFolder.MapFile, "../Print") }));
             Assert.That(SaveAndRestart(memory).FindSettings(route).MapFileFormat, Is.EqualTo(new MapFileFormat(MapFileFormatKind.OpenMapper, OpenMapperSubKind.XMap, 9)));
 
             JsonNode use = UserSettings.Current.PrintAndExportMemory["Uses"]![0]!;
-            Assert.That(use["Content"]!.GetValue<string>(), Is.EqualTo("course-data"));
+            Assert.That(use["Content"]!.GetValue<string>(), Is.EqualTo("courses-and-map"));
             Assert.That(use["Connection"]!.GetValue<string>(), Is.EqualTo("file"));
             Assert.That(use["Format"]!.GetValue<string>(), Is.EqualTo("map-file"));
             Assert.That(use["Settings"]!["MapFileFormat"]!.GetValue<string>(), Is.EqualTo("xmap-9"));
@@ -87,7 +87,7 @@ namespace PurplePenViewModels.Tests
         public void CopiesAreNotRemembered()
         {
             PrintAndExportMemory memory = new PrintAndExportMemory();
-            PrintRoute route = FindRoute(PrintContent.CourseMaps, PrintFormat.Raster);
+            PrintRoute route = FindRoute(PrintContent.CoursesAndMap, PrintFormat.Raster);
             PrintAndExportRequest request = CreateRequest(route, new RouteSettings { Copies = 4 }, new ContentSettings { PunchCardCopies = 4 });
             memory.Remember(request);
 
@@ -102,7 +102,7 @@ namespace PurplePenViewModels.Tests
         public void LastUsedRouteIsFound()
         {
             PrintAndExportMemory memory = new PrintAndExportMemory();
-            PrintRoute pdf = FindRoute(PrintContent.CourseMaps, PrintFormat.Pdf), svg = FindRoute(PrintContent.CourseMaps, PrintFormat.Svg), descriptions = FindRoute(PrintContent.Descriptions, PrintFormat.Pdf);
+            PrintRoute pdf = FindRoute(PrintContent.CoursesAndMap, PrintFormat.Pdf), svg = FindRoute(PrintContent.CoursesAndMap, PrintFormat.Svg), descriptions = FindRoute(PrintContent.Descriptions, PrintFormat.Pdf);
             Assert.That(memory.FindLastUsed(new[] { pdf, svg }), Is.Null);
 
             memory.Remember(CreateRequest(pdf, new RouteSettings { FileNamePrefix = "first" }));
@@ -122,12 +122,12 @@ namespace PurplePenViewModels.Tests
         public void ImagesHaveTheirSettingsTogether()
         {
             PrintAndExportMemory memory = new PrintAndExportMemory();
-            PrintRoute[] images = new[] { PrintFormat.Png, PrintFormat.Jpeg, PrintFormat.Gif }.Select(format => FindRoute(PrintContent.CourseMaps, format)).ToArray();
+            PrintRoute[] images = new[] { PrintFormat.Png, PrintFormat.Jpeg, PrintFormat.Gif }.Select(format => FindRoute(PrintContent.CoursesAndMap, format)).ToArray();
             memory.Remember(CreateRequest(images[0], new RouteSettings { ImageResolution = 100 }));
             memory.Remember(CreateRequest(images[1], new RouteSettings { ImageResolution = 300, ImageQuality = 60 }));
             Assert.That(images.Select(image => memory.FindSettings(image).ImageResolution), Is.All.EqualTo(300F));
             Assert.That(memory.FindLastUsed(images), Is.EqualTo(images[1]));
-            Assert.That(memory.FindSettings(FindRoute(PrintContent.CourseMaps, PrintFormat.SeparatedTiff)), Is.Null);
+            Assert.That(memory.FindSettings(FindRoute(PrintContent.CoursesAndMap, PrintFormat.SeparatedTiff)), Is.Null);
 
             memory.Remember(CreateRequest(images[0], new RouteSettings { ImageResolution = 150 }));
             Assert.That((memory.FindSettings(images[1]).ImageResolution, memory.FindSettings(images[1]).ImageQuality), Is.EqualTo((150F, 60)), "the quality of the last JPEG");
@@ -159,8 +159,8 @@ namespace PurplePenViewModels.Tests
         private static PrintAndExportRequest CreateRequest(PrintRoute route, RouteSettings settings, ContentSettings? contentSettings = null)
         {
             return new PrintAndExportRequest {
-                Content = route.Content, ContentSettings = contentSettings ?? new ContentSettings(),
-                PresentationDevice = RecipePanelOptions.DeviceOf(route.Content, route.Connection, null), Connection = route.Connection, Format = route.Format, RouteSettings = settings,
+                Content = route.Contents[0], ContentSettings = contentSettings ?? new ContentSettings(),
+                PresentationDevice = RecipePanelOptions.DeviceOf(route.Contents[0], route.Format, null), Connection = route.Connection, Format = route.Format, RouteSettings = settings,
             };
         }
 

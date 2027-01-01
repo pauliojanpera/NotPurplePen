@@ -58,22 +58,23 @@ namespace PurplePenViewModels.Tests
             openEvent.RestartUserSettings();
         }
 
-        /// <summary>A recipe on each route is the same after a restart, and makes the same request.</summary>
+        /// <summary>A recipe on each route with each of its contents is the same after a restart, and makes the same request.</summary>
         [Test]
         public void RecipeOfEachRouteSurvivesARestart()
         {
             CourseSelection courses = CourseSelection.Of(openEvent.Controller.GetEventDB(), new[] { openEvent.FindCourse("Course 1") });
-            PrintRoute[] routes = Enum.GetValues<PrintContent>().SelectMany(runner.FindRoutes).ToArray();
-            Recipe[] saved = routes.Select(CreateRecipe).ToArray();
+            (PrintRoute Route, PrintContent Content)[] routes = runner.FindRoutes(Enum.GetValues<PrintContent>()).SelectMany(route => route.Contents.Select(content => (route, content))).ToArray();
+            Recipe[] saved = routes.Select(route => CreateRecipe(route.Route) with { Name = route.Content + " " + route.Route.Format, Content = route.Content }).ToArray();
             Recipes read = SaveAndRestart(saved);
 
             Assert.That(read.All.Select(recipe => recipe.Key), Is.EqualTo(keysOfPresets.Concat(saved.Select(recipe => recipe.Key))));
-            foreach ((PrintRoute route, Recipe before) in routes.Zip(saved)) {
+            foreach (((PrintRoute route, PrintContent content), Recipe before) in routes.Zip(saved)) {
                 Recipe after = read.Find(before.Key);
                 Assert.That(after, Is.EqualTo(before), before.Name);
                 PrintAndExportRequest request = after.CreateRequest(courses);
-                Assert.That((request.Content, request.Connection, request.Format), Is.EqualTo((route.Content, route.Connection, route.Format)));
+                Assert.That((request.Content, request.Connection, request.Format), Is.EqualTo((content, route.Connection, route.Format)));
                 Assert.That(request.Presentation, Is.EqualTo(route.DrawsPresentation ? before.Look : null), before.Name);
+                Assert.That((after.Look.HasCourses, after.Look.HasMap), Is.EqualTo((content != PrintContent.Map, content != PrintContent.Courses)), before.Name);
                 Assert.That(SettingsDescription.Of(openEvent, request), Is.EqualTo(SettingsDescription.Of(openEvent, before.CreateRequest(courses))), before.Name);
                 Assert.That(SettingsDescription.Of(request.RouteSettings), Is.EqualTo(SettingsDescription.Of(before.RouteSettings)), before.Name);
             }
@@ -93,7 +94,8 @@ namespace PurplePenViewModels.Tests
             JsonNode node = UserSettings.Current.Recipes[0]!;
             Assert.That(node["Name"]!.GetValue<string>(), Is.EqualTo("Web"));
             Assert.That(node["Id"], Is.Null);
-            Assert.That(node["Content"]!.GetValue<string>(), Is.EqualTo("course-maps"));
+            Assert.That(node["Content"]!.GetValue<string>(), Is.EqualTo("courses-and-map"));
+            Assert.That((node["Look"]!["HasCourses"], node["Look"]!["HasMap"]), Is.EqualTo(((JsonNode?)null, (JsonNode?)null)), "the content tells them");
             Assert.That(node["Look"]!["Rasterizer"]!.GetValue<string>(), Is.EqualTo("not-purple-pen"));
             Assert.That(node["Look"]!["MapColors"]!.GetValue<string>(), Is.EqualTo("numbers-of-map"));
             Assert.That(node["Look"]!["ShadeTableId"]!.GetValue<string>(), Is.EqualTo("pms"));
@@ -150,7 +152,7 @@ namespace PurplePenViewModels.Tests
         [TestCase("{ \"Look\": { \"MapColors\": \"iof-colors\", \"ShadeTableId\": \"iof-2030\" } }")]
         public void UnreadableRecipeStaysInTheSettings(string unreadable)
         {
-            Recipe readable = CreateRecipe(runner.FindRoutes(PrintContent.CourseMaps).Single(route => route.Format == PrintFormat.Pdf));
+            Recipe readable = CreateRecipe(runner.FindRoutes(PrintContent.CoursesAndMap).Single(route => route.Format == PrintFormat.Pdf));
             SaveAndRestart(readable);
             JsonArray settings = UserSettings.Current.Recipes.AsArray();
             JsonNode? node = JsonNode.Parse(unreadable);
@@ -170,7 +172,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void UnknownSettingStaysInTheSettings()
         {
-            Recipe recipe = CreateRecipe(runner.FindRoutes(PrintContent.CourseMaps)[0]);
+            Recipe recipe = CreateRecipe(runner.FindRoutes(PrintContent.CoursesAndMap)[0]);
             SaveAndRestart(recipe);
             UserSettings.Current.Recipes[0]!["RouteSettings"]!["Folding"] = "half";
             SaveAndRestart(recipe with { Name = "Later" });
@@ -185,7 +187,7 @@ namespace PurplePenViewModels.Tests
         [Test]
         public void SettingsOfAnEarlierVersionAreIgnored()
         {
-            Recipe recipe = CreateRecipe(runner.FindRoutes(PrintContent.CourseData).Single(route => route.Format == PrintFormat.Gpx));
+            Recipe recipe = CreateRecipe(runner.FindRoutes(PrintContent.Courses).Single(route => route.Format == PrintFormat.Gpx));
             PrintAndExportMemory memory = new PrintAndExportMemory();
             memory.Remember(recipe.CreateRequest(null));
             memory.WriteTo(UserSettings.Current);
@@ -272,10 +274,10 @@ namespace PurplePenViewModels.Tests
                 MapFileFormat = new MapFileFormat(MapFileFormatKind.OCAD, 9), Paper = PanelChoices.Paper,
             });
             return new Recipe {
-                Name = route.Content + " " + route.Format,
-                Look = (route.Handoff == PrintHandoff.ReducedRaster) ? MapPresentation.ScreenedLaserPrinting with { DepthReductionMethods = methods, HasBaseMap = false }
+                Name = route.Contents[0] + " " + route.Format,
+                Look = (route.Handoff == PrintHandoff.ReducedRaster) ? MapPresentation.ScreenedLaserPrinting with { DepthReductionMethods = methods, HasControlDescriptions = false }
                                                                               : MapPresentation.ProcessTones with { MapColors = PresentationMapColors.IofColors, ShadeTableId = "iof-2024", HasControlDescriptions = false },
-                Content = route.Content,
+                Content = route.Contents[0],
                 ContentSettings = new ContentSettings { HasMapExchangesOnOneMap = true, DescriptionLayout = CorePrintingCountKind.DescriptionCount, DescriptionCount = 7, DescriptionKind = DescriptionKind.SymbolsAndText, PunchCardCopies = 2 },
                 HasAllControls = true, Connection = route.Connection, Format = route.Format, RouteSettings = settings,
                 AskedQuestions = new[] { RecipeQuestion.Courses, RecipeQuestion.FileNames }, AsksConfirmation = true,

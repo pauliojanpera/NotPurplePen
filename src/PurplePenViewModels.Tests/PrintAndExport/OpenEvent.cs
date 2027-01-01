@@ -133,7 +133,7 @@ namespace PurplePenViewModels.Tests
         public void SelectRecipeOf(MapPresentation look, string? targetDevice = null)
         {
             ViewModel.SelectRecipeCommand.Execute(new Recipe {
-                Name = "Look", Look = look, Connection = DeviceConnection.File, Format = (look.Rasterizer == PresentationRasterizer.NotPurplePen) ? PrintFormat.SeparatedTiff : PrintFormat.Pdf,
+                Name = "Look", Look = look, Content = ContentOf(look), Connection = DeviceConnection.File, Format = (look.Rasterizer == PresentationRasterizer.NotPurplePen) ? PrintFormat.SeparatedTiff : PrintFormat.Pdf,
                 RouteSettings = new RouteSettings { TargetDevice = targetDevice },
             }.WithDevice());
             ViewModel.UpdateStateOnIdle();
@@ -207,24 +207,32 @@ namespace PurplePenViewModels.Tests
             return new PrintAndExportRunner(Controller, new SymbolDB(Util.GetFileInAppDirectory("symbols.xml")), Printing);
         }
 
+        /// <summary>The content of a look: the courses, the map or both.</summary>
+        /// <param name="look">The look.</param>
+        public static PrintContent ContentOf(MapPresentation look)
+        {
+            return PrintContentParts.Find(look.HasCourses, look.HasMap)!.Value;
+        }
+
         /// <summary>Creates a request of one course.</summary>
         /// <param name="format">The format.</param>
         /// <param name="presentation">The presentation, which a route that draws none leaves out.</param>
         /// <param name="settings">The settings of the route that are not its defaults, or null.</param>
         /// <param name="course">The name of the course.</param>
-        /// <param name="content">The content.</param>
+        /// <param name="content">The content, or null for that of the presentation.</param>
         /// <param name="contentSettings">The settings of the content that are not its defaults, or null.</param>
         /// <param name="device">The presentation device, or null for the first one that goes with the other values.</param>
-        public PrintAndExportRequest CreateRequest(PrintFormat format, MapPresentation presentation, RouteSettings? settings = null, string course = "Course 1", PrintContent content = PrintContent.CourseMaps, ContentSettings? contentSettings = null,
+        public PrintAndExportRequest CreateRequest(PrintFormat format, MapPresentation presentation, RouteSettings? settings = null, string course = "Course 1", PrintContent? content = null, ContentSettings? contentSettings = null,
                                                    PresentationDevice? device = null)
         {
             DeviceConnection connection = RecipePanelOptions.ConnectionOf(format);
+            PrintContent contentOfRequest = content ?? ContentOf(presentation);
             return new PrintAndExportRequest {
-                Content = content,
+                Content = contentOfRequest,
                 ContentSettings = contentSettings ?? new ContentSettings(),
                 Courses = CourseSelection.Of(Controller.GetEventDB(), new[] { FindCourse(course) }),
-                Presentation = (content == PrintContent.CourseMaps) ? presentation : null,
-                PresentationDevice = device ?? RecipePanelOptions.DeviceOf(content, connection, presentation),
+                Presentation = PrintRoute.Find(contentOfRequest, connection, format).DrawsPresentation ? presentation : null,
+                PresentationDevice = device ?? RecipePanelOptions.DeviceOf(contentOfRequest, format, presentation),
                 Connection = connection,
                 Format = format,
                 RouteSettings = settings ?? new RouteSettings(),

@@ -95,6 +95,12 @@ namespace PurplePen
             get { return Handoff != PrintHandoff.Data && Contents[0].HasCoursesOrMap(); }
         }
 
+        // Does a presentation tell whether the route takes it? A display shows the files for RouteGadget, so they go with the looks for a display, although
+        // they do not have the look.
+        public bool TakesPresentation {
+            get { return DrawsPresentation || DeviceOfData == PresentationDevice.Display; }
+        }
+
         // The group in which the user sees the format.
         public FormatGroup Group {
             get {
@@ -111,17 +117,15 @@ namespace PurplePen
 
         // Does the route take a presentation device together with a presentation? Data has the device of its route. Only a printer has a direct connection,
         // and only a printer gets the dots that NotPurplePen makes. The files for a display have a presentation for a display, and the others one for
-        // paper. A direct print can have both. A route that draws no presentation takes the content with any.
+        // paper. A direct print can have both. The others take the content with any presentation, and a request on them has none.
         // device: the device.
-        // presentation: the presentation.
+        // presentation: the presentation, or null.
         public bool Takes(PresentationDevice device, MapPresentation presentation)
         {
-            if (Handoff == PrintHandoff.Data || device == PresentationDevice.None)
-                return Handoff == PrintHandoff.Data && device == DeviceOfData;
-            if (device != PresentationDevice.Printer && (Connection == DeviceConnection.Direct || Handoff == PrintHandoff.ReducedRaster))
-                return false;
-            if (!DrawsPresentation)
-                return true;
+            bool takesDevice = (Handoff == PrintHandoff.Data) ? device == DeviceOfData
+                : device == PresentationDevice.Printer || (device != PresentationDevice.None && Connection == DeviceConnection.File && Handoff != PrintHandoff.ReducedRaster);
+            if (!takesDevice || !TakesPresentation || (presentation == null && !DrawsPresentation))
+                return takesDevice;
 
             bool hasMediumOfDevice = Connection == DeviceConnection.Direct || (presentation.Medium == PresentationMedium.Display) == (device == PresentationDevice.Display);
             return hasMediumOfDevice && (presentation.Rasterizer == PresentationRasterizer.NotPurplePen) == (Handoff == PrintHandoff.ReducedRaster)

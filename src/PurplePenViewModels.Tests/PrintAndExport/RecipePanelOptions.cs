@@ -82,13 +82,32 @@ namespace PurplePenViewModels.Tests
             Assert.That(files.FileDivision.Value, Is.EqualTo(division));
         }
 
-        /// <summary>Selects a content, the connection of a format, and the format.</summary>
+        /// <summary>Selects a content. The courses and the map are parts of one content, and the one that comes is included before the other one goes.</summary>
+        /// <param name="panel">The panel.</param>
+        /// <param name="content">The content.</param>
+        public static void Select(this RecipePanelViewModel panel, PrintContent content)
+        {
+            panel.Find(content.FindAlternatives()[0]).Select();
+            (ContentPart Part, bool IsIncluded)[] parts = { (panel.ContentStep.CoursesPart, content.HasCourses()), (panel.ContentStep.MapPart, content.HasMap()) };
+            foreach ((ContentPart part, bool isIncluded) in parts.Where(_ => content.HasCoursesOrMap()).OrderByDescending(part => part.IsIncluded))
+                part.IsIncluded = isIncluded;
+            Assert.That(panel.Recipe.Content, Is.EqualTo(content));
+        }
+
+        /// <summary>Selects a content, a presentation device that goes with a format, the connection of the format, and the format.</summary>
         /// <param name="panel">The panel.</param>
         /// <param name="content">The content.</param>
         /// <param name="format">The format.</param>
         public static void Select(this RecipePanelViewModel panel, PrintContent content, PrintFormat format)
         {
-            panel.Find(content).Select();
+            panel.Select(content);
+            PresentationDevice? needed = format switch {
+                PrintFormat.MapFile or PrintFormat.IofXml or PrintFormat.Gpx or PrintFormat.Kml => PresentationDevice.None,
+                PrintFormat.RouteGadget => PresentationDevice.Display,
+                _ => (panel.Recipe.PresentationDevice == PresentationDevice.None) ? PresentationDevice.Printer : null,
+            };
+            if (needed is PresentationDevice device)
+                panel.Find(device).Select();
             panel.Find(ConnectionOf(format)).Select();
             panel.Find(format).Select();
         }
@@ -100,15 +119,15 @@ namespace PurplePenViewModels.Tests
             return (format == PrintFormat.Raster) ? DeviceConnection.Direct : DeviceConnection.File;
         }
 
-        /// <summary>The first presentation device of an output: the printer, unless the files are for a display or have data.</summary>
+        /// <summary>The first presentation device of an output: the printer, unless the files are for a display or have data for another program.</summary>
         /// <param name="content">The content.</param>
-        /// <param name="connection">The connection.</param>
+        /// <param name="format">The format.</param>
         /// <param name="look">The look, or null for a content that has none.</param>
-        public static PresentationDevice DeviceOf(PrintContent content, DeviceConnection connection, MapPresentation? look)
+        public static PresentationDevice DeviceOf(PrintContent content, PrintFormat format, MapPresentation? look)
         {
-            if (content == PrintContent.CourseData)
+            if (format is PrintFormat.MapFile or PrintFormat.IofXml or PrintFormat.Gpx or PrintFormat.Kml)
                 return PresentationDevice.None;
-            bool isForDisplay = content == PrintContent.CourseMaps && connection == DeviceConnection.File && look?.Medium == PresentationMedium.Display;
+            bool isForDisplay = format == PrintFormat.RouteGadget || (content.HasCoursesOrMap() && format != PrintFormat.Raster && look?.Medium == PresentationMedium.Display);
             return isForDisplay ? PresentationDevice.Display : PresentationDevice.Printer;
         }
 
@@ -116,7 +135,7 @@ namespace PurplePenViewModels.Tests
         /// <param name="recipe">The recipe.</param>
         public static Recipe WithDevice(this Recipe recipe)
         {
-            return recipe with { PresentationDevice = DeviceOf(recipe.Content, recipe.Connection, recipe.Look) };
+            return recipe with { PresentationDevice = DeviceOf(recipe.Content, recipe.Format, recipe.Look) };
         }
     }
 }
