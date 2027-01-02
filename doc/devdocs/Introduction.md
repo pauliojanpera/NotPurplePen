@@ -78,8 +78,7 @@ its WinForms project, which `dev` does not have, with its TranslateTool.
 ## The rules of all work
 
 These are @Pauli's rules. [NotPurplePenProgress.md](project-coordination@main:notpurplepen/archive/NotPurplePenProgress.md),
-under "Decisions", gives where each came from. The common rules of all projects, among them what to do when @Pauli
-writes and how to make a question, are in `CLAUDE.prototype.md`, a copy of
+under "Decisions", gives where each came from. The common rules of all projects are in
 `project-coordination@main:CLAUDE.prototype.md`.
 
 - **Documents** are written in Simplified Technical English: short sentences, one fact in each, exact terms.

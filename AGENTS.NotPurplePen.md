@@ -4,7 +4,7 @@ This fork's own instructions. `AGENTS.md` beside this one came from upstream and
 
 ## The work and its tracking
 
-`doc/devdocs/Introduction.md` tells what NotPurplePen is, what it consists of and where its parts are: read it first. The descriptions and the tools of the work are in `doc/devdocs/`. The tickets, their resolutions and the handovers are in the private repository `project-coordination`, in `notpurplepen/`, whose clone is beside this one (`../project-coordination`). Its `CLAUDE.md` holds the rules of the tracking. `CLAUDE.prototype.md`, a copy from that repository, holds the common rules of all projects, among them what to do when the developer writes and how to make a question.
+`doc/devdocs/Introduction.md` tells what NotPurplePen is, what it consists of and where its parts are: read it first. The descriptions and the tools of the work are in `doc/devdocs/`. The tickets, their resolutions and the handovers are in the private repository `project-coordination`, in `notpurplepen/`, whose clone is beside this one (`../project-coordination`). Its `CLAUDE.md` holds the rules of the tracking, and its `CLAUDE.prototype.md` the common rules of all projects.
 
 ## No subagents
 

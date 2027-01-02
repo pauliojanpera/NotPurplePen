@@ -1,4 +1,9 @@
-@CLAUDE.prototype.md
+**Common rules.** Make sure that your context has the common rules (heading "# Yhteiset säännöt") or an order from a
+hook to read them. If it has neither, ask the user with `AskUserQuestion`, before anything else, whether to continue
+without them. Name the possible causes: the tracking plugin is off or old, or the clone `../project-coordination` is
+missing. If the user does not use the tracking, write `no tracking` to `.git/tracking-decision`. Do not ask if that file
+exists or if you are a subagent.
+
 @AGENTS.md
 @AGENTS.NotPurplePen.md
 @../project-coordination/CLAUDE.md
