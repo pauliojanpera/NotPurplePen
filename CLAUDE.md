@@ -6,7 +6,6 @@ exists or if you are a subagent.
 
 @AGENTS.md
 @AGENTS.NotPurplePen.md
-@../project-coordination/CLAUDE.md
 
 ## Merge messages
 
